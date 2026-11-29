@@ -42,7 +42,7 @@ html.dark .sf-app-shell.sf-shell-v3 {
   position: relative;
   isolation: isolate;
   min-height: 100vh;
-  overflow: clip;
+  overflow-x: clip;
   color: #f0ece4;
   background: transparent !important;
 }
