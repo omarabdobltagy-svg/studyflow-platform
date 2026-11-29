@@ -165,7 +165,7 @@ export default function DashboardLayout({ title, description, children, action }
     reconcileCurriculumTasks.mutate(undefined, {
       onError: error => {
         aiReconciliationStartedForSession.delete(sessionKey);
-        console.warn("[StudyFlow AI] Startup task reconciliation could not finish:", error.message);
+        console.warn("[SIE AI] Startup task reconciliation could not finish:", error.message);
       },
     });
   }, [user?.id]);
@@ -176,7 +176,7 @@ export default function DashboardLayout({ title, description, children, action }
     for (const message of aiInbox.data?.items ?? []) {
       if (message.read || notifiedAIMessageIds.current.has(message.id)) continue;
       notifiedAIMessageIds.current.add(message.id);
-      new Notification(toSafeDisplayText(message.title, "رسالة من مساعد StudyFlow"), {
+      new Notification(toSafeDisplayText(message.title, "رسالة من مساعد SIE"), {
         body: toSafeDisplayText(message.message, "لديك سؤال يحتاج إلى ردك."),
         tag: "studyflow-ai-" + message.id,
       });
@@ -363,7 +363,7 @@ export default function DashboardLayout({ title, description, children, action }
           <div className="sf-login-form-card">
             <div className="sf-login-brand-v4">
               <span className="sf-login-brand-mark-v4"><BrandMark className="size-5" /></span>
-              <span><b>StudyFlow</b><small>مساحة التعلّم</small></span>
+              <span><b>SIE</b><small>Student Intelligence Ecosystem</small></span>
             </div>
             <div className="sf-login-form-heading">
               <p className="sf-auth-eyebrow">{authMode === "register" ? "إنشاء حساب جديد" : "الدخول إلى مساحة العمل"}</p>
@@ -507,11 +507,11 @@ export default function DashboardLayout({ title, description, children, action }
             <div className="sf-header-start">
               <button onClick={() => navigate("/")} className="sf-brand" aria-label="العودة إلى لوحة اليوم">
                 <span className="sf-brand-mark"><BrandMark className="size-5" /></span>
-                <span className="sf-brand-copy"><b>StudyFlow</b><small>مساحة الطالب</small></span>
+                <span className="sf-brand-copy"><b>SIE</b><small>منظومة ذكاء الطالب</small></span>
               </button>
               <span className="sf-header-divider" />
               <div className="sf-heading-copy">
-                <p className="sf-topbar-kicker">مساحة الدراسة <span>/</span> STUDYFLOW</p>
+                <p className="sf-topbar-kicker">SIE <span>/</span> STUDENT INTELLIGENCE ECOSYSTEM</p>
                 <h1>{title}</h1>
                 <p className="sf-page-description">{description}</p>
               </div>
@@ -575,7 +575,7 @@ export default function DashboardLayout({ title, description, children, action }
                 onClick={() => setMobileNavOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isMobileNavOpen}
-                aria-label="عرض كل أقسام StudyFlow"
+                aria-label="عرض كل أقسام SIE"
               >
                 <Menu className="size-4" />
                 <span>كل الأقسام</span>
@@ -759,7 +759,7 @@ export default function DashboardLayout({ title, description, children, action }
                       }).format(new Date(message.createdAt))}
                     </time>
                   </div>
-                  <h3>{toSafeDisplayText(message.title, "رسالة من StudyFlow")}</h3>
+                  <h3>{toSafeDisplayText(message.title, "رسالة من SIE")}</h3>
                   <p>{toSafeDisplayText(message.message, "التفاصيل غير متاحة حاليًا.")}</p>
                   {(message.actions.length > 0 || !message.read) && (
                     <div className="sf-ai-inbox-actions">
@@ -818,7 +818,7 @@ export default function DashboardLayout({ title, description, children, action }
             <Sheet open={isMobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent side="bottom" className="sf-mobile-sheet rounded-t-3xl border-x-0 border-b-0 p-0 text-sidebar-foreground">
           <SheetHeader className="sf-mobile-sheet-header">
-            <SheetTitle>كل أقسام StudyFlow</SheetTitle>
+            <SheetTitle>كل أقسام SIE</SheetTitle>
             <SheetDescription>اختر المساحة التي تريد الانتقال إليها.</SheetDescription>
           </SheetHeader>
           <div className="sf-mobile-sheet-body">
