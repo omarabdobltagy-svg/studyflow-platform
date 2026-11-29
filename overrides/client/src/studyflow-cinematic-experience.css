@@ -201,8 +201,9 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading
 }
 
 
-/* Camera QA fixes: prevent an orphaned third grid item in the Study hero and
-   let daily-plan cards use the real available width instead of a forced one-column strip. */
+/* Responsive Study map: balanced cards on tablet/desktop, a single readable
+   column on narrow phones. Keep this after legacy auto-fit rules so the layout
+   cannot collapse to one over-wide column at tablet widths. */
 html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics {
   grid-column: 1 / -1 !important;
   width: 100% !important;
@@ -210,8 +211,14 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics {
 }
 
 html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-path {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   align-items: stretch !important;
+}
+
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-path {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
 }
 
 html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step,
