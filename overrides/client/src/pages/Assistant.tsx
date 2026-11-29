@@ -5,6 +5,7 @@ import { trpc } from "@/lib/trpc";
 import { BookOpen, FileText, MessageSquare, Paperclip, Plus, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { toUserErrorMessage } from "@shared/safe-display";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type AssistantTextAttachment = { id: string; name: string; content: string; size: number };
@@ -372,7 +373,7 @@ export default function Assistant() {
       setThreads(current => current.map(thread => thread.id === threadId ? finalThread : thread));
       void persistThread(finalThread);
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        toast.error(error instanceof Error ? error.message : "تعذّر الرد الآن. حاول مرة أخرى.");
+        toast.error(toUserErrorMessage(error, "تعذّر الرد الآن. حاول مرة أخرى."));
       }
     } finally {
       if (abortControllerRef.current === controller) {
