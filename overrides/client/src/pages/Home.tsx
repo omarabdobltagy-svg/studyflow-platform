@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
 import { getPlannerStepCurriculum } from "@/lib/planner-curriculum";
-import { getAllTeacherSessionsForDisplay, getPlannerTeacherSessions, getTeacherSessionConflictKeys } from "@/lib/teacher-sessions";
+import { getPlannerTeacherSessions, getTeacherSessionConflictKeys, groupPlannerTeacherSessions } from "@/lib/teacher-sessions";
 import { displayCurriculumTitle } from "@/lib/curriculum-display";
 import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getSIEStudentVisibleBranches, getSIECheckpointProgressBranches, getSIESubject, matchSIECheckpointTask, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
@@ -61,6 +61,19 @@ function dueLabel(value: Date | string | null | undefined) {
   return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(date);
 }
 
+function cleanDailyStepDetail(value: unknown): string {
+  let detail = String(value ?? "").trim();
+  if (!detail) return "";
+  detail = detail
+    .replace(/(?:لمدة\\s*)?(?:\\d+|[٠-٩]+)\\s*(?:دقيقة|دقائق|دقايق|دقيقه|min(?:ute)?s?)(?:\\s*(?:فقط|تقريبًا))?/giu, "")
+    .replace(/(?:الوقت|المدة)\\s*(?:المقترح|المخصصة)?\\s*[:：-]?\\s*/giu, "")
+    .replace(/\\s*[·•،,]\\s*(?=[.،,.]|$)/g, " ")
+    .replace(/\\s{2,}/g, " ")
+    .replace(/\\s+([،,.؛])/g, "$1")
+    .trim();
+  return detail.length >= 10 ? detail : "";
+}
+
 function sessionLesson(session: ExternalSession | null) {
   if (!session) return null;
   const branch = getSIECheckpointProgressBranches(session.subjectId).find(item => item.branchId === session.branchId);
@@ -104,12 +117,16 @@ export default function Home() {
   });
 
   useEffect(() => {
-    const selection = (profile.data?.selection ?? {}) as Record<string, any>;
-    if (profile.isSuccess && profile.data
-      && !selection.welcomeGuideCompletedAt
-      && Number(selection.setupCoachmarkVersion ?? 0) < 1) {
-      setShowWelcomeGuide(true);
+    const rawSelection = profile.data?.selection ?? {};
+    let selection: Record<string, any> = {};
+    if (typeof rawSelection === "string") {
+      try { selection = JSON.parse(rawSelection) as Record<string, any>; } catch { selection = {}; }
+    } else if (rawSelection && typeof rawSelection === "object") {
+      selection = rawSelection as Record<string, any>;
     }
+    const guideCompleted = Boolean(selection.welcomeGuideCompletedAt)
+      || Number(selection.setupCoachmarkVersion ?? 0) >= 1;
+    if (profile.isSuccess && profile.data && !guideCompleted) setShowWelcomeGuide(true);
   }, [profile.isSuccess, (profile.data?.selection as Record<string, any> | undefined)?.welcomeGuideCompletedAt]);
 
   // Refresh the profile after the daily-plan query finishes its automatic public teacher scan.
@@ -352,10 +369,12 @@ export default function Home() {
       : taskPriority ?? nextTopicInTaskBranch ?? priority;
   const plan = dailyPlan.data?.plan;
   const upcomingTeacherSessions = useMemo(
-    () => serverNow && profile.data
-      ? getAllTeacherSessionsForDisplay(getPlannerTeacherSessions(profile.data, serverNow))
-      : [],
+    () => serverNow && profile.data ? getPlannerTeacherSessions(profile.data, serverNow) : [],
     [profile.data, serverNow],
+  );
+  const groupedTeacherSessions = useMemo(
+    () => groupPlannerTeacherSessions(upcomingTeacherSessions),
+    [upcomingTeacherSessions],
   );
   const teacherSessionConflicts = useMemo(
     () => getTeacherSessionConflictKeys(upcomingTeacherSessions),
@@ -696,17 +715,23 @@ export default function Home() {
                           : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
                       : curriculum?.lessonNumber ? "الدرس " + curriculum.lessonNumber : "";
                     const displayStepTitle = curriculum?.subjectId === "ENG1_G2_BAC" ? curriculum.lesson : step.title;
+                    const rawCategory = String(step.category ?? "").trim();
+                    const showCategory = rawCategory && !/^(المقرر بالكامل|المنهج بالكامل|كل المقرر|المقرر كله)$/u.test(rawCategory);
+                    const cleanDetail = cleanDailyStepDetail(step.detail);
+                    const uniqueStages = Array.isArray(step.studyMethod?.stages)
+                      ? [...new Map(step.studyMethod.stages.filter((stage: any) => String(stage?.title ?? "").trim()).map((stage: any) => [String(stage.title).trim(), stage])).values()].slice(0, 3)
+                      : [];
                     return (
                       <article key={step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index}
                         className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done" : isNext ? "is-next" : "is-upcoming")}
                         data-testid={"home-study-step-" + index}>
                         <div className="sf-home-study-step-marker" aria-hidden="true">
-                          {isDone ? <CheckCircle2 className="size-4" /> : <span aria-hidden="true" />}
+                          {isDone ? <CheckCircle2 className="size-4" /> : <span>{(index + 1).toLocaleString("ar-EG")}</span>}
                         </div>
                         <div className="sf-home-study-step-content">
                           <div className="sf-home-study-step-meta">
-                            <Badge variant="secondary">{step.category || "خطوة دراسية"}</Badge>
-                            {typeof step.minutes === "number" && step.minutes > 0 && <span><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG")} دقيقة</span>}
+                            {showCategory && <Badge variant="secondary">{rawCategory}</Badge>}
+                            {typeof step.minutes === "number" && step.minutes > 0 && <span className="sf-home-step-duration"><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG")} دقيقة</span>}
                             {step.day && <span>{step.day}</span>}
                             {isDone ? <strong>مكتملة</strong> : isNext ? <strong>ابدأ من هنا</strong> : <span>قادمة</span>}
                           </div>
@@ -717,10 +742,10 @@ export default function Home() {
                             </div>
                           )}
                           <h4>{displayStepTitle}</h4>
-                          {step.detail && <p>{step.detail}</p>}
-                          {Array.isArray(step.studyMethod?.stages) && step.studyMethod.stages.length > 0 && (
+                          {cleanDetail && <p>{cleanDetail}</p>}
+                          {uniqueStages.length > 0 && (
                             <ol className="sf-home-study-step-stages" aria-label="مراحل تنفيذ المهمة">
-                              {step.studyMethod.stages.slice(0, 3).map((stage: any, stageIndex: number) => (
+                              {uniqueStages.map((stage: any, stageIndex: number) => (
                                 <li key={stageIndex}>
                                   <span>{(stageIndex + 1).toLocaleString("ar-EG")}</span>
                                   <b>{stage.title}</b>
@@ -809,7 +834,7 @@ export default function Home() {
               </div>
             </header>
             <div className="sf-home-exam-calendar-track">
-              {upcomingExams.map((exam, index) => {
+              {upcomingExams.map(exam => {
                 const days = daysUntilExam(exam.date);
                 const dateLabel = new Intl.DateTimeFormat("ar-EG", {
                   day: "numeric", month: "long", timeZone: "Africa/Cairo",
@@ -857,23 +882,31 @@ export default function Home() {
                 <h3 id="sf-home-teacher-timeline-title">مواعيد المدرسين القادمة</h3>
                 <p>يعرض كل أيام ومواعيد الحصص المسجلة لكل مدرس.</p>
               </div>
-              <Badge variant="outline">{upcomingTeacherSessions.length.toLocaleString("ar-EG")} مواعيد</Badge>
+              <Badge variant="outline">{groupedTeacherSessions.length.toLocaleString("ar-EG")} بطاقات · {upcomingTeacherSessions.length.toLocaleString("ar-EG")} حصص</Badge>
             </header>
             <ol>
-              {upcomingTeacherSessions.map(session => {
-                const conflict = teacherSessionConflicts.has(session.sortDate + "::" + session.time);
-                return (
-                  <li key={session.key} className={conflict ? "is-conflict" : ""}>
-                    <span className="sf-home-teacher-time" dir="ltr">{formatTime12Hour(session.time)}</span>
-                    <span className="sf-home-teacher-line" aria-hidden="true"><i /></span>
-                    <span className="sf-home-teacher-copy">
-                      <strong>{session.subjectName}</strong>
-                      <small>{session.teacherName} · {session.dateLabel}</small>
-                      {conflict && <em>تعارض مؤكد في وقت البداية مع حصة أخرى</em>}
+              {groupedTeacherSessions.map(group => (
+                <li key={group.key}>
+                  <span className="sf-home-teacher-copy">
+                    <strong>{group.subjectName}</strong>
+                    <small>{group.teacherName}</small>
+                    <span className="sf-home-teacher-slot-list" aria-label={"مواعيد " + group.teacherName}>
+                      {group.sessions.map(session => {
+                        const conflict = teacherSessionConflicts.has(session.sortDate + "::" + session.time);
+                        const weekday = new Intl.DateTimeFormat("ar-EG", { weekday: "long", timeZone: "Africa/Cairo" })
+                          .format(new Date(session.sortDate + "T12:00:00.000Z"));
+                        return (
+                          <span key={session.key} className={"sf-home-teacher-slot-chip" + (conflict ? " is-conflict" : "")}>
+                            <b>{weekday}</b>
+                            <span dir="ltr">{formatTime12Hour(session.time)}</span>
+                            {conflict && <em>تعارض في الموعد</em>}
+                          </span>
+                        );
+                      })}
                     </span>
-                  </li>
-                );
-              })}
+                  </span>
+                </li>
+              ))}
             </ol>
           </section>
         )}
@@ -983,7 +1016,7 @@ export default function Home() {
                           <h3 className="mt-5 text-xl font-bold leading-8">{step.title}</h3>
                           <p className="mt-3 text-sm leading-8 text-muted-foreground">{step.body}</p>
                           <Button type="button" variant="outline" className="mt-5 rounded-xl border-border bg-muted/40 text-foreground hover:bg-muted"
-                            onClick={() => { setShowWelcomeGuide(false); completeWelcomeGuide.mutate(undefined, { onSuccess: () => setLocation(step.path) }); }}>
+                            onClick={() => completeWelcomeGuide.mutate(undefined, { onSuccess: () => setLocation(step.path) })}>
                             {step.action} <ArrowLeft className="size-4" />
                           </Button>
                         </motion.div>
