@@ -2140,8 +2140,8 @@ export async function failPlannerReconciliationJob(input: {
   const dailyProviderQuotaExhausted =
     /free-models-per-day|exceeded your current quota|resource[_ -]?exhausted|daily quota/i.test(errorText);
   const providerRateLimited =
-    dailyProviderQuotaExhausted || /\\b429\\b|rate.?limit|too many requests/i.test(errorText);
-  const resetMatch = errorText.match(/X-RateLimit-Reset["':\\s]+(\\d{13})/i);
+    dailyProviderQuotaExhausted || /\b429\b|rate.?limit|too many requests/i.test(errorText);
+  const resetMatch = errorText.match(/X-RateLimit-Reset["':\s]+(\d{13})/i);
   const resetAt = resetMatch ? Number(resetMatch[1]) : Number.NaN;
   const delayMs = dailyProviderQuotaExhausted
     ? (Number.isFinite(resetAt) && resetAt > Date.now()
