@@ -661,3 +661,402 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide strong 
     padding:10px;
   }
 }
+
+
+/* StudyFlow Liquid Glass v3 is appended here so the established Vite overlay always includes it. */
+/*
+ * StudyFlow Liquid Glass System v3
+ * Apple-inspired functional glass layer + restrained graphite content materials.
+ * Loaded after legacy and previous-generation theme sheets to make the cascade deterministic.
+ */
+
+:root {
+  --sf-v3-ink: #070809;
+  --sf-v3-carbon: #101113;
+  --sf-v3-carbon-raised: #17181a;
+  --sf-v3-gold: #d8bd83;
+  --sf-v3-gold-soft: rgba(216, 189, 131, .16);
+  --sf-v3-glass: rgba(18, 20, 23, .62);
+  --sf-v3-glass-high: rgba(24, 26, 29, .78);
+  --sf-v3-rim: rgba(255, 244, 221, .2);
+  --sf-v3-rim-soft: rgba(255, 255, 255, .095);
+  --sf-v3-content: rgba(17, 18, 20, .94);
+  --sf-v3-content-soft: rgba(21, 22, 24, .86);
+  --sf-v3-shadow: 0 22px 58px rgba(0, 0, 0, .42);
+  --sf-v3-glass-shadow: 0 18px 46px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .19), inset 0 -1px 0 rgba(216, 189, 131, .08);
+  --sf-v3-blur: 28px;
+  --sf-v3-radius: 23px;
+}
+
+html.dark,
+html.dark body {
+  min-height: 100%;
+  background-color: var(--sf-v3-ink) !important;
+  color: #f0ece4;
+  background-image:
+    radial-gradient(ellipse at 12% 4%, rgba(143, 103, 48, .1), transparent 34%),
+    radial-gradient(ellipse at 92% 34%, rgba(124, 91, 49, .075), transparent 32%),
+    linear-gradient(145deg, #090a0b 0%, #050607 58%, #0a0908 100%) !important;
+}
+
+html.dark #root {
+  min-height: 100vh;
+  background: transparent;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: clip;
+  color: #f0ece4;
+  background: transparent !important;
+}
+
+html.dark .sf-app-shell.sf-shell-v3::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: -24vh -18vw;
+  opacity: .72;
+  background:
+    radial-gradient(ellipse at 18% 18%, rgba(189, 143, 73, .14) 0%, transparent 27%),
+    radial-gradient(ellipse at 78% 25%, rgba(216, 189, 131, .075) 0%, transparent 24%),
+    radial-gradient(ellipse at 72% 82%, rgba(107, 81, 53, .13) 0%, transparent 31%),
+    radial-gradient(ellipse at 27% 77%, rgba(116, 91, 62, .07) 0%, transparent 30%);
+  filter: blur(34px);
+  transform: translate3d(0, 0, 0) scale(1.04);
+  animation: sf-v3-ambient-drift 36s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+html.dark .sf-app-shell.sf-shell-v3::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  opacity: .19;
+  background:
+    linear-gradient(115deg, transparent 0 38%, rgba(255, 255, 255, .018) 49%, transparent 59%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 5px);
+  mix-blend-mode: screen;
+}
+
+@keyframes sf-v3-ambient-drift {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(1.02); }
+  50% { transform: translate3d(1.2%, 1.4%, 0) scale(1.07); }
+  100% { transform: translate3d(2%, -1.2%, 0) scale(1.04); }
+}
+
+/* Content is a calm, tactile graphite surface — not another pane of glass. */
+html.dark .sf-app-shell.sf-shell-v3 .sf-main {
+  color: #efece5;
+  background: transparent !important;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .app-card,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-class-card,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-hero,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-metric,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-panel,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-planner-card,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-planner-section,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-progress-card {
+  color: #eee9df;
+  background:
+    linear-gradient(155deg, rgba(255, 255, 255, .046), transparent 42%),
+    radial-gradient(ellipse at 0% 0%, rgba(196, 155, 86, .075), transparent 38%),
+    linear-gradient(145deg, rgba(24, 25, 27, .97), rgba(12, 13, 15, .97)) !important;
+  border-color: rgba(218, 190, 137, .16) !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, .29), inset 0 1px 0 rgba(255, 255, 255, .045);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .app-card:hover,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-class-card:hover,
+html.dark .sf-app-shell.sf-shell-v3 .sf-main .sf-planner-card:hover {
+  border-color: rgba(225, 198, 146, .26) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, .36), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+
+/* Functional layer: navigation, quick actions and sheets use regular Liquid Glass. */
+html.dark .sf-app-shell.sf-shell-v3 .sf-topbar,
+html.dark .sf-app-shell.sf-shell-v3 .sf-desktop-dock,
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock,
+html.dark .sf-app-shell.sf-shell-v3 .sf-ai-inbox-trigger,
+html.dark .sf-app-shell.sf-shell-v3 .sf-sections-trigger,
+html.dark .sf-app-shell.sf-shell-v3 .sf-theme-button,
+html.dark body .sf-ai-inbox-sheet,
+html.dark body .sf-mobile-sheet,
+html.dark body .sf-class-followup-sheet {
+  color: #f4efe5 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .13) 0%, rgba(255, 255, 255, .035) 28%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(115deg, rgba(214, 183, 122, .115), transparent 36%, rgba(255, 255, 255, .025) 68%, rgba(173, 132, 67, .07)),
+    var(--sf-v3-glass) !important;
+  border: 1px solid var(--sf-v3-rim) !important;
+  box-shadow: var(--sf-v3-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--sf-v3-blur)) saturate(185%) contrast(108%);
+  backdrop-filter: blur(var(--sf-v3-blur)) saturate(185%) contrast(108%);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-topbar {
+  border-radius: 23px;
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-desktop-dock {
+  border-radius: 999px;
+  padding: 5px;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  width: min(520px, calc(100vw - 24px));
+  min-height: 66px;
+  padding: 7px 8px;
+  border-radius: 23px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 4px;
+  background-color: rgba(13, 15, 18, .74) !important;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-dock-item,
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item,
+html.dark .sf-app-shell.sf-shell-v3 .sf-nav-item {
+  color: rgba(241, 235, 222, .76) !important;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  transition:
+    color .22s ease,
+    background-color .22s ease,
+    border-color .22s ease,
+    box-shadow .22s ease,
+    transform .22s ease;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-dock-item:hover,
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item:hover,
+html.dark .sf-app-shell.sf-shell-v3 .sf-nav-item:hover {
+  color: #fff8e9 !important;
+  background: rgba(255, 255, 255, .075) !important;
+  border-color: rgba(255, 245, 224, .1);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-dock-item.is-active,
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item.is-active,
+html.dark .sf-app-shell.sf-shell-v3 .sf-nav-item.is-active {
+  color: #fff3d6 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .15), rgba(255, 255, 255, .035)),
+    rgba(182, 139, 68, .16) !important;
+  border-color: rgba(230, 202, 150, .25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 5px 18px rgba(0, 0, 0, .18);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item {
+  min-width: 0;
+  min-height: 50px;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item svg,
+html.dark .sf-app-shell.sf-shell-v3 .sf-dock-item svg {
+  filter: drop-shadow(0 1px 4px rgba(216, 189, 131, .12));
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item.is-active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 0 22px rgba(205, 166, 96, .09);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-dock-item:focus-visible,
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item:focus-visible,
+html.dark .sf-app-shell.sf-shell-v3 .sf-nav-item:focus-visible,
+html.dark .sf-app-shell.sf-shell-v3 button:focus-visible,
+html.dark body [role="dialog"] button:focus-visible {
+  outline: 2px solid rgba(224, 195, 139, .88);
+  outline-offset: 3px;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-ai-inbox-trigger,
+html.dark .sf-app-shell.sf-shell-v3 .sf-sections-trigger,
+html.dark .sf-app-shell.sf-shell-v3 .sf-theme-button {
+  border-radius: 15px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-ai-inbox-trigger:hover,
+html.dark .sf-app-shell.sf-shell-v3 .sf-sections-trigger:hover,
+html.dark .sf-app-shell.sf-shell-v3 .sf-theme-button:hover {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .035)),
+    rgba(190, 148, 77, .16) !important;
+  border-color: rgba(232, 203, 150, .32) !important;
+}
+
+/* Glass specular rim and calm light response without a permanent shader/GPU loop. */
+html.dark .sf-app-shell.sf-shell-v3 .sf-topbar,
+html.dark .sf-app-shell.sf-shell-v3 .sf-desktop-dock,
+html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock,
+html.dark body .sf-ai-inbox-sheet,
+html.dark body .sf-mobile-sheet,
+html.dark body .sf-class-followup-sheet {
+  background-clip: padding-box;
+}
+
+html.dark body .sf-ai-inbox-sheet,
+html.dark body .sf-mobile-sheet,
+html.dark body .sf-class-followup-sheet {
+  background-color: rgba(13, 15, 18, .91) !important;
+  border-color: rgba(226, 201, 155, .2) !important;
+}
+
+html.dark body [aria-label="حالة عمل الذكاء الاصطناعي"] > section {
+  color: #eee9df;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, .105), transparent 46%),
+    linear-gradient(145deg, rgba(25, 27, 30, .94), rgba(10, 12, 14, .94)) !important;
+  border-color: rgba(223, 195, 143, .23) !important;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .56), inset 0 1px 0 rgba(255, 255, 255, .13);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(input, textarea, select),
+html.dark body .sf-class-followup-sheet select {
+  color: #f0ece4;
+  background: rgba(8, 10, 12, .78) !important;
+  border-color: rgba(215, 190, 143, .18) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .035);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(input, textarea, select):focus,
+html.dark body .sf-class-followup-sheet select:focus {
+  border-color: rgba(224, 194, 136, .58) !important;
+  box-shadow: 0 0 0 3px rgba(190, 148, 77, .12), inset 0 1px 0 rgba(255, 255, 255, .05);
+  outline: none;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(input, textarea, select)::placeholder {
+  color: rgba(226, 222, 213, .42);
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(.text-muted-foreground, .text-secondary-foreground) {
+  color: rgba(225, 220, 209, .68) !important;
+}
+
+html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(.border-border, .border-border\/70, .border-border\/60) {
+  border-color: rgba(218, 191, 143, .14) !important;
+}
+
+/* Avoid inaccessible, over-transparent surfaces on browsers with limited material support. */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  html.dark .sf-app-shell.sf-shell-v3 .sf-topbar,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-desktop-dock,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-ai-inbox-trigger,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-sections-trigger,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-theme-button {
+    background: rgba(20, 21, 23, .97) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  html.dark .sf-app-shell.sf-shell-v3 .sf-topbar {
+    border-radius: 20px;
+  }
+
+  html.dark .sf-app-shell.sf-shell-v3 .sf-desktop-dock {
+    display: none;
+  }
+
+  html.dark .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock {
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.dark .sf-app-shell.sf-shell-v3::before {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  html.dark .sf-app-shell.sf-shell-v3 .sf-dock-item,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-nav-item {
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html.dark .sf-app-shell.sf-shell-v3 .sf-topbar,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-desktop-dock,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-ai-inbox-trigger,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-sections-trigger,
+  html.dark .sf-app-shell.sf-shell-v3 .sf-theme-button,
+  html.dark body .sf-ai-inbox-sheet,
+  html.dark body .sf-mobile-sheet,
+  html.dark body .sf-class-followup-sheet {
+    background-color: rgba(12, 14, 16, .96) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock {
+    width: calc(100vw - 18px);
+    min-height: 62px;
+    border-radius: 21px;
+    padding: 6px;
+  }
+
+  html.dark .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item {
+    min-height: 48px;
+    font-size: 9px;
+  }
+}
+
+
+/* Compact, task-aware Liquid Glass capsule: operational details stay opt-in. */
+html.dark body .sf-ai-activity-glass {
+  color: #f2eee5;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .145), rgba(255, 255, 255, .035) 34%, transparent 70%),
+    linear-gradient(125deg, rgba(215, 185, 128, .12), transparent 42%, rgba(255, 255, 255, .035)),
+    rgba(16, 18, 21, .76) !important;
+  border-color: rgba(231, 207, 165, .24) !important;
+  box-shadow: 0 18px 54px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 -1px 0 rgba(216, 189, 131, .08);
+  -webkit-backdrop-filter: blur(25px) saturate(185%) contrast(108%);
+  backdrop-filter: blur(25px) saturate(185%) contrast(108%);
+}
+html.dark body .sf-ai-activity-glass [aria-label="طي تفاصيل نشاط الذكاء الاصطناعي"],
+html.dark body .sf-ai-activity-glass [aria-label="عرض تفاصيل نشاط الذكاء الاصطناعي"] {
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .045);
+}
