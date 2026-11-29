@@ -86,6 +86,11 @@ describe("Gemini-first provider routing", () => {
     expect(nvidia.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
     expect(new Headers(nvidia.init.headers).get("authorization")).toBe("Bearer nvidia-test-key");
     expect(nvidia.body.model).toBe("nvidia/test");
+    expect(nvidia.body.chat_template_kwargs).toEqual({
+      enable_thinking: false,
+      force_nonempty_content: true,
+    });
+    expect(nvidia.body.reasoning_effort).toBeUndefined();
     expect(result.choices[0].message.content).toBe("NVIDIA recovered response");
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
