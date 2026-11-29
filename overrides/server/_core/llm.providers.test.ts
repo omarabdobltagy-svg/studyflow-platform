@@ -49,7 +49,8 @@ describe("NVIDIA-first provider routing", () => {
     expect(new Headers(first.init.headers).get("authorization")).toBe("Bearer nvidia-test-key");
     expect(first.body.model).toBe("nvidia/test");
     expect(first.body.response_format).toBeUndefined();
-    expect(first.body.chat_template_kwargs).toEqual({ enable_thinking: false, force_nonempty_content: true });
+    expect(first.body.reasoning_effort).toBe("medium");
+    expect(first.body.chat_template_kwargs).toEqual({ enable_thinking: true, medium_effort: true, force_nonempty_content: true });
     expect(fetchMock).toHaveBeenCalledOnce();
     expect(result.choices[0].message.content).toBe("NVIDIA primary response");
   });
