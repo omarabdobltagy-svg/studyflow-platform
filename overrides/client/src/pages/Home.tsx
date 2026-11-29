@@ -124,10 +124,11 @@ export default function Home() {
     } else if (rawSelection && typeof rawSelection === "object") {
       selection = rawSelection as Record<string, any>;
     }
-    const guideCompleted = Boolean(selection.welcomeGuideCompletedAt)
-      || Number(selection.setupCoachmarkVersion ?? 0) >= 1;
+    // setupCoachmarkVersion is written by onboarding and does not mean the
+    // student has actually viewed/completed the welcome guide.
+    const guideCompleted = Boolean(selection.welcomeGuideCompletedAt);
     if (profile.isSuccess && profile.data && !guideCompleted) setShowWelcomeGuide(true);
-  }, [profile.isSuccess, (profile.data?.selection as Record<string, any> | undefined)?.welcomeGuideCompletedAt]);
+  }, [profile.isSuccess, profile.data?.selection]);
 
   // Refresh the profile after the daily-plan query finishes its automatic public teacher scan.
   useEffect(() => {
