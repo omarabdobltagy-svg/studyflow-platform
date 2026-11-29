@@ -60,6 +60,18 @@ describe("Arabic course taxonomy", () => {
     });
   });
 
+  it("links continuation and application checkpoints to their exact root lesson", () => {
+    const choices = getSIECheckpointChoices("ARB_G2_BAC");
+    expect(choices.find(choice => choice.nodeId === "ARB_U1_N2")?.parentNodeId).toBe("ARB_U1_N1");
+    expect(choices.find(choice => choice.nodeId === "ARB_U1_N3")?.parentNodeId).toBe("ARB_U1_N1");
+    expect(choices.find(choice => choice.nodeId === "ARB_U2_N2")?.parentNodeId).toBe("ARB_U2_N1");
+    expect(choices.find(choice => choice.nodeId === "ARB_U2_N3")?.parentNodeId).toBe("ARB_U2_N1");
+    // Independent lesson nodes stay independent.
+    expect(choices.find(choice => choice.nodeId === "ARB_U3_N1_NAAT")?.parentNodeId).toBeUndefined();
+    expect(choices.find(choice => choice.nodeId === "ARB_U3_N1_BADAL")?.parentNodeId).toBeUndefined();
+    expect(choices.find(choice => choice.nodeId === "ARB_SPELL_U2_MIDDLE_HAMZA")?.parentNodeId).toBeUndefined();
+  });
+
   it("keeps all Arabic textbook grammar checkpoints, including the named application lessons", () => {
     const choices = getSIECheckpointChoices("ARB_G2_BAC");
     const nahw = getSIECheckpointBranches("ARB_G2_BAC").find(branch => branch.branchId === "ARB_NAHW");
