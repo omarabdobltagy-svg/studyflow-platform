@@ -2138,7 +2138,7 @@ export async function failPlannerReconciliationJob(input: {
   const db = await requireDb();
   const errorText = input.error;
   const dailyProviderQuotaExhausted =
-    /free-models-per-day|exceeded your current quota|resource[_ -]?exhausted|daily quota/i.test(errorText);
+    /free-models-per-day|exceeded your current quota|resource[_ -]?exhausted|daily quota|حد الطلبات|نفاد الحصة|حصة الاستخدام/i.test(errorText);
   const providerRateLimited =
     dailyProviderQuotaExhausted || /\b429\b|rate.?limit|too many requests/i.test(errorText);
   const resetMatch = errorText.match(/X-RateLimit-Reset["':\s]+(\d{13})/i);

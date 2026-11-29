@@ -1989,3 +1989,123 @@ html.dark body .sf-app-shell.sf-shell-v3 {
   background-color: transparent !important;
   background-image: none !important;
 }
+
+/* Camera archive corrections: one owner after the historical layout layers. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene {
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-areas: "main" !important;
+  gap: 13px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-main { grid-area: main !important; min-width: 0; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-timeline { grid-area: timeline !important; min-width: 0; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline {
+  grid-template-columns: minmax(0,1.22fr) minmax(230px,.78fr) !important;
+  grid-template-areas: "main timeline" !important;
+}
+
+/* Daily lesson cards use the horizontal space instead of leaving wide empty strips. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-path {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  padding: 0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step { width: 100% !important; min-width: 0 !important; height: 100%; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100%;
+  text-align: start;
+}
+
+/* Subject hero: balanced copy and a two-column metrics block. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+  align-items: stretch !important;
+  gap: clamp(18px,2.5vw,30px) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-copy,
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-metrics {
+  min-width: 0 !important;
+  width: 100% !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-copy {
+  justify-content: center !important;
+  max-width: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  align-content: center !important;
+  gap: 10px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-metric:nth-child(3),
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-progress {
+  grid-column: 1 / -1 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero-metric { min-width: 0 !important; }
+
+/* Generation stages are two readable columns, not five narrow tiles in one row. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-plan-loading-stages {
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  align-items: stretch !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-plan-loading-stages > li { min-width: 0 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-board-metrics {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+}
+@media (max-width: 1050px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-board-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width: 980px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-study-hero {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+@media (max-width: 760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-path {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-areas: "main" "timeline" !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom: calc(188px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-root {
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(92px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+@media (min-width: 761px) and (max-width: 1360px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-root {
+    left: 16px !important;
+    right: auto !important;
+    bottom: calc(90px + env(safe-area-inset-bottom,0px)) !important;
+  }
+}
+@media (max-width: 560px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-plan-loading-stages {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+@media (max-width: 430px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step { animation: none !important; }
+}

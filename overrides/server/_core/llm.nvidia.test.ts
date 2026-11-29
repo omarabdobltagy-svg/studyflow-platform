@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -15,6 +16,7 @@ describe("NVIDIA Nemotron provider", () => {
     vi.stubEnv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b");
 
     const expectedContent = JSON.stringify({ ok: true });
+    const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       id: "test-response",
       created: 1,
@@ -49,6 +51,7 @@ describe("NVIDIA Nemotron provider", () => {
     });
     expect(body.stream).toBe(false);
     expect(body.response_format).toBeUndefined();
+    expect(timeoutSpy).toHaveBeenCalledWith(75_000);
   });
 
   it("polls the NVIDIA status endpoint after an asynchronous 202 response", async () => {

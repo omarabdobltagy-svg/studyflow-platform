@@ -1050,12 +1050,16 @@ export default function Planner() {
                 <p>{profile.data?.subjectIds?.length
                   ? "سيبني StudyFlow المسارات من موادك ومواضع تقدمك الفعلية ومواعيد المدرسين، ثم يعرض كل خطوة داخل خريطة واحدة."
                   : "حدّد موادك ومدرسيك ومواضعك الدراسية من الملخص، وبعدها ستظهر خريطة المنهج هنا."}</p>
-                {generationError && <p className="sf-map-empty-error" role="alert">{generationError}</p>}
+                {(generationError || generationProgress.data?.status === "failed") && (
+                  <p className="sf-map-empty-error" role="alert">
+                    {generationError || generationProgress.data?.detail || "تعذّر إكمال إنشاء الخطة. الخطة المحفوظة لم تتغير."}
+                  </p>
+                )}
                 {profile.data?.subjectIds?.length ? (
                   <Button type="button" className="sf-map-empty-action" onClick={runGeneration}
                     disabled={!isPreflightReady || isPlanGenerationRunning || ensureDaily.isPending}>
                     {ensureDaily.isPending ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-                    إنشاء خريطة المذاكرة
+                    {generationProgress.data?.status === "failed" ? "إعادة المحاولة" : "إنشاء خريطة المذاكرة"}
                   </Button>
                 ) : (
                   <Button type="button" className="sf-map-empty-action" onClick={() => setPlannerTab("schedule")}>

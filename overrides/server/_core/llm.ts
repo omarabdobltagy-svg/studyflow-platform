@@ -295,11 +295,11 @@ const computeBackoffDelay = (attempt: number, retryAfterMs?: number): number => 
 // 429 is an immediate signal to try the next configured provider, never a retry loop.
 const isRetryableStatus = (status: number) => status === 408 || status === 425 || status >= 500;
 
-const fetchWithBackoff = async (url: string, init: FetchInit): Promise<Response> => {
+const fetchWithBackoff = async (url: string, init: FetchInit, timeoutMs = PROVIDER_REQUEST_TIMEOUT_MS): Promise<Response> => {
   let lastError: unknown;
   for (let attempt = 0; attempt <= RETRY_MAX_RETRIES; attempt++) {
     try {
-      const signal = init.signal ?? AbortSignal.timeout(PROVIDER_REQUEST_TIMEOUT_MS);
+      const signal = init.signal ?? AbortSignal.timeout(timeoutMs);
       const response = await fetch(url, { ...init, signal });
       if (response.status === 429) return response;
       if (response.ok || !isRetryableStatus(response.status) || attempt === RETRY_MAX_RETRIES) return response;
@@ -309,7 +309,7 @@ const fetchWithBackoff = async (url: string, init: FetchInit): Promise<Response>
       await sleep(computeBackoffDelay(attempt, retryAfterMs));
     } catch (error) {
       if (error instanceof Error && error.name === "TimeoutError") {
-        throw new Error(`LLM provider request timed out after ${PROVIDER_REQUEST_TIMEOUT_MS}ms`);
+        throw new Error(`LLM provider request timed out after ${timeoutMs}ms`);
       }
       lastError = error;
       if (attempt === RETRY_MAX_RETRIES) throw error;
@@ -327,6 +327,7 @@ type ProviderRequestConfig = {
   apiKeyVariable: string;
   defaultModel: string;
   errorPrefix: string;
+  timeoutMs?: number;
   omitResponseFormat?: boolean;
   pollPending?: boolean;
   additionalBody?: Record<string, unknown>;
@@ -364,7 +365,7 @@ async function pollNvidiaPendingResponse(
         accept: "application/json",
         authorization: "Bearer " + provider.apiKey,
       },
-    });
+    }, provider.timeoutMs);
 
     if (pollResponse.status === 202) {
       try {
@@ -436,7 +437,8 @@ async function invokeWithProvider(
         authorization: "Bearer " + provider.apiKey,
       },
       body: JSON.stringify(payload),
-    }
+    },
+    provider.timeoutMs,
   );
 
   if (response.status === 202 && provider.pollPending) {
@@ -505,6 +507,7 @@ async function streamWithProvider(
       },
       body: JSON.stringify(payload),
     },
+    provider.timeoutMs,
   );
 
   if (response.status === 202 && provider.pollPending) {
@@ -619,6 +622,8 @@ const nvidiaProvider: ProviderRequestConfig = {
   apiKeyVariable: "NVIDIA_API_KEY",
   defaultModel: ENV.nvidiaModel,
   errorPrefix: "NVIDIA LLM invoke failed",
+  // Nemotron inference often needs more than the generic provider deadline.
+  timeoutMs: 75_000,
   pollPending: true,
   omitResponseFormat: true,
   additionalBody: {
@@ -676,7 +681,9 @@ export async function invokeFallbackLLM(params: InvokeParams): Promise<InvokeRes
       openRouter: openRouterError instanceof Error ? openRouterError.message.slice(0, 180) : "unavailable",
       nvidia: nvidiaError instanceof Error ? nvidiaError.message.slice(0, 180) : "unavailable",
     });
-    throw nvidiaError;
+    const openRouterMessage = openRouterError instanceof Error ? openRouterError.message.slice(0, 900) : "unavailable";
+    const nvidiaMessage = nvidiaError instanceof Error ? nvidiaError.message.slice(0, 900) : String(nvidiaError).slice(0, 900);
+    throw new Error("Fallback provider chain failed. OpenRouter: " + openRouterMessage + "; NVIDIA: " + nvidiaMessage);
   }
 }
 
@@ -693,9 +700,15 @@ async function streamFallbackLLM(params: InvokeParams, onToken: (token: string) 
   } catch (error) {
     if (emitted || !ENV.nvidiaApiKey) throw error;
     console.warn("[StudyFlow AI] OpenRouter streaming failed before output; trying NVIDIA.");
-    const result = await streamWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider, onToken);
-    if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA streaming fallback returned empty or truncated content");
-    return result;
+    try {
+      const result = await streamWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider, onToken);
+      if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA streaming fallback returned empty or truncated content");
+      return result;
+    } catch (nvidiaError) {
+      const openRouterMessage = error instanceof Error ? error.message.slice(0, 900) : String(error).slice(0, 900);
+      const nvidiaMessage = nvidiaError instanceof Error ? nvidiaError.message.slice(0, 900) : String(nvidiaError).slice(0, 900);
+      throw new Error("Streaming fallback provider chain failed. OpenRouter: " + openRouterMessage + "; NVIDIA: " + nvidiaMessage);
+    }
   }
 }
 
@@ -714,7 +727,13 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
     console.warn("[StudyFlow AI] Gemini request was unavailable or unusable; switching to secondary providers.", {
       reason: error instanceof Error ? error.message.slice(0, 180) : "provider_unavailable",
     });
-    return invokeFallbackLLM(params);
+    try {
+      return await invokeFallbackLLM(params);
+    } catch (fallbackError) {
+      const geminiMessage = error instanceof Error ? error.message.slice(0, 900) : String(error).slice(0, 900);
+      const fallbackMessage = fallbackError instanceof Error ? fallbackError.message.slice(0, 1_800) : String(fallbackError).slice(0, 1_800);
+      throw new Error("Gemini and fallback providers failed. Gemini: " + geminiMessage + "; fallback chain: " + fallbackMessage);
+    }
   }
 }
 
@@ -739,7 +758,13 @@ export async function invokeLLMStream(
   } catch (error) {
     if (emitted || !shouldFailOverFromGemini(error)) throw error;
     console.warn("[StudyFlow AI] Gemini streaming was unavailable before output; switching to secondary providers.");
-    return streamFallbackLLM(params, onToken);
+    try {
+      return await streamFallbackLLM(params, onToken);
+    } catch (fallbackError) {
+      const geminiMessage = error instanceof Error ? error.message.slice(0, 900) : String(error).slice(0, 900);
+      const fallbackMessage = fallbackError instanceof Error ? fallbackError.message.slice(0, 1_800) : String(fallbackError).slice(0, 1_800);
+      throw new Error("Gemini and streaming fallback providers failed. Gemini: " + geminiMessage + "; fallback chain: " + fallbackMessage);
+    }
   }
 }
 

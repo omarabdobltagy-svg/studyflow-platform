@@ -147,6 +147,19 @@ export default function Home() {
     },
     onError: error => toast.error("تعذّر تجهيز خريطة المذاكرة تلقائيًا: " + error.message, { duration: 7_000 }),
   });
+  const planGenerationProgress = trpc.plans.generationProgress.useQuery(undefined, {
+    enabled: Boolean(user) && !authLoading && (Boolean(dailyPlan.data?.needsRefresh) || ensurePlan.isPending),
+    refetchInterval: query => {
+      const status = query.state.data?.status;
+      if (status === "failed") return false;
+      if (ensurePlan.isPending || status === "running") return 2_500;
+      return dailyPlan.data?.needsRefresh ? 5_000 : false;
+    },
+    refetchOnWindowFocus: false,
+  });
+  const planGenerationFailed = !ensurePlan.isPending && (ensurePlan.isError || planGenerationProgress.data?.status === "failed");
+  const planGenerationActive = ensurePlan.isPending || planGenerationProgress.data?.status === "running"
+    || (Boolean(dailyPlan.data?.needsRefresh) && !planGenerationFailed);
 
   useEffect(() => {
     if (autoPlanStarted.current || ensurePlan.isPending || profile.isLoading || profile.isError
@@ -796,11 +809,33 @@ export default function Home() {
           ) : (
             <div className="sf-home-study-map-empty" role="status" aria-live="polite">
               {profile.data?.subjectIds?.length ? (
-                <>
-                  <Loader2 className="size-8 animate-spin" />
-                  <strong>{ensurePlan.isPending ? "بنرتّب أولويات اليوم" : "خريطة اليوم قيد التجهيز"}</strong>
-                  <p>هنعرض لك أول مهمة واضحة، ثم باقي الخطوات المرتبطة بموضعك في المنهج.</p>
-                </>
+                planGenerationFailed ? (
+                  <>
+                    <RefreshCw className="size-8" />
+                    <strong>تعذّر إنشاء خريطة اليوم</strong>
+                    <p>{planGenerationProgress.data?.detail || "لم تكتمل استجابة مزوّد الذكاء الاصطناعي؛ لم تتغير خطتك المحفوظة."}</p>
+                    <Button type="button" variant="outline"
+                      onClick={() => { ensurePlan.reset(); ensurePlan.mutate({ forceRebuild: true }); }}>
+                      إعادة المحاولة <ArrowLeft className="size-4" />
+                    </Button>
+                  </>
+                ) : planGenerationActive ? (
+                  <>
+                    <Loader2 className="size-8 animate-spin" />
+                    <strong>{ensurePlan.isPending ? "بنرتّب أولويات اليوم" : "إعادة مواءمة خريطة اليوم"}</strong>
+                    <p>{planGenerationProgress.data?.detail || "نراجع تقدمك والمهام ومواعيد المدرسين قبل اعتماد ترتيب جديد."}</p>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="size-8" />
+                    <strong>خريطة اليوم جاهزة للإنشاء</strong>
+                    <p>أنشئ أولويات اليوم من تقدمك المسجل والمهام الحالية ومواعيد المدرسين.</p>
+                    <Button type="button" variant="outline"
+                      onClick={() => { ensurePlan.reset(); ensurePlan.mutate({ forceRebuild: false }); }}>
+                      إنشاء خريطة اليوم <ArrowLeft className="size-4" />
+                    </Button>
+                  </>
+                )
               ) : (
                 <>
                   <Sparkles className="size-8" />

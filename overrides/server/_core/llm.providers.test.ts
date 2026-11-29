@@ -83,6 +83,20 @@ describe("Gemini-first provider routing", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it("preserves Gemini and OpenRouter quota errors when the NVIDIA fallback times out", async () => {
+    const rateLimited = (message: string) => new Response(JSON.stringify({ error: { message } }), {
+      status: 429, headers: { "content-type": "application/json" },
+    });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(rateLimited("Gemini exceeded your current quota"))
+      .mockResolvedValueOnce(rateLimited("OpenRouter free-models-per-day quota exhausted"))
+      .mockRejectedValueOnce(new DOMException("NVIDIA request timed out", "TimeoutError"));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(invokeLLM({ messages: [{ role: "user", content: "build a study plan" }] }))
+      .rejects.toThrow(/Gemini invoke failed: 429.*OpenRouter invoke failed: 429.*NVIDIA.*timed out after 75000ms/i);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
   it("fails over when Gemini returns an empty or truncated response", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(response("", "length")).mockResolvedValueOnce(response("Recovered response"));
     vi.stubGlobal("fetch", fetchMock);

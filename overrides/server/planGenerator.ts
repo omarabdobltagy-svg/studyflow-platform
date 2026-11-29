@@ -96,7 +96,7 @@ export function markPlanGenerationFailed(userId: number, cause?: unknown): void 
   const lastCompletedIndex = current ? PLAN_GENERATION_STAGES.indexOf(current.currentStage) - (current.status === "running" ? 1 : 0) : -1;
   const rawMessage = cause instanceof Error ? cause.message : String(cause ?? "");
   const normalizedMessage = rawMessage.toLowerCase();
-  const failureMessage = /resource_exhausted|quota|rate.?limit|too many requests|http 429|(?:failed:\s*)429\b/.test(normalizedMessage)
+  const failureMessage = /resource_exhausted|quota|rate.?limit|too many requests|http 429|(?:failed:\s*)429\b|حد الطلبات|نفاد الحصة|حصة الاستخدام/.test(normalizedMessage)
     ? "وصل مزود الذكاء الاصطناعي إلى حد الاستخدام المتاح حاليًا. لم يتم اعتماد أو حفظ خطة ناقصة؛ حاول مجددًا بعد استعادة الحصة أو تفعيل مزود متاح."
     : /empty or truncated|without any text content|completed without any text/i.test(normalizedMessage)
       ? "أعاد مزود الذكاء الاصطناعي استجابة فارغة أو غير مكتملة. لم يتم اعتماد أو حفظ خطة ناقصة."
@@ -635,7 +635,11 @@ function plannerProviderError(error: unknown): Error {
     return new Error("مفتاح OpenRouter الاحتياطي غير مهيأ أو غير صالح. راجع OPENROUTER_API_KEY أو مفتاح AI_API_KEY الحالي في إعدادات الخدمة.");
   }
 
-  const status = Number(message.match(/(?:Gemini|OpenRouter|NVIDIA )?LLM invoke failed:\s*(\d{3})/i)?.[1] ?? 0);
+  const statusMatches = [...message.matchAll(/\b(Gemini|OpenRouter|NVIDIA(?:\s+LLM)?|LLM provider)\s+invoke failed:\s*(\d{3})\b/gi)];
+  const statusMatch = statusMatches[0];
+  const status = Number(statusMatch?.[2] ?? 0);
+  const statusProvider = statusMatch?.[1]?.toLowerCase().startsWith("nvidia") ? "NVIDIA" : statusMatch?.[1] ?? providerLabel;
+  const quotaProviders = [...new Set(statusMatches.filter(match => Number(match[2]) === 429).map(match => match[1]))];
   if (status === 401 || status === 403) {
     return new Error("رفض " + providerLabel + " بيانات الاعتماد أو الصلاحيات. راجع المفتاح ونطاق صلاحياته.");
   }
@@ -643,7 +647,8 @@ function plannerProviderError(error: unknown): Error {
     return new Error("رصيد أو إعداد الفوترة لدى " + providerLabel + " لا يسمح بتنفيذ الطلب. راجع حساب المزوّد.");
   }
   if (status === 429) {
-    return new Error("وصل " + providerLabel + " إلى حد الطلبات مؤقتًا. حاول مرة أخرى بعد قليل.");
+    const affectedProviders = quotaProviders.length > 1 ? quotaProviders.join(" و ") : statusProvider;
+    return new Error("تجاوز " + affectedProviders + " حد الطلبات أو حصة الاستخدام المتاحة حاليًا. لم يتم اعتماد خطة ناقصة؛ أعد المحاولة بعد استعادة الحصة.");
   }
   if (status >= 500) {
     return new Error("خدمة " + providerLabel + " تواجه عطلًا مؤقتًا. حاول مرة أخرى بعد قليل.");

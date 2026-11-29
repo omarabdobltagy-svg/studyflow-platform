@@ -27,6 +27,7 @@ export default function ExamMissionScene({
     timeZone: "Africa/Cairo",
   }).format(new Date(exam.date + "T12:00:00.000Z"));
 
+  const hasTimeline = upcomingExams.length > 1;
   const countdownLabel = daysUntil === 0
     ? "الامتحان اليوم"
     : daysUntil === 1
@@ -35,7 +36,7 @@ export default function ExamMissionScene({
 
   return (
     <section
-      className={"sf-exam-mission-scene" + (daysUntil === 0 ? " is-today" : daysUntil === 1 ? " is-tomorrow" : "")}
+      className={"sf-exam-mission-scene" + (hasTimeline ? " has-timeline" : "") + (daysUntil === 0 ? " is-today" : daysUntil === 1 ? " is-tomorrow" : "")}
       data-testid="planner-exam-spotlight"
       data-exam-date={exam.date}
       aria-labelledby="sf-exam-mission-title"
@@ -72,7 +73,7 @@ export default function ExamMissionScene({
         </div>
       </div>
 
-      {upcomingExams.length > 1 && (
+      {hasTimeline && (
         <div className="sf-exam-mission-timeline" aria-label="الاختبارات التالية">
           <span className="sf-exam-mission-timeline-title">بعده</span>
           {upcomingExams.slice(1, 4).map(item => (

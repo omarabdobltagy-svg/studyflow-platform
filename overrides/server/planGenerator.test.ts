@@ -674,6 +674,14 @@ describe("planner generation failure state", () => {
     });
   });
 
+  it("recognizes a sanitized Arabic provider quota as a terminal quota failure", () => {
+    const userId = 98_765_432;
+    markPlanGenerationFailed(userId, new Error("تجاوز Gemini و OpenRouter حد الطلبات أو حصة الاستخدام المتاحة حاليًا."));
+    const progress = getPlanGenerationProgress(userId);
+    expect(progress?.status).toBe("failed");
+    expect(progress?.detail).toContain("حد الاستخدام");
+  });
+
   it("does not expose raw provider responses when the NVIDIA fallback returns empty content", () => {
     const userId = 984_352;
     markPlanGenerationFailed(userId, new Error("NVIDIA LLM invoke failed: empty or truncated assistant content"));
