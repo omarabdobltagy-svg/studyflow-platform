@@ -1938,3 +1938,13 @@ html body .sf-shell-v3 .sf-execution-step::after {
   display: none !important;
   content: none !important;
 }
+
+
+/* Override the higher-specificity dark-surface rule from liquid-glass.css.
+   The smoke and gold geometry live on ::before/::after; the shell itself
+   must stay transparent so those layers are visible at every viewport. */
+html.dark body .sf-app-shell.sf-shell-v3 {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
