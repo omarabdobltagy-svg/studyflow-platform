@@ -25,6 +25,13 @@ const response = (content: string, finishReason = "stop") => new Response(JSON.s
   usage: { prompt_tokens: 10, completion_tokens: 20, total_tokens: 30 },
 }), { status: 200, headers: { "content-type": "application/json" } });
 
+const rateLimited = (message: string) => new Response(JSON.stringify({ error: { message } }), {
+  status: 429, headers: { "content-type": "application/json" },
+});
+const unauthorized = (message: string) => new Response(JSON.stringify({ error: { message } }), {
+  status: 401, headers: { "content-type": "application/json" },
+});
+
 const requestDetails = (call: unknown[]) => {
   const [url, init] = call as [string, RequestInit];
   return { url, init, body: JSON.parse(String(init.body ?? "{}")) as Record<string, unknown> };
@@ -32,113 +39,85 @@ const requestDetails = (call: unknown[]) => {
 
 beforeEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-describe("Gemini-first provider routing", () => {
-  it("uses Gemini Flash first and keeps a valid response without calling OpenRouter", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(response("Gemini primary response"));
+describe("NVIDIA-first provider routing", () => {
+  it("uses NVIDIA Nemotron as the primary model without touching secondary providers", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response("NVIDIA primary response"));
     vi.stubGlobal("fetch", fetchMock);
     const result = await invokeLLM({ messages: [{ role: "user", content: "hello" }] });
     const first = requestDetails(fetchMock.mock.calls[0]);
-    expect(first.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
-    expect(new Headers(first.init.headers).get("authorization")).toBe("Bearer gemini-test-key");
-    expect(first.body.model).toBe("gemini-3.8-flash");
+    expect(first.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
+    expect(new Headers(first.init.headers).get("authorization")).toBe("Bearer nvidia-test-key");
+    expect(first.body.model).toBe("nvidia/test");
     expect(first.body.response_format).toBeUndefined();
+    expect(first.body.chat_template_kwargs).toEqual({ enable_thinking: false, force_nonempty_content: true });
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(result.choices[0].message.content).toBe("Gemini primary response");
+    expect(result.choices[0].message.content).toBe("NVIDIA primary response");
   });
 
-  it("fails over to the OpenRouter free-model router when Gemini credentials are rejected", async () => {
+  it("uses Gemini only as the first secondary route when NVIDIA is unavailable", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401, headers: { "content-type": "application/json" } }))
-      .mockResolvedValueOnce(response("OpenRouter fallback response"));
+      .mockResolvedValueOnce(unauthorized("NVIDIA key rejected"))
+      .mockResolvedValueOnce(response("Gemini secondary response"));
     vi.stubGlobal("fetch", fetchMock);
     const result = await invokeLLM({ messages: [{ role: "user", content: "hello" }] });
     const primary = requestDetails(fetchMock.mock.calls[0]);
-    const fallback = requestDetails(fetchMock.mock.calls[1]);
-    expect(primary.url).toContain("generativelanguage.googleapis.com");
-    expect(fallback.url).toBe("https://openrouter.ai/api/v1/chat/completions");
-    expect(new Headers(fallback.init.headers).get("authorization")).toBe("Bearer openrouter-test-key");
-    expect(fallback.body.model).toBe("openrouter/free");
-    expect(result.choices[0].message.content).toBe("OpenRouter fallback response");
+    const secondary = requestDetails(fetchMock.mock.calls[1]);
+    expect(primary.url).toContain("integrate.api.nvidia.com");
+    expect(secondary.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+    expect(new Headers(secondary.init.headers).get("authorization")).toBe("Bearer gemini-test-key");
+    expect(secondary.body.model).toBe("gemini-3.8-flash");
+    expect(result.choices[0].message.content).toBe("Gemini secondary response");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("routes provider 429 responses to the next provider without retrying exhausted quotas", async () => {
-    const rateLimited = (message: string) => new Response(JSON.stringify({ error: { message } }), {
-      status: 429, headers: { "content-type": "application/json" },
-    });
+  it("routes quota failures through NVIDIA, Gemini, then OpenRouter without retrying 429 responses", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(rateLimited("Gemini request limit reached"))
-      .mockResolvedValueOnce(rateLimited("OpenRouter free model daily limit reached"))
-      .mockResolvedValueOnce(response("NVIDIA quota failover response"));
+      .mockResolvedValueOnce(rateLimited("NVIDIA request limit reached"))
+      .mockResolvedValueOnce(rateLimited("Gemini request quota exhausted"))
+      .mockResolvedValueOnce(response("OpenRouter secondary recovery"));
     vi.stubGlobal("fetch", fetchMock);
     const result = await invokeLLM({ messages: [{ role: "user", content: "build a study plan" }] });
     const requests = fetchMock.mock.calls.map(requestDetails);
     expect(requests.map(request => request.url)).toEqual([
+      "https://integrate.api.nvidia.com/v1/chat/completions",
       "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
       "https://openrouter.ai/api/v1/chat/completions",
-      "https://integrate.api.nvidia.com/v1/chat/completions",
     ]);
-    expect(requests[2].body.response_format).toBeUndefined();
-    expect(result.choices[0].message.content).toBe("NVIDIA quota failover response");
+    expect(requests[2].body.model).toBe("openrouter/free");
+    expect(result.choices[0].message.content).toBe("OpenRouter secondary recovery");
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it("preserves Gemini and OpenRouter quota errors when the NVIDIA fallback times out", async () => {
-    const rateLimited = (message: string) => new Response(JSON.stringify({ error: { message } }), {
-      status: 429, headers: { "content-type": "application/json" },
-    });
+  it("preserves primary and secondary provider failures when all configured routes fail", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(rateLimited("Gemini exceeded your current quota"))
-      .mockResolvedValueOnce(rateLimited("OpenRouter free-models-per-day quota exhausted"))
-      .mockRejectedValueOnce(new DOMException("NVIDIA request timed out", "TimeoutError"));
+      .mockResolvedValueOnce(rateLimited("NVIDIA primary quota"))
+      .mockResolvedValueOnce(rateLimited("Gemini secondary quota"))
+      .mockResolvedValueOnce(rateLimited("OpenRouter secondary quota"));
     vi.stubGlobal("fetch", fetchMock);
     await expect(invokeLLM({ messages: [{ role: "user", content: "build a study plan" }] }))
-      .rejects.toThrow(/Gemini invoke failed: 429.*OpenRouter invoke failed: 429.*NVIDIA.*timed out after 75000ms/i);
+      .rejects.toThrow(/NVIDIA primary failed.*Gemini.*429.*OpenRouter.*429/i);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it("fails over when Gemini returns an empty or truncated response", async () => {
-    const fetchMock = vi.fn().mockResolvedValueOnce(response("", "length")).mockResolvedValueOnce(response("Recovered response"));
+  it("moves to Gemini when NVIDIA returns an empty or truncated response", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(response("", "length"))
+      .mockResolvedValueOnce(response("Gemini recovered response"));
     vi.stubGlobal("fetch", fetchMock);
     const result = await invokeLLM({ messages: [{ role: "user", content: "hello" }] });
-    expect(requestDetails(fetchMock.mock.calls[0]).body.model).toBe("gemini-3.8-flash");
-    expect(requestDetails(fetchMock.mock.calls[1]).body.model).toBe("openrouter/free");
-    expect(result.choices[0].message.content).toBe("Recovered response");
+    expect(requestDetails(fetchMock.mock.calls[0]).body.model).toBe("nvidia/test");
+    expect(requestDetails(fetchMock.mock.calls[1]).body.model).toBe("gemini-3.8-flash");
+    expect(result.choices[0].message.content).toBe("Gemini recovered response");
   });
 
-  it("falls through Gemini and OpenRouter failures to the configured NVIDIA provider", async () => {
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401, headers: { "content-type": "application/json" } }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "invalid OpenRouter key" } }), { status: 401, headers: { "content-type": "application/json" } }))
-      .mockResolvedValueOnce(response("NVIDIA recovered response"));
-    vi.stubGlobal("fetch", fetchMock);
-    const result = await invokeLLM({ messages: [{ role: "user", content: "build a study plan" }] });
-    const gemini = requestDetails(fetchMock.mock.calls[0]);
-    const openrouter = requestDetails(fetchMock.mock.calls[1]);
-    const nvidia = requestDetails(fetchMock.mock.calls[2]);
-    expect(gemini.url).toContain("generativelanguage.googleapis.com");
-    expect(openrouter.url).toBe("https://openrouter.ai/api/v1/chat/completions");
-    expect(nvidia.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
-    expect(new Headers(nvidia.init.headers).get("authorization")).toBe("Bearer nvidia-test-key");
-    expect(nvidia.body.model).toBe("nvidia/test");
-    expect(nvidia.body.chat_template_kwargs).toEqual({
-      enable_thinking: false,
-      force_nonempty_content: true,
-    });
-    expect(nvidia.body.reasoning_effort).toBe("none");
-    expect(nvidia.body.response_format).toBeUndefined();
-    expect(result.choices[0].message.content).toBe("NVIDIA recovered response");
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-  });
-
-  it("does not append a second streaming provider after OpenRouter has emitted tokens", async () => {
+  it("does not append a secondary answer after NVIDIA streaming has emitted tokens", async () => {
     let streamPulls = 0;
     const streamBody = new ReadableStream<Uint8Array>({
       pull(controller) {
         if (streamPulls++ === 0) {
           const payload = {
             id: "stream",
-            model: "openrouter/free",
+            model: "nvidia/test",
             choices: [{ delta: { content: "partial" }, finish_reason: null }],
           };
           controller.enqueue(new TextEncoder().encode("data: " + JSON.stringify(payload) + "\n\n"));
@@ -147,22 +126,32 @@ describe("Gemini-first provider routing", () => {
         controller.error(new Error("upstream disconnected"));
       },
     });
-    const streamResponse = new Response(streamBody, {
-      status: 200,
-      headers: { "content-type": "text/event-stream" },
-    });
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401, headers: { "content-type": "application/json" } }))
-      .mockResolvedValueOnce(streamResponse);
+    const fetchMock = vi.fn().mockResolvedValue(new Response(streamBody, {
+      status: 200, headers: { "content-type": "text/event-stream" },
+    }));
     vi.stubGlobal("fetch", fetchMock);
     const tokens: string[] = [];
     await expect(invokeLLMStream({ messages: [{ role: "user", content: "hello" }] }, token => tokens.push(token)))
       .rejects.toThrow(/upstream disconnected/);
     expect(tokens.join("")).toBe("partial");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestDetails(fetchMock.mock.calls[0]).body.model).toBe("nvidia/test");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("allows explicit OpenRouter calls for a structured-output validation retry", async () => {
+  it("uses Gemini streaming only when NVIDIA fails before emitting output", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(rateLimited("NVIDIA primary quota reached"))
+      .mockResolvedValueOnce(response("Gemini stream recovery"));
+    vi.stubGlobal("fetch", fetchMock);
+    const tokens: string[] = [];
+    const result = await invokeLLMStream({ messages: [{ role: "user", content: "hello" }] }, token => tokens.push(token));
+    expect(requestDetails(fetchMock.mock.calls[0]).body.model).toBe("nvidia/test");
+    expect(requestDetails(fetchMock.mock.calls[1]).body.model).toBe("gemini-3.8-flash");
+    expect(tokens.join("")).toBe("Gemini stream recovery");
+    expect(result.choices[0].message.content).toBe("Gemini stream recovery");
+  });
+
+  it("retains explicit OpenRouter calls for targeted secondary retries", async () => {
     const fetchMock = vi.fn().mockResolvedValue(response("{\"valid\":true}"));
     vi.stubGlobal("fetch", fetchMock);
     await invokeOpenRouterLLM({ model: "ignored-caller-model", response_format: { type: "json_object" }, messages: [{ role: "user", content: "Return JSON" }] });

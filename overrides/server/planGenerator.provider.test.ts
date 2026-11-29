@@ -321,8 +321,8 @@ describe("planner completed-curriculum guard", () => {
 });
 
 describe("smart planner secondary provider fallback", () => {
-  it("accepts a complete response from the shared Gemini/OpenRouter client after internal quota failover", async () => {
-    // invokeLLM owns Gemini -> OpenRouter failover. Plan generation must not
+  it("accepts a complete response from the shared NVIDIA/Gemini/OpenRouter client after internal failover", async () => {
+    // invokeLLM owns NVIDIA -> Gemini -> OpenRouter routing. Plan generation must not
     // start another provider request after the shared client returns a valid plan.
     mocks.invokeLLM.mockResolvedValue(validResponse);
 
@@ -421,8 +421,8 @@ describe("smart planner secondary provider fallback", () => {
     expect(mocks.saveAiPlan).not.toHaveBeenCalled();
   });
 
-  it("accepts a valid plan returned by the shared client after a Gemini 429 failover", async () => {
-    // The provider-level tests prove that Gemini quota errors route to OpenRouter.
+  it("accepts a valid plan returned by the shared client after a primary provider failover", async () => {
+    // The provider-level tests prove that NVIDIA is primary and quota failures route to the secondary chain.
     mocks.invokeLLM.mockResolvedValue(validResponse);
 
     await expect(generatePersonalPlan(
@@ -435,7 +435,7 @@ describe("smart planner secondary provider fallback", () => {
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
-  it("accepts a valid plan when the shared Gemini/OpenRouter client uses its configured fallback key", async () => {
+  it("accepts a valid plan when the NVIDIA-first client uses a configured secondary key", async () => {
     mocks.invokeLLM.mockResolvedValue(validResponse);
 
     await expect(generatePersonalPlan(
@@ -448,7 +448,7 @@ describe("smart planner secondary provider fallback", () => {
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
-  it("does not use OpenRouter for an unrelated primary-provider server error", async () => {
+  it("does not call secondary providers for an unrelated NVIDIA primary server error", async () => {
     mocks.invokeLLM.mockRejectedValue(new Error("LLM invoke failed: 500 Internal Server Error"));
 
     await expect(generatePersonalPlan(

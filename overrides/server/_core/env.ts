@@ -7,8 +7,8 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
-  // Gemini is primary. Use the dedicated OpenRouter variable when present,
-  // with the existing AI_API_KEY as the compatibility fallback key.
+  // NVIDIA Nemotron is the primary text model. Gemini and OpenRouter are secondary routes;
+  // keep their dedicated keys for compatibility and automatic failover.
   geminiApiBaseUrl: process.env.GEMINI_API_BASE_URL ?? "https://generativelanguage.googleapis.com/v1beta/openai",
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
   geminiModel: process.env.GEMINI_MODEL ?? "gemini-3.8-flash",

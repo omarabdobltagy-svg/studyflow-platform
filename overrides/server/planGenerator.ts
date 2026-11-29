@@ -624,12 +624,16 @@ export function applyPlannerProgressGuard(
 
 function plannerProviderError(error: unknown): Error {
   const message = error instanceof Error ? error.message : String(error);
-  const isOpenRouter = /OpenRouter/i.test(message);
+  const isNvidia = /NVIDIA/i.test(message);
   const isGemini = /Gemini/i.test(message);
-  const providerLabel = isOpenRouter ? "OpenRouter" : isGemini ? "Gemini" : "المزوّد الأساسي";
+  const isOpenRouter = /OpenRouter/i.test(message);
+  const providerLabel = isNvidia ? "NVIDIA" : isGemini ? "Gemini" : isOpenRouter ? "OpenRouter" : "المزوّد الأساسي";
 
+  if (/NVIDIA_API_KEY is not configured/i.test(message)) {
+    return new Error("مفتاح NVIDIA_API_KEY غير مهيأ. NVIDIA هو المزوّد الأساسي، وGemini وOpenRouter مساران احتياطيان. راجع متغير NVIDIA_API_KEY في إعدادات خدمة Railway.");
+  }
   if (/GEMINI_API_KEY is not configured/i.test(message)) {
-    return new Error("مفتاح Gemini غير مهيأ، ولم يتمكن مسار OpenRouter الاحتياطي من إكمال الطلب. راجع GEMINI_API_KEY وOPENROUTER_API_KEY أو AI_API_KEY في إعدادات الخدمة.");
+    return new Error("مفتاح Gemini الاحتياطي غير مهيأ. راجع GEMINI_API_KEY؛ سيظل NVIDIA هو المزوّد الأساسي.");
   }
   if (/OPENROUTER_API_KEY.*not configured|AI_API_KEY is not configured/i.test(message)) {
     return new Error("مفتاح OpenRouter الاحتياطي غير مهيأ أو غير صالح. راجع OPENROUTER_API_KEY أو مفتاح AI_API_KEY الحالي في إعدادات الخدمة.");
@@ -2367,14 +2371,14 @@ export async function generatePersonalPlan(
     ],
   });
 
-  const invokeOpenRouterFallback = async () => {
-    console.info("[StudyFlow planner] Primary output was unusable; retrying with OpenRouter and NVIDIA fallback routing.");
+  const invokeSecondaryFallback = async () => {
+    console.info("[StudyFlow planner] NVIDIA output was unusable; retrying the Gemini/OpenRouter secondary chain.");
     return invokeCompact(invokeFallbackLLM, 6_144, false, true);
   };
 
   const parseProviderResponse = (
     providerResponse: Awaited<ReturnType<typeof invokeLLM>>,
-    providerLabel: "Gemini / automatic fallback" | "OpenRouter / NVIDIA fallback"
+    providerLabel: "NVIDIA / primary" | "Gemini / secondary" | "OpenRouter / secondary" | "secondary provider"
   ): GeneratedPlan => {
     const firstChoice = providerResponse.choices?.[0];
     const text = contentAsText(firstChoice?.message?.content ?? "");
@@ -2397,13 +2401,13 @@ export async function generatePersonalPlan(
     }
   };
 
-  let providerUsed: "Gemini / automatic fallback" | "OpenRouter / NVIDIA fallback" = "Gemini / automatic fallback";
+  let providerUsed: "NVIDIA / primary" | "Gemini / secondary" | "OpenRouter / secondary" | "secondary provider" = "NVIDIA / primary";
   try {
-    // Gemini is the first attempt. OpenRouter is called inside invokeLLM only
-    // when Gemini is unavailable; omit structured output mode for compatibility.
+    // NVIDIA Nemotron is the primary model. Gemini and OpenRouter are only
+    // attempted by the shared client when the NVIDIA route is unavailable.
     response = await invokeCompact(invokeLLM, 4_096, false, false);
   } catch (primaryError) {
-    console.error("[StudyFlow planner] Gemini/OpenRouter request failed:", primaryError instanceof Error ? primaryError.message.slice(0, 700) : "Unknown provider error");
+    console.error("[StudyFlow planner] NVIDIA primary and secondary provider chain failed:", primaryError instanceof Error ? primaryError.message.slice(0, 900) : "Unknown provider error");
     throw plannerProviderError(primaryError);
   }
 
@@ -2411,17 +2415,17 @@ export async function generatePersonalPlan(
   try {
     plan = parseProviderResponse(response, providerUsed);
   } catch (primaryOutputError) {
-    console.warn("[StudyFlow planner] Gemini-first output failed plan validation; trying OpenRouter free-model router.", {
+    console.warn("[StudyFlow planner] NVIDIA-first output failed plan validation; trying the secondary provider chain.", {
       model: response.model || null,
       finishReason: response.choices?.[0]?.finish_reason ?? null,
       reason: primaryOutputError instanceof Error ? primaryOutputError.message.slice(0, 180) : "invalid primary output",
     });
     try {
-      response = await invokeOpenRouterFallback();
-      providerUsed = "OpenRouter / NVIDIA fallback";
+      response = await invokeSecondaryFallback();
+      providerUsed = /gemini/i.test(response.model || "") ? "Gemini / secondary" : /nvidia/i.test(response.model || "") ? "NVIDIA / primary" : "secondary provider";
       plan = parseProviderResponse(response, providerUsed);
     } catch (fallbackError) {
-      console.error("[StudyFlow planner] OpenRouter fallback failed:", fallbackError instanceof Error ? fallbackError.message.slice(0, 700) : "Unknown OpenRouter error");
+      console.error("[StudyFlow planner] Gemini/OpenRouter secondary chain failed:", fallbackError instanceof Error ? fallbackError.message.slice(0, 900) : "Unknown secondary provider error");
       throw plannerProviderError(fallbackError);
     }
   }
