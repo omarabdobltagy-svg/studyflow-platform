@@ -824,6 +824,11 @@ export default function Home() {
                       <span className="sf-home-exam-index">{(index + 1).toLocaleString("ar-EG")}</span>
                       <b>{exam.subjectName}</b>
                       <small>{exam.category === "specialization" ? "مادة تخصصية حسب مسارك" : "مادة أساسية مضافة للمجموع"}</small>
+                      {exam.unitFocus.lessons.length > 0 && (
+                        <small className="sf-home-exam-unit-focus">
+                          عناوين المراجعة المتاحة: {exam.unitFocus.lessons.map(lesson => lesson.title).join(" · ")}
+                        </small>
+                      )}
                     </div>
                     <span className="sf-home-exam-countdown">
                       {days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + days.toLocaleString("ar-EG") + " يوم"}
