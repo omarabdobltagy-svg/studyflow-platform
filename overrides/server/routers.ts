@@ -1319,6 +1319,7 @@ async function ensureDailyPlanForStudent(userId: number, dailyMinutes: number, f
       taskCount: taskSync.taskCount,
     };
     } catch (error) {
+      markPlanGenerationFailed(userId, error);
       failAIActivity(userId, activityId, "تعذّر إكمال إعادة ترتيب خطة اليوم. لم يتم إعلان نتيجة غير مؤكدة.");
       await logStudentActivity(userId, "ai.background.failed", "ai_background", activityId,
         "تعذّر إكمال إعادة ترتيب خطة المذاكرة. لم يتم اعتماد نتيجة غير مكتملة.", { kind: "daily_plan", status: "failed" });
@@ -5421,7 +5422,7 @@ export const appRouter = router({
           completeAIActivity(ctx.user.id, activityId, "اكتملت المسودة وحُفظت للمراجعة؛ لم تُضف مهام إلى قائمتك بعد.");
           return result;
         } catch (error) {
-          markPlanGenerationFailed(ctx.user.id);
+          markPlanGenerationFailed(ctx.user.id, error);
           failAIActivity(ctx.user.id, activityId, "تعذّر إنشاء مسودة الخطة. لم يتم اعتماد خطة ناقصة.");
           throw error;
         }
