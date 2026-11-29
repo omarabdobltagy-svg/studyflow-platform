@@ -608,9 +608,9 @@ html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:9px;
-  margin:0 0 16px;
-  padding:0;
-  list-style:none;
+  margin:0 0 16px !important;
+  padding:0 !important;
+  list-style:none !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide li {
   display:grid;
