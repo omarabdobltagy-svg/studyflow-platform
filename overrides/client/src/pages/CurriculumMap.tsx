@@ -1,5 +1,5 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import CurriculumProgressScene, { type SceneBranch } from "@/components/CurriculumProgressScene";
+
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { displayBranchTitle, displayCurriculumTitle } from "@/lib/curriculum-display";
@@ -53,7 +53,7 @@ export default function CurriculumMap() {
   const learning = trpc.learning.get.useQuery();
   const [subjectId, setSubjectId] = useState("");
   const [selectedBranchId, setSelectedBranchId] = useState("");
-  const [viewMode, setViewMode] = useState<"3d" | "list">("3d");
+
 
   const subjects = profile.data?.subjectIds ?? [];
   useEffect(() => {
@@ -105,26 +105,6 @@ export default function CurriculumMap() {
           : null,
     };
   }), [branches, subjectGaps, branchProgress, subjectProgress, lessonStateRecords]);
-
-  const sceneBranches: SceneBranch[] = useMemo(() => branchViews.map(branch => ({
-    branchId: branch.branchId,
-    title: displayBranchTitle(branch.branchTitle),
-    nodes: branch.choices.map((choice, index) => {
-      const gap = branch.gap;
-      const studentPosition = gap?.studentPosition ?? null;
-      const referencePosition = gap?.referencePosition ?? null;
-      const lessonState = branch.lessonStates[choice.nodeId] ?? "not_recorded";
-      const insideTeacherRange = referencePosition !== null && index < referencePosition;
-      let state: SceneBranch["nodes"][number]["state"] = "future";
-      if (lessonState === "studied") state = "completed";
-      else if (lessonState === "needs_review") state = "review";
-      else if (lessonState === "watched_only") state = "watched";
-      else if (lessonState === "not_watched" && insideTeacherRange) state = "gap";
-      else if (lessonState === "not_recorded" && insideTeacherRange) state = "unmapped";
-      else if (index === studentPosition) state = "next";
-      return { nodeId: choice.nodeId, title: displayCurriculumTitle(choice.title), state };
-    }),
-  })), [branchViews]);
 
   const knownGaps = branchViews.filter(branch => branch.gap?.status === "calculated" && branch.gap.gapCount !== null);
   const branchesWithGap = knownGaps.filter(branch => (branch.gap?.gapCount ?? 0) > 0).length;
@@ -195,33 +175,12 @@ export default function CurriculumMap() {
         >
           {subjects.map(id => <option value={id} key={id}>{getSIESubject(id)?.nameAr || id}</option>)}
         </select>
-        <div className="sf-map-view-toggle" role="group" aria-label="طريقة عرض الخريطة">
-          <button type="button" aria-pressed={viewMode === "3d"} onClick={() => setViewMode("3d")}>الخريطة التفاعلية</button>
-          <button type="button" aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}>الدروس والوحدات</button>
-        </div>
+        <span className="sf-map-view-mode-label">عرض تفصيلي واضح</span>
       </section>
 
       {!profile.isLoading && subject && !subject.curriculumAvailable && branches.length === 0 && (
         <section className="app-card mb-5 p-5">
           <div className="flex items-start gap-3"><CircleHelp className="mt-1 size-5 shrink-0 text-muted-foreground" /><div><h3 className="font-bold">فهرس هذه المادة غير محمّل بعد</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">{subject.note || "لا تتوفر نقاط منهج موثقة لهذه المادة في نسخة الفهرس الحالية."}</p></div></div>
-        </section>
-      )}
-
-      {viewMode === "3d" && branches.length > 0 && (
-        <section className="sf-map-scene-card mb-5">
-          <div className="sf-map-scene-heading">
-            <div><p className="sf-map-eyebrow">الخريطة التفاعلية</p><h3>خريطة الوحدات والدروس</h3><p>استعرض الوحدات والدروس، ثم افتح الدرس لتحديث تقدمك وموضع المدرس.</p></div>
-            <span className="sf-map-scene-count">{branches.length} وحدات</span>
-          </div>
-          <CurriculumProgressScene branches={sceneBranches} onSelectBranch={selectBranch} />
-          <div className="sf-map-legend">
-            <span><i className="is-complete" />ذاكرته وفهمته</span>
-            <span><i className="is-watched" />شاهدت شرحه</span>
-            <span><i className="is-review" />يحتاج مراجعة</span>
-            <span><i className="is-gap" />فاتك داخل شرح المدرس</span>
-            <span><i className="is-unmapped" />حالته غير مسجلة</span>
-            <span><i className="is-next" />التالي</span>
-          </div>
         </section>
       )}
 
