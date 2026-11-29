@@ -1,0 +1,177 @@
+/* StudyFlow presentation stabilizer. Loaded after legacy styles to establish one surface/navigation contract. */
+html,html.dark{
+ --sf-glass-panel:rgba(10,14,19,.24);
+ --sf-glass-panel-strong:rgba(11,15,20,.38);
+ --sf-glass-panel-soft:rgba(255,255,255,.055);
+ --sf-glass-edge:rgba(226,196,125,.27);
+ --sf-glass-shine:rgba(255,255,255,.25);
+ --sf-glass-blur:34px;
+ --sf-glass-shadow:0 26px 76px rgba(0,0,0,.36),0 0 32px rgba(226,196,125,.045);
+ --sf-glass-inset:inset 0 1px rgba(255,255,255,.17);
+ --primary:#E2C47D;--ring:#E2C47D;
+ --sf-brass:#A88445;--sf-brass-bright:#E2C47D;
+ --sf-lavender:#A88445;--sf-lavender-bright:#E2C47D;
+}
+html body .sf-app-shell.sf-shell-v3{
+ isolation:isolate;overflow-x:clip!important;
+ background:
+  radial-gradient(ellipse 62rem 46rem at 3% 2%,rgba(188,145,73,.17),transparent 68%),
+  radial-gradient(ellipse 50rem 44rem at 96% 82%,rgba(126,132,137,.14),transparent 70%),
+  linear-gradient(145deg,#030405 0%,#090C10 48%,#050608 100%)!important;
+}
+html body .sf-app-shell.sf-shell-v3::before{opacity:.62!important;filter:blur(44px)!important}
+html body .sf-app-shell.sf-shell-v3::after{opacity:.56!important;filter:blur(54px)!important}
+html body .sf-shell-v3 .sf-app-frame{
+ position:relative!important;border:1px solid rgba(226,196,125,.20)!important;
+ background:rgba(6,9,13,.17)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 34px 100px rgba(0,0,0,.36)!important;
+ -webkit-backdrop-filter:blur(42px) saturate(145%)!important;backdrop-filter:blur(42px) saturate(145%)!important;
+}
+html body .sf-shell-v3 .sf-app-main,html body .sf-shell-v3 .sf-main{background:transparent!important}
+html body .sf-shell-v3 .sf-topbar.sf-topbar-editorial{
+ border:1px solid rgba(242,231,209,.24)!important;
+ background:linear-gradient(120deg,rgba(255,255,255,.15),rgba(255,255,255,.025) 46%,rgba(226,196,125,.075)),rgba(11,15,20,.27)!important;
+ box-shadow:inset 0 1.5px rgba(255,255,255,.19),0 18px 48px rgba(0,0,0,.22)!important;
+ -webkit-backdrop-filter:blur(38px) saturate(185%)!important;backdrop-filter:blur(38px) saturate(185%)!important;
+}
+
+/* Real translucent material, with enough transparency to see the moving graphite backdrop. */
+html body .sf-shell-v3 .sf-main :is(
+ .app-card,.sf-sp-hero,.sf-sp-metric,.sf-sp-focus-card,.sf-sp-builder-card,.sf-sp-section-card,
+ .sf-sp-plan-board,.sf-sp-branch-card,.sf-sp-teacher-session-card,
+ .sf-home-study-map,.sf-home-exam-calendar,.sf-home-exam-item,.sf-home-teacher-timeline,
+ .sf-exam-mission-scene,.sf-map-hero,.sf-task-overview,.sf-session-finish-dialog,
+ .sf-map-empty-state,.sf-execution-board,.sf-execution-subject,.sf-execution-step-details,
+ .sf-study-subject-selector,.sf-study-curriculum-card,.sf-study-progress-card,.sf-study-hero,
+ .sf-sp-tabs,.sf-sp-snapshot,.sf-sp-curriculum-group,.sf-sp-task-row
+){
+ color:#F4F0E6!important;border:1px solid rgba(226,196,125,.25)!important;
+ background:linear-gradient(138deg,rgba(255,255,255,.145),transparent 40%),
+  radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.105),transparent 57%),
+  rgba(9,13,18,.27)!important;
+ box-shadow:inset 0 1.2px rgba(255,255,255,.17),inset 0 -1px rgba(0,0,0,.10),
+  0 24px 68px rgba(0,0,0,.31),0 0 28px rgba(226,196,125,.035)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(185%) contrast(1.035)!important;
+ backdrop-filter:blur(34px) saturate(185%) contrast(1.035)!important;
+}
+html body .sf-shell-v3 .sf-main :is(
+ .sf-home-study-step,.sf-home-exam-scope,.sf-execution-summary>div,
+ .sf-execution-focus-scene,.sf-execution-focus-completion,.sf-execution-step-details,
+ .sf-sp-plan-phase-list>article,.sf-sp-board-metrics>article,.sf-sp-teacher-session-slot,
+ .sf-home-exam-calendar-track,.sf-task-overview-stats article
+){
+ border:1px solid rgba(226,196,125,.18)!important;
+ background:linear-gradient(140deg,rgba(255,255,255,.12),transparent 48%),rgba(12,16,21,.22)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.18)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
+}
+html body .sf-shell-v3 .sf-main :is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox]){
+ color:#F4F0E6!important;border:1px solid rgba(226,196,125,.26)!important;
+ background:rgba(10,14,19,.28)!important;box-shadow:inset 0 1px rgba(255,255,255,.10)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(165%)!important;backdrop-filter:blur(22px) saturate(165%)!important;
+}
+html body .sf-shell-v3 .sf-main :is(input,textarea)::placeholder{color:rgba(226,220,208,.56)!important}
+html body .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground){color:#D1C9B9}
+
+/* Responsive header: title never collides with the controls. */
+@media(max-width:980px){html body .sf-shell-v3 .sf-desktop-dock{display:none!important}}
+@media(max-width:700px){
+ html body .sf-shell-v3 .sf-topbar.sf-topbar-editorial{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;
+  gap:7px!important;width:100%!important;min-width:0!important;min-height:60px!important;
+  margin:0!important;padding:7px 9px!important;overflow:hidden!important;border-radius:0!important;border-width:0 0 1px!important;
+ }
+ html body .sf-shell-v3 .sf-header-start{
+  display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-items:center!important;gap:8px!important;
+  min-width:0!important;overflow:hidden!important;
+ }
+ html body .sf-shell-v3 .sf-header-start .sf-brand{
+  display:grid!important;place-items:center!important;width:30px!important;min-width:30px!important;padding:0!important;
+ }
+ html body .sf-shell-v3 .sf-header-start .sf-brand-mark{width:29px!important;height:29px!important;border-radius:9px!important}
+ html body .sf-shell-v3 .sf-header-start .sf-brand-copy,
+ html body .sf-shell-v3 .sf-header-divider,
+ html body .sf-shell-v3 .sf-topbar-kicker,
+ html body .sf-shell-v3 .sf-page-description{display:none!important}
+ html body .sf-shell-v3 .sf-heading-copy{display:block!important;min-width:0!important;overflow:hidden!important}
+ html body .sf-shell-v3 .sf-heading-copy h1{
+  max-width:100%!important;margin:0!important;overflow:hidden!important;color:#F7F0E2!important;
+  font-size:13px!important;line-height:1.4!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ html body .sf-shell-v3 .sf-topbar-actions{
+  display:flex!important;align-items:center!important;justify-content:flex-end!important;flex:0 0 auto!important;
+  gap:4px!important;min-width:0!important;margin:0!important;
+ }
+ html body .sf-shell-v3 .sf-topbar-actions .dashboard-header-actions{
+  display:flex!important;flex:0 1 auto!important;max-width:22vw!important;min-width:0!important;overflow:hidden!important;
+ }
+ html body .sf-shell-v3 .sf-topbar-actions .dashboard-header-actions button{
+  min-width:0!important;max-width:100%!important;min-height:30px!important;height:30px!important;
+  padding-inline:6px!important;overflow:hidden!important;font-size:9px!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ html body .sf-shell-v3 .sf-topbar-actions .sf-sections-trigger,
+ html body .sf-shell-v3 .sf-topbar-actions .sf-ai-inbox-trigger-label,
+ html body .sf-shell-v3 .sf-topbar-actions .sf-topbar-avatar,
+ html body .sf-shell-v3 .sf-topbar-actions .sf-topbar-logout{display:none!important}
+ html body .sf-shell-v3 .sf-topbar-actions .sf-ai-inbox-trigger,
+ html body .sf-shell-v3 .sf-topbar-actions .sf-theme-button{
+  display:inline-flex!important;flex:0 0 31px!important;width:31px!important;min-width:31px!important;height:31px!important;
+  min-height:31px!important;padding:0!important;align-items:center!important;justify-content:center!important;border-radius:10px!important;
+ }
+}
+
+/* Five mobile destinations = five grid tracks. The sixth empty track caused the compressed/broken bar. */
+@media(max-width:980px){
+ html body nav.sf-mobile-dock{
+  position:fixed!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;justify-content:stretch!important;left:12px!important;right:12px!important;
+  inset-inline:auto!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;
+  width:auto!important;max-width:600px!important;min-width:0!important;min-height:0!important;margin:0 auto!important;
+  padding:6px!important;gap:4px!important;transform:none!important;z-index:120!important;overflow:hidden!important;
+  border:1px solid rgba(242,231,209,.32)!important;border-radius:21px!important;
+  background:linear-gradient(130deg,rgba(255,255,255,.19),rgba(255,255,255,.035) 43%,rgba(226,196,125,.11)),
+   rgba(10,14,20,.36)!important;
+  box-shadow:inset 0 1.5px rgba(255,255,255,.24),0 18px 48px rgba(0,0,0,.42)!important;
+  -webkit-backdrop-filter:blur(40px) saturate(195%)!important;backdrop-filter:blur(40px) saturate(195%)!important;
+ }
+ html body nav.sf-mobile-dock .sf-mobile-dock-item{
+  display:grid!important;grid-template-rows:19px auto!important;align-content:center!important;justify-items:center!important;
+  flex:none!important;width:auto!important;min-width:0!important;min-height:51px!important;height:auto!important;
+  gap:3px!important;padding:4px 1px!important;border:1px solid transparent!important;border-radius:14px!important;
+  color:rgba(247,242,232,.78)!important;background:transparent!important;font-size:9px!important;font-weight:700!important;
+  line-height:1.2!important;white-space:nowrap!important;transform:none!important;
+ }
+ html body nav.sf-mobile-dock .sf-mobile-dock-item svg{width:17px!important;height:17px!important;flex:0 0 auto!important}
+ html body nav.sf-mobile-dock .sf-mobile-dock-item span{
+  display:block!important;width:100%!important;max-width:100%!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;text-align:center!important;
+ }
+ html body nav.sf-mobile-dock .sf-mobile-dock-item.is-active{
+  color:#FFF4D7!important;border-color:rgba(242,220,173,.34)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(226,196,125,.15))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.20),0 4px 14px rgba(0,0,0,.17)!important;
+ }
+ html body .sf-shell-v3 .sf-main{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:981px){
+ html body nav.sf-mobile-dock{display:none!important}
+ html body .sf-shell-v3 .sf-desktop-dock{display:flex!important}
+}
+@media(max-width:390px){
+ html body nav.sf-mobile-dock{left:7px!important;right:7px!important;gap:2px!important;padding:5px!important}
+ html body nav.sf-mobile-dock .sf-mobile-dock-item{min-height:47px!important;font-size:8px!important}
+}
+
+/* Warm, stable route fallback. Common routes are preloaded before the first navigation. */
+.sf-page-loading{
+ position:relative!important;isolation:isolate!important;width:min(520px,calc(100% - 32px))!important;
+ min-height:170px!important;margin:clamp(50px,16vh,160px) auto!important;padding:28px!important;
+ border:1px solid rgba(226,196,125,.24)!important;border-radius:24px!important;text-align:center!important;color:#E9E0CE!important;
+ background:linear-gradient(140deg,rgba(255,255,255,.13),transparent 48%),
+  radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.12),transparent 65%),rgba(10,14,19,.38)!important;
+ box-shadow:inset 0 1px rgba(255,255,255,.14),0 24px 62px rgba(0,0,0,.30)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(180%)!important;backdrop-filter:blur(34px) saturate(180%)!important;
+ animation:sf-loading-in .2s ease .1s both!important;
+}
+@keyframes sf-loading-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.sf-page-loading{animation:none!important}}

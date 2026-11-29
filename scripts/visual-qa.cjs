@@ -243,6 +243,16 @@ async function run() {
         emptyMap.innerHTML = '<span class="sf-map-empty-orbit">✦</span><span class="sf-sp-eyebrow">خريطة المذاكرة</span><h2>خريطتك الدراسية جاهزة للإنشاء</h2><p>سيبني StudyFlow المسارات من موادك ومواضع تقدمك الفعلية.</p><button class="sf-map-empty-action">إنشاء خريطة المذاكرة</button>';
         shell.querySelector(".sf-main .sf-page")?.append(emptyMap);
 
+        const topbar = shell.querySelector(".sf-topbar");
+        if (topbar) {
+          topbar.classList.add("sf-topbar-editorial");
+          topbar.innerHTML = '<div class="sf-header-start"><button class="sf-brand" aria-label="العودة إلى لوحة اليوم"><span class="sf-brand-mark">S</span><span class="sf-brand-copy"><b>StudyFlow</b><small>مساحة الطالب</small></span></button><span class="sf-header-divider"></span><div class="sf-heading-copy"><p class="sf-topbar-kicker">مساحة الدراسة</p><h1>مساحة اليوم</h1><p class="sf-page-description">ملخص تقدمك الدراسي</p></div></div><nav class="sf-desktop-dock"><button class="sf-dock-item is-active">اليوم</button><button class="sf-dock-item">المهام</button><button class="sf-dock-item">المذاكرة</button><button class="sf-dock-item">المساعد</button><button class="sf-dock-item">الخطة</button></nav><div class="sf-topbar-actions"><button class="sf-ai-inbox-trigger"><span class="sf-ai-inbox-trigger-icon">●</span><span class="sf-ai-inbox-trigger-label">رسائل المساعد</span></button><button class="sf-theme-button">◐</button><button class="sf-topbar-avatar">م</button><button class="sf-topbar-logout">خروج</button></div>';
+        }
+        const mobileDock = document.createElement("nav");
+        mobileDock.className = "sf-mobile-dock";
+        mobileDock.setAttribute("aria-label", "التنقل السريع");
+        mobileDock.innerHTML = '<button class="sf-mobile-dock-item is-active"><span>اليوم</span></button><button class="sf-mobile-dock-item"><span>المهام</span></button><button class="sf-mobile-dock-item"><span>المذاكرة</span></button><button class="sf-mobile-dock-item"><span>الخريطة</span></button><button class="sf-mobile-dock-item"><span>الأقسام</span></button>';
+        shell.appendChild(mobileDock);
         document.body.appendChild(shell);
       });
       const designSpecimen = await page.evaluate(() => {
@@ -258,6 +268,9 @@ async function run() {
             background: s.backgroundColor,
             backgroundImage: s.backgroundImage,
             borderRadius: s.borderRadius,
+            backdropFilter: s.backdropFilter || s.webkitBackdropFilter || "",
+            display: s.display,
+            gridTemplateColumns: s.gridTemplateColumns,
             color: s.color,
           };
         };
@@ -278,6 +291,9 @@ async function run() {
       subjectLane: read(".sf-execution-subject"),
       lessonNode: read(".sf-execution-step-details"),
       mapEmpty: read(".sf-map-empty-state"),
+          topbar: read(".sf-topbar-editorial"),
+          mobileDock: read(".sf-mobile-dock"),
+          desktopDock: read(".sf-desktop-dock"),
         };
       });
       const overflowDiagnostics = await page.evaluate(() => {
@@ -290,7 +306,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (name === "viewportWidth" || name === "documentWidth") continue;
+        if (["viewportWidth", "documentWidth", "mobileDock", "desktopDock"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -344,6 +360,31 @@ async function run() {
         designSpecimen.mapEmpty.backgroundImage !== "none",
         viewport.name + ": planner empty-map state has no designed surface: " + JSON.stringify(designSpecimen.mapEmpty),
       );
+
+      assert(
+        designSpecimen.dailyMap.backdropFilter.includes("blur") && designSpecimen.dailyMap.backdropFilter.includes("saturate"),
+        viewport.name + ": daily map is missing a real glass backdrop: " + JSON.stringify(designSpecimen.dailyMap),
+      );
+      assert(
+        designSpecimen.plannerBoard.backdropFilter.includes("blur") && designSpecimen.plannerMap.backdropFilter.includes("blur"),
+        viewport.name + ": planner surfaces are not glass: " + JSON.stringify({board:designSpecimen.plannerBoard,map:designSpecimen.plannerMap}),
+      );
+      assert(
+        designSpecimen.topbar.backdropFilter.includes("blur") && designSpecimen.topbar.width <= viewport.width + 2,
+        viewport.name + ": mobile/desktop topbar is not a fitting glass surface: " + JSON.stringify(designSpecimen.topbar),
+      );
+      if (viewport.width <= 980) {
+        assert(designSpecimen.mobileDock.visible, viewport.name + ": mobile navigation dock is hidden");
+        assert(designSpecimen.mobileDock.backdropFilter.includes("blur"), viewport.name + ": mobile navigation has no glass effect");
+        assert(
+          designSpecimen.mobileDock.gridTemplateColumns.trim().split(" ").length === 5,
+          viewport.name + ": mobile navigation must have exactly five columns: " + JSON.stringify(designSpecimen.mobileDock),
+        );
+        assert(designSpecimen.desktopDock.display === "none", viewport.name + ": desktop dock is leaking into the mobile header");
+      } else {
+        assert(!designSpecimen.mobileDock.visible, viewport.name + ": mobile dock should be hidden on desktop");
+        assert(designSpecimen.desktopDock.visible, viewport.name + ": desktop quick navigation is missing");
+      }
       await page.screenshot({ path: path.join(outDir, viewport.name + "-design-system.png"), fullPage: true });
       await page.evaluate(() => {
         document.getElementById("studyflow-design-qa-specimen")?.remove();
@@ -372,8 +413,8 @@ async function run() {
     );
     if (errors.length) throw new Error("Browser errors or failed same-origin requests were detected: " + JSON.stringify(errors));
     console.log(JSON.stringify({
-      passed: results.length * 13,
-      checks: ["login", "registration", "daily study map", "daily study step", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state"],
+      passed: results.length * 18,
+      checks: ["login", "registration", "daily study map", "daily study step", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint"],
       viewports: results.map(result => result.viewport),
       screenshots: fs.readdirSync(outDir),
     }, null, 2));

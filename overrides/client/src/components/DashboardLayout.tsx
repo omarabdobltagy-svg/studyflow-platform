@@ -13,10 +13,17 @@ function DeferredStudyOrbScene({ className }: { className: string }) {
   const [shouldRender, setShouldRender] = useState(false);
 
   useEffect(() => {
-    // Let the interactive workspace paint before downloading the optional 3D layer.
+    // Avoid inserting a WebGL canvas over the mobile workspace after the page has painted.
+    // The login visual stays available; this guard only affects the dashboard background.
+    if (
+      className.includes("sf-workspace-3d") &&
+      (window.matchMedia("(max-width: 980px)").matches ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    ) return;
+
     const timer = window.setTimeout(() => setShouldRender(true), 1_200);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [className]);
 
   const placeholder = <div className={"sf-3d-scene " + className} aria-hidden="true" />;
   if (!shouldRender) return placeholder;
