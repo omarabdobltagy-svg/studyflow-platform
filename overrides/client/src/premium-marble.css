@@ -602,3 +602,48 @@ html:not(.dark) body .sf-page-loading-track {
   from { opacity:.34; transform:translate3d(-.3%,0,0) scale(1); }
   to { opacity:.46; transform:translate3d(.3%,-.2%,0) scale(1.008); }
 }
+
+/* Explicit route from task selection to lesson review, completion and re-planning. */
+html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+  margin:0 0 16px;
+  padding:0;
+  list-style:none;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide li {
+  display:grid;
+  align-content:start;
+  gap:5px;
+  min-width:0;
+  padding:12px 13px;
+  border:1px solid var(--sf-surface-border);
+  border-radius:15px;
+  background:rgba(255,255,255,.045);
+}
+html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide strong {
+  color:#e2c47d !important;
+  font-size:11px;
+  font-weight:850;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide span {
+  color:var(--sf-surface-muted) !important;
+  font-size:10px;
+  line-height:1.75;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide li {
+  background:rgba(255,255,255,.48);
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide strong {
+  color:#8d6a35 !important;
+}
+@media(max-width:760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide li {
+    padding:10px;
+  }
+}
