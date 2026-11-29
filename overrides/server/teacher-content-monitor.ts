@@ -493,7 +493,7 @@ function getTeacherProfileVideoId(profileUrl: string): string | null {
 export async function resolveTeacherYoutubeChannelId(teacherId: string, savedChannelId?: string): Promise<string | null> {
   const known = YOUTUBE_CHANNEL_IDS[teacherId];
   if (known) return known;
-  if (savedChannelId && /^UC[\\w-]{20,}$/.test(savedChannelId)) return savedChannelId;
+  if (savedChannelId && /^UC[\w-]{20,}$/.test(savedChannelId)) return savedChannelId;
   const teacher = getSIETeacher(teacherId);
   if (!teacher) return null;
 
@@ -506,7 +506,7 @@ export async function resolveTeacherYoutubeChannelId(teacherId: string, savedCha
       .filter(profile => profile.platform === "YouTube")
       .map(profile => profile.url),
   ].filter((value): value is string => typeof value === "string"
-    && /^https?:\\/\\/(?:www\\.)?(?:youtube\\.com|youtu\\.be)(?:\\/|$)/i.test(value));
+    && /^https?:\/\/(?:www\.)?(?:youtube\.com|youtu\.be)(?:\/|$)/i.test(value));
 
   for (const url of youtubeProfileUrls) {
     const directChannelId = getTeacherProfileChannelId(url);
@@ -518,14 +518,14 @@ export async function resolveTeacherYoutubeChannelId(teacherId: string, savedCha
   if (!apiKey) return null;
 
   for (const url of youtubeProfileUrls) {
-    const handle = url.match(/youtube\\.com\\/@([^/?]+)/i)?.[1];
+    const handle = url.match(/youtube\.com\/@([^/?]+)/i)?.[1];
     if (handle) {
       const result = await fetchJson(
         "https://www.googleapis.com/youtube/v3/channels?part=id,snippet&forHandle="
           + encodeURIComponent("@" + handle) + "&key=" + encodeURIComponent(apiKey)
       );
       const items = Array.isArray(result.items) ? result.items as Array<Record<string, any>> : [];
-      const match = items.find(item => typeof item.id === "string" && /^UC[\\w-]{20,}$/.test(item.id));
+      const match = items.find(item => typeof item.id === "string" && /^UC[\w-]{20,}$/.test(item.id));
       if (match?.id) return match.id as string;
     }
 
@@ -539,7 +539,7 @@ export async function resolveTeacherYoutubeChannelId(teacherId: string, savedCha
       const items = Array.isArray(result.items) ? result.items as Array<Record<string, any>> : [];
       const item = items[0];
       const channelId = typeof item?.snippet?.channelId === "string" ? item.snippet.channelId : "";
-      if (/^UC[\\w-]{20,}$/.test(channelId)) return channelId;
+      if (/^UC[\w-]{20,}$/.test(channelId)) return channelId;
     }
   }
 
