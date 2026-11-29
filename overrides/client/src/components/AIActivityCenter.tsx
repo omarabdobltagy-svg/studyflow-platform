@@ -42,7 +42,7 @@ function eventIcon(status: ActivityEvent["status"]) {
 export default function AIActivityCenter() {
   const { user, loading } = useAuth();
   const reduceMotion = useReducedMotion();
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(Date.now());
   const activityQuery = trpc.ai.activity.useQuery(undefined, {
     enabled: Boolean(user) && !loading,
@@ -54,11 +54,11 @@ export default function AIActivityCenter() {
   const active = activityQuery.data?.active ?? [];
   const recent = activityQuery.data?.recent ?? [];
   const current = active[0] ?? recent[0] ?? null;
-  const showRecent = current?.status !== "running"
+  const showRecentFailure = current?.status === "failed"
     && current?.completedAt !== null
     && current?.completedAt !== undefined
-    && now - current.completedAt < 8_000;
-  const visible = Boolean(current && (current.status === "running" || showRecent));
+    && now - current.completedAt < 15_000;
+  const visible = Boolean(current && (current.status === "running" || showRecentFailure));
 
   useEffect(() => {
     if (!active.length && !showRecent) return;
@@ -67,7 +67,7 @@ export default function AIActivityCenter() {
   }, [active.length, showRecent]);
 
   useEffect(() => {
-    if (current?.status === "running") setExpanded(true);
+    if (current?.status === "running") setExpanded(false);
   }, [current?.id, current?.status]);
 
   const orderedEvents = useMemo(
