@@ -12,7 +12,7 @@ vi.mock("./env", () => ({
     aiApiKey: "openrouter-test-key",
     aiModel: "openrouter/free",
     nvidiaApiBaseUrl: "https://integrate.api.nvidia.com/v1",
-    nvidiaApiKey: "",
+    nvidiaApiKey: "nvidia-test-key",
     nvidiaModel: "nvidia/test",
   },
 }));
@@ -69,6 +69,41 @@ describe("Gemini-first provider routing", () => {
     expect(requestDetails(fetchMock.mock.calls[0]).body.model).toBe("gemini-3.8-flash");
     expect(requestDetails(fetchMock.mock.calls[1]).body.model).toBe("openrouter/free");
     expect(result.choices[0].message.content).toBe("Recovered response");
+  });
+
+  it("falls through Gemini and OpenRouter failures to the configured NVIDIA provider", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401, headers: { "content-type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "invalid OpenRouter key" } }), { status: 401, headers: { "content-type": "application/json" } }))
+      .mockResolvedValueOnce(response("NVIDIA recovered response"));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await invokeLLM({ messages: [{ role: "user", content: "build a study plan" }] });
+    const gemini = requestDetails(fetchMock.mock.calls[0]);
+    const openrouter = requestDetails(fetchMock.mock.calls[1]);
+    const nvidia = requestDetails(fetchMock.mock.calls[2]);
+    expect(gemini.url).toContain("generativelanguage.googleapis.com");
+    expect(openrouter.url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(nvidia.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
+    expect(new Headers(nvidia.init.headers).get("authorization")).toBe("Bearer nvidia-test-key");
+    expect(nvidia.body.model).toBe("nvidia/test");
+    expect(result.choices[0].message.content).toBe("NVIDIA recovered response");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not append a second streaming provider after OpenRouter has emitted tokens", async () => {
+    const streamResponse = new Response(
+      `data: ${JSON.stringify({ id: "stream", model: "openrouter/free", choices: [{ delta: { content: "partial" }, finish_reason: null }] })}\n\n`,
+      { status: 200, headers: { "content-type": "text/event-stream" } },
+    );
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401, headers: { "content-type": "application/json" } }))
+      .mockResolvedValueOnce(streamResponse);
+    vi.stubGlobal("fetch", fetchMock);
+    const tokens: string[] = [];
+    await expect(invokeLLMStream({ messages: [{ role: "user", content: "hello" }] }, token => tokens.push(token)))
+      .rejects.toThrow(/OpenRouter/);
+    expect(tokens.join("")).toBe("partial");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("allows explicit OpenRouter calls for a structured-output validation retry", async () => {
