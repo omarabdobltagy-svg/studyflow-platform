@@ -39,11 +39,11 @@ export default function StudyOrbScene({ className = "" }: StudyOrbSceneProps) {
     renderer.domElement.setAttribute("aria-hidden", "true");
     renderer.domElement.style.display = "block";
 
-    scene.add(new THREE.AmbientLight(0xeaf2d6, 1.4));
-    const keyLight = new THREE.PointLight(0xd1b77b, 19, 18);
+    scene.add(new THREE.AmbientLight(0xffedcf, 1.4));
+    const keyLight = new THREE.PointLight(0xd9b36d, 19, 18);
     keyLight.position.set(3.1, 2.4, 4.2);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0xd1b77b, 10, 14);
+    const rimLight = new THREE.PointLight(0xd9b36d, 10, 14);
     rimLight.position.set(-3, -1.4, 2);
     scene.add(rimLight);
 
@@ -51,7 +51,7 @@ export default function StudyOrbScene({ className = "" }: StudyOrbSceneProps) {
     scene.add(core);
     const geometry = new THREE.IcosahedronGeometry(1.08, 4);
     const material = new THREE.MeshPhysicalMaterial({
-      color: 0xd1b77b,
+      color: 0xd9b36d,
       metalness: 0.56,
       roughness: 0.24,
       clearcoat: 0.72,
@@ -64,12 +64,12 @@ export default function StudyOrbScene({ className = "" }: StudyOrbSceneProps) {
 
     const wire = new THREE.LineSegments(
       new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.19, 1)),
-      new THREE.LineBasicMaterial({ color: 0xe0cdaf, transparent: true, opacity: 0.24 }),
+      new THREE.LineBasicMaterial({ color: 0xf1dfbb, transparent: true, opacity: 0.24 }),
     );
     core.add(wire);
 
     const ringMaterial = new THREE.MeshBasicMaterial({
-      color: 0xd1b77b,
+      color: 0xd9b36d,
       transparent: true,
       opacity: 0.64,
     });
@@ -91,7 +91,7 @@ export default function StudyOrbScene({ className = "" }: StudyOrbSceneProps) {
     particlesGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const particles = new THREE.Points(
       particlesGeometry,
-      new THREE.PointsMaterial({ color: 0xe0cdaf, size: 0.014, transparent: true, opacity: 0.58 }),
+      new THREE.PointsMaterial({ color: 0xf1dfbb, size: 0.014, transparent: true, opacity: 0.58 }),
     );
     scene.add(particles);
 

@@ -1,4 +1,5 @@
 import DashboardLayout from "@/components/DashboardLayout";
+import PlannerFlowScene from "@/components/PlannerFlowScene";
 import PlanExportActions from "@/components/PlanExportActions";
 import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
 import { toUserErrorMessage } from "@shared/safe-display";
@@ -1235,11 +1236,16 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
     <section className="sf-plan-loading" role="status" aria-live="polite" aria-label="مراحل بناء خطة المذاكرة">
       <header className="sf-plan-loading-heading">
         <span className="sf-plan-loading-mark"><Sparkles className="size-5" /></span>
-        <div>
-          <p>محرك التخطيط الذكي</p>
-          <h3>بنكوّن خطة مبنية على بياناتك</h3>
+        <div className="sf-plan-loading-copy">
+          <p>محرك التخطيط الذكي · NVIDIA Nemotron</p>
+          <h3>نحوّل بياناتك إلى ترتيب قابل للتنفيذ</h3>
           {gradeLabel && <span className="sf-plan-loading-grade">أنت في: {gradeLabel}</span>}
           <span>{progress?.detail || "نراجع ملفك الدراسي والمهام وتقدم المنهج قبل ترتيب الأولويات."}</span>
+          <small className="sf-plan-loading-primary-badge"><i /> NVIDIA · المزوّد الأساسي</small>
+        </div>
+        <div className="sf-plan-loading-visual" aria-hidden="true">
+          <PlannerFlowScene />
+          <div className="sf-plan-loading-visual-label"><span>PRIMARY ENGINE</span><strong>NVIDIA NEMOTRON</strong></div>
         </div>
         <div className="sf-plan-loading-heading-actions">
           <Loader2 className="sf-plan-loading-spinner size-5" />
@@ -1249,6 +1255,10 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
       <div className="sf-plan-loading-summary">
         <strong>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل مكتملة</strong>
         {updatedLabel && <span>آخر تحديث {updatedLabel}</span>}
+      </div>
+      <div className="sf-plan-loading-progress" role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}
+        aria-valuenow={Math.round(((completedCount + (currentIndex >= 0 ? 0.45 : 0)) / stages.length) * 100)}>
+        <span style={{ width: Math.round(((completedCount + (currentIndex >= 0 ? 0.45 : 0)) / stages.length) * 100) + "%" }} />
       </div>
       <ol className="sf-plan-loading-stages">
         {stages.map((stage, index) => {
