@@ -114,7 +114,10 @@ function readUpdates(value: unknown, now = Date.now()): TeacherUpdate[] {
     const url = safeSourceUrl(candidate.url);
     const publishedAt = String(candidate.publishedAt ?? "");
     const observedAt = String(candidate.observedAt ?? "");
-    const publishedTimestamp = Date.parse(publishedAt);\n    const retentionCutoff = now - 30 * 24 * 60 * 60 * 1000;\n    if (!externalId || seen.has(externalId) || !url || !Number.isFinite(publishedTimestamp)\n      || publishedTimestamp < retentionCutoff || publishedTimestamp > now + 5 * 60 * 1000) return [];
+    const publishedTimestamp = Date.parse(publishedAt);
+    const retentionCutoff = now - 30 * 24 * 60 * 60 * 1000;
+    if (!externalId || seen.has(externalId) || !url || !Number.isFinite(publishedTimestamp)
+      || publishedTimestamp < retentionCutoff || publishedTimestamp > now + 5 * 60 * 1000) return [];
     seen.add(externalId);
     return [{
       externalId,
@@ -142,7 +145,13 @@ function cairoDateKey(value: string | Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(date);
 }
 
-function publishedWithinDays(item: TeacherUpdate, days: number, now = Date.now()): boolean {\n  const publishedAt = Date.parse(item.publishedAt);\n  const age = now - publishedAt;\n  return Number.isFinite(publishedAt) && age >= 0 && age <= days * 24 * 60 * 60 * 1000;\n}\n\nfunction formatDateTime(value: string | undefined, includeTime = true): string {
+function publishedWithinDays(item: TeacherUpdate, days: number, now = Date.now()): boolean {
+  const publishedAt = Date.parse(item.publishedAt);
+  const age = now - publishedAt;
+  return Number.isFinite(publishedAt) && age >= 0 && age <= days * 24 * 60 * 60 * 1000;
+}
+
+function formatDateTime(value: string | undefined, includeTime = true): string {
   if (!value || !Number.isFinite(Date.parse(value))) return "غير متاح";
   return new Intl.DateTimeFormat("ar-EG", {
     timeZone: "Africa/Cairo",
