@@ -6,6 +6,7 @@ import { Loader2, Mic, Send, User, Sparkles, Square } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import { Streamdown } from "streamdown";
+import { toAssistantDisplayText } from "@shared/safe-display";
 
 /**
  * Message type matching server-side LLM Message interface
@@ -293,7 +294,7 @@ export function AIChatBox({
                         <div className="sf-ai-stream-message">
                           {message.content ? (
                             <div className="prose prose-sm dark:prose-invert max-w-none">
-                              <Streamdown>{message.content}</Streamdown>
+                              <Streamdown>{toAssistantDisplayText(message.content)}</Streamdown>
                             </div>
                           ) : isStreamingAssistant ? (
                             <span className="sf-ai-stream-empty" role="status">المساعد بيكتب الرد الآن<span className="sf-ai-stream-dots" aria-hidden="true"><i /><i /><i /></span></span>
