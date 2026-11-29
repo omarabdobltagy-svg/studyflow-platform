@@ -117,6 +117,18 @@ type PlanView = {
   summary: string;
   executionStrategy?: { objective: string; rationale: string; phases?: ExecutionStrategyPhase[] };
   durationLabel: string;
+  teacherReviewChecks?: Array<{
+    externalId: string;
+    title: string;
+    url: string;
+    teacherName: string;
+    verdict: "in_exam_scope" | "outside_exam_scope" | "scope_unconfirmed" | "no_exact_match";
+    matchedLessonTitles: string[];
+    excludedLessonTitles: string[];
+    examSubjectName?: string;
+    examDate?: string;
+    reason: string;
+  }>;
   steps: PlanStep[];
   habits: { title: string; cue: string }[];
   quality?: PlanQuality;
@@ -338,6 +350,7 @@ function parseSavedPlan(record: { planJson: string }): PlanView | null {
       summary: typeof saved.summary === "string" ? saved.summary : "خطة دراسية مبنية على ملفك وتقدمك.",
       executionStrategy: saved.executionStrategy as PlanView["executionStrategy"],
       durationLabel: "مهام مرنة",
+      teacherReviewChecks: Array.isArray(saved.teacherReviewChecks) ? saved.teacherReviewChecks : [],
       steps: saved.steps.map((raw: any, index) => ({
         day: "",
         title: typeof raw.title === "string" ? raw.title : "مهمة دراسية",
@@ -1237,15 +1250,15 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
       <header className="sf-plan-loading-heading">
         <span className="sf-plan-loading-mark"><Sparkles className="size-5" /></span>
         <div className="sf-plan-loading-copy">
-          <p>محرك التخطيط الذكي · NVIDIA Nemotron</p>
+          <p>منظومة التخطيط الدراسي</p>
           <h3>نحوّل بياناتك إلى ترتيب قابل للتنفيذ</h3>
           {gradeLabel && <span className="sf-plan-loading-grade">أنت في: {gradeLabel}</span>}
           <span>{progress?.detail || "نراجع ملفك الدراسي والمهام وتقدم المنهج قبل ترتيب الأولويات."}</span>
-          <small className="sf-plan-loading-primary-badge"><i /> NVIDIA · المزوّد الأساسي</small>
+          <small className="sf-plan-loading-primary-badge"><i /> تحليل المنهج والأولويات</small>
         </div>
         <div className="sf-plan-loading-visual" aria-hidden="true">
           <PlannerFlowScene />
-          <div className="sf-plan-loading-visual-label"><span>PRIMARY ENGINE</span><strong>NVIDIA NEMOTRON</strong></div>
+          <div className="sf-plan-loading-visual-label"><span>STUDENT INTELLIGENCE ECOSYSTEM</span><strong>PLANNING CORE</strong></div>
         </div>
         <div className="sf-plan-loading-heading-actions">
           <Loader2 className="sf-plan-loading-spinner size-5" />
@@ -1439,6 +1452,57 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
           })}
         </div>
       </section>
+
+      {plan.teacherReviewChecks && plan.teacherReviewChecks.length > 0 && (
+        <section className="sf-sp-review-audit" aria-label="نتيجة مطابقة مراجعات المدرسين">
+          <header className="sf-sp-review-audit-heading">
+            <div>
+              <span>REVIEW MATCH AUDIT</span>
+              <h3>لماذا ظهرت هذه المراجعات في خطتك؟</h3>
+              <p>كل نتيجة مرتبطة بعنوان درس محدد ونطاق امتحان محفوظ؛ لا نعتمد على تشابه كلمات العنوان.</p>
+            </div>
+            <strong>{plan.teacherReviewChecks.length.toLocaleString("ar-EG")} فيديوهات تم فحصها</strong>
+          </header>
+          <div className="sf-sp-review-audit-list">
+            {plan.teacherReviewChecks.map(check => {
+              const verdictLabel = check.verdict === "in_exam_scope" ? "داخل نطاق الشهر"
+                : check.verdict === "outside_exam_scope" ? "خارج النطاق · مستبعد"
+                  : check.verdict === "scope_unconfirmed" ? "النطاق غير مسجل"
+                    : "لم يثبت تطابق منهجي";
+              const verdictClass = check.verdict === "in_exam_scope" ? "is-match"
+                : check.verdict === "outside_exam_scope" ? "is-excluded" : "is-unconfirmed";
+              return (
+                <article className="sf-sp-review-audit-item" key={check.externalId}>
+                  <div className="sf-sp-review-audit-top">
+                    <div>
+                      <strong>{displayArabicText(check.title, "مراجعة من المدرس")}</strong>
+                      <span>{check.teacherName}</span>
+                    </div>
+                    <span className={"sf-sp-review-audit-verdict " + verdictClass}>{verdictLabel}</span>
+                  </div>
+                  <p>{check.reason}</p>
+                  {!!check.matchedLessonTitles.length && (
+                    <div className="sf-sp-review-audit-lessons">
+                      <span>الدروس المطابقة</span>
+                      <strong>{check.matchedLessonTitles.join(" · ")}</strong>
+                    </div>
+                  )}
+                  {!!check.excludedLessonTitles.length && (
+                    <div className="sf-sp-review-audit-lessons is-excluded">
+                      <span>دروس تم استبعادها</span>
+                      <strong>{check.excludedLessonTitles.join(" · ")}</strong>
+                    </div>
+                  )}
+                  {check.examSubjectName && check.examDate && (
+                    <small className="sf-sp-review-audit-exam">امتحان {check.examSubjectName} · {check.examDate}</small>
+                  )}
+                  <a href={check.url} target="_blank" rel="noopener noreferrer">فتح الفيديو الأصلي <ArrowUpRight className="size-3.5" /></a>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {teacherSessionGroups.length > 0 && (
         <section className="sf-sp-teacher-schedule" aria-label="المواعيد الأسبوعية للمدرسين">
