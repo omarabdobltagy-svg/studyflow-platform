@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
 import { getPlannerStepCurriculum } from "@/lib/planner-curriculum";
-import { getPlannerTeacherSessions, getTeacherSessionConflictKeys } from "@/lib/teacher-sessions";
+import { getNearestTeacherSessionsPerTeacher, getPlannerTeacherSessions, getTeacherSessionConflictKeys } from "@/lib/teacher-sessions";
 import { displayCurriculumTitle } from "@/lib/curriculum-display";
 import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getSIEStudentVisibleBranches, getSIECheckpointProgressBranches, getSIESubject, matchSIECheckpointTask, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
@@ -353,7 +353,7 @@ export default function Home() {
   const plan = dailyPlan.data?.plan;
   const upcomingTeacherSessions = useMemo(
     () => serverNow && profile.data
-      ? getPlannerTeacherSessions(profile.data, serverNow)
+      ? getNearestTeacherSessionsPerTeacher(getPlannerTeacherSessions(profile.data, serverNow))
       : [],
     [profile.data, serverNow],
   );
@@ -463,9 +463,6 @@ export default function Home() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => { setWelcomeGuideStep(0); setShowWelcomeGuide(true); }}>
-              <Compass className="size-4" /> دليل البداية
-            </Button>
             <Badge variant="outline" className="rounded-full px-3 py-1.5 text-xs">مساحتك الدراسية</Badge>
           </div>
         </header>
@@ -803,10 +800,10 @@ export default function Home() {
               <div>
                 <span className="sf-sp-eyebrow">مواعيد الاختبارات</span>
                 <h3 id="sf-home-exam-calendar-title">اختباراتك القادمة</h3>
-                <p>المواعيد المنشورة للمواد الموجودة في ملفك. راجع إعلان المدرسة للتأكيد النهائي.</p>
+                <p>مواعيد القاهرة المنشورة للمواد الموجودة في ملفك؛ راجع إعلان المدرسة للتأكيد النهائي.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="sf-home-exam-calendar-status">مواعيد مقترحة</span>
+                <span className="sf-home-exam-calendar-status">جدول القاهرة المنشور</span>
                 <Button type="button" variant="outline" size="sm" className="rounded-full"
                   onClick={() => setLocation("/planner")}>افتح خطة المذاكرة</Button>
               </div>
@@ -844,37 +841,12 @@ export default function Home() {
                         خلصت الامتحان
                       </Button>
                     )}
-                    <div className="sf-home-exam-scope sf-home-exam-scope-evidence" data-testid={"home-exam-scope-" + exam.subjectId}>
-                      <div className="sf-home-exam-scope-heading">
-                        <span>محتوى المراجعة</span>
-                        <b>تركيز مقترح · الوحدة الثانية</b>
-                      </div>
-                      <div className="sf-home-exam-unit-focus">
-                        <strong>{exam.unitFocus.unitTitle}</strong>
-                        {exam.unitFocus.lessons.length ? (
-                          <ol>
-                            {exam.unitFocus.lessons.map(lesson => (
-                              <li key={lesson.nodeId}>
-                                <span>{lesson.branchTitle}</span>
-                                <strong>{lesson.title}</strong>
-                                {lesson.lessonNumber && <small>{lesson.lessonNumber}</small>}
-                              </li>
-                            ))}
-                          </ol>
-                        ) : (
-                          <p className="sf-home-exam-scope-empty">
-                            المادة المختارة للاختبار هي {exam.subjectName}، لكن فهرس الوحدة الثانية غير متاح لهذه المادة داخل مكتبة المنهج الحالية. لم نضف دروسًا من مادة أو وحدة أخرى بدلًا منها.
-                          </p>
-                        )}
-                      </div>
-                      <p className="sf-home-exam-unit-note">هذا المحتوى مبني على توجيهك بأن أغلب الامتحان من الوحدة الثانية. هو تركيز مذاكرة مقترح، وليس إعلانًا رسميًا مؤكدًا من المدرسة.</p>
-                    </div>
                   </article>
                 );
               })}
             </div>
             <footer className="sf-home-exam-calendar-footer">
-              <p>المواعيد من جدول مديرية القاهرة المقترح، ومحتوى الوحدة الثانية هنا تركيز مراجعة بناءً على توجيهك، وليس تأكيدًا رسميًا من المدرسة.</p>
+              <p>هذه المواعيد منشورة على مستوى مديرية القاهرة، ولا تُعد بديلًا عن إعلان مدرستك النهائي.</p>
             </footer>
           </section>
         )}
@@ -885,9 +857,9 @@ export default function Home() {
               <div>
                 <span>مزامنة الحصص</span>
                 <h3 id="sf-home-teacher-timeline-title">مواعيد المدرسين القادمة</h3>
-                <p>الأوقات محفوظة بتوقيت القاهرة. أي تعارض ظاهر يعني تساوي وقت بداية حصتين مسجلتين.</p>
+                <p>يعرض أقرب يوم ووقت لكل مدرس. بقية المواعيد الأسبوعية تظل محفوظة في ملفك الدراسي.</p>
               </div>
-              <Badge variant="outline">{upcomingTeacherSessions.length.toLocaleString("ar-EG")} مواعيد</Badge>
+              <Badge variant="outline">{upcomingTeacherSessions.length.toLocaleString("ar-EG")} مدرسين</Badge>
             </header>
             <ol>
               {upcomingTeacherSessions.map(session => {
@@ -923,7 +895,16 @@ export default function Home() {
           </section>
         )}
 
-</div>
+        <section className="sf-home-guide-footer" aria-label="دليل البداية">
+          <div>
+            <strong>محتاج تتعرف على مساحتك؟</strong>
+            <p>دليل سريع يوضح لك الأقسام والخطوات الأولى.</p>
+          </div>
+          <Button type="button" variant="outline" onClick={() => { setWelcomeGuideStep(0); setShowWelcomeGuide(true); }}>
+            <Compass className="size-4" /> دليل البداية
+          </Button>
+        </section>
+      </div>
         <AnimatePresence>
           {examToComplete && (
             <motion.div
