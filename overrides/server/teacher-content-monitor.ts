@@ -10,6 +10,8 @@ export type TeacherPublicUpdate = {
   url: string;
   publishedAt: string;
   observedAt: string;
+  /** When the student pinned this update as a long-lived reference. */
+  savedReferenceAt?: string;
   durationMinutes?: number;
   announcementType?: "new_content" | "lecture_cancelled" | "class_suspended" | "schedule_changed" | "revision" | "general";
   confidence?: "high" | "medium" | "low";
