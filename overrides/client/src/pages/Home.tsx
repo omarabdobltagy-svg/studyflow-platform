@@ -952,7 +952,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground">
               {serverClockStatus === "unavailable"
                 ? "تعذرت مزامنة التاريخ والوقت من الخادم؛ لم نستخدم ساعة جهازك."
-                : "جارٍ مزامنة التاريخ والوقت من خادم StudyFlow."}
+                : "جارٍ مزامنة التاريخ والوقت من خادم SIE."}
             </p>
             {serverClockStatus === "unavailable" && (
               <Button type="button" size="sm" variant="outline" onClick={() => void refreshServerClock()}>
@@ -1021,7 +1021,7 @@ export default function Home() {
                 <header className="relative flex items-start justify-between gap-3 border-b border-white/10 px-5 py-5 sm:px-7">
                   <div>
                     <p className="text-[10px] font-bold tracking-[.2em] text-primary">ابدأ هنا</p>
-                    <h2 id="welcome-guide-title" className="mt-2 text-xl font-bold sm:text-2xl">أهلاً بك في StudyFlow</h2>
+                    <h2 id="welcome-guide-title" className="mt-2 text-xl font-bold sm:text-2xl">أهلاً بك في SIE</h2>
                     <p className="mt-1 text-xs leading-6 text-muted-foreground">٤ خطوات تضبط بيها المنصة وتبدأ مذاكرتك.</p>
                   </div>
                   <button type="button" onClick={() => finishWelcomeGuide()} className="rounded-lg px-2 py-1 text-xs text-muted-foreground transition hover:bg-white/10 hover:text-white">تخطي</button>
