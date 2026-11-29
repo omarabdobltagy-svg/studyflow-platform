@@ -1913,3 +1913,19 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .s
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+
+/* Exam spotlight is an intentional hero surface and must keep its rounded frame at every width. */
+#studyflow-design-qa-specimen.sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene,
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene {
+  border-radius: 26px !important;
+  overflow: hidden !important;
+}
+@media (max-width: 640px) {
+  #studyflow-design-qa-specimen.sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene,
+  html.dark body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene,
+  html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene {
+    border-radius: 22px !important;
+  }
+}
