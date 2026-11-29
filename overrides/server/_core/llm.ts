@@ -645,6 +645,22 @@ const openRouterProvider: ProviderRequestConfig = {
   errorPrefix: "OpenRouter invoke failed",
 };
 
+const nvidiaProvider: ProviderRequestConfig = {
+  apiBaseUrl: ENV.nvidiaApiBaseUrl,
+  fallbackBaseUrl: "https://integrate.api.nvidia.com/v1",
+  apiKey: ENV.nvidiaApiKey,
+  apiKeyVariable: "NVIDIA_API_KEY",
+  defaultModel: ENV.nvidiaModel,
+  errorPrefix: "NVIDIA LLM invoke failed",
+  pollPending: true,
+  additionalBody: {
+    reasoning_effort: "none",
+    chat_template_kwargs: { force_nonempty_content: true },
+    temperature: 0.2,
+    stream: false,
+  },
+};
+
 function hasUsableAssistantOutput(result: InvokeResult): boolean {
   const choice = result.choices?.[0];
   if (!choice) return false;
@@ -661,30 +677,74 @@ function shouldFailOverFromGemini(error: unknown): boolean {
     || /unsupported|not supported|response_format|json_schema|invalid argument|empty or truncated|without any text content/i.test(message);
 }
 
-/** Explicit OpenRouter route for the free-model fallback and schema-validation retry. */
+/** Explicit OpenRouter route, retained for model discovery and targeted retries. */
 export async function invokeOpenRouterLLM(params: InvokeParams): Promise<InvokeResult> {
-  return invokeWithProvider({ ...params, model: ENV.openrouterModel }, openRouterProvider);
+  const result = await invokeWithProvider({ ...params, model: ENV.openrouterModel }, openRouterProvider);
+  if (!hasUsableAssistantOutput(result)) throw new Error("OpenRouter invoke failed: empty or truncated assistant content");
+  return result;
 }
 
-/** Gemini is the primary assistant/planner provider; OpenRouter free router is the failover. */
+/** OpenRouter is the first fallback; NVIDIA is the next configured provider when OpenRouter is unavailable. */
+export async function invokeFallbackLLM(params: InvokeParams): Promise<InvokeResult> {
+  let openRouterError: unknown;
+  try {
+    return await invokeOpenRouterLLM(params);
+  } catch (error) {
+    openRouterError = error;
+    if (!ENV.nvidiaApiKey) throw error;
+    console.warn("[StudyFlow AI] OpenRouter fallback was unavailable; trying NVIDIA.", {
+      reason: error instanceof Error ? error.message.slice(0, 180) : "provider_unavailable",
+    });
+  }
+
+  try {
+    const result = await invokeWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider);
+    if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA invoke failed: empty or truncated assistant content");
+    return result;
+  } catch (nvidiaError) {
+    console.error("[StudyFlow AI] Both OpenRouter and NVIDIA fallback providers failed.", {
+      openRouter: openRouterError instanceof Error ? openRouterError.message.slice(0, 180) : "unavailable",
+      nvidia: nvidiaError instanceof Error ? nvidiaError.message.slice(0, 180) : "unavailable",
+    });
+    throw nvidiaError;
+  }
+}
+
+async function streamFallbackLLM(params: InvokeParams, onToken: (token: string) => void): Promise<InvokeResult> {
+  let emitted = false;
+  try {
+    const result = await streamWithProvider(
+      { ...params, model: ENV.openrouterModel },
+      openRouterProvider,
+      token => { if (token) emitted = true; onToken(token); },
+    );
+    if (!hasUsableAssistantOutput(result)) throw new Error("OpenRouter streaming fallback returned empty or truncated content");
+    return result;
+  } catch (error) {
+    if (emitted || !ENV.nvidiaApiKey) throw error;
+    console.warn("[StudyFlow AI] OpenRouter streaming failed before output; trying NVIDIA.");
+    const result = await streamWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider, onToken);
+    if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA streaming fallback returned empty or truncated content");
+    return result;
+  }
+}
+
+/** Gemini is primary; configured secondary providers are attempted in sequence on failure. */
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   if (!ENV.geminiApiKey) {
-    console.warn("[StudyFlow AI] GEMINI_API_KEY is unavailable; using OpenRouter free-model fallback.");
-    return invokeOpenRouterLLM(params);
+    console.warn("[StudyFlow AI] GEMINI_API_KEY is unavailable; using configured fallback providers.");
+    return invokeFallbackLLM(params);
   }
   try {
-    const result = await invokeWithProvider(
-      { ...params, model: ENV.geminiModel },
-      geminiProvider,
-    );
+    const result = await invokeWithProvider({ ...params, model: ENV.geminiModel }, geminiProvider);
     if (!hasUsableAssistantOutput(result)) throw new Error("Gemini invoke failed: empty or truncated assistant content");
     return result;
   } catch (error) {
     if (!shouldFailOverFromGemini(error)) throw error;
-    console.warn("[StudyFlow AI] Gemini request was unavailable or unusable; switching to OpenRouter free-model router.", {
+    console.warn("[StudyFlow AI] Gemini request was unavailable or unusable; switching to secondary providers.", {
       reason: error instanceof Error ? error.message.slice(0, 180) : "provider_unavailable",
     });
-    return invokeOpenRouterLLM(params);
+    return invokeFallbackLLM(params);
   }
 }
 
@@ -694,8 +754,8 @@ export async function invokeLLMStream(
   onToken: (token: string) => void,
 ): Promise<InvokeResult> {
   if (!ENV.geminiApiKey) {
-    console.warn("[StudyFlow AI] GEMINI_API_KEY is unavailable for streaming; using OpenRouter.");
-    return streamWithProvider({ ...params, model: ENV.openrouterModel }, openRouterProvider, onToken);
+    console.warn("[StudyFlow AI] GEMINI_API_KEY is unavailable for streaming; using configured fallback providers.");
+    return streamFallbackLLM(params, onToken);
   }
   let emitted = false;
   const deliver = (token: string) => {
@@ -708,48 +768,21 @@ export async function invokeLLMStream(
     return result;
   } catch (error) {
     if (emitted || !shouldFailOverFromGemini(error)) throw error;
-    console.warn("[StudyFlow AI] Gemini streaming was unavailable before output; switching to OpenRouter.");
-    return streamWithProvider({ ...params, model: ENV.openrouterModel }, openRouterProvider, onToken);
+    console.warn("[StudyFlow AI] Gemini streaming was unavailable before output; switching to secondary providers.");
+    return streamFallbackLLM(params, onToken);
   }
 }
 
-/** Legacy NVIDIA exports retained for compatibility; production routes below no longer use them. */
+/** NVIDIA direct route, also used as the final configured fallback. */
 export async function invokeNvidiaLLM(params: InvokeParams): Promise<InvokeResult> {
-  return invokeWithProvider(params, {
-    apiBaseUrl: ENV.nvidiaApiBaseUrl,
-    fallbackBaseUrl: "https://integrate.api.nvidia.com/v1",
-    apiKey: ENV.nvidiaApiKey,
-    apiKeyVariable: "NVIDIA_API_KEY",
-    defaultModel: ENV.nvidiaModel,
-    errorPrefix: "NVIDIA LLM invoke failed",
-    pollPending: true,
-    additionalBody: {
-      reasoning_effort: "none",
-      chat_template_kwargs: { force_nonempty_content: true },
-      temperature: 0.2,
-      stream: false,
-    },
-  });
+  return invokeWithProvider(params, nvidiaProvider);
 }
 
 export async function invokeNvidiaLLMStream(
   params: InvokeParams,
   onToken: (token: string) => void,
 ): Promise<InvokeResult> {
-  return streamWithProvider(params, {
-    apiBaseUrl: ENV.nvidiaApiBaseUrl,
-    fallbackBaseUrl: "https://integrate.api.nvidia.com/v1",
-    apiKey: ENV.nvidiaApiKey,
-    apiKeyVariable: "NVIDIA_API_KEY",
-    defaultModel: ENV.nvidiaModel,
-    errorPrefix: "NVIDIA LLM streaming invoke failed",
-    pollPending: true,
-    additionalBody: {
-      reasoning_effort: "none",
-      chat_template_kwargs: { force_nonempty_content: true },
-      temperature: 0.2,
-    },
-  }, onToken);
+  return streamWithProvider(params, nvidiaProvider, onToken);
 }
 
 export type ModelInfo = {
