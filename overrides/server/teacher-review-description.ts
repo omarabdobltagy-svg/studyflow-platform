@@ -1,4 +1,8 @@
-import { getSIECheckpointBranches, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
+import {
+  getSIECheckpointBranches,
+  getSIECheckpointProgressBranches,
+  normalizeSIECheckpointFrontier,
+} from "@shared/sie-catalog";
 
 export type TeacherReviewDescriptionMatchInput = {
   subjectId: string;
