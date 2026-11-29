@@ -3,10 +3,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Loader2, Mic, Send, User, Sparkles, Square } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { Streamdown } from "streamdown";
 import { toAssistantDisplayText } from "@shared/safe-display";
+
+// Markdown rendering is a secondary payload; load it only when the chat has content to render.
+const StreamdownView = lazy(() => import("streamdown").then(module => ({ default: module.Streamdown })));
 
 /**
  * Message type matching server-side LLM Message interface
@@ -294,7 +296,9 @@ export function AIChatBox({
                         <div className="sf-ai-stream-message">
                           {message.content ? (
                             <div className="prose prose-sm dark:prose-invert max-w-none">
-                              <Streamdown>{toAssistantDisplayText(message.content)}</Streamdown>
+                              <Suspense fallback={<span className="text-xs text-muted-foreground">جارٍ تجهيز عرض الرسالة...</span>}>
+                                <StreamdownView>{toAssistantDisplayText(message.content)}</StreamdownView>
+                              </Suspense>
                             </div>
                           ) : isStreamingAssistant ? (
                             <span className="sf-ai-stream-empty" role="status">المساعد بيكتب الرد الآن<span className="sf-ai-stream-dots" aria-hidden="true"><i /><i /><i /></span></span>
