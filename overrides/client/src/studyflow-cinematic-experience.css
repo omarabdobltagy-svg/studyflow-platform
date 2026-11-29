@@ -128,3 +128,74 @@ html body .sf-app-shell.sf-shell-v3 .sf-hub-launcher{border:1px solid rgba(216,1
  html.dark body .sf-app-shell.sf-shell-v3::before{animation:none!important}
  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress>span{transition:none!important}
 }
+
+/* Light theme remains ivory/graphite and preserves the shared contrast contract. */
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-title h3,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-guide-footer strong {
+  color: rgb(41,37,31) !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-title > span {
+  color: #765C31 !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-progress-copy span,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer span {
+  color: #625A4D !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-progress-copy strong,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-progress > b {
+  color: #463920 !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-content {
+  color: #29251F !important;
+  border-color: rgba(107,83,43,.20) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.94),rgba(249,244,233,.92)) !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-content h4,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer strong {
+  color: #29251F !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-content > p {
+  color: #625A4D !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-meta > span {
+  color: #6F5A35 !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-action {
+  color: #4B3B20 !important;
+  border-color: rgba(117,88,42,.30) !important;
+  background: rgba(216,181,109,.16) !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy h2 {
+  color: #29251F !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy > p,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-note {
+  color: #625A4D !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric {
+  border-color: rgba(107,83,43,.19) !important;
+  background: rgba(255,255,255,.70) !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric strong,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress b {
+  color: #463920 !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric span,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress > div:first-child {
+  color: #625A4D !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy h3 {
+  color: #29251F !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy > span,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy p,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-footer {
+  color: #625A4D !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy strong {
+  color: #29251F !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages > li {
+  border-color: rgba(107,83,43,.18) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.92),rgba(247,242,231,.90)) !important;
+}
