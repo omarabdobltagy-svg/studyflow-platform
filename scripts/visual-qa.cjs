@@ -244,6 +244,10 @@ async function run() {
 
         const plannerBoard = document.createElement("section");
         plannerBoard.className = "sf-sp-plan-board";
+        const extraStep = document.createElement("article");
+        extraStep.className = "sf-execution-step";
+        extraStep.innerHTML = '<span class="sf-execution-step-index"><i></i></span><details class="sf-execution-step-details"><summary><strong>النعت</strong></summary></details>';
+        plannerBoard.querySelector(".sf-execution-steps")?.append(extraStep);
         plannerBoard.innerHTML = '<header class="sf-sp-board-header"><span class="sf-sp-eyebrow">خريطة المذاكرة</span><h2>مسارات المواد</h2></header><div class="sf-execution-board"><header class="sf-execution-board-header"><div><span class="sf-sp-eyebrow">المسار التفاعلي للمنهج</span><h3>خريطة المواد والوحدات والدروس</h3><p>المسار الدراسي المرتبط بالتقدم الفعلي.</p></div><div class="sf-execution-filters"><button aria-pressed="true">كل الخطوات</button></div></header><div class="sf-execution-summary"><div><small>الخطوة التالية</small><strong>الممنوع من الصرف</strong></div><div><small>المواد والمسارات</small><strong>4</strong></div><div><small>المتبقي</small><strong>7</strong></div></div><ol class="sf-execution-route-guide"><li><strong>ابدأ</strong><span>افتح الخطوة التالية.</span></li><li><strong>راجع</strong><span>ابحث عن مراجعة موثقة.</span></li><li><strong>سجّل</strong><span>حدّث تقدم الدرس.</span></li><li><strong>حدّث المسار</strong><span>راجع أثر أي معلومة جديدة.</span></li></ol><div class="sf-execution-subjects"><details class="sf-execution-subject" open><summary class="sf-execution-subject-summary"><span class="sf-execution-subject-icon">ع</span><span class="sf-execution-subject-copy"><small>مادة دراسية</small><strong>اللغة العربية · الوحدة الثانية</strong><i><b style="width:40%"></b></i></span><span class="sf-execution-subject-count">2 / 5</span><span class="sf-execution-subject-ring"><b>40%</b></span></summary><div class="sf-execution-steps"><article class="sf-execution-step is-next"><span class="sf-execution-step-index"><i></i></span><details class="sf-execution-step-details" open><summary><span class="sf-execution-step-meta"><span>ابدأ من هنا</span><span>اليوم</span></span><strong>الممنوع من الصرف</strong><p>الشرح والتكملة والتطبيق في درس واحد.</p></summary><div class="sf-execution-step-body"><p>طريقة التنفيذ</p><div class="sf-execution-step-actions"><a href="#">افتح الدرس</a></div></div></details></article></div></details></div></div>';
         shell.querySelector(".sf-main .sf-page")?.append(plannerBoard);
 
@@ -251,6 +255,11 @@ async function run() {
         emptyMap.className = "sf-map-empty-state";
         emptyMap.innerHTML = '<span class="sf-map-empty-orbit">✦</span><span class="sf-sp-eyebrow">خريطة المذاكرة</span><h2>خريطتك الدراسية جاهزة للإنشاء</h2><p>سيبني StudyFlow المسارات من موادك ومواضع تقدمك الفعلية.</p><button class="sf-map-empty-action">إنشاء خريطة المذاكرة</button>';
         shell.querySelector(".sf-main .sf-page")?.append(emptyMap);
+
+        const guideFooter = document.createElement("section");
+        guideFooter.className = "sf-home-guide-footer";
+        guideFooter.innerHTML = '<div><strong>محتاج تتعرف على مساحتك؟</strong><p>دليل سريع يوضح لك الأقسام والخطوات الأولى.</p></div><button type="button">دليل البداية</button>';
+        shell.querySelector(".sf-main .sf-page")?.append(guideFooter);
 
         const topbar = shell.querySelector(".sf-topbar");
         if (topbar) {
@@ -310,11 +319,15 @@ async function run() {
           documentWidth: document.documentElement.scrollWidth,
           dailyMap: read(".sf-home-study-map"),
           dailyStep: read(".sf-home-study-step-content"),
-          dailyStepMarker: read(".sf-home-study-step-marker"),
+          dailyStepMarker: { ...read(".sf-home-study-step-marker"), text: document.querySelector("#studyflow-design-qa-specimen .sf-home-study-step-marker")?.textContent?.trim() || "" },
           dailyPathConnectorDisplay: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-home-study-path"), "::before").display,
-          plannerStepMarker: read(".sf-execution-step-index"),
+          plannerStepMarker: { ...read(".sf-execution-step-index"), text: document.querySelector("#studyflow-design-qa-specimen .sf-execution-step-index")?.textContent?.trim() || "" },
           plannerStepConnectorDisplay: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-execution-step"), "::after").display,
           routeGuide: read(".sf-execution-route-guide"),
+          guideFooter: read(".sf-home-guide-footer"),
+          guideFooterHeading: document.querySelector("#studyflow-design-qa-specimen .sf-home-guide-footer strong") ? getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-home-guide-footer strong")).color : "",
+          examCardText: document.querySelector("#studyflow-design-qa-specimen .sf-home-exam-item")?.innerText || "",
+          dailyStepShadow: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-home-study-step-content")).boxShadow,
           bodyVeins: getComputedStyle(document.body, "::after").backgroundImage,
           shellBackground: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen")).backgroundColor,
           examCard: read(".sf-home-exam-item"),
@@ -404,6 +417,11 @@ async function run() {
       assert(designSpecimen.dailyStepMarker.width <= 18 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= 5, viewport.name + ": daily map step marker is still a numbered square");
       assert(designSpecimen.plannerStepMarker.width <= 18 && Number.parseFloat(designSpecimen.plannerStepMarker.borderRadius) >= 5, viewport.name + ": planner map step marker is still a numbered square");
       assert(designSpecimen.routeGuide.visible, viewport.name + ": planner execution route guide is missing");
+      assert(designSpecimen.guideFooter.visible, viewport.name + ": home guide footer is missing");
+      assert(!/\d/.test(designSpecimen.dailyStepMarker.text), viewport.name + ": daily map marker still displays a step number");
+      assert(!/\d/.test(designSpecimen.plannerStepMarker.text), viewport.name + ": planner map marker still displays a step number");
+      assert(!designSpecimen.examCardText.includes("نطاق") && !designSpecimen.examCardText.includes("مقترح"), viewport.name + ": exam card still contains topic scope or proposed wording");
+      assert(designSpecimen.dailyStepShadow === "none", viewport.name + ": daily study steps still carry heavy shadows");
       assert(designSpecimen.bodyVeins !== "none", viewport.name + ": marble veins are not being rendered behind the app");
       assert(designSpecimen.shellBackground === "rgba(0, 0, 0, 0)", viewport.name + ": app shell is hiding the marble background: " + designSpecimen.shellBackground);
       assert(
@@ -455,11 +473,14 @@ async function run() {
           cardBackground: style?.backgroundColor || "",
           cardFilter: style?.backdropFilter || style?.webkitBackdropFilter || "",
           titleColor: shell ? getComputedStyle(shell.querySelector(".sf-home-study-map-title h3")).color : "",
+          guideTitleColor: shell ? getComputedStyle(shell.querySelector(".sf-home-guide-footer strong")).color : "",
         };
       });
       assert(lightModeState.bodyBackgroundImage !== "none" && lightModeState.bodyVeins !== "none", viewport.name + ": light marble background is missing");
       assert(lightModeState.shellBackground === "rgba(0, 0, 0, 0)", viewport.name + ": light theme app shell is opaque");
       assert(lightModeState.cardFilter.includes("blur"), viewport.name + ": light theme card has no glass blur");
+      assert(lightModeState.titleColor === "rgb(41, 37, 31)", viewport.name + ": light theme heading contrast is incorrect: " + lightModeState.titleColor);
+      assert(lightModeState.guideTitleColor === "rgb(41, 37, 31)", viewport.name + ": guide footer heading contrast is incorrect: " + lightModeState.guideTitleColor);
       await page.screenshot({ path: path.join(outDir, viewport.name + "-design-system-light.png"), fullPage: true });
       await page.evaluate(() => {
         document.documentElement.classList.add("dark");
