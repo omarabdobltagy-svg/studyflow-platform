@@ -966,11 +966,7 @@ export default function Planner() {
         {plannerTab === "schedule" && (
           <div className="sf-sp-panel" data-scroll-reveal>
             {isPlanGenerationRunning ? (
-              <section className="sf-sp-generation-in-distribution" aria-label="حالة بناء خريطة المذاكرة">
-                <div className="sf-sp-generation-context">
-                  <span className="sf-plan-generation-inline-mark"><Loader2 className="size-4 animate-spin" /></span>
-                  <div><strong>تحديث مسار المذاكرة جارٍ</strong><p>نراجع بياناتك والمواد والمهام ثم نتحقق من التوزيع قبل حفظه.</p></div>
-                </div>
+              <section className="sf-sp-generation-in-distribution sf-sp-generation-active" aria-label="حالة بناء خريطة المذاكرة">
                 <PlanLoading
                   progress={generationProgress.data ?? null}
                   gradeLabel={SIE_CATALOG_META.gradeYear}
@@ -978,17 +974,20 @@ export default function Planner() {
               </section>
             ) : planNeedsRefresh && approved ? (
               <section className="sf-sp-generation-in-distribution" role="status" aria-live="polite">
-                <div className="sf-sp-generation-context">
-                  <span className="sf-plan-generation-inline-mark">{generationProgress.data?.status === "running" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}</span>
-                  <div>
-                    <strong>تحديث في بيانات خطة المذاكرة</strong>
-                    <p>نراجع موضع المدرس وتقدمك والاختبارات. سيظهر التوزيع الجديد بعد اكتمال التحقق والحفظ.</p>
-                  </div>
-                </div>
                 {generationProgress.data?.status === "running" ? (
-                  <PlanLoading progress={generationProgress.data} gradeLabel={SIE_CATALOG_META.gradeYear} />
+                  <div className="sf-sp-generation-active">
+                    <PlanLoading progress={generationProgress.data} gradeLabel={SIE_CATALOG_META.gradeYear} />
+                  </div>
                 ) : (
-                  <div className="sf-sp-replan-pending" role="status" aria-live="polite">
+                  <>
+                    <div className="sf-sp-generation-context">
+                      <span className="sf-plan-generation-inline-mark"><RefreshCw className="size-4" /></span>
+                      <div>
+                        <strong>تحديث في بيانات خطة المذاكرة</strong>
+                        <p>نراجع موضع المدرس وتقدمك والاختبارات. سيظهر التوزيع الجديد بعد اكتمال التحقق والحفظ.</p>
+                      </div>
+                    </div>
+                    <div className="sf-sp-replan-pending" role="status" aria-live="polite">
                     <div>
                       <strong>{generationProgress.data?.status === "failed" ? "تعذّر إكمال إعادة الترتيب" : "الخطة تحتاج إلى مواءمة"}</strong>
                       <p>{generationProgress.data?.status === "failed"
@@ -999,7 +998,8 @@ export default function Planner() {
                       {ensureDaily.isPending ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
                       إعادة مواءمة الخطة
                     </Button>
-                  </div>
+                    </div>
+                  </>
                 )}
               </section>
             ) : activeDailyPlan.isLoading || history.isLoading ? (
