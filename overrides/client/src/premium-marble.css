@@ -1087,6 +1087,7 @@ html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(
   .sf-plan-decision
 ) {
   color: #eee9df;
+  background-color: #151618 !important;
   background:
     radial-gradient(ellipse at 0% 0%, rgba(191, 150, 84, .105), transparent 42%),
     linear-gradient(155deg, rgba(255, 255, 255, .038), transparent 44%),
@@ -1103,6 +1104,7 @@ html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(
   .sf-sp-teacher-session-card,
   .sf-sp-branch-card
 ) {
+  background-color: #202123 !important;
   background:
     linear-gradient(145deg, rgba(255, 255, 255, .032), transparent 54%),
     linear-gradient(145deg, #202123, #151618) !important;
