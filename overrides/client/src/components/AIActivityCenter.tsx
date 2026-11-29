@@ -3,6 +3,7 @@ import { trpc } from "@/lib/trpc";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { toSafeDisplayText } from "@shared/safe-display";
 
 type ActivityEvent = {
   stage: string;
@@ -111,8 +112,8 @@ export default function AIActivityCenter() {
                   {kindLabel[current.kind]}
                 </span>
               </div>
-              <p className="mt-1 text-sm font-bold text-foreground">{current.title}</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{current.detail}</p>
+              <p className="mt-1 text-sm font-bold text-foreground">{toSafeDisplayText(current.title, "نشاط في StudyFlow")}</p>
+              <p className="mt-1 text-xs leading-5 text-muted-foreground">{toSafeDisplayText(current.detail, "التفاصيل غير متاحة حاليًا.")}</p>
             </div>
             <button
               type="button"
@@ -165,17 +166,17 @@ export default function AIActivityCenter() {
                         <span className="mt-0.5 shrink-0">{eventIcon(event.status)}</span>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className={"text-xs font-semibold " + (event.status === "active" ? "text-foreground" : "text-muted-foreground")}>{event.stage}</span>
+                            <span className={"text-xs font-semibold " + (event.status === "active" ? "text-foreground" : "text-muted-foreground")}>{toSafeDisplayText(event.stage, "مرحلة تنفيذ")}</span>
                             {event.status === "active" && <span className="text-[10px] font-medium text-primary">جارٍ الآن</span>}
                             {event.status === "failed" && <span className="text-[10px] font-medium text-destructive">توقفت</span>}
                           </div>
-                          <p className="mt-0.5 text-[11px] leading-5 text-muted-foreground">{event.detail}</p>
+                          <p className="mt-0.5 text-[11px] leading-5 text-muted-foreground">{toSafeDisplayText(event.detail, "لا توجد تفاصيل إضافية لهذه المرحلة.")}</p>
                         </div>
                       </li>
                     ))}
                   </ol>
                   {isFailed && current.error && (
-                    <p className="mt-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2 text-[11px] leading-5 text-destructive">{current.error}</p>
+                    <p className="mt-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2 text-[11px] leading-5 text-destructive">{toSafeDisplayText(current.error, "تعذّر إكمال العملية. راجع سجل النشاط.")}</p>
                   )}
                   {!isRunning && !isFailed && (
                     <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
