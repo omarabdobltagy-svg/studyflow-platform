@@ -256,7 +256,16 @@ async function run() {
          const examScene = document.createElement("section");
         examScene.className = "sf-exam-mission-scene";
         examScene.innerHTML = '<div class="sf-exam-mission-main"><header class="sf-exam-mission-header"><span class="sf-exam-mission-kicker">الامتحان الأقرب</span></header><div class="sf-exam-mission-overview"><div class="sf-exam-mission-copy"><span class="sf-exam-mission-subject-label">اللغة العربية</span><h2>الامتحان الأقرب</h2><span class="sf-exam-mission-date">الأحد · 29 نوفمبر</span></div><div class="sf-exam-mission-countdown"><strong>1</strong><span>يوم متبقٍ</span></div></div><div class="sf-exam-mission-guidance"><span>الخطوة التالية</span><p>راجع أولويات المادة داخل خطة المذاكرة.</p><button type="button" class="sf-exam-mission-action">افتح خريطة المذاكرة</button></div></div>';
-        shell.querySelector(".sf-main .sf-page")?.prepend(examScene);
+        const examMultiScene = examScene.cloneNode(true);
+         examMultiScene.classList.add("has-timeline");
+         const examTimeline = document.createElement("div");
+         examTimeline.className = "sf-exam-mission-timeline";
+         examTimeline.setAttribute("aria-label","الاختبارات التالية");
+         examTimeline.innerHTML = '<span class="sf-exam-mission-timeline-title">بعده</span><div><i></i><span>اللغة الإنجليزية</span><small>5 ديسمبر</small></div><div><i></i><span>التاريخ</span><small>8 ديسمبر</small></div><div><i></i><span>البرمجة</span><small>12 ديسمبر</small></div>';
+         examMultiScene.querySelector(".sf-exam-mission-main")?.insertAdjacentElement("afterend",examTimeline);
+         examMultiScene.setAttribute("data-testid","planner-exam-multiple-fixture");
+         shell.querySelector(".sf-main .sf-page")?.append(examMultiScene);
+         shell.querySelector(".sf-main .sf-page")?.prepend(examScene);
 
         const plannerBoard = document.createElement("section");
         plannerBoard.className = "sf-sp-plan-board";
@@ -378,7 +387,10 @@ async function run() {
           taskOverview: read(".sf-task-overview"),
           sessionDialog: read(".sf-session-finish-dialog"),
              examSpotlightColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-scene")).gridTemplateColumns.trim().split(/\s+/).length,
-       examSpotlight: read(".sf-exam-mission-scene"),
+          examOverviewDisplay: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-overview")).display,
+          examOverviewWidth: document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-overview").getBoundingClientRect().width,
+          examMultiColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen [data-testid='planner-exam-multiple-fixture']")).gridTemplateColumns.trim().split(/\s+/).length,
+                 examSpotlight: read(".sf-exam-mission-scene"),
       examAction: read(".sf-exam-mission-action"),
              boardMetrics: read(".sf-sp-board-metrics"),
        boardMetricColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-sp-board-metrics")).gridTemplateColumns.trim().split(/\s+/).length,
@@ -408,7 +420,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -466,7 +478,10 @@ async function run() {
       assert(designSpecimen.dailyPathConnectorDisplay === "none", viewport.name + ": daily map still draws the vertical connector line");
        assert(designSpecimen.dailyPathColumns === (viewport.width <= 760 ? 1 : 2), viewport.name + ": daily study cards do not use the balanced grid: " + designSpecimen.dailyPathColumns);
        assert(designSpecimen.examSpotlightColumns === 1, viewport.name + ": a single exam reserves an empty timeline column: " + designSpecimen.examSpotlightColumns);
-       assert(designSpecimen.studyHeroColumns === (viewport.width <= 980 ? 1 : 2), viewport.name + ": study hero columns are unbalanced: " + designSpecimen.studyHeroColumns);
+       assert(designSpecimen.examOverviewDisplay === "flex", viewport.name + ": exam subject and countdown remain in the stretched grid layout");
+       assert(designSpecimen.examOverviewWidth <= viewport.width - 48, viewport.name + ": exam title/countdown row is too wide and leaves excessive empty space: " + designSpecimen.examOverviewWidth);
+       assert(designSpecimen.examMultiColumns === (viewport.width <= 760 ? 1 : 2), viewport.name + ": multiple-exam timeline does not use the responsive two-column layout: " + designSpecimen.examMultiColumns);
+              assert(designSpecimen.studyHeroColumns === (viewport.width <= 980 ? 1 : 2), viewport.name + ": study hero columns are unbalanced: " + designSpecimen.studyHeroColumns);
        assert(designSpecimen.studyMetricColumns === 2, viewport.name + ": study metrics are not grouped in two columns: " + designSpecimen.studyMetricColumns);
        assert(designSpecimen.plannerMetricColumns === (viewport.width <= 430 ? 1 : viewport.width <= 1360 ? 2 : 4), viewport.name + ": planner KPI cards are too compressed: " + designSpecimen.plannerMetricColumns);
        assert(designSpecimen.boardMetricColumns === (viewport.width <= 1050 ? 2 : 3), viewport.name + ": plan board metrics have the wrong columns: " + designSpecimen.boardMetricColumns);
@@ -577,8 +592,8 @@ async function run() {
     );
     if (errors.length) throw new Error("Browser errors or failed same-origin requests were detected: " + JSON.stringify(errors));
     console.log(JSON.stringify({
-      passed: results.length * 35,
-      checks: ["login", "registration", "daily study map", "daily study step", "balanced daily study cards", "single-exam no-empty-column layout", "balanced study hero", "responsive planner KPI cards", "planner board metrics", "responsive generation stages", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "responsive focus card layout", "responsive generation stages", "readable circular planner markers", "floating tools safe-bottom clearance", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
+      passed: results.length * 38,
+      checks: ["login", "registration", "daily study map", "daily study step", "balanced daily study cards", "single-exam no-empty-column layout", "balanced study hero", "compact exam title and countdown", "single and multiple exam layouts", "responsive planner KPI cards", "planner board metrics", "responsive generation stages", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "responsive focus card layout", "responsive generation stages", "readable circular planner markers", "floating tools safe-bottom clearance", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
       viewports: results.map(result => result.viewport),
       screenshots: fs.readdirSync(outDir),
     }, null, 2));
