@@ -4,8 +4,9 @@ const INTERNAL_STATE_MARKERS = [
 ] as const;
 
 const DATABASE_ERROR_MARKERS = [
-  "Failed query:", "DrizzleQueryError", "SQLSTATE", "ER_DATA_TOO_LONG",
-  "ER_TRUNCATED_WRONG_VALUE", "QueryFailedError", "SequelizeDatabaseError",
+  "Failed query:", "DrizzleQueryError", "SQLSTATE", "22001", "ER_DATA_TOO_LONG",
+  "Data too long for column", "ER_TRUNCATED_WRONG_VALUE", "QueryFailedError",
+  "SequelizeDatabaseError", "mysql2", "MySQL Error", " at row 1",
 ] as const;
 
 function includesAny(value: string, markers: readonly string[]) {
