@@ -727,7 +727,7 @@ export default function Home() {
                         className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done" : isNext ? "is-next" : "is-upcoming")}
                         data-testid={"home-study-step-" + index}>
                         <div className="sf-home-study-step-marker" aria-hidden="true">
-                          {isDone ? <CheckCircle2 className="size-4" /> : <span>{(index + 1).toLocaleString("ar-EG")}</span>}
+                          {isDone ? <CheckCircle2 className="size-4" /> : <span />}
                         </div>
                         <div className="sf-home-study-step-content">
                           <div className="sf-home-study-step-meta">
