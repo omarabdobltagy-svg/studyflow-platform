@@ -1125,9 +1125,9 @@ async function ensureDailyPlanForStudent(userId: number, dailyMinutes: number, f
 
   const activityId = startAIActivity(userId, {
     kind: "daily_plan",
-    title: "إعادة ترتيب خطة المذاكرة",
+    title: "مراجعة خطة المذاكرة",
     stage: "فحص التغييرات",
-    detail: "يراجع تحديثات المدرسين وموضعك الدراسي قبل اتخاذ قرار بإعادة بناء الخطة.",
+    detail: "يفحص بيانات الدراسة والتراكم ومواعيد الحصص ليحدد ما الذي يحتاج إلى تحديث فعلًا.",
   });
   await logStudentActivity(userId, "ai.background.started", "ai_background", activityId,
     "بدأ StudyFlow مراجعة خطة المذاكرة ومواضع التقدم والمهام.", { kind: "daily_plan", status: "running" });
