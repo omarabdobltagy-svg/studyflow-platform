@@ -176,6 +176,18 @@ const planSchema = z.object({
     })).max(5).optional(),
   }).optional(),
   durationLabel: z.string().trim().min(2).max(100),
+  teacherReviewChecks: z.array(z.object({
+    externalId: z.string().trim().min(1).max(180),
+    title: z.string().trim().min(2).max(240),
+    url: z.string().trim().url().max(1_000).refine(value => value.startsWith("https://")),
+    teacherName: z.string().trim().max(120),
+    verdict: z.enum(["in_exam_scope", "outside_exam_scope", "scope_unconfirmed", "no_exact_match"]),
+    matchedLessonTitles: z.array(z.string().trim().min(2).max(180)).max(8).default([]),
+    excludedLessonTitles: z.array(z.string().trim().min(2).max(180)).max(8).default([]),
+    examSubjectName: z.string().trim().max(120).optional(),
+    examDate: z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).optional(),
+    reason: z.string().trim().min(5).max(500),
+  })).max(12).default([]),
   steps: z.array(z.object({
     day: z.string().trim().max(60).default(""),
     title: z.string().trim().min(2).max(180),
@@ -1710,6 +1722,64 @@ export function applyDailyPlanDepth(
     ...monthlyExamScopedOpenNodeIds,
   ]);
   const analyzedVideos = getSelectedTeacherRevisionUpdates(profile, rawTeacherVideos as any[]);
+  const teacherReviewChecks: GeneratedPlan["teacherReviewChecks"] = analyzedVideos.slice(0, 12).map(video => {
+    const teacherId = String(video.teacherId ?? "");
+    const teacher = getSIETeacher(teacherId);
+    const teacherName = String(video.teacherName || teacher?.nameAr || "المدرس").trim().slice(0, 120);
+    const acceptedContext = acceptedAlternativeVideoIds.has(String(video.externalId ?? ""))
+      ? getAcceptedAlternativeReviewContext(profile, String(video.externalId))
+      : undefined;
+    const selectedSubjects = acceptedContext ? [acceptedContext.subjectId] : selectedSubjectIdsForTeacher(profile, teacherId);
+    const analysis = video.contentAnalysis as Record<string, any>;
+    const topics = Array.isArray(analysis.topics) ? analysis.topics as Array<Record<string, any>> : [];
+    const exactMatches = topics.flatMap(topic => {
+      if (topic.confidence !== "high" || typeof topic.titleAr !== "string") return [];
+      const match = matchExactTeacherReviewTopic(
+        selectedSubjects,
+        topic.titleAr,
+        acceptedContext ? { branchId: acceptedContext.branchId } : {},
+      );
+      if (!match || !teacher?.subjectIds.includes(match.subjectId)) return [];
+      return [{ match }];
+    });
+    const uniqueMatches = [...new Map(exactMatches.map(item => [item.match.nodeId, item.match])).values()];
+    const inScopeMatches = uniqueMatches.filter(match => monthlyExamScopeByNode.has(match.nodeId));
+    const outsideScopeMatches = uniqueMatches.filter(match =>
+      subjectsWithRecordedExamScope.has(match.subjectId) && !monthlyExamScopeByNode.has(match.nodeId)
+    );
+    const unconfirmedMatches = uniqueMatches.filter(match => !subjectsWithRecordedExamScope.has(match.subjectId));
+    const matchedExam = inScopeMatches.length
+      ? monthlyExamScopeByNode.get(inScopeMatches[0].nodeId)
+      : undefined;
+    const verdict: GeneratedPlan["teacherReviewChecks"][number]["verdict"] =
+      inScopeMatches.length ? "in_exam_scope"
+        : outsideScopeMatches.length ? "outside_exam_scope"
+          : unconfirmedMatches.length ? "scope_unconfirmed"
+            : "no_exact_match";
+    const reason = verdict === "in_exam_scope"
+      ? "تطابق عنوان موضوع الفيديو مع درس منهجي داخل نطاق امتحان " + matchedExam?.exam.subjectName
+        + " بتاريخ " + matchedExam?.exam.date + "."
+      : verdict === "outside_exam_scope"
+        ? "الفيديو يذكر درسًا منهجيًا محددًا، لكن هذا الدرس خارج النطاق المحفوظ لامتحان الشهر؛ لذلك لن يدخل ترشيحات الامتحان."
+        : verdict === "scope_unconfirmed"
+          ? "الفيديو يطابق درسًا منهجيًا، لكن نطاق امتحان الشهر لهذه المادة غير مسجل؛ لا يمكن تأكيد ارتباطه بالامتحان."
+          : "لم يثبت تطابق عنوان أي موضوع عالي الثقة مع درس محدد في المنهج؛ لن يُرشّح هذا الفيديو.";
+    return {
+      externalId: String(video.externalId || "teacher-video").slice(0, 180),
+      title: String(video.title || "مراجعة المدرس").trim().slice(0, 240),
+      url: String(video.url || ""),
+      teacherName,
+      verdict,
+      matchedLessonTitles: (inScopeMatches.length ? inScopeMatches : unconfirmedMatches)
+        .map(match => match.title).slice(0, 8),
+      excludedLessonTitles: outsideScopeMatches.map(match => match.title).slice(0, 8),
+      ...(matchedExam ? {
+        examSubjectName: matchedExam.exam.subjectName,
+        examDate: matchedExam.exam.date,
+      } : {}),
+      reason,
+    };
+  });
   for (const video of analyzedVideos) {
     const teacher = getSIETeacher(String(video.teacherId));
     if (!teacher) continue;
@@ -2134,6 +2204,7 @@ export function applyDailyPlanDepth(
     ...plan,
     summary: (coverageNote + "\n\n" + plan.summary).slice(0, 1_500),
     steps: orderedSteps,
+    teacherReviewChecks,
   };
 }
 function buildStudentExecutionStrategy(
