@@ -161,6 +161,7 @@ const YOUTUBE_CHANNEL_IDS: Record<string, string> = {
   T_HIS_AHMED_GHONIEM: "UCDNYAiloNfFoMCvKmrsaA4g",
   T_HIS_ABDELHADY: "UCThV5LrCMIWs9tyDvZ9IC2w",
   T_PROG_KHALED_ASHRAF: "UClvKiBCF_fSF_CU_jZ8tZcA",
+  T_HIS_GOMAA_EL_SAYED: "UCjViyKSzgSyETEOCbYaW0Dg",
 };
 
 function normalizeYoutubeChannelText(value: string): string {
@@ -492,45 +493,57 @@ function getTeacherProfileVideoId(profileUrl: string): string | null {
 export async function resolveTeacherYoutubeChannelId(teacherId: string, savedChannelId?: string): Promise<string | null> {
   const known = YOUTUBE_CHANNEL_IDS[teacherId];
   if (known) return known;
-  if (savedChannelId && /^UC[\w-]{20,}$/.test(savedChannelId)) return savedChannelId;
+  if (savedChannelId && /^UC[\\w-]{20,}$/.test(savedChannelId)) return savedChannelId;
   const teacher = getSIETeacher(teacherId);
   if (!teacher) return null;
-  const profileUrl = teacher.profileUrl ?? "";
-  const directChannelId = getTeacherProfileChannelId(profileUrl);
-  if (directChannelId) return directChannelId;
+
+  // Only resolve channels explicitly linked from the curated teacher profile.
+  // This avoids 100-unit search.list calls for a course website that does not
+  // publish an official YouTube channel.
+  const youtubeProfileUrls = [
+    teacher.profileUrl,
+    ...(teacher.socialProfiles ?? [])
+      .filter(profile => profile.platform === "YouTube")
+      .map(profile => profile.url),
+  ].filter((value): value is string => typeof value === "string"
+    && /^https?:\\/\\/(?:www\\.)?(?:youtube\\.com|youtu\\.be)(?:\\/|$)/i.test(value));
+
+  for (const url of youtubeProfileUrls) {
+    const directChannelId = getTeacherProfileChannelId(url);
+    if (directChannelId) return directChannelId;
+  }
+  if (!youtubeProfileUrls.length) return null;
+
   const apiKey = process.env.YOUTUBE_API_KEY?.trim();
   if (!apiKey) return null;
 
-  const handle = profileUrl.match(/youtube\.com\/@([^/?]+)/i)?.[1];
-  if (handle) {
-    const result = await fetchJson(
-      "https://www.googleapis.com/youtube/v3/channels?part=id,snippet&forHandle="
-        + encodeURIComponent("@" + handle) + "&key=" + encodeURIComponent(apiKey)
-    );
-    const items = Array.isArray(result.items) ? result.items as Array<Record<string, any>> : [];
-    const match = items.find(item => typeof item.id === "string"
-      && /^UC[\w-]{20,}$/.test(item.id)
-      && youtubeChannelMatchesTeacher(String(item.snippet?.title ?? ""), teacher.nameAr, teacher.brandName));
-    if (match?.id) return match.id as string;
+  for (const url of youtubeProfileUrls) {
+    const handle = url.match(/youtube\\.com\\/@([^/?]+)/i)?.[1];
+    if (handle) {
+      const result = await fetchJson(
+        "https://www.googleapis.com/youtube/v3/channels?part=id,snippet&forHandle="
+          + encodeURIComponent("@" + handle) + "&key=" + encodeURIComponent(apiKey)
+      );
+      const items = Array.isArray(result.items) ? result.items as Array<Record<string, any>> : [];
+      const match = items.find(item => typeof item.id === "string" && /^UC[\\w-]{20,}$/.test(item.id));
+      if (match?.id) return match.id as string;
+    }
+
+    // A cataloged teacher video is another low-cost route to the owning channel.
+    const profileVideoId = getTeacherProfileVideoId(url);
+    if (profileVideoId) {
+      const result = await fetchJson(
+        "https://www.googleapis.com/youtube/v3/videos?part=snippet&id="
+          + encodeURIComponent(profileVideoId) + "&key=" + encodeURIComponent(apiKey)
+      );
+      const items = Array.isArray(result.items) ? result.items as Array<Record<string, any>> : [];
+      const item = items[0];
+      const channelId = typeof item?.snippet?.channelId === "string" ? item.snippet.channelId : "";
+      if (/^UC[\\w-]{20,}$/.test(channelId)) return channelId;
+    }
   }
 
-  // Some teacher catalogs link to a sample video, not to the channel page. Resolve its
-  // channel with the low-cost videos.list endpoint instead of a broad channel search.
-  const profileVideoId = getTeacherProfileVideoId(profileUrl);
-  if (profileVideoId) {
-    const result = await fetchJson(
-      "https://www.googleapis.com/youtube/v3/videos?part=snippet&id="
-        + encodeURIComponent(profileVideoId) + "&key=" + encodeURIComponent(apiKey)
-    );
-    const items = Array.isArray(result.items) ? result.items as Array<Record<string, any>> : [];
-    const item = items[0];
-    const channelId = typeof item?.snippet?.channelId === "string" ? item.snippet.channelId : "";
-    const channelTitle = typeof item?.snippet?.channelTitle === "string" ? item.snippet.channelTitle : "";
-    if (/^UC[\w-]{20,}$/.test(channelId)
-      && youtubeChannelMatchesTeacher(channelTitle, teacher.nameAr, teacher.brandName)) return channelId;
-  }
-
-  return searchTeacherYoutubeChannelId(teacherId, apiKey);
+  return null;
 }
 
 async function fetchJson(url: string, accessToken?: string) {
