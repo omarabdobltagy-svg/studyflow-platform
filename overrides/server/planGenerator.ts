@@ -1742,14 +1742,14 @@ export function applyDailyPlanDepth(
       if (!match || !teacher?.subjectIds.includes(match.subjectId)) return [];
       return [{ match }];
     });
-    const uniqueMatches = [...new Map(exactMatches.map(item => [item.match.nodeId, item.match])).values()];
-    const inScopeMatches = uniqueMatches.filter(match => monthlyExamScopeByNode.has(match.nodeId));
+    const uniqueMatches = [...new Map(exactMatches.map(item => [item.match.scopeNodeId, item.match])).values()];
+    const inScopeMatches = uniqueMatches.filter(match => monthlyExamScopeByNode.has(match.scopeNodeId));
     const outsideScopeMatches = uniqueMatches.filter(match =>
-      subjectsWithRecordedExamScope.has(match.subjectId) && !monthlyExamScopeByNode.has(match.nodeId)
+      subjectsWithRecordedExamScope.has(match.subjectId) && !monthlyExamScopeByNode.has(match.scopeNodeId)
     );
     const unconfirmedMatches = uniqueMatches.filter(match => !subjectsWithRecordedExamScope.has(match.subjectId));
     const matchedExam = inScopeMatches.length
-      ? monthlyExamScopeByNode.get(inScopeMatches[0].nodeId)
+      ? monthlyExamScopeByNode.get(inScopeMatches[0].scopeNodeId)
       : undefined;
     const verdict: GeneratedPlan["teacherReviewChecks"][number]["verdict"] =
       inScopeMatches.length ? "in_exam_scope"
@@ -1771,8 +1771,8 @@ export function applyDailyPlanDepth(
       teacherName,
       verdict,
       matchedLessonTitles: (inScopeMatches.length ? inScopeMatches : unconfirmedMatches)
-        .map(match => match.title).slice(0, 8),
-      excludedLessonTitles: outsideScopeMatches.map(match => match.title).slice(0, 8),
+        .map(match => match.matchedAlias ?? match.title).slice(0, 8),
+      excludedLessonTitles: outsideScopeMatches.map(match => match.matchedAlias ?? match.title).slice(0, 8),
       ...(matchedExam ? {
         examSubjectName: matchedExam.exam.subjectName,
         examDate: matchedExam.exam.date,
@@ -1827,16 +1827,17 @@ export function applyDailyPlanDepth(
         typeof topic.titleAr === "string" ? topic.titleAr : "",
         acceptedContext ? { branchId: acceptedContext.branchId } : {},
       );
-      const examScopeMatch = match ? monthlyExamScopeByNode.get(match.nodeId) : undefined;
+      const scopeNodeId = match?.scopeNodeId;
+      const examScopeMatch = scopeNodeId ? monthlyExamScopeByNode.get(scopeNodeId) : undefined;
       const subjectHasExamScope = match ? subjectsWithRecordedExamScope.has(match.subjectId) : false;
-      if (!match
+      if (!match || !scopeNodeId
         || (acceptedContext && (match.subjectId !== acceptedContext.subjectId || match.branchId !== acceptedContext.branchId))
         || (!acceptedContext && !selectedSubjectIdsForVideo.includes(match.subjectId))
         || !teacher.subjectIds.includes(match.subjectId)
-        || !snapshot.eligibleNodeIds.has(match.nodeId)
-        || !reviewEligibleNodeIds.has(match.nodeId)
+        || !snapshot.eligibleNodeIds.has(scopeNodeId)
+        || !reviewEligibleNodeIds.has(scopeNodeId)
         || (subjectHasExamScope && !examScopeMatch)
-        || videoCoveredReviewNodeIds.has(match.nodeId)) continue;
+        || videoCoveredReviewNodeIds.has(scopeNodeId)) continue;
 
       // Once a monthly scope exists for a subject, an exact lesson outside that
       // scope is excluded from its exam recommendations. General review videos
@@ -1844,7 +1845,7 @@ export function applyDailyPlanDepth(
 
       const subjectName = getSIESubject(match.subjectId)?.nameAr ?? match.subjectId;
       // Display the catalog's canonical lesson title, not an AI paraphrase.
-      const topicTitle = match.title.slice(0, 150);
+      const topicTitle = (match.matchedAlias ?? match.title).slice(0, 150);
       const topicDetail = [
         String(topic.descriptionAr || "جزء موضوعي من مراجعة المدرس.").slice(0, 500),
         "راجع النقاط المرتبطة بهذا الموضوع، وركّز على ما يحتاج إلى تثبيت.",
@@ -1853,11 +1854,11 @@ export function applyDailyPlanDepth(
         id: (match.nodeId + ":" + String(video.externalId || "youtube").slice(0, 40)).slice(0, 180),
         title: (subjectName + " — " + topicTitle).slice(0, 160),
         detail: topicDetail,
-        curriculumNodeIds: [match.nodeId],
+        curriculumNodeIds: [scopeNodeId],
         startSeconds,
       });
-      videoCoveredReviewNodeIds.add(match.nodeId);
-      representedNodeIds.add(match.nodeId);
+      videoCoveredReviewNodeIds.add(scopeNodeId);
+      representedNodeIds.add(scopeNodeId);
     }
 
     if (subtasks.length === 0) continue;
