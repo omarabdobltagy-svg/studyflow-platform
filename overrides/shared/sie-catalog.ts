@@ -706,6 +706,8 @@ export function validateSIESubjectSelection(systemId: SIESystemId, trackId: stri
 export type SIECheckpointChoice = {
   nodeId: string;
   title: string;
+  /** Explicit parent curriculum node for continuation/application checkpoints. */
+  parentNodeId?: string;
   unitTitle: string;
   note?: string;
   author?: string;
@@ -816,13 +818,13 @@ export const SIE_CHECKPOINT_CHOICES: Record<string, SIECheckpointChoice[]> = {
     { nodeId: "ARB_U2_L2", title: "بين الذوق والعقل", unitTitle: "سلطان الكلمة الرقمية", unitNumber: 2, lessonNumber: "2", courseSequenceNumber: 21, lessonType: "prose", sourceLabel: "فهرس الدروس وكتاب الطالب", branchId: "ARB_TEXTS", branchTitle: "النصوص", branchType: "course_track" },
 
     // Additional official textbook checkpoints remain available even when they are not in the 21-item course index.
-    { nodeId: "ARB_U1_N2", title: "تابع الأسماء الخمسة", unitTitle: "العلم والضمير", unitNumber: 1, lessonNumber: "2", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
-    { nodeId: "ARB_U2_N2", title: "تابع الممنوع من الصرف وعلل منعه", unitTitle: "سلطان الكلمة الرقمية", unitNumber: 2, lessonNumber: "2", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
+    { nodeId: "ARB_U1_N2", title: "تابع الأسماء الخمسة", parentNodeId: "ARB_U1_N1", unitTitle: "العلم والضمير", unitNumber: 1, lessonNumber: "2", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
+    { nodeId: "ARB_U2_N2", title: "تابع الممنوع من الصرف وعلل منعه", parentNodeId: "ARB_U2_N1", unitTitle: "سلطان الكلمة الرقمية", unitNumber: 2, lessonNumber: "2", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
     { nodeId: "ARB_U3_N1_NAAT", title: "النعت", unitTitle: "الإنسان وكرامته", unitNumber: 3, lessonNumber: "1", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
     { nodeId: "ARB_U3_N1_BADAL", title: "البدل", unitTitle: "الإنسان وكرامته", unitNumber: 3, lessonNumber: "1", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
     { nodeId: "ARB_U3_N2", title: "العطف", unitTitle: "الإنسان وكرامته", unitNumber: 3, lessonNumber: "2", lessonType: "grammar", sourceLabel: "كتاب الطالب", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
-    { nodeId: "ARB_U1_N3", title: "تطبيق على الأسماء الخمسة", unitTitle: "العلم والضمير", unitNumber: 1, lessonNumber: "3", lessonType: "grammar", sourceLabel: "كتاب الطالب - الجزء الأول", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
-    { nodeId: "ARB_U2_N3", title: "تطبيق على الممنوع من الصرف وعلل منعه", unitTitle: "سلطان الكلمة الرقمية", unitNumber: 2, lessonNumber: "3", lessonType: "grammar", sourceLabel: "كتاب الطالب - الجزء الأول", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
+    { nodeId: "ARB_U1_N3", title: "تطبيق على الأسماء الخمسة", parentNodeId: "ARB_U1_N1", unitTitle: "العلم والضمير", unitNumber: 1, lessonNumber: "3", lessonType: "grammar", sourceLabel: "كتاب الطالب - الجزء الأول", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
+    { nodeId: "ARB_U2_N3", title: "تطبيق على الممنوع من الصرف وعلل منعه", parentNodeId: "ARB_U2_N1", unitTitle: "سلطان الكلمة الرقمية", unitNumber: 2, lessonNumber: "3", lessonType: "grammar", sourceLabel: "كتاب الطالب - الجزء الأول", branchId: "ARB_NAHW", branchTitle: "النحو", branchType: "course_track" },
     { nodeId: "ARB_U2_L3", title: "أثر الكلمة وحفظ اللسان", unitTitle: "سلطان الكلمة الرقمية", unitNumber: 2, lessonNumber: "3", lessonType: "poetry", sourceLabel: "كتاب الطالب", branchId: "ARB_TEXTS", branchTitle: "النصوص", branchType: "course_track" },
     { nodeId: "ARB_U3_L1", title: "حقوق الإنسان بين العالمية والخصوصية", unitTitle: "الإنسان وكرامته", unitNumber: 3, lessonNumber: "1", lessonType: "reading", sourceLabel: "كتاب الطالب", branchId: "ARB_READING", branchTitle: "القراءة", branchType: "course_track" },
     { nodeId: "ARB_U3_L2", title: "الحرية الفكرية", unitTitle: "الإنسان وكرامته", unitNumber: 3, lessonNumber: "2", lessonType: "reading", sourceLabel: "كتاب الطالب", branchId: "ARB_READING", branchTitle: "القراءة", branchType: "course_track" },
