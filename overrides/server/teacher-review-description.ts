@@ -1,4 +1,4 @@
-import { getSIECheckpointProgressBranches } from "@shared/sie-catalog";
+import { getSIECheckpointBranches, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
 
 export type TeacherReviewDescriptionMatchInput = {
   subjectId: string;
@@ -12,6 +12,8 @@ export type ExactTeacherReviewTopicMatch = {
   branchId: string;
   branchTitle: string;
   nodeId: string;
+  /** Progress/exam-scope id for grouped curriculum topics. */
+  scopeNodeId: string;
   title: string;
   matchedAlias?: string;
 };
@@ -82,10 +84,18 @@ export function matchExactTeacherReviewTopic(
   const matches: ExactTeacherReviewTopicMatch[] = [];
 
   for (const subjectId of subjectIds) {
-    for (const branch of getSIECheckpointProgressBranches(subjectId)) {
+    // Match the raw curriculum checkpoints, not the student progress picker:
+    // that picker intentionally collapses a lesson, its continuation and its
+    // application into one progress topic.
+    for (const branch of getSIECheckpointBranches(subjectId)) {
       if (options.branchId && branch.branchId !== options.branchId) continue;
       for (const choice of branch.choices) {
-        if (allowedNodeIds && !allowedNodeIds.has(choice.nodeId)) continue;
+        // A checkpoint with a parent is a continuation/application, not a
+        // standalone lesson recommendation. Do not let it masquerade as its
+        // parent topic.
+        if (choice.parentNodeId) continue;
+        const scopeNodeId = normalizeSIECheckpointFrontier(subjectId, branch.branchId, choice.nodeId);
+        if (allowedNodeIds && !allowedNodeIds.has(choice.nodeId) && !allowedNodeIds.has(scopeNodeId)) continue;
         const canonical = normalizeDescriptionText(choice.title);
         const aliases = (REVIEW_TOPIC_ALIASES[choice.nodeId] ?? []).map(normalizeDescriptionText);
         if (normalizedTopic === canonical) {
@@ -94,6 +104,7 @@ export function matchExactTeacherReviewTopic(
             branchId: branch.branchId,
             branchTitle: branch.branchTitle,
             nodeId: choice.nodeId,
+            scopeNodeId,
             title: choice.title,
           });
           continue;
@@ -105,6 +116,7 @@ export function matchExactTeacherReviewTopic(
             branchId: branch.branchId,
             branchTitle: branch.branchTitle,
             nodeId: choice.nodeId,
+            scopeNodeId,
             title: choice.title,
             matchedAlias,
           });
