@@ -199,3 +199,22 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading
   border-color: rgba(107,83,43,.18) !important;
   background: linear-gradient(145deg,rgba(255,255,255,.92),rgba(247,242,231,.90)) !important;
 }
+
+
+/* Camera QA fixes: prevent an orphaned third grid item in the Study hero and
+   let daily-plan cards use the real available width instead of a forced one-column strip. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-path {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)) !important;
+  align-items: stretch !important;
+}
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-content {
+  min-width: 0 !important;
+}
