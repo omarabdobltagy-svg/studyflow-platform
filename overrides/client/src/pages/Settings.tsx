@@ -50,7 +50,7 @@ export default function Settings() {
       <section className="sf-settings-intro mb-6">
         <div>
           <p className="sf-settings-kicker">مساحتك · تفضيلاتك</p>
-          <h2>خلّي StudyFlow مناسب لطريقتك.</h2>
+          <h2>خلّي SIE مناسب لطريقتك.</h2>
           <p>إعدادات واضحة ومباشرة، من غير خيارات مخفية أو تغييرات غير متوقعة.</p>
         </div>
         <span className="sf-settings-emblem" aria-hidden="true"><Palette className="size-7" /></span>
@@ -67,7 +67,7 @@ export default function Settings() {
           </div>
           <div className="mt-5 rounded-2xl bg-muted/55 p-4">
             <p className="text-xs text-muted-foreground">اسم الحساب</p>
-            <p className="mt-1 font-bold">{user?.name || "حساب StudyFlow"}</p>
+            <p className="mt-1 font-bold">{user?.name || "حساب SIE"}</p>
             <div className="my-4 h-px bg-border" />
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><BookOpenText className="size-4" /> المواد الدراسية</span>
