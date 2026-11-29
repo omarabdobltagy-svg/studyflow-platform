@@ -139,20 +139,36 @@ export function getTeacherSessionConflictKeys(
   return new Set([...counts.entries()].filter(([, count]) => count > 1).map(([key]) => key));
 }
 
+/**
+ * Presentation helper: keep the complete weekly schedule in the profile,
+ * while showing only the nearest appointment for each subject/teacher pair.
+ */
 export function groupPlannerTeacherSessions(sessions: PlannerTeacherSession[]): PlannerTeacherSessionGroup[] {
-  const groups = new Map<string, PlannerTeacherSessionGroup>();
+  const groups = new Map<string, PlannerTeacherSession[]>();
   for (const session of sessions) {
     const key = session.subjectId + "::" + session.teacherName;
     const group = groups.get(key);
-    if (group) group.sessions.push(session);
-    else groups.set(key, {
-      key, subjectId: session.subjectId, subjectName: session.subjectName,
-      teacherName: session.teacherName, sessions: [session],
-    });
+    if (group) group.push(session);
+    else groups.set(key, [session]);
   }
-  return [...groups.values()].map(group => ({
-    ...group,
-    sessions: group.sessions.slice().sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.time.localeCompare(b.time)),
-  })).sort((a, b) => a.sessions[0].sortDate.localeCompare(b.sessions[0].sortDate)
-    || a.sessions[0].time.localeCompare(b.sessions[0].time));
+  return [...groups.entries()].map(([key, items]) => {
+    const nearest = items.slice().sort((a, b) =>
+      a.sortDate.localeCompare(b.sortDate) || a.time.localeCompare(b.time)
+    )[0];
+    return {
+      key,
+      subjectId: nearest.subjectId,
+      subjectName: nearest.subjectName,
+      teacherName: nearest.teacherName,
+      sessions: [nearest],
+    };
+  }).sort((a, b) =>
+    a.sessions[0].sortDate.localeCompare(b.sessions[0].sortDate)
+    || a.sessions[0].time.localeCompare(b.sessions[0].time)
+  );
+}
+
+/** Flatten the nearest appointment per teacher for home timeline views. */
+export function getNearestTeacherSessionsPerTeacher(sessions: PlannerTeacherSession[]): PlannerTeacherSession[] {
+  return groupPlannerTeacherSessions(sessions).map(group => group.sessions[0]);
 }
