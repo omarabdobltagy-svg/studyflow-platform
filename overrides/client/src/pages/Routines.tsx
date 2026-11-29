@@ -19,14 +19,206 @@ export default function Routines() {
   const toggleItem = trpc.routines.toggleItem.useMutation({ onSuccess: () => { void utils.routines.list.invalidate(); void utils.calendar.list.invalidate(); void utils.dashboard.summary.invalidate(); }, onError: error => toast.error(error.message) });
   const updateRoutine = trpc.routines.update.useMutation({ onSuccess: () => { void utils.routines.list.invalidate(); void utils.calendar.list.invalidate(); void utils.dashboard.summary.invalidate(); setEditingRoutine(null); toast.success("تم تحديث الروتين."); }, onError: error => toast.error(error.message) });
   const deleteRoutine = trpc.routines.delete.useMutation({ onSuccess: () => { void utils.routines.list.invalidate(); void utils.calendar.list.invalidate(); void utils.dashboard.summary.invalidate(); toast.success("تم حذف الروتين."); }, onError: error => toast.error(error.message) });
-  const allItems = (routinesQuery.data || []).filter(routine => routine.isActive).flatMap(routine => routine.items.filter(item => item.isActive)); const completed = allItems.filter(item => item.completedToday).length; const rate = allItems.length ? Math.round((completed / allItems.length) * 100) : 0;
-  return <DashboardLayout title="روتيني" description="صمّم طقوسًا صغيرة قابلة للتكرار. لا تبحث عن الكمال؛ ابحث عن إيقاع تستطيع العودة إليه كل يوم." action={<Button onClick={() => setFormOpen(true)} className="pressable rounded-2xl bg-primary"><Plus className="size-4" />روتين جديد</Button>}>
-    {routinesQuery.isError && <QueryErrorNotice onRetry={() => void routinesQuery.refetch()} label="تعذّر تحميل روتينك اليومي." />}
-    {formOpen && <RoutineForm onClose={() => setFormOpen(false)} loading={createRoutine.isPending} onSubmit={data => createRoutine.mutate(data)} />}
-    {editingRoutine && <RoutineEditForm routine={editingRoutine} onClose={() => setEditingRoutine(null)} loading={updateRoutine.isPending} onSubmit={data => updateRoutine.mutate(data)} />}
-    <section className="sf-feature-hero relative mb-6 overflow-hidden rounded-[1.5rem] p-6 text-primary-foreground shadow-[0_20px_50px_-28px_rgba(0,0,0,.65)] sm:p-7"><div className="absolute -bottom-8 left-10 size-40 rounded-full bg-amber-300/15 blur-2xl" /><div className="relative flex flex-col justify-between gap-5 sm:flex-row sm:items-center"><div><p className="text-sm text-primary-foreground/65">التزام اليوم</p><h2 className="mt-1 text-3xl font-bold"><span className="num">{rate}%</span> <span className="text-lg font-medium text-primary-foreground/75">بهدوء وثبات</span></h2><p className="mt-3 text-sm text-primary-foreground/70">أكملت {completed} من {allItems.length} من عاداتك النشطة.</p></div><div className="w-full max-w-xs"><div className="mb-2 flex justify-between text-xs text-primary-foreground/65"><span>تقدم اليوم</span><span className="num">{completed}/{allItems.length}</span></div><Progress value={rate} className="h-2.5 bg-white/15 [&>div]:bg-amber-200" /></div></div></section>
-    <section className="grid gap-5 xl:grid-cols-2">{routinesQuery.isLoading ? [0, 1].map(item => <div key={item} className="app-card h-72 animate-pulse bg-muted/70" />) : routinesQuery.data?.length ? routinesQuery.data.map(routine => { const info = periodInfo[routine.period]; const Icon = info.icon; const activeItems = routine.items.filter(item => item.isActive); const total = activeItems.length; const done = activeItems.filter(item => item.completedToday).length; return <article key={routine.id} className={cn("app-card overflow-hidden", !routine.isActive && "opacity-75")}><div className="flex items-start justify-between border-b border-border/65 p-5"><div className="flex items-center gap-3"><span className={cn("flex size-11 items-center justify-center rounded-2xl", info.tone)}><Icon className="size-5" /></span><div><h2 className="font-bold">{routine.name}</h2><p className="mt-1 text-xs text-muted-foreground">{info.label} · {total} خطوات نشطة{!routine.isActive ? " · متوقف" : ""}</p></div></div><div className="flex items-center gap-1"><Button variant="ghost" size="icon" onClick={() => setEditingRoutine({ id: routine.id, name: routine.name, period: routine.period, accent: routine.accent, isActive: routine.isActive, items: activeItems.map(item => ({ title: item.title, durationMinutes: item.durationMinutes })) })} className="pressable size-8 rounded-lg" aria-label={`تعديل ${routine.name}`}><Pencil className="size-3.5" /></Button><Button variant="ghost" size="icon" onClick={() => { if (window.confirm(`حذف روتين «${routine.name}»؟`)) deleteRoutine.mutate({ id: routine.id }); }} className="pressable size-8 rounded-lg text-destructive hover:text-destructive" aria-label={`حذف ${routine.name}`}><Trash2 className="size-3.5" /></Button><span className="num mr-1 rounded-xl bg-muted px-2.5 py-1 text-xs text-muted-foreground">{done}/{total}</span></div></div><div className="p-5"><div className="mb-4 h-1 overflow-hidden rounded-full bg-muted"><div className={cn("h-full rounded-full transition-all", info.line)} style={{ width: `${total ? (done / total) * 100 : 0}%` }} /></div><div className="space-y-2">{activeItems.map(item => <button key={item.id} onClick={() => toggleItem.mutate({ id: item.id, done: !item.completedToday, timeZone })} disabled={toggleItem.isPending || !routine.isActive} aria-pressed={item.completedToday} className="pressable flex w-full items-center gap-3 rounded-xl px-2 py-2 text-right hover:bg-muted/55"><span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md border", item.completedToday ? "border-emerald-500 bg-emerald-500 text-white" : "border-border bg-background")} >{item.completedToday && <Check className="size-3" />}</span><span className={cn("flex-1 text-sm font-medium", item.completedToday && "text-muted-foreground line-through")}>{item.title}</span><span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground"><Clock3 className="size-3" />{item.durationMinutes}د</span></button>)}</div></div></article>; }) : <div className="app-card col-span-full flex min-h-80 flex-col items-center justify-center p-6 text-center"><Sparkles className="mb-4 size-10 text-primary/40" /><h2 className="font-bold">امنح يومك بداية ونهاية لطيفتين</h2><p className="mt-2 max-w-md text-sm leading-7 text-muted-foreground">أنشئ روتينًا صباحيًا أو مسائيًا من خطوات صغيرة تساعدك على الاستمرار.</p><Button onClick={() => setFormOpen(true)} className="pressable mt-5 rounded-xl"><Plus className="size-4" />أنشئ روتينك الأول</Button></div>}</section>
-  </DashboardLayout>;
+  const [selectedRoutineId, setSelectedRoutineId] = useState<number | null>(null);
+  const [routineFilter, setRoutineFilter] = useState<"all" | "active" | "paused">("all");
+  const [routineSearch, setRoutineSearch] = useState("");
+  const routines = routinesQuery.data ?? [];
+  const selectedRoutine = routines.find(routine => routine.id === selectedRoutineId) ?? routines[0] ?? null;
+  const visibleRoutines = routines.filter(routine => {
+    if (routineFilter === "active" && !routine.isActive) return false;
+    if (routineFilter === "paused" && routine.isActive) return false;
+    return !routineSearch.trim() || routine.name.toLocaleLowerCase("ar").includes(routineSearch.trim().toLocaleLowerCase("ar"));
+  });
+  const allItems = routines.filter(routine => routine.isActive).flatMap(routine => routine.items.filter(item => item.isActive));
+  const completed = allItems.filter(item => item.completedToday).length;
+  const rate = allItems.length ? Math.round((completed / allItems.length) * 100) : 0;
+  const selectedItems = selectedRoutine?.items.filter(item => item.isActive) ?? [];
+  const selectedDone = selectedItems.filter(item => item.completedToday).length;
+  const selectedMinutes = selectedItems.reduce((total, item) => total + item.durationMinutes, 0);
+  return (
+    <DashboardLayout
+      title="روتيني"
+      description="مساحة تنفيذ مرنة تجمع روتيناتك وخطواتها، مع ترتيب واضح وتقدم يومي قابل للمتابعة."
+      action={
+        <Button onClick={() => setFormOpen(true)} className="pressable rounded-2xl bg-primary">
+          <Plus className="size-4" /> روتين جديد
+        </Button>
+      }
+    >
+      {routinesQuery.isError && <QueryErrorNotice onRetry={() => void routinesQuery.refetch()} label="تعذّر تحميل روتينك اليومي." />}
+      {formOpen && <RoutineForm onClose={() => setFormOpen(false)} loading={createRoutine.isPending} onSubmit={data => createRoutine.mutate(data)} />}
+      {editingRoutine && <RoutineEditForm routine={editingRoutine} onClose={() => setEditingRoutine(null)} loading={updateRoutine.isPending} onSubmit={data => updateRoutine.mutate(data)} />}
+
+      <section className="sf-routines-hero">
+        <div className="sf-routines-hero-copy">
+          <span>مساحة العادات والتنفيذ</span>
+          <h2>إيقاعك اليومي، بخطوات واضحة.</h2>
+          <p>قسّم ما تريد تكراره إلى قوائم صغيرة. رتّب الخطوات، حدّث حالتها، وارجع إليها وقتما تحتاج.</p>
+        </div>
+        <div className="sf-routines-hero-progress">
+          <div>
+            <span>إنجاز اليوم</span>
+            <strong>{rate.toLocaleString("ar-EG")}%</strong>
+          </div>
+          <div className="sf-routines-progress-track"><i style={{ width: rate + "%" }} /></div>
+          <small>{completed.toLocaleString("ar-EG")} من {allItems.length.toLocaleString("ar-EG")} خطوة نشطة</small>
+        </div>
+        <div className="sf-routines-hero-stats">
+          <article><span>الروتينات</span><strong>{routines.length.toLocaleString("ar-EG")}</strong></article>
+          <article><span>قيد التشغيل</span><strong>{routines.filter(routine => routine.isActive).length.toLocaleString("ar-EG")}</strong></article>
+          <article><span>الخطوات المنفذة</span><strong>{completed.toLocaleString("ar-EG")}</strong></article>
+        </div>
+      </section>
+
+      <section className="sf-routines-workspace">
+        <aside className="sf-routines-index">
+          <header className="sf-routines-index-heading">
+            <div><span>YOUR ROUTINES</span><h3>قوائم الروتين</h3></div>
+            <strong>{routines.length.toLocaleString("ar-EG")}</strong>
+          </header>
+          <label className="sf-routines-search">
+            <Search className="size-4" />
+            <Input value={routineSearch} onChange={event => setRoutineSearch(event.target.value)} placeholder="ابحث عن روتين..." />
+          </label>
+          <div className="sf-routines-filters" role="tablist" aria-label="تصفية الروتينات">
+            {([
+              ["all", "الكل"],
+              ["active", "نشط"],
+              ["paused", "متوقف"],
+            ] as const).map(([value, label]) => (
+              <button key={value} type="button" role="tab" aria-selected={routineFilter === value}
+                className={routineFilter === value ? "is-active" : ""}
+                onClick={() => setRoutineFilter(value)}>{label}</button>
+            ))}
+          </div>
+
+          {routinesQuery.isLoading ? (
+            <div className="sf-routines-index-loading"><span /><span /><span /></div>
+          ) : visibleRoutines.length ? (
+            <div className="sf-routines-index-list">
+              {visibleRoutines.map(routine => {
+                const info = periodInfo[routine.period];
+                const Icon = info.icon;
+                const items = routine.items.filter(item => item.isActive);
+                const done = items.filter(item => item.completedToday).length;
+                const progress = items.length ? Math.round(done / items.length * 100) : 0;
+                const selected = selectedRoutine?.id === routine.id;
+                return (
+                  <button key={routine.id} type="button"
+                    className={cn("sf-routines-index-item", selected && "is-selected", !routine.isActive && "is-paused")}
+                    onClick={() => setSelectedRoutineId(routine.id)} aria-pressed={selected}>
+                    <span className="sf-routines-index-icon"><Icon className="size-4" /></span>
+                    <span className="sf-routines-index-copy">
+                      <strong>{routine.name}</strong>
+                      <small>{info.label} · {items.length.toLocaleString("ar-EG")} خطوات</small>
+                      <i><b style={{ width: progress + "%" }} /></i>
+                    </span>
+                    <span className="sf-routines-index-count">{done}/{items.length}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="sf-routines-index-empty">
+              <ListChecks className="size-6" />
+              <p>{routines.length ? "لا توجد نتائج لهذا البحث أو الفلتر." : "لم تنشئ أي روتين بعد."}</p>
+              {routines.length === 0 && <Button type="button" size="sm" onClick={() => setFormOpen(true)}><Plus className="size-4" /> إنشاء روتين</Button>}
+            </div>
+          )}
+        </aside>
+
+        <section className="sf-routine-detail">
+          {selectedRoutine ? (
+            <>
+              <header className="sf-routine-detail-header">
+                <div className="sf-routine-detail-title">
+                  <span className="sf-routine-detail-icon">{(() => { const Icon = periodInfo[selectedRoutine.period].icon; return <Icon className="size-5" />; })()}</span>
+                  <div>
+                    <span>{periodInfo[selectedRoutine.period].label}</span>
+                    <h3>{selectedRoutine.name}</h3>
+                    <p>{selectedRoutine.isActive ? "هذا الروتين يدخل في حساب إنجاز اليوم." : "هذا الروتين متوقف مؤقتًا ولا يدخل في حساب الإنجاز."}</p>
+                  </div>
+                </div>
+                <div className="sf-routine-detail-actions">
+                  <Button type="button" variant="outline" size="sm"
+                    onClick={() => setEditingRoutine({
+                      id: selectedRoutine.id,
+                      name: selectedRoutine.name,
+                      period: selectedRoutine.period,
+                      accent: selectedRoutine.accent,
+                      isActive: selectedRoutine.isActive,
+                      items: selectedItems.map(item => ({ title: item.title, durationMinutes: item.durationMinutes })),
+                    })}>
+                    <Pencil className="size-3.5" /> تعديل
+                  </Button>
+                  <Button type="button" variant="ghost" size="icon"
+                    className="text-destructive hover:text-destructive"
+                    aria-label={`حذف ${selectedRoutine.name}`}
+                    onClick={() => {
+                      if (window.confirm(`حذف روتين «${selectedRoutine.name}»؟`)) {
+                        deleteRoutine.mutate({ id: selectedRoutine.id });
+                        setSelectedRoutineId(null);
+                      }
+                    }}>
+                    <Trash2 className="size-4" />
+                  </Button>
+                </div>
+              </header>
+
+              <div className="sf-routine-detail-summary">
+                <article><span>الخطوات المكتملة</span><strong>{selectedDone.toLocaleString("ar-EG")} / {selectedItems.length.toLocaleString("ar-EG")}</strong></article>
+                <article><span>الزمن التقديري</span><strong>{selectedMinutes.toLocaleString("ar-EG")} دقيقة</strong></article>
+                <article><span>حالة القائمة</span><strong>{selectedRoutine.isActive ? "نشطة" : "متوقفة"}</strong></article>
+              </div>
+
+              <div className="sf-routine-detail-progress">
+                <div><span>التقدم في هذا الروتين</span><strong>{(selectedItems.length ? Math.round(selectedDone / selectedItems.length * 100) : 0).toLocaleString("ar-EG")}%</strong></div>
+                <div className="sf-routines-progress-track"><i style={{ width: (selectedItems.length ? selectedDone / selectedItems.length * 100 : 0) + "%" }} /></div>
+              </div>
+
+              <div className="sf-routine-steps-heading">
+                <div><span>EXECUTION LIST</span><h4>خطوات التنفيذ</h4></div>
+                <span>{selectedItems.length.toLocaleString("ar-EG")} خطوة</span>
+              </div>
+              {selectedItems.length ? (
+                <ol className="sf-routine-steps-list">
+                  {selectedItems.map((item, index) => (
+                    <li key={item.id} className={item.completedToday ? "is-done" : ""}>
+                      <button type="button" className="sf-routine-step-toggle"
+                        onClick={() => toggleItem.mutate({ id: item.id, done: !item.completedToday, timeZone })}
+                        disabled={toggleItem.isPending || !selectedRoutine.isActive}
+                        aria-pressed={item.completedToday}
+                        aria-label={item.completedToday ? `إلغاء إكمال ${item.title}` : `إكمال ${item.title}`}>
+                        {item.completedToday ? <Check className="size-4" /> : <span>{(index + 1).toLocaleString("ar-EG")}</span>}
+                      </button>
+                      <div className="sf-routine-step-copy">
+                        <strong>{item.title}</strong>
+                        <small>{item.completedToday ? "اكتملت اليوم" : "بانتظار التنفيذ"}</small>
+                      </div>
+                      <span className="sf-routine-step-duration"><Clock3 className="size-3.5" /> {item.durationMinutes.toLocaleString("ar-EG")} د</span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <div className="sf-routine-index-empty-state">
+                  <ListChecks className="size-6" />
+                  <strong>لا توجد خطوات نشطة في هذا الروتين</strong>
+                  <p>عدّل الروتين وأضف الخطوات التي تريد تكرارها.</p>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="sf-routine-detail-empty">
+              <Sparkles className="size-8" />
+              <h3>أنشئ أول قائمة تنفيذ</h3>
+              <p>ابدأ بروتين صباحي أو جلسة تركيز أو روتين خاص بك، ثم أضف الخطوات ورتّبها.</p>
+              <Button type="button" onClick={() => setFormOpen(true)}><Plus className="size-4" /> روتين جديد</Button>
+            </div>
+          )}
+        </section>
+      </section>
+    </DashboardLayout>
+  );
 }
 
 
