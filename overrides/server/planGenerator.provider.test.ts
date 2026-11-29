@@ -2,13 +2,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   invokeLLM: vi.fn(),
-  invokeOpenRouterLLM: vi.fn(),
+  invokeFallbackLLM: vi.fn(),
   saveAiPlan: vi.fn(),
 }));
 
 vi.mock("./_core/llm", () => ({
   invokeLLM: mocks.invokeLLM,
-  invokeOpenRouterLLM: mocks.invokeOpenRouterLLM,
+  invokeFallbackLLM: mocks.invokeFallbackLLM,
 }));
 
 vi.mock("./db", () => ({
@@ -320,7 +320,7 @@ describe("planner completed-curriculum guard", () => {
   });
 });
 
-describe("smart planner OpenRouter free-model fallback", () => {
+describe("smart planner secondary provider fallback", () => {
   it("accepts a complete response from the shared Gemini/OpenRouter client after internal quota failover", async () => {
     // invokeLLM owns Gemini -> OpenRouter failover. Plan generation must not
     // start another provider request after the shared client returns a valid plan.
@@ -334,7 +334,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
     );
 
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
-    expect(mocks.invokeOpenRouterLLM).not.toHaveBeenCalled();
+    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     const primaryRequest = mocks.invokeLLM.mock.calls[0][0];
     expect(primaryRequest.maxTokens).toBe(4_096);
     expect(primaryRequest.response_format).toBeUndefined();
@@ -342,7 +342,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
-  it("switches to OpenRouter when the primary returns HTTP 200 but exhausts its output budget", async () => {
+  it("uses the secondary provider when the primary returns HTTP 200 but exhausts its output budget", async () => {
     mocks.invokeLLM.mockResolvedValue({
       model: "deepseek/deepseek-v4.1-flash-1017",
       choices: [{
@@ -352,7 +352,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       }],
       usage: { prompt_tokens: 2_100, completion_tokens: 1_400, total_tokens: 3_500 },
     });
-    mocks.invokeOpenRouterLLM.mockResolvedValue(validResponse);
+    mocks.invokeFallbackLLM.mockResolvedValue(validResponse);
 
     await expect(generatePersonalPlan(
       7,
@@ -362,11 +362,11 @@ describe("smart planner OpenRouter free-model fallback", () => {
     )).resolves.toMatchObject({ title: validPlan.title });
 
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
-    expect(mocks.invokeOpenRouterLLM).toHaveBeenCalledOnce();
+    expect(mocks.invokeFallbackLLM).toHaveBeenCalledOnce();
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
-  it("switches to OpenRouter when primary HTTP 200 content is invalid JSON", async () => {
+  it("uses the secondary provider when primary HTTP 200 content is invalid JSON", async () => {
     mocks.invokeLLM.mockResolvedValue({
       model: "deepseek/test-model",
       choices: [{
@@ -376,7 +376,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       }],
       usage: { prompt_tokens: 500, completion_tokens: 1_400, total_tokens: 1_900 },
     });
-    mocks.invokeOpenRouterLLM.mockResolvedValue(validResponse);
+    mocks.invokeFallbackLLM.mockResolvedValue(validResponse);
 
     await expect(generatePersonalPlan(
       7,
@@ -384,7 +384,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       false
     )).resolves.toMatchObject({ title: validPlan.title });
 
-    expect(mocks.invokeOpenRouterLLM).toHaveBeenCalledOnce();
+    expect(mocks.invokeFallbackLLM).toHaveBeenCalledOnce();
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
@@ -397,7 +397,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       false
     )).resolves.toMatchObject({ title: validPlan.title });
 
-    expect(mocks.invokeOpenRouterLLM).not.toHaveBeenCalled();
+    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
@@ -406,7 +406,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       model: "deepseek/test-model",
       choices: [{ index: 0, message: { role: "assistant", content: "" }, finish_reason: "length" }],
     });
-    mocks.invokeOpenRouterLLM.mockResolvedValue({
+    mocks.invokeFallbackLLM.mockResolvedValue({
       model: "nvidia/nemotron-3-ultra-550b-a55b",
       choices: [{ index: 0, message: { role: "assistant", content: "" }, finish_reason: "length" }],
     });
@@ -417,7 +417,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       false
     )).rejects.toThrow("لم يتم حفظ خطة ناقصة");
 
-    expect(mocks.invokeOpenRouterLLM).toHaveBeenCalledOnce();
+    expect(mocks.invokeFallbackLLM).toHaveBeenCalledOnce();
     expect(mocks.saveAiPlan).not.toHaveBeenCalled();
   });
 
@@ -431,7 +431,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       false
     )).resolves.toMatchObject({ title: validPlan.title });
 
-    expect(mocks.invokeOpenRouterLLM).not.toHaveBeenCalled();
+    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
@@ -444,7 +444,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       false
     )).resolves.toMatchObject({ title: validPlan.title });
 
-    expect(mocks.invokeOpenRouterLLM).not.toHaveBeenCalled();
+    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
 
@@ -457,7 +457,7 @@ describe("smart planner OpenRouter free-model fallback", () => {
       false
     )).rejects.toThrow("خدمة المزوّد الأساسي تواجه عطلًا مؤقتًا");
 
-    expect(mocks.invokeOpenRouterLLM).not.toHaveBeenCalled();
+    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     expect(mocks.saveAiPlan).not.toHaveBeenCalled();
   });
 });
