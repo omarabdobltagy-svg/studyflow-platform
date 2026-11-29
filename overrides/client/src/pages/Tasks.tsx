@@ -273,10 +273,10 @@ export default function Tasks() {
               <small>أُنجز {doneCount.toLocaleString("ar-EG")} من {allTasks.length.toLocaleString("ar-EG")} مهمة</small>
             </div>
             <div className="sf-task-overview-stats">
-              <article><span>قيد التنفيذ</span><b>{todoCount.toLocaleString("ar-EG")}</b></article>
-              <article><span>مستحقة اليوم</span><b>{dueTodayCount.toLocaleString("ar-EG")}</b></article>
-              <article><span>متأخرة</span><b>{overdueCount.toLocaleString("ar-EG")}</b></article>
-              <article><span>أولوية عالية</span><b>{highPriorityCount.toLocaleString("ar-EG")}</b></article>
+              <article><span>قيد التنفيذ</span><b>{todoCount.toLocaleString("en-US")}</b></article>
+              <article><span>مستحقة اليوم</span><b>{dueTodayCount.toLocaleString("en-US")}</b></article>
+              <article><span>متأخرة</span><b>{overdueCount.toLocaleString("en-US")}</b></article>
+              <article><span>أولوية عالية</span><b>{highPriorityCount.toLocaleString("en-US")}</b></article>
             </div>
           </div>
         </section>
