@@ -42,13 +42,13 @@ describe("NVIDIA Nemotron provider", () => {
     const body = JSON.parse(String(init.body));
     expect(body.model).toBe("nvidia/nemotron-3-ultra-550b-a55b");
     expect(body.max_tokens).toBe(200);
-    expect(body.reasoning_effort).toBeUndefined();
+    expect(body.reasoning_effort).toBe("none");
     expect(body.chat_template_kwargs).toEqual({
       enable_thinking: false,
       force_nonempty_content: true,
     });
     expect(body.stream).toBe(false);
-    expect(body.response_format).toEqual({ type: "json_object" });
+    expect(body.response_format).toBeUndefined();
   });
 
   it("polls the NVIDIA status endpoint after an asynchronous 202 response", async () => {

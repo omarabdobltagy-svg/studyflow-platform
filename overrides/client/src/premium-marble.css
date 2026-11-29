@@ -309,12 +309,15 @@ html body .sf-app-shell.sf-shell-v3 .sf-execution-step:not(:last-child)::after {
 html body .sf-app-shell.sf-shell-v3 .sf-execution-step-index {
   display:grid !important;
   place-items:center;
-  width:12px !important;
-  height:12px !important;
-  min-width:12px;
-  margin-top:20px !important;
+  width:20px !important;
+  height:20px !important;
+  min-width:20px;
+  min-height:20px;
+  justify-self:center;
+  align-self:start;
+  margin-top:14px !important;
   padding:0 !important;
-  border:0 !important;
+  border:1px solid rgba(226,196,125,.58) !important;
   border-radius:50% !important;
   color:transparent !important;
   background:rgba(216,181,111,.42) !important;
@@ -330,16 +333,20 @@ html body .sf-app-shell.sf-shell-v3 .sf-execution-step-index > i {
 }
 html body .sf-app-shell.sf-shell-v3 .sf-execution-step.is-next .sf-execution-step-index,
 html body .sf-app-shell.sf-shell-v3 .sf-execution-step.is-exam-focus .sf-execution-step-index {
-  width:14px !important;
-  height:14px !important;
-  margin-top:19px !important;
+  width:22px !important;
+  height:22px !important;
+  min-width:22px;
+  min-height:22px;
+  margin-top:13px !important;
   background:rgba(226,196,125,.18) !important;
   box-shadow:0 0 0 4px rgba(226,196,125,.10) !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-execution-step.is-done .sf-execution-step-index {
-  width:18px !important;
-  height:18px !important;
-  margin-top:16px !important;
+  width:22px !important;
+  height:22px !important;
+  min-width:22px;
+  min-height:22px;
+  margin-top:13px !important;
   color:#dfc383 !important;
   background:transparent !important;
 }
@@ -358,7 +365,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-orbit {
   display:none !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-scene {
-  grid-template-columns:minmax(0,1fr) minmax(150px,.42fr) !important;
+  grid-template-columns:minmax(0,1.4fr) minmax(190px,.6fr) !important;
   gap:16px !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-copy {
@@ -558,6 +565,37 @@ html:not(.dark) body .sf-page-loading-track {
   background:rgba(80,65,42,.14) !important;
 }
 
+/* Tablet and phone: move completion below the focus copy. */
+@media(max-width:1050px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-scene {
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:13px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-completion {
+    grid-column:1 !important;
+    grid-row:auto !important;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:7px 12px;
+    align-self:auto;
+    min-width:0;
+    padding:12px 15px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-completion > i,
+  html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-completion > small {
+    grid-column:1 / -1;
+  }
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main {
+  padding-bottom:calc(118px + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media(max-width:1120px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom:calc(148px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-root { z-index:28 !important; }
+}
 /* Smaller, coherent spacing on narrow screens. */
 @media(max-width:760px) {
   html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-scene {

@@ -266,7 +266,7 @@ html body .sf-shell-v3 .sf-plan-loading-heading>div:nth-child(2)>span{color:#BEB
 html body .sf-shell-v3 .sf-plan-loading-grade{color:#E3C985!important}
 html body .sf-shell-v3 .sf-plan-loading-spinner{color:#E2C47D!important}
 html body .sf-shell-v3 .sf-plan-loading-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:11px 13px;border:1px solid rgba(226,196,125,.15);border-radius:13px;color:#D9C89E;background:rgba(226,196,125,.055);font-size:10px}
-html body .sf-shell-v3 .sf-plan-loading-stages{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0;padding:0;list-style:none}
+html body .sf-shell-v3 .sf-plan-loading-stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0;padding:0;list-style:none}
 html body .sf-shell-v3 .sf-plan-loading-stages>li{display:grid;align-content:start;gap:9px;min-width:0;padding:13px;border:1px solid rgba(226,196,125,.13);border-radius:16px;background:rgba(255,255,255,.025)}
 html body .sf-shell-v3 .sf-plan-loading-stages>li.is-current{border-color:rgba(226,196,125,.42);background:linear-gradient(145deg,rgba(226,196,125,.12),rgba(255,255,255,.025));box-shadow:0 0 25px rgba(226,196,125,.075),inset 0 1px rgba(255,255,255,.11)}
 html body .sf-shell-v3 .sf-plan-loading-stages>li.is-done{border-color:rgba(166,190,144,.25)}
@@ -348,9 +348,11 @@ html body .sf-shell-v3 .sf-exam-mission-scope>p{color:#C2B9A9!important;font-siz
 
 /* Tablet/mobile: keep every card and Arabic label inside the viewport. */
 @media(max-width:1050px){
- html body .sf-shell-v3 .sf-execution-focus-scene{grid-template-columns:130px minmax(0,1fr)!important}
- html body .sf-shell-v3 .sf-execution-focus-completion{grid-column:1/-1;grid-template-columns:auto auto minmax(100px,1fr) auto;align-items:center}
+ html body .sf-shell-v3 .sf-plan-loading-stages{grid-template-columns:repeat(2,minmax(0,1fr))}
  html body .sf-shell-v3 .sf-sp-plan-phase-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:560px){
+ html body .sf-shell-v3 .sf-plan-loading-stages{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
  html body .sf-shell-v3 .sf-exam-mission-scene{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"main" "timeline" "scope";gap:12px!important}

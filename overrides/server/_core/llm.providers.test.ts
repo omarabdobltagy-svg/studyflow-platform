@@ -62,6 +62,27 @@ describe("Gemini-first provider routing", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("routes provider 429 responses to the next provider without retrying exhausted quotas", async () => {
+    const rateLimited = (message: string) => new Response(JSON.stringify({ error: { message } }), {
+      status: 429, headers: { "content-type": "application/json" },
+    });
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(rateLimited("Gemini request limit reached"))
+      .mockResolvedValueOnce(rateLimited("OpenRouter free model daily limit reached"))
+      .mockResolvedValueOnce(response("NVIDIA quota failover response"));
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await invokeLLM({ messages: [{ role: "user", content: "build a study plan" }] });
+    const requests = fetchMock.mock.calls.map(requestDetails);
+    expect(requests.map(request => request.url)).toEqual([
+      "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "https://openrouter.ai/api/v1/chat/completions",
+      "https://integrate.api.nvidia.com/v1/chat/completions",
+    ]);
+    expect(requests[2].body.response_format).toBeUndefined();
+    expect(result.choices[0].message.content).toBe("NVIDIA quota failover response");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
   it("fails over when Gemini returns an empty or truncated response", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(response("", "length")).mockResolvedValueOnce(response("Recovered response"));
     vi.stubGlobal("fetch", fetchMock);
@@ -90,7 +111,8 @@ describe("Gemini-first provider routing", () => {
       enable_thinking: false,
       force_nonempty_content: true,
     });
-    expect(nvidia.body.reasoning_effort).toBeUndefined();
+    expect(nvidia.body.reasoning_effort).toBe("none");
+    expect(nvidia.body.response_format).toBeUndefined();
     expect(result.choices[0].message.content).toBe("NVIDIA recovered response");
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });

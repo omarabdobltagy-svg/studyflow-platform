@@ -271,14 +271,13 @@ const normalizeResponseFormat = ({
   };
 };
 
-const RETRY_MAX_RETRIES = 4;
+const PROVIDER_REQUEST_TIMEOUT_MS = 30_000;
+const RETRY_MAX_RETRIES = 2;
 const RETRY_BASE_DELAY_MS = 500;
-const RETRY_MAX_DELAY_MS = 30_000;
+const RETRY_MAX_DELAY_MS = 4_000;
 
 type FetchInit = NonNullable<Parameters<typeof fetch>[1]>;
-
-const sleep = (ms: number) =>
-  new Promise<void>(resolve => setTimeout(resolve, ms));
+const sleep = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 const parseRetryAfter = (value: string | null): number | undefined => {
   if (!value) return undefined;
@@ -288,69 +287,38 @@ const parseRetryAfter = (value: string | null): number | undefined => {
   return Number.isNaN(at) ? undefined : Math.max(0, at - Date.now());
 };
 
-// Equal-jitter exponential backoff. The cap/2 floor guarantees a minimum
-// delay so a misbehaving caller loop slows down instead of hammering the
-// upstream while it keeps returning errors.
-const computeBackoffDelay = (
-  attempt: number,
-  retryAfterMs?: number
-): number => {
+const computeBackoffDelay = (attempt: number, retryAfterMs?: number): number => {
   const cap = Math.min(RETRY_BASE_DELAY_MS * 2 ** attempt, RETRY_MAX_DELAY_MS);
-  const jittered = cap / 2 + Math.random() * (cap / 2);
-  return Math.min(Math.max(jittered, retryAfterMs ?? 0), RETRY_MAX_DELAY_MS);
+  return Math.min(Math.max(cap / 2 + Math.random() * (cap / 2), retryAfterMs ?? 0), RETRY_MAX_DELAY_MS);
 };
 
-// Retries transient provider responses and network errors with exponential backoff.
-// Deterministic 4xx responses return immediately for caller-side fallback/error handling.
-const isRetryableStatus = (status: number) =>
-  status === 408 || status === 425 || status === 429 || status >= 500;
+// 429 is an immediate signal to try the next configured provider, never a retry loop.
+const isRetryableStatus = (status: number) => status === 408 || status === 425 || status >= 500;
 
-const fetchWithBackoff = async (
-  url: string,
-  init: FetchInit
-): Promise<Response> => {
+const fetchWithBackoff = async (url: string, init: FetchInit): Promise<Response> => {
   let lastError: unknown;
-
   for (let attempt = 0; attempt <= RETRY_MAX_RETRIES; attempt++) {
     try {
-      const response = await fetch(url, init);
-      // A 429 caused by exhausted billing/quota is deterministic. Do not retry
-      // it repeatedly; return it so the planner can switch providers.
-      if (response.status === 429) {
-        const errorPreview = await response.clone().text().catch(() => "");
-        if (/insufficient[_\s-]?(?:credits?|quota|balance)|out of credits|credit balance|quota.{0,30}(?:exceeded|exhausted)|payment required/i.test(errorPreview)) {
-          return response;
-        }
-      }
-      // Authentication, billing, validation and unsupported-feature 4xx errors
-      // are deterministic. Return them immediately so callers can react/fallback.
-      if (response.ok || !isRetryableStatus(response.status) || attempt === RETRY_MAX_RETRIES) {
-        return response;
-      }
-
+      const signal = init.signal ?? AbortSignal.timeout(PROVIDER_REQUEST_TIMEOUT_MS);
+      const response = await fetch(url, { ...init, signal });
+      if (response.status === 429) return response;
+      if (response.ok || !isRetryableStatus(response.status) || attempt === RETRY_MAX_RETRIES) return response;
       const retryAfterMs = parseRetryAfter(response.headers.get("retry-after"));
-      try {
-        await response.body?.cancel();
-      } catch {
-        // Body already settled; nothing to clean up.
-      }
-      console.warn(
-        `LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after transient status ${response.status}`
-      );
+      try { await response.body?.cancel(); } catch { /* Body already settled. */ }
+      console.warn(`LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after transient status ${response.status}`);
       await sleep(computeBackoffDelay(attempt, retryAfterMs));
     } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new Error(`LLM provider request timed out after ${PROVIDER_REQUEST_TIMEOUT_MS}ms`);
+      }
       lastError = error;
       if (attempt === RETRY_MAX_RETRIES) throw error;
-      console.warn(
-        `LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after network error`
-      );
+      console.warn(`LLM request retry ${attempt + 1}/${RETRY_MAX_RETRIES} after network error`);
       await sleep(computeBackoffDelay(attempt));
     }
   }
-
-  throw lastError instanceof Error
-    ? lastError
-    : new Error("LLM request failed after exhausting retries");
+  throw lastError instanceof Error ? lastError : new Error("LLM request failed after exhausting retries");
+}
 };
 
 type ProviderRequestConfig = {
@@ -653,10 +621,11 @@ const nvidiaProvider: ProviderRequestConfig = {
   defaultModel: ENV.nvidiaModel,
   errorPrefix: "NVIDIA LLM invoke failed",
   pollPending: true,
+  omitResponseFormat: true,
   additionalBody: {
-    // NVIDIA Nemotron supports reasoning control through chat_template_kwargs.
-    // Disable internal reasoning for normal student-facing completions so the
-    // fallback returns usable assistant content, not an empty final message.
+    // Nemotron's hosted endpoint does not support structured-output response_format.
+    // The application validates the generated JSON against its plan schema.
+    reasoning_effort: "none",
     chat_template_kwargs: { enable_thinking: false, force_nonempty_content: true },
     temperature: 0.2,
     stream: false,

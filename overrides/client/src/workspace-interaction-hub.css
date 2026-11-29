@@ -1,5 +1,5 @@
 
-.sf-hub-root{position:fixed!important;z-index:9999!important;right:22px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;direction:rtl;pointer-events:none!important;isolation:isolate;font-family:"IBM Plex Sans Arabic",sans-serif}
+.sf-hub-root{position:fixed!important;z-index:28!important;right:22px;bottom:24px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;direction:rtl;pointer-events:none!important;isolation:isolate;font-family:"IBM Plex Sans Arabic",sans-serif}
 .sf-hub-root button,.sf-command-backdrop button,.sf-focus-backdrop button{font-family:inherit;cursor:pointer}
 .sf-hub-root button:focus-visible,.sf-command-backdrop button:focus-visible,.sf-focus-backdrop button:focus-visible,.sf-command-search input:focus-visible{outline:3px solid rgba(199,169,143,.58);outline-offset:3px}
 .sf-hub-launcher-row{position:relative;z-index:2;display:flex;align-items:center;gap:8px;pointer-events:auto!important}

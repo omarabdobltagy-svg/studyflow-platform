@@ -251,6 +251,21 @@ async function run() {
         plannerBoard.innerHTML = '<header class="sf-sp-board-header"><span class="sf-sp-eyebrow">خريطة المذاكرة</span><h2>مسارات المواد</h2></header><div class="sf-execution-board"><header class="sf-execution-board-header"><div><span class="sf-sp-eyebrow">المسار التفاعلي للمنهج</span><h3>خريطة المواد والوحدات والدروس</h3><p>المسار الدراسي المرتبط بالتقدم الفعلي.</p></div><div class="sf-execution-filters"><button aria-pressed="true">كل الخطوات</button></div></header><div class="sf-execution-summary"><div><small>الخطوة التالية</small><strong>الممنوع من الصرف</strong></div><div><small>المواد والمسارات</small><strong>4</strong></div><div><small>المتبقي</small><strong>7</strong></div></div><ol class="sf-execution-route-guide"><li><strong>ابدأ</strong><span>افتح الخطوة التالية.</span></li><li><strong>راجع</strong><span>ابحث عن مراجعة موثقة.</span></li><li><strong>سجّل</strong><span>حدّث تقدم الدرس.</span></li><li><strong>حدّث المسار</strong><span>راجع أثر أي معلومة جديدة.</span></li></ol><div class="sf-execution-subjects"><details class="sf-execution-subject" open><summary class="sf-execution-subject-summary"><span class="sf-execution-subject-icon">ع</span><span class="sf-execution-subject-copy"><small>مادة دراسية</small><strong>اللغة العربية · الوحدة الثانية</strong><i><b style="width:40%"></b></i></span><span class="sf-execution-subject-count">2 / 5</span><span class="sf-execution-subject-ring"><b>40%</b></span></summary><div class="sf-execution-steps"><article class="sf-execution-step is-next"><span class="sf-execution-step-index"><i></i></span><details class="sf-execution-step-details" open><summary><span class="sf-execution-step-meta"><span>ابدأ من هنا</span><span>اليوم</span></span><strong>الممنوع من الصرف</strong><p>الشرح والتكملة والتطبيق في درس واحد.</p></summary><div class="sf-execution-step-body"><p>طريقة التنفيذ</p><div class="sf-execution-step-actions"><a href="#">افتح الدرس</a></div></div></details></article></div></details></div></div>';
         shell.querySelector(".sf-main .sf-page")?.append(plannerBoard);
 
+        const focusScene = document.createElement("section");
+        focusScene.className = "sf-execution-focus-scene";
+        focusScene.innerHTML = '<div class="sf-execution-focus-copy"><div class="sf-execution-focus-kicker"><span>التركيز الحالي</span><small>NEXT ACTION</small></div><div class="sf-execution-focus-context"><span>اللغة العربية</span><span>النحو</span></div><h4>الممنوع من الصرف</h4><p>الخطوة التالية في مسار المذاكرة.</p><button type="button">اعرض الخطوة</button></div><div class="sf-execution-focus-completion"><span>معدل الإنجاز</span><strong>2 / 5</strong><i><b style="width:40%"></b></i><small>يتبقى 3 خطوات</small></div>';
+        shell.querySelector(".sf-main .sf-page")?.append(focusScene);
+
+        const generationPanel = document.createElement("section");
+        generationPanel.className = "sf-plan-loading";
+        generationPanel.innerHTML = '<header class="sf-plan-loading-heading"><span class="sf-plan-loading-mark">✦</span><div><p>توليد الخطة</p><h3>نرتب أولوياتك الدراسية</h3><span>مراحل واضحة بدل مؤشر تحميل صامت.</span></div><span class="sf-plan-loading-spinner">●</span></header><ol class="sf-plan-loading-stages"><li class="is-done"><span class="sf-plan-loading-index">✓</span><div class="sf-plan-loading-stage-copy"><strong>فهم البيانات</strong><p>قراءة التقدم الحالي</p></div></li><li class="is-done"><span class="sf-plan-loading-index">✓</span><div class="sf-plan-loading-stage-copy"><strong>تحليل التراكم</strong><p>تحديد الأولويات</p></div></li><li class="is-current"><span class="sf-plan-loading-index">3</span><div class="sf-plan-loading-stage-copy"><strong>بناء التوزيع</strong><p>موازنة المهام</p></div></li><li><span class="sf-plan-loading-index">4</span><div class="sf-plan-loading-stage-copy"><strong>مراجعة القيود</strong><p>مواعيد الحصص</p></div></li><li><span class="sf-plan-loading-index">5</span><div class="sf-plan-loading-stage-copy"><strong>اعتماد الخطة</strong><p>التحقق النهائي</p></div></li></ol>';
+        shell.querySelector(".sf-main .sf-page")?.append(generationPanel);
+
+        const hubRoot = document.createElement("div");
+        hubRoot.className = "sf-hub-root";
+        hubRoot.innerHTML = '<div class="sf-hub-launcher-row"><button class="sf-hub-launcher" type="button">+ أدوات</button></div>';
+        shell.appendChild(hubRoot);
+
         const emptyMap = document.createElement("section");
         emptyMap.className = "sf-map-empty-state";
         emptyMap.innerHTML = '<span class="sf-map-empty-orbit">✦</span><span class="sf-sp-eyebrow">خريطة المذاكرة</span><h2>خريطتك الدراسية جاهزة للإنشاء</h2><p>سيبني StudyFlow المسارات من موادك ومواضع تقدمك الفعلية.</p><button class="sf-map-empty-action">إنشاء خريطة المذاكرة</button>';
@@ -311,6 +326,7 @@ async function run() {
             display: s.display,
             gridTemplateColumns: s.gridTemplateColumns,
             color: s.color,
+            zIndex: s.zIndex,
           };
         };
         return {
@@ -339,6 +355,12 @@ async function run() {
       examAction: read(".sf-exam-mission-action"),
       plannerBoard: read(".sf-sp-plan-board"),
       plannerMap: read(".sf-execution-board"),
+      focusScene: read(".sf-execution-focus-scene"),
+      focusColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-execution-focus-scene")).gridTemplateColumns.trim().split(/\s+/).length,
+      generationStages: read(".sf-plan-loading-stages"),
+      generationStageColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-plan-loading-stages")).gridTemplateColumns.trim().split(/\s+/).length,
+      hubRoot: read(".sf-hub-root"),
+      mainBottomPadding: Number.parseFloat(getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-main")).paddingBottom),
       subjectLane: read(".sf-execution-subject"),
       lessonNode: read(".sf-execution-step-details"),
       mapEmpty: read(".sf-map-empty-state"),
@@ -357,7 +379,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "mainBottomPadding"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -415,7 +437,12 @@ async function run() {
       assert(designSpecimen.dailyPathConnectorDisplay === "none", viewport.name + ": daily map still draws the vertical connector line");
       assert(designSpecimen.plannerStepConnectorDisplay === "none", viewport.name + ": planner map still draws the vertical connector line");
       assert(designSpecimen.dailyStepMarker.width <= 18 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= 5, viewport.name + ": daily map step marker is still a numbered square");
-      assert(designSpecimen.plannerStepMarker.width <= 18 && Number.parseFloat(designSpecimen.plannerStepMarker.borderRadius) >= 5, viewport.name + ": planner map step marker is still a numbered square");
+      assert(designSpecimen.plannerStepMarker.width >= 18 && designSpecimen.plannerStepMarker.width <= 24 && Number.parseFloat(designSpecimen.plannerStepMarker.borderRadius) >= 40, viewport.name + ": planner map step marker is too small or not circular: " + JSON.stringify(designSpecimen.plannerStepMarker));
+      const expectedStageColumns = viewport.width <= 560 ? 1 : viewport.width <= 1050 ? 2 : 3;
+      assert(designSpecimen.generationStageColumns === expectedStageColumns, viewport.name + ": plan-generation stages have the wrong responsive column count: " + JSON.stringify(designSpecimen.generationStages));
+      assert(designSpecimen.focusColumns === (viewport.width <= 1050 ? 1 : 2), viewport.name + ": planner focus card has an unbalanced responsive layout: " + JSON.stringify(designSpecimen.focusScene));
+      assert(designSpecimen.hubRoot.position === "fixed", viewport.name + ": global tools launcher is not fixed to the viewport");
+      assert(designSpecimen.mainBottomPadding >= designSpecimen.viewportHeight - designSpecimen.hubRoot.y + 8, viewport.name + ": main content has insufficient safe-bottom space beneath the floating tools launcher: " + JSON.stringify({ hub: designSpecimen.hubRoot, padding: designSpecimen.mainBottomPadding }));
       assert(designSpecimen.routeGuide.visible, viewport.name + ": planner execution route guide is missing");
       assert(designSpecimen.guideFooter.visible, viewport.name + ": home guide footer is missing");
       assert(!/\d/.test(designSpecimen.dailyStepMarker.text), viewport.name + ": daily map marker still displays a step number");
@@ -515,8 +542,8 @@ async function run() {
     );
     if (errors.length) throw new Error("Browser errors or failed same-origin requests were detected: " + JSON.stringify(errors));
     console.log(JSON.stringify({
-      passed: results.length * 25,
-      checks: ["login", "registration", "daily study map", "daily study step", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
+      passed: results.length * 29,
+      checks: ["login", "registration", "daily study map", "daily study step", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "responsive focus card layout", "responsive generation stages", "readable circular planner markers", "floating tools safe-bottom clearance", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
       viewports: results.map(result => result.viewport),
       screenshots: fs.readdirSync(outDir),
     }, null, 2));
