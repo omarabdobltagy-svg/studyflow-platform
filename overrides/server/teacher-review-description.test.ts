@@ -87,6 +87,7 @@ describe("exact teacher-review topic matching", () => {
       { branchId: "ARB_NAHW" },
     );
     expect(result?.nodeId).toBe("ARB_U2_N1");
+    expect(result?.scopeNodeId).toBe("ARB_U2_N3");
     expect(result?.title).toBe("الممنوع من الصرف وعلل منعه");
   });
 
@@ -97,6 +98,8 @@ describe("exact teacher-review topic matching", () => {
       { branchId: "ARB_NAHW" },
     );
     expect(result?.nodeId).toBe("ARB_U2_N1");
+    expect(result?.scopeNodeId).toBe("ARB_U2_N3");
+    expect(result?.matchedAlias).toBe("الممنوع من الصرف");
   });
 
   it("accepts neutral wrappers but does not strip meaningful lesson extensions", () => {
