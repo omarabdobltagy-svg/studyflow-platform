@@ -14,6 +14,8 @@ The StudyFlow application is built from `Dockerfile`, which extracts the source 
 
 Both the Preview and Production app services run `node scripts/migrate-local-auth.mjs` as their Railway pre-deploy command, each against its own separate `DATABASE_URL`.
 
+The Preview service also runs `node scripts/migrate-selection-mediumtext.mjs` after the local-auth migration. This additive, idempotent step widens `studentProfiles.selectionJson` from MySQL `TEXT` to `MEDIUMTEXT` without rewriting or dropping existing values. The Drizzle schema and journal include migration `0013_selection_json_mediumtext`; the deploy hook performs the same change because app services intentionally do not run the full Drizzle migration runner at startup.
+
 That additive, idempotent script:
 - Adds the local account columns and unique username index if missing.
 - Creates or validates `studentActivityEvents`, including its columns, indexes and user foreign key. This table is used by the activity feed and event logging.
