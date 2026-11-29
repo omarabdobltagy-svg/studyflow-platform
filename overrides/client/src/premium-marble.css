@@ -632,6 +632,20 @@ html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide span {
   font-size:10px;
   line-height:1.75;
 }
+html body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide button {
+  justify-self:start;
+  margin-top:3px;
+  padding:5px 9px;
+  border:1px solid var(--sf-surface-border);
+  border-radius:9px;
+  color:#e6c780;
+  background:rgba(216,181,111,.08);
+  font-size:9px;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide button {
+  color:#76592f;
+  background:rgba(160,127,72,.08);
+}
 html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-execution-route-guide li {
   background:rgba(255,255,255,.48);
 }
