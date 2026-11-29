@@ -1279,11 +1279,11 @@ html body .sf-app-shell.sf-shell-v3 .sf-home-study-step-content {
   border: 1px solid rgba(218,190,137,.15) !important;
   border-radius: 16px !important;
   background: linear-gradient(145deg,#202123,#171819) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+  box-shadow: none !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-step.is-next .sf-home-study-step-content {
   border-color: rgba(218,181,105,.42) !important;
-  box-shadow: 0 0 24px rgba(196,151,76,.105),inset 0 1px 0 rgba(255,255,255,.055) !important;
+  box-shadow: none !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-step-meta {
   display: flex !important;
