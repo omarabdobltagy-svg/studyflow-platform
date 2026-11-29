@@ -1,4 +1,5 @@
 import DashboardLayout from "@/components/DashboardLayout";
+import { toSafeDisplayText } from "@shared/safe-display";
 import { trpc } from "@/lib/trpc";
 import { AlertCircle, CheckCircle2, Clock3, Loader2, RefreshCw, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -151,7 +152,7 @@ export default function AIActivityHistory() {
                         <h3 className="text-sm font-bold">{title}</h3>
                         {kind && <span className="rounded-md bg-muted px-2 py-1 text-[10px] text-muted-foreground">{kindLabels[kind] ?? "عملية خلفية"}</span>}
                       </div>
-                      <p className="mt-2 text-xs leading-6 text-muted-foreground">{event.summary}</p>
+                      <p className="mt-2 text-xs leading-6 text-muted-foreground">{toSafeDisplayText(event.summary, "تحديث داخلي في سجل StudyFlow.")}</p>
                     </div>
                     <span className={"inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold " + statusClasses(status)}>
                       {status === "running" ? <Loader2 className="size-3 animate-spin" /> : status === "complete" ? <CheckCircle2 className="size-3" /> : status === "failed" ? <AlertCircle className="size-3" /> : <Sparkles className="size-3" />}
