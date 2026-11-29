@@ -91,17 +91,25 @@ describe("Gemini-first provider routing", () => {
   });
 
   it("does not append a second streaming provider after OpenRouter has emitted tokens", async () => {
-    const streamResponse = new Response(
-      `data: ${JSON.stringify({ id: "stream", model: "openrouter/free", choices: [{ delta: { content: "partial" }, finish_reason: null }] })}\n\n`,
-      { status: 200, headers: { "content-type": "text/event-stream" } },
-    );
+    const streamBody = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(
+          `data: ${JSON.stringify({ id: "stream", model: "openrouter/free", choices: [{ delta: { content: "partial" }, finish_reason: null }] })}\\n\\n`,
+        ));
+        controller.error(new Error("upstream disconnected"));
+      },
+    });
+    const streamResponse = new Response(streamBody, {
+      status: 200,
+      headers: { "content-type": "text/event-stream" },
+    });
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401, headers: { "content-type": "application/json" } }))
       .mockResolvedValueOnce(streamResponse);
     vi.stubGlobal("fetch", fetchMock);
     const tokens: string[] = [];
     await expect(invokeLLMStream({ messages: [{ role: "user", content: "hello" }] }, token => tokens.push(token)))
-      .rejects.toThrow(/OpenRouter/);
+      .rejects.toThrow(/upstream disconnected/);
     expect(tokens.join("")).toBe("partial");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
