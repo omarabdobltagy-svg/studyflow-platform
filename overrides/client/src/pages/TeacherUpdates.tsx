@@ -105,7 +105,7 @@ function safeSourceUrl(value: unknown): string | null {
   }
 }
 
-function readUpdates(value: unknown): TeacherUpdate[] {
+function readUpdates(value: unknown, now = Date.now()): TeacherUpdate[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   return value.flatMap((candidate: any) => {
@@ -114,7 +114,7 @@ function readUpdates(value: unknown): TeacherUpdate[] {
     const url = safeSourceUrl(candidate.url);
     const publishedAt = String(candidate.publishedAt ?? "");
     const observedAt = String(candidate.observedAt ?? "");
-    if (!externalId || seen.has(externalId) || !url || !Number.isFinite(Date.parse(publishedAt))) return [];
+    const publishedTimestamp = Date.parse(publishedAt);\n    const retentionCutoff = now - 30 * 24 * 60 * 60 * 1000;\n    if (!externalId || seen.has(externalId) || !url || !Number.isFinite(publishedTimestamp)\n      || publishedTimestamp < retentionCutoff || publishedTimestamp > now + 5 * 60 * 1000) return [];
     seen.add(externalId);
     return [{
       externalId,
@@ -142,7 +142,7 @@ function cairoDateKey(value: string | Date): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(date);
 }
 
-function formatDateTime(value: string | undefined, includeTime = true): string {
+function publishedWithinDays(item: TeacherUpdate, days: number, now = Date.now()): boolean {\n  const publishedAt = Date.parse(item.publishedAt);\n  const age = now - publishedAt;\n  return Number.isFinite(publishedAt) && age >= 0 && age <= days * 24 * 60 * 60 * 1000;\n}\n\nfunction formatDateTime(value: string | undefined, includeTime = true): string {
   if (!value || !Number.isFinite(Date.parse(value))) return "غير متاح";
   return new Intl.DateTimeFormat("ar-EG", {
     timeZone: "Africa/Cairo",
@@ -238,7 +238,7 @@ export default function TeacherUpdates() {
   const filterItems: Array<{ id: UpdateFilter; label: string; count: number }> = [
     { id: "all", label: "كل التحديثات", count: updates.length },
     { id: "today", label: "نُشرت اليوم", count: todayCount },
-    { id: "week", label: "آخر 7 أيام", count: updates.filter(item => Date.now() - Date.parse(item.publishedAt) <= 7 * 24 * 60 * 60 * 1000).length },
+    { id: "week", label: "آخر 7 أيام", count: updates.filter(item => publishedWithinDays(item, 7)).length },
     { id: "alerts", label: "إعلانات مهمة", count: updates.filter(item => ALERT_KINDS.has(item.announcementType || "general")).length },
   ];
 
