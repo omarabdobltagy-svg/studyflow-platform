@@ -14,7 +14,7 @@ The StudyFlow application is built from `Dockerfile`, which extracts the source 
 
 Both the Preview and Production app services run `node scripts/migrate-local-auth.mjs` as their Railway pre-deploy command, each against its own separate `DATABASE_URL`.
 
-The Preview service also runs `node scripts/migrate-selection-mediumtext.mjs` after the local-auth migration. This additive, idempotent step checks `studentProfiles.selectionJson`: it creates the column as `MEDIUMTEXT` if absent, or widens an existing `TEXT` column to `MEDIUMTEXT` without rewriting or dropping saved values. The Drizzle schema declares the `MEDIUMTEXT` type; the CI `db:push` flow generates the new-column migration for fresh databases, while the Railway pre-deploy hook safely reconciles existing databases without running the full Drizzle migrator at startup.
+Both app services widen `studentProfiles.selectionJson` to `LONGTEXT` in the additive local-auth pre-deploy migration. The Preview service also runs `node scripts/migrate-selection-mediumtext.mjs` as an idempotent compatibility check. The schema and migrations widen the column in place, preserving saved JSON; this removes the 16 MiB `MEDIUMTEXT` ceiling that was surfacing as MySQL `ER_DATA_TOO_LONG` during profile writes. The CI `db:push` flow also creates `LONGTEXT` for fresh databases. The app services still do not run the full Drizzle migrator at startup.
 
 That additive, idempotent script:
 - Adds the local account columns and unique username index if missing.
