@@ -18,6 +18,7 @@ import { formatTextbookEvidence, getCurriculumBranchPriorityGuidance, orderPlanS
 import { buildExamBlueprintContext, SECOND_YEAR_BAC_EXAM_WINDOW_2026_2027 } from "./exam-blueprints";
 import { acceptedAlternativeReviewVideoIds, getAcceptedAlternativeReviewContext, getSelectedTeacherRevisionUpdates, isHighConfidenceScheduleAnnouncement, isSecondYearBaccalaureateProfile, isSecondYearBaccalaureateUpdate, selectedSubjectIdsForTeacher, selectedTeacherIds } from "./teacher-content-monitor";
 import { buildLessonStudyMethod, isFirstLearningTask, type TeacherRequirementState } from "./study-method";
+import { matchExactTeacherReviewTopic } from "./teacher-review-description";
 import { getTeacherCourseFactsWithRefresh } from "./teacher-course-research";
 import { getEffectiveStudentLessonState, isStudentLessonStudyComplete, isStudentLessonState, type StudentLessonState } from "@shared/sie-lesson-state";
 
@@ -1684,7 +1685,14 @@ export function applyDailyPlanDepth(
     ...[...urgentExamLearningStateByNode.entries()]
       .filter(([, state]) => state === "needs_review" || state === "watched_only")
       .map(([nodeId]) => nodeId),
+    // Any still-open lesson inside a student's active monthly-exam scope may
+    // receive an exact review resource, even when their learning state is not
+    // yet recorded. A completed lesson is excluded earlier from urgentExamNodeIds.
+    ...urgentExamNodeIds,
   ]);
+  const subjectsWithRecordedExamScope = new Set(
+    urgentExams.filter(item => item.scope).map(item => item.exam.subjectId),
+  );
   const analyzedVideos = getSelectedTeacherRevisionUpdates(profile, rawTeacherVideos as any[]);
   for (const video of analyzedVideos) {
     const teacher = getSIETeacher(String(video.teacherId));
@@ -1719,19 +1727,20 @@ export function applyDailyPlanDepth(
       const endSeconds = topic.endSeconds;
       if (typeof startSeconds !== "number" || !Number.isInteger(startSeconds) || startSeconds < 0 || startSeconds > 86_400
         || typeof endSeconds !== "number" || !Number.isInteger(endSeconds) || endSeconds <= startSeconds || endSeconds > 86_400) continue;
-      const matchingText = [
-        topic.titleAr,
-        topic.descriptionAr,
-        ...(Array.isArray(topic.subjectHints) ? topic.subjectHints : []),
-        ...(Array.isArray(topic.curriculumKeywords) ? topic.curriculumKeywords : []),
-        ...(Array.isArray(topic.branchHints) ? topic.branchHints : []),
-      ].filter(value => typeof value === "string").join(" ");
       const acceptedContext = acceptedAlternativeVideoIds.has(String(video.externalId ?? ""))
         ? getAcceptedAlternativeReviewContext(profile, String(video.externalId))
         : undefined;
       const matchingSubjectIds = acceptedContext ? [acceptedContext.subjectId] : selectedSubjectIdsForVideo;
       if (!matchingSubjectIds.length) continue;
-      const match = matchSIECheckpointTask(matchingSubjectIds, matchingText);
+
+      // Match only the analyzed topic title to one canonical curriculum lesson
+      // (or a curated alias). Do not fuzzy-match its description, keywords,
+      // neighbouring lesson names or the full video title.
+      const match = matchExactTeacherReviewTopic(
+        matchingSubjectIds,
+        typeof topic.titleAr === "string" ? topic.titleAr : "",
+        acceptedContext ? { branchId: acceptedContext.branchId } : {},
+      );
       if (!match
         || (acceptedContext && (match.subjectId !== acceptedContext.subjectId || match.branchId !== acceptedContext.branchId))
         || (!acceptedContext && !selectedSubjectIdsForVideo.includes(match.subjectId))
@@ -1739,6 +1748,12 @@ export function applyDailyPlanDepth(
         || !snapshot.eligibleNodeIds.has(match.nodeId)
         || !reviewEligibleNodeIds.has(match.nodeId)
         || videoCoveredReviewNodeIds.has(match.nodeId)) continue;
+
+      const examScopeMatch = urgentExamByNode.get(match.nodeId);
+      // Once a monthly scope exists for a subject, an exact lesson outside that
+      // scope is not allowed into the generated monthly-exam recommendations.
+      // General review recommendations remain available only when no exam scope
+      // for that subject has been registered.
 
       const subjectName = getSIESubject(match.subjectId)?.nameAr ?? match.subjectId;
       const topicTitle = String(topic.titleAr || match.title).trim().slice(0, 150);
@@ -1758,23 +1773,47 @@ export function applyDailyPlanDepth(
     }
 
     if (subtasks.length === 0) continue;
+    const linkedNodeIds = [...new Set(subtasks.flatMap(item => item.curriculumNodeIds))].slice(0, 8);
+    const matchedExamContext = linkedNodeIds
+      .map(nodeId => urgentExamByNode.get(nodeId))
+      .find((value): value is NonNullable<typeof value> => Boolean(value));
+    const examScopeSourceLabel = matchedExamContext
+      ? matchedExamContext.scopeOrigin === "unit2"
+        ? "تركيز الوحدة الثانية المستند إلى تقويم الامتحانات"
+        : matchedExamContext.scope?.source === "school_confirmed"
+          ? "النطاق المؤكد من المدرسة"
+          : "النطاق الذي سجلته للامتحان"
+      : null;
+    const isMonthlyExamReview = Boolean(matchedExamContext);
+    const monthRelationReason = matchedExamContext
+      ? "تمت مطابقة عنوان الموضوع بدقة مع درس منهجي داخل " + examScopeSourceLabel
+        + " لامتحان " + matchedExamContext.exam.subjectName + " بتاريخ " + matchedExamContext.exam.date + "."
+      : "تمت مطابقة عنوان الموضوع بدقة مع درس منهجي يحتاج مراجعة، لكن لا يوجد نطاق امتحان شهري مسجل لهذه المادة؛ لذلك لا نؤكد ارتباطه بامتحان الشهر.";
     const parentStep = planSchema.shape.steps.element.parse({
       day: "",
-      title: ("مراجعة موجهة من " + teacherName).slice(0, 180),
-      detail: "حلّل StudyFlow محتوى المراجعة، واستخرج " + subtasks.length
-        + " موضوعات مرتبطة بدروس تحتاج مراجعة لديك. راجع الملخصات والنقاط المحددة داخل هذه المهمة.",
+      title: (isMonthlyExamReview ? "مراجعة مطابقة لامتحان الشهر من " : "مراجعة عامة موثقة من ") + teacherName,
+      detail: "استخرج StudyFlow " + subtasks.length + " موضوعات من محتوى الفيديو، ثم طابق عنوان كل موضوع مع درس محدد في خريطة المنهج. "
+        + (isMonthlyExamReview
+          ? "كل الموضوعات المعروضة هنا تقع داخل النطاق المسجل لامتحان الشهر."
+          : "هذا ترشيح مراجعة عامة، وليس تأكيدًا بأنه ضمن امتحان الشهر."),
       minutes: 0,
-      category: "مراجعة موجهة",
-      curriculumNodeIds: [...new Set(subtasks.flatMap(item => item.curriculumNodeIds))].slice(0, 8),
-      priority: "high",
+      category: isMonthlyExamReview ? "مراجعة امتحان الشهر" : "مراجعة عامة موثقة",
+      curriculumNodeIds: linkedNodeIds,
+      priority: isMonthlyExamReview ? "critical" : "high",
+      priorityScore: isMonthlyExamReview ? 94 : 76,
+      priorityReason: isMonthlyExamReview
+        ? "مطابقة دقيقة لدرس داخل نطاق امتحان الشهر بتاريخ " + matchedExamContext.exam.date
+        : "مطابقة دقيقة لدرس يحتاج مراجعة؛ نطاق امتحان الشهر غير مسجل لهذه المادة.",
+      priorityEvidenceConfidence: "high",
       difficulty: "unknown",
       lessonSize: subtasks.length > 5 ? "large" : "medium",
       difficultyBasis: "unknown",
       difficultyConfidence: "medium",
       sourcePages: [],
-      phaseId: "teacher_sync",
+      phaseId: isMonthlyExamReview ? "exam_focus" : "teacher_sync",
+      ...(matchedExamContext ? { examFocus: true, examFocusDate: matchedExamContext.exam.date } : {}),
       aiReviewBrief: {
-        summaryAr: (String(analysis.summaryAr ?? "").trim().length >= 10 ? String(analysis.summaryAr).trim() : "حلّل المساعد محتوى المراجعة وربط الأجزاء المطابقة بالدروس التي تحتاج إلى مراجعة.").slice(0, 1_800),
+        summaryAr: (String(analysis.summaryAr ?? "").trim().length >= 10 ? String(analysis.summaryAr).trim() : "حلّل المساعد محتوى المراجعة وطابق العناوين الدقيقة مع دروس المنهج قبل ترشيحها.").slice(0, 1_800),
         topicsNotCovered: Array.isArray(analysis.topicsNotCovered)
           ? analysis.topicsNotCovered.filter((item: unknown): item is string => typeof item === "string").slice(0, 12).map((item: string) => item.slice(0, 180))
           : [],
@@ -1783,7 +1822,7 @@ export function applyDailyPlanDepth(
         title: videoTitle,
         url: videoUrl,
         teacherName,
-        reason: "فيديو مراجعة موثق من " + teacherName + "، اختير بعد تحليل محتواه ومطابقة مقاطعه مع دروس متراكمة لديك.",
+        reason: monthRelationReason,
       },
       subtasks,
     });
