@@ -318,7 +318,6 @@ const fetchWithBackoff = async (url: string, init: FetchInit): Promise<Response>
     }
   }
   throw lastError instanceof Error ? lastError : new Error("LLM request failed after exhausting retries");
-}
 };
 
 type ProviderRequestConfig = {
