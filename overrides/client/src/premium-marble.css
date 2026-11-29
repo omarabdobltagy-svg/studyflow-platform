@@ -32,7 +32,7 @@ body::before, body::after {
   content: "";
   position: fixed;
   inset: -7%;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
 }
 body::before {
@@ -65,7 +65,7 @@ html:not(.dark) body::after {
   mix-blend-mode: multiply;
   filter: saturate(.72);
 }
-#root { position: relative; z-index: 0; background: transparent; }
+#root { position: relative; z-index: 1; background: transparent; }
 .sf-app-shell, .sf-app-frame, .sf-app-main, .sf-main, .sf-page,
 .sf-login-screen, .sf-login-frame {
   background-color: transparent !important;
