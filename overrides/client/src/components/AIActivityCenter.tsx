@@ -61,10 +61,10 @@ export default function AIActivityCenter() {
   const visible = Boolean(current && (current.status === "running" || showRecentFailure));
 
   useEffect(() => {
-    if (!active.length && !showRecent) return;
+    if (!active.length && !showRecentFailure) return;
     const timer = window.setInterval(() => setNow(Date.now()), 1_000);
     return () => window.clearInterval(timer);
-  }, [active.length, showRecent]);
+  }, [active.length, showRecentFailure]);
 
   useEffect(() => {
     if (current?.status === "running") setExpanded(false);
