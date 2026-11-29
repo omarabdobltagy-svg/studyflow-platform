@@ -91,11 +91,18 @@ describe("Gemini-first provider routing", () => {
   });
 
   it("does not append a second streaming provider after OpenRouter has emitted tokens", async () => {
+    let streamPulls = 0;
     const streamBody = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(new TextEncoder().encode(
-          `data: ${JSON.stringify({ id: "stream", model: "openrouter/free", choices: [{ delta: { content: "partial" }, finish_reason: null }] })}\\n\\n`,
-        ));
+      pull(controller) {
+        if (streamPulls++ === 0) {
+          const payload = {
+            id: "stream",
+            model: "openrouter/free",
+            choices: [{ delta: { content: "partial" }, finish_reason: null }],
+          };
+          controller.enqueue(new TextEncoder().encode("data: " + JSON.stringify(payload) + "\n\n"));
+          return;
+        }
         controller.error(new Error("upstream disconnected"));
       },
     });
