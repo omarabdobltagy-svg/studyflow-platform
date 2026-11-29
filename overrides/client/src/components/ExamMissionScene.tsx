@@ -1,4 +1,4 @@
-import { CalendarDays, ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
+import { CalendarDays, ShieldCheck, ArrowLeft } from "lucide-react";
 import { useLocation } from "wouter";
 
 export type PlannerExam = {
@@ -25,7 +25,7 @@ export default function ExamMissionScene({
     day: "numeric",
     month: "long",
     timeZone: "Africa/Cairo",
-  }).format(new Date(exam.date + "T12:00:00"));
+  }).format(new Date(exam.date + "T12:00:00.000Z"));
 
   const countdownLabel = daysUntil === 0
     ? "الامتحان اليوم"
@@ -39,13 +39,12 @@ export default function ExamMissionScene({
       data-testid="planner-exam-spotlight"
       data-exam-date={exam.date}
       aria-labelledby="sf-exam-mission-title"
+      aria-live={daysUntil === 0 ? "polite" : "off"}
     >
       <div className="sf-exam-mission-main">
         <header className="sf-exam-mission-header">
           <span className="sf-exam-mission-kicker"><CalendarDays className="size-4" /> الامتحان الأقرب</span>
-          <span className={"sf-exam-mission-state" + (exam.schoolConfirmed ? " is-confirmed" : " is-proposed")}>
-            {exam.schoolConfirmed ? <><ShieldCheck className="size-3.5" /> مؤكد من المدرسة</> : <><AlertCircle className="size-3.5" /> موعد مقترح</>}
-          </span>
+          {exam.schoolConfirmed && <span className="sf-exam-mission-state is-confirmed"><ShieldCheck className="size-3.5" /> مؤكد من المدرسة</span>}
         </header>
 
         <div className="sf-exam-mission-overview">
@@ -88,10 +87,6 @@ export default function ExamMissionScene({
         </div>
       )}
 
-      <footer className="sf-exam-mission-scope">
-        <ShieldCheck className="size-4" />
-        <p>نطاق الدروس لا يُعرض إلا عند توفر إعلان موثّق؛ لا توجد حالياً موضوعات مؤكدة لهذا الامتحان.</p>
-      </footer>
     </section>
   );
 }
