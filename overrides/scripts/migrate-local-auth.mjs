@@ -17,6 +17,27 @@ function hashPassword(password) {
 
 try {
   const [tables] = await connection.query("SHOW TABLES LIKE 'users'");
+  const [profileTables] = await connection.query("SHOW TABLES LIKE 'studentProfiles'");
+  if (!Array.isArray(profileTables) || profileTables.length === 0) {
+    throw new Error("studentProfiles table was not found; refusing to guess the selectionJson schema.");
+  }
+  const [selectionColumns] = await connection.query(
+    "SHOW COLUMNS FROM `studentProfiles` WHERE Field = ?",
+    ["selectionJson"],
+  );
+  if (!Array.isArray(selectionColumns) || selectionColumns.length === 0) {
+    await connection.query(
+      "ALTER TABLE `studentProfiles` ADD COLUMN `selectionJson` LONGTEXT NULL"
+    );
+  } else if (String(selectionColumns[0].Type ?? "").toLowerCase() !== "longtext") {
+    // Widen in place: MySQL preserves all existing JSON values during this conversion.
+    await connection.query(
+      "ALTER TABLE `studentProfiles` MODIFY COLUMN `selectionJson` LONGTEXT NULL"
+    );
+  }
+  console.log("[student-profile] selectionJson capacity verified as LONGTEXT.");
+
+
   if (!Array.isArray(tables) || tables.length === 0) {
     throw new Error("The users table does not exist; refusing to create or reset a database.");
   }
