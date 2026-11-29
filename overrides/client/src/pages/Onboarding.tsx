@@ -325,7 +325,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
         systemId: variables.systemId,
         gradeYear: variables.gradeYear,
       });
-      toast.success("لقينا مصادر مرتبطة بالمدرس وأضفناه لدليل StudyFlow المشترك. راجع قوة المطابقة والمصدر قبل الاختيار.");
+      toast.success("لقينا مصادر مرتبطة بالمدرس وأضفناه لدليل SIE المشترك. راجع قوة المطابقة والمصدر قبل الاختيار.");
     },
     onError: error => toast.error(error.message || "تعذر البحث عن المدرس الآن."),
   });
@@ -536,7 +536,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                   <div className="flex items-center gap-3 rounded-2xl border border-primary/15 bg-secondary/30 p-4">
                     <ShieldCheck className="size-5 shrink-0 text-primary" />
                     <p className="text-sm leading-7 text-muted-foreground">
-                      بياناتك الأساسية لربط حسابك بالمسار الدراسي. تسجيل الدخول يتم من داخل StudyFlow.
+                      بياناتك الأساسية لربط حسابك بالمسار الدراسي. تسجيل الدخول يتم من داخل SIE.
                     </p>
                   </div>
                   <div>
@@ -597,7 +597,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                   <div className="rounded-2xl border border-primary/20 bg-primary/[.035] p-4">
                     <p className="eyebrow text-primary">تحديد السنة الدراسية</p>
                     <h3 className="mt-1 text-xl font-bold">أنت في سنة كام؟</h3>
-                    <p className="mt-2 text-sm leading-6 text-muted-foreground">نُظهر هنا السنوات التي يوجد لها فهرس ومسارات متاحة فعليًا داخل StudyFlow. لا نختار سنة غير مدعومة تلقائيًا.</p>
+                    <p className="mt-2 text-sm leading-6 text-muted-foreground">نُظهر هنا السنوات التي يوجد لها فهرس ومسارات متاحة فعليًا داخل SIE. لا نختار سنة غير مدعومة تلقائيًا.</p>
                   </div>
                   {supportedGradeYears.length ? (
                     <div className="grid gap-3 sm:grid-cols-2">
@@ -608,7 +608,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                           onClick={() => setForm(current => ({ ...current, gradeYear, trackId: "", electiveSubjectId: "" }))}
                           icon={<GraduationCap className="size-5" />}
                           title={gradeYear}
-                          subtitle="منهج متاح في فهرس StudyFlow"
+                          subtitle="منهج متاح في فهرس SIE"
                           note="سيتم استخدام هذه السنة في اختيار المدرسين وبناء خطة المذاكرة."
                         />
                       ))}
@@ -830,10 +830,10 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                     </div>
 
                     {sharedTeacherDirectory.data && sharedTeacherDirectory.data.length > 0 && (
-                      <section className="sf-shared-teacher-directory" aria-label="مدرسون أضافهم طلاب StudyFlow">
+                      <section className="sf-shared-teacher-directory" aria-label="مدرسون أضافهم طلاب SIE">
                         <div className="sf-shared-teacher-heading">
                           <div>
-                            <span>دليل StudyFlow المتنامي</span>
+                            <span>دليل SIE المتنامي</span>
                             <strong>مدرسون أضافهم طلاب آخرون</strong>
                             <small>الأسماء دي متاحة لكل الطلاب في نفس المادة والنظام والسنة الدراسية.</small>
                           </div>
