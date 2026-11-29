@@ -5,6 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#171613" />
     <meta name="color-scheme" content="dark light" />
+    <style>
+      html,body,#root{min-height:100%;margin:0}
+      html,body{background:#101214;color:#f3eee3}
+      body{min-height:100svh;background-image:radial-gradient(ellipse at 15% 12%,rgba(178,143,78,.10),transparent 50%),linear-gradient(135deg,#0b0d0f,#191a1a 52%,#0d0e10)}
+      html:not(.dark){background:#eeece6;color:#29251f}
+      html:not(.dark) body{background-image:radial-gradient(ellipse at 15% 12%,rgba(190,160,105,.15),transparent 50%),linear-gradient(135deg,#f5f2eb,#e8e5dd 52%,#f8f6f0)}
+    </style>
+    <script>
+      try {
+        var savedTheme = localStorage.getItem("studyflow-theme-v2");
+        if (savedTheme === "light") document.documentElement.classList.remove("dark");
+        else document.documentElement.classList.add("dark");
+      } catch (_) {
+        document.documentElement.classList.add("dark");
+      }
+    </script>
     <title>StudyFlow — منظومة التعلّم الذكي</title>
     <meta name="description" content="StudyFlow منظومة مترابطة للتخطيط الدراسي والتعلّم ومتابعة التقدم في مساحة واحدة." />
     <meta name="application-name" content="StudyFlow" />
