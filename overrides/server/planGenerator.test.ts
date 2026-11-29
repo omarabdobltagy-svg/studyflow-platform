@@ -10,6 +10,8 @@ import {
   getDailyPlanFeasibilityNote,
   parseGeneratedPlan,
   interleavePlannerItemsBySubject,
+  getPlanGenerationProgress,
+  markPlanGenerationFailed,
 } from "./planGenerator";
 import { getSIECheckpointBranches, getSIECheckpointProgressBranches } from "@shared/sie-catalog";
 import {
@@ -655,5 +657,30 @@ describe("AI planner response normalization", () => {
       steps: [],
       habits: [],
     }))).toThrow();
+  });
+});
+
+
+describe("planner generation failure state", () => {
+  it("exposes a terminal quota failure instead of leaving the planner in a running state", () => {
+    const userId = 984_351;
+    markPlanGenerationFailed(userId, new Error(
+      "Gemini invoke failed: 429 RESOURCE_EXHAUSTED; OpenRouter rate limit exceeded",
+    ));
+    expect(getPlanGenerationProgress(userId)).toMatchObject({
+      status: "failed",
+      detail: expect.stringContaining("حد الاستخدام"),
+      error: expect.stringContaining("حد الاستخدام"),
+    });
+  });
+
+  it("does not expose raw provider responses when the NVIDIA fallback returns empty content", () => {
+    const userId = 984_352;
+    markPlanGenerationFailed(userId, new Error("NVIDIA LLM invoke failed: empty or truncated assistant content"));
+    expect(getPlanGenerationProgress(userId)).toMatchObject({
+      status: "failed",
+      detail: expect.stringContaining("استجابة فارغة"),
+    });
+    expect(getPlanGenerationProgress(userId)?.detail).not.toContain("NVIDIA");
   });
 });
