@@ -1802,7 +1802,7 @@ export function applyDailyPlanDepth(
       curriculumNodeIds: linkedNodeIds,
       priority: isMonthlyExamReview ? "critical" : "high",
       priorityScore: isMonthlyExamReview ? 94 : 76,
-      priorityReason: isMonthlyExamReview
+      priorityReason: matchedExamContext
         ? "مطابقة دقيقة لدرس داخل نطاق امتحان الشهر بتاريخ " + matchedExamContext.exam.date
         : "مطابقة دقيقة لدرس يحتاج مراجعة؛ نطاق امتحان الشهر غير مسجل لهذه المادة.",
       priorityEvidenceConfidence: "high",
