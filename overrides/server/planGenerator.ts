@@ -2405,7 +2405,7 @@ export async function generatePersonalPlan(
   try {
     // NVIDIA Nemotron is the primary model. Gemini and OpenRouter are only
     // attempted by the shared client when the NVIDIA route is unavailable.
-    response = await invokeCompact(invokeLLM, 4_096, false, false);
+    response = await invokeCompact(invokeLLM, 8_192, false, false);
   } catch (primaryError) {
     console.error("[StudyFlow planner] NVIDIA primary and secondary provider chain failed:", primaryError instanceof Error ? primaryError.message.slice(0, 900) : "Unknown provider error");
     throw plannerProviderError(primaryError);

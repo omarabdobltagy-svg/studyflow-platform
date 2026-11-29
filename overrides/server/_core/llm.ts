@@ -334,7 +334,7 @@ type ProviderRequestConfig = {
 };
 
 const NVIDIA_POLL_INTERVAL_MS = 1_000;
-const NVIDIA_POLL_TIMEOUT_MS = 90_000;
+const NVIDIA_POLL_TIMEOUT_MS = 180_000;
 
 async function pollNvidiaPendingResponse(
   initialResponse: Response,
@@ -623,16 +623,17 @@ const nvidiaProvider: ProviderRequestConfig = {
   defaultModel: ENV.nvidiaModel,
   errorPrefix: "NVIDIA LLM invoke failed",
   // Nemotron inference often needs more than the generic provider deadline.
-  timeoutMs: 75_000,
+  timeoutMs: 120_000,
   pollPending: true,
   omitResponseFormat: true,
   additionalBody: {
     // Nemotron's hosted endpoint does not support structured-output response_format.
     // The application validates the generated JSON against its plan schema.
-    // Nemotron 3 Ultra controls reasoning through its chat template and nvext budget.
-    // Keep response_format disabled and validate generated plan JSON in the application.
-    chat_template_kwargs: { enable_thinking: true, force_nonempty_content: true },
-    nvext: { max_thinking_tokens: 2_048 },
+    // Use NVIDIA's documented medium-effort mode with an explicit reasoning budget.
+    // The remaining max_tokens budget is available for the user-facing answer.
+    reasoning_effort: "medium",
+    reasoning_budget: 2_048,
+    chat_template_kwargs: { enable_thinking: true, medium_effort: true, force_nonempty_content: true },
     temperature: 0.2,
     stream: false,
   },
@@ -644,6 +645,15 @@ function hasUsableAssistantOutput(result: InvokeResult): boolean {
   if (choice.message.tool_calls?.length) return true;
   return extractTextContent(choice.message.content ?? "").trim().length > 0
     && choice.finish_reason !== "length";
+}
+
+function describeUnusableAssistantOutput(result: InvokeResult): string {
+  const choice = result.choices?.[0];
+  const content = choice ? extractTextContent(choice.message.content ?? "") : "";
+  return "empty or truncated assistant content (finish_reason=" +
+    (choice?.finish_reason ?? "missing") +
+    "; completion_tokens=" + (result.usage?.completion_tokens ?? "unknown") +
+    "; content_chars=" + content.length + ")";
 }
 
 function shouldFailOverFromNvidia(error: unknown): boolean {
@@ -734,7 +744,9 @@ async function streamFallbackLLM(params: InvokeParams, onToken: (token: string) 
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
   try {
     const result = await invokeWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider);
-    if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA LLM invoke failed: empty or truncated assistant content");
+    if (!hasUsableAssistantOutput(result)) {
+      throw new Error("NVIDIA LLM invoke failed: " + describeUnusableAssistantOutput(result));
+    }
     return result;
   } catch (primaryError) {
     if (!shouldFailOverFromNvidia(primaryError)) throw primaryError;

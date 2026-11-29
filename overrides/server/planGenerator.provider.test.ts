@@ -336,7 +336,7 @@ describe("smart planner secondary provider fallback", () => {
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
     expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     const primaryRequest = mocks.invokeLLM.mock.calls[0][0];
-    expect(primaryRequest.maxTokens).toBe(4_096);
+    expect(primaryRequest.maxTokens).toBe(8_192);
     expect(primaryRequest.response_format).toBeUndefined();
     expect(result.title).toBe(validPlan.title);
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
