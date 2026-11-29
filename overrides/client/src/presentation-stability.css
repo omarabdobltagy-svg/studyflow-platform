@@ -175,3 +175,59 @@ html body .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground){color:#D1C9B
 }
 @keyframes sf-loading-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.sf-page-loading{animation:none!important}}
+
+
+/* Highest-priority mobile/tablet navigation contract.
+   Earlier tablet portrait rules used .sf-shell-v3 .sf-mobile-dock (six columns).
+   This selector deliberately scopes to the real app root and wins that cascade. */
+@media(max-width:980px){
+ html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock{
+  display:grid!important;
+  position:fixed!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns:minmax(0,1fr)!important;
+  left:12px!important;right:12px!important;inset-inline:auto!important;
+  width:auto!important;max-width:600px!important;min-width:0!important;
+  margin:0 auto!important;transform:none!important;
+  z-index:120!important;box-sizing:border-box!important;
+  background:
+   linear-gradient(130deg,rgba(255,255,255,.19),rgba(255,255,255,.035) 43%,rgba(226,196,125,.11)),
+   rgba(10,14,20,.36)!important;
+  border:1px solid rgba(242,231,209,.32)!important;
+  box-shadow:inset 0 1.5px rgba(255,255,255,.24),0 18px 48px rgba(0,0,0,.42)!important;
+  -webkit-backdrop-filter:blur(40px) saturate(195%)!important;
+  backdrop-filter:blur(40px) saturate(195%)!important;
+ }
+ html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock .sf-mobile-dock-item{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:19px auto!important;grid-auto-flow:row!important;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  min-height:51px!important;height:auto!important;flex:none!important;
+  align-content:center!important;justify-items:center!important;
+  gap:3px!important;padding:4px 1px!important;
+  overflow:hidden!important;transform:none!important;
+  color:rgba(247,242,232,.78)!important;background:transparent!important;
+  border:1px solid transparent!important;border-radius:14px!important;
+  font-size:9px!important;line-height:1.2!important;white-space:nowrap!important;
+ }
+ html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock .sf-mobile-dock-item svg{
+  display:block!important;width:17px!important;height:17px!important;
+  flex:0 0 auto!important;grid-column:1!important;
+ }
+ html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock .sf-mobile-dock-item span{
+  display:block!important;grid-column:1!important;grid-row:2!important;
+  width:100%!important;max-width:100%!important;overflow:hidden!important;
+  text-align:center!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock .sf-mobile-dock-item.is-active{
+  color:#FFF4D7!important;border-color:rgba(242,220,173,.34)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(226,196,125,.15))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.20),0 4px 14px rgba(0,0,0,.17)!important;
+ }
+ html body .sf-app-shell.sf-shell-v3 .sf-desktop-dock{display:none!important}
+}
+@media(min-width:981px){
+ html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock{display:none!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-desktop-dock{display:flex!important}
+}
