@@ -631,7 +631,7 @@ const nvidiaProvider: ProviderRequestConfig = {
     // The application validates the generated JSON against its plan schema.
     // Medium reasoning is enabled for multi-constraint study planning.
     reasoning_effort: "medium",
-    chat_template_kwargs: { enable_thinking: true, medium_effort: true, force_nonempty_content: true },
+    chat_template_kwargs: { enable_thinking: true, force_nonempty_content: true },
     temperature: 0.2,
     stream: false,
   },
