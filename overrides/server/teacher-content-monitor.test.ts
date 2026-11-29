@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { acceptedAlternativeReviewVideoIds, classifyTeacherAnnouncement, getAcceptedAlternativeReviewContext, getSelectedTeacherRevisionUpdates, isHighConfidenceScheduleAnnouncement, isSecondYearBaccalaureateProfile, isSecondYearBaccalaureateUpdate, isTeacherVideoUpdateAllowed, parseYoutubeAtomFeed, parseYoutubeDurationMinutes, selectedSubjectIdsForTeacher, selectedTeacherIds, shouldScanTeacherSource } from "./teacher-content-monitor";
+import { describe, expect, it, vi } from "vitest";
+import { acceptedAlternativeReviewVideoIds, classifyTeacherAnnouncement, getAcceptedAlternativeReviewContext, getSelectedTeacherRevisionUpdates, isHighConfidenceScheduleAnnouncement, isSecondYearBaccalaureateProfile, isSecondYearBaccalaureateUpdate, isTeacherVideoUpdateAllowed, parseYoutubeAtomFeed, parseYoutubeDurationMinutes, resolveTeacherYoutubeChannelId, selectedSubjectIdsForTeacher, selectedTeacherIds, shouldScanTeacherSource } from "./teacher-content-monitor";
 
 describe("teacher public channel monitor", () => {
   it("parses public YouTube upload entries and decodes Arabic metadata", () => {
@@ -21,6 +21,29 @@ describe("teacher public channel monitor", () => {
       description: "شرح ومراجعة & تطبيق",
       url: "https://www.youtube.com/watch?v=abc123",
     });
+  });
+
+  it("resolves curated teacher YouTube channels without broad quota-heavy channel search", async () => {
+    expect(await resolveTeacherYoutubeChannelId("T_HIS_GOMAA_EL_SAYED"))
+      .toBe("UCjViyKSzgSyETEOCbYaW0Dg");
+
+    vi.stubEnv("YOUTUBE_API_KEY", "youtube-test-key");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      items: [{ id: "UCAnasAhmedOfficialChannel12345", snippet: { title: "Mr Anas Ahmed Official" } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      expect(await resolveTeacherYoutubeChannelId("T_PROG_ANAS_AHMED"))
+        .toBe("UCAnasAhmedOfficialChannel12345");
+      const requestedUrl = String(fetchMock.mock.calls[0][0]);
+      expect(requestedUrl).toContain("/channels?part=id,snippet&forHandle=%40MrAnasAhmedOfficial");
+      expect(requestedUrl).not.toContain("/search?");
+      expect(await resolveTeacherYoutubeChannelId("T_PROG_MAZEN_ALI_BARMAGTHALK")).toBeNull();
+      expect(fetchMock).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.unstubAllEnvs();
+    }
   });
 
   it("parses YouTube ISO 8601 durations into real session minutes", () => {
