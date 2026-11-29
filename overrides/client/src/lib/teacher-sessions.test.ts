@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getNearestTeacherSessionsPerTeacher, getPlannerTeacherSessions, getTeacherSessionConflictKeys, groupPlannerTeacherSessions, mergeSuggestedTeacherScheduleSlots } from "./teacher-sessions";
+import { getAllTeacherSessionsForDisplay, getPlannerTeacherSessions, getTeacherSessionConflictKeys, groupPlannerTeacherSessions, mergeSuggestedTeacherScheduleSlots } from "./teacher-sessions";
 
 describe("getPlannerTeacherSessions", () => {
   it("keeps both default weekly sessions for one teacher", () => {
@@ -166,9 +166,9 @@ describe("legacy teacher schedule maps and weekly groups", () => {
     expect(result).toHaveLength(2);
     const groups = groupPlannerTeacherSessions(result);
     expect(groups).toHaveLength(1);
-    expect(groups[0].sessions).toHaveLength(1);
-    expect(groups[0].sessions[0].dayOfWeek).toBe(0);
-    expect(getNearestTeacherSessionsPerTeacher(result)).toHaveLength(1);
+    expect(groups[0].sessions).toHaveLength(2);
+    expect(groups[0].sessions.map(item => item.dayOfWeek)).toEqual([0, 3]);
+    expect(getAllTeacherSessionsForDisplay(result)).toHaveLength(2);
   });
 });
 
@@ -197,8 +197,9 @@ describe("complete weekly teacher schedule rendering", () => {
     ]);
     expect(new Set(sessions.map(item => item.key)).size).toBe(3);
     expect(groupPlannerTeacherSessions(sessions)).toHaveLength(1);
-    expect(groupPlannerTeacherSessions(sessions)[0].sessions).toHaveLength(1);
-    expect(groupPlannerTeacherSessions(sessions)[0].sessions[0].time).toBe("09:00");
+    expect(groupPlannerTeacherSessions(sessions)[0].sessions).toHaveLength(3);
+    expect(groupPlannerTeacherSessions(sessions)[0].sessions.map(item => item.time))
+      .toEqual(["09:00", "12:30", "18:00"]);
   });
 
   it("filters invalid weekly slots without losing valid appointments", () => {
