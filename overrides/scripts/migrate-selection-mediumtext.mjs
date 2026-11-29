@@ -21,13 +21,13 @@ try {
   );
   if (!Array.isArray(columns) || columns.length === 0) {
     await connection.query(
-      "ALTER TABLE `studentProfiles` ADD COLUMN `selectionJson` MEDIUMTEXT NULL"
+      "ALTER TABLE `studentProfiles` ADD COLUMN `selectionJson` LONGTEXT NULL"
     );
   } else {
     const currentType = String(columns[0].Type ?? "").toLowerCase();
-    if (currentType !== "mediumtext" && currentType !== "longtext") {
+    if (currentType !== "longtext" && currentType !== "longtext") {
       await connection.query(
-        "ALTER TABLE `studentProfiles` MODIFY COLUMN `selectionJson` MEDIUMTEXT NULL"
+        "ALTER TABLE `studentProfiles` MODIFY COLUMN `selectionJson` LONGTEXT NULL"
       );
     }
   }
@@ -37,7 +37,7 @@ try {
     ["selectionJson"],
   );
   const finalType = String(verified?.[0]?.Type ?? "").toLowerCase();
-  if (finalType !== "mediumtext" && finalType !== "longtext") {
+  if (finalType !== "longtext" && finalType !== "longtext") {
     throw new Error("selectionJson capacity verification failed.");
   }
 
