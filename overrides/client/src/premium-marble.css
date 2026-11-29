@@ -1885,3 +1885,17 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .s
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+
+/* Exam tiles need an opaque graphite base; the gold pulse remains on the frame and shadow. */
+#studyflow-design-qa-specimen.sf-app-shell.sf-shell-v3 .sf-home-exam-item,
+html.dark body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .sf-home-exam-calendar-track .sf-home-exam-item,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .sf-home-exam-calendar-track .sf-home-exam-item {
+  background: #191a1c !important;
+  background-color: #191a1c !important;
+  background-image: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-today {
+  border-color: rgba(235,199,126,.72) !important;
+  box-shadow: 0 0 0 1px rgba(218,176,92,.13),0 0 28px rgba(205,160,78,.24),inset 0 1px 0 rgba(255,237,197,.14) !important;
+}
