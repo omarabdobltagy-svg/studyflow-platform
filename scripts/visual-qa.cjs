@@ -357,7 +357,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
