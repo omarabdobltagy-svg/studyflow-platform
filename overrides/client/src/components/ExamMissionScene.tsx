@@ -63,8 +63,8 @@ export default function ExamMissionScene({
           <span>الخطوة التالية</span>
           <p>
             {exam.schoolConfirmed
-              ? "راجع إعلان المدرسة لمعرفة نطاق الدروس، ثم اربط المراجعة بالموضوعات المحددة."
-              : "تأكد من الموعد مع المدرسة أولاً. هذا التاريخ من جدول مديرية القاهرة المقترح وليس تأكيداً مدرسياً."}
+              ? "راجع أولويات المراجعة المرتبطة بهذه المادة في خطة المذاكرة."
+              : "راجع إعلان المدرسة لتأكيد الموعد قبل الامتحان."}
           </p>
           <button type="button" className="sf-exam-mission-action" onClick={() => setLocation("/planner")}>
             افتح خريطة المذاكرة <ArrowLeft className="size-4" />
