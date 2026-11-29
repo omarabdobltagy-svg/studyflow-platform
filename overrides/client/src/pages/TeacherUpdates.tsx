@@ -120,7 +120,7 @@ function readUpdates(value: unknown): TeacherUpdate[] {
       externalId,
       teacherId: String(candidate.teacherId ?? ""),
       teacherName: String(candidate.teacherName ?? "مدرس غير محدد"),
-      sourceType: candidate.sourceType === "facebook" ? "facebook" : "youtube",
+      sourceType: candidate.sourceType === "facebook" ? ("facebook" as const) : ("youtube" as const),
       title: String(candidate.title ?? "تحديث جديد من المدرس"),
       description: String(candidate.description ?? ""),
       url,
