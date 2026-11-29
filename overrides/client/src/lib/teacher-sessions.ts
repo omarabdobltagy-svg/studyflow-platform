@@ -140,8 +140,9 @@ export function getTeacherSessionConflictKeys(
 }
 
 /**
- * Presentation helper: keep the complete weekly schedule in the profile,
- * while showing only the nearest appointment for each subject/teacher pair.
+ * Group appointments for the same subject/teacher without dropping weekdays
+ * or multiple start times. This is a presentation grouping only; it never
+ * writes to or normalizes the saved weekly schedule.
  */
 export function groupPlannerTeacherSessions(sessions: PlannerTeacherSession[]): PlannerTeacherSessionGroup[] {
   const groups = new Map<string, PlannerTeacherSession[]>();
@@ -152,15 +153,16 @@ export function groupPlannerTeacherSessions(sessions: PlannerTeacherSession[]): 
     else groups.set(key, [session]);
   }
   return [...groups.entries()].map(([key, items]) => {
-    const nearest = items.slice().sort((a, b) =>
+    const sorted = items.slice().sort((a, b) =>
       a.sortDate.localeCompare(b.sortDate) || a.time.localeCompare(b.time)
-    )[0];
+    );
+    const first = sorted[0];
     return {
       key,
-      subjectId: nearest.subjectId,
-      subjectName: nearest.subjectName,
-      teacherName: nearest.teacherName,
-      sessions: [nearest],
+      subjectId: first.subjectId,
+      subjectName: first.subjectName,
+      teacherName: first.teacherName,
+      sessions: sorted,
     };
   }).sort((a, b) =>
     a.sessions[0].sortDate.localeCompare(b.sessions[0].sortDate)
@@ -168,7 +170,8 @@ export function groupPlannerTeacherSessions(sessions: PlannerTeacherSession[]): 
   );
 }
 
-/** Flatten the nearest appointment per teacher for home timeline views. */
-export function getNearestTeacherSessionsPerTeacher(sessions: PlannerTeacherSession[]): PlannerTeacherSession[] {
-  return groupPlannerTeacherSessions(sessions).map(group => group.sessions[0]);
+/** Flatten all upcoming weekly appointments for day-timeline views. */
+export function getAllTeacherSessionsForDisplay(sessions: PlannerTeacherSession[]): PlannerTeacherSession[] {
+  return groupPlannerTeacherSessions(sessions).flatMap(group => group.sessions)
+    .sort((a, b) => a.sortDate.localeCompare(b.sortDate) || a.time.localeCompare(b.time));
 }
