@@ -35,20 +35,32 @@ export type CairoSecondYearBaccalaureateExam = {
   unitFocus: CairoExamUnitFocus;
 };
 
-/** Extracts the actual Unit 2 checkpoints from the selected subject catalogue. */
+/** Extracts the actual Unit 2 checkpoints, showing each parent topic once. */
 export function getCairoExamUnitTwoFocus(subjectId: string): CairoExamUnitFocus {
-  const lessons = getSIECheckpointBranches(subjectId).flatMap(branch =>
-    branch.choices
-      .filter(choice => choice.unitNumber === 2 && !/_U1_/.test(choice.nodeId))
-      .map(choice => ({
-        nodeId: choice.nodeId,
-        title: choice.title,
-        branchId: branch.branchId,
-        branchTitle: branch.branchTitle,
-        ...(choice.lessonNumber ? { lessonNumber: String(choice.lessonNumber) } : {}),
-        ...(choice.sourceLabel ? { sourceLabel: choice.sourceLabel } : {}),
-      }))
+  const branches = getSIECheckpointBranches(subjectId);
+  const choicesById = new Map(
+    branches.flatMap(branch => branch.choices.map(choice => [choice.nodeId, { choice, branch }] as const)),
   );
+  const canonical = new Map<string, { choice: (typeof branches)[number]["choices"][number]; branch: (typeof branches)[number] }>();
+
+  for (const branch of branches) {
+    for (const choice of branch.choices) {
+      if (choice.unitNumber !== 2 || /_U1_/.test(choice.nodeId)) continue;
+      const parent = choice.parentNodeId ? choicesById.get(choice.parentNodeId) : undefined;
+      // Only collapse a child when its declared parent exists in this same catalogue.
+      const resolved = parent && parent.branch.branchId === branch.branchId ? parent : { choice, branch };
+      canonical.set(resolved.choice.nodeId, resolved);
+    }
+  }
+
+  const lessons = [...canonical.values()].map(({ choice, branch }) => ({
+    nodeId: choice.nodeId,
+    title: choice.title,
+    branchId: branch.branchId,
+    branchTitle: branch.branchTitle,
+    ...(choice.lessonNumber ? { lessonNumber: String(choice.lessonNumber) } : {}),
+    ...(choice.sourceLabel ? { sourceLabel: choice.sourceLabel } : {}),
+  }));
   const unitTitle = getSIECheckpointBranches(subjectId)
     .flatMap(branch => branch.choices)
     .find(choice => choice.unitNumber === 2 && choice.unitTitle?.trim())?.unitTitle?.trim();
