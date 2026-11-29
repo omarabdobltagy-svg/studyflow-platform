@@ -237,7 +237,23 @@ async function run() {
         shell.className = "sf-app-shell sf-shell-v3";
         shell.style.cssText = "position:relative;z-index:1;min-height:100vh;overflow:visible;";
         shell.innerHTML = '<div class="sf-app-frame"><aside class="sf-sidebar"><div class="sf-brand"><span class="sf-brand-mark">S</span><span class="sf-brand-copy"><b>StudyFlow</b><small>DESIGN SYSTEM QA</small></span></div></aside><div class="sf-app-main"><header class="sf-topbar"><div class="sf-heading-copy"><h1>مساحة اليوم</h1><p class="sf-page-description">فحص واجهة الطالب ومقاساتها</p></div></header><main class="sf-main"><div class="sf-page"><section class="sf-home-study-map sf-daily-plan-card"><header class="sf-home-study-map-header"><div class="sf-home-study-map-title"><span>أولوياتك اليوم</span><h3>خريطة مذاكرة اليوم</h3></div><button class="sf-home-study-map-open" type="button">الخريطة الكاملة</button></header><div class="sf-home-study-map-body"><div class="sf-home-study-map-progress"><div class="sf-home-study-map-progress-copy"><span>تقدم تنفيذ الخطة</span><strong>2 من 5</strong></div><b>40%</b></div><div class="sf-home-study-path"><article class="sf-home-study-step is-next"><span class="sf-home-study-step-marker"><span aria-hidden="true"></span></span><div class="sf-home-study-step-content"><div class="sf-home-study-step-meta"><span>ابدأ من هنا</span><span>45 دقيقة</span></div><div class="sf-home-study-step-curriculum"><span>Unit 3 — Echoes of the Past</span><span>Lesson 1 — Vocabulary</span></div><h4>Sites of Memory</h4><p>ابدأ من الدرس الظاهر في الخطة.</p></div></article></div><footer class="sf-home-study-map-footer"><div><strong>الخطوة التالية: Sites of Memory</strong><span>افتح الدرس وسجّل ما أنجزته.</span></div><button type="button">افتح الدرس</button></footer></div></section><section class="sf-home-exam-calendar"><header class="sf-home-exam-calendar-header"><div><span>مواعيد الاختبارات</span><h3>اختباراتك القادمة</h3><p>موعد المادة والوقت المتبقي فقط.</p></div></header><div class="sf-home-exam-calendar-track"><article class="sf-home-exam-item"><div class="sf-home-exam-item-date"><span>الأحد</span><strong>29 نوفمبر</strong></div><div class="sf-home-exam-item-subject"><b>اللغة العربية</b></div><span class="sf-home-exam-countdown">اليوم</span><button type="button" class="sf-home-exam-complete">خلصت الامتحان</button></article></div></section><section class="sf-map-hero"><div class="sf-map-hero-copy"><p class="sf-map-eyebrow">متابعة المنهج والتقدم</p><h2>خريطة المنهج</h2><p>عرض بصري للفروع والدروس والتقدم المسجل.</p></div><div class="sf-map-hero-meta"><span>5 مواد</span><span>18 فرعًا</span></div></section><section class="sf-task-overview"><div class="sf-task-overview-heading"><p>مساحة المهام</p><h2>مهامك حسب الأولوية</h2><span>الموعد وحالة الإنجاز في لوحة واحدة.</span></div><div class="sf-task-overview-progress"><div class="sf-task-progress-copy"><span>نسبة الإنجاز المسجلة</span><strong>68%</strong><div class="sf-task-progress-rail"><i style="width:68%"></i></div><small>أُنجز 12 من 18 مهمة</small></div><div class="sf-task-overview-stats"><article><span>قيد التنفيذ</span><b>6</b></article><article><span>مستحقة اليوم</span><b>2</b></article></div></div></section><section class="sf-session-finish-dialog"><header class="sf-session-finish-header"><div class="sf-session-finish-heading"><span class="sf-session-finish-mark">✓</span><div><span>مراجعة الجلسة</span><h2>خلصت مذاكرتك؟</h2><p>اللغة العربية · النحو</p></div></div><button class="sf-session-finish-close" type="button">×</button></header><div class="sf-session-finish-stats"><div><span>الوقت المسجل</span><strong>01:35:20</strong></div><div><span>وقت الإنهاء</span><strong>07:35 م</strong></div></div><div class="sf-session-finish-question"><strong>حدّد حالة الدرس قبل الحفظ</strong><p>اختَر ما حدث فعلًا. لن نضع علامة اكتمال على الدرس من دون اختيارك.</p></div><div class="sf-session-finish-options"><button class="is-selected" type="button"><span class="sf-session-finish-option-icon">✓</span><span><b>أنهيت الدرس</b><small>احفظ الوقت وسجّل الدرس كمكتمل في تقدمك.</small></span><i>✓</i></button><button type="button"><span class="sf-session-finish-option-icon">◷</span><span><b>احفظ الوقت فقط</b><small>احتفظ بمدة الجلسة، واترك حالة الدرس كما هي.</small></span><i></i></button></div><footer class="sf-session-finish-footer"><button type="button" data-variant="outline">العودة للجلسة</button><button type="button" data-variant="default">حفظ وإنهاء الجلسة</button></footer></section></div></main></div></div>';
-        const examScene = document.createElement("section");
+        const dailyPath = shell.querySelector(".sf-home-study-path");
+         if (dailyPath) dailyPath.insertAdjacentHTML("beforeend",
+           '<article class="sf-home-study-step is-upcoming"><span class="sf-home-study-step-marker"><span aria-hidden="true"></span></span><div class="sf-home-study-step-content"><div class="sf-home-study-step-meta"><span>قادمة</span><span>35 دقيقة</span></div><h4>مراجعة النحو</h4><p>الخطوة الثانية من المسار.</p></div></article>' +
+           '<article class="sf-home-study-step is-upcoming"><span class="sf-home-study-step-marker"><span aria-hidden="true"></span></span><div class="sf-home-study-step-content"><div class="sf-home-study-step-meta"><span>قادمة</span><span>25 دقيقة</span></div><h4>مراجعة التاريخ</h4><p>الخطوة الثالثة من المسار.</p></div></article>'
+         );
+
+         const studyHero = document.createElement("section");
+         studyHero.className = "sf-study-hero";
+         studyHero.innerHTML = '<div class="sf-study-hero-copy"><span class="sf-study-eyebrow">مساحة المذاكرة</span><h2>اللغة العربية</h2><p>خريطة المنهج والوحدات والدروس المسجلة.</p><span class="sf-study-hero-note">بيانات التقدم مسجلة.</span></div><div class="sf-study-hero-metrics"><div class="sf-study-hero-metric"><strong>4</strong><span>وحدات</span></div><div class="sf-study-hero-metric"><strong>18</strong><span>درسًا</span></div><div class="sf-study-hero-metric"><strong>8</strong><span>مكتمل</span></div><div class="sf-study-hero-progress"><div><span>إتمام مذاكرة الفرع</span><b>44%</b></div><div class="sf-study-hero-track"><i style="width:44%"></i></div></div></div>';
+         shell.querySelector(".sf-main .sf-page")?.prepend(studyHero);
+
+         const plannerMetrics = document.createElement("section");
+         plannerMetrics.className = "sf-sp-metrics";
+         plannerMetrics.innerHTML = '<article><span>المهام المفتوحة</span><strong>8</strong></article><article><span>مستحقة اليوم</span><strong>3</strong></article><article><span>تجاوزت موعدها</span><strong>2</strong></article><article><span>المواد الممثلة</span><strong>4</strong></article>';
+         shell.querySelector(".sf-main .sf-page")?.append(plannerMetrics);
+
+         const examScene = document.createElement("section");
         examScene.className = "sf-exam-mission-scene";
         examScene.innerHTML = '<div class="sf-exam-mission-main"><header class="sf-exam-mission-header"><span class="sf-exam-mission-kicker">الامتحان الأقرب</span></header><div class="sf-exam-mission-overview"><div class="sf-exam-mission-copy"><span class="sf-exam-mission-subject-label">اللغة العربية</span><h2>الامتحان الأقرب</h2><span class="sf-exam-mission-date">الأحد · 29 نوفمبر</span></div><div class="sf-exam-mission-countdown"><strong>1</strong><span>يوم متبقٍ</span></div></div><div class="sf-exam-mission-guidance"><span>الخطوة التالية</span><p>راجع أولويات المادة داخل خطة المذاكرة.</p><button type="button" class="sf-exam-mission-action">افتح خريطة المذاكرة</button></div></div>';
         shell.querySelector(".sf-main .sf-page")?.prepend(examScene);
@@ -249,7 +265,11 @@ async function run() {
         extraStep.innerHTML = '<span class="sf-execution-step-index"><i></i></span><details class="sf-execution-step-details"><summary><strong>النعت</strong></summary></details>';
         plannerBoard.querySelector(".sf-execution-steps")?.append(extraStep);
         plannerBoard.innerHTML = '<header class="sf-sp-board-header"><span class="sf-sp-eyebrow">خريطة المذاكرة</span><h2>مسارات المواد</h2></header><div class="sf-execution-board"><header class="sf-execution-board-header"><div><span class="sf-sp-eyebrow">المسار التفاعلي للمنهج</span><h3>خريطة المواد والوحدات والدروس</h3><p>المسار الدراسي المرتبط بالتقدم الفعلي.</p></div><div class="sf-execution-filters"><button aria-pressed="true">كل الخطوات</button></div></header><div class="sf-execution-summary"><div><small>الخطوة التالية</small><strong>الممنوع من الصرف</strong></div><div><small>المواد والمسارات</small><strong>4</strong></div><div><small>المتبقي</small><strong>7</strong></div></div><ol class="sf-execution-route-guide"><li><strong>ابدأ</strong><span>افتح الخطوة التالية.</span></li><li><strong>راجع</strong><span>ابحث عن مراجعة موثقة.</span></li><li><strong>سجّل</strong><span>حدّث تقدم الدرس.</span></li><li><strong>حدّث المسار</strong><span>راجع أثر أي معلومة جديدة.</span></li></ol><div class="sf-execution-subjects"><details class="sf-execution-subject" open><summary class="sf-execution-subject-summary"><span class="sf-execution-subject-icon">ع</span><span class="sf-execution-subject-copy"><small>مادة دراسية</small><strong>اللغة العربية · الوحدة الثانية</strong><i><b style="width:40%"></b></i></span><span class="sf-execution-subject-count">2 / 5</span><span class="sf-execution-subject-ring"><b>40%</b></span></summary><div class="sf-execution-steps"><article class="sf-execution-step is-next"><span class="sf-execution-step-index"><i></i></span><details class="sf-execution-step-details" open><summary><span class="sf-execution-step-meta"><span>ابدأ من هنا</span><span>اليوم</span></span><strong>الممنوع من الصرف</strong><p>الشرح والتكملة والتطبيق في درس واحد.</p></summary><div class="sf-execution-step-body"><p>طريقة التنفيذ</p><div class="sf-execution-step-actions"><a href="#">افتح الدرس</a></div></div></details></article></div></details></div></div>';
-        shell.querySelector(".sf-main .sf-page")?.append(plannerBoard);
+        const boardMetrics = document.createElement("div");
+         boardMetrics.className = "sf-sp-board-metrics";
+         boardMetrics.innerHTML = '<article><span>إجمالي الخطوات</span><strong>12</strong></article><article><span>المهام المنفذة</span><strong>4</strong></article><article><span>المتراكم</span><strong>6 / 8</strong></article><article><span>نقاط المنهج</span><strong>9</strong></article><article><span>المراجعات</span><strong>3</strong></article><article><span>التزامات مسجلة</span><strong>4</strong></article>';
+         plannerBoard.prepend(boardMetrics);
+         shell.querySelector(".sf-main .sf-page")?.append(plannerBoard);
 
         const focusScene = document.createElement("section");
         focusScene.className = "sf-execution-focus-scene";
@@ -337,6 +357,12 @@ async function run() {
           dailyStep: read(".sf-home-study-step-content"),
           dailyStepMarker: { ...read(".sf-home-study-step-marker"), text: document.querySelector("#studyflow-design-qa-specimen .sf-home-study-step-marker")?.textContent?.trim() || "" },
           dailyPathConnectorDisplay: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-home-study-path"), "::before").display,
+          dailyPathColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-home-study-path")).gridTemplateColumns.trim().split(/\s+/).length,
+          studyHero: read(".sf-study-hero"),
+          studyHeroColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-study-hero")).gridTemplateColumns.trim().split(/\s+/).length,
+          studyMetricColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-study-hero-metrics")).gridTemplateColumns.trim().split(/\s+/).length,
+          plannerMetrics: read(".sf-sp-metrics"),
+          plannerMetricColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-sp-metrics")).gridTemplateColumns.trim().split(/\s+/).length,
           plannerStepMarker: { ...read(".sf-execution-step-index"), text: document.querySelector("#studyflow-design-qa-specimen .sf-execution-step-index")?.textContent?.trim() || "" },
           plannerStepConnectorDisplay: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-execution-step"), "::after").display,
           routeGuide: read(".sf-execution-route-guide"),
@@ -351,9 +377,12 @@ async function run() {
           mapHero: read(".sf-map-hero"),
           taskOverview: read(".sf-task-overview"),
           sessionDialog: read(".sf-session-finish-dialog"),
-      examSpotlight: read(".sf-exam-mission-scene"),
+             examSpotlightColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-scene")).gridTemplateColumns.trim().split(/\s+/).length,
+       examSpotlight: read(".sf-exam-mission-scene"),
       examAction: read(".sf-exam-mission-action"),
-      plannerBoard: read(".sf-sp-plan-board"),
+             boardMetrics: read(".sf-sp-board-metrics"),
+       boardMetricColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-sp-board-metrics")).gridTemplateColumns.trim().split(/\s+/).length,
+       plannerBoard: read(".sf-sp-plan-board"),
       plannerMap: read(".sf-execution-board"),
       focusScene: read(".sf-execution-focus-scene"),
       focusColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-execution-focus-scene")).gridTemplateColumns.trim().split(/\s+/).length,
@@ -379,7 +408,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "mainBottomPadding"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -435,10 +464,16 @@ async function run() {
       );
 
       assert(designSpecimen.dailyPathConnectorDisplay === "none", viewport.name + ": daily map still draws the vertical connector line");
+       assert(designSpecimen.dailyPathColumns === (viewport.width <= 760 ? 1 : 2), viewport.name + ": daily study cards do not use the balanced grid: " + designSpecimen.dailyPathColumns);
+       assert(designSpecimen.examSpotlightColumns === 1, viewport.name + ": a single exam reserves an empty timeline column: " + designSpecimen.examSpotlightColumns);
+       assert(designSpecimen.studyHeroColumns === (viewport.width <= 980 ? 1 : 2), viewport.name + ": study hero columns are unbalanced: " + designSpecimen.studyHeroColumns);
+       assert(designSpecimen.studyMetricColumns === 2, viewport.name + ": study metrics are not grouped in two columns: " + designSpecimen.studyMetricColumns);
+       assert(designSpecimen.plannerMetricColumns === (viewport.width <= 430 ? 1 : viewport.width <= 1360 ? 2 : 4), viewport.name + ": planner KPI cards are too compressed: " + designSpecimen.plannerMetricColumns);
+       assert(designSpecimen.boardMetricColumns === (viewport.width <= 1050 ? 2 : 3), viewport.name + ": plan board metrics have the wrong columns: " + designSpecimen.boardMetricColumns);
       assert(designSpecimen.plannerStepConnectorDisplay === "none", viewport.name + ": planner map still draws the vertical connector line");
       assert(designSpecimen.dailyStepMarker.width <= 18 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= 5, viewport.name + ": daily map step marker is still a numbered square");
       assert(designSpecimen.plannerStepMarker.width >= 18 && designSpecimen.plannerStepMarker.width <= 24 && Number.parseFloat(designSpecimen.plannerStepMarker.borderRadius) >= 40, viewport.name + ": planner map step marker is too small or not circular: " + JSON.stringify(designSpecimen.plannerStepMarker));
-      const expectedStageColumns = viewport.width <= 560 ? 1 : viewport.width <= 1050 ? 2 : 3;
+      const expectedStageColumns = viewport.width <= 560 ? 1 : 2;
       assert(designSpecimen.generationStageColumns === expectedStageColumns, viewport.name + ": plan-generation stages have the wrong responsive column count: " + JSON.stringify(designSpecimen.generationStages));
       assert(designSpecimen.focusColumns === (viewport.width <= 1050 ? 1 : 2), viewport.name + ": planner focus card has an unbalanced responsive layout: " + JSON.stringify(designSpecimen.focusScene));
       assert(designSpecimen.hubRoot.position === "fixed", viewport.name + ": global tools launcher is not fixed to the viewport");
@@ -542,8 +577,8 @@ async function run() {
     );
     if (errors.length) throw new Error("Browser errors or failed same-origin requests were detected: " + JSON.stringify(errors));
     console.log(JSON.stringify({
-      passed: results.length * 29,
-      checks: ["login", "registration", "daily study map", "daily study step", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "responsive focus card layout", "responsive generation stages", "readable circular planner markers", "floating tools safe-bottom clearance", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
+      passed: results.length * 35,
+      checks: ["login", "registration", "daily study map", "daily study step", "balanced daily study cards", "single-exam no-empty-column layout", "balanced study hero", "responsive planner KPI cards", "planner board metrics", "responsive generation stages", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "responsive focus card layout", "responsive generation stages", "readable circular planner markers", "floating tools safe-bottom clearance", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
       viewports: results.map(result => result.viewport),
       screenshots: fs.readdirSync(outDir),
     }, null, 2));
