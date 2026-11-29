@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
+import { toUserErrorMessage } from "@shared/safe-display";
 import { ArrowUpRight, Loader2, Play, Search, ShieldCheck, Youtube } from "lucide-react";
 
 type Resource = {
@@ -79,7 +80,7 @@ export default function TaskReviewResourcePanel({
       setNote(result.note ?? "");
       await Promise.all([utils.studentProfile.get.invalidate(), utils.ai.activity.invalidate()]);
     },
-    onError: error => setNote(error.message || "تعذّر البحث عن مراجعة الآن."),
+    onError: error => setNote(toUserErrorMessage(error, "تعذّر البحث عن مراجعة الآن.")),
   });
 
   if (resource) {
