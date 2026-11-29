@@ -380,10 +380,39 @@ export type SIEOnboardingInput = {
 
 export async function updateStudentProfileSelection(userId: number, selection: Record<string, unknown>) {
   const database = await requireDb();
-  const result = await database.update(studentProfiles)
-    .set({ selectionJson: JSON.stringify(selection) })
-    .where(eq(studentProfiles.userId, userId));
-  if (result[0].affectedRows === 0) throw new Error("ملف الطالب غير موجود.");
+  const serializedSelection = JSON.stringify(selection);
+  const payloadBytes = new TextEncoder().encode(serializedSelection).byteLength;
+
+  // selectionJson contains durable curriculum progress and teacher evidence.
+  // Keep large-payload telemetry at field-size level only (never log student data).
+  if (payloadBytes >= 8 * 1024 * 1024) {
+    const largestFields = Object.entries(selection)
+      .map(([key, value]) => {
+        const serializedValue = JSON.stringify(value) ?? "null";
+        return { field: key, bytes: new TextEncoder().encode(serializedValue).byteLength };
+      })
+      .sort((left, right) => right.bytes - left.bytes)
+      .slice(0, 8);
+    console.warn("[StudyFlow DB] Large student selection snapshot", {
+      userId,
+      payloadBytes,
+      largestFields,
+    });
+  }
+
+  try {
+    const result = await database.update(studentProfiles)
+      .set({ selectionJson: serializedSelection })
+      .where(eq(studentProfiles.userId, userId));
+    if (result[0].affectedRows === 0) throw new Error("ملف الطالب غير موجود.");
+  } catch (error) {
+    console.error("[StudyFlow DB] Could not persist student selection", {
+      userId,
+      payloadBytes,
+      errorCode: error && typeof error === "object" && "code" in error ? String((error as { code?: unknown }).code) : "unknown",
+    });
+    throw error;
+  }
 }
 
 /** Saves student-entered backlog data without replacing unrelated profile fields. */
@@ -2107,8 +2136,23 @@ export async function failPlannerReconciliationJob(input: {
   error: string;
 }) {
   const db = await requireDb();
-  const delayMs = Math.min(5 * 60 * 1_000, 5_000 * (2 ** Math.max(0, input.attempts - 1)));
-  const terminal = input.attempts >= 5;
+  const errorText = input.error;
+  const dailyProviderQuotaExhausted =
+    /free-models-per-day|exceeded your current quota|resource[_ -]?exhausted|daily quota/i.test(errorText);
+  const providerRateLimited =
+    dailyProviderQuotaExhausted || /\\b429\\b|rate.?limit|too many requests/i.test(errorText);
+  const resetMatch = errorText.match(/X-RateLimit-Reset["':\\s]+(\\d{13})/i);
+  const resetAt = resetMatch ? Number(resetMatch[1]) : Number.NaN;
+  const delayMs = dailyProviderQuotaExhausted
+    ? (Number.isFinite(resetAt) && resetAt > Date.now()
+      ? Math.min(24 * 60 * 60 * 1_000, resetAt - Date.now() + 60_000)
+      : 6 * 60 * 60 * 1_000)
+    : providerRateLimited
+      ? 15 * 60 * 1_000
+      : Math.min(5 * 60 * 1_000, 5_000 * (2 ** Math.max(0, input.attempts - 1)));
+  // A daily provider quota is not a transient failure that five quick retries can solve.
+  // Keep the job queued until the provider reset window instead of exhausting it.
+  const terminal = input.attempts >= 5 && !dailyProviderQuotaExhausted;
   const result = await db.update(plannerReconciliationJobs).set({
     status: terminal ? "failed" : "queued",
     nextRunAt: new Date(Date.now() + delayMs),
