@@ -672,9 +672,6 @@ export default function Planner() {
     }
     if (!generationDetailsHiddenForRun) setShowGenerationDetails(true);
   }, [isPlanGenerationRunning, generationDetailsHiddenForRun]);
-  const visibleAIActivities = (aiActivity.data?.active ?? [])
-    .filter(item => item.kind === "daily_plan");
-
   const approvePlan = trpc.plans.approve.useMutation({
     onSuccess: async result => {
       setApproved(true);
