@@ -6,11 +6,12 @@ const INTERNAL_STATE_MARKERS = [
 const DATABASE_ERROR_MARKERS = [
   "Failed query:", "DrizzleQueryError", "SQLSTATE", "22001", "ER_DATA_TOO_LONG",
   "Data too long for column", "ER_TRUNCATED_WRONG_VALUE", "QueryFailedError",
-  "SequelizeDatabaseError", "mysql2", "MySQL Error", " at row 1",
+  "SequelizeDatabaseError", "mysql2", "MySQL Error", "SQL error",
 ] as const;
 
 function includesAny(value: string, markers: readonly string[]) {
-  return markers.some(marker => value.includes(marker));
+  const normalized = value.toLowerCase();
+  return markers.some(marker => normalized.includes(marker.toLowerCase()));
 }
 
 function looksLikeInternalPayload(value: string) {
