@@ -1929,3 +1929,10 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene {
     border-radius: 22px !important;
   }
 }
+
+
+/* Remove the pseudo-element itself, not only the last-item connector variant. */
+html body .sf-shell-v3 .sf-execution-step::after {
+  display: none !important;
+  content: none !important;
+}
