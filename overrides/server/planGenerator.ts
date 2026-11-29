@@ -1501,7 +1501,7 @@ export function applyDailyPlanDepth(
   const snapshot = buildPlannerProgressSnapshot(profile);
   const selection = (profile.selection ?? {}) as Record<string, any>;
   const todayCairo = getDateKeyInTimeZone(new Date(), "Africa/Cairo");
-  const urgentExams = getCairoSecondYearBaccalaureateExams(profile)
+  const upcomingExamScopes = getCairoSecondYearBaccalaureateExams(profile)
     .filter(exam => exam.date >= todayCairo)
     .map(exam => {
       const daysUntil = Math.max(0, getCalendarDaysBetween(todayCairo, exam.date));
@@ -1527,8 +1527,26 @@ export function applyDailyPlanDepth(
         scopeOrigin: savedScope ? "saved" as const : unitTwoScope ? "unit2" as const : "unavailable" as const,
       };
     })
-    .filter(item => item.daysUntil <= 14)
     .sort((left, right) => left.exam.date.localeCompare(right.exam.date));
+  // Monthly-exam scope is a content boundary, not a 14-day urgency window.
+  // Keep every future exam's saved scope available for exact video matching.
+  const monthlyExamScopeByNode = new Map<string, (typeof upcomingExamScopes)[number]>();
+  for (const item of upcomingExamScopes) {
+    if (!item.scope) continue;
+    for (const nodeId of item.scope.includedNodeIds) {
+      if (!monthlyExamScopeByNode.has(nodeId)) monthlyExamScopeByNode.set(nodeId, item);
+    }
+  }
+  const monthlyExamScopedOpenNodeIds = new Set(
+    [...monthlyExamScopeByNode.keys()].filter(nodeId =>
+      snapshot.eligibleNodeIds.has(nodeId) && !snapshot.completedNodeIds.has(nodeId)
+    ),
+  );
+  const subjectsWithRecordedExamScope = new Set(
+    upcomingExamScopes.filter(item => item.scope).map(item => item.exam.subjectId),
+  );
+  // Only imminent exams are promoted to the urgent planning phase.
+  const urgentExams = upcomingExamScopes.filter(item => item.daysUntil <= 14);
   const teacherChoices = (selection.teacherChoices ?? profile.teacherSelections ?? {}) as Record<string, string>;
   const teacherSchedules = (selection.teacherSchedules ?? {}) as Record<string, Array<{ dayOfWeek: number; startTime: string }>>;
   const subjectForStep = (step: GeneratedPlan["steps"][number]) => {
@@ -1689,10 +1707,8 @@ export function applyDailyPlanDepth(
     // receive an exact review resource, even when their learning state is not
     // yet recorded. A completed lesson is excluded earlier from urgentExamNodeIds.
     ...urgentExamNodeIds,
+    ...monthlyExamScopedOpenNodeIds,
   ]);
-  const subjectsWithRecordedExamScope = new Set(
-    urgentExams.filter(item => item.scope).map(item => item.exam.subjectId),
-  );
   const analyzedVideos = getSelectedTeacherRevisionUpdates(profile, rawTeacherVideos as any[]);
   for (const video of analyzedVideos) {
     const teacher = getSIETeacher(String(video.teacherId));
@@ -1741,7 +1757,7 @@ export function applyDailyPlanDepth(
         typeof topic.titleAr === "string" ? topic.titleAr : "",
         acceptedContext ? { branchId: acceptedContext.branchId } : {},
       );
-      const examScopeMatch = match ? urgentExamByNode.get(match.nodeId) : undefined;
+      const examScopeMatch = match ? monthlyExamScopeByNode.get(match.nodeId) : undefined;
       const subjectHasExamScope = match ? subjectsWithRecordedExamScope.has(match.subjectId) : false;
       if (!match
         || (acceptedContext && (match.subjectId !== acceptedContext.subjectId || match.branchId !== acceptedContext.branchId))
@@ -1757,7 +1773,8 @@ export function applyDailyPlanDepth(
       // remain eligible only when no scope for that subject has been registered.
 
       const subjectName = getSIESubject(match.subjectId)?.nameAr ?? match.subjectId;
-      const topicTitle = String(topic.titleAr || match.title).trim().slice(0, 150);
+      // Display the catalog's canonical lesson title, not an AI paraphrase.
+      const topicTitle = match.title.slice(0, 150);
       const topicDetail = [
         String(topic.descriptionAr || "جزء موضوعي من مراجعة المدرس.").slice(0, 500),
         "راجع النقاط المرتبطة بهذا الموضوع، وركّز على ما يحتاج إلى تثبيت.",
@@ -1776,7 +1793,7 @@ export function applyDailyPlanDepth(
     if (subtasks.length === 0) continue;
     const linkedNodeIds = [...new Set(subtasks.flatMap(item => item.curriculumNodeIds))].slice(0, 8);
     const matchedExamContext = linkedNodeIds
-      .map(nodeId => urgentExamByNode.get(nodeId))
+      .map(nodeId => monthlyExamScopeByNode.get(nodeId))
       .find((value): value is NonNullable<typeof value> => Boolean(value));
     const examScopeSourceLabel = matchedExamContext
       ? matchedExamContext.scopeOrigin === "unit2"
@@ -1800,8 +1817,10 @@ export function applyDailyPlanDepth(
       minutes: 0,
       category: isMonthlyExamReview ? "مراجعة امتحان الشهر" : "مراجعة عامة موثقة",
       curriculumNodeIds: linkedNodeIds,
-      priority: isMonthlyExamReview ? "critical" : "high",
-      priorityScore: isMonthlyExamReview ? 94 : 76,
+      priority: matchedExamContext && matchedExamContext.daysUntil <= 14 ? "critical" : "high",
+      priorityScore: matchedExamContext
+        ? matchedExamContext.daysUntil <= 14 ? 94 : 84
+        : 76,
       priorityReason: matchedExamContext
         ? "مطابقة دقيقة لدرس داخل نطاق امتحان الشهر بتاريخ " + matchedExamContext.exam.date
         : "مطابقة دقيقة لدرس يحتاج مراجعة؛ نطاق امتحان الشهر غير مسجل لهذه المادة.",
@@ -1811,7 +1830,7 @@ export function applyDailyPlanDepth(
       difficultyBasis: "unknown",
       difficultyConfidence: "medium",
       sourcePages: [],
-      phaseId: isMonthlyExamReview ? "exam_focus" : "teacher_sync",
+      phaseId: matchedExamContext && matchedExamContext.daysUntil <= 14 ? "exam_focus" : "teacher_sync",
       ...(matchedExamContext ? { examFocus: true, examFocusDate: matchedExamContext.exam.date } : {}),
       aiReviewBrief: {
         summaryAr: (String(analysis.summaryAr ?? "").trim().length >= 10 ? String(analysis.summaryAr).trim() : "حلّل المساعد محتوى المراجعة وطابق العناوين الدقيقة مع دروس المنهج قبل ترشيحها.").slice(0, 1_800),
