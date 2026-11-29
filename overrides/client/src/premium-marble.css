@@ -1872,3 +1872,16 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-cont
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+
+/* Opaque material contract: the lesson card's computed background color must be solid graphite. */
+#studyflow-design-qa-specimen.sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content,
+html.dark body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .sf-home-study-map .sf-home-study-path .sf-home-study-step .sf-home-study-step-content,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .sf-home-study-map .sf-home-study-path .sf-home-study-step .sf-home-study-step-content {
+  background: #202123 !important;
+  background-color: #202123 !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
