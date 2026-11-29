@@ -1899,3 +1899,17 @@ html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-today {
   border-color: rgba(235,199,126,.72) !important;
   box-shadow: 0 0 0 1px rgba(218,176,92,.13),0 0 28px rgba(205,160,78,.24),inset 0 1px 0 rgba(255,237,197,.14) !important;
 }
+
+
+/* Session completion is a content dialog, not a translucent utility pane. */
+#studyflow-design-qa-specimen.sf-app-shell.sf-shell-v3 .sf-session-finish-dialog,
+html.dark body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .sf-session-finish-dialog,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-app-main .sf-main .sf-page .sf-session-finish-dialog {
+  background: #151618 !important;
+  background-color: #151618 !important;
+  background-image: none !important;
+  border-color: rgba(218,190,137,.2) !important;
+  box-shadow: 0 15px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.045) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
