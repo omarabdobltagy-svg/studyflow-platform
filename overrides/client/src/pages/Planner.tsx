@@ -304,7 +304,7 @@ function PlanReviewSubtasks({ step, subjectIds, teacherId, showVideoSearch = fal
       {step.aiReviewBrief && (
         <div className="sf-sp-ai-review-brief" data-testid="ai-review-brief">
           <header>
-            <strong>تحليل StudyFlow للمراجعة</strong>
+            <strong>تحليل SIE للمراجعة</strong>
             {step.resourceRecommendation?.teacherName && <span>{step.resourceRecommendation.teacherName}</span>}
           </header>
           <p>{displayArabicText(step.aiReviewBrief.summaryAr, "حلّل المساعد محتوى هذا المصدر وربط الأجزاء المطابقة بالدروس التي تحتاج إلى مراجعة.")}</p>
@@ -1062,7 +1062,7 @@ export default function Planner() {
                 <span className="sf-sp-eyebrow">خريطة المذاكرة</span>
                 <h2>{profile.data?.subjectIds?.length ? "خريطتك الدراسية جاهزة للإنشاء" : "أكمل ملفك الدراسي أولًا"}</h2>
                 <p>{profile.data?.subjectIds?.length
-                  ? "سيبني StudyFlow المسارات من موادك ومواضع تقدمك الفعلية ومواعيد المدرسين، ثم يعرض كل خطوة داخل خريطة واحدة."
+                  ? "سيبني SIE المسارات من موادك ومواضع تقدمك الفعلية ومواعيد المدرسين، ثم يعرض كل خطوة داخل خريطة واحدة."
                   : "حدّد موادك ومدرسيك ومواضعك الدراسية من الملخص، وبعدها ستظهر خريطة المنهج هنا."}</p>
                 {(generationError || generationProgress.data?.status === "failed") && (
                   <p className="sf-map-empty-error" role="alert">
@@ -1735,7 +1735,7 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
   const [draft, setDraft] = useState("");
   const [pendingPatch, setPendingPatch] = useState<PlannerAssistantPatch | null>(null);
   const context = useMemo(() => [
-    "السياق: المستخدم يتحدث من صفحة خطة المذاكرة في StudyFlow.",
+    "السياق: المستخدم يتحدث من صفحة خطة المذاكرة في SIE.",
     "أجب دائمًا بالعربية المصرية الواضحة، ولا تستخدم عناوين إنجليزية في الشرح.",
     "اسم الخطة: " + displayArabicText(plan.title, "خطة المذاكرة"),
     "ملخص الخطة: " + displayArabicText(plan.summary, "خطة مرتبة حسب التزاماتك وتقدمك الفعلي."),
