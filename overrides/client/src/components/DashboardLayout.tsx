@@ -7,6 +7,7 @@ import QueryErrorNotice from "@/components/QueryErrorNotice";
 import BrandMark from "@/components/BrandMark";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
+import { toSafeDisplayText, toUserErrorMessage } from "@shared/safe-display";
 import { gsap } from "gsap";
 import { useTheme } from "@/contexts/ThemeContext";
 import {
@@ -150,7 +151,7 @@ export default function DashboardLayout({ title, description, children, action }
         aiInboxUtils.dashboard.summary.invalidate(),
       ]);
     },
-    onError: error => toast.error(error.message || "تعذّر تسجيل ردك للمساعد."),
+    onError: error => toast.error(toUserErrorMessage(error, "تعذّر تسجيل ردك للمساعد.")),
   });
   const { theme, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
@@ -174,8 +175,8 @@ export default function DashboardLayout({ title, description, children, action }
     for (const message of aiInbox.data?.items ?? []) {
       if (message.read || notifiedAIMessageIds.current.has(message.id)) continue;
       notifiedAIMessageIds.current.add(message.id);
-      new Notification(String(message.title || "رسالة من مساعد StudyFlow"), {
-        body: String(message.message || "لديك سؤال يحتاج إلى ردك."),
+      new Notification(toSafeDisplayText(message.title, "رسالة من مساعد StudyFlow"), {
+        body: toSafeDisplayText(message.message, "لديك سؤال يحتاج إلى ردك."),
         tag: "studyflow-ai-" + message.id,
       });
     }
@@ -757,8 +758,8 @@ export default function DashboardLayout({ title, description, children, action }
                       }).format(new Date(message.createdAt))}
                     </time>
                   </div>
-                  <h3>{message.title}</h3>
-                  <p>{message.message}</p>
+                  <h3>{toSafeDisplayText(message.title, "رسالة من StudyFlow")}</h3>
+                  <p>{toSafeDisplayText(message.message, "التفاصيل غير متاحة حاليًا.")}</p>
                   {(message.actions.length > 0 || !message.read) && (
                     <div className="sf-ai-inbox-actions">
                       {!message.read && (
