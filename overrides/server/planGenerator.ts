@@ -635,7 +635,7 @@ function plannerProviderError(error: unknown): Error {
     return new Error("مفتاح OpenRouter الاحتياطي غير مهيأ أو غير صالح. راجع OPENROUTER_API_KEY أو مفتاح AI_API_KEY الحالي في إعدادات الخدمة.");
   }
 
-  const statusMatches = [...message.matchAll(/\b(Gemini|OpenRouter|NVIDIA(?:\s+LLM)?|LLM provider)\s+invoke failed:\s*(\d{3})\b/gi)];
+  const statusMatches = [...message.matchAll(/\b(Gemini|OpenRouter|NVIDIA(?:\s+LLM)?|LLM(?:\s+provider)?)\s+invoke failed:\s*(\d{3})\b/gi)];
   const statusMatch = statusMatches[0];
   const status = Number(statusMatch?.[2] ?? 0);
   const statusProvider = statusMatch?.[1]?.toLowerCase().startsWith("nvidia") ? "NVIDIA" : statusMatch?.[1] ?? providerLabel;

@@ -2080,7 +2080,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
   html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
     grid-template-columns: repeat(2,minmax(0,1fr)) !important;
   }
-  html body .sf-app-shell.sf-shell-v3 .sf-app-shell.sf-shell-v3 .sf-main {
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
     padding-bottom: calc(188px + env(safe-area-inset-bottom,0px)) !important;
   }
   html body .sf-app-shell.sf-shell-v3 .sf-hub-root {
@@ -2090,6 +2090,9 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
   }
 }
 @media (min-width: 761px) and (max-width: 1360px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom: calc(172px + env(safe-area-inset-bottom,0px)) !important;
+  }
   html body .sf-app-shell.sf-shell-v3 .sf-hub-root {
     left: 16px !important;
     right: auto !important;
