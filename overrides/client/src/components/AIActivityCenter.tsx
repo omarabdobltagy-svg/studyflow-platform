@@ -85,6 +85,9 @@ export default function AIActivityCenter() {
     : elapsedSeconds.toLocaleString("ar-EG") + " ث";
   const completedEventCount = current.events.filter(event => event.status === "complete").length;
   const eventCount = current.events.length;
+  const stageLabel = isRunning
+    ? toSafeDisplayText(current.stage, "قيد التنفيذ")
+    : isFailed ? "تعذّر إكمال العملية" : "اكتملت العملية";
 
   return (
     <AnimatePresence>
@@ -98,23 +101,22 @@ export default function AIActivityCenter() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={reduceMotion ? undefined : { opacity: 0, y: 10, scale: 0.98 }}
         transition={{ duration: reduceMotion ? 0 : 0.2 }}
-        className="fixed bottom-[calc(88px+env(safe-area-inset-bottom))] left-3 z-[120] w-[min(360px,calc(100vw-24px))] md:bottom-5 md:left-5"
+        className="fixed bottom-[calc(88px+env(safe-area-inset-bottom))] left-3 z-[120] w-[min(320px,calc(100vw-24px))] md:bottom-5 md:left-5"
       >
-        <section className="overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-[0_18px_55px_-24px_rgba(0,0,0,.48)] backdrop-blur-xl">
-          <header className="flex items-start gap-3 p-3.5">
-            <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
+        <section className="sf-ai-activity-glass overflow-hidden rounded-[20px] border border-border/80 shadow-[0_18px_55px_-24px_rgba(0,0,0,.48)]">
+          <header className="flex items-center gap-2.5 p-3">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 text-primary">
               {isRunning ? <Sparkles className="size-4" /> : isFailed ? <AlertCircle className="size-4 text-destructive" /> : <CheckCircle2 className="size-4 text-emerald-600" />}
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-semibold tracking-wide text-muted-foreground">نشاط الذكاء الاصطناعي</span>
-                <span className="rounded-full border border-border/70 bg-muted/60 px-2 py-0.5 text-[10px] text-muted-foreground">
-                  {kindLabel[current.kind]}
-                </span>
-              </div>
-              <p className="mt-1 text-sm font-bold text-foreground">{toSafeDisplayText(current.title, "نشاط في StudyFlow")}</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{toSafeDisplayText(current.detail, "التفاصيل غير متاحة حاليًا.")}</p>
+              <p className="truncate text-[10px] font-semibold tracking-wide text-muted-foreground">{kindLabel[current.kind]}</p>
+              <p className="mt-0.5 truncate text-xs font-bold text-foreground">{toSafeDisplayText(current.title, "نشاط في StudyFlow")}</p>
+              <p className="mt-1 flex items-center gap-1.5 truncate text-[10px] text-muted-foreground">
+                <span className={"size-1.5 shrink-0 rounded-full " + (isRunning ? "animate-pulse bg-primary" : isFailed ? "bg-destructive" : "bg-emerald-500")} />
+                <span className="truncate">{stageLabel}</span>
+              </p>
             </div>
+            <span className="shrink-0 text-[10px] tabular-nums text-muted-foreground">{elapsedLabel}</span>
             <button
               type="button"
               className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
@@ -126,17 +128,8 @@ export default function AIActivityCenter() {
             </button>
           </header>
 
-          <div className="border-t border-border/60 px-3.5 py-2">
-            <a href="/ai-activity" className="text-xs font-semibold text-primary underline-offset-4 hover:underline">
-              فتح سجل أنشطة الذكاء الاصطناعي
-            </a>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-3.5 py-2 text-[10px] text-muted-foreground">
-            <span>{completedEventCount.toLocaleString("ar-EG")} من {eventCount.toLocaleString("ar-EG")} خطوات مسجلة مكتملة</span>
-            <span>المدة: {elapsedLabel}</span>
-          </div>
           {isRunning && (
-            <div className="h-1 w-full overflow-hidden bg-muted" role="progressbar" aria-label="جاري تنفيذ الطلب" aria-valuetext="مؤشر انتظار غير محدد؛ لا توجد نسبة إنجاز دقيقة">
+            <div className="h-0.5 w-full overflow-hidden bg-muted/60" role="progressbar" aria-label="جاري تنفيذ الطلب" aria-valuetext="مؤشر انتظار غير محدد؛ لا توجد نسبة إنجاز دقيقة">
               <motion.div
                 className="h-full w-1/3 rounded-full bg-primary"
                 initial={{ x: "120%" }}
@@ -155,13 +148,14 @@ export default function AIActivityCenter() {
                 transition={{ duration: reduceMotion ? 0 : 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="border-t border-border/70 bg-muted/20 px-4 py-3">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-foreground">سجل مراحل التنفيذ</span>
-                    <span className="text-[10px] text-muted-foreground">{orderedEvents.length.toLocaleString("ar-EG")} أحداث أخيرة</span>
+                <div className="border-t border-border/70 bg-muted/20 px-3.5 py-3">
+                  <p className="mb-3 text-[11px] leading-5 text-muted-foreground">{toSafeDisplayText(current.detail, "التفاصيل غير متاحة حاليًا.")}</p>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-foreground">مراحل التنفيذ</span>
+                    <span className="text-[10px] text-muted-foreground">{completedEventCount.toLocaleString("ar-EG")} من {eventCount.toLocaleString("ar-EG")} مكتملة</span>
                   </div>
-                  <ol className="space-y-2">
-                    {orderedEvents.map((event, index) => (
+                  <ol className="max-h-52 space-y-2 overflow-y-auto">
+                    {orderedEvents.map(event => (
                       <li key={event.stage + "-" + event.updatedAt} className="flex items-start gap-2.5">
                         <span className="mt-0.5 shrink-0">{eventIcon(event.status)}</span>
                         <div className="min-w-0 flex-1">
@@ -175,14 +169,19 @@ export default function AIActivityCenter() {
                       </li>
                     ))}
                   </ol>
-                  {isFailed && current.error && (
-                    <p className="mt-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2 text-[11px] leading-5 text-destructive">{toSafeDisplayText(current.error, "تعذّر إكمال العملية. راجع سجل النشاط.")}</p>
+                  {isFailed && (
+                    <p className="mt-3 rounded-xl border border-destructive/15 bg-destructive/5 px-3 py-2 text-[11px] leading-5 text-destructive">
+                      تعذّر إكمال العملية. تفاصيل التشخيص متاحة للفريق التقني، ويمكنك مراجعة سجل النشاط.
+                    </p>
                   )}
                   {!isRunning && !isFailed && (
                     <p className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                       <CheckCircle2 className="size-3.5" /> اكتملت العملية
                     </p>
                   )}
+                  <a href="/ai-activity" className="mt-3 inline-flex text-xs font-semibold text-primary underline-offset-4 hover:underline">
+                    فتح سجل أنشطة الذكاء الاصطناعي
+                  </a>
                 </div>
               </motion.div>
             )}
