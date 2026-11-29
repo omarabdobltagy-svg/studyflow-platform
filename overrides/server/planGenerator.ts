@@ -91,17 +91,24 @@ export function getPlanGenerationProgress(userId: number): PlanGenerationProgres
   return snapshot;
 }
 
-export function markPlanGenerationFailed(userId: number): void {
+export function markPlanGenerationFailed(userId: number, cause?: unknown): void {
   const current = getPlanGenerationProgress(userId);
   const lastCompletedIndex = current ? PLAN_GENERATION_STAGES.indexOf(current.currentStage) - (current.status === "running" ? 1 : 0) : -1;
+  const rawMessage = cause instanceof Error ? cause.message : String(cause ?? "");
+  const normalizedMessage = rawMessage.toLowerCase();
+  const failureMessage = /resource_exhausted|quota|rate.?limit|too many requests|http 429|(?:failed:\s*)429\b/.test(normalizedMessage)
+    ? "وصل مزود الذكاء الاصطناعي إلى حد الاستخدام المتاح حاليًا. لم يتم اعتماد أو حفظ خطة ناقصة؛ حاول مجددًا بعد استعادة الحصة أو تفعيل مزود متاح."
+    : /empty or truncated|without any text content|completed without any text/i.test(normalizedMessage)
+      ? "أعاد مزود الذكاء الاصطناعي استجابة فارغة أو غير مكتملة. لم يتم اعتماد أو حفظ خطة ناقصة."
+      : "تعذّر الاتصال بمزود الذكاء الاصطناعي أو التحقق من النتيجة. الخطة المحفوظة لم تتغير.";
   planGenerationProgressByUser.set(userId, {
     status: "failed",
-    currentStage: current?.currentStage ?? "profile",
+    currentStage: current?.currentStage ?? "model",
     completedStages: lastCompletedIndex >= 0 ? PLAN_GENERATION_STAGES.slice(0, lastCompletedIndex + 1) : [],
-    detail: "تعذّر إكمال هذه المرحلة. لم يتم اعتماد أو نشر الخطة تلقائيًا.",
+    detail: failureMessage,
     updatedAt: Date.now(),
     expiresAt: Date.now() + 24 * 60 * 60 * 1_000,
-    error: "تعذّر إنشاء المسودة.",
+    error: failureMessage,
   });
 }
 
