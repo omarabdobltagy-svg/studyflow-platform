@@ -23,12 +23,12 @@ export default function Routines() {
   const [routineFilter, setRoutineFilter] = useState<"all" | "active" | "paused">("all");
   const [routineSearch, setRoutineSearch] = useState("");
   const routines = routinesQuery.data ?? [];
-  const selectedRoutine = routines.find(routine => routine.id === selectedRoutineId) ?? routines[0] ?? null;
   const visibleRoutines = routines.filter(routine => {
     if (routineFilter === "active" && !routine.isActive) return false;
     if (routineFilter === "paused" && routine.isActive) return false;
     return !routineSearch.trim() || routine.name.toLocaleLowerCase("ar").includes(routineSearch.trim().toLocaleLowerCase("ar"));
   });
+  const selectedRoutine = visibleRoutines.find(routine => routine.id === selectedRoutineId) ?? visibleRoutines[0] ?? null;
   const allItems = routines.filter(routine => routine.isActive).flatMap(routine => routine.items.filter(item => item.isActive));
   const completed = allItems.filter(item => item.completedToday).length;
   const rate = allItems.length ? Math.round((completed / allItems.length) * 100) : 0;
