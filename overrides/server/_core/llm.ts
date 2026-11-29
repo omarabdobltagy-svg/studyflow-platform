@@ -654,8 +654,10 @@ const nvidiaProvider: ProviderRequestConfig = {
   errorPrefix: "NVIDIA LLM invoke failed",
   pollPending: true,
   additionalBody: {
-    reasoning_effort: "none",
-    chat_template_kwargs: { force_nonempty_content: true },
+    // NVIDIA Nemotron supports reasoning control through chat_template_kwargs.
+    // Disable internal reasoning for normal student-facing completions so the
+    // fallback returns usable assistant content, not an empty final message.
+    chat_template_kwargs: { enable_thinking: false, force_nonempty_content: true },
     temperature: 0.2,
     stream: false,
   },
