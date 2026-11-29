@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
 import { getPlannerStepCurriculum } from "@/lib/planner-curriculum";
-import { getNearestTeacherSessionsPerTeacher, getPlannerTeacherSessions, getTeacherSessionConflictKeys } from "@/lib/teacher-sessions";
+import { getAllTeacherSessionsForDisplay, getPlannerTeacherSessions, getTeacherSessionConflictKeys } from "@/lib/teacher-sessions";
 import { displayCurriculumTitle } from "@/lib/curriculum-display";
 import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getSIEStudentVisibleBranches, getSIECheckpointProgressBranches, getSIESubject, matchSIECheckpointTask, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
@@ -353,7 +353,7 @@ export default function Home() {
   const plan = dailyPlan.data?.plan;
   const upcomingTeacherSessions = useMemo(
     () => serverNow && profile.data
-      ? getNearestTeacherSessionsPerTeacher(getPlannerTeacherSessions(profile.data, serverNow))
+      ? getAllTeacherSessionsForDisplay(getPlannerTeacherSessions(profile.data, serverNow))
       : [],
     [profile.data, serverNow],
   );
@@ -821,14 +821,7 @@ export default function Home() {
                       <strong>{dateLabel}</strong>
                     </div>
                     <div className="sf-home-exam-item-subject">
-                      <span className="sf-home-exam-index">{(index + 1).toLocaleString("ar-EG")}</span>
                       <b>{exam.subjectName}</b>
-                      <small>{exam.category === "specialization" ? "مادة تخصصية حسب مسارك" : "مادة أساسية مضافة للمجموع"}</small>
-                      {exam.unitFocus.lessons.length > 0 && (
-                        <small className="sf-home-exam-unit-focus">
-                          عناوين المراجعة المتاحة: {exam.unitFocus.lessons.map(lesson => lesson.title).join(" · ")}
-                        </small>
-                      )}
                     </div>
                     <span className="sf-home-exam-countdown">
                       {days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + days.toLocaleString("ar-EG") + " يوم"}
@@ -851,7 +844,7 @@ export default function Home() {
               })}
             </div>
             <footer className="sf-home-exam-calendar-footer">
-              <p>هذه المواعيد منشورة على مستوى مديرية القاهرة، ولا تُعد بديلًا عن إعلان مدرستك النهائي.</p>
+              <p>المواعيد بحسب جدول مديرية القاهرة المنشور؛ تأكد من الموعد مع مدرستك.</p>
             </footer>
           </section>
         )}
@@ -862,9 +855,9 @@ export default function Home() {
               <div>
                 <span>مزامنة الحصص</span>
                 <h3 id="sf-home-teacher-timeline-title">مواعيد المدرسين القادمة</h3>
-                <p>يعرض أقرب يوم ووقت لكل مدرس. بقية المواعيد الأسبوعية تظل محفوظة في ملفك الدراسي.</p>
+                <p>يعرض كل أيام ومواعيد الحصص المسجلة لكل مدرس.</p>
               </div>
-              <Badge variant="outline">{upcomingTeacherSessions.length.toLocaleString("ar-EG")} مدرسين</Badge>
+              <Badge variant="outline">{upcomingTeacherSessions.length.toLocaleString("ar-EG")} مواعيد</Badge>
             </header>
             <ol>
               {upcomingTeacherSessions.map(session => {
