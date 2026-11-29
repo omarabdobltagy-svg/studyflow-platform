@@ -44,5 +44,9 @@ export function toUserErrorMessage(value: unknown, fallback = "حدث خطأ أ�
 }
 
 export function toAssistantDisplayText(value: unknown): string {
-  return toSafeDisplayText(value, "تعذّر عرض هذا الرد بصيغة مقروءة. أعد صياغة سؤالك وسأجيب بشكل مباشر.");
+  const text = typeof value === "string" ? value.trim() : "";
+  const fallback = "تعذّر عرض هذا الرد بصيغة مقروءة. أعد صياغة سؤالك وسأجيب بشكل مباشر.";
+  // Do not paint a partially streamed internal object before its full keys arrive.
+  if (/^[\[{]\s*(?:["'][A-Za-z_]|[A-Za-z_][A-Za-z0-9_]*\s*:)/.test(text)) return fallback;
+  return toSafeDisplayText(value, fallback);
 }
