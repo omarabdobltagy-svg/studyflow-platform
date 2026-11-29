@@ -2497,6 +2497,63 @@ export const appRouter = router({
       }),
   }),
 
+  teacherUpdates: router({
+    setSaved: protectedProcedure
+      .input(z.object({
+        externalId: z.string().trim().min(1).max(180),
+        saved: z.boolean(),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const profile = await getStudentProfile(ctx.user.id);
+        if (!profile) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "لم يتم العثور على الملف الدراسي." });
+        }
+        const selection = (profile.selection ?? {}) as Record<string, any>;
+        const updates = Array.isArray(selection.teacherPublicUpdates)
+          ? selection.teacherPublicUpdates as TeacherPublicUpdate[]
+          : [];
+        const savedUpdates = Array.isArray(selection.teacherSavedUpdates)
+          ? selection.teacherSavedUpdates as TeacherPublicUpdate[]
+          : [];
+        const alreadySaved = savedUpdates.some(item => item.externalId === input.externalId);
+
+        if (!input.saved) {
+          if (!alreadySaved) return { success: true, saved: false };
+          await updateStudentProfileSelection(ctx.user.id, {
+            ...selection,
+            teacherSavedUpdates: savedUpdates.filter(item => item.externalId !== input.externalId),
+          });
+          return { success: true, saved: false };
+        }
+
+        if (alreadySaved) return { success: true, saved: true };
+        const update = updates.find(item => item.externalId === input.externalId);
+        if (!update) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "لم يعد التحديث موجودًا في التغذية. احفظه من السجل قبل انتهاء فترة الاحتفاظ.",
+          });
+        }
+        if (savedUpdates.length >= 100) {
+          throw new TRPCError({
+            code: "PRECONDITION_FAILED",
+            message: "وصلت إلى 100 مرجع محفوظ. أزل مرجعًا قديمًا ثم أعد المحاولة.",
+          });
+        }
+        // Store a self-contained reference so it remains available after the
+        // rolling teacher feed removes old items from its 30-day window.
+        const savedReference: TeacherPublicUpdate = {
+          ...update,
+          savedReferenceAt: new Date().toISOString(),
+        } as TeacherPublicUpdate;
+        await updateStudentProfileSelection(ctx.user.id, {
+          ...selection,
+          teacherSavedUpdates: [...savedUpdates, savedReference],
+        });
+        return { success: true, saved: true };
+      }),
+  }),
+
   studentProfile: router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const profile = await getStudentProfile(ctx.user.id);
