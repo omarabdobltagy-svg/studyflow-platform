@@ -4,7 +4,7 @@ import { calculateLearningGap } from "@shared/sie-learning-progress";
 import { getDateKeyInTimeZone } from "@shared/date-time";
 import { getCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getMonthlyExamScopeRecord } from "@shared/monthly-exam-scope";
-import { invokeLLM, invokeOpenRouterLLM } from "./_core/llm";
+import { invokeLLM, invokeFallbackLLM } from "./_core/llm";
 import { updateAIActivity } from "./aiActivity";
 import {
   evaluatePlanQuality,
@@ -2356,13 +2356,13 @@ export async function generatePersonalPlan(
   });
 
   const invokeOpenRouterFallback = async () => {
-    console.info("[StudyFlow planner] Gemini output was unusable; retrying with OpenRouter free-model router.");
-    return invokeCompact(invokeOpenRouterLLM, 6_144, false, true);
+    console.info("[StudyFlow planner] Primary output was unusable; retrying with OpenRouter and NVIDIA fallback routing.");
+    return invokeCompact(invokeFallbackLLM, 6_144, false, true);
   };
 
   const parseProviderResponse = (
     providerResponse: Awaited<ReturnType<typeof invokeLLM>>,
-    providerLabel: "Gemini / automatic fallback" | "OpenRouter"
+    providerLabel: "Gemini / automatic fallback" | "OpenRouter / NVIDIA fallback"
   ): GeneratedPlan => {
     const firstChoice = providerResponse.choices?.[0];
     const text = contentAsText(firstChoice?.message?.content ?? "");
@@ -2385,7 +2385,7 @@ export async function generatePersonalPlan(
     }
   };
 
-  let providerUsed: "Gemini / automatic fallback" | "OpenRouter" = "Gemini / automatic fallback";
+  let providerUsed: "Gemini / automatic fallback" | "OpenRouter / NVIDIA fallback" = "Gemini / automatic fallback";
   try {
     // Gemini is the first attempt. OpenRouter is called inside invokeLLM only
     // when Gemini is unavailable; omit structured output mode for compatibility.
@@ -2406,7 +2406,7 @@ export async function generatePersonalPlan(
     });
     try {
       response = await invokeOpenRouterFallback();
-      providerUsed = "OpenRouter";
+      providerUsed = "OpenRouter / NVIDIA fallback";
       plan = parseProviderResponse(response, providerUsed);
     } catch (fallbackError) {
       console.error("[StudyFlow planner] OpenRouter fallback failed:", fallbackError instanceof Error ? fallbackError.message.slice(0, 700) : "Unknown OpenRouter error");
