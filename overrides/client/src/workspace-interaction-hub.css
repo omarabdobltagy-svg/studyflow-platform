@@ -95,3 +95,20 @@
 @media(max-width:1120px){.sf-hub-root{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));gap:9px}.sf-hub-launcher-row{gap:6px}.sf-hub-launcher,.sf-hub-search-button,.sf-hub-timer-button{min-height:42px;padding:0 11px;border-radius:12px;font-size:10px}.sf-hub-launcher{min-width:70px}.sf-hub-search-button,.sf-hub-timer-button{min-height:39px;padding:0 9px}.sf-hub-search-button kbd{display:none}.sf-hub-quick-menu{padding:13px;border-radius:18px}.sf-hub-quick-item{min-height:44px;font-size:9px}.sf-command-backdrop,.sf-focus-backdrop{padding:12px}.sf-command-panel,.sf-focus-panel{border-radius:19px}}
 @media(max-width:420px){.sf-hub-root{right:9px;bottom:calc(78px + env(safe-area-inset-bottom))}.sf-hub-launcher-row{gap:5px}.sf-hub-search-button,.sf-hub-timer-button{min-width:41px;justify-content:center;padding:0 10px}.sf-hub-search-button span,.sf-hub-timer-button span{display:none}.sf-hub-launcher{min-width:66px}.sf-command-header{padding:15px 14px 12px}.sf-command-search{margin-inline:11px}.sf-command-footer{padding-inline:12px;font-size:8px}.sf-focus-panel{padding:18px 15px 15px}}
 @media(prefers-reduced-motion:reduce){.sf-hub-timer-button i{animation:none}.sf-command-item,.sf-focus-clock svg circle:last-child{transition:none}}
+
+
+/* Keep the global quick launcher clear of RTL card content on tablet layouts. */
+@media (min-width: 721px) and (max-width: 1360px) {
+  .sf-hub-root {
+    left: 18px;
+    right: auto !important;
+    align-items: flex-start;
+  }
+}
+@media (max-width: 720px) {
+  .sf-hub-root {
+    left: 10px;
+    right: auto !important;
+    align-items: flex-start;
+  }
+}
