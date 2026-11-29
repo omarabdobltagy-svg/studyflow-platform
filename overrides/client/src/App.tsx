@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, Router as WouterRouter } from "wouter";
@@ -105,20 +105,8 @@ function Router() {
 }
 
 function App() {
-  useEffect(() => {
-    // Preload the common student routes before the first navigation can replace the shell.
-    const timer = window.setTimeout(() => {
-      void Promise.all([
-        import("./pages/Home"),
-        import("./pages/Tasks"),
-        import("./pages/Study"),
-        import("./pages/Planner"),
-        import("./pages/Assistant"),
-      ]).catch(error => console.warn("[StudyFlow] Core route preload was deferred:", error));
-    }, 280);
-    return () => window.clearTimeout(timer);
-  }, []);
-
+  // Each workspace route is loaded on demand. Avoid downloading the large
+  // assistant/editor bundles during the first dashboard paint.
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark" switchable>
