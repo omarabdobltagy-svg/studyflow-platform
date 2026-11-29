@@ -263,6 +263,12 @@ async function run() {
           const s = getComputedStyle(el);
           return {
             visible: r.width > 0 && r.height > 0,
+            x: Math.round(r.x),
+            y: Math.round(r.y),
+            top: Math.round(r.top),
+            right: Math.round(r.right),
+            bottom: Math.round(r.bottom),
+            position: s.position,
             width: Math.round(r.width),
             height: Math.round(r.height),
             background: s.backgroundColor,
@@ -276,6 +282,7 @@ async function run() {
         };
         return {
           viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
           documentWidth: document.documentElement.scrollWidth,
           dailyMap: read(".sf-home-study-map"),
           dailyStep: read(".sf-home-study-step-content"),
@@ -376,6 +383,17 @@ async function run() {
       if (viewport.width <= 980) {
         assert(designSpecimen.mobileDock.visible, viewport.name + ": mobile navigation dock is hidden");
         assert(designSpecimen.mobileDock.backdropFilter.includes("blur"), viewport.name + ": mobile navigation has no glass effect");
+        assert(designSpecimen.mobileDock.position === "fixed", viewport.name + ": mobile navigation is not fixed to the viewport");
+        assert(
+          designSpecimen.mobileDock.bottom <= designSpecimen.viewportHeight + 1
+            && designSpecimen.mobileDock.bottom >= designSpecimen.viewportHeight - 112,
+          viewport.name + ": mobile navigation is not anchored to the bottom of the screen: " + JSON.stringify(designSpecimen.mobileDock),
+        );
+        const expectedDockWidth = Math.min(designSpecimen.viewportWidth - 24, 600) - 8;
+        assert(
+          designSpecimen.mobileDock.width >= expectedDockWidth,
+          viewport.name + ": mobile navigation is too narrow: " + JSON.stringify(designSpecimen.mobileDock),
+        );
         assert(
           designSpecimen.mobileDock.gridTemplateColumns.trim().split(" ").length === 5,
           viewport.name + ": mobile navigation must have exactly five columns: " + JSON.stringify(designSpecimen.mobileDock),

@@ -187,7 +187,7 @@ html body .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground){color:#D1C9B
   grid-template-columns:repeat(5,minmax(0,1fr))!important;
   grid-auto-flow:column!important;
   grid-auto-columns:minmax(0,1fr)!important;
-  left:12px!important;right:12px!important;inset-inline:auto!important;
+  left:12px!important;right:12px!important;top:auto!important;
   width:auto!important;max-width:600px!important;min-width:0!important;
   margin:0 auto!important;transform:none!important;
   z-index:120!important;box-sizing:border-box!important;
