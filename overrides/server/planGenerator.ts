@@ -1741,19 +1741,20 @@ export function applyDailyPlanDepth(
         typeof topic.titleAr === "string" ? topic.titleAr : "",
         acceptedContext ? { branchId: acceptedContext.branchId } : {},
       );
+      const examScopeMatch = match ? urgentExamByNode.get(match.nodeId) : undefined;
+      const subjectHasExamScope = match ? subjectsWithRecordedExamScope.has(match.subjectId) : false;
       if (!match
         || (acceptedContext && (match.subjectId !== acceptedContext.subjectId || match.branchId !== acceptedContext.branchId))
         || (!acceptedContext && !selectedSubjectIdsForVideo.includes(match.subjectId))
         || !teacher.subjectIds.includes(match.subjectId)
         || !snapshot.eligibleNodeIds.has(match.nodeId)
         || !reviewEligibleNodeIds.has(match.nodeId)
+        || (subjectHasExamScope && !examScopeMatch)
         || videoCoveredReviewNodeIds.has(match.nodeId)) continue;
 
-      const examScopeMatch = urgentExamByNode.get(match.nodeId);
       // Once a monthly scope exists for a subject, an exact lesson outside that
-      // scope is not allowed into the generated monthly-exam recommendations.
-      // General review recommendations remain available only when no exam scope
-      // for that subject has been registered.
+      // scope is excluded from its exam recommendations. General review videos
+      // remain eligible only when no scope for that subject has been registered.
 
       const subjectName = getSIESubject(match.subjectId)?.nameAr ?? match.subjectId;
       const topicTitle = String(topic.titleAr || match.title).trim().slice(0, 150);
