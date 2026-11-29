@@ -353,7 +353,7 @@ export default function TeacherUpdates() {
                 </article>
                 <article>
                   <Clock3 className="size-5" />
-                  <span>وقت اكتشاف StudyFlow</span>
+                  <span>وقت اكتشاف SIE</span>
                   <strong>{formatDateTime(selectedUpdate.observedAt)}</strong>
                   <small>وقت رصد التحديث في آخر عملية مزامنة سجلته</small>
                 </article>
@@ -502,10 +502,10 @@ export default function TeacherUpdates() {
                 <span><BellRing className="size-6" /></span>
                 <h3>{filter === "saved" ? "لا توجد مراجع محفوظة بعد" : updates.length ? "لا توجد نتائج لهذا الفلتر" : "لا توجد منشورات محفوظة حتى الآن"}</h3>
                 <p>
-                  {updates.length
-                    ? "جرّب فلترًا آخر أو احذف كلمات البحث."
-                    : filter === "saved"
-                      ? "عند حفظ مرجع، سيظل ظاهرًا هنا حتى بعد انتهاء فترة الاحتفاظ بالتغذية الحديثة."
+                  {filter === "saved"
+                    ? "عند حفظ مرجع، سيظل ظاهرًا هنا حتى بعد انتهاء فترة الاحتفاظ بالتغذية الحديثة."
+                    : updates.length
+                      ? "جرّب فلترًا آخر أو احذف كلمات البحث."
                       : "سيظهر هنا المحتوى الذي يرصد من قنوات المدرسين المختارين. يحتفظ السجل الحديث بالتحديثات لمدة 30 يومًا، بينما تحتفظ المحفوظات بالمراجع التي ثبّتها بنفسك."}
                 </p>
                 {updates.length > 0 && <Button type="button" variant="outline" onClick={() => { setFilter("all"); setSearchQuery(""); }}>عرض كل التحديثات</Button>}
