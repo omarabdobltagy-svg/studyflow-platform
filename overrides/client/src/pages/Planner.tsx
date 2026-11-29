@@ -371,8 +371,8 @@ export default function Planner() {
   const historyInitialized = useRef(false);
   const initialDailyGenerationStarted = useRef(false);
   const plannerPreferencesInitialized = useRef(false);
-  // Start at the overview; the distribution map is opened only by an explicit tab choice.
-  const [plannerTab, setPlannerTab] = useState<"overview" | "schedule" | "curriculum" | "tasks" | "history">("schedule");
+  // The plan map is the primary workspace; the remaining tabs are supporting views.
+  const [plannerTab, setPlannerTab] = useState<"schedule" | "curriculum" | "tasks" | "history">("schedule");
 
   const history = trpc.plans.list.useQuery();
   const profile = trpc.studentProfile.get.useQuery(undefined, {
@@ -955,7 +955,6 @@ export default function Planner() {
 
         <nav className="sf-sp-tabs" role="tablist" aria-label="أقسام خطة المذاكرة">
           {([
-            ["overview", "الملخص", Sparkles],
             ["schedule", "الخريطة", CalendarClock],
             ["curriculum", "المواد", BrainCircuit],
             ["tasks", "المهام", CheckCircle2],
@@ -966,154 +965,6 @@ export default function Planner() {
             </button>
           ))}
         </nav>
-
-        {plannerTab === "overview" && (
-          <div className="sf-sp-panel sf-sp-overview-panel">
-            {/* Removed the confusing urgent exam-adjustment card. */}
-            {plan && <PlanAssistantChat
-              plan={plan}
-              subjectIds={profile.data?.subjectIds ?? []}
-              editable={true}
-              onChange={updatePlan}
-              onProposalApplied={() => setPlannerTab("schedule")}
-            />}
-            <section className="sf-sp-overview-grid" data-scroll-reveal>
-              <article className="sf-sp-focus-card">
-                <div className="sf-sp-section-heading">
-                  <div><span className="sf-sp-eyebrow">الخطوة التالية</span><h2>{nextPlanStep ? "ابدأ من هنا" : plan ? "أنهيت كل خطوات الخطة" : "ابدأ ببناء خطتك"}</h2></div>
-                  <span className="sf-sp-focus-mark">{plan ? (approved ? "خطة فعّالة" : "تحتاج مراجعتك") : "خطوة البداية"}</span>
-                </div>
-                {nextPlanStep ? (
-                  <>
-                    <div className="sf-sp-focus-title">{displayPlanStepTitle(nextPlanStep, profile.data?.subjectIds ?? [])}</div>
-                    <p className="sf-sp-focus-detail">{displayPlanStepDetail(nextPlanStep, profile.data?.subjectIds ?? [])}</p>
-                    <div className="sf-sp-step-meta">
-                      {nextPlanStep.category && <span>{displayPlanStepCategory(nextPlanStep, profile.data?.subjectIds ?? [])}</span>}
-                      {nextPlanStep.priority && <span>{({critical:"عاجلة",high:"أولوية عالية",medium:"متوسطة",low:"مرنة"} as Record<string,string>)[nextPlanStep.priority] || "أولوية عادية"}</span>}
-                    </div>
-                    <div className="sf-sp-focus-actions">
-                      <Button type="button" onClick={() => setPlannerTab("schedule")}><ArrowUpRight className="size-4" />افتح تفاصيل المهمة</Button>
-                    </div>
-                  </>
-                ) : plan ? (
-                  <p className="sf-sp-focus-detail">تم تسجيل اكتمال جميع مهام الخطة الحالية. راجع تقدمك في المنهج أو أنشئ خطة محدثة عند تغيّر بياناتك.</p>
-                ) : (
-                  <p className="sf-sp-focus-detail">سيبدأ المحرك من ملفك الدراسي والمواد المختارة وآخر موضع مؤكد في كل مادة، ثم يوازن بين المتراكم وشرح المدرس والمراجعة.</p>
-                )}
-              </article>
-
-              <aside className="sf-sp-builder-card">
-                <div className="sf-sp-section-heading">
-                  <div>
-                    <span className="sf-sp-eyebrow">المخطط الذكي</span>
-                    <h2>{plan ? "الذكاء الاصطناعي يدير أولوياتك" : "دع StudyFlow يرتّب أولوياتك"}</h2>
-                  </div>
-                </div>
-                <p>يحلّل تقدمك في كل درس، ومواعيد المدرسين، والمهام المفتوحة، ثم يختار ما يجب أن تبدأ به وحجم الحمل المناسب تلقائيًا. لا تحتاج إلى اختيار خطة مرنة أو متوازنة أو مكثفة.</p>
-                <div className="sf-sp-pace-evidence">
-                  <strong>قاعدة ترتيب الأولويات</strong>
-                  <p>أولًا: الدروس التي لم تشاهد شرحها. بعد استكمال الدروس الجديدة: الدروس التي شاهدت شرحها ولم تذاكرها، ثم الدروس التي تحتاج مراجعة.</p>
-                </div>
-                {plan ? (
-                  <div className="sf-sp-auto-plan-status" role="status" aria-live="polite">
-                    {isPlanGenerationRunning ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-                    <div>
-                      <strong>{isPlanGenerationRunning ? "يُحدّث StudyFlow الخطة الآن" : "خطتك تعمل تلقائيًا"}</strong>
-                      <span>{isPlanGenerationRunning
-                        ? "يجري ربط التغييرات بالمهام والتقدم المسجل."
-                        : "يراقب StudyFlow تغيّر تقدمك ومواعيدك ويعيد ترتيب الخطة عند الحاجة؛ لا يلزمك تشغيل التحليل يدويًا."}</span>
-                    </div>
-                  </div>
-                ) : (
-                  <Button type="button" className="sf-sp-build-button" disabled={!isPreflightReady || isPlanGenerationRunning || !profile.data?.subjectIds?.length} onClick={runGeneration}>
-                    {isPlanGenerationRunning
-                      ? <><Loader2 className="size-4 animate-spin" /> جارٍ تجهيز الخطة</>
-                      : <><Sparkles className="size-4" /> إنشاء خطة المذاكرة</>}
-                  </Button>
-                )}
-                <small>عند تغيّر تقدمك أو مهامك، يعيد StudyFlow ترتيب الخطة ويحافظ على المهام المكتملة دون تكرار.</small>
-              </aside>
-            </section>
-
-            {isPlanGenerationRunning && (
-              <PlanGenerationInlineStatus progress={generationProgress.data ?? null} onShow={() => {
-                setGenerationDetailsHiddenForRun(false);
-                setShowGenerationDetails(true);
-              }} />
-            )}
-            {generationProgress.data?.status === "failed" && !ensureDaily.isPending && (
-              <section className="app-card sf-plan-generation-failed rounded-2xl p-4 sm:p-5" role="alert" aria-live="assertive">
-                <strong className="text-sm">تعذّر تحديث خطة المذاكرة</strong>
-                <p className="mt-2 text-sm text-muted-foreground">{generationProgress.data.detail || generationProgress.data.error || "لم تكتمل عملية التحديث. خطتك المحفوظة لم تُحذف."}</p>
-                <Button type="button" className="mt-3 rounded-xl" onClick={runGeneration} disabled={ensureDaily.isPending}>
-                  إعادة المحاولة
-                </Button>
-              </section>
-            )}
-
-            {visibleAIActivities.length > 0 && (
-              <section className="app-card rounded-2xl p-4 sm:p-5" role="status" aria-live="polite">
-                <div className="mb-3 flex items-center gap-2">
-                  <Sparkles className="size-4 animate-pulse text-primary" />
-                  <strong className="text-sm">ماذا يفعل StudyFlow الآن؟</strong>
-                  <span className="mr-auto text-[10px] text-primary">يعمل تلقائيًا</span>
-                </div>
-                <div className="space-y-3">
-                  {visibleAIActivities.map(activity => (
-                    <article key={activity.id} className="rounded-xl border border-border/70 bg-muted/10 p-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <strong className="text-sm">{activity.title}</strong>
-                        <span className="rounded-full bg-primary/10 px-2 py-1 text-[10px] text-primary">{activity.stage}</span>
-                      </div>
-                      <p className="mt-1 text-xs leading-6 text-muted-foreground">{activity.detail}</p>
-                      {activity.events.length > 1 && (
-                        <ol className="mt-2 space-y-1 border-r border-border pr-3">
-                          {activity.events.slice(-3).map(event => (
-                            <li key={event.updatedAt} className="text-[11px] leading-5 text-muted-foreground">
-                              <span className="font-semibold text-foreground">{event.stage}:</span> {event.detail}
-                            </li>
-                          ))}
-                        </ol>
-                      )}
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {!profile.isLoading && profile.data && profile.data.subjectIds.length === 0 && (
-              <section className="sf-sp-empty" data-scroll-reveal>
-                <h2>ملفك الدراسي يحتاج إلى استكمال</h2>
-                <p>اختر الصف والمواد والمدرسين من ملفك الدراسي حتى نستطيع إنشاء خطة مرتبطة بمنهجك بدل اقتراح مهام عامة.</p>
-                <a href="/settings/academic"><ArrowUpRight className="size-4" />افتح الملف الدراسي</a>
-              </section>
-            )}
-
-            <section className="sf-sp-snapshot" data-scroll-reveal>
-              <div className="sf-sp-section-heading">
-                <div><span className="sf-sp-eyebrow">صورة المنهج</span><h2>أين وصلت في المواد؟</h2></div>
-                <button type="button" className="sf-sp-text-action" onClick={() => setPlannerTab("curriculum")}>عرض تفاصيل المواد <ArrowUpRight className="size-4" /></button>
-              </div>
-              {profile.isLoading || learning.isLoading ? (
-                <div className="sf-sp-skeletons"><span /><span /><span /></div>
-              ) : progressPreview.length ? (
-                <div className="sf-sp-snapshot-grid">
-                  {progressPreview.slice(0,4).map(item => (
-                    <article key={item.key} className="sf-sp-branch-card">
-                      <div className="sf-sp-branch-heading"><span>{item.subject}</span><small>{item.next === "غير محدد" ? "التقدم الدراسي" : "الدرس التالي"}</small></div>
-                      <strong>{item.next}</strong>
-                      <p>آخر موضع مكتمل: {item.lastCompleted}</p>
-                      <div className="sf-sp-branch-foot"><span>{item.gapCount === null ? "الفجوة غير محسوبة" : item.gapCount.toLocaleString("ar-EG") + " درس متأخر عن المرجع"}</span><span>{item.completedCount === null ? "التقدم غير محدد" : Math.round(item.completedCount / Math.max(1,item.totalCount) * 100).toLocaleString("ar-EG") + "%"}</span></div>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="sf-sp-empty-inline">لا توجد بيانات منهج متاحة للمواد المحددة في ملفك بعد.</div>
-              )}
-            </section>
-
-          </div>
-        )}
 
         {plannerTab === "schedule" && (
           <div className="sf-sp-panel" data-scroll-reveal>
@@ -1161,7 +1012,39 @@ export default function Planner() {
                 <div className="sf-sp-skeletons"><span /><span /><span /></div>
               </section>
             ) : plan ? (
-              <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} onShowHistory={() => setPlannerTab("history")} />
+              <>
+                <section className="sf-sp-plan-context" data-testid="planner-plan-context" aria-label="سياق خطة المذاكرة">
+                  <header className="sf-sp-plan-context-heading">
+                    <div>
+                      <span className="sf-sp-eyebrow">سياق الخطة الكامل</span>
+                      <h2>{plan.title || "خطة مذاكرتك"}</h2>
+                      <p>{plan.summary || "خطة مبنية على تقدمك الفعلي والمواد المختارة والتزاماتك الدراسية."}</p>
+                    </div>
+                    <span className={"sf-sp-status " + (approved ? "is-active" : "is-draft")}>{approved ? "خطة معتمدة" : "قيد المراجعة"}</span>
+                  </header>
+                  <div className="sf-sp-plan-context-metrics">
+                    <article><small>إنجاز الخطة</small><strong>{planProgress.toLocaleString("ar-EG")}%</strong><span>{completedPlanCount.toLocaleString("ar-EG")} من {planStepCount.toLocaleString("ar-EG")} خطوة</span></article>
+                    <article><small>المواد</small><strong>{planSubjectCount.toLocaleString("ar-EG")}</strong><span>مرتبطة بملفك الدراسي</span></article>
+                    <article><small>المهام المفتوحة</small><strong>{openTaskRows.length.toLocaleString("ar-EG")}</strong><span>من قائمة مهامك الفعلية</span></article>
+                  </div>
+                  <div className="sf-sp-plan-next-action">
+                    <div>
+                      <span className="sf-sp-eyebrow">الخطوة التالية</span>
+                      <strong>{nextPlanStep ? displayPlanStepTitle(nextPlanStep, profile.data?.subjectIds ?? []) : "اكتملت خطوات الخطة الحالية"}</strong>
+                      <p>{nextPlanStep ? displayPlanStepDetail(nextPlanStep, profile.data?.subjectIds ?? []) : "يمكنك مراجعة سجل الخطة أو تحديثها عندما تتغير بياناتك."}</p>
+                    </div>
+                    {nextPlanStep?.priority && <span className="sf-sp-plan-priority">{({critical:"عاجلة",high:"أولوية عالية",medium:"متوسطة",low:"مرنة"} as Record<string,string>)[nextPlanStep.priority] || "أولوية عادية"}</span>}
+                  </div>
+                </section>
+                {plan && <PlanAssistantChat
+                  plan={plan}
+                  subjectIds={profile.data?.subjectIds ?? []}
+                  editable={true}
+                  onChange={updatePlan}
+                  onProposalApplied={() => setPlannerTab("schedule")}
+                />}
+                <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} onShowHistory={() => setPlannerTab("history")} />
+              </>
             ) : (
               <section className="sf-sp-empty sf-map-empty-state" data-testid="planner-map-empty">
                 <span className="sf-map-empty-orbit" aria-hidden="true"><Sparkles className="size-7" /></span>
@@ -1178,7 +1061,7 @@ export default function Planner() {
                     إنشاء خريطة المذاكرة
                   </Button>
                 ) : (
-                  <Button type="button" className="sf-map-empty-action" onClick={() => setPlannerTab("overview")}>
+                  <Button type="button" className="sf-map-empty-action" onClick={() => setPlannerTab("schedule")}>
                     إعداد الملف الدراسي
                   </Button>
                 )}
