@@ -5,6 +5,8 @@ import { trpc } from "@/lib/trpc";
 import {
   ArrowLeft,
   BellRing,
+  Bookmark,
+  BookmarkCheck,
   CalendarClock,
   CheckCircle2,
   Clock3,
@@ -20,6 +22,7 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
+import { toast } from "sonner";
 
 type UpdateKind =
   | "new_content"
@@ -39,6 +42,7 @@ type TeacherUpdate = {
   url: string;
   publishedAt: string;
   observedAt: string;
+  savedReferenceAt?: string;
   announcementType?: UpdateKind;
   confidence?: "high" | "medium" | "low";
   durationMinutes?: number;
@@ -61,7 +65,7 @@ type TeacherUpdate = {
   };
 };
 
-type UpdateFilter = "all" | "today" | "week" | "alerts";
+type UpdateFilter = "all" | "today" | "week" | "alerts" | "saved";
 
 const ALERT_KINDS = new Set<UpdateKind>([
   "lecture_cancelled",
@@ -105,7 +109,7 @@ function safeSourceUrl(value: unknown): string | null {
   }
 }
 
-function readUpdates(value: unknown, now = Date.now()): TeacherUpdate[] {
+function readUpdates(value: unknown, now = Date.now(), retainExpired = false): TeacherUpdate[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   return value.flatMap((candidate: any) => {
@@ -117,7 +121,8 @@ function readUpdates(value: unknown, now = Date.now()): TeacherUpdate[] {
     const publishedTimestamp = Date.parse(publishedAt);
     const retentionCutoff = now - 30 * 24 * 60 * 60 * 1000;
     if (!externalId || seen.has(externalId) || !url || !Number.isFinite(publishedTimestamp)
-      || publishedTimestamp < retentionCutoff || publishedTimestamp > now + 5 * 60 * 1000) return [];
+      || (!retainExpired && publishedTimestamp < retentionCutoff)
+      || publishedTimestamp > now + 5 * 60 * 1000) return [];
     seen.add(externalId);
     return [{
       externalId,
@@ -129,6 +134,7 @@ function readUpdates(value: unknown, now = Date.now()): TeacherUpdate[] {
       url,
       publishedAt,
       observedAt,
+      ...(typeof candidate.savedReferenceAt === "string" ? { savedReferenceAt: candidate.savedReferenceAt } : {}),
       announcementType: candidate.announcementType,
       confidence: candidate.confidence,
       durationMinutes: Number.isFinite(Number(candidate.durationMinutes)) ? Number(candidate.durationMinutes) : undefined,
@@ -198,7 +204,26 @@ export default function TeacherUpdates() {
   );
 
   const selection = useMemo(() => parseSelection(profile.data?.selection), [profile.data?.selection]);
-  const updates = useMemo(() => readUpdates(selection.teacherPublicUpdates), [selection.teacherPublicUpdates]);
+  const recentUpdates = useMemo(() => readUpdates(selection.teacherPublicUpdates), [selection.teacherPublicUpdates]);
+  const savedUpdates = useMemo(
+    () => readUpdates(selection.teacherSavedUpdates, Date.now(), true),
+    [selection.teacherSavedUpdates],
+  );
+  const savedIds = useMemo(() => new Set(savedUpdates.map(item => item.externalId)), [savedUpdates]);
+  const updates = useMemo(() => {
+    const merged = new Map<string, TeacherUpdate>();
+    for (const item of savedUpdates) merged.set(item.externalId, item);
+    // Prefer the live copy because analysis may have been refreshed after pinning.
+    for (const item of recentUpdates) merged.set(item.externalId, item);
+    return [...merged.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  }, [recentUpdates, savedUpdates]);
+  const saveTeacherUpdate = trpc.teacherUpdates.setSaved.useMutation({
+    onSuccess: async result => {
+      await profile.refetch();
+      toast.success(result.saved ? "تم حفظ المرجع في المحفوظات." : "تمت إزالة المرجع من المحفوظات.");
+    },
+    onError: error => toast.error(error.message || "تعذّر حفظ المرجع."),
+  });
   const scanState = selection.teacherPublicScanState && typeof selection.teacherPublicScanState === "object"
     ? selection.teacherPublicScanState as Record<string, string>
     : {};
@@ -229,10 +254,11 @@ export default function TeacherUpdates() {
       if (filter === "today" && !isToday) return false;
       if (filter === "week" && !withinWeek) return false;
       if (filter === "alerts" && !ALERT_KINDS.has(item.announcementType || "general")) return false;
+      if (filter === "saved" && !savedIds.has(item.externalId)) return false;
       if (query && ![item.title, item.teacherName, item.description].join(" ").toLocaleLowerCase("ar").includes(query)) return false;
       return true;
     });
-  }, [updates, filter, searchQuery, todayKey]);
+  }, [updates, filter, searchQuery, todayKey, savedIds]);
 
   const openUpdate = (item: TeacherUpdate) => {
     setSelectedId(item.externalId);
@@ -244,11 +270,16 @@ export default function TeacherUpdates() {
     setLocation("/teacher-updates");
   };
 
+  const toggleSaved = (item: TeacherUpdate) => {
+    saveTeacherUpdate.mutate({ externalId: item.externalId, saved: !savedIds.has(item.externalId) });
+  };
+
   const filterItems: Array<{ id: UpdateFilter; label: string; count: number }> = [
     { id: "all", label: "كل التحديثات", count: updates.length },
     { id: "today", label: "نُشرت اليوم", count: todayCount },
     { id: "week", label: "آخر 7 أيام", count: updates.filter(item => publishedWithinDays(item, 7)).length },
     { id: "alerts", label: "إعلانات مهمة", count: updates.filter(item => ALERT_KINDS.has(item.announcementType || "general")).length },
+    { id: "saved", label: "المحفوظات", count: savedUpdates.length },
   ];
 
   return (
@@ -267,7 +298,7 @@ export default function TeacherUpdates() {
           <div className="sf-tu-hero-copy">
             <span className="sf-tu-kicker"><BellRing className="size-3.5" /> MONITORING / TEACHER FEED</span>
             <h2>كل جديد من مدرسيك، في مكان واحد.</h2>
-            <p>ارجع لأي فيديو أو إعلان في أي وقت من القائمة الدائمة. تاريخ النشر منفصل عن وقت اكتشاف StudyFlow، لذلك لن نخلط بين «نُشر اليوم» و«اكتُشف اليوم».</p>
+            <p>احفظ أي فيديو مهم في المحفوظات؛ يظل مرجعه متاحًا بعد انتهاء التغذية الحديثة. تاريخ النشر منفصل عن وقت اكتشاف المنصة، حتى لا نخلط بين «نُشر اليوم» و«اكتُشف اليوم».</p>
             <div className="sf-tu-sync">
               <span className="sf-tu-live-dot" />
               <span>{latestScanAt ? "آخر مزامنة ناجحة: " + formatDateTime(latestScanAt) : "في انتظار أول مزامنة لقنوات المدرسين المختارة"}</span>
@@ -299,7 +330,14 @@ export default function TeacherUpdates() {
                 <Button type="button" variant="ghost" className="sf-tu-back" onClick={closeUpdate}>
                   <ArrowLeft className="size-4" /> العودة إلى سجل التحديثات
                 </Button>
-                <span className="sf-tu-reference">رابط داخلي ثابت · {selectedUpdate.externalId}</span>
+                <div className="sf-tu-reference-actions">
+                  <span className="sf-tu-reference">مرجع: {selectedUpdate.externalId}</span>
+                  <Button type="button" size="sm" variant="outline" disabled={saveTeacherUpdate.isPending}
+                    onClick={() => toggleSaved(selectedUpdate)}>
+                    {savedIds.has(selectedUpdate.externalId) ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+                    {savedIds.has(selectedUpdate.externalId) ? "إزالة من المحفوظات" : "حفظ المرجع"}
+                  </Button>
+                </div>
               </div>
               <div className="sf-tu-detail-heading">
                 <span className={"sf-tu-kind " + kindPresentation(selectedUpdate).className}>{kindPresentation(selectedUpdate).label}</span>
@@ -445,6 +483,12 @@ export default function TeacherUpdates() {
                             <Button type="button" variant="outline" size="sm" onClick={() => openUpdate(item)}>
                               فتح المرجع <ArrowLeft className="size-3.5" />
                             </Button>
+                            <Button type="button" variant="ghost" size="sm" disabled={saveTeacherUpdate.isPending}
+                              aria-label={savedIds.has(item.externalId) ? "إزالة من المحفوظات" : "حفظ المرجع"}
+                              onClick={() => toggleSaved(item)}>
+                              {savedIds.has(item.externalId) ? <BookmarkCheck className="size-4" /> : <Bookmark className="size-4" />}
+                              {savedIds.has(item.externalId) ? "محفوظ" : "حفظ"}
+                            </Button>
                             {isToday && <span className="sf-tu-today-mark"><CheckCircle2 className="size-3.5" /> نُشرت اليوم</span>}
                           </div>
                         </motion.article>
@@ -456,11 +500,13 @@ export default function TeacherUpdates() {
             ) : (
               <section className="sf-tu-empty">
                 <span><BellRing className="size-6" /></span>
-                <h3>{updates.length ? "لا توجد نتائج لهذا الفلتر" : "لا توجد منشورات محفوظة حتى الآن"}</h3>
+                <h3>{filter === "saved" ? "لا توجد مراجع محفوظة بعد" : updates.length ? "لا توجد نتائج لهذا الفلتر" : "لا توجد منشورات محفوظة حتى الآن"}</h3>
                 <p>
                   {updates.length
                     ? "جرّب فلترًا آخر أو احذف كلمات البحث."
-                    : "سيظهر هنا المحتوى الذي يرصد من قنوات المدرسين المختارين. يحتفظ السجل بالتحديثات لمدة 30 يومًا، ويعرض وقت النشر الأصلي ووقت اكتشاف StudyFlow كلٌّ على حدة."}
+                    : filter === "saved"
+                      ? "عند حفظ مرجع، سيظل ظاهرًا هنا حتى بعد انتهاء فترة الاحتفاظ بالتغذية الحديثة."
+                      : "سيظهر هنا المحتوى الذي يرصد من قنوات المدرسين المختارين. يحتفظ السجل الحديث بالتحديثات لمدة 30 يومًا، بينما تحتفظ المحفوظات بالمراجع التي ثبّتها بنفسك."}
                 </p>
                 {updates.length > 0 && <Button type="button" variant="outline" onClick={() => { setFilter("all"); setSearchQuery(""); }}>عرض كل التحديثات</Button>}
               </section>
