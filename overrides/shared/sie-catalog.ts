@@ -26,7 +26,7 @@ export type SIETeacher = {
   brandName: string;
   subjectIds: string[];
   profileUrl: string;
-  socialProfiles?: Array<{ platform: "Facebook" | "Instagram" | "TikTok"; url: string }>;
+  socialProfiles?: Array<{ platform: "Facebook" | "Instagram" | "TikTok" | "YouTube"; url: string }>;
   suggestedDefaultSchedule?: Array<{ dayOfWeek: number; startTime: string }>;
   suggestedScheduleNote?: string;
   lastChecked: string;
@@ -479,6 +479,7 @@ export const SIE_TEACHERS: SIETeacher[] = [
   {
     teacherId: "T_PROG_ANAS_AHMED", nameAr: "د. أنس أحمد", brandName: "Code-UP",
     subjectIds: ["PROG_AI_G2_BAC"], profileUrl: "https://www.code-up.tech/",
+    socialProfiles: [{ platform: "YouTube", url: "https://www.youtube.com/@MrAnasAhmedOfficial" }],
     lastChecked: "2026-11-17",
     shortlistPosition: 2,
     coursePresence: "verified_platform_course_listing",
