@@ -629,9 +629,10 @@ const nvidiaProvider: ProviderRequestConfig = {
   additionalBody: {
     // Nemotron's hosted endpoint does not support structured-output response_format.
     // The application validates the generated JSON against its plan schema.
-    // Medium reasoning is enabled for multi-constraint study planning.
-    reasoning_effort: "medium",
+    // Nemotron 3 Ultra controls reasoning through its chat template and nvext budget.
+    // Keep response_format disabled and validate generated plan JSON in the application.
     chat_template_kwargs: { enable_thinking: true, force_nonempty_content: true },
+    nvext: { max_thinking_tokens: 2_048 },
     temperature: 0.2,
     stream: false,
   },
