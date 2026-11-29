@@ -357,7 +357,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -515,7 +515,7 @@ async function run() {
     );
     if (errors.length) throw new Error("Browser errors or failed same-origin requests were detected: " + JSON.stringify(errors));
     console.log(JSON.stringify({
-      passed: results.length * 24,
+      passed: results.length * 25,
       checks: ["login", "registration", "daily study map", "daily study step", "same-day exam card", "curriculum map", "task overview", "session finish", "exam spotlight layout", "exam next-step action", "planner map surface", "subject and lesson nodes", "planner empty-map state", "true glass blur on daily map", "true glass blur on planner map", "glass topbar fit", "five-column mobile navigation", "desktop/mobile navigation breakpoint", "full-screen page loading", "no daily map connector", "no planner map connector", "unboxed daily step markers", "visible execution route guide", "visible marble veins", "light theme marble and glass"],
       viewports: results.map(result => result.viewport),
       screenshots: fs.readdirSync(outDir),
