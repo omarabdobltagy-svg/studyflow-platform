@@ -1545,12 +1545,12 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
       </section>
 
       {teacherSessionGroups.length > 0 && (
-        <section className="sf-sp-teacher-schedule" aria-label="مواعيد المدرسين الأسبوعية">
+        <section className="sf-sp-teacher-schedule" aria-label="أقرب مواعيد المدرسين">
           <header>
-            <div><span>الجدول الأسبوعي</span><h3>كل مواعيد كل مدرس</h3></div>
+            <div><span>مواعيد الحصص</span><h3>أقرب موعد لكل مدرس</h3></div>
             <div className="sf-sp-schedule-header-actions">
               <small>
-                {teacherSessions.length.toLocaleString("ar-EG")} موعد · {teacherSessionGroups.length.toLocaleString("ar-EG")} مدرسين
+                {teacherSessionGroups.length.toLocaleString("ar-EG")} مواعيد قادمة · {teacherSessionGroups.length.toLocaleString("ar-EG")} مدرسين
                 {teacherSessionConflictKeys.size > 0 ? " · " + teacherSessionConflictKeys.size.toLocaleString("ar-EG") + " تعارضات في وقت البداية" : ""}
               </small>
               <button type="button" className="sf-sp-schedule-toggle" aria-expanded={teacherScheduleExpanded}
@@ -1569,10 +1569,10 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                   <div className="sf-sp-teacher-session-main">
                     <div className="sf-sp-teacher-session-copy">
                       <strong>{group.teacherName}</strong>
-                      <span>{group.subjectName} · {group.sessions.length.toLocaleString("ar-EG")} مواعيد أسبوعية</span>
+                      <span>{group.subjectName} · الموعد الأقرب</span>
                     </div>
                   </div>
-                  <div className="sf-sp-teacher-session-slots" aria-label={"كل مواعيد " + group.teacherName}>
+                  <div className="sf-sp-teacher-session-slots" aria-label={"أقرب موعد لـ " + group.teacherName}>
                     {group.sessions.map(session => {
                       const isConflict = teacherSessionConflictKeys.has(session.sortDate + "::" + session.time);
                       return (
