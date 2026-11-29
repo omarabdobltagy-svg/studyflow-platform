@@ -1852,3 +1852,12 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-ai-inbox-message {
     font-size: 11px !important;
   }
 }
+
+
+/* Keep the daily-step graphite surface opaque; gradients are highlights, not the base material. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
+  background-color: #202123 !important;
+  background-image:
+    linear-gradient(145deg,rgba(255,255,255,.03),transparent 54%),
+    linear-gradient(145deg,#202123,#151618) !important;
+}
