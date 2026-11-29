@@ -5059,3 +5059,37 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
   .sf-study-hero-progress { padding: 11px; }
   .sf-study-branch-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* The generation heading must size to its content; do not stretch the copy
+   across the whole row and strand the status indicator on the far edge. */
+.sf-plan-loading-heading {
+  display: grid;
+  grid-template-columns: 42px minmax(0, min(760px, 1fr)) max-content;
+  justify-content: start;
+  align-items: start;
+  gap: 12px;
+}
+.sf-plan-loading-heading > div {
+  min-width: 0;
+  flex: initial;
+}
+.sf-plan-loading-heading-actions {
+  display: flex;
+  align-items: flex-start;
+  justify-self: start;
+  gap: 8px;
+  min-width: 0;
+  padding-top: 4px;
+}
+@media (max-width: 720px) {
+  .sf-plan-loading-heading {
+    grid-template-columns: 38px minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .sf-plan-loading-heading-actions {
+    grid-column: 1 / -1;
+    justify-self: start;
+    padding-top: 0;
+  }
+}
