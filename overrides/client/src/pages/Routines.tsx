@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { ArrowDown, ArrowUp, Check, Clock3, ListChecks, MoonStar, Pencil, Plus, Sparkles, SunMedium, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Clock3, ListChecks, MoonStar, Pencil, Plus, Search, Sparkles, SunMedium, Trash2, X } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 
