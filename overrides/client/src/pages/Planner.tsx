@@ -1161,7 +1161,7 @@ export default function Planner() {
                 <div className="sf-sp-skeletons"><span /><span /><span /></div>
               </section>
             ) : plan ? (
-              <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} />
+              <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} onShowHistory={() => setPlannerTab("history")} />
             ) : (
               <section className="sf-sp-empty sf-map-empty-state" data-testid="planner-map-empty">
                 <span className="sf-map-empty-orbit" aria-hidden="true"><Sparkles className="size-7" /></span>
@@ -1393,11 +1393,11 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
   );
 }
 
-function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, studentName, editable, onChange, onApprove, onAddStep, onRemoveStep, onMoveStep, approving, approved }: {
+function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, studentName, editable, onChange, onApprove, onAddStep, onRemoveStep, onMoveStep, approving, approved, onShowHistory }: {
   plan: PlanView; subjectIds: string[]; teacherSessions: PlannerTeacherSession[]; teacherChoices?: Record<string, string>; title: string; studentName?: string; editable: boolean;
   onChange: (next: PlanView) => void; onApprove: (nextPlan?: PlanView) => void; onAddStep: () => void;
   onRemoveStep: (index: number) => void; onMoveStep: (index: number, direction: -1 | 1) => void;
-  approving: boolean; approved: boolean;
+  approving: boolean; approved: boolean; onShowHistory?: () => void;
 }) {
   const [editing, setEditing] = useState<{ index: number; title: string; detail: string } | null>(null);
   const [filter, setFilter] = useState<"all" | "open" | "done">("all");
@@ -1661,7 +1661,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
           <li><strong>ابدأ</strong><span>افتح الخطوة التالية في المنهج.</span></li>
           <li><strong>راجع</strong><span>شاهد مراجعة موثقة أو ابحث عنها عند توفرها.</span></li>
           <li><strong>سجّل</strong><span>حدّث حالة الدرس بعد تنفيذه.</span></li>
-          <li><strong>حدّث المسار</strong><span>عند وصول معلومة جديدة، يفحص المخطط أثرها قبل اعتماد أي تغيير.</span></li>
+          <li><strong>راجع النسخ</strong><span>قارن المسودة الحالية بالخطط السابقة قبل اعتماد أي تغيير.</span><button type="button" onClick={onShowHistory}>سجل الخطط</button></li>
         </ol>
         {focusStep && (
           <section className={"sf-execution-focus-scene" + (focusStep.examFocus ? " is-exam-focus" : "")} data-testid="planner-focus-scene" data-motion-reveal>
