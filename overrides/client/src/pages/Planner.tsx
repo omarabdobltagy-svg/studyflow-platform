@@ -1657,12 +1657,14 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
           <div><small>المواد والمسارات</small><strong>{mapLanes.length.toLocaleString("ar-EG")}</strong></div>
           <div><small>الخطوات المتبقية</small><strong>{(plan.steps.length-completedCount).toLocaleString("ar-EG")}</strong></div>
         </div>
+        <ol className="sf-execution-route-guide" aria-label="مسار تنفيذ الخطة">
+          <li><strong>ابدأ</strong><span>افتح الخطوة التالية في المنهج.</span></li>
+          <li><strong>راجع</strong><span>شاهد مراجعة موثقة أو ابحث عنها عند توفرها.</span></li>
+          <li><strong>سجّل</strong><span>حدّث حالة الدرس بعد تنفيذه.</span></li>
+          <li><strong>حدّث المسار</strong><span>عند وصول معلومة جديدة، يفحص المخطط أثرها قبل اعتماد أي تغيير.</span></li>
+        </ol>
         {focusStep && (
           <section className={"sf-execution-focus-scene" + (focusStep.examFocus ? " is-exam-focus" : "")} data-testid="planner-focus-scene" data-motion-reveal>
-            <div className="sf-execution-focus-orbit" aria-hidden="true">
-              <span className="sf-execution-focus-orbit-ring" /><span className="sf-execution-focus-orbit-dot" />
-              <div className="sf-execution-focus-core"><small>PLAN PROGRESS</small><strong>{completionPercent.toLocaleString("en-US")}%</strong><span>من الخطة</span></div>
-            </div>
             <div className="sf-execution-focus-copy">
               <div className="sf-execution-focus-kicker"><span><Sparkles className="size-3.5" /> التركيز الحالي</span><small>{focusStep.examFocus ? "EXAM PRIORITY" : "NEXT ACTION"}</small></div>
               <div className="sf-execution-focus-context">
@@ -1711,7 +1713,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                       const branchId=curriculum&&nodeId?getSIECheckpointProgressBranches(curriculum.subjectId).find(branch=>branch.choices.some(choice=>choice.nodeId===nodeId))?.branchId:undefined;
                       return (
                         <article key={step.plannerTaskId??step.existingTask?.id??step.sourceStepIndex??index} className={"sf-execution-step"+(step.examFocus?" is-exam-focus":"")+(isDone?" is-done":isNext?" is-next":isReview?" is-review":"")} data-step-index={index} data-motion-reveal data-testid={"planner-step-"+(nodeId??step.existingTask?.id??index)}>
-                          <span className="sf-execution-step-index">{isDone?<CheckCircle2 className="size-4"/>:(laneStepIndex+1).toLocaleString("ar-EG")}</span>
+                          <span className="sf-execution-step-index" aria-label={isDone ? "خطوة مكتملة" : isNext ? "الخطوة التالية" : "خطوة ضمن المسار"}>{isDone ? <CheckCircle2 className="size-4" /> : <i aria-hidden="true" />}</span>
                           <details className="sf-execution-step-details" open={selectedMapStepIndex===index} onToggle={event=>{if(event.currentTarget.open)setSelectedMapStepIndex(index);else if(selectedMapStepIndex===index)setSelectedMapStepIndex(null);}}>
                             <summary>
                               <span className="sf-execution-step-meta"><span>{statusLabel}</span>{step.day&&<span>{step.day}</span>}{step.priority&&<span>{priorityLabel[step.priority]??"أولوية عادية"}</span>}</span>
