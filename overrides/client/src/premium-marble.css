@@ -1861,3 +1861,14 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
     linear-gradient(145deg,rgba(255,255,255,.03),transparent 54%),
     linear-gradient(145deg,#202123,#151618) !important;
 }
+
+
+/* Highest-specificity content surface override for the dashboard's daily lesson cards. */
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
+  background: linear-gradient(145deg,rgba(255,255,255,.03),transparent 54%), #202123 !important;
+  background-color: #202123 !important;
+  border-color: rgba(218,190,137,.16) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
