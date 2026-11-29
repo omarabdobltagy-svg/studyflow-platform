@@ -17,7 +17,7 @@ vi.mock("./env", () => ({
   },
 }));
 
-import { invokeLLM, invokeOpenRouterLLM } from "./llm";
+import { invokeLLM, invokeLLMStream, invokeOpenRouterLLM } from "./llm";
 
 const response = (content: string, finishReason = "stop") => new Response(JSON.stringify({
   id: "test", created: 1, model: "test-model",
