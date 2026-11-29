@@ -65,11 +65,11 @@ function cleanDailyStepDetail(value: unknown): string {
   let detail = String(value ?? "").trim();
   if (!detail) return "";
   detail = detail
-    .replace(/(?:لمدة\\s*)?(?:\\d+|[٠-٩]+)\\s*(?:دقيقة|دقائق|دقايق|دقيقه|min(?:ute)?s?)(?:\\s*(?:فقط|تقريبًا))?/giu, "")
-    .replace(/(?:الوقت|المدة)\\s*(?:المقترح|المخصصة)?\\s*[:：-]?\\s*/giu, "")
-    .replace(/\\s*[·•،,]\\s*(?=[.،,.]|$)/g, " ")
-    .replace(/\\s{2,}/g, " ")
-    .replace(/\\s+([،,.؛])/g, "$1")
+    .replace(/(?:لمدة\s*)?(?:\d+|[٠-٩]+)\s*(?:دقيقة|دقائق|دقايق|دقيقه|min(?:ute)?s?)(?:\s*(?:فقط|تقريبًا))?/giu, "")
+    .replace(/(?:الوقت|المدة)\s*(?:المقترح|المخصصة)?\s*[:：-]?\s*/giu, "")
+    .replace(/\s*[·•،,]\s*(?=[.،,.]|$)/g, " ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([،,.؛])/g, "$1")
     .trim();
   return detail.length >= 10 ? detail : "";
 }
