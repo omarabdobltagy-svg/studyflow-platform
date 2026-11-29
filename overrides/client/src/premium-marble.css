@@ -149,3 +149,22 @@ html:not(.dark) :is(.app-card, .sf-login-form-card, .sf-topbar, .sf-mobile-dock,
     animation:none !important; transition:none !important;
   }
 }
+
+.sf-home-exam-unit-focus {
+  display:block;
+  margin-top:7px;
+  max-width:100%;
+  color:var(--muted-foreground);
+  font-size:.72rem;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+@media (max-width:640px) {
+  .sf-home-exam-item { min-width:0; }
+  .sf-home-exam-item-subject { min-width:0; }
+  .sf-home-exam-unit-focus { -webkit-line-clamp:3; }
+}
