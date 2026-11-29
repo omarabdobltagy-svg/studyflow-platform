@@ -393,7 +393,7 @@ export default function Assistant() {
           <div className="flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg"><Sparkles className="size-5" /></span>
             <div>
-              <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-bold">مساعد StudyFlow</h2><span className="sf-assistant-live-state"><i/>{assistantContextReady?"فهرس موادك جاهز":profile.isError?"تعذّر تحميل المواد":"جارٍ تحميل موادك"}</span></div>
+              <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-bold">مساعد SIE</h2><span className="sf-assistant-live-state"><i/>{assistantContextReady?"فهرس موادك جاهز":profile.isError?"تعذّر تحميل المواد":"جارٍ تحميل موادك"}</span></div>
               <p className="mt-1 text-sm leading-6 text-muted-foreground">اسأل عن درس أو مصطلح أو فكرة في الكتاب. هذه المحادثة مستقلة عن محرك التخطيط ولوحة اليوم.</p>
             </div>
           </div>
