@@ -19,22 +19,26 @@ function looksLikeInternalPayload(value: string) {
   const containsInternalFields = includesAny(text, INTERNAL_STATE_MARKERS);
   if (!containsInternalFields) return false;
   const beginsAsPayload = /^[\[{]/.test(text);
-  const hasStructuredPairs = /["']?[A-Za-z][A-Za-z0-9_]*["']?\s*:\s*(?:["'{[]|true\b|false\b|null\b|\d)/.test(text);
+  const hasStructuredPairs = /["']?[A-Za-z][A-Za-z0-9_]*["']?\s*:\s*(?:["'{]|\[|true\b|false\b|null\b|\d)/.test(text);
   return beginsAsPayload || hasStructuredPairs;
 }
 
 export function toSafeDisplayText(value: unknown, fallback: string): string {
   if (typeof value !== "string") return fallback;
   const text = value.trim();
-  if (!text || looksLikeInternalPayload(text)) return fallback;
+  if (!text) return fallback;
+  if (includesAny(text, DATABASE_ERROR_MARKERS)) return fallback;
 
-  const markers = [...INTERNAL_STATE_MARKERS, ...DATABASE_ERROR_MARKERS];
-  const firstMarker = markers.map(marker => text.indexOf(marker)).filter(index => index >= 0).sort((a, b) => a - b)[0];
+  const firstMarker = INTERNAL_STATE_MARKERS
+    .map(marker => text.indexOf(marker))
+    .filter(index => index >= 0)
+    .sort((a, b) => a - b)[0];
   if (firstMarker !== undefined && firstMarker > 0) {
     const prefix = text.slice(0, firstMarker).trim().replace(/[,:;\s]+$/, "");
     if (prefix.length >= 8 && !looksLikeInternalPayload(prefix)) return prefix.slice(0, 320);
     return fallback;
   }
+  if (looksLikeInternalPayload(text)) return fallback;
   return text.slice(0, 2_000);
 }
 
@@ -47,6 +51,6 @@ export function toAssistantDisplayText(value: unknown): string {
   const text = typeof value === "string" ? value.trim() : "";
   const fallback = "تعذّر عرض هذا الرد بصيغة مقروءة. أعد صياغة سؤالك وسأجيب بشكل مباشر.";
   // Do not paint a partially streamed internal object before its full keys arrive.
-  if (/^[\[{]\s*(?:["'][A-Za-z_]|[A-Za-z_][A-Za-z0-9_]*\s*:)/.test(text)) return fallback;
+  if (/^\{\s*$/.test(text) || /^[\[{]\s*(?:["'][A-Za-z_]|[A-Za-z_][A-Za-z0-9_]*\s*:)/.test(text)) return fallback;
   return toSafeDisplayText(value, fallback);
 }
