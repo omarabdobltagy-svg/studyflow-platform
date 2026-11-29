@@ -24,6 +24,11 @@ describe("safe display text", () => {
     expect(toUserErrorMessage(new Error("Error: Data too long for column"))).not.toContain("selectionJson");
   });
 
+  it("catches database capacity errors regardless of driver capitalization", () => {
+    expect(toSafeDisplayText("MYSQL2 Error: Data Too Long For Column selectionJson", "غير متاح"))
+      .toBe("غير متاح");
+  });
+
   it("preserves ordinary Arabic user-facing status text", () => {
     expect(toSafeDisplayText("جارٍ تحليل الفيديو وربطه بالدرس.", "غير متاح"))
       .toBe("جارٍ تحليل الفيديو وربطه بالدرس.");
