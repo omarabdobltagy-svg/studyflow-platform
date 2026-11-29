@@ -1249,23 +1249,25 @@ html body .sf-app-shell.sf-shell-v3 .sf-home-study-map-summary {
   background: transparent !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-step {
-  grid-template-columns: 30px minmax(0,1fr) !important;
+  grid-template-columns: 14px minmax(0,1fr) !important;
   align-items: start !important;
-  gap: 11px !important;
+  gap: 10px !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-step-marker {
-  width: 28px !important;
-  height: 28px !important;
-  min-width: 28px !important;
-  min-height: 28px !important;
-  margin-top: 13px !important;
-  border: 1px solid rgba(214,180,112,.36) !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 12px !important;
+  height: 12px !important;
+  min-width: 12px !important;
+  min-height: 12px !important;
+  margin-top: 17px !important;
+  padding: 0 !important;
+  border: 0 !important;
   border-radius: 50% !important;
-  color: #e9d4a7 !important;
-  background: linear-gradient(145deg,rgba(210,172,102,.22),rgba(119,87,43,.12)) !important;
-  box-shadow: 0 0 15px rgba(196,151,76,.09) !important;
-  font-size: 11px !important;
-  font-weight: 800 !important;
+  color: transparent !important;
+  background: rgba(211,177,111,.30) !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-step.is-done .sf-home-study-step-marker {
   color: #151713 !important;
