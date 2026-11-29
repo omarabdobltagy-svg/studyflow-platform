@@ -1,6 +1,7 @@
 import DashboardLayout from "@/components/DashboardLayout";
 import PlanExportActions from "@/components/PlanExportActions";
 import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
+import { toUserErrorMessage } from "@shared/safe-display";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
@@ -269,8 +270,8 @@ function PlanDecisionPanel({plan}:{plan:PlanView}) {
   );
 }
 
-function PlanReviewSubtasks({ step, subjectIds, teacherId }: { step: PlanStep; subjectIds: string[]; teacherId?: string }) {
-  if (!step.subtasks?.length && !step.aiReviewBrief && !step.resourceRecommendation && !step.examFocus) return null;
+function PlanReviewSubtasks({ step, subjectIds, teacherId, showVideoSearch = false }: { step: PlanStep; subjectIds: string[]; teacherId?: string; showVideoSearch?: boolean }) {
+  if (!step.subtasks?.length && !step.aiReviewBrief && !step.resourceRecommendation && !step.examFocus && !showVideoSearch) return null;
   const curriculum = getPlanStepCurriculum(step, subjectIds);
   const nodeId = step.curriculumNodeIds?.[0];
   const branchId = curriculum && nodeId
@@ -278,7 +279,7 @@ function PlanReviewSubtasks({ step, subjectIds, teacherId }: { step: PlanStep; s
     : undefined;
   return (
     <section className="sf-sp-composite-subtasks">
-      {(step.resourceRecommendation || step.examFocus) && (
+      {(step.resourceRecommendation || step.examFocus || showVideoSearch) && (
         <TaskReviewResourcePanel
           resource={step.resourceRecommendation}
           subjectId={curriculum?.subjectId}
@@ -629,7 +630,7 @@ export default function Planner() {
         : "الخطة الحالية متوافقة مع بياناتك؛ لم يتم إنشاء نسخة جديدة.");
     },
     onError: error => {
-      const message = error.message || "تعذّر الوصول إلى نتيجة صالحة من محرك التخطيط.";
+      const message = toUserErrorMessage(error, "تعذّر الوصول إلى نتيجة صالحة من محرك التخطيط.");
       setGenerationError(message);
       toast.error("تعذّر تحديث الخطة: " + message);
     },
@@ -701,7 +702,7 @@ export default function Planner() {
       ]);
       toast.success(`تم اعتماد خطة المذاكرة وربط ${result.taskCount} خطوة بالمهام.`);
     },
-    onError: error => toast.error("تعذّر اعتماد الخطة: " + error.message),
+    onError: error => toast.error("تعذّر اعتماد الخطة: " + toUserErrorMessage(error)),
   });
 
   const deleteSavedPlan = trpc.plans.delete.useMutation({
@@ -1120,7 +1121,7 @@ export default function Planner() {
               <section className="sf-sp-generation-in-distribution" aria-label="حالة بناء خريطة المذاكرة">
                 <div className="sf-sp-generation-context">
                   <span className="sf-plan-generation-inline-mark"><Loader2 className="size-4 animate-spin" /></span>
-                  <div><strong>نعيد ترتيب خريطة مذاكرتك الآن</strong><p>الصف: {SIE_CATALOG_META.gradeYear} · يتم تحديث التوزيع في الخلفية.</p></div>
+                  <div><strong>تحديث مسار المذاكرة جارٍ</strong><p>نراجع بياناتك والمواد والمهام ثم نتحقق من التوزيع قبل حفظه.</p></div>
                 </div>
                 <PlanLoading
                   progress={generationProgress.data ?? null}
@@ -1130,10 +1131,10 @@ export default function Planner() {
             ) : planNeedsRefresh && approved ? (
               <section className="sf-sp-generation-in-distribution" role="status" aria-live="polite">
                 <div className="sf-sp-generation-context">
-                  <span className="sf-plan-generation-inline-mark"><Loader2 className="size-4 animate-spin" /></span>
+                  <span className="sf-plan-generation-inline-mark">{generationProgress.data?.status === "running" ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}</span>
                   <div>
-                    <strong>وصل تحديث يؤثر على أولويات مذاكرتك</strong>
-                    <p>نراجع موضع المدرس وتقدمك والاختبارات، ثم نعيد توزيع المهام قبل عرض الترتيب الجديد.</p>
+                    <strong>تحديث في بيانات خطة المذاكرة</strong>
+                    <p>نراجع موضع المدرس وتقدمك والاختبارات. سيظهر التوزيع الجديد بعد اكتمال التحقق والحفظ.</p>
                   </div>
                 </div>
                 {generationProgress.data?.status === "running" ? (
@@ -1407,6 +1408,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
     return firstOpen >= 0 ? firstOpen : plan.steps.length > 0 ? 0 : null;
   });
   const teacherSessionGroups = useMemo(() => groupPlannerTeacherSessions(teacherSessions), [teacherSessions]);
+  const teacherAppointmentCount = teacherSessionGroups.reduce((count, group) => count + group.sessions.length, 0);
   const teacherSessionConflictKeys = useMemo(
     () => getTeacherSessionConflictKeys(teacherSessions),
     [teacherSessions],
@@ -1545,12 +1547,12 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
       </section>
 
       {teacherSessionGroups.length > 0 && (
-        <section className="sf-sp-teacher-schedule" aria-label="أقرب مواعيد المدرسين">
+        <section className="sf-sp-teacher-schedule" aria-label="المواعيد الأسبوعية للمدرسين">
           <header>
-            <div><span>مواعيد الحصص</span><h3>أقرب موعد لكل مدرس</h3></div>
+            <div><span>الجدول الأسبوعي</span><h3>كل مواعيد المدرسين</h3></div>
             <div className="sf-sp-schedule-header-actions">
               <small>
-                {teacherSessionGroups.length.toLocaleString("ar-EG")} مواعيد قادمة · {teacherSessionGroups.length.toLocaleString("ar-EG")} مدرسين
+                {teacherAppointmentCount.toLocaleString("ar-EG")} مواعيد · {teacherSessionGroups.length.toLocaleString("ar-EG")} مدرسين
                 {teacherSessionConflictKeys.size > 0 ? " · " + teacherSessionConflictKeys.size.toLocaleString("ar-EG") + " تعارضات في وقت البداية" : ""}
               </small>
               <button type="button" className="sf-sp-schedule-toggle" aria-expanded={teacherScheduleExpanded}
@@ -1569,10 +1571,10 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                   <div className="sf-sp-teacher-session-main">
                     <div className="sf-sp-teacher-session-copy">
                       <strong>{group.teacherName}</strong>
-                      <span>{group.subjectName} · الموعد الأقرب</span>
+                      <span>{group.subjectName} · كل المواعيد المسجلة</span>
                     </div>
                   </div>
-                  <div className="sf-sp-teacher-session-slots" aria-label={"أقرب موعد لـ " + group.teacherName}>
+                  <div className="sf-sp-teacher-session-slots" aria-label={"كل مواعيد " + group.teacherName}>
                     {group.sessions.map(session => {
                       const isConflict = teacherSessionConflictKeys.has(session.sortDate + "::" + session.time);
                       return (
@@ -1726,6 +1728,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                                 step={step}
                                 subjectIds={subjectIds}
                                 teacherId={teacherChoices?.[curriculum?.subjectId ?? ""]}
+                                showVideoSearch={isNext && Boolean(curriculum && branchId && nodeId)}
                               />
                               <div className="sf-execution-step-actions">
                                 {curriculum&&branchId&&nodeId&&<a href={"/study?subject="+encodeURIComponent(curriculum.subjectId)+"&branch="+encodeURIComponent(branchId)+"&lesson="+encodeURIComponent(nodeId)}>افتح الدرس في مساحة المذاكرة <ArrowUpRight className="size-3.5"/></a>}
@@ -1788,7 +1791,7 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
       const planPatch = "planPatch" in result ? result.planPatch : undefined;
       if (planPatch && editable) setPendingPatch(planPatch as PlannerAssistantPatch);
     },
-    onError: error => toast.error(error.message || "تعذّر الوصول إلى مساعد الخطة."),
+    onError: error => toast.error(toUserErrorMessage(error, "تعذّر الوصول إلى مساعد الخطة.")),
   });
 
   const acceptProposal = () => {
