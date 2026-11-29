@@ -8,22 +8,33 @@ if (!databaseUrl) {
 
 const connection = await mysql.createConnection(databaseUrl);
 try {
-  const [columns] = await connection.query(
-    "SHOW COLUMNS FROM `studentProfiles` LIKE 'selectionJson'"
+  const [tables] = await connection.query(
+    "SHOW TABLES LIKE 'studentProfiles'"
   );
-  if (!Array.isArray(columns) || columns.length !== 1) {
-    throw new Error("studentProfiles.selectionJson was not found; refusing to guess the schema.");
+  if (!Array.isArray(tables) || tables.length !== 1) {
+    throw new Error("studentProfiles table was not found; refusing to guess the schema.");
   }
 
-  const currentType = String(columns[0].Type ?? "").toLowerCase();
-  if (currentType !== "mediumtext" && currentType !== "longtext") {
+  const [columns] = await connection.query(
+    "SHOW COLUMNS FROM `studentProfiles` WHERE Field = ?",
+    ["selectionJson"],
+  );
+  if (!Array.isArray(columns) || columns.length === 0) {
     await connection.query(
-      "ALTER TABLE `studentProfiles` MODIFY COLUMN `selectionJson` MEDIUMTEXT NULL"
+      "ALTER TABLE `studentProfiles` ADD COLUMN `selectionJson` MEDIUMTEXT NULL"
     );
+  } else {
+    const currentType = String(columns[0].Type ?? "").toLowerCase();
+    if (currentType !== "mediumtext" && currentType !== "longtext") {
+      await connection.query(
+        "ALTER TABLE `studentProfiles` MODIFY COLUMN `selectionJson` MEDIUMTEXT NULL"
+      );
+    }
   }
 
   const [verified] = await connection.query(
-    "SHOW COLUMNS FROM `studentProfiles` LIKE 'selectionJson'"
+    "SHOW COLUMNS FROM `studentProfiles` WHERE Field = ?",
+    ["selectionJson"],
   );
   const finalType = String(verified?.[0]?.Type ?? "").toLowerCase();
   if (finalType !== "mediumtext" && finalType !== "longtext") {
