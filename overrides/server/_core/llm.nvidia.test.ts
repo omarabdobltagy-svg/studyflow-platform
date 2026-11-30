@@ -13,14 +13,14 @@ describe("NVIDIA Nemotron provider", () => {
     vi.resetModules();
     vi.stubEnv("NVIDIA_API_KEY", "unit-test-nvidia-key");
     vi.stubEnv("NVIDIA_API_BASE_URL", "https://integrate.api.nvidia.com/v1");
-    vi.stubEnv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b");
+    vi.stubEnv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b");
 
     const expectedContent = JSON.stringify({ ok: true });
     const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       id: "test-response",
       created: 1,
-      model: "nvidia/nemotron-3-ultra-550b-a55b",
+      model: "nvidia/nemotron-3.5-lightning-30b-a3b",
       choices: [{
         index: 0,
         message: { role: "assistant", content: expectedContent },
@@ -42,31 +42,25 @@ describe("NVIDIA Nemotron provider", () => {
     expect(url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");
     expect((init.headers as Record<string, string>).authorization).toBe("Bearer unit-test-nvidia-key");
     const body = JSON.parse(String(init.body));
-    expect(body.model).toBe("nvidia/nemotron-3-ultra-550b-a55b");
+    expect(body.model).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
     expect(body.max_tokens).toBe(200);
-    expect(body.reasoning_effort).toBe("medium");
-    expect(body.reasoning_budget).toBe(2_048);
-    expect(body.chat_template_kwargs).toEqual({
-      enable_thinking: true,
-      medium_effort: true,
-      force_nonempty_content: true,
-    });
+    expect(body.reasoning_budget).toBe(1_024);
     expect(body.stream).toBe(false);
     expect(body.response_format).toBeUndefined();
-    expect(timeoutSpy).toHaveBeenCalledWith(120_000);
+    expect(timeoutSpy).toHaveBeenCalledWith(60_000);
   });
 
   it("polls the NVIDIA status endpoint after an asynchronous 202 response", async () => {
     vi.resetModules();
     vi.stubEnv("NVIDIA_API_KEY", "unit-test-nvidia-key");
     vi.stubEnv("NVIDIA_API_BASE_URL", "https://integrate.api.nvidia.com/v1");
-    vi.stubEnv("NVIDIA_MODEL", "nvidia/nemotron-3-ultra-550b-a55b");
+    vi.stubEnv("NVIDIA_MODEL", "nvidia/nemotron-3.5-lightning-30b-a3b");
 
     const completionContent = JSON.stringify({ ok: true });
     const completion = {
       id: "completed-response",
       created: 1,
-      model: "nvidia/nemotron-3-ultra-550b-a55b",
+      model: "nvidia/nemotron-3.5-lightning-30b-a3b",
       choices: [{
         index: 0,
         message: { role: "assistant", content: completionContent },
