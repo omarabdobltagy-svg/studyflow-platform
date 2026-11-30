@@ -1,3 +1,4 @@
+import "./teacher-updates.css";
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -303,11 +304,6 @@ export default function TeacherUpdates() {
               <span className="sf-tu-live-dot" />
               <span>{latestScanAt ? "آخر مزامنة ناجحة: " + formatDateTime(latestScanAt) : "في انتظار أول مزامنة لقنوات المدرسين المختارة"}</span>
             </div>
-          </div>
-          <div className="sf-tu-hero-orbit" aria-hidden="true">
-            <div className="sf-tu-orbit-ring sf-tu-orbit-ring-one" />
-            <div className="sf-tu-orbit-ring sf-tu-orbit-ring-two" />
-            <div className="sf-tu-orbit-core"><Video className="size-7" /><span>LIVE FEED</span></div>
           </div>
           <div className="sf-tu-metrics">
             <article><span>منشور اليوم</span><strong>{todayCount.toLocaleString("en-US")}</strong><small>وفق تاريخ النشر بتوقيت القاهرة</small></article>
