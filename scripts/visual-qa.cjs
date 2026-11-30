@@ -540,7 +540,7 @@ async function run() {
           designSpecimen.mobileDock.gridTemplateColumns.trim().split(" ").length === 5,
           viewport.name + ": mobile navigation must have exactly five columns: " + JSON.stringify(designSpecimen.mobileDock),
         );
-        assert(designSpecimen.desktopDock.display === "none", viewport.name + ": desktop dock is leaking into the mobile header");
+        assert(!designSpecimen.desktopSidebar.visible, viewport.name + ": desktop sidebar should be hidden on mobile");
       } else {
         assert(!designSpecimen.mobileDock.visible, viewport.name + ": mobile dock should be hidden on desktop");
         assert(designSpecimen.desktopSidebar.visible, viewport.name + ": desktop sidebar navigation is missing");
