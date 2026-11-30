@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { useLocation, useRoute } from "wouter";
 import { Textarea } from "@/components/ui/textarea";
 
-const coverClass = { violet: "from-zinc-700 to-neutral-950", emerald: "from-stone-600 to-neutral-800", amber: "from-amber-400 to-yellow-700", sky: "from-stone-500 to-zinc-800", red: "from-red-600 to-rose-800", charcoal: "from-neutral-800 to-black" };
+const coverClass = { violet: "from-stone-700 to-neutral-950", emerald: "from-neutral-700 to-stone-950", amber: "from-amber-600 to-stone-950", sky: "from-stone-600 to-neutral-950", red: "from-rose-900 to-neutral-950", charcoal: "from-neutral-800 to-black" };
 
 export default function Books() {
   const [, params] = useRoute("/books/:id");
