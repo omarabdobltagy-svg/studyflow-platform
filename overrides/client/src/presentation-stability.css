@@ -51,8 +51,8 @@ html body .sf-shell-v3 .sf-main :is(
   rgba(9,13,18,.27)!important;
  box-shadow:inset 0 1.2px rgba(255,255,255,.17),inset 0 -1px rgba(0,0,0,.10),
   0 24px 68px rgba(0,0,0,.31),0 0 28px rgba(226,196,125,.035)!important;
- -webkit-backdrop-filter:blur(34px) saturate(185%) contrast(1.035)!important;
- backdrop-filter:blur(34px) saturate(185%) contrast(1.035)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(185%) contrast(1.035)!important;
+ backdrop-filter:blur(14px) saturate(185%) contrast(1.035)!important;
 }
 html body .sf-shell-v3 .sf-main :is(
  .sf-home-study-step,.sf-home-exam-scope,.sf-execution-summary>div,
@@ -63,7 +63,7 @@ html body .sf-shell-v3 .sf-main :is(
  border:1px solid rgba(226,196,125,.18)!important;
  background:linear-gradient(140deg,rgba(255,255,255,.12),transparent 48%),rgba(12,16,21,.22)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.12),0 12px 32px rgba(0,0,0,.18)!important;
- -webkit-backdrop-filter:blur(26px) saturate(175%)!important;backdrop-filter:blur(26px) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(12px) saturate(175%)!important;backdrop-filter:blur(12px) saturate(175%)!important;
 }
 html body .sf-shell-v3 .sf-main :is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox]){
  color:#F4F0E6!important;border:1px solid rgba(226,196,125,.26)!important;
@@ -170,7 +170,7 @@ html body .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground){color:#D1C9B
  background:linear-gradient(140deg,rgba(255,255,255,.13),transparent 48%),
   radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.12),transparent 65%),rgba(10,14,19,.38)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.14),0 24px 62px rgba(0,0,0,.30)!important;
- -webkit-backdrop-filter:blur(34px) saturate(180%)!important;backdrop-filter:blur(34px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important;
  animation:sf-loading-in .2s ease .1s both!important;
 }
 @keyframes sf-loading-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
