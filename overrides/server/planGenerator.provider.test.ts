@@ -2,13 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   invokeLLM: vi.fn(),
-  invokeFallbackLLM: vi.fn(),
   saveAiPlan: vi.fn(),
 }));
 
 vi.mock("./_core/llm", () => ({
   invokeLLM: mocks.invokeLLM,
-  invokeFallbackLLM: mocks.invokeFallbackLLM,
 }));
 
 vi.mock("./db", () => ({
@@ -320,144 +318,29 @@ describe("planner completed-curriculum guard", () => {
   });
 });
 
-describe("smart planner secondary provider fallback", () => {
-  it("accepts a complete response from the shared NVIDIA/Gemini/OpenRouter client after internal failover", async () => {
-    // invokeLLM owns NVIDIA -> Gemini -> OpenRouter routing. Plan generation must not
-    // start another provider request after the shared client returns a valid plan.
+describe("NVIDIA-only smart planner provider", () => {
+  it("uses one NVIDIA request for a valid plan", async () => {
     mocks.invokeLLM.mockResolvedValue(validResponse);
-
-    const result = await generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false,
-      { dailyMinutes: 120 }
-    );
-
+    const result = await generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false, { dailyMinutes: 120 });
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
-    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
-    const primaryRequest = mocks.invokeLLM.mock.calls[0][0];
-    expect(primaryRequest.maxTokens).toBe(8_192);
-    expect(primaryRequest.response_format).toBeUndefined();
+    expect(mocks.invokeLLM.mock.calls[0][0].maxTokens).toBe(8_192);
     expect(result.title).toBe(validPlan.title);
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
-
-  it("uses the secondary provider when the primary returns HTTP 200 but exhausts its output budget", async () => {
-    mocks.invokeLLM.mockResolvedValue({
-      model: "deepseek/deepseek-v4.1-flash-1017",
-      choices: [{
-        index: 0,
-        message: { role: "assistant", content: "" },
-        finish_reason: "length",
-      }],
-      usage: { prompt_tokens: 2_100, completion_tokens: 1_400, total_tokens: 3_500 },
-    });
-    mocks.invokeFallbackLLM.mockResolvedValue(validResponse);
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false,
-      { dailyMinutes: 120 }
-    )).resolves.toMatchObject({ title: validPlan.title });
-
+  it("retries invalid JSON against NVIDIA only", async () => {
+    const invalid = { model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      choices: [{ index: 0, message: { role: "assistant", content: '{"title":"unfinished"' }, finish_reason: "length" }],
+      usage: { prompt_tokens: 500, completion_tokens: 1_400, total_tokens: 1_900 } };
+    mocks.invokeLLM.mockResolvedValueOnce(invalid).mockResolvedValueOnce(validResponse);
+    await expect(generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false)).resolves.toMatchObject({ title: validPlan.title });
+    expect(mocks.invokeLLM).toHaveBeenCalledTimes(2);
+    expect(mocks.invokeLLM.mock.calls[1][0].maxTokens).toBe(6_144);
+    expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
+  });
+  it("does not persist a plan when NVIDIA fails", async () => {
+    mocks.invokeLLM.mockRejectedValue(new Error("NVIDIA Nemotron invoke failed: 500"));
+    await expect(generatePersonalPlan(7, "راجع التاريخ.", false)).rejects.toThrow();
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
-    expect(mocks.invokeFallbackLLM).toHaveBeenCalledOnce();
-    expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
-  });
-
-  it("uses the secondary provider when primary HTTP 200 content is invalid JSON", async () => {
-    mocks.invokeLLM.mockResolvedValue({
-      model: "deepseek/test-model",
-      choices: [{
-        index: 0,
-        message: { role: "assistant", content: '{"title":"unfinished"' },
-        finish_reason: "length",
-      }],
-      usage: { prompt_tokens: 500, completion_tokens: 1_400, total_tokens: 1_900 },
-    });
-    mocks.invokeFallbackLLM.mockResolvedValue(validResponse);
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false
-    )).resolves.toMatchObject({ title: validPlan.title });
-
-    expect(mocks.invokeFallbackLLM).toHaveBeenCalledOnce();
-    expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
-  });
-
-  it("keeps the primary provider when it returns a complete valid plan", async () => {
-    mocks.invokeLLM.mockResolvedValue(validResponse);
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false
-    )).resolves.toMatchObject({ title: validPlan.title });
-
-    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
-    expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
-  });
-
-  it("does not save a plan when OpenRouter returns empty content", async () => {
-    mocks.invokeLLM.mockResolvedValue({
-      model: "deepseek/test-model",
-      choices: [{ index: 0, message: { role: "assistant", content: "" }, finish_reason: "length" }],
-    });
-    mocks.invokeFallbackLLM.mockResolvedValue({
-      model: "nvidia/nemotron-3-ultra-550b-a55b",
-      choices: [{ index: 0, message: { role: "assistant", content: "" }, finish_reason: "length" }],
-    });
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false
-    )).rejects.toThrow("لم يتم حفظ خطة ناقصة");
-
-    expect(mocks.invokeFallbackLLM).toHaveBeenCalledOnce();
-    expect(mocks.saveAiPlan).not.toHaveBeenCalled();
-  });
-
-  it("accepts a valid plan returned by the shared client after a primary provider failover", async () => {
-    // The provider-level tests prove that NVIDIA is primary and quota failures route to the secondary chain.
-    mocks.invokeLLM.mockResolvedValue(validResponse);
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false
-    )).resolves.toMatchObject({ title: validPlan.title });
-
-    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
-    expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
-  });
-
-  it("accepts a valid plan when the NVIDIA-first client uses a configured secondary key", async () => {
-    mocks.invokeLLM.mockResolvedValue(validResponse);
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false
-    )).resolves.toMatchObject({ title: validPlan.title });
-
-    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
-    expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
-  });
-
-  it("does not call secondary providers for an unrelated NVIDIA primary server error", async () => {
-    mocks.invokeLLM.mockRejectedValue(new Error("LLM invoke failed: 500 Internal Server Error"));
-
-    await expect(generatePersonalPlan(
-      7,
-      "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
-      false
-     )).rejects.toThrow("تواجه خدمة التخطيط عطلًا مؤقتًا.");
-
-    expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     expect(mocks.saveAiPlan).not.toHaveBeenCalled();
   });
 });
