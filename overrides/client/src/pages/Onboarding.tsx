@@ -1,7 +1,6 @@
 import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Progress } from "@/components/ui/progress";
 import { trpc } from "@/lib/trpc";
 import { mergeSuggestedTeacherScheduleSlots } from "@/lib/teacher-sessions";
 import {
@@ -516,7 +515,11 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
               <span>{editMode ? "تعديل ملفك الدراسي" : "إعداد حسابك الدراسي"}</span>
               <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 font-bold tabular-nums">الخطوة {progressStep} من {activeSteps.length}</span>
             </div>
-            <Progress dir="rtl" value={(progressStep / activeSteps.length) * 100} className="relative mt-3 h-2 bg-white/15 [&>div]:bg-amber-300" />
+            <div dir="rtl" role="progressbar" aria-label="تقدم إعداد الملف الدراسي" aria-valuemin={0} aria-valuemax={100}
+              aria-valuenow={Math.round((progressStep / activeSteps.length) * 100)}
+              className="sf-onboarding-progress-rail relative mt-3 h-2 overflow-hidden rounded-full bg-white/15">
+              <div className="absolute inset-y-0 right-0 rounded-full bg-amber-300 transition-[width] duration-500 ease-out" style={{ width: ((progressStep / activeSteps.length) * 100) + "%" }} />
+            </div>
             <div dir="rtl" className="sf-onboarding-progress-steps relative mt-3 flex justify-between gap-2 text-[10px] text-primary-foreground/60 sm:text-xs">
               {activeSteps.map((label, index) => (
                 <span key={label} className={index <= activeStepIndex ? "font-bold text-white" : ""}>{label}</span>

@@ -9,7 +9,14 @@ describe("NVIDIA-only provider routing",()=>{
   const fetchMock=vi.fn().mockResolvedValue(response("NVIDIA response"));vi.stubGlobal("fetch",fetchMock);
   const result=await invokeLLM({messages:[{role:"user",content:"hello"}]});const req=details(fetchMock.mock.calls[0]);
   expect(req.url).toBe("https://integrate.api.nvidia.com/v1/chat/completions");expect(new Headers(req.init.headers).get("authorization")).toBe("Bearer nvidia-test-key");
-  expect(req.body.model).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");expect(req.body.reasoning_budget).toBe(1024);expect(fetchMock).toHaveBeenCalledOnce();expect(result.choices[0].message.content).toBe("NVIDIA response");
+  expect(req.body.model).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");expect(req.body.temperature).toBe(0.2);expect(fetchMock).toHaveBeenCalledOnce();expect(result.choices[0].message.content).toBe("NVIDIA response");
+ });
+ it("passes structured JSON mode and disables hidden reasoning",async()=>{
+  const fetchMock=vi.fn().mockResolvedValue(response("{\"ok\":true}"));vi.stubGlobal("fetch",fetchMock);
+  await invokeLLM({messages:[{role:"user",content:"return JSON"}],response_format:{type:"json_object"},chat_template_kwargs:{enable_thinking:false}});
+  const req=details(fetchMock.mock.calls[0]);
+  expect(req.body.response_format).toEqual({type:"json_object"});
+  expect(req.body.chat_template_kwargs).toEqual({enable_thinking:false});
  });
  it("does not switch providers on NVIDIA errors",async()=>{
   const fetchMock=vi.fn().mockResolvedValue(new Response(JSON.stringify({error:{message:"unauthorized"}}),{status:401}));vi.stubGlobal("fetch",fetchMock);

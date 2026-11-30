@@ -128,7 +128,7 @@ export default function Study() {
     : {};
   const subjectIndex = Math.max(0, subjects.indexOf(subjectId));
   const isEnglishSkillBranch = subjectId === "ENG1_G2_BAC"
-    && ["ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE"].includes(currentBranchId);
+    && ["ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY"].includes(currentBranchId);
   const visibleBranchAnchor = currentBranchId;
   const visibleBranchIndex = branches.findIndex(branch => branch.branchId === visibleBranchAnchor);
   const visibleBranchPosition = visibleBranchIndex >= 0 ? visibleBranchIndex + 1 : 0;
@@ -215,13 +215,6 @@ export default function Study() {
     saved: savedLessonStates[nodeId],
   });
   const lessonStateSummary = summarizeStudentLessonStates(branchChoices.map(choice => getLessonState(choice.nodeId)));
-  const teacherCoveredChoices = currentGap.referencePosition === null
-    ? []
-    : branchChoices.slice(0, currentGap.referencePosition);
-  const teacherCoveredStates = teacherCoveredChoices.map(choice => getLessonState(choice.nodeId));
-  const teacherCoveredSummary = summarizeStudentLessonStates(teacherCoveredStates);
-  const notStudiedAfterTeacher = teacherCoveredSummary.notWatched + teacherCoveredSummary.watchedOnly;
-  const needsReviewAfterTeacher = teacherCoveredSummary.needsReview;
   const studentFrontierIndex = lastCompletedLessonId === "__NOT_STARTED__"
     ? -1
     : branchChoices.findIndex(choice => choice.nodeId === lastCompletedLessonId);
@@ -527,7 +520,7 @@ export default function Study() {
               <circle className="sf-study-progress-ring-track" cx="60" cy="60" r="50" />
               <circle className="sf-study-progress-ring-value" cx="60" cy="60" r="50"
                 strokeDasharray={studyProgressCircumference}
-                strokeDashoffset={studyProgressCircumference * (1 - currentStudyPercent / 100)} />
+                style={{ "--sf-ring-offset": String(studyProgressCircumference * (1 - currentStudyPercent / 100)) } as React.CSSProperties} />
             </svg>
             <div className="sf-study-progress-ring-core">
               <strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong>
@@ -730,9 +723,14 @@ export default function Study() {
                         <div className="sf-english-unit-lessons grid gap-2">
                           {unitSkillLessons.map(choice => {
                             const lessonKind = choice.lessonType === "vocabulary" ? "Vocabulary" : "Grammar";
-                            const helperText = choice.lessonType === "vocabulary"
-                              ? "مفردات وتعبيرات الوحدة"
-                              : displayCurriculumTitle(choice.title);
+                            const helperText = displayCurriculumTitle(choice.title);
+                            const sequenceLabel = choice.lessonType === "vocabulary"
+                              ? "Unit " + (choice.unitNumber ?? choice.lessonNumber)
+                              : choice.lessonType === "grammar"
+                                ? "Grammar · Lesson " + (choice.courseSequenceNumber ?? choice.lessonNumber)
+                                : choice.lessonType === "story"
+                                  ? "Chapter " + choice.lessonNumber
+                                  : "Checkpoint " + choice.lessonNumber;
                             return (
                               <button key={choice.nodeId} type="button" onClick={() => {
                                 setBranchTransition(null);
@@ -740,7 +738,7 @@ export default function Study() {
                                 setStudyViewMode("lessons");
                               }} className="sf-english-lesson-row sf-english-lesson-row-stacked flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                 <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                  <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
+                                  <strong className="sf-english-lesson-sequence">{sequenceLabel}</strong>
                                   <span className="sf-english-lesson-name">{helperText}</span>
                                 </span>
                                 <span className="sf-english-lesson-type shrink-0 rounded-lg bg-secondary px-2.5 py-1 text-[10px] font-extrabold text-secondary-foreground">{lessonKind}</span>
@@ -1003,30 +1001,7 @@ export default function Study() {
                           <span className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-semibold text-muted-foreground">{lessonStateSummary.studied} من {lessonStateSummary.total} تمت مذاكرتها</span>
                         </div>
                         <p className="mt-2 text-xs leading-6 text-muted-foreground">اختَر آخر درس وصلت له في الشرح، وسنضع علامة مشاهدة تلقائيًا على الدروس السابقة. تقدر تلغي العلامة عن أي درس يدويًا، حتى لو كان في منتصف التسلسل، وتحدد حالة مذاكرته بشكل مستقل.</p>
-                        {currentGap.referencePosition !== null && (
-                          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                            <div className="rounded-xl border border-border/70 bg-card p-2.5">
-                              <p className="text-[10px] text-muted-foreground">لم يحدد الحالة</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.notRecorded.toLocaleString("ar-EG")}</p>
-                            </div>
-                            <div className="rounded-xl border border-border/70 bg-card p-2.5">
-                              <p className="text-[10px] text-muted-foreground">فاتته المحاضرة</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.notWatched.toLocaleString("ar-EG")}</p>
-                            </div>
-                            <div className="rounded-xl border border-border/70 bg-card p-2.5">
-                              <p className="text-[10px] text-muted-foreground">شاهد ولم يذاكر</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.watchedOnly.toLocaleString("ar-EG")}</p>
-                            </div>
-                            <div className="rounded-xl border border-border/70 bg-card p-2.5">
-                              <p className="text-[10px] text-muted-foreground">يحتاج مراجعة</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{needsReviewAfterTeacher.toLocaleString("ar-EG")}</p>
-                            </div>
-                            <div className="col-span-2 rounded-xl border border-border/70 bg-card p-2.5 sm:col-span-1">
-                              <p className="text-[10px] text-muted-foreground">ذاكر وفهم</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.studied.toLocaleString("ar-EG")}</p>
-                            </div>
-                          </div>
-                        )}
+
                       </header>
                       <div className="divide-y divide-border/60">
                         {branchChoices.map((choice, index) => {
@@ -1034,7 +1009,6 @@ export default function Study() {
                           const isFrontier = choice.nodeId === lastCompletedLessonId;
                           const isAtOrBeforeFrontier = index <= studentFrontierIndex && studentFrontierIndex >= 0;
                           const reachedInLecture = isAtOrBeforeFrontier && state !== "not_watched" && state !== "not_recorded";
-                          const canToggleReachMarker = state === "watched_only" || state === "not_watched" || state === "not_recorded";
                           const pending = updateLessonLearningState.isPending
                             && updateLessonLearningState.variables?.nodeId === choice.nodeId;
                           return (
@@ -1042,14 +1016,14 @@ export default function Study() {
                               <div className="flex min-w-0 items-center gap-3 sm:flex-1">
                                 <button type="button"
                                   className={"sf-lesson-state-marker flex size-8 shrink-0 items-center justify-center rounded-xl border text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-default " + (state === "not_recorded" || state === "not_watched" ? "border-border bg-muted text-muted-foreground" : isFrontier ? "border-primary/40 bg-primary/15 text-primary" : "border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300")}
-                                  aria-label={state === "watched_only" ? "إزالة علامة مشاهدة " + choice.title : "تسجيل مشاهدة " + choice.title}
+                                  aria-label={state === "not_watched" || state === "not_recorded" ? "تسجيل مشاهدة " + choice.title : "إزالة علامة مشاهدة " + choice.title}
                                   aria-pressed={state === "watched_only" || state === "studied" || state === "needs_review"}
-                                  disabled={pending || !canToggleReachMarker}
+                                  disabled={pending}
                                   onClick={() => updateLessonLearningState.mutate({
                                     subjectId,
                                     branchId: currentBranchId,
                                     nodeId: choice.nodeId,
-                                    state: state === "watched_only" ? "not_watched" : "watched_only",
+                                    state: state === "not_watched" || state === "not_recorded" ? "watched_only" : "not_watched",
                                   })}>
                                   {state === "not_recorded" ? "؟" : state === "not_watched" ? <X className="size-3.5" /> : <Check className="size-4" />}
                                 </button>
@@ -1069,7 +1043,7 @@ export default function Study() {
                                   </div>
                                 </div>
                               </div>
-                              <label className="block w-full sm:w-[230px]">
+                              <label className="block w-full sm:w-[178px]">
                                 <span className="sr-only">حالة مذاكرتك: {choice.title}</span>
                                 <select
                                   data-testid={"study-lesson-state-" + choice.nodeId}

@@ -724,8 +724,8 @@ export default function Home() {
                         ? "الوحدة " + curriculum.unitNumber.toLocaleString("ar-EG")
                         : unitTitle || "";
                     const lessonLabel = curriculum?.subjectId === "ENG1_G2_BAC"
-                      ? curriculum.branchId === "ENG_VOCABULARY" ? "Lesson 1 — Vocabulary"
-                        : curriculum.branchId === "ENG_GRAMMAR" ? "Lesson " + (curriculum.lessonNumber || "2") + " — Grammar"
+                      ? curriculum.branchId === "ENG_VOCABULARY" ? "Vocabulary · Unit " + (curriculum.unitNumber || "")
+                        : curriculum.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (curriculum.courseSequenceNumber || curriculum.lessonNumber || "")
                           : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
                       : curriculum?.lessonNumber ? "الدرس " + curriculum.lessonNumber : "";
                     const displayStepTitle = curriculum?.subjectId === "ENG1_G2_BAC" ? curriculum.lesson : step.title;

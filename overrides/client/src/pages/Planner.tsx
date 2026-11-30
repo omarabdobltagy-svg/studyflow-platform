@@ -953,12 +953,12 @@ export default function Planner() {
                 <circle className="sf-sp-ring-track" cx="60" cy="60" r="50" />
                 <circle className="sf-sp-ring-value" cx="60" cy="60" r="50"
                   strokeDasharray="314.159"
-                  strokeDashoffset={314.159 * (1 - planProgress / 100)} />
+                  style={{ "--sf-ring-offset": String(314.159 * (1 - planProgress / 100)) } as React.CSSProperties} />
               </svg>
               <div className="sf-sp-ring-center">
                 <strong>{plan ? planProgress.toLocaleString("ar-EG") + "%" : "—"}</strong>
-                <span>مهام مكتملة</span>
-                <small>{completedPlanCount.toLocaleString("ar-EG")} / {planStepCount.toLocaleString("ar-EG")}</small>
+                <span>نسبة إنجاز الخطة</span>
+                <small>{planStepCount > 0 ? completedPlanCount.toLocaleString("ar-EG") + " / " + planStepCount.toLocaleString("ar-EG") : "لم تبدأ بعد"}</small>
               </div>
             </div>
             <p>{plan ? completedPlanCount.toLocaleString("ar-EG") + " من " + planStepCount.toLocaleString("ar-EG") + " مهمة مكتملة" : "ستظهر نسبة التنفيذ بعد إنشاء الخطة واعتمادها."}</p>

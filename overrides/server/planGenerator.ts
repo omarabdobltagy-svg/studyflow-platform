@@ -2484,14 +2484,17 @@ export async function generatePersonalPlan(
     jsonMode = true
   ) => provider({
     maxTokens,
-    ...(jsonMode ? { response_format: { type: "json_object" as const } } : {}),
+    ...(jsonMode ? {
+      response_format: { type: "json_object" as const },
+      chat_template_kwargs: { enable_thinking: false },
+    } : {}),
     messages: [
       { role: "system", content: compact ? system.slice(0, 2_900) + "\nأخرج JSON موجزًا فقط." : system },
       { role: "user", content: compact ? user.slice(0, 4_000) : user },
     ],
   });
 
-  const invokeNvidiaRetry = async () => invokeCompact(invokeLLM, 6_144, false, false);
+  const invokeNvidiaRetry = async () => invokeCompact(invokeLLM, 12_288, false, true);
   const parseProviderResponse = (
     providerResponse: Awaited<ReturnType<typeof invokeLLM>>,
     providerLabel: "NVIDIA Nemotron" | "NVIDIA retry"
@@ -2519,7 +2522,7 @@ export async function generatePersonalPlan(
 
   let response: Awaited<ReturnType<typeof invokeLLM>>;
   try {
-    response = await invokeCompact(invokeLLM, 8_192, false, false);
+    response = await invokeCompact(invokeLLM, 12_288, false, true);
   } catch (error) {
     console.error("[StudyFlow planner] NVIDIA request failed:", error instanceof Error ? error.message.slice(0, 900) : "Unknown error");
     throw plannerProviderError(error);

@@ -4955,3 +4955,58 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
     padding-top: 0;
   }
 }
+
+
+/* Screenshot QA: progress rings were inheriting SVG's black fill default. */
+.sf-study-hero-visual { position:relative; display:grid; justify-items:center; align-content:center; gap:8px; min-width:0; isolation:isolate; }
+.sf-study-progress-ring { display:block; width:clamp(148px,18vw,190px); height:auto; overflow:visible; transform:rotate(-90deg); }
+.sf-study-progress-ring circle,.sf-sp-ring circle { fill:none !important; }
+.sf-study-progress-ring-track { stroke:color-mix(in srgb,var(--border) 72%,#D6BC83); stroke-width:8; opacity:.52; }
+.sf-study-progress-ring-value {
+  stroke:#D6BC83; stroke-width:8; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dashoffset:var(--sf-ring-offset,314.159);
+  animation:sf-study-ring-draw 1.15s cubic-bezier(.22,1,.36,1) both;
+  filter:drop-shadow(0 0 5px rgba(214,188,131,.34));
+}
+@keyframes sf-study-ring-draw { from { stroke-dashoffset:314.159; } to { stroke-dashoffset:var(--sf-ring-offset,314.159); } }
+.sf-study-progress-ring-core { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; pointer-events:none; text-align:center; }
+.sf-study-progress-ring-core strong { color:var(--foreground); font-size:clamp(26px,3vw,34px); font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; text-shadow:0 2px 18px rgba(0,0,0,.35); }
+.sf-study-progress-ring-core span { color:var(--foreground); font-size:10px; font-weight:800; }
+.sf-study-progress-ring-core small { color:var(--muted-foreground); font-size:9px; font-weight:700; }
+.sf-study-hero-visual-caption { color:var(--muted-foreground); font-size:10px; font-weight:700; }
+.sf-sp-ring { position:relative; isolation:isolate; overflow:visible; background:radial-gradient(circle,rgba(214,188,131,.08),transparent 70%); }
+.sf-sp-ring > svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; pointer-events:none; }
+.sf-sp-ring-track { stroke:color-mix(in srgb,var(--border) 76%,#D6BC83); stroke-width:8; opacity:.58; }
+.sf-sp-ring-value {
+  stroke:#D6BC83; stroke-width:8; stroke-linecap:round; stroke-linejoin:round;
+  stroke-dashoffset:var(--sf-ring-offset,314.159);
+  animation:sf-planner-ring-draw 1.25s cubic-bezier(.22,1,.36,1) both;
+  filter:drop-shadow(0 0 6px rgba(214,188,131,.3));
+}
+@keyframes sf-planner-ring-draw { from { stroke-dashoffset:314.159; } to { stroke-dashoffset:var(--sf-ring-offset,314.159); } }
+.sf-sp-ring-center { position:relative; z-index:1; background:radial-gradient(circle at 50% 30%,rgba(214,188,131,.09),var(--card) 72%); box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 8px 26px -24px rgba(0,0,0,.7); }
+.sf-home-exam-item { border-color:color-mix(in srgb,var(--border) 88%,transparent); background:color-mix(in srgb,var(--background) 66%,var(--card)); box-shadow:inset 0 1px 0 rgba(255,255,255,.025); }
+.sf-exam-mission-scene { min-width:0; overflow:hidden; border:1px solid color-mix(in srgb,#D6BC83 28%,var(--border)); border-radius:22px; background:radial-gradient(ellipse at 100% 0%,rgba(214,188,131,.09),transparent 48%),color-mix(in srgb,var(--card) 95%,var(--background)); box-shadow:0 18px 48px -42px rgba(0,0,0,.72); }
+.sf-exam-mission-main { min-width:0; padding:clamp(16px,2.2vw,24px); }
+.sf-exam-mission-overview { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:18px; padding-block:14px; }
+.sf-exam-mission-copy { min-width:0; }
+.sf-exam-mission-copy h2 { overflow-wrap:anywhere; }
+.sf-exam-mission-countdown { display:grid; place-items:center; width:clamp(84px,10vw,116px); aspect-ratio:1; border:1px solid color-mix(in srgb,#D6BC83 46%,var(--border)); border-radius:50%; background:radial-gradient(circle,rgba(214,188,131,.16),rgba(214,188,131,.035) 65%,transparent); box-shadow:0 0 32px -20px rgba(214,188,131,.55); }
+.sf-exam-mission-guidance { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; padding:13px 14px; border:1px solid var(--border); border-radius:14px; background:color-mix(in srgb,var(--background) 68%,var(--card)); }
+.sf-exam-mission-guidance > span { color:#D6BC83; font-size:10px; font-weight:900; }
+.sf-exam-mission-guidance p { margin:0; color:var(--muted-foreground); font-size:11px; line-height:1.8; }
+.sf-exam-mission-action { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.sf-home-teacher-timeline { display:grid; gap:13px; min-width:0; padding:clamp(15px,2.2vw,22px); border:1px solid color-mix(in srgb,var(--border) 86%,transparent); border-radius:22px; background:color-mix(in srgb,var(--card) 96%,var(--background)); }
+.sf-home-teacher-timeline > header { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:10px; }
+.sf-home-teacher-timeline > ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr)); gap:10px; margin:0; padding:0; list-style:none; }
+.sf-home-teacher-timeline > ol > li { min-width:0; padding:12px; border:1px solid var(--border); border-radius:15px; background:color-mix(in srgb,var(--background) 60%,var(--card)); }
+.sf-onboarding-progress-rail > div { max-width:100%; }
+@media(max-width:620px) {
+ .sf-study-progress-ring { width:148px; }
+ .sf-exam-mission-overview { grid-template-columns:minmax(0,1fr) auto; gap:10px; }
+ .sf-exam-mission-guidance { grid-template-columns:minmax(0,1fr); }
+ .sf-exam-mission-action { justify-self:start; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .sf-study-progress-ring-value,.sf-sp-ring-value { animation:none !important; }
+}

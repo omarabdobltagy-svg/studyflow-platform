@@ -70,6 +70,7 @@ export type InvokeParams = {
   model?: string;
   thinking?: Record<string, unknown>;
   reasoning?: Record<string, unknown>;
+  chat_template_kwargs?: Record<string, unknown>;
 };
 
 export type ToolCall = {
@@ -401,7 +402,7 @@ async function invokeWithProvider(
   assertApiKey(provider.apiKey, provider.apiKeyVariable);
   const {
     messages, tools, toolChoice, tool_choice, outputSchema, output_schema,
-    responseFormat, response_format, model, thinking, reasoning, maxTokens, max_tokens,
+    responseFormat, response_format, model, thinking, reasoning, chat_template_kwargs, maxTokens, max_tokens,
   } = params;
 
   const payload: Record<string, unknown> = {
@@ -418,6 +419,7 @@ async function invokeWithProvider(
   if (typeof resolvedMaxTokens === "number") payload.max_tokens = resolvedMaxTokens;
   if (thinking) payload.thinking = thinking;
   if (reasoning) payload.reasoning = reasoning;
+  if (chat_template_kwargs) payload.chat_template_kwargs = chat_template_kwargs;
 
   // Nemotron supports JSON-object response mode. The planner additionally
   // validates the returned object against its Zod schema before saving.
@@ -605,8 +607,8 @@ const nvidiaProvider: ProviderRequestConfig = {
   errorPrefix: "NVIDIA Nemotron invoke failed",
   timeoutMs: 60_000,
   pollPending: true,
-  omitResponseFormat: true,
-  additionalBody: { reasoning_budget: 1_024, temperature: 0.2 },
+  omitResponseFormat: false,
+  additionalBody: { temperature: 0.2 },
 };
 function hasUsableAssistantOutput(result: InvokeResult): boolean {
   const choice = result.choices?.[0];
