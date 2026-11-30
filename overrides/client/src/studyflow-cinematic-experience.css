@@ -992,34 +992,6 @@ html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details { min-wi
 html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details>summary { min-width:0!important; }
 html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-body { min-width:0!important;overflow-wrap:anywhere; }
 
-/* Login: retain the graphite/warm-gold brand contract and real form states. */
-html.dark body .sf-login-screen.sf-shell-v3 .sf-login-form-card {
-  border:1px solid rgba(226,196,125,.22)!important;
-  background-color:rgba(12,15,18,.96)!important;
-  background-image:linear-gradient(145deg,rgba(226,196,125,.12),rgba(12,15,18,.96) 58%,rgba(8,9,11,.98))!important;
-}
-html.dark body .sf-login-screen.sf-shell-v3 .sf-login-brand-mark-v4 {
-  border-color:rgba(226,196,125,.48)!important;
-  color:rgb(23,19,10)!important;
-  background-color:#E2C47D!important;
-  background-image:linear-gradient(145deg,rgb(242,225,177) 0%,rgb(226,196,125) 62%,rgb(92,36,52) 130%)!important;
-}
-html.dark body .sf-login-screen.sf-shell-v3 .sf-auth-mode-tabs button[aria-selected="true"],
-html.dark body .sf-login-screen.sf-shell-v3 .sf-auth-mode-tabs button[aria-pressed="true"] {
-  border-color:rgba(226,196,125,.34)!important;
-  color:#F8F0DF!important;
-  background-color:rgba(92,36,52,.28)!important;
-  background-image:linear-gradient(135deg,rgba(226,196,125,.19),rgba(92,36,52,.30))!important;
-}
-html.dark body .sf-login-screen.sf-shell-v3 .sf-login-form-card .sf-auth-submit {
-  min-height:50px!important;
-  border:1px solid rgba(226,196,125,.42)!important;
-  border-radius:13px!important;
-  color:rgb(23,19,10)!important;
-  background-color:#E2C47D!important;
-  background-image:linear-gradient(135deg,rgb(242,225,177) 0%,rgb(226,196,125) 60%,rgb(168,132,69) 100%)!important;
-  box-shadow:0 13px 28px -19px rgba(92,36,52,.42),inset 0 1px rgba(255,255,255,.25)!important;
-}
 
 /* Login, account surfaces and system-wide interactive states. */
 html.dark body .sf-login-screen.sf-shell-v3 {
@@ -1102,4 +1074,33 @@ html.dark body .sf-shell-v3 .sf-main :is(h1,h2,h3,h4) { overflow-wrap:anywhere; 
 @media(prefers-reduced-motion:reduce) {
   html.dark body .sf-app-shell.sf-shell-v3::after { animation:none!important; }
   html body .sf-shell-v3 *,html body .sf-shell-v3 *::before,html body .sf-shell-v3 *::after { scroll-behavior:auto!important; }
+}
+
+/* Login: retain the graphite/warm-gold brand contract and real form states. */
+html.dark body .sf-login-screen.sf-shell-v3 .sf-login-form-card {
+  border:1px solid rgba(226,196,125,.22)!important;
+  background-color:rgba(12,15,18,.96)!important;
+  background-image:linear-gradient(145deg,rgba(226,196,125,.12),rgba(12,15,18,.96) 58%,rgba(8,9,11,.98))!important;
+}
+html.dark body .sf-login-screen.sf-shell-v3 .sf-login-brand-mark-v4 {
+  border-color:rgba(226,196,125,.48)!important;
+  color:rgb(23,19,10)!important;
+  background-color:#E2C47D!important;
+  background-image:linear-gradient(145deg,rgb(242,225,177) 0%,rgb(226,196,125) 62%,rgb(92,36,52) 130%)!important;
+}
+html.dark body .sf-login-screen.sf-shell-v3 .sf-auth-mode-tabs button[aria-selected="true"],
+html.dark body .sf-login-screen.sf-shell-v3 .sf-auth-mode-tabs button[aria-pressed="true"] {
+  border-color:rgba(226,196,125,.34)!important;
+  color:#F8F0DF!important;
+  background-color:rgba(92,36,52,.28)!important;
+  background-image:linear-gradient(135deg,rgba(226,196,125,.19),rgba(92,36,52,.30))!important;
+}
+html.dark body .sf-login-screen.sf-shell-v3 .sf-login-form-card .sf-auth-submit {
+  min-height:50px!important;
+  border:1px solid rgba(226,196,125,.42)!important;
+  border-radius:13px!important;
+  color:rgb(23,19,10)!important;
+  background-color:#E2C47D!important;
+  background-image:linear-gradient(135deg,rgb(242,225,177) 0%,rgb(226,196,125) 60%,rgb(168,132,69) 100%)!important;
+  box-shadow:0 13px 28px -19px rgba(92,36,52,.42),inset 0 1px rgba(255,255,255,.25)!important;
 }
