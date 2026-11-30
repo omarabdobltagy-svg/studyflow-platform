@@ -426,6 +426,8 @@ async function invokeWithProvider(
     : normalizeResponseFormat({ responseFormat, response_format, outputSchema, output_schema });
   if (normalizedResponseFormat) payload.response_format = normalizedResponseFormat;
   if (provider.additionalBody) Object.assign(payload, provider.additionalBody);
+  // Non-streaming requests use the JSON completion contract; streaming has a dedicated path.
+  payload.stream = false;
 
   const response = await fetchWithBackoff(
     resolveApiUrl(provider.apiBaseUrl, provider.fallbackBaseUrl),
