@@ -361,9 +361,6 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-execution-step-details {
 html body .sf-app-shell.sf-shell-v3 .sf-execution-step-details > summary {
   padding:15px !important;
 }
-html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-orbit {
-  display:none !important;
-}
 html body .sf-app-shell.sf-shell-v3 .sf-execution-focus-scene {
   grid-template-columns:minmax(0,1.4fr) minmax(190px,.6fr) !important;
   gap:16px !important;
