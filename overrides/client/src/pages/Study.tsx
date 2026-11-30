@@ -1,5 +1,4 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import StudyOrbScene from "@/components/StudyOrbScene";
 import { Button } from "@/components/ui/button";
 import { displayBranchTitle, displayCurriculumTitle } from "@/lib/curriculum-display";
 import { Input } from "@/components/ui/input";
@@ -548,12 +547,11 @@ export default function Study() {
             <p>{currentBranch?.branchTitle ? displayBranchTitle(currentBranch.branchTitle) : "خريطة المنهج والوحدات والدروس المسجلة في ملفك."}</p>
             <span className="sf-study-hero-note">بيانات التقدم مأخوذة من سجل مذاكرتك، وليست تقديرًا آليًا.</span>
           </div>
-          <div className="sf-study-hero-visual" aria-label="مؤشر بصري لتقدم المادة">
-            <StudyOrbScene className="sf-study-orb-canvas" />
+          <div className="sf-study-hero-visual" role="img" aria-label={"نسبة التقدم المسجل " + currentStudyPercent.toLocaleString("ar-EG") + " بالمئة"}>
             <div className="sf-study-hero-orbit" style={{ background: "conic-gradient(#D8B56D " + currentStudyPercent + "%, rgba(255,255,255,.09) 0)" }}>
-              <div className="sf-study-hero-orbit-core"><span>إتمام الفرع</span><strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong><small>تقدم مسجل</small></div>
+              <div className="sf-study-hero-orbit-core"><span>التقدم المسجل</span><strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong><small>من دروس الفرع</small></div>
             </div>
-            <span className="sf-study-hero-visual-caption">STUDY CORE · ACTIVE</span>
+            <span className="sf-study-hero-visual-caption">مؤشر إنجاز فعلي</span>
           </div>
           <div className="sf-study-hero-metrics">
             <div className="sf-study-hero-metric"><strong>{units.length.toLocaleString("ar-EG")}</strong><span>وحدات / مسارات</span></div>
