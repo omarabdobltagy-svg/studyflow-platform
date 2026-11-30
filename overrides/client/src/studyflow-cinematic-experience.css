@@ -4,7 +4,7 @@ html.dark body .sf-app-shell.sf-shell-v3{isolation:isolate;background:transparen
 html.dark body .sf-app-shell.sf-shell-v3::before{
  content:"";position:fixed;inset:-16vh -12vw;z-index:-1;pointer-events:none;
  background:radial-gradient(ellipse 34% 30% at 12% 12%,rgba(142,100,52,.18),transparent 72%),radial-gradient(ellipse 30% 26% at 84% 26%,rgba(195,151,82,.11),transparent 74%),radial-gradient(ellipse 42% 34% at 54% 92%,rgba(100,76,49,.16),transparent 75%);
- filter:blur(14px);animation:sf-cine-smoke 28s ease-in-out infinite alternate
+ filter:blur(18px);animation:sf-cine-smoke 42s ease-in-out infinite alternate
 }
 @keyframes sf-cine-smoke{0%{transform:translate3d(-1.4%,.5%,0) scale(1);opacity:.68}50%{transform:translate3d(1.1%,-1.2%,0) scale(1.035);opacity:.95}100%{transform:translate3d(.3%,1.3%,0) scale(1.015);opacity:.74}}
 html.dark body .sf-app-shell.sf-shell-v3 .sf-main :is(.sf-home-study-map,.sf-study-hero,.sf-study-subject-selector,.sf-study-curriculum-card,.sf-plan-loading,.sf-sp-hero,.sf-sp-plan-board,.sf-sp-panel,.sf-home-exam-calendar){
@@ -639,7 +639,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-routines-hero {
 .sf-routines-index-heading h3{color:#F1E6D4;font-size:16px;font-weight:850}
 .sf-routines-index-heading>strong{display:grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border:1px solid rgba(216,181,109,.2);border-radius:9px;color:#E4CA91;background:rgba(216,181,109,.06);font-size:11px}
 .sf-routines-search{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:1px solid rgba(216,181,109,.15);border-radius:11px;color:#B9AD9D;background:rgba(0,0,0,.18)}
-.sf-routines-search input{min-height:36px!important;padding-inline:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:10px!important}
+.sf-routines-search input{min-height:40px!important;padding-inline:0!important;border:0!important;background:transparent!important;box-shadow:none!important;font-size:13px!important}
 .sf-routines-search input:focus{outline:0!important;box-shadow:none!important}
 .sf-routines-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:rgba(255,255,255,.035)}
 .sf-routines-filters button{min-height:36px;border:1px solid transparent;border-radius:9px;color:#AFA494;font-size:11px;font-weight:750;transition:background .2s ease,color .2s ease,border-color .2s ease}
@@ -656,7 +656,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-routines-hero {
 .sf-routines-index-copy small{color:#A99F91;font-size:10px}
 .sf-routines-index-copy>i{display:block;height:3px;overflow:hidden;border-radius:99px;background:rgba(255,255,255,.08)}
 .sf-routines-index-copy>i b{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8F394C,#D8B56D)}
-.sf-routines-index-count{color:#C8B68E;font-size:9px;font-variant-numeric:tabular-nums}
+.sf-routines-index-count{color:#C8B68E;font-size:11px;font-variant-numeric:tabular-nums}
 .sf-routines-index-empty{display:grid;justify-items:center;gap:9px;padding:30px 14px;color:#A99E8F;text-align:center}
 .sf-routines-index-empty p{font-size:12px;line-height:1.8}
 .sf-routines-index-loading{display:grid;gap:8px}
@@ -687,7 +687,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-routines-hero {
 .sf-routine-steps-list li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:11px;min-width:0;padding:10px 11px;border:1px solid rgba(255,255,255,.06);border-radius:13px;background:rgba(255,255,255,.02);transition:background .18s ease,border-color .18s ease,transform .18s ease}
 .sf-routine-steps-list li:hover{border-color:rgba(216,181,109,.16);background:rgba(255,255,255,.035);transform:translateY(-1px)}
 .sf-routine-steps-list li.is-done{border-color:rgba(174,148,100,.14);background:rgba(216,181,109,.035)}
-.sf-routine-step-toggle{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(216,181,109,.2);border-radius:10px;color:#D8B56D;background:rgba(216,181,109,.045);font-size:9px;font-weight:850}
+.sf-routine-step-toggle{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(216,181,109,.2);border-radius:10px;color:#D8B56D;background:rgba(216,181,109,.045);font-size:10px;font-weight:850}
 .sf-routine-steps-list li.is-done .sf-routine-step-toggle{border-color:#9C7442;color:#15110A;background:linear-gradient(145deg,#EBD39A,#B88E4F)}
 .sf-routine-step-copy{display:grid;gap:3px;min-width:0}
 .sf-routine-step-copy strong{overflow-wrap:anywhere;color:#EDE4D5;font-size:13px;font-weight:750;line-height:1.7}
