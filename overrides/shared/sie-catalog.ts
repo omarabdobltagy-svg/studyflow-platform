@@ -1023,7 +1023,7 @@ function getSIECheckpointSequenceLabel(choice: SIECheckpointChoice): string {
   const sequence = choice.lessonNumber?.trim();
   if (!sequence) return "";
   if (choice.branchId === "ENG_VOCABULARY") return `Unit ${choice.unitNumber ?? sequence} · Vocabulary`;
-  if (choice.branchId === "ENG_GRAMMAR") return `Grammar · Lesson ${choice.courseSequenceNumber ?? sequence}`;
+  if (choice.branchId === "ENG_GRAMMAR") return `Grammar · Lesson ${sequence}`;
   if (choice.branchId === "ENG_GRE") return `GRE · Checkpoint ${sequence}`;
   if (choice.branchId === "ENG_STORY") return `Story · Chapter ${sequence}`;
   if (/^\d+(?:\.\d+)?$/.test(sequence)) {
@@ -1143,7 +1143,7 @@ export function getSIECheckpointBranches(subjectId: string): SIECheckpointBranch
           title,
           unitTitle: unit.unitTitle,
           unitNumber: unit.unitNumber,
-          lessonNumber: String(grammarSequence),
+          lessonNumber: unit.unitNumber === 1 && index === 1 ? "4 & 5" : String(grammarSequence),
           courseSequenceNumber: grammarSequence,
           lessonType: "grammar" as const,
           sourceLabel: unitSource(unit.unitNumber),
