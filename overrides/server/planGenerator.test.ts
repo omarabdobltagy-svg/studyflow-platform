@@ -190,9 +190,13 @@ describe("official English curriculum sequence", () => {
     expect(conditional?.lessonNumber).toBe("4 & 5");
   });
 
-  it("does not expose GRE as an English curriculum branch", () => {
+  it("keeps GRE as a separate supplementary branch outside the Ministry textbook", () => {
     const branches = getSIECheckpointBranches("ENG1_G2_BAC");
-    expect(branches.some(branch => branch.branchId === "ENG_GRE")).toBe(false);
+    const gre = branches.find(branch => branch.branchId === "ENG_GRE");
+
+    expect(gre).toBeDefined();
+    expect(gre?.choices).toHaveLength(4);
+    expect(gre?.choices.every(choice => choice.sourceLabel?.includes("لا يتبع كتاب الوزارة"))).toBe(true);
   });
 });
 
