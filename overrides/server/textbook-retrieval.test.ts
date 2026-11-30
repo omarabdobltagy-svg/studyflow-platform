@@ -46,7 +46,7 @@ describe("Part 1 textbook planning context", () => {
 
 
 describe("Part 1 curriculum mapping and ordering", () => {
-  it("keeps the official English branches in their order without non-curriculum enrichment tracks", () => {
+  it("keeps Ministry textbook and supplementary English branches distinct", () => {
     expect(getSIECheckpointBranches("ARB_G2_BAC").map(branch => branch.branchId)).toEqual([
       "ARB_NAHW",
       "ARB_BALAGHA",
@@ -59,10 +59,15 @@ describe("Part 1 curriculum mapping and ordering", () => {
     expect(getSIECheckpointBranches("ENG1_G2_BAC").map(branch => branch.branchId)).toEqual([
       "ENG_VOCABULARY",
       "ENG_GRAMMAR",
-      "ENG_TEXTBOOK",
+      "ENG_GRE",
       "ENG_STORY",
+      "ENG_TEXTBOOK",
     ]);
-    expect(getSIECheckpointBranches("ENG1_G2_BAC").some(branch => branch.branchId === "ENG_GRE")).toBe(false);
+    const englishBranches = getSIECheckpointBranches("ENG1_G2_BAC");
+    const gre = englishBranches.find(branch => branch.branchId === "ENG_GRE");
+    const textbook = englishBranches.find(branch => branch.branchId === "ENG_TEXTBOOK");
+    expect(gre?.choices.every(choice => choice.sourceLabel?.includes("لا يتبع كتاب الوزارة"))).toBe(true);
+    expect(textbook?.choices.some(choice => choice.nodeId.startsWith("ENG_GRE"))).toBe(false);
     expect(getSIECheckpointBranches("HIS_G2_BAC").map(branch => branch.branchId)).toEqual(["HIS_G2_BAC:FULL"]);
     expect(getSIECheckpointBranches("PROG_AI_G2_BAC").map(branch => branch.branchId)).toEqual(["PROG_AI_G2_BAC:FULL"]);
   });
