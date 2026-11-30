@@ -637,43 +637,33 @@ export function applyPlannerProgressGuard(
 
 function plannerProviderError(error: unknown): Error {
   const message = error instanceof Error ? error.message : String(error);
-  const isNvidia = /NVIDIA/i.test(message);
-  const isGemini = /Gemini/i.test(message);
-  const isOpenRouter = /OpenRouter/i.test(message);
-  const providerLabel = isNvidia ? "NVIDIA" : isGemini ? "Gemini" : isOpenRouter ? "OpenRouter" : "المزوّد الأساسي";
 
-  if (/NVIDIA_API_KEY is not configured/i.test(message)) {
-    return new Error("مفتاح NVIDIA_API_KEY غير مهيأ. NVIDIA هو المزوّد الأساسي، وGemini وOpenRouter مساران احتياطيان. راجع متغير NVIDIA_API_KEY في إعدادات خدمة Railway.");
-  }
-  if (/GEMINI_API_KEY is not configured/i.test(message)) {
-    return new Error("مفتاح Gemini الاحتياطي غير مهيأ. راجع GEMINI_API_KEY؛ سيظل NVIDIA هو المزوّد الأساسي.");
-  }
-  if (/OPENROUTER_API_KEY.*not configured|AI_API_KEY is not configured/i.test(message)) {
-    return new Error("مفتاح OpenRouter الاحتياطي غير مهيأ أو غير صالح. راجع OPENROUTER_API_KEY أو مفتاح AI_API_KEY الحالي في إعدادات الخدمة.");
+  // Provider names, model identifiers and secret variable names are operational
+  // diagnostics. Keep them in server logs, never in the student-facing message.
+  if (/NVIDIA_API_KEY is not configured|GEMINI_API_KEY is not configured|OPENROUTER_API_KEY.*not configured|AI_API_KEY is not configured/i.test(message)) {
+    return new Error("خدمة التخطيط غير متاحة حاليًا. لم يتم حفظ خطة ناقصة؛ حاول مرة أخرى لاحقًا.");
   }
 
-  const statusMatches = [...message.matchAll(/\b(Gemini|OpenRouter|NVIDIA(?:\s+LLM)?|LLM(?:\s+provider)?)\s+invoke failed:\s*(\d{3})\b/gi)];
-  const statusMatch = statusMatches[0];
-  const status = Number(statusMatch?.[2] ?? 0);
-  const statusProvider = statusMatch?.[1]?.toLowerCase().startsWith("nvidia") ? "NVIDIA" : statusMatch?.[1] ?? providerLabel;
-  const quotaProviders = [...new Set(statusMatches.filter(match => Number(match[2]) === 429).map(match => match[1]))];
+  const statusMatches = [...message.matchAll(/\b(?:Gemini|OpenRouter|NVIDIA(?:\s+LLM)?|LLM(?:\s+provider)?)\s+invoke failed:\s*(\d{3})\b/gi)];
+  const status = Number(statusMatches[0]?.[1] ?? 0);
+  const quotaExceeded = statusMatches.some(match => Number(match[1]) === 429);
+
   if (status === 401 || status === 403) {
-    return new Error("رفض " + providerLabel + " بيانات الاعتماد أو الصلاحيات. راجع المفتاح ونطاق صلاحياته.");
+    return new Error("تعذّر التحقق من الاتصال بخدمة التخطيط. لم يتم حفظ أي خطة غير مكتملة؛ حاول لاحقًا.");
   }
   if (status === 402) {
-    return new Error("رصيد أو إعداد الفوترة لدى " + providerLabel + " لا يسمح بتنفيذ الطلب. راجع حساب المزوّد.");
+    return new Error("خدمة التخطيط غير متاحة مؤقتًا. حاول مرة أخرى لاحقًا.");
   }
-  if (status === 429) {
-    const affectedProviders = quotaProviders.length > 1 ? quotaProviders.join(" و ") : statusProvider;
-    return new Error("تجاوز " + affectedProviders + " حد الطلبات أو حصة الاستخدام المتاحة حاليًا. لم يتم اعتماد خطة ناقصة؛ أعد المحاولة بعد استعادة الحصة.");
+  if (status === 429 || quotaExceeded) {
+    return new Error("وصلت خدمة التخطيط إلى حد الاستخدام المؤقت. لم يتم حفظ خطة ناقصة؛ أعد المحاولة لاحقًا.");
   }
   if (status >= 500) {
-    return new Error("خدمة " + providerLabel + " تواجه عطلًا مؤقتًا. حاول مرة أخرى بعد قليل.");
+    return new Error("تواجه خدمة التخطيط عطلًا مؤقتًا. حاول مرة أخرى بعد قليل.");
   }
   if (/timeout|timed out|network|fetch failed|ECONN/i.test(message)) {
-    return new Error("تعذر الاتصال بخدمة الذكاء الاصطناعي. تحقق من الاتصال وحاول مرة أخرى.");
+    return new Error("تأخر الاتصال بخدمة التخطيط. لم يتم حفظ خطة ناقصة؛ تحقق من الاتصال ثم أعد المحاولة.");
   }
-  return new Error("تعذر توليد الخطة الذكية. لم يتم حفظ خطة ناقصة؛ حاول مرة أخرى.");
+  return new Error("تعذّر إنشاء خطة دراسية صالحة. لم يتم حفظ خطة ناقصة؛ حاول مرة أخرى.");
 }
 
 function contentAsText(content: any): string {
