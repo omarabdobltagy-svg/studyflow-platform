@@ -413,6 +413,12 @@ describe("subject curriculum layouts", () => {
       nodeId: "ENG_GRAMMAR_U1", title: "Participial Phrases and Relative Clauses",
       lessonNumber: "1", courseSequenceNumber: 1, unitNumber: 1, branchTitle: "Grammar",
     });
+    expect(grammar.choices[1]).toMatchObject({
+      nodeId: "ENG_GRAMMAR_U1_2",
+      title: "Conditional Structures",
+      lessonNumber: "4 & 5",
+      courseSequenceNumber: 2,
+    });
     expect(grammar.choices.at(-1)).toMatchObject({
       nodeId: "ENG_GRAMMAR_U10_2", title: "Quantifiers", lessonNumber: "21", courseSequenceNumber: 21,
     });
