@@ -1272,8 +1272,8 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
         {updatedLabel && <span>آخر تحديث {updatedLabel}</span>}
       </div>
       <div className="sf-plan-loading-progress" role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}
-        aria-valuenow={Math.round(((completedCount + (currentIndex >= 0 ? 0.45 : 0)) / stages.length) * 100)}>
-        <span style={{ width: Math.round(((completedCount + (currentIndex >= 0 ? 0.45 : 0)) / stages.length) * 100) + "%" }} />
+        aria-valuenow={completedPercent}>
+        <span style={{ width: completedPercent + "%" }} />
       </div>
       <ol className="sf-plan-loading-stages">
         {stages.map((stage, index) => {
