@@ -38,7 +38,7 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
     if(positions.length>1){const geo=new T.BufferGeometry().setFromPoints(positions),line=new T.Line(geo,new T.LineDashedMaterial({color:0xe3c77f,dashSize:.17,gapSize:.1,transparent:true,opacity:.56}));line.computeLineDistances();group.add(line);disposables.push(line);}
     if(!reduce){gsap.fromTo(group.scale,{x:.82,y:.82,z:.82},{x:1,y:1,z:1,duration:1.18,ease:"expo.out"});gsap.to(core.rotation,{y:Math.PI*2,x:Math.PI*.22,duration:72,repeat:-1,ease:"none"});gsap.to(animated[0].rotation,{z:Math.PI*2,duration:54,repeat:-1,ease:"none"});gsap.to(animated[1].rotation,{z:-Math.PI*2,duration:88,repeat:-1,ease:"none"});}
     const resize=()=>{if(!renderer||!camera||!host.isConnected)return;const nw=Math.max(1,host.clientWidth),nh=Math.max(1,host.clientHeight);renderer.setSize(nw,nh,false);camera.aspect=nw/nh;camera.updateProjectionMatrix();if(reduce)renderer.render(scene,camera);};
-    if("ResizeObserver"in window){observer=new ResizeObserver(resize);observer.observe(host);}else{resizeHandler=resize;window.addEventListener("resize",resizeHandler,{passive:true});}
+    if(typeof ResizeObserver!=="undefined"){observer=new ResizeObserver(resize);observer.observe(host);}else{resizeHandler=resize;window.addEventListener("resize",resizeHandler,{passive:true});}
     window.addEventListener("scroll",scroll,{passive:true});setWebglReady(true);
     const draw=()=>{if(disposed||!renderer)return;renderer.render(scene,camera);if(!reduce)raf=requestAnimationFrame(draw);};draw();
    }catch{if(!disposed)setWebglReady(false);clean();}
