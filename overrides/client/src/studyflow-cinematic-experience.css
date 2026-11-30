@@ -1104,3 +1104,23 @@ html.dark body .sf-login-screen.sf-shell-v3 .sf-login-form-card .sf-auth-submit 
   background-image:linear-gradient(135deg,rgb(242,225,177) 0%,rgb(226,196,125) 60%,rgb(168,132,69) 100%)!important;
   box-shadow:0 13px 28px -19px rgba(92,36,52,.42),inset 0 1px rgba(255,255,255,.25)!important;
 }
+
+/* Light mode remains a first-class theme: clear warm-paper text and glass surfaces. */
+html:not(.dark) body .sf-shell-v3 .sf-main {
+  color:rgb(41,37,31)!important;
+}
+html:not(.dark) body .sf-shell-v3 .sf-main :is(h1,h2,h3,h4,strong) {
+  color:rgb(41,37,31)!important;
+}
+html:not(.dark) body .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground) {
+  color:#756B61!important;
+}
+html:not(.dark) body .sf-shell-v3 .sf-main-home .sf-home-study-map {
+  color:rgb(41,37,31)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+  backdrop-filter:blur(22px) saturate(145%)!important;
+}
+html:not(.dark) body .sf-shell-v3 .sf-main-home .sf-home-study-map-title h3,
+html:not(.dark) body .sf-shell-v3 .sf-main .sf-home-guide-footer strong {
+  color:rgb(41,37,31)!important;
+}
