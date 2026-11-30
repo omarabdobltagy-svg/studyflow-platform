@@ -309,7 +309,7 @@ body { background:var(--background)!important; color:var(--foreground)!important
 .sf-shell-v3 .sf-main :is([class*="bg-violet-"],[class*="bg-purple-"],[class*="bg-indigo-"],[class*="bg-blue-"],[class*="bg-cyan-"],[class*="bg-teal-"],[class*="bg-lime-"],[class*="bg-fuchsia-"]) { background-color:var(--secondary)!important;color:var(--secondary-foreground)!important; }
 .sf-shell-v3 .sf-main :is([class*="border-violet-"],[class*="border-purple-"],[class*="border-indigo-"],[class*="border-blue-"],[class*="border-cyan-"],[class*="border-teal-"],[class*="border-lime-"],[class*="border-fuchsia-"]) { border-color:var(--border)!important; }
 .sf-shell-v3 .sf-main :is([class*="text-emerald-"],[class*="text-green-"]) { color:#B99A64!important; }
-.sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:#F2E9D6!important;color:#4C3A4F!important; }
+.sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:#F2E9D6!important;color:#302521!important; }
 .sf-shell-v3 .sf-main :is([class*="border-emerald-"],[class*="border-green-"]) { border-color:#B99A64!important; }
 .dark .sf-shell-v3 .sf-main :is([class*="text-emerald-"],[class*="text-green-"]) { color:#B99A64!important; }
 .dark .sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:#B99A64!important;color:#F2E9D6!important; }
