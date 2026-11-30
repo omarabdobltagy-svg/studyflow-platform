@@ -1,5 +1,5 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import SISPlanScene from "@/components/SISPlanScene";
+import SIEPlanScene from "@/components/SIEPlanScene";
 import PlanExportActions from "@/components/PlanExportActions";
 import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
 import { toUserErrorMessage } from "@shared/safe-display";
@@ -1437,7 +1437,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
         <PlanExportActions plan={plan} studentName={studentName} />
       </header>
 
-      <SISPlanScene
+      <SIEPlanScene
         steps={plan.steps}
         progress={completionPercent}
         completedCount={completedCount}

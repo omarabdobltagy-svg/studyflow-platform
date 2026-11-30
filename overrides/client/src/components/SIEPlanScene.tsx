@@ -4,7 +4,7 @@ type Step={title?:string;category?:string;day?:string;priority?:string;plannerTa
 type Props={steps:Step[];progress:number;completedCount:number;selectedStepIndex?:number;onSelectStep?:(index:number)=>void;onOpenPlan?:()=>void;compact?:boolean};
 const tone=(s:Step,i:number)=>s.plannerTaskStatus==="done"||s.existingTask?.status==="done"?"mint":s.priority==="critical"||s.priority==="high"?"coral":["gold","violet","aqua","rose"][i%4];
 
-export default function SISPlanScene({steps,progress,completedCount,selectedStepIndex,onSelectStep,onOpenPlan,compact=false}:Props){
+export default function SIEPlanScene({steps,progress,completedCount,selectedStepIndex,onSelectStep,onOpenPlan,compact=false}:Props){
  const stageRef=useRef<HTMLDivElement|null>(null),hostRef=useRef<HTMLDivElement|null>(null),groupRef=useRef<any>(null),nodesRef=useRef<any[]>([]);
  const [webglReady,setWebglReady]=useState(false),[localSelected,setLocalSelected]=useState(0);
  const visible=useMemo(()=>steps.slice(0,6),[steps]),firstOpen=Math.max(0,steps.findIndex(s=>s.plannerTaskStatus!=="done"&&s.existingTask?.status!=="done"));
@@ -48,15 +48,15 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
 
  useEffect(()=>{nodesRef.current.forEach((n,i)=>{if(!n)return;const on=i===selected;gsap.to(n.scale,{x:on?1.42:1,y:on?1.42:1,z:on?1.42:1,duration:.36,ease:"back.out(2)",overwrite:"auto"});if(n.material)n.material.emissiveIntensity=on?1.25:.48;});},[selected]);
  const choose=(i:number)=>{setLocalSelected(i);onSelectStep?.(i);};
- return <section className={"sis-plan-scene"+(compact?" is-compact":"")} aria-label="الخريطة التفاعلية للخطة">
-  <div className="sis-plan-scene-stage" ref={stageRef} data-testid="sis-plan-scene"
+ return <section className={"sie-plan-scene"+(compact?" is-compact":"")} aria-label="الخريطة التفاعلية للخطة">
+  <div className="sie-plan-scene-stage" ref={stageRef} data-testid="sie-plan-scene"
    onPointerMove={event=>{const activeGroup=groupRef.current;if(!activeGroup||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=event.currentTarget.getBoundingClientRect();gsap.to(activeGroup.rotation,{x:((event.clientY-r.top)/r.height-.5)*.18,y:((event.clientX-r.left)/r.width-.5)*.28,duration:.6,ease:"power3.out",overwrite:"auto"});}}
    onPointerLeave={()=>{const activeGroup=groupRef.current;if(activeGroup&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)gsap.to(activeGroup.rotation,{x:0,y:0,duration:.7,ease:"power3.out"});}}>
-   <div className="sis-plan-scene-canvas" ref={hostRef} aria-hidden="true"/><div className="sis-plan-scene-vignette" aria-hidden="true"/>
-   <div className="sis-plan-scene-header"><div><span className="sis-plan-scene-kicker">SIE / LIVE EXECUTION MAP</span><h3>مسار تنفيذ خطتك</h3><p>خريطة حية مبنية على مهامك الفعلية، وليست نموذجًا ثابتًا.</p></div><div className="sis-plan-scene-progress"><strong>{percent.toLocaleString("ar-EG")}<small>%</small></strong><span>إنجاز مسجل</span></div></div>
-   <div className="sis-plan-scene-bottom"><div className="sis-plan-scene-status"><span><i className="is-live"/>{steps.length.toLocaleString("ar-EG")} خطوة</span><span><i className="is-done"/>{completedCount.toLocaleString("ar-EG")} مكتملة</span><span><i className="is-open"/>{remaining.toLocaleString("ar-EG")} متبقية</span></div>{onOpenPlan&&<button type="button" className="sis-plan-scene-open" onClick={onOpenPlan}>افتح غرفة التخطيط <span aria-hidden="true">↗</span></button>}</div>
-   <span className={"sis-plan-scene-engine"+(webglReady?" is-ready":"")}>{webglReady?"THREE.JS · GSAP":"INTERACTIVE MAP"}</span>
+   <div className="sie-plan-scene-canvas" ref={hostRef} aria-hidden="true"/><div className="sie-plan-scene-vignette" aria-hidden="true"/>
+   <div className="sie-plan-scene-header"><div><span className="sie-plan-scene-kicker">SIE / LIVE EXECUTION MAP</span><h3>مسار تنفيذ خطتك</h3><p>خريطة حية مبنية على مهامك الفعلية، وليست نموذجًا ثابتًا.</p></div><div className="sie-plan-scene-progress"><strong>{percent.toLocaleString("ar-EG")}<small>%</small></strong><span>إنجاز مسجل</span></div></div>
+   <div className="sie-plan-scene-bottom"><div className="sie-plan-scene-status"><span><i className="is-live"/>{steps.length.toLocaleString("ar-EG")} خطوة</span><span><i className="is-done"/>{completedCount.toLocaleString("ar-EG")} مكتملة</span><span><i className="is-open"/>{remaining.toLocaleString("ar-EG")} متبقية</span></div>{onOpenPlan&&<button type="button" className="sie-plan-scene-open" onClick={onOpenPlan}>افتح غرفة التخطيط <span aria-hidden="true">↗</span></button>}</div>
+   <span className={"sie-plan-scene-engine"+(webglReady?" is-ready":"")}>{webglReady?"THREE.JS · GSAP":"INTERACTIVE MAP"}</span>
   </div>
-  {visible.length>0?<div className="sis-plan-scene-step-strip" role="group" aria-label="اختيار خطوة من الخطة">{visible.map((s,i)=>{const done=s.plannerTaskStatus==="done"||s.existingTask?.status==="done",on=i===selected;return <button key={(s as any).plannerTaskId??s.title??i} type="button" className={"sis-plan-scene-step sis-tone-"+tone(s,i)+(on?" is-selected":"")+(done?" is-done":"")} onClick={()=>choose(i)} aria-pressed={on}><span className="sis-plan-scene-step-index">{String(i+1).padStart(2,"0")}</span><span className="sis-plan-scene-step-copy"><strong>{s.title||"مهمة بدون عنوان"}</strong><small>{done?"تم الإنجاز":s.day||s.category||"خطوة في الخطة"}</small></span><i aria-hidden="true"/></button>;})}</div>:<div className="sis-plan-scene-empty">ستظهر الخريطة هنا بعد حفظ أول خطة معتمدة.</div>}
+  {visible.length>0?<div className="sie-plan-scene-step-strip" role="group" aria-label="اختيار خطوة من الخطة">{visible.map((s,i)=>{const done=s.plannerTaskStatus==="done"||s.existingTask?.status==="done",on=i===selected;return <button key={(s as any).plannerTaskId??s.title??i} type="button" className={"sie-plan-scene-step sie-tone-"+tone(s,i)+(on?" is-selected":"")+(done?" is-done":"")} onClick={()=>choose(i)} aria-pressed={on}><span className="sie-plan-scene-step-index">{String(i+1).padStart(2,"0")}</span><span className="sie-plan-scene-step-copy"><strong>{s.title||"مهمة بدون عنوان"}</strong><small>{done?"تم الإنجاز":s.day||s.category||"خطوة في الخطة"}</small></span><i aria-hidden="true"/></button>;})}</div>:<div className="sie-plan-scene-empty">ستظهر الخريطة هنا بعد حفظ أول خطة معتمدة.</div>}
  </section>;
 }
