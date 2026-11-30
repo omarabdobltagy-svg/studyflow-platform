@@ -23,6 +23,7 @@ const YouTubeReviews = lazy(() => import("@/pages/YouTubeReviews"));
 const TeacherUpdates = lazy(() => import("@/pages/TeacherUpdates"));
 const SQ3R = lazy(() => import("@/pages/SQ3R"));
 const Tasks = lazy(() => import("@/pages/Tasks"));
+const TemplateLibrary = lazy(() => import("@/pages/TemplateLibrary"));
 const Home = lazy(() => import("./pages/Home"));
 const Assistant = lazy(() => import("./pages/Assistant"));
 const Analytics = lazy(() => import("./pages/Analytics"));
@@ -82,6 +83,7 @@ function Router() {
         <Route path={"/goals"} component={Goals} />
         <Route path={"/books/:id"} component={Books} />
         <Route path={"/books"} component={Books} />
+        <Route path={"/templates"} component={TemplateLibrary} />
         <Route path={"/study"} component={Study} />
         <Route path={"/reviews"} component={YouTubeReviews} />
         <Route path={"/teacher-updates"} component={TeacherUpdates} />
