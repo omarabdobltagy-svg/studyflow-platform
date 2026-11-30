@@ -7,8 +7,8 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
-  // NVIDIA Nemotron is the primary text model. Gemini and OpenRouter are secondary routes;
-  // keep their dedicated keys for compatibility and automatic failover.
+  // NVIDIA Nemotron is the only text/chat/planning provider. Gemini video analysis
+  // is configured separately by the teacher-video pipeline.
   geminiApiBaseUrl: process.env.GEMINI_API_BASE_URL ?? "https://generativelanguage.googleapis.com/v1beta/openai",
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
   geminiModel: process.env.GEMINI_MODEL ?? "gemini-3.8-flash",
@@ -21,5 +21,5 @@ export const ENV = {
   aiModel: process.env.OPENROUTER_MODEL ?? "openrouter/free",
   nvidiaApiBaseUrl: process.env.NVIDIA_API_BASE_URL ?? "https://integrate.api.nvidia.com/v1",
   nvidiaApiKey: process.env.NVIDIA_API_KEY ?? "",
-  nvidiaModel: process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3-ultra-550b-a55b",
+  nvidiaModel: process.env.NVIDIA_MODEL ?? "nvidia/nemotron-3.5-lightning-30b-a3b",
 };
