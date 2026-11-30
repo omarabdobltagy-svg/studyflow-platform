@@ -3,6 +3,16 @@ import gsap from "gsap";
 type Step={title?:string;category?:string;day?:string;priority?:string;plannerTaskStatus?:string;existingTask?:{status?:string}|null};
 type Props={steps:Step[];progress:number;completedCount:number;selectedStepIndex?:number;onSelectStep?:(index:number)=>void;onOpenPlan?:()=>void;compact?:boolean};
 const tone=(s:Step,i:number)=>s.plannerTaskStatus==="done"||s.existingTask?.status==="done"?"mint":s.priority==="critical"||s.priority==="high"?"coral":["gold","violet","aqua","rose"][i%4];
+const addStagePointerListeners=(element:HTMLDivElement|null,pointer:(event:PointerEvent)=>void,leave:()=>void)=>{
+ if(!element)return;
+ element.addEventListener("pointermove",pointer,{passive:true});
+ element.addEventListener("pointerleave",leave);
+};
+const removeStagePointerListeners=(element:HTMLDivElement|null,pointer:(event:PointerEvent)=>void,leave:()=>void)=>{
+ if(!element)return;
+ element.removeEventListener("pointermove",pointer);
+ element.removeEventListener("pointerleave",leave);
+};
 
 export default function SISPlanScene({steps,progress,completedCount,selectedStepIndex,onSelectStep,onOpenPlan,compact=false}:Props){
  const stageRef=useRef<HTMLDivElement|null>(null),hostRef=useRef<HTMLDivElement|null>(null),nodesRef=useRef<any[]>([]);
@@ -12,18 +22,17 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
  const percent=Math.max(0,Math.min(100,Number.isFinite(progress)?progress:0)),remaining=Math.max(0,steps.length-completedCount);
 
  useEffect(()=>{
-  let disposed=false,renderer:any=null,scene:any=null,camera:any=null,group:any=null,raf=0,observer:ResizeObserver|null=null,resizeHandler:(()=>void)|null=null,stageElement:HTMLDivElement|null=null;
+  let disposed=false,renderer:any=null,scene:any=null,camera:any=null,group:any=null,raf=0,observer:ResizeObserver|null=null,resizeHandler:(()=>void)|null=null;
   const animated:any[]=[],disposables:any[]=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pointer=(e:PointerEvent)=>{if(!group||reduce||!stageRef.current)return;const r=stageRef.current.getBoundingClientRect();gsap.to(group.rotation,{x:((e.clientY-r.top)/r.height-.5)*.18,y:((e.clientX-r.left)/r.width-.5)*.28,duration:.6,ease:"power3.out",overwrite:"auto"});};
   const leave=()=>{if(group&&!reduce)gsap.to(group.rotation,{x:0,y:0,duration:.7,ease:"power3.out"});};
   const scroll=()=>{if(!group||reduce||!stageRef.current)return;const r=stageRef.current.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));gsap.to(group.rotation,{z:(p-.5)*.1,duration:.4,ease:"power2.out",overwrite:"auto"});};
-  const clean=()=>{if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(resizeHandler)window.removeEventListener("resize",resizeHandler);if(stageElement){stageElement.removeEventListener("pointermove",pointer);stageElement.removeEventListener("pointerleave",leave);}window.removeEventListener("scroll",scroll);animated.forEach(o=>o.rotation&&gsap.killTweensOf(o.rotation));if(group)gsap.killTweensOf(group);disposables.forEach(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.filter(Boolean).forEach((m:any)=>m.dispose?.());});renderer?.dispose?.();renderer?.forceContextLoss?.();const canvas=renderer?.domElement as HTMLCanvasElement|undefined;if(canvas?.parentNode)canvas.parentNode.removeChild(canvas);nodesRef.current=[];};
+  const clean=()=>{if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(resizeHandler)window.removeEventListener("resize",resizeHandler);removeStagePointerListeners(stageRef.current as HTMLDivElement|null,pointer,leave);window.removeEventListener("scroll",scroll);animated.forEach(o=>o.rotation&&gsap.killTweensOf(o.rotation));if(group)gsap.killTweensOf(group);disposables.forEach(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.filter(Boolean).forEach((m:any)=>m.dispose?.());});renderer?.dispose?.();renderer?.forceContextLoss?.();const canvas=renderer?.domElement as HTMLCanvasElement|undefined;if(canvas?.parentNode)canvas.parentNode.removeChild(canvas);nodesRef.current=[];};
   const build=async()=>{
    try{
     // @ts-ignore Three.js is loaded on demand to keep the first screen lightweight.
     const T:any=await import("three");if(disposed||!hostRef.current)return;
     const host=hostRef.current,w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
-    stageElement=stageRef.current;
     renderer=new T.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.15:1.55));renderer.setSize(w,h,false);renderer.setClearColor(0x080b12,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
     scene=new T.Scene();scene.fog=new T.FogExp2(0x10111b,.035);camera=new T.PerspectiveCamera(38,w/h,.1,100);camera.position.set(0,0,10.8);group=new T.Group();scene.add(group);
     scene.add(new T.AmbientLight(0xcac7e8,.76));
@@ -42,7 +51,7 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
     if(!reduce){gsap.fromTo(group.scale,{x:.82,y:.82,z:.82},{x:1,y:1,z:1,duration:1.18,ease:"expo.out"});gsap.to(core.rotation,{y:Math.PI*2,x:Math.PI*.22,duration:72,repeat:-1,ease:"none"});gsap.to(animated[0].rotation,{z:Math.PI*2,duration:54,repeat:-1,ease:"none"});gsap.to(animated[1].rotation,{z:-Math.PI*2,duration:88,repeat:-1,ease:"none"});}
     const resize=()=>{if(!renderer||!camera||!host.isConnected)return;const nw=Math.max(1,host.clientWidth),nh=Math.max(1,host.clientHeight);renderer.setSize(nw,nh,false);camera.aspect=nw/nh;camera.updateProjectionMatrix();if(reduce)renderer.render(scene,camera);};
     if("ResizeObserver"in window){observer=new ResizeObserver(resize);observer.observe(host);}else{resizeHandler=resize;window.addEventListener("resize",resizeHandler,{passive:true});}
-    if(stageElement){stageElement.addEventListener("pointermove",pointer,{passive:true});stageElement.addEventListener("pointerleave",leave);}window.addEventListener("scroll",scroll,{passive:true});setWebglReady(true);
+    addStagePointerListeners(stageRef.current as HTMLDivElement|null,pointer,leave);window.addEventListener("scroll",scroll,{passive:true});setWebglReady(true);
     const draw=()=>{if(disposed||!renderer)return;renderer.render(scene,camera);if(!reduce)raf=requestAnimationFrame(draw);};draw();
    }catch{if(!disposed)setWebglReady(false);clean();}
   };
