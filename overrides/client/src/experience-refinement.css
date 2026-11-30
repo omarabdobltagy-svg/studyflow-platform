@@ -2339,7 +2339,7 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 }
 .sf-ai-inbox-status.is-answered {
   border-color: color-mix(in srgb, #B99A64 24%, var(--border));
-  color: #4C3A4F;
+  color: #302521;
   background: color-mix(in srgb, #B99A64 8%, var(--card));
 }
 .sf-ai-inbox-message-top time {
@@ -3449,7 +3449,7 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 .sf-sp-flow-map .sf-sp-flow-node.is-next .sf-sp-flow-node-index {
   border-color: var(--sf-map-accent) !important;
   background: var(--sf-map-accent-soft) !important;
-  color: #4C3A4F !important;
+  color: #302521 !important;
 }
 .sf-sp-flow-map .sf-sp-flow-node.is-next .sf-sp-flow-node-card {
   border-color: rgba(168, 137, 84,.54) !important;
@@ -4079,8 +4079,8 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 .sf-sp-flow-finish>small{color:var(--muted-foreground);font-size:9px;line-height:1.7}
 
 /* Additional polish for the standalone syllabus navigator. */
-.sf-shell-v3 .sf-main .sf-map-hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:25px;background:radial-gradient(ellipse at 15% 5%,rgba(201,237,98,.18),transparent 44%),linear-gradient(120deg,#101114,#101114 68%,#4C3A4F);box-shadow:0 24px 52px -40px rgba(0,0,0,.7)}
-.sf-shell-v3 .sf-main .sf-map-hero:after{position:absolute;inset:auto -4% -45% 40%;height:180px;border:1px solid rgba(201,237,98,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(201,237,98,.035),0 0 0 48px rgba(201,237,98,.025);content:"";pointer-events:none}
+.sf-shell-v3 .sf-main .sf-map-hero{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-radius:25px;background:radial-gradient(ellipse at 15% 5%,rgba(216,181,109,.14),transparent 44%),linear-gradient(120deg,#101114,#101114 68%,#5C2434);box-shadow:0 24px 52px -40px rgba(0,0,0,.7)}
+.sf-shell-v3 .sf-main .sf-map-hero:after{position:absolute;inset:auto -4% -45% 40%;height:180px;border:1px solid rgba(216,181,109,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(216,181,109,.035),0 0 0 48px rgba(216,181,109,.025);content:"";pointer-events:none}
 .sf-shell-v3 .sf-main .sf-map-scene-card{border-radius:21px;box-shadow:0 20px 48px -42px rgba(0,0,0,.6)}
 .sf-shell-v3 .sf-main .sf-map-filter-bar{border-radius:18px;box-shadow:0 12px 28px -28px rgba(0,0,0,.55)}
 .sf-shell-v3 .sf-main .sf-map-metric{min-height:110px;border-radius:17px;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
