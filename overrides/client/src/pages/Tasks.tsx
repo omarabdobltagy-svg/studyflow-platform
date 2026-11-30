@@ -17,7 +17,7 @@ import { toast } from "sonner";
 const priorityMeta = {
   high: { label: "عالية", dot: "bg-rose-500", pill: "bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-200" },
   medium: { label: "متوسطة", dot: "bg-amber-500", pill: "bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200" },
-  low: { label: "مرنة", dot: "bg-sky-500", pill: "bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-200" },
+  low: { label: "مرنة", dot: "bg-stone-400", pill: "bg-stone-100 text-stone-700 dark:bg-stone-800 dark:text-stone-200" },
 };
 
 function displayDate(date: Date | null) {
