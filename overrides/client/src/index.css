@@ -880,8 +880,8 @@ html body .sf-login-screen.sf-shell-v3 .sf-login-form-card {
   color:#F1EEE7 !important;
   background:linear-gradient(145deg,rgba(27,35,23,.84),rgba(10,15,9,.87)) !important;
   box-shadow:0 50px 130px -60px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.09) !important;
-  backdrop-filter:blur(30px) saturate(145%) !important;
-  -webkit-backdrop-filter:blur(30px) saturate(145%) !important;
+  backdrop-filter:blur(14px) saturate(145%) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(145%) !important;
 }
 html body .sf-login-screen.sf-shell-v3 .sf-login-form-card::before {
   content:"";
