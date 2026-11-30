@@ -30,14 +30,14 @@
   --sidebar-accent-foreground: #F3EFE6;
   --sidebar-border: rgba(216,181,109,.14);
   --sidebar-ring: #D8B56D;
-  --chart-1: #8B394C;
+  --chart-1: #D8B56D;
   --chart-2: #C4A36A;
   --chart-3: #743747;
   --chart-4: #A17C67;
   --chart-5: #B7A58A;
   --sf-ember: #5C2434;
   --sf-ember-deep: #24171B;
-  --sf-brass: #8B394C;
+  --sf-brass: #B99A64;
   --sf-brass-bright: #D8B56D;
   --sf-brass-soft: #EBD8A7;
   --sf-wine: var(--sf-ember);
@@ -91,15 +91,15 @@ html.dark {
   --sidebar-border: rgba(216,181,109,.14);
   --sidebar-ring: #D8B56D;
   --chart-1: #D8B56D;
-  --chart-2: #8B394C;
+  --chart-2: #B99A64;
   --chart-3: #86758B;
   --chart-4: #9C8B9E;
   --chart-5: #C0B7A9;
   --sf-ember: #5C2434;
   --sf-ember-deep: #24171B;
-  --sf-brass: #8B394C;
+  --sf-brass: #B99A64;
   --sf-brass-bright: #D8B56D;
-  --sf-brass-soft: #2D2025;
+  --sf-brass-soft: #463A29;
   --sf-wine: var(--sf-ember);
   --sf-wine-deep: var(--sf-ember-deep);
   --sf-gold: var(--sf-brass);
@@ -254,8 +254,8 @@ html body .sf-login-screen.sf-shell-v3 .sf-login-form-card :is(button.sf-auth-su
   border: 1px solid rgba(216,181,109,.38) !important;
   border-radius: 13px !important;
   color: #19140E !important;
-  background: linear-gradient(135deg, #D5C6E8 0%, #D8B56D 58%, #8B394C 100%) !important;
-  background-image: linear-gradient(135deg, #D5C6E8 0%, #D8B56D 58%, #8B394C 100%) !important;
+  background: linear-gradient(135deg, #F1D9A1 0%, #D8B56D 58%, #8B394C 100%) !important;
+  background-image: linear-gradient(135deg, #F1D9A1 0%, #D8B56D 58%, #8B394C 100%) !important;
   box-shadow: 0 13px 28px -19px rgba(92,36,52,.55), inset 0 1px rgba(255,255,255,.10) !important;
 }
 html body .sf-login-screen.sf-shell-v3 .sf-login-form-card :is(button.sf-auth-submit, button.bg-primary):hover {
