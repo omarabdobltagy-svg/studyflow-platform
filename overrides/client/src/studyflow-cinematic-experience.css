@@ -44,78 +44,136 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer{disp
 html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer strong{color:#EDE1C9!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer span{color:#B8B0A1!important}
 
-/* Study page: genuine Three.js orb with a live progress readout. */
-html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(180px,.72fr) minmax(0,1.05fr)!important;align-items:center!important;gap:clamp(14px,2vw,25px)!important;min-height:285px!important;padding:clamp(19px,2.7vw,31px)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy,html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual,html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics{position:relative!important;z-index:2!important;min-width:0!important;width:100%!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy h2{color:#F6E9CF!important;font-size:clamp(30px,3vw,44px)!important;line-height:1.2!important;font-weight:900!important;letter-spacing:-.035em!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy>p{max-width:32ch!important;margin-top:12px!important;color:#C8BEAB!important;font-size:13px!important;line-height:1.9!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-note{color:#AFA698!important;font-size:10px!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual{display:grid!important;place-items:center!important;min-height:212px!important;overflow:visible!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-orb-canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:212px!important;z-index:0!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit{position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;width:132px!important;height:132px!important;padding:6px!important;border:1px solid rgba(241,217,161,.48)!important;border-radius:50%!important;box-shadow:0 0 28px rgba(216,181,109,.20),0 0 70px rgba(216,181,109,.10),inset 0 0 19px rgba(255,255,255,.15)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core{display:grid!important;place-content:center!important;width:100%!important;height:100%!important;border:1px solid rgba(255,255,255,.13)!important;border-radius:50%!important;background:radial-gradient(circle at 36% 22%,rgba(82,67,44,.98),rgba(12,13,15,.97) 70%)!important;text-align:center!important;backdrop-filter:blur(15px)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core span,html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core small{color:#C8BDA9!important;font-size:9px!important}
+/* Study: compact progress-first hierarchy. The ring is data, not a decorative scene. */
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 152px!important;
+ grid-template-rows:auto auto!important;
+ align-items:center!important;
+ gap:18px 22px!important;
+ min-height:0!important;
+ padding:clamp(19px,2.2vw,27px)!important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy,
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual,
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics{
+ position:relative!important;z-index:2!important;min-width:0!important;width:100%!important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy{grid-column:1!important;grid-row:1!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy h2{
+ color:#F6E9CF!important;font-size:clamp(28px,3vw,39px)!important;line-height:1.2!important;font-weight:900!important;letter-spacing:-.035em!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy>p{
+ max-width:40ch!important;margin-top:10px!important;color:#C8BEAB!important;font-size:13px!important;line-height:1.9!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-note{display:block!important;max-width:48ch!important;margin-top:11px!important;color:#B9AF9E!important;font-size:11px!important;line-height:1.75!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual{
+ grid-column:2!important;grid-row:1!important;display:grid!important;align-content:center!important;justify-items:center!important;gap:9px!important;min-height:150px!important;overflow:visible!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit{
+ position:relative!important;z-index:1!important;display:grid!important;place-items:center!important;
+ width:124px!important;height:124px!important;padding:5px!important;border:1px solid rgba(241,217,161,.48)!important;border-radius:50%!important;
+ box-shadow:0 0 25px rgba(216,181,109,.13),inset 0 0 14px rgba(255,255,255,.08)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core{
+ display:grid!important;place-content:center!important;width:100%!important;height:100%!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:50%!important;
+ background:radial-gradient(circle at 36% 22%,rgba(65,53,36,.98),rgba(12,13,15,.98) 72%)!important;text-align:center!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core span,
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core small{color:#C8BDA9!important;font-size:10px!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core strong{color:#F2DDAA!important;font-size:27px!important;font-weight:900!important;font-variant-numeric:tabular-nums}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual-caption{position:absolute!important;bottom:0!important;z-index:2!important;color:rgba(229,205,160,.70)!important;font-size:8px!important;letter-spacing:.18em!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:center!important;gap:9px!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric{display:grid!important;align-content:center!important;min-height:79px!important;padding:12px!important;border:1px solid rgba(216,181,109,.17)!important;border-radius:15px!important;background:rgba(255,255,255,.035)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric strong{color:#F1D9A1!important;font-size:22px!important;font-weight:850!important;font-variant-numeric:tabular-nums}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric span{color:#C0B6A5!important;font-size:9px!important;line-height:1.6!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress{grid-column:1/-1!important;display:grid!important;gap:8px!important;padding:12px 13px!important;border:1px solid rgba(216,181,109,.15)!important;border-radius:14px!important;background:rgba(216,181,109,.045)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress>div:first-child{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;color:#C6BDAE!important;font-size:9px!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual-caption{position:static!important;color:rgba(229,205,160,.78)!important;font-size:10px!important;letter-spacing:0!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics{
+ grid-column:1/-1!important;grid-row:2!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-content:center!important;gap:9px!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric{
+ display:grid!important;align-content:center!important;min-height:70px!important;padding:11px 13px!important;border:1px solid rgba(216,181,109,.17)!important;border-radius:14px!important;background:rgba(255,255,255,.035)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric strong{color:#F1D9A1!important;font-size:23px!important;font-weight:850!important;font-variant-numeric:tabular-nums}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metric span{color:#C0B6A5!important;font-size:11px!important;line-height:1.6!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress{
+ grid-column:1/-1!important;display:grid!important;gap:8px!important;padding:12px 13px!important;border:1px solid rgba(216,181,109,.15)!important;border-radius:14px!important;background:rgba(216,181,109,.045)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress>div:first-child{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;color:#C6BDAE!important;font-size:11px!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-progress b{color:#F1D9A1!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-track{height:6px!important;border-radius:99px!important;background:rgba(255,255,255,.09)!important;overflow:hidden!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-track i{display:block!important;height:100%!important;border-radius:inherit!important;background:linear-gradient(90deg,#98733F,#D8B56D,#F1D9A1)!important;box-shadow:0 0 15px rgba(216,181,109,.38)!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-track i{display:block!important;height:100%!important;border-radius:inherit!important;background:linear-gradient(90deg,#98733F,#D8B56D,#F1D9A1)!important;box-shadow:0 0 13px rgba(216,181,109,.28)!important}
 
-/* Planner: visual engine + clear progress + spacious stage cards. */
+/* Planner progress is tied to completed generation stages; no WebGL, no model branding. */
 html.dark body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading{display:grid!important;gap:16px!important;padding:clamp(17px,2.4vw,27px)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading{display:grid!important;grid-template-columns:52px minmax(0,1fr) minmax(170px,.60fr) auto!important;align-items:center!important;gap:16px!important;min-width:0!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-mark{display:grid!important;place-items:center!important;width:50px!important;height:50px!important;border:1px solid rgba(216,181,109,.38)!important;border-radius:16px!important;color:#F0D9A1!important;background:radial-gradient(circle at 35% 20%,rgba(216,181,109,.24),rgba(216,181,109,.06))!important;box-shadow:0 0 24px rgba(216,181,109,.10),inset 0 1px rgba(255,255,255,.12)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy{display:grid!important;gap:5px!important;min-width:0!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy>p{color:#D8B56D!important;font-size:9px!important;letter-spacing:.09em!important;font-weight:900!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy h3{color:#F4E9D2!important;font-size:clamp(18px,2vw,24px)!important;line-height:1.4!important;font-weight:850!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy>span{color:#C3B9A8!important;font-size:10px!important;line-height:1.7!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-primary-badge{display:inline-flex!important;align-items:center!important;gap:7px!important;width:fit-content!important;margin-top:5px!important;padding:5px 9px!important;border:1px solid rgba(216,181,109,.27)!important;border-radius:99px!important;color:#F0D9A1!important;background:rgba(216,181,109,.07)!important;font-size:8px!important;font-weight:800!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-primary-badge i{width:6px!important;height:6px!important;border-radius:50%!important;background:#D8B56D!important;box-shadow:0 0 10px rgba(216,181,109,.75)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual{position:relative!important;min-width:0!important;width:100%!important;height:128px!important;overflow:hidden!important;border:1px solid rgba(216,181,109,.16)!important;border-radius:18px!important;background:radial-gradient(ellipse at 50% 45%,rgba(216,181,109,.12),transparent 68%),rgba(3,4,5,.25)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual>div:first-child{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label{position:absolute!important;right:11px!important;bottom:9px!important;z-index:2!important;display:grid!important;gap:2px!important;text-shadow:0 2px 9px rgba(0,0,0,.9)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label span{color:#C5B18B!important;font-size:7px!important;letter-spacing:.16em!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label strong{color:#F1D9A1!important;font-size:9px!important;letter-spacing:.05em!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading{
+ display:grid!important;grid-template-columns:52px minmax(0,1fr) 138px auto!important;align-items:center!important;gap:15px!important;min-width:0!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-mark{
+ display:grid!important;place-items:center!important;width:50px!important;height:50px!important;border:1px solid rgba(216,181,109,.38)!important;border-radius:15px!important;color:#F0D9A1!important;
+ background:radial-gradient(circle at 35% 20%,rgba(216,181,109,.20),rgba(216,181,109,.055))!important;box-shadow:inset 0 1px rgba(255,255,255,.10)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy{display:grid!important;gap:6px!important;min-width:0!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy>p{color:#D8B56D!important;font-size:10px!important;letter-spacing:.06em!important;font-weight:900!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy h3{color:#F4E9D2!important;font-size:clamp(18px,2vw,23px)!important;line-height:1.45!important;font-weight:850!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy>span{color:#C3B9A8!important;font-size:12px!important;line-height:1.8!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-primary-badge{display:inline-flex!important;align-items:center!important;gap:7px!important;width:fit-content!important;margin-top:4px!important;padding:5px 9px!important;border:1px solid rgba(216,181,109,.24)!important;border-radius:999px!important;color:#F0D9A1!important;background:rgba(216,181,109,.06)!important;font-size:10px!important;font-weight:800!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-primary-badge i{width:6px!important;height:6px!important;border-radius:50%!important;background:#D8B56D!important;box-shadow:0 0 9px rgba(216,181,109,.65)!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual{
+ position:relative!important;display:grid!important;place-items:center!important;min-width:0!important;width:100%!important;height:132px!important;overflow:hidden!important;
+ border:1px solid rgba(216,181,109,.16)!important;border-radius:17px!important;background:radial-gradient(ellipse at 50% 42%,rgba(216,181,109,.11),transparent 68%),rgba(3,4,5,.24)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring{
+ display:grid!important;place-items:center!important;width:98px!important;height:98px!important;padding:5px!important;border:1px solid rgba(216,181,109,.36)!important;border-radius:50%!important;
+ box-shadow:0 0 20px rgba(216,181,109,.10)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core{
+ display:grid!important;place-content:center!important;gap:2px!important;width:100%!important;height:100%!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:50%!important;background:#101112!important;text-align:center!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core strong{color:#F4E4BF!important;font-size:23px!important;font-weight:900!important;font-variant-numeric:tabular-nums!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core span{color:#BEB4A3!important;font-size:10px!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label{position:absolute!important;right:10px!important;bottom:8px!important;display:grid!important;gap:2px!important;text-shadow:0 2px 8px rgba(0,0,0,.85)!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label span{color:#C5B18B!important;font-size:9px!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label strong{color:#F1D9A1!important;font-size:10px!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading-actions{display:grid!important;justify-items:center!important;align-content:center!important;gap:10px!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-spinner{color:#E5C57C!important;filter:drop-shadow(0 0 10px rgba(216,181,109,.48))!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:11px 14px!important;border:1px solid rgba(216,181,109,.14)!important;border-radius:13px!important;color:#D6C8AB!important;background:rgba(216,181,109,.045)!important;font-size:10px!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-spinner{color:#E5C57C!important;filter:drop-shadow(0 0 8px rgba(216,181,109,.34))!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-summary{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:11px 14px!important;border:1px solid rgba(216,181,109,.14)!important;border-radius:13px!important;color:#D6C8AB!important;background:rgba(216,181,109,.045)!important;font-size:11px!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress{display:block!important;width:100%!important;height:7px!important;overflow:hidden!important;border-radius:99px!important;background:rgba(255,255,255,.085)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress>span{display:block!important;height:100%!important;border-radius:inherit!important;background:linear-gradient(90deg,#8F6935,#D8B56D,#F1D9A1)!important;box-shadow:0 0 18px rgba(216,181,109,.48)!important;transition:width .5s ease!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress>span{display:block!important;height:100%!important;border-radius:inherit!important;background:linear-gradient(90deg,#8F6935,#D8B56D,#F1D9A1)!important;box-shadow:0 0 15px rgba(216,181,109,.36)!important;transition:width .45s ease!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important;margin:0!important;padding:0!important;list-style:none!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages>li{display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;align-content:start!important;align-items:start!important;gap:8px 11px!important;min-width:0!important;padding:14px!important;border:1px solid rgba(216,181,109,.15)!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 55%),rgba(12,13,15,.65)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages>li.is-current{border-color:rgba(216,181,109,.50)!important;background:linear-gradient(145deg,rgba(216,181,109,.13),transparent 70%),rgba(12,13,15,.8)!important;box-shadow:0 0 28px rgba(216,181,109,.08),inset 0 1px rgba(255,255,255,.09)!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages>li{
+ display:grid!important;grid-template-columns:34px minmax(0,1fr)!important;align-content:start!important;align-items:start!important;gap:8px 11px!important;min-width:0!important;min-height:92px!important;padding:15px!important;
+ border:1px solid rgba(216,181,109,.15)!important;border-radius:16px!important;background:linear-gradient(145deg,rgba(255,255,255,.045),transparent 55%),rgba(12,13,15,.65)!important
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages>li.is-current{border-color:rgba(216,181,109,.50)!important;background:linear-gradient(145deg,rgba(216,181,109,.13),transparent 70%),rgba(12,13,15,.8)!important;box-shadow:0 0 23px rgba(216,181,109,.07),inset 0 1px rgba(255,255,255,.08)!important}
 html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages>li.is-done{border-color:rgba(171,194,149,.22)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-index{display:grid!important;place-items:center!important;width:31px!important;height:31px!important;border:1px solid rgba(216,181,109,.25)!important;border-radius:11px!important;color:#F0D9A1!important;background:rgba(216,181,109,.07)!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy strong{color:#F0E5CE!important;font-size:11px!important;line-height:1.65!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy p{margin-top:4px!important;color:#B8AF9F!important;font-size:9px!important;line-height:1.8!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-state{grid-column:2!important;color:#D7BE89!important;font-size:8px!important;font-weight:800!important}
-html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-footer{padding-top:12px!important;border-top:1px solid rgba(216,181,109,.12)!important;color:#C6B99F!important;font-size:10px!important}
-
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-index{display:grid!important;place-items:center!important;width:31px!important;height:31px!important;border:1px solid rgba(216,181,109,.25)!important;border-radius:10px!important;color:#F0D9A1!important;background:rgba(216,181,109,.07)!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy strong{color:#F0E5CE!important;font-size:13px!important;line-height:1.65!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy p{margin-top:4px!important;color:#B8AF9F!important;font-size:11px!important;line-height:1.8!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-state{grid-column:2!important;color:#D7BE89!important;font-size:10px!important;font-weight:800!important}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-footer{padding-top:12px!important;border-top:1px solid rgba(216,181,109,.12)!important;color:#C6B99F!important;font-size:11px!important}
+ 
 /* Floating tools no longer sit over text or the last task card. */
 html body .sf-app-shell.sf-shell-v3 .sf-main{padding-bottom:112px!important}
 html body .sf-app-shell.sf-shell-v3 .sf-hub-root{left:22px!important;right:auto!important;bottom:23px!important;z-index:38!important}
 html body .sf-app-shell.sf-shell-v3 .sf-hub-launcher{border:1px solid rgba(216,181,109,.34)!important;color:#F1D9A1!important;background:linear-gradient(145deg,rgba(48,39,25,.96),rgba(12,13,15,.96))!important;box-shadow:0 12px 32px rgba(0,0,0,.48),0 0 20px rgba(216,181,109,.10)!important;backdrop-filter:blur(18px) saturate(150%)!important}
 @media(max-width:1050px){
- html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)!important;min-height:260px!important}
- html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy{grid-column:1/-1!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual{min-height:170px!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading{grid-template-columns:46px minmax(0,1fr) minmax(135px,.55fr) auto!important;gap:11px!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual{height:110px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading{grid-template-columns:46px minmax(0,1fr) 122px auto!important;gap:11px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual{height:122px!important}
 }
 @media(max-width:640px){
  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-path{grid-template-columns:minmax(0,1fr)!important}
- html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero{grid-template-columns:minmax(0,1fr)!important;gap:15px!important}
- html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy{grid-column:auto!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual{min-height:165px!important;width:min(100%,260px)!important;justify-self:center!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading{grid-template-columns:42px minmax(0,1fr)!important;gap:11px!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual{grid-column:1/-1!important;height:116px!important}
- html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading-actions{grid-column:1/-1!important;display:flex!important;justify-content:flex-end!important;width:100%!important}
+ html.dark body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero{grid-template-columns:minmax(0,1fr) 116px!important;gap:13px!important;padding:17px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy{grid-column:1!important;grid-row:1!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-copy h2{font-size:clamp(23px,6vw,30px)!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual{grid-column:2!important;grid-row:1!important;min-height:126px!important;width:100%!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit{width:108px!important;height:108px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-orbit-core strong{font-size:22px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-metrics{grid-column:1/-1!important;grid-row:2!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading{grid-template-columns:40px minmax(0,1fr) auto!important;gap:10px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-mark{width:40px!important;height:40px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy h3{font-size:17px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual{grid-column:2!important;grid-row:2!important;width:116px!important;height:108px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring{width:78px!important;height:78px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core strong{font-size:19px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label{right:6px!important;bottom:5px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label span{font-size:8px!important}
+ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading-actions{grid-column:3!important;grid-row:1!important;display:flex!important;justify-content:flex-end!important}
  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages{grid-template-columns:minmax(0,1fr)!important}
  html body .sf-app-shell.sf-shell-v3 .sf-main{padding-bottom:calc(178px + env(safe-area-inset-bottom,0px))!important}
  html body .sf-app-shell.sf-shell-v3 .sf-hub-root{left:12px!important;right:auto!important;bottom:calc(94px + env(safe-area-inset-bottom,0px))!important}
