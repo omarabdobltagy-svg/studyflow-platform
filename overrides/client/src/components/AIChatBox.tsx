@@ -65,6 +65,8 @@ export type AIChatBoxProps = {
   inputAccessory?: ReactNode;
   /** Optional controls rendered beside the voice and send buttons. */
   inputActions?: ReactNode;
+  /** Optional server-backed audio transcription. When absent, browser speech recognition is used. */
+  onTranscribeAudio?: (audio: Blob) => Promise<string>;
 };
 
 /**
@@ -129,11 +131,15 @@ export function AIChatBox({
   suggestedPrompts,
   inputAccessory,
   inputActions,
+  onTranscribeAudio,
 }: AIChatBoxProps) {
   const [input, setInput] = useState("");
   const [isRecording, setIsRecording] = useState(false);
+  const [isVoiceProcessing, setIsVoiceProcessing] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const recognitionRef = useRef<any>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const shouldFollowScrollRef = useRef(true);
@@ -194,11 +200,95 @@ export function AIChatBox({
     }
   };
 
-  const toggleVoice = () => {
+  const toggleVoice = async () => {
+    if (onTranscribeAudio) {
+      if (mediaRecorderRef.current?.state === "recording") {
+        mediaRecorderRef.current.stop();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+        setVoiceError("التسجيل الصوتي غير مدعوم في هذا المتصفح. يمكنك كتابة السؤال يدويًا.");
+        return;
+      }
+
+      let stream: MediaStream | null = null;
+      try {
+        setVoiceError(null);
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+        const supportedType = preferredTypes.find(type => MediaRecorder.isTypeSupported(type));
+        const recorder = supportedType
+          ? new MediaRecorder(stream, { mimeType: supportedType })
+          : new MediaRecorder(stream);
+        const chunks: Blob[] = [];
+        let recordedBytes = 0;
+        mediaStreamRef.current = stream;
+        mediaRecorderRef.current = recorder;
+
+        recorder.ondataavailable = event => {
+          if (event.data.size <= 0) return;
+          chunks.push(event.data);
+          recordedBytes += event.data.size;
+          if (recordedBytes > 4 * 1024 * 1024 && recorder.state === "recording") {
+            setVoiceError("تجاوز التسجيل الحد المسموح (4 MB)، أوقفنا الالتقاط. جرّب مقطعًا أقصر.");
+            recorder.stop();
+          }
+        };
+        recorder.onerror = () => {
+          stream?.getTracks().forEach(track => track.stop());
+          if (mediaStreamRef.current === stream) mediaStreamRef.current = null;
+          if (mediaRecorderRef.current === recorder) mediaRecorderRef.current = null;
+          setIsRecording(false);
+          setVoiceError("حدث خطأ أثناء تسجيل الصوت. تحقق من إذن الميكروفون وحاول مرة أخرى.");
+        };
+        recorder.onstop = async () => {
+          stream?.getTracks().forEach(track => track.stop());
+          if (mediaStreamRef.current === stream) mediaStreamRef.current = null;
+          if (mediaRecorderRef.current === recorder) mediaRecorderRef.current = null;
+          setIsRecording(false);
+
+          const audio = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || "audio/webm" });
+          if (!audio.size) {
+            setVoiceError("لم يتم التقاط صوت. حاول مرة أخرى.");
+            return;
+          }
+          if (audio.size > 4 * 1024 * 1024) {
+            setVoiceError("التسجيل أكبر من الحد المسموح (4 MB).");
+            return;
+          }
+
+          setIsVoiceProcessing(true);
+          try {
+            const transcript = (await onTranscribeAudio(audio)).trim();
+            if (!transcript) {
+              setVoiceError("لم يتم التعرف على كلام واضح في التسجيل.");
+              return;
+            }
+            setInput(current => [current.trim(), transcript].filter(Boolean).join("\n"));
+            setVoiceError(null);
+          } catch (error) {
+            setVoiceError(error instanceof Error ? error.message : "تعذّر تفريغ التسجيل الصوتي.");
+          } finally {
+            setIsVoiceProcessing(false);
+          }
+        };
+
+        recorder.start(1_000);
+        setIsRecording(true);
+      } catch {
+        stream?.getTracks().forEach(track => track.stop());
+        mediaStreamRef.current = null;
+        mediaRecorderRef.current = null;
+        setIsRecording(false);
+        setVoiceError("تعذّر فتح الميكروفون. تحقق من الإذن ثم حاول مرة أخرى.");
+      }
+      return;
+    }
+
     const SpeechRecognition = (window as typeof window & { SpeechRecognition?: new () => any; webkitSpeechRecognition?: new () => any }).SpeechRecognition
       || (window as typeof window & { webkitSpeechRecognition?: new () => any }).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setVoiceError("التعرّف الصوتي غير متاح في هذا المتصفح. جرّب Chrome أو اكتب رسالتك يدويًا.");
+      setVoiceError("التعرّف الصوتي غير متاح في هذا المتصفح. جرّب متصفحًا يدعم الإملاء أو اكتب رسالتك يدويًا.");
       return;
     }
     if (isRecording) {
@@ -223,6 +313,14 @@ export function AIChatBox({
     recognition.onend = () => setIsRecording(false);
     recognition.start();
   };
+
+  useEffect(() => () => {
+    try { recognitionRef.current?.stop(); } catch { /* ignore stop errors during unmount */ }
+    try {
+      if (mediaRecorderRef.current?.state === "recording") mediaRecorderRef.current.stop();
+    } catch { /* ignore stop errors during unmount */ }
+    mediaStreamRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
 
   return (
     <div
@@ -345,7 +443,7 @@ export function AIChatBox({
             rows={1}
           />
           {inputActions}
-          <Button type="button" size="icon" variant="outline" onClick={toggleVoice} disabled={isLoading} aria-label={isRecording ? "جاري التسجيل" : "تحويل الصوت إلى نص"} className={cn("h-[38px] w-[38px] shrink-0 rounded-xl", isRecording && "border-rose-400 bg-rose-50 text-rose-600")}>{isRecording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}</Button>
+          <Button type="button" size="icon" variant="outline" onClick={toggleVoice} disabled={isLoading || isVoiceProcessing} aria-label={isRecording ? "إيقاف التسجيل" : isVoiceProcessing ? "جارٍ تفريغ التسجيل" : "تحويل الصوت إلى نص"} className={cn("h-[38px] w-[38px] shrink-0 rounded-xl", isRecording && "border-rose-400 bg-rose-50 text-rose-600")}>{isVoiceProcessing ? <Loader2 className="size-4 animate-spin" /> : isRecording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}</Button>
           <Button
             type="submit"
             size="icon"

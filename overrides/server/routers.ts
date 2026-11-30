@@ -6,6 +6,8 @@ import { FixedWindowRateLimiter } from "./_core/authRateLimit";
 import { getRateLimitClientIp } from "./_core/clientIp";
 import { SignJWT } from "jose";
 import { TRPCError } from "@trpc/server";
+import { transcribeAudio } from "./_core/voiceTranscription";
+import { createAssistantVoiceDataUrl } from "./assistant-voice";
 import { COOKIE_NAME } from "@shared/const";
 import { SIE_CATALOG_META, SIE_SYSTEMS, SIE_TEACHERS, SIE_SUBJECTS, getSIEEducationSystem, getSIESubject, getSIETeacher, getSIETeachersForSubject, getSIETrack, getSIECheckpointChoices, getSIECheckpointBranches, normalizeSIECheckpointFrontier, getSIECheckpointProgressBranches, matchSIECheckpointTask, validateSIESubjectSelection } from "@shared/sie-catalog";
 import { getCairoMonthlyExamCompletionKey, getCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
@@ -4095,8 +4097,33 @@ export const appRouter = router({
     capabilities: protectedProcedure.query(() => ({
       youtubeMonitoring: Boolean(process.env.YOUTUBE_API_KEY?.trim()),
       teacherVideoAnalysis: isTeacherVideoAnalysisConfigured(),
+      voiceTranscription: Boolean(process.env.BUILT_IN_FORGE_API_URL?.trim() && process.env.BUILT_IN_FORGE_API_KEY?.trim()),
       proactiveInbox: true,
     })),
+    voice: router({
+      transcribe: protectedProcedure
+        .input(z.object({
+          audioBase64: z.string().min(4).max(5_600_000),
+          mimeType: z.enum(["audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg"]),
+          language: z.enum(["ar", "en"]).default("ar"),
+        }))
+        .mutation(async ({ input }) => {
+          let audioUrl: string;
+          try {
+            audioUrl = createAssistantVoiceDataUrl(input.audioBase64, input.mimeType);
+          } catch {
+            throw new TRPCError({ code: "BAD_REQUEST", message: "ملف الصوت غير صالح أو يتجاوز الحد المسموح." });
+          }
+          const result = await transcribeAudio({ audioUrl, language: input.language });
+          if ("error" in result) {
+            throw new TRPCError({
+              code: result.code === "SERVICE_ERROR" ? "PRECONDITION_FAILED" : "BAD_GATEWAY",
+              message: result.error,
+            });
+          }
+          return { text: result.text, language: result.language, duration: result.duration };
+        }),
+    }),
     threads: router({
       list: protectedProcedure.query(({ ctx }) => listAssistantConversations(ctx.user.id)),
       save: protectedProcedure

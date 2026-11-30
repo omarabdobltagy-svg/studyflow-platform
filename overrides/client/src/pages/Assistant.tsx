@@ -97,6 +97,8 @@ export default function Assistant() {
     [threads, selectedId],
   );
   const profile = trpc.studentProfile.get.useQuery();
+  const voiceCapabilities = trpc.ai.capabilities.useQuery();
+  const transcribeVoice = trpc.ai.voice.transcribe.useMutation();
   const assistantContextReady = Boolean(profile.data && !profile.isLoading && !profile.isError);
   const abortControllerRef = useRef<AbortController | null>(null);
   const streamingThreadRef = useRef<string | null>(null);
@@ -385,6 +387,34 @@ export default function Assistant() {
     }
   };
 
+  const transcribeRecordedAudio = async (audio: Blob): Promise<string> => {
+    const supportedMimeTypes = ["audio/webm", "audio/mp4", "audio/ogg", "audio/wav", "audio/mpeg"] as const;
+    const mimeType = audio.type.split(";")[0]?.trim().toLowerCase() ?? "";
+    if (!supportedMimeTypes.includes(mimeType as typeof supportedMimeTypes[number])) {
+      throw new Error("صيغة التسجيل الصوتي غير مدعومة على هذا الجهاز.");
+    }
+    if (audio.size > 4 * 1024 * 1024) {
+      throw new Error("التسجيل أكبر من الحد المسموح (4 MB).");
+    }
+
+    const dataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("تعذّرت قراءة التسجيل الصوتي."));
+      reader.onerror = () => reject(new Error("تعذّرت قراءة التسجيل الصوتي."));
+      reader.readAsDataURL(audio);
+    });
+    const separator = dataUrl.indexOf(",");
+    if (separator < 0) throw new Error("تعذّر تجهيز التسجيل الصوتي للإرسال.");
+    const result = await transcribeVoice.mutateAsync({
+      audioBase64: dataUrl.slice(separator + 1),
+      mimeType: mimeType as typeof supportedMimeTypes[number],
+      language: "ar",
+    });
+    return result.text;
+  };
+
   const activeIsStreaming = Boolean(activeThread && streamingThreadId === activeThread.id);
 
   return (
@@ -430,7 +460,7 @@ export default function Assistant() {
             <div className="mb-3 flex items-center justify-between gap-3 px-1">
               <div className="min-w-0">
                 <p className="truncate text-sm font-bold">{activeThread?.title || "محادثة جديدة"}</p>
-                <p className="mt-1 text-[11px] text-muted-foreground">{activeIsStreaming ? "المساعد بيكتب الرد الآن..." : "يمكنك تعديل نص الإملاء الصوتي قبل إرساله."}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{activeIsStreaming ? "المساعد بيكتب الرد الآن..." : voiceCapabilities.data?.voiceTranscription ? "التفريغ الصوتي عبر خدمة SIE؛ راجع النص قبل إرساله." : "الإملاء الصوتي يعتمد على دعم المتصفح حاليًا؛ خدمة التفريغ المركزية غير مهيأة."}</p>
               </div>
               <div className="flex shrink-0 items-center gap-1">
                 {activeIsStreaming && <Button type="button" variant="outline" size="sm" onClick={() => stopCurrentStream(true)} className="h-9 rounded-xl text-xs">إيقاف الرد</Button>}
@@ -443,6 +473,7 @@ export default function Assistant() {
                 messages={activeThread?.messages || []}
                 onSendMessage={sendMessage}
                 isLoading={activeIsStreaming}
+                onTranscribeAudio={voiceCapabilities.data?.voiceTranscription ? transcribeRecordedAudio : undefined}
                 height="min(72vh, 760px)"
                 placeholder="اسأل عن درس أو مفهوم في منهجك..."
                 emptyStateMessage="ابدأ بسؤال عن درس أو مفهوم، أو اطلب توضيحًا لشرح المدرس."
