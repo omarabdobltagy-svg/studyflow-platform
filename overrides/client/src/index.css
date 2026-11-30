@@ -740,29 +740,13 @@ body { background: var(--background); }
   .sf-login-screen { padding:18px !important; }
   .sf-login-form-card { padding:26px 22px !important; border-radius:24px !important; }
 }
-
-
-/* Three.js hero scene: decorative, low-density and motion-safe */
-.sf-3d-scene { position:absolute; overflow:hidden; pointer-events:none; contain:layout paint; }
-.sf-3d-scene canvas { width:100%; height:100%; }
 .sf-login-screen, .sf-auth-screen { position:relative; }
-.sf-login-3d {
-  z-index:0; inset:-6% -8% auto auto; width:min(92vw,1100px); height:min(92vh,900px);
-  opacity:.48; filter:saturate(.92);
-  mask-image:radial-gradient(ellipse at 55% 47%,#000 0%,rgba(0,0,0,.78) 34%,transparent 73%);
-}
 .sf-login-frame { z-index:2; }
-.sf-workspace-3d {
-  z-index:0; top:-115px; right:22%; width:520px; height:520px; opacity:.18;
-  mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.65) 42%,transparent 72%);
-}
 .sf-app-frame { position:relative; }
 .sf-app-main { position:relative; z-index:1; background:transparent !important; }
 .sf-topbar { position:relative; z-index:2; background:color-mix(in srgb,var(--background) 88%,transparent) !important; backdrop-filter:blur(18px); }
 .sf-main { position:relative; z-index:1; background:transparent !important; }
 @media (max-width: 720px) {
-  .sf-workspace-3d { top:-140px; right:4%; width:300px; height:300px; opacity:.10; }
-  .sf-login-3d { inset:0 auto auto -30%; width:140vw; height:65vh; opacity:.35; }
 }
 @media (prefers-reduced-motion: reduce) {
   .sf-login-form-card { animation:none !important; }
@@ -817,35 +801,6 @@ html body .sf-login-screen.sf-shell-v3::after {
   border-radius:50%;
   box-shadow:0 0 0 34px rgba(209,183,123,.025),0 0 0 76px rgba(209,183,123,.018);
   pointer-events:none;
-}
-html body .sf-login-screen.sf-shell-v3 .sf-login-3d.sf-3d-scene {
-  position:fixed !important;
-  z-index:1 !important;
-  inset:0 !important;
-  width:100vw !important;
-  height:100svh !important;
-  max-width:none !important;
-  opacity:.78 !important;
-  overflow:hidden !important;
-  pointer-events:none !important;
-  mask-image:radial-gradient(ellipse at 48% 48%,#000 0%,rgba(0,0,0,.86) 40%,transparent 82%) !important;
-}
-html body .sf-login-screen.sf-shell-v3 .sf-login-3d canvas {
-  display:block !important;
-  width:100% !important;
-  height:100% !important;
-}
-html body .sf-login-screen.sf-shell-v3 .sf-login-3d[data-scene-fallback="true"]::after {
-  content:"";
-  position:absolute;
-  width:min(38vw,430px);
-  aspect-ratio:1;
-  left:8%;
-  top:14%;
-  border:1px solid rgba(214, 188, 131,.34);
-  border-radius:50%;
-  background:radial-gradient(circle at 38% 35%,rgba(214, 188, 131,.27),rgba(214, 188, 131,.045) 43%,transparent 70%);
-  box-shadow:0 0 100px rgba(214, 188, 131,.14),inset 0 0 55px rgba(214, 188, 131,.12);
 }
 html body .sf-login-screen.sf-shell-v3 .sf-login-frame-v4 {
   position:relative !important;
@@ -969,7 +924,6 @@ html body .sf-login-screen.sf-shell-v3 .sf-login-security p {
 @media (max-width:640px) {
   html body .sf-login-screen.sf-shell-v3 { padding:18px !important; }
   html body .sf-login-screen.sf-shell-v3 .sf-login-form-card { padding:27px 22px !important; border-radius:24px !important; }
-  html body .sf-login-screen.sf-shell-v3 .sf-login-3d.sf-3d-scene { opacity:.58 !important; }
 }
 
 
@@ -1008,9 +962,6 @@ html body .sf-login-screen.sf-shell-v3 .sf-login-graphic-svg [data-sf-float] {
   transform-box:fill-box;
   transform-origin:center;
   animation:sf-orb-breathe 7s ease-in-out infinite;
-}
-html body .sf-login-screen.sf-shell-v3:has(.sf-login-3d canvas) .sf-login-graphic-fallback {
-  opacity:.12 !important;
 }
 @keyframes sf-orbit-spin {
   from { transform:rotate(0deg); }
