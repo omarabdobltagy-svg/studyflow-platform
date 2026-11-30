@@ -1025,7 +1025,7 @@ html.dark body .sf-shell-v3 .sf-main :is(h1,h2,h3,h4) { overflow-wrap:anywhere; 
   html body .sf-shell-v3 .sf-sidebar.sf-sidebar-desktop { display:none!important; }
   html body .sf-shell-v3 .sf-app-main { min-height:100svh!important; }
   html body .sf-shell-v3 .sf-topbar.sf-topbar-editorial { top:0!important;margin:0!important;min-height:66px!important;border-width:0 0 1px!important;border-radius:0 0 15px 15px!important;padding:9px 12px!important; }
-  html.dark body .sf-shell-v3 .sf-main { padding:16px 14px calc(116px + env(safe-area-inset-bottom))!important; }
+  html.dark body .sf-shell-v3 .sf-main { padding:16px 14px calc(160px + env(safe-area-inset-bottom))!important; }
   html body .sf-shell-v3 .sf-mobile-dock {
     position:fixed!important;z-index:65!important;right:10px!important;left:10px!important;bottom:max(8px,env(safe-area-inset-bottom))!important;
     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:stretch!important;gap:3px!important;
