@@ -4,7 +4,7 @@ import { calculateLearningGap } from "@shared/sie-learning-progress";
 import { getDateKeyInTimeZone } from "@shared/date-time";
 import { getCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getMonthlyExamScopeRecord } from "@shared/monthly-exam-scope";
-import { invokeLLM, invokeFallbackLLM } from "./_core/llm";
+import { invokeLLM } from "./_core/llm";
 import { updateAIActivity } from "./aiActivity";
 import {
   evaluatePlanQuality,
@@ -640,7 +640,7 @@ function plannerProviderError(error: unknown): Error {
 
   // Provider names, model identifiers and secret variable names are operational
   // diagnostics. Keep them in server logs, never in the student-facing message.
-  if (/NVIDIA_API_KEY is not configured|GEMINI_API_KEY is not configured|OPENROUTER_API_KEY.*not configured|AI_API_KEY is not configured/i.test(message)) {
+  if (/NVIDIA_API_KEY is not configured/i.test(message)) {
     return new Error("خدمة التخطيط غير متاحة حاليًا. لم يتم حفظ خطة ناقصة؛ حاول مرة أخرى لاحقًا.");
   }
 
@@ -2492,62 +2492,55 @@ export async function generatePersonalPlan(
     ],
   });
 
-  const invokeSecondaryFallback = async () => {
-    console.info("[StudyFlow planner] NVIDIA output was unusable; retrying the Gemini/OpenRouter secondary chain.");
-    return invokeCompact(invokeFallbackLLM, 6_144, false, true);
-  };
-
+  const invokeNvidiaRetry = async () => invokeCompact(invokeLLM, 6_144, false, false);
   const parseProviderResponse = (
     providerResponse: Awaited<ReturnType<typeof invokeLLM>>,
-    providerLabel: "NVIDIA / primary" | "Gemini / secondary" | "OpenRouter / secondary" | "secondary provider"
+    providerLabel: "NVIDIA Nemotron" | "NVIDIA retry"
   ): GeneratedPlan => {
     const firstChoice = providerResponse.choices?.[0];
-    const text = contentAsText(firstChoice?.message?.content ?? "");
+    const output = contentAsText(firstChoice?.message?.content ?? "");
     const diagnostics = {
       provider: providerLabel,
       model: providerResponse.model || null,
       finishReason: firstChoice?.finish_reason ?? null,
       completionTokens: providerResponse.usage?.completion_tokens ?? null,
-      contentLength: text.length,
+      contentLength: output.length,
     };
-    if (!text.trim()) {
-      console.error("[StudyFlow planner] Provider returned no final content:", diagnostics);
-      throw new Error("لم يصل محتوى نهائي من المزوّد (" + (diagnostics.finishReason || "unknown finish reason") + ").");
+    if (!output.trim()) {
+      console.error("[StudyFlow planner] NVIDIA returned no final content:", diagnostics);
+      throw new Error("لم يصل محتوى نهائي من NVIDIA؛ لم يتم حفظ خطة ناقصة.");
     }
     try {
-      return parseGeneratedPlan(text);
+      return parseGeneratedPlan(output);
     } catch (error) {
-      console.error("[StudyFlow planner] Provider output failed plan JSON/schema validation:", diagnostics);
+      console.error("[StudyFlow planner] NVIDIA output failed plan JSON/schema validation:", diagnostics);
       throw error;
     }
   };
 
-  let providerUsed: "NVIDIA / primary" | "Gemini / secondary" | "OpenRouter / secondary" | "secondary provider" = "NVIDIA / primary";
+  let response: Awaited<ReturnType<typeof invokeLLM>>;
   try {
-    // NVIDIA Nemotron is the primary model. Gemini and OpenRouter are only
-    // attempted by the shared client when the NVIDIA route is unavailable.
     response = await invokeCompact(invokeLLM, 8_192, false, false);
-  } catch (primaryError) {
-    console.error("[StudyFlow planner] NVIDIA primary and secondary provider chain failed:", primaryError instanceof Error ? primaryError.message.slice(0, 900) : "Unknown provider error");
-    throw plannerProviderError(primaryError);
+  } catch (error) {
+    console.error("[StudyFlow planner] NVIDIA request failed:", error instanceof Error ? error.message.slice(0, 900) : "Unknown error");
+    throw plannerProviderError(error);
   }
 
-  let plan: GeneratedPlan | undefined;
+  let plan: GeneratedPlan;
   try {
-    plan = parseProviderResponse(response, providerUsed);
-  } catch (primaryOutputError) {
-    console.warn("[StudyFlow planner] NVIDIA-first output failed plan validation; trying the secondary provider chain.", {
+    plan = parseProviderResponse(response, "NVIDIA Nemotron");
+  } catch (firstOutputError) {
+    console.warn("[StudyFlow planner] Invalid NVIDIA plan output; retrying the same model once.", {
       model: response.model || null,
       finishReason: response.choices?.[0]?.finish_reason ?? null,
-      reason: primaryOutputError instanceof Error ? primaryOutputError.message.slice(0, 180) : "invalid primary output",
+      reason: firstOutputError instanceof Error ? firstOutputError.message.slice(0, 180) : "invalid output",
     });
     try {
-      response = await invokeSecondaryFallback();
-      providerUsed = /gemini/i.test(response.model || "") ? "Gemini / secondary" : /nvidia/i.test(response.model || "") ? "NVIDIA / primary" : "secondary provider";
-      plan = parseProviderResponse(response, providerUsed);
-    } catch (fallbackError) {
-      console.error("[StudyFlow planner] Gemini/OpenRouter secondary chain failed:", fallbackError instanceof Error ? fallbackError.message.slice(0, 900) : "Unknown secondary provider error");
-      throw plannerProviderError(fallbackError);
+      response = await invokeNvidiaRetry();
+      plan = parseProviderResponse(response, "NVIDIA retry");
+    } catch (retryError) {
+      console.error("[StudyFlow planner] NVIDIA retry failed:", retryError instanceof Error ? retryError.message.slice(0, 900) : "Unknown error");
+      throw plannerProviderError(retryError);
     }
   }
 
