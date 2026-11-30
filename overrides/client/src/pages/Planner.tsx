@@ -1106,8 +1106,7 @@ export default function Planner() {
               </div>
               <p className="sf-sp-muted-intro">القائمة تعرض كل درس حالته معروفة، لا عينة من أول الخطة فقط. الجدول اليومي يختار منها ما يناسب وقتك.</p>
 
-              <SISPlanScene steps={plan.steps} progress={completionPercent} completedCount={completedCount} selectedStepIndex={focusStepIndex} onSelectStep={setSelectedMapStepIndex} compact />
-      <div className="sf-sp-board-metrics">
+              <div className="sf-sp-board-metrics">
                 <article><span>شرح لم يُشاهد</span><strong data-count-up={progressivePath.unseen.length}>{progressivePath.unseen.length.toLocaleString("ar-EG")}</strong></article>
                 <article><span>مذاكرة أو مراجعة مؤجلة</span><strong data-count-up={progressivePath.deferred.length}>{progressivePath.deferred.length.toLocaleString("ar-EG")}</strong></article>
                 <article><span>حالة تحتاج إلى تسجيل</span><strong data-count-up={progressivePath.unknownLessons}>{progressivePath.unknownLessons.toLocaleString("ar-EG")}</strong></article>
@@ -1438,6 +1437,14 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
         <PlanExportActions plan={plan} studentName={studentName} />
       </header>
 
+      <SISPlanScene
+        steps={plan.steps}
+        progress={completionPercent}
+        completedCount={completedCount}
+        selectedStepIndex={focusStepIndex}
+        onSelectStep={setSelectedMapStepIndex}
+        compact
+      />
       <div className="sf-sp-board-metrics">
         <article><span>إجمالي الخطوات</span><strong data-count-up={plan.steps.length}>{plan.steps.length.toLocaleString("ar-EG")}</strong></article>
         <article><span>المهام المنفذة</span><strong data-count-up={completedCount}>{completedCount.toLocaleString("ar-EG")}</strong></article>
