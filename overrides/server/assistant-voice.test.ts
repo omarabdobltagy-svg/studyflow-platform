@@ -16,7 +16,7 @@ describe("assistant voice payload validation", () => {
   });
 
   it("rejects malformed and non-canonical base64", () => {
-    expect(() => createAssistantVoiceDataUrl("not base64", "audio/webm")).toThrow(/base64/);
+    expect(() => createAssistantVoiceDataUrl("!!!!", "audio/webm")).toThrow(/base64/);
     expect(() => createAssistantVoiceDataUrl("AR==", "audio/webm")).toThrow(/canonical/);
   });
 

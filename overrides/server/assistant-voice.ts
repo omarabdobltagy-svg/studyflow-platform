@@ -18,6 +18,11 @@ export function createAssistantVoiceDataUrl(audioBase64: string, mimeType: strin
   if (audioBase64.length < 4 || audioBase64.length > 5_600_000 || audioBase64.length % 4 !== 0) {
     throw new Error("Invalid assistant audio payload length.");
   }
+  const paddingLength = audioBase64.endsWith("==") ? 2 : audioBase64.endsWith("=") ? 1 : 0;
+  const decodedByteLength = (audioBase64.length / 4) * 3 - paddingLength;
+  if (!Number.isSafeInteger(decodedByteLength) || decodedByteLength <= 0 || decodedByteLength > ASSISTANT_VOICE_MAX_BYTES) {
+    throw new Error("Assistant audio payload is empty or too large.");
+  }
   if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(audioBase64)) {
     throw new Error("Assistant audio payload is not valid base64.");
   }
