@@ -94,8 +94,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-app-frame {
   background:rgba(8,10,12,.34) !important;
   border:1px solid var(--sf-surface-border) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 16px 46px rgba(0,0,0,.20) !important;
-  -webkit-backdrop-filter:blur(28px) saturate(155%);
-  backdrop-filter:blur(28px) saturate(155%);
+  -webkit-backdrop-filter:blur(14px) saturate(155%);
+  backdrop-filter:blur(14px) saturate(155%);
 }
 html body .sf-app-shell.sf-shell-v3 .sf-app-main,
 html body .sf-app-shell.sf-shell-v3 .sf-main,
@@ -108,8 +108,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-page > * {
 html body .sf-app-shell.sf-shell-v3 .sf-sidebar {
   background:linear-gradient(180deg,rgba(12,14,16,.70),rgba(7,9,11,.78)) !important;
   border-color:var(--sf-surface-border) !important;
-  -webkit-backdrop-filter:blur(28px) saturate(155%);
-  backdrop-filter:blur(28px) saturate(155%);
+  -webkit-backdrop-filter:blur(14px) saturate(155%);
+  backdrop-filter:blur(14px) saturate(155%);
 }
 html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
   color:var(--sf-surface-text) !important;
@@ -117,8 +117,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
   border:1px solid var(--sf-surface-border) !important;
   border-radius:18px !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.17),0 9px 26px rgba(0,0,0,.12) !important;
-  -webkit-backdrop-filter:blur(30px) saturate(170%);
-  backdrop-filter:blur(30px) saturate(170%);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  backdrop-filter:blur(14px) saturate(170%);
 }
 html body .sf-app-shell.sf-shell-v3 .sf-topbar :is(h1,.sf-brand-copy b,.sf-heading-copy,.sf-page-title) {
   color:var(--sf-surface-text) !important;
@@ -200,8 +200,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-main :is(
     linear-gradient(138deg,rgba(255,255,255,.13),rgba(255,255,255,.018) 52%,rgba(202,165,101,.035)),
     var(--sf-surface-bg) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.17),var(--sf-surface-shadow) !important;
-  -webkit-backdrop-filter:blur(28px) saturate(170%);
-  backdrop-filter:blur(28px) saturate(170%);
+  -webkit-backdrop-filter:blur(14px) saturate(170%);
+  backdrop-filter:blur(14px) saturate(170%);
 }
 html.dark body .sf-app-shell.sf-shell-v3 .sf-main :is(
   .app-card,.sf-home-study-map,.sf-home-exam-calendar,.sf-home-exam-item,
@@ -763,7 +763,7 @@ html.dark .sf-app-shell.sf-shell-v3::before {
     radial-gradient(ellipse at 78% 25%, rgba(216, 189, 131, .075) 0%, transparent 24%),
     radial-gradient(ellipse at 72% 82%, rgba(107, 81, 53, .13) 0%, transparent 31%),
     radial-gradient(ellipse at 27% 77%, rgba(116, 91, 62, .07) 0%, transparent 30%);
-  filter: blur(34px);
+  filter: blur(14px);
   transform: translate3d(0, 0, 0) scale(1.04);
   animation: sf-v3-ambient-drift 36s ease-in-out infinite alternate;
   will-change: transform;
@@ -975,8 +975,8 @@ html.dark body [aria-label="حالة عمل الذكاء الاصطناعي"] > 
     linear-gradient(145deg, rgba(25, 27, 30, .94), rgba(10, 12, 14, .94)) !important;
   border-color: rgba(223, 195, 143, .23) !important;
   box-shadow: 0 22px 60px rgba(0, 0, 0, .56), inset 0 1px 0 rgba(255, 255, 255, .13);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
-  backdrop-filter: blur(26px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
 }
 
 html.dark .sf-app-shell.sf-shell-v3 .sf-main :is(input, textarea, select),
@@ -1279,8 +1279,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-daily-plan-card.sf-home-study-m
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.16),
     0 18px 46px rgba(0,0,0,.24) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(180%) contrast(1.035) !important;
-  backdrop-filter: blur(32px) saturate(180%) contrast(1.035) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(180%) contrast(1.035) !important;
+  backdrop-filter: blur(14px) saturate(180%) contrast(1.035) !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-map-body,
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-map-summary {
