@@ -13,7 +13,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import {
   BarChart3, BookOpenCheck, BookOpenText, BrainCircuit, CalendarDays, CalendarRange, MessageCircle, Network, Bell, BellRing, X as XIcon,
   CheckSquare2, ChevronLeft, Goal, LayoutDashboard, LibraryBig, LogOut,
-  Menu, Moon, Settings2, Sparkles, Sun,
+  Menu, Moon, Settings2, Sparkles, Sun, Layers3,
 } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
@@ -36,6 +36,7 @@ const navigation: NavigationGroup[] = [
   ] },
   { label: "التعلّم", items: [
     { label: "المكتبة", path: "/books", icon: LibraryBig },
+    { label: "مكتبة Vibecode", path: "/templates", icon: Layers3 },
     { label: "المذاكرة والتقدم", path: "/study", icon: BookOpenText },
     { label: "تحديثات المدرسين", path: "/teacher-updates", icon: BellRing },
     { label: "جلسة SQ3R", path: "/sq3r", icon: BookOpenCheck },
