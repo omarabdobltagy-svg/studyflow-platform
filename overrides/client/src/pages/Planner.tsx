@@ -1,5 +1,4 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import PlannerFlowScene from "@/components/PlannerFlowScene";
 import PlanExportActions from "@/components/PlanExportActions";
 import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
 import { toUserErrorMessage } from "@shared/safe-display";
@@ -1242,6 +1241,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
   ];
   const completedCount = stages.filter(stage => progress?.completedStages.includes(stage.id)).length;
   const currentIndex = stages.findIndex(stage => stage.id === progress?.currentStage);
+  const completedPercent = Math.round((completedCount / stages.length) * 100);
   const updatedLabel = progress?.updatedAt
     ? new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Africa/Cairo" }).format(new Date(progress.updatedAt))
     : null;
@@ -1256,9 +1256,11 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
           <span>{progress?.detail || "نراجع ملفك الدراسي والمهام وتقدم المنهج قبل ترتيب الأولويات."}</span>
           <small className="sf-plan-loading-primary-badge"><i /> تحليل المنهج والأولويات</small>
         </div>
-        <div className="sf-plan-loading-visual" aria-hidden="true">
-          <PlannerFlowScene />
-          <div className="sf-plan-loading-visual-label"><span>STUDENT INTELLIGENCE ECOSYSTEM</span><strong>PLANNING CORE</strong></div>
+        <div className="sf-plan-loading-visual" role="img" aria-label={"اكتملت " + completedCount + " من " + stages.length + " مراحل"}>
+          <div className="sf-plan-loading-ring" style={{ background: "conic-gradient(#D8B56D " + completedPercent + "%, rgba(255,255,255,.09) 0)" }}>
+            <div className="sf-plan-loading-ring-core"><strong>{completedPercent.toLocaleString("ar-EG")}٪</strong><span>مراحل مكتملة</span></div>
+          </div>
+          <div className="sf-plan-loading-visual-label"><span>تقدم بناء الخطة</span><strong>{completedCount.toLocaleString("ar-EG")} / {stages.length.toLocaleString("ar-EG")}</strong></div>
         </div>
         <div className="sf-plan-loading-heading-actions">
           <Loader2 className="sf-plan-loading-spinner size-5" />
