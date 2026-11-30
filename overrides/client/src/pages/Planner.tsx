@@ -218,9 +218,11 @@ function displayPlanStepTitle(step: PlanStep, subjectIds: string[]): string {
         ? (!isEnglish && curriculum.lessonType === "story" ? "القصة المقررة · " : "") + unitTitle
         : "";
     const lessonSequence = isEnglish
-      ? curriculum.branchId === "ENG_VOCABULARY" ? "Lesson 1 — Vocabulary"
-        : curriculum.branchId === "ENG_GRAMMAR" ? "Lesson " + (curriculum.lessonNumber || "2") + " — Grammar"
-          : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
+      ? curriculum.branchId === "ENG_VOCABULARY" ? "Unit " + (curriculum.unitNumber ?? "") + " · Vocabulary"
+        : curriculum.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (curriculum.courseSequenceNumber || curriculum.lessonNumber || "")
+          : curriculum.branchId === "ENG_GRE" ? "GRE · Checkpoint " + (curriculum.lessonNumber || "")
+            : curriculum.branchId === "ENG_STORY" ? "Story · Chapter " + (curriculum.lessonNumber || "")
+              : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
       : curriculum.lessonNumber
         ? (curriculum.lessonType === "story" ? "الفصل " : "الدرس ") + curriculum.lessonNumber
         : curriculum.courseSequenceNumber
@@ -946,10 +948,17 @@ export default function Planner() {
             </div>
           </div>
           <div className="sf-sp-hero-progress">
-            <div className="sf-sp-ring" style={{ background: "conic-gradient(var(--primary) " + planProgress + "%, color-mix(in srgb, var(--border) 88%, transparent) 0)" }}>
+            <div className="sf-sp-ring" role="img" aria-label={plan ? "تم إنجاز " + completedPlanCount.toLocaleString("ar-EG") + " من " + planStepCount.toLocaleString("ar-EG") + " مهمة" : "لم يتم إنشاء الخطة بعد"}>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle className="sf-sp-ring-track" cx="60" cy="60" r="50" />
+                <circle className="sf-sp-ring-value" cx="60" cy="60" r="50"
+                  strokeDasharray="314.159"
+                  strokeDashoffset={314.159 * (1 - planProgress / 100)} />
+              </svg>
               <div className="sf-sp-ring-center">
                 <strong>{plan ? planProgress.toLocaleString("ar-EG") + "%" : "—"}</strong>
-                <span>إنجاز الخطة</span>
+                <span>مهام مكتملة</span>
+                <small>{completedPlanCount.toLocaleString("ar-EG")} / {planStepCount.toLocaleString("ar-EG")}</small>
               </div>
             </div>
             <p>{plan ? completedPlanCount.toLocaleString("ar-EG") + " من " + planStepCount.toLocaleString("ar-EG") + " مهمة مكتملة" : "ستظهر نسبة التنفيذ بعد إنشاء الخطة واعتمادها."}</p>
@@ -1257,8 +1266,13 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
           <small className="sf-plan-loading-primary-badge"><i /> تحليل المنهج والأولويات</small>
         </div>
         <div className="sf-plan-loading-visual" role="img" aria-label={"اكتملت " + completedCount + " من " + stages.length + " مراحل"}>
-          <div className="sf-plan-loading-ring" style={{ background: "conic-gradient(#D8B56D " + completedPercent + "%, rgba(255,255,255,.09) 0)" }}>
-            <div className="sf-plan-loading-ring-core"><strong>{completedPercent.toLocaleString("ar-EG")}٪</strong><span>مراحل مكتملة</span></div>
+          <div className="sf-plan-loading-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-track" />
+              <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-value"
+                strokeDasharray="314.159" strokeDashoffset={314.159 * (1 - completedPercent / 100)} />
+            </svg>
+            <div className="sf-plan-loading-ring-core"><strong>{completedCount.toLocaleString("ar-EG")} / {stages.length.toLocaleString("ar-EG")}</strong><span>مراحل منجزة</span></div>
           </div>
           <div className="sf-plan-loading-visual-label"><span>تقدم بناء الخطة</span><strong>{completedCount.toLocaleString("ar-EG")} / {stages.length.toLocaleString("ar-EG")}</strong></div>
         </div>
@@ -1268,7 +1282,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
         </div>
       </header>
       <div className="sf-plan-loading-summary">
-        <strong>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل مكتملة</strong>
+        <strong>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل منجزة</strong>
         {updatedLabel && <span>آخر تحديث {updatedLabel}</span>}
       </div>
       <div className="sf-plan-loading-progress" role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}

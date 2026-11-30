@@ -28,7 +28,7 @@ import {
 import { BookOpenText, Check, ChevronLeft, ChevronRight, Loader2, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { normalizeStudySearch, shouldForceLessonViewForProgressGuide } from "@/lib/study-ui-state";
+import { normalizeStudySearch } from "@/lib/study-ui-state";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 export default function Study() {
@@ -58,14 +58,6 @@ export default function Study() {
     },
   });
   const learning = trpc.learning.get.useQuery();
-  const [progressGuideDismissed, setProgressGuideDismissed] = useState(false);
-  const completeProgressPickerGuide = trpc.studentProfile.completeProgressPickerGuide.useMutation({
-    onSuccess: async () => {
-      await utils.studentProfile.get.invalidate();
-      setProgressGuideDismissed(true);
-    },
-    onError: error => toast.error(error.message || "تعذّر حفظ إغلاق دليل مواضع التقدم."),
-  });
   const initialStudyParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const [subjectId, setSubjectId] = useState(initialStudyParams?.get("subject") || "");
   const [branchId, setBranchId] = useState(initialStudyParams?.get("branch") || "");
@@ -107,22 +99,6 @@ export default function Study() {
     ?? branches[0];
   const branchChoices = currentBranch?.choices ?? [];
   const currentBranchId = currentBranch?.branchId ?? "";
-  const setupCoachmarkVersion = Number(selection.setupCoachmarkVersion ?? 0);
-  const showProgressPickerGuide = setupCoachmarkVersion >= 1
-    && !selection.progressPickerGuideCompletedAt
-    && !progressGuideDismissed
-    && studyViewMode === "lessons"
-    && branchChoices.length > 0;
-  const forceLessonViewForProgressGuide = shouldForceLessonViewForProgressGuide({
-    setupCoachmarkVersion,
-    progressPickerGuideCompletedAt: selection.progressPickerGuideCompletedAt,
-    progressGuideDismissed,
-    hasVisibleBranches: branches.length > 0,
-    studyViewMode,
-  });
-  useEffect(() => {
-    if (forceLessonViewForProgressGuide) setStudyViewMode("lessons");
-  }, [forceLessonViewForProgressGuide]);
   const currentBranchPointLabel = currentBranch?.branchType === "official_section" ? "موضوع" : "درس";
   const isLinearSubject = subjectId === "HIS_G2_BAC" || subjectId === "PROG_AI_G2_BAC";
   const legacyLinearRecords = isLinearSubject ? Object.values(branchProgressMap) : [];
@@ -152,13 +128,11 @@ export default function Study() {
     : {};
   const subjectIndex = Math.max(0, subjects.indexOf(subjectId));
   const isEnglishSkillBranch = subjectId === "ENG1_G2_BAC"
-    && (currentBranchId === "ENG_VOCABULARY" || currentBranchId === "ENG_GRAMMAR");
-  const visibleBranchAnchor = isEnglishSkillBranch ? "ENG_TEXTBOOK" : currentBranchId;
+    && ["ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE"].includes(currentBranchId);
+  const visibleBranchAnchor = currentBranchId;
   const visibleBranchIndex = branches.findIndex(branch => branch.branchId === visibleBranchAnchor);
   const visibleBranchPosition = visibleBranchIndex >= 0 ? visibleBranchIndex + 1 : 0;
-  const nextVisibleBranch = !isEnglishSkillBranch && visibleBranchIndex >= 0
-    ? branches[visibleBranchIndex + 1]
-    : undefined;
+  const nextVisibleBranch = visibleBranchIndex >= 0 ? branches[visibleBranchIndex + 1] : undefined;
   const branchDisplayTitle = subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_READING"
     ? "نصوص الوحدة"
     : currentBranch?.branchTitle
@@ -534,6 +508,7 @@ export default function Study() {
   const currentStudyPercent = lessonStateSummary.total > 0
     ? Math.round((lessonStateSummary.studied / lessonStateSummary.total) * 100)
     : 0;
+  const studyProgressCircumference = 314.159;
 
   return (
     <DashboardLayout title="المذاكرة والتقدم" description="مساحة واحدة لمتابعة المنهج، وتسجيل التقدم الحقيقي لكل درس.">
@@ -547,11 +522,19 @@ export default function Study() {
             <p>{currentBranch?.branchTitle ? displayBranchTitle(currentBranch.branchTitle) : "خريطة المنهج والوحدات والدروس المسجلة في ملفك."}</p>
             <span className="sf-study-hero-note">بيانات التقدم مأخوذة من سجل مذاكرتك، وليست تقديرًا آليًا.</span>
           </div>
-          <div className="sf-study-hero-visual" role="img" aria-label={"نسبة التقدم المسجل " + currentStudyPercent.toLocaleString("ar-EG") + " بالمئة"}>
-            <div className="sf-study-hero-orbit" style={{ background: "conic-gradient(#D8B56D " + currentStudyPercent + "%, rgba(255,255,255,.09) 0)" }}>
-              <div className="sf-study-hero-orbit-core"><span>التقدم المسجل</span><strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong><small>من دروس الفرع</small></div>
+          <div className="sf-study-hero-visual" role="img" aria-label={"ذاكرت وفهمت " + lessonStateSummary.studied.toLocaleString("ar-EG") + " من " + lessonStateSummary.total.toLocaleString("ar-EG") + " درس، بنسبة " + currentStudyPercent.toLocaleString("ar-EG") + " بالمئة"}>
+            <svg className="sf-study-progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle className="sf-study-progress-ring-track" cx="60" cy="60" r="50" />
+              <circle className="sf-study-progress-ring-value" cx="60" cy="60" r="50"
+                strokeDasharray={studyProgressCircumference}
+                strokeDashoffset={studyProgressCircumference * (1 - currentStudyPercent / 100)} />
+            </svg>
+            <div className="sf-study-progress-ring-core">
+              <strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong>
+              <span>ذاكرته وفهمته</span>
+              <small>{lessonStateSummary.studied.toLocaleString("ar-EG")} / {lessonStateSummary.total.toLocaleString("ar-EG")} درس</small>
             </div>
-            <span className="sf-study-hero-visual-caption">مؤشر إنجاز فعلي</span>
+            <span className="sf-study-hero-visual-caption">من دروس الفرع الحالي</span>
           </div>
           <div className="sf-study-hero-metrics">
             <div className="sf-study-hero-metric"><strong>{units.length.toLocaleString("ar-EG")}</strong><span>وحدات / مسارات</span></div>
@@ -969,37 +952,7 @@ export default function Study() {
                         <h4 className="mt-1 break-words text-sm font-bold sm:text-base">آخر درس وصلت له في شرح المدرس</h4>
                         <p className="mt-1 text-xs leading-5 text-muted-foreground">النقطة المختارة تحدد آخر درس شاهدت شرحه أو حضرت حصته. ده لا يعني إنك ذاكرت الدرس أو فهمته؛ حالة المذاكرة والفهم هتتسجل لكل درس بشكل مستقل تحت.</p>
                       </div>
-                      <AnimatePresence initial={false}>
-                      {showProgressPickerGuide && (
-                        <motion.aside
-                          key={subjectId + "::" + currentBranchId}
-                          className="sf-progress-coach-float"
-                          role="status"
-                          aria-live="polite"
-                          aria-atomic="true"
-                          initial={reduceMotion ? false : { opacity: 0, y: 12, scale: .985 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={reduceMotion ? undefined : { opacity: 0, y: -8, scale: .985 }}
-                          transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 24 }}
-                        >
-                          <span className="sf-progress-coach-kicker"><Sparkles className="size-3.5" /> أول إعداد لتقدمك</span>
-                          <strong>عندك موضعان منفصلان — اختار كل واحد بدقة</strong>
-                          <p>
-                            «آخر درس وصلت له في الشرح» هو آخر درس حضرت شرحه أو شاهدته أنت.
-                            «موضع المدرس» هو آخر نقطة وصل إليها هو في تدريسه. اختيار أحدهما لا يغيّر الآخر،
-                            ومشاهدة المحاضرة لا تعني أنك ذاكرت الدرس أو فهمته.
-                          </p>
-                          <div className="sf-progress-coach-actions">
-                            <button type="button" onClick={() => setProgressGuideDismissed(true)}>ذكّرني لاحقًا</button>
-                            <button type="button" disabled={completeProgressPickerGuide.isPending}
-                              onClick={() => completeProgressPickerGuide.mutate(undefined)}>
-                              {completeProgressPickerGuide.isPending ? "جارٍ الحفظ..." : "فهمت، ابدأ الاختيار"}
-                            </button>
-                          </div>
-                        </motion.aside>
-                      )}
-                    </AnimatePresence>
-                    <div className="mt-4 grid gap-6 md:grid-cols-2 sf-progress-position-pickers">
+                                          <div className="mt-4 grid gap-6 md:grid-cols-2 sf-progress-position-pickers">
                         <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3">
                           <SearchableFrontierPicker testId="student-frontier" label="آخر درس وصلت له في الشرح" hint="اختَر آخر محاضرة حضرتها أو درس وصل له شرح المدرس. هنعرض الدروس السابقة بعلامة مشاهدة، لكن المذاكرة والفهم حالة منفصلة."
                             value={hasStudentFrontierSelection ? lastCompletedLessonId : ""} onChange={setLastCompletedLessonId} disabled={saveBranchFrontier.isPending}
@@ -1024,7 +977,9 @@ export default function Study() {
                             options={[{ value: "__UNKNOWN__", label: "لا أعرف / غير متاح" },{ value: "__NOT_STARTED__", label: "لم يبدأ التدريس بعد" },...branchChoiceOptions]} visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6} />
                         </div>
                         {courseMode === "center" ? (
-                          <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3 md:col-span-2">
+                          <details className="sf-school-frontier-details md:col-span-2">
+                            <summary>موضع السنتر / المجموعة (اختياري)</summary>
+                            <div className="sf-school-frontier-content">
                             <SearchableFrontierPicker testId="school-frontier" label="موضع السنتر / المجموعة (اختياري)" hint="يمكنك تسجيل موضع المجموعة عند الحاجة."
                               value={schoolClassFrontierId} onChange={setSchoolFrontier} disabled={saveBranchFrontier.isPending}
                               onPrevious={() => setSchoolFrontier(stepFrontier(schoolClassFrontierId, "previous"))}
@@ -1032,6 +987,7 @@ export default function Study() {
                               previousDisabled={!canMovePrevious(schoolClassFrontierId)} nextDisabled={!canMoveNext(schoolClassFrontierId)}
                               options={[{ value: "__UNKNOWN__", label: "لا أعرف حتى الآن" },{ value: "__NOT_STARTED__", label: "لم يبدأ السنتر / المجموعة" },...branchChoiceOptions]} visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6} />
                           </div>
+                          </details>
                         ) : null}
                       </div>
                     </div>
@@ -1099,8 +1055,14 @@ export default function Study() {
                                   {state === "not_recorded" ? "؟" : state === "not_watched" ? <X className="size-3.5" /> : <Check className="size-4" />}
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                  <p className="break-words text-xs font-bold leading-6">{subjectId === "ENG1_G2_BAC" && choice.lessonNumber ? "Lesson " + choice.lessonNumber : displayCurriculumTitle(choice.title)}</p>
-                                  {subjectId === "ENG1_G2_BAC" && choice.lessonNumber && <p className="mt-0.5 break-words text-[11px] leading-5 text-muted-foreground">{displayCurriculumTitle(choice.title)}</p>}
+                                  <p className="break-words text-xs font-bold leading-6">{subjectId === "ENG1_G2_BAC" ? choice.title : displayCurriculumTitle(choice.title)}</p>
+                                  {subjectId === "ENG1_G2_BAC" && <p className="mt-0.5 break-words text-[11px] leading-5 text-muted-foreground">
+                                    {choice.branchId === "ENG_VOCABULARY" ? "Unit " + choice.unitNumber + " · Vocabulary"
+                                      : choice.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (choice.courseSequenceNumber || choice.lessonNumber)
+                                        : choice.branchId === "ENG_GRE" ? "GRE · Checkpoint " + choice.lessonNumber
+                                          : choice.branchId === "ENG_STORY" ? "Story · Chapter " + choice.lessonNumber
+                                            : choice.unitNumber ? "Unit " + choice.unitNumber : ""}
+                                  </p>
                                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                     <span className={"rounded-md px-2 py-1 text-[10px] font-semibold " + (state === "studied" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : state === "watched_only" ? "bg-primary/10 text-primary" : state === "needs_review" ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-muted text-muted-foreground")}>{getStudentLessonStateLabel(state)}</span>
                                     {isFrontier && <span className="sf-lesson-frontier-badge rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">آخر نقطة وصلت لها</span>}
@@ -1177,38 +1139,7 @@ export default function Study() {
         </div>
       </section>
 
-      {studyViewMode === "lessons" && <section className="app-card mb-5 overflow-hidden rounded-2xl">
-        <header className="border-b border-border/70 bg-card p-5 sm:p-6">
-          <p className="text-[10px] font-bold tracking-[0.12em] text-primary">التراكم الدراسي</p>
-          <h2 className="mt-1 text-xl font-bold">التراكم الدراسي</h2>
-          <p className="mt-1 text-sm leading-6 text-muted-foreground">قراءة مستقلة للفجوة داخل الفرع الحالي. يظهر المرجع المحفوظ في ملف حسابك تلقائيًا دون الحاجة لاختياره هنا.</p>
-        </header>
-        <div className="grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-4 sm:p-6">
-          <div className="rounded-xl border border-border/70 bg-background p-4">
-            <p className="text-xs text-muted-foreground">موضعك أنت</p>
-            <p className="mt-2 font-semibold">{studentFrontierDisplayLabel || (lastCompletedLessonId === "__NOT_STARTED__" ? "لم تبدأ الفرع" : "غير محدد")}</p>
-          </div>
-          <div className="rounded-xl border border-border/70 bg-background p-4">
-            <p className="text-xs text-muted-foreground">المرجع المقارن</p>
-            <p className="mt-2 font-semibold">{teacherFrontierDisplayLabel || (currentGap.referenceSource === "teacher" ? "موضع المدرس" : currentGap.referenceSource === "school" ? "موضع المجموعة" : "غير محدد")}</p>
-            <p className="mt-1 text-[11px] text-muted-foreground">{currentGap.referenceSource === "teacher" ? "المدرس" : currentGap.referenceSource === "school" ? "السنتر / المجموعة" : "لا يوجد مرجع محفوظ"}</p>
-          </div>
-          <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
-            <p className="text-xs text-muted-foreground">فجوة شرح المدرس</p>
-            <p className="mt-2 text-xl font-bold text-primary">
-              {currentGap.status !== "calculated" ? "غير محسوبة" : currentGap.gapCount! > 0 ? currentGap.gapCount + " " + currentBranchPointLabel : currentGap.aheadCount! > 0 ? "متقدم بـ " + currentGap.aheadCount + " " + currentBranchPointLabel : "لا يوجد تراكم"}
-            </p>
-          </div>
-          <div className="rounded-xl border border-primary/20 bg-primary/[0.045] p-4">
-            <p className="text-xs text-muted-foreground">التالي بعد آخر نقطة وصلت لها في الشرح</p>
-            <p className="mt-2 font-bold text-foreground">{nextStudentLesson?.title || (hasReachedEndOfBranch ? "وصلت إلى نهاية نقاط الشرح المسجلة" : "حدد آخر موضع وصلت إليه في الشرح")}</p>
-            <p className="mt-1 text-[11px] leading-5 text-muted-foreground">تسجيل آخر نقطة في الشرح لا يعني أنك ذاكرت كل الدروس أو فهمتها. حالة المذاكرة والفهم لكل درس محفوظة بشكل مستقل.</p>
-          </div>
-          <p className="text-xs leading-6 text-muted-foreground sm:col-span-2 lg:col-span-4">
-            {currentGap.status === "student_position_missing" ? "حدد موضعك أنت أولًا." : currentGap.status === "reference_missing" ? "لا يوجد مرجع محفوظ للمقارنة حتى الآن؛ يمكنك متابعة تقدمك دون إعداد إضافي هنا." : "الحساب يستخدم عدد نقاط الفهرس داخل هذا الفرع فقط؛ لا يعمم الرقم على بقية فروع المادة."}
-          </p>
-        </div>
-      </section>}
+
 
       </div>
     </DashboardLayout>

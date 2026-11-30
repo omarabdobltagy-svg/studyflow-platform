@@ -387,48 +387,56 @@ describe("subject curriculum layouts", () => {
     expect(branches[0].choices[22].nodeId).toBe("PROG_7_3");
   });
 
-  it("organizes English lessons under the ten textbook units, with one Vocabulary lesson and the curriculum Grammar lessons inside each unit", () => {
+  it("exposes four English skill branches and keeps the official textbook index in its own view", () => {
     const branches = getSIECheckpointBranches("ENG1_G2_BAC");
     expect(branches.map(branch => branch.branchId)).toEqual([
-      "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_TEXTBOOK", "ENG_STORY",
+      "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY", "ENG_TEXTBOOK",
     ]);
-    expect(branches.find(branch => branch.branchId === "ENG_VOCABULARY")?.choices).toHaveLength(10);
-    expect(branches.find(branch => branch.branchId === "ENG_GRAMMAR")?.choices).toHaveLength(21);
-    expect(branches.find(branch => branch.branchId === "ENG_GRE")?.choices).toHaveLength(4);
-    expect(branches.find(branch => branch.branchId === "ENG_TEXTBOOK")?.choices).toHaveLength(40);
-    expect(branches.find(branch => branch.branchId === "ENG_TEXTBOOK")?.branchTitle).toBe("الوحدات (Units)");
-    expect(branches.find(branch => branch.branchId === "ENG_STORY")?.choices).toHaveLength(10);
-    expect(branches.find(branch => branch.branchId === "ENG_STORY")?.choices[0].title).toBe("A Dream of Adventure");
-    expect(branches.find(branch => branch.branchId === "ENG_VOCABULARY")?.choices[0]).toMatchObject({
-      nodeId: "ENG_VOCABULARY_U1", title: "Vocabulary", lessonNumber: "1", lessonType: "vocabulary", unitNumber: 1,
+    const vocabulary = branches.find(branch => branch.branchId === "ENG_VOCABULARY")!;
+    const grammar = branches.find(branch => branch.branchId === "ENG_GRAMMAR")!;
+    const gre = branches.find(branch => branch.branchId === "ENG_GRE")!;
+    const textbook = branches.find(branch => branch.branchId === "ENG_TEXTBOOK")!;
+    const story = branches.find(branch => branch.branchId === "ENG_STORY")!;
+
+    expect(vocabulary.choices).toHaveLength(10);
+    expect(new Set(vocabulary.choices.map(choice => choice.title)).size).toBe(10);
+    expect(vocabulary.choices[0]).toMatchObject({
+      nodeId: "ENG_VOCABULARY_U1", lessonNumber: "1", courseSequenceNumber: 1,
+      lessonType: "vocabulary", unitNumber: 1, branchTitle: "Vocabulary",
     });
-    expect(branches.find(branch => branch.branchId === "ENG_GRAMMAR")?.choices.slice(0, 3).map(choice => ({
-      nodeId: choice.nodeId, title: choice.title, lessonNumber: choice.lessonNumber, unitNumber: choice.unitNumber,
-    }))).toEqual([
-      { nodeId: "ENG_GRAMMAR_U1", title: "Participial Phrases and Relative Clauses", lessonNumber: "2", unitNumber: 1 },
-      { nodeId: "ENG_GRAMMAR_U1_2", title: "Conditional Structures", lessonNumber: "3", unitNumber: 1 },
-      { nodeId: "ENG_GRAMMAR_U2", title: "Gerunds and Infinitives", lessonNumber: "2", unitNumber: 2 },
+    expect(vocabulary.choices[0].title).toContain("Unit 1");
+    expect(grammar.choices).toHaveLength(21);
+    expect(grammar.choices.map(choice => choice.courseSequenceNumber)).toEqual(
+      Array.from({ length: 21 }, (_, index) => index + 1),
+    );
+    expect(grammar.choices[0]).toMatchObject({
+      nodeId: "ENG_GRAMMAR_U1", title: "Participial Phrases and Relative Clauses",
+      lessonNumber: "1", courseSequenceNumber: 1, unitNumber: 1, branchTitle: "Grammar",
+    });
+    expect(grammar.choices.at(-1)).toMatchObject({
+      nodeId: "ENG_GRAMMAR_U10_2", title: "Quantifiers", lessonNumber: "21", courseSequenceNumber: 21,
+    });
+    expect(gre.choices).toHaveLength(4);
+    expect(gre.choices.map(choice => choice.nodeId)).toEqual([
+      "ENG_GRE_CHECKPOINT_1", "ENG_GRE_CHECKPOINT_2", "ENG_GRE_CHECKPOINT_3", "ENG_GRE_CHECKPOINT_4",
     ]);
-    expect(branches.find(branch => branch.branchId === "ENG_GRAMMAR")?.choices.at(-1)).toMatchObject({
-      nodeId: "ENG_GRAMMAR_U10_2", title: "Quantifiers", lessonNumber: "3", unitNumber: 10,
-    });
-    expect(branches.find(branch => branch.branchId === "ENG_GRE")?.choices[0].sourceLabel).toContain("خارج المقرر الوزاري");
+    expect(gre.choices[0].sourceLabel).toContain("لا يتبع كتاب الوزارة");
+    expect(textbook.choices).toHaveLength(40);
+    expect(story.choices).toHaveLength(10);
+    expect(story.choices[0].title).toBe("A Dream of Adventure");
 
     const visible = getSIEStudentVisibleBranches("ENG1_G2_BAC");
     expect(visible.map(branch => branch.branchId)).toEqual([
-      "ENG_TEXTBOOK", "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY",
+      "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY",
     ]);
-    expect(visible[0].branchTitle).toBe("الوحدات (Units)");
-    expect(visible[1].choices[0]).toMatchObject({ lessonNumber: "1", lessonType: "vocabulary", unitNumber: 1 });
-    expect(visible[2].choices[0]).toMatchObject({ lessonNumber: "2", lessonType: "grammar", unitNumber: 1 });
   });
 
   it("shows the English lesson number and skill type in progress picker descriptions", () => {
     const vocabulary = getSIECheckpointProgressOptions("ENG1_G2_BAC", "ENG_VOCABULARY");
     const grammar = getSIECheckpointProgressOptions("ENG1_G2_BAC", "ENG_GRAMMAR");
-    expect(vocabulary[0].description).toContain("Lesson 1 · Vocabulary");
+    expect(vocabulary[0].description).toContain("Unit 1 · Vocabulary");
     expect(vocabulary[0].description).toContain("الوحدة 1");
-    expect(grammar[0].description).toContain("Lesson 2 · Grammar");
+    expect(grammar[0].description).toContain("Grammar · Lesson 1");
     expect(grammar[0].description).toContain("الوحدة 1");
   });
   it("gives subjects without a loaded index one editable linear curriculum path", () => {

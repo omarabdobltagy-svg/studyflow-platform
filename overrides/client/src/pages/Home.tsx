@@ -852,7 +852,6 @@ export default function Home() {
           <ExamMissionScene
             exam={upcomingExams[0]}
             daysUntil={daysUntilExam(upcomingExams[0].date)}
-            upcomingExams={upcomingExams}
           />
         )}
         {upcomingExams.length > 0 && (

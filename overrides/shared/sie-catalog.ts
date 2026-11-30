@@ -1022,8 +1022,10 @@ export function getSIECheckpointChoiceTypeLabel(choice: SIECheckpointChoice): st
 function getSIECheckpointSequenceLabel(choice: SIECheckpointChoice): string {
   const sequence = choice.lessonNumber?.trim();
   if (!sequence) return "";
-  if (choice.branchId === "ENG_VOCABULARY") return `Lesson ${sequence} · Vocabulary`;
-  if (choice.branchId === "ENG_GRAMMAR") return `Lesson ${sequence} · Grammar`;
+  if (choice.branchId === "ENG_VOCABULARY") return `Unit ${choice.unitNumber ?? sequence} · Vocabulary`;
+  if (choice.branchId === "ENG_GRAMMAR") return `Grammar · Lesson ${choice.courseSequenceNumber ?? sequence}`;
+  if (choice.branchId === "ENG_GRE") return `GRE · Checkpoint ${sequence}`;
+  if (choice.branchId === "ENG_STORY") return `Story · Chapter ${sequence}`;
   if (/^\d+(?:\.\d+)?$/.test(sequence)) {
     if (choice.lessonType === "topic") return `Lesson ${sequence}`;
     if (choice.lessonType === "grammar") return `قاعدة نحوية ${sequence}`;
@@ -1114,42 +1116,71 @@ export function getSIECheckpointBranches(subjectId: string): SIECheckpointBranch
       : "كتاب الطالب - الجزء الثاني";
 
     const vocabularyChoices = unitCatalog.map(unit => ({
-      // Keep the legacy ID so already-saved vocabulary progress is still recognized.
+      // Legacy unit IDs remain stable so saved student progress stays attached to the same unit.
       nodeId: `ENG_VOCABULARY_U${unit.unitNumber}`,
-      title: "Vocabulary",
+      title: `Vocabulary — Unit ${unit.unitNumber}: ${unit.unitTitle}`,
       note: "مفردات وتعابير الوحدة",
       unitTitle: unit.unitTitle,
       unitNumber: unit.unitNumber,
-      lessonNumber: "1",
+      lessonNumber: String(unit.unitNumber),
+      courseSequenceNumber: unit.unitNumber,
       lessonType: "vocabulary" as const,
       sourceLabel: unitSource(unit.unitNumber),
       branchId: "ENG_VOCABULARY",
-      branchTitle: "دروس المفردات داخل الوحدات",
+      branchTitle: "Vocabulary",
       branchType: "course_track" as const,
     }));
 
+    let grammarSequence = 0;
     const grammarChoices = unitCatalog.flatMap(unit =>
-      (grammarLessonsByUnit[unit.unitNumber] ?? []).map((title, index) => ({
-        // Preserve the former one-per-unit grammar IDs for the first focus.
-        nodeId: index === 0
-          ? `ENG_GRAMMAR_U${unit.unitNumber}`
-          : `ENG_GRAMMAR_U${unit.unitNumber}_${index + 1}`,
-        title,
-        unitTitle: unit.unitTitle,
-        unitNumber: unit.unitNumber,
-        lessonNumber: unit.unitNumber === 1 && index === 1 ? "4 & 5" : String(index + 2),
-        lessonType: "grammar" as const,
-        sourceLabel: unitSource(unit.unitNumber),
-        branchId: "ENG_GRAMMAR",
-        branchTitle: "دروس القواعد داخل الوحدات",
-        branchType: "course_track" as const,
-      }))
+      (grammarLessonsByUnit[unit.unitNumber] ?? []).map((title, index) => {
+        grammarSequence += 1;
+        return {
+          // Legacy IDs are preserved; sequence numbers are unique across all grammar units.
+          nodeId: index === 0
+            ? `ENG_GRAMMAR_U${unit.unitNumber}`
+            : `ENG_GRAMMAR_U${unit.unitNumber}_${index + 1}`,
+          title,
+          unitTitle: unit.unitTitle,
+          unitNumber: unit.unitNumber,
+          lessonNumber: String(grammarSequence),
+          courseSequenceNumber: grammarSequence,
+          lessonType: "grammar" as const,
+          sourceLabel: unitSource(unit.unitNumber),
+          branchId: "ENG_GRAMMAR",
+          branchTitle: "Grammar",
+          branchType: "course_track" as const,
+        };
+      })
     );
 
+    // The curriculum manifest confirms four GRE checkpoints but does not publish detailed titles.
+    const greChoices = Array.from({ length: 4 }, (_, index) => ({
+      nodeId: `ENG_GRE_CHECKPOINT_${index + 1}`,
+      title: `GRE Checkpoint ${index + 1}`,
+      note: "نقطة متابعة لمسار GRE التكميلي؛ التفاصيل التفصيلية غير موجودة في فهرس الكتاب.",
+      unitTitle: "GRE — مسار تكميلي",
+      lessonNumber: String(index + 1),
+      courseSequenceNumber: index + 1,
+      lessonType: "topic" as const,
+      sourceLabel: "مسار GRE التكميلي · لا يتبع كتاب الوزارة",
+      branchId: "ENG_GRE",
+      branchTitle: "GRE",
+      branchType: "course_track" as const,
+    }));
+
     return [
-      { branchId: "ENG_VOCABULARY", branchTitle: "دروس المفردات داخل الوحدات", branchType: "course_track", choices: vocabularyChoices },
-      { branchId: "ENG_GRAMMAR", branchTitle: "دروس القواعد داخل الوحدات", branchType: "course_track", choices: grammarChoices },
+      { branchId: "ENG_VOCABULARY", branchTitle: "Vocabulary", branchType: "course_track", choices: vocabularyChoices },
+      { branchId: "ENG_GRAMMAR", branchTitle: "Grammar", branchType: "course_track", choices: grammarChoices },
+      { branchId: "ENG_GRE", branchTitle: "GRE", branchType: "course_track", choices: greChoices },
       {
+        branchId: "ENG_STORY",
+        branchTitle: "Story — The Lost World",
+        branchType: "course_track",
+        choices: storyChoices,
+      },
+      {
+        // Keep the forty official textbook topics in the Units tab, not as a fifth skill branch.
         branchId: textbookBranchId,
         branchTitle: "الوحدات (Units)",
         branchType: "course_track",
@@ -1159,12 +1190,6 @@ export function getSIECheckpointBranches(subjectId: string): SIECheckpointBranch
           branchTitle: "الوحدات (Units)",
           branchType: "course_track",
         })),
-      },
-      {
-        branchId: "ENG_STORY",
-        branchTitle: "القصة - The Lost World",
-        branchType: "course_track",
-        choices: storyChoices,
       },
     ];
   }
@@ -1367,8 +1392,8 @@ export function getSIEStudentVisibleBranches(subjectId: string): SIECheckpointBr
     return branches.filter(branch => branch.branchId !== "ARB_READING");
   }
   if (subjectId === "ENG1_G2_BAC") {
-    // Keep official units first, then expose the numbered Vocabulary and Grammar lesson sequences.
-    const order = ["ENG_TEXTBOOK", "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY"];
+    // Textbook units remain in their tab; the student branch picker contains four skill tracks.
+    const order = ["ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY"];
     const byId = new Map(branches.map(branch => [branch.branchId, branch]));
     return order.flatMap(branchId => {
       const branch = byId.get(branchId);
