@@ -575,45 +575,6 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
     radial-gradient(ellipse at 5% 3%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 56%),
     color-mix(in srgb, var(--card) 82%, transparent);
 }
-.sf-planner-flow-visual {
-  isolation: isolate;
-  min-height: 204px;
-  background:
-    radial-gradient(ellipse at 50% 22%, color-mix(in srgb, var(--primary) 9%, transparent), transparent 62%),
-    var(--card);
-}
-.sf-planner-flow-scene {
-  position: absolute;
-  inset: 0;
-  min-height: 170px;
-  overflow: hidden;
-  pointer-events: none;
-}
-.sf-planner-flow-scene canvas {
-  width: 100%;
-  height: 100%;
-}
-.sf-planner-flow-placeholder {
-  position: absolute;
-  inset: 0 0 30px;
-  display: flex;
-  align-items: center;
-  justify-content: space-evenly;
-  opacity: .35;
-}
-.sf-planner-flow-placeholder span {
-  width: 22px;
-  aspect-ratio: 1;
-  border: 1px solid var(--primary);
-  border-radius: 35%;
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--primary) 13%, transparent);
-  transform: rotate(45deg);
-}
-.sf-planner-flow-placeholder span:nth-child(2) {
-  width: 34px;
-  border-radius: 50%;
-}
 .sf-execution-phase {
   box-shadow: 0 12px 34px -32px rgba(0,0,0,.6);
 }
@@ -644,8 +605,6 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 @media (max-width: 720px) {
   .sf-execution-plan { border-radius: 20px !important; }
   .sf-execution-overview { border-radius: 18px !important; }
-  .sf-planner-flow-visual { min-height: 160px; }
-  .sf-planner-flow-scene { min-height: 140px; }
   .sf-execution-task { padding: 13px; }
 }
 
