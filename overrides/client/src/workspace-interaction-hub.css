@@ -78,20 +78,11 @@
 .sf-focus-footnote{display:flex;align-items:center;justify-content:center;gap:7px;margin:16px 0 0;color:rgba(247,241,235,.42);font-size:9px;text-align:center}
 .sf-focus-footnote svg{color:#cdb298}
 .sf-metric-action{width:100%;border:0;background:var(--card);color:inherit;text-align:right;font:inherit;cursor:pointer}
-.sf-home-hero-art .sf-hero-three-scene{pointer-events:auto!important}
-.sf-hero-three-scene canvas{pointer-events:auto!important;touch-action:pan-y;cursor:crosshair}
 @media(prefers-reduced-motion:no-preference){
- .sf-hero-fallback-core{animation:sf-fallback-float 6.5s ease-in-out infinite,sf-fallback-breathe 3.5s ease-in-out infinite}
- .sf-hero-fallback-ring-a{animation:sf-fallback-spin 19s linear infinite}
- .sf-hero-fallback-ring-b{animation:sf-fallback-reverse 23s linear infinite}
  .sf-metric-action{transition:box-shadow .25s,border-color .25s,background .25s}
  .sf-metric-action:hover{box-shadow:0 18px 34px -27px rgba(54,39,27,.38);background:#fffdfa}
 }
 @keyframes sf-hub-pulse{0%,100%{box-shadow:0 0 0 4px rgba(201,173,147,.14)}50%{box-shadow:0 0 0 7px rgba(201,173,147,.04)}}
-@keyframes sf-fallback-float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(4deg)}}
-@keyframes sf-fallback-breathe{0%,100%{box-shadow:inset -24px -25px 38px rgba(20,12,7,.4),inset 12px 10px 23px rgba(255,255,255,.3),0 35px 60px -40px #000}50%{box-shadow:inset -18px -20px 34px rgba(20,12,7,.36),inset 16px 12px 27px rgba(255,255,255,.38),0 42px 66px -40px #000}}
-@keyframes sf-fallback-spin{to{transform:rotate(332deg)}}
-@keyframes sf-fallback-reverse{to{transform:rotate(-313deg)}}
 @media(max-width:1120px){.sf-hub-root{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));gap:9px}.sf-hub-launcher-row{gap:6px}.sf-hub-launcher,.sf-hub-search-button,.sf-hub-timer-button{min-height:42px;padding:0 11px;border-radius:12px;font-size:10px}.sf-hub-launcher{min-width:70px}.sf-hub-search-button,.sf-hub-timer-button{min-height:39px;padding:0 9px}.sf-hub-search-button kbd{display:none}.sf-hub-quick-menu{padding:13px;border-radius:18px}.sf-hub-quick-item{min-height:44px;font-size:9px}.sf-command-backdrop,.sf-focus-backdrop{padding:12px}.sf-command-panel,.sf-focus-panel{border-radius:19px}}
 @media(max-width:420px){.sf-hub-root{right:9px;bottom:calc(78px + env(safe-area-inset-bottom))}.sf-hub-launcher-row{gap:5px}.sf-hub-search-button,.sf-hub-timer-button{min-width:41px;justify-content:center;padding:0 10px}.sf-hub-search-button span,.sf-hub-timer-button span{display:none}.sf-hub-launcher{min-width:66px}.sf-command-header{padding:15px 14px 12px}.sf-command-search{margin-inline:11px}.sf-command-footer{padding-inline:12px;font-size:8px}.sf-focus-panel{padding:18px 15px 15px}}
 @media(prefers-reduced-motion:reduce){.sf-hub-timer-button i{animation:none}.sf-command-item,.sf-focus-clock svg circle:last-child{transition:none}}
