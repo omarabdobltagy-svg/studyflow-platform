@@ -17,7 +17,6 @@ import {
   RefreshCw,
   Search,
   ShieldCheck,
-  Video,
   Youtube,
 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
