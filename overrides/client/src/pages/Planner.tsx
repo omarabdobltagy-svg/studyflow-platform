@@ -1,5 +1,4 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import SIEPlanScene from "@/components/SIEPlanScene";
 import PlanExportActions from "@/components/PlanExportActions";
 import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
 import { toUserErrorMessage } from "@shared/safe-display";
@@ -1437,14 +1436,6 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
         <PlanExportActions plan={plan} studentName={studentName} />
       </header>
 
-      <SIEPlanScene
-        steps={plan.steps}
-        progress={completionPercent}
-        completedCount={completedCount}
-        selectedStepIndex={focusStepIndex}
-        onSelectStep={setSelectedMapStepIndex}
-        compact
-      />
       <div className="sf-sp-board-metrics">
         <article><span>إجمالي الخطوات</span><strong data-count-up={plan.steps.length}>{plan.steps.length.toLocaleString("ar-EG")}</strong></article>
         <article><span>المهام المنفذة</span><strong data-count-up={completedCount}>{completedCount.toLocaleString("ar-EG")}</strong></article>

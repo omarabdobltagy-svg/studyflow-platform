@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
-import SIEPlanScene from "@/components/SIEPlanScene";
 import ExamMissionScene from "@/components/ExamMissionScene";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Badge } from "@/components/ui/badge";
@@ -697,7 +696,6 @@ export default function Home() {
             </div>
           ) : plan ? (
             <div className="sf-home-study-map-body">
-              <SIEPlanScene steps={homeStudySteps} progress={homeStudyProgress} completedCount={homeDoneSteps} onOpenPlan={() => setLocation("/planner")} />
               <div className="sf-home-study-map-summary">
                 <div className="sf-home-study-map-progress">
                   <div className="sf-home-study-map-progress-copy">

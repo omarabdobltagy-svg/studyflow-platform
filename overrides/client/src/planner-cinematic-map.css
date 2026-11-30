@@ -167,7 +167,7 @@ html body .sf-shell-v3 .sf-execution-summary>div{min-width:0;padding:13px 15px;b
 html body .sf-shell-v3 .sf-execution-summary small{color:#C4B48D!important}
 html body .sf-shell-v3 .sf-execution-summary strong{display:block;margin-top:5px;color:#F6EACB!important;font-size:12px;line-height:1.75;overflow-wrap:anywhere}
 html body .sf-shell-v3 .sf-execution-focus-scene{
- display:grid;grid-template-columns:minmax(128px,.42fr) minmax(0,1.35fr) minmax(150px,.55fr);gap:17px;align-items:center;overflow:hidden;
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(176px,.38fr);gap:17px;align-items:center;overflow:hidden;
  padding:clamp(14px,2vw,22px);border:1px solid rgba(226,196,125,.32);border-radius:23px;
  background:radial-gradient(ellipse at 0% 50%,rgba(226,196,125,.15),transparent 48%),
  linear-gradient(125deg,rgba(255,255,255,.075),rgba(255,255,255,.015)),rgba(11,14,17,.78);

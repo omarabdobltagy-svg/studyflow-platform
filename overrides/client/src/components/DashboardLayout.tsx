@@ -102,15 +102,6 @@ export default function DashboardLayout({ title, description, children, action }
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
   const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
   const pageContentRef = useRef<HTMLDivElement>(null);
-  // Keep the top dock focused on the few destinations students use every day.
-  // The full navigation remains available in the sidebar and the mobile "sections" sheet.
-  const desktopDockItems = [
-    { label: "اليوم", path: "/", icon: LayoutDashboard, group: "مساحة اليوم" },
-    { label: "المهام", path: "/tasks", icon: CheckSquare2, group: "مساحة اليوم" },
-    { label: "المذاكرة", path: "/study", icon: BookOpenText, group: "التعلّم" },
-    { label: "المساعد", path: "/assistant", icon: MessageCircle, group: "التعلّم" },
-    { label: "الخطة", path: "/planner", icon: CalendarRange, group: "التخطيط" },
-  ];
   const studentProfile = trpc.studentProfile.get.useQuery(undefined, { enabled: Boolean(user) });
   const aiInbox = trpc.ai.inbox.useQuery(undefined, {
     enabled: Boolean(user),
@@ -447,7 +438,7 @@ export default function DashboardLayout({ title, description, children, action }
     { label: "اليوم", path: "/", icon: LayoutDashboard },
     { label: "المهام", path: "/tasks", icon: CheckSquare2 },
     { label: "المذاكرة", path: "/study", icon: BookOpenText },
-    { label: "الخريطة", path: "/learning-map", icon: BrainCircuit },
+    { label: "الخطة", path: "/planner", icon: CalendarRange },
   ];
 
   const renderNavigation = (mobile = false) => (
@@ -497,6 +488,14 @@ export default function DashboardLayout({ title, description, children, action }
   return (
     <div className="sf-app-shell sf-shell-v3">
       <div className="sf-app-frame" data-page={pageKey}>
+        <aside className="sf-sidebar sf-sidebar-desktop" aria-label="التنقل الرئيسي">
+          <button type="button" className="sf-sidebar-brand" onClick={() => navigate("/")} aria-label="العودة إلى لوحة اليوم">
+            <span className="sf-sidebar-brand-mark"><BrandMark className="size-5" /></span>
+            <span className="sf-sidebar-brand-copy"><strong>SIE</strong><small>منظومة ذكاء الطالب</small></span>
+          </button>
+          <div className="sf-sidebar-navigation">{renderNavigation(false)}</div>
+          {account}
+        </aside>
         <div className="sf-app-main">
           <motion.header
             className="sf-topbar sf-topbar-editorial"
@@ -517,28 +516,6 @@ export default function DashboardLayout({ title, description, children, action }
               </div>
             </div>
 
-            <nav className="sf-desktop-dock" aria-label="التنقل السريع">
-              {desktopDockItems.map(item => {
-                const active = isActive(item.path);
-                return (
-                  <motion.button
-                    key={item.path}
-                    type="button"
-                    className={cn("sf-dock-item", active && "is-active")}
-                    onClick={() => navigate(item.path)}
-                    aria-label={item.label}
-                    aria-current={active ? "page" : undefined}
-                    whileHover={{ y: -5, scale: 1.05 }}
-                    whileTap={{ scale: 0.92 }}
-                    transition={{ type: "spring", stiffness: 340, damping: 18 }}
-                  >
-                    <span className="sf-dock-icon"><item.icon size={18} strokeWidth={1.9} color={active ? "#D1B77B" : "#C8BBAF"} /></span>
-                    <span className="sf-dock-tooltip"><b>{item.label}</b><small>{item.group}</small></span>
-                    {active && <motion.i layoutId="sf-active-dock" className="sf-dock-active" transition={{ type: "spring", stiffness: 380, damping: 28 }} />}
-                  </motion.button>
-                );
-              })}
-            </nav>
 
             <div className="sf-topbar-actions">
               {action ? <div className="dashboard-header-actions">{action}</div> : null}
