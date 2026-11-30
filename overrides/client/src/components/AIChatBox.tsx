@@ -227,15 +227,15 @@ export function AIChatBox({
   return (
     <div
       className={cn(
-        "ai-chat-shell flex flex-col overflow-hidden rounded-[1.35rem] border border-primary/10 bg-card text-card-foreground shadow-[0_24px_70px_-35px_rgba(45,37,92,.6)]",
+        "ai-chat-shell sf-chat-root flex flex-col overflow-hidden rounded-[1.35rem] border border-primary/10 bg-card text-card-foreground shadow-[0_24px_70px_-35px_rgba(0,0,0,.62)]",
         className
       )}
       style={{ height }}
     >
       {/* Messages Area */}
-      <div ref={scrollAreaRef} className="flex-1 overflow-hidden">
+      <div ref={scrollAreaRef} className="sf-chat-message-viewport flex-1 overflow-hidden">
         {displayMessages.length === 0 ? (
-          <div className="flex h-full flex-col p-4">
+          <div className="sf-chat-empty flex h-full flex-col p-4">
             <div className="flex flex-1 flex-col items-center justify-center gap-6 text-muted-foreground">
               <div className="flex flex-col items-center gap-3">
                 <Sparkles className="size-12 opacity-20" />
@@ -252,7 +252,7 @@ export function AIChatBox({
                         onSendMessage(prompt);
                       }}
                       disabled={isLoading}
-                      className="rounded-lg border border-border bg-card px-4 py-2 text-sm transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
+                      className="sf-chat-suggestion rounded-lg border border-border bg-card px-4 py-2 text-sm transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {prompt}
                     </button>
@@ -272,24 +272,24 @@ export function AIChatBox({
                   <div
                     key={index}
                     className={cn(
-                      "flex gap-3",
+                      "sf-chat-row flex gap-3",
                       message.role === "user"
                         ? "justify-end items-start"
                         : "justify-start items-start"
                     )}
                   >
                     {message.role === "assistant" && (
-                      <div className="size-8 shrink-0 mt-1 rounded-full bg-primary/10 flex items-center justify-center">
+                      <div className="sf-chat-avatar sf-chat-avatar-assistant size-8 shrink-0 mt-1 rounded-full bg-primary/10 flex items-center justify-center">
                         <Sparkles className="size-4 text-primary" />
                       </div>
                     )}
 
                     <div
                       className={cn(
-                        "max-w-[80%] rounded-lg px-4 py-2.5",
+                        "sf-chat-bubble max-w-[80%] rounded-lg px-4 py-2.5",
                         message.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-foreground"
+                          ? "is-user bg-primary text-primary-foreground"
+                          : "is-assistant bg-muted text-foreground"
                       )}
                     >
                       {message.role === "assistant" ? (
@@ -313,7 +313,7 @@ export function AIChatBox({
                     </div>
 
                     {message.role === "user" && (
-                      <div className="size-8 shrink-0 mt-1 rounded-full bg-secondary flex items-center justify-center">
+                      <div className="sf-chat-avatar sf-chat-avatar-user size-8 shrink-0 mt-1 rounded-full bg-secondary flex items-center justify-center">
                         <User className="size-4 text-secondary-foreground" />
                       </div>
                     )}
@@ -329,7 +329,7 @@ export function AIChatBox({
       {/* Input Area */}
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-2 border-t bg-background/50 p-3 sm:p-4"
+        className="sf-chat-composer flex flex-col gap-2 border-t bg-background/50 p-3 sm:p-4"
       >
         {inputAccessory ? (
           <div className="flex w-full flex-wrap items-center gap-2">{inputAccessory}</div>
@@ -341,7 +341,7 @@ export function AIChatBox({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
-            className="min-h-9 max-h-32 min-w-0 flex-1 resize-none"
+            className="sf-chat-input min-h-9 max-h-32 min-w-0 flex-1 resize-none"
             rows={1}
           />
           {inputActions}
@@ -351,7 +351,7 @@ export function AIChatBox({
             size="icon"
             disabled={!input.trim() || isLoading}
             aria-label="إرسال الرسالة"
-            className="h-[38px] w-[38px] shrink-0"
+            className="sf-chat-send h-[38px] w-[38px] shrink-0"
           >
             {isLoading ? (
               <Loader2 className="size-4 animate-spin" />
