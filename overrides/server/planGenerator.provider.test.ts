@@ -455,7 +455,7 @@ describe("smart planner secondary provider fallback", () => {
       7,
       "أحتاج خطة لمراجعة التاريخ وحل الأسئلة خلال ثلاثة أيام.",
       false
-    )).rejects.toThrow("خدمة المزوّد الأساسي تواجه عطلًا مؤقتًا");
+     )).rejects.toThrow("تواجه خدمة التخطيط عطلًا مؤقتًا.");
 
     expect(mocks.invokeFallbackLLM).not.toHaveBeenCalled();
     expect(mocks.saveAiPlan).not.toHaveBeenCalled();
