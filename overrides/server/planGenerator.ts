@@ -2494,7 +2494,7 @@ export async function generatePersonalPlan(
     ],
   });
 
-  const invokeNvidiaRetry = async () => invokeCompact(invokeLLM, 12_288, false, true);
+  const invokeNvidiaRetry = async () => invokeCompact(invokeLLM, 6_144, false, true);
   const parseProviderResponse = (
     providerResponse: Awaited<ReturnType<typeof invokeLLM>>,
     providerLabel: "NVIDIA Nemotron" | "NVIDIA retry"
@@ -2522,7 +2522,7 @@ export async function generatePersonalPlan(
 
   let response: Awaited<ReturnType<typeof invokeLLM>>;
   try {
-    response = await invokeCompact(invokeLLM, 12_288, false, true);
+    response = await invokeCompact(invokeLLM, 8_192, false, true);
   } catch (error) {
     console.error("[StudyFlow planner] NVIDIA request failed:", error instanceof Error ? error.message.slice(0, 900) : "Unknown error");
     throw plannerProviderError(error);

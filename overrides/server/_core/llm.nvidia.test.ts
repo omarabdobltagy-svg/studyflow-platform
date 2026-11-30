@@ -44,9 +44,9 @@ describe("NVIDIA Nemotron provider", () => {
     const body = JSON.parse(String(init.body));
     expect(body.model).toBe("nvidia/nemotron-3.5-lightning-30b-a3b");
     expect(body.max_tokens).toBe(200);
-    expect(body.reasoning_budget).toBe(1_024);
+    expect(body.temperature).toBe(0.2);
     expect(body.stream).toBe(false);
-    expect(body.response_format).toBeUndefined();
+    expect(body.response_format).toEqual({ type: "json_object" });
     expect(timeoutSpy).toHaveBeenCalledWith(60_000);
   });
 
