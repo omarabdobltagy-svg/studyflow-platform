@@ -55,16 +55,16 @@ html body .sf-app-shell.sf-shell-v3::after{
 html body .sf-shell-v3 .sf-app-frame{
  position:relative;z-index:1;color:#F4F0E6!important;background:rgba(5,7,9,.58)!important;
  border:1px solid rgba(226,196,125,.15)!important;box-shadow:inset 0 1px rgba(255,255,255,.06),0 36px 110px rgba(0,0,0,.58)!important;
- -webkit-backdrop-filter:blur(34px) saturate(150%)!important;backdrop-filter:blur(34px) saturate(150%)!important
+ -webkit-backdrop-filter:blur(14px) saturate(150%)!important;backdrop-filter:blur(14px) saturate(150%)!important
 }
 html body .sf-shell-v3 .sf-sidebar{
  color:#F4F0E6!important;background:radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.12),transparent 24rem),
  linear-gradient(180deg,rgba(12,14,17,.94),rgba(5,7,9,.97))!important;border-color:rgba(226,196,125,.16)!important;
- -webkit-backdrop-filter:blur(30px) saturate(155%)!important;backdrop-filter:blur(30px) saturate(155%)!important
+ -webkit-backdrop-filter:blur(14px) saturate(155%)!important;backdrop-filter:blur(14px) saturate(155%)!important
 }
 html body .sf-shell-v3 .sf-topbar{
  color:#F4F0E6!important;background:linear-gradient(110deg,rgba(10,12,14,.82),rgba(21,19,15,.72),rgba(8,10,12,.84))!important;
- border-color:rgba(226,196,125,.17)!important;-webkit-backdrop-filter:blur(32px) saturate(165%)!important;backdrop-filter:blur(32px) saturate(165%)!important
+ border-color:rgba(226,196,125,.17)!important;-webkit-backdrop-filter:blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important
 }
 html body .sf-shell-v3 .sf-topbar :is(h1,.sf-brand-copy b,.sf-heading-copy,.sf-page-title){color:#F4F0E6!important}
 html body .sf-shell-v3 .sf-topbar :is(.sf-topbar-kicker,.sf-page-description){color:#C5BDAE!important}
@@ -81,7 +81,7 @@ html body .sf-shell-v3 .sf-main .app-card,html body .sf-shell-v3 .sf-main :is(
  background:linear-gradient(138deg,rgba(255,255,255,.085),transparent 39%),
  radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.075),transparent 54%),rgba(12,15,18,.67)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.12),inset 0 -1px rgba(0,0,0,.35),0 26px 76px rgba(0,0,0,.40),0 0 34px rgba(226,196,125,.025)!important;
- -webkit-backdrop-filter:blur(32px) saturate(165%)!important;backdrop-filter:blur(32px) saturate(165%)!important
+ -webkit-backdrop-filter:blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important
 }
 html body .sf-shell-v3 .sf-main :is(input:not([type=checkbox]):not([type=radio]),textarea,select,[role=combobox]){
  color:#F4F0E6!important;background:rgba(8,10,12,.86)!important;border-color:rgba(226,196,125,.22)!important;
@@ -95,7 +95,7 @@ html body .sf-shell-v3 .sf-page-planner .sf-sp-tabs{
  position:static!important;top:auto!important;z-index:auto!important;align-self:stretch!important;margin-block:12px 18px!important;
  border:1px solid rgba(226,196,125,.18)!important;border-radius:20px!important;padding:7px!important;background:rgba(9,12,14,.74)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.09),0 15px 40px rgba(0,0,0,.25)!important;
- -webkit-backdrop-filter:blur(26px) saturate(155%)!important;backdrop-filter:blur(26px) saturate(155%)!important
+ -webkit-backdrop-filter:blur(12px) saturate(155%)!important;backdrop-filter:blur(12px) saturate(155%)!important
 }
 html body .sf-shell-v3 .sf-page-planner .sf-sp-tab{min-height:44px!important;border-radius:14px!important;color:#BEB7A8!important}
 html body .sf-shell-v3 .sf-page-planner .sf-sp-tab[aria-selected=true]{
@@ -407,14 +407,14 @@ html body .sf-login-screen .sf-login-frame,html body .sf-login-screen .sf-login-
  border:1px solid rgba(226,196,125,.22)!important;
  background:linear-gradient(145deg,rgba(255,255,255,.055),transparent 52%),rgba(7,9,12,.82)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.11),0 34px 100px rgba(0,0,0,.56),0 0 44px rgba(226,196,125,.04)!important;
- -webkit-backdrop-filter:blur(34px) saturate(160%)!important;backdrop-filter:blur(34px) saturate(160%)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(160%)!important;backdrop-filter:blur(14px) saturate(160%)!important;
 }
 html body .sf-login-screen .sf-login-form-card,html body .sf-auth-screen .sf-login-form-card{
  color:#F4F0E6!important;border:1px solid rgba(226,196,125,.20)!important;
  background:linear-gradient(138deg,rgba(255,255,255,.085),transparent 42%),
  radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.09),transparent 65%),rgba(12,15,18,.88)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.12),0 25px 70px rgba(0,0,0,.42)!important;
- -webkit-backdrop-filter:blur(30px) saturate(165%)!important;backdrop-filter:blur(30px) saturate(165%)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important;
 }
 html body .sf-login-screen .sf-auth-submit,html body .sf-auth-screen .sf-auth-submit{
  min-height:47px!important;border:1px solid rgba(255,239,196,.42)!important;border-radius:14px!important;
@@ -444,7 +444,7 @@ html body .sf-login-screen.sf-shell-v3 .sf-login-form-card{
   radial-gradient(ellipse at 100% 0%,rgba(226,196,125,.12),transparent 66%),
   linear-gradient(rgba(12,15,18,.90),rgba(12,15,18,.90))!important;
  box-shadow:inset 0 1px rgba(255,255,255,.12),0 34px 90px rgba(0,0,0,.54),0 0 32px rgba(226,196,125,.045)!important;
- -webkit-backdrop-filter:blur(32px) saturate(165%)!important;backdrop-filter:blur(32px) saturate(165%)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important;
 }
 html body .sf-login-screen.sf-shell-v3 .sf-login-form-card::before{
  background:linear-gradient(90deg,transparent,#E2C47D 42%,#F2E1B1 58%,#E2C47D 72%,transparent)!important;
@@ -530,7 +530,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-nav-indicator{
   border:1px solid rgba(226,196,125,.2)!important;
   background:linear-gradient(145deg,rgba(255,255,255,.07),transparent 48%),rgba(8,10,12,.94)!important;
   box-shadow:0 16px 42px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)!important;
-  -webkit-backdrop-filter:blur(28px) saturate(165%)!important;backdrop-filter:blur(28px) saturate(165%)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(165%)!important;backdrop-filter:blur(14px) saturate(165%)!important;
  }
  html body .sf-app-shell.sf-shell-v3 .sf-mobile-dock-item.is-active{
   color:#FFF0C9!important;background:rgba(226,196,125,.14)!important;border-radius:13px!important;
