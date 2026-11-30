@@ -1,7 +1,7 @@
 import type { SVGProps } from "react";
 export default function BrandMark(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="SIS" xmlns="http://www.w3.org/2000/svg" {...props}>
+    <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="SIE" xmlns="http://www.w3.org/2000/svg" {...props}>
       <defs>
         <linearGradient id="sis-core" x1="13" y1="8" x2="52" y2="57" gradientUnits="userSpaceOnUse"><stop stopColor="#F6DFA2" /><stop offset=".48" stopColor="#D2AA60" /><stop offset="1" stopColor="#8E79DE" /></linearGradient>
         <linearGradient id="sis-flow" x1="8" y1="32" x2="56" y2="32" gradientUnits="userSpaceOnUse"><stop stopColor="#66D7BF" /><stop offset=".52" stopColor="#F0C978" /><stop offset="1" stopColor="#A99BFA" /></linearGradient>

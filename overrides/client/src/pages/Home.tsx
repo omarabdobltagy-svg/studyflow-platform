@@ -684,7 +684,7 @@ export default function Home() {
         <section className="sf-daily-plan-card sf-home-study-map">
           <header className="sf-home-study-map-header">
             <div className="sf-home-study-map-title">
-              <span>SIS / مساحة التنفيذ</span>
+              <span>SIE / مساحة التنفيذ</span>
               <h3>خريطة تنفيذ خطتك</h3>
               </div>
             <Button variant="outline" size="sm" className="sf-home-study-map-open" onClick={() => setLocation("/planner")}>

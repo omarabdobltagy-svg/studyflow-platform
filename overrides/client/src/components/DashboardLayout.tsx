@@ -152,7 +152,7 @@ export default function DashboardLayout({ title, description, children, action }
         aiInboxUtils.dashboard.summary.invalidate(),
       ]);
     },
-    onError: error => toast.error(toUserErrorMessage(error, "تعذّر تسجيل ردك للمساعد.")),
+    onError: error => toast.error(toUserErrorMessage(error, "تعذّر تسجيل الرد على الرسالة.")),
   });
   const { theme, toggleTheme } = useTheme();
   const reduceMotion = useReducedMotion();
@@ -176,7 +176,7 @@ export default function DashboardLayout({ title, description, children, action }
     for (const message of aiInbox.data?.items ?? []) {
       if (message.read || notifiedAIMessageIds.current.has(message.id)) continue;
       notifiedAIMessageIds.current.add(message.id);
-      new Notification(toSafeDisplayText(message.title, "رسالة من مساعد SIE"), {
+      new Notification(toSafeDisplayText(message.title, "رسالة من SIE"), {
         body: toSafeDisplayText(message.message, "لديك سؤال يحتاج إلى ردك."),
         tag: "studyflow-ai-" + message.id,
       });
@@ -190,9 +190,9 @@ export default function DashboardLayout({ title, description, children, action }
     }
     const permission = await Notification.requestPermission();
     if (permission === "granted") {
-      toast.success("تم تفعيل إشعارات المساعد على هذا المتصفح.");
+      toast.success("تم تفعيل إشعارات الرسائل على هذا المتصفح.");
     } else {
-      toast.info("لم يتم تفعيل إشعارات النظام. يمكنك متابعة الرسائل من صندوق المساعد داخل المنصة.");
+      toast.info("لم يتم تفعيل إشعارات النظام. يمكنك متابعة الرسائل من صندوق الرسائل داخل المنصة.");
     }
   };
 
@@ -507,11 +507,11 @@ export default function DashboardLayout({ title, description, children, action }
             <div className="sf-header-start">
               <button onClick={() => navigate("/")} className="sf-brand" aria-label="العودة إلى لوحة اليوم">
                 <span className="sf-brand-mark"><BrandMark className="size-5" /></span>
-                <span className="sf-brand-copy"><b>SIS</b><small>نظام ذكاء الطالب</small></span>
+                <span className="sf-brand-copy"><b>SIE</b><small>منظومة ذكاء الطالب</small></span>
               </button>
               <span className="sf-header-divider" />
               <div className="sf-heading-copy">
-                <p className="sf-topbar-kicker">SIS <span>/</span> STUDENT INTELLIGENCE SYSTEM</p>
+                <p className="sf-topbar-kicker">SIE <span>/</span> STUDENT INTELLIGENCE ECOSYSTEM</p>
                 <h1>{title}</h1>
                 <p className="sf-page-description">{description}</p>
               </div>
@@ -575,7 +575,7 @@ export default function DashboardLayout({ title, description, children, action }
                 onClick={() => setMobileNavOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isMobileNavOpen}
-                aria-label="عرض كل أقسام SIS"
+                aria-label="عرض كل أقسام SIE"
               >
                 <Menu className="size-4" />
                 <span>كل الأقسام</span>
@@ -759,7 +759,7 @@ export default function DashboardLayout({ title, description, children, action }
                       }).format(new Date(message.createdAt))}
                     </time>
                   </div>
-                  <h3>{toSafeDisplayText(message.title, "رسالة من SIS")}</h3>
+                  <h3>{toSafeDisplayText(message.title, "رسالة من SIE")}</h3>
                   <p>{toSafeDisplayText(message.message, "التفاصيل غير متاحة حاليًا.")}</p>
                   {(message.actions.length > 0 || !message.read) && (
                     <div className="sf-ai-inbox-actions">
@@ -818,7 +818,7 @@ export default function DashboardLayout({ title, description, children, action }
             <Sheet open={isMobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent side="bottom" className="sf-mobile-sheet rounded-t-3xl border-x-0 border-b-0 p-0 text-sidebar-foreground">
           <SheetHeader className="sf-mobile-sheet-header">
-            <SheetTitle>كل أقسام SIS</SheetTitle>
+            <SheetTitle>كل أقسام SIE</SheetTitle>
             <SheetDescription>اختر المساحة التي تريد الانتقال إليها.</SheetDescription>
           </SheetHeader>
           <div className="sf-mobile-sheet-body">

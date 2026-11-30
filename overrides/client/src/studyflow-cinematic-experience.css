@@ -507,7 +507,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-routines-hero {
 }
 
 
-/* SIS design foundation — final consolidated visual layer. */
+/* SIE design foundation — final consolidated visual layer. */
 
 :root{--sis-gold:#edc878;--sis-coral:#f18b79;--sis-violet:#a89af5;--sis-mint:#69d7bd;--sis-aqua:#71cfcf;--sis-rose:#da91b2;--sis-line:rgba(213,223,245,.11)}
 html.dark{--background:#0b0f17;--foreground:#f4f1ea;--card:#151b28;--card-foreground:#f4f1ea;--popover:#1b2232;--popover-foreground:#f4f1ea;--primary:#edc878;--primary-foreground:#17130b;--secondary:#25223a;--secondary-foreground:#ebe7ff;--muted:#202737;--muted-foreground:#a5adbc;--accent:#34283c;--accent-foreground:#f4f1ea;--border:#333a4b;--input:#42485b;--ring:#edc878;--chart-1:#edc878;--chart-2:#a89af5;--chart-3:#69d7bd;--chart-4:#f18b79;--chart-5:#71cfcf;--sidebar:#090c12;--sidebar-foreground:#f4f1ea;--sidebar-primary:#edc878;--sidebar-primary-foreground:#17130b;--sidebar-accent:#202737;--sidebar-accent-foreground:#f4f1ea;--sidebar-border:rgba(237,200,120,.16);--sidebar-ring:#edc878}

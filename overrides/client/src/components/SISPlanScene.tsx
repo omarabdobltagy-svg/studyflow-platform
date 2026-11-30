@@ -3,19 +3,9 @@ import gsap from "gsap";
 type Step={title?:string;category?:string;day?:string;priority?:string;plannerTaskStatus?:string;existingTask?:{status?:string}|null};
 type Props={steps:Step[];progress:number;completedCount:number;selectedStepIndex?:number;onSelectStep?:(index:number)=>void;onOpenPlan?:()=>void;compact?:boolean};
 const tone=(s:Step,i:number)=>s.plannerTaskStatus==="done"||s.existingTask?.status==="done"?"mint":s.priority==="critical"||s.priority==="high"?"coral":["gold","violet","aqua","rose"][i%4];
-const addStagePointerListeners=(element:HTMLDivElement|null,pointer:(event:PointerEvent)=>void,leave:()=>void)=>{
- if(!element)return;
- element.addEventListener("pointermove",pointer,{passive:true});
- element.addEventListener("pointerleave",leave);
-};
-const removeStagePointerListeners=(element:HTMLDivElement|null,pointer:(event:PointerEvent)=>void,leave:()=>void)=>{
- if(!element)return;
- element.removeEventListener("pointermove",pointer);
- element.removeEventListener("pointerleave",leave);
-};
 
 export default function SISPlanScene({steps,progress,completedCount,selectedStepIndex,onSelectStep,onOpenPlan,compact=false}:Props){
- const stageRef=useRef<HTMLDivElement|null>(null),hostRef=useRef<HTMLDivElement|null>(null),nodesRef=useRef<any[]>([]);
+ const stageRef=useRef<HTMLDivElement|null>(null),hostRef=useRef<HTMLDivElement|null>(null),groupRef=useRef<any>(null),nodesRef=useRef<any[]>([]);
  const [webglReady,setWebglReady]=useState(false),[localSelected,setLocalSelected]=useState(0);
  const visible=useMemo(()=>steps.slice(0,6),[steps]),firstOpen=Math.max(0,steps.findIndex(s=>s.plannerTaskStatus!=="done"&&s.existingTask?.status!=="done"));
  const active=selectedStepIndex??localSelected,selected=Number.isInteger(active)&&active>=0&&active<steps.length?active:firstOpen;
@@ -24,17 +14,15 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
  useEffect(()=>{
   let disposed=false,renderer:any=null,scene:any=null,camera:any=null,group:any=null,raf=0,observer:ResizeObserver|null=null,resizeHandler:(()=>void)|null=null;
   const animated:any[]=[],disposables:any[]=[],reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const pointer=(e:PointerEvent)=>{if(!group||reduce||!stageRef.current)return;const r=stageRef.current.getBoundingClientRect();gsap.to(group.rotation,{x:((e.clientY-r.top)/r.height-.5)*.18,y:((e.clientX-r.left)/r.width-.5)*.28,duration:.6,ease:"power3.out",overwrite:"auto"});};
-  const leave=()=>{if(group&&!reduce)gsap.to(group.rotation,{x:0,y:0,duration:.7,ease:"power3.out"});};
-  const scroll=()=>{if(!group||reduce||!stageRef.current)return;const r=stageRef.current.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));gsap.to(group.rotation,{z:(p-.5)*.1,duration:.4,ease:"power2.out",overwrite:"auto"});};
-  const clean=()=>{if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(resizeHandler)window.removeEventListener("resize",resizeHandler);removeStagePointerListeners(stageRef.current as HTMLDivElement|null,pointer,leave);window.removeEventListener("scroll",scroll);animated.forEach(o=>o.rotation&&gsap.killTweensOf(o.rotation));if(group)gsap.killTweensOf(group);disposables.forEach(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.filter(Boolean).forEach((m:any)=>m.dispose?.());});renderer?.dispose?.();renderer?.forceContextLoss?.();const canvas=renderer?.domElement as HTMLCanvasElement|undefined;if(canvas?.parentNode)canvas.parentNode.removeChild(canvas);nodesRef.current=[];};
+  const scroll=()=>{const activeGroup=groupRef.current,stage=stageRef.current as HTMLDivElement|null;if(!activeGroup||reduce||!stage)return;const r=stage.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));gsap.to(activeGroup.rotation,{z:(p-.5)*.1,duration:.4,ease:"power2.out",overwrite:"auto"});};
+  const clean=()=>{if(raf)cancelAnimationFrame(raf);observer?.disconnect();if(resizeHandler)window.removeEventListener("resize",resizeHandler);window.removeEventListener("scroll",scroll);animated.forEach(o=>o.rotation&&gsap.killTweensOf(o.rotation));if(group)gsap.killTweensOf(group);groupRef.current=null;disposables.forEach(o=>{o.geometry?.dispose?.();const ms=Array.isArray(o.material)?o.material:[o.material];ms.filter(Boolean).forEach((m:any)=>m.dispose?.());});renderer?.dispose?.();renderer?.forceContextLoss?.();const canvas=renderer?.domElement as HTMLCanvasElement|undefined;if(canvas?.parentNode)canvas.parentNode.removeChild(canvas);nodesRef.current=[];};
   const build=async()=>{
    try{
     // @ts-ignore Three.js is loaded on demand to keep the first screen lightweight.
     const T:any=await import("three");if(disposed||!hostRef.current)return;
     const host=hostRef.current,w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight);
     renderer=new T.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<700?1.15:1.55));renderer.setSize(w,h,false);renderer.setClearColor(0x080b12,0);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;host.appendChild(renderer.domElement);
-    scene=new T.Scene();scene.fog=new T.FogExp2(0x10111b,.035);camera=new T.PerspectiveCamera(38,w/h,.1,100);camera.position.set(0,0,10.8);group=new T.Group();scene.add(group);
+    scene=new T.Scene();scene.fog=new T.FogExp2(0x10111b,.035);camera=new T.PerspectiveCamera(38,w/h,.1,100);camera.position.set(0,0,10.8);group=new T.Group();groupRef.current=group;scene.add(group);
     scene.add(new T.AmbientLight(0xcac7e8,.76));
     [[0xf2c879,42,-3.5,2.6,4],[0x8978ee,30,3.2,-2.1,2.8],[0x64cdb8,14,0,-3,-1]].forEach(([c,i,x,y,z]:number[])=>{const l=new T.PointLight(c,i,18,2);l.position.set(x,y,z);scene.add(l);});
     const core=new T.Mesh(new T.IcosahedronGeometry(1.05,3),new T.MeshStandardMaterial({color:0x292640,metalness:.72,roughness:.28,emissive:0x5a3f91,emissiveIntensity:.46}));group.add(core);disposables.push(core);
@@ -51,7 +39,7 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
     if(!reduce){gsap.fromTo(group.scale,{x:.82,y:.82,z:.82},{x:1,y:1,z:1,duration:1.18,ease:"expo.out"});gsap.to(core.rotation,{y:Math.PI*2,x:Math.PI*.22,duration:72,repeat:-1,ease:"none"});gsap.to(animated[0].rotation,{z:Math.PI*2,duration:54,repeat:-1,ease:"none"});gsap.to(animated[1].rotation,{z:-Math.PI*2,duration:88,repeat:-1,ease:"none"});}
     const resize=()=>{if(!renderer||!camera||!host.isConnected)return;const nw=Math.max(1,host.clientWidth),nh=Math.max(1,host.clientHeight);renderer.setSize(nw,nh,false);camera.aspect=nw/nh;camera.updateProjectionMatrix();if(reduce)renderer.render(scene,camera);};
     if("ResizeObserver"in window){observer=new ResizeObserver(resize);observer.observe(host);}else{resizeHandler=resize;window.addEventListener("resize",resizeHandler,{passive:true});}
-    addStagePointerListeners(stageRef.current as HTMLDivElement|null,pointer,leave);window.addEventListener("scroll",scroll,{passive:true});setWebglReady(true);
+    window.addEventListener("scroll",scroll,{passive:true});setWebglReady(true);
     const draw=()=>{if(disposed||!renderer)return;renderer.render(scene,camera);if(!reduce)raf=requestAnimationFrame(draw);};draw();
    }catch{if(!disposed)setWebglReady(false);clean();}
   };
@@ -61,9 +49,11 @@ export default function SISPlanScene({steps,progress,completedCount,selectedStep
  useEffect(()=>{nodesRef.current.forEach((n,i)=>{if(!n)return;const on=i===selected;gsap.to(n.scale,{x:on?1.42:1,y:on?1.42:1,z:on?1.42:1,duration:.36,ease:"back.out(2)",overwrite:"auto"});if(n.material)n.material.emissiveIntensity=on?1.25:.48;});},[selected]);
  const choose=(i:number)=>{setLocalSelected(i);onSelectStep?.(i);};
  return <section className={"sis-plan-scene"+(compact?" is-compact":"")} aria-label="الخريطة التفاعلية للخطة">
-  <div className="sis-plan-scene-stage" ref={stageRef} data-testid="sis-plan-scene">
+  <div className="sis-plan-scene-stage" ref={stageRef} data-testid="sis-plan-scene"
+   onPointerMove={event=>{const activeGroup=groupRef.current;if(!activeGroup||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const r=event.currentTarget.getBoundingClientRect();gsap.to(activeGroup.rotation,{x:((event.clientY-r.top)/r.height-.5)*.18,y:((event.clientX-r.left)/r.width-.5)*.28,duration:.6,ease:"power3.out",overwrite:"auto"});}}
+   onPointerLeave={()=>{const activeGroup=groupRef.current;if(activeGroup&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches)gsap.to(activeGroup.rotation,{x:0,y:0,duration:.7,ease:"power3.out"});}}>
    <div className="sis-plan-scene-canvas" ref={hostRef} aria-hidden="true"/><div className="sis-plan-scene-vignette" aria-hidden="true"/>
-   <div className="sis-plan-scene-header"><div><span className="sis-plan-scene-kicker">SIS / LIVE EXECUTION MAP</span><h3>مسار تنفيذ خطتك</h3><p>خريطة حية مبنية على مهامك الفعلية، وليست نموذجًا ثابتًا.</p></div><div className="sis-plan-scene-progress"><strong>{percent.toLocaleString("ar-EG")}<small>%</small></strong><span>إنجاز مسجل</span></div></div>
+   <div className="sis-plan-scene-header"><div><span className="sis-plan-scene-kicker">SIE / LIVE EXECUTION MAP</span><h3>مسار تنفيذ خطتك</h3><p>خريطة حية مبنية على مهامك الفعلية، وليست نموذجًا ثابتًا.</p></div><div className="sis-plan-scene-progress"><strong>{percent.toLocaleString("ar-EG")}<small>%</small></strong><span>إنجاز مسجل</span></div></div>
    <div className="sis-plan-scene-bottom"><div className="sis-plan-scene-status"><span><i className="is-live"/>{steps.length.toLocaleString("ar-EG")} خطوة</span><span><i className="is-done"/>{completedCount.toLocaleString("ar-EG")} مكتملة</span><span><i className="is-open"/>{remaining.toLocaleString("ar-EG")} متبقية</span></div>{onOpenPlan&&<button type="button" className="sis-plan-scene-open" onClick={onOpenPlan}>افتح غرفة التخطيط <span aria-hidden="true">↗</span></button>}</div>
    <span className={"sis-plan-scene-engine"+(webglReady?" is-ready":"")}>{webglReady?"THREE.JS · GSAP":"INTERACTIVE MAP"}</span>
   </div>
