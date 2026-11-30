@@ -2477,7 +2477,6 @@ export async function generatePersonalPlan(
     context,
   ].join("\n");
   updatePlanGenerationProgress(userId, "model", undefined, undefined, constraints.activityId);
-  let response: Awaited<ReturnType<typeof invokeLLM>>;
   const invokeCompact = async (
     provider: typeof invokeLLM,
     maxTokens: number,
