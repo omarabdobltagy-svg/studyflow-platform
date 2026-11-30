@@ -1061,7 +1061,7 @@ export default function Study() {
                                         : choice.branchId === "ENG_GRE" ? "GRE · Checkpoint " + choice.lessonNumber
                                           : choice.branchId === "ENG_STORY" ? "Story · Chapter " + choice.lessonNumber
                                             : choice.unitNumber ? "Unit " + choice.unitNumber : ""}
-                                  </p>
+                                  </p>}
                                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
                                     <span className={"rounded-md px-2 py-1 text-[10px] font-semibold " + (state === "studied" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : state === "watched_only" ? "bg-primary/10 text-primary" : state === "needs_review" ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-muted text-muted-foreground")}>{getStudentLessonStateLabel(state)}</span>
                                     {isFrontier && <span className="sf-lesson-frontier-badge rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">آخر نقطة وصلت لها</span>}
