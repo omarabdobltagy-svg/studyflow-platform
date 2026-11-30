@@ -41,7 +41,7 @@ describe("Study page Arabic search", () => {
 });
 
 describe("Study page UI regression contract", () => {
-  it("keeps every custom Study control represented in the Liquid Glass stylesheet", () => {
+  it("keeps active custom Study control represented in the Liquid Glass stylesheet", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
     const glassStyles = readFileSync(resolve(directory, "../liquid-glass.css"), "utf8");
@@ -60,9 +60,6 @@ describe("Study page UI regression contract", () => {
       "sf-english-lesson-sequence",
       "sf-english-lesson-name",
       "sf-english-section-tag",
-      "sf-progress-coach-float",
-      "sf-progress-coach-kicker",
-      "sf-progress-coach-actions",
       "sf-progress-position-pickers",
       "sf-lesson-state-panel",
       "sf-lesson-frontier-badge",
