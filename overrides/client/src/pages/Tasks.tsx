@@ -1,3 +1,4 @@
+import "./tasks-workspace.css";
 import DashboardLayout from "@/components/DashboardLayout";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Badge } from "@/components/ui/badge";
@@ -295,7 +296,7 @@ export default function Tasks() {
               <Button type="button" variant="ghost" size="icon" onClick={() => setSelectedTaskId(null)} aria-label="إغلاق التفاصيل"><X className="size-4" /></Button>
             </header>
             <div className="grid gap-4 p-5">
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <div className="sf-task-detail-metrics grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-border/70 bg-muted/20 p-3"><span className="text-xs text-muted-foreground">الحالة</span><b className="mt-1 block text-sm">{selectedTask.status === "done" ? "مكتملة" : "قيد التنفيذ"}</b></div>
                 <div className="rounded-xl border border-border/70 bg-muted/20 p-3"><span className="text-xs text-muted-foreground">الأولوية</span><b className="mt-1 block text-sm">{priorityMeta[selectedTask.priority].label}</b></div>
                 <div className="rounded-xl border border-border/70 bg-muted/20 p-3 col-span-2 sm:col-span-1"><span className="text-xs text-muted-foreground">موعد الاستحقاق</span><b className="mt-1 block text-sm">{displayDate(selectedTask.dueAt) || "بدون موعد"}</b></div>
@@ -368,19 +369,19 @@ export default function Tasks() {
         </div>
         <div className="mt-4 flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" onClick={()=>setReportingTaskId(null)}>إلغاء</Button><Button type="button" disabled={reportNotCompleted.isPending} onClick={()=>reportNotCompleted.mutate({id:reportingTaskId,reason:blockerReason,note:blockerNote.trim()||undefined})}>{reportNotCompleted.isPending?"بيتحفظ السبب…":"إرسال السبب"}</Button></div>
       </section>}
-            <section className="app-card overflow-hidden">
-        <div className="flex flex-col gap-4 border-b border-border/70 px-5 py-5 sm:px-6">
+            <section className="sf-task-list-shell app-card overflow-hidden">
+        <div className="sf-task-list-header flex flex-col gap-4 border-b border-border/70 px-5 py-5 sm:px-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <p className="eyebrow">قائمة التنفيذ</p>
               <h2 className="mt-1 text-lg font-bold">مهامك بحسب الأولوية</h2>
               <p className="mt-1 text-xs text-muted-foreground">المهام المفتوحة أولًا، ثم الأقرب موعدًا. ابحث بالعنوان أو المادة أو الملاحظات.</p>
             </div>
-            <div className="flex rounded-2xl bg-muted/70 p-1 text-xs font-semibold">
-              {([ ["todo", `قيد التنفيذ ${todoCount}`], ["done", `مكتملة ${doneCount}`], ["all", "الكل"] ] as const).map(([value, label]) => <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={cn("pressable rounded-xl px-3 py-2", filter === value ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground")}>{label}</button>)}
+            <div className="sf-task-filter-tabs flex rounded-2xl bg-muted/70 p-1 text-xs font-semibold" role="group" aria-label="تصفية المهام">
+              {([ ["todo", `قيد التنفيذ ${todoCount}`], ["done", `مكتملة ${doneCount}`], ["all", "الكل"] ] as const).map(([value, label]) => <button key={value} type="button" onClick={() => setFilter(value)} aria-pressed={filter === value} className={cn("sf-task-filter-button pressable rounded-xl px-3 py-2", filter === value ? "bg-card text-primary shadow-sm" : "text-muted-foreground hover:text-foreground")}>{label}</button>)}
             </div>
           </div>
-          <div className="relative">
+          <div className="sf-task-search relative">
             <Search className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="ابحث في مهامك..." aria-label="البحث في المهام" className="h-11 rounded-xl pr-10" />
             {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground hover:bg-muted" aria-label="مسح البحث"><X className="size-4" /></button>}
@@ -390,19 +391,19 @@ export default function Tasks() {
           {tasksQuery.isLoading ? <TaskSkeletons /> : shownTasks.length ? shownTasks.map(task => {
             const meta = priorityMeta[task.priority];
             const presentation = taskArabicPresentation(task, subjectIds);
-            return <article key={task.id} className="group flex items-center gap-3 border-b border-border/60 px-4 py-4 transition-colors hover:bg-muted/35 sm:px-5">
-              <button type="button" onClick={() => { const done = task.status !== "done"; if (done && task.notes?.includes("طريقة المذاكرة:") && !window.confirm("هل أنهيت طريقة المذاكرة المطلوبة، وخلصت واجب أو امتحان المدرس لو كان مطلوبًا؟")) return; void setTaskDone(task, done); }} disabled={toggleTask.isPending} className={cn("pressable flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors", task.status === "done" ? "border-emerald-500 bg-emerald-500 text-white" : "border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground")} aria-label={task.status === "done" ? `إعادة فتح ${presentation.title}` : `إكمال ${presentation.title}`}>{task.status === "done" && <Check className="size-3.5" />}</button>
-              <button type="button" onClick={() => setSelectedTaskId(task.id)} className="min-w-0 flex-1 rounded-xl text-right outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
-                <span className={cn("block truncate text-sm font-semibold", task.status === "done" && "text-muted-foreground line-through")}>{presentation.title}</span>
-                <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            return <article key={task.id} className={cn("sf-task-row group flex items-center gap-3 border-b border-border/60 px-4 py-4 transition-colors hover:bg-muted/35 sm:px-5", task.status === "done" && "is-done")}>
+              <button type="button" onClick={() => { const done = task.status !== "done"; if (done && task.notes?.includes("طريقة المذاكرة:") && !window.confirm("هل أنهيت طريقة المذاكرة المطلوبة، وخلصت واجب أو امتحان المدرس لو كان مطلوبًا؟")) return; void setTaskDone(task, done); }} disabled={toggleTask.isPending} className={cn("sf-task-complete-toggle pressable flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors", task.status === "done" ? "is-done border-emerald-500 bg-emerald-500 text-white" : "border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground")} aria-label={task.status === "done" ? `إعادة فتح ${presentation.title}` : `إكمال ${presentation.title}`}>{task.status === "done" && <Check className="size-3.5" />}</button>
+              <button type="button" onClick={() => setSelectedTaskId(task.id)} className="sf-task-row-main min-w-0 flex-1 rounded-xl text-right outline-none focus-visible:ring-2 focus-visible:ring-primary/60">
+                <span className={cn("sf-task-row-title block truncate text-sm font-semibold", task.status === "done" && "text-muted-foreground line-through")}>{presentation.title}</span>
+                <span className="sf-task-row-meta mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                   <span className="inline-flex items-center gap-1"><Tag className="size-3" />{presentation.category}</span>
                   {task.dueAt && <span className="inline-flex items-center gap-1"><CalendarDays className="size-3" />{displayDate(task.dueAt)}</span>}
                   {presentation.compositeTask && <span>{presentation.compositeTask.subtasks.filter(item => task.status === "done" || item.completed).length.toLocaleString("ar-EG")} / {presentation.compositeTask.subtasks.length.toLocaleString("ar-EG")} خطوات</span>}
                   {task.status === "todo" && <span>اضغط لفتح التفاصيل</span>}
                 </span>
               </button>
-              <Badge className={cn("shrink-0 rounded-lg border-0 px-2 py-1 text-[11px]", meta.pill)}><span className={cn("ml-1 inline-block size-1.5 rounded-full", meta.dot)} />{meta.label}</Badge>
-              <div className="flex shrink-0 items-center gap-0.5">
+              <Badge className={cn("sf-task-priority shrink-0 rounded-lg border-0 px-2 py-1 text-[11px]", meta.pill)}><span className={cn("ml-1 inline-block size-1.5 rounded-full", meta.dot)} />{meta.label}</Badge>
+              <div className="sf-task-row-actions flex shrink-0 items-center gap-0.5">
                 <Button size="icon" variant="ghost" onClick={() => { setReportingTaskId(task.id); setBlockerReason("low_time"); setBlockerNote(""); }} className="size-8 rounded-lg text-muted-foreground" aria-label={`تسجيل سبب عدم إكمال ${presentation.title}`}><Circle className="size-3.5" /></Button>
                 <Button size="icon" variant="ghost" onClick={() => setEditingTaskId(task.id)} className="size-8 rounded-lg" aria-label={`تعديل ${presentation.title}`}><Pencil className="size-3.5" /></Button>
                 <Button size="icon" variant="ghost" onClick={() => { if (window.confirm("حذف هذه المهمة؟")) deleteTask.mutate({ id: task.id }); }} className="size-8 rounded-lg text-destructive hover:text-destructive" aria-label={`حذف ${presentation.title}`}><Trash2 className="size-3.5" /></Button>
