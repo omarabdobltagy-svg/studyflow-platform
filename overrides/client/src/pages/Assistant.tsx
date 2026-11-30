@@ -1,3 +1,4 @@
+import "./assistant-workspace.css";
 import DashboardLayout from "@/components/DashboardLayout";
 import { AIChatBox } from "@/components/AIChatBox";
 import { Button } from "@/components/ui/button";
