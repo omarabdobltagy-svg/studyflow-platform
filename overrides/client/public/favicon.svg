@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#F5D99A"/><stop offset=".5" stop-color="#C69A50"/><stop offset="1" stop-color="#8B622E"/></linearGradient>
-    <linearGradient id="w" x1="13" y1="10" x2="49" y2="55" gradientUnits="userSpaceOnUse"><stop stop-color="#8F3449"/><stop offset="1" stop-color="#421722"/></linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="18" fill="#090A0C"/>
-  <path d="M32 4.8 53.2 16.7v25.8L32 59.2 10.8 42.5V16.7L32 4.8Z" stroke="url(#g)" stroke-width="1.45" fill="#161113"/>
-  <path d="M16.5 17.2h15.7c6 0 10.1 3.55 10.1 8.25s-4.1 8.3-10.1 8.3h-1.9c-6.1 0-10.3 3.55-10.3 8.25s4.2 8.3 10.3 8.3h17.2" stroke="#08090A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M16.5 17.2h15.7c6 0 10.1 3.55 10.1 8.25s-4.1 8.3-10.1 8.3h-1.9c-6.1 0-10.3 3.55-10.3 8.25s4.2 8.3 10.3 8.3h17.2" stroke="url(#g)" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M27.4 33.7h4.7c4.3 0 7.2-2.1 8.8-5.2" stroke="url(#w)" stroke-width="1.6" stroke-linecap="round"/>
-  <circle cx="32" cy="6.8" r="3.5" fill="#211518" stroke="url(#g)" stroke-width="1.7"/><circle cx="32" cy="6.8" r="1.35" fill="#8F3449"/>
-  <circle cx="11.2" cy="17.9" r="2.45" fill="#2A171D" stroke="url(#g)" stroke-width="1.4"/><circle cx="52.8" cy="42.8" r="2.45" fill="#2A171D" stroke="url(#g)" stroke-width="1.4"/>
-  <path d="m32 55.8 2.4-3.4-2.4-3.4-2.4 3.4 2.4 3.4Z" fill="url(#w)" stroke="url(#g)" stroke-width=".8"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="sis" x1="10" y1="5" x2="55" y2="59"><stop stop-color="#F6DFA2"/><stop offset=".5" stop-color="#D2AA60"/><stop offset="1" stop-color="#8E79DE"/></linearGradient><linearGradient id="flow" x1="8" y1="32" x2="56" y2="32"><stop stop-color="#66D7BF"/><stop offset=".52" stop-color="#F0C978"/><stop offset="1" stop-color="#A99BFA"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="#090C12"/><circle cx="32" cy="32" r="25" stroke="url(#sis)" stroke-width="1.4" opacity=".75"/><circle cx="32" cy="32" r="18.5" stroke="#A99BFA" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/><path d="M9 32h10l5-8 8 16 6-10h17" stroke="url(#flow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="6.4" fill="#141525" stroke="url(#sis)" stroke-width="2"/><circle cx="32" cy="32" r="2.2" fill="#F4D78E"/><circle cx="9.5" cy="32" r="3.3" fill="#182B2B" stroke="#69D7BD" stroke-width="1.6"/><circle cx="54.5" cy="30" r="3.3" fill="#221F37" stroke="#A99BFA" stroke-width="1.6"/></svg>

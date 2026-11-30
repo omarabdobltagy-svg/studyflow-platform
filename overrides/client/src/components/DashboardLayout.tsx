@@ -507,11 +507,11 @@ export default function DashboardLayout({ title, description, children, action }
             <div className="sf-header-start">
               <button onClick={() => navigate("/")} className="sf-brand" aria-label="العودة إلى لوحة اليوم">
                 <span className="sf-brand-mark"><BrandMark className="size-5" /></span>
-                <span className="sf-brand-copy"><b>SIE</b><small>منظومة ذكاء الطالب</small></span>
+                <span className="sf-brand-copy"><b>SIS</b><small>نظام ذكاء الطالب</small></span>
               </button>
               <span className="sf-header-divider" />
               <div className="sf-heading-copy">
-                <p className="sf-topbar-kicker">SIE <span>/</span> STUDENT INTELLIGENCE ECOSYSTEM</p>
+                <p className="sf-topbar-kicker">SIS <span>/</span> STUDENT INTELLIGENCE SYSTEM</p>
                 <h1>{title}</h1>
                 <p className="sf-page-description">{description}</p>
               </div>
@@ -546,11 +546,11 @@ export default function DashboardLayout({ title, description, children, action }
                 type="button"
                 variant="outline"
                 className="sf-ai-inbox-trigger"
-                aria-label={"رسائل المساعد" + (unreadAIInboxCount ? "، " + unreadAIInboxCount + " غير مقروءة" : "")}
+                aria-label={"الرسائل" + (unreadAIInboxCount ? "، " + unreadAIInboxCount + " غير مقروءة" : "")}
                 aria-haspopup="dialog"
                 aria-expanded={aiInboxOpen}
                 aria-controls="sf-ai-inbox-sheet"
-                title="افتح رسائل المساعد الدراسي"
+                title="افتح الرسائل"
                 onClick={() => {
                   setAIInboxFilter("all");
                   setAIInboxOpen(true);
@@ -560,7 +560,7 @@ export default function DashboardLayout({ title, description, children, action }
                 <span className="sf-ai-inbox-trigger-icon" aria-hidden="true">
                   {unreadAIInboxCount ? <BellRing className="size-[18px]" /> : <Bell className="size-[18px]" />}
                 </span>
-                <span className="sf-ai-inbox-trigger-label">رسائل المساعد</span>
+                <span className="sf-ai-inbox-trigger-label">الرسائل</span>
                 {unreadAIInboxCount > 0 && (
                   <span className="sf-ai-inbox-count" aria-label={unreadAIInboxCount + " رسالة غير مقروءة"}>
                     {unreadAIInboxCount > 99 ? "99+" : unreadAIInboxCount}
@@ -575,7 +575,7 @@ export default function DashboardLayout({ title, description, children, action }
                 onClick={() => setMobileNavOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isMobileNavOpen}
-                aria-label="عرض كل أقسام SIE"
+                aria-label="عرض كل أقسام SIS"
               >
                 <Menu className="size-4" />
                 <span>كل الأقسام</span>
@@ -664,8 +664,8 @@ export default function DashboardLayout({ title, description, children, action }
               <span className="sf-ai-inbox-mark"><BrainCircuit className="size-5" /></span>
               <div className="sf-ai-inbox-heading-copy">
                 <span className="sf-ai-inbox-kicker">مركز الرسائل</span>
-                <SheetTitle>رسائل مساعدك الدراسي</SheetTitle>
-                <SheetDescription id="sf-ai-inbox-description">متابعات وأسئلة تحتاج إلى مراجعتك أو ردك.</SheetDescription>
+                <SheetTitle>الرسائل</SheetTitle>
+                <SheetDescription id="sf-ai-inbox-description">رسائل وتنبيهات وتوصيات قد تحتاج إلى مراجعتك أو قرارك.</SheetDescription>
               </div>
             </div>
           </SheetHeader>
@@ -732,8 +732,8 @@ export default function DashboardLayout({ title, description, children, action }
                 <span className="sf-ai-inbox-empty-mark"><BrainCircuit className="size-6" /></span>
                 <strong>{aiInboxFilter === "unread" ? "لا توجد رسائل غير مقروءة" : "صندوقك هادئ حاليًا"}</strong>
                 <p>{aiInboxFilter === "unread"
-                  ? "راجعت كل الرسائل التي أرسلها لك المساعد."
-                  : "عندما يحتاج المساعد إلى قرار منك أو يكتشف معلومة ناقصة، ستظهر الرسالة هنا."}</p>
+                  ? "راجعت كل الرسائل."
+                  : "عندما يرصد النظام قرارًا يحتاج مراجعتك أو معلومة ناقصة، ستظهر الرسالة هنا."}</p>
                 {aiInboxFilter === "unread" && inboxItems.length > 0 && (
                   <Button type="button" variant="outline" onClick={() => setAIInboxFilter("all")}>عرض كل الرسائل</Button>
                 )}
@@ -759,7 +759,7 @@ export default function DashboardLayout({ title, description, children, action }
                       }).format(new Date(message.createdAt))}
                     </time>
                   </div>
-                  <h3>{toSafeDisplayText(message.title, "رسالة من SIE")}</h3>
+                  <h3>{toSafeDisplayText(message.title, "رسالة من SIS")}</h3>
                   <p>{toSafeDisplayText(message.message, "التفاصيل غير متاحة حاليًا.")}</p>
                   {(message.actions.length > 0 || !message.read) && (
                     <div className="sf-ai-inbox-actions">
@@ -818,7 +818,7 @@ export default function DashboardLayout({ title, description, children, action }
             <Sheet open={isMobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent side="bottom" className="sf-mobile-sheet rounded-t-3xl border-x-0 border-b-0 p-0 text-sidebar-foreground">
           <SheetHeader className="sf-mobile-sheet-header">
-            <SheetTitle>كل أقسام SIE</SheetTitle>
+            <SheetTitle>كل أقسام SIS</SheetTitle>
             <SheetDescription>اختر المساحة التي تريد الانتقال إليها.</SheetDescription>
           </SheetHeader>
           <div className="sf-mobile-sheet-body">

@@ -1,67 +1,18 @@
 import type { SVGProps } from "react";
-
-/** SIE's custom mark: a continuous S-ribbon held inside an open knowledge lattice. */
 export default function BrandMark(props: SVGProps<SVGSVGElement>) {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
-      role="img"
-      aria-label="SIE"
-      xmlns="http://www.w3.org/2000/svg"
-      {...props}
-    >
+    <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="SIS" xmlns="http://www.w3.org/2000/svg" {...props}>
       <defs>
-        <linearGradient id="sie-gold" x1="11" y1="8" x2="52" y2="57" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#F5D99A" />
-          <stop offset=".48" stopColor="#C69A50" />
-          <stop offset="1" stopColor="#8B622E" />
-        </linearGradient>
-        <linearGradient id="sie-wine" x1="15" y1="9" x2="50" y2="54" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#8F3449" />
-          <stop offset="1" stopColor="#421722" />
-        </linearGradient>
-        <filter id="sie-glow" x="-35%" y="-35%" width="170%" height="170%">
-          <feGaussianBlur stdDeviation="1.45" result="blur" />
-          <feComposite in="SourceGraphic" in2="blur" operator="over" />
-        </filter>
+        <linearGradient id="sis-core" x1="13" y1="8" x2="52" y2="57" gradientUnits="userSpaceOnUse"><stop stopColor="#F6DFA2" /><stop offset=".48" stopColor="#D2AA60" /><stop offset="1" stopColor="#8E79DE" /></linearGradient>
+        <linearGradient id="sis-flow" x1="8" y1="32" x2="56" y2="32" gradientUnits="userSpaceOnUse"><stop stopColor="#66D7BF" /><stop offset=".52" stopColor="#F0C978" /><stop offset="1" stopColor="#A99BFA" /></linearGradient>
+        <filter id="sis-glow" x="-45%" y="-45%" width="190%" height="190%"><feGaussianBlur stdDeviation="2.1" result="blur" /><feComposite in="SourceGraphic" in2="blur" operator="over" /></filter>
       </defs>
-
-      <path
-        d="M32 4.8 53.2 16.7v25.8L32 59.2 10.8 42.5V16.7L32 4.8Z"
-        stroke="url(#sie-gold)"
-        strokeWidth="1.45"
-        strokeLinejoin="round"
-        opacity=".92"
-      />
-      <path
-        d="M16.5 17.2h15.7c6 0 10.1 3.55 10.1 8.25s-4.1 8.3-10.1 8.3h-1.9c-6.1 0-10.3 3.55-10.3 8.25s4.2 8.3 10.3 8.3h17.2"
-        stroke="#150F10"
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16.5 17.2h15.7c6 0 10.1 3.55 10.1 8.25s-4.1 8.3-10.1 8.3h-1.9c-6.1 0-10.3 3.55-10.3 8.25s4.2 8.3 10.3 8.3h17.2"
-        stroke="url(#sie-gold)"
-        strokeWidth="5.1"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        filter="url(#sie-glow)"
-      />
-      <path
-        d="M27.4 33.7h4.7c4.3 0 7.2-2.1 8.8-5.2"
-        stroke="url(#sie-wine)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-      <path d="M32 6.6v8.3" stroke="url(#sie-gold)" strokeWidth="2.1" strokeLinecap="round" />
-      <circle cx="32" cy="6.8" r="3.5" fill="#211518" stroke="url(#sie-gold)" strokeWidth="1.7" />
-      <circle cx="32" cy="6.8" r="1.35" fill="#8F3449" />
-      <path d="M11.4 18.1 17.3 21.5M52.6 42.8l-6-3.3" stroke="url(#sie-gold)" strokeWidth="1.5" strokeLinecap="round" opacity=".9" />
-      <circle cx="11.2" cy="17.9" r="2.45" fill="#2A171D" stroke="url(#sie-gold)" strokeWidth="1.4" />
-      <circle cx="52.8" cy="42.8" r="2.45" fill="#2A171D" stroke="url(#sie-gold)" strokeWidth="1.4" />
-      <path d="m32 55.8 2.4-3.4-2.4-3.4-2.4 3.4 2.4 3.4Z" fill="url(#sie-wine)" stroke="url(#sie-gold)" strokeWidth=".8" />
+      <circle cx="32" cy="32" r="25.5" stroke="url(#sis-core)" strokeWidth="1.35" opacity=".7" />
+      <circle cx="32" cy="32" r="18.7" stroke="#9C91D9" strokeWidth="1" strokeDasharray="2.2 4.4" opacity=".72" />
+      <path d="M10.5 32h9.8l5.3-8.4 8.7 16.8 6.2-10.1h13" stroke="url(#sis-flow)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" filter="url(#sis-glow)" />
+      <circle cx="32" cy="32" r="6.8" fill="#151526" stroke="url(#sis-core)" strokeWidth="2.2" /><circle cx="32" cy="32" r="2.2" fill="#F4D78E" />
+      <circle cx="10.5" cy="32" r="3.4" fill="#182B2B" stroke="#69D7BD" strokeWidth="1.8" /><circle cx="53.5" cy="30.3" r="3.4" fill="#221F37" stroke="#A99BFA" strokeWidth="1.8" />
+      <circle cx="24" cy="12.6" r="2.7" fill="#27213D" stroke="#D6B66E" strokeWidth="1.5" /><circle cx="44" cy="51.7" r="2.7" fill="#1D3431" stroke="#69D7BD" strokeWidth="1.5" />
     </svg>
   );
 }

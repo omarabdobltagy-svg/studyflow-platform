@@ -1,4 +1,5 @@
 import DashboardLayout from "@/components/DashboardLayout";
+import SISPlanScene from "@/components/SISPlanScene";
 import PlanExportActions from "@/components/PlanExportActions";
 import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
 import { toUserErrorMessage } from "@shared/safe-display";
@@ -1105,7 +1106,8 @@ export default function Planner() {
               </div>
               <p className="sf-sp-muted-intro">القائمة تعرض كل درس حالته معروفة، لا عينة من أول الخطة فقط. الجدول اليومي يختار منها ما يناسب وقتك.</p>
 
-              <div className="sf-sp-board-metrics">
+              <SISPlanScene steps={plan.steps} progress={completionPercent} completedCount={completedCount} selectedStepIndex={focusStepIndex} onSelectStep={setSelectedMapStepIndex} compact />
+      <div className="sf-sp-board-metrics">
                 <article><span>شرح لم يُشاهد</span><strong data-count-up={progressivePath.unseen.length}>{progressivePath.unseen.length.toLocaleString("ar-EG")}</strong></article>
                 <article><span>مذاكرة أو مراجعة مؤجلة</span><strong data-count-up={progressivePath.deferred.length}>{progressivePath.deferred.length.toLocaleString("ar-EG")}</strong></article>
                 <article><span>حالة تحتاج إلى تسجيل</span><strong data-count-up={progressivePath.unknownLessons}>{progressivePath.unknownLessons.toLocaleString("ar-EG")}</strong></article>

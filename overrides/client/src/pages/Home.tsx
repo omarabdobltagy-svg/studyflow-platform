@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
+import SISPlanScene from "@/components/SISPlanScene";
 import ExamMissionScene from "@/components/ExamMissionScene";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Badge } from "@/components/ui/badge";
@@ -683,8 +684,8 @@ export default function Home() {
         <section className="sf-daily-plan-card sf-home-study-map">
           <header className="sf-home-study-map-header">
             <div className="sf-home-study-map-title">
-              <span>أولوياتك اليوم</span>
-              <h3>خريطة مذاكرة اليوم</h3>
+              <span>SIS / مساحة التنفيذ</span>
+              <h3>خريطة تنفيذ خطتك</h3>
               </div>
             <Button variant="outline" size="sm" className="sf-home-study-map-open" onClick={() => setLocation("/planner")}>
               الخريطة الكاملة <ArrowLeft className="size-4" />
@@ -696,6 +697,7 @@ export default function Home() {
             </div>
           ) : plan ? (
             <div className="sf-home-study-map-body">
+              <SISPlanScene steps={homeStudySteps} progress={homeStudyProgress} completedCount={homeDoneSteps} onOpenPlan={() => setLocation("/planner")} />
               <div className="sf-home-study-map-summary">
                 <div className="sf-home-study-map-progress">
                   <div className="sf-home-study-map-progress-copy">
