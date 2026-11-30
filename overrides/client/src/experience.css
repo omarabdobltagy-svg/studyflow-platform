@@ -801,5 +801,5 @@ body { background:var(--background)!important; color:var(--foreground); }
 .sf-ops-priority { background: color-mix(in srgb, var(--muted) 82%, var(--card)); color: var(--foreground); }
 .sf-ops-priority-high { background: color-mix(in srgb, #B65B55 18%, var(--card)); color: var(--foreground); }
 .sf-ops-priority-medium { background: color-mix(in srgb, #B98653 20%, var(--card)); color: var(--foreground); }
-.sf-ops-priority-low { background: color-mix(in srgb, #8E7E94 18%, var(--card)); color: var(--foreground); }
+.sf-ops-priority-low { background: color-mix(in srgb, #B99A64 18%, var(--card)); color: var(--foreground); }
 .sf-ops-full-link { color: var(--primary); }
