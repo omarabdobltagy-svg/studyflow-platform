@@ -78,7 +78,7 @@ void main() {
 
   float cursorGlow = exp(-length(p - pointer) * 3.4) * 0.09;
   color += vec3(0.48, 0.30, 0.13) * cursorGlow;
-  float vignette = smoothstep(1.55, 0.18, length(p * vec2(0.72, 1.0)));
+  float vignette = 1.0 - smoothstep(0.18, 1.55, length(p * vec2(0.72, 1.0)));
   color *= 0.72 + vignette * 0.28;
   gl_FragColor = vec4(color, 1.0);
 }`;
@@ -110,11 +110,12 @@ export default function StudyFlowAtmosphere() {
       powerPreference: "low-power",
       preserveDrawingBuffer: false,
     });
-    if (!gl) return;
+    if (!gl) { canvas.dataset.webglStatus = "fallback"; return; }
 
     const vertex = compileShader(gl, gl.VERTEX_SHADER, vertexShaderSource);
     const fragment = compileShader(gl, gl.FRAGMENT_SHADER, fragmentShaderSource);
     if (!vertex || !fragment) {
+      canvas.dataset.webglStatus = "shader-error";
       if (vertex) gl.deleteShader(vertex);
       if (fragment) gl.deleteShader(fragment);
       return;
@@ -130,6 +131,7 @@ export default function StudyFlowAtmosphere() {
     gl.attachShader(program, fragment);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      canvas.dataset.webglStatus = "link-error";
       gl.deleteProgram(program);
       gl.deleteShader(vertex);
       gl.deleteShader(fragment);
@@ -156,6 +158,8 @@ export default function StudyFlowAtmosphere() {
     const scrollUniform = gl.getUniformLocation(program, "uScroll");
     gl.enableVertexAttribArray(position);
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+
+    canvas.dataset.webglStatus = "ready";
 
     let frame = 0;
     let visible = !document.hidden;
@@ -226,7 +230,6 @@ export default function StudyFlowAtmosphere() {
     resize();
     updateScroll();
     render(performance.now());
-    if (!reducedMotion) frame = requestAnimationFrame(render);
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("scroll", updateScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });

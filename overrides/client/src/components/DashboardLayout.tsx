@@ -415,6 +415,7 @@ export default function DashboardLayout({ title, description, children, action }
 
   if (!user) return (
     <div className="sf-login-screen sf-shell-v3">
+      <StudyFlowAtmosphere />
       <div className="sf-login-marble-backdrop" aria-hidden="true" />
       <div className="sf-login-frame sf-login-frame-v4">
         <section className="sf-login-form-side">

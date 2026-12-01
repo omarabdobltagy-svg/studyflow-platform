@@ -244,3 +244,37 @@ body{overflow-x:hidden}
   .sf-atmosphere-root::before,.sf-atmosphere-root::after{animation:none!important}
   .sf-shell-v3 *,.sf-shell-v3 *::before,.sf-shell-v3 *::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* Warm-paper mode remains legible; the charcoal material belongs to dark mode only. */
+html:not(.dark),html:not(.dark) body,html:not(.dark) #root{
+  background:#F0ECE4!important;color:#29251F!important;
+}
+html:not(.dark) .sf-atmosphere-root{
+  background:
+    radial-gradient(ellipse 68% 46% at 12% 9%,rgba(122,79,57,.10),transparent 72%),
+    radial-gradient(ellipse 50% 42% at 88% 82%,rgba(168,132,69,.10),transparent 75%),
+    linear-gradient(145deg,#F5F1EA 0%,#EAE5DC 54%,#F0ECE4 100%)!important;
+}
+html:not(.dark) .sf-atmosphere-root::before,
+html:not(.dark) .sf-atmosphere-root::after{opacity:.12!important;filter:blur(54px)!important}
+html:not(.dark) .sf-atmosphere-canvas{opacity:.07!important;mix-blend-mode:multiply}
+html:not(.dark) .sf-shell-v3 .sf-main{color:#29251F!important}
+html:not(.dark) .sf-shell-v3 .sf-main :is(h1,h2,h3,h4,strong){color:#29251F!important}
+html:not(.dark) .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground){color:#625B50!important}
+html:not(.dark) .sf-shell-v3 .sf-main :is(
+  .app-card,[data-slot="card"],.sf-stat-card,.sf-kpi-card,.sf-home-panel,.sf-home-study-map,
+  .sf-home-exam-item,.sf-daily-plan-card,.sf-study-hero,.sf-study-subject-selector,.sf-study-curriculum-card,
+  .sf-sp-hero,.sf-sp-metric,.sf-sp-focus-card,.sf-sp-builder-card,.sf-sp-section-card,.sf-sp-plan-board,
+  .sf-sp-panel,.sf-sp-branch-card,.sf-sp-teacher-session-card,.sf-session-finish-dialog,.sf-exam-mission-scene,
+  .sf-map-hero,.sf-task-overview,.sf-plan-loading
+){
+  color:#29251F!important;
+  border-color:rgba(139,111,68,.22)!important;
+  background:
+    radial-gradient(ellipse at 5% 0%,rgba(216,181,109,.13),transparent 44%),
+    linear-gradient(140deg,rgba(255,255,255,.84),transparent 48%),
+    rgba(250,248,242,.78)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.86),0 20px 54px rgba(74,59,39,.09)!important;
+}
+html:not(.dark) .sf-home-guide-footer strong{color:#29251F!important}

@@ -411,8 +411,9 @@ async function run() {
       mapEmpty: read(".sf-map-empty-state"),
           topbar: read(".sf-topbar-editorial"),
           mobileDock: read(".sf-mobile-dock"),
+          desktopDock: read(".sf-desktop-dock"),
+          desktopDockItemCount: document.querySelectorAll("#studyflow-design-qa-specimen .sf-desktop-dock .sf-dock-item").length,
           desktopSidebar: read(".sf-sidebar.sf-sidebar-desktop"),
-          desktopSidebarItemCount: document.querySelectorAll("#studyflow-design-qa-specimen .sf-sidebar.sf-sidebar-desktop .sf-nav-item").length,
         };
       });
       const overflowDiagnostics = await page.evaluate(() => {
@@ -425,7 +426,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopSidebar", "desktopSidebarItemCount", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "studyHeroVisual", "generationVisual", "generationRing", "generationProgress", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "desktopDockItemCount", "desktopSidebar", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "studyHeroVisual", "generationVisual", "generationRing", "generationProgress", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -540,11 +541,13 @@ async function run() {
           designSpecimen.mobileDock.gridTemplateColumns.trim().split(" ").length === 5,
           viewport.name + ": mobile navigation must have exactly five columns: " + JSON.stringify(designSpecimen.mobileDock),
         );
-        assert(!designSpecimen.desktopSidebar.visible, viewport.name + ": desktop sidebar should be hidden on mobile");
+        assert(!designSpecimen.desktopDock.visible, viewport.name + ": desktop dock should be hidden on mobile/tablet");
+        assert(!designSpecimen.desktopSidebar.visible, viewport.name + ": the retired right sidebar must not render");
       } else {
         assert(!designSpecimen.mobileDock.visible, viewport.name + ": mobile dock should be hidden on desktop");
-        assert(designSpecimen.desktopSidebar.visible, viewport.name + ": desktop sidebar navigation is missing");
-        assert(designSpecimen.desktopSidebarItemCount >= 5, viewport.name + ": desktop sidebar links are missing");
+        assert(designSpecimen.desktopDock.visible, viewport.name + ": original horizontal top navigation is missing");
+        assert(designSpecimen.desktopDockItemCount >= 5, viewport.name + ": horizontal navigation links are missing");
+        assert(!designSpecimen.desktopSidebar.visible, viewport.name + ": the retired right sidebar must not render");
       }
       await page.screenshot({ path: path.join(outDir, viewport.name + "-design-system-dark.png"), fullPage: true });
       const lightModeState = await page.evaluate(() => {
