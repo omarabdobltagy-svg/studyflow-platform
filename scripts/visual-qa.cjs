@@ -409,6 +409,9 @@ async function run() {
       subjectLane: read(".sf-execution-subject"),
       lessonNode: read(".sf-execution-step-details"),
       mapEmpty: read(".sf-map-empty-state"),
+          appFrame: read(".sf-app-frame"),
+          appMain: read(".sf-app-main"),
+          mainContent: read(".sf-main"),
           topbar: read(".sf-topbar-editorial"),
           mobileDock: read(".sf-mobile-dock"),
           desktopDock: read(".sf-desktop-dock"),
@@ -426,7 +429,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "desktopDockItemCount", "desktopSidebar", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "studyHeroVisual", "generationVisual", "generationRing", "generationProgress", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "desktopDockItemCount", "desktopSidebar", "appFrame", "appMain", "mainContent", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "studyHeroVisual", "generationVisual", "generationRing", "generationProgress", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -545,6 +548,10 @@ async function run() {
         assert(!designSpecimen.desktopSidebar?.visible, viewport.name + ": the retired right sidebar must not render");
       } else {
         assert(!designSpecimen.mobileDock.visible, viewport.name + ": mobile dock should be hidden on desktop");
+        assert(designSpecimen.appFrame.width >= viewport.width * 0.96, viewport.name + ": application frame is not using desktop width: " + JSON.stringify(designSpecimen.appFrame));
+        assert(designSpecimen.appMain.width >= viewport.width * 0.94, viewport.name + ": main application column is compressed: " + JSON.stringify(designSpecimen.appMain));
+        assert(designSpecimen.mainContent.width >= viewport.width * 0.88, viewport.name + ": main page content is compressed: " + JSON.stringify(designSpecimen.mainContent));
+        assert(designSpecimen.topbar.width >= viewport.width * 0.88, viewport.name + ": desktop topbar is not using the available width: " + JSON.stringify(designSpecimen.topbar));
         assert(designSpecimen.desktopDock.visible, viewport.name + ": original horizontal top navigation is missing");
         assert(designSpecimen.desktopDockItemCount >= 5, viewport.name + ": horizontal navigation links are missing");
         assert(!designSpecimen.desktopSidebar?.visible, viewport.name + ": the retired right sidebar must not render");
