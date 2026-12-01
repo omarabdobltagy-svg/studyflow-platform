@@ -1534,3 +1534,237 @@ html body .sf-app-shell.sf-shell-v3 .sf-page{
   }
   html body .sf-app-shell.sf-shell-v3 .sf-main{padding-inline:11px!important}
 }
+
+
+/* SIE 360 — visible atmosphere, engraved gold details and connected plan hierarchy. */
+:root{
+  --sf-cine-gold:#D9B66E;
+  --sf-cine-gold-bright:#F0D99B;
+  --sf-cine-gold-line:rgba(217,182,110,.38);
+}
+
+/* The shader supplies the moving smoke; the CSS layers add visible fallback vapor
+   and restrained ornamental engraving around the canvas, not over the content. */
+.sf-atmosphere-root{
+  z-index:0!important;
+  background:
+    radial-gradient(ellipse 72% 52% at 12% 12%,rgba(95,62,39,.28),transparent 72%),
+    radial-gradient(ellipse 56% 46% at 88% 78%,rgba(153,111,55,.19),transparent 76%),
+    linear-gradient(145deg,#060709 0%,#0D0F12 48%,#07080A 100%)!important;
+}
+.sf-atmosphere-root::before{
+  z-index:0!important;
+  opacity:.68!important;
+  filter:blur(64px)!important;
+  background:
+    radial-gradient(ellipse 44% 30% at 17% 23%,rgba(153,105,62,.34),transparent 78%),
+    radial-gradient(ellipse 42% 30% at 72% 61%,rgba(107,83,58,.28),transparent 82%),
+    radial-gradient(ellipse 35% 27% at 44% 88%,rgba(173,131,70,.19),transparent 80%)!important;
+  animation:sf-atmosphere-fallback 29s ease-in-out infinite alternate!important;
+}
+.sf-atmosphere-canvas{
+  z-index:1!important;
+  opacity:1!important;
+  mix-blend-mode:screen;
+}
+.sf-atmosphere-root::after{
+  z-index:2!important;
+  opacity:.47!important;
+  filter:none!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1800 1200' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23D9B66E' stroke-linecap='round' stroke-width='1.15' opacity='.62'%3E%3Cpath d='M0 205 C95 205 82 142 155 142 C224 142 225 82 225 0 M0 231 C118 231 104 162 173 162 C248 162 249 96 249 0 M0 150 C78 150 74 92 132 92 C170 92 184 56 184 0'/%3E%3Cpath d='M1800 205 C1705 205 1718 142 1645 142 C1576 142 1575 82 1575 0 M1800 231 C1682 231 1696 162 1627 162 C1552 162 1551 96 1551 0 M1800 150 C1722 150 1726 92 1668 92 C1630 92 1616 56 1616 0'/%3E%3Cpath d='M0 995 C95 995 82 1058 155 1058 C224 1058 225 1118 225 1200 M0 969 C118 969 104 1038 173 1038 C248 1038 249 1104 249 1200 M0 1050 C78 1050 74 1108 132 1108 C170 1108 184 1144 184 1200'/%3E%3Cpath d='M1800 995 C1705 995 1718 1058 1645 1058 C1576 1058 1575 1118 1575 1200 M1800 969 C1682 969 1696 1038 1627 1038 C1552 1038 1551 1104 1551 1200 M1800 1050 C1722 1050 1726 1108 1668 1108 C1630 1108 1616 1144 1616 1200'/%3E%3Cpath d='M0 600 H66 M1734 600 H1800 M900 0 V46 M900 1154 V1200' opacity='.38'/%3E%3C/g%3E%3Cg fill='none' stroke='%23F0D99B' stroke-width='1' opacity='.44'%3E%3Ccircle cx='154' cy='143' r='9'/%3E%3Ccircle cx='1646' cy='143' r='9'/%3E%3Ccircle cx='154' cy='1057' r='9'/%3E%3Ccircle cx='1646' cy='1057' r='9'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-size:100% 100%;
+  animation:sf-atmosphere-engraving 58s ease-in-out infinite alternate;
+  pointer-events:none!important;
+}
+@keyframes sf-atmosphere-engraving{
+  from{opacity:.30;transform:translate3d(0,0,0)}
+  to{opacity:.52;transform:translate3d(0,-.25%,0)}
+}
+
+/* Add a real connector to every home step. The marker stays above its line. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step{
+  position:relative!important;
+  isolation:isolate;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step:not(:last-child)::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  inset-inline-start:4px!important;
+  top:23px!important;
+  bottom:-14px!important;
+  width:2px!important;
+  border:0!important;
+  border-radius:99px!important;
+  background:linear-gradient(180deg,rgba(240,217,155,.74),rgba(217,182,110,.36) 62%,rgba(217,182,110,.04))!important;
+  box-shadow:0 0 10px rgba(217,182,110,.18)!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-step-marker{
+  position:relative!important;
+  z-index:1!important;
+  border:1px solid rgba(240,217,155,.70)!important;
+  background:radial-gradient(circle at 35% 30%,#F0D99B,rgba(153,111,55,.42) 68%,rgba(17,17,18,.92))!important;
+  box-shadow:0 0 0 4px rgba(10,12,14,.78),0 0 16px rgba(217,182,110,.28)!important;
+}
+
+/* The subject lanes become a real responsive map instead of one long column. */
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subjects{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:start!important;
+  gap:14px!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject{
+  min-width:0!important;
+  align-self:start!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step{
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:32px minmax(0,1fr)!important;
+  align-items:stretch!important;
+  gap:10px!important;
+  min-width:0!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step:not(:last-child)::after{
+  content:""!important;
+  display:block!important;
+  position:absolute!important;
+  top:39px!important;
+  bottom:-12px!important;
+  inset-inline-start:15px!important;
+  width:2px!important;
+  border:0!important;
+  border-radius:99px!important;
+  background:linear-gradient(180deg,rgba(240,217,155,.82),rgba(217,182,110,.40) 65%,rgba(217,182,110,.05))!important;
+  box-shadow:0 0 12px rgba(217,182,110,.20)!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-index{
+  position:relative!important;
+  z-index:1!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details{
+  min-width:0!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details>summary{
+  gap:6px!important;
+  padding:12px 40px 12px 12px!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details>summary>strong{
+  font-size:12px!important;
+  line-height:1.58!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details>summary>p{
+  font-size:10px!important;
+  line-height:1.65!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-steps{
+  gap:8px!important;
+  padding:4px 12px 13px!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-focus-scene{
+  gap:14px!important;
+  padding:clamp(15px,2vw,22px)!important;
+  border-color:rgba(217,182,110,.32)!important;
+  background:
+    radial-gradient(ellipse at 8% 0%,rgba(217,182,110,.15),transparent 50%),
+    linear-gradient(138deg,rgba(255,255,255,.07),transparent 48%),
+    linear-gradient(145deg,rgba(17,17,18,.92),rgba(8,9,11,.91))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 22px 60px rgba(0,0,0,.28),0 0 30px rgba(217,182,110,.045)!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject{
+  border-color:rgba(217,182,110,.23)!important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(217,182,110,.075),transparent 48%),
+    linear-gradient(145deg,rgba(255,255,255,.045),transparent 52%),
+    rgba(10,12,14,.88)!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject[open]{
+  border-color:rgba(240,217,155,.43)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 42px rgba(0,0,0,.26),0 0 24px rgba(217,182,110,.055)!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject-ring{
+  border-color:rgba(240,217,155,.38)!important;
+  box-shadow:0 0 16px rgba(217,182,110,.16)!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject-ring>b{
+  color:#F4E2B9!important;
+  background:#111315!important;
+}
+html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject-copy>i>b{
+  background:linear-gradient(90deg,#98703B,#D9B66E,#F0D99B)!important;
+  box-shadow:0 0 12px rgba(217,182,110,.32)!important;
+}
+
+/* Compact execution map on narrow screens without hiding curriculum or task detail. */
+@media(max-width:980px){
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subjects{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+}
+@media(max-width:640px){
+  .sf-atmosphere-root::after{opacity:.28!important}
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subjects{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:9px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject-summary{
+    min-height:66px!important;
+    grid-template-columns:34px minmax(0,1fr) auto 30px 14px!important;
+    gap:7px!important;
+    padding:10px 11px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-subject-icon{
+    width:34px!important;height:34px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step{
+    grid-template-columns:25px minmax(0,1fr)!important;
+    gap:8px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step:not(:last-child)::after{
+    inset-inline-start:12px!important;
+    top:35px!important;
+    bottom:-10px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-index{
+    width:23px!important;height:23px!important;margin-top:9px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-details>summary{
+    padding:10px 34px 10px 10px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-planner .sf-execution-step-body{
+    padding:0 10px 11px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-home .sf-home-study-map{
+    padding:14px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-home .sf-home-study-map-body{
+    gap:10px!important;
+    padding-top:12px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-home .sf-home-study-path{
+    gap:9px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-home .sf-home-study-step-content{
+    padding:12px 13px!important;
+    gap:5px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-home .sf-home-study-step-content h4{
+    font-size:13px!important;
+  }
+  html.dark body .sf-shell-v3 .sf-main-home .sf-home-study-step-content>p{
+    font-size:10px!important;
+    line-height:1.65!important;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .sf-atmosphere-root::before,.sf-atmosphere-root::after{
+    animation:none!important;
+  }
+}
