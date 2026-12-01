@@ -76,6 +76,39 @@ void main() {
   float embers = smoothstep(0.986, 0.999, emberNoise) * smoothstep(0.36, 0.86, broad);
   color += vec3(0.92, 0.64, 0.29) * embers * 0.48;
 
+  // A ray-intersected obsidian sphere with metallic gold rings and a soft Fresnel rim.
+  // Its position follows the pointer slightly, giving the entire workspace a restrained parallax anchor.
+  vec2 orbCenter = vec2(0.82, 0.34) + (uPointer - 0.5) * vec2(0.018, 0.012);
+  vec2 orbSpace = (uv - orbCenter) * vec2(aspect, 1.0);
+  vec3 cameraOrigin = vec3(0.0, 0.0, 2.15);
+  vec3 rayDirection = normalize(vec3(orbSpace * 2.05, -2.15));
+  float sphereRadius = 0.43;
+  float sphereB = dot(cameraOrigin, rayDirection);
+  float sphereC = dot(cameraOrigin, cameraOrigin) - sphereRadius * sphereRadius;
+  float sphereDiscriminant = sphereB * sphereB - sphereC;
+  if (sphereDiscriminant > 0.0) {
+    float sphereT = -sphereB - sqrt(sphereDiscriminant);
+    if (sphereT > 0.0) {
+      vec3 spherePosition = cameraOrigin + rayDirection * sphereT;
+      vec3 sphereNormal = normalize(spherePosition);
+      vec3 viewDirection = -rayDirection;
+      vec3 lightDirection = normalize(vec3(-0.55, 0.72, 1.05));
+      float diffuse = max(dot(sphereNormal, lightDirection), 0.0);
+      float fresnel = pow(1.0 - max(dot(sphereNormal, viewDirection), 0.0), 3.0);
+      float specular = pow(max(dot(reflect(-lightDirection, sphereNormal), viewDirection), 0.0), 52.0);
+      float sphereAngle = atan(sphereNormal.z, sphereNormal.x);
+      float ringArc = abs(sphereNormal.y - 0.16 * sin(sphereAngle * 2.0 + 0.35));
+      float goldRing = 1.0 - smoothstep(0.012, 0.032, ringArc);
+      float innerRing = 1.0 - smoothstep(0.009, 0.025, abs(length(spherePosition.xz) - 0.35));
+      vec3 sphereColor = vec3(0.018, 0.021, 0.026) + vec3(0.06, 0.044, 0.028) * diffuse;
+      sphereColor += vec3(0.62, 0.40, 0.14) * fresnel * 0.54;
+      sphereColor += vec3(0.74, 0.52, 0.23) * goldRing * 0.72;
+      sphereColor += vec3(0.60, 0.42, 0.19) * innerRing * 0.32;
+      sphereColor += vec3(1.0, 0.84, 0.55) * specular * 0.85;
+      color = mix(color, sphereColor, 0.92);
+    }
+  }
+
   float cursorGlow = exp(-length(p - pointer) * 3.4) * 0.09;
   color += vec3(0.48, 0.30, 0.13) * cursorGlow;
   float vignette = 1.0 - smoothstep(0.18, 1.55, length(p * vec2(0.72, 1.0)));
