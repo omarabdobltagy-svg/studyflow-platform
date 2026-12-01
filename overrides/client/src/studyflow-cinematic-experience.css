@@ -1143,8 +1143,8 @@ html:not(.dark) body .sf-shell-v3 .sf-main .sf-home-guide-footer strong {
   --sf-brass:#A88445;
   --sf-brass-bright:#E2C47D;
 }
-html,body,#root{min-height:100%;background:var(--sf-obsidian)}
-html.dark body,html.dark #root{background:var(--sf-obsidian)!important;color:var(--sf-ivory)}
+html,body,#root{min-height:100%;background-color:var(--sf-obsidian)}
+html.dark body,html.dark #root{background-color:var(--sf-obsidian)!important;color:var(--sf-ivory)}
 html.dark{
   --background:#08090B;--foreground:#F3EFE6;--card:rgba(15,16,19,.72);--card-foreground:#F3EFE6;
   --popover:#111216;--popover-foreground:#F3EFE6;--primary:#E2C47D;--primary-foreground:#17130B;
@@ -1152,7 +1152,7 @@ html.dark{
   --accent:#36232A;--accent-foreground:#F3EFE6;--border:rgba(216,181,109,.18);--input:rgba(216,181,109,.24);--ring:#E2C47D;
   --sidebar:#090A0C;--sidebar-foreground:#F3EFE6;--sidebar-primary:#D8B56D;--sidebar-primary-foreground:#17130B;
 }
-html body{background:var(--sf-obsidian);color:var(--sf-ivory)}
+html body{background-color:var(--sf-obsidian);color:var(--sf-ivory)}
 body{overflow-x:hidden}
 .sf-atmosphere-root{
   position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
@@ -1391,7 +1391,7 @@ body{overflow-x:hidden}
 
 /* Warm-paper mode remains legible; the charcoal material belongs to dark mode only. */
 html:not(.dark),html:not(.dark) body,html:not(.dark) #root{
-  background:#F0ECE4!important;color:#29251F!important;
+  background-color:#F0ECE4!important;color:#29251F!important;
 }
 html:not(.dark) .sf-atmosphere-root{
   background:
