@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import BrandMark from "@/components/BrandMark";
+import StudyFlowAtmosphere from "@/components/StudyFlowAtmosphere";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { toSafeDisplayText, toUserErrorMessage } from "@shared/safe-display";
@@ -102,6 +103,13 @@ export default function DashboardLayout({ title, description, children, action }
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
   const [showLogoutConfirm,setShowLogoutConfirm]=useState(false);
   const pageContentRef = useRef<HTMLDivElement>(null);
+  const desktopDockItems = [
+    { label: "اليوم", path: "/", icon: LayoutDashboard, group: "مساحة اليوم" },
+    { label: "المهام", path: "/tasks", icon: CheckSquare2, group: "مساحة اليوم" },
+    { label: "المذاكرة", path: "/study", icon: BookOpenText, group: "التعلّم" },
+    { label: "المساعد", path: "/assistant", icon: MessageCircle, group: "التعلّم" },
+    { label: "الخطة", path: "/planner", icon: CalendarRange, group: "التخطيط" },
+  ];
   const studentProfile = trpc.studentProfile.get.useQuery(undefined, { enabled: Boolean(user) });
   const aiInbox = trpc.ai.inbox.useQuery(undefined, {
     enabled: Boolean(user),
@@ -192,6 +200,65 @@ export default function DashboardLayout({ title, description, children, action }
     else delete document.body.dataset.studyflowSectionsOpen;
     return () => { delete document.body.dataset.studyflowSectionsOpen; };
   }, [isMobileNavOpen]);
+
+  useEffect(() => {
+    const scope = pageContentRef.current;
+    if (!scope || typeof window === "undefined" || !window.matchMedia("(pointer: fine)").matches) return;
+
+    const selector = [
+      ".app-card", '[data-slot="card"]', ".sf-stat-card", ".sf-home-study-map",
+      ".sf-home-exam-item", ".sf-study-hero", ".sf-study-subject-selector",
+      ".sf-study-curriculum-card", ".sf-sp-hero", ".sf-sp-plan-board",
+      ".sf-sp-panel", ".sf-exam-mission-scene", ".sf-map-hero",
+      ".sf-task-overview", ".sf-session-finish-dialog", ".sf-plan-loading",
+    ].join(", ");
+    const surfaces = Array.from(scope.querySelectorAll<HTMLElement>(selector));
+    surfaces.forEach(surface => { surface.dataset.sfLiquidSurface = "true"; });
+    let activeSurface: HTMLElement | null = null;
+
+    const clearSurface = (surface: HTMLElement | null) => {
+      if (!surface) return;
+      surface.style.setProperty("--sf-glare-opacity", "0");
+      surface.style.setProperty("--sf-glare-x", "50%");
+      surface.style.setProperty("--sf-glare-y", "50%");
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const target = event.target;
+      const surface = target instanceof Element
+        ? target.closest<HTMLElement>('[data-sf-liquid-surface="true"]')
+        : null;
+      if (!surface || !scope.contains(surface)) {
+        if (activeSurface) clearSurface(activeSurface);
+        activeSurface = null;
+        return;
+      }
+      if (activeSurface !== surface) clearSurface(activeSurface);
+      activeSurface = surface;
+      const rect = surface.getBoundingClientRect();
+      const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+      const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100));
+      surface.style.setProperty("--sf-glare-x", x.toFixed(2) + "%");
+      surface.style.setProperty("--sf-glare-y", y.toFixed(2) + "%");
+      surface.style.setProperty("--sf-glare-opacity", "1");
+    };
+
+    const handlePointerLeave = () => {
+      clearSurface(activeSurface);
+      activeSurface = null;
+    };
+
+    scope.addEventListener("pointermove", handlePointerMove, { passive: true });
+    scope.addEventListener("pointerleave", handlePointerLeave);
+    return () => {
+      scope.removeEventListener("pointermove", handlePointerMove);
+      scope.removeEventListener("pointerleave", handlePointerLeave);
+      surfaces.forEach(surface => {
+        delete surface.dataset.sfLiquidSurface;
+        clearSurface(surface);
+      });
+    };
+  }, [location]);
 
   useEffect(() => {
     const scope = pageContentRef.current;
@@ -487,15 +554,8 @@ export default function DashboardLayout({ title, description, children, action }
 
   return (
     <div className="sf-app-shell sf-shell-v3">
+      <StudyFlowAtmosphere />
       <div className="sf-app-frame" data-page={pageKey}>
-        <aside className="sf-sidebar sf-sidebar-desktop" aria-label="التنقل الرئيسي">
-          <button type="button" className="sf-sidebar-brand" onClick={() => navigate("/")} aria-label="العودة إلى لوحة اليوم">
-            <span className="sf-sidebar-brand-mark"><BrandMark className="size-5" /></span>
-            <span className="sf-sidebar-brand-copy"><strong>SIE</strong><small>منظومة ذكاء الطالب</small></span>
-          </button>
-          <div className="sf-sidebar-navigation">{renderNavigation(false)}</div>
-          {account}
-        </aside>
         <div className="sf-app-main">
           <motion.header
             className="sf-topbar sf-topbar-editorial"
@@ -516,6 +576,28 @@ export default function DashboardLayout({ title, description, children, action }
               </div>
             </div>
 
+            <nav className="sf-desktop-dock" aria-label="التنقل السريع">
+              {desktopDockItems.map(item => {
+                const active = isActive(item.path);
+                return (
+                  <motion.button
+                    key={item.path}
+                    type="button"
+                    className={cn("sf-dock-item", active && "is-active")}
+                    onClick={() => navigate(item.path)}
+                    aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
+                    whileHover={{ y: -5, scale: 1.05 }}
+                    whileTap={{ scale: 0.92 }}
+                    transition={{ type: "spring", stiffness: 340, damping: 18 }}
+                  >
+                    <span className="sf-dock-icon"><item.icon size={18} strokeWidth={1.9} color={active ? "#D1B77B" : "#C8BBAF"} /></span>
+                    <span className="sf-dock-tooltip"><b>{item.label}</b><small>{item.group}</small></span>
+                    {active && <motion.i layoutId="sf-active-dock" className="sf-dock-active" transition={{ type: "spring", stiffness: 380, damping: 28 }} />}
+                  </motion.button>
+                );
+              })}
+            </nav>
 
             <div className="sf-topbar-actions">
               {action ? <div className="dashboard-header-actions">{action}</div> : null}
