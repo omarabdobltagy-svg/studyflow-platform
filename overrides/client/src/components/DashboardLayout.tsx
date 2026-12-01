@@ -221,6 +221,8 @@ export default function DashboardLayout({ title, description, children, action }
       surface.style.setProperty("--sf-glare-opacity", "0");
       surface.style.setProperty("--sf-glare-x", "50%");
       surface.style.setProperty("--sf-glare-y", "50%");
+      surface.style.setProperty("--sf-tilt-x", "0deg");
+      surface.style.setProperty("--sf-tilt-y", "0deg");
     };
 
     const handlePointerMove = (event: PointerEvent) => {
@@ -240,6 +242,8 @@ export default function DashboardLayout({ title, description, children, action }
       const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / Math.max(1, rect.height)) * 100));
       surface.style.setProperty("--sf-glare-x", x.toFixed(2) + "%");
       surface.style.setProperty("--sf-glare-y", y.toFixed(2) + "%");
+      surface.style.setProperty("--sf-tilt-x", ((50 - y) * 0.044).toFixed(2) + "deg");
+      surface.style.setProperty("--sf-tilt-y", ((x - 50) * 0.056).toFixed(2) + "deg");
       surface.style.setProperty("--sf-glare-opacity", "1");
     };
 
