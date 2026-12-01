@@ -23,11 +23,7 @@ if (parsed.hostname !== EXPECTED_DB_HOST) {
   stop("DATABASE_URL does not point to the dedicated Preview database host.");
 }
 
-const connection = await mysql.createConnection({
-  uri: databaseUrl,
-  connectTimeout: 10000,
-  multipleStatements: false,
-});
+const connection = await mysql.createConnection(databaseUrl);
 
 try {
   await connection.query("SET SESSION lock_wait_timeout = 8, innodb_lock_wait_timeout = 8");
