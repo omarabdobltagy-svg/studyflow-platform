@@ -230,15 +230,11 @@ html body .sf-app-shell.sf-shell-v3 .sf-main :is(.app-card,.sf-home-study-map,.s
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18),var(--sf-surface-shadow) !important;
 }
 
-/* Daily map: independent lesson cards, no numbered square and no vertical connector. */
+/* Daily map: compact numbered-free cards; route connector is defined in the final layout contract. */
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-path {
   display:grid !important;
   gap:12px !important;
   padding:0 !important;
-}
-html body .sf-app-shell.sf-shell-v3 .sf-home-study-path::before {
-  display:none !important;
-  content:none !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-study-step {
   display:grid !important;
@@ -301,11 +297,7 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-home-study-step-content {
   background:rgba(255,255,255,.42) !important;
 }
 
-/* Planner map: simple dots instead of the heavy numbered squares/vertical rails. */
-html body .sf-app-shell.sf-shell-v3 .sf-execution-step:not(:last-child)::after {
-  display:none !important;
-  content:none !important;
-}
+/* Planner map markers stay compact; the shared route connector is defined in the final layout contract. */
 html body .sf-app-shell.sf-shell-v3 .sf-execution-step-index {
   display:grid !important;
   place-items:center;
