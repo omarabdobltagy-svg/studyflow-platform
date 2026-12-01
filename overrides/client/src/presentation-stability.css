@@ -82,17 +82,24 @@ html body .sf-shell-v3 .sf-main :is(p,small,.text-muted-foreground){color:#D1C9B
   margin:0!important;padding:7px 9px!important;overflow:hidden!important;border-radius:0!important;border-width:0 0 1px!important;
  }
  html body .sf-shell-v3 .sf-header-start{
-  display:grid!important;grid-template-columns:30px minmax(0,1fr)!important;align-items:center!important;gap:8px!important;
+  display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:8px!important;
   min-width:0!important;overflow:hidden!important;
  }
  html body .sf-shell-v3 .sf-header-start .sf-brand{
-  display:grid!important;place-items:center!important;width:30px!important;min-width:30px!important;padding:0!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;
+  width:auto!important;min-width:0!important;padding:0!important;
  }
  html body .sf-shell-v3 .sf-header-start .sf-brand-mark{width:29px!important;height:29px!important;border-radius:9px!important}
- html body .sf-shell-v3 .sf-header-start .sf-brand-copy,
+ html body .sf-shell-v3 .sf-header-start .sf-brand-copy small,
  html body .sf-shell-v3 .sf-header-divider,
  html body .sf-shell-v3 .sf-topbar-kicker,
  html body .sf-shell-v3 .sf-page-description{display:none!important}
+ html body .sf-shell-v3 .sf-header-start .sf-brand-copy{
+  display:grid!important;align-content:center!important;min-width:0!important;overflow:visible!important;
+ }
+ html body .sf-shell-v3 .sf-header-start .sf-brand-copy b{
+  display:block!important;color:#F2E5C9!important;font-size:12px!important;line-height:1!important;letter-spacing:.06em!important;
+ }
  html body .sf-shell-v3 .sf-heading-copy{display:block!important;min-width:0!important;overflow:hidden!important}
  html body .sf-shell-v3 .sf-heading-copy h1{
   max-width:100%!important;margin:0!important;overflow:hidden!important;color:#F7F0E2!important;
