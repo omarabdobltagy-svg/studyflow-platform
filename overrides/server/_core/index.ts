@@ -13,6 +13,7 @@ import {
   verifyYoutubeWebhookSignature,
 } from "../youtube-websub";
 import { createContext } from "./context";
+import { resolveAssistantRequestContext } from "./assistantStreamContext";
 import { serveStatic, setupVite } from "./vite";
 import { sdk } from "./sdk";
 import { processScheduledReminder } from "../reminders";
@@ -145,7 +146,16 @@ async function startServer() {
     }
     if (!req.is("application/json")) return res.status(415).json({ error: "application/json required" });
 
-    const context = await createContext({ req, res } as unknown as Parameters<typeof createContext>[0]);
+    // Context creation can fail when the database is unavailable. Resolve it
+    // before starting the stream so Express returns a bounded HTTP error instead
+    // of leaking an unhandled rejection or opening a half-written SSE response.
+    const contextResolution = await resolveAssistantRequestContext(
+      () => createContext({ req, res } as unknown as Parameters<typeof createContext>[0]),
+    );
+    if (!contextResolution.ok) {
+      return res.status(contextResolution.status).json({ error: contextResolution.message });
+    }
+    const context = contextResolution.context;
     if (!context.user) return res.status(401).json({ error: "authentication required" });
     const parsed = assistantChatInputSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ error: "invalid assistant request" });
