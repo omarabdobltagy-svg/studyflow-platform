@@ -1421,3 +1421,7 @@ html:not(.dark) .sf-shell-v3 .sf-main :is(
   box-shadow:inset 0 1px rgba(255,255,255,.86),0 20px 54px rgba(74,59,39,.09)!important;
 }
 html:not(.dark) .sf-home-guide-footer strong{color:#29251F!important}
+
+
+/* The previous right rail is retired; navigation lives in the horizontal top dock. */
+html body .sf-app-shell.sf-shell-v3 .sf-sidebar.sf-sidebar-desktop{display:none!important}
