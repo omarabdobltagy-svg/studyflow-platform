@@ -8,6 +8,7 @@ if (!databaseUrl) {
 
 const connection = await mysql.createConnection(databaseUrl);
 try {
+  await connection.query("SET SESSION lock_wait_timeout = 8, innodb_lock_wait_timeout = 8");
   const [tables] = await connection.query(
     "SHOW TABLES LIKE 'studentProfiles'"
   );

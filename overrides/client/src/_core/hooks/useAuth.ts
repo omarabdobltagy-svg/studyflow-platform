@@ -1,6 +1,8 @@
 import { trpc } from "@/lib/trpc";
 import { TRPCClientError } from "@trpc/client";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
+
+const AUTH_LOOKUP_TIMEOUT_MS = 12_000;
 
 export function useAuth() {
   const utils = trpc.useUtils();
@@ -8,6 +10,19 @@ export function useAuth() {
     retry: false,
     refetchOnWindowFocus: false,
   });
+  const [lookupTimedOut, setLookupTimedOut] = useState(false);
+
+  // The shell must not remain on an infinite boot spinner if auth.me never
+  // settles (for example, while MySQL is waiting on a metadata lock).
+  useEffect(() => {
+    if (!meQuery.isLoading || lookupTimedOut) return;
+    const timer = window.setTimeout(() => setLookupTimedOut(true), AUTH_LOOKUP_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [meQuery.isLoading, lookupTimedOut]);
+
+  useEffect(() => {
+    if (!meQuery.isLoading) setLookupTimedOut(false);
+  }, [meQuery.isLoading]);
 
   const logoutMutation = trpc.auth.logout.useMutation();
 
@@ -24,12 +39,19 @@ export function useAuth() {
     }
   }, [logoutMutation, utils]);
 
+  const refresh = useCallback(() => {
+    setLookupTimedOut(false);
+    return meQuery.refetch();
+  }, [meQuery.refetch]);
+
   return {
     user: meQuery.data ?? null,
-    loading: meQuery.isLoading || logoutMutation.isPending,
-    error: meQuery.error ?? logoutMutation.error ?? null,
+    loading: (meQuery.isLoading && !lookupTimedOut) || logoutMutation.isPending,
+    error: (lookupTimedOut && meQuery.isLoading
+      ? new Error("انتهت مهلة التحقق من جلسة الدخول. أعد المحاولة؛ لم يتم تسجيل خروجك.")
+      : meQuery.error) ?? logoutMutation.error ?? null,
     isAuthenticated: Boolean(meQuery.data),
-    refresh: () => meQuery.refetch(),
+    refresh,
     logout,
   };
 }

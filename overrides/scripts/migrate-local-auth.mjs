@@ -16,6 +16,8 @@ function hashPassword(password) {
 }
 
 try {
+  // Stop metadata/row lock waits from pinning a deploy for the full 600s Railway limit.
+  await connection.query("SET SESSION lock_wait_timeout = 8, innodb_lock_wait_timeout = 8");
   const [tables] = await connection.query("SHOW TABLES LIKE 'users'");
   const [profileTables] = await connection.query("SHOW TABLES LIKE 'studentProfiles'");
   if (!Array.isArray(profileTables) || profileTables.length === 0) {

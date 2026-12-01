@@ -4,6 +4,7 @@ import { and, asc, desc, eq, inArray, isNull, like, lt, lte, or, sql } from "dri
 import { randomUUID } from "node:crypto";
 import { storageDelete } from "./storage";
 import { drizzle } from "drizzle-orm/mysql2";
+import { createBoundedPool } from "./_core/dbPool";
 import {
   aiPlans,
   assistantConversations,
@@ -42,7 +43,7 @@ export async function getDb() {
   if (testDbOverride !== undefined) return testDbOverride;
   if (!_db && process.env.DATABASE_URL) {
     try {
-      _db = drizzle(process.env.DATABASE_URL);
+      _db = drizzle(createBoundedPool(process.env.DATABASE_URL));
     } catch (error) {
       console.warn("[Database] تعذّر الاتصال بقاعدة البيانات:", error);
       _db = null;
