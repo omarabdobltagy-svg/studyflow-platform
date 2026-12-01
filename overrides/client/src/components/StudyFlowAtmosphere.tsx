@@ -55,14 +55,20 @@ void main() {
   p += pointer * 0.025;
   p.y += uScroll * 0.12;
 
-  float broad = fbm(p * 2.2 + vec2(time * 0.014, -time * 0.011));
-  float silk = fbm(p * 4.4 + vec2(-time * 0.012, time * 0.016));
-  float clouds = smoothstep(0.28, 0.86, broad * 0.7 + silk * 0.3);
-  float veil = smoothstep(0.22, 0.82, fbm(p * 1.35 + vec2(-time * 0.008, time * 0.006)));
+  // Layered warm vapor: broad smoke masses remain visible over near-black,
+  // while finer wisps drift independently to create depth rather than a flat glow.
+  float broad = fbm(p * 1.72 + vec2(time * 0.013, -time * 0.010));
+  float silk = fbm(p * 3.65 + vec2(-time * 0.015, time * 0.018));
+  float haze = fbm(p * 0.92 + vec2(-time * 0.007, time * 0.009));
+  float clouds = smoothstep(0.29, 0.73, broad * 0.54 + silk * 0.25 + haze * 0.21);
+  float veil = smoothstep(0.22, 0.72, fbm(p * 1.18 + vec2(-time * 0.009, time * 0.007)));
+  float smokeDensity = clamp(clouds * 0.92 + veil * 0.36, 0.0, 1.0);
+  float smokeSilver = smoothstep(0.38, 0.80, silk) * smoothstep(0.22, 0.74, haze);
 
   vec3 color = vec3(0.026, 0.027, 0.031);
-  color += vec3(0.050, 0.034, 0.025) * clouds * 0.78;
-  color += vec3(0.038, 0.028, 0.031) * veil * 0.42;
+  color += vec3(0.112, 0.078, 0.048) * smokeDensity;
+  color += vec3(0.052, 0.047, 0.040) * smokeSilver * 0.62;
+  color += vec3(0.030, 0.021, 0.014) * veil * 0.36;
 
   float veinWave = sin((p.x * 3.5 + p.y * 2.1 + broad * 1.8 + silk * 0.55 + time * 0.018) * 4.4);
   float vein = (1.0 - smoothstep(0.0, 0.055, abs(veinWave)));
