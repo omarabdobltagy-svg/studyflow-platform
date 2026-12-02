@@ -5122,3 +5122,176 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-in-distri
   html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress > span { transition:none !important; }
   html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-value { transition:none !important; }
 }
+
+
+/* Final phone header layout: no horizontal overflow, clipped labels, or competing controls. */
+@media (max-width: 760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    padding: 10px max(12px, env(safe-area-inset-left, 0px)) 11px max(12px, env(safe-area-inset-right, 0px)) !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-header-start {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: grid !important;
+    grid-template-columns: 36px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 9px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-brand {
+    width: 36px !important;
+    min-width: 36px !important;
+    max-width: 36px !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+    flex-basis: 34px !important;
+    border-radius: 11px !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-brand-copy,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-header-divider,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-topbar-kicker,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-page-description {
+    display: none !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-heading-copy {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-heading-copy h1 {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    color: #F5EAD4 !important;
+    font-size: clamp(14px, 4.2vw, 17px) !important;
+    font-weight: 850 !important;
+    line-height: 1.45 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-topbar-actions {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    direction: rtl !important;
+    grid-template-columns: minmax(0, 1fr) 38px 38px !important;
+    grid-template-rows: 38px !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .dashboard-header-actions {
+    display: flex !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    align-items: stretch !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .dashboard-header-actions > button,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-home-plan-action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 10px !important;
+    overflow: hidden !important;
+    border-radius: 11px !important;
+    font-size: 11px !important;
+    font-weight: 850 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-ai-inbox-trigger {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-theme-button {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-ai-inbox-trigger,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-theme-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 !important;
+    border-radius: 11px !important;
+    overflow: visible !important;
+  }
+
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-ai-inbox-trigger-label,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-sections-trigger,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-topbar-avatar,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-topbar-logout {
+    display: none !important;
+  }
+}
+
+@media (max-width: 380px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
+    padding-inline: max(9px, env(safe-area-inset-left, 0px)) max(9px, env(safe-area-inset-right, 0px)) !important;
+    gap: 6px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-topbar-actions {
+    grid-template-columns: minmax(0, 1fr) 35px 35px !important;
+    gap: 5px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-ai-inbox-trigger,
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar-editorial .sf-theme-button {
+    width: 35px !important;
+    min-width: 35px !important;
+    max-width: 35px !important;
+    height: 35px !important;
+    min-height: 35px !important;
+  }
+}
