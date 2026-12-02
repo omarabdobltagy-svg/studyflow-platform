@@ -143,6 +143,18 @@ describe("SIE home execution map regression contract", () => {
     expect(studyPage).toContain('"Chapter " + sequence + " · Story"');
   });
 
+  it("recalculates plan quality for the latest draft and ignores stale scoring responses", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
+
+    expect(plannerPage).toContain("const requestVersion = ++qualityRequestVersion.current");
+    expect(plannerPage).toContain("previewQuality.mutate({");
+    expect(plannerPage).toContain("if (requestVersion !== qualityRequestVersion.current) return;");
+    expect(plannerPage).toContain("setPlan(current => current ? { ...current, quality } : current)");
+    expect(plannerPage).toContain("qualityUpdating={qualityUpdating}");
+    expect(plannerPage).toContain("plan.quality.score.toLocaleString(\"ar-EG\")");
+  });
+
   it("uses a single clamped percentage and exact SVG circumference for progress rings", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
