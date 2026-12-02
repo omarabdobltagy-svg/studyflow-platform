@@ -508,3 +508,36 @@
     display: none !important;
   }
 }
+
+/* High-specificity mobile chrome repair for the StudyFlow shell. */
+@media (max-width: 760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 90 !important;
+    isolation: isolate !important;
+    opacity: 1 !important;
+    background: linear-gradient(145deg,#131517 0%,#0c0e10 72%,#0a0c0e 100%) !important;
+    background-color: #0c0e10 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(216,181,109,.2) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom: calc(178px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-launcher {
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-launcher > span:last-child {
+    display: none !important;
+  }
+}
+
