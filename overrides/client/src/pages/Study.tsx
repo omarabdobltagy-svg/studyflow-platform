@@ -662,6 +662,9 @@ export default function Study() {
                 .sort((left, right) => String(left.lessonNumber || "").localeCompare(String(right.lessonNumber || ""), "en", { numeric: true }));
               const unitVocabularyLessons = unitSkillLessons.filter(choice => choice.lessonType === "vocabulary");
               const unitGrammarLessons = unitSkillLessons.filter(choice => choice.lessonType === "grammar");
+              const unitSupplementalChoices = unitChoices.filter(choice =>
+                choice.displayBranchId === "ENG_GRE" || choice.displayBranchId === "ENG_STORY"
+              );
               const englishUnitExpanded = expandedEnglishUnitId === unit.unitId;
               const unitBranchState = unit.branches.map(unitBranch => {
                 const states = lessonStateByBranch[unitBranch.branchId]?.byNode ?? {};
@@ -755,8 +758,9 @@ export default function Study() {
                                       setExpandedEnglishUnitId(null);
                                     }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                       <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                        <strong className="sf-english-lesson-sequence">Unit {choice.unitNumber ?? unit.unitNumber}</strong>
+                                        <strong className="sf-english-lesson-sequence">Lesson {choice.courseSequenceNumber ?? choice.lessonNumber ?? choice.unitNumber ?? unit.unitNumber} · Vocabulary</strong>
                                         <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                        <small className="sf-english-lesson-unit">Unit {choice.unitNumber ?? unit.unitNumber} · {choice.unitTitle || unit.unitTitle}</small>
                                       </span>
                                       <span className="sf-english-lesson-type shrink-0">Vocabulary</span>
                                       <span className="sf-english-lesson-open">فتح</span>
@@ -780,8 +784,9 @@ export default function Study() {
                                       setExpandedEnglishUnitId(null);
                                     }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                       <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                        <strong className="sf-english-lesson-sequence">Lesson {choice.courseSequenceNumber ?? choice.lessonNumber}</strong>
+                                        <strong className="sf-english-lesson-sequence">Lesson {choice.courseSequenceNumber ?? choice.lessonNumber} · Grammar</strong>
                                         <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                        <small className="sf-english-lesson-unit">Unit {choice.unitNumber ?? unit.unitNumber} · {choice.unitTitle || unit.unitTitle}</small>
                                       </span>
                                       <span className="sf-english-lesson-type shrink-0">Grammar</span>
                                       <span className="sf-english-lesson-open">فتح</span>
@@ -810,8 +815,9 @@ export default function Study() {
                                         setExpandedEnglishUnitId(null);
                                       }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                         <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                          <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
+                                          <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber} · {sectionLabel || "Textbook"}</strong>
                                           <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                          <small className="sf-english-lesson-unit">Unit {choice.unitNumber ?? unit.unitNumber} · {choice.unitTitle || unit.unitTitle}</small>
                                         </span>
                                         {sectionLabel && <span className="sf-english-section-tag shrink-0">{sectionLabel}</span>}
                                         <span className="sf-english-lesson-open">فتح</span>
@@ -824,9 +830,43 @@ export default function Study() {
                           </div>
                         )}
                       </div>
-                    ) : (
+                    ) : subjectId === "ENG1_G2_BAC" && unitSupplementalChoices.length > 0 ? null : (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {unitBranchState.map(item => <span key={item.branchId} className="rounded-lg border border-border/70 bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">{item.branchTitle}</span>)}
+                      </div>
+                    )}
+                    {subjectId === "ENG1_G2_BAC" && !unit.isOfficialUnit && unitSupplementalChoices.length > 0 && (
+                      <div className="sf-english-supplemental-lessons mt-4">
+                        {unit.branches.filter(unitBranch => unitBranch.branchId === "ENG_GRE" || unitBranch.branchId === "ENG_STORY").map(unitBranch => (
+                          <section key={unitBranch.branchId} className="sf-english-skill-group">
+                            <header>
+                              <strong>{unitBranch.branchTitle}</strong>
+                              <span>{unitBranch.choices.length.toLocaleString("ar-EG")} {unitBranch.branchId === "ENG_STORY" ? "فصل" : "نقطة"}</span>
+                            </header>
+                            <div className="sf-english-unit-lessons">
+                              {unitBranch.choices.map((choice, choiceIndex) => {
+                                const isGre = unitBranch.branchId === "ENG_GRE";
+                                const sequence = choice.courseSequenceNumber ?? choice.lessonNumber ?? choiceIndex + 1;
+                                return (
+                                  <button key={choice.nodeId} type="button" onClick={() => {
+                                    setBranchTransition(null);
+                                    setBranchId(unitBranch.branchId);
+                                    setStudyViewMode("lessons");
+                                  }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                                    <span className="sf-english-lesson-copy min-w-0 flex-1">
+                                      <strong className="sf-english-lesson-sequence">
+                                        {isGre ? "Lesson " + sequence + " · GRE" : "Chapter " + sequence + " · Story"}
+                                      </strong>
+                                      <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                      <small className="sf-english-lesson-unit">{unit.unitTitle}</small>
+                                    </span>
+                                    <span className="sf-english-lesson-open">فتح</span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </section>
+                        ))}
                       </div>
                     )}
                     {needsReviewTopics > 0 && (
