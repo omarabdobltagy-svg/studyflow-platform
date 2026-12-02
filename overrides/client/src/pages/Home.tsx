@@ -484,7 +484,7 @@ export default function Home() {
     <DashboardLayout
       title="مساحة اليوم"
       description="اعرف أولويتك، ابدأ المذاكرة، وتابع تقدمك من مكان واحد."
-      action={<Button onClick={() => setLocation("/planner")} className="gap-2 rounded-xl"><Sparkles className="size-4" />خطة المذاكرة</Button>}
+      action={<Button type="button" data-testid="home-open-planner" aria-label="فتح خطة المذاكرة" onClick={() => setLocation("/planner")} className="sf-home-plan-action-btn gap-2 rounded-xl"><Sparkles className="size-4" />خطة المذاكرة</Button>}
     >
       <div className="space-y-6 pb-6">
         <header className="sf-home-greeting flex flex-wrap items-end justify-between gap-3">
@@ -739,8 +739,8 @@ export default function Home() {
                       <article key={step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index}
                         className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done" : isNext ? "is-next" : "is-upcoming")}
                         data-testid={"home-study-step-" + index}>
-                        <div className="sf-home-study-step-marker" aria-hidden="true">
-                          {isDone ? <CheckCircle2 className="size-4" /> : <span />}
+                        <div className={"sf-home-study-step-marker" + (isDone ? " is-complete" : "")} aria-hidden="true">
+                          <span className="sf-home-study-step-number">{(index + 1).toLocaleString("ar-EG", { useGrouping: false })}</span>
                         </div>
                         <div className="sf-home-study-step-content">
                           <div className="sf-home-study-step-meta">
