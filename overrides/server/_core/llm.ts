@@ -639,11 +639,40 @@ const openRouterProvider: ProviderRequestConfig = {
 type ConfiguredProvider = { name: string; config: ProviderRequestConfig };
 
 function configuredProviders(): ConfiguredProvider[] {
-  return [
-    { name: "NVIDIA Nemotron", config: nvidiaProvider },
-    { name: "Gemini", config: geminiProvider },
-    { name: "OpenRouter", config: openRouterProvider },
-  ].filter(provider => Boolean(provider.config.apiKey.trim()));
+  // Resolve credentials and model IDs at request time. This reflects runtime
+  // configuration updates and prevents stale values captured at module import.
+  const providers: ConfiguredProvider[] = [
+    {
+      name: "NVIDIA Nemotron",
+      config: {
+        ...nvidiaProvider,
+        apiKey: typeof ENV.nvidiaApiKey === "string" ? ENV.nvidiaApiKey : "",
+        defaultModel: ENV.nvidiaModel || nvidiaProvider.defaultModel,
+        apiBaseUrl: ENV.nvidiaApiBaseUrl || nvidiaProvider.apiBaseUrl,
+      },
+    },
+    {
+      name: "Gemini",
+      config: {
+        ...geminiProvider,
+        apiKey: typeof ENV.geminiApiKey === "string" ? ENV.geminiApiKey : "",
+        defaultModel: ENV.geminiModel || geminiProvider.defaultModel,
+        apiBaseUrl: ENV.geminiApiBaseUrl || geminiProvider.apiBaseUrl,
+      },
+    },
+    {
+      name: "OpenRouter",
+      config: {
+        ...openRouterProvider,
+        apiKey: typeof ENV.openrouterApiKey === "string" ? ENV.openrouterApiKey : "",
+        defaultModel: ENV.openrouterModel || openRouterProvider.defaultModel,
+        apiBaseUrl: ENV.openrouterApiBaseUrl || openRouterProvider.apiBaseUrl,
+      },
+    },
+  ];
+  return providers.filter(provider =>
+    typeof provider.config.apiKey === "string" && provider.config.apiKey.trim().length > 0
+  );
 }
 
 function noProviderConfiguredError(): Error {
