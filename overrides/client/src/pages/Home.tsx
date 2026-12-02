@@ -928,11 +928,17 @@ export default function Home() {
                     <span className="sf-home-teacher-slot-list" aria-label={"مواعيد " + group.teacherName}>
                       {group.sessions.map(session => {
                         const conflict = teacherSessionConflicts.has(session.sortDate + "::" + session.time);
-                        const weekday = new Intl.DateTimeFormat("ar-EG", { weekday: "long", timeZone: "Africa/Cairo" })
-                          .format(new Date(session.sortDate + "T12:00:00.000Z"));
+                        const sessionDate = new Date(session.sortDate + "T12:00:00.000Z");
+                        const weekday = new Intl.DateTimeFormat("ar-EG", {
+                          weekday: "long", timeZone: "Africa/Cairo",
+                        }).format(sessionDate);
+                        const dateLabel = new Intl.DateTimeFormat("ar-EG", {
+                          day: "numeric", month: "short", timeZone: "Africa/Cairo",
+                        }).format(sessionDate);
                         return (
                           <span key={session.key} className={"sf-home-teacher-slot-chip" + (conflict ? " is-conflict" : "")}>
                             <b>{weekday}</b>
+                            <small>{dateLabel}</small>
                             <span dir="ltr">{formatTime12Hour(session.time)}</span>
                             {conflict && <em>تعارض في الموعد</em>}
                           </span>
