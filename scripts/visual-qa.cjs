@@ -388,7 +388,7 @@ async function run() {
           mapHero: read(".sf-map-hero"),
           taskOverview: read(".sf-task-overview"),
           sessionDialog: read(".sf-session-finish-dialog"),
-             examSpotlightColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-scene")).gridTemplateColumns.trim().split(/\s+/).length,
+             examSpotlightColumns: (() => { const el = document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-scene"); const style = getComputedStyle(el); return style.display === "block" ? 1 : Array.from(style.gridTemplateColumns.matchAll(/(?:^|\s)(?:minmax\([^)]*\)|\d+(?:\.\d+)?px|\d+fr)/g)).length; })(),
           examOverviewDisplay: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-overview")).display,
           examOverviewWidth: document.querySelector("#studyflow-design-qa-specimen .sf-exam-mission-overview").getBoundingClientRect().width,
           examMultiColumns: getComputedStyle(document.querySelector("#studyflow-design-qa-specimen [data-testid='planner-exam-multiple-fixture']")).gridTemplateColumns.trim().split(/\s+/).length,
