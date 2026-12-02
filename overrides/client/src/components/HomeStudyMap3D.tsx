@@ -682,7 +682,9 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
               : "قائمة التنفيذ تعرض نفس خطوات خطة اليوم، ويمكنك اختيار أي خطوة لعرض تفاصيلها."}</p>
             <div>
               {steps.map((step, index) => (
-                <button key={step.id} type="button" onClick={() => onSelect(index)} className={"is-" + step.status}>
+                <button key={step.id} type="button" onClick={() => onSelect(index)}
+                  aria-pressed={selectedIndex === index}
+                  className={"is-" + step.status + (selectedIndex === index ? " is-selected" : "")}>
                   <span>{(index + 1).toLocaleString("ar-EG", { useGrouping: false })}</span>
                   <b>{step.title}</b>
                   <small>{statusLabel(step)}</small>
