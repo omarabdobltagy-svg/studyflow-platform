@@ -63,6 +63,13 @@ export default function Study() {
   const [branchId, setBranchId] = useState(initialStudyParams?.get("branch") || "");
   const [subjectSearch, setSubjectSearch] = useState("");
   const [expandedEnglishUnitId, setExpandedEnglishUnitId] = useState<string | null>(null);
+  const [selectedEnglishLesson, setSelectedEnglishLesson] = useState<{
+    branchId: string;
+    nodeId: string;
+    title: string;
+    unitLabel: string;
+    lessonLabel: string;
+  } | null>(null);
   const [studyViewMode, setStudyViewMode] = useState<"units" | "lessons">(
     initialStudyParams?.get("branch") ? "lessons" : "units"
   );
@@ -419,6 +426,33 @@ export default function Study() {
     }
     setStudyViewMode("lessons");
   };
+  const openEnglishCatalogLesson = (
+    choice: {
+      nodeId: string;
+      title: string;
+      unitTitle?: string;
+      unitNumber?: number;
+      lessonNumber?: string | number;
+      courseSequenceNumber?: number;
+    },
+    branchId: string,
+    fallbackUnitTitle: string,
+    lessonLabel: string,
+  ) => {
+    const unitName = choice.unitTitle || fallbackUnitTitle;
+    const unitPrefix = typeof choice.unitNumber === "number" ? "Unit " + choice.unitNumber + " · " : "";
+    setSelectedEnglishLesson({
+      branchId,
+      nodeId: choice.nodeId,
+      title: displayCurriculumTitle(choice.title),
+      unitLabel: unitPrefix + unitName,
+      lessonLabel,
+    });
+    setBranchTransition(null);
+    setBranchId(branchId);
+    setStudyViewMode("lessons");
+  };
+
 
   const updateTeacherSelection = trpc.studentProfile.updateTeacherSelection.useMutation({
     onSuccess: async () => {
@@ -891,9 +925,174 @@ export default function Study() {
             {!units.length && <p className="col-span-full rounded-xl bg-muted/30 p-4 text-center text-sm text-muted-foreground">لم يتم ربط وحدات معتمدة لهذه المادة حتى الآن.</p>}
           </div>
         ) : (
-          <div id="sf-study-lessons-panel" role="tabpanel" aria-labelledby="sf-study-lessons-tab" aria-label="دروس المنهج" className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
-            <p className="text-xs leading-6 text-muted-foreground">عرض الدروس التفصيلية. اختيار آخر درس مكتمل يحدّث الموضوع التالي عليك مباشرةً.</p>
-            <Button type="button" data-testid="study-back-to-units" variant="outline" size="sm" className="rounded-xl" onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}>العودة إلى الوحدات</Button>
+          <div id="sf-study-lessons-panel" role="tabpanel" aria-labelledby="sf-study-lessons-tab" aria-label="دروس المنهج" className="sf-english-catalog-panel p-4 sm:p-5">
+            {subjectId === "ENG1_G2_BAC" ? (
+              <>
+                <div className="sf-english-catalog-intro">
+                  <div>
+                    <span className="sf-study-eyebrow">ENGLISH / COMPLETE CURRICULUM</span>
+                    <h3>كتالوج الدروس الكامل</h3>
+                    <p>كل درس ظاهر برقم تسلسله ونوعه، ثم عنوانه، ثم اسم الوحدة. اختيار الدرس يفتح فرعه في لوحة التقدم ولا يغيّر حالته تلقائيًا.</p>
+                  </div>
+                  <span className="sf-english-catalog-total">{curriculumLessonCount.toLocaleString("ar-EG")} عنصرًا</span>
+                </div>
+
+                <div className="sf-english-catalog-units">
+                  {units.filter(unit => unit.isOfficialUnit).map(unit => {
+                    const unitChoices = unit.branches.flatMap(unitBranch => unitBranch.choices.map(choice => ({
+                      ...choice,
+                      displayBranchId: unitBranch.branchId,
+                    })));
+                    const vocabulary = unitChoices.filter(choice => choice.lessonType === "vocabulary");
+                    const grammar = unitChoices.filter(choice => choice.lessonType === "grammar")
+                      .sort((left, right) => (left.courseSequenceNumber ?? 0) - (right.courseSequenceNumber ?? 0));
+                    const topics = unitChoices.filter(choice => choice.lessonType === "topic")
+                      .sort((left, right) => String(left.lessonNumber || "").localeCompare(String(right.lessonNumber || ""), "en", { numeric: true }));
+                    return (
+                      <article key={unit.unitId} className="sf-english-catalog-unit" data-testid={"english-catalog-unit-" + unit.unitNumber}>
+                        <header className="sf-english-catalog-unit-heading">
+                          <div>
+                            <span>UNIT {unit.unitNumber}</span>
+                            <h4>{displayCurriculumTitle(unit.unitTitle)}</h4>
+                          </div>
+                          <small>{unit.lessonCount.toLocaleString("ar-EG")} عناصر</small>
+                        </header>
+                        <div className="sf-english-catalog-groups">
+                          {vocabulary.length > 0 && (
+                            <section className="sf-english-catalog-group" aria-label={"Vocabulary Unit " + unit.unitNumber}>
+                              <header><strong>Vocabulary</strong><span>{vocabulary.length.toLocaleString("ar-EG")}</span></header>
+                              {vocabulary.map(choice => {
+                                const lessonLabel = "Lesson " + (choice.courseSequenceNumber ?? choice.unitNumber ?? unit.unitNumber) + " · Vocabulary";
+                                const active = selectedEnglishLesson?.nodeId === choice.nodeId;
+                                return (
+                                  <button key={choice.nodeId} type="button"
+                                    data-testid={"english-catalog-lesson-" + choice.nodeId}
+                                    aria-pressed={active}
+                                    className={"sf-english-catalog-row" + (active ? " is-selected" : "")}
+                                    onClick={() => openEnglishCatalogLesson(choice, choice.displayBranchId, unit.unitTitle, lessonLabel)}>
+                                    <span className="sf-english-catalog-row-main">
+                                      <strong>{lessonLabel}</strong>
+                                      <span>{displayCurriculumTitle(choice.title)}</span>
+                                      <small>Unit {choice.unitNumber ?? unit.unitNumber} · {displayCurriculumTitle(choice.unitTitle || unit.unitTitle)}</small>
+                                    </span>
+                                    <span className="sf-english-catalog-row-action">{active ? "محدد" : "فتح"}</span>
+                                  </button>
+                                );
+                              })}
+                            </section>
+                          )}
+                          {grammar.length > 0 && (
+                            <section className="sf-english-catalog-group" aria-label={"Grammar Unit " + unit.unitNumber}>
+                              <header><strong>Grammar</strong><span>{grammar.length.toLocaleString("ar-EG")}</span></header>
+                              {grammar.map(choice => {
+                                const lessonLabel = "Lesson " + (choice.courseSequenceNumber ?? choice.lessonNumber) + " · Grammar";
+                                const active = selectedEnglishLesson?.nodeId === choice.nodeId;
+                                return (
+                                  <button key={choice.nodeId} type="button"
+                                    data-testid={"english-catalog-lesson-" + choice.nodeId}
+                                    aria-pressed={active}
+                                    className={"sf-english-catalog-row" + (active ? " is-selected" : "")}
+                                    onClick={() => openEnglishCatalogLesson(choice, choice.displayBranchId, unit.unitTitle, lessonLabel)}>
+                                    <span className="sf-english-catalog-row-main">
+                                      <strong>{lessonLabel}</strong>
+                                      <span>{displayCurriculumTitle(choice.title)}</span>
+                                      <small>Unit {choice.unitNumber ?? unit.unitNumber} · {displayCurriculumTitle(choice.unitTitle || unit.unitTitle)}</small>
+                                    </span>
+                                    <span className="sf-english-catalog-row-action">{active ? "محدد" : "فتح"}</span>
+                                  </button>
+                                );
+                              })}
+                            </section>
+                          )}
+                          {topics.length > 0 && (
+                            <section className="sf-english-catalog-group sf-english-catalog-topics" aria-label={"Textbook topics Unit " + unit.unitNumber}>
+                              <header><strong>Textbook Topics</strong><span>{topics.length.toLocaleString("ar-EG")}</span></header>
+                              {topics.map(choice => {
+                                const section = choice.nodeId.includes("_SEC_A_") ? " · Section A" : choice.nodeId.includes("_SEC_B_") ? " · Section B" : "";
+                                const lessonLabel = "Lesson " + choice.lessonNumber + section;
+                                const active = selectedEnglishLesson?.nodeId === choice.nodeId;
+                                return (
+                                  <button key={choice.nodeId} type="button"
+                                    data-testid={"english-catalog-lesson-" + choice.nodeId}
+                                    aria-pressed={active}
+                                    className={"sf-english-catalog-row" + (active ? " is-selected" : "")}
+                                    onClick={() => openEnglishCatalogLesson(choice, choice.displayBranchId, unit.unitTitle, lessonLabel)}>
+                                    <span className="sf-english-catalog-row-main">
+                                      <strong>{lessonLabel}</strong>
+                                      <span>{displayCurriculumTitle(choice.title)}</span>
+                                      <small>Unit {choice.unitNumber ?? unit.unitNumber} · {displayCurriculumTitle(choice.unitTitle || unit.unitTitle)}</small>
+                                    </span>
+                                    <span className="sf-english-catalog-row-action">{active ? "محدد" : "فتح"}</span>
+                                  </button>
+                                );
+                              })}
+                            </section>
+                          )}
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                <div className="sf-english-catalog-supplemental">
+                  {units.filter(unit => !unit.isOfficialUnit).flatMap(unit =>
+                    unit.branches.filter(unitBranch => unitBranch.branchId === "ENG_GRE" || unitBranch.branchId === "ENG_STORY").map(unitBranch => (
+                      <section key={unitBranch.branchId} className="sf-english-catalog-unit">
+                        <header className="sf-english-catalog-unit-heading">
+                          <div>
+                            <span>{unitBranch.branchId === "ENG_GRE" ? "SUPPLEMENTAL TRACK" : "STORY BOOK"}</span>
+                            <h4>{displayBranchTitle(unitBranch.branchTitle)}</h4>
+                          </div>
+                          <small>{unitBranch.choices.length.toLocaleString("ar-EG")} عناصر</small>
+                        </header>
+                        <div className="sf-english-catalog-groups">
+                          {unitBranch.choices.map((choice, choiceIndex) => {
+                            const isGre = unitBranch.branchId === "ENG_GRE";
+                            const sequence = choice.courseSequenceNumber ?? choice.lessonNumber ?? choiceIndex + 1;
+                            const lessonLabel = isGre ? "Checkpoint " + sequence + " · GRE" : "Chapter " + sequence + " · Story";
+                            const active = selectedEnglishLesson?.nodeId === choice.nodeId;
+                            return (
+                              <button key={choice.nodeId} type="button"
+                                data-testid={"english-catalog-lesson-" + choice.nodeId}
+                                aria-pressed={active}
+                                className={"sf-english-catalog-row" + (active ? " is-selected" : "")}
+                                onClick={() => openEnglishCatalogLesson(choice, unitBranch.branchId, unit.unitTitle, lessonLabel)}>
+                                <span className="sf-english-catalog-row-main">
+                                  <strong>{lessonLabel}</strong>
+                                  <span>{displayCurriculumTitle(choice.title)}</span>
+                                  <small>{displayCurriculumTitle(choice.unitTitle || unit.unitTitle)}</small>
+                                </span>
+                                <span className="sf-english-catalog-row-action">{active ? "محدد" : "فتح"}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    ))
+                  )}
+                </div>
+
+                {selectedEnglishLesson && (
+                  <div className="sf-english-catalog-selected" role="status" aria-live="polite">
+                    <div>
+                      <span>الدرس المحدد للمتابعة</span>
+                      <strong>{selectedEnglishLesson.lessonLabel}</strong>
+                      <small>{selectedEnglishLesson.title} · {selectedEnglishLesson.unitLabel}</small>
+                    </div>
+                    <span>تم فتح فرعه في لوحة التقدم أدناه</span>
+                  </div>
+                )}
+                <p className="sf-english-catalog-footnote">الكتالوج يعرض عناصر المنهج كما هي مفهرسة؛ اختيار عنصر لا يعلّمه كمكتمل ولا يغيّر تقدمك المحفوظ.</p>
+              </>
+            ) : (
+              <div className="sf-english-catalog-intro">
+                <div>
+                  <h3>الدروس التفصيلية</h3>
+                  <p>اختر فرع المنهج من لوحة التقدم التالية لعرض نقاطه وتسجيل موضعك.</p>
+                </div>
+                <Button type="button" data-testid="study-back-to-units" variant="outline" size="sm" className="rounded-xl" onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}>العودة إلى الوحدات</Button>
+              </div>
+            )}
           </div>
         )}
       </section>
