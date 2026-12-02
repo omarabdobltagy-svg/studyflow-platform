@@ -1,6 +1,6 @@
 /* Exam-first Planner scene, task-level video discovery and scope evidence. Navigation is deliberately untouched. */
 .sf-exam-mission-scene{
-  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(170px,.68fr) minmax(240px,1.1fr) minmax(280px,1.2fr);
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);
   gap:clamp(16px,2.1vw,30px);align-items:center;overflow:hidden;padding:clamp(17px,2.2vw,28px);
   border:1px solid rgba(216,181,109,.25);border-radius:26px;
   background:
