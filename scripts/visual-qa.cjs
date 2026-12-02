@@ -501,7 +501,7 @@ async function run() {
        assert(designSpecimen.plannerMetricColumns === (viewport.width <= 430 ? 1 : viewport.width <= 1360 ? 2 : 4), viewport.name + ": planner KPI cards are too compressed: " + designSpecimen.plannerMetricColumns);
        assert(designSpecimen.boardMetricColumns === (viewport.width <= 1050 ? 2 : 3), viewport.name + ": plan board metrics have the wrong columns: " + designSpecimen.boardMetricColumns);
       assert(designSpecimen.plannerStepConnectorDisplay === "none", viewport.name + ": planner map still draws the vertical connector line");
-      assert(designSpecimen.dailyStepMarker.width >= 32 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= 40, viewport.name + ": 3D station controls are too small or not circular");
+      assert(designSpecimen.dailyStepMarker.width >= 32 && designSpecimen.dailyStepMarker.height >= 32 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= Math.min(designSpecimen.dailyStepMarker.width, designSpecimen.dailyStepMarker.height) * 0.45, viewport.name + ": 3D station controls are too small or not circular: " + JSON.stringify(designSpecimen.dailyStepMarker));
       assert(designSpecimen.plannerStepMarker.width >= 18 && designSpecimen.plannerStepMarker.width <= 24 && Number.parseFloat(designSpecimen.plannerStepMarker.borderRadius) >= 40, viewport.name + ": planner map step marker is too small or not circular: " + JSON.stringify(designSpecimen.plannerStepMarker));
       const expectedStageColumns = viewport.width <= 640 ? 1 : 2;
       assert(designSpecimen.generationStageColumns === expectedStageColumns, viewport.name + ": plan-generation stages have the wrong responsive column count: " + JSON.stringify(designSpecimen.generationStages));
