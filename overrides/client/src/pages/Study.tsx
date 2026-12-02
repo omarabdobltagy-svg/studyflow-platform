@@ -61,6 +61,11 @@ export default function Study() {
   const initialStudyParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const [subjectId, setSubjectId] = useState(initialStudyParams?.get("subject") || "");
   const [branchId, setBranchId] = useState(initialStudyParams?.get("branch") || "");
+  // Restore the exact English lesson when entering from a task deep link on the Home map.
+  const initialEnglishLessonId = initialStudyParams?.get("subject") === "ENG1_G2_BAC"
+    ? initialStudyParams?.get("lesson") || ""
+    : "";
+  const initialEnglishLessonHydratedRef = useRef(false);
   const [subjectSearch, setSubjectSearch] = useState("");
   const [expandedEnglishUnitId, setExpandedEnglishUnitId] = useState<string | null>(null);
   const [selectedEnglishLesson, setSelectedEnglishLesson] = useState<{
@@ -451,6 +456,7 @@ export default function Study() {
     fallbackUnitTitle: string,
     lessonLabel: string,
   ) => {
+    initialEnglishLessonHydratedRef.current = true;
     const unitName = choice.unitTitle || fallbackUnitTitle;
     const unitPrefix = typeof choice.unitNumber === "number" ? "Unit " + choice.unitNumber + " · " : "";
     setSelectedEnglishLesson({
@@ -470,6 +476,64 @@ export default function Study() {
     setSelectedEnglishLesson(null);
     setExpandedEnglishUnitId(null);
   }, [subjectId]);
+
+  // Hydrate the exact catalog lesson encoded by a Home-map URL after catalog data is ready.
+  useEffect(() => {
+    if (
+      subjectId !== "ENG1_G2_BAC"
+      || !initialEnglishLessonId
+      || initialEnglishLessonHydratedRef.current
+    ) return;
+
+    const targetBranch = allBranches.find(branch =>
+      branch.choices.some(choice => choice.nodeId === initialEnglishLessonId)
+    );
+    const targetChoice = targetBranch?.choices.find(choice => choice.nodeId === initialEnglishLessonId);
+    if (!targetBranch || !targetChoice) return;
+
+    const containingUnit = units.find(unit =>
+      unit.branches.some(unitBranch =>
+        unitBranch.branchId === targetBranch.branchId
+        && unitBranch.choices.some(choice => choice.nodeId === initialEnglishLessonId)
+      )
+    );
+    const unitTitle = targetChoice.unitTitle || containingUnit?.unitTitle || "";
+    const unitNumber = targetChoice.unitNumber ?? containingUnit?.unitNumber;
+    const sequence = targetChoice.courseSequenceNumber
+      ?? targetChoice.lessonNumber
+      ?? targetChoice.unitNumber
+      ?? containingUnit?.unitNumber
+      ?? "";
+    const lessonLabel = targetBranch.branchId === "ENG_VOCABULARY"
+      ? "Lesson " + sequence + " · Vocabulary"
+      : targetBranch.branchId === "ENG_GRAMMAR"
+        ? "Lesson " + sequence + " · Grammar"
+        : targetBranch.branchId === "ENG_GRE"
+          ? "Checkpoint " + sequence + " · GRE"
+          : targetBranch.branchId === "ENG_STORY"
+            ? "Chapter " + sequence + " · Story"
+            : "Lesson " + sequence;
+
+    initialEnglishLessonHydratedRef.current = true;
+    setBranchId(targetBranch.branchId);
+    setSelectedEnglishLesson({
+      branchId: targetBranch.branchId,
+      nodeId: targetChoice.nodeId,
+      title: targetChoice.title,
+      unitLabel: [
+        unitNumber ? "Unit " + unitNumber : "",
+        unitTitle,
+      ].filter(Boolean).join(" · "),
+      lessonLabel,
+    });
+  }, [subjectId, initialEnglishLessonId, allBranches, units]);
+
+  // Avoid showing a selected English lesson after navigating to a different branch.
+  useEffect(() => {
+    if (selectedEnglishLesson && selectedEnglishLesson.branchId !== currentBranchId) {
+      setSelectedEnglishLesson(null);
+    }
+  }, [currentBranchId, selectedEnglishLesson?.branchId]);
 
   useEffect(() => {
     if (subjectId === "ENG1_G2_BAC" && studyViewMode !== "lessons") setStudyViewMode("lessons");
@@ -979,7 +1043,9 @@ export default function Study() {
                 </Button>
             )}
             </div>
-            {subjectId === "ENG1_G2_BAC" && selectedEnglishLesson && (
+            {subjectId === "ENG1_G2_BAC"
+              && selectedEnglishLesson?.branchId === currentBranchId
+              && selectedEnglishLesson && (
               <div className="sf-english-lesson-selection" role="status" aria-live="polite">
                 <div className="min-w-0">
                   <span>الدرس الذي اخترته</span>

@@ -271,6 +271,31 @@ describe("English lesson-first entry and mobile top-bar layout", () => {
   });
 });
 
+describe("English deep-link selection remains synchronized", () => {
+  it("restores the exact catalog lesson from a Home-map URL", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+
+    expect(studyPage).toContain('initialStudyParams?.get("lesson")');
+    expect(studyPage).toContain("initialEnglishLessonHydratedRef");
+    expect(studyPage).toContain("branch.choices.some(choice => choice.nodeId === initialEnglishLessonId)");
+    expect(studyPage).toContain("nodeId: targetChoice.nodeId");
+    expect(studyPage).toContain("title: targetChoice.title");
+    expect(studyPage).toContain('targetBranch.branchId === "ENG_VOCABULARY"');
+    expect(studyPage).toContain('targetBranch.branchId === "ENG_GRAMMAR"');
+    expect(studyPage).toContain('targetBranch.branchId === "ENG_GRE"');
+    expect(studyPage).toContain('targetBranch.branchId === "ENG_STORY"');
+  });
+
+  it("clears an old lesson selection after navigating to a different branch", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+
+    expect(studyPage).toContain("selectedEnglishLesson.branchId !== currentBranchId");
+    expect(studyPage).toContain("selectedEnglishLesson?.branchId === currentBranchId");
+  });
+});
+
 describe("English lessons use the shared study progress flow", () => {
   it("keeps English lesson names in their source language and uses stable English branch names", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
