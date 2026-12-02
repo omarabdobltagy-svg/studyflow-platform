@@ -8,6 +8,8 @@
 }
 .sf-home-map3d-stage {
   position: relative;
+  max-width: 860px;
+  margin-inline: auto;
   isolation: isolate;
   width: 100%;
   height: clamp(300px, 42vw, 430px);
@@ -449,8 +451,8 @@
 @media (max-width: 680px) {
   .sf-home-map3d { gap: 10px; }
   .sf-home-map3d-stage {
-    height: clamp(286px, 82vw, 340px);
-    min-height: 286px;
+    height: clamp(350px, 100vw, 410px);
+    min-height: 350px;
     border-radius: 17px;
   }
   .sf-home-map3d-stage-heading {
@@ -477,8 +479,11 @@
   .sf-home-map3d-stages li { padding: 8px; }
   .sf-home-map3d-stages li b { font-size: 10px; }
 }
+@media (min-width: 761px) and (max-width: 1050px) {
+  .sf-home-map3d-stage { height: 380px; }
+}
 @media (max-width: 380px) {
-  .sf-home-map3d-stage { height: 286px; }
+  .sf-home-map3d-stage { height: 350px; }
   .sf-home-map3d-stage-footer small { width: 100%; margin-inline-start: 0; }
   .sf-home-map3d-meta > span { font-size: 8px; }
 }
