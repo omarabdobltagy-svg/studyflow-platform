@@ -330,6 +330,7 @@ type ProviderRequestConfig = {
   errorPrefix: string;
   timeoutMs?: number;
   omitResponseFormat?: boolean;
+  omitChatTemplateKwargs?: boolean;
   pollPending?: boolean;
   additionalBody?: Record<string, unknown>;
 };
@@ -419,7 +420,7 @@ async function invokeWithProvider(
   if (typeof resolvedMaxTokens === "number") payload.max_tokens = resolvedMaxTokens;
   if (thinking) payload.thinking = thinking;
   if (reasoning) payload.reasoning = reasoning;
-  if (chat_template_kwargs) payload.chat_template_kwargs = chat_template_kwargs;
+  if (chat_template_kwargs && !provider.omitChatTemplateKwargs) payload.chat_template_kwargs = chat_template_kwargs;
 
   // Nemotron supports JSON-object response mode. The planner additionally
   // validates the returned object against its Zod schema before saving.
@@ -610,37 +611,183 @@ const nvidiaProvider: ProviderRequestConfig = {
   omitResponseFormat: false,
   additionalBody: { temperature: 0.2 },
 };
+
+const geminiProvider: ProviderRequestConfig = {
+  apiBaseUrl: ENV.geminiApiBaseUrl,
+  fallbackBaseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+  apiKey: ENV.geminiApiKey,
+  apiKeyVariable: "GEMINI_API_KEY",
+  defaultModel: ENV.geminiModel,
+  errorPrefix: "Google Gemini invoke failed",
+  timeoutMs: 45_000,
+  omitResponseFormat: false,
+  omitChatTemplateKwargs: true,
+};
+
+const openRouterProvider: ProviderRequestConfig = {
+  apiBaseUrl: ENV.openrouterApiBaseUrl,
+  fallbackBaseUrl: "https://openrouter.ai/api/v1",
+  apiKey: ENV.openrouterApiKey,
+  apiKeyVariable: "OPENROUTER_API_KEY/AI_API_KEY",
+  defaultModel: ENV.openrouterModel,
+  errorPrefix: "OpenRouter invoke failed",
+  timeoutMs: 45_000,
+  omitResponseFormat: false,
+  omitChatTemplateKwargs: true,
+};
+
+type ConfiguredProvider = { name: string; config: ProviderRequestConfig };
+
+function configuredProviders(): ConfiguredProvider[] {
+  return [
+    { name: "NVIDIA Nemotron", config: nvidiaProvider },
+    { name: "Gemini", config: geminiProvider },
+    { name: "OpenRouter", config: openRouterProvider },
+  ].filter(provider => Boolean(provider.config.apiKey.trim()));
+}
+
+function noProviderConfiguredError(): Error {
+  return new Error(
+    "No LLM provider is configured. Set at least one of NVIDIA_API_KEY, GEMINI_API_KEY, or OPENROUTER_API_KEY/AI_API_KEY in the Preview service."
+  );
+}
+
+function safeProviderFailure(error: unknown): string {
+  let message = error instanceof Error ? error.message : String(error);
+  for (const secret of [ENV.nvidiaApiKey, ENV.geminiApiKey, ENV.openrouterApiKey]) {
+    if (secret) message = message.split(secret).join("[redacted]");
+  }
+  return message.replace(/Bearer\\s+[^\\s]+/gi, "Bearer [redacted]").slice(0, 260);
+}
+
 function hasUsableAssistantOutput(result: InvokeResult): boolean {
   const choice = result.choices?.[0];
   if (!choice) return false;
   if (choice.message.tool_calls?.length) return true;
   return extractTextContent(choice.message.content ?? "").trim().length > 0 && choice.finish_reason !== "length";
 }
+
 function describeUnusableAssistantOutput(result: InvokeResult): string {
   const choice = result.choices?.[0];
   const content = choice ? extractTextContent(choice.message.content ?? "") : "";
   return "empty or truncated assistant content (finish_reason=" + (choice?.finish_reason ?? "missing")
     + "; completion_tokens=" + (result.usage?.completion_tokens ?? "unknown") + "; content_chars=" + content.length + ")";
 }
+
+/**
+ * Provider order is intentional: NVIDIA is primary, Gemini is the first
+ * compatible fallback, and OpenRouter is the final fallback. Each provider
+ * receives its own model ID and only the request options it supports.
+ */
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
-  const result = await invokeWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider);
-  if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA Nemotron invoke failed: " + describeUnusableAssistantOutput(result));
-  return result;
+  const providers = configuredProviders();
+  if (!providers.length) throw noProviderConfiguredError();
+
+  const failures: string[] = [];
+  for (const provider of providers) {
+    try {
+      const result = await invokeWithProvider(
+        { ...params, model: provider.config.defaultModel },
+        provider.config,
+      );
+      if (!hasUsableAssistantOutput(result)) {
+        throw new Error(describeUnusableAssistantOutput(result));
+      }
+      return result;
+    } catch (error) {
+      const reason = safeProviderFailure(error);
+      failures.push(provider.name + ": " + reason);
+      console.warn("[StudyFlow AI] Provider failed; moving to the next configured provider.", {
+        provider: provider.name,
+        reason,
+      });
+    }
+  }
+
+  throw new Error("All configured AI providers failed. " + failures.join(" | "));
 }
-export async function invokeLLMStream(params: InvokeParams, onToken: (token: string) => void): Promise<InvokeResult> {
-  const result = await streamWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider, onToken);
-  if (!hasUsableAssistantOutput(result)) throw new Error("NVIDIA Nemotron streaming response was empty or truncated");
-  return result;
+
+/**
+ * Streaming can fail over only before the first token is emitted. Once a
+ * provider has delivered partial text, the stream is never spliced together
+ * with another model's answer.
+ */
+export async function invokeLLMStream(
+  params: InvokeParams,
+  onToken: (token: string) => void,
+): Promise<InvokeResult> {
+  const providers = configuredProviders();
+  if (!providers.length) throw noProviderConfiguredError();
+
+  const failures: string[] = [];
+  for (const provider of providers) {
+    let emittedToken = false;
+    try {
+      const result = await streamWithProvider(
+        { ...params, model: provider.config.defaultModel },
+        provider.config,
+        token => {
+          if (!token) return;
+          emittedToken = true;
+          onToken(token);
+        },
+      );
+      if (!hasUsableAssistantOutput(result)) {
+        throw new Error(describeUnusableAssistantOutput(result));
+      }
+      return result;
+    } catch (error) {
+      const reason = safeProviderFailure(error);
+      if (emittedToken) {
+        console.error("[StudyFlow AI] Streaming provider failed after partial output; refusing to splice providers.", {
+          provider: provider.name,
+          reason,
+        });
+        throw error;
+      }
+      failures.push(provider.name + ": " + reason);
+      console.warn("[StudyFlow AI] Streaming provider failed before output; moving to the next configured provider.", {
+        provider: provider.name,
+        reason,
+      });
+    }
+  }
+
+  throw new Error("All configured AI providers failed before producing a response. " + failures.join(" | "));
 }
+
+/** Explicit NVIDIA-only entry points remain available for provider diagnostics. */
 export async function invokeNvidiaLLM(params: InvokeParams): Promise<InvokeResult> {
-  return invokeWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider);
+  const result = await invokeWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider);
+  if (!hasUsableAssistantOutput(result)) {
+    throw new Error("NVIDIA Nemotron invoke failed: " + describeUnusableAssistantOutput(result));
+  }
+  return result;
 }
-export async function invokeNvidiaLLMStream(params: InvokeParams, onToken: (token: string) => void): Promise<InvokeResult> {
-  return streamWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider, onToken);
+
+export async function invokeNvidiaLLMStream(
+  params: InvokeParams,
+  onToken: (token: string) => void,
+): Promise<InvokeResult> {
+  const result = await streamWithProvider({ ...params, model: ENV.nvidiaModel }, nvidiaProvider, onToken);
+  if (!hasUsableAssistantOutput(result)) {
+    throw new Error("NVIDIA Nemotron streaming response was empty or truncated");
+  }
+  return result;
 }
+
 export type ModelInfo = { id: string; object: string; created: number; owned_by: string };
 export type ModelsResponse = { object: string; data: ModelInfo[] };
 export async function listLLMModels(): Promise<ModelsResponse> {
-  assertApiKey(ENV.nvidiaApiKey, "NVIDIA_API_KEY");
-  return { object: "list", data: [{ id: ENV.nvidiaModel, object: "model", created: 0, owned_by: "nvidia" }] };
+  const activeProvider = configuredProviders()[0];
+  if (!activeProvider) throw noProviderConfiguredError();
+  return {
+    object: "list",
+    data: [{
+      id: activeProvider.config.defaultModel,
+      object: "model",
+      created: 0,
+      owned_by: activeProvider.name.toLowerCase().replace(/\\s+/g, "-"),
+    }],
+  };
 }
