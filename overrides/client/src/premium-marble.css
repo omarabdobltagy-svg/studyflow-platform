@@ -1360,126 +1360,341 @@ html body .sf-app-shell.sf-shell-v3 .sf-home-study-step-content > p {
   line-height: 1.8 !important;
 }
 
-/* Exam schedule is a section, not a second card wrapped around more cards. */
+/* Exam schedule: one clear parent panel with consistent, compact exam tiles. */
 html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-exam-calendar {
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  outline: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  display: grid !important;
+  gap: 15px !important;
+  min-width: 0 !important;
+  padding: clamp(16px,2.1vw,22px) !important;
+  border: 1px solid rgba(218,190,137,.20) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.075),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.055),transparent 52%),
+    linear-gradient(145deg,#171819,#101112) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.075),0 20px 50px rgba(0,0,0,.24) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+  backdrop-filter: blur(14px) saturate(155%) !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-header {
-  margin: 0 0 12px !important;
-  padding: 0 2px !important;
-  border: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 0 13px !important;
+  border-bottom: 1px solid rgba(218,190,137,.13) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-header > div {
+  min-width: 0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-header h3 {
+  margin: 0 !important;
+  color: #F1E8D6 !important;
+  font-size: clamp(16px,1.8vw,20px) !important;
+  line-height: 1.5 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-header p {
+  max-width: 65ch !important;
+  color: #B8B0A3 !important;
+  font-size: 10px !important;
+  line-height: 1.8 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-status {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 28px !important;
+  padding: 5px 9px !important;
+  border: 1px solid rgba(218,190,137,.18) !important;
+  border-radius: 999px !important;
+  color: #DCC99F !important;
+  background: rgba(216,181,109,.055) !important;
+  font-size: 9px !important;
+  font-weight: 800 !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-track {
   display: grid !important;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,245px),1fr)) !important;
-  gap: 11px !important;
-  padding: 0 !important;
-}
-html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item {
-  min-width: 0;
-  border: 1px solid rgba(218,190,137,.15) !important;
-  border-radius: 16px !important;
-  background: linear-gradient(145deg,#202123,#151618) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
-}
-html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-today {
-  position: relative;
-  border-color: rgba(235,199,126,.72) !important;
-  background:
-    radial-gradient(ellipse at 92% 0%,rgba(229,186,105,.21),transparent 54%),
-    linear-gradient(145deg,#29251e,#181817) !important;
-  box-shadow: 0 0 0 1px rgba(218,176,92,.13),0 0 25px rgba(205,160,78,.22),inset 0 1px 0 rgba(255,237,197,.14) !important;
-  animation: sf-exam-today-glow 3.2s ease-in-out infinite alternate;
-}
-html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-today .sf-home-exam-countdown {
-  color: #ffe5ad !important;
-  border-color: rgba(238,197,121,.58) !important;
-  background: rgba(191,143,64,.24) !important;
-}
-@keyframes sf-exam-today-glow {
-  from { box-shadow: 0 0 0 1px rgba(218,176,92,.11),0 0 15px rgba(205,160,78,.14),inset 0 1px 0 rgba(255,237,197,.1); }
-  to { box-shadow: 0 0 0 1px rgba(238,197,121,.22),0 0 30px rgba(205,160,78,.28),inset 0 1px 0 rgba(255,237,197,.17); }
-}
-
-/* Each teacher appears once; the next lesson dates and times sit inside that subject card. */
-html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline {
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,235px),1fr)) !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  min-width: 0 !important;
   padding: 0 !important;
   border: 0 !important;
-  border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  grid-template-areas: "date countdown" "subject subject" "action action" !important;
+  align-content: start !important;
+  align-items: start !important;
+  gap: 9px 12px !important;
+  min-width: 0 !important;
+  padding: 13px !important;
+  border: 1px solid rgba(218,190,137,.16) !important;
+  border-radius: 15px !important;
+  background: linear-gradient(145deg,#202123,#151618) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
+  animation: none;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item-date {
+  grid-area: date !important;
+  display: grid !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item-date span {
+  color: #D8BD83 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item-date strong {
+  color: #F0E9DC !important;
+  font-size: 12px !important;
+  font-weight: 850 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item-subject {
+  grid-area: subject !important;
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(218,190,137,.10) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item-subject b {
+  min-width: 0 !important;
+  color: #F3EEE3 !important;
+  font-size: 14px !important;
+  font-weight: 850 !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-countdown {
+  grid-area: countdown !important;
+  align-self: start !important;
+  justify-self: end !important;
+  min-height: 27px !important;
+  padding: 5px 9px !important;
+  border: 1px solid rgba(216,181,109,.24) !important;
+  border-radius: 9px !important;
+  color: #E5D09F !important;
+  background: rgba(216,181,109,.07) !important;
+  font-size: 9px !important;
+  font-weight: 850 !important;
+  white-space: nowrap !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-complete {
+  grid-area: action !important;
+  justify-self: start !important;
+  min-height: 34px !important;
+  border-color: rgba(216,181,109,.28) !important;
+  border-radius: 10px !important;
+  color: #EEDCB4 !important;
+  background: rgba(216,181,109,.075) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-today {
+  border-color: rgba(235,199,126,.66) !important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(229,186,105,.16),transparent 55%),
+    linear-gradient(145deg,#29251e,#181817) !important;
+  box-shadow: 0 0 0 1px rgba(218,176,92,.10),0 0 22px rgba(205,160,78,.17),inset 0 1px 0 rgba(255,237,197,.10) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-today .sf-home-exam-countdown {
+  color: #FFE5AD !important;
+  border-color: rgba(238,197,121,.52) !important;
+  background: rgba(191,143,64,.20) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item.is-exam-tomorrow {
+  border-color: rgba(216,181,109,.38) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-footer {
+  padding-top: 11px !important;
+  border-top: 1px solid rgba(218,190,137,.12) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-footer p {
+  margin: 0 !important;
+  color: #AFA797 !important;
+  font-size: 9px !important;
+  line-height: 1.75 !important;
+}
+
+/* Teacher schedule: each teacher is one card; each saved appointment is a dated slot. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline {
+  display: grid !important;
+  gap: 15px !important;
+  min-width: 0 !important;
+  padding: clamp(16px,2.1vw,22px) !important;
+  border: 1px solid rgba(218,190,137,.20) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.065),transparent 52%),
+    linear-gradient(145deg,rgba(255,255,255,.05),transparent 55%),
+    linear-gradient(145deg,#171819,#101112) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.075),0 20px 50px rgba(0,0,0,.24) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(155%) !important;
+  backdrop-filter: blur(14px) saturate(155%) !important;
+}
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > header {
-  margin: 0 0 12px !important;
-  padding: 0 2px !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 0 12px !important;
+  border-bottom: 1px solid rgba(218,190,137,.13) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > header > div {
+  display: grid !important;
+  gap: 4px !important;
+  min-width: 0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > header > div > span {
+  color: #D8BD83 !important;
+  font-size: 9px !important;
+  font-weight: 850 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > header h3 {
+  margin: 0 !important;
+  color: #F1E8D6 !important;
+  font-size: clamp(16px,1.8vw,20px) !important;
+  font-weight: 850 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > header p {
+  margin: 0 !important;
+  color: #B8B0A3 !important;
+  font-size: 10px !important;
+  line-height: 1.8 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > header > span {
+  flex: 0 0 auto !important;
+  align-self: center !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > ol {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,255px),1fr)) !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
-html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > ol {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr)) !important;
-  gap: 11px !important;
-  padding: 0 !important;
-}
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > ol > li {
-  min-width: 0;
   display: block !important;
-  padding: 15px !important;
+  min-width: 0 !important;
+  padding: 14px !important;
   border: 1px solid rgba(218,190,137,.15) !important;
-  border-radius: 16px !important;
+  border-radius: 15px !important;
   background: linear-gradient(145deg,#202123,#151618) !important;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.035) !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-copy {
   display: grid !important;
   gap: 4px !important;
+  min-width: 0 !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-copy > strong {
-  color: #f0ece3 !important;
+  color: #F0ECE3 !important;
   font-size: 13px !important;
+  font-weight: 850 !important;
+  line-height: 1.6 !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-copy > small {
-  color: #aaa395 !important;
+  color: #AAA395 !important;
   font-size: 10px !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-list {
-  display: flex !important;
-  flex-wrap: wrap !important;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,145px),1fr)) !important;
   gap: 7px !important;
-  margin-top: 7px !important;
+  min-width: 0 !important;
+  margin-top: 8px !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip {
-  display: inline-flex !important;
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  grid-template-rows: auto auto !important;
   align-items: center !important;
-  flex-wrap: wrap !important;
-  gap: 6px !important;
-  min-height: 31px;
-  padding: 6px 9px !important;
+  gap: 2px 8px !important;
+  min-width: 0 !important;
+  min-height: 42px !important;
+  padding: 7px 9px !important;
   border: 1px solid rgba(218,190,137,.16) !important;
   border-radius: 10px !important;
-  color: #e5d5b1 !important;
-  background: rgba(190,151,87,.08) !important;
+  color: #E5D5B1 !important;
+  background: rgba(190,151,87,.075) !important;
   font-size: 10px !important;
 }
-html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip b {
-  color: #e9d3a0 !important;
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip > b {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  color: #E9D3A0 !important;
   font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip > small {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  color: #AAA395 !important;
+  font-size: 9px !important;
+  line-height: 1.4 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip > span[dir="ltr"] {
+  grid-column: 2 !important;
+  grid-row: 1 / 3 !important;
+  color: #F0E2C2 !important;
+  font-size: 11px !important;
+  font-weight: 850 !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip > em {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  color: #EFB2A0 !important;
+  font-size: 9px !important;
+  font-style: normal !important;
+  font-weight: 800 !important;
 }
 html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip.is-conflict {
   border-color: rgba(220,115,91,.45) !important;
-  color: #f0b6a5 !important;
+  background: rgba(151,69,50,.10) !important;
+}
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar,
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline {
+    padding: 14px !important;
+    border-radius: 18px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-header {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 9px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-header > div:last-child {
+    justify-content: flex-start !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar-track,
+  html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-timeline > ol {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-home-study-step-content { padding: 13px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-home-study-step-content h4 { font-size: 13px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sf-app-shell.sf-shell-v3 .sf-home-exam-item,
+  html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Keep the new-user guide discoverable and make its controls behave as one flow. */
