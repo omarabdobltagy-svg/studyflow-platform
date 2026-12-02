@@ -950,7 +950,7 @@ export default function Planner() {
       <div className="sf-study-plan-v2">
         {history.isError && <QueryErrorNotice onRetry={() => void history.refetch()} label="تعذّر تحميل خططك المحفوظة." />}
         {profile.isError && <QueryErrorNotice onRetry={() => void profile.refetch()} label="تعذّر تحميل ملفك الدراسي. أعد المحاولة قبل إنشاء الخطة." />}
-        {generationError && (
+        {generationError && plan && (
           <section className="sf-planner-ai-error" role="alert" aria-live="assertive" data-testid="planner-generation-error">
             <div>
               <strong>الذكاء الاصطناعي لم يُكمل بناء الخطة</strong>
@@ -991,7 +991,7 @@ export default function Planner() {
             <div className="sf-sp-ring" role="img" aria-label={plan ? "تم إنجاز " + completedPlanCount.toLocaleString("ar-EG") + " من " + planStepCount.toLocaleString("ar-EG") + " مهمة" : "لم يتم إنشاء الخطة بعد"}>
               <svg viewBox="0 0 120 120" aria-hidden="true">
                 <circle className="sf-sp-ring-track" cx="60" cy="60" r="50" />
-                <circle className="sf-sp-ring-value" cx="60" cy="60" r="50"
+                <circle className={"sf-sp-ring-value" + (planProgress === 0 ? " is-zero" : "")} cx="60" cy="60" r="50"
                   strokeDasharray={planRingCircumference}
                   style={{ "--sf-ring-offset": String(planRingCircumference * (1 - planProgress / 100)) } as React.CSSProperties} />
               </svg>
@@ -1105,7 +1105,7 @@ export default function Planner() {
                 <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} qualityUpdating={qualityUpdating} onShowHistory={() => setPlannerTab("history")} />
               </>
             ) : (
-              <section className="sf-sp-empty sf-map-empty-state" data-testid="planner-map-empty">
+              <section className={"sf-sp-empty sf-map-empty-state" + ((generationError || generationProgress.data?.status === "failed") ? " is-failed" : "")} data-testid="planner-map-empty">
                 <span className="sf-map-empty-orbit" aria-hidden="true"><Sparkles className="size-7" /></span>
                 <span className="sf-sp-eyebrow">خريطة المذاكرة</span>
                 <h2>{profile.data?.subjectIds?.length ? "خريطتك الدراسية جاهزة للإنشاء" : "أكمل ملفك الدراسي أولًا"}</h2>
@@ -1318,7 +1318,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
           <div className="sf-plan-loading-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
               <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-track" fill="none" strokeWidth={7} />
-              <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-value"
+              <circle cx="60" cy="60" r="50" className={"sf-plan-loading-ring-value" + (completedPercent === 0 ? " is-zero" : "")}
                 fill="none" strokeWidth={7} strokeLinecap="round"
                 strokeDasharray={ringCircumference} strokeDashoffset={ringCircumference * (1 - displayPercent / 100)} />
             </svg>
@@ -1335,7 +1335,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
         <strong>{progress ? completedCount.toLocaleString("ar-EG") + " من " + stages.length.toLocaleString("ar-EG") + " مراحل منجزة" : "بانتظار أول تحديث من محرك التخطيط"}</strong>
         {updatedLabel && <span>آخر تحديث {updatedLabel}</span>}
       </div>
-      <div className={"sf-plan-loading-progress" + (completedPercent === null ? " is-indeterminate" : "")} role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}
+      <div className={"sf-plan-loading-progress" + (completedPercent === null ? " is-indeterminate" : completedPercent === 0 ? " is-zero" : "")} role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}
         aria-valuenow={completedPercent ?? undefined} aria-valuetext={completedPercent === null ? "في انتظار أول تحديث من محرك التخطيط" : completedPercent + "% — " + completedCount + " من " + stages.length + " مراحل"}>
         <span style={completedPercent === null ? undefined : { width: completedPercent + "%" }} />
       </div>

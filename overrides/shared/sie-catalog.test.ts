@@ -520,3 +520,44 @@ describe("retired second-language subject", () => {
   });
 
 });
+
+
+describe("English textbook Part 1 structure", () => {
+  it("contains five official units with Section A and B and four topics per unit", () => {
+    const units = getSIECheckpointUnits("ENG1_G2_BAC")
+      .filter(unit => unit.isOfficialUnit && typeof unit.unitNumber === "number" && unit.unitNumber >= 1 && unit.unitNumber <= 5)
+      .sort((left, right) => (left.unitNumber ?? 0) - (right.unitNumber ?? 0));
+    expect(units.map(unit => unit.unitTitle)).toEqual([
+      "Living Well in a Complex World", "Leisure Time", "Echoes of the Past",
+      "The Power of Choice", "The Greenhouse Effect",
+    ]);
+    for (const unit of units) {
+      const sections = unit.branches.filter(section => /^ENG_U[1-5]_SEC_[AB]$/.test(section.branchId));
+      expect(sections.map(section => section.branchId)).toEqual([
+        "ENG_U" + unit.unitNumber + "_SEC_A", "ENG_U" + unit.unitNumber + "_SEC_B",
+      ]);
+      expect(sections.reduce((total, section) => total + section.choices.length, 0)).toBe(4);
+    }
+  });
+
+  it("keeps the twenty Part 1 topic names in textbook order", () => {
+    const units = getSIECheckpointUnits("ENG1_G2_BAC")
+      .filter(unit => unit.isOfficialUnit && typeof unit.unitNumber === "number" && unit.unitNumber >= 1 && unit.unitNumber <= 5)
+      .sort((left, right) => (left.unitNumber ?? 0) - (right.unitNumber ?? 0));
+    const titles = units.flatMap(unit => unit.branches
+      .filter(section => /^ENG_U[1-5]_SEC_[AB]$/.test(section.branchId))
+      .sort((left, right) => left.branchId.endsWith("_SEC_A") ? -1 : 1)
+      .flatMap(section => section.choices.map(choice => choice.title)));
+    expect(titles).toEqual([
+      "Social Media and Self-Image", "Exploring Modern Lifestyles",
+      "Whose Responsibility Is It?", "Understanding Mental Health",
+      "Screen Time and Young People", "Creative Arts as Leisure Activities",
+      "Sport and Physical Activity as Leisure", "Not Exactly a Relaxing Day",
+      "Sites of Memory", "The Museum as a Storyteller", "The Viral Past",
+      "Social Media and Historical Events", "Food Waste", "Beyond the Brand",
+      "Digital Consumption", "Black Friday and Sales Culture",
+      "The Climate Crisis", "Renewable Energy – Powering a Sustainable Future",
+      "Greening Projects in Egypt", "Individual and Collective Actions",
+    ]);
+  });
+});

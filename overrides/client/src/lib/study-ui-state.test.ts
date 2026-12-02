@@ -312,17 +312,20 @@ describe("English deep-link selection remains synchronized", () => {
 });
 
 describe("English lessons use the shared study progress flow", () => {
-  it("keeps English lesson names in their source language and uses stable English branch names", () => {
+  it("presents English Part 1 as five textbook units with Section A/B and lesson titles", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
-    expect(studyPage).toContain('ENG_VOCABULARY: "Vocabulary"');
-    expect(studyPage).toContain('ENG_GRAMMAR: "Grammar"');
-    expect(studyPage).toContain('ENG_GRE: "GRE"');
-    expect(studyPage).toContain('ENG_STORY: "Story"');
-    expect(studyPage).toContain("title: choice.title");
-    expect(studyPage).toContain('className="sf-study-lessons-entry');
-    expect(studyPage).not.toContain("sf-english-catalog-panel");
-    expect(studyPage).not.toContain("sf-english-catalog-units");
+    expect(studyPage).toContain('initialStudyParams?.get("branch") ? "lessons" : "units"');
+    expect(studyPage).toContain('/^ENG_U[1-5]_SEC_[AB]$/');
+    expect(studyPage).toContain('unit.unitNumber <= 5');
+    expect(studyPage).toContain('const unitSectionBranches = unit.branches');
+    expect(studyPage).toContain('"Section " + sectionLetter');
+    expect(studyPage).toContain('className="sf-english-section-group"');
+    expect(studyPage).toContain('data-testid={"study-lesson-" + choice.nodeId}');
+    expect(studyPage).toContain('subjectId !== "ENG1_G2_BAC" && branches.length > 1');
+    expect(studyPage).not.toContain('Vocabulary {unitVocabularyLessons.length}');
+    expect(studyPage).not.toContain("sf-english-supplemental-lessons");
+    expect(studyPage).not.toContain('if (subjectId === "ENG1_G2_BAC" && studyViewMode !== "lessons")');
   });
 
   it("makes the chosen English lesson obvious in the common progress table", () => {
@@ -382,6 +385,32 @@ describe("StudyFlow navigation, tablet spacing and plan progress presentation", 
     expect(phoneRule).toContain(".sf-plan-loading-stages");
     expect(phoneRule).toContain("grid-template-columns: minmax(0, 1fr) !important;");
     expect(styles).toContain("grid-template-columns:repeat(2,minmax(0,1fr)) !important;");
+  });
+
+  it("keeps study and plan progress indicators visually empty at exactly zero percent", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+    const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+    expect(studyPage).toContain('currentStudyPercent === 0 ? " is-zero" : ""');
+    expect(styles).toContain(".sf-study-hero-track.is-zero > i");
+    expect(styles).toContain(".sf-study-progress-ring-value.is-zero");
+    expect(plannerPage).toContain('completedPercent === 0 ? " is-zero" : ""');
+    expect(plannerPage).toContain('planProgress === 0 ? " is-zero" : ""');
+    expect(styles).toContain(".sf-plan-loading-progress.is-zero > span");
+    expect(styles).toContain(".sf-plan-loading-ring-value.is-zero");
+  });
+
+  it("keeps planner map failure copy inside a padded, margin-safe error surface", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+    expect(plannerPage).toContain("sf-map-empty-state");
+    expect(plannerPage).toContain("sf-map-empty-error");
+    expect(styles).toContain(".sf-sp-empty.sf-map-empty-state");
+    expect(styles).toContain(".sf-sp-empty.sf-map-empty-state .sf-map-empty-error");
+    expect(styles).toContain("margin:0 !important;");
+    expect(styles).toContain("overflow-wrap:anywhere !important;");
   });
 
   it("styles the full progressive AI panel and separates pending re-plan from active generation", () => {
