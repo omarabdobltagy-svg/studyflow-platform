@@ -786,9 +786,10 @@ export default function Study() {
                                 <div className="sf-english-unit-lessons">
                                   {unitVocabularyLessons.map(choice => (
                                     <button key={choice.nodeId} type="button" onClick={() => {
-                                      setBranchTransition(null);
-                                      setBranchId(choice.displayBranchId);
-                                      setStudyViewMode("lessons");
+                                      openEnglishCatalogLesson(
+                                        choice, choice.displayBranchId, unit.unitTitle,
+                                        "Lesson " + (choice.courseSequenceNumber ?? choice.unitNumber ?? unit.unitNumber) + " · Vocabulary",
+                                      );
                                       setExpandedEnglishUnitId(null);
                                     }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                       <span className="sf-english-lesson-copy min-w-0 flex-1">
@@ -812,9 +813,10 @@ export default function Study() {
                                 <div className="sf-english-unit-lessons">
                                   {unitGrammarLessons.map(choice => (
                                     <button key={choice.nodeId} type="button" onClick={() => {
-                                      setBranchTransition(null);
-                                      setBranchId(choice.displayBranchId);
-                                      setStudyViewMode("lessons");
+                                      openEnglishCatalogLesson(
+                                        choice, choice.displayBranchId, unit.unitTitle,
+                                        "Lesson " + (choice.courseSequenceNumber ?? choice.lessonNumber) + " · Grammar",
+                                      );
                                       setExpandedEnglishUnitId(null);
                                     }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                       <span className="sf-english-lesson-copy min-w-0 flex-1">
@@ -843,9 +845,10 @@ export default function Study() {
                                       : choice.nodeId.includes("_SEC_B_") ? "Section B" : "";
                                     return (
                                       <button key={choice.nodeId} type="button" onClick={() => {
-                                        setBranchTransition(null);
-                                        setBranchId(choice.displayBranchId);
-                                        setStudyViewMode("lessons");
+                                        openEnglishCatalogLesson(
+                                          choice, choice.displayBranchId, unit.unitTitle,
+                                          "Lesson " + choice.lessonNumber + (sectionLabel ? " · " + sectionLabel : ""),
+                                        );
                                         setExpandedEnglishUnitId(null);
                                       }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                         <span className="sf-english-lesson-copy min-w-0 flex-1">
@@ -883,9 +886,10 @@ export default function Study() {
                                 const sequence = choice.courseSequenceNumber ?? choice.lessonNumber ?? choiceIndex + 1;
                                 return (
                                   <button key={choice.nodeId} type="button" onClick={() => {
-                                    setBranchTransition(null);
-                                    setBranchId(unitBranch.branchId);
-                                    setStudyViewMode("lessons");
+                                    openEnglishCatalogLesson(
+                                      choice, unitBranch.branchId, unit.unitTitle,
+                                      isGre ? "Checkpoint " + sequence + " · GRE" : "Chapter " + sequence + " · Story",
+                                    );
                                   }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                     <span className="sf-english-lesson-copy min-w-0 flex-1">
                                       <strong className="sf-english-lesson-sequence">
