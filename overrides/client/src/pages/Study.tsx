@@ -25,7 +25,7 @@ import {
   summarizeStudentLessonStates,
   type StudentLessonState,
 } from "@shared/sie-lesson-state";
-import { BookOpenText, Check, ChevronLeft, ChevronRight, Loader2, Search, Sparkles, X } from "lucide-react";
+import { BookOpenText, Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Search, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { normalizeStudySearch } from "@/lib/study-ui-state";
