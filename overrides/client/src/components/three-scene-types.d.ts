@@ -53,6 +53,7 @@ declare module "three" {
   }
 
   export class PerspectiveCamera extends Object3D {
+    constructor(fov?: number, aspect?: number, near?: number, far?: number);
     fov: number;
     aspect: number;
     updateProjectionMatrix(): void;
