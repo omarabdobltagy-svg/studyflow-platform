@@ -109,10 +109,6 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     ? sceneWaypoints.find(waypoint => waypoint.startIndex === selectedClusterStart && waypoint.count > 1) ?? null
     : null;
   const currentIndex = steps.findIndex(step => step.status === "current");
-  const currentWaypointIndex = sceneWaypoints.findIndex(waypoint =>
-    currentIndex >= waypoint.startIndex && currentIndex <= waypoint.endIndex
-  );
-
   const selectWaypoint = (waypointIndex: number) => {
     const waypoint = sceneWaypoints[waypointIndex];
     if (!waypoint) return;
