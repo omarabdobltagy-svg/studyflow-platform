@@ -3851,3 +3851,27 @@ html body .sf-route-loading > span {
     display: none !important;
   }
 }
+
+/* Daily study map is graphite/gold/olive only — remove inherited wine surfaces. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map {
+  border-color: rgba(216,181,109,.23) !important;
+  background:
+    radial-gradient(ellipse at 92% 0%,rgba(216,181,109,.085),transparent 42%),
+    radial-gradient(ellipse at 8% 100%,rgba(143,154,109,.055),transparent 38%),
+    linear-gradient(145deg,#17191b 0%,#111315 58%,#0d0f11 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055),0 24px 64px rgba(0,0,0,.3) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-header {
+  border-bottom-color: rgba(216,181,109,.15) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer {
+  border-top-color: rgba(216,181,109,.14) !important;
+  background: transparent !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer button {
+  border-color: rgba(216,181,109,.3) !important;
+  color: #201a10 !important;
+  background: linear-gradient(135deg,#f0dca9,#d8b56d 75%,#a98549) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.42),0 8px 18px rgba(0,0,0,.18) !important;
+}
+
