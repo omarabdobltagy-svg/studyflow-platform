@@ -443,6 +443,12 @@ export default function Home() {
           : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
       : curriculum?.lessonNumber ? "الدرس " + curriculum.lessonNumber : "";
     const displayStepTitle = curriculum?.subjectId === "ENG1_G2_BAC" ? curriculum.lesson : step.title;
+    const branchLabel = isEnglishCurriculum
+      ? curriculum?.branchId === "ENG_VOCABULARY" ? "Vocabulary"
+        : curriculum?.branchId === "ENG_GRAMMAR" ? "Grammar"
+          : curriculum?.branchId === "ENG_GRE" ? "GRE"
+            : curriculum?.branchId === "ENG_STORY" ? "Story" : undefined
+      : branch?.branchTitle ? displayCurriculumTitle(branch.branchTitle) : undefined;
     const rawCategory = String(step.category ?? "").trim();
     const showCategory = rawCategory && !/^(المقرر بالكامل|المنهج بالكامل|كل المقرر|المقرر كله)$/u.test(rawCategory);
     const stages = Array.isArray(step.studyMethod?.stages)
@@ -460,6 +466,10 @@ export default function Home() {
       : undefined;
     return {
       id: String(step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index),
+      subjectId: curriculum?.subjectId,
+      subjectLabel: curriculum?.subjectId ? getSIESubject(curriculum.subjectId)?.nameAr : undefined,
+      branchId: branch?.branchId,
+      branchLabel,
       title: String(displayStepTitle ?? step.title ?? "مهمة مذاكرة"),
       status: (isDone ? "completed" : isNext ? "current" : "upcoming") as HomeStudyMap3DStep["status"],
       category: showCategory ? rawCategory : undefined,
