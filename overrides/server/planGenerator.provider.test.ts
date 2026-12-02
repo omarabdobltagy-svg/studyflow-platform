@@ -33,6 +33,7 @@ const validPlan = {
 };
 
 const validResponse = {
+  model: "nvidia/nemotron-3.5-lightning-30b-a3b",
   choices: [{
     index: 0,
     message: { role: "assistant", content: JSON.stringify(validPlan) },
@@ -318,8 +319,8 @@ describe("planner completed-curriculum guard", () => {
   });
 });
 
-describe("NVIDIA-only smart planner provider", () => {
-  it("uses one NVIDIA request for a valid plan", async () => {
+describe("multi-provider smart planner", () => {
+  it("accepts a valid plan from the first configured provider", async () => {
     mocks.invokeLLM.mockResolvedValue(validResponse);
     const result = await generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false, { dailyMinutes: 120 });
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
@@ -327,18 +328,37 @@ describe("NVIDIA-only smart planner provider", () => {
     expect(result.title).toBe(validPlan.title);
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
-  it("retries invalid JSON against NVIDIA only", async () => {
+  it("retries invalid JSON through a different configured provider", async () => {
     const invalid = { model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      providerModel: "nvidia/nemotron-3.5-lightning-30b-a3b",
       choices: [{ index: 0, message: { role: "assistant", content: '{"title":"unfinished"' }, finish_reason: "length" }],
       usage: { prompt_tokens: 500, completion_tokens: 1_400, total_tokens: 1_900 } };
     mocks.invokeLLM.mockResolvedValueOnce(invalid).mockResolvedValueOnce(validResponse);
     await expect(generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false)).resolves.toMatchObject({ title: validPlan.title });
     expect(mocks.invokeLLM).toHaveBeenCalledTimes(2);
     expect(mocks.invokeLLM.mock.calls[1][0].maxTokens).toBe(6_144);
+    expect(mocks.invokeLLM.mock.calls[1][0].excludeModels).toContain(invalid.providerModel);
     expect(mocks.saveAiPlan).toHaveBeenCalledOnce();
   });
-  it("does not persist a plan when NVIDIA fails", async () => {
-    mocks.invokeLLM.mockRejectedValue(new Error("NVIDIA Nemotron invoke failed: 500"));
+  it("does not persist a plan when every provider returns invalid JSON", async () => {
+    const invalidPrimary = {
+      model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      providerModel: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      choices: [{ index: 0, message: { role: "assistant", content: '{\\"title\\":\\"unfinished\\"' }, finish_reason: "length" }],
+    };
+    const invalidFallback = {
+      model: "gemini-3.8-flash",
+      providerModel: "gemini-3.8-flash",
+      choices: [{ index: 0, message: { role: "assistant", content: '{\\"title\\":\\"still unfinished\\"' }, finish_reason: "length" }],
+    };
+    mocks.invokeLLM.mockResolvedValueOnce(invalidPrimary).mockResolvedValueOnce(invalidFallback);
+    await expect(generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false)).rejects.toThrow();
+    expect(mocks.invokeLLM).toHaveBeenCalledTimes(2);
+    expect(mocks.invokeLLM.mock.calls[1][0].excludeModels).toContain(invalidPrimary.providerModel);
+    expect(mocks.saveAiPlan).not.toHaveBeenCalled();
+  });
+  it("does not persist a plan when the AI provider chain fails", async () => {
+    mocks.invokeLLM.mockRejectedValue(new Error("All configured AI providers failed: NVIDIA 500, Gemini 401, OpenRouter 401"));
     await expect(generatePersonalPlan(7, "راجع التاريخ.", false)).rejects.toThrow();
     expect(mocks.invokeLLM).toHaveBeenCalledOnce();
     expect(mocks.saveAiPlan).not.toHaveBeenCalled();
