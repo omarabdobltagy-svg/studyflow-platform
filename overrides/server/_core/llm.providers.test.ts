@@ -103,6 +103,7 @@ describe("StudyFlow AI provider routing", () => {
     expect(req.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
     expect(new Headers(req.init.headers).get("authorization")).toBe("Bearer gemini-test-key");
     expect(req.body.model).toBe("gemini-3.8-flash");
+    expect(req.body.excludeModels).toBeUndefined();
     expect(result.providerModel).toBe("gemini-3.8-flash");
     expect(fetchMock).toHaveBeenCalledOnce();
   });
@@ -120,6 +121,7 @@ describe("StudyFlow AI provider routing", () => {
     expect(req.url).toBe("https://openrouter.ai/api/v1/chat/completions");
     expect(new Headers(req.init.headers).get("authorization")).toBe("Bearer openrouter-test-key");
     expect(req.body.model).toBe("openrouter/free");
+    expect(req.body.excludeModels).toBeUndefined();
     expect(result.providerModel).toBe("openrouter/free");
     expect(fetchMock).toHaveBeenCalledOnce();
   });
