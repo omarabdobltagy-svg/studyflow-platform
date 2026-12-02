@@ -87,7 +87,6 @@ function statusLabel(step: HomeStudyMap3DStep) {
 export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const nodeButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const selectedWaypointIndexRef = useRef(-1);
   const renderNowRef = useRef<(() => void) | null>(null);
   const sceneWaypoints = useMemo(() => buildExecutionWaypoints(steps, 8), [steps]);
@@ -408,34 +407,6 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     let lastFrame = 0;
     let lastSelection: number | null = null;
     let requestRender: () => void = () => {};
-    const projected = new THREE.Vector3();
-
-    const updateMarkers = () => {
-      const width = stage.clientWidth;
-      const height = stage.clientHeight;
-      nodes.forEach((node, index) => {
-        node.group.getWorldPosition(projected);
-        projected.project(camera);
-        const button = nodeButtonRefs.current[index];
-        if (!button) return;
-        const visible = projected.z > -1 && projected.z < 1
-          && projected.x > -1.12 && projected.x < 1.12
-          && projected.y > -1.12 && projected.y < 1.12;
-        if (!visible) {
-          button.style.opacity = "0";
-          button.style.pointerEvents = "none";
-          return;
-        }
-        const x = (projected.x * 0.5 + 0.5) * width;
-        const y = (-projected.y * 0.5 + 0.5) * height;
-        const halfWidth = (button.offsetWidth || 154) / 2;
-        const halfHeight = (button.offsetHeight || 46) / 2;
-        button.style.left = clamp(x, halfWidth + 8, width - halfWidth - 8) + "px";
-        button.style.top = clamp(y, 58 + halfHeight, height - 56 - halfHeight) + "px";
-        button.style.opacity = "1";
-        button.style.pointerEvents = "auto";
-      });
-    };
 
     const renderScene = (time: number) => {
       if (disposed) return;
@@ -466,7 +437,6 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       }
 
       world.updateMatrixWorld(true);
-      updateMarkers();
       renderer.render(scene, camera);
     };
 
@@ -620,7 +590,6 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
               {sceneWaypoints.map((waypoint, index) => (
                 <button
                   key={waypoint.id}
-                  ref={element => { nodeButtonRefs.current[index] = element; }}
                   type="button"
                   className={"sf-home-map3d-node is-" + waypoint.status + (selectedWaypointIndex === index ? " is-selected" : "")}
                   onClick={() => selectTask(index)}
