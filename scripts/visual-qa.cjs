@@ -227,6 +227,14 @@ async function run() {
       );
       await page.screenshot({ path: path.join(outDir, viewport.name + "-register.png"), fullPage: true });
 
+      // Load the lazy dashboard styles before building the standalone visual specimen.
+      const cinematicCss = fs.readFileSync(path.resolve("overrides/client/src/studyflow-cinematic-experience.css"), "utf8");
+      const studyMapCss = fs.readFileSync(path.resolve("overrides/client/src/components/home-study-map-3d.css"), "utf8");
+      const examPlannerCss = fs.readFileSync(path.resolve("overrides/client/src/exam-first-planner.css"), "utf8");
+      await page.addStyleTag({ content: cinematicCss });
+      await page.addStyleTag({ content: studyMapCss });
+      await page.addStyleTag({ content: examPlannerCss });
+
       // Render active dashboard surfaces in a data-free specimen shell.
       // The retired AI-decision hero and 3D operations scene are intentionally excluded.
       await page.evaluate(() => {
@@ -595,7 +603,7 @@ async function run() {
         };
       });
       assert(lightModeState.bodyBackgroundImage !== "none" && lightModeState.bodyVeins !== "none", viewport.name + ": light marble background is missing");
-      assert(lightModeState.shellBackground === "rgba(0, 0, 0, 0)", viewport.name + ": light theme app shell is opaque");
+      assert(lightModeState.shellBackground === "rgba(0, 0, 0, 0)", viewport.name + ": light theme app shell is opaque: " + lightModeState.shellBackground);
       assert(lightModeState.cardFilter.includes("blur"), viewport.name + ": light theme card has no glass blur");
       assert(lightModeState.titleColor === "rgb(41, 37, 31)", viewport.name + ": light theme heading contrast is incorrect: " + lightModeState.titleColor);
       assert(lightModeState.guideTitleColor === "rgb(41, 37, 31)", viewport.name + ": guide footer heading contrast is incorrect: " + lightModeState.guideTitleColor);
