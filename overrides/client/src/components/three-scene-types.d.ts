@@ -124,6 +124,7 @@ declare module "three" {
   }
 
   export class GridHelper extends Object3D {
+    geometry: BufferGeometry;
     material: Material | Material[];
     constructor(size?: number, divisions?: number, color1?: number, color2?: number);
   }
