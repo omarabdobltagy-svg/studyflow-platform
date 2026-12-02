@@ -1160,3 +1160,85 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node[aria-pressed="t
 @media (prefers-reduced-motion: reduce) {
   .sf-home-map3d-node { transition: none !important; }
 }
+
+
+/* Override the legacy wide task-card button geometry: each route stop is a compact beacon. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) !important;
+  grid-template-rows: minmax(0,1fr) !important;
+  place-items: center !important;
+  width: 34px !important;
+  min-width: 34px !important;
+  max-width: 34px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  text-align: center !important;
+  line-height: 1 !important;
+  overflow: visible !important;
+  transform: translate(-50%,-50%) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-completed {
+  border-radius: 50% !important;
+  color: #172017 !important;
+  background: radial-gradient(circle at 30% 22%, #e1ebcb, #9eaf7d 60%, #63724f) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-upcoming {
+  border-radius: 50% !important;
+  color: #f4ead8 !important;
+  background: radial-gradient(circle at 30% 22%, #666961, #303739 66%, #202729) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-current,
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-selected {
+  width: 41px !important;
+  min-width: 41px !important;
+  max-width: 41px !important;
+  height: 41px !important;
+  min-height: 41px !important;
+  max-height: 41px !important;
+  border-radius: 50% !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node .sf-home-map3d-node-index {
+  display: grid !important;
+  place-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  color: inherit !important;
+  background: transparent !important;
+  font-size: 12px !important;
+  font-weight: 950 !important;
+  line-height: 1 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node .sf-home-map3d-node-copy {
+  display: none !important;
+}
+@media (max-width: 680px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node {
+    width: 31px !important;
+    min-width: 31px !important;
+    max-width: 31px !important;
+    height: 31px !important;
+    min-height: 31px !important;
+    max-height: 31px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-current,
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-selected {
+    width: 38px !important;
+    min-width: 38px !important;
+    max-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    max-height: 38px !important;
+  }
+}
