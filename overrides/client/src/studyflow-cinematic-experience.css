@@ -2824,3 +2824,312 @@ html body .sf-app-shell.sf-shell-v3 .sf-page > * {
     transition: none !important;
   }
 }
+
+
+/* === SIE focused repair: loading, dashboard navigation, study map and schedule rhythm === */
+
+/* A single, visible loader mark is shared by auth loading and lazy-route loading. */
+html body .sf-page-loading {
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+html body .sf-page-loading-mark {
+  display: grid !important;
+  place-items: center !important;
+  flex: 0 0 auto !important;
+  border: 1px solid rgba(226,196,125,.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 12px 30px rgba(0,0,0,.20) !important;
+}
+html body .sf-page-loading-mark > span {
+  display: block !important;
+  width: 25px !important;
+  height: 25px !important;
+  border: 2px solid rgba(226,196,125,.18) !important;
+  border-top-color: #E2C47D !important;
+  border-inline-end-color: #D4B36C !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  animation: sf-page-loading-spin .82s linear infinite !important;
+  box-sizing: border-box !important;
+}
+html body .sf-page-loading-track {
+  position: relative !important;
+  overflow: hidden !important;
+}
+html body .sf-page-loading-track > span {
+  display: block !important;
+  width: 38% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+  transform: translateX(-125%) !important;
+  animation: sf-page-loading-progress 1.35s cubic-bezier(.45,.05,.55,.95) infinite !important;
+}
+@keyframes sf-page-loading-spin { to { transform: rotate(360deg); } }
+@keyframes sf-page-loading-progress {
+  0% { transform: translateX(-125%); }
+  55% { transform: translateX(85%); }
+  100% { transform: translateX(270%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sf-page-loading-mark > span,
+  html body .sf-page-loading-track > span { animation: none !important; }
+  html body .sf-page-loading-mark > span { border-top-color: #E2C47D !important; }
+  html body .sf-page-loading-track > span { width: 100% !important; transform: none !important; }
+}
+
+/* Keep the header CTA above decorative layers and clickable on touch screens. */
+html body .sf-app-shell.sf-shell-v3 .sf-topbar .sf-topbar-actions {
+  position: relative !important;
+  z-index: 8 !important;
+  pointer-events: auto !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-topbar .dashboard-header-actions {
+  position: relative !important;
+  z-index: 9 !important;
+  display: flex !important;
+  flex: 0 0 auto !important;
+  min-width: 0 !important;
+  pointer-events: auto !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-topbar .dashboard-header-actions > button,
+html body .sf-app-shell.sf-shell-v3 .sf-topbar .sf-home-plan-action-btn {
+  position: relative !important;
+  z-index: 10 !important;
+  min-height: 40px !important;
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  white-space: nowrap !important;
+}
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar .sf-home-plan-action-btn {
+    min-height: 36px !important;
+    padding-inline: 10px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* The outer article is only a layout row. The inner content owns the one visible card frame. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-path {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: stretch !important;
+  gap: 13px !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 30px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 9px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step::before {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-marker {
+  position: relative !important;
+  z-index: 2 !important;
+  display: grid !important;
+  place-items: center !important;
+  align-self: start !important;
+  justify-self: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  margin: 10px 0 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(226,196,125,.54) !important;
+  border-radius: 50% !important;
+  color: #F4E6C6 !important;
+  background: linear-gradient(145deg,rgba(226,196,125,.18),rgba(92,36,52,.24)) !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,.18) !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-number {
+  display: block !important;
+  color: inherit !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-weight: 850 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step.is-done .sf-home-study-step-marker {
+  border-color: rgba(170,184,143,.52) !important;
+  color: #DCE5C9 !important;
+  background: rgba(94,112,76,.28) !important;
+  box-shadow: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step.is-next .sf-home-study-step-marker {
+  border-color: rgba(242,221,170,.82) !important;
+  color: #FFF1C9 !important;
+  background: linear-gradient(145deg,rgba(226,196,125,.32),rgba(92,36,52,.30)) !important;
+  box-shadow: 0 0 0 3px rgba(226,196,125,.09), 0 5px 14px rgba(0,0,0,.20) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  margin: 0 !important;
+  padding: 15px 16px !important;
+  border: 1px solid rgba(226,196,125,.17) !important;
+  border-radius: 17px !important;
+  outline: 0 !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.045),transparent 58%),rgba(15,16,18,.82) !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,.16) !important;
+  transform: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step.is-next .sf-home-study-step-content {
+  border-color: rgba(226,196,125,.48) !important;
+  background: linear-gradient(145deg,rgba(226,196,125,.10),transparent 58%),rgba(15,16,18,.88) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content::before,
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content::after {
+  content: none !important;
+  display: none !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
+  border-color: rgba(127,112,86,.24) !important;
+  background: linear-gradient(145deg,rgba(255,255,255,.65),rgba(255,255,255,.25)) !important;
+  box-shadow: 0 8px 22px rgba(57,47,33,.055) !important;
+}
+@media (max-width: 760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-path {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 11px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step {
+    grid-template-columns: 30px minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-marker {
+    width: 27px !important;
+    height: 27px !important;
+    min-width: 27px !important;
+    min-height: 27px !important;
+    margin-top: 10px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-step-content {
+    padding: 13px !important;
+  }
+}
+
+/* Give the exam calendar and teacher schedule their own rhythm and breathing room. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-exam-calendar,
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline {
+  display: grid !important;
+  gap: 16px !important;
+  margin-block: 14px 18px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-exam-calendar-track,
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline > ol {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline > ol > li {
+  display: grid !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  border: 1px solid rgba(226,196,125,.15) !important;
+  border-radius: 15px !important;
+  background: rgba(255,255,255,.025) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-slot-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)) !important;
+  align-items: stretch !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+  margin-top: 9px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-slot-chip {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  gap: 5px 9px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 10px 11px !important;
+  border: 1px solid rgba(226,196,125,.15) !important;
+  border-radius: 12px !important;
+  background: rgba(9,11,13,.28) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-slot-chip.is-conflict {
+  border-color: rgba(126,67,59,.48) !important;
+  background: rgba(92,36,52,.20) !important;
+  box-shadow: none !important;
+}
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-exam-calendar,
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline {
+    gap: 13px !important;
+    margin-block: 18px 22px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-exam-calendar-track,
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline > ol {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 11px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline > ol > li {
+    padding: 11px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-slot-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    margin-top: 10px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-slot-chip {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 6px 9px !important;
+    padding: 10px !important;
+  }
+}
+
+/* Retire the pink/rose accent family; the SIE palette remains graphite, wine and gold. */
+:root {
+  --sie-red: #75403E;
+  --sie-red-soft: #5C2434;
+  --sie-violet: #5C2434;
+  --sie-rose: #5C2434;
+}
+html.dark {
+  --chart-3: #5C2434;
+  --chart-4: #75403E;
+  --destructive: #75403E;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main :is(.text-rose-400,.text-rose-500,.text-pink-400,.text-pink-500,.text-fuchsia-400,.text-fuchsia-500) {
+  color: #D4B66C !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main :is(.bg-rose-500,.bg-pink-500,.bg-fuchsia-500) {
+  background-color: rgba(92,36,52,.72) !important;
+}
