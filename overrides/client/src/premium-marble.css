@@ -1648,7 +1648,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-home-teacher-slot-chip.is-conflict {
   background: rgba(151,69,50,.10) !important;
 }
 @media (max-width: 640px) {
-  html body .sf-app-shell.sf-shell-v3 .sf-home-exam-calendar,
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-exam-calendar,
   html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-teacher-timeline {
     padding: 14px !important;
     border-radius: 18px !important;
