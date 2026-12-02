@@ -5,7 +5,6 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import BrandMark from "@/components/BrandMark";
-import StudyFlowAtmosphere from "@/components/StudyFlowAtmosphere";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 import { toSafeDisplayText, toUserErrorMessage } from "@shared/safe-display";
@@ -431,7 +430,6 @@ export default function DashboardLayout({ title, description, children, action }
 
   if (!user) return (
     <div className="sf-login-screen sf-shell-v3">
-      <StudyFlowAtmosphere />
       <div className="sf-login-marble-backdrop" aria-hidden="true" />
       <div className="sf-login-frame sf-login-frame-v4">
         <section className="sf-login-form-side">
@@ -571,7 +569,6 @@ export default function DashboardLayout({ title, description, children, action }
 
   return (
     <div className="sf-app-shell sf-shell-v3">
-      <StudyFlowAtmosphere />
       <div className="sf-app-frame" data-page={pageKey}>
         <div className="sf-app-main">
           <motion.header
