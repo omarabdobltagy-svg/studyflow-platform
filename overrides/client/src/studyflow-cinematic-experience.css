@@ -3551,7 +3551,7 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-map {
   box-shadow: 0 18px 38px rgba(57,47,33,.09) !important;
 }
 html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-map-title h3 {
-  color: #2D2922 !important;
+  color: rgb(41,37,31) !important;
 }
 html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-study-map-title > p {
   color: #6B6254 !important;
