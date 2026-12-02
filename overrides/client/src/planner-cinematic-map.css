@@ -298,49 +298,46 @@ html body .sf-shell-v3 .sf-home-study-step-action{color:#E8CC8B!important}
 html body .sf-shell-v3 .sf-home-study-map-footer{border-top:1px solid rgba(226,196,125,.16)!important;color:#F4F0E6!important}
 html body .sf-shell-v3 .sf-home-study-map-footer button{border-radius:13px!important;color:#17130A!important;background:linear-gradient(135deg,#F2E1B1,#CDAE66)!important}
 
-/* Corrected exam card layout: actual JSX is main / timeline / scope, not the retired 3-column art. */
+/* Exam spotlight: the current component renders one main content column only. */
 html body .sf-shell-v3 .sf-exam-mission-scene{
- position:relative;isolation:isolate;display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(240px,.8fr)!important;
- grid-template-areas:"main timeline" "main scope";gap:13px 17px!important;align-items:stretch!important;overflow:hidden;
- padding:clamp(16px,2.3vw,27px)!important;border:1px solid rgba(226,196,125,.27)!important;border-radius:27px!important;color:#F4F0E6!important;
+ position:relative;isolation:isolate;display:block!important;grid-template-columns:minmax(0,1fr)!important;
+ grid-template-areas:none!important;gap:0!important;min-width:0!important;width:100%!important;max-width:100%!important;
+ overflow:hidden!important;padding:clamp(16px,2.3vw,27px)!important;border:1px solid rgba(226,196,125,.27)!important;border-radius:27px!important;color:#F4F0E6!important;
  background:radial-gradient(ellipse at 0% 0%,rgba(226,196,125,.16),transparent 42%),
  radial-gradient(ellipse at 100% 100%,rgba(110,115,117,.14),transparent 42%),
  linear-gradient(140deg,rgba(255,255,255,.075),transparent 48%),rgba(8,11,14,.78)!important;
  box-shadow:inset 0 1px rgba(255,255,255,.14),0 27px 76px rgba(0,0,0,.42),0 0 36px rgba(226,196,125,.045)!important
 }
-html body .sf-shell-v3 .sf-exam-mission-scene::before{content:"";position:absolute;z-index:-1;inset-inline-start:-120px;bottom:-170px;width:340px;height:340px;border:1px solid rgba(226,196,125,.17);border-radius:50%;box-shadow:0 0 0 22px rgba(226,196,125,.025),0 0 0 55px rgba(226,196,125,.018);pointer-events:none}
-html body .sf-shell-v3 .sf-exam-mission-main{grid-area:main;display:grid;gap:19px;min-width:0;align-content:center}
-html body .sf-shell-v3 .sf-exam-mission-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-html body .sf-shell-v3 .sf-exam-mission-kicker{display:inline-flex;align-items:center;gap:8px;color:#E9D19A!important;font-size:12px;font-weight:900}
-html body .sf-shell-v3 .sf-exam-mission-state{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid rgba(226,196,125,.28);border-radius:999px;color:#F1DCA8!important;background:rgba(226,196,125,.10)!important;font-size:10px;font-weight:850;white-space:nowrap}
+html body .sf-shell-v3 .sf-exam-mission-scene::before{
+ content:"";position:absolute;z-index:0;inset-inline-start:-120px;bottom:-170px;width:340px;height:340px;
+ border:1px solid rgba(226,196,125,.17);border-radius:50%;
+ box-shadow:0 0 0 22px rgba(226,196,125,.025),0 0 0 55px rgba(226,196,125,.018);pointer-events:none
+}
+html body .sf-shell-v3 .sf-exam-mission-main{position:relative;z-index:1;display:grid;gap:19px;width:100%;max-width:100%;min-width:0;align-content:center}
+html body .sf-shell-v3 .sf-exam-mission-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+html body .sf-shell-v3 .sf-exam-mission-kicker{display:inline-flex;align-items:center;gap:8px;min-width:0;color:#E9D19A!important;font-size:12px;font-weight:900}
+html body .sf-shell-v3 .sf-exam-mission-state{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 11px;border:1px solid rgba(226,196,125,.28);border-radius:999px;color:#F1DCA8!important;background:rgba(226,196,125,.10)!important;font-size:10px;font-weight:850;white-space:normal;overflow-wrap:anywhere}
 html body .sf-shell-v3 .sf-exam-mission-state.is-confirmed{border-color:rgba(166,190,144,.30);color:#DCE8CB!important;background:rgba(126,156,100,.12)!important}
-html body .sf-shell-v3 .sf-exam-mission-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;min-width:0}
-html body .sf-shell-v3 .sf-exam-mission-copy{display:grid;gap:8px;min-width:0;align-content:center}
+html body .sf-shell-v3 .sf-exam-mission-overview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;max-width:100%;min-width:0}
+html body .sf-shell-v3 .sf-exam-mission-copy{display:grid;gap:8px;min-width:0;max-width:100%;align-content:center}
 html body .sf-shell-v3 .sf-exam-mission-subject-label{color:#C9B98F!important;font-size:10px;font-weight:800}
-html body .sf-shell-v3 .sf-exam-mission-copy h2{color:#FFF3D4!important;font-size:clamp(27px,3.6vw,43px)!important;font-weight:950!important;line-height:1.25!important;overflow-wrap:anywhere}
-html body .sf-shell-v3 .sf-exam-mission-date{color:#E6D6B2!important;font-size:13px!important;line-height:1.65}
+html body .sf-shell-v3 .sf-exam-mission-copy h2{min-width:0;color:#FFF3D4!important;font-size:clamp(27px,3.6vw,43px)!important;font-weight:950!important;line-height:1.25!important;overflow-wrap:anywhere}
+html body .sf-shell-v3 .sf-exam-mission-date{color:#E6D6B2!important;font-size:13px!important;line-height:1.65;overflow-wrap:anywhere}
 html body .sf-shell-v3 .sf-exam-mission-countdown{
- position:relative;display:grid;place-content:center;justify-items:center;width:clamp(94px,10vw,126px);aspect-ratio:1;border:1px solid rgba(226,196,125,.42);border-radius:50%;
- color:#FFF0CB;background:radial-gradient(circle at 34% 25%,rgba(226,196,125,.27),rgba(10,12,15,.94) 72%);
+ position:relative;display:grid;place-content:center;justify-items:center;width:clamp(94px,10vw,126px);min-width:0;aspect-ratio:1;
+ border:1px solid rgba(226,196,125,.42);border-radius:50%;color:#FFF0CB;
+ background:radial-gradient(circle at 34% 25%,rgba(226,196,125,.27),rgba(10,12,15,.94) 72%);
  box-shadow:0 0 0 9px rgba(226,196,125,.035),0 0 40px rgba(226,196,125,.14),inset 0 1px rgba(255,255,255,.18)
 }
 html body .sf-shell-v3 .sf-exam-mission-countdown::before,html body .sf-shell-v3 .sf-exam-mission-countdown::after{content:"";position:absolute;inset:-7px;border:1px solid rgba(226,196,125,.19);border-radius:50%;pointer-events:none}
 html body .sf-shell-v3 .sf-exam-mission-countdown::after{inset:-14px;opacity:.5;border-style:dashed}
-html body .sf-shell-v3 .sf-exam-mission-countdown strong{color:#F6E4B8!important;font:800 clamp(27px,3.5vw,40px)/1 "DM Mono","IBM Plex Sans Arabic",sans-serif}
+html body .sf-shell-v3 .sf-exam-mission-countdown strong{color:#F6E4B8!important;font:800 clamp(27px,3.5vw,40px)/1 "DM Mono","IBM Plex Sans Arabic",sans-serif;font-variant-numeric:tabular-nums}
 html body .sf-shell-v3 .sf-exam-mission-countdown span{margin-top:6px;color:#D0C1A1!important;font-size:10px}
-html body .sf-shell-v3 .sf-exam-mission-guidance{display:grid;gap:7px;padding:14px 15px;border:1px solid rgba(226,196,125,.16);border-radius:16px;background:rgba(0,0,0,.22);box-shadow:inset 0 1px rgba(255,255,255,.07)}
+html body .sf-shell-v3 .sf-exam-mission-guidance{display:grid;gap:7px;min-width:0;padding:14px 15px;border:1px solid rgba(226,196,125,.16);border-radius:16px;background:rgba(0,0,0,.22);box-shadow:inset 0 1px rgba(255,255,255,.07)}
 html body .sf-shell-v3 .sf-exam-mission-guidance>span{color:#E7CD91!important;font-size:10px;font-weight:900}
-html body .sf-shell-v3 .sf-exam-mission-guidance>p{color:#C7BEAE!important;font-size:11px;line-height:1.9}
-html body .sf-shell-v3 .sf-exam-mission-action{display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:8px;min-height:41px;margin-top:3px;padding:9px 14px;border:1px solid rgba(255,239,196,.42);border-radius:13px;color:#19140A!important;background:linear-gradient(135deg,#F4E4B8,#D8B96E 68%,#A98240);box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.52);font-size:11px;font-weight:900}
+html body .sf-shell-v3 .sf-exam-mission-guidance>p{color:#C7BEAE!important;font-size:11px;line-height:1.9;overflow-wrap:anywhere}
+html body .sf-shell-v3 .sf-exam-mission-action{display:inline-flex;align-items:center;justify-content:center;justify-self:start;gap:8px;min-width:0;min-height:41px;margin-top:3px;padding:9px 14px;border:1px solid rgba(255,239,196,.42);border-radius:13px;color:#19140A!important;background:linear-gradient(135deg,#F4E4B8,#D8B96E 68%,#A98240);box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.52);font-size:11px;font-weight:900}
 html body .sf-shell-v3 .sf-exam-mission-action:hover{transform:translateY(-1px);filter:brightness(1.06)}
-html body .sf-shell-v3 .sf-exam-mission-timeline{grid-area:timeline;display:grid!important;align-content:start;gap:8px!important;margin:0!important;padding:14px!important;border:1px solid rgba(226,196,125,.17);border-radius:18px;background:rgba(0,0,0,.21)}
-html body .sf-shell-v3 .sf-exam-mission-timeline-title{color:#E2C47D!important;font-size:10px;font-weight:900}
-html body .sf-shell-v3 .sf-exam-mission-timeline>div{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:8px;align-items:center;min-width:0;padding:9px;border:1px solid rgba(226,196,125,.12);border-radius:12px;background:rgba(255,255,255,.035)}
-html body .sf-shell-v3 .sf-exam-mission-timeline>div>i{width:7px;height:7px;border-radius:50%;background:#E2C47D;box-shadow:0 0 10px rgba(226,196,125,.52)}
-html body .sf-shell-v3 .sf-exam-mission-timeline>div>span{color:#E9E0CF!important;font-size:10px;overflow-wrap:anywhere}
-html body .sf-shell-v3 .sf-exam-mission-timeline>div>small{color:#BEB7A8!important;font-size:9px;white-space:nowrap}
-html body .sf-shell-v3 .sf-exam-mission-scope{grid-area:scope;display:flex;align-items:flex-start;gap:9px;min-width:0;padding:13px 14px;border:1px solid rgba(226,196,125,.15);border-radius:17px;color:#D3C29C!important;background:rgba(226,196,125,.055)!important}
-html body .sf-shell-v3 .sf-exam-mission-scope>p{color:#C2B9A9!important;font-size:10px;line-height:1.8}
 
 /* Tablet/mobile: keep every card and Arabic label inside the viewport. */
 @media(max-width:1050px){
@@ -351,13 +348,6 @@ html body .sf-shell-v3 .sf-exam-mission-scope>p{color:#C2B9A9!important;font-siz
  html body .sf-shell-v3 .sf-plan-loading-stages{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
- html body .sf-shell-v3 .sf-exam-mission-scene{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"main" "timeline" "scope";gap:12px!important}
- html body .sf-shell-v3 .sf-exam-mission-main{gap:14px}
- html body .sf-shell-v3 .sf-exam-mission-overview{grid-template-columns:minmax(0,1fr) 95px;gap:12px}
- html body .sf-shell-v3 .sf-exam-mission-copy h2{font-size:clamp(22px,6vw,32px)!important}
- html body .sf-shell-v3 .sf-exam-mission-countdown{width:86px}
- html body .sf-shell-v3 .sf-exam-mission-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
- html body .sf-shell-v3 .sf-exam-mission-timeline-title{grid-column:1/-1}
  html body .sf-shell-v3 .sf-execution-focus-scene{grid-template-columns:1fr!important;gap:12px}
  html body .sf-shell-v3 .sf-execution-focus-completion{grid-column:auto;grid-template-columns:auto auto;gap:7px 10px}
  html body .sf-shell-v3 .sf-execution-focus-completion>i,html body .sf-shell-v3 .sf-execution-focus-completion>small{grid-column:1/-1}
@@ -370,11 +360,6 @@ html body .sf-shell-v3 .sf-exam-mission-scope>p{color:#C2B9A9!important;font-siz
  html body .sf-shell-v3 .sf-plan-loading-heading{grid-template-columns:42px minmax(0,1fr) auto}
 }
 @media(max-width:430px){
- html body .sf-shell-v3 .sf-exam-mission-overview{grid-template-columns:minmax(0,1fr) 78px;gap:8px}
- html body .sf-shell-v3 .sf-exam-mission-countdown{width:70px}
- html body .sf-shell-v3 .sf-exam-mission-countdown strong{font-size:25px}
- html body .sf-shell-v3 .sf-exam-mission-timeline{grid-template-columns:1fr}
- html body .sf-shell-v3 .sf-exam-mission-action{justify-self:stretch}
  html body .sf-shell-v3 .sf-execution-subject-summary{grid-template-columns:31px minmax(0,1fr) 28px 13px!important;gap:7px!important;padding:12px 10px!important}
  html body .sf-shell-v3 .sf-execution-subject-count{display:none}
  html body .sf-shell-v3 .sf-execution-subject-ring{width:28px!important;height:28px!important}
