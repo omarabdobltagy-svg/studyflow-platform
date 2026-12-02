@@ -3815,3 +3815,37 @@ html body .sf-route-loading > span {
   }
 }
 
+
+
+/* The tools launcher is portaled to document.body; target it outside the app shell. */
+@media (max-width: 760px) {
+  html body .sf-hub-root {
+    position: fixed !important;
+    left: 12px !important;
+    right: auto !important;
+    bottom: calc(78px + env(safe-area-inset-bottom,0px)) !important;
+    z-index: 64 !important;
+    align-items: flex-start !important;
+  }
+  html body .sf-hub-root .sf-hub-launcher {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    border-radius: 50% !important;
+    border-color: rgba(216,181,109,.38) !important;
+    color: #f1d9a1 !important;
+    background: linear-gradient(145deg,#302719,#0c0d0f) !important;
+  }
+  html body .sf-hub-root .sf-hub-launcher > span:last-child {
+    display: none !important;
+  }
+}
