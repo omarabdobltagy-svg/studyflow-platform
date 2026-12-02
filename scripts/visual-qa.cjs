@@ -536,12 +536,20 @@ async function run() {
         viewport.name + ": planner surfaces are not glass: " + JSON.stringify({board:designSpecimen.plannerBoard,map:designSpecimen.plannerMap}),
       );
       assert(
-        designSpecimen.topbar.backdropFilter.includes("blur") && designSpecimen.topbar.width <= viewport.width + 2,
-        viewport.name + ": mobile/desktop topbar is not a fitting glass surface: " + JSON.stringify(designSpecimen.topbar),
+        designSpecimen.topbar.width <= viewport.width + 2
+          && (viewport.width <= 760
+            ? designSpecimen.topbar.background !== "rgba(0, 0, 0, 0)" && designSpecimen.topbar.backgroundImage.includes("rgb(12, 14, 16)")
+            : designSpecimen.topbar.backdropFilter.includes("blur")),
+        viewport.name + ": topbar does not use the intended opaque mobile / glass desktop surface: " + JSON.stringify(designSpecimen.topbar),
       );
       if (viewport.width <= 980) {
         assert(designSpecimen.mobileDock.visible, viewport.name + ": mobile navigation dock is hidden");
-        assert(designSpecimen.mobileDock.backdropFilter.includes("blur"), viewport.name + ": mobile navigation has no glass effect");
+        assert(
+          viewport.width <= 760
+            ? designSpecimen.mobileDock.background !== "rgba(0, 0, 0, 0)"
+            : designSpecimen.mobileDock.backdropFilter.includes("blur"),
+          viewport.name + ": mobile navigation has the wrong opaque/glass treatment: " + JSON.stringify(designSpecimen.mobileDock),
+        );
         assert(designSpecimen.mobileDock.position === "fixed", viewport.name + ": mobile navigation is not fixed to the viewport");
         assert(
           designSpecimen.mobileDock.bottom <= designSpecimen.viewportHeight + 1
