@@ -4155,3 +4155,295 @@ html body .sf-shell-v3 .sf-main :is(.sf-study-progress-ring-value,.sf-sp-ring-va
 @media (prefers-reduced-motion: reduce) {
   .sf-plan-loading-progress.is-indeterminate > span { animation: none !important; width: 34% !important; }
 }
+
+
+/* Full English lesson catalogue: unit -> lesson sequence -> actual title -> unit. */
+.sf-english-catalog-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.sf-english-catalog-intro {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 2px 1px 8px;
+}
+.sf-english-catalog-intro > div { min-width: 0; display: grid; gap: 5px; }
+.sf-english-catalog-intro h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: clamp(17px,2vw,22px);
+  font-weight: 900;
+  line-height: 1.4;
+}
+.sf-english-catalog-intro p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.8;
+}
+.sf-english-catalog-total {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid color-mix(in srgb,var(--primary) 30%,var(--border));
+  border-radius: 11px;
+  color: var(--primary);
+  background: color-mix(in srgb,var(--primary) 8%,var(--card));
+  font-size: 10px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.sf-english-catalog-units,
+.sf-english-catalog-supplemental {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  align-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.sf-english-catalog-unit {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  background: linear-gradient(145deg,color-mix(in srgb,var(--card) 97%,var(--background)),var(--card));
+  box-shadow: 0 12px 32px -30px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.sf-english-catalog-unit-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--border);
+}
+.sf-english-catalog-unit-heading > div { display: grid; gap: 3px; min-width: 0; }
+.sf-english-catalog-unit-heading > div > span {
+  color: var(--primary);
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+.sf-english-catalog-unit-heading h4 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.sf-english-catalog-unit-heading > small {
+  flex: 0 0 auto;
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 750;
+}
+.sf-english-catalog-groups { display: grid; gap: 12px; min-width: 0; }
+.sf-english-catalog-group { display: grid; gap: 7px; min-width: 0; }
+.sf-english-catalog-group > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--foreground);
+  font-size: 10px;
+}
+.sf-english-catalog-group > header strong { font-weight: 900; }
+.sf-english-catalog-group > header span {
+  min-width: 21px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  color: var(--muted-foreground);
+  background: var(--muted);
+  font-size: 8px;
+  font-weight: 850;
+  text-align: center;
+}
+.sf-english-catalog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  padding: 9px 10px;
+  border: 1px solid color-mix(in srgb,var(--border) 85%,transparent);
+  border-radius: 12px;
+  color: var(--foreground);
+  background: color-mix(in srgb,var(--background) 72%,var(--card));
+  text-align: right;
+  cursor: pointer;
+  transition: transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.sf-english-catalog-row:hover {
+  border-color: color-mix(in srgb,var(--primary) 44%,var(--border));
+  background: color-mix(in srgb,var(--primary) 6%,var(--card));
+  transform: translateY(-1px);
+}
+.sf-english-catalog-row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.sf-english-catalog-row.is-selected {
+  border-color: color-mix(in srgb,var(--primary) 62%,var(--border));
+  background: color-mix(in srgb,var(--primary) 9%,var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--primary) 15%,transparent),0 7px 18px -16px rgba(0,0,0,.65);
+}
+.sf-english-catalog-row-main {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.sf-english-catalog-row-main strong {
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 950;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sf-english-catalog-row-main > span {
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.sf-english-catalog-row-main small {
+  color: var(--muted-foreground);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.sf-english-catalog-row-action {
+  flex: 0 0 auto;
+  min-width: 36px;
+  padding: 5px 7px;
+  border: 1px solid color-mix(in srgb,var(--primary) 19%,var(--border));
+  border-radius: 8px;
+  color: var(--primary);
+  background: color-mix(in srgb,var(--primary) 6%,var(--card));
+  font-size: 8px;
+  font-weight: 900;
+  text-align: center;
+}
+.sf-english-catalog-selected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb,var(--primary) 28%,var(--border));
+  border-radius: 14px;
+  background: color-mix(in srgb,var(--primary) 6%,var(--card));
+}
+.sf-english-catalog-selected > div { display: grid; gap: 3px; min-width: 0; }
+.sf-english-catalog-selected span {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  font-weight: 700;
+}
+.sf-english-catalog-selected strong {
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 900;
+}
+.sf-english-catalog-selected small {
+  color: var(--muted-foreground);
+  font-size: 9px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.sf-english-catalog-footnote {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 9px;
+  line-height: 1.7;
+}
+@media (max-width: 780px) {
+  .sf-english-catalog-units,
+  .sf-english-catalog-supplemental { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 420px) {
+  .sf-english-catalog-panel { gap: 12px; }
+  .sf-english-catalog-unit { padding: 11px; border-radius: 14px; }
+  .sf-english-catalog-row { padding: 8px; gap: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-english-catalog-row { transition: none !important; }
+}
+
+/* Group detail for dense maps keeps each underlying task individually selectable. */
+.sf-home-map3d-cluster-items {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 7px;
+  max-height: 340px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.sf-home-map3d-cluster-items li { min-width: 0; }
+.sf-home-map3d-cluster-items button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: 8px 9px;
+  border: 1px solid rgba(216,181,109,.16);
+  border-radius: 11px;
+  color: #e7ddcb;
+  background: rgba(255,255,255,.035);
+  text-align: right;
+  cursor: pointer;
+}
+.sf-home-map3d-cluster-items button:hover,
+.sf-home-map3d-cluster-items button:focus-visible {
+  border-color: rgba(216,181,109,.48);
+  background: rgba(216,181,109,.08);
+  outline-offset: 2px;
+}
+.sf-home-map3d-cluster-items button > span:first-child {
+  display: grid;
+  place-items: center;
+  flex: 0 0 25px;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  color: #1e180d;
+  background: #d8b56d;
+  font-size: 9px;
+  font-weight: 900;
+}
+.sf-home-map3d-cluster-task { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.sf-home-map3d-cluster-task strong {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #eee5d4;
+  font-size: 9px;
+  font-weight: 850;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.sf-home-map3d-cluster-task small { color: #b6aa92; font-size: 8px; }
+.sf-home-map3d-cluster-items button > svg { flex: 0 0 auto; color: #d8b56d; }
+@media (max-width: 620px) {
+  .sf-home-map3d-cluster-items { grid-template-columns: minmax(0,1fr); max-height: 360px; }
+}
