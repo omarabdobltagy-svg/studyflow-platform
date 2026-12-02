@@ -500,9 +500,9 @@ export default function Study() {
   const visibleSubjects = subjects.filter(id => normalizeStudySearch(getSIESubject(id)?.nameAr || id).includes(normalizeStudySearch(subjectSearch)));
 
   const currentStudyPercent = lessonStateSummary.total > 0
-    ? Math.round((lessonStateSummary.studied / lessonStateSummary.total) * 100)
+    ? Math.max(0, Math.min(100, Math.round((lessonStateSummary.studied / lessonStateSummary.total) * 100)))
     : 0;
-  const studyProgressCircumference = 314.159;
+  const studyProgressCircumference = Math.PI * 100;
 
   return (
     <DashboardLayout title="المذاكرة والتقدم" description="مساحة واحدة لمتابعة المنهج، وتسجيل التقدم الحقيقي لكل درس.">
