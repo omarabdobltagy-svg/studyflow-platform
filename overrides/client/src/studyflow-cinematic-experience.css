@@ -4492,3 +4492,633 @@ html body .sf-shell-v3 .sf-main :is(.sf-study-progress-ring-value,.sf-sp-ring-va
     padding-bottom: max(96px, env(safe-area-inset-bottom, 0px)) !important;
   }
 }
+
+
+/* StudyFlow UX repair — consistent contrast, tablet gutters and task-focused flows. */
+
+/* Readable text and controls in both themes. */
+html:not(.dark) body .sf-app-shell.sf-shell-v3 {
+  --foreground: #292320 !important;
+  --card-foreground: #292320 !important;
+  --muted-foreground: #60564F !important;
+  --border: #CDC1B7 !important;
+  --input: #BFB1A5 !important;
+}
+html.dark body .sf-app-shell.sf-shell-v3 {
+  --foreground: #F6F1E8 !important;
+  --card-foreground: #F6F1E8 !important;
+  --muted-foreground: #D0C7BD !important;
+  --border: #5A4C44 !important;
+  --input: #75645B !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main .text-muted-foreground,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main [class*="text-muted-foreground"] {
+  color: #60564F !important;
+}
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main .text-muted-foreground,
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main [class*="text-muted-foreground"] {
+  color: #D0C7BD !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main :is(input,textarea,select,[role="combobox"]) {
+  color: #292320 !important;
+  border-color: #BFB1A5 !important;
+  background-color: #FFFEFC !important;
+}
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main :is(input,textarea,select,[role="combobox"]) {
+  color: #F6F1E8 !important;
+  border-color: #75645B !important;
+  background-color: #211D1B !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main :is(input,textarea)::placeholder {
+  color: #766A61 !important;
+  opacity: 1 !important;
+}
+html.dark body .sf-app-shell.sf-shell-v3 .sf-main :is(input,textarea)::placeholder {
+  color: #C1B7AC !important;
+  opacity: 1 !important;
+}
+
+/* Tablet: restore a visible physical left gutter beside the screen edge. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
+    box-sizing: border-box !important;
+    padding-left: clamp(26px, 3.2vw, 38px) !important;
+    padding-right: clamp(18px, 2.2vw, 26px) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main > .sf-page {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}
+
+/* The lessons tab is shared across every subject; English only adds its chosen lesson context. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-lessons-entry {
+  display: grid !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  border: 1px solid var(--border) !important;
+  border-radius: 17px !important;
+  background: var(--card) !important;
+  color: var(--card-foreground) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.045), 0 10px 30px -26px rgba(0,0,0,.52) !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-lessons-entry {
+  background: linear-gradient(145deg,#FFFFFF,#F8F5F0) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.9), 0 10px 28px -24px rgba(58,42,33,.3) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-lessons-entry h3 {
+  color: var(--foreground) !important;
+  line-height: 1.55 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-row {
+  min-height: 62px !important;
+  border-color: var(--border) !important;
+  background: var(--card) !important;
+  color: var(--foreground) !important;
+  box-shadow: inset 0 1px rgba(255,255,255,.035) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-row:hover {
+  border-color: color-mix(in srgb,var(--primary) 55%,var(--border)) !important;
+  background: color-mix(in srgb,var(--primary) 7%,var(--card)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-row[aria-pressed="true"] {
+  border-color: color-mix(in srgb,var(--primary) 74%,var(--border)) !important;
+  background: color-mix(in srgb,var(--primary) 12%,var(--card)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--primary) 22%,transparent), 0 8px 20px -18px rgba(0,0,0,.7) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-sequence {
+  color: var(--primary) !important;
+  font-weight: 900 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-name {
+  color: var(--foreground) !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  line-height: 1.6 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-unit {
+  color: var(--muted-foreground) !important;
+  line-height: 1.55 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-open {
+  flex: 0 0 auto !important;
+  min-width: 76px !important;
+  padding: 7px 9px !important;
+  border: 1px solid color-mix(in srgb,var(--primary) 30%,var(--border)) !important;
+  border-radius: 9px !important;
+  color: var(--primary) !important;
+  background: color-mix(in srgb,var(--primary) 8%,var(--card)) !important;
+  font-size: 10px !important;
+  font-weight: 900 !important;
+  text-align: center !important;
+}
+.sf-english-lesson-selection {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  padding: 13px 15px !important;
+  border: 1px solid color-mix(in srgb,var(--primary) 45%,var(--border)) !important;
+  border-radius: 14px !important;
+  color: var(--foreground) !important;
+  background: color-mix(in srgb,var(--primary) 9%,var(--card)) !important;
+}
+.sf-english-lesson-selection > div { display:grid !important; gap:4px !important; min-width:0 !important; }
+.sf-english-lesson-selection > div > span { color:var(--muted-foreground) !important; font-size:10px !important; font-weight:750 !important; }
+.sf-english-lesson-selection > div > strong { color:var(--foreground) !important; font-size:13px !important; font-weight:950 !important; overflow-wrap:anywhere !important; }
+.sf-english-lesson-selection > div > p { margin:0 !important; color:var(--muted-foreground) !important; font-size:10px !important; line-height:1.65 !important; }
+.sf-english-lesson-selection-status {
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:6px !important;
+  min-height:30px !important;
+  padding:6px 9px !important;
+  border:1px solid rgba(118,151,93,.30) !important;
+  border-radius:999px !important;
+  color:#557442 !important;
+  background:rgba(118,151,93,.10) !important;
+  font-size:10px !important;
+  font-weight:850 !important;
+  white-space:nowrap !important;
+}
+html.dark body .sf-english-lesson-selection-status { color:#C9DDB5 !important; background:rgba(118,151,93,.16) !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-lesson-state-row.is-english-selected {
+  position:relative !important;
+  border:1px solid color-mix(in srgb,var(--primary) 68%,var(--border)) !important;
+  border-radius:13px !important;
+  background:color-mix(in srgb,var(--primary) 9%,var(--card)) !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 18%,transparent), 0 8px 24px -20px rgba(0,0,0,.6) !important;
+}
+.sf-english-selected-badge {
+  display:inline-flex !important;
+  align-items:center !important;
+  width:fit-content !important;
+  padding:4px 8px !important;
+  border:1px solid color-mix(in srgb,var(--primary) 32%,var(--border)) !important;
+  border-radius:7px !important;
+  color:var(--primary) !important;
+  background:color-mix(in srgb,var(--primary) 8%,var(--card)) !important;
+  font-size:9px !important;
+  font-weight:900 !important;
+}
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-english-lesson-open {
+    min-width: 66px !important;
+    padding-inline: 7px !important;
+    font-size: 9px !important;
+  }
+}
+
+/* Every daily task has one readable selector. The scrollable card grid avoids
+   stacked/overlapping floating labels when a plan contains many tasks. */
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-stage {
+  height: clamp(360px, 48vw, 500px) !important;
+  min-height: 360px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-nodes {
+  position:absolute !important;
+  inset:58px 13px 54px !important;
+  z-index:5 !important;
+  display:grid !important;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr)) !important;
+  grid-auto-rows:minmax(54px,auto) !important;
+  align-content:start !important;
+  align-items:stretch !important;
+  gap:8px !important;
+  min-width:0 !important;
+  padding:5px 4px 10px !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain !important;
+  scrollbar-width:thin !important;
+  scrollbar-color:rgba(216,181,109,.45) rgba(255,255,255,.04) !important;
+  pointer-events:auto !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node {
+  position:relative !important;
+  inset:auto !important;
+  left:auto !important;
+  top:auto !important;
+  display:grid !important;
+  grid-template-columns:28px minmax(0,1fr) !important;
+  align-items:center !important;
+  justify-self:stretch !important;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:none !important;
+  min-height:54px !important;
+  height:auto !important;
+  padding:7px 9px !important;
+  border-radius:13px !important;
+  transform:none !important;
+  opacity:1 !important;
+  pointer-events:auto !important;
+  text-align:right !important;
+  white-space:normal !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node-index {
+  width:27px !important;
+  height:27px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node-copy {
+  display:grid !important;
+  min-width:0 !important;
+  gap:3px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node-copy b {
+  display:-webkit-box !important;
+  overflow:hidden !important;
+  color:#F4EBDD !important;
+  font-size:10px !important;
+  font-weight:900 !important;
+  line-height:1.55 !important;
+  overflow-wrap:anywhere !important;
+  -webkit-line-clamp:3 !important;
+  -webkit-box-orient:vertical !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node-copy small {
+  color:#D0C2A7 !important;
+  font-size:9px !important;
+  font-weight:750 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-completed { border-color:rgba(176,187,137,.54) !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-current { border-color:rgba(241,211,148,.88) !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-upcoming { border-color:rgba(193,184,164,.36) !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node[aria-pressed="true"] {
+  border-color:#F4D99D !important;
+  box-shadow:0 0 0 2px rgba(216,181,109,.22),0 8px 22px rgba(0,0,0,.38) !important;
+  filter:brightness(1.08) !important;
+}
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-stage {
+    height:clamp(390px,92vw,520px) !important;
+    min-height:390px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-nodes {
+    inset:54px 8px 58px !important;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,146px),1fr)) !important;
+    gap:7px !important;
+    padding-inline:2px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node {
+    min-height:52px !important;
+    grid-template-columns:25px minmax(0,1fr) !important;
+    padding:6px 7px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node-copy b { font-size:9px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node-copy small { font-size:8px !important; }
+}
+
+/* AI planning surface: one complete, responsive progress card in light and dark mode. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-panel {
+  min-width:0 !important;
+  width:100% !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-in-distribution {
+  display:grid !important;
+  gap:14px !important;
+  min-width:0 !important;
+  width:100% !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-active {
+  display:block !important;
+  min-width:0 !important;
+  width:100% !important;
+  border:0 !important;
+  background:transparent !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading {
+  position:relative !important;
+  isolation:isolate !important;
+  display:grid !important;
+  gap:16px !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  height:auto !important;
+  padding:clamp(17px,2.4vw,27px) !important;
+  overflow:visible !important;
+  border:1px solid rgba(216,181,109,.28) !important;
+  border-radius:21px !important;
+  color:var(--foreground) !important;
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.12),transparent 42%),
+    linear-gradient(145deg,rgba(255,255,255,.065),transparent 52%),
+    var(--card) !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.08),0 18px 42px -34px rgba(0,0,0,.5) !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading {
+  border-color:#C9BBAA !important;
+  background:linear-gradient(145deg,#FFFFFF,#F7F2EA) !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.92),0 20px 48px -36px rgba(58,42,33,.32) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading {
+  display:grid !important;
+  grid-template-columns:50px minmax(0,1fr) 128px auto !important;
+  align-items:center !important;
+  gap:14px !important;
+  min-width:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy {
+  display:grid !important;
+  gap:6px !important;
+  min-width:0 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy h3 {
+  margin:0 !important;
+  color:var(--foreground) !important;
+  font-size:clamp(17px,1.8vw,22px) !important;
+  font-weight:950 !important;
+  line-height:1.5 !important;
+  overflow-wrap:anywhere !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy > span:not(.sf-plan-loading-grade) {
+  color:var(--muted-foreground) !important;
+  font-size:12px !important;
+  line-height:1.8 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-grade {
+  color:var(--primary) !important;
+  font-size:10px !important;
+  font-weight:850 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual {
+  position:relative !important;
+  display:grid !important;
+  place-items:center !important;
+  width:128px !important;
+  height:128px !important;
+  min-width:0 !important;
+  overflow:visible !important;
+  border:1px solid color-mix(in srgb,var(--primary) 24%,var(--border)) !important;
+  border-radius:17px !important;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--primary) 10%,transparent),transparent 70%) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring {
+  position:relative !important;
+  display:grid !important;
+  place-items:center !important;
+  width:96px !important;
+  height:96px !important;
+  border:1px solid color-mix(in srgb,var(--primary) 26%,var(--border)) !important;
+  border-radius:50% !important;
+  background:var(--card) !important;
+  box-shadow:0 0 20px color-mix(in srgb,var(--primary) 10%,transparent) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring > svg {
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  overflow:visible !important;
+  transform:rotate(-90deg) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring > svg circle { fill:none !important; stroke-width:7 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-track {
+  stroke:color-mix(in srgb,var(--muted-foreground) 23%,transparent) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-value {
+  stroke:var(--primary) !important;
+  stroke-linecap:round !important;
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--primary) 30%,transparent)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core {
+  position:absolute !important;
+  inset:13px !important;
+  display:grid !important;
+  place-content:center !important;
+  gap:4px !important;
+  border:1px solid var(--border) !important;
+  border-radius:50% !important;
+  background:var(--card) !important;
+  text-align:center !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core strong {
+  color:var(--foreground) !important;
+  font-size:22px !important;
+  font-weight:950 !important;
+  line-height:1 !important;
+  font-variant-numeric:tabular-nums !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core span {
+  color:var(--muted-foreground) !important;
+  font-size:9px !important;
+  line-height:1.3 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label {
+  position:absolute !important;
+  inset-inline-start:8px !important;
+  bottom:7px !important;
+  display:grid !important;
+  gap:2px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label span { color:var(--muted-foreground) !important; font-size:8px !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual-label strong { color:var(--foreground) !important; font-size:9px !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading-actions {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:8px !important;
+  min-width:20px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-spinner { flex:0 0 auto !important; color:var(--primary) !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-hide {
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  min-height:32px !important;
+  padding:6px 9px !important;
+  border:1px solid var(--border) !important;
+  border-radius:9px !important;
+  color:var(--muted-foreground) !important;
+  background:var(--card) !important;
+  font-size:9px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-summary {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:8px !important;
+  min-width:0 !important;
+  padding:10px 13px !important;
+  border:1px solid var(--border) !important;
+  border-radius:12px !important;
+  color:var(--foreground) !important;
+  background:color-mix(in srgb,var(--muted) 42%,var(--card)) !important;
+  font-size:10px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-summary strong { color:var(--foreground) !important; font-weight:900 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-summary span { color:var(--muted-foreground) !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress {
+  display:block !important;
+  width:100% !important;
+  height:8px !important;
+  overflow:hidden !important;
+  border:0 !important;
+  border-radius:99px !important;
+  background:color-mix(in srgb,var(--muted-foreground) 18%,var(--muted)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress > span {
+  display:block !important;
+  height:100% !important;
+  min-width:0 !important;
+  border-radius:inherit !important;
+  background:linear-gradient(90deg,#9E7440,#C9A45F,#E2C47D) !important;
+  transition:width .4s ease !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:10px !important;
+  min-width:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  list-style:none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages > li {
+  display:grid !important;
+  grid-template-columns:32px minmax(0,1fr) !important;
+  align-content:start !important;
+  align-items:start !important;
+  gap:7px 10px !important;
+  min-width:0 !important;
+  min-height:90px !important;
+  padding:12px !important;
+  border:1px solid var(--border) !important;
+  border-radius:13px !important;
+  background:var(--card) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages > li.is-current {
+  border-color:color-mix(in srgb,var(--primary) 72%,var(--border)) !important;
+  background:color-mix(in srgb,var(--primary) 8%,var(--card)) !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 14%,transparent) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages > li.is-done {
+  border-color:rgba(119,151,93,.42) !important;
+  background:color-mix(in srgb,#78975D 7%,var(--card)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-index {
+  display:grid !important;
+  place-items:center !important;
+  width:30px !important;
+  height:30px !important;
+  border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border)) !important;
+  border-radius:9px !important;
+  color:var(--primary) !important;
+  background:color-mix(in srgb,var(--primary) 8%,var(--card)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy { display:grid !important; gap:4px !important; min-width:0 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy strong { color:var(--foreground) !important; font-size:11px !important; font-weight:900 !important; line-height:1.55 !important; overflow-wrap:anywhere !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stage-copy p { margin:0 !important; color:var(--muted-foreground) !important; font-size:9px !important; line-height:1.75 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-state { grid-column:2 !important; color:var(--primary) !important; font-size:9px !important; font-weight:900 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-footer {
+  padding-top:10px !important;
+  border-top:1px solid var(--border) !important;
+  color:var(--muted-foreground) !important;
+  font-size:10px !important;
+  line-height:1.75 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-context {
+  display:grid !important;
+  grid-template-columns:40px minmax(0,1fr) !important;
+  align-items:center !important;
+  gap:12px !important;
+  min-width:0 !important;
+  padding:14px 16px !important;
+  border:1px solid var(--border) !important;
+  border-radius:14px !important;
+  color:var(--foreground) !important;
+  background:var(--card) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-context > div { display:grid !important; gap:4px !important; min-width:0 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-context strong { color:var(--foreground) !important; font-size:12px !important; font-weight:900 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-context p { margin:0 !important; color:var(--muted-foreground) !important; font-size:10px !important; line-height:1.75 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-replan-pending {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  flex-wrap:wrap !important;
+  gap:12px !important;
+  min-width:0 !important;
+  padding:16px !important;
+  border:1px solid color-mix(in srgb,var(--primary) 30%,var(--border)) !important;
+  border-radius:15px !important;
+  color:var(--foreground) !important;
+  background:color-mix(in srgb,var(--primary) 6%,var(--card)) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-replan-pending > div { display:grid !important; gap:5px !important; min-width:0 !important; flex:1 1 260px !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-replan-pending strong { color:var(--foreground) !important; font-size:12px !important; font-weight:950 !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-replan-pending p { margin:0 !important; color:var(--muted-foreground) !important; font-size:10px !important; line-height:1.8 !important; overflow-wrap:anywhere !important; }
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-replan-pending button {
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:7px !important;
+  flex:0 0 auto !important;
+  min-height:42px !important;
+  padding:9px 13px !important;
+  border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border)) !important;
+  border-radius:11px !important;
+  color:var(--primary-foreground) !important;
+  background:var(--primary) !important;
+  font-size:10px !important;
+  font-weight:900 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-in-distribution [role="alert"] {
+  border-color:rgba(190,82,75,.42) !important;
+  color:var(--foreground) !important;
+}
+@media (max-width: 1050px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading {
+    grid-template-columns:42px minmax(0,1fr) 116px auto !important;
+    gap:10px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+@media (max-width: 760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading {
+    gap:12px !important;
+    padding:13px !important;
+    border-radius:16px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading {
+    grid-template-columns:38px minmax(0,1fr) auto !important;
+    align-items:start !important;
+    gap:8px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-mark {
+    width:36px !important;
+    height:36px !important;
+    border-radius:11px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy h3 { font-size:15px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-copy > span:not(.sf-plan-loading-grade) { font-size:10px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-visual {
+    grid-column:2 !important;
+    grid-row:2 !important;
+    width:116px !important;
+    height:112px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring { width:82px !important; height:82px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-core strong { font-size:18px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-heading-actions { grid-column:3 !important; grid-row:1 !important; justify-content:end !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-summary { align-items:flex-start !important; flex-direction:column !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages > li { min-height:0 !important; padding:10px !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-replan-pending button { width:100% !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress > span { transition:none !important; }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-ring-value { transition:none !important; }
+}
