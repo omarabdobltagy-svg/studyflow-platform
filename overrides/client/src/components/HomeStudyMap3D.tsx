@@ -37,17 +37,10 @@ type SceneNode = {
   phase: number;
 };
 
-type ProjectedMarker = {
-  index: number;
-  x: number;
-  y: number;
-  button: HTMLButtonElement;
-};
-
 const STATE_COPY = {
   completed: "مكتملة",
-  current: "الخطوة الحالية",
-  upcoming: "قادمة",
+  current: "المهمة الحالية",
+  upcoming: "مهمة قادمة",
 } as const;
 
 const STATE_COLORS = {
