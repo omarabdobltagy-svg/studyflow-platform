@@ -979,3 +979,7 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-selected { b
     transition: none !important;
   }
 }
+
+/* The 3D layer is capped at eight aggregate stations; the full task route remains available below. */
+.sf-home-map3d-node-copy b { -webkit-line-clamp: 2; }
+.sf-home-map3d-node-copy small { font-size: 8px; }
