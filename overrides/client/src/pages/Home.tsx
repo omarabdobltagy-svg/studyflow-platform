@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
 import ExamMissionScene from "@/components/ExamMissionScene";
+import HomeStudyMap3D, { type HomeStudyMap3DStep } from "@/components/HomeStudyMap3D";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureate
 import { getSIEStudentVisibleBranches, getSIECheckpointProgressBranches, getSIESubject, matchSIECheckpointTask, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
 import { formatTime12Hour, getCalendarDaysBetween, getDateKeyInTimeZone } from "@shared/date-time";
 import {
-  ArrowLeft, BarChart3, BookOpenText, CalendarDays, Check, CheckCircle2, ChevronDown, Clock3,
+  ArrowLeft, BarChart3, BookOpenText, CalendarDays, Check, CheckCircle2, Clock3,
   Compass, GraduationCap, ListChecks, Loader2, MessageCircle,
   Play, RefreshCw, Sparkles, Target, Timer, X,
 } from "lucide-react";
@@ -421,6 +422,65 @@ export default function Home() {
   );
   const daysUntilExam = (date: string) => cairoExamDate ? Math.max(0, getCalendarDaysBetween(cairoExamDate, date)) : 0;
   const homeNextStepIndex = homeNextStep ? homeStudySteps.indexOf(homeNextStep) : -1;
+  const homeMapSteps = useMemo<HomeStudyMap3DStep[]>(() => homeStudySteps.slice(0, 6).map((step: any, index: number) => {
+    const isDone = step.plannerTaskStatus === "done" || step.existingTask?.status === "done";
+    const isNext = index === homeNextStepIndex;
+    const curriculum = getPlannerStepCurriculum(step, profile.data?.subjectIds ?? []);
+    const nodeId = step.curriculumNodeIds?.[0];
+    const branch = curriculum && nodeId
+      ? getSIECheckpointProgressBranches(curriculum.subjectId).find(item => item.choices.some(choice => choice.nodeId === nodeId))
+      : null;
+    const isEnglishCurriculum = curriculum?.subjectId === "ENG1_G2_BAC";
+    const unitTitle = isEnglishCurriculum ? curriculum?.unitTitle : displayCurriculumTitle(curriculum?.unitTitle);
+    const unitLabel = isEnglishCurriculum && curriculum?.unitNumber
+      ? "Unit " + curriculum.unitNumber + (unitTitle ? " — " + unitTitle : "")
+      : curriculum?.unitNumber
+        ? "الوحدة " + curriculum.unitNumber.toLocaleString("ar-EG")
+        : unitTitle || "";
+    const lessonLabel = curriculum?.subjectId === "ENG1_G2_BAC"
+      ? curriculum.branchId === "ENG_VOCABULARY" ? "Vocabulary · Unit " + (curriculum.unitNumber || "")
+        : curriculum.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (curriculum.courseSequenceNumber || curriculum.lessonNumber || "")
+          : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
+      : curriculum?.lessonNumber ? "الدرس " + curriculum.lessonNumber : "";
+    const displayStepTitle = curriculum?.subjectId === "ENG1_G2_BAC" ? curriculum.lesson : step.title;
+    const rawCategory = String(step.category ?? "").trim();
+    const showCategory = rawCategory && !/^(المقرر بالكامل|المنهج بالكامل|كل المقرر|المقرر كله)$/u.test(rawCategory);
+    const stages = Array.isArray(step.studyMethod?.stages)
+      ? [...new Map(step.studyMethod.stages
+          .filter((stage: any) => String(stage?.title ?? "").trim())
+          .map((stage: any) => [String(stage.title).trim(), stage] as const))
+        .values()]
+          .slice(0, 3)
+          .map((stage: any) => String(stage.title).trim())
+      : [];
+    const href = curriculum && branch && nodeId
+      ? "/study?subject=" + encodeURIComponent(curriculum.subjectId)
+        + "&branch=" + encodeURIComponent(branch.branchId)
+        + "&lesson=" + encodeURIComponent(nodeId)
+      : undefined;
+    return {
+      id: String(step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index),
+      title: String(displayStepTitle ?? step.title ?? "مهمة مذاكرة"),
+      status: isDone ? "completed" : isNext ? "current" : "upcoming",
+      category: showCategory ? rawCategory : undefined,
+      unitLabel: unitLabel || undefined,
+      lessonLabel: lessonLabel || undefined,
+      durationLabel: typeof step.minutes === "number" && step.minutes > 0
+        ? step.minutes.toLocaleString("ar-EG") + " دقيقة"
+        : undefined,
+      dayLabel: step.day ? String(step.day) : undefined,
+      description: cleanDailyStepDetail(step.detail) || undefined,
+      stages,
+      href,
+    };
+  }), [homeStudySteps, homeNextStepIndex, profile.data?.subjectIds]);
+  const homeMapSelectedIndex = expandedHomeStepIndex === -1
+    ? null
+    : expandedHomeStepIndex !== null && expandedHomeStepIndex < homeMapSteps.length
+      ? expandedHomeStepIndex
+      : homeNextStepIndex >= 0
+        ? homeNextStepIndex
+        : homeMapSteps.length ? 0 : null;
   const taskCount = summary.data?.taskStats.total ?? 0;
   const completed = summary.data?.taskStats.completed ?? 0;
   const remaining = summary.data?.taskStats.remaining ?? 0;
@@ -708,116 +768,13 @@ export default function Home() {
                 </div>
                 <Progress value={homeStudyProgress} className="sf-home-study-map-progress-rail" />
               </div>
-              <div className="sf-home-study-map-legend" aria-label="دليل حالات المهام">
-                <span><i className="is-complete" aria-hidden="true" /> منجزة</span>
-                <span><i className="is-current" aria-hidden="true" /> الخطوة الحالية</span>
-                <span><i aria-hidden="true" /> قادمة</span>
-              </div>
-              {homeStudySteps.length ? (
-                <div className="sf-home-study-path" aria-label="مسار مهام اليوم">
-                  {homeStudySteps.slice(0, 6).map((step: any, index: number) => {
-                    const isDone = step.plannerTaskStatus === "done" || step.existingTask?.status === "done";
-                    const isNext = index === homeNextStepIndex;
-                    const isExpanded = expandedHomeStepIndex === index
-                      || (expandedHomeStepIndex === null && isNext);
-                    const curriculum = getPlannerStepCurriculum(step, profile.data?.subjectIds ?? []);
-                    const nodeId = step.curriculumNodeIds?.[0];
-                    const branch = curriculum && nodeId
-                      ? getSIECheckpointProgressBranches(curriculum.subjectId).find(item => item.choices.some(choice => choice.nodeId === nodeId))
-                      : null;
-                    const isEnglishCurriculum = curriculum?.subjectId === "ENG1_G2_BAC";
-                    const unitTitle = isEnglishCurriculum ? curriculum?.unitTitle : displayCurriculumTitle(curriculum?.unitTitle);
-                    const unitLabel = isEnglishCurriculum && curriculum?.unitNumber
-                      ? "Unit " + curriculum.unitNumber + (unitTitle ? " — " + unitTitle : "")
-                      : curriculum?.unitNumber
-                        ? "الوحدة " + curriculum.unitNumber.toLocaleString("ar-EG")
-                        : unitTitle || "";
-                    const lessonLabel = curriculum?.subjectId === "ENG1_G2_BAC"
-                      ? curriculum.branchId === "ENG_VOCABULARY" ? "Vocabulary · Unit " + (curriculum.unitNumber || "")
-                        : curriculum.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (curriculum.courseSequenceNumber || curriculum.lessonNumber || "")
-                          : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
-                      : curriculum?.lessonNumber ? "الدرس " + curriculum.lessonNumber : "";
-                    const displayStepTitle = curriculum?.subjectId === "ENG1_G2_BAC" ? curriculum.lesson : step.title;
-                    const rawCategory = String(step.category ?? "").trim();
-                    const showCategory = rawCategory && !/^(المقرر بالكامل|المنهج بالكامل|كل المقرر|المقرر كله)$/u.test(rawCategory);
-                    const cleanDetail = cleanDailyStepDetail(step.detail);
-                    const uniqueStages = Array.isArray(step.studyMethod?.stages)
-                      ? [...new Map(step.studyMethod.stages.filter((stage: any) => String(stage?.title ?? "").trim()).map((stage: any) => [String(stage.title).trim(), stage])).values()].slice(0, 3)
-                      : [];
-                    const stepDetailId = "sf-home-study-detail-" + index;
-                    return (
-                      <article
-                        key={step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index}
-                        className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done " : isNext ? "is-next " : "is-upcoming ") + (isExpanded ? "is-expanded" : "")}
-                        data-testid={"home-study-step-" + index}
-                        data-step-state={isDone ? "complete" : isNext ? "current" : "upcoming"}
-                      >
-                        <div className={"sf-home-study-step-marker" + (isDone ? " is-complete" : "")} aria-hidden="true">
-                          <span className="sf-home-study-step-number">{(index + 1).toLocaleString("ar-EG", { useGrouping: false })}</span>
-                        </div>
-                        <div className="sf-home-study-step-content">
-                          <div className="sf-home-study-step-meta">
-                            {showCategory && <Badge variant="secondary" className="sf-home-study-step-category">{rawCategory}</Badge>}
-                            {typeof step.minutes === "number" && step.minutes > 0 && <span className="sf-home-step-duration"><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG")} دقيقة</span>}
-                            {step.day && <span>{step.day}</span>}
-                            <strong>{isDone ? "مكتملة" : isNext ? "الخطوة الحالية" : "قادمة"}</strong>
-                          </div>
-                          {(unitLabel || lessonLabel) && (
-                            <div className="sf-home-study-step-curriculum" aria-label="موضع الدرس في المنهج">
-                              {unitLabel && <span>{unitLabel}</span>}
-                              {lessonLabel && <span>{lessonLabel}</span>}
-                            </div>
-                          )}
-                          <button
-                            type="button"
-                            className="sf-home-study-step-toggle"
-                            aria-expanded={isExpanded}
-                            aria-controls={isExpanded ? stepDetailId : undefined}
-                            onClick={() => setExpandedHomeStepIndex(isExpanded ? -1 : index)}
-                          >
-                            <h4>{displayStepTitle}</h4>
-                            <span className="sf-home-study-step-toggle-hint">
-                              <span>{isExpanded ? "إخفاء التفاصيل" : "تفاصيل المهمة"}</span>
-                              <ChevronDown className="size-4" aria-hidden="true" />
-                            </span>
-                          </button>
-                          <AnimatePresence initial={false}>
-                            {isExpanded && (
-                              <motion.div
-                                id={stepDetailId}
-                                className="sf-home-study-step-details"
-                                initial={{ opacity: 0, height: 0, y: 8 }}
-                                animate={{ opacity: 1, height: "auto", y: 0 }}
-                                exit={{ opacity: 0, height: 0, y: 6 }}
-                                transition={{ duration: 0.24, ease: "easeOut" }}
-                              >
-                                {cleanDetail && <p>{cleanDetail}</p>}
-                                {uniqueStages.length > 0 && (
-                                  <ol className="sf-home-study-step-stages" aria-label="مراحل تنفيذ المهمة">
-                                    {uniqueStages.map((stage: any, stageIndex: number) => (
-                                      <li key={stageIndex}>
-                                        <span>{(stageIndex + 1).toLocaleString("ar-EG")}</span>
-                                        <b>{stage.title}</b>
-                                      </li>
-                                    ))}
-                                  </ol>
-                                )}
-                                {curriculum && branch && nodeId && (
-                                  <a className="sf-home-study-step-action"
-                                    href={"/study?subject=" + encodeURIComponent(curriculum.subjectId)
-                                      + "&branch=" + encodeURIComponent(branch.branchId)
-                                      + "&lesson=" + encodeURIComponent(nodeId)}>
-                                    افتح الدرس <ArrowLeft className="size-3.5" />
-                                  </a>
-                                )}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
+              {homeMapSteps.length ? (
+                <HomeStudyMap3D
+                  steps={homeMapSteps}
+                  selectedIndex={homeMapSelectedIndex}
+                  onSelect={setExpandedHomeStepIndex}
+                  onClear={() => setExpandedHomeStepIndex(-1)}
+                />
               ) : (
                 <div className="sf-home-study-map-empty">
                   <CheckCircle2 className="size-8" />
