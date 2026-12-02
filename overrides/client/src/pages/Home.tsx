@@ -16,7 +16,7 @@ import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureate
 import { getSIEStudentVisibleBranches, getSIECheckpointProgressBranches, getSIESubject, matchSIECheckpointTask, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
 import { formatTime12Hour, getCalendarDaysBetween, getDateKeyInTimeZone } from "@shared/date-time";
 import {
-  ArrowLeft, BarChart3, BookOpenText, CalendarDays, Check, CheckCircle2, Clock3,
+  ArrowLeft, BarChart3, BookOpenText, CalendarDays, Check, CheckCircle2, ChevronDown, Clock3,
   Compass, GraduationCap, ListChecks, Loader2, MessageCircle,
   Play, RefreshCw, Sparkles, Target, Timer, X,
 } from "lucide-react";
@@ -97,6 +97,7 @@ export default function Home() {
   const profile = trpc.studentProfile.get.useQuery(undefined, { enabled: Boolean(user) && !authLoading });
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
   const [welcomeGuideStep, setWelcomeGuideStep] = useState(0);
+  const [expandedHomeStepIndex, setExpandedHomeStepIndex] = useState<number | null>(null);
   const completeWelcomeGuide = trpc.studentProfile.completeWelcomeGuide.useMutation({
     onSuccess: async () => {
       await utils.studentProfile.get.invalidate();
@@ -683,8 +684,9 @@ export default function Home() {
         <section className="sf-daily-plan-card sf-home-study-map">
           <header className="sf-home-study-map-header">
             <div className="sf-home-study-map-title">
-              <span>SIE / مساحة التنفيذ</span>
-              <h3>خريطة تنفيذ خطتك</h3>
+              <span>SIE / مسار التنفيذ</span>
+              <h3>مسار تنفيذ اليوم</h3>
+              <p>اتبع المهام بالترتيب، واضغط أي محطة لعرض تفاصيل تنفيذها.</p>
               </div>
             <Button variant="outline" size="sm" className="sf-home-study-map-open" onClick={() => setLocation("/planner")}>
               الخريطة الكاملة <ArrowLeft className="size-4" />
@@ -707,10 +709,12 @@ export default function Home() {
                 <Progress value={homeStudyProgress} className="sf-home-study-map-progress-rail" />
               </div>
               {homeStudySteps.length ? (
-                <div className="sf-home-study-path" aria-label="تسلسل خطوات المذاكرة اليوم">
+                <div className="sf-home-study-path" aria-label="مسار مهام اليوم">
                   {homeStudySteps.slice(0, 6).map((step: any, index: number) => {
                     const isDone = step.plannerTaskStatus === "done" || step.existingTask?.status === "done";
                     const isNext = index === homeNextStepIndex;
+                    const isExpanded = expandedHomeStepIndex === index
+                      || (expandedHomeStepIndex === null && isNext);
                     const curriculum = getPlannerStepCurriculum(step, profile.data?.subjectIds ?? []);
                     const nodeId = step.curriculumNodeIds?.[0];
                     const branch = curriculum && nodeId
@@ -735,10 +739,14 @@ export default function Home() {
                     const uniqueStages = Array.isArray(step.studyMethod?.stages)
                       ? [...new Map(step.studyMethod.stages.filter((stage: any) => String(stage?.title ?? "").trim()).map((stage: any) => [String(stage.title).trim(), stage])).values()].slice(0, 3)
                       : [];
+                    const stepDetailId = "sf-home-study-detail-" + index;
                     return (
-                      <article key={step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index}
-                        className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done" : isNext ? "is-next" : "is-upcoming")}
-                        data-testid={"home-study-step-" + index}>
+                      <article
+                        key={step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index}
+                        className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done " : isNext ? "is-next " : "is-upcoming ") + (isExpanded ? "is-expanded" : "")}
+                        data-testid={"home-study-step-" + index}
+                        data-step-state={isDone ? "complete" : isNext ? "current" : "upcoming"}
+                      >
                         <div className={"sf-home-study-step-marker" + (isDone ? " is-complete" : "")} aria-hidden="true">
                           <span className="sf-home-study-step-number">{(index + 1).toLocaleString("ar-EG", { useGrouping: false })}</span>
                         </div>
@@ -747,7 +755,7 @@ export default function Home() {
                             {showCategory && <Badge variant="secondary" className="sf-home-study-step-category">{rawCategory}</Badge>}
                             {typeof step.minutes === "number" && step.minutes > 0 && <span className="sf-home-step-duration"><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG")} دقيقة</span>}
                             {step.day && <span>{step.day}</span>}
-                            {isDone ? <strong>مكتملة</strong> : isNext ? <strong>ابدأ من هنا</strong> : <span>قادمة</span>}
+                            <strong>{isDone ? "مكتملة" : isNext ? "الخطوة الحالية" : "قادمة"}</strong>
                           </div>
                           {(unitLabel || lessonLabel) && (
                             <div className="sf-home-study-step-curriculum" aria-label="موضع الدرس في المنهج">
@@ -755,26 +763,51 @@ export default function Home() {
                               {lessonLabel && <span>{lessonLabel}</span>}
                             </div>
                           )}
-                          <h4>{displayStepTitle}</h4>
-                          {cleanDetail && <p>{cleanDetail}</p>}
-                          {uniqueStages.length > 0 && (
-                            <ol className="sf-home-study-step-stages" aria-label="مراحل تنفيذ المهمة">
-                              {uniqueStages.map((stage: any, stageIndex: number) => (
-                                <li key={stageIndex}>
-                                  <span>{(stageIndex + 1).toLocaleString("ar-EG")}</span>
-                                  <b>{stage.title}</b>
-                                </li>
-                              ))}
-                            </ol>
-                          )}
-                          {curriculum && branch && nodeId && (
-                            <a className="sf-home-study-step-action"
-                              href={"/study?subject=" + encodeURIComponent(curriculum.subjectId)
-                                + "&branch=" + encodeURIComponent(branch.branchId)
-                                + "&lesson=" + encodeURIComponent(nodeId)}>
-                              افتح الدرس <ArrowLeft className="size-3.5" />
-                            </a>
-                          )}
+                          <button
+                            type="button"
+                            className="sf-home-study-step-toggle"
+                            aria-expanded={isExpanded}
+                            aria-controls={stepDetailId}
+                            onClick={() => setExpandedHomeStepIndex(isExpanded ? -1 : index)}
+                          >
+                            <h4>{displayStepTitle}</h4>
+                            <span className="sf-home-study-step-toggle-hint">
+                              <span>{isExpanded ? "إخفاء التفاصيل" : "تفاصيل المهمة"}</span>
+                              <ChevronDown className="size-4" aria-hidden="true" />
+                            </span>
+                          </button>
+                          <AnimatePresence initial={false}>
+                            {isExpanded && (
+                              <motion.div
+                                id={stepDetailId}
+                                className="sf-home-study-step-details"
+                                initial={{ opacity: 0, height: 0, y: 8 }}
+                                animate={{ opacity: 1, height: "auto", y: 0 }}
+                                exit={{ opacity: 0, height: 0, y: 6 }}
+                                transition={{ duration: 0.24, ease: "easeOut" }}
+                              >
+                                {cleanDetail && <p>{cleanDetail}</p>}
+                                {uniqueStages.length > 0 && (
+                                  <ol className="sf-home-study-step-stages" aria-label="مراحل تنفيذ المهمة">
+                                    {uniqueStages.map((stage: any, stageIndex: number) => (
+                                      <li key={stageIndex}>
+                                        <span>{(stageIndex + 1).toLocaleString("ar-EG")}</span>
+                                        <b>{stage.title}</b>
+                                      </li>
+                                    ))}
+                                  </ol>
+                                )}
+                                {curriculum && branch && nodeId && (
+                                  <a className="sf-home-study-step-action"
+                                    href={"/study?subject=" + encodeURIComponent(curriculum.subjectId)
+                                      + "&branch=" + encodeURIComponent(branch.branchId)
+                                      + "&lesson=" + encodeURIComponent(nodeId)}>
+                                    افتح الدرس <ArrowLeft className="size-3.5" />
+                                  </a>
+                                )}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </div>
                       </article>
                     );
