@@ -97,6 +97,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
   const selectedIndexRef = useRef(selectedIndex);
   const renderNowRef = useRef<(() => void) | null>(null);
   const [webglState, setWebglState] = useState<"pending" | "ready" | "unavailable">("pending");
+  const [viewMode, setViewMode] = useState<"map" | "route">("map");
 
   useEffect(() => {
     selectedIndexRef.current = selectedIndex;
@@ -106,7 +107,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
   useEffect(() => {
     const canvas = canvasRef.current;
     const stage = stageRef.current;
-    if (!canvas || !stage || steps.length === 0) return;
+    if (viewMode !== "map" || !canvas || !stage || steps.length === 0) return;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -622,7 +623,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [steps]);
+  }, [steps, viewMode]);
 
   const selected = selectedIndex === null ? null : steps[selectedIndex] ?? null;
   const doneCount = steps.filter(step => step.status === "completed").length;
@@ -636,12 +637,20 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
             <span className="sf-home-map3d-kicker">SIE / STUDY ROUTE</span>
             <strong>مسار التنفيذ</strong>
           </div>
-          <span className="sf-home-map3d-stage-counter">
-            {doneCount.toLocaleString("ar-EG")} / {steps.length.toLocaleString("ar-EG")} مكتملة
-          </span>
+          <div className="sf-home-map3d-heading-actions">
+            <span className="sf-home-map3d-stage-counter">
+              {doneCount.toLocaleString("ar-EG")} / {steps.length.toLocaleString("ar-EG")} مكتملة
+            </span>
+            <div className="sf-home-map3d-view-switch" role="group" aria-label="اختيار طريقة عرض مسار التنفيذ">
+              <button type="button" aria-pressed={viewMode === "map"} className={viewMode === "map" ? "is-active" : ""}
+                onClick={() => setViewMode("map")}>الخريطة ثلاثية الأبعاد</button>
+              <button type="button" aria-pressed={viewMode === "route"} className={viewMode === "route" ? "is-active" : ""}
+                onClick={() => setViewMode("route")}>قائمة المسار</button>
+            </div>
+          </div>
         </div>
 
-        {webglState !== "unavailable" ? (
+        {viewMode === "map" && webglState !== "unavailable" ? (
           <>
             <canvas ref={canvasRef} className="sf-home-map3d-canvas" aria-hidden="true" />
             <div className="sf-home-map3d-nodes" aria-label="محطات المسار">
@@ -668,7 +677,9 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
           </>
         ) : (
           <div className="sf-home-map3d-fallback">
-            <p>تعذّر تشغيل العرض ثلاثي الأبعاد على هذا المتصفح. ما زالت المحطات والتفاصيل متاحة.</p>
+            <p>{viewMode === "map"
+              ? "تعذّر تشغيل العرض ثلاثي الأبعاد على هذا المتصفح. استخدم قائمة التنفيذ للوصول إلى كل خطوة وتفاصيلها."
+              : "قائمة التنفيذ تعرض نفس خطوات خطة اليوم، ويمكنك اختيار أي خطوة لعرض تفاصيلها."}</p>
             <div>
               {steps.map((step, index) => (
                 <button key={step.id} type="button" onClick={() => onSelect(index)} className={"is-" + step.status}>
@@ -685,7 +696,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
           <span><i className="is-complete" /> منجزة</span>
           <span><i className="is-current" /> حالية</span>
           <span><i className="is-upcoming" /> قادمة</span>
-          <small>{webglState === "ready" ? "اسحب الخلفية للتدوير · اختر محطة للتفاصيل" : "اختر محطة لعرض تفاصيلها"}</small>
+          <small>{viewMode === "map" && webglState === "ready" ? "اسحب الخلفية للتدوير · اختر محطة للتفاصيل" : "اختر خطوة من القائمة لعرض تفاصيلها"}</small>
         </div>
       </div>
 
@@ -751,7 +762,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
               )}
             </div>
           </motion.section>
-        ) : (
+        ) : steps.length > 0 ? (
           <motion.div
             key="map-empty-selection"
             className="sf-home-map3d-selection-hint"
@@ -764,6 +775,10 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
               <RotateCcw size={14} /> العودة للمهمة الحالية
             </button>
           </motion.div>
+        ) : (
+          <div className="sf-home-map3d-selection-hint is-empty" role="status">
+            <span>لا توجد خطوات في خطة اليوم حتى الآن.</span>
+          </div>
         )}
       </AnimatePresence>
     </section>
