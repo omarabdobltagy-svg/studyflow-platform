@@ -579,7 +579,7 @@ export default function Study() {
           <div className="sf-study-hero-copy">
             <span className="sf-study-eyebrow">مساحة المذاكرة</span>
             <h2>{subjectName}</h2>
-            <p>{currentBranch?.branchTitle ? displayBranchTitle(currentBranch.branchTitle) : "خريطة المنهج والوحدات والدروس المسجلة في ملفك."}</p>
+            <p>{currentBranch ? branchDisplayTitle : "خريطة المنهج والوحدات والدروس المسجلة في ملفك."}</p>
             <span className="sf-study-hero-note">بيانات التقدم مأخوذة من سجل مذاكرتك، وليست تقديرًا آليًا.</span>
           </div>
           <div className="sf-study-hero-visual" role="img" aria-label={"ذاكرت وفهمت " + lessonStateSummary.studied.toLocaleString("ar-EG") + " من " + lessonStateSummary.total.toLocaleString("ar-EG") + " درس، بنسبة " + currentStudyPercent.toLocaleString("ar-EG") + " بالمئة"}>
