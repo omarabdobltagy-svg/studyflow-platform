@@ -55,10 +55,10 @@ html body .sf-shell-v3 .sf-main :is(
  backdrop-filter:blur(14px) saturate(185%) contrast(1.035)!important;
 }
 html body .sf-shell-v3 .sf-main :is(
- .sf-home-study-step,.sf-home-exam-scope,.sf-execution-summary>div,
+ .sf-home-exam-scope,.sf-execution-summary>div,
  .sf-execution-focus-scene,.sf-execution-focus-completion,.sf-execution-step-details,
  .sf-sp-plan-phase-list>article,.sf-sp-board-metrics>article,.sf-sp-teacher-session-slot,
- .sf-home-exam-calendar-track,.sf-task-overview-stats article
+ .sf-task-overview-stats article
 ){
  border:1px solid rgba(226,196,125,.18)!important;
  background:linear-gradient(140deg,rgba(255,255,255,.12),transparent 48%),rgba(12,16,21,.22)!important;
