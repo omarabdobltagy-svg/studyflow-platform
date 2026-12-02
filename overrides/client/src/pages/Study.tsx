@@ -71,7 +71,7 @@ export default function Study() {
     lessonLabel: string;
   } | null>(null);
   const [studyViewMode, setStudyViewMode] = useState<"units" | "lessons">(
-    initialStudyParams?.get("branch") ? "lessons" : "units"
+    initialStudyParams?.get("branch") || initialStudyParams?.get("subject") === "ENG1_G2_BAC" ? "lessons" : "units"
   );
   const subjects = profile.data?.subjectIds || [];
   const selection = (profile.data?.selection || {}) as Record<string, any>;
@@ -472,6 +472,10 @@ export default function Study() {
   }, [subjectId]);
 
   useEffect(() => {
+    if (subjectId === "ENG1_G2_BAC" && studyViewMode !== "lessons") setStudyViewMode("lessons");
+  }, [subjectId, studyViewMode]);
+
+  useEffect(() => {
     if (subjectId !== "ENG1_G2_BAC" || studyViewMode !== "lessons" || !selectedEnglishLesson) return;
     const frame = window.requestAnimationFrame(() => {
       const row = document.querySelector<HTMLElement>(
@@ -617,7 +621,7 @@ export default function Study() {
               {subjectSearch && <button type="button" aria-label="مسح البحث" onClick={() => setSubjectSearch("")} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted"><X className="size-3.5" /></button>}
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {visibleSubjects.map(id => { const active = id === subjectId; return <motion.button key={id} type="button" data-testid={"study-subject-" + id} aria-pressed={active} onClick={() => { setSubjectId(id); setBranchId(""); setStudyViewMode("units"); setBranchTransition(null); }} whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+              {visibleSubjects.map(id => { const active = id === subjectId; return <motion.button key={id} type="button" data-testid={"study-subject-" + id} aria-pressed={active} onClick={() => { setSubjectId(id); setBranchId(""); setStudyViewMode(id === "ENG1_G2_BAC" ? "lessons" : "units"); setBranchTransition(null); }} whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 className={"sf-study-subject-option min-h-12 rounded-xl border px-3 py-3 text-sm font-semibold transition " + (active ? "is-active border-primary bg-primary/10 text-foreground ring-2 ring-primary/15" : "border-border bg-background text-muted-foreground hover:border-primary/35")}>{getSIESubject(id)?.nameAr || id}</motion.button>; })}
             </div>
             {!visibleSubjects.length && <p className="rounded-xl bg-muted/30 p-4 text-center text-sm text-muted-foreground">لا توجد مادة مطابقة لبحثك.</p>}
@@ -654,8 +658,8 @@ export default function Study() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-[10px] font-bold tracking-[0.14em] text-primary">اختيار التقدم</p>
-              <h2 className="mt-1 text-xl font-bold">تصفّح المنهج حسب الوحدة أو الدرس</h2>
-              <p className="mt-1 text-sm leading-6 text-muted-foreground">{subjectId === "ENG1_G2_BAC" ? "الوحدات الرسمية العشر، وداخل كل وحدة دروس المفردات (Vocabulary) والقواعد (Grammar) بأرقامها، ثم موضوعات الكتاب." : "الوحدات الرسمية مرتبة حسب الكتاب، والفروع الإضافية تظهر كمسارات مستقلة. افتح تبويب الدروس للوصول إلى تفاصيل كل درس وتحديث حالته."}</p>
+              <h2 className="mt-1 text-xl font-bold">{subjectId === "ENG1_G2_BAC" ? "دروس الإنجليزي" : "تصفّح المنهج حسب الوحدة أو الدرس"}</h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">{subjectId === "ENG1_G2_BAC" ? "قائمة الدروس الفعلية مرتبة داخل كل فرع: Vocabulary وGrammar وGRE وStory. كل درس يظهر باسمه ورقمه، وليس كرت وحدة." : "الوحدات الرسمية مرتبة حسب الكتاب، والفروع الإضافية تظهر كمسارات مستقلة. افتح تبويب الدروس للوصول إلى تفاصيل كل درس وتحديث حالته."}</p>
             </div>
             <div
               className="sf-study-view-tabs"
@@ -674,20 +678,22 @@ export default function Study() {
                 window.requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-testid="study-view-${next}"]`)?.focus());
               }}
             >
-              <button
-                type="button"
-                role="tab"
-                data-testid="study-view-units"
-                id="sf-study-units-tab"
-                tabIndex={studyViewMode === "units" ? 0 : -1}
-                aria-selected={studyViewMode === "units"}
-                aria-controls="sf-study-units-panel" aria-label={"الوحدات، " + units.length.toLocaleString("ar-EG") + " وحدة"}
-                onClick={() => { setBranchTransition(null); setExpandedEnglishUnitId(null); setStudyViewMode("units"); }}
-                className={"sf-study-view-tab " + (studyViewMode === "units" ? "is-active" : "")}
-              >
-                <span>الوحدات</span>
-                <span className="sf-study-view-count">{units.length.toLocaleString("ar-EG")}</span>
-              </button>
+              {subjectId !== "ENG1_G2_BAC" && (
+                <button
+                  type="button"
+                  role="tab"
+                  data-testid="study-view-units"
+                  id="sf-study-units-tab"
+                  tabIndex={studyViewMode === "units" ? 0 : -1}
+                  aria-selected={studyViewMode === "units"}
+                  aria-controls="sf-study-units-panel" aria-label={"الوحدات، " + units.length.toLocaleString("ar-EG") + " وحدة"}
+                  onClick={() => { setBranchTransition(null); setExpandedEnglishUnitId(null); setStudyViewMode("units"); }}
+                  className={"sf-study-view-tab " + (studyViewMode === "units" ? "is-active" : "")}
+                >
+                  <span>الوحدات</span>
+                  <span className="sf-study-view-count">{units.length.toLocaleString("ar-EG")}</span>
+                </button>
+              )}
               <button
                 type="button"
                 role="tab"
@@ -966,10 +972,12 @@ export default function Study() {
                   اختر الفرع، ثم حدّد آخر درس وصل إليه شرح المدرس وحالة مذاكرتك لكل درس. ستظهر هنا نفس أدوات التقدم المستخدمة في بقية المواد.
                 </p>
               </div>
-              <Button type="button" data-testid="study-back-to-units" variant="outline" size="sm" className="rounded-xl"
-                onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}>
-                العودة إلى الوحدات
-              </Button>
+{subjectId !== "ENG1_G2_BAC" && (
+                <Button type="button" data-testid="study-back-to-units" variant="outline" size="sm" className="rounded-xl"
+                  onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}>
+                  العودة إلى الوحدات
+                </Button>
+            )}
             </div>
             {subjectId === "ENG1_G2_BAC" && selectedEnglishLesson && (
               <div className="sf-english-lesson-selection" role="status" aria-live="polite">
@@ -1092,7 +1100,7 @@ export default function Study() {
                       <p className="mt-1 text-xs leading-5 text-muted-foreground">{branchChoiceOptions.length} {currentBranchPointLabel} في فهرس هذا الفرع.</p>
                     </div>
                     <span className="rounded-lg border border-border bg-background px-3 py-2 text-[11px] font-semibold text-muted-foreground">
-                      {isEnglishSkillBranch ? "متابعة داخل فرع الوحدات" : nextVisibleBranch ? "التالي: " + nextVisibleBranch.branchTitle : currentBranchId === "ARB_READING" ? "نصوص الوحدة داخل وحداتها" : "آخر فرع في المادة"}
+                      {isEnglishSkillBranch ? "متابعة دروس " + branchDisplayTitle : nextVisibleBranch ? "التالي: " + nextVisibleBranch.branchTitle : currentBranchId === "ARB_READING" ? "نصوص الوحدة داخل وحداتها" : "آخر فرع في المادة"}
                     </span>
                   </div>
                   <div className="h-1.5 overflow-hidden rounded-full bg-muted">
@@ -1218,7 +1226,7 @@ export default function Study() {
                                 <div className="min-w-0 flex-1">
                                   <p className="break-words text-xs font-bold leading-6">{choice.title}</p>
                                   {subjectId === "ENG1_G2_BAC" && <p className="mt-0.5 break-words text-[11px] leading-5 text-muted-foreground">
-                                    {choice.branchId === "ENG_VOCABULARY" ? "Unit " + choice.unitNumber + " · Vocabulary"
+                                    {choice.branchId === "ENG_VOCABULARY" ? "Vocabulary · Lesson " + (choice.courseSequenceNumber || choice.lessonNumber) + (choice.unitNumber ? " · Unit " + choice.unitNumber : "")
                                       : choice.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (choice.courseSequenceNumber || choice.lessonNumber)
                                         : choice.branchId === "ENG_GRE" ? "GRE · Checkpoint " + choice.lessonNumber
                                           : choice.branchId === "ENG_STORY" ? "Story · Chapter " + choice.lessonNumber
