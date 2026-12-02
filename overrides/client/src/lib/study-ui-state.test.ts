@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { normalizeStudySearch, shouldForceLessonViewForProgressGuide } from "./study-ui-state";
+import { buildExecutionWaypoints } from "./home-study-map";
 
 describe("Study page progress guide state", () => {
   const base = {
@@ -187,5 +188,66 @@ describe("SIE home execution map regression contract", () => {
     expect(experienceStyles).toContain(".sf-study-page .sf-study-hero-visual");
     expect(experienceStyles).toContain(".sf-study-page .sf-study-progress-ring-shell");
   });
+
+describe("StudyFlow 3D execution waypoint density", () => {
+  const makeSteps = (count: number, dayFor: (index: number) => string) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: "task-" + index,
+      title: "مهمة " + (index + 1),
+      status: (index === 3 ? "current" : index < 3 ? "completed" : "upcoming") as "completed" | "current" | "upcoming",
+      dayLabel: dayFor(index),
+    }));
+
+  it("keeps every original task while limiting a dense single-day route to eight stations", () => {
+    const steps = makeSteps(23, () => "الأحد");
+    const groups = buildExecutionWaypoints(steps, 8);
+
+    expect(groups).toHaveLength(8);
+    expect(groups.every(group => group.count >= 2)).toBe(true);
+    expect(groups.flatMap(group => group.steps.map(step => step.id))).toEqual(steps.map(step => step.id));
+    expect(groups[0].startIndex).toBe(0);
+    expect(groups[groups.length - 1].endIndex).toBe(22);
+    expect(groups.some(group => group.status === "current")).toBe(true);
+    for (let index = 1; index < groups.length; index += 1) {
+      expect(groups[index].startIndex).toBe(groups[index - 1].endIndex + 1);
+    }
+  });
+
+  it("groups a multi-day plan by its actual consecutive day labels", () => {
+    const steps = makeSteps(15, index => "اليوم " + (Math.floor(index / 3) + 1));
+    const groups = buildExecutionWaypoints(steps, 8);
+
+    expect(groups).toHaveLength(5);
+    expect(groups.map(group => group.count)).toEqual([3, 3, 3, 3, 3]);
+    expect(groups.map(group => group.dayLabel)).toEqual(["اليوم 1", "اليوم 2", "اليوم 3", "اليوم 4", "اليوم 5"]);
+  });
+
+  it("keeps small routes one-to-one and never exceeds the waypoint cap", () => {
+    const small = makeSteps(6, index => "اليوم " + (index + 1));
+    expect(buildExecutionWaypoints(small, 8).map(group => group.steps[0].id)).toEqual(small.map(step => step.id));
+    expect(buildExecutionWaypoints(makeSteps(40, index => "اليوم " + index), 8)).toHaveLength(8);
+  });
+});
+
+describe("English lessons tab catalogue", () => {
+  it("renders every official unit and the vocabulary, grammar, textbook, GRE and story tracks", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+
+    expect(studyPage).toContain('className="sf-english-catalog-panel');
+    expect(studyPage).toContain("units.filter(unit => unit.isOfficialUnit).map(unit =>");
+    expect(studyPage).toContain('choice.lessonType === "vocabulary"');
+    expect(studyPage).toContain('choice.lessonType === "grammar"');
+    expect(studyPage).toContain('choice.lessonType === "topic"');
+    expect(studyPage).toContain('unitBranch.branchId === "ENG_GRE" || unitBranch.branchId === "ENG_STORY"');
+    expect(studyPage).toContain('"Checkpoint " + sequence + " · GRE"');
+    expect(studyPage).toContain('"Chapter " + sequence + " · Story"');
+    expect(studyPage).toContain('data-testid={"english-catalog-lesson-" + choice.nodeId}');
+    expect(studyPage).toContain("لا يعلّمه كمكتمل ولا يغيّر تقدمك المحفوظ");
+    expect(styles).toContain(".sf-english-catalog-unit");
+    expect(styles).toContain(".sf-english-catalog-row");
+  });
+});
 });
 
