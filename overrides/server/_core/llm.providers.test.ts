@@ -90,6 +90,40 @@ describe("StudyFlow AI provider routing", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("skips an invalid primary model and routes the next plan attempt directly to Gemini", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response("Gemini alternate plan", "gemini-3.8-flash"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await invokeLLM({
+      messages: [{ role: "user", content: "return a structured plan" }],
+      excludeModels: ["nvidia/nemotron-3.5-lightning-30b-a3b"],
+    });
+    const req = details(fetchMock.mock.calls[0]);
+
+    expect(req.url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+    expect(new Headers(req.init.headers).get("authorization")).toBe("Bearer gemini-test-key");
+    expect(req.body.model).toBe("gemini-3.8-flash");
+    expect(result.providerModel).toBe("gemini-3.8-flash");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("skips both rejected models and routes the plan retry to OpenRouter", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response("OpenRouter alternate plan", "openrouter/free"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await invokeLLM({
+      messages: [{ role: "user", content: "return a structured plan" }],
+      excludeModels: ["nvidia/nemotron-3.5-lightning-30b-a3b", "gemini-3.8-flash"],
+    });
+    const req = details(fetchMock.mock.calls[0]);
+
+    expect(req.url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(new Headers(req.init.headers).get("authorization")).toBe("Bearer openrouter-test-key");
+    expect(req.body.model).toBe("openrouter/free");
+    expect(result.providerModel).toBe("openrouter/free");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("uses OpenRouter when NVIDIA and Gemini are not configured", async () => {
     ENV.nvidiaApiKey = "";
     ENV.geminiApiKey = "";
