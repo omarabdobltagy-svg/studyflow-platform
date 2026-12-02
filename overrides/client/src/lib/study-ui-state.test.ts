@@ -172,6 +172,8 @@ describe("SIE home execution map regression contract", () => {
     expect(experienceStyles).toContain(".sf-planner-ai-error");
     expect(experienceStyles).toContain("sf-subject-card-enter");
     expect(experienceStyles).toContain(".sf-class-followup-reopen");
+    expect(experienceStyles).toContain(".sf-study-page .sf-study-hero-visual");
+    expect(experienceStyles).toContain(".sf-study-page .sf-study-progress-ring-shell");
   });
 });
 
