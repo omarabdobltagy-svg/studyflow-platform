@@ -7,8 +7,8 @@ export const ENV = {
   isProduction: process.env.NODE_ENV === "production",
   forgeApiUrl: process.env.BUILT_IN_FORGE_API_URL ?? "",
   forgeApiKey: process.env.BUILT_IN_FORGE_API_KEY ?? "",
-  // NVIDIA Nemotron is the only text/chat/planning provider. Gemini video analysis
-  // is configured separately by the teacher-video pipeline.
+  // Text, chat and planning use NVIDIA first, then Gemini, then OpenRouter when
+  // the corresponding API key is configured. Gemini video analysis has its own path.
   geminiApiBaseUrl: process.env.GEMINI_API_BASE_URL ?? "https://generativelanguage.googleapis.com/v1beta/openai",
   geminiApiKey: process.env.GEMINI_API_KEY ?? "",
   geminiModel: process.env.GEMINI_MODEL ?? "gemini-3.8-flash",
