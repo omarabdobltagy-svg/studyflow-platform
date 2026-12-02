@@ -5386,6 +5386,31 @@ export const appRouter = router({
         }
         return next;
       }),
+    previewQuality: protectedProcedure
+      .input(z.object({
+        dailyMinutes: z.number().int().min(20).max(600),
+        daysPerWeek: z.union([z.literal(5), z.literal(6), z.literal(7)]),
+        horizonDays: z.union([z.literal(7), z.literal(14)]),
+        steps: z.array(z.object({
+          title: z.string().trim().min(1).max(500),
+          category: z.string().trim().max(120).default("دراسة"),
+          minutes: z.number().int().min(0).max(1_440),
+          scheduleState: z.enum(["scheduled", "deferred"]).optional(),
+          dayIndex: z.number().int().nullable().optional(),
+          sourceTitle: z.string().trim().max(500).optional(),
+          sourceStepIndex: z.number().int().nonnegative().optional(),
+        })).min(1).max(240),
+      }))
+      .mutation(({ input }) => {
+        const settings = {
+          dailyMinutes: input.dailyMinutes,
+          daysPerWeek: input.daysPerWeek,
+          horizonDays: input.horizonDays,
+          maxSessionMinutes: Math.min(90, input.dailyMinutes),
+          isolateHeavySteps: true,
+        } as const;
+        return evaluatePlanQuality(input.steps, settings);
+      }),
     ensureDaily: protectedProcedure
       .input(z.object({
         dailyMinutes: z.number().int().min(20).max(600).optional(),

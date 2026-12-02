@@ -93,6 +93,8 @@ export function displayCurriculumTitle(value: string | null | undefined): string
 
 export function displayBranchTitle(value: string): string {
   const labels: Record<string, string> = {
+    "Vocabulary": "Vocabulary",
+    "المفردات": "Vocabulary",
     "الوحدات (Units)": "وحدات الكتاب",
     "القصة - The Lost World": "Story — The Lost World",
     "Story — The Lost World": "Story — The Lost World",

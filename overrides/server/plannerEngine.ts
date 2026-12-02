@@ -229,13 +229,19 @@ export function evaluatePlanQuality<T extends {
   sourceTitle?: string;
   sourceStepIndex?: number;
 }>(steps: readonly T[], settings: PlannerScheduleSettings, stats?: PlannerScheduleStats): PlannerQualityReport {
+  const dayLoads = new Map<number, number>();
+  for (const step of steps) {
+    if (step.scheduleState === "deferred" || !step.dayIndex) continue;
+    dayLoads.set(step.dayIndex, (dayLoads.get(step.dayIndex) ?? 0) + step.minutes);
+  }
+  const derivedMaxDailyLoadMinutes = Math.max(0, ...dayLoads.values());
   const scheduleStats = stats ?? {
     availableStudyDays: getAvailableStudyDays(settings),
     studyDaysUsed: new Set(steps.filter(step => step.scheduleState !== "deferred" && step.dayIndex).map(step => step.dayIndex)).size,
     scheduledMinutes: steps.filter(step => step.scheduleState !== "deferred").reduce((sum, step) => sum + step.minutes, 0),
     deferredMinutes: steps.filter(step => step.scheduleState === "deferred").reduce((sum, step) => sum + step.minutes, 0),
     deferredSteps: steps.filter(step => step.scheduleState === "deferred").length,
-    maxDailyLoadMinutes: 0,
+    maxDailyLoadMinutes: derivedMaxDailyLoadMinutes,
     maxSessionMinutes: Math.min(settings.maxSessionMinutes ?? 90, 90, settings.dailyMinutes),
   };
   const blockers: string[] = [];

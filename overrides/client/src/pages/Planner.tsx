@@ -386,6 +386,8 @@ export default function Planner() {
   const historyInitialized = useRef(false);
   const initialDailyGenerationStarted = useRef(false);
   const plannerPreferencesInitialized = useRef(false);
+  const qualityRequestVersion = useRef(0);
+  const [qualityUpdating, setQualityUpdating] = useState(false);
   // The plan map is the primary workspace; the remaining tabs are supporting views.
   const [plannerTab, setPlannerTab] = useState<"schedule" | "curriculum" | "tasks" | "history">("schedule");
 
@@ -620,6 +622,8 @@ export default function Planner() {
 
   const ensureDaily = trpc.plans.ensureDaily.useMutation({
     onSuccess: async result => {
+      qualityRequestVersion.current += 1;
+      setQualityUpdating(false);
       setGenerationError(null);
       setPlan({
         ...result.plan,
@@ -687,8 +691,12 @@ export default function Planner() {
     }
     if (!generationDetailsHiddenForRun) setShowGenerationDetails(true);
   }, [isPlanGenerationRunning, generationDetailsHiddenForRun]);
+  const previewQuality = trpc.plans.previewQuality.useMutation();
+
   const approvePlan = trpc.plans.approve.useMutation({
     onSuccess: async result => {
+      qualityRequestVersion.current += 1;
+      setQualityUpdating(false);
       setApproved(true);
       setPlan(current => {
         if (!current) return current;
@@ -820,10 +828,39 @@ export default function Planner() {
   }, [activeDailyPlan.data?.plan, approved, loadedSavedDraft]);
 
   const updatePlan = (next: PlanView) => {
-    // Any manual edit invalidates the previous quality report. The server will
-    // recalculate the schedule and quality before creating tasks.
+    const requestVersion = ++qualityRequestVersion.current;
     setPlan({ ...next, quality: undefined });
     setApproved(false);
+    if (!next.steps.length) {
+      setQualityUpdating(false);
+      return;
+    }
+    setQualityUpdating(true);
+    previewQuality.mutate({
+      dailyMinutes,
+      daysPerWeek: 6,
+      horizonDays: 7,
+      steps: next.steps.map((step, index) => ({
+        title: step.title,
+        category: step.category || "دراسة",
+        minutes: Math.max(0, Math.round(Number(step.minutes) || 0)),
+        scheduleState: step.scheduleState ?? "scheduled",
+        dayIndex: step.dayIndex ?? (typeof step.dateOffsetDays === "number" ? step.dateOffsetDays + 1 : null),
+        sourceTitle: step.sourceTitle ?? step.title,
+        sourceStepIndex: step.sourceStepIndex ?? index,
+      })),
+    }, {
+      onSuccess: quality => {
+        if (requestVersion !== qualityRequestVersion.current) return;
+        setPlan(current => current ? { ...current, quality } : current);
+        setQualityUpdating(false);
+      },
+      onError: () => {
+        if (requestVersion !== qualityRequestVersion.current) return;
+        setQualityUpdating(false);
+        toast.error("تعذّر إعادة احتساب جودة التوزيع. جرّب تعديل الخطة مرة أخرى.");
+      },
+    });
   };
 
   const updateStep = (index: number, patch: Partial<PlanStep>) => {
@@ -1618,10 +1655,13 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
         </section>
       )}
 
-      {plan.quality && (
-        <section className={"sf-sp-quality sf-sp-quality-" + plan.quality.status}>
-          <div><strong>{plan.quality.status === "ready" ? "الخطة جاهزة للاعتماد" : plan.quality.status === "partial" ? "الخطة تحتاج مراجعة" : "هناك عائق يمنع الاعتماد"}</strong><p>تقييم التوزيع: {plan.quality.score.toLocaleString("ar-EG")} من 100.</p></div>
-          <div>{plan.quality.blockers.map((item,index)=><small key={"b"+index}>{displayArabicText(item,"يوجد عائق يحتاج مراجعة.")}</small>)}{plan.quality.warnings.map((item,index)=><small key={"w"+index}>{displayArabicText(item,"هناك ملاحظة على توزيع الخطة.")}</small>)}</div>
+      {(plan.quality || qualityUpdating) && (
+        <section className={"sf-sp-quality sf-sp-quality-" + (plan.quality?.status ?? "partial")} aria-live="polite">
+          <div>
+            <strong>{qualityUpdating ? "جارٍ إعادة احتساب جودة التوزيع" : plan.quality?.status === "ready" ? "الخطة جاهزة للاعتماد" : plan.quality?.status === "partial" ? "الخطة تحتاج مراجعة" : "هناك عائق يمنع الاعتماد"}</strong>
+            <p>{plan.quality ? "تقييم التوزيع: " + plan.quality.score.toLocaleString("ar-EG") + " من 100." : "نراجع سعة الأيام، المدد، والتكرار بعد التعديل."}</p>
+          </div>
+          {plan.quality && <div>{plan.quality.blockers.map((item,index)=><small key={"b"+index}>{displayArabicText(item,"يوجد عائق يحتاج مراجعة.")}</small>)}{plan.quality.warnings.map((item,index)=><small key={"w"+index}>{displayArabicText(item,"هناك ملاحظة على توزيع الخطة.")}</small>)}</div>}
         </section>
       )}
 
@@ -1680,7 +1720,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                     <span className="sf-execution-subject-icon"><BrainCircuit className="size-5"/></span>
                     <span className="sf-execution-subject-copy"><small>{lane.isOfficialUnit?"وحدة دراسية":lane.subjectId?"المادة":"مهام عامة"}</small><strong>{lane.title}</strong><i><b style={{width:lanePercent+"%"}}/></i></span>
                     <span className="sf-execution-subject-count">{laneDone.toLocaleString("ar-EG")} / {laneTotal.toLocaleString("ar-EG")}</span>
-                    <span className="sf-execution-subject-ring" style={{ background: "conic-gradient(var(--sf-lavender-bright, #C5B2DE) " + lanePercent + "%, rgba(255,255,255,.08) 0)" }} aria-label={"إنجاز " + lanePercent + " بالمئة"}><b>{lanePercent.toLocaleString("ar-EG")}%</b></span>
+                    <span className="sf-execution-subject-ring" style={{ background: "conic-gradient(#D6BC83 " + lanePercent + "%, rgba(255,255,255,.08) 0)" }} aria-label={"إنجاز " + lanePercent + " بالمئة"}><b>{lanePercent.toLocaleString("ar-EG")}%</b></span>
                     <ArrowDown className="sf-execution-chevron size-4"/>
                   </summary>
                   <div className="sf-execution-steps">

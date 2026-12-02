@@ -62,6 +62,7 @@ export default function Study() {
   const [subjectId, setSubjectId] = useState(initialStudyParams?.get("subject") || "");
   const [branchId, setBranchId] = useState(initialStudyParams?.get("branch") || "");
   const [subjectSearch, setSubjectSearch] = useState("");
+  const [expandedEnglishUnitId, setExpandedEnglishUnitId] = useState<string | null>(null);
   const [studyViewMode, setStudyViewMode] = useState<"units" | "lessons">(
     initialStudyParams?.get("branch") ? "lessons" : "units"
   );
@@ -516,16 +517,18 @@ export default function Study() {
             <span className="sf-study-hero-note">بيانات التقدم مأخوذة من سجل مذاكرتك، وليست تقديرًا آليًا.</span>
           </div>
           <div className="sf-study-hero-visual" role="img" aria-label={"ذاكرت وفهمت " + lessonStateSummary.studied.toLocaleString("ar-EG") + " من " + lessonStateSummary.total.toLocaleString("ar-EG") + " درس، بنسبة " + currentStudyPercent.toLocaleString("ar-EG") + " بالمئة"}>
-            <svg className="sf-study-progress-ring" viewBox="0 0 120 120" aria-hidden="true">
-              <circle className="sf-study-progress-ring-track" cx="60" cy="60" r="50" />
-              <circle className="sf-study-progress-ring-value" cx="60" cy="60" r="50"
-                strokeDasharray={studyProgressCircumference}
-                style={{ "--sf-ring-offset": String(studyProgressCircumference * (1 - currentStudyPercent / 100)) } as React.CSSProperties} />
-            </svg>
-            <div className="sf-study-progress-ring-core">
-              <strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong>
-              <span>ذاكرته وفهمته</span>
-              <small>{lessonStateSummary.studied.toLocaleString("ar-EG")} / {lessonStateSummary.total.toLocaleString("ar-EG")} درس</small>
+            <div className="sf-study-progress-ring-shell">
+              <svg className="sf-study-progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle className="sf-study-progress-ring-track" cx="60" cy="60" r="50" />
+                <circle className="sf-study-progress-ring-value" cx="60" cy="60" r="50"
+                  strokeDasharray={studyProgressCircumference}
+                  style={{ "--sf-ring-offset": String(studyProgressCircumference * (1 - currentStudyPercent / 100)) } as React.CSSProperties} />
+              </svg>
+              <div className="sf-study-progress-ring-core">
+                <strong>{currentStudyPercent.toLocaleString("ar-EG")}٪</strong>
+                <span>ذاكرته وفهمته</span>
+                <small>{lessonStateSummary.studied.toLocaleString("ar-EG")} / {lessonStateSummary.total.toLocaleString("ar-EG")} درس</small>
+              </div>
             </div>
             <span className="sf-study-hero-visual-caption">من دروس الفرع الحالي</span>
           </div>
@@ -617,7 +620,7 @@ export default function Study() {
                 tabIndex={studyViewMode === "units" ? 0 : -1}
                 aria-selected={studyViewMode === "units"}
                 aria-controls="sf-study-units-panel" aria-label={"الوحدات، " + units.length.toLocaleString("ar-EG") + " وحدة"}
-                onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}
+                onClick={() => { setBranchTransition(null); setExpandedEnglishUnitId(null); setStudyViewMode("units"); }}
                 className={"sf-study-view-tab " + (studyViewMode === "units" ? "is-active" : "")}
               >
                 <span>الوحدات</span>
@@ -657,6 +660,9 @@ export default function Study() {
               const unitTextbookTopics = unitChoices
                 .filter(choice => choice.lessonType === "topic")
                 .sort((left, right) => String(left.lessonNumber || "").localeCompare(String(right.lessonNumber || ""), "en", { numeric: true }));
+              const unitVocabularyLessons = unitSkillLessons.filter(choice => choice.lessonType === "vocabulary");
+              const unitGrammarLessons = unitSkillLessons.filter(choice => choice.lessonType === "grammar");
+              const englishUnitExpanded = expandedEnglishUnitId === unit.unitId;
               const unitBranchState = unit.branches.map(unitBranch => {
                 const states = lessonStateByBranch[unitBranch.branchId]?.byNode ?? {};
                 const branch = allBranches.find(item => item.branchId === unitBranch.branchId);
@@ -683,7 +689,7 @@ export default function Study() {
               const frontierComplete = totalTopics > 0 && reachedTopics === totalTopics;
               const percent = totalTopics ? Math.round(completedTopics / totalTopics * 100) : 0;
               return (
-                <article key={unit.unitId} data-testid={"study-unit-" + unit.unitId} className={"sf-study-unit-card group relative overflow-hidden rounded-2xl border p-4 transition-all duration-300 " + (complete ? "border-primary/30 bg-primary/[0.045]" : "border-border/75 bg-card hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl")}>
+                <article key={unit.unitId} data-testid={"study-unit-" + unit.unitId} className={"sf-study-unit-card group relative overflow-hidden rounded-2xl border p-4 transition-all duration-300 " + (complete ? "border-primary/30 bg-primary/[0.045]" : "border-border/75 bg-card hover:-translate-y-1 hover:border-primary/35 hover:shadow-xl") + (subjectId === "ENG1_G2_BAC" && englishUnitExpanded ? " is-expanded" : "")}>
                   <div className="pointer-events-none absolute -left-14 -top-14 size-36 rounded-full bg-primary/10 blur-3xl transition-opacity group-hover:opacity-100" />
                   <div className="relative">
                     <div className="flex items-start justify-between gap-2">
@@ -711,68 +717,112 @@ export default function Study() {
                       {needsReviewTopics > 0 && <span className="text-amber-700 dark:text-amber-300">تحتاج مراجعة: {needsReviewTopics}</span>}
                     </div>
                     {subjectId === "ENG1_G2_BAC" && unit.isOfficialUnit ? (
-                      <div className="sf-english-unit-map mt-4 rounded-2xl border border-border/70 bg-background/70 p-3.5" data-english-unit={unit.unitNumber}>
-                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <p className="text-xs font-extrabold text-foreground">دروس الوحدة</p>
-                            <p className="mt-1 text-[10px] text-muted-foreground">كل درس برقمه ونوعه حسب محتوى الوحدة</p>
-                          </div>
-                          <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">{unitSkillLessons.length} Lessons</span>
-                        </div>
+                      <div className="sf-english-unit-section mt-4" data-english-unit={unit.unitNumber}>
+                        <button
+                          type="button"
+                          className="sf-english-unit-toggle"
+                          data-testid={"study-toggle-english-unit-" + unit.unitId}
+                          aria-expanded={englishUnitExpanded}
+                          aria-controls={"study-english-unit-details-" + unit.unitId}
+                          onClick={() => setExpandedEnglishUnitId(englishUnitExpanded ? null : unit.unitId)}
+                        >
+                          <span className="sf-english-unit-toggle-copy">
+                            <strong>محتوى الوحدة</strong>
+                            <small>افتح المفردات والقواعد وموضوعات الكتاب بشكل منفصل</small>
+                          </span>
+                          <span className="sf-english-unit-toggle-counts">
+                            <span>Vocabulary {unitVocabularyLessons.length}</span>
+                            <span>Grammar {unitGrammarLessons.length}</span>
+                            <span>Topics {unitTextbookTopics.length}</span>
+                          </span>
+                          <ChevronDown className={"sf-english-unit-toggle-icon size-4" + (englishUnitExpanded ? " is-open" : "")} />
+                        </button>
 
-                        <div className="sf-english-unit-lessons grid gap-2">
-                          {unitSkillLessons.map(choice => {
-                            const lessonKind = choice.lessonType === "vocabulary" ? "Vocabulary" : "Grammar";
-                            const helperText = displayCurriculumTitle(choice.title);
-                            const sequenceLabel = choice.lessonType === "vocabulary"
-                              ? "Unit " + (choice.unitNumber ?? choice.lessonNumber)
-                              : choice.lessonType === "grammar"
-                                ? "Grammar · Lesson " + (choice.courseSequenceNumber ?? choice.lessonNumber)
-                                : choice.lessonType === "story"
-                                  ? "Chapter " + choice.lessonNumber
-                                  : "Checkpoint " + choice.lessonNumber;
-                            return (
-                              <button key={choice.nodeId} type="button" onClick={() => {
-                                setBranchTransition(null);
-                                setBranchId(choice.displayBranchId);
-                                setStudyViewMode("lessons");
-                              }} className="sf-english-lesson-row sf-english-lesson-row-stacked flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-                                <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                  <strong className="sf-english-lesson-sequence">{sequenceLabel}</strong>
-                                  <span className="sf-english-lesson-name">{helperText}</span>
-                                </span>
-                                <span className="sf-english-lesson-type shrink-0 rounded-lg bg-secondary px-2.5 py-1 text-[10px] font-extrabold text-secondary-foreground">{lessonKind}</span>
-                                <span className="shrink-0 text-[10px] font-semibold text-primary">متابعة</span>
-                              </button>
-                            );
-                          })}
-                        </div>
+                        {englishUnitExpanded && (
+                          <div id={"study-english-unit-details-" + unit.unitId} className="sf-english-unit-map" data-english-unit={unit.unitNumber}>
+                            <div className="sf-english-unit-skill-columns">
+                              <section className="sf-english-skill-group" aria-label="Vocabulary">
+                                <header>
+                                  <strong>Vocabulary</strong>
+                                  <span>{unitVocabularyLessons.length} درس</span>
+                                </header>
+                                <div className="sf-english-unit-lessons">
+                                  {unitVocabularyLessons.map(choice => (
+                                    <button key={choice.nodeId} type="button" onClick={() => {
+                                      setBranchTransition(null);
+                                      setBranchId(choice.displayBranchId);
+                                      setStudyViewMode("lessons");
+                                      setExpandedEnglishUnitId(null);
+                                    }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                                      <span className="sf-english-lesson-copy min-w-0 flex-1">
+                                        <strong className="sf-english-lesson-sequence">Unit {choice.unitNumber ?? unit.unitNumber}</strong>
+                                        <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                      </span>
+                                      <span className="sf-english-lesson-type shrink-0">Vocabulary</span>
+                                      <span className="sf-english-lesson-open">فتح</span>
+                                    </button>
+                                  ))}
+                                  {!unitVocabularyLessons.length && <p className="sf-english-empty">لا توجد مفردات مفهرسة لهذه الوحدة.</p>}
+                                </div>
+                              </section>
 
-                        <div className="mt-4 border-t border-border/70 pt-3">
-                          <div className="mb-2 flex items-center justify-between gap-2">
-                            <p className="text-[11px] font-bold text-muted-foreground">موضوعات الكتاب</p>
-                            <span className="text-[10px] text-muted-foreground">{unitTextbookTopics.length} Topics</span>
+                              <section className="sf-english-skill-group" aria-label="Grammar">
+                                <header>
+                                  <strong>Grammar</strong>
+                                  <span>{unitGrammarLessons.length} درس</span>
+                                </header>
+                                <div className="sf-english-unit-lessons">
+                                  {unitGrammarLessons.map(choice => (
+                                    <button key={choice.nodeId} type="button" onClick={() => {
+                                      setBranchTransition(null);
+                                      setBranchId(choice.displayBranchId);
+                                      setStudyViewMode("lessons");
+                                      setExpandedEnglishUnitId(null);
+                                    }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                                      <span className="sf-english-lesson-copy min-w-0 flex-1">
+                                        <strong className="sf-english-lesson-sequence">Lesson {choice.courseSequenceNumber ?? choice.lessonNumber}</strong>
+                                        <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                      </span>
+                                      <span className="sf-english-lesson-type shrink-0">Grammar</span>
+                                      <span className="sf-english-lesson-open">فتح</span>
+                                    </button>
+                                  ))}
+                                  {!unitGrammarLessons.length && <p className="sf-english-empty">لا توجد قواعد مفهرسة لهذه الوحدة.</p>}
+                                </div>
+                              </section>
+                            </div>
+
+                            {unitTextbookTopics.length > 0 && (
+                              <section className="sf-english-topics-group">
+                                <header>
+                                  <strong>موضوعات الكتاب</strong>
+                                  <span>{unitTextbookTopics.length} موضوع</span>
+                                </header>
+                                <div className="sf-english-unit-lessons">
+                                  {unitTextbookTopics.map(choice => {
+                                    const sectionLabel = choice.nodeId.includes("_SEC_A_") ? "Section A"
+                                      : choice.nodeId.includes("_SEC_B_") ? "Section B" : "";
+                                    return (
+                                      <button key={choice.nodeId} type="button" onClick={() => {
+                                        setBranchTransition(null);
+                                        setBranchId(choice.displayBranchId);
+                                        setStudyViewMode("lessons");
+                                        setExpandedEnglishUnitId(null);
+                                      }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                                        <span className="sf-english-lesson-copy min-w-0 flex-1">
+                                          <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
+                                          <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
+                                        </span>
+                                        {sectionLabel && <span className="sf-english-section-tag shrink-0">{sectionLabel}</span>}
+                                        <span className="sf-english-lesson-open">فتح</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </section>
+                            )}
                           </div>
-                          <div className="grid gap-2">
-                            {unitTextbookTopics.map(choice => {
-                              const sectionLabel = choice.nodeId.includes("_SEC_A_") ? "Section A"
-                                : choice.nodeId.includes("_SEC_B_") ? "Section B" : "";
-                              return (
-                                <button key={choice.nodeId} type="button" onClick={() => {
-                                  setBranchTransition(null);
-                                  setBranchId(choice.displayBranchId);
-                                  setStudyViewMode("lessons");
-                                }} className="sf-english-lesson-row sf-english-lesson-row-stacked flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-                                  <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                    <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
-                                    <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
-                                  </span>
-                                  {sectionLabel && <span className="sf-english-section-tag shrink-0 rounded-md border border-border bg-muted px-2 py-1 text-[9px] font-semibold text-muted-foreground">{sectionLabel}</span>}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
+                        )}
                       </div>
                     ) : (
                       <div className="mt-3 flex flex-wrap gap-1.5">
@@ -1121,32 +1171,84 @@ export default function Study() {
 
 
 type ChoiceButtonOption = { value: string; label: string; description?: string };
+function normalizeFrontierSearch(value: string) {
+  return value
+    .normalize("NFKC")
+    .toLocaleLowerCase()
+    .replace(/[\u064B-\u065F\u0670]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/ـ/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function SearchableFrontierPicker({
-  testId, label, hint, value, onChange, options, disabled = false,
+  testId, label, hint, value, onChange, options, disabled = false, visibleOptionLimit = 6,
   onPrevious, onNext, previousDisabled = false, nextDisabled = false,
 }: {
   testId?: string; label: string; hint?: string; value: string; onChange: (value: string) => void;
   options: ChoiceButtonOption[]; disabled?: boolean; visibleOptionLimit?: number;
-  onPrevious?: () => void; onNext?: () => void; previousDisabled?: boolean; nextDisabled?: boolean;
+  onPrevious?: () => void; onNext?: () => void;
+  previousDisabled?: boolean; nextDisabled?: boolean;
 }) {
+  const reduceMotion = useReducedMotion();
+  const [query, setQuery] = useState("");
+  const [showAllOptions, setShowAllOptions] = useState(false);
+  const optionsIdentity = options.length + "::" + (options[0]?.value ?? "") + "::" + (options[options.length - 1]?.value ?? "");
+  useEffect(() => {
+    setShowAllOptions(false);
+    setQuery("");
+  }, [optionsIdentity]);
+  const normalizedQuery = normalizeFrontierSearch(query);
+  const isStatusOption = (option: ChoiceButtonOption) =>
+    option.value === "__UNKNOWN__" || option.value === "__NOT_STARTED__";
+  const statusOptions = options.filter(isStatusOption);
+  const curriculumOptions = options.filter(option => !isStatusOption(option));
+  const visibleOptions = normalizedQuery
+    ? options.filter(option => normalizeFrontierSearch(option.label + " " + (option.description ?? "")).includes(normalizedQuery))
+    : [
+        ...statusOptions,
+        ...(showAllOptions ? curriculumOptions : curriculumOptions.slice(0, visibleOptionLimit)),
+      ];
+  const hiddenOptionCount = Math.max(0, curriculumOptions.length - visibleOptionLimit);
   return (
-    <div className="sf-frontier-compact min-w-0 space-y-2.5" dir="rtl">
+    <div className="min-w-0 space-y-2.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0"><p className="text-sm font-bold">{label}</p>{hint && <p className="mt-1 text-xs leading-5 text-muted-foreground">{hint}</p>}</div>
+        <div><p className="text-sm font-bold">{label}</p>{hint && <p className="mt-1 text-xs leading-5 text-muted-foreground">{hint}</p>}</div>
         {(onPrevious || onNext) && <div className="flex shrink-0 gap-1">
           {onPrevious && <Button type="button" data-testid={testId ? testId + "-previous" : undefined} size="sm" variant="outline" disabled={disabled || previousDisabled} onClick={onPrevious} className="h-8 rounded-lg px-2 text-[11px]"><ChevronRight className="ml-1 size-3.5" />السابق</Button>}
           {onNext && <Button type="button" data-testid={testId ? testId + "-next" : undefined} size="sm" variant="outline" disabled={disabled || nextDisabled} onClick={onNext} className="h-8 rounded-lg px-2 text-[11px]">التالي<ChevronLeft className="mr-1 size-3.5" /></Button>}
         </div>}
       </div>
-      <label className="block"><span className="sr-only">{label}</span>
-        <select data-testid={testId ? testId + "-select" : undefined} aria-label={label} value={value} disabled={disabled} onChange={event => onChange(event.target.value)}
-          className="h-12 w-full rounded-xl border border-border bg-card px-3 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 disabled:opacity-60">
-          <option value="">اختر موضعك من القائمة</option>
-          {options.map(option => <option key={option.value} value={option.value}>{option.label}{option.description ? " — " + option.description : ""}</option>)}
-        </select>
-      </label>
-      {value && <button type="button" data-testid={testId ? testId + "-clear" : undefined} disabled={disabled}
-        onClick={() => onChange(options.some(option => option.value === "__UNKNOWN__") ? "__UNKNOWN__" : "")}
+      <div className="relative">
+        <Search className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input data-testid={testId ? testId + "-search" : undefined} value={query} onChange={event => setQuery(event.target.value)} disabled={disabled}
+          placeholder="ابحث باسم الدرس أو رقمه..." aria-label={"البحث في " + label} className="h-11 rounded-xl pr-9 pl-9 text-xs" />
+        {query && <button type="button" aria-label="مسح البحث" onClick={() => setQuery("")}
+          className="absolute left-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted"><X className="size-3.5" /></button>}
+      </div>
+      <div className="grid max-h-[430px] gap-2 overflow-y-auto overscroll-contain pr-1 sm:grid-cols-2">
+        {visibleOptions.map(option => {
+          const selected = value === option.value;
+          return <motion.button key={option.value} type="button" data-testid={testId ? testId + "-option-" + option.value : undefined} data-selected={selected ? "true" : "false"} aria-pressed={selected} disabled={disabled}
+            layout={!reduceMotion}
+            whileTap={reduceMotion ? undefined : { scale: 0.975 }}
+            animate={reduceMotion ? undefined : { scale: selected ? 1.012 : 1 }}
+            transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 25 }}
+            onClick={() => onChange(option.value)}
+            className={"flex min-h-14 min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-3 text-right transition disabled:cursor-not-allowed disabled:opacity-50 " + (selected ? "is-selected border-primary bg-primary/10 text-foreground ring-2 ring-primary/10" : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground")}>
+            <span className="min-w-0"><span className="block break-words text-sm font-semibold leading-5">{option.label}</span>
+              {option.description && <span className="mt-1 block text-[10px] leading-4 text-muted-foreground">{option.description}</span>}</span>
+            <span className={"flex size-6 shrink-0 items-center justify-center rounded-full border " + (selected ? "border-primary bg-primary text-primary-foreground" : "border-border text-transparent")}>{selected && <Check className="size-3.5" />}</span>
+          </motion.button>;
+        })}
+      </div>
+      {!normalizedQuery && hiddenOptionCount > 0 && !showAllOptions && <Button type="button" data-testid={testId ? testId + "-show-all" : undefined} variant="outline" size="sm" className="w-full rounded-xl text-xs" onClick={() => setShowAllOptions(true)}>إظهار باقي الدروس ({hiddenOptionCount})</Button>}
+      {!normalizedQuery && showAllOptions && hiddenOptionCount > 0 && <Button type="button" data-testid={testId ? testId + "-show-less" : undefined} variant="ghost" size="sm" className="w-full rounded-xl text-xs" onClick={() => setShowAllOptions(false)}>عرض خيارات أقل</Button>}
+      {!visibleOptions.length && <p className="rounded-xl bg-muted/30 p-3 text-center text-xs text-muted-foreground">لا توجد نتيجة مطابقة في فهرس هذا الفرع.</p>}
+      {value && <button type="button" data-testid={testId ? testId + "-clear" : undefined} disabled={disabled} onClick={() => onChange(options.some(option => option.value === "__UNKNOWN__") ? "__UNKNOWN__" : "")}
         className="text-xs font-semibold text-muted-foreground underline underline-offset-4 disabled:opacity-50">إلغاء الاختيار</button>}
     </div>
   );

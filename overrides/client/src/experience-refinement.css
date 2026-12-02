@@ -5025,13 +5025,14 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 
 /* Screenshot QA: progress rings were inheriting SVG's black fill default. */
 .sf-study-hero-visual { position:relative; display:grid; justify-items:center; align-content:center; gap:8px; min-width:0; isolation:isolate; }
-.sf-study-progress-ring { display:block; width:clamp(148px,18vw,190px); height:auto; overflow:visible; transform:rotate(-90deg); }
+.sf-study-progress-ring-shell { position:relative; display:block; flex:0 0 auto; width:clamp(148px,18vw,190px); aspect-ratio:1/1; isolation:isolate; }
+.sf-study-progress-ring { display:block; width:100%; height:100%; overflow:visible; transform:rotate(-90deg); }
 .sf-study-progress-ring circle,.sf-sp-ring circle { fill:none !important; }
 .sf-study-progress-ring-track { stroke:color-mix(in srgb,var(--border) 72%,#D6BC83); stroke-width:8; opacity:.52; }
 .sf-study-progress-ring-value {
   stroke:#D6BC83; stroke-width:8; stroke-linecap:round; stroke-linejoin:round;
   stroke-dashoffset:var(--sf-ring-offset,314.159);
-  animation:sf-study-ring-draw 1.15s cubic-bezier(.22,1,.36,1) both;
+  transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1);
   filter:drop-shadow(0 0 5px rgba(214,188,131,.34));
 }
 @keyframes sf-study-ring-draw { from { stroke-dashoffset:314.159; } to { stroke-dashoffset:var(--sf-ring-offset,314.159); } }
@@ -5040,17 +5041,17 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 .sf-study-progress-ring-core span { color:var(--foreground); font-size:10px; font-weight:800; }
 .sf-study-progress-ring-core small { color:var(--muted-foreground); font-size:9px; font-weight:700; }
 .sf-study-hero-visual-caption { color:var(--muted-foreground); font-size:10px; font-weight:700; }
-.sf-sp-ring { position:relative; isolation:isolate; overflow:visible; background:radial-gradient(circle,rgba(214,188,131,.08),transparent 70%); }
+.sf-sp-ring { position:relative; isolation:isolate; display:grid; place-items:center; width:min(100%,184px); aspect-ratio:1/1; height:auto; margin-inline:auto; overflow:visible; background:radial-gradient(circle,rgba(214,188,131,.08),transparent 70%); }
 .sf-sp-ring > svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); overflow:visible; pointer-events:none; }
 .sf-sp-ring-track { stroke:color-mix(in srgb,var(--border) 76%,#D6BC83); stroke-width:8; opacity:.58; }
 .sf-sp-ring-value {
   stroke:#D6BC83; stroke-width:8; stroke-linecap:round; stroke-linejoin:round;
   stroke-dashoffset:var(--sf-ring-offset,314.159);
-  animation:sf-planner-ring-draw 1.25s cubic-bezier(.22,1,.36,1) both;
+  transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1);
   filter:drop-shadow(0 0 6px rgba(214,188,131,.3));
 }
 @keyframes sf-planner-ring-draw { from { stroke-dashoffset:314.159; } to { stroke-dashoffset:var(--sf-ring-offset,314.159); } }
-.sf-sp-ring-center { position:relative; z-index:1; background:radial-gradient(circle at 50% 30%,rgba(214,188,131,.09),var(--card) 72%); box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 8px 26px -24px rgba(0,0,0,.7); }
+.sf-sp-ring-center { position:absolute; inset:12%; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:center; width:auto; height:auto; background:radial-gradient(circle at 50% 30%,rgba(214,188,131,.09),var(--card) 72%); box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 8px 26px -24px rgba(0,0,0,.7); }
 .sf-home-exam-item { border-color:color-mix(in srgb,var(--border) 88%,transparent); background:color-mix(in srgb,var(--background) 66%,var(--card)); box-shadow:inset 0 1px 0 rgba(255,255,255,.025); }
 .sf-exam-mission-scene { min-width:0; overflow:hidden; border:1px solid color-mix(in srgb,#D6BC83 28%,var(--border)); border-radius:22px; background:radial-gradient(ellipse at 100% 0%,rgba(214,188,131,.09),transparent 48%),color-mix(in srgb,var(--card) 95%,var(--background)); box-shadow:0 18px 48px -42px rgba(0,0,0,.72); }
 .sf-exam-mission-main { min-width:0; padding:clamp(16px,2.2vw,24px); }
@@ -5074,5 +5075,185 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
  .sf-exam-mission-action { justify-self:start; }
 }
 @media(prefers-reduced-motion:reduce) {
- .sf-study-progress-ring-value,.sf-sp-ring-value { animation:none !important; }
+ .sf-study-progress-ring-value,.sf-sp-ring-value { animation:none !important; transition:none !important; }
+}
+
+
+/* Stable geometry for every SVG progress ring: SVG and numeric label share one square box. */
+.sf-study-progress-ring-shell {
+  position:relative !important;
+  display:block !important;
+  flex:0 0 auto !important;
+  width:clamp(148px,18vw,190px) !important;
+  aspect-ratio:1/1 !important;
+  min-width:0 !important;
+}
+.sf-study-progress-ring-shell > .sf-study-progress-ring {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+}
+.sf-study-progress-ring-shell > .sf-study-progress-ring-core {
+  position:absolute !important;
+  inset:0 !important;
+  z-index:2 !important;
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+.sf-sp-ring {
+  position:relative !important;
+  display:grid !important;
+  place-items:center !important;
+  width:min(100%,184px) !important;
+  aspect-ratio:1/1 !important;
+  height:auto !important;
+  margin-inline:auto !important;
+}
+.sf-sp-ring > svg {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+}
+.sf-sp-ring-center {
+  position:absolute !important;
+  inset:12% !important;
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:center !important;
+  justify-content:center !important;
+  width:auto !important;
+  height:auto !important;
+  border-radius:50% !important;
+  text-align:center !important;
+}
+.sf-study-progress-ring-value,
+.sf-sp-ring-value {
+  animation:none !important;
+  transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1) !important;
+}
+@media (prefers-reduced-motion:reduce) {
+  .sf-study-progress-ring-value,
+  .sf-sp-ring-value { transition:none !important; }
+}
+
+
+/* English units start compact; one expanded unit owns the full row and a clear lesson hierarchy. */
+.sf-study-unit-card.is-expanded { grid-column:1/-1 !important; }
+.sf-english-unit-section { display:grid; gap:10px; min-width:0; }
+.sf-english-unit-toggle {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto 20px;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-width:0;
+  padding:12px 13px;
+  border:1px solid rgba(216,181,109,.22);
+  border-radius:13px;
+  color:var(--foreground);
+  background:linear-gradient(135deg,rgba(216,181,109,.075),rgba(145,168,91,.035)),var(--card);
+  text-align:right;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.sf-english-unit-toggle:hover,
+.sf-english-unit-toggle:focus-visible {
+  border-color:rgba(216,181,109,.5);
+  background:linear-gradient(135deg,rgba(216,181,109,.11),rgba(145,168,91,.06)),var(--card);
+  outline:none;
+  box-shadow:0 0 0 2px rgba(216,181,109,.10);
+}
+.sf-english-unit-toggle-copy { display:grid; gap:3px; min-width:0; }
+.sf-english-unit-toggle-copy strong { color:var(--foreground); font-size:12px; font-weight:900; }
+.sf-english-unit-toggle-copy small { color:var(--muted-foreground); font-size:9px; line-height:1.6; }
+.sf-english-unit-toggle-counts { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px; }
+.sf-english-unit-toggle-counts span {
+  padding:4px 7px;
+  border:1px solid var(--border);
+  border-radius:999px;
+  color:var(--muted-foreground);
+  background:color-mix(in srgb,var(--primary) 5%,var(--card));
+  font-size:8px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.sf-english-unit-toggle-icon { color:var(--primary); transition:transform .2s ease; }
+.sf-english-unit-toggle-icon.is-open { transform:rotate(180deg); }
+.sf-english-unit-map {
+  display:grid;
+  gap:13px;
+  min-width:0;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--background) 82%,var(--card));
+}
+.sf-english-unit-skill-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; min-width:0; }
+.sf-english-skill-group,
+.sf-english-topics-group { display:grid; align-content:start; gap:8px; min-width:0; }
+.sf-english-skill-group > header,
+.sf-english-topics-group > header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  min-width:0;
+  padding:0 2px 8px;
+  border-bottom:1px solid var(--border);
+}
+.sf-english-skill-group > header strong,
+.sf-english-topics-group > header strong { color:var(--foreground); font-size:11px; font-weight:900; }
+.sf-english-skill-group > header span,
+.sf-english-topics-group > header span { color:var(--muted-foreground); font-size:9px; font-weight:750; }
+.sf-english-unit-lessons { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; min-width:0; }
+.sf-english-unit-map .sf-english-lesson-row {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr) auto auto !important;
+  align-items:center !important;
+  gap:8px !important;
+  width:100% !important;
+  min-width:0 !important;
+  min-height:52px !important;
+  padding:9px 10px !important;
+  border:1px solid var(--border) !important;
+  border-radius:11px !important;
+  background:var(--card) !important;
+  text-align:right !important;
+  box-shadow:none !important;
+  transform:none !important;
+}
+.sf-english-unit-map .sf-english-lesson-copy { display:grid; gap:3px; min-width:0; }
+.sf-english-unit-map .sf-english-lesson-sequence { width:fit-content; max-width:100%; color:var(--primary); font-size:8px; font-weight:900; }
+.sf-english-unit-map .sf-english-lesson-name { color:var(--foreground); font-size:10px; font-weight:750; line-height:1.6; overflow-wrap:anywhere; }
+.sf-english-unit-map .sf-english-lesson-type,
+.sf-english-unit-map .sf-english-section-tag {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:23px;
+  padding:4px 7px;
+  border:1px solid var(--border);
+  border-radius:7px;
+  color:var(--muted-foreground);
+  background:color-mix(in srgb,var(--primary) 6%,var(--card));
+  font-size:8px;
+  font-weight:850;
+  white-space:nowrap;
+}
+.sf-english-unit-map .sf-english-lesson-open { color:var(--primary); font-size:8px; font-weight:900; white-space:nowrap; }
+.sf-english-empty { padding:10px; border:1px dashed var(--border); border-radius:10px; color:var(--muted-foreground); font-size:9px; line-height:1.7; }
+.sf-english-topics-group { padding-top:10px; border-top:1px solid var(--border); }
+@media(max-width:760px) {
+  .sf-english-unit-toggle { grid-template-columns:minmax(0,1fr) 20px; }
+  .sf-english-unit-toggle-counts { grid-column:1/-1; justify-content:flex-start; }
+  .sf-english-unit-skill-columns { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:390px) {
+  .sf-english-unit-map .sf-english-lesson-row { grid-template-columns:minmax(0,1fr) auto !important; }
+  .sf-english-unit-map .sf-english-lesson-open { display:none; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .sf-english-unit-toggle,.sf-english-unit-toggle-icon { transition:none !important; }
 }

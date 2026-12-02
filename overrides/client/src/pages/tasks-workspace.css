@@ -3,7 +3,7 @@
   position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);
   align-items:center;gap:clamp(18px,2.5vw,30px);overflow:hidden;padding:clamp(20px,2.8vw,30px);
   border:1px solid rgba(216,181,109,.23);border-radius:22px;
-  background:radial-gradient(ellipse at 0% 0%,rgba(92,36,52,.28),transparent 47%),
+  background:radial-gradient(ellipse at 0% 0%,rgba(145,168,91,.10),transparent 47%),
     radial-gradient(ellipse at 100% 100%,rgba(216,181,109,.07),transparent 44%),
     linear-gradient(145deg,#1B1717,#111315 72%);
   box-shadow:inset 0 1px rgba(255,255,255,.065),0 22px 52px -42px rgba(0,0,0,.72);
@@ -18,7 +18,7 @@
 .sf-task-progress-copy>span {color:#C5B8A4!important;font-size:11px!important}
 .sf-task-progress-copy>strong {color:#F0D99E!important;font-size:clamp(25px,3vw,36px)!important;font-weight:900;font-variant-numeric:tabular-nums}
 .sf-task-progress-rail {height:7px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.09)}
-.sf-task-progress-rail>i {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#813346,#B88C4B,#E8CD91);box-shadow:0 0 15px rgba(216,181,109,.24)}
+.sf-task-progress-rail>i {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#879565,#B88C4B,#E8CD91);box-shadow:0 0 15px rgba(216,181,109,.24)}
 .sf-task-progress-copy>small {color:#AFA596!important;font-size:11px!important}
 .sf-task-overview-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .sf-task-overview-stats article {display:flex;min-height:66px;align-items:center;justify-content:space-between;gap:9px;padding:12px;border:1px solid rgba(216,181,109,.15)!important;border-radius:14px!important;background:rgba(255,255,255,.035)!important}
@@ -35,7 +35,7 @@
 .sf-task-list-header p {color:#BDB2A2;font-size:12px!important;line-height:1.8}
 .sf-task-filter-tabs {display:inline-flex!important;align-self:start;flex-wrap:wrap;gap:5px;padding:4px;border:1px solid rgba(216,181,109,.14);border-radius:12px;background:rgba(0,0,0,.22)!important}
 .sf-task-filter-button {min-height:35px;padding:0 12px;border-radius:9px;color:#BFB4A5;font-size:11px;font-weight:800;transition:color .18s ease,background .18s ease}
-.sf-task-filter-button[aria-pressed="true"] {color:#F4E8D0;background:linear-gradient(135deg,rgba(216,181,109,.17),rgba(92,36,52,.18));box-shadow:inset 0 0 0 1px rgba(216,181,109,.15)}
+.sf-task-filter-button[aria-pressed="true"] {color:#F4E8D0;background:linear-gradient(135deg,rgba(216,181,109,.18),rgba(145,168,91,.12));box-shadow:inset 0 0 0 1px rgba(216,181,109,.15)}
 .sf-task-search {position:relative}
 .sf-task-search input {height:44px!important;border:1px solid rgba(216,181,109,.16)!important;border-radius:12px!important;color:#EFE7D9!important;background:rgba(0,0,0,.24)!important;font-size:13px!important}
 .sf-task-search input::placeholder {color:#958B7D!important}
@@ -60,7 +60,7 @@
 .sf-task-row:hover .sf-task-row-actions,.sf-task-row:focus-within .sf-task-row-actions {opacity:1}
 .sf-task-row-actions button {width:34px!important;height:34px!important;border-radius:10px!important;color:#BFB5A7!important}
 .sf-task-row-actions button:hover {background:rgba(216,181,109,.08)!important;color:#F0D9A1!important}
-.sf-task-row-actions button:last-child {color:#C77B78!important}
+.sf-task-row-actions button:last-child {color:#B99A64!important}
 .sf-task-detail-dialog {
   width:min(720px,100%)!important;max-height:min(88dvh,920px)!important;overflow:auto;
   border:1px solid rgba(216,181,109,.2)!important;border-radius:22px!important;
@@ -108,3 +108,16 @@
  .sf-task-overview,.sf-task-row,.sf-task-row-actions,.sf-task-filter-button {transition:none!important}
  .sf-task-row-actions {opacity:1}
 }
+
+/* Tasks: keep the workspace graphite/gold/olive, without rose-red decoration. */
+.sf-task-overview {
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(145,168,91,.10),transparent 47%),
+    radial-gradient(ellipse at 100% 100%,rgba(216,181,109,.075),transparent 44%),
+    linear-gradient(145deg,#1A1D1B,#111416) !important;
+}
+.sf-task-progress-rail > i { background:linear-gradient(90deg,#879565,#B88C4B,#E8CD91) !important; }
+.sf-task-filter-button[aria-pressed="true"] {
+  background:linear-gradient(135deg,rgba(216,181,109,.18),rgba(145,168,91,.12)) !important;
+}
+.sf-task-row-actions button:last-child { color:#B99A64 !important; }
