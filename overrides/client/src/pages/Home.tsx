@@ -510,7 +510,7 @@ export default function Home() {
                 <span className="flex size-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground"><Timer className="size-5" /></span>
                 <div><p className="text-sm font-bold">جلسة مذاكرة جارية</p><p className="text-xs text-muted-foreground">الوقت محسوب من بداية الجلسة</p></div>
               </div>
-              <Badge className="rounded-full bg-emerald-600 text-white hover:bg-emerald-600">نشطة الآن</Badge>
+              <Badge className="sf-home-session-status rounded-full bg-emerald-600 text-white hover:bg-emerald-600">نشطة الآن</Badge>
             </div>
             <div className="grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6">
               <div className="min-w-0">
@@ -603,10 +603,10 @@ export default function Home() {
                 <div className="flex items-center gap-2 text-sm font-semibold text-primary"><Target className="size-4" />أولويتك الدراسية</div>
                 {activePriority && (
                   activePriority.source === "task"
-                    ? <Badge variant="secondary">مهمة مفتوحة مرتبطة بالموضوع التالي</Badge>
+                    ? <Badge variant="secondary" className="sf-home-priority-badge">مهمة مفتوحة مرتبطة بالموضوع التالي</Badge>
                     : activePriority.source === "daily_plan"
-                      ? <Badge variant="secondary">من خطة اليوم · {activePriority.priority === "critical" ? "عاجلة" : activePriority.priority === "high" ? "عالية" : activePriority.priority === "low" ? "مرنة" : "متوسطة"}</Badge>
-                      : <Badge variant="secondary">{activePriority.gapCount} {activePriority.pointLabel} في الفجوة</Badge>
+                      ? <Badge variant="secondary" className="sf-home-priority-badge">من خطة اليوم · {activePriority.priority === "critical" ? "عاجلة" : activePriority.priority === "high" ? "عالية" : activePriority.priority === "low" ? "مرنة" : "متوسطة"}</Badge>
+                      : <Badge variant="secondary" className="sf-home-priority-badge">{activePriority.gapCount} {activePriority.pointLabel} في الفجوة</Badge>
                 )}
               </div>
               {learning.isLoading || dailyPlan.isLoading ? (
@@ -744,7 +744,7 @@ export default function Home() {
                         </div>
                         <div className="sf-home-study-step-content">
                           <div className="sf-home-study-step-meta">
-                            {showCategory && <Badge variant="secondary">{rawCategory}</Badge>}
+                            {showCategory && <Badge variant="secondary" className="sf-home-study-step-category">{rawCategory}</Badge>}
                             {typeof step.minutes === "number" && step.minutes > 0 && <span className="sf-home-step-duration"><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG")} دقيقة</span>}
                             {step.day && <span>{step.day}</span>}
                             {isDone ? <strong>مكتملة</strong> : isNext ? <strong>ابدأ من هنا</strong> : <span>قادمة</span>}
@@ -917,7 +917,7 @@ export default function Home() {
                 <h3 id="sf-home-teacher-timeline-title">مواعيد المدرسين القادمة</h3>
                 <p>يعرض كل أيام ومواعيد الحصص المسجلة لكل مدرس.</p>
               </div>
-              <Badge variant="outline">{groupedTeacherSessions.length.toLocaleString("ar-EG")} بطاقات · {upcomingTeacherSessions.length.toLocaleString("ar-EG")} حصص</Badge>
+              <Badge variant="outline" className="sf-home-teacher-count">{groupedTeacherSessions.length.toLocaleString("ar-EG")} بطاقات · {upcomingTeacherSessions.length.toLocaleString("ar-EG")} حصص</Badge>
             </header>
             <ol>
               {groupedTeacherSessions.map(group => (
