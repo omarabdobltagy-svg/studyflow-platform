@@ -139,7 +139,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     scene.add(fillLight);
 
     const board = new THREE.Mesh(
-      addGeometry(roundedPlatform(7.25, 10.55, 0.24, 0.42)),
+      addGeometry(roundedPlatform(9.0, 10.55, 0.28, 0.48)),
       addMaterial(new THREE.MeshStandardMaterial({
         color: 0x181a1c,
         roughness: 0.62,
@@ -150,7 +150,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     world.add(board);
 
     const boardTop = new THREE.Mesh(
-      addGeometry(new THREE.PlaneGeometry(7.06, 10.34)),
+      addGeometry(new THREE.PlaneGeometry(8.76, 10.30)),
       addMaterial(new THREE.MeshStandardMaterial({
         color: 0x101316,
         roughness: 0.88,
@@ -161,7 +161,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     boardTop.position.y = -0.055;
     world.add(boardTop);
 
-    const grid = new THREE.GridHelper(10.2, 22, 0x76603a, 0x37332b);
+    const grid = new THREE.GridHelper(10.15, 22, 0x76603a, 0x37332b);
     grid.position.y = -0.045;
     const gridMaterial = grid.material;
     if (Array.isArray(gridMaterial)) {
@@ -189,7 +189,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         addGeometry(new THREE.BoxGeometry(0.025, 0.018, 9.95)),
         edgeMaterial,
       );
-      rail.position.set(side * 3.47, -0.025, 0);
+      rail.position.set(side * 4.34, -0.025, 0);
       world.add(rail);
     }
 
@@ -363,8 +363,8 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       const compact = width < 560;
-      const distance = compact ? 13.6 : 18.8;
-      camera.fov = compact ? 35 : 22;
+      const distance = compact ? 15.3 : 19.5;
+      camera.fov = compact ? 36 : 28;
       camera.position.set(0, distance * 0.78, distance * 0.63);
       camera.lookAt(0, 0.02, 0);
       camera.updateProjectionMatrix();
