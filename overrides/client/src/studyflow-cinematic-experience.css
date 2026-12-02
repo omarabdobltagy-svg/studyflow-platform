@@ -3758,21 +3758,8 @@ html body .sf-route-loading > span {
   }
 }
 
-/* SIE mobile 3D map: resolve accumulated overrides after the older responsive layers. */
+/* Mobile layout support: preserve the original glass topbar while reserving safe space. */
 @media (max-width: 760px) {
-  html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 90 !important;
-    isolation: isolate !important;
-    opacity: 1 !important;
-    background: linear-gradient(145deg,#131517 0%,#0c0e10 72%,#0a0c0e 100%) !important;
-    background-color: #0c0e10 !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    border-bottom: 1px solid rgba(216,181,109,.2) !important;
-    box-shadow: 0 8px 24px rgba(0,0,0,.24) !important;
-  }
   html body .sf-app-shell.sf-shell-v3 .sf-main {
     padding-bottom: calc(178px + env(safe-area-inset-bottom,0px)) !important;
     scroll-padding-bottom: calc(178px + env(safe-area-inset-bottom,0px)) !important;
@@ -3816,7 +3803,6 @@ html body .sf-route-loading > span {
     box-shadow: inset 0 1px rgba(255,255,255,.1),0 3px 11px rgba(0,0,0,.18) !important;
   }
 }
-
 
 
 /* The tools launcher is portaled to document.body; target it outside the app shell. */
