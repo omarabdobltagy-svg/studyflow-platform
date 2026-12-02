@@ -795,6 +795,72 @@ body[data-studyflow-sections-open="true"] .sf-hub-root {
 .sf-sp-ring-center strong { font-size:30px; font-weight:900; line-height:1.1; font-variant-numeric:tabular-nums; }
 .sf-sp-ring-center span { color:var(--muted-foreground); font-size:10px; }
 .sf-sp-hero-progress > p { color:var(--muted-foreground); font-size:10px; text-align:center; }
+
+/* Planner completion ring: bind the visible SVG stroke to the live percentage. */
+.sf-sp-ring {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+}
+.sf-sp-ring > svg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.sf-sp-ring > svg circle {
+  fill: none;
+  stroke-width: 7;
+  vector-effect: non-scaling-stroke;
+}
+.sf-sp-ring .sf-sp-ring-track {
+  stroke: color-mix(in srgb, var(--foreground) 15%, transparent);
+}
+.sf-sp-ring .sf-sp-ring-value {
+  stroke: var(--sf-gold, #B99A64);
+  stroke-linecap: round;
+  stroke-dasharray: 314.159;
+  stroke-dashoffset: var(--sf-ring-offset, 314.159);
+  transition: stroke-dashoffset .55s cubic-bezier(.2,.8,.2,1);
+}
+.sf-sp-ring-center {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  min-width: 0;
+  padding: 8px;
+  text-align: center;
+}
+.sf-sp-ring-center strong {
+  color: var(--foreground);
+  font-size: clamp(20px, 2.2vw, 30px);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.sf-sp-ring-center span,
+.sf-sp-ring-center small {
+  color: var(--muted-foreground);
+  line-height: 1.5;
+}
+.sf-sp-ring-center small {
+  font-size: 9px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 620px) {
+  .sf-sp-ring-center { width: calc(100% - 17px); height: calc(100% - 17px); padding: 4px; }
+  .sf-sp-ring-center strong { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-sp-ring .sf-sp-ring-value { transition: none; }
+}
+
 .sf-sp-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
 .sf-sp-metric { display:flex; min-width:0; flex-direction:column; gap:6px; padding:15px 16px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
 .sf-sp-metric > span { color:var(--muted-foreground); font-size:11px; font-weight:650; }
