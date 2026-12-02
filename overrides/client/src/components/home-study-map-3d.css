@@ -980,6 +980,12 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node.is-selected { b
   }
 }
 
-/* The 3D layer is capped at eight aggregate stations; the full task route remains available below. */
+/* Every map card corresponds to one original daily task; no ranges or task bundles. */
+.sf-home-map3d-node::after { display:none !important; }
 .sf-home-map3d-node-copy b { -webkit-line-clamp: 2; }
 .sf-home-map3d-node-copy small { font-size: 8px; }
+html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node[aria-pressed="true"] {
+  border-color: rgba(255,226,160,.85) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.42),0 0 0 2px rgba(216,181,109,.24),0 0 24px rgba(216,181,109,.34) !important;
+  filter: brightness(1.1) !important;
+}
