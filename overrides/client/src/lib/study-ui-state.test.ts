@@ -271,6 +271,21 @@ describe("English lesson-first entry and mobile top-bar layout", () => {
   });
 });
 
+describe("Daily 3D map stations keep readable task labels", () => {
+  it("renders the real task title and state on each independently selectable station", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const mapComponent = readFileSync(resolve(directory, "../components/HomeStudyMap3D.tsx"), "utf8");
+    const mapStyles = readFileSync(resolve(directory, "../components/home-study-map-3d.css"), "utf8");
+
+    expect(mapComponent).toContain('className="sf-home-map3d-node-copy" aria-hidden="true"');
+    expect(mapComponent).toContain("<b>{waypoint.title}</b>");
+    expect(mapComponent).toContain("{statusLabel(waypoint)}");
+    expect(mapStyles).toContain("width: clamp(116px,38vw,154px) !important;");
+    expect(mapStyles).not.toContain("Override the legacy wide task-card button geometry");
+    expect(mapStyles).not.toContain(".sf-home-map3d-node .sf-home-map3d-node-copy");
+  });
+});
+
 describe("English deep-link selection remains synchronized", () => {
   it("restores the exact catalog lesson from a Home-map URL", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
