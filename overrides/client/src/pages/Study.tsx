@@ -1216,7 +1216,7 @@ export default function Study() {
                                   {state === "not_recorded" ? "؟" : state === "not_watched" ? <X className="size-3.5" /> : <Check className="size-4" />}
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                  <p className="break-words text-xs font-bold leading-6">{subjectId === "ENG1_G2_BAC" ? choice.title : choice.title}</p>
+                                  <p className="break-words text-xs font-bold leading-6">{choice.title}</p>
                                   {subjectId === "ENG1_G2_BAC" && <p className="mt-0.5 break-words text-[11px] leading-5 text-muted-foreground">
                                     {choice.branchId === "ENG_VOCABULARY" ? "Unit " + choice.unitNumber + " · Vocabulary"
                                       : choice.branchId === "ENG_GRAMMAR" ? "Grammar · Lesson " + (choice.courseSequenceNumber || choice.lessonNumber)
