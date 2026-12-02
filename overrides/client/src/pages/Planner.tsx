@@ -1292,7 +1292,10 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
     ? stages.length
     : stages.filter(stage => completedStageIds.has(stage.id)).length;
   const currentIndex = stages.findIndex(stage => stage.id === progress?.currentStage);
-  const completedPercent = Math.min(100, Math.round((completedCount / stages.length) * 100));
+  const completedPercent = progress
+    ? Math.max(0, Math.min(100, Math.round((completedCount / stages.length) * 100)))
+    : null;
+  const displayPercent = completedPercent ?? 0;
   const updatedLabel = progress?.updatedAt
     ? new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Africa/Cairo" }).format(new Date(progress.updatedAt))
     : null;
@@ -1307,15 +1310,15 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
           <span>{progress?.detail || "نراجع ملفك الدراسي والمهام وتقدم المنهج قبل ترتيب الأولويات."}</span>
           <small className="sf-plan-loading-primary-badge"><i /> تحليل المنهج والأولويات</small>
         </div>
-        <div className="sf-plan-loading-visual" role="img" aria-label={"اكتمل بناء الخطة بنسبة " + completedPercent + " بالمئة"}>
+        <div className="sf-plan-loading-visual" role="img" aria-label={completedPercent === null ? "جارٍ انتظار أول تحديث لتقدم بناء الخطة" : "اكتمل بناء الخطة بنسبة " + completedPercent + " بالمئة"}>
           <div className="sf-plan-loading-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
               <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-track" fill="none" strokeWidth={7} />
               <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-value"
                 fill="none" strokeWidth={7} strokeLinecap="round"
-                strokeDasharray="314.159" strokeDashoffset={314.159 * (1 - completedPercent / 100)} />
+                strokeDasharray="314.159" strokeDashoffset={314.159 * (1 - displayPercent / 100)} />
             </svg>
-            <div className="sf-plan-loading-ring-core"><strong>{completedPercent.toLocaleString("ar-EG")}%</strong><span>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل</span></div>
+            <div className="sf-plan-loading-ring-core"><strong>{completedPercent === null ? "—" : completedPercent.toLocaleString("ar-EG") + "%"}</strong><span>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل</span></div>
           </div>
           <div className="sf-plan-loading-visual-label"><span>تقدم بناء الخطة</span><strong>{completedCount.toLocaleString("ar-EG")} / {stages.length.toLocaleString("ar-EG")}</strong></div>
         </div>
@@ -1325,12 +1328,12 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
         </div>
       </header>
       <div className="sf-plan-loading-summary">
-        <strong>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل منجزة</strong>
+        <strong>{progress ? completedCount.toLocaleString("ar-EG") + " من " + stages.length.toLocaleString("ar-EG") + " مراحل منجزة" : "بانتظار أول تحديث من محرك التخطيط"}</strong>
         {updatedLabel && <span>آخر تحديث {updatedLabel}</span>}
       </div>
-      <div className="sf-plan-loading-progress" role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}
-        aria-valuenow={completedPercent} aria-valuetext={completedPercent + "% — " + completedCount + " من " + stages.length + " مراحل"}>
-        <span style={{ width: completedPercent + "%" }} />
+      <div className={"sf-plan-loading-progress" + (completedPercent === null ? " is-indeterminate" : "")} role="progressbar" aria-label="تقدم بناء الخطة" aria-valuemin={0} aria-valuemax={100}
+        aria-valuenow={completedPercent ?? undefined} aria-valuetext={completedPercent === null ? "في انتظار أول تحديث من محرك التخطيط" : completedPercent + "% — " + completedCount + " من " + stages.length + " مراحل"}>
+        <span style={completedPercent === null ? undefined : { width: completedPercent + "%" }} />
       </div>
       <ol className="sf-plan-loading-stages">
         {stages.map((stage, index) => {
