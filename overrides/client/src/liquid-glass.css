@@ -627,7 +627,7 @@ html.dark body .sf-shell-v3 .sf-main :is(
 }
 html.dark body .sf-shell-v3 .sf-main :is(
   .app-card,.sf-next-action-card,.sf-progress-card,.sf-daily-plan-card,
-  .sf-home-study-map,.sf-home-exam-calendar,.sf-home-teacher-timeline,
+  .sf-home-study-map,
   .sf-exam-mission-scene,.sf-sp-hero,.sf-sp-plan-board,.sf-execution-board
 ):hover {
   border-color:rgba(255,255,255,.43) !important;
