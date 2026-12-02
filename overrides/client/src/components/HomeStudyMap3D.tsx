@@ -14,6 +14,10 @@ export type HomeStudyMap3DStep = {
   lessonLabel?: string;
   durationLabel?: string;
   dayLabel?: string;
+  subjectId?: string;
+  subjectLabel?: string;
+  branchId?: string;
+  branchLabel?: string;
   description?: string;
   stages?: string[];
   href?: string;
@@ -35,6 +39,13 @@ type SceneNode = {
   haloMaterial: THREE.MeshBasicMaterial;
   coreMaterial: THREE.MeshStandardMaterial;
   phase: number;
+};
+
+type RouteBranch = {
+  key: string;
+  label: string;
+  indices: number[];
+  side: -1 | 1;
 };
 
 const STATE_COPY = {
@@ -84,9 +95,34 @@ function statusLabel(step: HomeStudyMap3DStep) {
 export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const markerOverlayRef = useRef<HTMLDivElement>(null);
   const selectedWaypointIndexRef = useRef(-1);
   const renderNowRef = useRef<(() => void) | null>(null);
   const sceneWaypoints = useMemo(() => buildExecutionWaypoints(steps, 8), [steps]);
+  const routeBranches = useMemo<RouteBranch[]>(() => {
+    const groups = new Map<string, { label: string; indices: number[] }>();
+    steps.forEach((step, index) => {
+      const key = step.branchId
+        ? (step.subjectId || "subject") + "::" + step.branchId
+        : step.category
+          ? "category::" + step.category
+          : step.subjectLabel
+            ? "subject::" + step.subjectLabel
+            : step.unitLabel
+              ? "unit::" + step.unitLabel
+              : "daily::general";
+      const label = step.branchLabel || step.category || step.subjectLabel || step.unitLabel || "مسار اليوم";
+      const existing = groups.get(key);
+      if (existing) existing.indices.push(index);
+      else groups.set(key, { label, indices: [index] });
+    });
+    return Array.from(groups.entries()).map(([key, group], index) => ({
+      key,
+      label: group.label,
+      indices: group.indices,
+      side: index % 2 === 0 ? -1 : 1,
+    }));
+  }, [steps]);
   const [webglState, setWebglState] = useState<"pending" | "ready" | "unavailable">("pending");
   const [viewMode, setViewMode] = useState<"map" | "route">("map");
   const selectedWaypointIndex = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < steps.length
@@ -212,66 +248,190 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       world.add(rail);
     }
 
-    const columns = Math.min(5, Math.max(1, sceneWaypoints.length));
-    const rows = Math.ceil(sceneWaypoints.length / columns);
-    const horizontalSpacing = Math.min(1.78, 7.15 / Math.max(1, columns - 1));
-    const verticalSpacing = Math.min(1.36, 8.25 / Math.max(1, rows - 1));
-    const positions = sceneWaypoints.map((_, index) => {
-      const row = Math.floor(index / columns);
-      const positionInRow = index % columns;
-      const column = row % 2 === 0 ? positionInRow : columns - 1 - positionInRow;
-      const x = (column - (columns - 1) / 2) * horizontalSpacing;
-      const z = rows <= 1 ? 0 : ((rows - 1) / 2 - row) * verticalSpacing;
-      return new THREE.Vector3(x, 0.06, z);
-    });
+    const positions: THREE.Vector3[] = new Array(sceneWaypoints.length);
+    const branchLabelPositions: THREE.Vector3[] = [];
+    const routeStart = new THREE.Vector3(0, 0.075, 4.58);
+    const routeFinish = new THREE.Vector3(0, 0.075, -4.58);
 
-    for (let index = 0; index < positions.length - 1; index += 1) {
-      const first = sceneWaypoints[index].status;
-      const second = sceneWaypoints[index + 1].status;
-      const segmentStatus = first === "completed" && second === "completed"
-        ? "completed"
-        : first === "current" || second === "current"
-          ? "current"
-          : "upcoming";
-      const color = STATE_COLORS[segmentStatus];
-      const a = positions[index];
-      const b = positions[index + 1];
-      const mid = new THREE.Vector3((a.x + b.x) / 2, 0.025, (a.z + b.z) / 2);
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(a.x, 0.025, a.z),
-        mid,
-        new THREE.Vector3(b.x, 0.025, b.z),
-      ], false, "centripetal");
-
-      const segment = new THREE.Mesh(
-        addGeometry(new THREE.TubeGeometry(curve, 30, 0.043, 8, false)),
+    const drawRouteTube = (
+      points: THREE.Vector3[],
+      color: number,
+      radius: number,
+      opacity: number,
+      glow = false,
+    ) => {
+      if (points.length < 2) return;
+      const curve = new THREE.CatmullRomCurve3(points, false, "centripetal");
+      const segments = Math.max(24, points.length * 20);
+      const tube = new THREE.Mesh(
+        addGeometry(new THREE.TubeGeometry(curve, segments, radius, 12, false)),
         addMaterial(new THREE.MeshStandardMaterial({
           color,
           emissive: color,
-          emissiveIntensity: segmentStatus === "current" ? 0.42 : 0.16,
-          roughness: 0.34,
-          metalness: 0.58,
+          emissiveIntensity: glow ? 0.72 : 0.24,
+          roughness: 0.24,
+          metalness: 0.76,
           transparent: true,
-          opacity: segmentStatus === "upcoming" ? 0.62 : 0.96,
+          opacity,
         })),
       );
-      world.add(segment);
+      tube.castShadow = true;
+      world.add(tube);
 
       const highlight = new THREE.Mesh(
-        addGeometry(new THREE.TubeGeometry(curve, 30, 0.011, 6, false)),
+        addGeometry(new THREE.TubeGeometry(curve, segments, radius * 0.22, 8, false)),
         addMaterial(new THREE.MeshBasicMaterial({
-          color: segmentStatus === "current" ? 0xf2dba7 : color,
+          color: glow ? 0xffe5ae : color,
           transparent: true,
-          opacity: segmentStatus === "upcoming" ? 0.24 : 0.5,
+          opacity: glow ? 0.66 : 0.34,
         })),
       );
-      highlight.position.y = 0.032;
+      highlight.position.y = 0.045;
       world.add(highlight);
-    }
+    };
+
+    // One illuminated central spine connects the start to the terminal point.
+    drawRouteTube([
+      routeStart,
+      new THREE.Vector3(0, 0.055, 3.35),
+      new THREE.Vector3(0, 0.055, 1.7),
+      new THREE.Vector3(0, 0.055, 0),
+      new THREE.Vector3(0, 0.055, -1.7),
+      new THREE.Vector3(0, 0.055, -3.35),
+      routeFinish,
+    ], 0xc09a59, 0.076, 0.96, true);
+
+    const startPad = new THREE.Mesh(
+      addGeometry(new THREE.CylinderGeometry(0.54, 0.7, 0.24, 64)),
+      addMaterial(new THREE.MeshStandardMaterial({
+        color: 0x4b3b24,
+        roughness: 0.22,
+        metalness: 0.84,
+        emissive: 0xb18442,
+        emissiveIntensity: 0.42,
+      })),
+    );
+    startPad.position.set(routeStart.x, 0.05, routeStart.z);
+    startPad.castShadow = true;
+    startPad.receiveShadow = true;
+    world.add(startPad);
+
+    const startRing = new THREE.Mesh(
+      addGeometry(new THREE.TorusGeometry(0.46, 0.036, 10, 72)),
+      addMaterial(new THREE.MeshStandardMaterial({
+        color: 0xffe1a6,
+        emissive: 0xc18a39,
+        emissiveIntensity: 0.92,
+        roughness: 0.18,
+        metalness: 0.82,
+      })),
+    );
+    startRing.rotation.x = Math.PI / 2;
+    startRing.position.set(routeStart.x, 0.19, routeStart.z);
+    world.add(startRing);
+
+    const startCore = new THREE.Mesh(
+      addGeometry(new THREE.SphereGeometry(0.145, 32, 24)),
+      addMaterial(new THREE.MeshStandardMaterial({
+        color: 0xffe8bb,
+        emissive: 0xe7ad4e,
+        emissiveIntensity: 1.45,
+        roughness: 0.16,
+        metalness: 0.55,
+      })),
+    );
+    startCore.position.set(routeStart.x, 0.42, routeStart.z);
+    world.add(startCore);
+
+    const finishPad = new THREE.Mesh(
+      addGeometry(new THREE.CylinderGeometry(0.31, 0.42, 0.12, 56)),
+      addMaterial(new THREE.MeshStandardMaterial({
+        color: 0x34383a,
+        roughness: 0.34,
+        metalness: 0.72,
+        emissive: 0x777b73,
+        emissiveIntensity: 0.18,
+      })),
+    );
+    finishPad.position.set(routeFinish.x, 0.015, routeFinish.z);
+    world.add(finishPad);
+
+    const finishRing = new THREE.Mesh(
+      addGeometry(new THREE.TorusGeometry(0.32, 0.026, 8, 56)),
+      addMaterial(new THREE.MeshBasicMaterial({
+        color: 0xc9c2af,
+        transparent: true,
+        opacity: 0.78,
+      })),
+    );
+    finishRing.rotation.x = Math.PI / 2;
+    finishRing.position.set(routeFinish.x, 0.1, routeFinish.z);
+    world.add(finishRing);
+
+    const branchSpan = routeBranches.length <= 1 ? 0 : 6 / (routeBranches.length - 1);
+    routeBranches.forEach((branch, branchIndex) => {
+      const junctionZ = routeBranches.length <= 1 ? 0 : 2.65 - branchIndex * branchSpan;
+      const junction = new THREE.Vector3(0, 0.075, junctionZ);
+      branchLabelPositions.push(new THREE.Vector3(branch.side * 0.52, 0.62, junctionZ + 0.68));
+
+      const junctionBase = new THREE.Mesh(
+        addGeometry(new THREE.CylinderGeometry(0.19, 0.26, 0.12, 48)),
+        addMaterial(new THREE.MeshStandardMaterial({
+          color: 0x665331,
+          emissive: 0x9a783f,
+          emissiveIntensity: 0.45,
+          roughness: 0.24,
+          metalness: 0.82,
+        })),
+      );
+      junctionBase.position.set(0, 0.095, junctionZ);
+      world.add(junctionBase);
+
+      const junctionRing = new THREE.Mesh(
+        addGeometry(new THREE.TorusGeometry(0.22, 0.025, 8, 52)),
+        addMaterial(new THREE.MeshBasicMaterial({
+          color: 0xf0d39a,
+          transparent: true,
+          opacity: 0.86,
+        })),
+      );
+      junctionRing.rotation.x = Math.PI / 2;
+      junctionRing.position.set(0, 0.17, junctionZ);
+      world.add(junctionRing);
+
+      // Long branches split into short parallel lanes so every task keeps its own node.
+      const laneCount = Math.ceil(branch.indices.length / 5);
+      for (let lane = 0; lane < laneCount; lane += 1) {
+        const laneIndices = branch.indices.slice(lane * 5, lane * 5 + 5);
+        const laneSide = (lane % 2 === 0 ? branch.side : -branch.side) as -1 | 1;
+        const laneOffset = lane === 0 ? 0 : (lane % 2 === 1 ? 0.52 : -0.52) * Math.ceil(lane / 2);
+        const lanePoints: THREE.Vector3[] = [junction];
+
+        laneIndices.forEach((stepIndex, laneIndex) => {
+          const outward = 1.1 + laneIndex * 0.76;
+          const z = junctionZ + laneOffset + Math.sin((laneIndex + 1) * 0.68) * 0.12;
+          const point = new THREE.Vector3(laneSide * outward, 0.075, z);
+          positions[stepIndex] = point;
+          lanePoints.push(point);
+        });
+
+        for (let laneIndex = 0; laneIndex < lanePoints.length - 1; laneIndex += 1) {
+          const start = lanePoints[laneIndex];
+          const end = lanePoints[laneIndex + 1];
+          const taskIndex = laneIndices[Math.min(laneIndex, laneIndices.length - 1)];
+          const status = sceneWaypoints[taskIndex]?.status ?? "upcoming";
+          drawRouteTube([
+            start,
+            new THREE.Vector3((start.x + end.x) / 2, 0.055, (start.z + end.z) / 2 + 0.12),
+            end,
+          ], STATE_COLORS[status], 0.047, status === "upcoming" ? 0.62 : 0.96, status === "current");
+        }
+      }
+    });
 
     const nodes: SceneNode[] = [];
     sceneWaypoints.forEach((step, index) => {
-      const position = positions[index];
+      const position = positions[index] ?? new THREE.Vector3(0, 0.075, 0);
       const color = STATE_COLORS[step.status];
       const tint = new THREE.Color(color);
       const group = new THREE.Group();
@@ -279,134 +439,146 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       world.add(group);
 
       const shadow = new THREE.Mesh(
-        addGeometry(new THREE.CylinderGeometry(0.82, 0.94, 0.06, 40)),
+        addGeometry(new THREE.CylinderGeometry(0.38, 0.48, 0.065, 48)),
         addMaterial(new THREE.MeshBasicMaterial({
-          color: 0x000000, transparent: true, opacity: 0.34,
+          color: 0x000000,
+          transparent: true,
+          opacity: 0.48,
         })),
       );
-      shadow.position.set(0.04, -0.012, -0.04);
+      shadow.position.set(0.035, -0.012, -0.03);
       group.add(shadow);
 
       const platformMaterial = addMaterial(new THREE.MeshStandardMaterial({
-        color: step.status === "current" ? 0x393020 : step.status === "completed" ? 0x2c3326 : 0x282b2c,
-        roughness: 0.36,
-        metalness: 0.68,
-        emissive: tint.clone().multiplyScalar(0.16),
-        emissiveIntensity: step.status === "current" ? 0.75 : 0.22,
+        color: step.status === "current" ? 0x4b3924 : step.status === "completed" ? 0x39452f : 0x292f31,
+        roughness: 0.23,
+        metalness: 0.82,
+        emissive: tint.clone().multiplyScalar(0.18),
+        emissiveIntensity: step.status === "current" ? 0.92 : 0.28,
       }));
       const platform = new THREE.Mesh(
-        addGeometry(roundedPlatform(1.86, 1.02, 0.19, 0.2)),
+        addGeometry(new THREE.CylinderGeometry(0.31, 0.39, 0.2, 56)),
         platformMaterial,
       );
+      platform.position.y = 0.075;
+      platform.castShadow = true;
+      platform.receiveShadow = true;
       group.add(platform);
 
       const topPlate = new THREE.Mesh(
-        addGeometry(roundedPlatform(1.69, 0.85, 0.045, 0.17)),
+        addGeometry(new THREE.CylinderGeometry(0.265, 0.32, 0.038, 56)),
         addMaterial(new THREE.MeshStandardMaterial({
-          color: 0x171b1d, roughness: 0.3, metalness: 0.76,
+          color: 0x15191b,
+          roughness: 0.2,
+          metalness: 0.88,
         })),
       );
       topPlate.position.y = 0.19;
+      topPlate.receiveShadow = true;
       group.add(topPlate);
 
       const trim = new THREE.Mesh(
-        addGeometry(new THREE.TorusGeometry(0.53, 0.023, 8, 48)),
+        addGeometry(new THREE.TorusGeometry(0.252, 0.022, 9, 56)),
         addMaterial(new THREE.MeshStandardMaterial({
           color,
-          emissive: tint.clone().multiplyScalar(0.72),
-          emissiveIntensity: step.status === "current" ? 1.1 : 0.36,
-          roughness: 0.25,
-          metalness: 0.7,
+          emissive: tint.clone().multiplyScalar(0.86),
+          emissiveIntensity: step.status === "current" ? 1.42 : 0.48,
+          roughness: 0.17,
+          metalness: 0.84,
         })),
       );
       trim.rotation.x = Math.PI / 2;
-      trim.position.y = 0.265;
+      trim.position.y = 0.22;
       group.add(trim);
 
       const haloMaterial = addMaterial(new THREE.MeshBasicMaterial({
         color,
         transparent: true,
-        opacity: step.status === "current" ? 0.78 : 0.22,
+        opacity: step.status === "current" ? 0.82 : 0.22,
         depthWrite: false,
       }));
       const halo = new THREE.Mesh(
-        addGeometry(new THREE.TorusGeometry(0.72, 0.014, 6, 56)),
+        addGeometry(new THREE.TorusGeometry(0.43, 0.013, 7, 64)),
         haloMaterial,
       );
       halo.rotation.x = Math.PI / 2;
-      halo.position.y = 0.275;
+      halo.position.y = 0.23;
       group.add(halo);
 
       const stem = new THREE.Mesh(
-        addGeometry(new THREE.CylinderGeometry(0.012, 0.018, 0.2, 10)),
+        addGeometry(new THREE.CylinderGeometry(0.008, 0.014, 0.12, 12)),
         addMaterial(new THREE.MeshStandardMaterial({
-          color, emissive: tint, emissiveIntensity: 0.72,
-          roughness: 0.3, metalness: 0.6,
+          color,
+          emissive: tint,
+          emissiveIntensity: 0.92,
+          roughness: 0.18,
+          metalness: 0.8,
         })),
       );
-      stem.position.y = 0.39;
+      stem.position.y = 0.3;
       group.add(stem);
 
       const coreMaterial = addMaterial(new THREE.MeshStandardMaterial({
         color: tint,
         emissive: tint,
-        emissiveIntensity: step.status === "current" ? 1.2 : 0.44,
-        roughness: 0.2,
-        metalness: 0.48,
+        emissiveIntensity: step.status === "current" ? 1.58 : 0.55,
+        roughness: 0.14,
+        metalness: 0.56,
       }));
       const core = new THREE.Mesh(
-        addGeometry(new THREE.SphereGeometry(0.14, 24, 18)),
+        addGeometry(new THREE.SphereGeometry(0.105, 32, 24)),
         coreMaterial,
       );
-      core.position.y = 0.52;
+      core.position.y = 0.385;
+      core.castShadow = true;
       group.add(core);
 
       const pulse = new THREE.Mesh(
-        addGeometry(new THREE.SphereGeometry(0.24, 18, 14)),
+        addGeometry(new THREE.SphereGeometry(0.18, 24, 18)),
         addMaterial(new THREE.MeshBasicMaterial({
           color,
           transparent: true,
-          opacity: step.status === "current" ? 0.11 : 0.045,
+          opacity: step.status === "current" ? 0.16 : 0.06,
           depthWrite: false,
         })),
       );
-      pulse.position.y = 0.52;
+      pulse.position.y = 0.385;
       group.add(pulse);
 
       nodes.push({
         group, core, halo, pulse, platformMaterial, haloMaterial, coreMaterial,
-        phase: index * 0.76,
+        phase: index * 0.72,
       });
     });
 
-    if (positions.length > 1) {
-      const startRing = new THREE.Mesh(
-        addGeometry(new THREE.TorusGeometry(0.18, 0.024, 7, 32)),
-        addMaterial(new THREE.MeshBasicMaterial({
-          color: STATE_COLORS.completed, transparent: true, opacity: 0.8,
-        })),
-      );
-      startRing.rotation.x = Math.PI / 2;
-      startRing.position.set(positions[0].x, 0.075, positions[0].z + 0.78);
-      world.add(startRing);
-
-      const endRing = new THREE.Mesh(
-        addGeometry(new THREE.TorusGeometry(0.18, 0.024, 7, 32)),
-        addMaterial(new THREE.MeshBasicMaterial({
-          color: STATE_COLORS.current, transparent: true, opacity: 0.8,
-        })),
-      );
-      endRing.rotation.x = Math.PI / 2;
-      endRing.position.set(positions[positions.length - 1].x, 0.075, positions[positions.length - 1].z - 0.78);
-      world.add(endRing);
+    const dustPositions = new Float32Array(96 * 3);
+    for (let index = 0; index < 96; index += 1) {
+      dustPositions[index * 3] = (((index * 37) % 97) / 97 - 0.5) * 9.0;
+      dustPositions[index * 3 + 1] = 0.32 + ((index * 19) % 43) / 43 * 1.25;
+      dustPositions[index * 3 + 2] = (((index * 53) % 103) / 103 - 0.5) * 10.0;
     }
+    const dustGeometry = addGeometry(new THREE.BufferGeometry());
+    dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+    const dust = new THREE.Points(
+      dustGeometry,
+      addMaterial(new THREE.PointsMaterial({
+        color: 0xd4bc86,
+        size: 0.025,
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+        sizeAttenuation: true,
+      })),
+    );
+    dust.position.y = 0.08;
+    world.add(dust);
 
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.16;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const compactScene = window.matchMedia("(max-width: 600px)").matches;
@@ -482,8 +654,8 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
           const status = sceneWaypoints[index].status;
           node.group.scale.setScalar(selected ? 1.055 : 1);
           node.haloMaterial.opacity = selected ? 0.9 : status === "current" ? 0.62 : 0.2;
-          node.platformMaterial.emissiveIntensity = selected ? 0.62 : status === "current" ? 0.42 : 0.16;
-          node.coreMaterial.emissiveIntensity = selected ? 1.45 : status === "current" ? 0.9 : 0.38;
+          node.platformMaterial.emissiveIntensity = selected ? 0.98 : status === "current" ? 0.78 : 0.25;
+          node.coreMaterial.emissiveIntensity = selected ? 1.65 : status === "current" ? 1.25 : 0.48;
         });
         lastSelection = activeSelection;
       }
@@ -491,7 +663,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       if (!reduceMotion) {
         nodes.forEach((node, index) => {
           const active = index === selectedWaypointIndexRef.current || sceneWaypoints[index].status === "current";
-          node.core.position.y = 0.52 + Math.sin(time * 0.001 + node.phase) * (active ? 0.027 : 0.012);
+          node.core.position.y = 0.385 + Math.sin(time * 0.001 + node.phase) * (active ? 0.027 : 0.012);
           node.pulse.scale.setScalar(1 + (Math.sin(time * 0.00125 + node.phase) + 1) * (active ? 0.105 : 0.05));
           node.halo.rotation.z = time * 0.00012 + node.phase;
         });
