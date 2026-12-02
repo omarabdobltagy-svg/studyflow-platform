@@ -376,7 +376,11 @@ describe("StudyFlow navigation, tablet spacing and plan progress presentation", 
     const tabletRule = styles.slice(tabletRuleStart, tabletRuleEnd);
 
     expect(tabletRule).not.toContain(".sf-plan-loading-stages");
-    expect(styles).toMatch(/@media\(max-width:640px\)\{[\s\S]*?\.sf-plan-loading-stages\{grid-template-columns:minmax\(0,1fr\)!important\}/);
+    const phoneRuleStart = styles.lastIndexOf("@media (max-width: 640px) {");
+    const phoneRule = styles.slice(phoneRuleStart);
+    expect(phoneRuleStart).toBeGreaterThan(-1);
+    expect(phoneRule).toContain(".sf-plan-loading-stages");
+    expect(phoneRule).toContain("grid-template-columns: minmax(0, 1fr) !important;");
     expect(styles).toContain("grid-template-columns:repeat(2,minmax(0,1fr)) !important;");
   });
 

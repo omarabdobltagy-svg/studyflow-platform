@@ -5292,3 +5292,10 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-in-distri
     min-height: 35px !important;
   }
 }
+
+/* Phone-only collapse, placed after the tablet grid so the cascade stays deterministic. */
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
