@@ -408,11 +408,14 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     let animationFrame = 0;
     let lastSelection: number | null = null;
     const projected = new THREE.Vector3();
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const frame = (time: number) => {
       animationFrame = window.requestAnimationFrame(frame);
       if (time - lastFrame < 30) return;
       lastFrame = time;
 
+      camera.updateMatrixWorld();
+      world.updateMatrixWorld(true);
       const activeSelection = selectedIndexRef.current;
       if (activeSelection !== lastSelection) {
         nodes.forEach((node, index) => {
@@ -424,10 +427,12 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       }
 
       nodes.forEach((node, index) => {
-        node.core.position.y = 0.525 + Math.sin(time * 0.00105 + node.phase) * 0.025;
-        const pulseScale = 1 + (Math.sin(time * 0.0013 + node.phase) + 1) * 0.09;
-        node.pulse.scale.setScalar(pulseScale);
-        node.halo.rotation.z = time * 0.00013 + index * 0.08;
+        if (!reduceMotion) {
+          node.core.position.y = 0.525 + Math.sin(time * 0.00105 + node.phase) * 0.025;
+          const pulseScale = 1 + (Math.sin(time * 0.0013 + node.phase) + 1) * 0.09;
+          node.pulse.scale.setScalar(pulseScale);
+          node.halo.rotation.z = time * 0.00013 + index * 0.08;
+        }
         node.group.getWorldPosition(projected);
         projected.project(camera);
         const button = nodeButtonRefs.current[index];
