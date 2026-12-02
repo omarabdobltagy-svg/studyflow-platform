@@ -100,31 +100,20 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
   const sceneWaypoints = useMemo(() => buildExecutionWaypoints(steps, 8), [steps]);
   const [webglState, setWebglState] = useState<"pending" | "ready" | "unavailable">("pending");
   const [viewMode, setViewMode] = useState<"map" | "route">("map");
-  const [selectedClusterStart, setSelectedClusterStart] = useState<number | null>(null);
-  const selectedWaypointIndex = selectedIndex === null
-    ? -1
-    : sceneWaypoints.findIndex(waypoint => selectedIndex >= waypoint.startIndex && selectedIndex <= waypoint.endIndex);
+  const selectedWaypointIndex = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < steps.length
+    ? selectedIndex
+    : -1;
   const selected = selectedIndex === null ? null : steps[selectedIndex] ?? null;
-  const selectedCluster = selectedClusterStart !== null && selectedIndex === selectedClusterStart
-    ? sceneWaypoints.find(waypoint => waypoint.startIndex === selectedClusterStart && waypoint.count > 1) ?? null
-    : null;
   const currentIndex = steps.findIndex(step => step.status === "current");
-  const selectWaypoint = (waypointIndex: number) => {
-    const waypoint = sceneWaypoints[waypointIndex];
-    if (!waypoint) return;
-    setSelectedClusterStart(waypoint.count > 1 ? waypoint.startIndex : null);
-    onSelect(waypoint.startIndex);
-  };
   const selectTask = (index: number) => {
-    setSelectedClusterStart(null);
+    if (index < 0 || index >= steps.length) return;
     onSelect(index);
   };
 
   useEffect(() => {
     selectedWaypointIndexRef.current = selectedWaypointIndex;
-    if (selectedIndex !== selectedClusterStart) setSelectedClusterStart(null);
     renderNowRef.current?.();
-  }, [selectedIndex, selectedClusterStart, selectedWaypointIndex]);
+  }, [selectedIndex, selectedWaypointIndex]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -223,9 +212,17 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       world.add(rail);
     }
 
+    const columns = Math.min(5, Math.max(1, sceneWaypoints.length));
+    const rows = Math.ceil(sceneWaypoints.length / columns);
+    const horizontalSpacing = Math.min(1.78, 7.15 / Math.max(1, columns - 1));
+    const verticalSpacing = Math.min(1.36, 8.25 / Math.max(1, rows - 1));
     const positions = sceneWaypoints.map((_, index) => {
-      const progress = sceneWaypoints.length <= 1 ? 0.5 : index / (sceneWaypoints.length - 1);
-      return new THREE.Vector3(Math.sin(index * 1.08) * 1.36, 0.06, 4.15 - progress * 8.3);
+      const row = Math.floor(index / columns);
+      const positionInRow = index % columns;
+      const column = row % 2 === 0 ? positionInRow : columns - 1 - positionInRow;
+      const x = (column - (columns - 1) / 2) * horizontalSpacing;
+      const z = rows <= 1 ? 0 : ((rows - 1) / 2 - row) * verticalSpacing;
+      return new THREE.Vector3(x, 0.06, z);
     });
 
     for (let index = 0; index < positions.length - 1; index += 1) {
@@ -423,74 +420,27 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     const updateMarkers = () => {
       const width = stage.clientWidth;
       const height = stage.clientHeight;
-      const projectedMarkers: ProjectedMarker[] = [];
-
       nodes.forEach((node, index) => {
         node.group.getWorldPosition(projected);
         projected.project(camera);
         const button = nodeButtonRefs.current[index];
         if (!button) return;
         const visible = projected.z > -1 && projected.z < 1
-          && projected.x > -1.2 && projected.x < 1.2
-          && projected.y > -1.2 && projected.y < 1.2;
+          && projected.x > -1.12 && projected.x < 1.12
+          && projected.y > -1.12 && projected.y < 1.12;
         if (!visible) {
           button.style.opacity = "0";
           button.style.pointerEvents = "none";
           return;
         }
-        projectedMarkers.push({
-          index,
-          x: (projected.x * 0.5 + 0.5) * width,
-          y: (-projected.y * 0.5 + 0.5) * height,
-          button,
-        });
-      });
-
-      projectedMarkers.sort((a, b) => a.y - b.y);
-      const markerHeight = projectedMarkers.reduce(
-        (max, marker) => Math.max(max, marker.button.offsetHeight || 46),
-        46,
-      );
-      const minY = 56 + markerHeight / 2;
-      const maxY = Math.max(minY, height - 54 - markerHeight / 2);
-      const gap = projectedMarkers.length > 1
-        ? Math.min(markerHeight + 4, (maxY - minY) / (projectedMarkers.length - 1))
-        : 0;
-      const yPositions = projectedMarkers.map(marker => clamp(marker.y, minY, maxY));
-
-      for (let index = 1; index < yPositions.length; index += 1) {
-        yPositions[index] = Math.max(yPositions[index], yPositions[index - 1] + gap);
-      }
-      if (yPositions.length && yPositions[yPositions.length - 1] > maxY) {
-        const overflow = yPositions[yPositions.length - 1] - maxY;
-        for (let index = 0; index < yPositions.length; index += 1) yPositions[index] -= overflow;
-      }
-      for (let index = yPositions.length - 2; index >= 0; index -= 1) {
-        yPositions[index] = Math.min(yPositions[index], yPositions[index + 1] - gap);
-      }
-      if (yPositions.length && yPositions[0] < minY) {
-        const shift = minY - yPositions[0];
-        for (let index = 0; index < yPositions.length; index += 1) yPositions[index] += shift;
-      }
-
-      projectedMarkers.forEach((marker, order) => {
-        const buttonWidth = marker.button.offsetWidth || Math.min(154, width * 0.38);
-        const halfWidth = buttonWidth / 2;
-        let side = marker.index % 2 === 0 ? "right" : "left";
-        let centerX = marker.x + (side === "right" ? 1 : -1) * (halfWidth + 24);
-        if (centerX < halfWidth + 8) {
-          side = "right";
-          centerX = marker.x + halfWidth + 24;
-        } else if (centerX > width - halfWidth - 8) {
-          side = "left";
-          centerX = marker.x - halfWidth - 24;
-        }
-        centerX = clamp(centerX, halfWidth + 7, width - halfWidth - 7);
-        marker.button.dataset.side = side;
-        marker.button.style.left = centerX + "px";
-        marker.button.style.top = yPositions[order] + "px";
-        marker.button.style.opacity = "1";
-        marker.button.style.pointerEvents = "auto";
+        const x = (projected.x * 0.5 + 0.5) * width;
+        const y = (-projected.y * 0.5 + 0.5) * height;
+        const halfWidth = (button.offsetWidth || 154) / 2;
+        const halfHeight = (button.offsetHeight || 46) / 2;
+        button.style.left = clamp(x, halfWidth + 8, width - halfWidth - 8) + "px";
+        button.style.top = clamp(y, 58 + halfHeight, height - 56 - halfHeight) + "px";
+        button.style.opacity = "1";
+        button.style.pointerEvents = "auto";
       });
     };
 
@@ -659,7 +609,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
           </div>
           <div className="sf-home-map3d-heading-actions">
             <span className="sf-home-map3d-stage-counter">
-              {doneCount.toLocaleString("ar-EG")} / {steps.length.toLocaleString("ar-EG")} مهام مكتملة · {sceneWaypoints.length.toLocaleString("ar-EG")} محطات
+              {doneCount.toLocaleString("ar-EG")} / {steps.length.toLocaleString("ar-EG")} مهام مكتملة
             </span>
             <div className="sf-home-map3d-view-switch" role="group" aria-label="اختيار طريقة عرض مسار التنفيذ">
               <button type="button" aria-pressed={viewMode === "map"} className={viewMode === "map" ? "is-active" : ""}
@@ -673,23 +623,24 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         {viewMode === "map" && webglState !== "unavailable" ? (
           <>
             <canvas ref={canvasRef} className="sf-home-map3d-canvas" aria-hidden="true" />
-            <div className="sf-home-map3d-nodes" aria-label="محطات المسار">
+            <div className="sf-home-map3d-nodes" aria-label="المهام الفردية في مسار اليوم">
               {sceneWaypoints.map((waypoint, index) => (
                 <button
                   key={waypoint.id}
                   ref={element => { nodeButtonRefs.current[index] = element; }}
                   type="button"
                   className={"sf-home-map3d-node is-" + waypoint.status + (selectedWaypointIndex === index ? " is-selected" : "")}
-                  onClick={() => selectWaypoint(index)}
+                  onClick={() => selectTask(index)}
                   aria-pressed={selectedWaypointIndex === index}
-                  aria-label={"المحطة " + (index + 1).toLocaleString("ar-EG") + ": " + waypoint.title + "، " + waypoint.count.toLocaleString("ar-EG") + " مهام"}
+                  aria-label={"المهمة " + (index + 1).toLocaleString("ar-EG") + ": " + waypoint.title + "، " + statusLabel(waypoint)}
+                  title={waypoint.title}
                 >
                   <span className="sf-home-map3d-node-index">
                     {waypoint.status === "completed" ? <Check size={13} /> : (index + 1).toLocaleString("ar-EG", { useGrouping: false })}
                   </span>
                   <span className="sf-home-map3d-node-copy">
                     <b>{waypoint.title}</b>
-                    <small>{statusLabel(waypoint as HomeStudyMap3DStep)} · {waypoint.count.toLocaleString("ar-EG")} مهام</small>
+                    <small>{statusLabel(waypoint)}</small>
                   </span>
                 </button>
               ))}
@@ -718,54 +669,12 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
           <span><i className="is-complete" /> منجزة</span>
           <span><i className="is-current" /> حالية</span>
           <span><i className="is-upcoming" /> قادمة</span>
-          <small>{viewMode === "map" && webglState === "ready" ? "اسحب الخلفية للتدوير · اختر محطة للتفاصيل" : "اختر خطوة من القائمة لعرض تفاصيلها"}</small>
+          <small>{viewMode === "map" && webglState === "ready" ? "اسحب الخلفية للتدوير · اضغط على اسم المهمة لعرض تفاصيلها" : "اختر مهمة من القائمة لعرض تفاصيلها"}</small>
         </div>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
-        {selectedCluster ? (
-          <motion.section
-            key={"cluster-" + selectedCluster.id}
-            className="sf-home-map3d-detail sf-home-map3d-cluster-detail"
-            aria-live="polite"
-            initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            exit={{ opacity: 0, y: 8, filter: "blur(3px)" }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-          >
-            <div className="sf-home-map3d-detail-top">
-              <div className="sf-home-map3d-detail-copy">
-                <div className="sf-home-map3d-detail-status">
-                  <span className={"sf-home-map3d-status-dot is-" + selectedCluster.status} />
-                  مجموعة تنفيذ
-                  <small>{selectedCluster.count.toLocaleString("ar-EG")} مهام · {selectedCluster.dayLabel || "جزء من الخطة"}</small>
-                </div>
-                <h4>{selectedCluster.title}</h4>
-                <p className="sf-home-map3d-description">اختر مهمة من المجموعة لعرض تفاصيلها وفتح مصدرها. لم يتم حذف أو دمج المهام الأصلية.</p>
-              </div>
-              <button className="sf-home-map3d-close" type="button" onClick={onClear} aria-label="إخفاء تفاصيل المجموعة">
-                <X size={17} />
-              </button>
-            </div>
-            <ol className="sf-home-map3d-cluster-items" aria-label="مهام المجموعة">
-              {selectedCluster.steps.map((step, itemIndex) => {
-                const taskIndex = selectedCluster.startIndex + itemIndex;
-                return (
-                  <li key={step.id}>
-                    <button type="button" onClick={() => selectTask(taskIndex)} className={"is-" + step.status}>
-                      <span>{(taskIndex + 1).toLocaleString("ar-EG")}</span>
-                      <span className="sf-home-map3d-cluster-task">
-                        <strong>{step.title}</strong>
-                        <small>{statusLabel(step)}{step.durationLabel ? " · " + step.durationLabel : ""}</small>
-                      </span>
-                      <ArrowLeft size={14} />
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
-          </motion.section>
-        ) : selected ? (
+        {selected ? (
           <motion.section
             key={selected.id}
             className={"sf-home-map3d-detail is-" + selected.status}
@@ -780,7 +689,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
                 <div className="sf-home-map3d-detail-status">
                   <span className={"sf-home-map3d-status-dot is-" + selected.status} />
                   {statusLabel(selected)}
-                  <small>المحطة {(selectedIndex! + 1).toLocaleString("ar-EG")} من {steps.length.toLocaleString("ar-EG")}</small>
+                  <small>المهمة {(selectedIndex! + 1).toLocaleString("ar-EG")} من {steps.length.toLocaleString("ar-EG")}</small>
                 </div>
                 <h4>{selected.title}</h4>
               </div>
@@ -814,14 +723,14 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
             <div className="sf-home-map3d-detail-actions">
               {selected.href ? (
                 <a href={selected.href} className="sf-home-map3d-open">
-                  افتح الدرس <ArrowLeft size={15} />
+                  افتح الدرس المرتبط بالمهمة <ArrowLeft size={15} />
                 </a>
               ) : (
-                <span className="sf-home-map3d-no-link">تفاصيل المهمة من خطتك اليومية</span>
+                <span className="sf-home-map3d-no-link">لا يوجد رابط درس مباشر لهذه المهمة؛ تفاصيلها محفوظة في الخطة.</span>
               )}
               {currentIndex >= 0 && selectedIndex !== currentIndex && (
-                <button type="button" className="sf-home-map3d-current" onClick={() => onSelect(currentIndex)}>
-                  انتقل للخطوة الحالية <ArrowLeft size={13} />
+                <button type="button" className="sf-home-map3d-current" onClick={() => selectTask(currentIndex)}>
+                  عرض المهمة الحالية <ArrowLeft size={13} />
                 </button>
               )}
             </div>
@@ -834,10 +743,10 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <span>اختر محطة لعرض مجموعة مهام أو تفاصيل المهمة الفردية.</span>
-            <button type="button" onClick={() => selectTask(Math.max(0, currentIndex))}>
-              <RotateCcw size={14} /> العودة للمهمة الحالية
-            </button>
+            <span>اختر مهمة من الخريطة لعرض اسمها وتفاصيلها وحالتها.</span>
+            {currentIndex >= 0 && <button type="button" onClick={() => selectTask(currentIndex)}>
+              <RotateCcw size={14} /> عرض المهمة الحالية
+            </button>}
           </motion.div>
         ) : (
           <div className="sf-home-map3d-selection-hint is-empty" role="status">
