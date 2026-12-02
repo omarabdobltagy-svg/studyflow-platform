@@ -1099,7 +1099,7 @@ export default function Planner() {
                   onChange={updatePlan}
                   onProposalApplied={() => setPlannerTab("schedule")}
                 />}
-                <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} onShowHistory={() => setPlannerTab("history")} />
+                <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} qualityUpdating={qualityUpdating} onShowHistory={() => setPlannerTab("history")} />
               </>
             ) : (
               <section className="sf-sp-empty sf-map-empty-state" data-testid="planner-map-empty">
@@ -1359,11 +1359,11 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
   );
 }
 
-function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, studentName, editable, onChange, onApprove, onAddStep, onRemoveStep, onMoveStep, approving, approved, onShowHistory }: {
+function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, studentName, editable, onChange, onApprove, onAddStep, onRemoveStep, onMoveStep, approving, approved, qualityUpdating, onShowHistory }: {
   plan: PlanView; subjectIds: string[]; teacherSessions: PlannerTeacherSession[]; teacherChoices?: Record<string, string>; title: string; studentName?: string; editable: boolean;
   onChange: (next: PlanView) => void; onApprove: (nextPlan?: PlanView) => void; onAddStep: () => void;
   onRemoveStep: (index: number) => void; onMoveStep: (index: number, direction: -1 | 1) => void;
-  approving: boolean; approved: boolean; onShowHistory?: () => void;
+  approving: boolean; approved: boolean; qualityUpdating: boolean; onShowHistory?: () => void;
 }) {
   const [editing, setEditing] = useState<{ index: number; title: string; detail: string } | null>(null);
   const [filter, setFilter] = useState<"all" | "open" | "done">("all");
