@@ -5083,9 +5083,6 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-generation-in-distri
     grid-template-columns:42px minmax(0,1fr) 116px auto !important;
     gap:10px !important;
   }
-  html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-stages {
-    grid-template-columns:minmax(0,1fr) !important;
-  }
 }
 @media (max-width: 760px) {
   html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading {

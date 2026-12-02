@@ -367,6 +367,19 @@ describe("StudyFlow navigation, tablet spacing and plan progress presentation", 
     expect(styles).toContain("--border: #5A4C44");
   });
 
+  it("keeps plan-generation stages in two columns on tablets and one column on phones", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+
+    const tabletRuleStart = styles.lastIndexOf("@media (max-width: 1050px) {");
+    const tabletRuleEnd = styles.indexOf("@media (max-width: 760px) {", tabletRuleStart);
+    const tabletRule = styles.slice(tabletRuleStart, tabletRuleEnd);
+
+    expect(tabletRule).not.toContain(".sf-plan-loading-stages");
+    expect(styles).toMatch(/@media\(max-width:640px\)\{[\s\S]*?\.sf-plan-loading-stages\{grid-template-columns:minmax\(0,1fr\)!important\}/);
+    expect(styles).toContain("grid-template-columns:repeat(2,minmax(0,1fr)) !important;");
+  });
+
   it("styles the full progressive AI panel and separates pending re-plan from active generation", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
