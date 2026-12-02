@@ -421,7 +421,9 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         nodes.forEach((node, index) => {
           const scale = index === activeSelection ? 1.075 : 1;
           node.group.scale.setScalar(scale);
-          node.halo.material.opacity = index === activeSelection ? 0.86 : 0.25;
+          if (!Array.isArray(node.halo.material)) {
+            node.halo.material.opacity = index === activeSelection ? 0.86 : 0.25;
+          }
         });
         lastSelection = activeSelection;
       }
