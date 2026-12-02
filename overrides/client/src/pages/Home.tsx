@@ -422,7 +422,7 @@ export default function Home() {
   );
   const daysUntilExam = (date: string) => cairoExamDate ? Math.max(0, getCalendarDaysBetween(cairoExamDate, date)) : 0;
   const homeNextStepIndex = homeNextStep ? homeStudySteps.indexOf(homeNextStep) : -1;
-  const homeMapSteps = useMemo<HomeStudyMap3DStep[]>(() => homeStudySteps.slice(0, 6).map((step: any, index: number) => {
+  const homeMapSteps = useMemo<HomeStudyMap3DStep[]>(() => homeStudySteps.map((step: any, index: number) => {
     const isDone = step.plannerTaskStatus === "done" || step.existingTask?.status === "done";
     const isNext = index === homeNextStepIndex;
     const curriculum = getPlannerStepCurriculum(step, profile.data?.subjectIds ?? []);
