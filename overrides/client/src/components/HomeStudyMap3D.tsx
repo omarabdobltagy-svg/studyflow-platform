@@ -114,7 +114,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer = new THREE.WebGLRenderer({
         canvas,
         alpha: true,
-        antialias: window.devicePixelRatio <= 1.25 && window.innerWidth > 680,
+        antialias: true,
         powerPreference: "low-power",
         stencil: false,
         depth: true,
@@ -126,7 +126,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     }
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x0a0c0e, 0.022);
+    scene.fog = new THREE.FogExp2(0x090c0e, 0.018);
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     const world = new THREE.Group();
     scene.add(world);
@@ -145,34 +145,45 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     scene.add(new THREE.HemisphereLight(0xe7dcc4, 0x111416, 1.25));
     const keyLight = new THREE.DirectionalLight(0xffe5b4, 2.25);
     keyLight.position.set(-5.5, 10, 7.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 28;
+    keyLight.shadow.camera.left = -7;
+    keyLight.shadow.camera.right = 7;
+    keyLight.shadow.camera.top = 8;
+    keyLight.shadow.camera.bottom = -8;
+    keyLight.shadow.bias = -0.00018;
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0xd8b66f, 13, 20, 2);
-    rimLight.position.set(4.4, 4.5, -3.8);
+    const rimLight = new THREE.PointLight(0xd8b66f, 15, 23, 2);
+    rimLight.position.set(4.4, 4.8, -3.8);
     scene.add(rimLight);
-    const fillLight = new THREE.PointLight(0x929d73, 6, 17, 2);
+    const fillLight = new THREE.PointLight(0xa5b38a, 8, 19, 2);
     fillLight.position.set(-4.5, 2.8, 4.5);
     scene.add(fillLight);
 
     const board = new THREE.Mesh(
-      addGeometry(roundedPlatform(9.15, 10.75, 0.34, 0.5)),
+      addGeometry(roundedPlatform(10.1, 11.05, 0.42, 0.62)),
       addMaterial(new THREE.MeshStandardMaterial({
         color: 0x202326, roughness: 0.48, metalness: 0.58,
       })),
     );
-    board.position.set(0, -0.42, 0);
+    board.position.set(0, -0.48, 0);
+    board.receiveShadow = true;
     world.add(board);
 
     const boardTop = new THREE.Mesh(
-      addGeometry(new THREE.PlaneGeometry(8.88, 10.48)),
+      addGeometry(new THREE.PlaneGeometry(9.82, 10.78)),
       addMaterial(new THREE.MeshStandardMaterial({
         color: 0x111518, roughness: 0.82, metalness: 0.24,
       })),
     );
     boardTop.rotation.x = -Math.PI / 2;
-    boardTop.position.y = -0.03;
+    boardTop.position.y = -0.035;
+    boardTop.receiveShadow = true;
     world.add(boardTop);
 
-    const grid = new THREE.GridHelper(10.25, 24, 0x816b43, 0x393a35);
+    const grid = new THREE.GridHelper(10.65, 30, 0xa17d46, 0x47433b);
     grid.position.y = -0.015;
     geometries.push(grid.geometry);
     const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
@@ -197,7 +208,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         addGeometry(new THREE.BoxGeometry(0.026, 0.02, 10.05)),
         railMaterial,
       );
-      rail.position.set(side * 4.36, -0.006, 0);
+      rail.position.set(side * 4.83, -0.006, 0);
       world.add(rail);
     }
 
@@ -393,10 +404,13 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
-    renderer.shadowMap.enabled = false;
+    renderer.toneMappingExposure = 1.16;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const compactScene = window.matchMedia("(max-width: 600px)").matches;
+    renderer.shadowMap.enabled = !compactScene;
     let disposed = false;
     let inViewport = true;
     let pageVisible = document.visibilityState !== "hidden";
@@ -404,6 +418,58 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     let lastFrame = 0;
     let lastSelection: number | null = null;
     let requestRender: () => void = () => {};
+
+    const updateOverlayMarkers = () => {
+      const overlay = markerOverlayRef.current;
+      if (!overlay) return;
+      const project = (localPoint: THREE.Vector3, height = 0.45) => {
+        const point = localPoint.clone();
+        point.y += height;
+        point.applyMatrix4(world.matrixWorld);
+        point.project(camera);
+        return {
+          left: (point.x * 0.5 + 0.5) * 100,
+          top: (-point.y * 0.5 + 0.5) * 100,
+          visible: point.z > -1 && point.z < 1 && Math.abs(point.x) < 1.08 && Math.abs(point.y) < 1.08,
+        };
+      };
+
+      overlay.querySelectorAll<HTMLElement>("[data-route-index]").forEach(element => {
+        const index = Number(element.dataset.routeIndex);
+        const node = nodes[index];
+        if (!node) return;
+        const point = node.group.getWorldPosition(new THREE.Vector3());
+        const projected = project(point);
+        element.style.left = projected.left + "%";
+        element.style.top = projected.top + "%";
+        element.style.opacity = projected.visible ? "1" : "0";
+      });
+
+      overlay.querySelectorAll<HTMLElement>("[data-route-branch-index]").forEach(element => {
+        const index = Number(element.dataset.routeBranchIndex);
+        const position = branchLabelPositions[index];
+        if (!position) return;
+        const projected = project(position, 0);
+        element.style.left = projected.left + "%";
+        element.style.top = projected.top + "%";
+        element.style.opacity = projected.visible ? "1" : "0";
+      });
+
+      const startMarker = overlay.querySelector<HTMLElement>("[data-route-start]");
+      if (startMarker) {
+        const projected = project(routeStart, 0.68);
+        startMarker.style.left = projected.left + "%";
+        startMarker.style.top = projected.top + "%";
+        startMarker.style.opacity = projected.visible ? "1" : "0";
+      }
+      const finishMarker = overlay.querySelector<HTMLElement>("[data-route-finish]");
+      if (finishMarker) {
+        const projected = project(routeFinish, 0.36);
+        finishMarker.style.left = projected.left + "%";
+        finishMarker.style.top = projected.top + "%";
+        finishMarker.style.opacity = projected.visible ? "1" : "0";
+      }
+    };
 
     const renderScene = (time: number) => {
       if (disposed) return;
@@ -434,6 +500,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       }
 
       world.updateMatrixWorld(true);
+      updateOverlayMarkers();
       renderer.render(scene, camera);
     };
 
@@ -467,13 +534,14 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       const width = Math.max(1, stage.clientWidth);
       const height = Math.max(1, stage.clientHeight);
       const compact = width < 600;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.18 : 1.45));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.34 : 1.7));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 38 : 33;
-      camera.position.set(0, compact ? 11.8 : 12.4, compact ? 17.3 : 18.5);
+      camera.position.set(0, compact ? 12.4 : 13.1, compact ? 18.2 : 19.4);
       camera.lookAt(0, 0.015, 0);
       camera.updateProjectionMatrix();
+      updateOverlayMarkers();
       requestRender();
     };
 
@@ -555,7 +623,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [sceneWaypoints, viewMode]);
+  }, [sceneWaypoints, routeBranches, viewMode]);
 
   const doneCount = steps.filter(step => step.status === "completed").length;
 
@@ -583,11 +651,17 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         {viewMode === "map" && webglState !== "unavailable" ? (
           <>
             <canvas ref={canvasRef} className="sf-home-map3d-canvas" aria-hidden="true" />
-            <div className="sf-home-map3d-nodes" aria-label="المهام الفردية في مسار اليوم">
+            <div className="sf-home-map3d-nodes" ref={markerOverlayRef} aria-label="الفروع والمهام في مسار اليوم">
+              <div className="sf-home-map3d-start-marker" data-route-start>نقطة البداية</div>
+              {routeBranches.map((branch, index) => (
+                <span key={branch.key} className="sf-home-map3d-branch-label" data-route-branch-index={index}>{branch.label}</span>
+              ))}
+              <div className="sf-home-map3d-finish-marker" data-route-finish>نهاية المسار</div>
               {sceneWaypoints.map((waypoint, index) => (
                 <button
                   key={waypoint.id}
                   type="button"
+                  data-route-index={index}
                   className={"sf-home-map3d-node is-" + waypoint.status + (selectedWaypointIndex === index ? " is-selected" : "")}
                   onClick={() => selectTask(index)}
                   aria-pressed={selectedWaypointIndex === index}
@@ -596,10 +670,6 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
                 >
                   <span className="sf-home-map3d-node-index">
                     {waypoint.status === "completed" ? <Check size={13} /> : (index + 1).toLocaleString("ar-EG", { useGrouping: false })}
-                  </span>
-                  <span className="sf-home-map3d-node-copy">
-                    <b>{waypoint.title}</b>
-                    <small>{statusLabel(waypoint)}</small>
                   </span>
                 </button>
               ))}
@@ -628,7 +698,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
           <span><i className="is-complete" /> منجزة</span>
           <span><i className="is-current" /> حالية</span>
           <span><i className="is-upcoming" /> قادمة</span>
-          <small>{viewMode === "map" && webglState === "ready" ? "اسحب الخلفية للتدوير · اضغط على اسم المهمة لعرض تفاصيلها" : "اختر مهمة من القائمة لعرض تفاصيلها"}</small>
+          <small>{viewMode === "map" && webglState === "ready" ? "ابدأ من نقطة البداية · الفروع تربط كل مجموعة بمهامها · اضغط على رقم المهمة للتفاصيل" : "اختر مهمة من القائمة لعرض تفاصيلها"}</small>
         </div>
       </div>
 
