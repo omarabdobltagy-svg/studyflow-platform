@@ -821,10 +821,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
                   </span>
                   <span className="sf-home-map3d-node-copy" aria-hidden="true">
                     <b>{waypoint.title}</b>
-                    <small>
-                      {statusLabel(waypoint)}
-                      {waypoint.durationLabel ? " · " + waypoint.durationLabel : ""}
-                    </small>
+                    <small>{statusLabel(waypoint)}</small>
                   </span>
                 </button>
               ))}
