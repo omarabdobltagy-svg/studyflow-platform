@@ -4119,16 +4119,22 @@ html body .sf-shell-v3 .sf-main :is(.border-red-400,.border-red-500,.border-red-
 }
 
 /* Keep the English progress orbit centered in its own responsive grid cell. */
-html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual {
-  width: 100% !important;
+html body .sf-app-shell.sf-shell-v3 .sf-study-page .sf-study-hero-visual {
+  width: min(100%, 190px) !important;
   max-width: 190px !important;
   min-width: 0 !important;
   justify-self: center !important;
+  align-self: center !important;
   margin-inline: auto !important;
   transform: none !important;
 }
+html body .sf-app-shell.sf-shell-v3 .sf-study-page .sf-study-progress-ring-shell {
+  width: min(100%, 190px) !important;
+  margin-inline: auto !important;
+}
 @media (max-width: 420px) {
-  html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-visual {
+  html body .sf-app-shell.sf-shell-v3 .sf-study-page .sf-study-hero-visual,
+  html body .sf-app-shell.sf-shell-v3 .sf-study-page .sf-study-progress-ring-shell {
     max-width: 150px !important;
   }
 }
