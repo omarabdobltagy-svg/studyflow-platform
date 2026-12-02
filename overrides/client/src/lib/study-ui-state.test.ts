@@ -139,7 +139,7 @@ describe("SIE home execution map regression contract", () => {
     expect(studyPage).toContain("Lesson {choice.courseSequenceNumber ?? choice.lessonNumber} · Grammar");
     expect(studyPage).toContain("sf-english-lesson-unit");
     expect(studyPage).toContain('choice.displayBranchId === "ENG_GRE" || choice.displayBranchId === "ENG_STORY"');
-    expect(studyPage).toContain('"Lesson " + sequence + " · GRE"');
+    expect(studyPage).toContain('"Checkpoint " + sequence + " · GRE"');
     expect(studyPage).toContain('"Chapter " + sequence + " · Story"');
   });
 
