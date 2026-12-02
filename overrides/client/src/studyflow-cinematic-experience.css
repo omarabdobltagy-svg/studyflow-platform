@@ -1,5 +1,6 @@
 /* StudyFlow cinematic experience — final presentation layer. */
 :root{--sf-cine-gold:#D8B56D;--sf-cine-light:#F1D9A1;--sf-cine-edge:rgba(216,181,109,.22)}
+html body .sf-app-shell.sf-shell-v3{background:transparent!important}
 html.dark body .sf-app-shell.sf-shell-v3{isolation:isolate;background:transparent!important}
 html.dark body .sf-app-shell.sf-shell-v3::before{
  content:"";position:fixed;inset:-16vh -12vw;z-index:-1;pointer-events:none;
