@@ -819,6 +819,13 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
                   <span className="sf-home-map3d-node-index">
                     {waypoint.status === "completed" ? <Check size={13} /> : (index + 1).toLocaleString("ar-EG", { useGrouping: false })}
                   </span>
+                  <span className="sf-home-map3d-node-copy" aria-hidden="true">
+                    <b>{waypoint.title}</b>
+                    <small>
+                      {statusLabel(waypoint)}
+                      {waypoint.durationLabel ? " · " + waypoint.durationLabel : ""}
+                    </small>
+                  </span>
                 </button>
               ))}
             </div>
