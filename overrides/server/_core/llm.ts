@@ -71,6 +71,8 @@ export type InvokeParams = {
   thinking?: Record<string, unknown>;
   reasoning?: Record<string, unknown>;
   chat_template_kwargs?: Record<string, unknown>;
+  /** Internal routing hint; never serialized to the upstream provider. */
+  excludeModels?: string[];
 };
 
 export type ToolCall = {
@@ -86,6 +88,8 @@ export type InvokeResult = {
   id: string;
   created: number;
   model: string;
+  /** Configured model ID used by our router, independent of upstream aliases. */
+  providerModel?: string;
   choices: Array<{
     index: number;
     message: {
@@ -638,7 +642,7 @@ const openRouterProvider: ProviderRequestConfig = {
 
 type ConfiguredProvider = { name: string; config: ProviderRequestConfig };
 
-function configuredProviders(): ConfiguredProvider[] {
+function configuredProviders(excludeModels: string[] = []): ConfiguredProvider[] {
   // Resolve credentials and model IDs at request time. This reflects runtime
   // configuration updates and prevents stale values captured at module import.
   const providers: ConfiguredProvider[] = [
@@ -670,8 +674,11 @@ function configuredProviders(): ConfiguredProvider[] {
       },
     },
   ];
+  const excluded = new Set(excludeModels.map(model => model.trim()).filter(Boolean));
   return providers.filter(provider =>
-    typeof provider.config.apiKey === "string" && provider.config.apiKey.trim().length > 0
+    typeof provider.config.apiKey === "string"
+    && provider.config.apiKey.trim().length > 0
+    && !excluded.has(provider.config.defaultModel)
   );
 }
 
@@ -709,8 +716,12 @@ function describeUnusableAssistantOutput(result: InvokeResult): string {
  * receives its own model ID and only the request options it supports.
  */
 export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
-  const providers = configuredProviders();
-  if (!providers.length) throw noProviderConfiguredError();
+  const providers = configuredProviders(params.excludeModels);
+  if (!providers.length) {
+    throw params.excludeModels?.length
+      ? new Error("No alternative AI provider remains after excluding the model that returned invalid output.")
+      : noProviderConfiguredError();
+  }
 
   const failures: string[] = [];
   for (const provider of providers) {
@@ -722,7 +733,7 @@ export async function invokeLLM(params: InvokeParams): Promise<InvokeResult> {
       if (!hasUsableAssistantOutput(result)) {
         throw new Error(describeUnusableAssistantOutput(result));
       }
-      return result;
+      return { ...result, providerModel: provider.config.defaultModel };
     } catch (error) {
       const reason = safeProviderFailure(error);
       failures.push(provider.name + ": " + reason);
@@ -745,8 +756,12 @@ export async function invokeLLMStream(
   params: InvokeParams,
   onToken: (token: string) => void,
 ): Promise<InvokeResult> {
-  const providers = configuredProviders();
-  if (!providers.length) throw noProviderConfiguredError();
+  const providers = configuredProviders(params.excludeModels);
+  if (!providers.length) {
+    throw params.excludeModels?.length
+      ? new Error("No alternative AI provider remains after excluding the model that returned invalid output.")
+      : noProviderConfiguredError();
+  }
 
   const failures: string[] = [];
   for (const provider of providers) {
@@ -764,7 +779,7 @@ export async function invokeLLMStream(
       if (!hasUsableAssistantOutput(result)) {
         throw new Error(describeUnusableAssistantOutput(result));
       }
-      return result;
+      return { ...result, providerModel: provider.config.defaultModel };
     } catch (error) {
       const reason = safeProviderFailure(error);
       if (emittedToken) {
