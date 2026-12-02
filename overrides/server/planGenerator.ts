@@ -2481,9 +2481,11 @@ export async function generatePersonalPlan(
     provider: typeof invokeLLM,
     maxTokens: number,
     compact = false,
-    jsonMode = true
+    jsonMode = true,
+    excludeModels: string[] = [],
   ) => provider({
     maxTokens,
+    ...(excludeModels.length ? { excludeModels } : {}),
     ...(jsonMode ? {
       response_format: { type: "json_object" as const },
       chat_template_kwargs: { enable_thinking: false },
@@ -2494,10 +2496,11 @@ export async function generatePersonalPlan(
     ],
   });
 
-  const invokeNvidiaRetry = async () => invokeCompact(invokeLLM, 6_144, false, true);
+  const invokeFallbackRetry = async (failedModel: string) =>
+    invokeCompact(invokeLLM, 6_144, false, true, [failedModel]);
   const parseProviderResponse = (
     providerResponse: Awaited<ReturnType<typeof invokeLLM>>,
-    providerLabel: "NVIDIA Nemotron" | "NVIDIA retry"
+    providerLabel: string
   ): GeneratedPlan => {
     const firstChoice = providerResponse.choices?.[0];
     const output = contentAsText(firstChoice?.message?.content ?? "");
@@ -2509,13 +2512,13 @@ export async function generatePersonalPlan(
       contentLength: output.length,
     };
     if (!output.trim()) {
-      console.error("[StudyFlow planner] NVIDIA returned no final content:", diagnostics);
-      throw new Error("لم يصل محتوى نهائي من NVIDIA؛ لم يتم حفظ خطة ناقصة.");
+      console.error("[StudyFlow planner] AI provider returned no final content:", diagnostics);
+      throw new Error("لم يصل محتوى نهائي من مزود الذكاء الاصطناعي؛ لم يتم حفظ خطة ناقصة.");
     }
     try {
       return parseGeneratedPlan(output);
     } catch (error) {
-      console.error("[StudyFlow planner] NVIDIA output failed plan JSON/schema validation:", diagnostics);
+      console.error("[StudyFlow planner] AI provider output failed plan JSON/schema validation:", diagnostics);
       throw error;
     }
   };
@@ -2524,24 +2527,25 @@ export async function generatePersonalPlan(
   try {
     response = await invokeCompact(invokeLLM, 8_192, false, true);
   } catch (error) {
-    console.error("[StudyFlow planner] NVIDIA request failed:", error instanceof Error ? error.message.slice(0, 900) : "Unknown error");
+    console.error("[StudyFlow planner] AI provider chain failed:", error instanceof Error ? error.message.slice(0, 900) : "Unknown error");
     throw plannerProviderError(error);
   }
 
   let plan: GeneratedPlan;
   try {
-    plan = parseProviderResponse(response, "NVIDIA Nemotron");
+    plan = parseProviderResponse(response, response.providerModel || response.model || "primary AI provider");
   } catch (firstOutputError) {
-    console.warn("[StudyFlow planner] Invalid NVIDIA plan output; retrying the same model once.", {
+    console.warn("[StudyFlow planner] Invalid AI plan output; retrying with another configured provider.", {
       model: response.model || null,
       finishReason: response.choices?.[0]?.finish_reason ?? null,
       reason: firstOutputError instanceof Error ? firstOutputError.message.slice(0, 180) : "invalid output",
     });
     try {
-      response = await invokeNvidiaRetry();
-      plan = parseProviderResponse(response, "NVIDIA retry");
+      const rejectedModel = response.providerModel || response.model;
+      response = await invokeFallbackRetry(rejectedModel);
+      plan = parseProviderResponse(response, response.providerModel || response.model || "fallback AI provider");
     } catch (retryError) {
-      console.error("[StudyFlow planner] NVIDIA retry failed:", retryError instanceof Error ? retryError.message.slice(0, 900) : "Unknown error");
+      console.error("[StudyFlow planner] Alternative AI provider failed:", retryError instanceof Error ? retryError.message.slice(0, 900) : "Unknown error");
       throw plannerProviderError(retryError);
     }
   }
