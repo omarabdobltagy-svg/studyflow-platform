@@ -123,6 +123,25 @@ describe("StudyFlow AI provider routing", () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
+  it("uses the existing custom AI_API_BASE_URL and AI_MODEL for the final fallback", async () => {
+    ENV.nvidiaApiKey = "";
+    ENV.geminiApiKey = "";
+    ENV.openrouterApiKey = "legacy-openai-compatible-key";
+    ENV.openrouterApiBaseUrl = "https://legacy-ai.example/v1";
+    ENV.openrouterModel = "legacy-compatible-model";
+    const fetchMock = vi.fn().mockResolvedValue(response("Legacy provider response", "legacy-compatible-model"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await invokeLLM({ messages: [{ role: "user", content: "hello" }] });
+    const req = details(fetchMock.mock.calls[0]);
+
+    expect(req.url).toBe("https://legacy-ai.example/v1/chat/completions");
+    expect(new Headers(req.init.headers).get("authorization")).toBe("Bearer legacy-openai-compatible-key");
+    expect(req.body.model).toBe("legacy-compatible-model");
+    expect(result.choices[0].message.content).toBe("Legacy provider response");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
   it("returns a clear configuration error when no provider key exists", async () => {
     ENV.nvidiaApiKey = "";
     ENV.geminiApiKey = "";
