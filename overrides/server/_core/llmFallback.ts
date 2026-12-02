@@ -1,11 +1,11 @@
 import { invokeLLM, invokeLLMStream, type InvokeParams, type InvokeResult } from "./llm";
 
-/** Kept for legacy imports. NVIDIA is primary; invokeLLM owns Gemini/OpenRouter secondary failover. */
+/** Legacy call-site name; invokeLLM now runs the NVIDIA -> Gemini -> OpenRouter provider chain. */
 export async function invokeLLMWithNvidiaFallback(params: InvokeParams): Promise<InvokeResult> {
   return invokeLLM(params);
 }
 
-/** Streaming variant preserves partial-output safety in the NVIDIA-first provider chain. */
+/** Streaming fallback is allowed only before the first token; partial answers are never mixed across providers. */
 export async function invokeLLMWithNvidiaFallbackStream(
   params: InvokeParams,
   onToken: (token: string) => void,
