@@ -855,10 +855,10 @@ export default function Study() {
                                   }} className="sf-english-lesson-row flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                     <span className="sf-english-lesson-copy min-w-0 flex-1">
                                       <strong className="sf-english-lesson-sequence">
-                                        {isGre ? "Lesson " + sequence + " · GRE" : "Chapter " + sequence + " · Story"}
+                                        {isGre ? "Checkpoint " + sequence + " · GRE" : "Chapter " + sequence + " · Story"}
                                       </strong>
                                       <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
-                                      <small className="sf-english-lesson-unit">{unit.unitTitle}</small>
+                                      <small className="sf-english-lesson-unit">{choice.unitTitle || unit.unitTitle}</small>
                                     </span>
                                     <span className="sf-english-lesson-open">فتح</span>
                                   </button>
