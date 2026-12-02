@@ -189,6 +189,7 @@ describe("SIE home execution map regression contract", () => {
     expect(experienceStyles).toContain(".sf-study-page .sf-study-hero-visual");
     expect(experienceStyles).toContain(".sf-study-page .sf-study-progress-ring-shell");
   });
+});
 
 describe("StudyFlow daily map keeps tasks individually selectable", () => {
   const makeSteps = (count: number, dayFor: (index: number) => string) =>
