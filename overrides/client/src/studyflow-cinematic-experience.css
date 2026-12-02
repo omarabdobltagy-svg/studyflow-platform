@@ -1804,7 +1804,7 @@ html,body,#root{width:100%!important;max-width:100%!important;min-height:100%!im
 html,body{overflow-x:clip!important}
 html body .sf-app-shell.sf-shell-v3{
  display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-width:0!important;
- min-height:100svh!important;margin:0!important;padding:0!important;overflow-x:clip!important;box-sizing:border-box!important;background:#070809!important
+ min-height:100svh!important;margin:0!important;padding:0!important;overflow-x:clip!important;box-sizing:border-box!important;background:transparent!important
 }
 html body .sf-app-shell.sf-shell-v3 .sf-atmosphere-root{display:none!important}
 html.dark body::before{display:none!important;content:none!important}

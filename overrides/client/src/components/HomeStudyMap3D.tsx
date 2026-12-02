@@ -158,7 +158,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         color: 0x202326, roughness: 0.48, metalness: 0.58,
       })),
     );
-    board.position.set(0, -0.36, 0);
+    board.position.set(0, -0.42, 0);
     world.add(board);
 
     const boardTop = new THREE.Mesh(
@@ -168,11 +168,11 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       })),
     );
     boardTop.rotation.x = -Math.PI / 2;
-    boardTop.position.y = -0.045;
+    boardTop.position.y = -0.03;
     world.add(boardTop);
 
     const grid = new THREE.GridHelper(10.25, 24, 0x816b43, 0x393a35);
-    grid.position.y = -0.034;
+    grid.position.y = -0.015;
     geometries.push(grid.geometry);
     const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
     materials.push(...gridMaterials);
@@ -196,7 +196,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         addGeometry(new THREE.BoxGeometry(0.026, 0.02, 10.05)),
         railMaterial,
       );
-      rail.position.set(side * 4.36, -0.016, 0);
+      rail.position.set(side * 4.36, -0.006, 0);
       world.add(rail);
     }
 
@@ -428,8 +428,8 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         (max, marker) => Math.max(max, marker.button.offsetHeight || 46),
         46,
       );
-      const minY = 66 + markerHeight / 2;
-      const maxY = Math.max(minY, height - 68 - markerHeight / 2);
+      const minY = 56 + markerHeight / 2;
+      const maxY = Math.max(minY, height - 54 - markerHeight / 2);
       const gap = projectedMarkers.length > 1
         ? Math.min(markerHeight + 4, (maxY - minY) / (projectedMarkers.length - 1))
         : 0;
