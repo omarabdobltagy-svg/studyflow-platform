@@ -551,34 +551,11 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       });
     });
 
-    const dustPositions = new Float32Array(96 * 3);
-    for (let index = 0; index < 96; index += 1) {
-      dustPositions[index * 3] = (((index * 37) % 97) / 97 - 0.5) * 9.0;
-      dustPositions[index * 3 + 1] = 0.32 + ((index * 19) % 43) / 43 * 1.25;
-      dustPositions[index * 3 + 2] = (((index * 53) % 103) / 103 - 0.5) * 10.0;
-    }
-    const dustGeometry = addGeometry(new THREE.BufferGeometry());
-    dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
-    const dust = new THREE.Points(
-      dustGeometry,
-      addMaterial(new THREE.PointsMaterial({
-        color: 0xd4bc86,
-        size: 0.025,
-        transparent: true,
-        opacity: 0.42,
-        depthWrite: false,
-        sizeAttenuation: true,
-      })),
-    );
-    dust.position.y = 0.08;
-    world.add(dust);
-
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.16;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const compactScene = window.matchMedia("(max-width: 600px)").matches;
