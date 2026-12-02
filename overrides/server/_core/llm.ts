@@ -657,7 +657,7 @@ function safeProviderFailure(error: unknown): string {
   for (const secret of [ENV.nvidiaApiKey, ENV.geminiApiKey, ENV.openrouterApiKey]) {
     if (secret) message = message.split(secret).join("[redacted]");
   }
-  return message.replace(/Bearer\\s+[^\\s]+/gi, "Bearer [redacted]").slice(0, 260);
+  return message.replace(/Bearer\s+[^\s]+/gi, "Bearer [redacted]").slice(0, 260);
 }
 
 function hasUsableAssistantOutput(result: InvokeResult): boolean {
