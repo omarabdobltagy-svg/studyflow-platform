@@ -430,7 +430,7 @@ async function run() {
         return {viewportWidth:window.innerWidth,documentWidth:document.documentElement.scrollWidth,bodyWidth:document.body.scrollWidth,shell:shell?{width:shell.getBoundingClientRect().width,scrollWidth:shell.scrollWidth,overflow:getComputedStyle(shell).overflow}:null,frame:frame?{width:frame.getBoundingClientRect().width,scrollWidth:frame.scrollWidth,overflow:getComputedStyle(frame).overflow}:null,overflowNodes:nodes};
       });
       for (const [name, component] of Object.entries(designSpecimen)) {
-        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "desktopDockItemCount", "desktopSidebar", "appFrame", "appMain", "mainContent", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "studyHeroVisual", "generationVisual", "generationRing", "generationProgress", "boardMetricColumns", "mainBottomPadding"].includes(name)) continue;
+        if (["viewportWidth", "viewportHeight", "documentWidth", "mobileDock", "desktopDock", "desktopDockItemCount", "desktopSidebar", "appFrame", "appMain", "mainContent", "dailyPathConnectorDisplay", "plannerStepConnectorDisplay", "bodyVeins", "shellBackground", "examCardText", "dailyStepShadow", "guideFooterHeading", "focusColumns", "generationStageColumns", "dailyPathColumns", "studyHeroColumns", "studyMetricColumns", "plannerMetricColumns", "examSpotlightColumns", "examOverviewDisplay", "examOverviewWidth", "examMultiColumns", "studyHeroVisual", "generationVisual", "generationRing", "generationProgress", "boardMetricColumns", "mainBottomPadding", "map3DNodeCount", "dailyPathColumns"].includes(name)) continue;
         assert(component?.visible, viewport.name + ": current design component is missing or hidden: " + name);
         assert(component.width <= viewport.width + 2, viewport.name + ": current design component overflows: " + name);
       }
@@ -440,8 +440,8 @@ async function run() {
         viewport.name + ": daily map has no designed surface: " + JSON.stringify(designSpecimen.dailyMap),
       );
       assert(
-        designSpecimen.dailyStep.background !== "rgba(0, 0, 0, 0)",
-        viewport.name + ": daily step surface is transparent: " + JSON.stringify(designSpecimen.dailyStep),
+        designSpecimen.dailyStep.backgroundImage !== "none" && Number.parseFloat(designSpecimen.dailyStep.borderRadius) >= 14,
+        viewport.name + ": 3D map detail surface is not styled: " + JSON.stringify(designSpecimen.dailyStep),
       );
       assert(
         designSpecimen.examCard.background !== "rgba(0, 0, 0, 0)",
@@ -485,8 +485,12 @@ async function run() {
         viewport.name + ": planner empty-map state has no designed surface: " + JSON.stringify(designSpecimen.mapEmpty),
       );
 
-      assert(designSpecimen.dailyPathConnectorDisplay === "none", viewport.name + ": daily map still draws the vertical connector line");
-       assert(designSpecimen.dailyPathColumns === (viewport.width <= 640 ? 1 : 2), viewport.name + ": daily study cards do not use the balanced grid: " + designSpecimen.dailyPathColumns);
+      assert(designSpecimen.dailyPathConnectorDisplay === "none", viewport.name + ": retired flat daily-map connector is still present");
+      assert(designSpecimen.map3DStage.visible && designSpecimen.map3DStage.height >= (viewport.width <= 680 ? 280 : 300), viewport.name + ": responsive 3D map stage is missing or too short");
+      assert(designSpecimen.map3DCanvas.visible && designSpecimen.map3DCanvas.position === "absolute", viewport.name + ": WebGL canvas is not filling the map stage");
+      assert(designSpecimen.map3DNodeCount === 3, viewport.name + ": interactive 3D station controls are missing");
+      assert(designSpecimen.map3DDetail.visible && designSpecimen.map3DDetail.width <= viewport.width + 2, viewport.name + ": selected-step details are missing or overflows");
+
        assert(designSpecimen.examSpotlightColumns === 1, viewport.name + ": a single exam reserves an empty timeline column: " + designSpecimen.examSpotlightColumns);
        assert(designSpecimen.examOverviewDisplay === "flex", viewport.name + ": exam subject and countdown remain in the stretched grid layout");
        assert(designSpecimen.examOverviewWidth <= viewport.width - 48, viewport.name + ": exam title/countdown row is too wide and leaves excessive empty space: " + designSpecimen.examOverviewWidth);
@@ -497,7 +501,7 @@ async function run() {
        assert(designSpecimen.plannerMetricColumns === (viewport.width <= 430 ? 1 : viewport.width <= 1360 ? 2 : 4), viewport.name + ": planner KPI cards are too compressed: " + designSpecimen.plannerMetricColumns);
        assert(designSpecimen.boardMetricColumns === (viewport.width <= 1050 ? 2 : 3), viewport.name + ": plan board metrics have the wrong columns: " + designSpecimen.boardMetricColumns);
       assert(designSpecimen.plannerStepConnectorDisplay === "none", viewport.name + ": planner map still draws the vertical connector line");
-      assert(designSpecimen.dailyStepMarker.width <= 18 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= 5, viewport.name + ": daily map step marker is still a numbered square");
+      assert(designSpecimen.dailyStepMarker.width >= 32 && Number.parseFloat(designSpecimen.dailyStepMarker.borderRadius) >= 40, viewport.name + ": 3D station controls are too small or not circular");
       assert(designSpecimen.plannerStepMarker.width >= 18 && designSpecimen.plannerStepMarker.width <= 24 && Number.parseFloat(designSpecimen.plannerStepMarker.borderRadius) >= 40, viewport.name + ": planner map step marker is too small or not circular: " + JSON.stringify(designSpecimen.plannerStepMarker));
       const expectedStageColumns = viewport.width <= 640 ? 1 : 2;
       assert(designSpecimen.generationStageColumns === expectedStageColumns, viewport.name + ": plan-generation stages have the wrong responsive column count: " + JSON.stringify(designSpecimen.generationStages));
@@ -506,13 +510,21 @@ async function run() {
        assert(designSpecimen.generationProgress.visible, viewport.name + ": AI generation has no progress rail");
       assert(designSpecimen.focusColumns === (viewport.width <= 1050 ? 1 : 2), viewport.name + ": planner focus card has an unbalanced responsive layout: " + JSON.stringify(designSpecimen.focusScene));
       assert(designSpecimen.hubRoot.position === "fixed", viewport.name + ": global tools launcher is not fixed to the viewport");
+      if (viewport.width <= 760) {
+        assert(designSpecimen.topbar.position === "sticky" && Number(designSpecimen.topbar.zIndex) >= 90, viewport.name + ": mobile topbar is not layered above the page");
+        assert(designSpecimen.topbar.backgroundImage.includes("rgb(12, 14, 16)"), viewport.name + ": mobile topbar is translucent and lets page content bleed through");
+        assert(designSpecimen.map3DLauncher.width <= 44 && designSpecimen.map3DLauncher.height <= 44, viewport.name + ": floating tools launcher is oversized");
+        assert(designSpecimen.map3DLauncher.bottom <= designSpecimen.mobileDock.top - 4, viewport.name + ": floating tools launcher overlaps bottom navigation");
+        assert(designSpecimen.mainBottomPadding >= 160, viewport.name + ": page does not reserve enough safe space below fixed mobile navigation");
+      }
+
       assert(designSpecimen.mainBottomPadding >= designSpecimen.viewportHeight - designSpecimen.hubRoot.y + 8, viewport.name + ": main content has insufficient safe-bottom space beneath the floating tools launcher: " + JSON.stringify({ hub: designSpecimen.hubRoot, padding: designSpecimen.mainBottomPadding }));
       assert(designSpecimen.routeGuide.visible, viewport.name + ": planner execution route guide is missing");
       assert(designSpecimen.guideFooter.visible, viewport.name + ": home guide footer is missing");
-      assert(!/\d/.test(designSpecimen.dailyStepMarker.text), viewport.name + ": daily map marker still displays a step number");
+      assert(/\d/.test(designSpecimen.dailyStepMarker.text), viewport.name + ": 3D station controls are missing their step numbers");
       assert(!/\d/.test(designSpecimen.plannerStepMarker.text), viewport.name + ": planner map marker still displays a step number");
       assert(!designSpecimen.examCardText.includes("نطاق") && !designSpecimen.examCardText.includes("مقترح"), viewport.name + ": exam card still contains topic scope or proposed wording");
-      assert(designSpecimen.dailyStepShadow === "none", viewport.name + ": daily study steps still carry heavy shadows");
+      assert(designSpecimen.dailyStepShadow !== "none", viewport.name + ": 3D map detail panel has no elevation");
       assert(designSpecimen.bodyVeins !== "none", viewport.name + ": marble veins are not being rendered behind the app");
       assert(designSpecimen.shellBackground === "rgba(0, 0, 0, 0)", viewport.name + ": app shell is hiding the marble background: " + designSpecimen.shellBackground);
       assert(
