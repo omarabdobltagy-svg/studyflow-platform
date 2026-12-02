@@ -4449,15 +4449,38 @@ html body .sf-shell-v3 .sf-main :is(.sf-study-progress-ring-value,.sf-sp-ring-va
 }
 
 
-/* At tablet widths the dashboard rail reduces the content width; keep the
-   exam timeline in two flexible columns instead of auto-fit collapsing it. */
+/* The nearest-exam spotlight has a separate timeline when several exams are
+   present. At tablet widths keep both the current exam and its timeline in
+   independent flexible tracks; mobile deliberately stacks them. */
 @media (min-width: 761px) {
-  html body .sf-shell-v3 .sf-main .sf-home-exam-calendar-track {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(190px, .65fr) !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline > .sf-exam-mission-main {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline > .sf-exam-mission-timeline {
+    grid-column: 2 !important;
+    display: grid !important;
+    align-content: center !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    border-inline-start: 1px solid rgba(216,181,109,.18) !important;
   }
 }
 @media (max-width: 760px) {
-  html body .sf-shell-v3 .sf-main .sf-home-exam-calendar-track {
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline {
+    display: block !important;
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-scene.has-timeline > .sf-exam-mission-timeline {
+    display: grid !important;
+    min-width: 0 !important;
+    margin-top: 12px !important;
   }
 }
