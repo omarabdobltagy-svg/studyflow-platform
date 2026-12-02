@@ -708,6 +708,11 @@ export default function Home() {
                 </div>
                 <Progress value={homeStudyProgress} className="sf-home-study-map-progress-rail" />
               </div>
+              <div className="sf-home-study-map-legend" aria-label="دليل حالات المهام">
+                <span><i className="is-complete" aria-hidden="true" /> منجزة</span>
+                <span><i className="is-current" aria-hidden="true" /> الخطوة الحالية</span>
+                <span><i aria-hidden="true" /> قادمة</span>
+              </div>
               {homeStudySteps.length ? (
                 <div className="sf-home-study-path" aria-label="مسار مهام اليوم">
                   {homeStudySteps.slice(0, 6).map((step: any, index: number) => {
@@ -767,7 +772,7 @@ export default function Home() {
                             type="button"
                             className="sf-home-study-step-toggle"
                             aria-expanded={isExpanded}
-                            aria-controls={stepDetailId}
+                            aria-controls={isExpanded ? stepDetailId : undefined}
                             onClick={() => setExpandedHomeStepIndex(isExpanded ? -1 : index)}
                           >
                             <h4>{displayStepTitle}</h4>
