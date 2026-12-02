@@ -163,6 +163,9 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
 
     const grid = new THREE.GridHelper(10.15, 22, 0x76603a, 0x37332b);
     grid.position.y = -0.045;
+    geometries.push(grid.geometry);
+    if (Array.isArray(grid.material)) materials.push(...grid.material);
+    else materials.push(grid.material);
     const gridMaterial = grid.material;
     if (Array.isArray(gridMaterial)) {
       gridMaterial.forEach(material => {
