@@ -4,7 +4,7 @@
  * Token values are reconciled with the final identity layer so legacy pages cannot split the theme.
  */
 
-:roتot {
+:root {
   color-scheme: light;
   --radius: 1rem;
   --background: #F1EFF4;
