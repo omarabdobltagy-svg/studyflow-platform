@@ -333,7 +333,11 @@ describe("multi-provider smart planner", () => {
       providerModel: "nvidia/nemotron-3.5-lightning-30b-a3b",
       choices: [{ index: 0, message: { role: "assistant", content: '{"title":"unfinished"' }, finish_reason: "length" }],
       usage: { prompt_tokens: 500, completion_tokens: 1_400, total_tokens: 1_900 } };
-    mocks.invokeLLM.mockResolvedValueOnce(invalid).mockResolvedValueOnce(validResponse);
+    mocks.invokeLLM.mockResolvedValueOnce(invalid).mockResolvedValueOnce({
+      ...validResponse,
+      model: "gemini-3.8-flash",
+      providerModel: "gemini-3.8-flash",
+    });
     await expect(generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false)).resolves.toMatchObject({ title: validPlan.title });
     expect(mocks.invokeLLM).toHaveBeenCalledTimes(2);
     expect(mocks.invokeLLM.mock.calls[1][0].maxTokens).toBe(6_144);
@@ -349,7 +353,7 @@ describe("multi-provider smart planner", () => {
     const invalidFallback = {
       model: "gemini-3.8-flash",
       providerModel: "gemini-3.8-flash",
-      choices: [{ index: 0, message: { role: "assistant", content: '{\\"title\\":\\"still unfinished\\"' }, finish_reason: "length" }],
+      choices: [{ index: 0, message: { role: "assistant", content: '{"title":"still unfinished"' }, finish_reason: "length" }],
     };
     mocks.invokeLLM.mockResolvedValueOnce(invalidPrimary).mockResolvedValueOnce(invalidFallback);
     await expect(generatePersonalPlan(7, "راجع التاريخ خلال ثلاثة أيام.", false)).rejects.toThrow();
