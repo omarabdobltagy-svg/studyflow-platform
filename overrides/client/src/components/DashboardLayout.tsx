@@ -78,15 +78,6 @@ function isValidAccountPhone(value: string) {
 
 export default function DashboardLayout({ title, description, children, action }: DashboardLayoutProps) {
   const { user, loading, logout, error: authError, refresh: refreshAuth } = useAuth();
-  const [showAuthLoading, setShowAuthLoading] = useState(false);
-  useEffect(() => {
-    if (!loading) {
-      setShowAuthLoading(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setShowAuthLoading(true), 180);
-    return () => window.clearTimeout(timer);
-  }, [loading]);
   const trpcUtils = trpc.useUtils();
   const [location, setLocation] = useLocation();
   const [loginIdentifier, setLoginIdentifier] = useState("");
@@ -409,13 +400,10 @@ export default function DashboardLayout({ title, description, children, action }
   }, [location, setLocation, studentProfile.data, studentProfile.isSuccess, user]);
 
   if (loading) {
-    if (!showAuthLoading) return null;
     return (
-      <main className="sf-page-loading" role="status" aria-live="polite" aria-busy="true">
-        <div className="sf-page-loading-mark"><span /></div>
-        <p>بنجهّز الصفحة ومساحتك الدراسية…</p>
-        <span className="sf-page-loading-track"><span /></span>
-      </main>
+      <div className="sf-route-loading" role="status" aria-label="جارٍ التحقق من الجلسة" aria-busy="true">
+        <span />
+      </div>
     );
   }
 
