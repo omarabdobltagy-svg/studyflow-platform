@@ -49,9 +49,6 @@ const STATE_COLORS = {
   upcoming: 0x827f76,
 } as const;
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), Math.max(min, max));
-
 function roundedPlatform(width: number, depth: number, height: number, radius: number) {
   const halfW = width / 2;
   const halfD = depth / 2;
