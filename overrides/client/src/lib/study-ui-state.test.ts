@@ -180,7 +180,8 @@ describe("SIE home execution map regression contract", () => {
     const experienceStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
 
     expect(layout).not.toContain("StudyFlowAtmosphere");
-    expect(layout).toContain("sf-page-loading");
+    expect(layout).toContain("sf-route-loading");
+    expect(layout).not.toContain("sf-page-loading");
     expect(plannerPage).toContain('className="sf-planner-ai-error"');
     expect(experienceStyles).toContain(".sf-planner-ai-error");
     expect(experienceStyles).toContain("sf-subject-card-enter");
@@ -189,7 +190,7 @@ describe("SIE home execution map regression contract", () => {
     expect(experienceStyles).toContain(".sf-study-page .sf-study-progress-ring-shell");
   });
 
-describe("StudyFlow 3D execution waypoint density", () => {
+describe("StudyFlow daily map keeps tasks individually selectable", () => {
   const makeSteps = (count: number, dayFor: (index: number) => string) =>
     Array.from({ length: count }, (_, index) => ({
       id: "task-" + index,
@@ -198,56 +199,122 @@ describe("StudyFlow 3D execution waypoint density", () => {
       dayLabel: dayFor(index),
     }));
 
-  it("keeps every original task while limiting a dense single-day route to eight stations", () => {
-    const steps = makeSteps(23, () => "الأحد");
-    const groups = buildExecutionWaypoints(steps, 8);
+  it("keeps one map item for every task, even when a single day has many tasks", () => {
+    const steps = makeSteps(43, () => "الأحد");
+    const items = buildExecutionWaypoints(steps, 8);
 
-    expect(groups).toHaveLength(8);
-    expect(groups.every(group => group.count >= 2)).toBe(true);
-    expect(groups.flatMap(group => group.steps.map(step => step.id))).toEqual(steps.map(step => step.id));
-    expect(groups[0].startIndex).toBe(0);
-    expect(groups[groups.length - 1].endIndex).toBe(22);
-    expect(groups.some(group => group.status === "current")).toBe(true);
-    for (let index = 1; index < groups.length; index += 1) {
-      expect(groups[index].startIndex).toBe(groups[index - 1].endIndex + 1);
-    }
+    expect(items).toHaveLength(steps.length);
+    expect(items.map(item => item.id)).toEqual(steps.map(step => step.id));
+    expect(items.map(item => item.title)).toEqual(steps.map(step => step.title));
+    expect(items.map(item => item.status)).toEqual(steps.map(step => step.status));
+    expect(items.every(item => item.count === 1 && item.steps.length === 1 && item.startIndex === item.endIndex)).toBe(true);
+    expect(items.map(item => item.steps[0])).toEqual(steps);
   });
 
-  it("groups a multi-day plan by its actual consecutive day labels", () => {
-    const steps = makeSteps(15, index => "اليوم " + (Math.floor(index / 3) + 1));
-    const groups = buildExecutionWaypoints(steps, 8);
+  it("does not merge tasks from different days or replace them with numbered ranges", () => {
+    const steps = makeSteps(18, index => "اليوم " + (Math.floor(index / 3) + 1));
+    const items = buildExecutionWaypoints(steps);
 
-    expect(groups).toHaveLength(5);
-    expect(groups.map(group => group.count)).toEqual([3, 3, 3, 3, 3]);
-    expect(groups.map(group => group.dayLabel)).toEqual(["اليوم 1", "اليوم 2", "اليوم 3", "اليوم 4", "اليوم 5"]);
+    expect(items).toHaveLength(18);
+    expect(items.map(item => item.dayLabel)).toEqual(steps.map(step => step.dayLabel));
+    expect(items.every(item => item.title.startsWith("مهمة "))).toBe(true);
+    expect(items.every(item => !/المهام\s+\d+\s*[–-]/.test(item.title))).toBe(true);
   });
 
-  it("keeps small routes one-to-one and never exceeds the waypoint cap", () => {
-    const small = makeSteps(6, index => "اليوم " + (index + 1));
-    expect(buildExecutionWaypoints(small, 8).map(group => group.steps[0].id)).toEqual(small.map(step => step.id));
-    expect(buildExecutionWaypoints(makeSteps(40, index => "اليوم " + index), 8)).toHaveLength(8);
+  it("renders one exact-task control and a scrollable card grid instead of floating colliding markers", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const component = readFileSync(resolve(directory, "../components/HomeStudyMap3D.tsx"), "utf8");
+    const styles = readFileSync(resolve(directory, "../components/home-study-map-3d.css"), "utf8");
+    const experienceStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+
+    expect(component).toContain('sceneWaypoints.map((waypoint, index) => (');
+    expect(component).toContain('onClick={() => selectTask(index)}');
+    expect(component).toContain('aria-pressed={selectedWaypointIndex === index}');
+    expect(component).toContain('aria-label={"المهمة "');
+    expect(component).toContain('key={selected.id}');
+    expect(component).not.toContain("selectedCluster");
+    expect(component).not.toContain("selectedClusterStart");
+    expect(component).not.toContain("المهام 1–8");
+    expect(styles).toContain(".sf-home-map3d-node-copy");
+    expect(styles).toContain(".sf-home-map3d-node.is-current");
+    expect(experienceStyles).toContain(".sf-home-map3d-nodes");
+    expect(experienceStyles).toContain("overflow-y:auto");
+    expect(experienceStyles).toContain("grid-template-columns:repeat(auto-fill");
   });
 });
 
-describe("English lessons tab catalogue", () => {
-  it("renders every official unit and the vocabulary, grammar, textbook, GRE and story tracks", () => {
+describe("English lessons use the shared study progress flow", () => {
+  it("keeps English lesson names in their source language and uses stable English branch names", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+    expect(studyPage).toContain('ENG_VOCABULARY: "Vocabulary"');
+    expect(studyPage).toContain('ENG_GRAMMAR: "Grammar"');
+    expect(studyPage).toContain('ENG_GRE: "GRE"');
+    expect(studyPage).toContain('ENG_STORY: "Story"');
+    expect(studyPage).toContain("title: choice.title");
+    expect(studyPage).toContain('className="sf-study-lessons-entry');
+    expect(studyPage).not.toContain("sf-english-catalog-panel");
+    expect(studyPage).not.toContain("sf-english-catalog-units");
+  });
+
+  it("makes the chosen English lesson obvious in the common progress table", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
     const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
 
-    expect(studyPage).toContain('className="sf-english-catalog-panel');
-    expect(studyPage).toContain("units.filter(unit => unit.isOfficialUnit).map(unit =>");
-    expect(studyPage).toContain('choice.lessonType === "vocabulary"');
-    expect(studyPage).toContain('choice.lessonType === "grammar"');
-    expect(studyPage).toContain('choice.lessonType === "topic"');
-    expect(studyPage).toContain('unitBranch.branchId === "ENG_GRE" || unitBranch.branchId === "ENG_STORY"');
-    expect(studyPage).toContain('"Checkpoint " + sequence + " · GRE"');
-    expect(studyPage).toContain('"Chapter " + sequence + " · Story"');
-    expect(studyPage).toContain('data-testid={"english-catalog-lesson-" + choice.nodeId}');
-    expect(studyPage).toContain("لا يعلّمه كمكتمل ولا يغيّر تقدمك المحفوظ");
-    expect(styles).toContain(".sf-english-catalog-unit");
-    expect(styles).toContain(".sf-english-catalog-row");
+    expect(studyPage).toContain('aria-pressed={selectedEnglishLesson?.nodeId === choice.nodeId}');
+    expect(studyPage).toContain('className="sf-english-lesson-open">{selectedEnglishLesson?.nodeId === choice.nodeId ? "محدد" : "اختيار الدرس"}');
+    expect(studyPage).toContain("isEnglishSelection");
+    expect(studyPage).toContain("is-english-selected");
+    expect(studyPage).toContain("الدرس المختار");
+    expect(studyPage).toContain("scrollIntoView");
+    expect(styles).toContain('.sf-english-lesson-row[aria-pressed="true"]');
+    expect(styles).toContain(".sf-english-lesson-selection");
+    expect(styles).toContain(".sf-english-selected-badge");
   });
 });
-});
 
+describe("StudyFlow navigation, tablet spacing and plan progress presentation", () => {
+  it("uses a slim route loader instead of a centered branded splash", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const layout = readFileSync(resolve(directory, "../components/DashboardLayout.tsx"), "utf8");
+    const app = readFileSync(resolve(directory, "../App.tsx"), "utf8");
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+
+    expect(layout).toContain("sf-route-loading");
+    expect(layout).not.toContain("sf-page-loading");
+    expect(app).toContain("sf-route-loading");
+    expect(styles).toContain("html body .sf-route-loading");
+    expect(styles).toContain("sf-route-progress");
+  });
+
+  it("reserves tablet gutters and raises text and border contrast in both themes", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+    expect(styles).toContain("@media (min-width: 641px) and (max-width: 1100px)");
+    expect(styles).toContain("padding-left: clamp(26px, 3.2vw, 38px)");
+    expect(styles).toContain("--muted-foreground: #60564F");
+    expect(styles).toContain("--muted-foreground: #D0C7BD");
+    expect(styles).toContain("--border: #CDC1B7");
+    expect(styles).toContain("--border: #5A4C44");
+  });
+
+  it("styles the full progressive AI panel and separates pending re-plan from active generation", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+
+    expect(plannerPage).toContain("isPlanGenerationRunning");
+    expect(plannerPage).toContain("<PlanLoading");
+    expect(plannerPage).toContain("sf-sp-replan-pending");
+    expect(plannerPage).toContain("إعادة مواءمة الخطة");
+    expect(styles).toContain(".sf-plan-loading {");
+    expect(styles).toContain(".sf-plan-loading-stages");
+    expect(styles).toContain(".sf-plan-loading-ring");
+    expect(styles).toContain(".sf-plan-loading-progress");
+    expect(styles).toContain(".sf-sp-generation-in-distribution");
+    expect(styles).toContain(".sf-sp-generation-active");
+    expect(styles).toContain(".sf-sp-replan-pending");
+    expect(styles).toContain("@media (max-width: 1050px)");
+  });
+});
