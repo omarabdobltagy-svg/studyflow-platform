@@ -3755,3 +3755,63 @@ html body .sf-route-loading > span {
     animation: none !important;
   }
 }
+
+/* SIE mobile 3D map: resolve accumulated overrides after the older responsive layers. */
+@media (max-width: 760px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-topbar.sf-topbar-editorial {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 90 !important;
+    isolation: isolate !important;
+    opacity: 1 !important;
+    background: linear-gradient(145deg,#131517 0%,#0c0e10 72%,#0a0c0e 100%) !important;
+    background-color: #0c0e10 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border-bottom: 1px solid rgba(216,181,109,.2) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.24) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom: calc(178px + env(safe-area-inset-bottom,0px)) !important;
+    scroll-padding-bottom: calc(178px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-root {
+    position: fixed !important;
+    right: 12px !important;
+    left: auto !important;
+    bottom: calc(78px + env(safe-area-inset-bottom,0px)) !important;
+    z-index: 64 !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-launcher {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    max-height: 42px !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    box-shadow: 0 7px 19px rgba(0,0,0,.42) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-hub-launcher > span:last-child {
+    display: none !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock {
+    z-index: 70 !important;
+    background: #0d0f11 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 nav.sf-mobile-dock .sf-mobile-dock-item.is-active {
+    color: #f4e5c1 !important;
+    border-color: rgba(216,181,109,.25) !important;
+    background: rgba(216,181,109,.105) !important;
+    box-shadow: inset 0 1px rgba(255,255,255,.1),0 3px 11px rgba(0,0,0,.18) !important;
+  }
+}
+
