@@ -64,7 +64,7 @@ describe("Study page UI regression contract", () => {
       "sf-english-unit-toggle",
       "sf-english-unit-map",
       "sf-english-unit-lessons",
-      "sf-english-skill-group",
+      "sf-english-section-group",
       "sf-english-lesson-copy",
       "sf-english-lesson-sequence",
       "sf-english-lesson-name",
@@ -85,7 +85,12 @@ describe("Study page UI regression contract", () => {
     }
     for (const selector of studySelectors) {
       expect(studyPage).toContain(selector);
-      expect(studyStyles).toContain("." + selector);
+      if (selector === "sf-english-section-group") {
+        const cinematicStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+        expect(cinematicStyles).toContain("." + selector);
+      } else {
+        expect(studyStyles).toContain("." + selector);
+      }
     }
   });
 
@@ -132,16 +137,16 @@ describe("SIE home execution map regression contract", () => {
     expect(followup).toContain('submit("cancelled")');
   });
 
-  it("keeps English lesson sequence, official unit labels, GRE and Story paths visible", () => {
+  it("keeps English Part 1 section sequence and textbook lesson titles visible", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
 
-    expect(studyPage).toContain("Lesson {choice.courseSequenceNumber ?? choice.lessonNumber ?? choice.unitNumber ?? unit.unitNumber} · Vocabulary");
-    expect(studyPage).toContain("Lesson {choice.courseSequenceNumber ?? choice.lessonNumber} · Grammar");
-    expect(studyPage).toContain("sf-english-lesson-unit");
-    expect(studyPage).toContain('choice.displayBranchId === "ENG_GRE" || choice.displayBranchId === "ENG_STORY"');
-    expect(studyPage).toContain('"Checkpoint " + sequence + " · GRE"');
-    expect(studyPage).toContain('"Chapter " + sequence + " · Story"');
+    expect(studyPage).toContain('const sectionLabel = "Section " + sectionLetter');
+    expect(studyPage).toContain('className="sf-english-section-group"');
+    expect(studyPage).toContain('<strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>');
+    expect(studyPage).toContain('<span className="sf-english-lesson-name">{choice.title}</span>');
+    expect(studyPage).toContain('data-testid={"study-lesson-" + choice.nodeId}');
+    expect(studyPage).not.toContain("sf-english-supplemental-lessons");
   });
 
   it("recalculates plan quality for the latest draft and ignores stale scoring responses", () => {
@@ -251,14 +256,16 @@ describe("StudyFlow daily map keeps tasks individually selectable", () => {
 });
 
 describe("English lesson-first entry and mobile top-bar layout", () => {
-  it("opens English directly on the actual lesson catalogue and hides the unit-view switch", () => {
+  it("opens English on the textbook unit index and preserves explicit lesson deep links", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
-    expect(studyPage).toContain('initialStudyParams?.get("subject") === "ENG1_G2_BAC" ? "lessons" : "units"');
-    expect(studyPage).toContain('setStudyViewMode(id === "ENG1_G2_BAC" ? "lessons" : "units")');
-    expect(studyPage).toContain('subjectId !== "ENG1_G2_BAC" && (');
-    expect(studyPage).toContain('if (subjectId === "ENG1_G2_BAC" && studyViewMode !== "lessons")');
-    expect(studyPage).toContain('data-testid="study-view-lessons"');
+
+    expect(studyPage).toContain('initialStudyParams?.get("branch") ? "lessons" : "units"');
+    expect(studyPage).toContain('data-testid="study-view-units"');
+    expect(studyPage).toContain('id="sf-study-units-tab"');
+    expect(studyPage).toContain('id="sf-study-units-panel"');
+    expect(studyPage).toContain('setStudyViewMode("units")');
+    expect(studyPage).not.toContain('if (subjectId === "ENG1_G2_BAC" && studyViewMode !== "lessons")');
   });
 
   it("constrains the phone header controls to the viewport width", () => {
