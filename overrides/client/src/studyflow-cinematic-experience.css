@@ -4484,3 +4484,11 @@ html body .sf-shell-v3 .sf-main :is(.sf-study-progress-ring-value,.sf-sp-ring-va
     margin-top: 12px !important;
   }
 }
+
+
+/* Keep desktop content clear of the fixed global tools launcher. */
+@media (min-width: 761px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main {
+    padding-bottom: max(96px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
