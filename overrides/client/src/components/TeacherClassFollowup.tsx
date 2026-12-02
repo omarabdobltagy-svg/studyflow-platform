@@ -2,7 +2,7 @@ import { useAuth } from "@/_core/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { trpc } from "@/lib/trpc";
-import { CalendarClock, CheckCircle2, Clock3, Loader2, Sparkles } from "lucide-react";
+import { CalendarClock, CheckCircle2, ClipboardCheck, Clock3, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -31,6 +31,8 @@ export default function TeacherClassFollowup() {
   const [selectedBranches, setSelectedBranches] = useState<string[]>([]);
   const [branchFrontiers, setBranchFrontiers] = useState<Record<string, string>>({});
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const lastAutoOpenedKey = useRef<string | null>(null);
 
   const complete = trpc.teacherClassFollowups.complete.useMutation({
     onSuccess: async result => {
@@ -44,7 +46,8 @@ export default function TeacherClassFollowup() {
       setSelectedBranches([]);
       setBranchFrontiers({});
       setBusyKey(null);
-      if (result.requiresTopicSelection) toast.success("اتسجل شرح المدرس، واتضاف الموعد القادم للتقويم.");
+      setSheetOpen(false);
+      if (result.requiresTopicSelection) toast.success("اتسجلت متابعة الحصة، واتحدّث موضع المدرس والخطة.");
     },
     onError: (error, variables) => {
       if (autoSubmitted.current.has(variables.key)) autoSubmitted.current.delete(variables.key);
@@ -58,7 +61,8 @@ export default function TeacherClassFollowup() {
       setSelectedBranches([]);
       setBranchFrontiers({});
       setBusyKey(null);
-      toast("هنفكّرك بمتابعة المحاضرة بعد شوية.");
+      setSheetOpen(false);
+      toast("تم تأجيل متابعة المحاضرة 4 ساعات.");
     },
     onError: error => {
       setBusyKey(null);
@@ -92,6 +96,17 @@ export default function TeacherClassFollowup() {
   useEffect(() => {
     setSelectedBranches([]);
     setBranchFrontiers({});
+  }, [active?.key]);
+
+  useEffect(() => {
+    if (!active) {
+      setSheetOpen(false);
+      return;
+    }
+    if (lastAutoOpenedKey.current !== active.key) {
+      lastAutoOpenedKey.current = active.key;
+      setSheetOpen(true);
+    }
   }, [active?.key]);
 
   const toggleBranch = (branchId: string, checked: boolean) => {
@@ -129,7 +144,19 @@ export default function TeacherClassFollowup() {
   };
 
   return (
-    <Sheet open={Boolean(active)} onOpenChange={open => { if (!open && active && !busyKey) defer(); }}>
+    <>
+      {active && !sheetOpen && (
+        <div className="sf-class-followup-reopen" dir="rtl">
+          <Button type="button" onClick={() => setSheetOpen(true)} className="sf-class-followup-reopen-button">
+            <ClipboardCheck className="size-4" />
+            <span className="sf-class-followup-reopen-copy">
+              <strong>متابعة الحصة</strong>
+              <small>{active.subjectName} · {active.teacherName}</small>
+            </span>
+          </Button>
+        </div>
+      )}
+      <Sheet open={Boolean(active && sheetOpen)} onOpenChange={open => setSheetOpen(open)}>
       <SheetContent side="right" className="sf-class-followup-sheet flex w-full max-w-xl flex-col gap-0 overflow-y-auto border-border bg-card p-0" dir="rtl">
         {active && (
           <>
@@ -210,6 +237,7 @@ export default function TeacherClassFollowup() {
           </>
         )}
       </SheetContent>
-    </Sheet>
+      </Sheet>
+    </>
   );
 }
