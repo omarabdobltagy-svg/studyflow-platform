@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ReactNode, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, Router as WouterRouter } from "wouter";
@@ -30,6 +30,16 @@ const CurriculumMap = lazy(() => import("./pages/CurriculumMap"));
 const Settings = lazy(() => import("./pages/Settings"));
 
 function PageLoading() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    // Avoid flashing a full-screen loader for route chunks that resolve quickly.
+    const timer = window.setTimeout(() => setVisible(true), 220);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (!visible) return null;
+
   return (
     <main className="sf-page-loading" role="status" aria-live="polite" aria-busy="true">
       <div className="sf-page-loading-mark"><span /></div>
