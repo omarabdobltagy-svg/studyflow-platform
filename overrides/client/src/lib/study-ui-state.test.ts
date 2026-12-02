@@ -41,11 +41,12 @@ describe("Study page Arabic search", () => {
 });
 
 describe("Study page UI regression contract", () => {
-  it("keeps active custom Study control represented in the Liquid Glass stylesheet", () => {
+  it("keeps active custom Study controls represented in the Liquid Glass stylesheet", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
     const glassStyles = readFileSync(resolve(directory, "../liquid-glass.css"), "utf8");
-    const requiredSelectors = [
+    const studyStyles = readFileSync(resolve(directory, "../experience-refinement.css"), "utf8");
+    const glassSelectors = [
       "sf-study-hero",
       "sf-study-subject-selector",
       "sf-study-subject-option",
@@ -54,31 +55,50 @@ describe("Study page UI regression contract", () => {
       "sf-study-view-tabs",
       "sf-study-view-count",
       "sf-study-unit-count",
-      "sf-english-unit-lessons",
-      "sf-english-lesson-row-stacked",
-      "sf-english-lesson-copy",
-      "sf-english-lesson-sequence",
-      "sf-english-lesson-name",
-      "sf-english-section-tag",
       "sf-progress-position-pickers",
       "sf-lesson-state-panel",
       "sf-lesson-frontier-badge",
     ];
+    const studySelectors = [
+      "sf-english-unit-toggle",
+      "sf-english-unit-map",
+      "sf-english-unit-lessons",
+      "sf-english-skill-group",
+      "sf-english-lesson-copy",
+      "sf-english-lesson-sequence",
+      "sf-english-lesson-name",
+      "sf-english-section-tag",
+      "sf-study-progress-ring-shell",
+      "sf-study-progress-ring-value",
+    ];
 
     expect(studyPage).toContain('data-testid="study-page"');
     expect(studyPage).toContain('data-testid="study-overview"');
-    for (const selector of requiredSelectors) {
+    expect(studyPage).toContain("aria-expanded={englishUnitExpanded}");
+    expect(studyPage).toContain("function normalizeFrontierSearch");
+    expect(studyPage).toContain('data-testid={testId ? testId + "-option-"');
+    expect(studyPage).not.toContain('data-testid={testId ? testId + "-select"');
+    for (const selector of glassSelectors) {
       expect(studyPage).toContain(selector);
       expect(glassStyles).toContain("." + selector);
     }
+    for (const selector of studySelectors) {
+      expect(studyPage).toContain(selector);
+      expect(studyStyles).toContain("." + selector);
+    }
   });
 
-  it("uses scoped mobile layout and black smoke motion with a reduced-motion fallback", () => {
+  it("uses scoped mobile layout and motion-safe interactions", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const glassStyles = readFileSync(resolve(directory, "../liquid-glass.css"), "utf8");
+    const studyStyles = readFileSync(resolve(directory, "../experience-refinement.css"), "utf8");
     expect(glassStyles).toContain(".sf-study-hero");
     expect(glassStyles).toContain("@media (max-width:640px)");
     expect(glassStyles).toContain("sf-black-smoke-drift");
     expect(glassStyles).toContain("@media (prefers-reduced-motion:reduce)");
+    expect(studyStyles).toContain(".sf-study-progress-ring-shell");
+    expect(studyStyles).toContain("aspect-ratio:1/1");
+    expect(studyStyles).toContain("transition:stroke-dashoffset");
+    expect(studyStyles).toContain(".sf-english-unit-skill-columns");
   });
 });
