@@ -222,12 +222,20 @@ describe("StudyFlow daily map keeps tasks individually selectable", () => {
     expect(items.every(item => !/المهام\s+\d+\s*[–-]/.test(item.title))).toBe(true);
   });
 
-  it("renders one exact-task control and a scrollable card grid instead of floating colliding markers", () => {
+  it("renders individually selectable task beacons on a 3D route with a clear start and semantic branches", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const component = readFileSync(resolve(directory, "../components/HomeStudyMap3D.tsx"), "utf8");
-    const styles = readFileSync(resolve(directory, "../components/home-study-map-3d.css"), "utf8");
-    const experienceStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+    const mapStyles = readFileSync(resolve(directory, "../components/home-study-map-3d.css"), "utf8");
 
+    expect(component).toContain("const routeBranches = useMemo<RouteBranch[]>");
+    expect(component).toContain("const routeStart = new THREE.Vector3");
+    expect(component).toContain("const routeFinish = new THREE.Vector3");
+    expect(component).toContain("branchLabelPositions");
+    expect(component).toContain("drawRouteTube");
+    expect(component).toContain('data-route-start');
+    expect(component).toContain('data-route-finish');
+    expect(component).toContain('data-route-branch-index={index}');
+    expect(component).toContain('data-route-index={index}');
     expect(component).toContain('sceneWaypoints.map((waypoint, index) => (');
     expect(component).toContain('onClick={() => selectTask(index)}');
     expect(component).toContain('aria-pressed={selectedWaypointIndex === index}');
@@ -236,11 +244,30 @@ describe("StudyFlow daily map keeps tasks individually selectable", () => {
     expect(component).not.toContain("selectedCluster");
     expect(component).not.toContain("selectedClusterStart");
     expect(component).not.toContain("المهام 1–8");
-    expect(styles).toContain(".sf-home-map3d-node-copy");
-    expect(styles).toContain(".sf-home-map3d-node.is-current");
-    expect(experienceStyles).toContain(".sf-home-map3d-nodes");
-    expect(experienceStyles).toContain("overflow-y:auto");
-    expect(experienceStyles).toContain("grid-template-columns:repeat(auto-fill");
+    expect(mapStyles).toContain(".sf-home-map3d-branch-label");
+    expect(mapStyles).toContain(".sf-home-map3d-start-marker");
+    expect(mapStyles).toContain(".sf-home-map3d-node.is-current");
+  });
+});
+
+describe("English lesson-first entry and mobile top-bar layout", () => {
+  it("opens English directly on the actual lesson catalogue and hides the unit-view switch", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+    expect(studyPage).toContain('initialStudyParams?.get("subject") === "ENG1_G2_BAC" ? "lessons" : "units"');
+    expect(studyPage).toContain('setStudyViewMode(id === "ENG1_G2_BAC" ? "lessons" : "units")');
+    expect(studyPage).toContain('subjectId !== "ENG1_G2_BAC" && (');
+    expect(studyPage).toContain('if (subjectId === "ENG1_G2_BAC" && studyViewMode !== "lessons")');
+    expect(studyPage).toContain('data-testid="study-view-lessons"');
+  });
+
+  it("constrains the phone header controls to the viewport width", () => {
+    const directory = dirname(fileURLToPath(import.meta.url));
+    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+    expect(styles).toContain("Final phone header layout");
+    expect(styles).toContain("grid-template-columns: minmax(0, 1fr) 38px 38px");
+    expect(styles).toContain("max-width: 100%");
+    expect(styles).toContain("env(safe-area-inset-left");
   });
 });
 
