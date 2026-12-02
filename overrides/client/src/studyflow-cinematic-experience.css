@@ -4447,3 +4447,17 @@ html body .sf-shell-v3 .sf-main :is(.sf-study-progress-ring-value,.sf-sp-ring-va
 @media (max-width: 620px) {
   .sf-home-map3d-cluster-items { grid-template-columns: minmax(0,1fr); max-height: 360px; }
 }
+
+
+/* At tablet widths the dashboard rail reduces the content width; keep the
+   exam timeline in two flexible columns instead of auto-fit collapsing it. */
+@media (min-width: 761px) {
+  html body .sf-shell-v3 .sf-main .sf-home-exam-calendar-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 760px) {
+  html body .sf-shell-v3 .sf-main .sf-home-exam-calendar-track {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
