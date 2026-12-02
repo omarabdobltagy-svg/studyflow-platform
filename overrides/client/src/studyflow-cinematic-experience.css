@@ -2862,7 +2862,7 @@ html body .sf-page-loading-track > span {
   width: 38% !important;
   height: 100% !important;
   border-radius: inherit !important;
-  transform: translateX(-125%) !important;
+  transform: translateX(-125%);
   animation: sf-page-loading-progress 1.35s cubic-bezier(.45,.05,.55,.95) infinite !important;
 }
 @keyframes sf-page-loading-spin { to { transform: rotate(360deg); } }
