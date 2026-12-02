@@ -931,7 +931,10 @@ export default function Planner() {
 
   const planStepCount = plan?.steps.length ?? 0;
   const completedPlanCount = plan?.steps.filter(step => step.plannerTaskStatus === "done" || step.existingTask?.status === "done").length ?? 0;
-  const planProgress = planStepCount ? Math.round((completedPlanCount / planStepCount) * 100) : 0;
+  const planProgress = planStepCount
+    ? Math.max(0, Math.min(100, Math.round((completedPlanCount / planStepCount) * 100)))
+    : 0;
+  const planRingCircumference = Math.PI * 100;
   const nextPlanStep = getNextOpenPlanStep(plan?.steps);
   const taskRows = tasksQuery.data ?? [];
   const openTaskRows = taskRows.filter(task => task.status !== "done");
@@ -989,8 +992,8 @@ export default function Planner() {
               <svg viewBox="0 0 120 120" aria-hidden="true">
                 <circle className="sf-sp-ring-track" cx="60" cy="60" r="50" />
                 <circle className="sf-sp-ring-value" cx="60" cy="60" r="50"
-                  strokeDasharray="314.159"
-                  style={{ "--sf-ring-offset": String(314.159 * (1 - planProgress / 100)) } as React.CSSProperties} />
+                  strokeDasharray={planRingCircumference}
+                  style={{ "--sf-ring-offset": String(planRingCircumference * (1 - planProgress / 100)) } as React.CSSProperties} />
               </svg>
               <div className="sf-sp-ring-center">
                 <strong>{plan ? planProgress.toLocaleString("ar-EG") + "%" : "—"}</strong>
@@ -1296,6 +1299,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
     ? Math.max(0, Math.min(100, Math.round((completedCount / stages.length) * 100)))
     : null;
   const displayPercent = completedPercent ?? 0;
+  const ringCircumference = Math.PI * 100;
   const updatedLabel = progress?.updatedAt
     ? new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Africa/Cairo" }).format(new Date(progress.updatedAt))
     : null;
@@ -1316,7 +1320,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
               <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-track" fill="none" strokeWidth={7} />
               <circle cx="60" cy="60" r="50" className="sf-plan-loading-ring-value"
                 fill="none" strokeWidth={7} strokeLinecap="round"
-                strokeDasharray="314.159" strokeDashoffset={314.159 * (1 - displayPercent / 100)} />
+                strokeDasharray={ringCircumference} strokeDashoffset={ringCircumference * (1 - displayPercent / 100)} />
             </svg>
             <div className="sf-plan-loading-ring-core"><strong>{completedPercent === null ? "—" : completedPercent.toLocaleString("ar-EG") + "%"}</strong><span>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل</span></div>
           </div>
