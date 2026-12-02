@@ -2608,8 +2608,9 @@ html body .sf-app-shell.sf-shell-v3 .sf-page > * {
     overflow-wrap: anywhere !important;
   }
   html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-overview {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) 80px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
     align-items: center !important;
     gap: 10px !important;
     width: 100% !important;
