@@ -2306,32 +2306,3 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-sp-plan-context-metrics {
     grid-template-columns: minmax(0,1fr) !important;
   }
 }
-
-/* Compact the exam title and countdown. The old 1fr overview left a large empty span. */
-html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-overview {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  flex-wrap: nowrap !important;
-  gap: clamp(12px,2vw,24px) !important;
-  width: max-content !important;
-  max-width: 100% !important;
-}
-html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-copy {
-  flex: 0 1 auto !important;
-  min-width: 0 !important;
-}
-html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-countdown {
-  flex: 0 0 auto !important;
-}
-@media (max-width: 430px) {
-  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-overview {
-    gap: 12px !important;
-  }
-  html body .sf-app-shell.sf-shell-v3 .sf-main .sf-exam-mission-countdown {
-    min-width: 88px !important;
-    min-height: 88px !important;
-    padding: 9px !important;
-    border-radius: 20px !important;
-  }
-}
