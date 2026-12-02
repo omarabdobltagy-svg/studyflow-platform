@@ -461,7 +461,7 @@ export default function Home() {
     return {
       id: String(step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index),
       title: String(displayStepTitle ?? step.title ?? "مهمة مذاكرة"),
-      status: isDone ? "completed" : isNext ? "current" : "upcoming",
+      status: (isDone ? "completed" : isNext ? "current" : "upcoming") as HomeStudyMap3DStep["status"],
       category: showCategory ? rawCategory : undefined,
       unitLabel: unitLabel || undefined,
       lessonLabel: lessonLabel || undefined,
