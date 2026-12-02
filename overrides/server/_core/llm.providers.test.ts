@@ -106,6 +106,23 @@ describe("StudyFlow AI provider routing", () => {
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  it("falls through Gemini to OpenRouter if the second provider also fails", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("nvidia unavailable", { status: 401 }))
+      .mockResolvedValueOnce(new Response("gemini unavailable", { status: 401 }))
+      .mockResolvedValueOnce(response("OpenRouter final response", "openrouter/free"));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await invokeLLM({ messages: [{ role: "user", content: "hello" }] });
+    const third = details(fetchMock.mock.calls[2]);
+
+    expect(third.url).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(new Headers(third.init.headers).get("authorization")).toBe("Bearer openrouter-test-key");
+    expect(third.body.model).toBe("openrouter/free");
+    expect(result.choices[0].message.content).toBe("OpenRouter final response");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
   it("returns a clear configuration error when no provider key exists", async () => {
     ENV.nvidiaApiKey = "";
     ENV.geminiApiKey = "";
@@ -135,7 +152,7 @@ describe("StudyFlow AI provider routing", () => {
 
   it("falls back during streaming only when the primary fails before emitting a token", async () => {
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unavailable" } }), { status: 503 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: { message: "unauthorized" } }), { status: 401 }))
       .mockResolvedValueOnce(response("Gemini streamed answer", "gemini-3.8-flash"));
     vi.stubGlobal("fetch", fetchMock);
 
