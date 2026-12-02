@@ -438,8 +438,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
         const index = Number(element.dataset.routeIndex);
         const node = nodes[index];
         if (!node) return;
-        const point = node.group.getWorldPosition(new THREE.Vector3());
-        const projected = project(point);
+        const projected = project(node.group.position);
         element.style.left = projected.left + "%";
         element.style.top = projected.top + "%";
         element.style.opacity = projected.visible ? "1" : "0";
