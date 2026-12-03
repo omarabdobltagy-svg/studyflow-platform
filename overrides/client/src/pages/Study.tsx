@@ -929,8 +929,8 @@ export default function Study() {
                       {unit.unitNumber && ENGLISH_PART_ONE_INDEX[unit.unitNumber]?.review && (
                         <div className="sf-english-consolidation-review" dir="ltr">
                           <span>مراجعة تجميعية بعد الوحدة</span>
-                          <strong>{ENGLISH_PART_ONE_INDEX[unit.unitNumber].review!.title}</strong>
-                          <small>≈ p. {ENGLISH_PART_ONE_INDEX[unit.unitNumber].review!.page}</small>
+                          <strong>{ENGLISH_PART_ONE_INDEX[unit.unitNumber ?? 0].review!.title}</strong>
+                          <small>≈ p. {ENGLISH_PART_ONE_INDEX[unit.unitNumber ?? 0].review!.page}</small>
                         </div>
                       )}
                     ) : (
