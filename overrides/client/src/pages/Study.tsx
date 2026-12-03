@@ -31,6 +31,14 @@ import { toast } from "sonner";
 import { normalizeStudySearch } from "@/lib/study-ui-state";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
+const ENGLISH_PART_ONE_INDEX: Record<number, { concept: string; review?: { title: string; page: number } }> = {
+  1: { concept: "Concept 1 · Well-being" },
+  2: { concept: "Concept 2 · Experiences", review: { title: "Consolidation Review A", page: 66 } },
+  3: { concept: "Concept 3 · Identity" },
+  4: { concept: "Concept 4 · Consumption and Choice", review: { title: "Consolidation Review B", page: 132 } },
+  5: { concept: "Concept 5 · Sharing the Planet" },
+};
+
 export default function Study() {
   const reduceMotion = useReducedMotion();
   const utils = trpc.useUtils();
@@ -839,6 +847,9 @@ export default function Study() {
                           <span className="sf-study-unit-count">{unit.lessonCount.toLocaleString("ar-EG")} درس</span>
                         </div>
                         <h3 dir={subjectId === "ENG1_G2_BAC" ? "ltr" : undefined} className={"mt-1 font-bold leading-7" + (subjectId === "ENG1_G2_BAC" ? " text-left" : "")}>{subjectId === "ENG1_G2_BAC" && unit.isOfficialUnit ? "Unit " + unit.unitNumber + " — " + unit.unitTitle : unit.title}</h3>
+                        {subjectId === "ENG1_G2_BAC" && unit.isOfficialUnit && ENGLISH_PART_ONE_INDEX[unit.unitNumber ?? 0] && (
+                          <p className="sf-english-unit-concept" dir="ltr">{ENGLISH_PART_ONE_INDEX[unit.unitNumber ?? 0].concept}</p>
+                        )}
                       </div>
                       <span className={"flex size-9 shrink-0 items-center justify-center rounded-xl " + (complete ? "bg-primary text-primary-foreground" : "bg-secondary text-primary")}>
                         {complete ? <Check className="size-4" /> : <span className="text-xs font-bold">{unitIndex + 1}</span>}
@@ -915,6 +926,13 @@ export default function Study() {
                           );
                         })}
                       </div>
+                      {unit.unitNumber && ENGLISH_PART_ONE_INDEX[unit.unitNumber]?.review && (
+                        <div className="sf-english-consolidation-review" dir="ltr">
+                          <span>مراجعة تجميعية بعد الوحدة</span>
+                          <strong>{ENGLISH_PART_ONE_INDEX[unit.unitNumber].review!.title}</strong>
+                          <small>≈ p. {ENGLISH_PART_ONE_INDEX[unit.unitNumber].review!.page}</small>
+                        </div>
+                      )}
                     ) : (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {unitBranchState.map(item => <span key={item.branchId} className="rounded-lg border border-border/70 bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">{item.branchTitle}</span>)}
