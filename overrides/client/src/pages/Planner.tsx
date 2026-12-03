@@ -381,6 +381,13 @@ export default function Planner() {
   const initialDailyGenerationStarted = useRef(false);
   const qualityRequestVersion = useRef(0);
   const [qualityUpdating, setQualityUpdating] = useState(false);
+  // The plan map is the primary workspace; the remaining tabs are supporting views.
+  const [plannerTab, setPlannerTab] = useState<"schedule" | "curriculum" | "tasks" | "history">("schedule");
+  const [todayTasksOpen, setTodayTasksOpen] = useState(false);
+  const [expandedTodayTaskId, setExpandedTodayTaskId] = useState<number | null>(null);
+  const todayTasksDialogRef = useRef<HTMLElement | null>(null);
+  const todayTasksTriggerRef = useRef<HTMLButtonElement | null>(null);
+
   useEffect(() => {
     if (!todayTasksOpen) return;
     const previousActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -420,12 +427,6 @@ export default function Planner() {
       previousActive?.focus({ preventScroll: true });
     };
   }, [todayTasksOpen]);
-  // The plan map is the primary workspace; the remaining tabs are supporting views.
-  const [plannerTab, setPlannerTab] = useState<"schedule" | "curriculum" | "tasks" | "history">("schedule");
-  const [todayTasksOpen, setTodayTasksOpen] = useState(false);
-  const [expandedTodayTaskId, setExpandedTodayTaskId] = useState<number | null>(null);
-  const todayTasksDialogRef = useRef<HTMLElement | null>(null);
-  const todayTasksTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const history = trpc.plans.list.useQuery();
   const profile = trpc.studentProfile.get.useQuery(undefined, {
