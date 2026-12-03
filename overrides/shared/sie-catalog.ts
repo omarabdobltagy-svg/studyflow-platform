@@ -714,6 +714,8 @@ export type SIECheckpointChoice = {
   author?: string;
   unitNumber?: number;
   lessonNumber?: string;
+  /** Approximate printed page where this official lesson begins in the supplied book copy. */
+  pageNumber?: number;
   courseSequenceNumber?: number;
   lessonType?: "reading" | "poetry" | "prose" | "grammar" | "vocabulary" | "rhetoric" | "expression" | "spelling" | "story" | "topic";
   sourceLabel?: string;
@@ -877,30 +879,30 @@ export const SIE_CHECKPOINT_CHOICES: Record<string, SIECheckpointChoice[]> = {
     { nodeId: "ARB_LITERATURE_GENERAL_EXERCISES", title: "التدريبات العامة على الأعمال الأدبية", unitTitle: "من روائع الأدب العربي", lessonType: "topic", note: "قسم تدريبات عامة مرتبط بالأعمال الأدبية؛ تُستكمل عناوين التدريبات من نسخة الكتاب عند توفرها.", sourceLabel: "كتاب من روائع الأدب العربي - 2027، قسم التدريبات العامة", branchId: "ARB_LITERATURE", branchTitle: "الأدب والقصة", branchType: "course_track" },
   ],
   ENG1_G2_BAC: [
-    { nodeId: "ENG_U1_SEC_A_T1", title: "Social Media and Self-Image", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.1", lessonType: "topic" },
-    { nodeId: "ENG_U1_SEC_A_T2", title: "Exploring Modern Lifestyles", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.2", lessonType: "topic" },
-    { nodeId: "ENG_U1_SEC_B_T1", title: "Whose Responsibility Is It?", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.3", lessonType: "topic" },
-    { nodeId: "ENG_U1_SEC_B_T2", title: "Understanding Mental Health", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.4", lessonType: "topic" },
+    { nodeId: "ENG_U1_SEC_A_T1", title: "Social Media and Self-Image", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.1", pageNumber: 15, lessonType: "topic" },
+    { nodeId: "ENG_U1_SEC_A_T2", title: "Exploring Modern Lifestyles", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.2", pageNumber: 21, lessonType: "topic" },
+    { nodeId: "ENG_U1_SEC_B_T1", title: "Whose Responsibility Is It?", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.3", pageNumber: 28, lessonType: "topic" },
+    { nodeId: "ENG_U1_SEC_B_T2", title: "Understanding Mental Health", unitTitle: "Living Well in a Complex World", unitNumber: 1, lessonNumber: "1.4", pageNumber: 33, lessonType: "topic" },
 
-    { nodeId: "ENG_U2_SEC_A_T1", title: "Screen Time and Young People", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.1", lessonType: "topic" },
-    { nodeId: "ENG_U2_SEC_A_T2", title: "Creative Arts as Leisure Activities", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.2", lessonType: "topic" },
-    { nodeId: "ENG_U2_SEC_B_T1", title: "Sport and Physical Activity as Leisure", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.3", lessonType: "topic" },
-    { nodeId: "ENG_U2_SEC_B_T2", title: "Not Exactly a Relaxing Day", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.4", lessonType: "topic" },
+    { nodeId: "ENG_U2_SEC_A_T1", title: "Screen Time and Young People", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.1", pageNumber: 42, lessonType: "topic" },
+    { nodeId: "ENG_U2_SEC_A_T2", title: "Creative Arts as Leisure Activities", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.2", pageNumber: 48, lessonType: "topic" },
+    { nodeId: "ENG_U2_SEC_B_T1", title: "Sport and Physical Activity as Leisure", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.3", pageNumber: 53, lessonType: "topic" },
+    { nodeId: "ENG_U2_SEC_B_T2", title: "Not Exactly a Relaxing Day", unitTitle: "Leisure Time", unitNumber: 2, lessonNumber: "2.4", pageNumber: 58, lessonType: "topic" },
 
-    { nodeId: "ENG_U3_SEC_A_T1", title: "Sites of Memory", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.1", lessonType: "topic" },
-    { nodeId: "ENG_U3_SEC_A_T2", title: "The Museum as a Storyteller", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.2", lessonType: "topic" },
-    { nodeId: "ENG_U3_SEC_B_T1", title: "The Viral Past", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.3", lessonType: "topic" },
-    { nodeId: "ENG_U3_SEC_B_T2", title: "Social Media and Historical Events", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.4", lessonType: "topic" },
+    { nodeId: "ENG_U3_SEC_A_T1", title: "Sites of Memory", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.1", pageNumber: 77, lessonType: "topic" },
+    { nodeId: "ENG_U3_SEC_A_T2", title: "The Museum as a Storyteller", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.2", pageNumber: 82, lessonType: "topic" },
+    { nodeId: "ENG_U3_SEC_B_T1", title: "The Viral Past", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.3", pageNumber: 89, lessonType: "topic" },
+    { nodeId: "ENG_U3_SEC_B_T2", title: "Social Media and Historical Events", unitTitle: "Echoes of the Past", unitNumber: 3, lessonNumber: "3.4", pageNumber: 94, lessonType: "topic" },
 
-    { nodeId: "ENG_U4_SEC_A_T1", title: "Food Waste", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.1", lessonType: "topic" },
-    { nodeId: "ENG_U4_SEC_A_T2", title: "Beyond the Brand", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.2", lessonType: "topic" },
-    { nodeId: "ENG_U4_SEC_B_T1", title: "Digital Consumption", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.3", lessonType: "topic" },
-    { nodeId: "ENG_U4_SEC_B_T2", title: "Black Friday and Sales Culture", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.4", lessonType: "topic" },
+    { nodeId: "ENG_U4_SEC_A_T1", title: "Food Waste", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.1", pageNumber: 105, lessonType: "topic" },
+    { nodeId: "ENG_U4_SEC_A_T2", title: "Beyond the Brand", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.2", pageNumber: 111, lessonType: "topic" },
+    { nodeId: "ENG_U4_SEC_B_T1", title: "Digital Consumption", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.3", pageNumber: 117, lessonType: "topic" },
+    { nodeId: "ENG_U4_SEC_B_T2", title: "Black Friday and Sales Culture", unitTitle: "The Power of Choice", unitNumber: 4, lessonNumber: "4.4", pageNumber: 123, lessonType: "topic" },
 
-    { nodeId: "ENG_U5_SEC_A_T1", title: "The Climate Crisis", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.1", lessonType: "topic" },
-    { nodeId: "ENG_U5_SEC_A_T2", title: "Renewable Energy – Powering a Sustainable Future", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.2", lessonType: "topic" },
-    { nodeId: "ENG_U5_SEC_B_T1", title: "Greening Projects in Egypt", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.3", lessonType: "topic" },
-    { nodeId: "ENG_U5_SEC_B_T2", title: "Individual and Collective Actions", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.4", lessonType: "topic" },
+    { nodeId: "ENG_U5_SEC_A_T1", title: "The Climate Crisis", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.1", pageNumber: 143, lessonType: "topic" },
+    { nodeId: "ENG_U5_SEC_A_T2", title: "Renewable Energy — Powering a Sustainable Future", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.2", pageNumber: 150, lessonType: "topic" },
+    { nodeId: "ENG_U5_SEC_B_T1", title: "Greening Projects in Egypt", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.3", pageNumber: 157, lessonType: "topic" },
+    { nodeId: "ENG_U5_SEC_B_T2", title: "Individual and Collective Actions", unitTitle: "The Greenhouse Effect", unitNumber: 5, lessonNumber: "5.4", pageNumber: 162, lessonType: "topic" },
 
     // Part 2 — units 6–10, complete 40-topic textbook catalog.
     { nodeId: "ENG_U6_SEC_A_T1", title: "A World We Borrow", unitTitle: "The Space We Share", unitNumber: 6, lessonNumber: "6.1", lessonType: "topic" },
