@@ -12,7 +12,7 @@ import { getSIESubject, matchSIECheckpointTask } from "@shared/sie-catalog";
 import { displayBranchTitle, displayCurriculumTitle } from "@/lib/curriculum-display";
 import { ArrowUpRight, CalendarDays, Check, Circle, Pencil, Plus, Search, Tag, Trash2, X } from "lucide-react";
 import { createPortal } from "react-dom";
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const priorityMeta = {
@@ -137,7 +137,11 @@ export default function Tasks() {
   const utils = trpc.useUtils();
   const [isFormOpen, setFormOpen] = useState(false);
   const [editingTaskId, setEditingTaskId] = useState<number | null>(null);
-  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(() => {
+    const requestedTaskId = new URLSearchParams(window.location.search).get("taskId");
+    const parsedTaskId = Number(requestedTaskId);
+    return requestedTaskId && Number.isSafeInteger(parsedTaskId) && parsedTaskId > 0 ? parsedTaskId : null;
+  });
   const [filter, setFilter] = useState<"all" | "todo" | "done">("todo");
   const [searchQuery, setSearchQuery] = useState("");
   const [reportingTaskId, setReportingTaskId] = useState<number | null>(null);
@@ -190,6 +194,20 @@ export default function Tasks() {
   const selectedTaskPresentation = selectedTask
     ? taskArabicPresentation(selectedTask, subjectIds)
     : null;
+
+  useEffect(() => {
+    if (selectedTaskId !== null && tasksQuery.isSuccess && !allTasks.some(task => task.id === selectedTaskId)) {
+      setSelectedTaskId(null);
+      return;
+    }
+    if (selectedTaskId === null) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("taskId")) {
+        url.searchParams.delete("taskId");
+        window.history.replaceState({}, "", url.pathname + url.search + url.hash);
+      }
+    }
+  }, [selectedTaskId, tasksQuery.isSuccess, tasksQuery.data, allTasks]);
 
   const saveCompositeSubtasks = async (task: NonNullable<typeof selectedTask>, metadata: CompositeReviewTask) => {
     await persistCompositeTask.mutateAsync({
