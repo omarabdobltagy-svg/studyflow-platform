@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Clock3, Maximize2, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, Check, Clock3, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import { buildExecutionWaypoints, getFiniteMapLaneOffset } from "@/lib/home-study-map";
 import "./home-study-map-3d.css";
 
@@ -127,6 +127,12 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
   const [webglRetryNonce, setWebglRetryNonce] = useState(0);
   const [viewMode, setViewMode] = useState<"map" | "route">("map");
   const [isExpanded, setIsExpanded] = useState(false);
+  const [zoomLevel, setZoomLevel] = useState(1);
+  const zoomFactorRef = useRef(1);
+  const fittedDistanceRef = useRef(0);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const worldRef = useRef<THREE.Group | null>(null);
+  const requestRenderMapRef = useRef<() => void>(() => {});
   const expandedCloseRef = useRef<HTMLButtonElement>(null);
   const expandButtonRef = useRef<HTMLButtonElement>(null);
   const selectedWaypointIndex = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < steps.length
@@ -145,6 +151,21 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       if (event.key === "Escape") {
         event.preventDefault();
         setIsExpanded(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = expandedCloseRef.current?.closest<HTMLElement>(".sf-home-map3d");
+      if (!dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -158,6 +179,25 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
   const selectTask = (index: number) => {
     if (index < 0 || index >= steps.length) return;
     onSelect(index);
+  };
+
+  const setMapZoom = (nextZoom: number) => {
+    const safeZoom = THREE.MathUtils.clamp(nextZoom, 0.72, 1.55);
+    zoomFactorRef.current = safeZoom;
+    setZoomLevel(safeZoom);
+    const camera = cameraRef.current;
+    const baseDistance = fittedDistanceRef.current;
+    if (!camera || !baseDistance) return;
+    const distance = baseDistance / safeZoom;
+    camera.position.set(0, distance * 0.58, distance);
+    camera.lookAt(0, 0.015, 0);
+    camera.updateProjectionMatrix();
+    requestRenderMapRef.current();
+  };
+
+  const resetMapView = () => {
+    worldRef.current?.rotation.set(0, 0, 0);
+    setMapZoom(1);
   };
 
   useEffect(() => {
@@ -191,6 +231,8 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     scene.fog = new THREE.FogExp2(0x090c0e, 0.018);
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     const world = new THREE.Group();
+    cameraRef.current = camera;
+    worldRef.current = world;
     scene.add(world);
 
     const geometries: THREE.BufferGeometry[] = [];
@@ -706,6 +748,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     };
 
     requestRender = wakeAnimation;
+    requestRenderMapRef.current = () => requestRender();
     renderNowRef.current = () => renderScene(performance.now());
 
     const resize = () => {
@@ -721,7 +764,9 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       const fitByHeight = (11.05 / 2) / Math.tan(verticalHalfFov);
       const fitByWidth = (10.1 / 2) / Math.tan(horizontalHalfFov);
       const fitDistance = Math.max(fitByHeight, fitByWidth) * 1.34;
-      camera.position.set(0, fitDistance * 0.58, fitDistance);
+      fittedDistanceRef.current = fitDistance;
+      const zoomedDistance = fitDistance / zoomFactorRef.current;
+      camera.position.set(0, zoomedDistance * 0.58, zoomedDistance);
       camera.lookAt(0, 0.015, 0);
       camera.updateProjectionMatrix();
       updateOverlayMarkers();
@@ -791,6 +836,10 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       disposed = true;
       stopAnimation();
       renderNowRef.current = null;
+      requestRenderMapRef.current = () => {};
+      cameraRef.current = null;
+      worldRef.current = null;
+      fittedDistanceRef.current = 0;
       resizeObserver?.disconnect();
       intersectionObserver?.disconnect();
       window.removeEventListener("resize", resize);
@@ -824,6 +873,14 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
             <strong>الخريطة الكاملة</strong>
             <span>المسار محدود ويعرض جميع الفروع والمهام في مساحة واحدة</span>
           </div>
+          {viewMode === "map" && (
+            <div className="sf-home-map3d-zoom-controls" role="group" aria-label="التحكم في تكبير الخريطة">
+              <button type="button" onClick={() => setMapZoom(zoomFactorRef.current - 0.12)} aria-label="تصغير الخريطة"><ZoomOut size={16} /></button>
+              <span>{Math.round(zoomLevel * 100).toLocaleString("ar-EG")}%</span>
+              <button type="button" onClick={() => setMapZoom(zoomFactorRef.current + 0.12)} aria-label="تكبير الخريطة"><ZoomIn size={16} /></button>
+              <button type="button" className="is-reset" onClick={resetMapView}><RotateCcw size={14} /> إعادة الضبط</button>
+            </div>
+          )}
           <button ref={expandedCloseRef} type="button" className="sf-home-map3d-expanded-close" onClick={() => setIsExpanded(false)}>
             <X size={16} /> إغلاق
           </button>
