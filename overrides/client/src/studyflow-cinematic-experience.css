@@ -5501,3 +5501,103 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-empty.sf-map-empty-s
 @media(max-width:640px) {
   .sf-english-section-toggle { grid-template-columns:minmax(0,1fr) auto 16px !important; gap:7px !important; padding:9px !important; }
 }
+
+
+/* Route changes use one delayed progress rail; never replace the whole page with waves. */
+.sf-route-transition { position:fixed; inset-inline:0; top:0; z-index:2000; height:3px; pointer-events:none; overflow:hidden; background:rgba(216,181,109,.14); }
+.sf-route-transition > span {
+  display:block; width:34%; height:100%; border-radius:0 999px 999px 0;
+  background:linear-gradient(90deg,rgba(216,181,109,.45),#F0D99B,rgba(216,181,109,.45));
+  box-shadow:0 0 12px rgba(216,181,109,.42); animation:sf-route-progress-sweep 1.15s ease-in-out infinite;
+}
+@keyframes sf-route-progress-sweep { 0% { transform:translateX(-110%); } 100% { transform:translateX(310%); } }
+@media (prefers-reduced-motion:reduce) { .sf-route-transition > span { width:100%; animation:none; } }
+
+/* Daily-task entry and detail sheet, backed by the student's actual due-date query. */
+.sf-today-tasks-entry { min-width:0; margin:0 0 16px; }
+.sf-today-tasks-entry-button {
+  display:grid; grid-template-columns:46px minmax(0,1fr) auto; align-items:center; gap:13px;
+  width:100%; min-width:0; padding:16px; border:1px solid rgba(216,181,109,.3); border-radius:18px;
+  color:#f2e8d5; text-align:start; background:radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.13),transparent 54%),linear-gradient(140deg,rgba(34,31,26,.96),rgba(16,18,19,.96));
+  box-shadow:inset 0 1px rgba(255,255,255,.06),0 14px 32px -28px rgba(0,0,0,.9);
+  cursor:pointer; transition:border-color .18s ease,transform .18s ease,background .18s ease;
+}
+.sf-today-tasks-entry-button:hover:not(:disabled) { border-color:rgba(240,217,155,.72); transform:translateY(-1px); }
+.sf-today-tasks-entry-button:focus-visible { outline:2px solid #F0D99B; outline-offset:3px; }
+.sf-today-tasks-entry-button:disabled { opacity:.65; cursor:wait; }
+.sf-today-tasks-entry-icon { display:grid; place-items:center; width:46px; height:46px; border:1px solid rgba(216,181,109,.24); border-radius:14px; color:#e9c982; background:rgba(216,181,109,.09); }
+.sf-today-tasks-entry-copy { display:grid; gap:4px; min-width:0; }
+.sf-today-tasks-entry-copy small { color:#d3b77e; font-size:9px; font-weight:850; letter-spacing:.06em; }
+.sf-today-tasks-entry-copy strong { color:#f4ead7; font-size:14px; font-weight:900; line-height:1.55; overflow-wrap:anywhere; }
+.sf-today-tasks-entry-copy > span { color:#a99f8e; font-size:10px; line-height:1.6; }
+.sf-today-tasks-entry-action { display:inline-flex; align-items:center; gap:6px; color:#e5c783; font-size:10px; font-weight:850; white-space:nowrap; }
+.sf-today-tasks-overlay { position:fixed; z-index:2100; inset:0; display:grid; place-items:center; padding:16px; background:rgba(4,6,7,.78); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+.sf-today-tasks-dialog {
+  display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:0;
+  width:min(760px,100%); max-height:min(90dvh,920px); min-height:0; overflow:hidden;
+  border:1px solid rgba(216,181,109,.3); border-radius:22px; color:#f1e8d8;
+  background:radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.11),transparent 42%),linear-gradient(145deg,#20201d,#101214 72%);
+  box-shadow:0 28px 88px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.07);
+}
+.sf-today-tasks-dialog:focus { outline:none; }
+.sf-today-tasks-dialog-header { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; min-width:0; padding:20px 22px; border-bottom:1px solid rgba(216,181,109,.14); }
+.sf-today-tasks-dialog-header > div { display:grid; gap:4px; min-width:0; }
+.sf-today-tasks-dialog-header span { color:#d8b978; font-size:9px; font-weight:900; letter-spacing:.06em; }
+.sf-today-tasks-dialog-header h2 { margin:0; color:#f6eddc; font-size:22px; font-weight:950; }
+.sf-today-tasks-dialog-header p { margin:0; color:#a99e8b; font-size:11px; }
+.sf-today-tasks-close { display:grid; place-items:center; flex:0 0 40px; width:40px; height:40px; border:1px solid rgba(216,181,109,.22); border-radius:12px; color:#dfc991; background:rgba(255,255,255,.035); cursor:pointer; }
+.sf-today-tasks-progress { display:flex; flex-wrap:wrap; gap:10px; padding:14px 22px; border-bottom:1px solid rgba(216,181,109,.1); }
+.sf-today-tasks-progress > div { display:grid; gap:3px; min-width:100px; }
+.sf-today-tasks-progress strong { color:#e9cf98; font-size:17px; font-weight:950; }
+.sf-today-tasks-progress span { color:#a99f8e; font-size:9px; }
+.sf-today-tasks-list { display:grid; align-content:start; gap:9px; min-height:0; padding:14px 18px; overflow:auto; overscroll-behavior:contain; }
+.sf-today-task-item { min-width:0; border:1px solid rgba(216,181,109,.15); border-radius:14px; background:rgba(255,255,255,.025); overflow:hidden; }
+.sf-today-task-item.is-complete { border-color:rgba(154,164,119,.24); }
+.sf-today-task-toggle { display:grid; grid-template-columns:32px minmax(0,1fr) auto auto; align-items:center; gap:10px; width:100%; min-width:0; min-height:66px; padding:11px 12px; color:inherit; text-align:start; background:transparent; cursor:pointer; }
+.sf-today-task-toggle:hover { background:rgba(216,181,109,.055); }
+.sf-today-task-toggle:focus-visible,.sf-today-tasks-close:focus-visible { outline:2px solid #F0D99B; outline-offset:2px; }
+.sf-today-task-sequence { display:grid; place-items:center; width:30px; height:30px; border-radius:9px; color:#e6cb91; background:rgba(216,181,109,.1); font-size:11px; font-weight:900; }
+.sf-today-task-copy { display:grid; gap:4px; min-width:0; }
+.sf-today-task-copy strong { color:#efe6d7; font-size:12px; font-weight:850; line-height:1.65; overflow-wrap:anywhere; }
+.sf-today-task-copy small { color:#a59b8a; font-size:9px; line-height:1.6; }
+.sf-today-task-priority,.sf-today-task-time { color:#cdbb92; font-size:9px; font-weight:750; white-space:nowrap; }
+.sf-today-task-priority.is-high { color:#e3aa94; }
+.sf-today-task-priority.is-low { color:#a8b08b; }
+.sf-today-task-detail { display:grid; gap:10px; padding:12px 14px 14px 54px; border-top:1px solid rgba(216,181,109,.12); }
+.sf-today-task-detail p { margin:0; color:#c8bdab; font-size:11px; line-height:1.8; white-space:pre-wrap; overflow-wrap:anywhere; }
+.sf-today-task-detail > div { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.sf-today-task-detail > div > span { color:#a99f8e; font-size:9px; }
+.sf-today-task-detail a,.sf-today-tasks-dialog-footer a { display:inline-flex; align-items:center; gap:6px; min-height:36px; color:#e7c984; font-size:10px; font-weight:850; text-decoration:none; }
+.sf-today-task-detail a:hover,.sf-today-tasks-dialog-footer a:hover { text-decoration:underline; }
+.sf-today-tasks-empty { display:grid; justify-items:center; align-content:center; gap:9px; min-height:180px; color:#a99f8e; text-align:center; }
+.sf-today-tasks-empty strong { color:#eee3d0; font-size:13px; }
+.sf-today-tasks-empty span { font-size:10px; line-height:1.7; }
+.sf-today-tasks-dialog-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:13px 18px; border-top:1px solid rgba(216,181,109,.13); background:rgba(0,0,0,.12); }
+.sf-today-tasks-dialog-footer button { min-height:38px; padding:7px 14px; border:1px solid rgba(216,181,109,.25); border-radius:11px; color:#e9d5ab; background:rgba(216,181,109,.08); font-size:10px; font-weight:850; cursor:pointer; }
+.sf-today-tasks-dialog-footer button:focus-visible { outline:2px solid #F0D99B; outline-offset:3px; }
+
+/* Failed progressive-generation state owns its own gutters and wraps long AI errors. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-empty.sf-map-empty-state.is-failed {
+  box-sizing:border-box !important; width:100% !important; min-width:0 !important;
+  padding:clamp(18px,3vw,30px) !important; gap:14px !important; overflow:visible !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-empty.sf-map-empty-state.is-failed .sf-map-empty-error {
+  box-sizing:border-box !important; width:100% !important; max-width:100% !important;
+  margin:0 !important; padding:15px 17px !important; line-height:1.9 !important;
+  overflow-wrap:anywhere !important; word-break:break-word !important;
+}
+@media (max-width:640px) {
+  .sf-today-tasks-entry-button { grid-template-columns:38px minmax(0,1fr); gap:10px; padding:13px; }
+  .sf-today-tasks-entry-icon { width:38px; height:38px; border-radius:11px; }
+  .sf-today-tasks-entry-action { grid-column:2; justify-self:start; }
+  .sf-today-tasks-dialog { width:100%; max-height:94dvh; border-radius:17px; }
+  .sf-today-tasks-dialog-header { padding:16px; }
+  .sf-today-tasks-progress { padding:12px 16px; }
+  .sf-today-tasks-list { padding:12px; }
+  .sf-today-task-toggle { grid-template-columns:29px minmax(0,1fr) auto; gap:8px; padding:10px; }
+  .sf-today-task-sequence { width:28px; height:28px; }
+  .sf-today-task-priority { grid-column:2; justify-self:start; }
+  .sf-today-task-time { grid-column:3; grid-row:1 / span 2; }
+  .sf-today-task-detail { padding:11px 12px; }
+  .sf-today-tasks-dialog-footer { padding:11px 13px; }
+}
