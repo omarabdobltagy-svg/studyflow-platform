@@ -4,6 +4,7 @@ import TaskReviewResourcePanel from "@/components/TaskReviewResourcePanel";
 import { toUserErrorMessage } from "@shared/safe-display";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Button } from "@/components/ui/button";
+import { createPortal } from "react-dom";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
 import { resolveDailyPlanningMinutes } from "@/lib/planner-capacity";
@@ -380,8 +381,51 @@ export default function Planner() {
   const initialDailyGenerationStarted = useRef(false);
   const qualityRequestVersion = useRef(0);
   const [qualityUpdating, setQualityUpdating] = useState(false);
+  useEffect(() => {
+    if (!todayTasksOpen) return;
+    const previousActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() => todayTasksDialogRef.current?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setTodayTasksOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const dialog = todayTasksDialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousActive?.focus({ preventScroll: true });
+    };
+  }, [todayTasksOpen]);
   // The plan map is the primary workspace; the remaining tabs are supporting views.
   const [plannerTab, setPlannerTab] = useState<"schedule" | "curriculum" | "tasks" | "history">("schedule");
+  const [todayTasksOpen, setTodayTasksOpen] = useState(false);
+  const [expandedTodayTaskId, setExpandedTodayTaskId] = useState<number | null>(null);
+  const todayTasksDialogRef = useRef<HTMLElement | null>(null);
+  const todayTasksTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const history = trpc.plans.list.useQuery();
   const profile = trpc.studentProfile.get.useQuery(undefined, {
@@ -923,7 +967,26 @@ export default function Planner() {
   const taskRows = tasksQuery.data ?? [];
   const openTaskRows = taskRows.filter(task => task.status !== "done");
   const overdueTaskRows = openTaskRows.filter(task => task.dueAt && new Date(task.dueAt).getTime() < Date.now());
-  const todayTaskRows = openTaskRows.filter(task => task.dueAt && getDateKeyInTimeZone(task.dueAt instanceof Date ? task.dueAt : new Date(String(task.dueAt)), "Africa/Cairo") === todayCairo);
+  const isDueTodayInCairo = (dueAt: Date | string | null | undefined) => {
+    if (!dueAt) return false;
+    const date = dueAt instanceof Date ? dueAt : new Date(String(dueAt));
+    return Number.isFinite(date.getTime()) && getDateKeyInTimeZone(date, "Africa/Cairo") === todayCairo;
+  };
+  const todayAllTaskRows = taskRows.filter(task => isDueTodayInCairo(task.dueAt));
+  const todayTaskRows = todayAllTaskRows.filter(task => task.status !== "done");
+  const todayCompletedCount = todayAllTaskRows.length - todayTaskRows.length;
+  const todayDateLabel = new Intl.DateTimeFormat("ar-EG", {
+    timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric",
+  }).format(serverNow ?? new Date());
+  const orderedTodayTaskRows = [...todayAllTaskRows].sort((left, right) => {
+    if (left.status !== right.status) return left.status === "done" ? 1 : -1;
+    const rank = (priority: string) => priority === "high" ? 3 : priority === "medium" ? 2 : 1;
+    const priorityDiff = rank(right.priority) - rank(left.priority);
+    if (priorityDiff) return priorityDiff;
+    const leftDue = left.dueAt ? new Date(left.dueAt).getTime() : Number.POSITIVE_INFINITY;
+    const rightDue = right.dueAt ? new Date(right.dueAt).getTime() : Number.POSITIVE_INFINITY;
+    return leftDue - rightDue;
+  });
   const planSubjectCount = plan
     ? new Set(plan.steps.map(step => getPlanStepCurriculum(step, profile.data?.subjectIds ?? [])?.subjectId).filter(Boolean)).size
     : 0;
@@ -1011,6 +1074,32 @@ export default function Planner() {
 
         {plannerTab === "schedule" && (
           <div className="sf-sp-panel" data-scroll-reveal>
+            {tasksQuery.isError ? (
+              <QueryErrorNotice onRetry={() => void tasksQuery.refetch()} label="تعذّر تحميل مهام اليوم. أعد المحاولة." />
+            ) : (
+              <section className="sf-today-tasks-entry" aria-label="مهام اليوم">
+                <button
+                  ref={todayTasksTriggerRef}
+                  type="button"
+                  className="sf-today-tasks-entry-button"
+                  onClick={() => setTodayTasksOpen(true)}
+                  aria-haspopup="dialog"
+                  aria-expanded={todayTasksOpen}
+                  aria-label={"فتح مهام اليوم " + todayDateLabel + "، " + todayAllTaskRows.length.toLocaleString("ar-EG") + " مهمة"}
+                  disabled={tasksQuery.isLoading}
+                >
+                  <span className="sf-today-tasks-entry-icon"><CalendarClock className="size-5" /></span>
+                  <span className="sf-today-tasks-entry-copy">
+                    <small>قائمة التنفيذ اليومية</small>
+                    <strong>مهام اليوم — {todayDateLabel}</strong>
+                    <span>{tasksQuery.isLoading ? "جارٍ تحميل المهام المسجلة..." : todayAllTaskRows.length
+                      ? todayAllTaskRows.length.toLocaleString("ar-EG") + " مهمة · " + todayTaskRows.length.toLocaleString("ar-EG") + " مفتوحة · " + todayCompletedCount.toLocaleString("ar-EG") + " مكتملة"
+                      : "لا توجد مهام مستحقة مسجلة لهذا اليوم"}</span>
+                  </span>
+                  <span className="sf-today-tasks-entry-action">{tasksQuery.isLoading ? "تحميل" : "عرض مهام اليوم"} <ArrowUpRight className="size-4" /></span>
+                </button>
+              </section>
+            )}
             {isPlanGenerationRunning ? (
               <section className="sf-sp-generation-in-distribution sf-sp-generation-active" aria-label="حالة بناء خريطة المذاكرة">
                 <PlanLoading
@@ -1113,6 +1202,75 @@ export default function Planner() {
                   </Button>
                 )}
               </section>
+            )}
+            {todayTasksOpen && typeof document !== "undefined" && createPortal(
+              <div className="sf-today-tasks-overlay" role="presentation" onMouseDown={event => {
+                if (event.target === event.currentTarget) setTodayTasksOpen(false);
+              }}>
+                <section
+                  ref={todayTasksDialogRef}
+                  className="sf-today-tasks-dialog"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="sf-today-tasks-title"
+                  tabIndex={-1}
+                >
+                  <header className="sf-today-tasks-dialog-header">
+                    <div>
+                      <span>قائمة التنفيذ اليومية</span>
+                      <h2 id="sf-today-tasks-title">مهام اليوم</h2>
+                      <p>{todayDateLabel}</p>
+                    </div>
+                    <button type="button" className="sf-today-tasks-close" onClick={() => setTodayTasksOpen(false)} aria-label="إغلاق مهام اليوم"><X className="size-5" /></button>
+                  </header>
+                  <div className="sf-today-tasks-progress">
+                    <div><strong>{todayCompletedCount.toLocaleString("ar-EG")} / {todayAllTaskRows.length.toLocaleString("ar-EG")}</strong><span>مهمة مكتملة</span></div>
+                    <div><strong>{todayTaskRows.length.toLocaleString("ar-EG")}</strong><span>متبقية للتنفيذ</span></div>
+                  </div>
+                  <div className="sf-today-tasks-list" aria-label="قائمة مهام اليوم">
+                    {orderedTodayTaskRows.length ? orderedTodayTaskRows.map((task, index) => {
+                      const dueDate = task.dueAt ? new Date(task.dueAt) : null;
+                      const dueTime = dueDate && Number.isFinite(dueDate.getTime())
+                        ? new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", hour: "numeric", minute: "2-digit" }).format(dueDate)
+                        : null;
+                      const isExpanded = expandedTodayTaskId === task.id;
+                      return (
+                        <article key={task.id} className={"sf-today-task-item" + (task.status === "done" ? " is-complete" : "") + (isExpanded ? " is-expanded" : "")}>
+                          <button type="button" className="sf-today-task-toggle" onClick={() => setExpandedTodayTaskId(isExpanded ? null : task.id)} aria-expanded={isExpanded}>
+                            <span className="sf-today-task-sequence">{(index + 1).toLocaleString("ar-EG")}</span>
+                            <span className="sf-today-task-copy">
+                              <strong>{task.title}</strong>
+                              <small>{task.category || "مهمة دراسية"} · {task.status === "done" ? "مكتملة" : "مفتوحة"}</small>
+                            </span>
+                            <span className={"sf-today-task-priority is-" + task.priority}>{task.priority === "high" ? "عالية" : task.priority === "low" ? "مرنة" : "متوسطة"}</span>
+                            <span className="sf-today-task-time">{dueTime || "اليوم"}</span>
+                          </button>
+                          {isExpanded && (
+                            <div className="sf-today-task-detail">
+                              {task.notes && <p>{task.notes}</p>}
+                              <div>
+                                <span>{task.status === "done" ? "أنجزت هذه المهمة بالفعل." : "هذه المهمة ما زالت ضمن المطلوب إنجازه اليوم."}</span>
+                                <a href={"/tasks?taskId=" + encodeURIComponent(String(task.id))}>فتح المهمة وتحديث حالتها <ArrowUpRight className="size-4" /></a>
+                              </div>
+                            </div>
+                          )}
+                        </article>
+                      );
+                    }) : (
+                      <div className="sf-today-tasks-empty">
+                        <CheckCircle2 className="size-7" />
+                        <strong>لا توجد مهام مستحقة اليوم.</strong>
+                        <span>ستظهر هنا المهام المسجلة التي موعدها اليوم، دون إنشاء مهام إضافية.</span>
+                      </div>
+                    )}
+                  </div>
+                  <footer className="sf-today-tasks-dialog-footer">
+                    <a href="/tasks">إدارة كل المهام <ArrowUpRight className="size-4" /></a>
+                    <button type="button" onClick={() => setTodayTasksOpen(false)}>إغلاق القائمة</button>
+                  </footer>
+                </section>
+              </div>,
+              document.body,
             )}
           </div>
         )}
