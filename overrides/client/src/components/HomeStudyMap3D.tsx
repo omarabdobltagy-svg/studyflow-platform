@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Check, Clock3, RotateCcw, X } from "lucide-react";
-import { buildExecutionWaypoints } from "@/lib/home-study-map";
+import { ArrowLeft, Check, Clock3, Maximize2, RotateCcw, X } from "lucide-react";
+import { buildExecutionWaypoints, getFiniteMapLaneOffset } from "@/lib/home-study-map";
 import "./home-study-map-3d.css";
 
 export type HomeStudyMap3DStep = {
@@ -124,12 +124,37 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     }));
   }, [steps]);
   const [webglState, setWebglState] = useState<"pending" | "ready" | "unavailable">("pending");
+  const [webglRetryNonce, setWebglRetryNonce] = useState(0);
   const [viewMode, setViewMode] = useState<"map" | "route">("map");
+  const [isExpanded, setIsExpanded] = useState(false);
+  const expandedCloseRef = useRef<HTMLButtonElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
   const selectedWaypointIndex = selectedIndex !== null && selectedIndex >= 0 && selectedIndex < steps.length
     ? selectedIndex
     : -1;
   const selected = selectedIndex === null ? null : steps[selectedIndex] ?? null;
   const currentIndex = steps.findIndex(step => step.status === "current");
+
+  useEffect(() => {
+    if (!isExpanded) return;
+    const previousActive = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const frame = window.requestAnimationFrame(() => expandedCloseRef.current?.focus());
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setIsExpanded(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previousActive?.focus({ preventScroll: true });
+    };
+  }, [isExpanded]);
   const selectTask = (index: number) => {
     if (index < 0 || index >= steps.length) return;
     onSelect(index);
@@ -144,6 +169,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (viewMode !== "map" || !canvas || !stage || sceneWaypoints.length === 0) return;
+    setWebglState("pending");
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -404,12 +430,16 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       for (let lane = 0; lane < laneCount; lane += 1) {
         const laneIndices = branch.indices.slice(lane * 5, lane * 5 + 5);
         const laneSide = (lane % 2 === 0 ? branch.side : -branch.side) as -1 | 1;
-        const laneOffset = lane === 0 ? 0 : (lane % 2 === 1 ? 0.52 : -0.52) * Math.ceil(lane / 2);
+        const laneOffset = getFiniteMapLaneOffset(lane, laneCount, 1.18);
         const lanePoints: THREE.Vector3[] = [junction];
 
         laneIndices.forEach((stepIndex, laneIndex) => {
           const outward = 1.1 + laneIndex * 0.76;
-          const z = junctionZ + laneOffset + Math.sin((laneIndex + 1) * 0.68) * 0.12;
+          const z = THREE.MathUtils.clamp(
+            junctionZ + laneOffset + Math.sin((laneIndex + 1) * 0.68) * 0.12,
+            -4.58,
+            4.58,
+          );
           const point = new THREE.Vector3(laneSide * outward, 0.075, z);
           positions[stepIndex] = point;
           lanePoints.push(point);
@@ -685,8 +715,13 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.34 : 1.7));
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
-      camera.fov = compact ? 38 : 33;
-      camera.position.set(0, compact ? 12.4 : 13.1, compact ? 18.2 : 19.4);
+      camera.fov = compact ? 38 : 35;
+      const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov) / 2;
+      const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * (width / height));
+      const fitByHeight = (11.05 / 2) / Math.tan(verticalHalfFov);
+      const fitByWidth = (10.1 / 2) / Math.tan(horizontalHalfFov);
+      const fitDistance = Math.max(fitByHeight, fitByWidth) * 1.34;
+      camera.position.set(0, fitDistance * 0.58, fitDistance);
       camera.lookAt(0, 0.015, 0);
       camera.updateProjectionMatrix();
       updateOverlayMarkers();
@@ -771,12 +806,29 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [sceneWaypoints, routeBranches, viewMode]);
+  }, [sceneWaypoints, routeBranches, viewMode, webglRetryNonce]);
 
   const doneCount = steps.filter(step => step.status === "completed").length;
 
   return (
-    <section className="sf-home-map3d" aria-label="خريطة مهام اليوم ثلاثية الأبعاد">
+    <section
+      className={"sf-home-map3d" + (isExpanded ? " is-expanded" : "")}
+      aria-label="خريطة مهام اليوم ثلاثية الأبعاد"
+      role={isExpanded ? "dialog" : undefined}
+      aria-modal={isExpanded ? true : undefined}
+      data-map-expanded={isExpanded ? "true" : "false"}
+    >
+      {isExpanded && (
+        <div className="sf-home-map3d-expanded-bar">
+          <div>
+            <strong>الخريطة الكاملة</strong>
+            <span>المسار محدود ويعرض جميع الفروع والمهام في مساحة واحدة</span>
+          </div>
+          <button ref={expandedCloseRef} type="button" className="sf-home-map3d-expanded-close" onClick={() => setIsExpanded(false)}>
+            <X size={16} /> إغلاق
+          </button>
+        </div>
+      )}
       <div className="sf-home-map3d-stage" ref={stageRef}>
         <div className="sf-home-map3d-stage-heading">
           <div>
@@ -787,6 +839,18 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
             <span className="sf-home-map3d-stage-counter">
               {doneCount.toLocaleString("ar-EG")} / {steps.length.toLocaleString("ar-EG")} مهام مكتملة
             </span>
+            <button
+              ref={expandButtonRef}
+              type="button"
+              className="sf-home-map3d-expand"
+              onClick={() => setIsExpanded(true)}
+              disabled={steps.length === 0}
+              aria-haspopup="dialog"
+              aria-expanded={isExpanded}
+              aria-label="عرض الخريطة كاملة"
+            >
+              <Maximize2 size={15} /> عرض الخريطة كاملة
+            </button>
             <div className="sf-home-map3d-view-switch" role="group" aria-label="اختيار طريقة عرض مسار التنفيذ">
               <button type="button" aria-pressed={viewMode === "map"} className={viewMode === "map" ? "is-active" : ""}
                 onClick={() => setViewMode("map")}>الخريطة ثلاثية الأبعاد</button>
@@ -832,6 +896,14 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
             <p>{viewMode === "map"
               ? "تعذّر تشغيل العرض ثلاثي الأبعاد على هذا المتصفح. استخدم قائمة التنفيذ للوصول إلى كل خطوة وتفاصيلها."
               : "قائمة التنفيذ تعرض نفس خطوات خطة اليوم، ويمكنك اختيار أي خطوة لعرض تفاصيلها."}</p>
+            {viewMode === "map" && (
+              <button type="button" className="sf-home-map3d-webgl-retry" onClick={() => {
+                setWebglState("pending");
+                setWebglRetryNonce(value => value + 1);
+              }}>
+                إعادة محاولة تشغيل الخريطة ثلاثية الأبعاد
+              </button>
+            )}
             <div>
               {steps.map((step, index) => (
                 <button key={step.id} type="button" onClick={() => selectTask(index)}
