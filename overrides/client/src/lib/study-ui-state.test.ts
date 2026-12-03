@@ -193,7 +193,8 @@ describe("SIE home execution map regression contract", () => {
     expect(layout).not.toContain("StudyFlowAtmosphere");
     expect(layout).toContain("sf-session-check-loading");
     expect(layout).not.toContain("sf-route-loading");
-    expect(app).toContain("sf-route-placeholder");
+    expect(app).toContain("sf-route-transition");
+    expect(app).not.toContain("sf-route-placeholder");
     expect(app).not.toContain("sf-route-loading");
     expect(plannerPage).toContain('className="sf-planner-ai-error"');
     expect(experienceStyles).toContain(".sf-planner-ai-error");
@@ -201,6 +202,31 @@ describe("SIE home execution map regression contract", () => {
     expect(experienceStyles).toContain(".sf-class-followup-reopen");
     expect(experienceStyles).toContain(".sf-study-page .sf-study-hero-visual");
     expect(experienceStyles).toContain(".sf-study-page .sf-study-progress-ring-shell");
+  });
+});
+
+describe("StudyFlow finite map and daily task affordances", () => {
+  const directory = dirname(fileURLToPath(import.meta.url));
+
+  it("exposes a bounded map expansion control and finite lane geometry", () => {
+    const map = readFileSync(resolve(directory, "../components/HomeStudyMap3D.tsx"), "utf8");
+    const helper = readFileSync(resolve(directory, "./home-study-map.ts"), "utf8");
+    const geometryTest = readFileSync(resolve(directory, "./home-study-map.test.ts"), "utf8");
+    expect(map).toContain("عرض الخريطة كاملة");
+    expect(map).toContain("getFiniteMapLaneOffset");
+    expect(map).toContain('role={isExpanded ? "dialog" : undefined}');
+    expect(helper).toContain("getFiniteMapLaneOffset");
+    expect(geometryTest).toContain("large plans");
+  });
+
+  it("renders today's tasks from actual task data and preserves task deep links", () => {
+    const planner = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
+    const tasks = readFileSync(resolve(directory, "../pages/Tasks.tsx"), "utf8");
+    expect(planner).toContain("tasksQuery.data");
+    expect(planner).toContain("todayAllTaskRows");
+    expect(planner).toContain("مهام اليوم");
+    expect(planner).toContain("/tasks?taskId=");
+    expect(tasks).toContain('get("taskId")');
   });
 });
 
