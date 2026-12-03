@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ReactNode, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, Router as WouterRouter } from "wouter";
@@ -30,20 +30,17 @@ const CurriculumMap = lazy(() => import("./pages/CurriculumMap"));
 const Settings = lazy(() => import("./pages/Settings"));
 
 function PageLoading() {
+  const [visible, setVisible] = useState(false);
+  // Fast route chunks should never flash a loading screen.
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setVisible(true), 180);
+    return () => window.clearTimeout(timeout);
+  }, []);
+  if (!visible) return null;
   return (
-    <main className="sf-route-placeholder" role="status" aria-label="جارٍ فتح الصفحة" aria-busy="true">
-      <header className="sf-route-placeholder-header">
-        <strong>SIE</strong>
-        <span>جارٍ تجهيز الصفحة</span>
-      </header>
-      <div className="sf-route-placeholder-progress" aria-hidden="true"><i /></div>
-      <section className="sf-route-placeholder-content" aria-hidden="true">
-        <span className="sf-route-placeholder-kicker" />
-        <span className="sf-route-placeholder-title" />
-        <span className="sf-route-placeholder-copy" />
-        <div className="sf-route-placeholder-cards"><i /><i /><i /></div>
-      </section>
-    </main>
+    <div className="sf-route-transition" role="status" aria-label="جارٍ فتح الصفحة" aria-live="polite">
+      <span aria-hidden="true" />
+    </div>
   );
 }
 
