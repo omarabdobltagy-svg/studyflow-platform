@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Clock3, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
@@ -855,11 +856,11 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [sceneWaypoints, routeBranches, viewMode, webglRetryNonce]);
+  }, [sceneWaypoints, routeBranches, viewMode, webglRetryNonce, isExpanded]);
 
   const doneCount = steps.filter(step => step.status === "completed").length;
 
-  return (
+  const mapView = (
     <section
       className={"sf-home-map3d" + (isExpanded ? " is-expanded" : "")}
       aria-label="خريطة مهام اليوم ثلاثية الأبعاد"
@@ -1066,4 +1067,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       </AnimatePresence>
     </section>
   );
+  return isExpanded && typeof document !== "undefined"
+    ? createPortal(mapView, document.body)
+    : mapView;
 }
