@@ -36,3 +36,17 @@ export function buildExecutionWaypoints<T extends {
     count: 1,
   }));
 }
+
+
+/** Keep map branch lanes inside a fixed board, even for unusually large plans. */
+export function getFiniteMapLaneOffset(laneIndex: number, laneCount: number, maxSpread = 1.18): number {
+  const safeCount = Number.isFinite(laneCount) ? Math.max(1, Math.floor(laneCount)) : 1;
+  if (safeCount <= 1) return 0;
+  const safeIndex = Number.isFinite(laneIndex)
+    ? Math.max(0, Math.min(safeCount - 1, Math.floor(laneIndex)))
+    : 0;
+  const spread = Number.isFinite(maxSpread)
+    ? Math.max(0, Math.min(1.2, Math.abs(maxSpread)))
+    : 1.18;
+  return -spread + (safeIndex / (safeCount - 1)) * spread * 2;
+}
