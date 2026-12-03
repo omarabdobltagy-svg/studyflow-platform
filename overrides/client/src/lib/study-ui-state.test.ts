@@ -63,7 +63,7 @@ describe("Study page UI regression contract", () => {
     const studySelectors = [
       "sf-english-section-toggle",
       "sf-english-unit-sections",
-      "sf-english-unit-lessons",
+      "sf-english-section-lessons",
       "sf-english-section-group",
       "sf-english-lesson-copy",
       "sf-english-lesson-sequence",
@@ -85,7 +85,7 @@ describe("Study page UI regression contract", () => {
     }
     for (const selector of studySelectors) {
       expect(studyPage).toContain(selector);
-      if (["sf-english-section-group", "sf-english-section-toggle", "sf-english-unit-sections"].includes(selector)) {
+      if (["sf-english-section-group", "sf-english-section-toggle", "sf-english-unit-sections", "sf-english-section-lessons"].includes(selector)) {
         const cinematicStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
         expect(cinematicStyles).toContain("." + selector);
       } else {
@@ -189,9 +189,12 @@ describe("SIE home execution map regression contract", () => {
     const plannerPage = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
     const experienceStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
 
+    const app = readFileSync(resolve(directory, "../App.tsx"), "utf8");
     expect(layout).not.toContain("StudyFlowAtmosphere");
-    expect(layout).toContain("sf-route-loading");
-    expect(layout).not.toContain("sf-page-loading");
+    expect(layout).toContain("sf-session-check-loading");
+    expect(layout).not.toContain("sf-route-loading");
+    expect(app).toContain("sf-route-placeholder");
+    expect(app).not.toContain("sf-route-loading");
     expect(plannerPage).toContain('className="sf-planner-ai-error"');
     expect(experienceStyles).toContain(".sf-planner-ai-error");
     expect(experienceStyles).toContain("sf-subject-card-enter");
