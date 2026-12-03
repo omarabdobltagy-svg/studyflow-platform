@@ -401,8 +401,9 @@ export default function DashboardLayout({ title, description, children, action }
 
   if (loading) {
     return (
-      <div className="sf-route-loading" role="status" aria-label="جارٍ التحقق من الجلسة" aria-busy="true">
+      <div className="sf-session-check-loading" role="status" aria-label="جارٍ التحقق من الجلسة" aria-busy="true">
         <span />
+        <p>جارٍ التحقق من جلسة الدخول</p>
       </div>
     );
   }

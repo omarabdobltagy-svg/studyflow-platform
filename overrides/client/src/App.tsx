@@ -30,12 +30,20 @@ const CurriculumMap = lazy(() => import("./pages/CurriculumMap"));
 const Settings = lazy(() => import("./pages/Settings"));
 
 function PageLoading() {
-  // Route chunks use a quiet progress rail; the full-screen loader is reserved
-  // for a genuinely pending authentication check inside the workspace shell.
   return (
-    <div className="sf-route-loading" role="status" aria-label="جارٍ فتح الصفحة">
-      <span />
-    </div>
+    <main className="sf-route-placeholder" role="status" aria-label="جارٍ فتح الصفحة" aria-busy="true">
+      <header className="sf-route-placeholder-header">
+        <strong>SIE</strong>
+        <span>جارٍ تجهيز الصفحة</span>
+      </header>
+      <div className="sf-route-placeholder-progress" aria-hidden="true"><i /></div>
+      <section className="sf-route-placeholder-content" aria-hidden="true">
+        <span className="sf-route-placeholder-kicker" />
+        <span className="sf-route-placeholder-title" />
+        <span className="sf-route-placeholder-copy" />
+        <div className="sf-route-placeholder-cards"><i /><i /><i /></div>
+      </section>
+    </main>
   );
 }
 

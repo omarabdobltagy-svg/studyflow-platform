@@ -6,6 +6,7 @@ import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
+import { resolveDailyPlanningMinutes } from "@/lib/planner-capacity";
 import { getPlannerTeacherSessions, getTeacherSessionConflictKeys, groupPlannerTeacherSessions, type PlannerTeacherSession } from "@/lib/teacher-sessions";
 import { formatTime12Hour, getDateKeyInTimeZone, getCalendarDaysBetween } from "@shared/date-time";
 import { useServerClock } from "@/lib/server-clock";
@@ -45,12 +46,6 @@ import { toast } from "sonner";
 import gsap from "gsap";
 
 type PlanningMode = "smart" | "backlog" | "teacher_sync";
-type StudyPace = "relaxed" | "balanced" | "intensive";
-const PACE_DAILY_CAPACITY: Record<StudyPace, number> = {
-  relaxed: 60,
-  balanced: 120,
-  intensive: 180,
-};
 type GenerationProgress = {
   status: "running" | "complete" | "failed";
   currentStage: "profile" | "curriculum" | "model" | "validation" | "saving" | "complete";
@@ -376,8 +371,6 @@ export default function Planner() {
   const utils = trpc.useUtils();
   const [plan, setPlan] = useState<PlanView | null>(null);
   const planningMode: PlanningMode = "smart";
-  const [selectedPace, setSelectedPace] = useState<StudyPace>("balanced");
-  const dailyMinutes = PACE_DAILY_CAPACITY[selectedPace];
   const [approved, setApproved] = useState(false);
   const [loadedSavedDraft, setLoadedSavedDraft] = useState(false);
   const [showGenerationDetails, setShowGenerationDetails] = useState(false);
@@ -385,7 +378,6 @@ export default function Planner() {
   const [generationError, setGenerationError] = useState<string | null>(null);
   const historyInitialized = useRef(false);
   const initialDailyGenerationStarted = useRef(false);
-  const plannerPreferencesInitialized = useRef(false);
   const qualityRequestVersion = useRef(0);
   const [qualityUpdating, setQualityUpdating] = useState(false);
   // The plan map is the primary workspace; the remaining tabs are supporting views.
@@ -396,6 +388,9 @@ export default function Planner() {
     retry: 1,
     refetchOnWindowFocus: true,
   });
+  const dailyMinutes = resolveDailyPlanningMinutes(
+    ((profile.data?.selection ?? {}) as Record<string, any>).studyConditions?.dailyMinutes,
+  );
   const upcomingTeacherSessions = useMemo(
     () => getPlannerTeacherSessions(profile.data),
     [profile.data?.selection, profile.data?.subjectIds, profile.data?.teacherSelections, (profile.data?.selection as Record<string, any> | undefined)?.teacherSchedules],
@@ -608,17 +603,6 @@ export default function Planner() {
       return [{ id: record.id, createdAt: record.createdAt, plan: saved }];
     })
     .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime()), [history.data]);
-
-  useEffect(() => {
-    if (profile.isLoading || profile.isError || plannerPreferencesInitialized.current || !profile.data) return;
-    const selection = (profile.data.selection ?? {}) as Record<string, any>;
-    const conditions = (selection.studyConditions ?? {}) as Record<string, unknown>;
-    const configuredMinutes = Number(conditions.dailyMinutes);
-    if (Number.isFinite(configuredMinutes) && configuredMinutes > 0) {
-      setSelectedPace(configuredMinutes <= 60 ? "relaxed" : configuredMinutes <= 150 ? "balanced" : "intensive");
-    }
-    plannerPreferencesInitialized.current = true;
-  }, [profile.data, profile.isLoading, profile.isError]);
 
   const ensureDaily = trpc.plans.ensureDaily.useMutation({
     onSuccess: async result => {

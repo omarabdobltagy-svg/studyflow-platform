@@ -61,8 +61,8 @@ describe("Study page UI regression contract", () => {
       "sf-lesson-frontier-badge",
     ];
     const studySelectors = [
-      "sf-english-unit-toggle",
-      "sf-english-unit-map",
+      "sf-english-section-toggle",
+      "sf-english-unit-sections",
       "sf-english-unit-lessons",
       "sf-english-section-group",
       "sf-english-lesson-copy",
@@ -75,7 +75,7 @@ describe("Study page UI regression contract", () => {
 
     expect(studyPage).toContain('data-testid="study-page"');
     expect(studyPage).toContain('data-testid="study-overview"');
-    expect(studyPage).toContain("aria-expanded={englishUnitExpanded}");
+    expect(studyPage).toContain("aria-expanded={sectionExpanded}");
     expect(studyPage).toContain("function normalizeFrontierSearch");
     expect(studyPage).toContain('data-testid={testId ? testId + "-option-"');
     expect(studyPage).not.toContain('data-testid={testId ? testId + "-select"');
@@ -85,7 +85,7 @@ describe("Study page UI regression contract", () => {
     }
     for (const selector of studySelectors) {
       expect(studyPage).toContain(selector);
-      if (selector === "sf-english-section-group") {
+      if (["sf-english-section-group", "sf-english-section-toggle", "sf-english-unit-sections"].includes(selector)) {
         const cinematicStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
         expect(cinematicStyles).toContain("." + selector);
       } else {
@@ -142,10 +142,15 @@ describe("SIE home execution map regression contract", () => {
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
 
     expect(studyPage).toContain('const sectionLabel = "Section " + sectionLetter');
+    expect(studyPage).toContain('const sectionExpanded = expandedEnglishSectionId === unitBranch.branchId');
+    expect(studyPage).toContain('className="sf-english-section-toggle"');
     expect(studyPage).toContain('className="sf-english-section-group"');
     expect(studyPage).toContain('<strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>');
     expect(studyPage).toContain('<span className="sf-english-lesson-name">{choice.title}</span>');
     expect(studyPage).toContain('data-testid={"study-lesson-" + choice.nodeId}');
+    expect(studyPage).toContain('data-testid={"study-toggle-english-section-" + unitBranch.branchId}');
+    expect(studyPage).toContain('id={"study-english-section-lessons-" + unitBranch.branchId}');
+    expect(studyPage).not.toContain("expandedEnglishUnitId");
     expect(studyPage).not.toContain("sf-english-supplemental-lessons");
   });
 
@@ -353,17 +358,21 @@ describe("English lessons use the shared study progress flow", () => {
 });
 
 describe("StudyFlow navigation, tablet spacing and plan progress presentation", () => {
-  it("uses a slim route loader instead of a centered branded splash", () => {
+  it("uses a normal-flow route placeholder instead of a fixed blank loading screen", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const layout = readFileSync(resolve(directory, "../components/DashboardLayout.tsx"), "utf8");
     const app = readFileSync(resolve(directory, "../App.tsx"), "utf8");
     const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
 
-    expect(layout).toContain("sf-route-loading");
-    expect(layout).not.toContain("sf-page-loading");
-    expect(app).toContain("sf-route-loading");
-    expect(styles).toContain("html body .sf-route-loading");
-    expect(styles).toContain("sf-route-progress");
+    expect(layout).toContain("sf-session-check-loading");
+    expect(layout).not.toContain("sf-route-loading");
+    expect(app).toContain("sf-route-placeholder");
+    expect(app).not.toContain("sf-route-loading");
+    const routeStart = styles.indexOf("html body .sf-route-placeholder {");
+    const routeEnd = styles.indexOf("}", routeStart);
+    expect(routeStart).toBeGreaterThan(-1);
+    expect(styles.slice(routeStart, routeEnd)).not.toContain("position:fixed");
+    expect(styles).toContain(".sf-session-check-loading");
   });
 
   it("reserves tablet gutters and raises text and border contrast in both themes", () => {
@@ -416,6 +425,9 @@ describe("StudyFlow navigation, tablet spacing and plan progress presentation", 
     expect(plannerPage).toContain("sf-map-empty-error");
     expect(styles).toContain(".sf-sp-empty.sf-map-empty-state");
     expect(styles).toContain(".sf-sp-empty.sf-map-empty-state .sf-map-empty-error");
+    expect(styles).toContain(".sf-main-planner .sf-execution-board");
+    expect(styles).toContain("width:calc(100% - clamp(20px,2.6vw,36px))");
+    expect(styles).toContain("width:calc(100% - 20px) !important;");
     expect(styles).toContain("margin:0 !important;");
     expect(styles).toContain("overflow-wrap:anywhere !important;");
   });
