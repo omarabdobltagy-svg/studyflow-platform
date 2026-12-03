@@ -5601,3 +5601,23 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-sp-empty.sf-map-empty-s
   .sf-today-task-detail { padding:11px 12px; }
   .sf-today-tasks-dialog-footer { padding:11px 13px; }
 }
+
+
+/* English Part 1 textbook index: distinguish concepts and the two consolidation reviews. */
+.sf-english-unit-concept {
+  margin:3px 0 0; color:var(--muted-foreground); font-size:10px; font-weight:750;
+  letter-spacing:.035em; line-height:1.6;
+}
+.sf-english-consolidation-review {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:9px;
+  min-width:0; margin:13px 0 0; padding:11px 13px;
+  border:1px dashed rgba(216,181,109,.38); border-radius:13px;
+  color:#e8d5ac; background:rgba(216,181,109,.055);
+}
+.sf-english-consolidation-review span { color:#b5a582; font-size:9px; }
+.sf-english-consolidation-review strong { color:#ead6a8; font-size:11px; font-weight:850; }
+.sf-english-consolidation-review small { color:#a99f8e; font-size:9px; }
+@media (max-width:640px) {
+  .sf-english-consolidation-review { justify-content:flex-start; gap:6px 10px; padding:10px; }
+  .sf-english-consolidation-review strong { flex:1 1 100%; }
+}
