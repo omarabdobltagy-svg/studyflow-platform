@@ -760,7 +760,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.fov = compact ? 38 : 35;
-      const verticalHalfFov = THREE.MathUtils.degToRad(camera.fov) / 2;
+      const verticalHalfFov = (camera.fov * Math.PI) / 360;
       const horizontalHalfFov = Math.atan(Math.tan(verticalHalfFov) * (width / height));
       const fitByHeight = (11.05 / 2) / Math.tan(verticalHalfFov);
       const fitByWidth = (10.1 / 2) / Math.tan(horizontalHalfFov);
