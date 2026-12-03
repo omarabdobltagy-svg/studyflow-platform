@@ -868,7 +868,7 @@ export default function Study() {
                       {needsReviewTopics > 0 && <span className="text-amber-700 dark:text-amber-300">تحتاج مراجعة: {needsReviewTopics}</span>}
                     </div>
                     {subjectId === "ENG1_G2_BAC" ? (
-                      <div className="sf-english-unit-sections mt-4" data-english-unit={unit.unitNumber}>
+                      <><div className="sf-english-unit-sections mt-4" data-english-unit={unit.unitNumber}>
                         {unitSectionBranches.map(unitBranch => {
                           const sectionLetter = unitBranch.branchId.endsWith("_SEC_A") ? "A" : "B";
                           const sectionLabel = "Section " + sectionLetter;
@@ -933,6 +933,7 @@ export default function Study() {
                           <small>≈ p. {ENGLISH_PART_ONE_INDEX[unit.unitNumber ?? 0].review!.page}</small>
                         </div>
                       )}
+                      </>
                     ) : (
                       <div className="mt-3 flex flex-wrap gap-1.5">
                         {unitBranchState.map(item => <span key={item.branchId} className="rounded-lg border border-border/70 bg-background/70 px-2 py-1 text-[10px] text-muted-foreground">{item.branchTitle}</span>)}
