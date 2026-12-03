@@ -903,7 +903,7 @@ export default function Study() {
                                       <span className="sf-english-lesson-copy min-w-0 flex-1">
                                         <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
                                         <span className="sf-english-lesson-name">{choice.title}</span>
-                                        <small className="sf-english-lesson-unit">Unit {unit.unitNumber} · {unit.unitTitle}</small>
+                                        <small className="sf-english-lesson-unit">Unit {unit.unitNumber} · {unit.unitTitle}{choice.pageNumber ? " · ≈ p. " + choice.pageNumber : ""}</small>
                                       </span>
                                       <span className="sf-english-section-tag shrink-0">{sectionLabel}</span>
                                       <span className="sf-english-lesson-open">{selectedEnglishLesson?.nodeId === choice.nodeId ? "محدد" : "اختيار الدرس"}</span>
