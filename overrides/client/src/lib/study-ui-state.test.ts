@@ -230,6 +230,41 @@ describe("StudyFlow finite map and daily task affordances", () => {
   });
 });
 
+describe("StudyFlow finite map and daily task affordances", () => {
+  const directory = dirname(fileURLToPath(import.meta.url));
+
+  it("exposes bounded map expansion and camera controls", () => {
+    const map = readFileSync(resolve(directory, "../components/HomeStudyMap3D.tsx"), "utf8");
+    const helper = readFileSync(resolve(directory, "./home-study-map.ts"), "utf8");
+    const geometryTest = readFileSync(resolve(directory, "./home-study-map.test.ts"), "utf8");
+    expect(map).toContain("عرض الخريطة كاملة");
+    expect(map).toContain("setMapZoom");
+    expect(map).toContain("resetMapView");
+    expect(map).toContain("getFiniteMapLaneOffset");
+    expect(helper).toContain("getFiniteMapLaneOffset");
+    expect(geometryTest).toContain("large plans");
+  });
+
+  it("builds today's tasks from the task query and preserves task detail deep links", () => {
+    const planner = readFileSync(resolve(directory, "../pages/Planner.tsx"), "utf8");
+    const tasks = readFileSync(resolve(directory, "../pages/Tasks.tsx"), "utf8");
+    expect(planner).toContain("tasksQuery.data");
+    expect(planner).toContain("todayAllTaskRows");
+    expect(planner).toContain("مهام اليوم");
+    expect(planner).toContain("/tasks?taskId=");
+    expect(tasks).toContain('get("taskId")');
+  });
+
+  it("uses the Part 1 printed page references and consolidation reviews", () => {
+    const catalog = readFileSync(resolve(directory, "../../../shared/sie-catalog.ts"), "utf8");
+    const study = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
+    expect(catalog).toContain('lessonNumber: "1.1", pageNumber: 15');
+    expect(catalog).toContain('lessonNumber: "5.4", pageNumber: 162');
+    expect(study).toContain("Consolidation Review A");
+    expect(study).toContain("Consolidation Review B");
+  });
+});
+
 describe("StudyFlow daily map keeps tasks individually selectable", () => {
   const makeSteps = (count: number, dayFor: (index: number) => string) =>
     Array.from({ length: count }, (_, index) => ({
@@ -395,7 +430,8 @@ describe("StudyFlow navigation, tablet spacing and plan progress presentation", 
 
     expect(layout).toContain("sf-session-check-loading");
     expect(layout).not.toContain("sf-route-loading");
-    expect(app).toContain("sf-route-placeholder");
+    expect(app).toContain("sf-route-transition");
+    expect(app).not.toContain("sf-route-placeholder");
     expect(app).not.toContain("sf-route-loading");
     const routeStart = styles.indexOf("html body .sf-route-placeholder {");
     const routeEnd = styles.indexOf("}", routeStart);
