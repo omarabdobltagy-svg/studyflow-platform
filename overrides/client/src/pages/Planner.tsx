@@ -45,6 +45,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import gsap from "gsap";
+import "../planner-workspace-state.css";
 import { getTodayTaskRows } from "@/lib/today-tasks";
 import "../planner-today-tasks.css";
 
@@ -1161,14 +1162,16 @@ export default function Planner() {
                     {nextPlanStep?.priority && <span className="sf-sp-plan-priority">{({critical:"عاجلة",high:"أولوية عالية",medium:"متوسطة",low:"مرنة"} as Record<string,string>)[nextPlanStep.priority] || "أولوية عادية"}</span>}
                   </div>
                 </section>
-                {plan && <PlanAssistantChat
-                  plan={plan}
-                  subjectIds={profile.data?.subjectIds ?? []}
-                  editable={true}
-                  onChange={updatePlan}
-                  onProposalApplied={() => setPlannerTab("schedule")}
-                />}
-                <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} qualityUpdating={qualityUpdating} onShowHistory={() => setPlannerTab("history")} />
+                <div className="sf-sp-workspace-stack" data-testid="planner-workspace-stack">
+                  {plan && <PlanAssistantChat
+                    plan={plan}
+                    subjectIds={profile.data?.subjectIds ?? []}
+                    editable={true}
+                    onChange={updatePlan}
+                    onProposalApplied={() => setPlannerTab("schedule")}
+                  />}
+                  <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} qualityUpdating={qualityUpdating} onShowHistory={() => setPlannerTab("history")} />
+                </div>
               </>
             ) : (
               <section className={"sf-sp-empty sf-map-empty-state" + ((generationError || generationProgress.data?.status === "failed") ? " is-failed" : "")} data-testid="planner-map-empty">
@@ -1963,6 +1966,8 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
   const [messages, setMessages] = useState<Array<{ role: "user" | "assistant"; content: string }>>([]);
   const [draft, setDraft] = useState("");
   const [pendingPatch, setPendingPatch] = useState<PlannerAssistantPatch | null>(null);
+  const [chatError, setChatError] = useState<string | null>(null);
+  const [retryMessages, setRetryMessages] = useState<Array<{ role: "user" | "assistant"; content: string }> | null>(null);
   const context = useMemo(() => [
     "السياق: المستخدم يتحدث من صفحة خطة المذاكرة في SIE.",
     "أجب دائمًا بالعربية المصرية الواضحة، ولا تستخدم عناوين إنجليزية في الشرح.",
@@ -1974,14 +1979,53 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
     ),
   ].join("\n").slice(0, 7_500), [plan, subjectIds]);
 
+  const buildChatPayload = (messageHistory: Array<{ role: "user" | "assistant"; content: string }>) => ({
+    messages: messageHistory,
+    memory: "",
+    context,
+    ...(editable ? {
+      planner: {
+        title: plan.title,
+        summary: plan.summary,
+        strategy: plan.strategy ? {
+          baselineTitle: plan.strategy.baseline.title,
+          baselineSummary: plan.strategy.baseline.summary,
+          revisionHeadline: plan.strategy.revision.headline,
+          revisionRationale: plan.strategy.revision.rationale,
+        } : undefined,
+        steps: plan.steps.map(step => ({
+          title: displayPlanStepTitle(step, subjectIds),
+          detail: displayPlanStepDetail(step, subjectIds),
+          category: displayPlanStepCategory(step, subjectIds),
+          priority: step.priority,
+          phaseId: step.phaseId,
+          completed: step.plannerTaskStatus === "done" || step.existingTask?.status === "done",
+          linkedTask: Boolean(step.existingTask),
+        })),
+      },
+    } : {}),
+  });
+
   const chat = trpc.ai.chat.useMutation({
     onSuccess: result => {
       setMessages(current => [...current, { role: "assistant" as const, content: result.content }].slice(-20));
+      setChatError(null);
+      setRetryMessages(null);
       const planPatch = "planPatch" in result ? result.planPatch : undefined;
       if (planPatch && editable) setPendingPatch(planPatch as PlannerAssistantPatch);
     },
-    onError: error => toast.error(toUserErrorMessage(error, "تعذّر الوصول إلى مساعد الخطة.")),
+    onError: error => {
+      const message = toUserErrorMessage(error, "تعذّر الوصول إلى مساعد الخطة.");
+      setChatError(message);
+      toast.error(message);
+    },
   });
+
+  const retryLastMessage = () => {
+    if (!retryMessages || chat.isPending) return;
+    setChatError(null);
+    chat.mutate(buildChatPayload(retryMessages));
+  };
 
   const acceptProposal = () => {
     if(!pendingPatch||!editable)return;
@@ -1998,37 +2042,14 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
     if (!content || chat.isPending) return;
     const nextMessages = [...messages, { role: "user" as const, content }].slice(-20);
     setMessages(nextMessages);
+    setRetryMessages(nextMessages);
+    setChatError(null);
     setDraft("");
-    chat.mutate({
-      messages: nextMessages,
-      memory: "",
-      context,
-      ...(editable ? {
-        planner: {
-          title: plan.title,
-          summary: plan.summary,
-          strategy: plan.strategy ? {
-            baselineTitle: plan.strategy.baseline.title,
-            baselineSummary: plan.strategy.baseline.summary,
-            revisionHeadline: plan.strategy.revision.headline,
-            revisionRationale: plan.strategy.revision.rationale,
-          } : undefined,
-          steps: plan.steps.map((step, index) => ({
-            title: displayPlanStepTitle(step, subjectIds),
-            detail: displayPlanStepDetail(step, subjectIds),
-            category: displayPlanStepCategory(step, subjectIds),
-            priority: step.priority,
-            phaseId: step.phaseId,
-            completed: step.plannerTaskStatus === "done" || step.existingTask?.status === "done",
-            linkedTask: Boolean(step.existingTask),
-          })),
-        },
-      } : {}),
-    });
+    chat.mutate(buildChatPayload(nextMessages));
   };
 
   return (
-    <section className="sf-plan-chat lg:col-span-2 overflow-hidden rounded-2xl border border-border bg-card">
+    <section className="sf-plan-chat min-w-0 w-full overflow-hidden rounded-2xl border border-border bg-card">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-muted/20 p-4 sm:p-5">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><MessageCircle className="size-5" /></span>
@@ -2063,6 +2084,18 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
           ))}
           {chat.isPending && <div className="flex justify-end"><span className="rounded-xl border border-border bg-card px-3 py-2 text-xs text-muted-foreground">المساعد بيحلل الخطة...</span></div>}
         </div>
+        {chatError && (
+          <div className="sf-plan-chat-error" role="alert" aria-live="assertive" data-testid="planner-assistant-error">
+            <div>
+              <strong>تعذّر إكمال طلبك</strong>
+              <p>{chatError}</p>
+              <small>رسالتك محفوظة؛ يمكنك إعادة المحاولة دون كتابتها مرة أخرى.</small>
+            </div>
+            <Button type="button" variant="outline" onClick={retryLastMessage} disabled={!retryMessages || chat.isPending}>
+              <RefreshCw className="size-4" /> إعادة المحاولة
+            </Button>
+          </div>
+        )}
         {pendingPatch&&<section className="sf-plan-proposal" data-testid="planner-assistant-proposal">
           <div className="sf-plan-proposal-copy">
             <span>اقتراح جاهز للمراجعة</span>
