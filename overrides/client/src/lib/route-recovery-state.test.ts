@@ -3,23 +3,14 @@ import { getPageRecoveryStateForRoute } from "./route-recovery-state";
 
 describe("page recovery route transitions", () => {
   it("keeps the failure surface while the user remains on the failed route", () => {
-    expect(getPageRecoveryStateForRoute(
-      { failed: true, routeKey: "/planner" },
-      "/planner",
-    )).toBeNull();
+    expect(getPageRecoveryStateForRoute({ failed: true }, "/planner", "/planner")).toBeNull();
   });
 
-  it("clears a failed route when navigation moves to another route", () => {
-    expect(getPageRecoveryStateForRoute(
-      { failed: true, routeKey: "/planner" },
-      "/tasks",
-    )).toEqual({ failed: false, routeKey: "/tasks" });
+  it("clears a failed page boundary when navigation moves elsewhere", () => {
+    expect(getPageRecoveryStateForRoute({ failed: true }, "/planner", "/tasks")).toEqual({ failed: false });
   });
 
-  it("keeps the shell healthy when the route changes before an error occurs", () => {
-    expect(getPageRecoveryStateForRoute(
-      { failed: false, routeKey: "/" },
-      "/study",
-    )).toEqual({ failed: false, routeKey: "/study" });
+  it("does not change healthy boundary state on route changes", () => {
+    expect(getPageRecoveryStateForRoute({ failed: false }, "/", "/study")).toBeNull();
   });
 });
