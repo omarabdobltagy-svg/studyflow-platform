@@ -32,10 +32,10 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const CurriculumMap = lazy(() => import("./pages/CurriculumMap"));
 const Settings = lazy(() => import("./pages/Settings"));
 
-type PageRecoveryBoundaryState = { failed: boolean; routeKey: string };
+type PageRecoveryBoundaryState = { failed: boolean };
 
 class PageRecoveryBoundary extends Component<{ children: ReactNode; routeKey: string }, PageRecoveryBoundaryState> {
-  state: PageRecoveryBoundaryState = { failed: false, routeKey: "" };
+  state: PageRecoveryBoundaryState = { failed: false };
 
   componentDidUpdate(previousProps: { routeKey: string }) {
     if (previousProps.routeKey !== this.props.routeKey && this.state.failed) {
