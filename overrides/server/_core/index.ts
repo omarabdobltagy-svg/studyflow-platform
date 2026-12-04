@@ -39,7 +39,7 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
   throw new Error(`No available port found starting from ${startPort}`);
 }
 
-async function startServer() {
+export async function createStudyFlowApplication(options: { backgroundServices?: boolean } = {}) {
   startNetworkTimeSync();
   const app = express();
   const server = createServer(app);
@@ -208,17 +208,8 @@ async function startServer() {
     serveStatic(app);
   }
 
-  const preferredPort = parseInt(process.env.PORT || "3000");
-  const port = await findAvailablePort(preferredPort);
-
-  if (port !== preferredPort) {
-    console.log(`Port ${preferredPort} is busy, using port ${port} instead`);
-  }
-
-  server.listen(port, () => {
-    console.log(`Server running on http://localhost:${port}/`);
-  });
-  startPlannerReconciliationWorker();
+  if (options.backgroundServices !== false) {
+    startPlannerReconciliationWorker();
 
   const syncYoutubeSubscriptions = async () => {
     const publicUrl = process.env.STUDYFLOW_PUBLIC_URL?.trim()
@@ -239,9 +230,10 @@ async function startServer() {
       });
     }
   };
-  void syncYoutubeSubscriptions();
-  const youtubeSubscriptionTimer = setInterval(() => void syncYoutubeSubscriptions(), 6 * 60 * 60 * 1_000);
-  youtubeSubscriptionTimer.unref?.();
-}
+    void syncYoutubeSubscriptions();
+    const youtubeSubscriptionTimer = setInterval(() => void syncYoutubeSubscriptions(), 6 * 60 * 60 * 1_000);
+    youtubeSubscriptionTimer.unref?.();
+  }
 
-startServer().catch(console.error);
+  return { app, server };
+}
