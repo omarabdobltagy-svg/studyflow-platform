@@ -14,7 +14,6 @@ import {
 } from "../youtube-websub";
 import { createContext } from "./context";
 import { resolveAssistantRequestContext } from "./assistantStreamContext";
-import { serveStatic, setupVite } from "./vite";
 import { sdk } from "./sdk";
 import { processScheduledReminder } from "../reminders";
 import { getSecurityHeaders, isAllowedSameOrigin } from "./security";
@@ -203,8 +202,10 @@ export async function createStudyFlowApplication(options: { backgroundServices?:
   );
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
+    const { setupVite } = await import("./vite");
     await setupVite(app, server);
   } else if (options.serveClient !== false) {
+    const { serveStatic } = await import("./vite");
     serveStatic(app);
   }
 
