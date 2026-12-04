@@ -22,6 +22,12 @@ describe("stable execution-map task identity", () => {
   it("prefers persisted planner and existing task identities", () => {
     expect(buildStableHomeStudyMapIds([{ plannerTaskId: 41 }, { existingTask: { id: 52 } }])).toEqual(["task:41", "existing:52"]);
   });
+  it("keeps a selected task identity stable when the plan is reordered", () => {
+    const before = buildStableHomeStudyMapIds([{ plannerTaskId: 41 }, { plannerTaskId: 52 }]);
+    const after = buildStableHomeStudyMapIds([{ plannerTaskId: 52 }, { plannerTaskId: 41 }]);
+    expect(after[1]).toBe(before[0]);
+    expect(after.indexOf(before[0])).toBe(1);
+  });
   it("derives curriculum and fallback identities deterministically", () => {
     const steps = [
       { curriculumNodeIds: ["node-b", "node-a"], segmentIndex: 2, title: "Segment" },

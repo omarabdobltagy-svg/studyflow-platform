@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { createPortal } from "react-dom";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
+import { buildStableHomeStudyMapIds } from "@/lib/home-study-map";
 import { resolveDailyPlanningMinutes } from "@/lib/planner-capacity";
 import { getPlannerTeacherSessions, getTeacherSessionConflictKeys, groupPlannerTeacherSessions, type PlannerTeacherSession } from "@/lib/teacher-sessions";
 import { formatTime12Hour, getDateKeyInTimeZone, getCalendarDaysBetween } from "@shared/date-time";
@@ -1537,12 +1538,15 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
 }) {
   const [editing, setEditing] = useState<{ index: number; title: string; detail: string } | null>(null);
   const [filter, setFilter] = useState<"all" | "open" | "done">("all");
-  const [selectedMapStepIndex, setSelectedMapStepIndex] = useState<number | null>(() => {
+  const mapStepIds = useMemo(() => buildStableHomeStudyMapIds(plan.steps), [plan.steps]);
+  const [selectedMapStepId, setSelectedMapStepId] = useState<string | null>(() => {
     const firstOpen = plan.steps.findIndex(step =>
       step.plannerTaskStatus !== "done" && step.existingTask?.status !== "done"
     );
-    return firstOpen >= 0 ? firstOpen : plan.steps.length > 0 ? 0 : null;
+    const initialIds = buildStableHomeStudyMapIds(plan.steps);
+    return firstOpen >= 0 ? initialIds[firstOpen] ?? null : initialIds[0] ?? null;
   });
+  const selectedMapStepIndex = selectedMapStepId ? mapStepIds.indexOf(selectedMapStepId) : -1;
   const teacherSessionGroups = useMemo(() => groupPlannerTeacherSessions(teacherSessions), [teacherSessions]);
   const teacherAppointmentCount = teacherSessionGroups.reduce((count, group) => count + group.sessions.length, 0);
   const teacherSessionConflictKeys = useMemo(
@@ -1583,14 +1587,22 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
   const mapLanes = buildPlannerCurriculumLanes(mapEntries, subjectIds);
   const firstOpenMapStep = getNextOpenPlanStep(plan.steps);
   const currentStepIndex = firstOpenMapStep ? plan.steps.indexOf(firstOpenMapStep) : -1;
-  const focusStepIndex = selectedMapStepIndex !== null && selectedMapStepIndex >= 0 && selectedMapStepIndex < plan.steps.length
+  const focusStepIndex = selectedMapStepIndex >= 0 && selectedMapStepIndex < plan.steps.length
     ? selectedMapStepIndex : currentStepIndex >= 0 ? currentStepIndex : plan.steps.length ? 0 : -1;
+  useEffect(() => {
+    if (selectedMapStepId && selectedMapStepIndex >= 0) return;
+    const firstOpen = plan.steps.findIndex(step =>
+      step.plannerTaskStatus !== "done" && step.existingTask?.status !== "done"
+    );
+    const nextId = firstOpen >= 0 ? mapStepIds[firstOpen] ?? null : mapStepIds[0] ?? null;
+    if (selectedMapStepId !== nextId) setSelectedMapStepId(nextId);
+  }, [mapStepIds, plan.steps, selectedMapStepId, selectedMapStepIndex]);
   const focusStep = focusStepIndex >= 0 ? plan.steps[focusStepIndex] : null;
   const focusCurriculum = focusStep ? getPlanStepCurriculum(focusStep, subjectIds) : null;
   const completionPercent = plan.steps.length ? Math.round(completedCount / plan.steps.length * 100) : 0;
   const jumpToFocusStep = () => {
     if (focusStepIndex < 0) return;
-    setSelectedMapStepIndex(focusStepIndex);
+    setSelectedMapStepId(mapStepIds[focusStepIndex] ?? null);
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
       executionBoardRef.current?.querySelector<HTMLElement>(`[data-step-index="${focusStepIndex}"]`)?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -1785,7 +1797,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                               key={step.existingTask?.id ?? step.plannerTaskId ?? step.title}
                               type="button"
                               data-testid={"planner-session-prep-" + (step.existingTask?.id ?? step.plannerTaskId ?? index)}
-                              onClick={() => setSelectedMapStepIndex(index)}
+                              onClick={() => setSelectedMapStepId(mapStepIds[index] ?? null)}
                               aria-label={"عرض مهمة التحضير: " + displayPlanStepTitle(step, subjectIds)}
                             >
                               <span>{displayPlanStepTitle(step, subjectIds)}</span>
@@ -1839,7 +1851,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
         <header className="sf-execution-board-header">
           <div><span className="sf-sp-eyebrow">المسار التفاعلي للمنهج</span><h3>خريطة المواد والوحدات والدروس</h3><p>كل مادة تظهر في مسار مستقل؛ افتح الوحدة ثم الدرس لمعرفة الخطوة التالية وسبب ترتيبها، وسجّل تقدمك بعد التنفيذ.</p></div>
           <div className="sf-execution-filters" role="group" aria-label="تصفية خطوات الخطة">
-            {([["all","كل الخطوات"],["open","المتبقي"],["done","المكتمل"]] as const).map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} data-testid={"planner-filter-"+key} onClick={()=>{setFilter(key);setSelectedMapStepIndex(null);}}>{label}</button>)}
+            {([["all","كل الخطوات"],["open","المتبقي"],["done","المكتمل"]] as const).map(([key,label])=><button type="button" key={key} aria-pressed={filter===key} data-testid={"planner-filter-"+key} onClick={()=>{setFilter(key);setSelectedMapStepId(null);}}>{label}</button>)}
           </div>
         </header>
         <div className="sf-execution-summary">
@@ -1904,7 +1916,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                       return (
                         <article key={step.plannerTaskId??step.existingTask?.id??step.sourceStepIndex??index} className={"sf-execution-step"+(step.examFocus?" is-exam-focus":"")+(isDone?" is-done":isNext?" is-next":isReview?" is-review":"")} data-step-index={index} data-motion-reveal data-testid={"planner-step-"+(nodeId??step.existingTask?.id??index)}>
                           <span className="sf-execution-step-index" aria-label={isDone ? "خطوة مكتملة" : isNext ? "الخطوة التالية" : "خطوة ضمن المسار"}>{isDone ? <CheckCircle2 className="size-4" /> : <i aria-hidden="true" />}</span>
-                          <details className="sf-execution-step-details" open={selectedMapStepIndex===index} onToggle={event=>{if(event.currentTarget.open)setSelectedMapStepIndex(index);else if(selectedMapStepIndex===index)setSelectedMapStepIndex(null);}}>
+                          <details className="sf-execution-step-details" open={selectedMapStepIndex===index} onToggle={event=>{if(event.currentTarget.open)setSelectedMapStepId(mapStepIds[index] ?? null);else if(selectedMapStepIndex===index)setSelectedMapStepId(null);}}>
                             <summary>
                               <span className="sf-execution-step-meta"><span>{statusLabel}</span>{step.day&&<span>{step.day}</span>}{step.priority&&<span>{priorityLabel[step.priority]??"أولوية عادية"}</span>}</span>
                               <strong>{displayPlanStepTitle(step,subjectIds)}</strong>

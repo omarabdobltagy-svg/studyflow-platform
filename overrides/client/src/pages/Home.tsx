@@ -99,7 +99,7 @@ export default function Home() {
   const profile = trpc.studentProfile.get.useQuery(undefined, { enabled: Boolean(user) && !authLoading });
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
   const [welcomeGuideStep, setWelcomeGuideStep] = useState(0);
-  const [expandedHomeStepIndex, setExpandedHomeStepIndex] = useState<number | null>(null);
+  const [expandedHomeStepId, setExpandedHomeStepId] = useState<string | null>(null);
   const completeWelcomeGuide = trpc.studentProfile.completeWelcomeGuide.useMutation({
     onSuccess: async () => {
       await utils.studentProfile.get.invalidate();
@@ -398,6 +398,7 @@ export default function Home() {
     [upcomingTeacherSessions],
   );
   const homeStudySteps = plan?.steps ?? [];
+  const homeMapStepIds = useMemo(() => buildStableHomeStudyMapIds(homeStudySteps as any[]), [homeStudySteps]);
   const homeDoneSteps = homeStudySteps.filter((step: any) =>
     step.plannerTaskStatus === "done" || step.existingTask?.status === "done"
   ).length;
@@ -424,7 +425,6 @@ export default function Home() {
   const daysUntilExam = (date: string) => cairoExamDate ? Math.max(0, getCalendarDaysBetween(cairoExamDate, date)) : 0;
   const homeNextStepIndex = homeNextStep ? homeStudySteps.indexOf(homeNextStep) : -1;
   const homeMapSteps = useMemo<HomeStudyMap3DStep[]>(() => {
-    const stableMapIds = buildStableHomeStudyMapIds(homeStudySteps as any[]);
     return homeStudySteps.map((step: any, index: number) => {
     const isDone = step.plannerTaskStatus === "done" || step.existingTask?.status === "done";
     const isNext = index === homeNextStepIndex;
@@ -468,7 +468,7 @@ export default function Home() {
         + "&lesson=" + encodeURIComponent(nodeId)
       : undefined;
     return {
-      id: stableMapIds[index],
+      id: homeMapStepIds[index],
       subjectId: curriculum?.subjectId,
       subjectLabel: curriculum?.subjectId ? getSIESubject(curriculum.subjectId)?.nameAr : undefined,
       branchId: branch?.branchId,
@@ -487,14 +487,20 @@ export default function Home() {
       href,
     };
     });
-  }, [homeStudySteps, homeNextStepIndex, profile.data?.subjectIds]);
-  const homeMapSelectedIndex = expandedHomeStepIndex === -1
+  }, [homeStudySteps, homeMapStepIds, homeNextStepIndex, profile.data?.subjectIds]);
+  const resolvedHomeMapSelectionIndex = expandedHomeStepId
+    ? homeMapStepIds.indexOf(expandedHomeStepId)
+    : -1;
+  const homeMapSelectedIndex = expandedHomeStepId === ""
     ? null
-    : expandedHomeStepIndex !== null && expandedHomeStepIndex < homeMapSteps.length
-      ? expandedHomeStepIndex
+    : resolvedHomeMapSelectionIndex >= 0
+      ? resolvedHomeMapSelectionIndex
       : homeNextStepIndex >= 0
         ? homeNextStepIndex
         : homeMapSteps.length ? 0 : null;
+  useEffect(() => {
+    if (expandedHomeStepId && resolvedHomeMapSelectionIndex < 0) setExpandedHomeStepId(null);
+  }, [expandedHomeStepId, homeMapStepIds, resolvedHomeMapSelectionIndex]);
   const taskCount = summary.data?.taskStats.total ?? 0;
   const completed = summary.data?.taskStats.completed ?? 0;
   const remaining = summary.data?.taskStats.remaining ?? 0;
@@ -786,8 +792,8 @@ export default function Home() {
                 <HomeStudyMap3D
                   steps={homeMapSteps}
                   selectedIndex={homeMapSelectedIndex}
-                  onSelect={setExpandedHomeStepIndex}
-                  onClear={() => setExpandedHomeStepIndex(-1)}
+                  onSelect={index => setExpandedHomeStepId(homeMapStepIds[index] ?? "")}
+                  onClear={() => setExpandedHomeStepId("")}
                 />
               ) : (
                 <div className="sf-home-study-map-empty">
