@@ -800,10 +800,13 @@
   .sf-home-map3d-stage-heading strong { font-size: 12px; }
   .sf-home-map3d-kicker { font-size: 7px; }
   .sf-home-map3d-stage-counter { min-height: 24px; padding-inline: 7px; font-size: 9px; }
-  .sf-home-map3d-node { width: clamp(116px,38vw,146px); min-height: 42px; grid-template-columns: 25px minmax(0,1fr); gap: 7px; padding: 5px 7px; border-radius: 12px; }
+  .sf-home-map3d-node { width: clamp(126px,40vw,156px); min-height: 48px; grid-template-columns: 27px minmax(0,1fr); gap: 8px; padding: 6px 8px; border-radius: 12px; }
+  .sf-home-map3d-node:focus-visible { outline-offset: 2px; }
   .sf-home-map3d-node-index { width: 25px; height: 25px; border-radius: 8px; }
-  .sf-home-map3d-node-copy b { font-size: 9px; }
-  .sf-home-map3d-node-copy small { font-size: 7px; }
+  .sf-home-map3d-node-copy b { font-size: 10px; line-height: 1.42; }
+  .sf-home-map3d-node-copy small { font-size: 8px; }
+  .sf-home-map3d-fallback button b { font-size: 11px; }
+  .sf-home-map3d-fallback button small { font-size: 9px; }
   .sf-home-map3d-stage-footer { inset-inline: 8px; bottom: 8px; gap: 6px 9px; padding: 7px 8px; }
   .sf-home-map3d-stage-footer > span { font-size: 8px; }
   .sf-home-map3d-stage-footer small { font-size: 8px; }

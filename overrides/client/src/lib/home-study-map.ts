@@ -50,3 +50,59 @@ export function getFiniteMapLaneOffset(laneIndex: number, laneCount: number, max
     : 1.18;
   return -spread + (safeIndex / (safeCount - 1)) * spread * 2;
 }
+
+
+export type StableMapStepIdentity = {
+  plannerTaskId?: number | null;
+  existingTask?: { id?: number | null } | null;
+  curriculumNodeIds?: string[] | null;
+  sourceStepIndex?: number | null;
+  sourceTitle?: string | null;
+  title?: string | null;
+  category?: string | null;
+  day?: string | null;
+  segmentIndex?: number | null;
+};
+
+/** Build deterministic node ids from persisted task/curriculum identity. */
+export function buildStableHomeStudyMapIds<T extends StableMapStepIdentity>(steps: T[]): string[] {
+  const occurrences = new Map<string, number>();
+  return steps.map(step => {
+    const curriculumIds = Array.isArray(step.curriculumNodeIds)
+      ? step.curriculumNodeIds.map(value => String(value).trim()).filter(Boolean).sort()
+      : [];
+    const identity = typeof step.plannerTaskId === "number" && Number.isFinite(step.plannerTaskId)
+      ? "task:" + step.plannerTaskId
+      : typeof step.existingTask?.id === "number" && Number.isFinite(step.existingTask.id)
+        ? "existing:" + step.existingTask.id
+        : curriculumIds.length
+          ? "curriculum:" + curriculumIds.join("|") + ":segment:" + (step.segmentIndex ?? 0)
+          : typeof step.sourceStepIndex === "number" && Number.isFinite(step.sourceStepIndex)
+            ? "source:" + step.sourceStepIndex + ":segment:" + (step.segmentIndex ?? 0)
+            : "fallback:" + stableMapHash([
+                step.sourceTitle, step.title, step.category, step.day, curriculumIds.join("|"), step.segmentIndex,
+              ].map(value => String(value ?? "")).join("\u001f"));
+    const occurrence = occurrences.get(identity) ?? 0;
+    occurrences.set(identity, occurrence + 1);
+    return occurrence === 0 ? identity : identity + ":duplicate:" + occurrence;
+  });
+}
+
+function stableMapHash(value: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index += 1) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+/** Convert a two-pointer distance change into a bounded map zoom factor. */
+export function calculateMapPinchZoom(startZoom: number, startDistance: number, currentDistance: number, minZoom = 0.72, maxZoom = 1.55): number {
+  const safeStartZoom = Number.isFinite(startZoom) ? startZoom : 1;
+  const safeStartDistance = Number.isFinite(startDistance) ? Math.max(1, startDistance) : 1;
+  const safeCurrentDistance = Number.isFinite(currentDistance) ? Math.max(1, currentDistance) : safeStartDistance;
+  const safeMin = Number.isFinite(minZoom) ? Math.min(minZoom, maxZoom) : 0.72;
+  const safeMax = Number.isFinite(maxZoom) ? Math.max(minZoom, maxZoom) : 1.55;
+  return Math.min(safeMax, Math.max(safeMin, safeStartZoom * safeCurrentDistance / safeStartDistance));
+}

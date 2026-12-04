@@ -11,6 +11,7 @@ import { Progress } from "@/components/ui/progress";
 import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
 import { getPlannerStepCurriculum } from "@/lib/planner-curriculum";
+import { buildStableHomeStudyMapIds } from "@/lib/home-study-map";
 import { getPlannerTeacherSessions, getTeacherSessionConflictKeys, groupPlannerTeacherSessions } from "@/lib/teacher-sessions";
 import { displayCurriculumTitle } from "@/lib/curriculum-display";
 import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
@@ -422,7 +423,9 @@ export default function Home() {
   );
   const daysUntilExam = (date: string) => cairoExamDate ? Math.max(0, getCalendarDaysBetween(cairoExamDate, date)) : 0;
   const homeNextStepIndex = homeNextStep ? homeStudySteps.indexOf(homeNextStep) : -1;
-  const homeMapSteps = useMemo<HomeStudyMap3DStep[]>(() => homeStudySteps.map((step: any, index: number) => {
+  const homeMapSteps = useMemo<HomeStudyMap3DStep[]>(() => {
+    const stableMapIds = buildStableHomeStudyMapIds(homeStudySteps as any[]);
+    return homeStudySteps.map((step: any, index: number) => {
     const isDone = step.plannerTaskStatus === "done" || step.existingTask?.status === "done";
     const isNext = index === homeNextStepIndex;
     const curriculum = getPlannerStepCurriculum(step, profile.data?.subjectIds ?? []);
@@ -465,7 +468,7 @@ export default function Home() {
         + "&lesson=" + encodeURIComponent(nodeId)
       : undefined;
     return {
-      id: String(step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index),
+      id: stableMapIds[index],
       subjectId: curriculum?.subjectId,
       subjectLabel: curriculum?.subjectId ? getSIESubject(curriculum.subjectId)?.nameAr : undefined,
       branchId: branch?.branchId,
@@ -483,7 +486,8 @@ export default function Home() {
       stages,
       href,
     };
-  }), [homeStudySteps, homeNextStepIndex, profile.data?.subjectIds]);
+    });
+  }, [homeStudySteps, homeNextStepIndex, profile.data?.subjectIds]);
   const homeMapSelectedIndex = expandedHomeStepIndex === -1
     ? null
     : expandedHomeStepIndex !== null && expandedHomeStepIndex < homeMapSteps.length

@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Clock3, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
-import { buildExecutionWaypoints, getFiniteMapLaneOffset } from "@/lib/home-study-map";
+import { buildExecutionWaypoints, calculateMapPinchZoom, getFiniteMapLaneOffset } from "@/lib/home-study-map";
 import "./home-study-map-3d.css";
 
 export type HomeStudyMap3DStep = {
@@ -130,6 +129,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
   const [isExpanded, setIsExpanded] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const zoomFactorRef = useRef(1);
+  const worldRotationRef = useRef({ x: 0, y: 0 });
   const fittedDistanceRef = useRef(0);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const worldRef = useRef<THREE.Group | null>(null);
@@ -198,6 +198,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
 
   const resetMapView = () => {
     worldRef.current?.rotation.set(0, 0, 0);
+    worldRotationRef.current = { x: 0, y: 0 };
     setMapZoom(1);
   };
 
@@ -232,6 +233,7 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
     scene.fog = new THREE.FogExp2(0x090c0e, 0.018);
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
     const world = new THREE.Group();
+    world.rotation.set(worldRotationRef.current.x, worldRotationRef.current.y, 0);
     cameraRef.current = camera;
     worldRef.current = world;
     scene.add(world);
@@ -774,28 +776,59 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       requestRender();
     };
 
-    let dragging = false;
+    const activePointers = new Map<number, { x: number; y: number }>();
+    let dragPointerId: number | null = null;
     let dragStartX = 0;
     let dragStartY = 0;
     let startRotationX = world.rotation.x;
     let startRotationY = world.rotation.y;
-    const onPointerDown = (event: PointerEvent) => {
-      dragging = true;
-      dragStartX = event.clientX;
-      dragStartY = event.clientY;
+    let pinchStartDistance = 0;
+    let pinchStartZoom = zoomFactorRef.current;
+    const pointerDistance = () => {
+      const points = Array.from(activePointers.values());
+      return points.length < 2 ? 0 : Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+    };
+    const beginSinglePointerDrag = () => {
+      const first = activePointers.entries().next().value as [number, { x: number; y: number }] | undefined;
+      if (!first) { dragPointerId = null; return; }
+      dragPointerId = first[0];
+      dragStartX = first[1].x;
+      dragStartY = first[1].y;
       startRotationX = world.rotation.x;
       startRotationY = world.rotation.y;
-      canvas.setPointerCapture?.(event.pointerId);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      try { canvas.setPointerCapture(event.pointerId); } catch { /* pointer may already be cancelled */ }
+      if (activePointers.size === 1) beginSinglePointerDrag();
+      else if (activePointers.size === 2) {
+        dragPointerId = null;
+        pinchStartDistance = pointerDistance();
+        pinchStartZoom = zoomFactorRef.current;
+      }
     };
     const onPointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
+      if (!activePointers.has(event.pointerId)) return;
+      activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (activePointers.size >= 2 && pinchStartDistance > 0) {
+        const nextZoom = calculateMapPinchZoom(pinchStartZoom, pinchStartDistance, pointerDistance());
+        if (Math.abs(nextZoom - zoomFactorRef.current) >= 0.004) setMapZoom(nextZoom);
+        return;
+      }
+      if (dragPointerId !== event.pointerId || activePointers.size !== 1) return;
       const dx = event.clientX - dragStartX;
       const dy = event.clientY - dragStartY;
       world.rotation.y = THREE.MathUtils.clamp(startRotationY + dx * 0.0025, -0.36, 0.36);
       world.rotation.x = THREE.MathUtils.clamp(startRotationX + dy * 0.0014, -0.12, 0.1);
+      worldRotationRef.current = { x: world.rotation.x, y: world.rotation.y };
       requestRender();
     };
-    const onPointerUp = () => { dragging = false; };
+    const onPointerFinished = (event: PointerEvent) => {
+      activePointers.delete(event.pointerId);
+      if (activePointers.size < 2) pinchStartDistance = 0;
+      if (activePointers.size === 1) beginSinglePointerDrag();
+      else dragPointerId = null;
+    };
     const onVisibilityChange = () => {
       pageVisible = document.visibilityState !== "hidden";
       if (pageVisible) wakeAnimation();
@@ -809,9 +842,9 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
 
     canvas.addEventListener("pointerdown", onPointerDown);
     canvas.addEventListener("pointermove", onPointerMove);
-    canvas.addEventListener("pointerup", onPointerUp);
-    canvas.addEventListener("pointercancel", onPointerUp);
-    canvas.addEventListener("lostpointercapture", onPointerUp);
+    canvas.addEventListener("pointerup", onPointerFinished);
+    canvas.addEventListener("pointercancel", onPointerFinished);
+    canvas.addEventListener("lostpointercapture", onPointerFinished);
     canvas.addEventListener("webglcontextlost", onContextLost);
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -847,16 +880,16 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       document.removeEventListener("visibilitychange", onVisibilityChange);
       canvas.removeEventListener("pointerdown", onPointerDown);
       canvas.removeEventListener("pointermove", onPointerMove);
-      canvas.removeEventListener("pointerup", onPointerUp);
-      canvas.removeEventListener("pointercancel", onPointerUp);
-      canvas.removeEventListener("lostpointercapture", onPointerUp);
+      canvas.removeEventListener("pointerup", onPointerFinished);
+      canvas.removeEventListener("pointercancel", onPointerFinished);
+      canvas.removeEventListener("lostpointercapture", onPointerFinished);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       geometries.forEach(geometry => geometry.dispose());
       [...new Set(materials)].forEach(material => material.dispose());
       renderer.dispose();
       renderer.forceContextLoss();
     };
-  }, [sceneWaypoints, routeBranches, viewMode, webglRetryNonce, isExpanded]);
+  }, [sceneWaypoints, routeBranches, viewMode, webglRetryNonce]);
 
   const doneCount = steps.filter(step => step.status === "completed").length;
 
@@ -1067,7 +1100,5 @@ export default function HomeStudyMap3D({ steps, selectedIndex, onSelect, onClear
       </AnimatePresence>
     </section>
   );
-  return isExpanded && typeof document !== "undefined"
-    ? createPortal(mapView, document.body)
-    : mapView;
+  return mapView;
 }

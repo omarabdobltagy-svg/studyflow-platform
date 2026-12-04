@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getFiniteMapLaneOffset } from "./home-study-map";
+import { buildStableHomeStudyMapIds, calculateMapPinchZoom, getFiniteMapLaneOffset } from "./home-study-map";
 
 describe("finite study-map lane geometry", () => {
   it("keeps every lane within the configured board spread even for large plans", () => {
@@ -14,5 +14,35 @@ describe("finite study-map lane geometry", () => {
     expect(getFiniteMapLaneOffset(0, 1)).toBe(0);
     expect(getFiniteMapLaneOffset(-12, 4)).toBeCloseTo(-1.18);
     expect(getFiniteMapLaneOffset(99, 4)).toBeCloseTo(1.18);
+  });
+});
+
+
+describe("stable execution-map task identity", () => {
+  it("prefers persisted planner and existing task identities", () => {
+    expect(buildStableHomeStudyMapIds([{ plannerTaskId: 41 }, { existingTask: { id: 52 } }])).toEqual(["task:41", "existing:52"]);
+  });
+  it("derives curriculum and fallback identities deterministically", () => {
+    const steps = [
+      { curriculumNodeIds: ["node-b", "node-a"], segmentIndex: 2, title: "Segment" },
+      { title: "Untied step", category: "Review", day: "2026-12-04" },
+    ];
+    expect(buildStableHomeStudyMapIds(steps)).toEqual(buildStableHomeStudyMapIds(steps));
+    expect(buildStableHomeStudyMapIds(steps)[0]).toBe("curriculum:node-a|node-b:segment:2");
+    expect(buildStableHomeStudyMapIds(steps)[1]).toMatch(/^fallback:/);
+  });
+  it("disambiguates duplicate persisted task ids deterministically", () => {
+    expect(buildStableHomeStudyMapIds([{ plannerTaskId: 7 }, { plannerTaskId: 7 }])).toEqual(["task:7", "task:7:duplicate:1"]);
+  });
+});
+
+describe("two-pointer map zoom", () => {
+  it("zooms proportionally while respecting camera bounds", () => {
+    expect(calculateMapPinchZoom(1, 100, 130)).toBeCloseTo(1.3);
+    expect(calculateMapPinchZoom(1, 100, 70)).toBeCloseTo(0.72);
+    expect(calculateMapPinchZoom(1.5, 100, 180)).toBeCloseTo(1.55);
+  });
+  it("handles invalid distances without creating an unusable camera state", () => {
+    expect(calculateMapPinchZoom(Number.NaN, 0, Number.NaN)).toBe(1);
   });
 });
