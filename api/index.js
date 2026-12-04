@@ -1,4 +1,4 @@
-import { createStudyFlowApplication } from "../dist/index.js";
+import { createStudyFlowApplication } from "../dist/_core/index.js";
 
 let applicationPromise;
 
