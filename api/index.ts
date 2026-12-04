@@ -8,7 +8,7 @@ export const config = {
 };
 
 export default async function handler(req: Request, res: Response) {
-  applicationPromise ??= createStudyFlowApplication({ backgroundServices: false });
+  applicationPromise ??= createStudyFlowApplication({ backgroundServices: false, serveClient: false });
   const { app } = await applicationPromise;
 
   // Vercel rewrites every dynamic route through this function. Restore the
