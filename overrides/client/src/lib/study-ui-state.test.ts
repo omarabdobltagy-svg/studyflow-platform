@@ -190,12 +190,22 @@ describe("SIE home execution map regression contract", () => {
     const experienceStyles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
 
     const app = readFileSync(resolve(directory, "../App.tsx"), "utf8");
+    const routeSkeleton = readFileSync(resolve(directory, "../components/RouteContentSkeleton.tsx"), "utf8");
+    const authHook = readFileSync(resolve(directory, "../_core/hooks/useAuth.ts"), "utf8");
     expect(layout).not.toContain("StudyFlowAtmosphere");
     expect(layout).toContain("sf-session-check-loading");
-    expect(layout).not.toContain("sf-route-loading");
-    expect(app).toContain("sf-route-transition");
-    expect(app).not.toContain("sf-route-placeholder");
-    expect(app).not.toContain("sf-route-loading");
+    expect(layout).toContain("PersistentDashboardPageContext");
+    expect(layout).toContain("data-testid=\\"studyflow-persistent-shell\\"");
+    expect(layout).not.toContain("key={location}");
+    expect(layout).not.toContain("autoAlpha: 0");
+    expect(app).toContain("<PersistentDashboardLayout>");
+    expect(app).toContain("<Suspense fallback={<RouteContentSkeleton />}>");
+    expect(app).not.toContain("PageLoading");
+    expect(app).not.toContain("sf-route-transition");
+    expect(routeSkeleton).toContain('role="status"');
+    expect(routeSkeleton).toContain('dir="rtl"');
+    expect(routeSkeleton).toContain("motion-safe:animate-pulse");
+    expect(authHook).toContain("loading: meQuery.isLoading && !lookupTimedOut");
     expect(plannerPage).toContain('className="sf-planner-ai-error"');
     expect(experienceStyles).toContain(".sf-planner-ai-error");
     expect(experienceStyles).toContain("sf-subject-card-enter");
@@ -422,22 +432,24 @@ describe("English lessons use the shared study progress flow", () => {
 });
 
 describe("StudyFlow navigation, tablet spacing and plan progress presentation", () => {
-  it("uses a normal-flow route placeholder instead of a fixed blank loading screen", () => {
+  it("keeps route loading inside the persistent shell and separates it from session bootstrap", () => {
     const directory = dirname(fileURLToPath(import.meta.url));
     const layout = readFileSync(resolve(directory, "../components/DashboardLayout.tsx"), "utf8");
     const app = readFileSync(resolve(directory, "../App.tsx"), "utf8");
-    const styles = readFileSync(resolve(directory, "../studyflow-cinematic-experience.css"), "utf8");
+    const routeSkeleton = readFileSync(resolve(directory, "../components/RouteContentSkeleton.tsx"), "utf8");
+    const authHook = readFileSync(resolve(directory, "../_core/hooks/useAuth.ts"), "utf8");
 
+    expect(app).toContain("<PersistentDashboardLayout>");
+    expect(app).toContain("<Suspense fallback={<RouteContentSkeleton />}>");
+    expect(app).not.toContain("PageLoading");
+    expect(app).not.toContain("sf-route-transition");
     expect(layout).toContain("sf-session-check-loading");
-    expect(layout).not.toContain("sf-route-loading");
-    expect(app).toContain("sf-route-transition");
-    expect(app).not.toContain("sf-route-placeholder");
-    expect(app).not.toContain("sf-route-loading");
-    const routeStart = styles.indexOf("html body .sf-route-placeholder {");
-    const routeEnd = styles.indexOf("}", routeStart);
-    expect(routeStart).toBeGreaterThan(-1);
-    expect(styles.slice(routeStart, routeEnd)).not.toContain("position:fixed");
-    expect(styles).toContain(".sf-session-check-loading");
+    expect(layout).toContain("PersistentDashboardPageContext");
+    expect(layout).not.toContain("key={location}");
+    expect(routeSkeleton).toContain('role="status"');
+    expect(routeSkeleton).toContain('dir="rtl"');
+    expect(routeSkeleton).toContain("motion-safe:animate-pulse");
+    expect(authHook).toContain("loading: meQuery.isLoading && !lookupTimedOut");
   });
 
   it("reserves tablet gutters and raises text and border contrast in both themes", () => {
