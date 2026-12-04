@@ -16,7 +16,7 @@ import {
   Menu, Moon, Settings2, Sparkles, Sun, 
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { startTransition, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, startTransition, type ReactNode, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 
@@ -61,6 +61,39 @@ type DashboardLayoutProps = {
   action?: ReactNode;
 };
 
+type DashboardPagePresentation = Pick<DashboardLayoutProps, "title" | "description" | "action">;
+type RegisterDashboardPage = (presentation: DashboardPagePresentation) => void;
+
+const PersistentDashboardPageContext = createContext<RegisterDashboardPage | null>(null);
+
+/**
+ * The application-level shell. Route pages may keep their existing
+ * <DashboardLayout> wrapper; inside this provider it only registers the page
+ * heading/actions and returns the route content.
+ */
+export function PersistentDashboardLayout({ children }: { children: ReactNode }) {
+  const [presentation, setPresentation] = useState<DashboardPagePresentation>({
+    title: "مساحة العمل",
+    description: "منظومة ذكاء الطالب",
+  });
+
+  const registerPage = useCallback((next: DashboardPagePresentation) => {
+    setPresentation(current => (
+      current.title === next.title
+      && current.description === next.description
+      && current.action === next.action
+        ? current
+        : next
+    ));
+  }, []);
+
+  return (
+    <PersistentDashboardPageContext.Provider value={registerPage}>
+      <DashboardShell {...presentation}>{children}</DashboardShell>
+    </PersistentDashboardPageContext.Provider>
+  );
+}
+
 function normalizeAccountPhone(value: string) {
   const trimmed = value.trim();
   const digits = trimmed.replace(/\D/g, "");
@@ -76,7 +109,7 @@ function isValidAccountPhone(value: string) {
   return /^\+[1-9]\d{7,14}$/.test(normalizeAccountPhone(value));
 }
 
-export default function DashboardLayout({ title, description, children, action }: DashboardLayoutProps) {
+function DashboardShell({ title, description, children, action }: DashboardLayoutProps) {
   const { user, loading, logout, error: authError, refresh: refreshAuth } = useAuth();
   const trpcUtils = trpc.useUtils();
   const [location, setLocation] = useLocation();
@@ -559,7 +592,7 @@ export default function DashboardLayout({ title, description, children, action }
   );
 
   return (
-    <div className="sf-app-shell sf-shell-v3">
+    <div className="sf-app-shell sf-shell-v3" data-testid="studyflow-persistent-shell">
       <div className="sf-app-frame" data-page={pageKey}>
         <div className="sf-app-main">
           <motion.header
@@ -884,4 +917,23 @@ export default function DashboardLayout({ title, description, children, action }
       </Sheet>
     </div>
   );
+}
+
+export default function DashboardLayout(props: DashboardLayoutProps) {
+  const registerPage = useContext(PersistentDashboardPageContext);
+
+  useLayoutEffect(() => {
+    registerPage?.({
+      title: props.title,
+      description: props.description,
+      action: props.action,
+    });
+  }, [registerPage, props.title, props.description, props.action]);
+
+  // The page-level wrappers stay source-compatible but no longer create shells
+  // or re-run auth/session checks when the route changes.
+  if (registerPage) return <>{props.children}</>;
+
+  // Preserve standalone use outside the application-level persistent shell.
+  return <DashboardShell {...props} />;
 }

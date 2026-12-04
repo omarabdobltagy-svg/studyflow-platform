@@ -46,7 +46,9 @@ export function useAuth() {
 
   return {
     user: meQuery.data ?? null,
-    loading: (meQuery.isLoading && !lookupTimedOut) || logoutMutation.isPending,
+    // The full-page bootstrap state is reserved for the initial session lookup.
+    // An explicit logout must not replace the authenticated shell with a loader.
+    loading: meQuery.isLoading && !lookupTimedOut,
     error: (lookupTimedOut && meQuery.isLoading
       ? new Error("انتهت مهلة التحقق من جلسة الدخول. أعد المحاولة؛ لم يتم تسجيل خروجك.")
       : meQuery.error) ?? logoutMutation.error ?? null,

@@ -1,9 +1,11 @@
-import { Component, lazy, Suspense, type ReactNode, useEffect, useState } from "react";
+import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch, Router as WouterRouter } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
+import { PersistentDashboardLayout } from "./components/DashboardLayout";
+import RouteContentSkeleton from "./components/RouteContentSkeleton";
 
 // Keep the initial application shell small. Heavy route modules (curriculum,
 // analytics, books) are requested only when the student opens those screens.
@@ -28,22 +30,6 @@ const Assistant = lazy(() => import("./pages/Assistant"));
 const Analytics = lazy(() => import("./pages/Analytics"));
 const CurriculumMap = lazy(() => import("./pages/CurriculumMap"));
 const Settings = lazy(() => import("./pages/Settings"));
-
-function PageLoading() {
-  const [visible, setVisible] = useState(false);
-  // Fast route chunks should never flash a loading screen.
-  useEffect(() => {
-    const timeout = window.setTimeout(() => setVisible(true), 180);
-    return () => window.clearTimeout(timeout);
-  }, []);
-  if (!visible) return null;
-  return (
-    <div className="sf-route-transition" role="status" aria-label="جارٍ فتح الصفحة" aria-live="polite">
-      <span aria-hidden="true" />
-    </div>
-  );
-}
-
 
 type PageRecoveryBoundaryState = { failed: boolean };
 
@@ -80,32 +66,36 @@ class PageRecoveryBoundary extends Component<{ children: ReactNode }, PageRecove
 
 function Router() {
   return (
-    <Suspense fallback={<PageLoading />}>
-      <Switch>
-        <Route path={"/"} component={Home} />
-        <Route path={"/tasks"} component={Tasks} />
-        <Route path={"/goals"} component={Goals} />
-        <Route path={"/books/:id"} component={Books} />
-        <Route path={"/books"} component={Books} />
-        <Route path={"/study"} component={Study} />
-        <Route path={"/reviews"} component={YouTubeReviews} />
-        <Route path={"/teacher-updates"} component={TeacherUpdates} />
-        <Route path={"/sq3r"} component={SQ3R} />
-        <Route path={"/learning-map"} component={CurriculumMap} />
-        <Route path={"/routines"} component={Routines} />
-        <Route path={"/calendar"} component={Calendar} />
-        <Route path={"/planner"} component={Planner} />
-        <Route path={"/ai-activity"} component={AIActivityHistory} />
-        <Route path={"/reminders"} component={Reminders} />
-        <Route path={"/assistant"} component={Assistant} />
-        <Route path={"/analytics"} component={Analytics} />
-        <Route path={"/onboarding"} component={Onboarding} />
-        <Route path={"/settings/academic"} component={() => <Onboarding editMode />} />
-        <Route path={"/settings"} component={Settings} />
-        <Route path={"/404"} component={NotFound} />
-        <Route component={NotFound} />
-      </Switch>
-    </Suspense>
+    <PersistentDashboardLayout>
+      <PageRecoveryBoundary>
+        <Suspense fallback={<RouteContentSkeleton />}>
+          <Switch>
+            <Route path={"/"} component={Home} />
+            <Route path={"/tasks"} component={Tasks} />
+            <Route path={"/goals"} component={Goals} />
+            <Route path={"/books/:id"} component={Books} />
+            <Route path={"/books"} component={Books} />
+            <Route path={"/study"} component={Study} />
+            <Route path={"/reviews"} component={YouTubeReviews} />
+            <Route path={"/teacher-updates"} component={TeacherUpdates} />
+            <Route path={"/sq3r"} component={SQ3R} />
+            <Route path={"/learning-map"} component={CurriculumMap} />
+            <Route path={"/routines"} component={Routines} />
+            <Route path={"/calendar"} component={Calendar} />
+            <Route path={"/planner"} component={Planner} />
+            <Route path={"/ai-activity"} component={AIActivityHistory} />
+            <Route path={"/reminders"} component={Reminders} />
+            <Route path={"/assistant"} component={Assistant} />
+            <Route path={"/analytics"} component={Analytics} />
+            <Route path={"/onboarding"} component={Onboarding} />
+            <Route path={"/settings/academic"} component={() => <Onboarding editMode />} />
+            <Route path={"/settings"} component={Settings} />
+            <Route path={"/404"} component={NotFound} />
+            <Route component={NotFound} />
+          </Switch>
+        </Suspense>
+      </PageRecoveryBoundary>
+    </PersistentDashboardLayout>
   );
 }
 
@@ -118,7 +108,7 @@ function App() {
         <TooltipProvider>
           <WouterRouter>
             <Toaster />
-            <PageRecoveryBoundary><Router /></PageRecoveryBoundary>
+            <Router />
             {/* Keep global tools lazy so they do not block the first page paint. */}
             <Suspense fallback={null}>
               <WorkspaceInteractionHub />
