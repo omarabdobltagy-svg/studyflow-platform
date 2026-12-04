@@ -7,7 +7,6 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { PersistentDashboardLayout } from "./components/DashboardLayout";
 import RouteContentSkeleton from "./components/RouteContentSkeleton";
 import { AuthSessionProvider } from "./contexts/AuthSessionContext";
-import { getPageRecoveryStateForRoute } from "./lib/route-recovery-state";
 
 // Keep the initial application shell small. Heavy route modules (curriculum,
 // analytics, books) are requested only when the student opens those screens.
@@ -38,8 +37,10 @@ type PageRecoveryBoundaryState = { failed: boolean; routeKey: string };
 class PageRecoveryBoundary extends Component<{ children: ReactNode; routeKey: string }, PageRecoveryBoundaryState> {
   state: PageRecoveryBoundaryState = { failed: false, routeKey: "" };
 
-  static getDerivedStateFromProps(props: { routeKey: string }, state: PageRecoveryBoundaryState) {
-    return getPageRecoveryStateForRoute(state, props.routeKey);
+  componentDidUpdate(previousProps: { routeKey: string }) {
+    if (previousProps.routeKey !== this.props.routeKey && this.state.failed) {
+      this.setState({ failed: false });
+    }
   }
 
   static getDerivedStateFromError(): PageRecoveryBoundaryState {
