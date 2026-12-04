@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthSession } from "@/contexts/AuthSessionContext";
 import { trpc } from "@/lib/trpc";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertCircle, CheckCircle2, ChevronDown, ChevronUp, Loader2, Sparkles } from "lucide-react";
@@ -40,7 +40,7 @@ function eventIcon(status: ActivityEvent["status"]) {
 }
 
 export default function AIActivityCenter() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuthSession();
   const reduceMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
   const [now, setNow] = useState(Date.now());

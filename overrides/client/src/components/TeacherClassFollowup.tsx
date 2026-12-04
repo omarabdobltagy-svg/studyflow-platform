@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthSession } from "@/contexts/AuthSessionContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { trpc } from "@/lib/trpc";
@@ -18,7 +18,7 @@ function formatCairoDateTime(value: string) {
 }
 
 export default function TeacherClassFollowup() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuthSession();
   const utils = trpc.useUtils();
   const dueQuery = trpc.teacherClassFollowups.due.useQuery(undefined, {
     enabled: Boolean(user) && !loading,

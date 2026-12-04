@@ -1,11 +1,13 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch, Router as WouterRouter } from "wouter";
+import { Route, Switch, Router as WouterRouter, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { PersistentDashboardLayout } from "./components/DashboardLayout";
 import RouteContentSkeleton from "./components/RouteContentSkeleton";
+import { AuthSessionProvider } from "./contexts/AuthSessionContext";
+import { getPageRecoveryStateForRoute } from "./lib/route-recovery-state";
 
 // Keep the initial application shell small. Heavy route modules (curriculum,
 // analytics, books) are requested only when the student opens those screens.
@@ -31,10 +33,14 @@ const Analytics = lazy(() => import("./pages/Analytics"));
 const CurriculumMap = lazy(() => import("./pages/CurriculumMap"));
 const Settings = lazy(() => import("./pages/Settings"));
 
-type PageRecoveryBoundaryState = { failed: boolean };
+type PageRecoveryBoundaryState = { failed: boolean; routeKey: string };
 
-class PageRecoveryBoundary extends Component<{ children: ReactNode }, PageRecoveryBoundaryState> {
-  state: PageRecoveryBoundaryState = { failed: false };
+class PageRecoveryBoundary extends Component<{ children: ReactNode; routeKey: string }, PageRecoveryBoundaryState> {
+  state: PageRecoveryBoundaryState = { failed: false, routeKey: "" };
+
+  static getDerivedStateFromProps(props: { routeKey: string }, state: PageRecoveryBoundaryState) {
+    return getPageRecoveryStateForRoute(state, props.routeKey);
+  }
 
   static getDerivedStateFromError(): PageRecoveryBoundaryState {
     return { failed: true };
@@ -65,9 +71,10 @@ class PageRecoveryBoundary extends Component<{ children: ReactNode }, PageRecove
 }
 
 function Router() {
+  const [location] = useLocation();
   return (
     <PersistentDashboardLayout>
-      <PageRecoveryBoundary>
+      <PageRecoveryBoundary routeKey={location}>
         <Suspense fallback={<RouteContentSkeleton />}>
           <Switch>
             <Route path={"/"} component={Home} />
@@ -106,6 +113,7 @@ function App() {
     <ErrorBoundary>
       <ThemeProvider defaultTheme="dark" switchable>
         <TooltipProvider>
+          <AuthSessionProvider>
           <WouterRouter>
             <Toaster />
             <Router />
@@ -115,6 +123,7 @@ function App() {
               <TeacherClassFollowup />
             </Suspense>
           </WouterRouter>
+          </AuthSessionProvider>
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

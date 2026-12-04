@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthSession } from "@/contexts/AuthSessionContext";
 import DashboardLayout from "@/components/DashboardLayout";
 import ExamMissionScene from "@/components/ExamMissionScene";
 import HomeStudyMap3D, { type HomeStudyMap3DStep } from "@/components/HomeStudyMap3D";
@@ -88,7 +88,7 @@ function sessionLesson(session: ExternalSession | null) {
 }
 
 export default function Home() {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuthSession();
   const [, setLocation] = useLocation();
   const utils = trpc.useUtils();
   const { now: serverNow, status: serverClockStatus, refresh: refreshServerClock } = useServerClock();

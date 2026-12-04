@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthSession } from "@/contexts/AuthSessionContext";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft, BarChart3, BookOpenText, BrainCircuit, CalendarDays, CheckSquare2,
@@ -36,7 +36,7 @@ function formatTime(seconds: number) {
 }
 
 export default function WorkspaceInteractionHub() {
-  const { user } = useAuth();
+  const { user } = useAuthSession();
   const [, setLocation] = useLocation();
   const reduceMotion = useReducedMotion();
   const [quickOpen, setQuickOpen] = useState(false);

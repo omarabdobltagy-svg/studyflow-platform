@@ -1,4 +1,4 @@
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthSession } from "@/contexts/AuthSessionContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -110,7 +110,7 @@ function isValidAccountPhone(value: string) {
 }
 
 function DashboardShell({ title, description, children, action }: DashboardLayoutProps) {
-  const { user, loading, logout, error: authError, refresh: refreshAuth } = useAuth();
+  const { user, loading, logout, error: authError, refresh: refreshAuth } = useAuthSession();
   const trpcUtils = trpc.useUtils();
   const [location, setLocation] = useLocation();
   const [loginIdentifier, setLoginIdentifier] = useState("");

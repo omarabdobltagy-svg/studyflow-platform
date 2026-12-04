@@ -1,7 +1,7 @@
 import DashboardLayout from "@/components/DashboardLayout";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useAuthSession } from "@/contexts/AuthSessionContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { trpc } from "@/lib/trpc";
 import { ArrowLeft, BookOpenText, KeyRound, Moon, Palette, ShieldCheck, Sun, UserRound } from "lucide-react";
@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 
 export default function Settings() {
-  const { user } = useAuth();
+  const { user } = useAuthSession();
   const [, setLocation] = useLocation();
   const { theme, toggleTheme } = useTheme();
   const profile = trpc.studentProfile.get.useQuery();
