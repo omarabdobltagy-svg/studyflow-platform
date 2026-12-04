@@ -30,6 +30,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { normalizeStudySearch } from "@/lib/study-ui-state";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import "../english-part-one-toc.css";
 
 const ENGLISH_PART_ONE_INDEX: Record<number, { concept: string; review?: { title: string; page: number } }> = {
   1: { concept: "Concept 1 · Well-being" },
