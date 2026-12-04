@@ -5,7 +5,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "NODE_ENV=development tsx watch server/_core/index.ts",
-    "build": "vite build && esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/index.js && esbuild server/start.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/start.js",
+    "build": "vite build && esbuild server/_core/index.ts server/start.ts --platform=node --packages=external --bundle --format=esm --splitting --outdir=dist",
     "start": "NODE_ENV=production node dist/start.js",
     "check": "tsc --noEmit",
     "format": "prettier --write .",
