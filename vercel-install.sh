@@ -7,8 +7,7 @@ tar -xf studyflow-source.tar -C .vercel-source
 cp -a .vercel-source/. .
 cp -a overrides/. .
 
-# Vercel's image includes an older global pnpm; replace it with the
-# exact package-manager major/minor version declared by this project.
-npm install --global pnpm@10.4.1
-test "$(pnpm --version)" = "10.4.1"
-pnpm install --no-frozen-lockfile
+# Use the lockfile-compatible pnpm binary directly. Vercel's base image may
+# put an older global pnpm earlier in PATH than Corepack's shim.
+npx --yes --package=pnpm@10.4.1 pnpm --version
+npx --yes --package=pnpm@10.4.1 pnpm install --no-frozen-lockfile
