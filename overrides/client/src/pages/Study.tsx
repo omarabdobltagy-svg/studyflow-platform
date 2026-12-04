@@ -817,6 +817,7 @@ export default function Study() {
           </div>
         </header>
         {studyViewMode === "units" ? (
+          <>
           {subjectId === "ENG1_G2_BAC" && (
             <div className="sf-english-toc-overview" dir="ltr">
               <div>
@@ -993,6 +994,7 @@ export default function Study() {
             })}
             {!units.length && <p className="col-span-full rounded-xl bg-muted/30 p-4 text-center text-sm text-muted-foreground">لم يتم ربط وحدات معتمدة لهذه المادة حتى الآن.</p>}
           </div>
+          </>
         ) : (
           <div id="sf-study-lessons-panel" role="tabpanel" aria-labelledby="sf-study-lessons-tab" aria-label="دروس المنهج" className="sf-study-lessons-entry p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
