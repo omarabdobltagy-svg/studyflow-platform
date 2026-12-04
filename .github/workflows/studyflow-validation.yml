@@ -81,7 +81,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/studyflow-playwright/node_modules
         run: |
           set -euo pipefail
-          PORT=4173 node dist/index.js > "$RUNNER_TEMP/studyflow-visual-qa-server.log" 2>&1 &
+          PORT=4173 node dist/start.js > "$RUNNER_TEMP/studyflow-visual-qa-server.log" 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           READY=""
