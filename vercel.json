@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "installCommand": "bash vercel-install.sh",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist/public",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "dist/public/**",
+      "maxDuration": 300
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index?__path=/api/:path*" },
+    { "source": "/webhooks/:path*", "destination": "/api/index?__path=/webhooks/:path*" },
+    { "source": "/(.*)", "destination": "/api/index?__path=/:path*" }
+  ]
+}
