@@ -39,11 +39,28 @@ export function setDbForTests(database: ReturnType<typeof drizzle> | null | unde
   testDbOverride = database;
 }
 
+function resolveDatabaseUrl(): string | undefined {
+  const configuredUrl = process.env.DATABASE_URL?.trim();
+  if (configuredUrl) return configuredUrl;
+
+  // Render's private MySQL service exposes its connection properties separately.
+  // Preserve DATABASE_URL as the primary configuration for existing deployments.
+  const host = process.env.DATABASE_HOST?.trim();
+  const user = process.env.DATABASE_USER;
+  const password = process.env.DATABASE_PASSWORD;
+  const database = process.env.DATABASE_NAME?.trim();
+  if (!host || !user || password === undefined || !database) return undefined;
+
+  const port = process.env.DATABASE_PORT?.trim() || "3306";
+  return `mysql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/${encodeURIComponent(database)}`;
+}
+
 export async function getDb() {
   if (testDbOverride !== undefined) return testDbOverride;
-  if (!_db && process.env.DATABASE_URL) {
+  if (!_db) {
     try {
-      _db = drizzle(createBoundedPool(process.env.DATABASE_URL));
+      const databaseUrl = resolveDatabaseUrl();
+      if (databaseUrl) _db = drizzle(createBoundedPool(databaseUrl));
     } catch (error) {
       console.warn("[Database] تعذّر الاتصال بقاعدة البيانات:", error);
       _db = null;
