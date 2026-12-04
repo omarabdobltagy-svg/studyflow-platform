@@ -10,8 +10,17 @@
     }
   },
   "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index?__path=/api/:path*" },
-    { "source": "/webhooks/:path*", "destination": "/api/index?__path=/webhooks/:path*" },
-    { "source": "/(.*)", "destination": "/api/index?__path=/:path*" }
+    {
+      "source": "/api/:path*",
+      "destination": "/api/index?__path=/api/:path*"
+    },
+    {
+      "source": "/webhooks/:path*",
+      "destination": "/api/index?__path=/webhooks/:path*"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/api/index?__path=/:path*"
+    }
   ]
 }
