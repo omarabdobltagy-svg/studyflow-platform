@@ -142,7 +142,9 @@ describe("SIE home execution map regression contract", () => {
     const studyPage = readFileSync(resolve(directory, "../pages/Study.tsx"), "utf8");
 
     expect(studyPage).toContain('const sectionLabel = "Section " + sectionLetter');
-    expect(studyPage).toContain('const sectionExpanded = expandedEnglishSectionId === unitBranch.branchId');
+    expect(studyPage).toContain('const sectionExpanded = expandedEnglishSectionIds.has(unitBranch.branchId)');
+    expect(studyPage).toContain("const allEnglishSectionsExpanded = ENGLISH_PART_ONE_SECTION_IDS.every");
+    expect(studyPage).toContain("createEnglishPartOneSectionSet()");
     expect(studyPage).toContain('className="sf-english-section-toggle"');
     expect(studyPage).toContain('className="sf-english-section-group"');
     expect(studyPage).toContain('<strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>');
