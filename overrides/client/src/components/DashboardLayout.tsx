@@ -15,8 +15,8 @@ import {
   CheckSquare2, ChevronLeft, Goal, LayoutDashboard, LibraryBig, LogOut,
   Menu, Moon, Settings2, Sparkles, Sun, 
 } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { startTransition, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 
@@ -284,17 +284,18 @@ export default function DashboardLayout({ title, description, children, action }
 
     const reveal = (elements: HTMLElement[]) => {
       if (!elements.length) return;
+      // Keep route content visible: reveal motion may translate/defocus slightly,
+      // but must never set opacity or visibility to zero during navigation.
       gsap.fromTo(
         elements,
-        { autoAlpha: 0, y: 22, filter: "blur(4px)" },
+        { y: 10, filter: "blur(2px)" },
         {
-          autoAlpha: 1,
           y: 0,
           filter: "blur(0px)",
-          duration: 0.68,
-          stagger: 0.075,
+          duration: 0.42,
+          stagger: 0.04,
           ease: "power3.out",
-          clearProps: "opacity,visibility,transform,filter",
+          clearProps: "transform,filter",
         },
       );
     };
@@ -317,7 +318,7 @@ export default function DashboardLayout({ title, description, children, action }
       if (rect.top <= window.innerHeight * 0.92 && rect.bottom > 0) {
         reveal([element]);
       } else {
-        gsap.set(element, { autoAlpha: 0, y: 22, filter: "blur(4px)" });
+        gsap.set(element, { y: 10, filter: "blur(2px)" });
         observer.observe(element);
       }
     });
@@ -500,7 +501,8 @@ export default function DashboardLayout({ title, description, children, action }
   const currentPath = location.split("?")[0];
   const isActive = (path: string) => path === "/" ? currentPath === "/" : currentPath === path || currentPath.startsWith(path + "/");
   const navigate = (path: string) => {
-    setLocation(path);
+    // Keep the current route visible while a destination's lazy chunk suspends.
+    startTransition(() => setLocation(path));
     setMobileNavOpen(false);
   };
 
@@ -562,7 +564,7 @@ export default function DashboardLayout({ title, description, children, action }
         <div className="sf-app-main">
           <motion.header
             className="sf-topbar sf-topbar-editorial"
-            initial={reduceMotion ? false : { opacity: 0, y: -12 }}
+            initial={false}
             animate={{ opacity: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 260, damping: 25 }}
           >
@@ -672,23 +674,14 @@ export default function DashboardLayout({ title, description, children, action }
             </div>
           </motion.header>
 
-          <AnimatePresence mode="sync" initial={false}>
-            <motion.main
-              key={location}
-              className={"sf-main sf-main-" + pageKey}
-              initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div ref={pageContentRef} className={"sf-page sf-page-" + pageKey} data-page={pageKey}>
-                {studentProfile.isError && (
-                  <QueryErrorNotice onRetry={() => void studentProfile.refetch()} label="تعذّر التحقق من ملفك الدراسي. بياناتك لم تُحذف؛ أعد المحاولة." />
-                )}
-                {children}
-              </div>
-            </motion.main>
-          </AnimatePresence>
+          <main className={"sf-main sf-main-" + pageKey}>
+            <div ref={pageContentRef} className={"sf-page sf-page-" + pageKey} data-page={pageKey}>
+              {studentProfile.isError && (
+                <QueryErrorNotice onRetry={() => void studentProfile.refetch()} label="تعذّر التحقق من ملفك الدراسي. بياناتك لم تُحذف؛ أعد المحاولة." />
+              )}
+              {children}
+            </div>
+          </main>
         </div>
       </div>
 
