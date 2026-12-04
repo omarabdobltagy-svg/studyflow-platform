@@ -1,16 +1,11 @@
-export type PageRecoveryBoundaryState = {
-  failed: boolean;
-  routeKey: string;
-};
+export type PageRecoveryBoundaryState = { failed: boolean };
 
-/**
- * Keep the current route's failure visible, but clear it as soon as navigation
- * moves to a different route so a broken lazy page cannot poison the shell.
- */
+/** Return a clean boundary state only when navigation leaves a failed route. */
 export function getPageRecoveryStateForRoute(
   state: PageRecoveryBoundaryState,
-  routeKey: string,
+  previousRouteKey: string,
+  nextRouteKey: string,
 ): PageRecoveryBoundaryState | null {
-  if (state.routeKey === routeKey) return null;
-  return { failed: false, routeKey };
+  if (!state.failed || previousRouteKey === nextRouteKey) return null;
+  return { failed: false };
 }
