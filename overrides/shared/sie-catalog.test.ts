@@ -536,6 +536,7 @@ describe("English textbook Part 1 structure", () => {
       expect(sections.map(section => section.branchId)).toEqual([
         "ENG_U" + unit.unitNumber + "_SEC_A", "ENG_U" + unit.unitNumber + "_SEC_B",
       ]);
+      expect(sections.map(section => section.choices.length)).toEqual([2, 2]);
       expect(sections.reduce((total, section) => total + section.choices.length, 0)).toBe(4);
     }
   });

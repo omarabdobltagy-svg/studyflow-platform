@@ -38,6 +38,9 @@ const ENGLISH_PART_ONE_INDEX: Record<number, { concept: string; review?: { title
   4: { concept: "Concept 4 · Consumption and Choice", review: { title: "Consolidation Review B", page: 132 } },
   5: { concept: "Concept 5 · Sharing the Planet" },
 };
+const ENGLISH_PART_ONE_SECTION_IDS = Array.from({ length: 5 }, (_, index) => index + 1)
+  .flatMap(unitNumber => ["A", "B"].map(section => "ENG_U" + unitNumber + "_SEC_" + section));
+const createEnglishPartOneSectionSet = () => new Set<string>(ENGLISH_PART_ONE_SECTION_IDS);
 
 export default function Study() {
   const reduceMotion = useReducedMotion();
@@ -75,7 +78,12 @@ export default function Study() {
     : "";
   const initialEnglishLessonHydratedRef = useRef(false);
   const [subjectSearch, setSubjectSearch] = useState("");
-  const [expandedEnglishSectionId, setExpandedEnglishSectionId] = useState<string | null>(null);
+  const [expandedEnglishSectionIds, setExpandedEnglishSectionIds] = useState<Set<string>>(() =>
+    initialStudyParams?.get("subject") === "ENG1_G2_BAC" && !initialStudyParams?.get("branch")
+      ? createEnglishPartOneSectionSet()
+      : new Set<string>()
+  );
+  const allEnglishSectionsExpanded = ENGLISH_PART_ONE_SECTION_IDS.every(sectionId => expandedEnglishSectionIds.has(sectionId));
   const [selectedEnglishLesson, setSelectedEnglishLesson] = useState<{
     branchId: string;
     nodeId: string;
@@ -497,13 +505,16 @@ export default function Study() {
     });
     setBranchTransition(null);
     setBranchId(branchId);
+    if (/^ENG_U[1-5]_SEC_[AB]$/.test(branchId)) {
+      setExpandedEnglishSectionIds(current => new Set(current).add(branchId));
+    }
     setStudyViewMode("lessons");
   };
 
 
   useEffect(() => {
     setSelectedEnglishLesson(null);
-    setExpandedEnglishSectionId(null);
+    setExpandedEnglishSectionIds(subjectId === "ENG1_G2_BAC" ? createEnglishPartOneSectionSet() : new Set<string>());
   }, [subjectId]);
 
   // Hydrate the exact catalog lesson encoded by a Home-map URL after catalog data is ready.
@@ -549,7 +560,7 @@ export default function Study() {
     initialEnglishLessonHydratedRef.current = true;
     setBranchId(targetBranch.branchId);
     if (/^ENG_U[1-5]_SEC_[AB]$/.test(targetBranch.branchId)) {
-      setExpandedEnglishSectionId(targetBranch.branchId);
+      setExpandedEnglishSectionIds(current => new Set(current).add(targetBranch.branchId));
     }
     setSelectedEnglishLesson({
       branchId: targetBranch.branchId,
@@ -716,7 +727,7 @@ export default function Study() {
               {subjectSearch && <button type="button" aria-label="مسح البحث" onClick={() => setSubjectSearch("")} className="absolute left-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted"><X className="size-3.5" /></button>}
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {visibleSubjects.map(id => { const active = id === subjectId; return <motion.button key={id} type="button" data-testid={"study-subject-" + id} aria-pressed={active} onClick={() => { setSubjectId(id); setBranchId(""); setStudyViewMode("units"); setExpandedEnglishSectionId(null); setSelectedEnglishLesson(null); setBranchTransition(null); }} whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+              {visibleSubjects.map(id => { const active = id === subjectId; return <motion.button key={id} type="button" data-testid={"study-subject-" + id} aria-pressed={active} onClick={() => { setSubjectId(id); setBranchId(""); setStudyViewMode("units"); setExpandedEnglishSectionIds(id === "ENG1_G2_BAC" ? createEnglishPartOneSectionSet() : new Set<string>()); setSelectedEnglishLesson(null); setBranchTransition(null); }} whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                 className={"sf-study-subject-option min-h-12 rounded-xl border px-3 py-3 text-sm font-semibold transition " + (active ? "is-active border-primary bg-primary/10 text-foreground ring-2 ring-primary/15" : "border-border bg-background text-muted-foreground hover:border-primary/35")}>{getSIESubject(id)?.nameAr || id}</motion.button>; })}
             </div>
             {!visibleSubjects.length && <p className="rounded-xl bg-muted/30 p-4 text-center text-sm text-muted-foreground">لا توجد مادة مطابقة لبحثك.</p>}
@@ -781,7 +792,7 @@ export default function Study() {
                   tabIndex={studyViewMode === "units" ? 0 : -1}
                   aria-selected={studyViewMode === "units"}
                   aria-controls="sf-study-units-panel" aria-label={"الوحدات، " + units.length.toLocaleString("ar-EG") + " وحدة"}
-                  onClick={() => { setBranchTransition(null); setExpandedEnglishSectionId(null); setStudyViewMode("units"); }}
+                  onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}
                   className={"sf-study-view-tab " + (studyViewMode === "units" ? "is-active" : "")}
                 >
                   <span>الوحدات</span>
@@ -805,12 +816,28 @@ export default function Study() {
           </div>
         </header>
         {studyViewMode === "units" ? (
+          {subjectId === "ENG1_G2_BAC" && (
+            <div className="sf-english-toc-overview" dir="ltr">
+              <div>
+                <strong>English · Part 1</strong>
+                <span>{units.length.toLocaleString("en-US")} Units · 10 Sections · {curriculumLessonCount.toLocaleString("en-US")} Lessons</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExpandedEnglishSectionIds(allEnglishSectionsExpanded ? new Set<string>() : createEnglishPartOneSectionSet())}
+                aria-expanded={allEnglishSectionsExpanded}
+              >
+                {allEnglishSectionsExpanded ? "Collapse all sections" : "Open all sections"}
+                <ChevronDown className={"size-4" + (allEnglishSectionsExpanded ? " is-open" : "")} />
+              </button>
+            </div>
+          )}
           <div id="sf-study-units-panel" role="tabpanel" aria-labelledby="sf-study-units-tab" aria-label="وحدات المنهج" className="sf-study-units-grid grid gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3">
             {units.map((unit, unitIndex) => {
               const unitSectionBranches = unit.branches
                 .filter(unitBranch => /^ENG_U[1-5]_SEC_[AB]$/.test(unitBranch.branchId))
                 .sort((left, right) => left.branchId.endsWith("_SEC_A") ? -1 : right.branchId.endsWith("_SEC_A") ? 1 : 0);
-              const unitHasExpandedSection = unitSectionBranches.some(unitBranch => expandedEnglishSectionId === unitBranch.branchId);
+              const unitHasExpandedSection = unitSectionBranches.some(unitBranch => expandedEnglishSectionIds.has(unitBranch.branchId));
               const unitBranchState = unit.branches.map(unitBranch => {
                 const states = lessonStateByBranch[unitBranch.branchId]?.byNode ?? {};
                 const branch = allBranches.find(item => item.branchId === unitBranch.branchId);
@@ -873,7 +900,7 @@ export default function Study() {
                           const sectionLetter = unitBranch.branchId.endsWith("_SEC_A") ? "A" : "B";
                           const sectionLabel = "Section " + sectionLetter;
                           const sectionTitle = unitBranch.branchTitle.replace(/^Unit\s+\d+\s+·\s*/, "");
-                          const sectionExpanded = expandedEnglishSectionId === unitBranch.branchId;
+                          const sectionExpanded = expandedEnglishSectionIds.has(unitBranch.branchId);
                           const orderedChoices = [...unitBranch.choices].sort((left, right) =>
                             String(left.lessonNumber || "").localeCompare(String(right.lessonNumber || ""), "en", { numeric: true })
                           );
@@ -885,7 +912,12 @@ export default function Study() {
                                 data-testid={"study-toggle-english-section-" + unitBranch.branchId}
                                 aria-expanded={sectionExpanded}
                                 aria-controls={"study-english-section-lessons-" + unitBranch.branchId}
-                                onClick={() => setExpandedEnglishSectionId(sectionExpanded ? null : unitBranch.branchId)}
+                                onClick={() => setExpandedEnglishSectionIds(current => {
+                                  const next = new Set(current);
+                                  if (next.has(unitBranch.branchId)) next.delete(unitBranch.branchId);
+                                  else next.add(unitBranch.branchId);
+                                  return next;
+                                })}
                               >
                                 <span className="sf-english-section-toggle-copy">
                                   <strong>{sectionLabel}</strong>
