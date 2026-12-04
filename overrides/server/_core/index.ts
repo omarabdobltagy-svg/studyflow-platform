@@ -39,7 +39,7 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
   throw new Error(`No available port found starting from ${startPort}`);
 }
 
-export async function createStudyFlowApplication(options: { backgroundServices?: boolean } = {}) {
+export async function createStudyFlowApplication(options: { backgroundServices?: boolean; serveClient?: boolean } = {}) {
   startNetworkTimeSync();
   const app = express();
   const server = createServer(app);
