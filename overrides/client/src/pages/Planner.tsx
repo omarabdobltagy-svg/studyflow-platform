@@ -45,6 +45,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import gsap from "gsap";
+import { getTodayTaskRows } from "@/lib/today-tasks";
+import "../planner-today-tasks.css";
 
 type PlanningMode = "smart" | "backlog" | "teacher_sync";
 type GenerationProgress = {
@@ -968,26 +970,16 @@ export default function Planner() {
   const taskRows = tasksQuery.data ?? [];
   const openTaskRows = taskRows.filter(task => task.status !== "done");
   const overdueTaskRows = openTaskRows.filter(task => task.dueAt && new Date(task.dueAt).getTime() < Date.now());
-  const isDueTodayInCairo = (dueAt: Date | string | null | undefined) => {
-    if (!dueAt) return false;
-    const date = dueAt instanceof Date ? dueAt : new Date(String(dueAt));
-    return Number.isFinite(date.getTime()) && getDateKeyInTimeZone(date, "Africa/Cairo") === todayCairo;
-  };
-  const todayAllTaskRows = taskRows.filter(task => isDueTodayInCairo(task.dueAt));
+  // Show every persisted task due today in Cairo; no arbitrary queue or first-N limit.
+  const todayAllTaskRows = useMemo(() => getTodayTaskRows(taskRows, todayCairo), [taskRows, todayCairo]);
   const todayTaskRows = todayAllTaskRows.filter(task => task.status !== "done");
   const todayCompletedCount = todayAllTaskRows.length - todayTaskRows.length;
+  const todayCompletionPercent = todayAllTaskRows.length
+    ? Math.round((todayCompletedCount / todayAllTaskRows.length) * 100)
+    : 0;
   const todayDateLabel = new Intl.DateTimeFormat("ar-EG", {
     timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long", year: "numeric",
   }).format(serverNow ?? new Date());
-  const orderedTodayTaskRows = [...todayAllTaskRows].sort((left, right) => {
-    if (left.status !== right.status) return left.status === "done" ? 1 : -1;
-    const rank = (priority: string) => priority === "high" ? 3 : priority === "medium" ? 2 : 1;
-    const priorityDiff = rank(right.priority) - rank(left.priority);
-    if (priorityDiff) return priorityDiff;
-    const leftDue = left.dueAt ? new Date(left.dueAt).getTime() : Number.POSITIVE_INFINITY;
-    const rightDue = right.dueAt ? new Date(right.dueAt).getTime() : Number.POSITIVE_INFINITY;
-    return leftDue - rightDue;
-  });
   const planSubjectCount = plan
     ? new Set(plan.steps.map(step => getPlanStepCurriculum(step, profile.data?.subjectIds ?? [])?.subjectId).filter(Boolean)).size
     : 0;
@@ -1219,38 +1211,63 @@ export default function Planner() {
                   <header className="sf-today-tasks-dialog-header">
                     <div>
                       <span>قائمة التنفيذ اليومية</span>
-                      <h2 id="sf-today-tasks-title">مهام اليوم</h2>
-                      <p>{todayDateLabel}</p>
+                      <h2 id="sf-today-tasks-title">مهام اليوم — {todayDateLabel}</h2>
+                      <p>{tasksQuery.isLoading ? "جارٍ تحميل المهام المسجلة..." : todayAllTaskRows.length.toLocaleString("ar-EG") + " مهمة مستحقة اليوم"}</p>
                     </div>
                     <button type="button" className="sf-today-tasks-close" onClick={() => setTodayTasksOpen(false)} aria-label="إغلاق مهام اليوم"><X className="size-5" /></button>
                   </header>
                   <div className="sf-today-tasks-progress">
-                    <div><strong>{todayCompletedCount.toLocaleString("ar-EG")} / {todayAllTaskRows.length.toLocaleString("ar-EG")}</strong><span>مهمة مكتملة</span></div>
-                    <div><strong>{todayTaskRows.length.toLocaleString("ar-EG")}</strong><span>متبقية للتنفيذ</span></div>
+                    <div className="sf-today-tasks-progress-stat">
+                      <strong>{todayCompletedCount.toLocaleString("ar-EG")} / {todayAllTaskRows.length.toLocaleString("ar-EG")}</strong>
+                      <span>مهام مكتملة</span>
+                    </div>
+                    <div className="sf-today-tasks-progress-stat">
+                      <strong>{todayTaskRows.length.toLocaleString("ar-EG")}</strong>
+                      <span>متبقية للتنفيذ</span>
+                    </div>
+                    <div className="sf-today-tasks-progress-track" role="progressbar" aria-label="نسبة إنجاز مهام اليوم" aria-valuemin={0} aria-valuemax={100} aria-valuenow={todayCompletionPercent}>
+                      <span style={{ width: todayCompletionPercent + "%" }} />
+                    </div>
+                  </div>
+                  <div className="sf-today-tasks-list-heading">
+                    <strong>قائمة التنفيذ</strong>
+                    <span>كل المهام المسجلة بموعد اليوم، مرتبة حسب الأولوية والوقت</span>
                   </div>
                   <div className="sf-today-tasks-list" aria-label="قائمة مهام اليوم">
-                    {orderedTodayTaskRows.length ? orderedTodayTaskRows.map((task, index) => {
+                    {todayAllTaskRows.length ? todayAllTaskRows.map(task => {
                       const dueDate = task.dueAt ? new Date(task.dueAt) : null;
                       const dueTime = dueDate && Number.isFinite(dueDate.getTime())
                         ? new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", hour: "numeric", minute: "2-digit" }).format(dueDate)
                         : null;
                       const isExpanded = expandedTodayTaskId === task.id;
+                      const detailId = "sf-today-task-detail-" + task.id;
+                      const priority = task.priority === "high" ? "high" : task.priority === "low" ? "low" : "medium";
                       return (
                         <article key={task.id} className={"sf-today-task-item" + (task.status === "done" ? " is-complete" : "") + (isExpanded ? " is-expanded" : "")}>
-                          <button type="button" className="sf-today-task-toggle" onClick={() => setExpandedTodayTaskId(isExpanded ? null : task.id)} aria-expanded={isExpanded}>
-                            <span className="sf-today-task-sequence">{(index + 1).toLocaleString("ar-EG")}</span>
+                          <button
+                            type="button"
+                            id={"sf-today-task-trigger-" + task.id}
+                            className="sf-today-task-toggle"
+                            onClick={() => setExpandedTodayTaskId(isExpanded ? null : task.id)}
+                            aria-expanded={isExpanded}
+                            aria-controls={detailId}
+                          >
+                            <span className="sf-today-task-state-mark" aria-hidden="true">
+                              {task.status === "done" ? <CheckCircle2 className="size-5" /> : <span />}
+                            </span>
                             <span className="sf-today-task-copy">
                               <strong>{task.title}</strong>
-                              <small>{task.category || "مهمة دراسية"} · {task.status === "done" ? "مكتملة" : "مفتوحة"}</small>
+                              <small><span>{task.category || "مهمة دراسية"}</span><i aria-hidden="true" />{task.status === "done" ? "مكتملة" : "مفتوحة"}</small>
                             </span>
-                            <span className={"sf-today-task-priority is-" + task.priority}>{task.priority === "high" ? "عالية" : task.priority === "low" ? "مرنة" : "متوسطة"}</span>
+                            <span className={"sf-today-task-priority is-" + priority}>{priority === "high" ? "أولوية عالية" : priority === "low" ? "مرنة" : "متوسطة"}</span>
                             <span className="sf-today-task-time">{dueTime || "اليوم"}</span>
+                            <ArrowDown className="sf-today-task-chevron size-4" aria-hidden="true" />
                           </button>
                           {isExpanded && (
-                            <div className="sf-today-task-detail">
+                            <div id={detailId} className="sf-today-task-detail" role="region" aria-labelledby={"sf-today-task-trigger-" + task.id}>
                               {task.notes && <p>{task.notes}</p>}
                               <div>
-                                <span>{task.status === "done" ? "أنجزت هذه المهمة بالفعل." : "هذه المهمة ما زالت ضمن المطلوب إنجازه اليوم."}</span>
+                                <span>{task.status === "done" ? "تم تسجيل إنجاز هذه المهمة." : "هذه المهمة ما زالت ضمن المطلوب إنجازه اليوم."}</span>
                                 <a href={"/tasks?taskId=" + encodeURIComponent(String(task.id))}>فتح المهمة وتحديث حالتها <ArrowUpRight className="size-4" /></a>
                               </div>
                             </div>
@@ -1261,7 +1278,7 @@ export default function Planner() {
                       <div className="sf-today-tasks-empty">
                         <CheckCircle2 className="size-7" />
                         <strong>لا توجد مهام مستحقة اليوم.</strong>
-                        <span>ستظهر هنا المهام المسجلة التي موعدها اليوم، دون إنشاء مهام إضافية.</span>
+                        <span>ستظهر هنا جميع المهام المسجلة بموعد هذا اليوم، دون اختصار القائمة أو إنشاء مهام إضافية.</span>
                       </div>
                     )}
                   </div>

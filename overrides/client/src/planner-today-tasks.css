@@ -1,0 +1,92 @@
+/* Focused styling for the daily task view. Kept separate from global experience overrides. */
+.sf-today-tasks-entry { min-width: 0; margin-block: 2px 16px; }
+.sf-today-tasks-entry-button {
+  display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; align-items: center;
+  gap: 13px; width: 100%; min-height: 88px; padding: 15px 17px;
+  border: 1px solid rgba(216,181,109,.24); border-radius: 19px; color: #eee6d7; text-align: start;
+  background: radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.1),transparent 42%),linear-gradient(145deg,rgba(34,35,34,.96),rgba(17,19,20,.98));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055),0 12px 28px rgba(0,0,0,.15);
+  cursor: pointer; transition: border-color .2s ease,transform .2s ease,box-shadow .2s ease;
+}
+.sf-today-tasks-entry-button:hover:not(:disabled) { border-color: rgba(226,193,125,.48); box-shadow: inset 0 1px 0 rgba(255,255,255,.075),0 16px 34px rgba(0,0,0,.22),0 0 22px rgba(216,181,109,.07); }
+.sf-today-tasks-entry-button:active:not(:disabled) { transform: translateY(1px); }
+.sf-today-tasks-entry-button:focus-visible,.sf-today-tasks-close:focus-visible,.sf-today-task-toggle:focus-visible,.sf-today-tasks-dialog-footer button:focus-visible,.sf-today-tasks-dialog-footer a:focus-visible { outline: 2px solid #f1d99f; outline-offset: 3px; }
+.sf-today-tasks-entry-button:disabled { opacity: .65; cursor: progress; }
+.sf-today-tasks-entry-icon { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgba(226,193,125,.26); border-radius: 14px; color: #e2c17d; background: rgba(216,181,109,.09); }
+.sf-today-tasks-entry-copy { display: grid; gap: 4px; min-width: 0; }
+.sf-today-tasks-entry-copy small { color: #b7a98e; font-size: 10px; font-weight: 750; line-height: 1.5; }
+.sf-today-tasks-entry-copy strong { color: #f2e8d4; font-size: clamp(14px,1.8vw,17px); font-weight: 850; line-height: 1.55; overflow-wrap: anywhere; }
+.sf-today-tasks-entry-copy > span { color: #a9a294; font-size: 11px; font-weight: 600; line-height: 1.6; }
+.sf-today-tasks-entry-action { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 8px 12px; border: 1px solid rgba(226,193,125,.3); border-radius: 12px; color: #e7d2a4; background: rgba(216,181,109,.075); font-size: 11px; font-weight: 800; white-space: nowrap; }
+.sf-today-tasks-overlay { position: fixed; z-index: 1200; inset: 0; display: grid; place-items: center; padding: clamp(10px,2.5vw,26px); overflow: hidden; overscroll-behavior: contain; background: rgba(5,6,7,.76); -webkit-backdrop-filter: blur(15px); backdrop-filter: blur(15px); }
+.sf-today-tasks-dialog {
+  display: grid; grid-template-rows: auto auto auto minmax(0,1fr) auto; gap: 13px;
+  width: min(100%,790px); max-height: min(900px,calc(100vh - 28px)); max-height: min(900px,calc(100dvh - 28px));
+  min-height: 280px; padding: clamp(14px,2.1vw,22px); overflow: hidden;
+  border: 1px solid rgba(216,181,109,.28); border-radius: 23px; color: #eee6d7;
+  background: radial-gradient(ellipse at 100% 0%,rgba(216,181,109,.105),transparent 42%),linear-gradient(150deg,#202222 0%,#151819 60%,#101213 100%);
+  box-shadow: 0 30px 100px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.sf-today-tasks-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; min-width: 0; padding-block: 1px 12px; border-bottom: 1px solid rgba(216,181,109,.15); }
+.sf-today-tasks-dialog-header > div { display: grid; gap: 4px; min-width: 0; }
+.sf-today-tasks-dialog-header > div > span { color: #c7a96f; font-size: 10px; font-weight: 850; letter-spacing: .04em; }
+.sf-today-tasks-dialog-header h2 { margin: 0; color: #f4ead6; font-size: clamp(17px,2.2vw,22px); font-weight: 900; line-height: 1.45; overflow-wrap: anywhere; }
+.sf-today-tasks-dialog-header p { margin: 0; color: #aaa293; font-size: 11px; line-height: 1.6; }
+.sf-today-tasks-close { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border: 1px solid rgba(216,181,109,.2); border-radius: 13px; color: #e5d4b4; background: rgba(255,255,255,.035); cursor: pointer; }
+.sf-today-tasks-progress { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 9px; padding: 11px; border: 1px solid rgba(216,181,109,.13); border-radius: 15px; background: rgba(8,10,11,.32); }
+.sf-today-tasks-progress-stat { display: grid; gap: 3px; min-width: 0; }
+.sf-today-tasks-progress-stat strong { color: #f0dfb9; font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.sf-today-tasks-progress-stat span { color: #aaa293; font-size: 10px; font-weight: 700; }
+.sf-today-tasks-progress-track { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.075); }
+.sf-today-tasks-progress-track > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#a98b55,#e2c17d); transition: width .28s ease; }
+.sf-today-tasks-list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-width: 0; }
+.sf-today-tasks-list-heading strong { color: #e9dfca; font-size: 12px; font-weight: 850; }
+.sf-today-tasks-list-heading span { color: #999285; font-size: 10px; text-align: end; }
+.sf-today-tasks-list { display: grid; align-content: start; gap: 8px; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 2px 3px 5px 1px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(216,181,109,.35) transparent; }
+.sf-today-task-item { min-width: 0; overflow: hidden; border: 1px solid rgba(216,181,109,.13); border-radius: 14px; background: linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.018)); transition: border-color .18s ease,background .18s ease; }
+.sf-today-task-item.is-expanded { border-color: rgba(216,181,109,.36); background: rgba(216,181,109,.045); }
+.sf-today-task-item.is-complete { border-color: rgba(154,164,119,.17); }
+.sf-today-task-toggle { display: grid; grid-template-columns: 38px minmax(0,1fr) auto auto 18px; align-items: center; gap: 11px; width: 100%; min-height: 68px; padding: 10px 12px; border: 0; color: inherit; text-align: start; background: transparent; cursor: pointer; }
+.sf-today-task-state-mark { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid rgba(226,193,125,.24); border-radius: 11px; color: #e2c17d; background: rgba(216,181,109,.08); }
+.sf-today-task-state-mark > span { width: 9px; height: 9px; border: 2px solid #c7b48c; border-radius: 50%; }
+.sf-today-task-item.is-complete .sf-today-task-state-mark { border-color: rgba(154,164,119,.3); color: #aab58a; background: rgba(154,164,119,.08); }
+.sf-today-task-copy { display: grid; gap: 4px; min-width: 0; }
+.sf-today-task-copy > strong { color: #f0e7d6; font-size: 12px; font-weight: 850; line-height: 1.65; overflow-wrap: anywhere; }
+.sf-today-task-item.is-complete .sf-today-task-copy > strong { color: #b9b9a7; text-decoration: line-through; text-decoration-color: rgba(185,185,167,.55); }
+.sf-today-task-copy > small { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #a9a294; font-size: 10px; font-weight: 650; line-height: 1.5; }
+.sf-today-task-copy > small i { width: 3px; height: 3px; border-radius: 50%; background: #8d8068; }
+.sf-today-task-priority { display: inline-flex; align-items: center; justify-content: center; min-height: 26px; padding: 4px 8px; border: 1px solid rgba(216,181,109,.15); border-radius: 8px; color: #cbb88c; background: rgba(216,181,109,.055); font-size: 9px; font-weight: 800; white-space: nowrap; }
+.sf-today-task-priority.is-high { color: #e0c08e; border-color: rgba(204,151,102,.25); background: rgba(204,151,102,.07); }
+.sf-today-task-priority.is-low { color: #a8af91; border-color: rgba(154,164,119,.2); background: rgba(154,164,119,.06); }
+.sf-today-task-time { color: #c3b69e; font-size: 10px; font-weight: 750; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sf-today-task-chevron { color: #8e8574; transition: transform .18s ease; }
+.sf-today-task-item.is-expanded .sf-today-task-chevron { transform: rotate(180deg); color: #e2c17d; }
+.sf-today-task-detail { display: grid; gap: 9px; margin: 0 12px 12px 61px; padding: 12px 13px; border: 1px solid rgba(216,181,109,.12); border-radius: 11px; background: rgba(0,0,0,.18); }
+.sf-today-task-detail p { margin: 0; color: #c0b7a8; font-size: 11px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sf-today-task-detail > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.sf-today-task-detail > div > span { color: #999285; font-size: 10px; line-height: 1.6; }
+.sf-today-task-detail a { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 10px; border: 1px solid rgba(216,181,109,.2); border-radius: 10px; color: #e6cf9c; background: rgba(216,181,109,.065); font-size: 10px; font-weight: 800; text-decoration: none; }
+.sf-today-tasks-empty { display: grid; justify-items: center; gap: 9px; padding: 38px 15px; border: 1px dashed rgba(216,181,109,.2); border-radius: 15px; color: #aeb18f; text-align: center; background: rgba(216,181,109,.025); }
+.sf-today-tasks-empty strong { color: #eee5d3; font-size: 13px; font-weight: 850; }
+.sf-today-tasks-empty span { max-width: 420px; color: #a9a294; font-size: 11px; line-height: 1.8; }
+.sf-today-tasks-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(216,181,109,.14); }
+.sf-today-tasks-dialog-footer a,.sf-today-tasks-dialog-footer button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 8px 13px; border: 1px solid rgba(216,181,109,.19); border-radius: 11px; color: #dec99e; background: rgba(216,181,109,.055); font-size: 11px; font-weight: 800; text-decoration: none; cursor: pointer; }
+.sf-today-tasks-dialog-footer button { color: #282116; border-color: rgba(226,193,125,.45); background: linear-gradient(135deg,#e8d4a7,#c8a568); }
+@media (max-width: 600px) {
+  .sf-today-tasks-entry-button { grid-template-columns: 40px minmax(0,1fr); gap: 10px; padding: 13px; }
+  .sf-today-tasks-entry-icon { width: 40px; height: 40px; }
+  .sf-today-tasks-entry-action { grid-column: 2; justify-self: start; min-height: 35px; }
+  .sf-today-tasks-overlay { align-items: end; padding: 8px; }
+  .sf-today-tasks-dialog { width: 100%; max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); border-radius: 20px 20px 14px 14px; gap: 10px; }
+  .sf-today-tasks-list-heading { align-items: flex-start; flex-direction: column; gap: 2px; }
+  .sf-today-task-toggle { grid-template-columns: 36px minmax(0,1fr) 18px; grid-template-areas: "state copy chevron" "state priority time"; gap: 3px 9px; padding: 10px; }
+  .sf-today-task-state-mark { grid-area: state; }
+  .sf-today-task-copy { grid-area: copy; }
+  .sf-today-task-priority { grid-area: priority; justify-self: start; min-height: 23px; }
+  .sf-today-task-time { grid-area: time; justify-self: end; font-size: 9px; }
+  .sf-today-task-chevron { grid-area: chevron; }
+  .sf-today-task-detail { margin: 0 10px 10px; }
+  .sf-today-tasks-dialog-footer a,.sf-today-tasks-dialog-footer button { flex: 1 1 0; padding-inline: 8px; }
+}
+@media (max-width: 360px) { .sf-today-tasks-dialog { padding: 12px; } .sf-today-tasks-entry-copy strong { font-size: 13px; } .sf-today-task-copy > strong { font-size: 11px; } }
+@media (prefers-reduced-motion: reduce) { .sf-today-tasks-entry-button,.sf-today-tasks-progress-track > span,.sf-today-task-item,.sf-today-task-chevron { transition: none; } }
