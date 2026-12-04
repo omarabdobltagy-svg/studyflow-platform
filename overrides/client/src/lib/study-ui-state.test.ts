@@ -195,7 +195,7 @@ describe("SIE home execution map regression contract", () => {
     expect(layout).not.toContain("StudyFlowAtmosphere");
     expect(layout).toContain("sf-session-check-loading");
     expect(layout).toContain("PersistentDashboardPageContext");
-    expect(layout).toContain("data-testid=\\"studyflow-persistent-shell\\"");
+    expect(layout).toContain('data-testid="studyflow-persistent-shell"');
     expect(layout).not.toContain("key={location}");
     expect(layout).not.toContain("autoAlpha: 0");
     expect(app).toContain("<PersistentDashboardLayout>");
