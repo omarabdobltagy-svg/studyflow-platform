@@ -543,8 +543,40 @@ function handleProcedure(proc, input, state) {
       return { success: true, durationMinutes: 25 };
     }
     case "learning.updateBranchFrontier":
-    case "learning.updateLessonLearningState":
     case "study.saveSubjectLessonProgress": {
+      state.dirty = true;
+      return { success: true };
+    }
+    case "learning.updateLessonLearningState": {
+      try {
+        const keyFor = { not_recorded: "notRecorded", not_watched: "notWatched", watched_only: "watchedOnly", studied: "studied", needs_review: "needsReview" };
+        const subjectId = input && input.subjectId;
+        const branchId = input && input.branchId;
+        const nodeId = input && input.nodeId;
+        const nextState = input && input.state;
+        const bucket = state && state.learning && state.learning.lessonStateByBranch && state.learning.lessonStateByBranch[subjectId] && state.learning.lessonStateByBranch[subjectId][branchId];
+        if (bucket && typeof bucket === "object" && nodeId && keyFor[nextState]) {
+          const prevState = bucket.byNode && bucket.byNode[nodeId];
+          if (prevState !== nextState) {
+            const prevKey = keyFor[prevState];
+            if (prevKey) bucket[prevKey] = Math.max(0, (bucket[prevKey] || 0) - 1);
+            bucket[keyFor[nextState]] = (bucket[keyFor[nextState]] || 0) + 1;
+            bucket.byNode = Object.assign({}, bucket.byNode || {}, { [nodeId]: nextState });
+          }
+        }
+              const courseProgress = state && state.profile && state.profile.selection && state.profile.selection.learningCourseProgress && state.profile.selection.learningCourseProgress[subjectId];
+        const branchRecord = courseProgress && courseProgress.branches && courseProgress.branches[branchId];
+        if (branchRecord && typeof branchRecord === "object" && nodeId && keyFor[nextState]) {
+          const lessonStates = branchRecord.lessonStates && typeof branchRecord.lessonStates === "object" ? branchRecord.lessonStates : {};
+          const previousEntry = lessonStates[nodeId] && typeof lessonStates[nodeId] === "object" ? lessonStates[nodeId] : {};
+          lessonStates[nodeId] = Object.assign({}, previousEntry, {
+            state: nextState,
+            updatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+            source: "student_self_report"
+          });
+          branchRecord.lessonStates = lessonStates;
+        }
+} catch (e) {}
       state.dirty = true;
       return { success: true };
     }
