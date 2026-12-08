@@ -104,8 +104,10 @@ export default function TaskReviewResourcePanel({
   return (
     <section className="sf-plan-video-discovery" data-testid="planner-video-discovery">
       <div>
-        <span>مراجعة هذا الدرس من مدرسك</span>
-        <strong>{candidate?.title ?? "لم يتم العثور على مراجعة موثقة بعد"}</strong>
+        <span className="block text-xs text-[var(--sf-ink-muted)]">مراجعة هذا الدرس من مدرسك</span>
+        <strong className="mt-1 block text-sm font-bold text-[var(--sf-ink-primary)]">
+          {candidate?.title ?? "لم يتم العثور على مراجعة موثقة بعد"}
+        </strong>
         <p>{candidate
           ? verified
             ? "وجد StudyFlow دليلًا من وصف الفيديو أو تحليل محتواه يطابق هذا الدرس."

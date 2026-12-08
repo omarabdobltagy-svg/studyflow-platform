@@ -468,8 +468,7 @@ export default function ExamsAndTeachers() {
             </div>
             <ConfirmationBadge
               status="estimated"
-              label={CAIRO_BAC_EXAM_CALENDAR_NOTICE.sourceLabel}
-              sourceNote={CAIRO_BAC_EXAM_CALENDAR_NOTICE.schoolName}
+              sourceNote={`${CAIRO_BAC_EXAM_CALENDAR_NOTICE.sourceLabel} · ${CAIRO_BAC_EXAM_CALENDAR_NOTICE.schoolName}`}
             />
           </div>
 
@@ -994,7 +993,7 @@ export default function ExamsAndTeachers() {
                         </strong>
                         <ConfirmationBadge
                           status={isEstimated ? "estimated" : "confirmed"}
-                          label={isEstimated ? "جدول مقترح" : "جدول مسجل"}
+                          sourceNote={isEstimated ? "جدول غير ثابت" : "جدول أسبوعي ثابت"}
                           size="sm"
                         />
                       </div>

@@ -100,7 +100,7 @@ export async function seedDevStudent() {
         HIS_G2_BAC: [{ dayOfWeek: 3, startTime: "17:30" }],
         PROG_AI_G2_BAC: [{ dayOfWeek: 4, startTime: "20:00" }],
       },
-      teacherScheduleUnfixedSubjectIds: [],
+      teacherScheduleUnfixedSubjectIds: ["PROG_AI_G2_BAC"],
       teacherAccessRequirements: {
         ARB_G2_BAC: "homework_and_exam",
         ENG1_G2_BAC: "homework_only",
@@ -407,6 +407,22 @@ export async function seedDevStudent() {
          guardianLabel = 'ولي أمر عمر'`,
       [userId],
     );
+
+    // Seed idempotent upcoming student-added calendar exam so /exams displays confirmed vs estimated clearly
+    const [existingCalendarExams] = await conn.query(
+      "SELECT id FROM `calendarEvents` WHERE userId = ? AND type = 'event' AND (title LIKE '%امتحان%' OR title LIKE '%اختبار%') AND startAt >= NOW() LIMIT 1",
+      [userId],
+    );
+    if (!Array.isArray(existingCalendarExams) || existingCalendarExams.length === 0) {
+      const examStart = new Date(Date.now() + 5 * 86400_000);
+      examStart.setUTCHours(8, 0, 0, 0);
+      const examEnd = new Date(examStart.getTime() + 90 * 60_000);
+      await conn.query(
+        `INSERT INTO \`calendarEvents\` (userId, title, type, startAt, endAt, allDay, color)
+         VALUES (?, ?, 'event', ?, ?, 0, 'gold')`,
+        [userId, "اختبار اللغة العربية الشهري — الوحدة الثانية والبلاغة", examStart, examEnd],
+      );
+    }
 
     // Working .ics Calendar feed connection
     await conn.query(
