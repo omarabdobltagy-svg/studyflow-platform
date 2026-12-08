@@ -1,8 +1,0 @@
-name = "studyflow-nextgen"
-compatibility_date = "2026-12-08"
-[assets]
-directory = "dist/public"
-not_found_handling = "single-page-application"
-[[kv_namespaces]]
-binding = "PREVIEW_KV"
-id = "2a89c3f6381740f993d054115b4eccf5"
