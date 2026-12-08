@@ -156,3 +156,28 @@ DATABASE_URL="mysql://root:test-password@127.0.0.1:3306/studyflow_dev" node scri
   - Former Railway Preview and Production services (`studyflow-preview-360-production.up.railway.app`, Railway pre-deploy hooks, and `RAILWAY_PUBLIC_DOMAIN`) are retired and must not be used for new deployments or secrets.
   - Use `STUDYFLOW_PUBLIC_URL` instead of `RAILWAY_PUBLIC_DOMAIN` if configuring a public HTTPS webhook origin.
   - [`RAILWAY-DEPLOYMENT.md`](./RAILWAY-DEPLOYMENT.md) is preserved strictly as a historical archive with a deprecation notice at the top.
+
+---
+
+## 19.6 Development Seeding & Runtime Helper (`TEMPORARY DEVELOPMENT ONLY`)
+
+For interactive Antigravity Remote preview and browser QA against `studyflow_dev`:
+
+```bash
+cd /home/antigravity/studyflow-work
+export DATABASE_URL="mysql://root:test-password@127.0.0.1:3306/studyflow_dev"
+
+# Run additive migrations + seed realistic Baccalaureate student + print DB status
+node scripts/dev-runtime.mjs
+
+# Or run individual steps:
+node scripts/seed-dev-student.mjs
+node scripts/dev-runtime.mjs --check
+```
+
+- **Local Development Demo Account (`TEMPORARY DEVELOPMENT ONLY` — never use in production):**
+  - Username: `omar.student`
+  - Phone (`E.164`): `+201012345678` (or local `01012345678`)
+  - Password: `StudyFlow2026!`
+  - Seeded subjects: `ARB_G2_BAC`, `ENG1_G2_BAC`, `HIS_G2_BAC`, `PROG_AI_G2_BAC` (track `BAC_ENG_CS`), plus 7-state `lessonProgressRecords`, today's `tasks`, a pending `aiApprovalProposals` card, a pinned SQ3R note, `guardianShareSettings`, and an active revocable `.ics` calendar feed.
+

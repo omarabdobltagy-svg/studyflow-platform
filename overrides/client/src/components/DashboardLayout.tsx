@@ -8,6 +8,10 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import {
+  GraduationCap,
+  Image as ImageIcon,
+  Plug,
+  ShieldCheck,
   BarChart3,
   Bell,
   BellRing,
@@ -50,7 +54,6 @@ type NavigationGroup = {
 
 const aiReconciliationStartedForSession = new Set<string>();
 
-// Wave 3 navigation routes ONLY (Wave 4 routes wired by coordinator later)
 const navigationGroups: NavigationGroup[] = [
   {
     label: "مساحة اليوم",
@@ -60,6 +63,7 @@ const navigationGroups: NavigationGroup[] = [
       { label: "المهام", path: "/tasks", icon: CheckSquare2 },
       { label: "روتيني", path: "/routines", icon: Sparkles },
       { label: "التقويم", path: "/calendar", icon: CalendarDays },
+      { label: "الامتحانات والمدرسين", path: "/exams", icon: GraduationCap },
     ],
   },
   {
@@ -71,6 +75,7 @@ const navigationGroups: NavigationGroup[] = [
       { label: "جلسة SQ3R", path: "/sq3r", icon: BookOpenCheck },
       { label: "مراجعات يوتيوب", path: "/youtube-reviews", matchPaths: ["/reviews"], icon: PlaySquare },
       { label: "المساعد الدراسي الذكي", path: "/assistant", icon: MessageCircle },
+      { label: "مساحة الصور", path: "/images", icon: ImageIcon },
     ],
   },
   {
@@ -84,7 +89,9 @@ const navigationGroups: NavigationGroup[] = [
   {
     label: "إدارة المساحة",
     items: [
-      { label: "التذكيرات", path: "/reminders", icon: Bell },
+      { label: "الإشعارات والتذكيرات", path: "/notifications", matchPaths: ["/reminders"], icon: Bell },
+      { label: "التكاملات", path: "/integrations", icon: Plug },
+      { label: "بوابة ولي الأمر", path: "/guardian", icon: ShieldCheck },
       { label: "الملف الدراسي", path: "/settings", icon: Settings2 },
     ],
   },

@@ -19,12 +19,16 @@ const Assistant = lazy(() => import("@/pages/Assistant"));
 const Books = lazy(() => import("@/pages/Books"));
 const Calendar = lazy(() => import("@/pages/Calendar"));
 const CurriculumMap = lazy(() => import("@/pages/CurriculumMap"));
+const ExamsAndTeachers = lazy(() => import("@/pages/ExamsAndTeachers"));
+const GuardianPortal = lazy(() => import("@/pages/GuardianPortal"));
+const ImageWorkspace = lazy(() => import("@/pages/ImageWorkspace"));
+const IntegrationsHub = lazy(() => import("@/pages/IntegrationsHub"));
+const NotificationsCenter = lazy(() => import("@/pages/NotificationsCenter"));
 const Goals = lazy(() => import("@/pages/Goals"));
 const Home = lazy(() => import("@/pages/Home"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Onboarding = lazy(() => import("@/pages/Onboarding"));
 const Planner = lazy(() => import("@/pages/Planner"));
-const Reminders = lazy(() => import("@/pages/Reminders"));
 const Routines = lazy(() => import("@/pages/Routines"));
 const Settings = lazy(() => import("@/pages/Settings"));
 const SQ3R = lazy(() => import("@/pages/SQ3R"));
@@ -101,7 +105,12 @@ function Router() {
       <Route path="/youtube-reviews" component={YouTubeReviews} />
       <Route path="/reviews" component={YouTubeReviews} />
       <Route path="/analytics" component={Analytics} />
-      <Route path="/reminders" component={Reminders} />
+      <Route path="/exams" component={ExamsAndTeachers} />
+      <Route path="/images" component={ImageWorkspace} />
+      <Route path="/integrations" component={IntegrationsHub} />
+      <Route path="/notifications" component={NotificationsCenter} />
+      <Route path="/reminders" component={NotificationsCenter} />
+      <Route path="/guardian" component={GuardianPortal} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/settings/academic" component={() => <Onboarding editMode />} />
       <Route path="/settings" component={Settings} />
