@@ -6538,7 +6538,14 @@ function handleProcedure(proc, input, state) {
           }
         }
               const courseProgress = state && state.profile && state.profile.selection && state.profile.selection.learningCourseProgress && state.profile.selection.learningCourseProgress[subjectId];
-        const branchRecord = courseProgress && courseProgress.branches && courseProgress.branches[branchId];
+        let branchRecord = courseProgress && courseProgress.branches && courseProgress.branches[branchId];
+        if (!branchRecord && courseProgress && courseProgress.branches && typeof courseProgress.branches === "object" && subjectId === "ARB_G2_BAC" && branchId === "ARB_READING") {
+          const siblingValues = Object.keys(courseProgress.branches).map((key) => courseProgress.branches[key]).filter((value) => value && typeof value === "object");
+          const template = siblingValues.length ? siblingValues[0] : null;
+          branchRecord = template ? Object.assign({}, template) : { lastCompletedLessonId: null, lessonStateModelVersion: 0 };
+          delete branchRecord.lessonStates;
+          courseProgress.branches[branchId] = branchRecord;
+        }
         if (branchRecord && typeof branchRecord === "object" && nodeId && keyFor[nextState]) {
           const lessonStates = branchRecord.lessonStates && typeof branchRecord.lessonStates === "object" ? branchRecord.lessonStates : {};
           const previousEntry = lessonStates[nodeId] && typeof lessonStates[nodeId] === "object" ? lessonStates[nodeId] : {};
