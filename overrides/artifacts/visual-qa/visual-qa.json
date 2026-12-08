@@ -1,0 +1,429 @@
+{
+  "baseUrl": "http://127.0.0.1:4173",
+  "viewports": [
+    "mobile-360 (360x800)",
+    "mobile-390 (390x844)",
+    "tablet-768 (768x1024)",
+    "desktop-1440 (1440x960)"
+  ],
+  "unauthReports": [
+    {
+      "viewport": "mobile-360",
+      "state": {
+        "url": "http://127.0.0.1:4173/",
+        "dir": "rtl",
+        "themeClass": "dark",
+        "background": "#060B0E",
+        "primary": "#E5BA6B",
+        "gold": "#E5BA6B",
+        "bodyBg": "rgb(6, 11, 14)",
+        "screenWidth": 360,
+        "documentWidth": 360,
+        "bodyWidth": 360,
+        "documentHeight": 800,
+        "rootTextLen": 298
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    },
+    {
+      "viewport": "mobile-390",
+      "state": {
+        "url": "http://127.0.0.1:4173/",
+        "dir": "rtl",
+        "themeClass": "dark",
+        "background": "#060B0E",
+        "primary": "#E5BA6B",
+        "gold": "#E5BA6B",
+        "bodyBg": "rgb(6, 11, 14)",
+        "screenWidth": 390,
+        "documentWidth": 390,
+        "bodyWidth": 390,
+        "documentHeight": 844,
+        "rootTextLen": 298
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    },
+    {
+      "viewport": "tablet-768",
+      "state": {
+        "url": "http://127.0.0.1:4173/",
+        "dir": "rtl",
+        "themeClass": "dark",
+        "background": "#060B0E",
+        "primary": "#E5BA6B",
+        "gold": "#E5BA6B",
+        "bodyBg": "rgb(6, 11, 14)",
+        "screenWidth": 768,
+        "documentWidth": 768,
+        "bodyWidth": 768,
+        "documentHeight": 1024,
+        "rootTextLen": 298
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    },
+    {
+      "viewport": "desktop-1440",
+      "state": {
+        "url": "http://127.0.0.1:4173/",
+        "dir": "rtl",
+        "themeClass": "dark",
+        "background": "#060B0E",
+        "primary": "#E5BA6B",
+        "gold": "#E5BA6B",
+        "bodyBg": "rgb(6, 11, 14)",
+        "screenWidth": 1440,
+        "documentWidth": 1440,
+        "bodyWidth": 1440,
+        "documentHeight": 960,
+        "rootTextLen": 298
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    }
+  ],
+  "authReports": [
+    {
+      "viewport": "mobile-360",
+      "routesChecked": 12,
+      "routeResults": [
+        {
+          "route": "/",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/planner",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/tasks",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/study",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/learning-map",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/assistant",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/books",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/sq3r",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/goals",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/routines",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/calendar",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        },
+        {
+          "route": "/settings",
+          "documentWidth": 360,
+          "viewportWidth": 360
+        }
+      ],
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    },
+    {
+      "viewport": "mobile-390",
+      "routesChecked": 12,
+      "routeResults": [
+        {
+          "route": "/",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/planner",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/tasks",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/study",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/learning-map",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/assistant",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/books",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/sq3r",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/goals",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/routines",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/calendar",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        },
+        {
+          "route": "/settings",
+          "documentWidth": 390,
+          "viewportWidth": 390
+        }
+      ],
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    },
+    {
+      "viewport": "tablet-768",
+      "routesChecked": 12,
+      "routeResults": [
+        {
+          "route": "/",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/planner",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/tasks",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/study",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/learning-map",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/assistant",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/books",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/sq3r",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/goals",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/routines",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/calendar",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        },
+        {
+          "route": "/settings",
+          "documentWidth": 768,
+          "viewportWidth": 768
+        }
+      ],
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    },
+    {
+      "viewport": "desktop-1440",
+      "routesChecked": 12,
+      "routeResults": [
+        {
+          "route": "/",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/planner",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/tasks",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/study",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/learning-map",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/assistant",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/books",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/sq3r",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/goals",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/routines",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/calendar",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        },
+        {
+          "route": "/settings",
+          "documentWidth": 1440,
+          "viewportWidth": 1440
+        }
+      ],
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "failedSameOriginRequests": [],
+        "badSameOriginResponses": []
+      }
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "desktop-1440-assistant.png",
+    "desktop-1440-auth-login.png",
+    "desktop-1440-auth-register.png",
+    "desktop-1440-home.png",
+    "desktop-1440-learning-map.png",
+    "desktop-1440-planner.png",
+    "desktop-1440-settings.png",
+    "desktop-1440-tasks.png",
+    "mobile-360-assistant.png",
+    "mobile-360-auth-login.png",
+    "mobile-360-auth-register.png",
+    "mobile-360-home.png",
+    "mobile-360-learning-map.png",
+    "mobile-360-planner.png",
+    "mobile-360-settings.png",
+    "mobile-360-tasks.png",
+    "mobile-390-assistant.png",
+    "mobile-390-auth-login.png",
+    "mobile-390-auth-register.png",
+    "mobile-390-home.png",
+    "mobile-390-learning-map.png",
+    "mobile-390-planner.png",
+    "mobile-390-settings.png",
+    "mobile-390-tasks.png",
+    "tablet-768-assistant.png",
+    "tablet-768-auth-login.png",
+    "tablet-768-auth-register.png",
+    "tablet-768-home.png",
+    "tablet-768-learning-map.png",
+    "tablet-768-planner.png",
+    "tablet-768-settings.png",
+    "tablet-768-tasks.png",
+    "visual-qa.json"
+  ]
+}
