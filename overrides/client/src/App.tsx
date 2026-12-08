@@ -55,14 +55,14 @@ class PageRecoveryBoundary extends Component<{ children: ReactNode }, PageRecove
   render() {
     if (this.state.failed) {
       return (
-        <main className="min-h-[70vh] grid place-items-center p-5">
-          <section className="app-card w-full max-w-lg rounded-2xl border border-border/70 p-6 text-center">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-secondary text-primary">!</div>
-            <h1 className="mt-4 text-lg font-extrabold">حصلت مشكلة أثناء فتح الصفحة</h1>
-            <p className="mt-2 text-sm leading-7 text-muted-foreground">لم نفقد تقدمك المحفوظ. أعد تحميل الصفحة لإعادة تشغيل الجزء الذي تعذّر عرضه.</p>
+        <main dir="rtl" className="min-h-[70vh] grid place-items-center bg-[#060B0E] p-5 text-[#EEF4F6]">
+          <section className="app-card w-full max-w-lg rounded-2xl border border-[#E5BA6B]/30 bg-[#0D161C] p-6 text-center">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[#E5BA6B]/15 text-[#E5BA6B] font-bold">!</div>
+            <h1 className="mt-4 text-lg font-extrabold text-[#EEF4F6]">حصلت مشكلة أثناء فتح الصفحة</h1>
+            <p className="mt-2 text-sm leading-7 text-[#9DB1BC]">بياناتك وتقدمك محفوظة. تقدر ترجع لليوم أو تعيد تحميل الصفحة.</p>
             <div className="mt-5 flex flex-wrap justify-center gap-2">
-              <button type="button" onClick={() => window.location.reload()} className="min-h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">إعادة تحميل الصفحة</button>
-              <a href="/" className="inline-flex min-h-10 items-center rounded-xl border border-border px-4 text-sm font-semibold">العودة للرئيسية</a>
+              <a href="/" className="inline-flex min-h-11 items-center rounded-xl bg-gradient-to-l from-[#F5D58E] to-[#E5BA6B] px-5 text-sm font-bold text-[#081014]">ارجع لليوم</a>
+              <button type="button" onClick={() => window.location.reload()} className="min-h-11 rounded-xl border border-white/15 px-4 text-sm font-semibold text-[#EEF4F6]">إعادة تحميل الصفحة</button>
             </div>
           </section>
         </main>
@@ -77,6 +77,7 @@ function Router() {
     <Suspense fallback={<PageLoading />}>
       <Switch>
         <Route path={"/"} component={Home} />
+        <Route path={"/tasks/:id"} component={Tasks} />
         <Route path={"/tasks"} component={Tasks} />
         <Route path={"/goals"} component={Goals} />
         <Route path={"/books/:id"} component={Books} />

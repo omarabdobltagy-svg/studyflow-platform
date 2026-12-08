@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/_core/hooks/useAuth";
 import DashboardLayout from "@/components/DashboardLayout";
@@ -23,6 +23,9 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { useServerClock } from "@/lib/server-clock";
+import { formatArabicNumber, formatArabicPercent } from "@/lib/arabic-numbers";
+
+const HeroLearningScene = lazy(() => import("@/components/HeroLearningScene"));
 
 type Priority = {
   subjectId: string; subjectName: string; branchId: string; branchTitle: string;
@@ -80,8 +83,10 @@ export default function Home() {
   const { now: serverNow, status: serverClockStatus, refresh: refreshServerClock } = useServerClock();
   const summary = trpc.dashboard.summary.useQuery({ timeZone: "Africa/Cairo" }, { enabled: Boolean(user) && !authLoading });
   const tasksQuery = trpc.tasks.list.useQuery(undefined, { enabled: Boolean(user) && !authLoading });
-  const learning = trpc.learning.get.useQuery(undefined, { enabled: Boolean(user) && !authLoading });
   const profile = trpc.studentProfile.get.useQuery(undefined, { enabled: Boolean(user) && !authLoading });
+  const learning = trpc.learning.get.useQuery(undefined, {
+    enabled: Boolean(user) && !authLoading && Boolean(profile.data?.subjectIds?.length),
+  });
   const [showWelcomeGuide, setShowWelcomeGuide] = useState(false);
   const [welcomeGuideStep, setWelcomeGuideStep] = useState(0);
   const completeWelcomeGuide = trpc.studentProfile.completeWelcomeGuide.useMutation({
@@ -459,6 +464,18 @@ export default function Home() {
           </div>
         </header>
 
+        <Suspense fallback={null}>
+          <HeroLearningScene
+            studentName={firstName}
+            completedTasks={completed}
+            totalTasks={taskCount}
+            completionPct={completion}
+            subjectNames={(profile.data?.subjectIds ?? []).map((id: string) => getSIESubject(id)?.nameAr ?? id)}
+            onOpenMap={() => setLocation("/learning-map")}
+            onOpenPlanner={() => setLocation("/planner")}
+          />
+        </Suspense>
+
         {summary.isError && <QueryErrorNotice onRetry={() => void summary.refetch()} label="تعذّر تحميل مهامك. أعد المحاولة؛ بياناتك لم تُحذف." />}
         {learning.isError && <QueryErrorNotice onRetry={() => void learning.refetch()} label="تعذّر تحميل تقدم المنهج. يمكنك متابعة مهامك أثناء إعادة المحاولة." />}
         {dailyPlan.isError && <QueryErrorNotice onRetry={() => void dailyPlan.refetch()} label="تعذّر تحميل خطة اليوم." />}
@@ -565,7 +582,7 @@ export default function Home() {
                     ? <Badge variant="secondary">مهمة مفتوحة مرتبطة بالموضوع التالي</Badge>
                     : activePriority.source === "daily_plan"
                       ? <Badge variant="secondary">من خطة اليوم · {activePriority.priority === "critical" ? "عاجلة" : activePriority.priority === "high" ? "عالية" : activePriority.priority === "low" ? "مرنة" : "متوسطة"}</Badge>
-                      : <Badge variant="secondary">{activePriority.gapCount} {activePriority.pointLabel} في الفجوة</Badge>
+                      : <Badge variant="secondary">{formatArabicNumber(activePriority.gapCount)} {activePriority.pointLabel} في الفجوة</Badge>
                 )}
               </div>
               {learning.isLoading || dailyPlan.isLoading ? (
@@ -591,7 +608,7 @@ export default function Home() {
                   {activePriority.priorityReason && (
                     <p className="mt-2 rounded-xl border border-primary/15 bg-primary/[0.04] px-3 py-2 text-xs leading-6 text-muted-foreground">
                       سبب ترتيبها: {activePriority.priorityReason}
-                      {activePriority.priorityScore !== undefined ? " · " + activePriority.priorityScore + "/100" : ""}
+                      {activePriority.priorityScore !== undefined ? " · " + formatArabicNumber(activePriority.priorityScore) + "/١٠٠" : ""}
                     </p>
                   )}
                   {activePriority.taskTitle && <p className="mt-2 text-xs text-muted-foreground">المهمة المسجلة: {activePriority.taskTitle}</p>}
@@ -627,13 +644,13 @@ export default function Home() {
           <section className="sf-progress-card rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm font-semibold"><ListChecks className="size-4 text-primary" />إنجازك</div>
-              <span className="text-xs text-muted-foreground">{completion}%</span>
+              <span className="text-xs text-muted-foreground">{formatArabicPercent(completion)}</span>
             </div>
-            <div className="mt-5 flex items-end gap-2"><strong className="text-4xl font-bold tabular-nums">{completed}</strong><span className="pb-1 text-sm text-muted-foreground">من {taskCount} مهمة مكتملة</span></div>
+            <div className="mt-5 flex items-end gap-2"><strong className="text-4xl font-bold tabular-nums">{formatArabicNumber(completed)}</strong><span className="pb-1 text-sm text-muted-foreground">من {formatArabicNumber(taskCount)} مهمة مكتملة</span></div>
             <Progress value={completion} className="mt-4 h-2" />
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-muted/45 p-3"><p className="text-xs text-muted-foreground">متبقي</p><strong className="mt-1 block text-xl font-bold tabular-nums">{remaining}</strong></div>
-              <div className="rounded-2xl bg-muted/45 p-3"><p className="text-xs text-muted-foreground">أهداف نشطة</p><strong className="mt-1 block text-xl font-bold tabular-nums">{summary.data?.goalStats.active ?? "—"}</strong></div>
+              <div className="rounded-2xl bg-muted/45 p-3"><p className="text-xs text-muted-foreground">متبقي</p><strong className="mt-1 block text-xl font-bold tabular-nums">{formatArabicNumber(remaining)}</strong></div>
+              <div className="rounded-2xl bg-muted/45 p-3"><p className="text-xs text-muted-foreground">أهداف نشطة</p><strong className="mt-1 block text-xl font-bold tabular-nums">{summary.data?.goalStats.active != null ? formatArabicNumber(summary.data.goalStats.active) : "—"}</strong></div>
             </div>
             <Button variant="ghost" className="mt-4 w-full justify-between rounded-xl" onClick={() => setLocation("/tasks")}>عرض كل المهام <ArrowLeft className="size-4" /></Button>
           </section>
@@ -659,9 +676,9 @@ export default function Home() {
                 <div className="sf-home-study-map-progress">
                   <div className="sf-home-study-map-progress-copy">
                     <span>تقدم تنفيذ الخطة</span>
-                    <strong>{homeDoneSteps.toLocaleString("ar-EG")} <small>من {homeStudySteps.length.toLocaleString("ar-EG")}</small></strong>
+                    <strong>{formatArabicNumber(homeDoneSteps)} <small>من {formatArabicNumber(homeStudySteps.length)}</small></strong>
                   </div>
-                  <b>{homeStudyProgress.toLocaleString("ar-EG")}%</b>
+                  <b>{formatArabicPercent(homeStudyProgress)}</b>
                 </div>
                 <Progress value={homeStudyProgress} className="sf-home-study-map-progress-rail" />
               </div>
@@ -678,15 +695,15 @@ export default function Home() {
                     const isEnglishCurriculum = curriculum?.subjectId === "ENG1_G2_BAC";
                     const unitTitle = isEnglishCurriculum ? curriculum?.unitTitle : displayCurriculumTitle(curriculum?.unitTitle);
                     const unitLabel = isEnglishCurriculum && curriculum?.unitNumber
-                      ? "Unit " + curriculum.unitNumber + (unitTitle ? " — " + unitTitle : "")
+                      ? "الوحدة " + formatArabicNumber(curriculum.unitNumber) + (unitTitle ? " — " + unitTitle : "")
                       : curriculum?.unitNumber
-                        ? "الوحدة " + curriculum.unitNumber.toLocaleString("ar-EG")
+                        ? "الوحدة " + formatArabicNumber(curriculum.unitNumber)
                         : unitTitle || "";
                     const lessonLabel = curriculum?.subjectId === "ENG1_G2_BAC"
-                      ? curriculum.branchId === "ENG_VOCABULARY" ? "Lesson 1 — Vocabulary"
-                        : curriculum.branchId === "ENG_GRAMMAR" ? "Lesson " + (curriculum.lessonNumber || "2") + " — Grammar"
-                          : curriculum.lessonNumber ? "Lesson " + curriculum.lessonNumber : ""
-                      : curriculum?.lessonNumber ? "الدرس " + curriculum.lessonNumber : "";
+                      ? curriculum.branchId === "ENG_VOCABULARY" ? "الدرس ١ — المفردات"
+                        : curriculum.branchId === "ENG_GRAMMAR" ? "الدرس " + formatArabicNumber(curriculum.lessonNumber || "2") + " — القواعد"
+                          : curriculum.lessonNumber ? "الدرس " + formatArabicNumber(curriculum.lessonNumber) : ""
+                      : curriculum?.lessonNumber ? "الدرس " + formatArabicNumber(curriculum.lessonNumber) : "";
                     const displayStepTitle = curriculum?.subjectId === "ENG1_G2_BAC" ? curriculum.lesson : step.title;
                     return (
                       <article key={step.plannerTaskId ?? step.existingTask?.id ?? step.sourceStepIndex ?? index}
@@ -784,7 +801,7 @@ export default function Home() {
             <p className="text-sm text-muted-foreground">
               {serverClockStatus === "unavailable"
                 ? "تعذرت مزامنة التاريخ والوقت من الخادم؛ لم نستخدم ساعة جهازك."
-                : "جارٍ مزامنة التاريخ والوقت من خادم StudyFlow."}
+                : "جارٍ مزامنة التاريخ والوقت من خادم ستادي فلو."}
             </p>
             {serverClockStatus === "unavailable" && (
               <Button type="button" size="sm" variant="outline" onClick={() => void refreshServerClock()}>
@@ -823,12 +840,12 @@ export default function Home() {
                       <strong>{dateLabel}</strong>
                     </div>
                     <div className="sf-home-exam-item-subject">
-                      <span className="sf-home-exam-index">{(index + 1).toLocaleString("ar-EG")}</span>
+                      <span className="sf-home-exam-index">{formatArabicNumber(index + 1)}</span>
                       <b>{exam.subjectName}</b>
                       <small>{exam.category === "specialization" ? "مادة تخصصية حسب مسارك" : "مادة أساسية مضافة للمجموع"}</small>
                     </div>
                     <span className="sf-home-exam-countdown">
-                      {days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + days.toLocaleString("ar-EG") + " يوم"}
+                      {days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + formatArabicNumber(days) + " يوم"}
                     </span>
                     {days === 0 && (
                       <Button
@@ -846,7 +863,7 @@ export default function Home() {
                     <div className="sf-home-exam-scope" data-testid={"home-exam-scope-" + exam.subjectId}>
                       <div className="sf-home-exam-scope-heading">
                         <span>محتوى الامتحان</span>
-                        <b>{coveredLessonCount.toLocaleString("ar-EG")} داخل · {excludedLessonCount.toLocaleString("ar-EG")} خارج</b>
+                        <b>{formatArabicNumber(coveredLessonCount)} داخل · {formatArabicNumber(excludedLessonCount)} خارج</b>
                       </div>
                       {examScope.length ? (
                         <div className="sf-home-exam-scope-preview">
@@ -893,7 +910,7 @@ export default function Home() {
                 <header className="relative flex items-start justify-between gap-3 border-b border-white/10 px-5 py-5 sm:px-7">
                   <div>
                     <p className="text-[10px] font-bold tracking-[.2em] text-primary">ابدأ هنا</p>
-                    <h2 id="welcome-guide-title" className="mt-2 text-xl font-bold sm:text-2xl">أهلاً بك في StudyFlow</h2>
+                    <h2 id="welcome-guide-title" className="mt-2 text-xl font-bold sm:text-2xl">أهلًا بك في ستادي فلو</h2>
                     <p className="mt-1 text-xs leading-6 text-muted-foreground">٤ خطوات تضبط بيها المنصة وتبدأ مذاكرتك.</p>
                   </div>
                   <button type="button" onClick={() => finishWelcomeGuide()} className="rounded-lg px-2 py-1 text-xs text-muted-foreground transition hover:bg-white/10 hover:text-white">تخطي</button>
@@ -902,10 +919,10 @@ export default function Home() {
                   <div className="mb-5 flex items-center gap-2">
                     {welcomeGuide.map((item, index) => (
                       <button type="button" key={item.title} onClick={() => setWelcomeGuideStep(index)}
-                        aria-label={"الخطوة " + (index + 1)}
+                        aria-label={"الخطوة " + formatArabicNumber(index + 1)}
                         className={"h-1.5 flex-1 rounded-full transition-all duration-300 " + (index <= welcomeGuideStep ? "bg-primary" : "bg-white/15")} />
                     ))}
-                    <span className="mr-1 text-[10px] tabular-nums text-muted-foreground">{welcomeGuideStep + 1}/4</span>
+                    <span className="mr-1 text-[10px] tabular-nums text-muted-foreground">{formatArabicNumber(welcomeGuideStep + 1)}/{formatArabicNumber(welcomeGuide.length)}</span>
                   </div>
                   <AnimatePresence mode="wait" initial={false}>
                     {(() => {
@@ -918,7 +935,7 @@ export default function Home() {
                           exit={{ opacity: 0, x: -18, filter: "blur(4px)" }}
                           transition={{ duration: .27, ease: "easeOut" }}
                         >
-                          <div className="flex size-14 items-center justify-center rounded-2xl border border-[#D1B77B]/25 bg-primary/10 text-primary">
+                          <div className="flex size-14 items-center justify-center rounded-2xl border border-[#E5BA6B]/30 bg-primary/10 text-primary">
                             <StepIcon className="size-7" />
                           </div>
                           <h3 className="mt-5 text-xl font-bold leading-8">{step.title}</h3>

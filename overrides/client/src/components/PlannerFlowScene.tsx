@@ -27,11 +27,11 @@ export default function PlannerFlowScene() {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
     camera.position.set(0, 0.25, 6.5);
-    scene.add(new THREE.AmbientLight(0xeaf2d6, 1.2));
-    const keyLight = new THREE.PointLight(0xc9ed62, 15, 16);
+    scene.add(new THREE.AmbientLight(0xdbeafe, 1.3));
+    const keyLight = new THREE.PointLight(0x2dd4bf, 18, 16);
     keyLight.position.set(-2.6, 2.8, 4);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(0xd1b77b, 8, 12);
+    const rimLight = new THREE.PointLight(0xe5ba6b, 14, 14);
     rimLight.position.set(3, -1.8, 2);
     scene.add(rimLight);
 
@@ -44,13 +44,13 @@ export default function PlannerFlowScene() {
     ];
     const curve = new THREE.CatmullRomCurve3(points);
     const pathGeometry = new THREE.TubeGeometry(curve, 90, 0.012, 8, false);
-    const pathMaterial = new THREE.MeshBasicMaterial({ color: 0xc9ed62, transparent: true, opacity: 0.58 });
+    const pathMaterial = new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.65 });
     pathway.add(new THREE.Mesh(pathGeometry, pathMaterial));
 
     const nodeMaterials = [
-      new THREE.MeshPhysicalMaterial({ color: 0xc9ed62, metalness: 0.64, roughness: 0.22, clearcoat: 0.8 }),
-      new THREE.MeshPhysicalMaterial({ color: 0xd1b77b, metalness: 0.58, roughness: 0.25, clearcoat: 0.75 }),
-      new THREE.MeshPhysicalMaterial({ color: 0xd8e6b4, metalness: 0.55, roughness: 0.28, clearcoat: 0.7 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x2dd4bf, metalness: 0.64, roughness: 0.20, clearcoat: 0.85 }),
+      new THREE.MeshPhysicalMaterial({ color: 0xe5ba6b, metalness: 0.68, roughness: 0.18, clearcoat: 0.9 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, metalness: 0.58, roughness: 0.22, clearcoat: 0.8 }),
     ];
     const nodeGroups: THREE.Group[] = [];
     points.forEach((point, index) => {
@@ -61,16 +61,16 @@ export default function PlannerFlowScene() {
       const core = new THREE.Mesh(geometry, nodeMaterials[index]);
       node.add(core);
       const ringMaterial = new THREE.MeshBasicMaterial({
-        color: index === 1 ? 0xd1b77b : 0xc9ed62,
+        color: index === 1 ? 0xe5ba6b : 0x2dd4bf,
         transparent: true,
-        opacity: 0.52,
+        opacity: 0.58,
       });
       const ring = new THREE.Mesh(new THREE.TorusGeometry(index === 1 ? 0.55 : 0.45, 0.012, 8, 80), ringMaterial);
       ring.rotation.set(0.7 + index * 0.2, 0.2, 0.55);
       node.add(ring);
       const halo = new THREE.Mesh(
         new THREE.SphereGeometry(index === 1 ? 0.68 : 0.58, 24, 24),
-        new THREE.MeshBasicMaterial({ color: 0xc9ed62, transparent: true, opacity: 0.035, wireframe: true }),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.045, wireframe: true }),
       );
       node.add(halo);
       nodeGroups.push(node);
@@ -86,7 +86,7 @@ export default function PlannerFlowScene() {
     }
     const particlesGeometry = new THREE.BufferGeometry();
     particlesGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
-    const particlesMaterial = new THREE.PointsMaterial({ color: 0xd8e6b4, size: 0.018, transparent: true, opacity: 0.5 });
+    const particlesMaterial = new THREE.PointsMaterial({ color: 0x5eead4, size: 0.018, transparent: true, opacity: 0.55 });
     const particles = new THREE.Points(particlesGeometry, particlesMaterial);
     scene.add(particles);
 

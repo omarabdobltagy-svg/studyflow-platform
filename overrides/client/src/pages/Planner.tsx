@@ -44,6 +44,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import gsap from "gsap";
+import { formatArabicNumber, formatArabicPercent } from "@/lib/arabic-numbers";
 
 type PlanningMode = "smart" | "backlog" | "teacher_sync";
 type StudyPace = "relaxed" | "balanced" | "intensive";
@@ -250,20 +251,20 @@ function PlanDecisionPanel({plan}:{plan:PlanView}) {
   ];
   return (
     <section className="sf-plan-decision" data-testid="planner-decision-panel">
-      <header><div><span>قرار محرك التخطيط</span><strong>{revision.headline}</strong></div>
+      <header><div><span>ليه الخطة مرتبة كده</span><strong>{revision.headline}</strong></div>
         <span className={"sf-plan-decision-status "+(revision.status==="adapted"?"is-adapted":"")}>{revision.status==="baseline"?"النسخة الأساسية":revision.status==="adapted"?"خطة معدّلة":"لا تغيير جوهري"}</span>
       </header>
       <p className="sf-plan-decision-rationale">{revision.rationale}</p>
       <div className="sf-plan-decision-compare">
-        <article><small>الخطة الأصلية</small><strong>{baseline.title}</strong><b>{baseline.steps.length.toLocaleString("ar-EG")} خطوة</b><p>{displayArabicText(baseline.summary,"النسخة الأولى المحفوظة من خطة المذاكرة.")}</p></article>
-        <article><small>التوزيع الحالي</small><strong>{displayArabicText(plan.title,"خطة المذاكرة")}</strong><b>{plan.steps.length.toLocaleString("ar-EG")} خطوة</b><p>{displayArabicText(plan.summary,"التوزيع الحالي وفق آخر بياناتك.")}</p></article>
+        <article><small>الخطة الأصلية</small><strong>{baseline.title}</strong><b>{formatArabicNumber(baseline.steps.length)} خطوة</b><p>{displayArabicText(baseline.summary,"النسخة الأولى المحفوظة من خطة المذاكرة.")}</p></article>
+        <article><small>التوزيع الحالي</small><strong>{displayArabicText(plan.title,"خطة المذاكرة")}</strong><b>{formatArabicNumber(plan.steps.length)} خطوة</b><p>{displayArabicText(plan.summary,"التوزيع الحالي وفق آخر بياناتك.")}</p></article>
       </div>
       {revision.triggers.length>0&&<div className="sf-plan-decision-triggers">{revision.triggers.map((x,i)=><article key={x.code+i}><b>{x.label}</b><p>{x.detail}</p></article>)}</div>}
       {revision.hasPreviousVersion&&<div className="sf-plan-decision-changes">
-        <div><span>أُضيفت</span><b>{diff.added.length.toLocaleString("ar-EG")}</b></div>
-        <div><span>أُزيلت</span><b>{diff.removed.length.toLocaleString("ar-EG")}</b></div>
-        <div><span>تغيّر توقيتها</span><b>{diff.rescheduled.length.toLocaleString("ar-EG")}</b></div>
-        <div><span>تأجلت</span><b>{diff.deferred.length.toLocaleString("ar-EG")}</b></div>
+        <div><span>أُضيفت</span><b>{formatArabicNumber(diff.added.length)}</b></div>
+        <div><span>أُزيلت</span><b>{formatArabicNumber(diff.removed.length)}</b></div>
+        <div><span>تغيّر توقيتها</span><b>{formatArabicNumber(diff.rescheduled.length)}</b></div>
+        <div><span>تأجلت</span><b>{formatArabicNumber(diff.deferred.length)}</b></div>
       </div>}
       {changes.length>0&&<ul className="sf-plan-decision-change-list">{changes.map(x=><li key={x.key}><span>{x.label}</span><strong>{x.title}</strong></li>)}</ul>}
       {!revision.hasPreviousVersion&&<small className="sf-plan-decision-baseline-note">دي نقطة القياس الأولى. هتظهر المقارنة التفصيلية عند أول تعديل لاحق.</small>}
@@ -292,7 +293,7 @@ function PlanReviewSubtasks({ step, subjectIds, teacherId }: { step: PlanStep; s
       {step.aiReviewBrief && (
         <div className="sf-sp-ai-review-brief" data-testid="ai-review-brief">
           <header>
-            <strong>تحليل StudyFlow للمراجعة</strong>
+            <strong>تحليل ستادي فلو للمراجعة</strong>
             {step.resourceRecommendation?.teacherName && <span>{step.resourceRecommendation.teacherName}</span>}
           </header>
           <p>{displayArabicText(step.aiReviewBrief.summaryAr, "حلّل المساعد محتوى هذا المصدر وربط الأجزاء المطابقة بالدروس التي تحتاج إلى مراجعة.")}</p>
@@ -308,13 +309,13 @@ function PlanReviewSubtasks({ step, subjectIds, teacherId }: { step: PlanStep; s
         <>
           <header>
             <strong>الموضوعات المطابقة لمنهجك</strong>
-            <span>{step.subtasks.length.toLocaleString("ar-EG")} موضوعات</span>
+            <span>{formatArabicNumber(step.subtasks.length)} موضوعات</span>
           </header>
           <ol>
             {step.subtasks.map((subtask, index) => {
               return (
                 <li key={subtask.id}>
-                  <span className="sf-sp-composite-subtask-index">{(index + 1).toLocaleString("ar-EG")}</span>
+                  <span className="sf-sp-composite-subtask-index">{formatArabicNumber(index + 1)}</span>
                   <div>
                     <strong>{displayArabicText(subtask.title, "موضوع مراجعة")}</strong>
                     <p>{displayArabicText(subtask.detail, "راجع الجزء المحدد من المراجعة.")}</p>
@@ -394,7 +395,10 @@ export default function Planner() {
   const nearestExamDays = nearestCairoExam
     ? Math.max(0, getCalendarDaysBetween(todayCairo, nearestCairoExam.date))
     : Number.POSITIVE_INFINITY;
-  const learning = trpc.learning.get.useQuery(undefined, { staleTime: 15_000 });
+  const learning = trpc.learning.get.useQuery(undefined, {
+    enabled: Boolean(profile.data?.subjectIds?.length),
+    staleTime: 15_000,
+  });
   const tasksQuery = trpc.tasks.list.useQuery(undefined, { staleTime: 15_000 });
   const activeDailyPlan = trpc.plans.currentDaily.useQuery(undefined, {
     enabled: !profile.isLoading && !profile.isError && Boolean(profile.data?.subjectIds?.length),
@@ -837,17 +841,20 @@ export default function Planner() {
 
 
   const planStepCount = plan?.steps.length ?? 0;
+  const hasPlanSteps = Boolean(plan && planStepCount > 0);
+  const effectivePlan = hasPlanSteps ? plan : null;
   const completedPlanCount = plan?.steps.filter(step => step.plannerTaskStatus === "done" || step.existingTask?.status === "done").length ?? 0;
   const planProgress = planStepCount ? Math.round((completedPlanCount / planStepCount) * 100) : 0;
-  const nextPlanStep = getNextOpenPlanStep(plan?.steps);
+  const nextPlanStep = getNextOpenPlanStep(effectivePlan?.steps);
   const taskRows = tasksQuery.data ?? [];
   const openTaskRows = taskRows.filter(task => task.status !== "done");
   const overdueTaskRows = openTaskRows.filter(task => task.dueAt && new Date(task.dueAt).getTime() < Date.now());
   const todayTaskRows = openTaskRows.filter(task => task.dueAt && getDateKeyInTimeZone(task.dueAt instanceof Date ? task.dueAt : new Date(String(task.dueAt)), "Africa/Cairo") === todayCairo);
-  const planSubjectCount = plan
-    ? new Set(plan.steps.map(step => getPlanStepCurriculum(step, profile.data?.subjectIds ?? [])?.subjectId).filter(Boolean)).size
+  const planSubjectCount = effectivePlan
+    ? new Set(effectivePlan.steps.map(step => getPlanStepCurriculum(step, profile.data?.subjectIds ?? [])?.subjectId).filter(Boolean)).size
     : 0;
   const planNeedsRefresh = Boolean(activeDailyPlan.data?.needsRefresh);
+  const subjectCount = profile.data?.subjectIds?.length ?? 0;
 
   return (
     <DashboardLayout title="خطة المذاكرة" description="قرار واضح، وتسلسل تنفيذ يربط المواد والالتزامات والمراجعات بتقدمك الفعلي.">
@@ -859,12 +866,12 @@ export default function Planner() {
           <div className="sf-sp-hero-copy">
             <div className="sf-sp-hero-meta">
               <span className="sf-sp-kicker">مساحة التخطيط الدراسي</span>
-              <span className={"sf-sp-status " + (approved ? "is-active" : plan ? "is-draft" : "is-empty")}>
-                {approved ? "خطة معتمدة" : plan ? "مسودة للمراجعة" : "لم تُنشأ خطة بعد"}
+              <span className={"sf-sp-status " + (approved && hasPlanSteps ? "is-active" : hasPlanSteps ? "is-draft" : "is-empty")}>
+                {approved && hasPlanSteps ? "خطة معتمدة" : hasPlanSteps ? "مسودة للمراجعة" : "لم تُنشأ خطة بعد"}
               </span>
             </div>
             <h1>أولوياتك مرتبة، وخطوتك التالية واضحة.</h1>
-            <p>الخطة تجمع المتراكم والدروس الجديدة والاختبارات ومواعيد المدرسين، ثم تعرض ترتيب التنفيذ وسبب أولوية كل خطوة.</p>
+            <p>ترتيب واضح للدروس والمهام والاختبارات حسب تقدمك الفعلي.</p>
             <a
               href="/reviews"
               data-testid="planner-youtube-reviews-link"
@@ -874,18 +881,18 @@ export default function Planner() {
             </a>
             <div className="sf-sp-context">
               {profile.data?.track && <span>{profile.data.track}</span>}
-              <span>{(profile.data?.subjectIds?.length ?? 0).toLocaleString("ar-EG")} مواد دراسية</span>
+              <span>{formatArabicNumber(subjectCount)} مواد دراسية</span>
               <span>الذكاء الاصطناعي يرتّب الأولويات تلقائيًا</span>
             </div>
           </div>
           <div className="sf-sp-hero-progress">
-            <div className="sf-sp-ring" style={{ background: "conic-gradient(var(--primary) " + planProgress + "%, color-mix(in srgb, var(--border) 88%, transparent) 0)" }}>
+            <div className="sf-sp-ring" style={{ background: "conic-gradient(var(--primary) " + (hasPlanSteps ? planProgress : 0) + "%, color-mix(in srgb, var(--border) 88%, transparent) 0)" }}>
               <div className="sf-sp-ring-center">
-                <strong>{plan ? planProgress.toLocaleString("ar-EG") + "%" : "—"}</strong>
+                <strong>{hasPlanSteps ? formatArabicPercent(planProgress) : "—"}</strong>
                 <span>إنجاز الخطة</span>
               </div>
             </div>
-            <p>{plan ? completedPlanCount.toLocaleString("ar-EG") + " من " + planStepCount.toLocaleString("ar-EG") + " مهمة مكتملة" : "ستظهر نسبة التنفيذ بعد إنشاء الخطة واعتمادها."}</p>
+            <p>{hasPlanSteps ? formatArabicNumber(completedPlanCount) + " من " + formatArabicNumber(planStepCount) + " خطوة مكتملة" : "أضف موادك أو أنشئ خطتك لتبدأ المتابعة."}</p>
           </div>
         </header>
 
@@ -898,25 +905,34 @@ export default function Planner() {
           />
         )}
 
-        {nearestCairoExam && (
-          <ExamMissionScene
-            exam={nearestCairoExam}
-            daysUntil={nearestExamDays}
-            upcomingExams={upcomingCairoExams}
-            selection={profile.data?.selection as Record<string, any> | undefined}
-          />
-        )}
-
-        {plan&&<PlanDecisionPanel plan={plan}/>}
-        {plan&&<PlanAssistantChat plan={plan} subjectIds={profile.data?.subjectIds??[]} editable={true}
-          onChange={updatePlan} onProposalApplied={()=>setPlannerTab("schedule")}/>}
-
         <section className="sf-sp-metrics" data-scroll-reveal aria-label="ملخص بيانات المذاكرة">
-          <article className="sf-sp-metric"><span>المهام المفتوحة</span><strong>{tasksQuery.isLoading ? "…" : openTaskRows.length.toLocaleString("ar-EG")}</strong><small>من قائمة مهامك الفعلية</small></article>
-          <article className="sf-sp-metric"><span>مهام مستحقة اليوم</span><strong>{tasksQuery.isLoading ? "…" : todayTaskRows.length.toLocaleString("ar-EG")}</strong><small>وفق المواعيد المسجلة</small></article>
-          <article className="sf-sp-metric"><span>مهام تجاوزت موعدها</span><strong>{tasksQuery.isLoading ? "…" : overdueTaskRows.length.toLocaleString("ar-EG")}</strong><small>تحتاج إلى إعادة ترتيب</small></article>
-          <article className="sf-sp-metric"><span>المواد الممثلة في الخطة</span><strong>{plan ? planSubjectCount.toLocaleString("ar-EG") : "—"}</strong><small>{plan ? "من المواد المحددة في ملفك" : "تظهر بعد بناء الخطة"}</small></article>
+          <article className="sf-sp-metric"><span>المهام المفتوحة</span><strong>{tasksQuery.isLoading ? "…" : formatArabicNumber(openTaskRows.length)}</strong><small>من قائمة مهامك الفعلية</small></article>
+          <article className="sf-sp-metric"><span>مهام مستحقة اليوم</span><strong>{tasksQuery.isLoading ? "…" : formatArabicNumber(todayTaskRows.length)}</strong><small>وفق المواعيد المسجلة</small></article>
+          <article className="sf-sp-metric"><span>مهام تجاوزت موعدها</span><strong>{tasksQuery.isLoading ? "…" : formatArabicNumber(overdueTaskRows.length)}</strong><small>تحتاج إلى إعادة ترتيب</small></article>
+          <article className="sf-sp-metric"><span>المواد الممثلة في الخطة</span><strong>{effectivePlan ? formatArabicNumber(planSubjectCount) : "—"}</strong><small>{effectivePlan ? "من المواد المحددة في ملفك" : "تظهر بعد بناء الخطة"}</small></article>
         </section>
+
+        {!hasPlanSteps && !activeDailyPlan.isLoading && !isPlanGenerationRunning && (
+          <section className="sf-sp-empty mb-4" data-testid="planner-empty-state-banner" data-scroll-reveal>
+            {subjectCount === 0 ? (
+              <>
+                <h2>خطتك لسه مش جاهزة — حدد موادك الأول</h2>
+                <p>اختَر الصف والمواد والمدرسين من ملفك الدراسي عشان نرتّب لك خطة مذاكرة مرتبطة بمنهجك الفعلي.</p>
+                <a href="/settings/academic" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-primary/45 bg-primary/15 px-4 py-2.5 text-sm font-bold text-[#F6DC9D] transition hover:bg-primary/25">
+                  <ArrowUpRight className="size-4" />افتح الملف الدراسي
+                </a>
+              </>
+            ) : (
+              <>
+                <h2>لسه مفيش خطة جاهزة</h2>
+                <p>اضغط على الزر لإنشاء خطة مذاكرة مرتبة حسب موادك ومواعيدك وتقدمك الحالي.</p>
+                <Button type="button" className="min-h-11 rounded-xl" disabled={!isPreflightReady || isPlanGenerationRunning} onClick={runGeneration}>
+                  <Sparkles className="size-4" /> إنشاء خطة المذاكرة
+                </Button>
+              </>
+            )}
+          </section>
+        )}
 
         <nav className="sf-sp-tabs" role="tablist" aria-label="أقسام خطة المذاكرة">
           {([
@@ -937,8 +953,8 @@ export default function Planner() {
             <section className="sf-sp-overview-grid" data-scroll-reveal>
               <article className="sf-sp-focus-card">
                 <div className="sf-sp-section-heading">
-                  <div><span className="sf-sp-eyebrow">الخطوة التالية</span><h2>{nextPlanStep ? "ابدأ من هنا" : plan ? "أنهيت كل خطوات الخطة" : "ابدأ ببناء خطتك"}</h2></div>
-                  <span className="sf-sp-focus-mark">{plan ? (approved ? "خطة فعّالة" : "تحتاج مراجعتك") : "خطوة البداية"}</span>
+                  <div><span className="sf-sp-eyebrow">الخطوة التالية</span><h2>{nextPlanStep ? "ابدأ من هنا" : effectivePlan ? "أنهيت كل خطوات الخطة" : "ابدأ ببناء خطتك"}</h2></div>
+                  <span className="sf-sp-focus-mark">{effectivePlan ? (approved ? "خطة فعّالة" : "تحتاج مراجعتك") : "خطوة البداية"}</span>
                 </div>
                 {nextPlanStep ? (
                   <>
@@ -952,7 +968,7 @@ export default function Planner() {
                       <Button type="button" onClick={() => setPlannerTab("schedule")}><ArrowUpRight className="size-4" />افتح تفاصيل المهمة</Button>
                     </div>
                   </>
-                ) : plan ? (
+                ) : effectivePlan ? (
                   <p className="sf-sp-focus-detail">تم تسجيل اكتمال جميع مهام الخطة الحالية. راجع تقدمك في المنهج أو أنشئ خطة محدثة عند تغيّر بياناتك.</p>
                 ) : (
                   <p className="sf-sp-focus-detail">سيبدأ المحرك من ملفك الدراسي والمواد المختارة وآخر موضع مؤكد في كل مادة، ثم يوازن بين المتراكم وشرح المدرس والمراجعة.</p>
@@ -962,8 +978,8 @@ export default function Planner() {
               <aside className="sf-sp-builder-card">
                 <div className="sf-sp-section-heading">
                   <div>
-                    <span className="sf-sp-eyebrow">المخطط الذكي</span>
-                    <h2>{plan ? "الذكاء الاصطناعي يدير أولوياتك" : "دع StudyFlow يرتّب أولوياتك"}</h2>
+                    <span className="sf-sp-eyebrow">خطة المذاكرة</span>
+                    <h2>{effectivePlan ? "الذكاء الاصطناعي يدير أولوياتك" : "دع ستادي فلو يرتّب أولوياتك"}</h2>
                   </div>
                 </div>
                 <p>يحلّل تقدمك في كل درس، ومواعيد المدرسين، والمهام المفتوحة، ثم يختار ما يجب أن تبدأ به وحجم الحمل المناسب تلقائيًا. لا تحتاج إلى اختيار خطة مرنة أو متوازنة أو مكثفة.</p>
@@ -971,14 +987,14 @@ export default function Planner() {
                   <strong>قاعدة ترتيب الأولويات</strong>
                   <p>أولًا: الدروس التي لم تشاهد شرحها. بعد استكمال الدروس الجديدة: الدروس التي شاهدت شرحها ولم تذاكرها، ثم الدروس التي تحتاج مراجعة.</p>
                 </div>
-                {plan ? (
+                {effectivePlan ? (
                   <div className="sf-sp-auto-plan-status" role="status" aria-live="polite">
                     {isPlanGenerationRunning ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
                     <div>
-                      <strong>{isPlanGenerationRunning ? "يُحدّث StudyFlow الخطة الآن" : "خطتك تعمل تلقائيًا"}</strong>
+                      <strong>{isPlanGenerationRunning ? "يُحدّث ستادي فلو الخطة الآن" : "خطتك تعمل تلقائيًا"}</strong>
                       <span>{isPlanGenerationRunning
                         ? "يجري ربط التغييرات بالمهام والتقدم المسجل."
-                        : "يراقب StudyFlow تغيّر تقدمك ومواعيدك ويعيد ترتيب الخطة عند الحاجة؛ لا يلزمك تشغيل التحليل يدويًا."}</span>
+                        : "يراقب ستادي فلو تغيّر تقدمك ومواعيدك ويعيد ترتيب الخطة عند الحاجة؛ لا يلزمك تشغيل التحليل يدويًا."}</span>
                     </div>
                   </div>
                 ) : (
@@ -988,7 +1004,7 @@ export default function Planner() {
                       : <><Sparkles className="size-4" /> إنشاء خطة المذاكرة</>}
                   </Button>
                 )}
-                <small>عند تغيّر تقدمك أو مهامك، يعيد StudyFlow ترتيب الخطة ويحافظ على المهام المكتملة دون تكرار.</small>
+                <small>عند تغيّر تقدمك أو مهامك، يعيد ستادي فلو ترتيب الخطة ويحافظ على المهام المكتملة دون تكرار.</small>
               </aside>
             </section>
 
@@ -1003,7 +1019,7 @@ export default function Planner() {
               <section className="app-card rounded-2xl p-4 sm:p-5" role="status" aria-live="polite">
                 <div className="mb-3 flex items-center gap-2">
                   <Sparkles className="size-4 animate-pulse text-primary" />
-                  <strong className="text-sm">ماذا يفعل StudyFlow الآن؟</strong>
+                  <strong className="text-sm">ماذا يفعل ستادي فلو الآن؟</strong>
                   <span className="mr-auto text-[10px] text-primary">يعمل تلقائيًا</span>
                 </div>
                 <div className="space-y-3">
@@ -1029,14 +1045,6 @@ export default function Planner() {
               </section>
             )}
 
-            {!profile.isLoading && profile.data && profile.data.subjectIds.length === 0 && (
-              <section className="sf-sp-empty" data-scroll-reveal>
-                <h2>ملفك الدراسي يحتاج إلى استكمال</h2>
-                <p>اختر الصف والمواد والمدرسين من ملفك الدراسي حتى نستطيع إنشاء خطة مرتبطة بمنهجك بدل اقتراح مهام عامة.</p>
-                <a href="/settings/academic"><ArrowUpRight className="size-4" />افتح الملف الدراسي</a>
-              </section>
-            )}
-
             <section className="sf-sp-snapshot" data-scroll-reveal>
               <div className="sf-sp-section-heading">
                 <div><span className="sf-sp-eyebrow">صورة المنهج</span><h2>أين وصلت في المواد؟</h2></div>
@@ -1051,7 +1059,7 @@ export default function Planner() {
                       <div className="sf-sp-branch-heading"><span>{item.subject}</span><small>{item.next === "غير محدد" ? "التقدم الدراسي" : "الدرس التالي"}</small></div>
                       <strong>{item.next}</strong>
                       <p>آخر موضع مكتمل: {item.lastCompleted}</p>
-                      <div className="sf-sp-branch-foot"><span>{item.gapCount === null ? "الفجوة غير محسوبة" : item.gapCount.toLocaleString("ar-EG") + " درس متأخر عن المرجع"}</span><span>{item.completedCount === null ? "التقدم غير محدد" : Math.round(item.completedCount / Math.max(1,item.totalCount) * 100).toLocaleString("ar-EG") + "%"}</span></div>
+                      <div className="sf-sp-branch-foot"><span>{item.gapCount === null ? "الفجوة غير محسوبة" : formatArabicNumber(item.gapCount) + " درس متأخر عن المرجع"}</span><span>{item.completedCount === null ? "التقدم غير محدد" : formatArabicPercent(Math.round(item.completedCount / Math.max(1,item.totalCount) * 100))}</span></div>
                     </article>
                   ))}
                 </div>
@@ -1102,8 +1110,8 @@ export default function Planner() {
                 <p>نقرأ آخر نسخة محفوظة ونربط خطواتها بالمواد وحالة التنفيذ.</p>
                 <div className="sf-sp-skeletons"><span /><span /><span /></div>
               </section>
-            ) : plan ? (
-              <PlanCard plan={plan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} />
+            ) : effectivePlan ? (
+              <PlanCard plan={effectivePlan} subjectIds={profile.data?.subjectIds ?? []} teacherSessions={upcomingTeacherSessions} teacherChoices={((profile.data?.selection as Record<string, any> | undefined)?.teacherChoices ?? profile.data?.teacherSelections ?? {}) as Record<string, string>} title={approved ? "الخطة المعتمدة" : loadedSavedDraft ? "مسودة محفوظة" : "مقترح للمراجعة"} studentName={profile.data?.studentName} editable={!approved} onChange={updatePlan} onApprove={approveCurrentPlan} onAddStep={addStep} onRemoveStep={removeStep} onMoveStep={moveStep} approving={approvePlan.isPending} approved={approved} />
             ) : (
               <section className="sf-sp-empty">
                 <h2>لم تُنشأ خريطة مذاكرة بعد</h2>
@@ -1127,14 +1135,14 @@ export default function Planner() {
               <p className="sf-sp-muted-intro">القائمة تعرض كل درس حالته معروفة، لا عينة من أول الخطة فقط. الجدول اليومي يختار منها ما يناسب وقتك.</p>
 
               <div className="sf-sp-board-metrics">
-                <article><span>شرح لم يُشاهد</span><strong>{progressivePath.unseen.length.toLocaleString("ar-EG")}</strong></article>
-                <article><span>مذاكرة أو مراجعة مؤجلة</span><strong>{progressivePath.deferred.length.toLocaleString("ar-EG")}</strong></article>
-                <article><span>دروس داخل النطاق حالتها غير مسجلة</span><strong>{progressivePath.unknownLessons.toLocaleString("ar-EG")}</strong></article>
+                <article><span>شرح لم يُشاهد</span><strong>{formatArabicNumber(progressivePath.unseen.length)}</strong></article>
+                <article><span>مذاكرة أو مراجعة مؤجلة</span><strong>{formatArabicNumber(progressivePath.deferred.length)}</strong></article>
+                <article><span>دروس داخل النطاق حالتها غير مسجلة</span><strong>{formatArabicNumber(progressivePath.unknownLessons)}</strong></article>
               </div>
 
               {progressivePath.unknownLessons > 0 && (
                 <div className="sf-sp-empty-inline" role="status">
-                  هناك {progressivePath.unknownLessons.toLocaleString("ar-EG")} درس داخل نطاق شرح المدرس لم تُسجّل حالته. حدّد موضعك حتى نميّز الدروس المتراكمة من الدروس التي لم يشرحها المدرس بعد.
+                  هناك {formatArabicNumber(progressivePath.unknownLessons)} درس داخل نطاق شرح المدرس لم تُسجّل حالته. حدّد موضعك حتى نميّز الدروس المتراكمة من الدروس التي لم يشرحها المدرس بعد.
                 </div>
               )}
 
@@ -1145,7 +1153,7 @@ export default function Planner() {
                   <section className="sf-sp-curriculum-group">
                     <div className="sf-sp-section-heading">
                       <div><span className="sf-sp-eyebrow">الأولوية الأولى</span><h3>دروس لم تشاهد شرحها</h3></div>
-                      <span className="sf-sp-count">{progressivePath.unseen.length.toLocaleString("ar-EG")}</span>
+                      <span className="sf-sp-count">{formatArabicNumber(progressivePath.unseen.length)}</span>
                     </div>
                     {progressivePath.unseen.length ? (
                       <div className="sf-sp-task-list">
@@ -1168,7 +1176,7 @@ export default function Planner() {
                   <section className="sf-sp-curriculum-group">
                     <div className="sf-sp-section-heading">
                       <div><span className="sf-sp-eyebrow">الأولوية التالية</span><h3>بعد إنهاء الدروس الجديدة</h3></div>
-                      <span className="sf-sp-count">{progressivePath.deferred.length.toLocaleString("ar-EG")}</span>
+                      <span className="sf-sp-count">{formatArabicNumber(progressivePath.deferred.length)}</span>
                     </div>
                     {progressivePath.deferred.length ? (
                       <div className="sf-sp-task-list">
@@ -1221,7 +1229,7 @@ export default function Planner() {
         {plannerTab === "history" && (
           <div className="sf-sp-panel">
             <section className="sf-sp-section-card" data-scroll-reveal>
-              <div className="sf-sp-section-heading"><div><span className="sf-sp-eyebrow">النسخ المحفوظة</span><h2>سجل خططك السابقة</h2></div><span className="sf-sp-count">{savedPlans.length.toLocaleString("ar-EG")} خطة</span></div>
+              <div className="sf-sp-section-heading"><div><span className="sf-sp-eyebrow">النسخ المحفوظة</span><h2>سجل خططك السابقة</h2></div><span className="sf-sp-count">{formatArabicNumber(savedPlans.length)} خطة</span></div>
               {savedPlans.length ? (
                 <div className="sf-sp-history-list">
                   {savedPlans.map(item => (
@@ -1237,6 +1245,17 @@ export default function Planner() {
               {savedPlans.length > 0 && <div className="sf-sp-history-footer"><Button type="button" variant="ghost" className="text-destructive" onClick={handleDeleteAll} disabled={deleteAllPlans.isPending}>{deleteAllPlans.isPending ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />} مسح كل الخطط المولّدة</Button></div>}
             </section>
           </div>
+        )}
+
+        {effectivePlan && <PlanDecisionPanel plan={effectivePlan} />}
+        {effectivePlan && (
+          <PlanAssistantChat
+            plan={effectivePlan}
+            subjectIds={profile.data?.subjectIds ?? []}
+            editable={true}
+            onChange={updatePlan}
+            onProposalApplied={() => setPlannerTab("schedule")}
+          />
         )}
       </div>
     </DashboardLayout>
@@ -1275,7 +1294,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
       <header className="sf-plan-loading-heading">
         <span className="sf-plan-loading-mark"><Sparkles className="size-5" /></span>
         <div>
-          <p>محرك التخطيط الذكي</p>
+          <p>خطة المذاكرة</p>
           <h3>بنكوّن خطة مبنية على بياناتك</h3>
           {gradeLabel && <span className="sf-plan-loading-grade">أنت في: {gradeLabel}</span>}
           <span>{progress?.detail || "نراجع ملفك الدراسي والمهام وتقدم المنهج قبل ترتيب الأولويات."}</span>
@@ -1286,7 +1305,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
         </div>
       </header>
       <div className="sf-plan-loading-summary">
-        <strong>{completedCount.toLocaleString("ar-EG")} من {stages.length.toLocaleString("ar-EG")} مراحل مكتملة</strong>
+        <strong>{formatArabicNumber(completedCount)} من {formatArabicNumber(stages.length)} مراحل مكتملة</strong>
         {updatedLabel && <span>آخر تحديث {updatedLabel}</span>}
       </div>
       <ol className="sf-plan-loading-stages">
@@ -1296,7 +1315,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
           return (
             <li key={stage.id} className={current ? "is-current" : done ? "is-done" : "is-pending"}>
               <span className="sf-plan-loading-index">
-                {done ? <CheckCircle2 className="size-4" /> : current ? <Loader2 className="size-4 animate-spin" /> : (index + 1).toLocaleString("ar-EG")}
+                {done ? <CheckCircle2 className="size-4" /> : current ? <Loader2 className="size-4 animate-spin" /> : formatArabicNumber(index + 1)}
               </span>
               <div className="sf-plan-loading-stage-copy">
                 <strong>{stage.title}</strong>
@@ -1334,7 +1353,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
   const [teacherScheduleExpanded, setTeacherScheduleExpanded] = useState(true);
   const executionBoardRef = useRef<HTMLElement | null>(null);
   const completedCount = plan.steps.filter(step => step.plannerTaskStatus === "done" || step.existingTask?.status === "done").length;
-    const subjectCount = new Set(plan.steps.map(step => getPlanStepCurriculum(step, subjectIds)?.subjectId).filter(Boolean)).size;
+  const subjectCount = new Set(plan.steps.map(step => getPlanStepCurriculum(step, subjectIds)?.subjectId).filter(Boolean)).size;
   const confirmedTaskCount = plan.steps.filter(step => Boolean(step.existingTask)).length;
   const coveredCurriculumCount = new Set(plan.steps.flatMap(step => step.curriculumNodeIds ?? [])).size;
   const backlogCoverageMatch = /المتراكم الفعلي:\s*(\d+)\s*نقطة مؤكدة؛ أُدرج\s*(\d+)/.exec(plan.summary);
@@ -1342,7 +1361,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
   const backlogIncludedCount = backlogCoverageMatch ? Number(backlogCoverageMatch[2]) : null;
   const backlogCoverageLabel = backlogExpectedCount === null || backlogIncludedCount === null
     ? "غير متاح"
-    : backlogIncludedCount.toLocaleString("ar-EG") + " / " + backlogExpectedCount.toLocaleString("ar-EG");
+    : formatArabicNumber(backlogIncludedCount) + " / " + formatArabicNumber(backlogExpectedCount);
   const plannedReviewCount = new Set(plan.steps.filter(step=>step.aiReviewBrief||step.subtasks?.length).map(step=>step.existingTask?.id??step.curriculumNodeIds?.[0]??step.title)).size;
   const phaseLabels: Record<string,string> = {
     exam_focus: "استعداد الامتحان الأقرب",
@@ -1432,12 +1451,12 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
       </header>
 
       <div className="sf-sp-board-metrics">
-        <article><span>إجمالي الخطوات</span><strong>{plan.steps.length.toLocaleString("ar-EG")}</strong></article>
-        <article><span>المهام المنفذة</span><strong>{completedCount.toLocaleString("ar-EG")}</strong></article>
+        <article><span>إجمالي الخطوات</span><strong>{formatArabicNumber(plan.steps.length)}</strong></article>
+        <article><span>المهام المنفذة</span><strong>{formatArabicNumber(completedCount)}</strong></article>
         <article><span>المتراكم المؤكد المدرج / الإجمالي</span><strong>{backlogCoverageLabel}</strong></article>
-        <article><span>نقاط المنهج المرتبطة</span><strong>{coveredCurriculumCount.toLocaleString("ar-EG")}</strong></article>
-        <article><span>مراجعات موجهة</span><strong>{plannedReviewCount.toLocaleString("ar-EG")}</strong></article>
-        <article><span>التزامات مسجلة</span><strong>{confirmedTaskCount.toLocaleString("ar-EG")}</strong></article>
+        <article><span>نقاط المنهج المرتبطة</span><strong>{formatArabicNumber(coveredCurriculumCount)}</strong></article>
+        <article><span>مراجعات موجهة</span><strong>{formatArabicNumber(plannedReviewCount)}</strong></article>
+        <article><span>التزامات مسجلة</span><strong>{formatArabicNumber(confirmedTaskCount)}</strong></article>
       </div>
 
       {teacherSessionGroups.length > 0 && (
@@ -1445,7 +1464,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
           <header>
             <div><span>الجدول الأسبوعي</span><h3>كل مواعيد كل مدرس</h3></div>
             <div className="sf-sp-schedule-header-actions">
-              <small>{teacherSessions.length.toLocaleString("ar-EG")} مواعيد · {teacherSessionGroups.length.toLocaleString("ar-EG")} مدرسين</small>
+              <small>{formatArabicNumber(teacherSessions.length)} مواعيد · {formatArabicNumber(teacherSessionGroups.length)} مدرسين</small>
               <button type="button" className="sf-sp-schedule-toggle" aria-expanded={teacherScheduleExpanded}
                 aria-controls="sf-sp-teacher-session-list" onClick={() => setTeacherScheduleExpanded(value => !value)}>
                 {teacherScheduleExpanded ? <ArrowUp className="size-3.5" /> : <ArrowDown className="size-3.5" />}
@@ -1462,7 +1481,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                   <div className="sf-sp-teacher-session-main">
                     <div className="sf-sp-teacher-session-copy">
                       <strong>{group.teacherName}</strong>
-                      <span>{group.subjectName} · {group.sessions.length.toLocaleString("ar-EG")} مواعيد أسبوعية</span>
+                      <span>{group.subjectName} · {formatArabicNumber(group.sessions.length)} مواعيد أسبوعية</span>
                     </div>
                   </div>
                   <div className="sf-sp-teacher-session-slots" aria-label={"كل مواعيد " + group.teacherName}>
@@ -1515,7 +1534,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                 const count = plan.steps.filter(step => step.phaseId === phase.id).length;
                 return count > 0 ? (
                   <article key={phase.id}>
-                    <span>{count.toLocaleString("ar-EG")}</span>
+                    <span>{formatArabicNumber(count)}</span>
                     <div><strong>{phaseLabels[phase.id] ?? phase.title}</strong></div>
                   </article>
                 ) : null;
@@ -1527,7 +1546,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
 
       {plan.quality && (
         <section className={"sf-sp-quality sf-sp-quality-" + plan.quality.status}>
-          <div><strong>{plan.quality.status === "ready" ? "الخطة جاهزة للاعتماد" : plan.quality.status === "partial" ? "الخطة تحتاج مراجعة" : "هناك عائق يمنع الاعتماد"}</strong><p>تقييم التوزيع: {plan.quality.score.toLocaleString("ar-EG")} من 100.</p></div>
+          <div><strong>{plan.quality.status === "ready" ? "الخطة جاهزة للاعتماد" : plan.quality.status === "partial" ? "الخطة تحتاج مراجعة" : "هناك عائق يمنع الاعتماد"}</strong><p>تقييم التوزيع: {formatArabicNumber(plan.quality.score)} من ١٠٠.</p></div>
           <div>{plan.quality.blockers.map((item,index)=><small key={"b"+index}>{displayArabicText(item,"يوجد عائق يحتاج مراجعة.")}</small>)}{plan.quality.warnings.map((item,index)=><small key={"w"+index}>{displayArabicText(item,"هناك ملاحظة على توزيع الخطة.")}</small>)}</div>
         </section>
       )}
@@ -1541,17 +1560,17 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
         </header>
         <div className="sf-execution-summary">
           <div><small>الخطوة التالية</small><strong>{firstOpenMapStep?displayPlanStepTitle(firstOpenMapStep,subjectIds):"اكتملت خطوات الخطة"}</strong></div>
-          <div><small>المواد والمسارات</small><strong>{mapLanes.length.toLocaleString("ar-EG")}</strong></div>
-          <div><small>الخطوات المتبقية</small><strong>{(plan.steps.length-completedCount).toLocaleString("ar-EG")}</strong></div>
+          <div><small>المواد والمسارات</small><strong>{formatArabicNumber(mapLanes.length)}</strong></div>
+          <div><small>الخطوات المتبقية</small><strong>{formatArabicNumber(plan.steps.length-completedCount)}</strong></div>
         </div>
         {focusStep && (
           <section className={"sf-execution-focus-scene" + (focusStep.examFocus ? " is-exam-focus" : "")} data-testid="planner-focus-scene" data-motion-reveal>
             <div className="sf-execution-focus-orbit" aria-hidden="true">
               <span className="sf-execution-focus-orbit-ring" /><span className="sf-execution-focus-orbit-dot" />
-              <div className="sf-execution-focus-core"><small>PLAN PROGRESS</small><strong>{completionPercent.toLocaleString("en-US")}%</strong><span>من الخطة</span></div>
+              <div className="sf-execution-focus-core"><small>تقدم الخطة</small><strong>{formatArabicPercent(completionPercent)}</strong><span>من الخطة</span></div>
             </div>
             <div className="sf-execution-focus-copy">
-              <div className="sf-execution-focus-kicker"><span><Sparkles className="size-3.5" /> التركيز الحالي</span><small>{focusStep.examFocus ? "EXAM PRIORITY" : "NEXT ACTION"}</small></div>
+              <div className="sf-execution-focus-kicker"><span><Sparkles className="size-3.5" /> التركيز الحالي</span><small>{focusStep.examFocus ? "أولوية امتحان" : "الخطوة التالية"}</small></div>
               <div className="sf-execution-focus-context">
                 <span>{focusCurriculum?.subject ?? displayPlanStepCategory(focusStep, subjectIds)}</span>
                 <span>{focusStep.phaseId ? (phaseLabels[focusStep.phaseId] ?? "ضمن الخطة") : "خطوة دراسية"}</span>
@@ -1561,15 +1580,15 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
               <p>{displayPlanStepDetail(focusStep, subjectIds)}</p>
               <div className="sf-execution-focus-meta">
                 {focusStep.day && <span><CalendarClock className="size-3.5" />{focusStep.day}</span>}
-                {focusStep.minutes > 0 && <span>{focusStep.minutes.toLocaleString("ar-EG")} دقيقة</span>}
+                {focusStep.minutes > 0 && <span>{formatArabicNumber(focusStep.minutes)} دقيقة</span>}
                 {focusStep.examFocus && <span>مرتبطة بالامتحان الأقرب</span>}
               </div>
               <Button type="button" size="sm" onClick={jumpToFocusStep}>اعرض مكان الخطوة في المسار <ArrowUpRight className="size-3.5" /></Button>
             </div>
             <div className="sf-execution-focus-completion">
-              <span>معدل الإنجاز</span><strong>{completedCount.toLocaleString("ar-EG")}<small> / {plan.steps.length.toLocaleString("ar-EG")}</small></strong>
+              <span>معدل الإنجاز</span><strong>{formatArabicNumber(completedCount)}<small> / {formatArabicNumber(plan.steps.length)}</small></strong>
               <i><b style={{ width: completionPercent + "%" }} /></i>
-              <small>{completionPercent === 100 ? "اكتملت كل خطوات الخطة" : "يتبقى " + (plan.steps.length - completedCount).toLocaleString("ar-EG") + " خطوة"}</small>
+              <small>{completionPercent === 100 ? "اكتملت كل خطوات الخطة" : "يتبقى " + formatArabicNumber(plan.steps.length - completedCount) + " خطوة"}</small>
             </div>
           </section>
         )}
@@ -1584,8 +1603,8 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                   <summary className="sf-execution-subject-summary">
                     <span className="sf-execution-subject-icon"><BrainCircuit className="size-5"/></span>
                     <span className="sf-execution-subject-copy"><small>{lane.isOfficialUnit?"وحدة دراسية":lane.subjectId?"المادة":"مهام عامة"}</small><strong>{lane.title}</strong><i><b style={{width:lanePercent+"%"}}/></i></span>
-                    <span className="sf-execution-subject-count">{laneDone.toLocaleString("ar-EG")} / {laneTotal.toLocaleString("ar-EG")}</span>
-                    <span className="sf-execution-subject-ring" style={{ background: "conic-gradient(var(--sf-lavender-bright, #C5B2DE) " + lanePercent + "%, rgba(255,255,255,.08) 0)" }} aria-label={"إنجاز " + lanePercent + " بالمئة"}><b>{lanePercent.toLocaleString("ar-EG")}%</b></span>
+                    <span className="sf-execution-subject-count">{formatArabicNumber(laneDone)} / {formatArabicNumber(laneTotal)}</span>
+                    <span className="sf-execution-subject-ring" style={{ background: "conic-gradient(var(--sf-gold-bright, #E5BA6B) " + lanePercent + "%, rgba(255,255,255,.08) 0)" }} aria-label={"إنجاز " + formatArabicPercent(lanePercent)}><b>{formatArabicPercent(lanePercent)}</b></span>
                     <ArrowDown className="sf-execution-chevron size-4"/>
                   </summary>
                   <div className="sf-execution-steps">
@@ -1598,7 +1617,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                       const branchId=curriculum&&nodeId?getSIECheckpointProgressBranches(curriculum.subjectId).find(branch=>branch.choices.some(choice=>choice.nodeId===nodeId))?.branchId:undefined;
                       return (
                         <article key={step.plannerTaskId??step.existingTask?.id??step.sourceStepIndex??index} className={"sf-execution-step"+(step.examFocus?" is-exam-focus":"")+(isDone?" is-done":isNext?" is-next":isReview?" is-review":"")} data-step-index={index} data-motion-reveal data-testid={"planner-step-"+(nodeId??step.existingTask?.id??index)}>
-                          <span className="sf-execution-step-index">{isDone?<CheckCircle2 className="size-4"/>:(laneStepIndex+1).toLocaleString("ar-EG")}</span>
+                          <span className="sf-execution-step-index">{isDone?<CheckCircle2 className="size-4"/>:formatArabicNumber(laneStepIndex+1)}</span>
                           <details className="sf-execution-step-details" open={selectedMapStepIndex===index} onToggle={event=>{if(event.currentTarget.open)setSelectedMapStepIndex(index);else if(selectedMapStepIndex===index)setSelectedMapStepIndex(null);}}>
                             <summary>
                               <span className="sf-execution-step-meta"><span>{statusLabel}</span>{step.day&&<span>{step.day}</span>}{step.priority&&<span>{priorityLabel[step.priority]??"أولوية عادية"}</span>}</span>
@@ -1608,7 +1627,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                             </summary>
                             <div className="sf-execution-step-body">
                               {step.priorityReason&&<div className="sf-execution-reason"><small>لماذا اختيرت هذه الخطوة؟</small><p>{displayArabicText(step.priorityReason,"تم اختيارها حسب موضعك الدراسي والتزاماتك.")}</p></div>}
-                              {step.studyMethod&&<div className="sf-execution-method"><strong>طريقة التنفيذ</strong><ol>{step.studyMethod.stages.map((stage,stageIndex)=><li key={stageIndex}><b>{(stageIndex+1).toLocaleString("ar-EG")}. {displayArabicText(stage.title,"مرحلة المذاكرة")}</b><p>{displayArabicText(stage.instruction,"نفّذ هذه المرحلة من مصدر المادة ثم حدّث تقدمك.")}</p></li>)}</ol><small>تكتمل الخطوة عند: {displayArabicText(step.studyMethod.completionCriteria,"تنفيذ المراحل وتسجيل تقدمك الفعلي.")}</small></div>}
+                              {step.studyMethod&&<div className="sf-execution-method"><strong>طريقة التنفيذ</strong><ol>{step.studyMethod.stages.map((stage,stageIndex)=><li key={stageIndex}><b>{formatArabicNumber(stageIndex+1)}. {displayArabicText(stage.title,"مرحلة المذاكرة")}</b><p>{displayArabicText(stage.instruction,"نفّذ هذه المرحلة من مصدر المادة ثم حدّث تقدمك.")}</p></li>)}</ol><small>تكتمل الخطوة عند: {displayArabicText(step.studyMethod.completionCriteria,"تنفيذ المراحل وتسجيل تقدمك الفعلي.")}</small></div>}
                               {step.scheduleNote&&<p className="sf-execution-note">{displayArabicText(step.scheduleNote,"تم تعديل موعد هذه الخطوة مع الحفاظ عليها في الخطة.")}</p>}
                               {step.existingTask&&<p className="sf-execution-note">هذه الخطوة مرتبطة بالتزام مسجل بالفعل؛ لن تُنشأ نسخة مكررة منها.</p>}
                               <PlanReviewSubtasks
@@ -1641,7 +1660,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
           <div><small>سيعاد فحص ترتيب الخطة عند اعتمادها. لن تُنشأ مواعيد أو واجبات غير مسجلة.</small><Button type="button" onClick={() => onApprove(plan)} disabled={approving || !plan.steps.length || !plan.title.trim()}>{approving ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}اعتماد التوزيع وإنشاء المهام</Button></div>
         </footer>
       ) : (
-        <footer className="sf-sp-approved-footer"><CheckCircle2 className="size-4" /><span>هذه الخطة معتمدة، والمهام مرتبطة بقائمة عملك. تعديل المصدر يتم من المهام أو من تقدم المنهج.</span>{plan.taskSync && <strong>{plan.taskSync.taskCount.toLocaleString("ar-EG")} مهمة مرتبطة</strong>}</footer>
+        <footer className="sf-sp-approved-footer"><CheckCircle2 className="size-4" /><span>هذه الخطة معتمدة، والمهام مرتبطة بقائمة عملك. تعديل المصدر يتم من المهام أو من تقدم المنهج.</span>{plan.taskSync && <strong>{formatArabicNumber(plan.taskSync.taskCount)} مهمة مرتبطة</strong>}</footer>
       )}
 
       {plan.habits.length>0&&<details className="sf-sp-plan-extra"><summary>عادات داعمة للخطة</summary><div className="sf-sp-habits">{plan.habits.map((habit,index)=><article key={habit.title+index}><strong>{displayArabicText(habit.title,"عادة دراسية")}</strong><small>{displayArabicText(habit.cue,"استخدمها لدعم الاستمرارية في المذاكرة.")}</small></article>)}</div></details>}
@@ -1661,7 +1680,7 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
   const [draft, setDraft] = useState("");
   const [pendingPatch, setPendingPatch] = useState<PlannerAssistantPatch | null>(null);
   const context = useMemo(() => [
-    "السياق: المستخدم يتحدث من صفحة خطة المذاكرة في StudyFlow.",
+    "السياق: المستخدم يتحدث من صفحة خطة المذاكرة في ستادي فلو.",
     "أجب دائمًا بالعربية المصرية الواضحة، ولا تستخدم عناوين إنجليزية في الشرح.",
     "اسم الخطة: " + displayArabicText(plan.title, "خطة المذاكرة"),
     "ملخص الخطة: " + displayArabicText(plan.summary, "خطة مرتبة حسب التزاماتك وتقدمك الفعلي."),
@@ -1763,12 +1782,12 @@ function PlanAssistantChat({ plan, subjectIds, editable, onChange, onProposalApp
         {pendingPatch&&<section className="sf-plan-proposal" data-testid="planner-assistant-proposal">
           <div className="sf-plan-proposal-copy">
             <span>اقتراح جاهز للمراجعة</span>
-            <strong>{pendingPatch.updates.length.toLocaleString("ar-EG")} تعديل على الخطوات{pendingPatch.title?" وتحديث عنوان الخطة":""}{pendingPatch.summary?" وملخصها":""}{pendingPatch.order?" مع إعادة ترتيبها":""}</strong>
+            <strong>{formatArabicNumber(pendingPatch.updates.length)} تعديل على الخطوات{pendingPatch.title?" وتحديث عنوان الخطة":""}{pendingPatch.summary?" وملخصها":""}{pendingPatch.order?" مع إعادة ترتيبها":""}</strong>
             <p>لم تتغير خطة التنفيذ بعد. راجع الفرق ثم طبّق الاقتراح على المسودة.</p>
             {pendingPatch.updates.slice(0,3).map((update,index)=>{
               const before=plan.steps[update.index];
               if(!before)return null;
-              return <article key={update.index}><small>الخطوة { (update.index+1).toLocaleString("ar-EG") }</small><div><span>قبل</span><b>{displayPlanStepTitle(before,subjectIds)}</b></div><div><span>بعد</span><b>{update.changes.title?displayArabicText(update.changes.title,displayPlanStepTitle(before,subjectIds)):displayPlanStepTitle(before,subjectIds)}</b></div>{update.changes.detail&&<p>{displayArabicText(update.changes.detail,"تفاصيل معدلة للخطوة.")}</p>}</article>;
+              return <article key={update.index}><small>الخطوة {formatArabicNumber(update.index+1)}</small><div><span>قبل</span><b>{displayPlanStepTitle(before,subjectIds)}</b></div><div><span>بعد</span><b>{update.changes.title?displayArabicText(update.changes.title,displayPlanStepTitle(before,subjectIds)):displayPlanStepTitle(before,subjectIds)}</b></div>{update.changes.detail&&<p>{displayArabicText(update.changes.detail,"تفاصيل معدلة للخطوة.")}</p>}</article>;
             })}
           </div>
           <div><Button type="button" variant="outline" onClick={rejectProposal}>رفض الاقتراح</Button><Button type="button" onClick={acceptProposal} disabled={!editable}>تطبيق الاقتراح</Button></div>

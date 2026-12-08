@@ -330,27 +330,36 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
     onError: error => toast.error(error.message || "تعذر البحث عن المدرس الآن."),
   });
   const customTeacherProfile = form.customTeacherProfiles[currentSetupSubjectId];
+  const teacherFactsPayload = teacherFacts.data?.facts;
   const researchedModes = customTeacherProfile
     ? (customTeacherProfile.confidence === "low" ? [] : customTeacherProfile.availableModes)
-    : ((teacherFacts.data?.state === "verified" || teacherFacts.data?.state === "partial")
-      ? teacherFacts.data.facts.availableModes
+    : ((teacherFacts.data?.state === "verified" || teacherFacts.data?.state === "partial") && teacherFactsPayload
+      ? (Array.isArray(teacherFactsPayload.availableModes) ? teacherFactsPayload.availableModes : [])
       : []);
   const modeResearchConfirmed = researchedModes.length > 0;
 
   useEffect(() => {
     const result = teacherFacts.data;
-    if (!result || result.state === "researching" || result.state === "insufficient_evidence" || result.facts.isStale || !currentSetupSubjectId) return;
+    const facts = result?.facts;
+    if (!result || !facts || result.state === "researching" || result.state === "insufficient_evidence" || facts.isStale || !currentSetupSubjectId) return;
     setForm(current => {
       const subjectId = currentSetupSubjectId;
       const next = { ...current };
-      if ((result.state === "verified" || result.state === "partial") && result.facts.availableModes.length === 1 && current.courseModes[subjectId] !== result.facts.availableModes[0]) {
-        next.courseModes = { ...current.courseModes, [subjectId]: result.facts.availableModes[0] };
+      const modes = Array.isArray(facts.availableModes) ? facts.availableModes : [];
+      if ((result.state === "verified" || result.state === "partial") && modes.length === 1 && current.courseModes[subjectId] !== modes[0]) {
+        next.courseModes = { ...current.courseModes, [subjectId]: modes[0] };
       }
       const updateWhenUnknown = (map: Record<string, TeacherRequirementState>, value: TeacherRequirementState) =>
         (!map[subjectId] || map[subjectId] === "unknown") ? { ...map, [subjectId]: value } : map;
-      next.teacherHomeworkPolicy = updateWhenUnknown(current.teacherHomeworkPolicy, result.facts.homeworkPolicy);
-      next.teacherHomeworkRequiredBeforeNextLecture = updateWhenUnknown(current.teacherHomeworkRequiredBeforeNextLecture, result.facts.homeworkRequiredBeforeNextLecture);
-      next.teacherPreLectureExamRequired = updateWhenUnknown(current.teacherPreLectureExamRequired, result.facts.preLectureExamRequired);
+      if (facts.homeworkPolicy) {
+        next.teacherHomeworkPolicy = updateWhenUnknown(current.teacherHomeworkPolicy, facts.homeworkPolicy);
+      }
+      if (facts.homeworkRequiredBeforeNextLecture) {
+        next.teacherHomeworkRequiredBeforeNextLecture = updateWhenUnknown(current.teacherHomeworkRequiredBeforeNextLecture, facts.homeworkRequiredBeforeNextLecture);
+      }
+      if (facts.preLectureExamRequired) {
+        next.teacherPreLectureExamRequired = updateWhenUnknown(current.teacherPreLectureExamRequired, facts.preLectureExamRequired);
+      }
       return next;
     });
   }, [teacherFacts.data, currentSetupSubjectId]);
@@ -488,7 +497,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
           <Loader2 className="mx-auto mb-3 size-5 animate-spin" />
           نحمّل حسابك واختياراتك…
         </div>
-      ) : editMode && !isEditingProfile ? (
+      ) : editMode && !isEditingProfile && profile.data ? (
         <StudentProfileOverview
           profile={profile.data as any}
           onEdit={() => { setIsEditingProfile(true); setStep(0); }}
@@ -1201,7 +1210,10 @@ function StudentProfileOverview({
   const system = SIE_SYSTEMS.find(item => item.systemId === selection.systemId);
   const track = selection.trackId ? getSIETrack(selection.trackId) : undefined;
   const subjectNames = subjectIds.map(id => getSIESubject(id)?.nameAr ?? id);
-  const learning = trpc.learning.get.useQuery(undefined, { staleTime: 30_000 });
+  const learning = trpc.learning.get.useQuery(undefined, {
+    staleTime: 30_000,
+    enabled: Boolean(profile && subjectIds.length > 0),
+  });
   const gapBySubject = ((learning.data as any)?.gapByBranch ?? {}) as Record<string, Record<string, any>>;
 
   return (

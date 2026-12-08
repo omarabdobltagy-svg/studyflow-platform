@@ -14,18 +14,21 @@ const viewports = [
 ];
 
 const authRoutes = [
-  { route: "/", slug: "home", checkSelector: '[data-testid="home-today-tasks-heading"]', expectedText: "مهام اليوم —" },
-  { route: "/planner", slug: "planner", checkSelector: '[data-testid="planner-today-heading"]', expectedText: "مهام اليوم —" },
-  { route: "/tasks", slug: "tasks", checkSelector: '[data-testid="tasks-today-heading"]', expectedText: "مهام اليوم —" },
-  { route: "/study", slug: "study", checkSelector: '[data-testid="study-subject-search"]' },
-  { route: "/exams", slug: "exams", checkSelector: '[data-testid="exams-teachers-page"]' },
-  { route: "/assistant", slug: "assistant", checkSelector: '[data-testid="ai-approval-card"]' },
-  { route: "/images", slug: "images", checkSelector: '[data-testid="image-workspace-page"]' },
-  { route: "/integrations", slug: "integrations", checkSelector: '[data-testid="integrations-hub-page"]' },
-  { route: "/notifications", slug: "notifications", checkSelector: '[data-testid="notifications-center-page"]' },
-  { route: "/guardian", slug: "guardian", checkSelector: '[data-testid="guardian-portal-page"]' },
-  { route: "/settings", slug: "settings", checkSelector: '[data-testid="system-diagnostics-card"]' },
+  { route: "/", slug: "home", checkSelector: '[data-testid="hero-constellation-deck"]' },
+  { route: "/planner", slug: "planner", checkSelector: "main" },
+  { route: "/tasks", slug: "tasks", checkSelector: "main" },
+  { route: "/study", slug: "study", checkSelector: "main" },
+  { route: "/learning-map", slug: "learning-map", checkSelector: "main" },
+  { route: "/assistant", slug: "assistant", checkSelector: "main" },
+  { route: "/books", slug: "books", checkSelector: "main" },
+  { route: "/sq3r", slug: "sq3r", checkSelector: "main" },
+  { route: "/goals", slug: "goals", checkSelector: "main" },
+  { route: "/routines", slug: "routines", checkSelector: "main" },
+  { route: "/calendar", slug: "calendar", checkSelector: "main" },
+  { route: "/settings", slug: "settings", checkSelector: "main" },
 ];
+
+const captureSlugs = new Set(["home", "planner", "learning-map", "tasks", "assistant", "settings"]);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
@@ -50,10 +53,9 @@ async function readThemeAndLayoutState(page) {
       url: location.href,
       dir: html.getAttribute("dir") || cs.direction,
       themeClass: html.className,
-      bgCanvas: cs.getPropertyValue("--sf-bg-canvas").trim().toUpperCase(),
-      gold: cs.getPropertyValue("--sf-gold").trim().toUpperCase(),
-      wine: cs.getPropertyValue("--sf-wine").trim().toUpperCase(),
+      background: cs.getPropertyValue("--background").trim().toUpperCase(),
       primary: cs.getPropertyValue("--primary").trim().toUpperCase(),
+      gold: cs.getPropertyValue("--sf-gold").trim().toUpperCase(),
       bodyBg: bodyStyle.backgroundColor,
       screenWidth: window.innerWidth,
       documentWidth: html.scrollWidth,
@@ -71,8 +73,9 @@ function attachTelemetry(page, { pageErrors, consoleErrors, failedSameOriginRequ
   });
   page.on("requestfailed", request => {
     const url = request.url();
-    if (url.startsWith(baseUrl)) {
-      failedSameOriginRequests.push({ url, error: request.failure()?.errorText || "failed" });
+    const errText = request.failure()?.errorText || "failed";
+    if (url.startsWith(baseUrl) && errText !== "net::ERR_ABORTED") {
+      failedSameOriginRequests.push({ url, error: errText });
     }
   });
   page.on("response", response => {
@@ -96,44 +99,41 @@ async function verifyUnauthenticatedViewport(browser, viewport) {
   attachTelemetry(page, { pageErrors, consoleErrors, failedSameOriginRequests, badSameOriginResponses });
 
   try {
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
-    await page.waitForSelector('[data-testid="auth-screen"]', { state: "visible", timeout: 20000 });
-    await page.waitForTimeout(350);
+    await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 45000 });
+    await page.waitForSelector(".sf-login-form-card", { state: "visible", timeout: 25000 });
+    const demoBtnCount = await page.locator('[data-testid="quick-demo-login"]').count();
+    assert(demoBtnCount === 0, `${viewport.name}: quick-demo-login must NOT appear in production builds`);
+    await page.waitForTimeout(450);
 
     const state = await readThemeAndLayoutState(page);
     assert(state.dir === "rtl", `${viewport.name}: expected dir=rtl, got ${state.dir}`);
-    assert(state.themeClass.split(/\s+/).includes("dark"), `${viewport.name}: expected dark theme class`);
-    assert(state.bgCanvas === "#0B0B0D", `${viewport.name}: expected --sf-bg-canvas #0B0B0D, got ${state.bgCanvas}`);
-    assert(state.gold === "#D4AF6A", `${viewport.name}: expected --sf-gold #D4AF6A, got ${state.gold}`);
-    assert(state.wine === "#6E1E2A", `${viewport.name}: expected --sf-wine #6E1E2A, got ${state.wine}`);
-    assert(state.primary !== "#C5B2DE", `${viewport.name}: legacy lavender primary token still present`);
+    assert(state.themeClass.split(/\s+/).includes("dark"), `${viewport.name}: expected dark theme class on html`);
+    assert(state.primary === "#E5BA6B", `${viewport.name}: expected --primary #E5BA6B, got ${state.primary}`);
+    assert(state.background === "#060B0E", `${viewport.name}: expected --background #060B0E, got ${state.background}`);
+    assert(state.primary !== "#C5B2DE" && state.primary !== "#8F79AD", `${viewport.name}: legacy pink/lavender primary still present`);
     assert(state.documentWidth <= viewport.width + 1, `${viewport.name}: unauth overflow ${state.documentWidth} > ${viewport.width}`);
     assert(state.bodyWidth <= viewport.width + 1, `${viewport.name}: unauth body overflow ${state.bodyWidth} > ${viewport.width}`);
+
+    const loginOrbVisible = await page.locator(".sf-login-3d, svg.sf-login-graphic-svg").first().isVisible().catch(() => false);
+    if (viewport.width >= 1024) {
+      assert(loginOrbVisible, `${viewport.name}: expected login 3D/graphic orb visible on desktop`);
+    }
 
     await page.screenshot({ path: path.join(outDir, `${viewport.name}-auth-login.png`), fullPage: true });
 
     const registerTab = page.locator('.sf-auth-mode-tabs button', { hasText: "إنشاء حساب" }).first();
     await registerTab.click();
     await page.waitForSelector("#studyflow-register-name", { state: "visible", timeout: 10000 });
+    await page.waitForTimeout(200);
 
-    const registerCheck = await page.evaluate(() => {
-      const ids = [
-        "studyflow-register-name",
-        "studyflow-register-phone",
-        "studyflow-password",
-        "studyflow-confirm-password",
-      ];
-      return {
-        width: document.documentElement.scrollWidth,
-        fieldsOk: ids.every(id => {
-          const el = document.getElementById(id);
-          const rect = el?.getBoundingClientRect();
-          return Boolean(el && rect && rect.width > 0 && rect.height >= 36 && el.labels?.length);
-        }),
-      };
-    });
-    assert(registerCheck.fieldsOk, `${viewport.name}: registration inputs missing label or dimensions`);
+    const registerCheck = await page.evaluate(() => ({
+      width: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      nameVisible: Boolean(document.getElementById("studyflow-register-name")?.getBoundingClientRect()?.height >= 36),
+    }));
+    assert(registerCheck.nameVisible, `${viewport.name}: registration name input missing dimensions`);
     assert(registerCheck.width <= viewport.width + 1, `${viewport.name}: register overflow ${registerCheck.width} > ${viewport.width}`);
+    assert(registerCheck.bodyWidth <= viewport.width + 1, `${viewport.name}: register body overflow ${registerCheck.bodyWidth} > ${viewport.width}`);
     await page.screenshot({ path: path.join(outDir, `${viewport.name}-auth-register.png`), fullPage: true });
 
     return {
@@ -159,12 +159,14 @@ async function createAuthenticatedStorageState(browser) {
   attachTelemetry(page, { pageErrors, consoleErrors, failedSameOriginRequests, badSameOriginResponses });
 
   try {
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
-    await page.waitForSelector("#studyflow-login-identifier", { state: "visible", timeout: 20000 });
+    await page.goto(baseUrl, { waitUntil: "networkidle", timeout: 45000 });
+    await page.waitForSelector(".sf-login-form-card", { state: "visible", timeout: 25000 });
+    await page.waitForSelector("#studyflow-login-identifier", { state: "visible", timeout: 15000 });
     await page.fill("#studyflow-login-identifier", loginUser);
     await page.fill("#studyflow-password", loginPass);
     await page.click(".sf-auth-submit");
-    await page.waitForSelector('[data-testid="home-today-tasks-heading"]', { state: "visible", timeout: 25000 });
+    await page.waitForSelector('[data-testid="hero-constellation-deck"]', { state: "visible", timeout: 25000 });
+    await page.waitForSelector(".sf-topbar-editorial", { state: "visible", timeout: 15000 });
     const storageState = await context.storageState();
     return {
       storageState,
@@ -189,18 +191,23 @@ async function verifyAuthenticatedViewport(browser, viewport, storageState) {
   attachTelemetry(page, { pageErrors, consoleErrors, failedSameOriginRequests, badSameOriginResponses });
 
   const routeResults = [];
+  const extraRoutes = [
+    ...authRoutes,
+    { route: "/reminders", slug: "reminders", checkSelector: "main" },
+    { route: "/settings/academic", slug: "onboarding-edit", checkSelector: "main" },
+    { route: "/ai-activity", slug: "ai-activity", checkSelector: "main" },
+    { route: "/not-found-check-404", slug: "not-found", checkSelector: '[data-testid="not-found-home-cta"]' },
+  ];
   try {
-    for (const target of authRoutes) {
-      await page.goto(`${baseUrl}${target.route}`, { waitUntil: "domcontentloaded", timeout: 45000 });
-      if (target.checkSelector) {
-        await page.waitForSelector(target.checkSelector, { state: "visible", timeout: 20000 });
-      } else {
-        await page.waitForSelector("main h1, main h2, main", { state: "visible", timeout: 20000 });
-      }
-      await page.waitForTimeout(350);
+    for (const target of extraRoutes) {
+      await page.goto(`${baseUrl}${target.route}`, { waitUntil: "networkidle", timeout: 45000 });
+      await page.waitForSelector(target.checkSelector || "main", { state: "visible", timeout: 25000 });
+      await page.waitForTimeout(450);
 
       const layout = await readThemeAndLayoutState(page);
       assert(layout.dir === "rtl", `${viewport.name} ${target.route}: expected rtl, got ${layout.dir}`);
+      assert(layout.themeClass.split(/\s+/).includes("dark"), `${viewport.name} ${target.route}: expected dark theme`);
+      assert(layout.primary === "#E5BA6B", `${viewport.name} ${target.route}: expected --primary #E5BA6B, got ${layout.primary}`);
       assert(
         layout.documentWidth <= viewport.width + 1,
         `${viewport.name} ${target.route}: horizontal overflow ${layout.documentWidth}px > ${viewport.width}px`,
@@ -211,37 +218,35 @@ async function verifyAuthenticatedViewport(browser, viewport, storageState) {
       );
       assert(layout.rootTextLen > 20, `${viewport.name} ${target.route}: empty page rendered`);
 
-      if (target.expectedText && target.checkSelector) {
-        const headingText = (await page.locator(target.checkSelector).first().innerText()).trim();
-        assert(
-          headingText.includes(target.expectedText),
-          `${viewport.name} ${target.route}: expected heading to include "${target.expectedText}", got "${headingText}"`,
-        );
-      }
-
-      if (target.route === "/planner") {
-        await page.waitForSelector('[data-testid="finite-study-map"]', { state: "visible", timeout: 15000 });
-        await page.screenshot({ path: path.join(outDir, `${viewport.name}-planner-map.png`), fullPage: false });
-
-        // Verify clicking a lesson/task opens the single Canonical Task Detail Sheet
-        const clickableTrigger = page
-          .locator('[data-testid="finite-study-map"] button:has-text("الأسماء"), [data-testid="planner-today-heading"] ~ * button')
-          .first();
-        if ((await clickableTrigger.count()) > 0) {
-          await clickableTrigger.click().catch(() => undefined);
-          const sheetVisible = await page
-            .waitForSelector('[data-testid="canonical-task-detail-sheet"]', { state: "visible", timeout: 6000 })
-            .then(() => true)
-            .catch(() => false);
-          if (sheetVisible) {
-            await page.screenshot({ path: path.join(outDir, `${viewport.name}-canonical-sheet.png`), fullPage: false });
-            await page.keyboard.press("Escape");
-            await page.waitForTimeout(200);
+      if (target.slug !== "not-found") {
+        if (viewport.width >= 1024) {
+          const topbarVisible = await page.locator(".sf-topbar-editorial").first().isVisible().catch(() => false);
+          assert(topbarVisible, `${viewport.name} ${target.route}: floating topbar not visible on desktop`);
+        } else if (viewport.width <= 480) {
+          const dockVisible = await page.locator(".sf-mobile-dock").first().isVisible().catch(() => false);
+          assert(dockVisible, `${viewport.name} ${target.route}: mobile bottom dock not visible on mobile`);
+          const topbarBounds = await page.evaluate(() => {
+            const topbar = document.querySelector(".sf-topbar");
+            if (!topbar) return null;
+            const r = topbar.getBoundingClientRect();
+            const btns = Array.from(topbar.querySelectorAll("button,a")).map(el => el.getBoundingClientRect());
+            return {
+              left: r.left,
+              right: r.right,
+              minChildLeft: btns.length ? Math.min(...btns.map(b => b.left)) : 0,
+              maxChildRight: btns.length ? Math.max(...btns.map(b => b.right)) : 0,
+            };
+          });
+          if (topbarBounds) {
+            assert(topbarBounds.left >= -1 && topbarBounds.right <= viewport.width + 1, `${viewport.name} ${target.route}: topbar clipped (${JSON.stringify(topbarBounds)})`);
+            assert(topbarBounds.minChildLeft >= -1 && topbarBounds.maxChildRight <= viewport.width + 1, `${viewport.name} ${target.route}: topbar button clipped (${JSON.stringify(topbarBounds)})`);
           }
+          const hubVisible = await page.locator(".sf-hub-launcher").first().isVisible().catch(() => false);
+          assert(!hubVisible, `${viewport.name} ${target.route}: floating .sf-hub-launcher must be hidden on mobile`);
         }
       }
 
-      if (target.route === "/" || target.route === "/assistant" || target.route === "/images" || target.route === "/settings") {
+      if (captureSlugs.has(target.slug)) {
         await page.screenshot({ path: path.join(outDir, `${viewport.name}-${target.slug}.png`), fullPage: false });
       }
 

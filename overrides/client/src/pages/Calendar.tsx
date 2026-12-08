@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trpc } from "@/lib/trpc";
+import { formatArabicNumber } from "@/lib/arabic-numbers";
 import { cn } from "@/lib/utils";
 import { buildCairoCalendarDateKeys, cairoDateKeyToDate, getCairoDateKey, groupItemsByCairoDate, shiftCairoCalendarCursor, type CairoCalendarMode } from "@/lib/cairo-calendar-utils";
 import { useServerClock } from "@/lib/server-clock";
@@ -13,7 +14,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/useMobile";
 
-const typeMeta = { event: { label: "موعد", color: "bg-violet-500" }, study: { label: "مذاكرة", color: "bg-sky-500" }, goal: { label: "هدف", color: "bg-emerald-500" }, task: { label: "مهمة", color: "bg-rose-500" } };
+const typeMeta = { event: { label: "موعد", color: "bg-amber-500" }, study: { label: "مذاكرة", color: "bg-sky-500" }, goal: { label: "هدف", color: "bg-emerald-500" }, task: { label: "مهمة", color: "bg-teal-500" } };
 const weekdays = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
 
 export default function Calendar() {
@@ -64,22 +65,22 @@ export default function Calendar() {
     if (item.source === "routine") return { label: "روتين", color: "bg-amber-500" };
     if (item.source === "task") return {
       label: item.completed ? "مهمة مكتملة" : "مهمة",
-      color: item.completed ? "bg-emerald-500" : "bg-rose-500",
+      color: item.completed ? "bg-emerald-500" : "bg-amber-500",
     };
     return typeMeta[item.type];
   };
   const getItemTitle = (item: CalendarEventItem) => item.source === "routine"
-    ? `${item.title} · ${item.completedCount ?? 0}/${item.itemCount ?? 0}`
+    ? `${item.title} · ${formatArabicNumber(item.completedCount ?? 0)}/${formatArabicNumber(item.itemCount ?? 0)}`
     : item.title;
   const renderEventActions = (event: CalendarEventItem) => event.source === "event" ? (
     <div className="flex shrink-0 gap-1">
-      <Button variant="ghost" size="icon" className="size-8 rounded-lg" aria-label={`تعديل ${event.title}`} onClick={() => setEditingEvent({ id: Number(event.id.replace("event-", "")), title: event.title, type: event.type as "event" | "study" | "goal", startAt: event.startAt, color: event.color })}><Pencil className="size-3.5" /></Button>
-      <Button variant="ghost" size="icon" className="size-8 rounded-lg text-destructive hover:text-destructive" aria-label={`حذف ${event.title}`} onClick={() => { if (window.confirm(`حذف موعد «${event.title}»؟`)) deleteEvent.mutate({ id: Number(event.id.replace("event-", "")) }); }}><Trash2 className="size-3.5" /></Button>
+      <Button variant="ghost" size="icon" className="size-9 rounded-lg" aria-label={`تعديل ${event.title}`} onClick={() => setEditingEvent({ id: Number(event.id.replace("event-", "")), title: event.title, type: event.type as "event" | "study" | "goal", startAt: event.startAt, color: event.color })}><Pencil className="size-3.5" /></Button>
+      <Button variant="ghost" size="icon" className="size-9 rounded-lg text-destructive hover:text-destructive" aria-label={`حذف ${event.title}`} onClick={() => { if (window.confirm(`حذف موعد «${event.title}»؟`)) deleteEvent.mutate({ id: Number(event.id.replace("event-", "")) }); }}><Trash2 className="size-3.5" /></Button>
     </div>
   ) : null;
 
   return <DashboardLayout title="التقويم" description="شاهد خطتك بالطريقة الأنسب لشاشتك: شبكة شهرية، أسبوع مختصر، أو قائمة يومية واضحة على الهاتف." action={<Button disabled={!todayKey} onClick={() => setFormOpen(true)} className="pressable rounded-xl bg-primary"><Plus className="size-4" />موعد جديد</Button>}>
-    {!serverNow && <section className="app-card mb-4 flex items-center justify-between gap-3 p-4" role="status"><p className="text-sm text-muted-foreground">{serverClockStatus === "unavailable" ? "تعذرت مزامنة الوقت من الخادم. لن نستخدم ساعة جهازك لتحديد اليوم." : "جارٍ مزامنة الوقت من خادم StudyFlow."}</p>{serverClockStatus === "unavailable" && <Button type="button" size="sm" variant="outline" onClick={() => void refreshServerClock()}>إعادة المحاولة</Button>}</section>}
+    {!serverNow && <section className="app-card mb-4 flex items-center justify-between gap-3 p-4" role="status"><p className="text-sm text-muted-foreground">{serverClockStatus === "unavailable" ? "تعذرت مزامنة الوقت من الخادم. لن نستخدم ساعة جهازك لتحديد اليوم." : "جارٍ مزامنة الوقت من خادم ستادي فلو."}</p>{serverClockStatus === "unavailable" && <Button type="button" size="sm" variant="outline" onClick={() => void refreshServerClock()}>إعادة المحاولة</Button>}</section>}
     {eventsQuery.isError && <QueryErrorNotice onRetry={() => void eventsQuery.refetch()} label="تعذّر تحميل عناصر التقويم." />}
     {formOpen && todayKey && <EventForm defaultDate={todayKey} onClose={() => setFormOpen(false)} onSubmit={data => createEvent.mutate(data)} loading={createEvent.isPending} />}
     {editingEvent && <EventEditForm event={editingEvent} onClose={() => setEditingEvent(null)} loading={updateEvent.isPending} onSubmit={data => updateEvent.mutate(data)} />}
@@ -93,10 +94,10 @@ export default function Calendar() {
           </div>
           <Button variant="ghost" size="sm" className="shrink-0 rounded-lg text-primary" disabled={!todayKey} onClick={() => todayKey && setCursorDateKey(todayKey)}>اليوم</Button>
         </div>
-        <div className="grid grid-cols-3 rounded-xl bg-muted p-1 text-xs font-semibold">
-          <button onClick={() => changeMode("agenda")} className={cn("rounded-lg px-2 py-2", mode === "agenda" ? "bg-card text-primary shadow-sm" : "text-muted-foreground")}>قائمة</button>
-          <button onClick={() => changeMode("week")} className={cn("rounded-lg px-2 py-2", mode === "week" ? "bg-card text-primary shadow-sm" : "text-muted-foreground")}>أسبوعي</button>
-          <button onClick={() => changeMode("month")} className={cn("rounded-lg px-2 py-2", mode === "month" ? "bg-card text-primary shadow-sm" : "text-muted-foreground")}>شهري</button>
+        <div className="grid grid-cols-3 gap-1 rounded-xl border border-border/70 bg-muted p-1 text-xs" role="tablist" aria-label="عرض التقويم">
+          <button type="button" role="tab" aria-selected={mode === "agenda"} onClick={() => changeMode("agenda")} className={cn("min-h-9 rounded-lg border px-2 py-2 transition", mode === "agenda" ? "border-primary/55 bg-primary/20 font-bold text-[#F6DC9D] shadow-sm" : "border-transparent font-semibold text-muted-foreground hover:text-foreground")}>قائمة</button>
+          <button type="button" role="tab" aria-selected={mode === "week"} onClick={() => changeMode("week")} className={cn("min-h-9 rounded-lg border px-2 py-2 transition", mode === "week" ? "border-primary/55 bg-primary/20 font-bold text-[#F6DC9D] shadow-sm" : "border-transparent font-semibold text-muted-foreground hover:text-foreground")}>أسبوعي</button>
+          <button type="button" role="tab" aria-selected={mode === "month"} onClick={() => changeMode("month")} className={cn("min-h-9 rounded-lg border px-2 py-2 transition", mode === "month" ? "border-primary/55 bg-primary/20 font-bold text-[#F6DC9D] shadow-sm" : "border-transparent font-semibold text-muted-foreground hover:text-foreground")}>شهري</button>
         </div>
       </div>
       {mode === "agenda" ? (
@@ -126,9 +127,13 @@ export default function Calendar() {
             <div className="grid grid-cols-7">{days.map((dayKey, index) => {
               const key = dayKey; const cellEvents = eventsByDate[key] || [];
               const isCurrentMonth = Boolean(activeCursorKey && key.slice(0, 7) === activeCursorKey.slice(0, 7)); const isToday = key === todayKey;
-              return <div key={`${key}-${index}`} className={cn("min-h-28 border-b border-l border-border/50 p-2", !isCurrentMonth && mode === "month" && "bg-muted/25 text-muted-foreground/55")}>
-                <span className={cn("flex size-7 items-center justify-center rounded-full text-xs", isToday && "bg-primary font-bold text-primary-foreground")}>{new Intl.NumberFormat("ar-EG").format(Number(key.slice(8, 10)))}</span>
-                <div className="mt-2 space-y-1">{cellEvents.slice(0, 2).map(event => <div key={event.id} className="flex items-center gap-1.5 rounded-md bg-muted/60 px-1.5 py-1 text-[11px] font-medium"><span className={cn("size-1.5 shrink-0 rounded-full", getItemMeta(event).color)} /><span className="truncate">{event.title}</span></div>)}{cellEvents.length > 2 && <p className="px-1 text-[11px] text-muted-foreground">+{cellEvents.length - 2} أخرى</p>}</div>
+              const isOutsideMonth = !isCurrentMonth && mode === "month";
+              const dayLabel = isOutsideMonth
+                ? new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(key))
+                : formatArabicNumber(Number(key.slice(8, 10)));
+              return <div key={`${key}-${index}`} aria-disabled={isOutsideMonth || undefined} className={cn("min-h-28 border-b border-l border-border/50 p-2", isOutsideMonth && "pointer-events-none select-none bg-muted/20 opacity-40 text-muted-foreground/75")}>
+                <span className={cn("inline-flex min-h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-xs", isToday && "bg-primary font-bold text-primary-foreground", isOutsideMonth && "text-[11px]")}>{dayLabel}</span>
+                <div className="mt-2 space-y-1">{cellEvents.slice(0, 2).map(event => <div key={event.id} className="flex items-center gap-1.5 rounded-md bg-muted/60 px-1.5 py-1 text-[11px] font-medium"><span className={cn("size-1.5 shrink-0 rounded-full", getItemMeta(event).color)} /><span className="truncate">{event.title}</span></div>)}{cellEvents.length > 2 && <p className="px-1 text-[11px] text-muted-foreground">+{formatArabicNumber(cellEvents.length - 2)} أخرى</p>}</div>
               </div>;
             })}</div>
           </div>
@@ -136,7 +141,7 @@ export default function Calendar() {
       )}
     </section>
     <section className="mt-6">
-      <div className="mb-3 flex items-center justify-between"><div><p className="eyebrow">القادم</p><h2 className="mt-1 font-bold">المواعيد المقبلة</h2></div><Badge variant="secondary" className="rounded-lg">{upcomingCount} عنصر قادم</Badge></div>
+      <div className="mb-3 flex items-center justify-between"><div><p className="eyebrow">القادم</p><h2 className="mt-1 font-bold">المواعيد المقبلة</h2></div><Badge variant="secondary" className="rounded-lg">{formatArabicNumber(upcomingCount)} عنصر قادم</Badge></div>
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
         {eventsQuery.isLoading ? [0, 1, 2].map(i => <div key={i} className="app-card h-24 animate-pulse bg-muted" />)
           : upcomingEvents.length ? upcomingEvents.map(event => <article key={event.id} className="app-card flex min-w-0 items-center gap-3 p-4">

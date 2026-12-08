@@ -2,6 +2,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { displayBranchTitle, displayCurriculumTitle } from "@/lib/curriculum-display";
 import { Input } from "@/components/ui/input";
+import { formatArabicNumber, formatArabicPercent } from "@/lib/arabic-numbers";
 
 import { trpc } from "@/lib/trpc";
 import {
@@ -56,7 +57,10 @@ export default function Study() {
       return analysisStillRunning ? 3_500 : false;
     },
   });
-  const learning = trpc.learning.get.useQuery();
+  const subjects = profile.data?.subjectIds || [];
+  const learning = trpc.learning.get.useQuery(undefined, {
+    enabled: subjects.length > 0,
+  });
   const [progressGuideDismissed, setProgressGuideDismissed] = useState(false);
   const completeProgressPickerGuide = trpc.studentProfile.completeProgressPickerGuide.useMutation({
     onSuccess: async () => {
@@ -72,7 +76,7 @@ export default function Study() {
   const [studyViewMode, setStudyViewMode] = useState<"units" | "lessons">(
     initialStudyParams?.get("branch") ? "lessons" : "units"
   );
-  const subjects = profile.data?.subjectIds || [];
+  const [activeFrontierTab, setActiveFrontierTab] = useState<"student" | "teacher" | "school">("student");
   const selection = (profile.data?.selection || {}) as Record<string, any>;
   const courseProgressMap = (selection.learningCourseProgress || {}) as Record<string, any>;
   const currentCourseProgress = courseProgressMap[subjectId] || {};
@@ -88,6 +92,9 @@ export default function Study() {
   const persistedCourseMode = savedCourseModes[subjectId] || currentCourseProgress.courseMode || "online";
   const [courseModeOverrides, setCourseModeOverrides] = useState<Record<string, "center" | "online">>({});
   const courseMode = courseModeOverrides[subjectId] ?? persistedCourseMode;
+  useEffect(() => {
+    if (courseMode !== "center" && activeFrontierTab === "school") setActiveFrontierTab("student");
+  }, [courseMode, activeFrontierTab]);
   const allBranches = useMemo(() => getSIECheckpointProgressBranches(subjectId), [subjectId]);
   const branches = useMemo(() => getSIEStudentVisibleBranches(subjectId), [subjectId]);
   const units = useMemo(() => getSIECheckpointUnits(subjectId), [subjectId]);
@@ -362,10 +369,39 @@ export default function Study() {
       } else if (result.savedTeacher) toast.success("تم حفظ موضع المدرس لهذا الفرع.");
       else toast.success("تم حفظ التقدم.");
     },
-    onError: error => toast.error(error.message || "تعذّر حفظ موضع المنهج."),
+    onError: (error, variables) => {
+      const failedKey = variables.subjectId + "::" + variables.branchId;
+      autoSaveFingerprintRef.current = "";
+      if (Object.prototype.hasOwnProperty.call(variables, "studentFrontierId")) {
+        setStudentFrontierDrafts(drafts => {
+          const next = { ...drafts };
+          delete next[failedKey];
+          return next;
+        });
+      }
+      if (Object.prototype.hasOwnProperty.call(variables, "teacherTeachingFrontierId")) {
+        setTeacherFrontierDrafts(drafts => {
+          const next = { ...drafts };
+          delete next[failedKey];
+          return next;
+        });
+      }
+      if (Object.prototype.hasOwnProperty.call(variables, "schoolClassFrontierId")) {
+        setSchoolFrontierDrafts(drafts => {
+          const next = { ...drafts };
+          delete next[failedKey];
+          return next;
+        });
+      }
+      toast.error(error.message || "تعذّر حفظ موضع المنهج.");
+    },
   });
   const updateLessonLearningState = trpc.learning.updateLessonLearningState.useMutation({
-    onSuccess: async (result, variables) => {
+    onSuccess: async (result) => {
+      if ((result as any)?.success === false) {
+        toast.error("تعذّر حفظ حالة الدرس. حاول مرة أخرى.");
+        return;
+      }
       await Promise.all([
         utils.studentProfile.get.invalidate(),
         utils.learning.get.invalidate(),
@@ -377,7 +413,7 @@ export default function Study() {
       if (reconciliation?.questionsCreated > 0) {
         toast.info("المساعد عنده سؤال بخصوص مهمة مرتبطة بالدرس. افتح جرس الرسائل أعلى المنصة.");
       } else if (reconciliation?.resolvedCount > 0) {
-        toast.success("تم تحديث حالة الدرس، والمساعد أغلق " + reconciliation.resolvedCount + " مهمة مذاكرة قديمة مرتبطة به.");
+        toast.success("تم تحديث حالة الدرس، والمساعد أغلق " + formatArabicNumber(reconciliation.resolvedCount) + " مهمة مذاكرة قديمة مرتبطة به.");
       } else {
         toast.success("تم تحديث حالة الدرس؛ الخطة هتراعي إنك شاهدته أو ذاكرته فعلًا.");
       }
@@ -610,7 +646,7 @@ export default function Study() {
                 className={"sf-study-view-tab " + (studyViewMode === "units" ? "is-active" : "")}
               >
                 <span>الوحدات</span>
-                <span className="sf-study-view-count">{units.length.toLocaleString("ar-EG")}</span>
+                <span className="sf-study-view-count">{formatArabicNumber(units.length)}</span>
               </button>
               <button
                 type="button"
@@ -619,12 +655,12 @@ export default function Study() {
                 id="sf-study-lessons-tab"
                 tabIndex={studyViewMode === "lessons" ? 0 : -1}
                 aria-selected={studyViewMode === "lessons"}
-                aria-controls="sf-study-lessons-panel" aria-label={"الدروس، " + curriculumLessonCount.toLocaleString("ar-EG") + " درس"}
+                aria-controls="sf-study-lessons-panel" aria-label={"الدروس، " + formatArabicNumber(curriculumLessonCount) + " درس"}
                 onClick={() => { setBranchTransition(null); setStudyViewMode("lessons"); }}
                 className={"sf-study-view-tab " + (studyViewMode === "lessons" ? "is-active" : "")}
               >
                 <span>الدروس</span>
-                <span className="sf-study-view-count">{curriculumLessonCount.toLocaleString("ar-EG")}</span>
+                <span className="sf-study-view-count">{formatArabicNumber(curriculumLessonCount)}</span>
               </button>
             </div>
           </div>
@@ -679,25 +715,25 @@ export default function Study() {
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-[10px] font-bold tracking-[.12em] text-primary">{unit.isOfficialUnit ? "وحدة الكتاب الرسمي" : unit.unitId.startsWith("TOPICS_ARB_") ? "مسار إضافي" : "مسار مهاري"}</p>
-                          <span className="sf-study-unit-count">{unit.lessonCount.toLocaleString("ar-EG")} درس</span>
+                          <span className="sf-study-unit-count">{formatArabicNumber(unit.lessonCount)} درس</span>
                         </div>
                         <h3 className="mt-1 font-bold leading-7">{unit.title}</h3>
                       </div>
                       <span className={"flex size-9 shrink-0 items-center justify-center rounded-xl " + (complete ? "bg-primary text-primary-foreground" : "bg-secondary text-primary")}>
-                        {complete ? <Check className="size-4" /> : <span className="text-xs font-bold">{unitIndex + 1}</span>}
+                        {complete ? <Check className="size-4" /> : <span className="text-xs font-bold">{formatArabicNumber(unitIndex + 1)}</span>}
                       </span>
                     </div>
                     <div className="mt-4 flex items-center justify-between text-xs">
-                      <span className="text-muted-foreground">{completedTopics} من {totalTopics} ذاكرته وفهمته</span>
-                      <span className="font-bold text-primary">{percent}٪</span>
+                      <span className="text-muted-foreground">{formatArabicNumber(completedTopics)} من {formatArabicNumber(totalTopics)} ذاكرته وفهمته</span>
+                      <span className="font-bold text-primary">{formatArabicPercent(percent)}</span>
                     </div>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
                       <motion.div className="h-full rounded-full bg-primary" initial={false} animate={{ width: percent + "%" }} transition={{ duration: .55, ease: "easeOut" }} />
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2 text-[10px] text-muted-foreground">
-                      <span>وصل الشرح إلى {reachedTopics} / {totalTopics}</span>
-                      {watchedOnlyTopics > 0 && <span>شاهدها دون مذاكرة: {watchedOnlyTopics}</span>}
-                      {needsReviewTopics > 0 && <span className="text-amber-700 dark:text-amber-300">تحتاج مراجعة: {needsReviewTopics}</span>}
+                      <span>وصل الشرح إلى {formatArabicNumber(reachedTopics)} / {formatArabicNumber(totalTopics)}</span>
+                      {watchedOnlyTopics > 0 && <span>شاهدها دون مذاكرة: {formatArabicNumber(watchedOnlyTopics)}</span>}
+                      {needsReviewTopics > 0 && <span className="text-amber-300">تحتاج مراجعة: {formatArabicNumber(needsReviewTopics)}</span>}
                     </div>
                     {subjectId === "ENG1_G2_BAC" && unit.isOfficialUnit ? (
                       <div className="sf-english-unit-map mt-4 rounded-2xl border border-border/70 bg-background/70 p-3.5" data-english-unit={unit.unitNumber}>
@@ -706,12 +742,12 @@ export default function Study() {
                             <p className="text-xs font-extrabold text-foreground">دروس الوحدة</p>
                             <p className="mt-1 text-[10px] text-muted-foreground">كل درس برقمه ونوعه حسب محتوى الوحدة</p>
                           </div>
-                          <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">{unitSkillLessons.length} Lessons</span>
+                          <span className="rounded-full border border-border bg-card px-2.5 py-1 text-[10px] font-semibold text-muted-foreground">{formatArabicNumber(unitSkillLessons.length)} دروس</span>
                         </div>
 
                         <div className="sf-english-unit-lessons grid gap-2">
                           {unitSkillLessons.map(choice => {
-                            const lessonKind = choice.lessonType === "vocabulary" ? "Vocabulary" : "Grammar";
+                            const lessonKind = choice.lessonType === "vocabulary" ? "مفردات" : "قواعد";
                             const helperText = choice.lessonType === "vocabulary"
                               ? "مفردات وتعبيرات الوحدة"
                               : displayCurriculumTitle(choice.title);
@@ -722,7 +758,7 @@ export default function Study() {
                                 setStudyViewMode("lessons");
                               }} className="sf-english-lesson-row sf-english-lesson-row-stacked flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                 <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                  <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
+                                  <strong className="sf-english-lesson-sequence">الدرس {formatArabicNumber(choice.lessonNumber ?? "")}</strong>
                                   <span className="sf-english-lesson-name">{helperText}</span>
                                 </span>
                                 <span className="sf-english-lesson-type shrink-0 rounded-lg bg-secondary px-2.5 py-1 text-[10px] font-extrabold text-secondary-foreground">{lessonKind}</span>
@@ -735,12 +771,12 @@ export default function Study() {
                         <div className="mt-4 border-t border-border/70 pt-3">
                           <div className="mb-2 flex items-center justify-between gap-2">
                             <p className="text-[11px] font-bold text-muted-foreground">موضوعات الكتاب</p>
-                            <span className="text-[10px] text-muted-foreground">{unitTextbookTopics.length} Topics</span>
+                            <span className="text-[10px] text-muted-foreground">{formatArabicNumber(unitTextbookTopics.length)} موضوعات</span>
                           </div>
                           <div className="grid gap-2">
                             {unitTextbookTopics.map(choice => {
-                              const sectionLabel = choice.nodeId.includes("_SEC_A_") ? "Section A"
-                                : choice.nodeId.includes("_SEC_B_") ? "Section B" : "";
+                              const sectionLabel = choice.nodeId.includes("_SEC_A_") ? "القسم أ"
+                                : choice.nodeId.includes("_SEC_B_") ? "القسم ب" : "";
                               return (
                                 <button key={choice.nodeId} type="button" onClick={() => {
                                   setBranchTransition(null);
@@ -748,7 +784,7 @@ export default function Study() {
                                   setStudyViewMode("lessons");
                                 }} className="sf-english-lesson-row sf-english-lesson-row-stacked flex w-full min-w-0 items-center gap-3 rounded-xl border border-border/60 bg-card px-3 py-3 text-right transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                                   <span className="sf-english-lesson-copy min-w-0 flex-1">
-                                    <strong className="sf-english-lesson-sequence">Lesson {choice.lessonNumber}</strong>
+                                    <strong className="sf-english-lesson-sequence">الدرس {formatArabicNumber(choice.lessonNumber ?? "")}</strong>
                                     <span className="sf-english-lesson-name">{displayCurriculumTitle(choice.title)}</span>
                                   </span>
                                   {sectionLabel && <span className="sf-english-section-tag shrink-0 rounded-md border border-border bg-muted px-2 py-1 text-[9px] font-semibold text-muted-foreground">{sectionLabel}</span>}
@@ -764,12 +800,12 @@ export default function Study() {
                       </div>
                     )}
                     {needsReviewTopics > 0 && (
-                      <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-3 py-2 text-[11px] leading-5 text-amber-800 dark:text-amber-200">
-                        {needsReviewTopics} درس ذاكرته من قبل لكنه يحتاج مراجعة؛ لا يُحتسب مكتملًا نهائيًا.
+                      <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.06] px-3 py-2 text-[11px] leading-5 text-amber-300">
+                        {formatArabicNumber(needsReviewTopics)} درس ذاكرته من قبل لكنه يحتاج مراجعة؛ لا يُحتسب مكتملًا نهائيًا.
                       </div>
                     )}
                     {notRecordedTopics > 0 && (
-                      <p className="mt-2 text-[10px] text-muted-foreground">{notRecordedTopics} درس لم تحدد حالة مذاكرته بعد.</p>
+                      <p className="mt-2 text-[10px] text-muted-foreground">{formatArabicNumber(notRecordedTopics)} درس لم تحدد حالة مذاكرته بعد.</p>
                     )}
                     <div className="mt-4 grid grid-cols-2 gap-2">
                       <Button type="button" data-testid={"study-open-unit-" + unit.unitId} variant="outline" className="rounded-xl text-xs" onClick={() => openUnitLessons(unit)}>عرض الدروس</Button>
@@ -843,7 +879,7 @@ export default function Study() {
                       <p className="text-sm font-bold">فروع {subjectName}</p>
                       <p className="mt-1 text-[11px] text-muted-foreground">اختَر الفرع الذي تريد تسجيل التقدم فيه.</p>
                     </div>
-                    <span className="shrink-0 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold tabular-nums">{visibleBranchPosition} / {branches.length}</span>
+                    <span className="shrink-0 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-bold tabular-nums">{formatArabicNumber(visibleBranchPosition)} / {formatArabicNumber(branches.length)}</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
                     {branches.map((branch, index) => {
@@ -872,7 +908,7 @@ export default function Study() {
                           className={"flex min-h-14 min-w-0 items-center gap-2 rounded-xl border px-3 py-2.5 text-right text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 " +
                             (active ? "border-primary bg-primary/10 text-foreground ring-1 ring-primary/20" : isAtEnd ? "border-primary/25 bg-primary/[0.035] text-foreground" : hasProgress ? "border-primary/25 bg-primary/[0.035] text-foreground" : "border-border bg-background text-muted-foreground hover:border-primary/35 hover:text-foreground")}>
                           <span className={"flex size-6 shrink-0 items-center justify-center rounded-full text-[10px] " + (isAtEnd ? "bg-primary/10 text-primary" : active ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
-                            {index + 1}
+                            {formatArabicNumber(index + 1)}
                           </span>
                           <span className="min-w-0 break-words leading-5">{displayBranchTitle(branch.branchTitle)}
                             {isAtEnd && <small className="mt-0.5 block text-[9px] font-medium text-primary">آخر نقطة في الشرح</small>}
@@ -889,9 +925,9 @@ export default function Study() {
                   transition={{ duration: 0.42, ease: [.22, 1, .36, 1] }} className="space-y-4">
                   <div className="flex flex-wrap items-end justify-between gap-3">
                     <div>
-                      <p className="text-[10px] font-bold tracking-[0.12em] text-primary">الفرع الحالي · {visibleBranchPosition}</p>
+                      <p className="text-[10px] font-bold tracking-[0.12em] text-primary">الفرع الحالي · {formatArabicNumber(visibleBranchPosition)}</p>
                       <h3 className="mt-1 text-lg font-bold">{branchDisplayTitle}</h3>
-                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{branchChoiceOptions.length} {currentBranchPointLabel} في فهرس هذا الفرع.</p>
+                      <p className="mt-1 text-xs leading-5 text-muted-foreground">{formatArabicNumber(branchChoiceOptions.length)} {currentBranchPointLabel} في فهرس هذا الفرع.</p>
                     </div>
                     <span className="rounded-lg border border-border bg-background px-3 py-2 text-[11px] font-semibold text-muted-foreground">
                       {isEnglishSkillBranch ? "متابعة داخل فرع الوحدات" : nextVisibleBranch ? "التالي: " + nextVisibleBranch.branchTitle : currentBranchId === "ARB_READING" ? "نصوص الوحدة داخل وحداتها" : "آخر فرع في المادة"}
@@ -964,40 +1000,111 @@ export default function Study() {
                         </motion.aside>
                       )}
                     </AnimatePresence>
-                    <div className="mt-4 grid gap-6 md:grid-cols-2 sf-progress-position-pickers">
-                        <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3">
-                          <SearchableFrontierPicker testId="student-frontier" label="آخر درس وصلت له في الشرح" hint="اختَر آخر محاضرة حضرتها أو درس وصل له شرح المدرس. هنعرض الدروس السابقة بعلامة مشاهدة، لكن المذاكرة والفهم حالة منفصلة."
-                            value={hasStudentFrontierSelection ? lastCompletedLessonId : ""} onChange={setLastCompletedLessonId} disabled={saveBranchFrontier.isPending}
-                            onPrevious={() => setLastCompletedLessonId(stepFrontier(lastCompletedLessonId, "previous"))}
-                            onNext={() => setLastCompletedLessonId(stepFrontier(lastCompletedLessonId || "__UNKNOWN__", "next"))}
-                            previousDisabled={!canMovePrevious(lastCompletedLessonId)} nextDisabled={!canMoveNext(lastCompletedLessonId)}
-                            options={[{ value: "__NOT_STARTED__", label: "لم أبدأ هذا الفرع" },{ value: "__UNKNOWN__", label: "موضعي غير معروف" },...branchChoiceOptions]} visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6} />
-                          {hasStudentFrontierSelection && currentGap.studentPosition !== null && <div className="mt-3 rounded-xl border border-primary/15 bg-primary/[0.045] px-3 py-2.5">
-                            <p className="text-[10px] font-semibold text-muted-foreground">الخطوة التالية عليك</p>
-                            <p className="mt-1 text-sm font-bold text-foreground">{nextStudentLesson?.title || (hasReachedEndOfBranch ? "وصلت إلى آخر نقطة في شرح هذا الفرع" : "لم يتم تحديد الموضوع التالي")}</p>
-                          </div>}
+                      <div className="mt-4 space-y-4">
+                        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-background/60 p-2" role="tablist" aria-label="اختيار الموضع المطلوب تحديثه">
+                          <div className="flex flex-wrap gap-1.5">
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={activeFrontierTab === "student"}
+                              data-testid="frontier-tab-student"
+                              onClick={() => setActiveFrontierTab("student")}
+                              className={"min-h-10 rounded-xl border px-3.5 py-2 text-xs font-bold transition " + (activeFrontierTab === "student" ? "border-primary/60 bg-primary/20 text-[#F6DC9D] shadow-sm" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground")}
+                            >
+                              موضعك أنت في الشرح
+                            </button>
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={activeFrontierTab === "teacher"}
+                              data-testid="frontier-tab-teacher"
+                              onClick={() => setActiveFrontierTab("teacher")}
+                              className={"min-h-10 rounded-xl border px-3.5 py-2 text-xs font-bold transition " + (activeFrontierTab === "teacher" ? "border-primary/60 bg-primary/20 text-[#F6DC9D] shadow-sm" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground")}
+                            >
+                              موضع المدرس
+                            </button>
+                            {courseMode === "center" && (
+                              <button
+                                type="button"
+                                role="tab"
+                                aria-selected={activeFrontierTab === "school"}
+                                data-testid="frontier-tab-school"
+                                onClick={() => setActiveFrontierTab("school")}
+                                className={"min-h-10 rounded-xl border px-3.5 py-2 text-xs font-bold transition " + (activeFrontierTab === "school" ? "border-primary/60 bg-primary/20 text-[#F6DC9D] shadow-sm" : "border-transparent text-muted-foreground hover:bg-muted hover:text-foreground")}
+                              >
+                                موضع السنتر
+                              </button>
+                            )}
+                          </div>
+                          <div className="flex flex-wrap gap-2 px-2 text-[11px] text-muted-foreground">
+                            <span>موضعك: <strong className="text-foreground">{studentFrontierDisplayLabel || "غير محدد"}</strong></span>
+                            <span>·</span>
+                            <span>المدرس: <strong className="text-foreground">{teacherFrontierDisplayLabel || "غير محدد"}</strong></span>
+                          </div>
                         </div>
-                        <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3">
-                          <SearchableFrontierPicker testId="teacher-frontier" label="موضع المدرس في هذا الفرع"
-                            hint="آخر نقطة وصل إليها المدرس في شرحه لهذا الفرع."
-                            value={teacherTeachingFrontierId} onChange={setTeacherFrontier}
-                            disabled={saveBranchFrontier.isPending}
-                            onPrevious={() => setTeacherFrontier(stepFrontier(teacherTeachingFrontierId, "previous"))}
-                            onNext={() => setTeacherFrontier(stepFrontier(teacherTeachingFrontierId, "next"))}
-                            previousDisabled={!canMovePrevious(teacherTeachingFrontierId)}
-                            nextDisabled={!canMoveNext(teacherTeachingFrontierId)}
-                            options={[{ value: "__UNKNOWN__", label: "لا أعرف / غير متاح" },{ value: "__NOT_STARTED__", label: "لم يبدأ التدريس بعد" },...branchChoiceOptions]} visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6} />
-                        </div>
-                        {courseMode === "center" ? (
-                          <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3 md:col-span-2">
-                            <SearchableFrontierPicker testId="school-frontier" label="موضع السنتر / المجموعة (اختياري)" hint="يمكنك تسجيل موضع المجموعة عند الحاجة."
-                              value={schoolClassFrontierId} onChange={setSchoolFrontier} disabled={saveBranchFrontier.isPending}
+
+                        {activeFrontierTab === "student" && (
+                          <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3">
+                            <SearchableFrontierPicker
+                              testId="student-frontier"
+                              label="آخر درس وصلت له في الشرح"
+                              hint="اختَر آخر محاضرة حضرتها أو درس وصل له شرح المدرس. هنعرض الدروس السابقة بعلامة مشاهدة، لكن المذاكرة والفهم حالة منفصلة."
+                              value={hasStudentFrontierSelection ? lastCompletedLessonId : ""}
+                              onChange={setLastCompletedLessonId}
+                              disabled={saveBranchFrontier.isPending}
+                              onPrevious={() => setLastCompletedLessonId(stepFrontier(lastCompletedLessonId, "previous"))}
+                              onNext={() => setLastCompletedLessonId(stepFrontier(lastCompletedLessonId || "__UNKNOWN__", "next"))}
+                              previousDisabled={!canMovePrevious(lastCompletedLessonId)}
+                              nextDisabled={!canMoveNext(lastCompletedLessonId)}
+                              options={[{ value: "__NOT_STARTED__", label: "لم أبدأ هذا الفرع" }, { value: "__UNKNOWN__", label: "موضعي غير معروف" }, ...branchChoiceOptions]}
+                              visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6}
+                            />
+                            {hasStudentFrontierSelection && currentGap.studentPosition !== null && (
+                              <div className="mt-3 rounded-xl border border-primary/15 bg-primary/[0.045] px-3 py-2.5">
+                                <p className="text-[10px] font-semibold text-muted-foreground">الخطوة التالية عليك</p>
+                                <p className="mt-1 text-sm font-bold text-foreground">{nextStudentLesson?.title || (hasReachedEndOfBranch ? "وصلت إلى آخر نقطة في شرح هذا الفرع" : "لم يتم تحديد الموضوع التالي")}</p>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
+                        {activeFrontierTab === "teacher" && (
+                          <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3">
+                            <SearchableFrontierPicker
+                              testId="teacher-frontier"
+                              label="موضع المدرس في هذا الفرع"
+                              hint="آخر نقطة وصل إليها المدرس في شرحه لهذا الفرع."
+                              value={teacherTeachingFrontierId}
+                              onChange={setTeacherFrontier}
+                              disabled={saveBranchFrontier.isPending}
+                              onPrevious={() => setTeacherFrontier(stepFrontier(teacherTeachingFrontierId, "previous"))}
+                              onNext={() => setTeacherFrontier(stepFrontier(teacherTeachingFrontierId, "next"))}
+                              previousDisabled={!canMovePrevious(teacherTeachingFrontierId)}
+                              nextDisabled={!canMoveNext(teacherTeachingFrontierId)}
+                              options={[{ value: "__UNKNOWN__", label: "لا أعرف / غير متاح" }, { value: "__NOT_STARTED__", label: "لم يبدأ التدريس بعد" }, ...branchChoiceOptions]}
+                              visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6}
+                            />
+                          </div>
+                        )}
+
+                        {activeFrontierTab === "school" && courseMode === "center" && (
+                          <div className="min-w-0 rounded-xl border border-border/70 bg-background/70 p-3">
+                            <SearchableFrontierPicker
+                              testId="school-frontier"
+                              label="موضع السنتر / المجموعة (اختياري)"
+                              hint="يمكنك تسجيل موضع المجموعة عند الحاجة."
+                              value={schoolClassFrontierId}
+                              onChange={setSchoolFrontier}
+                              disabled={saveBranchFrontier.isPending}
                               onPrevious={() => setSchoolFrontier(stepFrontier(schoolClassFrontierId, "previous"))}
                               onNext={() => setSchoolFrontier(stepFrontier(schoolClassFrontierId, "next"))}
-                              previousDisabled={!canMovePrevious(schoolClassFrontierId)} nextDisabled={!canMoveNext(schoolClassFrontierId)}
-                              options={[{ value: "__UNKNOWN__", label: "لا أعرف حتى الآن" },{ value: "__NOT_STARTED__", label: "لم يبدأ السنتر / المجموعة" },...branchChoiceOptions]} visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6} />
+                              previousDisabled={!canMovePrevious(schoolClassFrontierId)}
+                              nextDisabled={!canMoveNext(schoolClassFrontierId)}
+                              options={[{ value: "__UNKNOWN__", label: "لا أعرف حتى الآن" }, { value: "__NOT_STARTED__", label: "لم يبدأ السنتر / المجموعة" }, ...branchChoiceOptions]}
+                              visibleOptionLimit={subjectId === "ARB_G2_BAC" && currentBranchId === "ARB_SPELLING" ? 8 : 6}
+                            />
                           </div>
-                        ) : null}
+                        )}
                       </div>
                     </div>
                   )}
@@ -1009,30 +1116,30 @@ export default function Study() {
                             <p className="text-[10px] font-bold tracking-[.12em] text-primary">مشاهدة ≠ مذاكرة</p>
                             <h4 className="mt-1 text-sm font-bold">حالة كل درس في الفرع</h4>
                           </div>
-                          <span className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-semibold text-muted-foreground">{lessonStateSummary.studied} من {lessonStateSummary.total} تمت مذاكرتها</span>
+                          <span className="rounded-full border border-border bg-card px-3 py-1.5 text-[10px] font-semibold text-muted-foreground">{formatArabicNumber(lessonStateSummary.studied)} من {formatArabicNumber(lessonStateSummary.total)} تمت مذاكرتها</span>
                         </div>
-                        <p className="mt-2 text-xs leading-6 text-muted-foreground">علامة الصح تعني إنك وصلت للدرس في الشرح. اختار حالة كل درس بنفسك: شاهدته فقط، ذاكرته وفهمته، أو محتاج تراجعه. ولو فوت درسًا في المنتصف، علّمه «لم أشاهد» حتى لو كملت اللي بعده.</p>
+                        <p className="mt-2 text-xs leading-6 text-muted-foreground">علامة الصح تعني إنك وصلت للدرس في الشرح. اختار حالة كل درس بنفسك أو اضغط على علامة «؟» لتسجيل المشاهدة سريعًا.</p>
                         {currentGap.referencePosition !== null && (
                           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
                             <div className="rounded-xl border border-border/70 bg-card p-2.5">
                               <p className="text-[10px] text-muted-foreground">لم يحدد الحالة</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.notRecorded.toLocaleString("ar-EG")}</p>
+                              <p className="mt-1 text-sm font-bold tabular-nums">{formatArabicNumber(teacherCoveredSummary.notRecorded)}</p>
                             </div>
                             <div className="rounded-xl border border-border/70 bg-card p-2.5">
                               <p className="text-[10px] text-muted-foreground">فاتته المحاضرة</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.notWatched.toLocaleString("ar-EG")}</p>
+                              <p className="mt-1 text-sm font-bold tabular-nums">{formatArabicNumber(teacherCoveredSummary.notWatched)}</p>
                             </div>
                             <div className="rounded-xl border border-border/70 bg-card p-2.5">
                               <p className="text-[10px] text-muted-foreground">شاهد ولم يذاكر</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.watchedOnly.toLocaleString("ar-EG")}</p>
+                              <p className="mt-1 text-sm font-bold tabular-nums">{formatArabicNumber(teacherCoveredSummary.watchedOnly)}</p>
                             </div>
                             <div className="rounded-xl border border-border/70 bg-card p-2.5">
                               <p className="text-[10px] text-muted-foreground">يحتاج مراجعة</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{needsReviewAfterTeacher.toLocaleString("ar-EG")}</p>
+                              <p className="mt-1 text-sm font-bold tabular-nums">{formatArabicNumber(needsReviewAfterTeacher)}</p>
                             </div>
                             <div className="col-span-2 rounded-xl border border-border/70 bg-card p-2.5 sm:col-span-1">
                               <p className="text-[10px] text-muted-foreground">ذاكر وفهم</p>
-                              <p className="mt-1 text-sm font-bold tabular-nums">{teacherCoveredSummary.studied.toLocaleString("ar-EG")}</p>
+                              <p className="mt-1 text-sm font-bold tabular-nums">{formatArabicNumber(teacherCoveredSummary.studied)}</p>
                             </div>
                           </div>
                         )}
@@ -1043,18 +1150,17 @@ export default function Study() {
                           const isFrontier = choice.nodeId === lastCompletedLessonId;
                           const isAtOrBeforeFrontier = index <= studentFrontierIndex && studentFrontierIndex >= 0;
                           const reachedInLecture = isAtOrBeforeFrontier && state !== "not_watched" && state !== "not_recorded";
-                          const canToggleReachMarker = isAtOrBeforeFrontier
-                            && (state === "watched_only" || state === "not_watched" || state === "not_recorded");
                           const pending = updateLessonLearningState.isPending
                             && updateLessonLearningState.variables?.nodeId === choice.nodeId;
                           return (
                             <article key={choice.nodeId} data-testid={"study-lesson-" + choice.nodeId} className={"sf-lesson-state-row flex flex-col gap-3 p-3 sm:flex-row sm:items-center sm:gap-4 sm:px-4 " + (isFrontier ? "is-frontier" : "") + (state === "not_watched" ? " is-missed" : "")}>
                               <div className="flex min-w-0 items-center gap-3 sm:flex-1">
                                 <button type="button"
-                                  className={"sf-lesson-state-marker flex size-8 shrink-0 items-center justify-center rounded-xl border text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:cursor-default " + (state === "not_recorded" || state === "not_watched" ? "border-border bg-muted text-muted-foreground" : isFrontier ? "border-primary/40 bg-primary/15 text-primary" : "border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300")}
+                                  className={"sf-lesson-state-marker flex size-10 shrink-0 items-center justify-center rounded-xl border text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-50 " + (state === "not_recorded" || state === "not_watched" ? "border-border bg-muted text-foreground/85 hover:border-primary/45" : isFrontier ? "border-primary/40 bg-primary/15 text-primary" : "border-emerald-500/25 bg-emerald-500/10 text-emerald-400")}
                                   aria-label={state === "watched_only" ? "إزالة علامة مشاهدة " + choice.title : "تسجيل مشاهدة " + choice.title}
+                                  title={state === "watched_only" ? "اضغط لتغيير الحالة إلى لم أشاهد" : "اضغط لتسجيل أنك شاهدت الشرح"}
                                   aria-pressed={state === "watched_only" || state === "studied" || state === "needs_review"}
-                                  disabled={pending || !canToggleReachMarker}
+                                  disabled={pending}
                                   onClick={() => updateLessonLearningState.mutate({
                                     subjectId,
                                     branchId: currentBranchId,
@@ -1064,10 +1170,10 @@ export default function Study() {
                                   {state === "not_recorded" ? "؟" : state === "not_watched" ? <X className="size-3.5" /> : <Check className="size-4" />}
                                 </button>
                                 <div className="min-w-0 flex-1">
-                                  <p className="break-words text-xs font-bold leading-6">{subjectId === "ENG1_G2_BAC" && choice.lessonNumber ? "Lesson " + choice.lessonNumber : displayCurriculumTitle(choice.title)}</p>
+                                  <p className="break-words text-xs font-bold leading-6">{subjectId === "ENG1_G2_BAC" && choice.lessonNumber ? "الدرس " + formatArabicNumber(choice.lessonNumber) : displayCurriculumTitle(choice.title)}</p>
                                   {subjectId === "ENG1_G2_BAC" && choice.lessonNumber && <p className="mt-0.5 break-words text-[11px] leading-5 text-muted-foreground">{displayCurriculumTitle(choice.title)}</p>}
                                   <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                                    <span className={"rounded-md px-2 py-1 text-[10px] font-semibold " + (state === "studied" ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300" : state === "watched_only" ? "bg-primary/10 text-primary" : state === "needs_review" ? "bg-amber-500/10 text-amber-700 dark:text-amber-300" : "bg-muted text-muted-foreground")}>{getStudentLessonStateLabel(state)}</span>
+                                    <span className={"rounded-md px-2 py-1 text-[10px] font-semibold " + (state === "studied" ? "bg-emerald-500/10 text-emerald-400" : state === "watched_only" ? "bg-primary/10 text-primary" : state === "needs_review" ? "bg-amber-500/10 text-amber-300" : "bg-muted text-muted-foreground")}>{getStudentLessonStateLabel(state)}</span>
                                     {isFrontier && <span className="sf-lesson-frontier-badge rounded-md border border-primary/25 bg-primary/10 px-2 py-1 text-[10px] font-bold text-primary">آخر نقطة وصلت لها</span>}
                                     {!reachedInLecture && state === "not_watched" && <span className="text-[10px] text-muted-foreground">لم يصل إليه الشرح بعد أو فاتتك محاضرته</span>}
                                   </div>
@@ -1161,7 +1267,7 @@ export default function Study() {
           <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
             <p className="text-xs text-muted-foreground">فجوة شرح المدرس</p>
             <p className="mt-2 text-xl font-bold text-primary">
-              {currentGap.status !== "calculated" ? "غير محسوبة" : currentGap.gapCount! > 0 ? currentGap.gapCount + " " + currentBranchPointLabel : currentGap.aheadCount! > 0 ? "متقدم بـ " + currentGap.aheadCount + " " + currentBranchPointLabel : "لا يوجد تراكم"}
+              {currentGap.status !== "calculated" ? "غير محسوبة" : currentGap.gapCount! > 0 ? formatArabicNumber(currentGap.gapCount!) + " " + currentBranchPointLabel : currentGap.aheadCount! > 0 ? "متقدم بـ " + formatArabicNumber(currentGap.aheadCount!) + " " + currentBranchPointLabel : "لا يوجد تراكم"}
             </p>
           </div>
           <div className="rounded-xl border border-primary/20 bg-primary/[0.045] p-4">
@@ -1256,7 +1362,7 @@ function SearchableFrontierPicker({
           </motion.button>;
         })}
       </div>
-      {!normalizedQuery && hiddenOptionCount > 0 && !showAllOptions && <Button type="button" data-testid={testId ? testId + "-show-all" : undefined} variant="outline" size="sm" className="w-full rounded-xl text-xs" onClick={() => setShowAllOptions(true)}>إظهار باقي الدروس ({hiddenOptionCount})</Button>}
+      {!normalizedQuery && hiddenOptionCount > 0 && !showAllOptions && <Button type="button" data-testid={testId ? testId + "-show-all" : undefined} variant="outline" size="sm" className="w-full rounded-xl text-xs" onClick={() => setShowAllOptions(true)}>إظهار باقي الدروس ({formatArabicNumber(hiddenOptionCount)})</Button>}
       {!normalizedQuery && showAllOptions && hiddenOptionCount > 0 && <Button type="button" data-testid={testId ? testId + "-show-less" : undefined} variant="ghost" size="sm" className="w-full rounded-xl text-xs" onClick={() => setShowAllOptions(false)}>عرض خيارات أقل</Button>}
       {!visibleOptions.length && <p className="rounded-xl bg-muted/30 p-3 text-center text-xs text-muted-foreground">لا توجد نتيجة مطابقة في فهرس هذا الفرع.</p>}
       {value && <button type="button" data-testid={testId ? testId + "-clear" : undefined} disabled={disabled} onClick={() => onChange(options.some(option => option.value === "__UNKNOWN__") ? "__UNKNOWN__" : "")}

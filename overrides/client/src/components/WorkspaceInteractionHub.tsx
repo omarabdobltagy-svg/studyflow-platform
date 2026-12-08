@@ -22,7 +22,7 @@ const commands: HubCommand[] = [
   { id: "study", label: "المذاكرة والتقدم", description: "سجّل الدروس وتابع تقدمك", path: "/study", icon: BookOpenText },
   { id: "map", label: "خريطة المنهج", description: "موضعك وفجوات المنهج المسجلة", path: "/learning-map", icon: BrainCircuit },
   { id: "assistant", label: "المساعد الذكي", description: "اسأل وراجع أفكارك الدراسية", path: "/assistant", icon: WandSparkles },
-  { id: "planner", label: "المخطط الذكي", description: "حوّل المطلوب إلى خطة قابلة للتنفيذ", path: "/planner", icon: ListTodo },
+  { id: "planner", label: "خطة المذاكرة", description: "حوّل المطلوب إلى خطة قابلة للتنفيذ", path: "/planner", icon: ListTodo },
   { id: "analytics", label: "تحليل الأداء", description: "راجع مؤشرات تقدمك", path: "/analytics", icon: BarChart3 },
   { id: "reminders", label: "التذكيرات", description: "افتح قائمة التنبيهات", path: "/reminders", icon: Clock3 },
   { id: "settings", label: "الإعدادات", description: "إدارة ملفك الدراسي وحسابك", path: "/settings", icon: Settings2 },
@@ -78,8 +78,18 @@ export default function WorkspaceInteractionHub() {
         if (restoreToolsFocus) window.requestAnimationFrame(() => launcherRef.current?.focus());
       }
     };
+    const onOpenHub = (event: Event) => {
+      const detail = (event as CustomEvent<{ mode?: "quick" | "palette" | "focus" }>).detail;
+      if (detail?.mode === "focus") openFocus();
+      else if (detail?.mode === "palette") openPalette();
+      else setQuickOpen(true);
+    };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("studyflow:open-hub", onOpenHub);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("studyflow:open-hub", onOpenHub);
+    };
   }, [quickOpen, user]);
 
   // Anchor the popover to the real trigger's viewport position, including mobile layouts.
@@ -271,7 +281,7 @@ export default function WorkspaceInteractionHub() {
               initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? undefined : { opacity: 0, y: 12, scale: 0.98 }} transition={{ type: "spring", stiffness: 300, damping: 25 }}>
               <header className="sf-focus-header">
-                <div><span className="sf-focus-kicker">STUDYFLOW / FOCUS MODE</span><h2 id="sf-focus-title">مساحة تركيز هادئة</h2><p>جلسة واضحة، ثم استراحة قصيرة.</p></div>
+                <div><span className="sf-focus-kicker">ستادي فلو · وضع التركيز</span><h2 id="sf-focus-title">مساحة تركيز هادئة</h2><p>جلسة واضحة، ثم استراحة قصيرة.</p></div>
                 <button type="button" onClick={() => setFocusOpen(false)} aria-label="إغلاق مؤقت التركيز"><X size={19} /></button>
               </header>
               <div className="sf-focus-mode-switch" role="group" aria-label="نوع الجلسة">

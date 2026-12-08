@@ -42,32 +42,32 @@ export default function ThreeAmbientScene() {
       renderer.domElement.setAttribute("aria-hidden", "true");
       host.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xded3ff, 1.55));
-      const key = new THREE.DirectionalLight(0xffffff, 3.2);
+      scene.add(new THREE.AmbientLight(0xd8eef2, 1.45));
+      const key = new THREE.DirectionalLight(0xf8fafc, 3.0);
       key.position.set(2.6, 3.1, 4);
       scene.add(key);
-      const violetLight = new THREE.PointLight(0x8c424c, 24, 12);
-      violetLight.position.set(-2.1, 0.8, 2.2);
-      scene.add(violetLight);
-      const cyanLight = new THREE.PointLight(0xd1b77b, 13, 10);
-      cyanLight.position.set(2.4, -1.5, 2);
-      scene.add(cyanLight);
-      const pinkLight = new THREE.PointLight(0xb18a5f, 16, 10);
-      pinkLight.position.set(0.1, 2.1, -1);
-      scene.add(pinkLight);
+      const emeraldLight = new THREE.PointLight(0x2dd4bf, 24, 14);
+      emeraldLight.position.set(-2.1, 0.8, 2.2);
+      scene.add(emeraldLight);
+      const goldLight = new THREE.PointLight(0xe5ba6b, 18, 12);
+      goldLight.position.set(2.4, -1.5, 2);
+      scene.add(goldLight);
+      const skyLight = new THREE.PointLight(0x38bdf8, 14, 10);
+      skyLight.position.set(0.1, 2.1, -1);
+      scene.add(skyLight);
 
       const sculpture = new THREE.Group();
       scene.add(sculpture);
 
       const coreMaterial = new THREE.MeshPhysicalMaterial({
-        color: 0x8c424c,
-        emissive: 0x351064,
-        emissiveIntensity: 0.7,
-        metalness: 0.38,
+        color: 0xdbe4ea,
+        emissive: 0x0b2c33,
+        emissiveIntensity: 0.45,
+        metalness: 0.72,
         roughness: 0.16,
         clearcoat: 1,
         clearcoatRoughness: 0.08,
-        iridescence: 0.78,
+        iridescence: 0.65,
         iridescenceIOR: 1.35,
         iridescenceThicknessRange: [180, 520],
       });
@@ -78,11 +78,11 @@ export default function ThreeAmbientScene() {
       const inner = new THREE.Mesh(
         new THREE.IcosahedronGeometry(0.42, 2),
         new THREE.MeshPhysicalMaterial({
-          color: 0xe0cdad,
-          emissive: 0x155a9b,
-          emissiveIntensity: 0.32,
-          metalness: 0.25,
-          roughness: 0.09,
+          color: 0xe5ba6b,
+          emissive: 0x0d5c54,
+          emissiveIntensity: 0.35,
+          metalness: 0.45,
+          roughness: 0.12,
           transmission: 0.22,
           thickness: 0.7,
           clearcoat: 1,
@@ -92,9 +92,9 @@ export default function ThreeAmbientScene() {
       sculpture.add(inner);
 
       const ringMaterials = [
-        new THREE.MeshBasicMaterial({ color: 0xd1b77b, transparent: true, opacity: 0.72 }),
-        new THREE.MeshBasicMaterial({ color: 0x8c424c, transparent: true, opacity: 0.64 }),
-        new THREE.MeshBasicMaterial({ color: 0xb18a5f, transparent: true, opacity: 0.52 }),
+        new THREE.MeshBasicMaterial({ color: 0xe5ba6b, transparent: true, opacity: 0.72 }),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf, transparent: true, opacity: 0.64 }),
+        new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.52 }),
       ];
       const rings: THREE.Mesh[] = [];
       const ringConfigs = [
@@ -115,10 +115,10 @@ export default function ThreeAmbientScene() {
       const satellites: THREE.Mesh[] = [];
       const satelliteGeometry = new THREE.OctahedronGeometry(0.13, 1);
       const satelliteMaterials = [
-        new THREE.MeshPhysicalMaterial({ color: 0x8c424c, metalness: 0.52, roughness: 0.18, clearcoat: 1 }),
-        new THREE.MeshPhysicalMaterial({ color: 0xd1b77b, metalness: 0.36, roughness: 0.15, clearcoat: 1 }),
-        new THREE.MeshPhysicalMaterial({ color: 0xb18a5f, metalness: 0.34, roughness: 0.18, clearcoat: 1 }),
-        new THREE.MeshPhysicalMaterial({ color: 0xd1b77b, metalness: 0.22, roughness: 0.2, clearcoat: 1 }),
+        new THREE.MeshPhysicalMaterial({ color: 0x2dd4bf, metalness: 0.52, roughness: 0.18, clearcoat: 1 }),
+        new THREE.MeshPhysicalMaterial({ color: 0xe5ba6b, metalness: 0.46, roughness: 0.15, clearcoat: 1 }),
+        new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, metalness: 0.44, roughness: 0.18, clearcoat: 1 }),
+        new THREE.MeshPhysicalMaterial({ color: 0xe5ba6b, metalness: 0.32, roughness: 0.2, clearcoat: 1 }),
       ];
       for (let index = 0; index < 4; index += 1) {
         const satellite = new THREE.Mesh(satelliteGeometry, satelliteMaterials[index]);
@@ -142,7 +142,7 @@ export default function ThreeAmbientScene() {
       particleGeometry.setAttribute("position", new THREE.BufferAttribute(particlePositions, 3));
       const particles = new THREE.Points(
         particleGeometry,
-        new THREE.PointsMaterial({ color: 0xd1b77b, size: 0.018, transparent: true, opacity: 0.72, sizeAttenuation: true }),
+        new THREE.PointsMaterial({ color: 0x5eead4, size: 0.018, transparent: true, opacity: 0.72, sizeAttenuation: true }),
       );
       sculpture.add(particles);
 

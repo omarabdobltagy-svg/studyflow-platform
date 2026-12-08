@@ -5,7 +5,100 @@ import { cn } from "@/lib/utils";
 import { Loader2, Mic, Send, User, Sparkles, Square } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { Streamdown } from "streamdown";
+
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let key = 0;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    const token = match[0];
+    if (token.startsWith("**") && token.endsWith("**")) {
+      parts.push(<strong key={`b-${key++}`} className="font-semibold text-foreground">{token.slice(2, -2)}</strong>);
+    } else if (token.startsWith("`") && token.endsWith("`")) {
+      parts.push(<code key={`c-${key++}`} className="rounded bg-background/70 px-1.5 py-0.5 font-mono text-xs text-primary">{token.slice(1, -1)}</code>);
+    }
+    lastIndex = pattern.lastIndex;
+  }
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+  return parts;
+}
+
+function AssistantMarkdown({ content }: { content: string }) {
+  const blocks: ReactNode[] = [];
+  const fenceRegex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let blockKey = 0;
+
+  const pushTextBlocks = (chunk: string) => {
+    const lines = chunk.split(/\r?\n/);
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i].trimEnd();
+      if (!line.trim()) {
+        i++;
+        continue;
+      }
+      const heading = /^(#{1,3})\s+(.+)$/.exec(line);
+      if (heading) {
+        const level = heading[1].length;
+        const cls = level === 1 ? "text-base font-bold mt-2 mb-1" : level === 2 ? "text-sm font-bold mt-2 mb-1" : "text-sm font-semibold mt-1.5 mb-0.5";
+        blocks.push(<p key={`h-${blockKey++}`} className={cls}>{renderInlineMarkdown(heading[2])}</p>);
+        i++;
+        continue;
+      }
+      if (/^[-*•]\s+/.test(line)) {
+        const items: string[] = [];
+        while (i < lines.length && /^[-*•]\s+/.test(lines[i].trimEnd())) {
+          items.push(lines[i].trimEnd().replace(/^[-*•]\s+/, ""));
+          i++;
+        }
+        blocks.push(
+          <ul key={`ul-${blockKey++}`} className="my-1.5 list-disc space-y-1 ps-5 text-sm leading-6">
+            {items.map((item, idx) => <li key={idx}>{renderInlineMarkdown(item)}</li>)}
+          </ul>,
+        );
+        continue;
+      }
+      if (/^\d+[.)]\s+/.test(line)) {
+        const items: string[] = [];
+        while (i < lines.length && /^\d+[.)]\s+/.test(lines[i].trimEnd())) {
+          items.push(lines[i].trimEnd().replace(/^\d+[.)]\s+/, ""));
+          i++;
+        }
+        blocks.push(
+          <ol key={`ol-${blockKey++}`} className="my-1.5 list-decimal space-y-1 ps-5 text-sm leading-6">
+            {items.map((item, idx) => <li key={idx}>{renderInlineMarkdown(item)}</li>)}
+          </ol>,
+        );
+        continue;
+      }
+      blocks.push(<p key={`p-${blockKey++}`} className="my-1 text-sm leading-6 whitespace-pre-wrap">{renderInlineMarkdown(line)}</p>);
+      i++;
+    }
+  };
+
+  while ((match = fenceRegex.exec(content)) !== null) {
+    if (match.index > lastIndex) {
+      pushTextBlocks(content.slice(lastIndex, match.index));
+    }
+    blocks.push(
+      <pre key={`pre-${blockKey++}`} dir="ltr" className="my-2 overflow-x-auto rounded-lg border border-border/70 bg-background/80 p-3 font-mono text-xs leading-relaxed">
+        <code>{match[2].trimEnd()}</code>
+      </pre>,
+    );
+    lastIndex = fenceRegex.lastIndex;
+  }
+  if (lastIndex < content.length) {
+    pushTextBlocks(content.slice(lastIndex));
+  }
+  return <div className="space-y-1">{blocks}</div>;
+}
 
 /**
  * Message type matching server-side LLM Message interface
@@ -293,7 +386,7 @@ export function AIChatBox({
                         <div className="sf-ai-stream-message">
                           {message.content ? (
                             <div className="prose prose-sm dark:prose-invert max-w-none">
-                              <Streamdown>{message.content}</Streamdown>
+                              <AssistantMarkdown content={message.content} />
                             </div>
                           ) : isStreamingAssistant ? (
                             <span className="sf-ai-stream-empty" role="status">المساعد بيكتب الرد الآن<span className="sf-ai-stream-dots" aria-hidden="true"><i /><i /><i /></span></span>
@@ -340,7 +433,7 @@ export function AIChatBox({
             rows={1}
           />
           {inputActions}
-          <Button type="button" size="icon" variant="outline" onClick={toggleVoice} disabled={isLoading} aria-label={isRecording ? "جاري التسجيل" : "تحويل الصوت إلى نص"} className={cn("h-[38px] w-[38px] shrink-0 rounded-xl", isRecording && "border-rose-400 bg-rose-50 text-rose-600")}>{isRecording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}</Button>
+          <Button type="button" size="icon" variant="outline" onClick={toggleVoice} disabled={isLoading} aria-label={isRecording ? "جاري التسجيل" : "تحويل الصوت إلى نص"} className={cn("h-[38px] w-[38px] shrink-0 rounded-xl", isRecording && "border-amber-400 bg-amber-500/15 text-amber-300")}>{isRecording ? <Square className="size-3.5 fill-current" /> : <Mic className="size-4" />}</Button>
           <Button
             type="submit"
             size="icon"
@@ -356,7 +449,7 @@ export function AIChatBox({
           </Button>
         </div>
       </form>
-      {voiceError && <p role="status" className="border-t border-border/70 px-4 py-2 text-xs text-rose-600">{voiceError}</p>}
+      {voiceError && <p role="status" className="border-t border-border/70 px-4 py-2 text-xs text-destructive">{voiceError}</p>}
     </div>
   );
 }

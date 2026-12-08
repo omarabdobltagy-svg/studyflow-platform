@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { useTheme } from "@/contexts/ThemeContext";
 import { trpc } from "@/lib/trpc";
-import { ArrowLeft, BookOpenText, KeyRound, Moon, Palette, ShieldCheck, Sun, UserRound } from "lucide-react";
+import { formatArabicNumber } from "@/lib/arabic-numbers";
+import { BookOpenText, KeyRound, Moon, Palette, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { useLocation } from "wouter";
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
@@ -50,7 +51,7 @@ export default function Settings() {
       <section className="sf-settings-intro mb-6">
         <div>
           <p className="sf-settings-kicker">مساحتك · تفضيلاتك</p>
-          <h2>خلّي StudyFlow مناسب لطريقتك.</h2>
+          <h2>خلّي ستادي فلو مناسب لطريقتك.</h2>
           <p>إعدادات واضحة ومباشرة، من غير خيارات مخفية أو تغييرات غير متوقعة.</p>
         </div>
         <span className="sf-settings-emblem" aria-hidden="true"><Palette className="size-7" /></span>
@@ -67,15 +68,15 @@ export default function Settings() {
           </div>
           <div className="mt-5 rounded-2xl bg-muted/55 p-4">
             <p className="text-xs text-muted-foreground">اسم الحساب</p>
-            <p className="mt-1 font-bold">{user?.name || "حساب StudyFlow"}</p>
+            <p className="mt-1 font-bold">{user?.name || "حساب ستادي فلو"}</p>
             <div className="my-4 h-px bg-border" />
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex items-center gap-2 text-sm text-muted-foreground"><BookOpenText className="size-4" /> المواد الدراسية</span>
-              <span className="num rounded-lg bg-background px-3 py-1.5 text-sm font-bold">{profile.isLoading ? "—" : profile.data?.subjects?.length ?? 0}</span>
+              <span className="num rounded-lg bg-background px-3 py-1.5 text-sm font-bold">{profile.isLoading ? "—" : formatArabicNumber(profile.data?.subjects?.length ?? 0)}</span>
             </div>
           </div>
-          <Button type="button" onClick={() => setLocation("/settings/academic")} className="mt-4 h-11 w-full justify-between rounded-xl bg-primary px-4">
-            تعديل الملف الدراسي <ArrowLeft className="size-4" />
+          <Button type="button" onClick={() => setLocation("/settings/academic")} className="mt-4 h-11 w-full justify-center gap-2 rounded-xl bg-primary px-4 font-bold">
+            <BookOpenText className="size-4" /> افتح الملف الدراسي
           </Button>
         </section>
 

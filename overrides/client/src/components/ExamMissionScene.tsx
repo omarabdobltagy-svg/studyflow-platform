@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { CalendarDays, ShieldCheck } from "lucide-react";
 import MonthlyExamScopeManager from "@/components/MonthlyExamScopeManager";
+import { formatArabicNumber } from "@/lib/arabic-numbers";
 
 export type PlannerExam = {
   subjectId: string;
@@ -34,19 +35,32 @@ export default function ExamMissionScene({
     ? "امتحان اليوم"
     : daysUntil === 1
       ? "امتحان غدًا"
-      : "بعد " + daysUntil.toLocaleString("ar-EG") + " يوم";
+      : "بعد " + formatArabicNumber(daysUntil) + " يوم";
 
   useEffect(() => {
     const root = sceneRef.current;
     if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const context = gsap.context(() => {
-      gsap.fromTo("[data-exam-reveal]",
-        { opacity: 0, y: 24, filter: "blur(8px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: .75, stagger: .08, ease: "power3.out" },
-      );
-      gsap.to("[data-exam-orbit]", { rotate: 360, duration: 44, repeat: -1, ease: "none" });
-      gsap.to("[data-exam-orbit-inner]", { rotate: -360, duration: 31, repeat: -1, ease: "none" });
-      gsap.to("[data-exam-core]", { y: -5, duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      const reveals = root.querySelectorAll("[data-exam-reveal]");
+      if (reveals.length) {
+        gsap.fromTo(
+          reveals,
+          { opacity: 0, y: 24, filter: "blur(8px)" },
+          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.75, stagger: 0.08, ease: "power3.out" },
+        );
+      }
+      const orbit = root.querySelectorAll("[data-exam-orbit]");
+      if (orbit.length) {
+        gsap.to(orbit, { rotate: 360, duration: 44, repeat: -1, ease: "none" });
+      }
+      const orbitInner = root.querySelectorAll("[data-exam-orbit-inner]");
+      if (orbitInner.length) {
+        gsap.to(orbitInner, { rotate: -360, duration: 31, repeat: -1, ease: "none" });
+      }
+      const core = root.querySelectorAll("[data-exam-core]");
+      if (core.length) {
+        gsap.to(core, { y: -5, duration: 2.8, repeat: -1, yoyo: true, ease: "sine.inOut" });
+      }
     }, root);
     return () => context.revert();
   }, [exam.date]);
@@ -63,8 +77,8 @@ export default function ExamMissionScene({
         <div className="sf-exam-mission-orbit" data-exam-orbit><i /><i /><i /><i /></div>
         <div className="sf-exam-mission-orbit is-inner" data-exam-orbit-inner><i /><i /><i /></div>
         <div className="sf-exam-mission-core" data-exam-core>
-          <span>{daysUntil === 0 ? "TODAY" : daysUntil === 1 ? "NEXT" : "UPCOMING"}</span>
-          <strong>{daysUntil.toLocaleString("en-US")}</strong>
+          <span>{daysUntil === 0 ? "اليوم" : daysUntil === 1 ? "غدًا" : "قادم"}</span>
+          <strong>{formatArabicNumber(daysUntil)}</strong>
           <small>{daysUntil === 0 ? "يوم الامتحان" : "يوم متبقٍ"}</small>
         </div>
       </div>

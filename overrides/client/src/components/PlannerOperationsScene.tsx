@@ -8,6 +8,7 @@ import { getSIECheckpointChoices, getSIESubject, getSIETeacher } from "@shared/s
 import { Button } from "@/components/ui/button";
 import { Check, ChevronLeft, Clock3, Layers3, ListChecks, Plus, Target, CalendarDays, GraduationCap, BarChart3, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { formatArabicNumber, formatArabicPercent } from "@/lib/arabic-numbers";
 
 type LayerId = "overview" | "tasks" | "goals" | "schedule" | "learning" | "insights";
 type SceneNode = { id: LayerId; label: string; value: string; color: number };
@@ -113,12 +114,12 @@ export default function PlannerOperationsScene() {
   });
 
   const nodes = useMemo<SceneNode[]>(() => [
-    { id: "overview", label: "اليوم", value: String(openTasks.length), color: 0xc0a06a },
-    { id: "tasks", label: "المهام", value: String(openTasks.length), color: 0x9c7469 },
-    { id: "goals", label: "الأهداف", value: String(activeGoals.length), color: 0xb98653 },
-    { id: "schedule", label: "الجدول", value: String(upcomingEvents.length), color: 0xb99b70 },
-    { id: "learning", label: "التعلّم", value: String(profileSubjectIds.length ?? 0), color: 0x9b7772 },
-    { id: "insights", label: "الأداء", value: completionRate + "%", color: 0xa19a8b },
+    { id: "overview", label: "اليوم", value: formatArabicNumber(openTasks.length), color: 0xe5ba6b },
+    { id: "tasks", label: "المهام", value: formatArabicNumber(openTasks.length), color: 0x2dd4bf },
+    { id: "goals", label: "الأهداف", value: formatArabicNumber(activeGoals.length), color: 0xf59e0b },
+    { id: "schedule", label: "الجدول", value: formatArabicNumber(upcomingEvents.length), color: 0x38bdf8 },
+    { id: "learning", label: "التعلّم", value: formatArabicNumber(profileSubjectIds.length ?? 0), color: 0x34d399 },
+    { id: "insights", label: "الأداء", value: formatArabicPercent(completionRate), color: 0xcbd5e1 },
   ], [openTasks.length, activeGoals.length, upcomingEvents.length, profileSubjectIds.length, completionRate]);
 
   const onSceneSelect = useCallback((next: LayerId) => setLayer(next), []);
@@ -154,7 +155,7 @@ export default function PlannerOperationsScene() {
     event.preventDefault();
     const title = draftGoalTitle.trim();
     if (!title) return;
-    createGoal.mutate({ title, category: "دراسة", kind: "short", color: "violet" });
+    createGoal.mutate({ title, category: "دراسة", kind: "short", color: "amber" });
   };
   const submitEvent = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -170,7 +171,7 @@ export default function PlannerOperationsScene() {
       startAt,
       endAt: null,
       allDay: false,
-      color: "violet",
+      color: "amber",
     });
   };
 
@@ -218,7 +219,7 @@ export default function PlannerOperationsScene() {
         <section className="sf-ops-scene-card">
           <div className="sf-ops-card-heading">
             <div><p>خريطة الوظائف</p><h3>خريطة الوظائف</h3></div>
-            <span><Layers3 className="size-4" /> 6 طبقات مترابطة</span>
+            <span><Layers3 className="size-4" /> ٦ طبقات مترابطة</span>
           </div>
           <FunctionScene nodes={nodes} selectedId={layer} onSelect={onSceneSelect} />
           <div className="sf-ops-node-list" aria-label="اختيار طبقة مساحة العمل">
@@ -241,14 +242,14 @@ export default function PlannerOperationsScene() {
           {layer === "overview" && (
             <div className="sf-ops-layer-body">
               <div className="sf-ops-stat-grid">
-                <Metric label="مهام مفتوحة" value={tasksQuery.isLoading ? "…" : hasReadError && tasksQuery.isError ? "—" : openTasks.length} hint="تحتاج إجراء" />
-                <Metric label="متأخرة" value={tasksQuery.isLoading ? "…" : tasksQuery.isError ? "—" : lateTasks.length} hint="موعدها عدى" tone="warm" />
-                <Metric label="أهداف نشطة" value={goalsQuery.isLoading ? "…" : goalsQuery.isError ? "—" : activeGoals.length} hint="وجهات قيد التنفيذ" />
-                <Metric label="إنجاز المهام" value={tasksQuery.isLoading ? "…" : tasksQuery.isError ? "—" : completionRate + "%"} hint="من سجلات المهام" />
+                <Metric label="مهام مفتوحة" value={tasksQuery.isLoading ? "…" : hasReadError && tasksQuery.isError ? "—" : formatArabicNumber(openTasks.length)} hint="تحتاج إجراء" />
+                <Metric label="متأخرة" value={tasksQuery.isLoading ? "…" : tasksQuery.isError ? "—" : formatArabicNumber(lateTasks.length)} hint="موعدها عدى" tone="warm" />
+                <Metric label="أهداف نشطة" value={goalsQuery.isLoading ? "…" : goalsQuery.isError ? "—" : formatArabicNumber(activeGoals.length)} hint="وجهات قيد التنفيذ" />
+                <Metric label="إنجاز المهام" value={tasksQuery.isLoading ? "…" : tasksQuery.isError ? "—" : formatArabicPercent(completionRate)} hint="من سجلات المهام" />
               </div>
               <div className="sf-ops-next">
                 <span className="sf-ops-next-icon"><Sparkles className="size-5" /></span>
-                <div><b>الخطوة التالية المقترحة</b><p>{lateTasks[0]?.title || openTasks[0]?.title || "لا توجد مهمة مفتوحة مسجلة الآن."}</p><small>{lateTasks.length ? "ابدأ بالمهمة المتأخرة قبل إضافة التزامات جديدة." : openTasks.length ? "ابدأ بأعلى مهمة أولوية، ثم حدّث حالتها بعد التنفيذ." : "أضف مهمة صغيرة أو أنشئ خطة من المخطط الذكي."}</small></div>
+                <div><b>الخطوة التالية المقترحة</b><p>{lateTasks[0]?.title || openTasks[0]?.title || "لا توجد مهمة مفتوحة مسجلة الآن."}</p><small>{lateTasks.length ? "ابدأ بالمهمة المتأخرة قبل إضافة التزامات جديدة." : openTasks.length ? "ابدأ بأعلى مهمة أولوية، ثم حدّث حالتها بعد التنفيذ." : "أضف مهمة صغيرة أو أنشئ خطة من خطة المذاكرة."}</small></div>
               </div>
               <div className="sf-ops-quick-actions">
                 <button type="button" onClick={() => setLayer("tasks")}><ListChecks />إدارة المهام</button>
@@ -262,7 +263,7 @@ export default function PlannerOperationsScene() {
             <div className="sf-ops-layer-body">
               <form className="sf-ops-capture" onSubmit={submitTask}>
                 <div className="sf-ops-capture-title"><Plus className="size-4" /><b>التقاط سريع لمهمة</b><span>إضافة سريعة</span></div>
-                <input value={draftTitle} onChange={event => setDraftTitle(event.target.value)} maxLength={220} placeholder="اكتب المهمة… مثل: حل 20 سؤالًا على الدرس" aria-label="عنوان المهمة الجديدة" />
+                <input value={draftTitle} onChange={event => setDraftTitle(event.target.value)} maxLength={220} placeholder="اكتب المهمة… مثل: حل ٢٠ سؤالًا على الدرس" aria-label="عنوان المهمة الجديدة" />
                 <div className="sf-ops-capture-fields">
                   <select value={draftCategory} onChange={event => setDraftCategory(event.target.value)} aria-label="تصنيف المهمة">
                     <option value="مذاكرة">مذاكرة</option><option value="مراجعة">مراجعة</option><option value="حل">حل وتدريب</option><option value="شخصي">شخصي</option>
@@ -276,7 +277,7 @@ export default function PlannerOperationsScene() {
               </form>
               <div className="sf-ops-filter-row">
                 {(["open", "today", "late", "done"] as const).map(filter => <button key={filter} type="button" onClick={() => setTaskFilter(filter)} className={taskFilter === filter ? "is-active" : ""}>{filter === "open" ? "المفتوحة" : filter === "today" ? "اليوم" : filter === "late" ? "المتأخرة" : "المكتملة"}</button>)}
-                <span>{visibleTasks.length} ظاهرة</span>
+                <span>{formatArabicNumber(visibleTasks.length)} ظاهرة</span>
               </div>
               {tasksQuery.isLoading ? <PanelMessage>تحميل المهام…</PanelMessage> : tasksQuery.isError ? <PanelMessage>تعذّر تحميل المهام.</PanelMessage> : visibleTasks.length ? (
                 <div className="sf-ops-task-list">
@@ -304,7 +305,7 @@ export default function PlannerOperationsScene() {
               {goalsQuery.isLoading ? <PanelMessage>تحميل الأهداف…</PanelMessage> : goalsQuery.isError ? <PanelMessage>تعذّر تحميل الأهداف.</PanelMessage> : activeGoals.length ? (
                 <div className="sf-ops-goal-list">{activeGoals.slice(0, 6).map(goal => {
                   const progress = Math.max(0, Math.min(100, Number(goal.progress) || 0));
-                  return <article key={goal.id}><div><b>{goal.title}</b><span>{goal.taskCount} مهام · {goal.completedTaskCount} مكتملة</span></div><strong>{progress}%</strong><div className="sf-ops-progress"><span style={{ width: progress + "%" }} /></div></article>;
+                  return <article key={goal.id}><div><b>{goal.title}</b><span>{formatArabicNumber(goal.taskCount)} مهام · {formatArabicNumber(goal.completedTaskCount)} مكتملة</span></div><strong>{formatArabicPercent(progress)}</strong><div className="sf-ops-progress"><span style={{ width: progress + "%" }} /></div></article>;
                 })}</div>
               ) : <PanelMessage>لا توجد أهداف نشطة مسجلة بعد.</PanelMessage>}
               <button type="button" className="sf-ops-full-link" onClick={() => setLocation("/goals")}>إدارة الأهداف والمراحل <ChevronLeft className="size-4" /></button>
@@ -340,7 +341,7 @@ export default function PlannerOperationsScene() {
                     const checkpoint = getSIECheckpointChoices(subjectId).find(item => item.nodeId === frontier);
                     const subject = getSIESubject(subjectId);
                     const backlog = profile.backlog?.[subjectId] || profile.backlog?.[subject?.nameAr || ""] || 0;
-                    return <article key={subjectId}><span className="sf-ops-subject-icon"><GraduationCap className="size-4" /></span><div><b>{subject?.nameAr || subjectId}</b><small>{teacher?.nameAr || "لم يحدد مدرس"} · {checkpoint?.title || "موضع التقدم غير محدد"}</small></div><strong>{backlog} تراكم</strong></article>;
+                    return <article key={subjectId}><span className="sf-ops-subject-icon"><GraduationCap className="size-4" /></span><div><b>{subject?.nameAr || subjectId}</b><small>{teacher?.nameAr || "لم يحدد مدرس"} · {checkpoint?.title || "موضع التقدم غير محدد"}</small></div><strong>{formatArabicNumber(backlog)} تراكم</strong></article>;
                   })}</div>
                   {learningChoices.length > 0 && (
                     <section className="sf-ops-learning-editor">
@@ -383,9 +384,9 @@ export default function PlannerOperationsScene() {
           {layer === "insights" && (
             <div className="sf-ops-layer-body">
               <div className="sf-ops-stat-grid sf-ops-stat-grid-three">
-                <Metric label="إجمالي المهام" value={tasksQuery.isError ? "—" : tasks.length} hint="المسجل في النظام" />
-                <Metric label="مكتملة" value={tasksQuery.isError ? "—" : doneTasks.length} hint="حالة المهمة = مكتملة" />
-                <Metric label="متأخرة" value={tasksQuery.isError ? "—" : lateTasks.length} hint="موعد مضى ولم تُغلق" tone="warm" />
+                <Metric label="إجمالي المهام" value={tasksQuery.isError ? "—" : formatArabicNumber(tasks.length)} hint="المسجل في النظام" />
+                <Metric label="مكتملة" value={tasksQuery.isError ? "—" : formatArabicNumber(doneTasks.length)} hint="حالة المهمة = مكتملة" />
+                <Metric label="متأخرة" value={tasksQuery.isError ? "—" : formatArabicNumber(lateTasks.length)} hint="موعد مضى ولم تُغلق" tone="warm" />
               </div>
               <div className="sf-ops-insight-note"><BarChart3 className="size-5" /><div><b>ماذا تعني هذه المؤشرات؟</b><p>هي قياسات لسلوك تنفيذ المهام والمواعيد المحفوظة فقط. لا تدّعي قياس الفهم أو إتقان المنهج؛ ذلك يحتاج نتائج اختبارات وتقييمات أكاديمية.</p></div></div>
               <button type="button" className="sf-ops-full-link" onClick={() => setLocation("/analytics")}>فتح التحليل التفصيلي <ChevronLeft className="size-4" /></button>
@@ -448,11 +449,11 @@ function FunctionScene({ nodes, selectedId, onSelect }: { nodes: SceneNode[]; se
       renderer.domElement.setAttribute("aria-hidden", "true");
       host.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.55));
-      const keyLight = new THREE.PointLight(0xc9a56a, 22, 12);
+      scene.add(new THREE.AmbientLight(0xd8eef2, 1.45));
+      const keyLight = new THREE.PointLight(0xe5ba6b, 22, 14);
       keyLight.position.set(-2.5, 2.2, 3);
       scene.add(keyLight);
-      const cyanLight = new THREE.PointLight(0xb99272, 14, 12);
+      const cyanLight = new THREE.PointLight(0x2dd4bf, 18, 14);
       cyanLight.position.set(2.5, -1.6, 2);
       scene.add(cyanLight);
 
@@ -460,12 +461,12 @@ function FunctionScene({ nodes, selectedId, onSelect }: { nodes: SceneNode[]; se
       scene.add(center);
       const coreGeometry = new THREE.IcosahedronGeometry(0.53, 2);
       const coreMaterial = new THREE.MeshPhysicalMaterial({
-        color: 0x4d4741,
-        metalness: 0.25,
-        roughness: 0.18,
+        color: 0xdbe4ea,
+        metalness: 0.65,
+        roughness: 0.16,
         clearcoat: 1,
-        emissive: 0x211f1c,
-        emissiveIntensity: 0.55,
+        emissive: 0x0b2c33,
+        emissiveIntensity: 0.45,
       });
       ownedGeometries.push(coreGeometry);
       ownedMaterials.push(coreMaterial);
@@ -473,9 +474,9 @@ function FunctionScene({ nodes, selectedId, onSelect }: { nodes: SceneNode[]; se
 
       const ringGeometry = new THREE.TorusGeometry(0.9, 0.012, 8, 100);
       const ringMaterial = new THREE.MeshBasicMaterial({
-        color: 0xc9a56a,
+        color: 0xe5ba6b,
         transparent: true,
-        opacity: 0.7,
+        opacity: 0.72,
       });
       ownedGeometries.push(ringGeometry);
       ownedMaterials.push(ringMaterial);
@@ -654,7 +655,7 @@ function FunctionScene({ nodes, selectedId, onSelect }: { nodes: SceneNode[]; se
       <div
         ref={hostRef}
         className="sf-ops-scene-canvas"
-        aria-label="مشهد ثلاثي الأبعاد تفاعلي لوظائف StudyFlow"
+        aria-label="مشهد ثلاثي الأبعاد تفاعلي لوظائف ستادي فلو"
         role="img"
       />
       <div className="sf-ops-scene-hint"><span />اضغط على عقدة لاختيار مساحة العمل</div>

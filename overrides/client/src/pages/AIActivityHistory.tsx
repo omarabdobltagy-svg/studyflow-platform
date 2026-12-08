@@ -20,7 +20,7 @@ const eventLabels: Record<string, string> = {
 };
 const kindLabels: Record<string, string> = {
   daily_plan: "خطة المذاكرة",
-  planner: "المخطط الذكي",
+  planner: "خطة المذاكرة",
   teacher_monitor: "متابعة المدرسين",
 };
 function getStatus(eventType: string, metadata: Record<string, unknown>): ActivityFilter | "update" {
@@ -94,7 +94,7 @@ export default function AIActivityHistory() {
   }), [timeline, filter]);
 
   return (
-    <DashboardLayout title="أنشطة الذكاء الاصطناعي" description="سجل العمليات الخلفية التي ينفذها StudyFlow لخدمة خطتك ومتابعة مصادر المدرسين.">
+    <DashboardLayout title="أنشطة الذكاء الاصطناعي" description="سجل العمليات الخلفية التي ينفذها ستادي فلو لخدمة خطتك ومتابعة مصادر المدرسين.">
       <div className="sf-ai-history-page space-y-5" dir="rtl">
         <section className="app-card rounded-2xl border border-border p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -116,7 +116,7 @@ export default function AIActivityHistory() {
               ["complete", "المكتملة"],
               ["failed", "المتعثرة"],
             ] as const).map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={"min-h-9 rounded-lg border px-3 text-xs font-semibold transition-colors " + (filter === key ? "border-primary/40 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted")}>{label}</button>
+              <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)} className={"min-h-10 rounded-xl border px-3.5 text-xs transition-colors " + (filter === key ? "border-primary/60 bg-primary/20 text-[#F6DC9D] font-bold shadow-sm" : "border-border font-semibold text-muted-foreground hover:bg-muted hover:text-foreground")}>{label}</button>
             ))}
           </div>
         </section>
@@ -134,7 +134,7 @@ export default function AIActivityHistory() {
           <section className="app-card rounded-2xl border border-dashed border-border p-8 text-center">
             <Clock3 className="mx-auto size-8 text-muted-foreground" />
             <h3 className="mt-3 text-sm font-bold">{events.length ? "لا توجد أنشطة بهذا التصنيف" : "لا توجد أنشطة محفوظة حتى الآن"}</h3>
-            <p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-muted-foreground">عندما ينفذ StudyFlow عملية خلفية مثل تحديث الخطة أو فحص مصادر المدرسين، ستظهر تفاصيل بدايتها ونتيجتها هنا.</p>
+            <p className="mx-auto mt-2 max-w-lg text-xs leading-6 text-muted-foreground">عندما ينفذ ستادي فلو عملية خلفية مثل تحديث الخطة أو فحص مصادر المدرسين، ستظهر تفاصيل بدايتها ونتيجتها هنا.</p>
           </section>
         ) : (
           <section className="space-y-3" aria-label="سجل الأنشطة">
@@ -142,7 +142,7 @@ export default function AIActivityHistory() {
               const status = getStatus(event.eventType, event.metadata ?? {});
               const kind = String(event.metadata?.kind ?? "");
               const date = event.historyDate instanceof Date ? event.historyDate : new Date(event.historyDate as unknown as string);
-              const title = kindLabels[kind] ?? eventLabels[event.eventType] ?? "نشاط في StudyFlow";
+              const title = kindLabels[kind] ?? eventLabels[event.eventType] ?? "نشاط في ستادي فلو";
               return (
                 <article key={event.historyKey} className="app-card rounded-2xl border border-border p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">

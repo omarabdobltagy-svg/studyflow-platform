@@ -19,8 +19,18 @@ export function useAuth() {
         throw error;
       }
     } finally {
+      if (typeof window !== "undefined") {
+        try { window.sessionStorage.clear(); } catch {}
+        try {
+          const keep = new Set(["theme", "studyflow-theme"]);
+          for (let i = window.localStorage.length - 1; i >= 0; i--) {
+            const k = window.localStorage.key(i);
+            if (k && !keep.has(k)) window.localStorage.removeItem(k);
+          }
+        } catch {}
+      }
       utils.auth.me.setData(undefined, null);
-      await utils.auth.me.invalidate();
+      await utils.invalidate();
     }
   }, [logoutMutation, utils]);
 

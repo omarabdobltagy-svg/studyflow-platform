@@ -121,9 +121,9 @@ body { background:var(--background)!important; color:var(--foreground)!important
 .sf-shell-v3 .sf-main .text-muted-foreground { color:var(--muted-foreground)!important; }
 .sf-shell-v3 .sf-main .text-violet-200,.sf-shell-v3 .sf-main .text-purple-200 { color:var(--accent)!important; }
 .sf-shell-v3 .sf-main .bg-emerald-50,.sf-shell-v3 .sf-main .bg-green-50 { background:#F2E9D6!important; }
-.dark .sf-shell-v3 .sf-main .bg-emerald-50,.dark .sf-shell-v3 .sf-main .bg-green-50 { background:#8E7E94!important; }
-.sf-shell-v3 .sf-main .text-emerald-700,.sf-shell-v3 .sf-main .text-green-700 { color:#B99A64!important; }
-.dark .sf-shell-v3 .sf-main .text-emerald-700,.dark .sf-shell-v3 .sf-main .text-green-700 { color:#B99A64!important; }
+.dark .sf-shell-v3 .sf-main .bg-emerald-50,.dark .sf-shell-v3 .sf-main .bg-green-50 { background:rgba(45,212,191,0.14)!important; }
+.sf-shell-v3 .sf-main .text-emerald-700,.sf-shell-v3 .sf-main .text-green-700 { color:#D4A451!important; }
+.dark .sf-shell-v3 .sf-main .text-emerald-700,.dark .sf-shell-v3 .sf-main .text-green-700 { color:#D4A451!important; }
 .sf-shell-v3 .sf-main .sf-home-hero,.sf-shell-v3 .sf-main .sf-feature-hero,
 .sf-shell-v3 .sf-main .sf-settings-intro,.sf-shell-v3 .sf-main .sf-learning-hero {
   border:1px solid var(--sidebar-border)!important;border-radius:17px!important;
@@ -308,22 +308,22 @@ body { background:var(--background)!important; color:var(--foreground)!important
 .sf-shell-v3 .sf-main :is([class*="text-violet-"],[class*="text-purple-"],[class*="text-indigo-"],[class*="text-blue-"],[class*="text-cyan-"],[class*="text-teal-"],[class*="text-lime-"],[class*="text-fuchsia-"]) { color:var(--primary)!important; }
 .sf-shell-v3 .sf-main :is([class*="bg-violet-"],[class*="bg-purple-"],[class*="bg-indigo-"],[class*="bg-blue-"],[class*="bg-cyan-"],[class*="bg-teal-"],[class*="bg-lime-"],[class*="bg-fuchsia-"]) { background-color:var(--secondary)!important;color:var(--secondary-foreground)!important; }
 .sf-shell-v3 .sf-main :is([class*="border-violet-"],[class*="border-purple-"],[class*="border-indigo-"],[class*="border-blue-"],[class*="border-cyan-"],[class*="border-teal-"],[class*="border-lime-"],[class*="border-fuchsia-"]) { border-color:var(--border)!important; }
-.sf-shell-v3 .sf-main :is([class*="text-emerald-"],[class*="text-green-"]) { color:#B99A64!important; }
-.sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:#F2E9D6!important;color:#4C3A4F!important; }
-.sf-shell-v3 .sf-main :is([class*="border-emerald-"],[class*="border-green-"]) { border-color:#8E7E94!important; }
-.dark .sf-shell-v3 .sf-main :is([class*="text-emerald-"],[class*="text-green-"]) { color:#B99A64!important; }
-.dark .sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:#8E7E94!important;color:#F2E9D6!important; }
-.dark .sf-shell-v3 .sf-main :is([class*="border-emerald-"],[class*="border-green-"]) { border-color:#8E7E94!important; }
+.sf-shell-v3 .sf-main :is([class*="text-emerald-"],[class*="text-green-"]) { color:#D4A451!important; }
+.sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:#F2E9D6!important;color:#0D252C!important; }
+.sf-shell-v3 .sf-main :is([class*="border-emerald-"],[class*="border-green-"]) { border-color:#2DD4BF!important; }
+.dark .sf-shell-v3 .sf-main :is([class*="text-emerald-"],[class*="text-green-"]) { color:#D4A451!important; }
+.dark .sf-shell-v3 .sf-main :is([class*="bg-emerald-"],[class*="bg-green-"]) { background-color:rgba(45,212,191,0.16)!important;color:#5EEAD4!important; }
+.dark .sf-shell-v3 .sf-main :is([class*="border-emerald-"],[class*="border-green-"]) { border-color:#2DD4BF!important; }
 .sf-shell-v3 .sf-main :is([class*="text-amber-"],[class*="text-yellow-"]) { color:#75523A!important; }
 .sf-shell-v3 .sf-main :is([class*="bg-amber-"],[class*="bg-yellow-"]) { background-color:#F2EAE2!important;color:#60442F!important; }
 .sf-shell-v3 .sf-main :is([class*="border-amber-"],[class*="border-yellow-"]) { border-color:#D9C9B8!important; }
 .dark .sf-shell-v3 .sf-main :is([class*="text-amber-"],[class*="text-yellow-"]) { color:#D9C9B8!important; }
 .dark .sf-shell-v3 .sf-main :is([class*="bg-amber-"],[class*="bg-yellow-"]) { background-color:#3E3229!important;color:#E9D7C4!important; }
 .dark .sf-shell-v3 .sf-main :is([class*="border-amber-"],[class*="border-yellow-"]) { border-color:#66523F!important; }
-.sf-shell-v3 .sf-main :is([class*="text-rose-"],[class*="text-pink-"]) { color:#A8574C!important; }
-.sf-shell-v3 .sf-main :is([class*="bg-rose-"],[class*="bg-pink-"]) { background-color:#F6E9E5!important;color:#8C453D!important; }
-.sf-shell-v3 .sf-main :is([class*="border-rose-"],[class*="border-pink-"]) { border-color:#E3C9C2!important; }
-.dark .sf-shell-v3 .sf-main :is([class*="text-rose-"],[class*="text-pink-"]) { color:#E4B5AC!important; }
-.dark .sf-shell-v3 .sf-main :is([class*="bg-rose-"],[class*="bg-pink-"]) { background-color:#402B28!important;color:#F1D4CE!important; }
-.dark .sf-shell-v3 .sf-main :is([class*="border-rose-"],[class*="border-pink-"]) { border-color:#76504A!important; }
+.sf-shell-v3 .sf-main :is([class*="text-rose-"],[class*="text-pink-"]) { color:#B47814!important; }
+.sf-shell-v3 .sf-main :is([class*="bg-rose-"],[class*="bg-pink-"]) { background-color:#FEF3C7!important;color:#78350F!important; }
+.sf-shell-v3 .sf-main :is([class*="border-rose-"],[class*="border-pink-"]) { border-color:#FCD34D!important; }
+.dark .sf-shell-v3 .sf-main :is([class*="text-rose-"],[class*="text-pink-"]) { color:#F59E0B!important; }
+.dark .sf-shell-v3 .sf-main :is([class*="bg-rose-"],[class*="bg-pink-"]) { background-color:#241E12!important;color:#FDE68A!important; }
+.dark .sf-shell-v3 .sf-main :is([class*="border-rose-"],[class*="border-pink-"]) { border-color:#B47814!important; }
 .sf-shell-v3 .sf-main :is([class*="from-violet-"],[class*="from-purple-"],[class*="from-blue-"],[class*="from-indigo-"],[class*="from-amber-"],[class*="from-yellow-"]) { background-image:linear-gradient(120deg,var(--secondary),var(--accent))!important;color:var(--foreground)!important; }

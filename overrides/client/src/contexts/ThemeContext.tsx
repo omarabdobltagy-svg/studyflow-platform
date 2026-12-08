@@ -24,7 +24,7 @@ export function ThemeProvider({
   const [theme, setTheme] = useState<Theme>(() => {
     if (switchable && typeof window !== "undefined") {
       try {
-        const stored = window.localStorage.getItem("studyflow-theme-v2");
+        const stored = window.localStorage.getItem("studyflow-theme-v4");
         return stored === "dark" || stored === "light" ? stored : defaultTheme;
       } catch {
         return defaultTheme;
@@ -43,7 +43,7 @@ export function ThemeProvider({
 
     if (switchable && typeof window !== "undefined") {
       try {
-        window.localStorage.setItem("studyflow-theme-v2", theme);
+        window.localStorage.setItem("studyflow-theme-v4", theme);
       } catch {
         // The theme still applies for this session when storage is unavailable.
       }

@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import QueryErrorNotice from "@/components/QueryErrorNotice";
 import BrandMark from "@/components/BrandMark";
+import { formatArabicNumber } from "@/lib/arabic-numbers";
 import { cn } from "@/lib/utils";
 import { trpc } from "@/lib/trpc";
 const StudyOrbScene = lazy(() => import("@/components/StudyOrbScene"));
@@ -44,6 +45,21 @@ type NavigationGroup = {
 };
 
 const aiReconciliationStartedForSession = new Set<string>();
+const showDevDemoLogin = import.meta.env.DEV && import.meta.env.VITE_ENABLE_DEMO_LOGIN === "true";
+
+function clearStudentClientStorage() {
+  if (typeof window === "undefined") return;
+  try { window.sessionStorage.clear(); } catch {}
+  try {
+    const keepKeys = new Set(["theme", "studyflow-theme"]);
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k && !keepKeys.has(k)) keys.push(k);
+    }
+    for (const k of keys) window.localStorage.removeItem(k);
+  } catch {}
+}
 
 const navigation: NavigationGroup[] = [
   { label: "مساحة اليوم", items: [
@@ -61,7 +77,7 @@ const navigation: NavigationGroup[] = [
   ] },
   { label: "التخطيط", items: [
     { label: "الأهداف", path: "/goals", icon: Goal },
-    { label: "المخطط الذكي", path: "/planner", icon: CalendarRange },
+    { label: "خطة المذاكرة", path: "/planner", icon: CalendarRange },
     { label: "أنشطة الذكاء الاصطناعي", path: "/ai-activity", icon: BrainCircuit },
     { label: "تحليل الأداء", path: "/analytics", icon: BarChart3 },
   ] },
@@ -106,14 +122,16 @@ export default function DashboardLayout({ title, description, children, action }
   const [authFormError, setAuthFormError] = useState("");
   const loginMutation = trpc.auth.login.useMutation({
     onSuccess: (authenticatedUser) => {
+      clearStudentClientStorage();
       trpcUtils.auth.me.setData(undefined, authenticatedUser);
       void trpcUtils.invalidate().then(() => setLocation("/"), () => setLocation("/"));
     },
   });
   const registerMutation = trpc.auth.register.useMutation({
     onSuccess: (authenticatedUser) => {
+      clearStudentClientStorage();
       trpcUtils.auth.me.setData(undefined, authenticatedUser);
-      void trpcUtils.invalidate();
+      void trpcUtils.invalidate().then(() => setLocation("/onboarding"), () => setLocation("/onboarding"));
     },
   });
   const [isMobileNavOpen, setMobileNavOpen] = useState(false);
@@ -234,7 +252,7 @@ export default function DashboardLayout({ title, description, children, action }
     const targets = candidates.filter(element => !element.parentElement?.closest(selector));
 
     if (reduceMotion) {
-      gsap.set(targets, { clearProps: "opacity,visibility,transform,filter" });
+      if (targets.length > 0) gsap.set(targets, { clearProps: "opacity,visibility,transform,filter" });
       return;
     }
 
@@ -280,8 +298,10 @@ export default function DashboardLayout({ title, description, children, action }
 
     return () => {
       observer.disconnect();
-      gsap.killTweensOf(targets);
-      gsap.set(targets, { clearProps: "opacity,visibility,transform,filter" });
+      if (targets.length > 0) {
+        gsap.killTweensOf(targets);
+        gsap.set(targets, { clearProps: "opacity,visibility,transform,filter" });
+      }
     };
   }, [location, reduceMotion]);
 
@@ -314,21 +334,22 @@ export default function DashboardLayout({ title, description, children, action }
         <svg className="sf-login-graphic-svg" viewBox="0 0 760 760" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <radialGradient id="sfOrbCore" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(380 370) rotate(90) scale(170)">
-              <stop offset="0" stopColor="#F2F0D9"/>
-              <stop offset=".18" stopColor="#E0CDAF"/>
-              <stop offset=".52" stopColor="#B99272"/>
-              <stop offset=".82" stopColor="#74533E"/>
-              <stop offset="1" stopColor="#2A2220" stopOpacity=".2"/>
+              <stop offset="0" stopColor="#F5F7FA"/>
+              <stop offset=".22" stopColor="#D7E3EA"/>
+              <stop offset=".54" stopColor="#2DD4BF"/>
+              <stop offset=".84" stopColor="#0E3840"/>
+              <stop offset="1" stopColor="#060B0E" stopOpacity=".2"/>
             </radialGradient>
             <radialGradient id="sfOrbGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(380 370) rotate(90) scale(220)">
-              <stop stopColor="#D1B77B" stopOpacity=".22"/>
-              <stop offset="1" stopColor="#D1B77B" stopOpacity="0"/>
+              <stop stopColor="#E5BA6B" stopOpacity=".24"/>
+              <stop offset=".6" stopColor="#2DD4BF" stopOpacity=".14"/>
+              <stop offset="1" stopColor="#060B0E" stopOpacity="0"/>
             </radialGradient>
             <linearGradient id="sfOrbRing" x1="95" y1="300" x2="670" y2="475" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#D1B77B" stopOpacity="0"/>
-              <stop offset=".32" stopColor="#D1B77B" stopOpacity=".8"/>
-              <stop offset=".68" stopColor="#D1B77B" stopOpacity=".65"/>
-              <stop offset="1" stopColor="#D1B77B" stopOpacity="0"/>
+              <stop stopColor="#E5BA6B" stopOpacity="0"/>
+              <stop offset=".32" stopColor="#E5BA6B" stopOpacity=".85"/>
+              <stop offset=".68" stopColor="#2DD4BF" stopOpacity=".72"/>
+              <stop offset="1" stopColor="#2DD4BF" stopOpacity="0"/>
             </linearGradient>
             <filter id="sfOrbBlur" x="30" y="20" width="700" height="700" filterUnits="userSpaceOnUse">
               <feGaussianBlur stdDeviation="28"/>
@@ -337,21 +358,21 @@ export default function DashboardLayout({ title, description, children, action }
           <circle cx="380" cy="370" r="238" fill="url(#sfOrbGlow)" filter="url(#sfOrbBlur)"/>
           <g data-sf-orbit>
             <ellipse cx="380" cy="370" rx="286" ry="104" transform="rotate(-27 380 370)" stroke="url(#sfOrbRing)" strokeWidth="1.5"/>
-            <ellipse cx="380" cy="370" rx="250" ry="76" transform="rotate(43 380 370)" stroke="#D1B77B" strokeOpacity=".44" strokeWidth="1"/>
-            <path d="M120 476C230 350 464 282 650 328" stroke="#D1B77B" strokeOpacity=".38" strokeWidth="1"/>
-            <path d="M126 258C296 143 531 202 657 391" stroke="#E8E3D1" strokeOpacity=".24" strokeWidth="1"/>
+            <ellipse cx="380" cy="370" rx="250" ry="76" transform="rotate(43 380 370)" stroke="#E5BA6B" strokeOpacity=".48" strokeWidth="1"/>
+            <path d="M120 476C230 350 464 282 650 328" stroke="#2DD4BF" strokeOpacity=".42" strokeWidth="1"/>
+            <path d="M126 258C296 143 531 202 657 391" stroke="#E5BA6B" strokeOpacity=".28" strokeWidth="1"/>
           </g>
           <g data-sf-float>
-            <circle cx="380" cy="370" r="150" fill="url(#sfOrbCore)" stroke="#F2E7D8" strokeOpacity=".48"/>
+            <circle cx="380" cy="370" r="150" fill="url(#sfOrbCore)" stroke="#E5BA6B" strokeOpacity=".52"/>
             <path d="M286 296C321 236 397 215 455 245" stroke="#FFFFFF" strokeOpacity=".58" strokeWidth="7" strokeLinecap="round"/>
-            <path d="M254 393C286 480 379 531 467 489" stroke="#4A382B" strokeOpacity=".58" strokeWidth="16" strokeLinecap="round"/>
-            <path d="M380 220L430 285L380 370L315 300Z" fill="#F5F4DD" fillOpacity=".12"/>
-            <path d="M380 370L430 285L505 345L468 449Z" fill="#2D231F" fillOpacity=".25"/>
-            <path d="M380 370L315 300L258 385L334 468Z" fill="#EADCC8" fillOpacity=".08"/>
-            <circle cx="332" cy="278" r="5" fill="#FFFFFF" fillOpacity=".7"/>
-            <circle cx="476" cy="435" r="3" fill="#D1B77B"/>
+            <path d="M254 393C286 480 379 531 467 489" stroke="#0B2229" strokeOpacity=".65" strokeWidth="16" strokeLinecap="round"/>
+            <path d="M380 220L430 285L380 370L315 300Z" fill="#EEF4F6" fillOpacity=".14"/>
+            <path d="M380 370L430 285L505 345L468 449Z" fill="#081318" fillOpacity=".35"/>
+            <path d="M380 370L315 300L258 385L334 468Z" fill="#2DD4BF" fillOpacity=".10"/>
+            <circle cx="332" cy="278" r="5" fill="#FFFFFF" fillOpacity=".75"/>
+            <circle cx="476" cy="435" r="3.5" fill="#E5BA6B"/>
           </g>
-          <g fill="#EADCC8">
+          <g fill="#5EEAD4">
             <circle cx="139" cy="343" r="3"/><circle cx="178" cy="517" r="2"/>
             <circle cx="584" cy="238" r="3"/><circle cx="626" cy="489" r="2.5"/>
             <circle cx="524" cy="580" r="2"/><circle cx="258" cy="153" r="2"/>
@@ -425,6 +446,24 @@ export default function DashboardLayout({ title, description, children, action }
                 {registerMutation.isPending ? "جارٍ إنشاء الحساب..." : loginMutation.isPending ? "جارٍ تسجيل الدخول..." : authMode === "register" ? "إنشاء حساب" : "دخول"}
                 <ChevronLeft className="size-4" />
               </Button>
+              {showDevDemoLogin && authMode === "login" && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-testid="quick-demo-login"
+                  disabled={loginMutation.isPending || registerMutation.isPending}
+                  onClick={() => {
+                    setAuthFormError("");
+                    setLoginIdentifier("omar.student");
+                    setLoginPassword("StudyFlow2026!");
+                    loginMutation.mutate({ identifier: "omar.student", password: "StudyFlow2026!" });
+                  }}
+                  className="sf-quick-demo-login pressable w-full rounded-2xl font-semibold"
+                >
+                  <Sparkles className="size-4 text-[var(--primary)]" />
+                  دخول طالب تجريبي
+                </Button>
+              )}
             </form>
             <button type="button" className="sf-auth-mode-switch" onClick={() => { setAuthMode(authMode === "login" ? "register" : "login"); setAuthFormError(""); }}>
               {authMode === "login" ? "ليس لديك حساب؟ أنشئ حسابًا جديدًا" : "لديك حساب بالفعل؟ سجّل الدخول"}
@@ -472,7 +511,7 @@ export default function DashboardLayout({ title, description, children, action }
                   whileHover={{ x: -3 }}
                   whileTap={{ scale: 0.98 }}
                 >
-                  <item.icon className="sf-nav-icon" color={active ? "#D1B77B" : "#C8BBAF"} strokeWidth={1.9} />
+                  <item.icon className="sf-nav-icon" color={active ? "#E5BA6B" : "#93A8B4"} strokeWidth={1.9} />
                   <span>{item.label}</span>
                 </motion.button>
               );
@@ -510,11 +549,11 @@ export default function DashboardLayout({ title, description, children, action }
             <div className="sf-header-start">
               <button onClick={() => navigate("/")} className="sf-brand" aria-label="العودة إلى لوحة اليوم">
                 <span className="sf-brand-mark"><BrandMark className="size-5" /></span>
-                <span className="sf-brand-copy"><b>StudyFlow</b><small>مساحة الطالب</small></span>
+                <span className="sf-brand-copy"><b>ستادي فلو</b><small>مساحة الطالب</small></span>
               </button>
               <span className="sf-header-divider" />
               <div className="sf-heading-copy">
-                <p className="sf-topbar-kicker">مساحة الدراسة <span>/</span> STUDYFLOW</p>
+                <p className="sf-topbar-kicker">مساحة الدراسة <span>·</span> ستادي فلو</p>
                 <h1>{title}</h1>
                 <p className="sf-page-description">{description}</p>
               </div>
@@ -535,7 +574,7 @@ export default function DashboardLayout({ title, description, children, action }
                     whileTap={{ scale: 0.92 }}
                     transition={{ type: "spring", stiffness: 340, damping: 18 }}
                   >
-                    <span className="sf-dock-icon"><item.icon size={18} strokeWidth={1.9} color={active ? "#D1B77B" : "#C8BBAF"} /></span>
+                    <span className="sf-dock-icon"><item.icon size={18} strokeWidth={1.9} color={active ? "#E5BA6B" : "#93A8B4"} /></span>
                     <span className="sf-dock-tooltip"><b>{item.label}</b><small>{item.group}</small></span>
                     {active && <motion.i layoutId="sf-active-dock" className="sf-dock-active" transition={{ type: "spring", stiffness: 380, damping: 28 }} />}
                   </motion.button>
@@ -549,7 +588,7 @@ export default function DashboardLayout({ title, description, children, action }
                 type="button"
                 variant="outline"
                 className="sf-ai-inbox-trigger"
-                aria-label={"رسائل المساعد" + (unreadAIInboxCount ? "، " + unreadAIInboxCount + " غير مقروءة" : "")}
+                aria-label={"رسائل المساعد" + (unreadAIInboxCount ? "، " + formatArabicNumber(unreadAIInboxCount) + " غير مقروءة" : "")}
                 aria-haspopup="dialog"
                 aria-expanded={aiInboxOpen}
                 aria-controls="sf-ai-inbox-sheet"
@@ -565,8 +604,8 @@ export default function DashboardLayout({ title, description, children, action }
                 </span>
                 <span className="sf-ai-inbox-trigger-label">رسائل المساعد</span>
                 {unreadAIInboxCount > 0 && (
-                  <span className="sf-ai-inbox-count" aria-label={unreadAIInboxCount + " رسالة غير مقروءة"}>
-                    {unreadAIInboxCount > 99 ? "99+" : unreadAIInboxCount}
+                  <span className="sf-ai-inbox-count" aria-label={formatArabicNumber(unreadAIInboxCount) + " رسالة غير مقروءة"}>
+                    {unreadAIInboxCount > 99 ? "٩٩+" : formatArabicNumber(unreadAIInboxCount)}
                   </span>
                 )}
               </Button>
@@ -578,10 +617,23 @@ export default function DashboardLayout({ title, description, children, action }
                 onClick={() => setMobileNavOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={isMobileNavOpen}
-                aria-label="عرض كل أقسام StudyFlow"
+                aria-label="عرض كل أقسام ستادي فلو"
               >
                 <Menu className="size-4" />
                 <span>كل الأقسام</span>
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="sf-mobile-more-trigger inline-flex md:hidden min-h-10 rounded-xl border border-white/15 bg-white/5 px-3 text-xs font-bold text-[#EEF4F6]"
+                onClick={() => setMobileNavOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={isMobileNavOpen}
+                aria-label="أكتر: كل الأقسام وإعدادات الحساب"
+              >
+                <Menu className="size-4" />
+                <span>أكتر</span>
               </Button>
               <Button
                 type="button"
@@ -623,6 +675,7 @@ export default function DashboardLayout({ title, description, children, action }
               transition={{ duration: reduceMotion ? 0 : 0.34, ease: [0.22, 1, 0.36, 1] }}
             >
               <div ref={pageContentRef} className={"sf-page sf-page-" + pageKey} data-page={pageKey}>
+                {action ? <div className="mb-4 flex justify-end md:hidden">{action}</div> : null}
                 {studentProfile.isError && (
                   <QueryErrorNotice onRetry={() => void studentProfile.refetch()} label="تعذّر التحقق من ملفك الدراسي. بياناتك لم تُحذف؛ أعد المحاولة." />
                 )}
@@ -644,7 +697,7 @@ export default function DashboardLayout({ title, description, children, action }
               aria-current={active ? "page" : undefined}
               className={cn("sf-mobile-dock-item", active && "is-active")}
             >
-              <item.icon className="size-[18px]" color={active ? "#D1B77B" : "#C8BBAF"} strokeWidth={1.9} />
+              <item.icon className="size-[18px]" color={active ? "#E5BA6B" : "#93A8B4"} strokeWidth={1.9} />
               <span>{item.label}</span>
             </button>
           );
@@ -673,14 +726,14 @@ export default function DashboardLayout({ title, description, children, action }
             </div>
           </SheetHeader>
 
-          <section className="sf-ai-inbox-summary" aria-label="ملخص صندوق الرسائل">
+          <section className="sf-ai-inbox-summary" aria-label="ملخص الرسائل">
             <div className="sf-ai-inbox-summary-copy">
-              <span>حالة الصندوق</span>
+              <span>الرسائل</span>
               <strong>{unreadAIInboxCount > 0 ? "لديك رسائل تحتاج إلى مراجعتك" : "أنت على اطلاع"}</strong>
-              <small>{inboxItems.length.toLocaleString("ar-EG")} رسالة محفوظة في حسابك</small>
+              <small>{formatArabicNumber(inboxItems.length)} رسالة محفوظة في حسابك</small>
             </div>
-            <span className="sf-ai-inbox-summary-count" aria-label={unreadAIInboxCount + " غير مقروءة"}>
-              {unreadAIInboxCount.toLocaleString("ar-EG")}
+            <span className="sf-ai-inbox-summary-count" aria-label={formatArabicNumber(unreadAIInboxCount) + " غير مقروءة"}>
+              {formatArabicNumber(unreadAIInboxCount)}
               <small>غير مقروءة</small>
             </span>
           </section>
@@ -694,7 +747,7 @@ export default function DashboardLayout({ title, description, children, action }
                 className={aiInboxFilter === "all" ? "is-active" : ""}
                 onClick={() => setAIInboxFilter("all")}
               >
-                الكل <span>{inboxItems.length.toLocaleString("ar-EG")}</span>
+                الكل <span>{formatArabicNumber(inboxItems.length)}</span>
               </button>
               <button
                 type="button"
@@ -703,7 +756,7 @@ export default function DashboardLayout({ title, description, children, action }
                 className={aiInboxFilter === "unread" ? "is-active" : ""}
                 onClick={() => setAIInboxFilter("unread")}
               >
-                غير مقروءة <span>{unreadAIInboxCount.toLocaleString("ar-EG")}</span>
+                غير مقروءة <span>{formatArabicNumber(unreadAIInboxCount)}</span>
               </button>
             </div>
             <Button
@@ -733,7 +786,7 @@ export default function DashboardLayout({ title, description, children, action }
             ) : filteredAIInboxItems.length === 0 ? (
               <div className="sf-ai-inbox-empty">
                 <span className="sf-ai-inbox-empty-mark"><BrainCircuit className="size-6" /></span>
-                <strong>{aiInboxFilter === "unread" ? "لا توجد رسائل غير مقروءة" : "صندوقك هادئ حاليًا"}</strong>
+                <strong>{aiInboxFilter === "unread" ? "لا توجد رسائل غير مقروءة" : "لا توجد رسائل جديدة حاليًا"}</strong>
                 <p>{aiInboxFilter === "unread"
                   ? "راجعت كل الرسائل التي أرسلها لك المساعد."
                   : "عندما يحتاج المساعد إلى قرار منك أو يكتشف معلومة ناقصة، ستظهر الرسالة هنا."}</p>
@@ -821,10 +874,35 @@ export default function DashboardLayout({ title, description, children, action }
             <Sheet open={isMobileNavOpen} onOpenChange={setMobileNavOpen}>
         <SheetContent side="bottom" className="sf-mobile-sheet rounded-t-3xl border-x-0 border-b-0 p-0 text-sidebar-foreground">
           <SheetHeader className="sf-mobile-sheet-header">
-            <SheetTitle>كل أقسام StudyFlow</SheetTitle>
-            <SheetDescription>اختر المساحة التي تريد الانتقال إليها.</SheetDescription>
+            <SheetTitle>كل أقسام ستادي فلو</SheetTitle>
+            <SheetDescription>اختر القسم أو الأداة التي تريد الانتقال إليها.</SheetDescription>
           </SheetHeader>
           <div className="sf-mobile-sheet-body">
+            <div className="mb-4 flex flex-wrap gap-2 px-1">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 flex-1 rounded-xl border-white/15 bg-white/5 text-xs font-semibold"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  window.dispatchEvent(new CustomEvent("studyflow:open-hub", { detail: { mode: "focus" } }));
+                }}
+              >
+                <Sparkles className="size-4" />
+                مؤقت التركيز والأدوات
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-11 flex-1 rounded-xl border-white/15 bg-white/5 text-xs font-semibold"
+                onClick={toggleTheme}
+              >
+                {theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+                {theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"}
+              </Button>
+            </div>
             {renderNavigation(true)}
             {account}
           </div>

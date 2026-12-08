@@ -13,7 +13,7 @@ import { ArrowDown, ArrowUp, CalendarDays, CheckCircle2, CircleDashed, Flag, Lis
 import { FormEvent, useMemo, useState } from "react";
 import { toast } from "sonner";
 
-const goalColor = { red: "bg-rose-600", gold: "bg-blue-600", charcoal: "bg-slate-800", violet: "bg-slate-700", teal: "bg-cyan-700", emerald: "bg-emerald-600", amber: "bg-blue-600", sky: "bg-sky-600" };
+const goalColor = { red: "bg-red-600", gold: "bg-amber-500", charcoal: "bg-slate-800", violet: "bg-teal-600", teal: "bg-teal-500", emerald: "bg-emerald-600", amber: "bg-amber-600", sky: "bg-sky-600" };
 type EditableGoal = { id: number; title: string; description: string | null; kind: "short" | "long"; category: string; color: string; targetDate: Date | null; status: "active" | "completed" | "paused"; updatedAt: Date };
 type GoalRecord = EditableGoal & { parentGoalId: number | null; sortOrder: number; taskCount: number; completedTaskCount: number; progress: number };
 

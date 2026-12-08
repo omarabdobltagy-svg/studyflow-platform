@@ -19,18 +19,20 @@ type Props = {
   onSelectBranch: (branchId: string) => void;
 };
 
+// Sovereign Obsidian-Teal & Champagne-Gold Node Palette (zero pink/lavender)
 const COLORS = {
-  completed: 0x477a5b,
-  watched: 0x6488a6,
-  review: 0xd19a36,
-  gap: 0xb86a55,
-  next: 0x2b211c,
-  future: 0xd0cac3,
-  unmapped: 0xa89c91,
+  completed: 0x2dd4bf,
+  watched: 0x38bdf8,
+  review: 0xf59e0b,
+  gap: 0xef4444,
+  next: 0xe5ba6b,
+  future: 0x475569,
+  unmapped: 0x64748b,
 };
 
 export default function CurriculumProgressScene({ branches, onSelectBranch }: Props) {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const cameraRef = useRef<{ camera: THREE.PerspectiveCamera; baseZ: number; setZoom: (delta: number) => void; reset: () => void } | null>(null);
   const [unsupported, setUnsupported] = useState(false);
   const [hovered, setHovered] = useState<SceneNode | null>(null);
 
@@ -46,8 +48,9 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
     let dragged = false;
     let lastX = 0;
     let lastY = 0;
-    let rotationY = 0.12;
-    let rotationX = -0.08;
+    let rotationY = 0.14;
+    let rotationX = -0.10;
+    let zoomOffset = 0;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
@@ -61,33 +64,42 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.0;
+      renderer.toneMappingExposure = 1.15;
       renderer.domElement.style.cssText = "display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab";
       renderer.domElement.setAttribute("aria-hidden", "true");
       host.replaceChildren(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 1.45));
+      scene.add(new THREE.AmbientLight(0xdbeafe, 1.45));
       const key = new THREE.DirectionalLight(0xffffff, 2.2);
       key.position.set(-2.5, 4, 5);
       scene.add(key);
-      const fill = new THREE.PointLight(0xb99272, 18, 16);
-      fill.position.set(3, -1.5, 4);
-      scene.add(fill);
+      const goldFill = new THREE.PointLight(0xe5ba6b, 22, 18);
+      goldFill.position.set(3.2, 1.4, 4);
+      scene.add(goldFill);
+      const tealFill = new THREE.PointLight(0x2dd4bf, 18, 16);
+      tealFill.position.set(-3.0, -1.6, 3.5);
+      scene.add(tealFill);
 
-      const nodeGeometry = new THREE.SphereGeometry(0.085, 20, 16);
+      const nodeGeometry = new THREE.SphereGeometry(0.09, 22, 18);
       const nodeMaterials = Object.fromEntries(Object.entries(COLORS).map(([state, color]) => [
         state,
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshPhysicalMaterial({
           color,
-          roughness: 0.33,
-          metalness: state === "next" ? 0.22 : 0.08,
-          emissive: state === "next" ? color : 0x000000,
-          emissiveIntensity: state === "next" ? 0.08 : 0,
+          roughness: 0.24,
+          metalness: state === "next" ? 0.58 : 0.32,
+          clearcoat: 0.85,
+          emissive: state === "next" || state === "completed" ? color : 0x000000,
+          emissiveIntensity: state === "next" ? 0.45 : state === "completed" ? 0.2 : 0,
         }),
       ]));
-      const lineMaterial = new THREE.LineBasicMaterial({ color: 0xbaa99a, transparent: true, opacity: 0.58 });
+      const lineMaterial = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42 });
       const branchMeshes = [];
       const allNodeMeshes = [];
+      const pulseParticles = [];
+      const pulseGeometry = new THREE.SphereGeometry(0.042, 12, 10);
+      const pulseMaterial = new THREE.MeshBasicMaterial({ color: 0xe5ba6b, transparent: true, opacity: 0.92 });
+      const haloMaterial = new THREE.MeshBasicMaterial({ color: 0xe5ba6b, transparent: true, opacity: 0.82 });
+
       const maxNodes = Math.max(1, ...branches.map(branch => branch.nodes.length));
       const xSpacing = Math.min(0.46, 5.6 / Math.max(12, maxNodes));
       const trackWidth = (maxNodes - 1) * xSpacing;
@@ -97,19 +109,26 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
         const y = (branchIndex - (branches.length - 1) / 2) * ySpacing;
         const points = branch.nodes.map((node, index) => new THREE.Vector3(
           index * xSpacing - trackWidth / 2,
-          y + Math.sin(index * 0.42 + branchIndex) * 0.06,
-          Math.cos(index * 0.36 + branchIndex) * 0.13
+          y + Math.sin(index * 0.42 + branchIndex) * 0.07,
+          Math.cos(index * 0.36 + branchIndex) * 0.16,
         ));
         if (points.length > 1) {
           const curve = new THREE.CatmullRomCurve3(points);
-          const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(16, points.length * 3))), lineMaterial);
+          const line = new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints(curve.getPoints(Math.max(16, points.length * 3))),
+            lineMaterial,
+          );
           root.add(line);
+
+          const pulseMesh = new THREE.Mesh(pulseGeometry, pulseMaterial);
+          root.add(pulseMesh);
+          pulseParticles.push({ curve, mesh: pulseMesh, offset: branchIndex * 0.19 });
         }
         const branchMesh = { branchId: branch.branchId, nodes: [] };
         branch.nodes.forEach((node, nodeIndex) => {
           const mesh = new THREE.Mesh(nodeGeometry, nodeMaterials[node.state] || nodeMaterials.future);
           mesh.position.copy(points[nodeIndex] || new THREE.Vector3(0, y, 0));
-          const scale = node.state === "next" ? 1.55 : node.state === "gap" ? 1.18 : 1;
+          const scale = node.state === "next" ? 1.62 : node.state === "gap" ? 1.24 : 1.05;
           mesh.scale.setScalar(scale);
           mesh.userData.node = node;
           mesh.userData.branchId = branch.branchId;
@@ -119,8 +138,8 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
 
           if (node.state === "next") {
             const halo = new THREE.Mesh(
-              new THREE.TorusGeometry(0.15, 0.009, 8, 40),
-              new THREE.MeshBasicMaterial({ color: 0x75533c, transparent: true, opacity: 0.64 })
+              new THREE.TorusGeometry(0.17, 0.011, 8, 44),
+              haloMaterial,
             );
             halo.position.copy(mesh.position);
             root.add(halo);
@@ -129,16 +148,36 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
         branchMeshes.push(branchMesh);
       });
 
+      const computeBaseDepth = (width: number) => {
+        const depth = Math.max(8.5, maxNodes * xSpacing * 1.25);
+        return width < 500 ? depth + 1 : depth;
+      };
+
       const resize = () => {
         if (!renderer || disposed) return;
         const width = Math.max(1, host.clientWidth);
         const height = Math.max(1, host.clientHeight);
         renderer.setSize(width, height, false);
         camera.aspect = width / height;
-        const depth = Math.max(8.5, maxNodes * xSpacing * 1.25);
-        camera.position.z = width < 500 ? depth + 1 : depth;
+        camera.position.z = Math.max(4.5, computeBaseDepth(width) + zoomOffset);
         camera.updateProjectionMatrix();
       };
+
+      cameraRef.current = {
+        camera,
+        baseZ: computeBaseDepth(host.clientWidth || 800),
+        setZoom: (delta: number) => {
+          zoomOffset = Math.max(-3.6, Math.min(4.2, zoomOffset + delta));
+          camera.position.z = Math.max(4.5, computeBaseDepth(host.clientWidth || 800) + zoomOffset);
+        },
+        reset: () => {
+          zoomOffset = 0;
+          rotationY = 0.14;
+          rotationX = -0.10;
+          camera.position.z = computeBaseDepth(host.clientWidth || 800);
+        },
+      };
+
       resize();
       const resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(host);
@@ -206,16 +245,21 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
         if (disposed || !renderer) return;
         if (visible && !document.hidden) {
           if (!reduceMotion) {
-            root.rotation.y += ((rotationY + Math.sin(time * 0.00018) * 0.025) - root.rotation.y) * 0.04;
-            root.rotation.x += (rotationX - root.rotation.x) * 0.04;
+            const sec = time * 0.001;
+            root.rotation.y += ((rotationY + Math.sin(sec * 0.18) * 0.03) - root.rotation.y) * 0.05;
+            root.rotation.x += (rotationX - root.rotation.x) * 0.05;
             branchMeshes.forEach((branch, branchIndex) => {
               branch.nodes.forEach(mesh => {
                 const node = mesh.userData.node as SceneNode;
                 if (node.state === "next") {
-                  const pulse = 1.5 + Math.sin(time * 0.003 + branchIndex) * 0.08;
+                  const pulse = 1.56 + Math.sin(sec * 3 + branchIndex) * 0.10;
                   mesh.scale.setScalar(pulse);
                 }
               });
+            });
+            pulseParticles.forEach(item => {
+              const t = (sec * 0.18 + item.offset) % 1;
+              item.mesh.position.copy(item.curve.getPoint(t));
             });
           }
           renderer.render(scene, camera);
@@ -229,6 +273,7 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
 
       return () => {
         disposed = true;
+        cameraRef.current = null;
         window.cancelAnimationFrame(raf);
         resizeObserver.disconnect();
         observer.disconnect();
@@ -247,6 +292,9 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
         Object.values(nodeMaterials).forEach(material => material.dispose());
         lineMaterial.dispose();
         nodeGeometry.dispose();
+        pulseGeometry.dispose();
+        pulseMaterial.dispose();
+        haloMaterial.dispose();
         renderer?.dispose();
         canvas.remove();
       };
@@ -260,10 +308,17 @@ export default function CurriculumProgressScene({ branches, onSelectBranch }: Pr
 
   return (
     <div className="sf-curriculum-scene-wrap">
+      {!unsupported && (
+        <div className="sf-curriculum-hud-bar" role="toolbar" aria-label="أدوات التحكم بالمشهد ثلاثي الأبعاد">
+          <button type="button" onClick={() => cameraRef.current?.setZoom(-1.2)} aria-label="تقريب المشهد" title="تقريب">+</button>
+          <button type="button" onClick={() => cameraRef.current?.setZoom(1.2)} aria-label="إبعاد المشهد" title="إبعاد">−</button>
+          <button type="button" onClick={() => cameraRef.current?.reset()} aria-label="إعادة ضبط المنظور">إعادة ضبط</button>
+        </div>
+      )}
       <div ref={hostRef} className="sf-curriculum-scene" aria-label="مجسم ثلاثي الأبعاد لمسارات المنهج، يمكن سحبه واختيار عقدة منه." />
       <div className="sf-curriculum-scene-focus" aria-live="polite">
         {hovered ? <><b>{hovered.title}</b><span>{hovered.state === "completed" ? "ذاكرتها وفهمتها" : hovered.state === "watched" ? "شاهدت الشرح ولم تسجل مذاكرتها" : hovered.state === "review" ? "ذاكرتها لكنها تحتاج مراجعة" : hovered.state === "gap" ? "لم تشاهدها داخل نطاق شرح المدرس" : hovered.state === "next" ? "الخطوة التالية حسب موضعك" : hovered.state === "unmapped" ? "حالة مذاكرتها غير مسجلة" : "نقطة لاحقة في المنهج"}</span></>
-          : <span>{unsupported ? "عرض المسارات متاح في القائمة أسفل الصفحة." : "اسحب المجسم لتدويره، أو انقر على نقطة لاختيار فرعها."}</span>}
+          : <span>{unsupported ? "العرض ثلاثي الأبعاد غير مدعوم هنا؛ اختر فرعًا من المسارات أدناه." : "اسحب المجسم لتدوير خريطة الفروع، واضغط على أي نقطة لفتح مسارها."}</span>}
       </div>
     </div>
   );
