@@ -1,0 +1,7 @@
+p1.txt
+p2.txt
+deploy-call.js
+verify-live.cjs
+upload-session.json
+completion-jwt.txt
+*.gz.b64

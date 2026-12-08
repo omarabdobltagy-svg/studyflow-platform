@@ -1,0 +1,864 @@
+{
+  "manifest": {
+    "/__manus__/debug-collector.js": {
+      "hash": "e95d3246bc3757b46286221060b7346e",
+      "size": 25168
+    },
+    "/__manus__/version.json": {
+      "hash": "65e981b8becce435de3dbe9f05d31673",
+      "size": 57
+    },
+    "/assets/AIActivityHistory-CM0RfhrZ.js": {
+      "hash": "200e96a930d3aec06c4c3ca629f8767d",
+      "size": 10651
+    },
+    "/assets/Analytics-DHoI5Tgj.js": {
+      "hash": "1ffab9768af007c7be7171ed24515e49",
+      "size": 5736
+    },
+    "/assets/Assistant-BhkWqmPi.js": {
+      "hash": "e2178cc16eb145772ec2562a0b5d2e06",
+      "size": 41564
+    },
+    "/assets/Books-DL-y1PIa.js": {
+      "hash": "be146cacd014661ab9aba39599b82e2c",
+      "size": 42447
+    },
+    "/assets/BrandMark-BhPFmzhq.js": {
+      "hash": "5ab78ceb611a69e3a9b12cccb95736af",
+      "size": 1495
+    },
+    "/assets/Calendar-DZMZqV0E.js": {
+      "hash": "e95ea804a8e050db3ab78dfcc780bc06",
+      "size": 22948
+    },
+    "/assets/CurriculumMap-DcycKGLK.js": {
+      "hash": "95be7ab75f1d9658e3e250b293b54ba3",
+      "size": 29244
+    },
+    "/assets/DashboardLayout-DSbKIiZU.js": {
+      "hash": "816b0ff62d185b74a5d75a86e5e75bb6",
+      "size": 126439
+    },
+    "/assets/Goals-BbjRp6Fo.js": {
+      "hash": "c112ddfe81b46c4f119b999a2f26702f",
+      "size": 41691
+    },
+    "/assets/HeroLearningScene-BpzR1gfR.js": {
+      "hash": "32f4e3ac9b0d0827d780eb284087c484",
+      "size": 12818
+    },
+    "/assets/Home-BVIMu9mO.js": {
+      "hash": "d3a2f243458357a41f55802be72843f2",
+      "size": 53730
+    },
+    "/assets/NotFound-CC6bn3kb.js": {
+      "hash": "7a5cc09caa5c659925aa415b67c6fd44",
+      "size": 3465
+    },
+    "/assets/Onboarding-DrIUTGaD.js": {
+      "hash": "ad8515db70b6e62fde1e124e7fcfb0d2",
+      "size": 68246
+    },
+    "/assets/Planner-os0R2uYj.js": {
+      "hash": "ad33d7dff39a10c2a3cb36fb8bf3985f",
+      "size": 116138
+    },
+    "/assets/Reminders-CG0sEYqw.js": {
+      "hash": "8c1f490b734debd6526d94f79808a868",
+      "size": 9974
+    },
+    "/assets/Routines-BhwAT0zr.js": {
+      "hash": "bef4103916e43143d322c2918b035cfc",
+      "size": 25140
+    },
+    "/assets/SQ3R-ClZlcjFn.js": {
+      "hash": "ba025e01b15d6b64747289d38bba2058",
+      "size": 16970
+    },
+    "/assets/Settings-C1nOAhp4.js": {
+      "hash": "c79f3a52225d6a466a94d4606f0826c9",
+      "size": 15245
+    },
+    "/assets/Study-Bjy7Gt62.js": {
+      "hash": "d5835a5398c7879ebf1a7f4c4f184432",
+      "size": 74838
+    },
+    "/assets/StudyOrbScene-B6ik9Hl2.js": {
+      "hash": "94775679c2f97c2ad24cc9c427a6ecb7",
+      "size": 3987
+    },
+    "/assets/Tasks-B4F1kkgp.js": {
+      "hash": "769e4d9ceec8ce48bd59056beb3538e5",
+      "size": 74329
+    },
+    "/assets/TeacherClassFollowup-CfTbGJYi.js": {
+      "hash": "0ab2150887bd54a21eae91a4af0a86df",
+      "size": 9453
+    },
+    "/assets/WorkspaceInteractionHub-Bm0sdob5.js": {
+      "hash": "c75858bd6e52b8095906cad936c57c5a",
+      "size": 20437
+    },
+    "/assets/YouTubeReviews-BMF6Zfad.js": {
+      "hash": "8aa9e79248fa22ba2f7c7fe61be5e932",
+      "size": 16313
+    },
+    "/assets/arrow-left-DhMejo_A.js": {
+      "hash": "8a32ee631d082ab7c39e24bc86a550b6",
+      "size": 333
+    },
+    "/assets/arrow-right-CZnfHBVJ.js": {
+      "hash": "dd77229a64132c5d14a34a2eda686e91",
+      "size": 333
+    },
+    "/assets/arrow-up-BHny1MMq.js": {
+      "hash": "15efec9cf0651bbbdf44ce13b3c57852",
+      "size": 609
+    },
+    "/assets/arrow-up-right-EECSLgYW.js": {
+      "hash": "f98e71483ee5a14811cffb472b75da32",
+      "size": 334
+    },
+    "/assets/badge-BimORz_M.js": {
+      "hash": "9847aa56ac44e14be4fe30eb01ebcbaa",
+      "size": 1230
+    },
+    "/assets/book-open-59F7kwyu.js": {
+      "hash": "dd73ef0d72ef90c9533b486de1562506",
+      "size": 447
+    },
+    "/assets/button-EelZOBtH.js": {
+      "hash": "2555487ab29c11b7202fabb221a0ed78",
+      "size": 2190
+    },
+    "/assets/calendar-clock-BS1smOQt.js": {
+      "hash": "b54d2cbabcea1b1b0da5534111f8a529",
+      "size": 551
+    },
+    "/assets/check-DnuoBiae.js": {
+      "hash": "6832bd7a17fd5950b60c39bac39dc4e1",
+      "size": 288
+    },
+    "/assets/chevron-down-NmA3BwWi.js": {
+      "hash": "7f309ad4538b23b66b61766a1a1714a1",
+      "size": 296
+    },
+    "/assets/chevron-right-uNoS6Mix.js": {
+      "hash": "de8a5dfb39a4c12c05dcd0ca1a3a1350",
+      "size": 298
+    },
+    "/assets/circle-check-grXIyo8L.js": {
+      "hash": "60e3ffef1eb00a7ca11bee5be104cb6e",
+      "size": 341
+    },
+    "/assets/circle-fBrcVibE.js": {
+      "hash": "9ed08c1d1c048d756742934509f470ca",
+      "size": 294
+    },
+    "/assets/circle-help-C0-9xVVJ.js": {
+      "hash": "289e054c8007217f4acdbb0df538540c",
+      "size": 402
+    },
+    "/assets/clock-3-DvxpUJKU.js": {
+      "hash": "4b07d84fda7384bf8d2eab6ecbe46311",
+      "size": 350
+    },
+    "/assets/curriculum-display-CchgGYIq.js": {
+      "hash": "a40134bc67d8348682a00021cc4b401f",
+      "size": 6412
+    },
+    "/assets/date-time-CmZdHygG.js": {
+      "hash": "9b9e5977ad2e6347f6341ca01c87ed82",
+      "size": 1336
+    },
+    "/assets/graduation-cap-DuMLk6Ti.js": {
+      "hash": "abba27a27d6d0cf559e18728a19be509",
+      "size": 500
+    },
+    "/assets/index-C-ECIy2w.js": {
+      "hash": "ad399b53e0845ca6869f47268144b13a",
+      "size": 422508
+    },
+    "/assets/index-CkWFinI7.js": {
+      "hash": "146f23f332b36f680775be6e8608aaa7",
+      "size": 232
+    },
+    "/assets/index-DX9wNpTr.css": {
+      "hash": "dcb1630d7c126fd81b64b9598bec0641",
+      "size": 732623
+    },
+    "/assets/index-wPqBjVKN.js": {
+      "hash": "e337e09502a709e480e114afb6728391",
+      "size": 203
+    },
+    "/assets/layers-3-DJD1RJi8.js": {
+      "hash": "c6822d4304d6b31564eb6ad9f021cb26",
+      "size": 639
+    },
+    "/assets/list-checks-DuSirE3Q.js": {
+      "hash": "41516a2aca41aaf7f135e4d52222da13",
+      "size": 447
+    },
+    "/assets/loader-circle-DO9BIZ5q.js": {
+      "hash": "9a9953036df83d336f4affaad6f0d265",
+      "size": 312
+    },
+    "/assets/paperclip-Cu94qLvF.js": {
+      "hash": "d1dd18baaa916a3a36760856730bfe25",
+      "size": 845
+    },
+    "/assets/pencil-B72xv7S7.js": {
+      "hash": "c6a72e573a6c91f41bc435b44edda8c5",
+      "size": 445
+    },
+    "/assets/planner-curriculum-CEkC7Pwx.js": {
+      "hash": "e7af4a7b546a5d4b83d490e9910b2c5f",
+      "size": 13261
+    },
+    "/assets/play-BIK2EtZe.js": {
+      "hash": "bb2d9ebe49e293ad2f1524122160c844",
+      "size": 303
+    },
+    "/assets/plus-HT_XGAF8.js": {
+      "hash": "30ab6f2e95126ea692f249eeb392ff16",
+      "size": 322
+    },
+    "/assets/progress-BluVTW_R.js": {
+      "hash": "66afb209bb91a98d872f96465cce9f21",
+      "size": 2022
+    },
+    "/assets/search-B4RkZ8Ol.js": {
+      "hash": "ff48b382c34e67a8672740dc4eb100a7",
+      "size": 336
+    },
+    "/assets/select-CQm1ZT4X.js": {
+      "hash": "c862c3fcad7128e904eae4f56a48f5bb",
+      "size": 23738
+    },
+    "/assets/send-wOrdFDyX.js": {
+      "hash": "2604303de6a44a9f97bce03e55bbff8a",
+      "size": 459
+    },
+    "/assets/sheet-CArszVI3.js": {
+      "hash": "20dc8ee441ebfd23dc4b9da984c8dbda",
+      "size": 25537
+    },
+    "/assets/shield-check-hgdbYOlW.js": {
+      "hash": "a38f37eb01a0ed957c590450eb152fa1",
+      "size": 488
+    },
+    "/assets/sie-catalog-C1n8yAlY.js": {
+      "hash": "2afa30420f8be932dcb5fccb0712c4da",
+      "size": 105880
+    },
+    "/assets/sie-lesson-state-BN4HKELc.js": {
+      "hash": "0118c6811a8f6c717911ba66b1f25259",
+      "size": 1143
+    },
+    "/assets/square-check-BrrV9CU4.js": {
+      "hash": "5838536c061ac83ae541cafd1b3c36af",
+      "size": 909
+    },
+    "/assets/switch-ClrIeZgW.js": {
+      "hash": "14702e8105bb080ff6ddbc46855a8f88",
+      "size": 2703
+    },
+    "/assets/target-Zfn5N8YZ.js": {
+      "hash": "4af9cc80ae01b1e85ee5b3d5e5b3b1d1",
+      "size": 390
+    },
+    "/assets/teacher-sessions-BmEg4_t5.js": {
+      "hash": "86c760ca79672d93035d8006b4c7a1db",
+      "size": 2962
+    },
+    "/assets/textarea-CNUQ9Rll.js": {
+      "hash": "7f8350c088143bb7a4f485a28f098a85",
+      "size": 1160
+    },
+    "/assets/three.module-OMOWIZ6E.js": {
+      "hash": "eb3f626030c1ba46e9f3cea39ac24ecf",
+      "size": 553246
+    },
+    "/assets/timer-Cfvz2iDt.js": {
+      "hash": "819f2a3c2bdd1494a0742c7eb656eec2",
+      "size": 407
+    },
+    "/assets/trash-2-wFvEQkhP.js": {
+      "hash": "1196c9c83620504558fcd6bbf415745a",
+      "size": 526
+    },
+    "/assets/use-reduced-motion-BOBUt1Wv.js": {
+      "hash": "b55a18731864863e3000b8bb8379c616",
+      "size": 119401
+    },
+    "/assets/useAuth-CYbQ9ZLT.js": {
+      "hash": "fb422265329cf2dc0417d9d6ef079f9b",
+      "size": 1696
+    },
+    "/assets/youtube-tKYS1IzX.js": {
+      "hash": "425d35050f9217b5a547d351ffd9bdb5",
+      "size": 497
+    },
+    "/favicon.svg": {
+      "hash": "fdfe765b9a49642e14d353f1fa60c97b",
+      "size": 1377
+    },
+    "/index.html": {
+      "hash": "04cf8692b45204205b0da6056c7b45cd",
+      "size": 1380
+    },
+    "/__preview_seed.json": {
+      "hash": "69d70ff2d59d20cf28433940075fe272",
+      "size": 194768
+    }
+  },
+  "byHash": {
+    "e95d3246bc3757b46286221060b7346e": {
+      "rel": "/__manus__/debug-collector.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/__manus__/debug-collector.js",
+      "minifiedJson": false,
+      "size": 25168,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "65e981b8becce435de3dbe9f05d31673": {
+      "rel": "/__manus__/version.json",
+      "full": "/home/antigravity/studyflow-work/dist/public/__manus__/version.json",
+      "minifiedJson": false,
+      "size": 57,
+      "mimeType": "application/json; charset=utf-8"
+    },
+    "200e96a930d3aec06c4c3ca629f8767d": {
+      "rel": "/assets/AIActivityHistory-CM0RfhrZ.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/AIActivityHistory-CM0RfhrZ.js",
+      "minifiedJson": false,
+      "size": 10651,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "1ffab9768af007c7be7171ed24515e49": {
+      "rel": "/assets/Analytics-DHoI5Tgj.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Analytics-DHoI5Tgj.js",
+      "minifiedJson": false,
+      "size": 5736,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "e2178cc16eb145772ec2562a0b5d2e06": {
+      "rel": "/assets/Assistant-BhkWqmPi.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Assistant-BhkWqmPi.js",
+      "minifiedJson": false,
+      "size": 41564,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "be146cacd014661ab9aba39599b82e2c": {
+      "rel": "/assets/Books-DL-y1PIa.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Books-DL-y1PIa.js",
+      "minifiedJson": false,
+      "size": 42447,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "5ab78ceb611a69e3a9b12cccb95736af": {
+      "rel": "/assets/BrandMark-BhPFmzhq.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/BrandMark-BhPFmzhq.js",
+      "minifiedJson": false,
+      "size": 1495,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "e95ea804a8e050db3ab78dfcc780bc06": {
+      "rel": "/assets/Calendar-DZMZqV0E.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Calendar-DZMZqV0E.js",
+      "minifiedJson": false,
+      "size": 22948,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "95be7ab75f1d9658e3e250b293b54ba3": {
+      "rel": "/assets/CurriculumMap-DcycKGLK.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/CurriculumMap-DcycKGLK.js",
+      "minifiedJson": false,
+      "size": 29244,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "816b0ff62d185b74a5d75a86e5e75bb6": {
+      "rel": "/assets/DashboardLayout-DSbKIiZU.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/DashboardLayout-DSbKIiZU.js",
+      "minifiedJson": false,
+      "size": 126439,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "c112ddfe81b46c4f119b999a2f26702f": {
+      "rel": "/assets/Goals-BbjRp6Fo.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Goals-BbjRp6Fo.js",
+      "minifiedJson": false,
+      "size": 41691,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "32f4e3ac9b0d0827d780eb284087c484": {
+      "rel": "/assets/HeroLearningScene-BpzR1gfR.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/HeroLearningScene-BpzR1gfR.js",
+      "minifiedJson": false,
+      "size": 12818,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "d3a2f243458357a41f55802be72843f2": {
+      "rel": "/assets/Home-BVIMu9mO.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Home-BVIMu9mO.js",
+      "minifiedJson": false,
+      "size": 53730,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "7a5cc09caa5c659925aa415b67c6fd44": {
+      "rel": "/assets/NotFound-CC6bn3kb.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/NotFound-CC6bn3kb.js",
+      "minifiedJson": false,
+      "size": 3465,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "ad8515db70b6e62fde1e124e7fcfb0d2": {
+      "rel": "/assets/Onboarding-DrIUTGaD.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Onboarding-DrIUTGaD.js",
+      "minifiedJson": false,
+      "size": 68246,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "ad33d7dff39a10c2a3cb36fb8bf3985f": {
+      "rel": "/assets/Planner-os0R2uYj.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Planner-os0R2uYj.js",
+      "minifiedJson": false,
+      "size": 116138,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "8c1f490b734debd6526d94f79808a868": {
+      "rel": "/assets/Reminders-CG0sEYqw.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Reminders-CG0sEYqw.js",
+      "minifiedJson": false,
+      "size": 9974,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "bef4103916e43143d322c2918b035cfc": {
+      "rel": "/assets/Routines-BhwAT0zr.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Routines-BhwAT0zr.js",
+      "minifiedJson": false,
+      "size": 25140,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "ba025e01b15d6b64747289d38bba2058": {
+      "rel": "/assets/SQ3R-ClZlcjFn.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/SQ3R-ClZlcjFn.js",
+      "minifiedJson": false,
+      "size": 16970,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "c79f3a52225d6a466a94d4606f0826c9": {
+      "rel": "/assets/Settings-C1nOAhp4.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Settings-C1nOAhp4.js",
+      "minifiedJson": false,
+      "size": 15245,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "d5835a5398c7879ebf1a7f4c4f184432": {
+      "rel": "/assets/Study-Bjy7Gt62.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Study-Bjy7Gt62.js",
+      "minifiedJson": false,
+      "size": 74838,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "94775679c2f97c2ad24cc9c427a6ecb7": {
+      "rel": "/assets/StudyOrbScene-B6ik9Hl2.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/StudyOrbScene-B6ik9Hl2.js",
+      "minifiedJson": false,
+      "size": 3987,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "769e4d9ceec8ce48bd59056beb3538e5": {
+      "rel": "/assets/Tasks-B4F1kkgp.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/Tasks-B4F1kkgp.js",
+      "minifiedJson": false,
+      "size": 74329,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "0ab2150887bd54a21eae91a4af0a86df": {
+      "rel": "/assets/TeacherClassFollowup-CfTbGJYi.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/TeacherClassFollowup-CfTbGJYi.js",
+      "minifiedJson": false,
+      "size": 9453,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "c75858bd6e52b8095906cad936c57c5a": {
+      "rel": "/assets/WorkspaceInteractionHub-Bm0sdob5.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/WorkspaceInteractionHub-Bm0sdob5.js",
+      "minifiedJson": false,
+      "size": 20437,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "8aa9e79248fa22ba2f7c7fe61be5e932": {
+      "rel": "/assets/YouTubeReviews-BMF6Zfad.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/YouTubeReviews-BMF6Zfad.js",
+      "minifiedJson": false,
+      "size": 16313,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "8a32ee631d082ab7c39e24bc86a550b6": {
+      "rel": "/assets/arrow-left-DhMejo_A.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/arrow-left-DhMejo_A.js",
+      "minifiedJson": false,
+      "size": 333,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "dd77229a64132c5d14a34a2eda686e91": {
+      "rel": "/assets/arrow-right-CZnfHBVJ.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/arrow-right-CZnfHBVJ.js",
+      "minifiedJson": false,
+      "size": 333,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "15efec9cf0651bbbdf44ce13b3c57852": {
+      "rel": "/assets/arrow-up-BHny1MMq.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/arrow-up-BHny1MMq.js",
+      "minifiedJson": false,
+      "size": 609,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "f98e71483ee5a14811cffb472b75da32": {
+      "rel": "/assets/arrow-up-right-EECSLgYW.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/arrow-up-right-EECSLgYW.js",
+      "minifiedJson": false,
+      "size": 334,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "9847aa56ac44e14be4fe30eb01ebcbaa": {
+      "rel": "/assets/badge-BimORz_M.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/badge-BimORz_M.js",
+      "minifiedJson": false,
+      "size": 1230,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "dd73ef0d72ef90c9533b486de1562506": {
+      "rel": "/assets/book-open-59F7kwyu.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/book-open-59F7kwyu.js",
+      "minifiedJson": false,
+      "size": 447,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "2555487ab29c11b7202fabb221a0ed78": {
+      "rel": "/assets/button-EelZOBtH.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/button-EelZOBtH.js",
+      "minifiedJson": false,
+      "size": 2190,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "b54d2cbabcea1b1b0da5534111f8a529": {
+      "rel": "/assets/calendar-clock-BS1smOQt.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/calendar-clock-BS1smOQt.js",
+      "minifiedJson": false,
+      "size": 551,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "6832bd7a17fd5950b60c39bac39dc4e1": {
+      "rel": "/assets/check-DnuoBiae.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/check-DnuoBiae.js",
+      "minifiedJson": false,
+      "size": 288,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "7f309ad4538b23b66b61766a1a1714a1": {
+      "rel": "/assets/chevron-down-NmA3BwWi.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/chevron-down-NmA3BwWi.js",
+      "minifiedJson": false,
+      "size": 296,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "de8a5dfb39a4c12c05dcd0ca1a3a1350": {
+      "rel": "/assets/chevron-right-uNoS6Mix.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/chevron-right-uNoS6Mix.js",
+      "minifiedJson": false,
+      "size": 298,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "60e3ffef1eb00a7ca11bee5be104cb6e": {
+      "rel": "/assets/circle-check-grXIyo8L.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/circle-check-grXIyo8L.js",
+      "minifiedJson": false,
+      "size": 341,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "9ed08c1d1c048d756742934509f470ca": {
+      "rel": "/assets/circle-fBrcVibE.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/circle-fBrcVibE.js",
+      "minifiedJson": false,
+      "size": 294,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "289e054c8007217f4acdbb0df538540c": {
+      "rel": "/assets/circle-help-C0-9xVVJ.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/circle-help-C0-9xVVJ.js",
+      "minifiedJson": false,
+      "size": 402,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "4b07d84fda7384bf8d2eab6ecbe46311": {
+      "rel": "/assets/clock-3-DvxpUJKU.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/clock-3-DvxpUJKU.js",
+      "minifiedJson": false,
+      "size": 350,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "a40134bc67d8348682a00021cc4b401f": {
+      "rel": "/assets/curriculum-display-CchgGYIq.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/curriculum-display-CchgGYIq.js",
+      "minifiedJson": false,
+      "size": 6412,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "9b9e5977ad2e6347f6341ca01c87ed82": {
+      "rel": "/assets/date-time-CmZdHygG.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/date-time-CmZdHygG.js",
+      "minifiedJson": false,
+      "size": 1336,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "abba27a27d6d0cf559e18728a19be509": {
+      "rel": "/assets/graduation-cap-DuMLk6Ti.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/graduation-cap-DuMLk6Ti.js",
+      "minifiedJson": false,
+      "size": 500,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "ad399b53e0845ca6869f47268144b13a": {
+      "rel": "/assets/index-C-ECIy2w.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/index-C-ECIy2w.js",
+      "minifiedJson": false,
+      "size": 422508,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "146f23f332b36f680775be6e8608aaa7": {
+      "rel": "/assets/index-CkWFinI7.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/index-CkWFinI7.js",
+      "minifiedJson": false,
+      "size": 232,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "dcb1630d7c126fd81b64b9598bec0641": {
+      "rel": "/assets/index-DX9wNpTr.css",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/index-DX9wNpTr.css",
+      "minifiedJson": false,
+      "size": 732623,
+      "mimeType": "text/css; charset=utf-8"
+    },
+    "e337e09502a709e480e114afb6728391": {
+      "rel": "/assets/index-wPqBjVKN.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/index-wPqBjVKN.js",
+      "minifiedJson": false,
+      "size": 203,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "c6822d4304d6b31564eb6ad9f021cb26": {
+      "rel": "/assets/layers-3-DJD1RJi8.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/layers-3-DJD1RJi8.js",
+      "minifiedJson": false,
+      "size": 639,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "41516a2aca41aaf7f135e4d52222da13": {
+      "rel": "/assets/list-checks-DuSirE3Q.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/list-checks-DuSirE3Q.js",
+      "minifiedJson": false,
+      "size": 447,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "9a9953036df83d336f4affaad6f0d265": {
+      "rel": "/assets/loader-circle-DO9BIZ5q.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/loader-circle-DO9BIZ5q.js",
+      "minifiedJson": false,
+      "size": 312,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "d1dd18baaa916a3a36760856730bfe25": {
+      "rel": "/assets/paperclip-Cu94qLvF.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/paperclip-Cu94qLvF.js",
+      "minifiedJson": false,
+      "size": 845,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "c6a72e573a6c91f41bc435b44edda8c5": {
+      "rel": "/assets/pencil-B72xv7S7.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/pencil-B72xv7S7.js",
+      "minifiedJson": false,
+      "size": 445,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "e7af4a7b546a5d4b83d490e9910b2c5f": {
+      "rel": "/assets/planner-curriculum-CEkC7Pwx.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/planner-curriculum-CEkC7Pwx.js",
+      "minifiedJson": false,
+      "size": 13261,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "bb2d9ebe49e293ad2f1524122160c844": {
+      "rel": "/assets/play-BIK2EtZe.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/play-BIK2EtZe.js",
+      "minifiedJson": false,
+      "size": 303,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "30ab6f2e95126ea692f249eeb392ff16": {
+      "rel": "/assets/plus-HT_XGAF8.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/plus-HT_XGAF8.js",
+      "minifiedJson": false,
+      "size": 322,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "66afb209bb91a98d872f96465cce9f21": {
+      "rel": "/assets/progress-BluVTW_R.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/progress-BluVTW_R.js",
+      "minifiedJson": false,
+      "size": 2022,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "ff48b382c34e67a8672740dc4eb100a7": {
+      "rel": "/assets/search-B4RkZ8Ol.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/search-B4RkZ8Ol.js",
+      "minifiedJson": false,
+      "size": 336,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "c862c3fcad7128e904eae4f56a48f5bb": {
+      "rel": "/assets/select-CQm1ZT4X.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/select-CQm1ZT4X.js",
+      "minifiedJson": false,
+      "size": 23738,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "2604303de6a44a9f97bce03e55bbff8a": {
+      "rel": "/assets/send-wOrdFDyX.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/send-wOrdFDyX.js",
+      "minifiedJson": false,
+      "size": 459,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "20dc8ee441ebfd23dc4b9da984c8dbda": {
+      "rel": "/assets/sheet-CArszVI3.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/sheet-CArszVI3.js",
+      "minifiedJson": false,
+      "size": 25537,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "a38f37eb01a0ed957c590450eb152fa1": {
+      "rel": "/assets/shield-check-hgdbYOlW.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/shield-check-hgdbYOlW.js",
+      "minifiedJson": false,
+      "size": 488,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "2afa30420f8be932dcb5fccb0712c4da": {
+      "rel": "/assets/sie-catalog-C1n8yAlY.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/sie-catalog-C1n8yAlY.js",
+      "minifiedJson": false,
+      "size": 105880,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "0118c6811a8f6c717911ba66b1f25259": {
+      "rel": "/assets/sie-lesson-state-BN4HKELc.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/sie-lesson-state-BN4HKELc.js",
+      "minifiedJson": false,
+      "size": 1143,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "5838536c061ac83ae541cafd1b3c36af": {
+      "rel": "/assets/square-check-BrrV9CU4.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/square-check-BrrV9CU4.js",
+      "minifiedJson": false,
+      "size": 909,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "14702e8105bb080ff6ddbc46855a8f88": {
+      "rel": "/assets/switch-ClrIeZgW.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/switch-ClrIeZgW.js",
+      "minifiedJson": false,
+      "size": 2703,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "4af9cc80ae01b1e85ee5b3d5e5b3b1d1": {
+      "rel": "/assets/target-Zfn5N8YZ.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/target-Zfn5N8YZ.js",
+      "minifiedJson": false,
+      "size": 390,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "86c760ca79672d93035d8006b4c7a1db": {
+      "rel": "/assets/teacher-sessions-BmEg4_t5.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/teacher-sessions-BmEg4_t5.js",
+      "minifiedJson": false,
+      "size": 2962,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "7f8350c088143bb7a4f485a28f098a85": {
+      "rel": "/assets/textarea-CNUQ9Rll.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/textarea-CNUQ9Rll.js",
+      "minifiedJson": false,
+      "size": 1160,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "eb3f626030c1ba46e9f3cea39ac24ecf": {
+      "rel": "/assets/three.module-OMOWIZ6E.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/three.module-OMOWIZ6E.js",
+      "minifiedJson": false,
+      "size": 553246,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "819f2a3c2bdd1494a0742c7eb656eec2": {
+      "rel": "/assets/timer-Cfvz2iDt.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/timer-Cfvz2iDt.js",
+      "minifiedJson": false,
+      "size": 407,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "1196c9c83620504558fcd6bbf415745a": {
+      "rel": "/assets/trash-2-wFvEQkhP.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/trash-2-wFvEQkhP.js",
+      "minifiedJson": false,
+      "size": 526,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "b55a18731864863e3000b8bb8379c616": {
+      "rel": "/assets/use-reduced-motion-BOBUt1Wv.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/use-reduced-motion-BOBUt1Wv.js",
+      "minifiedJson": false,
+      "size": 119401,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "fb422265329cf2dc0417d9d6ef079f9b": {
+      "rel": "/assets/useAuth-CYbQ9ZLT.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/useAuth-CYbQ9ZLT.js",
+      "minifiedJson": false,
+      "size": 1696,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "425d35050f9217b5a547d351ffd9bdb5": {
+      "rel": "/assets/youtube-tKYS1IzX.js",
+      "full": "/home/antigravity/studyflow-work/dist/public/assets/youtube-tKYS1IzX.js",
+      "minifiedJson": false,
+      "size": 497,
+      "mimeType": "application/javascript; charset=utf-8"
+    },
+    "fdfe765b9a49642e14d353f1fa60c97b": {
+      "rel": "/favicon.svg",
+      "full": "/home/antigravity/studyflow-work/dist/public/favicon.svg",
+      "minifiedJson": false,
+      "size": 1377,
+      "mimeType": "image/svg+xml"
+    },
+    "04cf8692b45204205b0da6056c7b45cd": {
+      "rel": "/index.html",
+      "full": "/home/antigravity/studyflow-work/dist/public/index.html",
+      "minifiedJson": false,
+      "size": 1380,
+      "mimeType": "text/html; charset=utf-8"
+    },
+    "69d70ff2d59d20cf28433940075fe272": {
+      "rel": "/__preview_seed.json",
+      "full": "/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p_devbox/78ccf18d-2d1a-4745-9b02-602e4a42f587/scratch/edge-worker/seed-snapshot.json",
+      "minifiedJson": true,
+      "size": 194768,
+      "mimeType": "application/json; charset=utf-8"
+    }
+  }
+}
