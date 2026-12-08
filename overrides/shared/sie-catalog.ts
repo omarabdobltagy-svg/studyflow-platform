@@ -712,7 +712,7 @@ export type SIECheckpointChoice = {
   unitNumber?: number;
   lessonNumber?: string;
   courseSequenceNumber?: number;
-  lessonType?: "reading" | "poetry" | "prose" | "grammar" | "vocabulary" | "rhetoric" | "expression" | "spelling" | "story" | "topic";
+  lessonType?: "reading" | "poetry" | "prose" | "grammar" | "vocabulary" | "rhetoric" | "expression" | "spelling" | "story" | "topic" | "gre";
   sourceLabel?: string;
   branchId?: string;
   branchTitle?: string;
@@ -1012,6 +1012,7 @@ export function getSIECheckpointChoiceTypeLabel(choice: SIECheckpointChoice): st
     case "spelling": return "إملاء";
     case "story": return "قصة";
     case "topic": return "موضوع (Topic)";
+    case "gre": return "مسار تكميلي (GRE)";
     default: return "درس";
   }
 }
@@ -1353,16 +1354,39 @@ export function getSIECheckpointProgressBranches(subjectId: string): SIECheckpoi
   });
 }
 
+export const ARABIC_CORE_BRANCH_IDS = [
+  "ARB_NAHW",
+  "ARB_BALAGHA",
+  "ARB_TEXTS",
+  "ARB_EXPRESSION",
+] as const;
+
 /**
- * Student-facing Arabic branch list. Named reading texts stay attached to
- * their ministry units and legacy ARB_READING progress records are retained;
- * the standalone Reading selector is hidden as requested.
+ * Returns the 4 supported student-facing Arabic branches in canonical order:
+ * النحو، البلاغة، النصوص، التعبير. Raw catalog branches (ARB_READING, ARB_SPELLING,
+ * ARB_LITERATURE) remain preserved in getSIECheckpointChoices and
+ * getSIECheckpointProgressBranches so saved student progress is never lost.
+ */
+export function getArabicCoreBranches(): SIECheckpointBranch[] {
+  const byId = new Map(
+    getSIECheckpointProgressBranches("ARB_G2_BAC").map(branch => [branch.branchId, branch]),
+  );
+  return ARABIC_CORE_BRANCH_IDS.flatMap(branchId => {
+    const branch = byId.get(branchId);
+    return branch ? [branch] : [];
+  });
+}
+
+/**
+ * Student-facing branch list. For Arabic, exposes only the 4 supported core
+ * branches while preserving all raw IDs inside getSIECheckpointChoices and
+ * getSIECheckpointProgressBranches so saved student progress is retained.
  */
 export function getSIEStudentVisibleBranches(subjectId: string): SIECheckpointBranch[] {
-  const branches = getSIECheckpointProgressBranches(subjectId);
   if (subjectId === "ARB_G2_BAC") {
-    return branches.filter(branch => branch.branchId !== "ARB_READING");
+    return getArabicCoreBranches();
   }
+  const branches = getSIECheckpointProgressBranches(subjectId);
   if (subjectId === "ENG1_G2_BAC") {
     // Keep official units first, then expose the numbered Vocabulary and Grammar lesson sequences.
     const order = ["ENG_TEXTBOOK", "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY"];
@@ -1373,6 +1397,69 @@ export function getSIEStudentVisibleBranches(subjectId: string): SIECheckpointBr
     });
   }
   return branches;
+}
+
+export const ENGLISH_LESSON_CATEGORIES = [
+  "Vocabulary",
+  "Grammar",
+  "GRE",
+  "Story",
+  "Reading & Skills",
+] as const;
+
+export type EnglishLessonCategory = typeof ENGLISH_LESSON_CATEGORIES[number];
+
+export function getEnglishLessonCategory(
+  choice: Pick<SIECheckpointChoice, "nodeId" | "lessonType" | "branchId" | "title"> & {
+    tags?: string[] | string | null;
+  },
+): EnglishLessonCategory {
+  const rawTags = Array.isArray(choice.tags)
+    ? choice.tags.join(" ")
+    : typeof choice.tags === "string"
+      ? choice.tags
+      : "";
+  if (
+    choice.lessonType === "gre"
+    || choice.branchId === "ENG_GRE"
+    || choice.nodeId.startsWith("ENG_GRE")
+    || /\bgre\b/i.test(rawTags)
+    || /\bgre\b/i.test(choice.title)
+  ) {
+    return "GRE";
+  }
+  if (
+    choice.lessonType === "vocabulary"
+    || choice.branchId === "ENG_VOCABULARY"
+    || choice.nodeId.startsWith("ENG_VOCABULARY_")
+  ) {
+    return "Vocabulary";
+  }
+  if (
+    choice.lessonType === "grammar"
+    || choice.branchId === "ENG_GRAMMAR"
+    || choice.nodeId.startsWith("ENG_GRAMMAR_")
+  ) {
+    return "Grammar";
+  }
+  if (
+    choice.lessonType === "story"
+    || choice.branchId === "ENG_STORY"
+    || choice.nodeId.startsWith("ENG_LOST_WORLD_")
+  ) {
+    return "Story";
+  }
+  return "Reading & Skills";
+}
+
+export function getEnglishCategoryBadgeLabel(category: EnglishLessonCategory): string {
+  switch (category) {
+    case "Vocabulary": return "مفردات (Vocabulary)";
+    case "Grammar": return "قواعد (Grammar)";
+    case "GRE": return "مسار تكميلي (GRE)";
+    case "Story": return "القصة (Story)";
+    case "Reading & Skills": return "القراءة والمهارات (Reading & Skills)";
+  }
 }
 
 export type SIECurriculumUnitBranch = {

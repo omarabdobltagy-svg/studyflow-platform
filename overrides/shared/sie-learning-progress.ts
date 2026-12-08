@@ -236,13 +236,15 @@ export function getNextLearningTarget(
   branches: Array<{ branchId: string }>,
   currentBranchId: string,
 ): LearningNavigationTarget | null {
+  const subjectIndex = subjectIds.indexOf(currentSubjectId);
+  if (subjectIndex < 0) return null;
+
   const branchIndex = branches.findIndex(branch => branch.branchId === currentBranchId);
   if (branchIndex < 0) return null;
   const nextBranch = branches[branchIndex + 1];
   if (nextBranch) return { subjectId: currentSubjectId, branchId: nextBranch.branchId };
 
-  const subjectIndex = subjectIds.indexOf(currentSubjectId);
   const nextSubjectId = subjectIds[subjectIndex + 1];
-  if (subjectIndex < 0 || !nextSubjectId) return null;
+  if (!nextSubjectId) return null;
   return { subjectId: nextSubjectId, branchId: null };
 }

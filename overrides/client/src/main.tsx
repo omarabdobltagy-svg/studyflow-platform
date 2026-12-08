@@ -7,19 +7,9 @@ import { toast } from "sonner";
 import superjson from "superjson";
 import App from "./App";
 import { ServerClockProvider } from "./lib/server-clock";
+import "./styles/tokens.css";
 import "./index.css";
-import "./experience.css";
-import "./workspace-motion.css";
-import "./unified-workspace.css";
-import "./workspace-finish.css";
-import "./workspace-interaction-hub.css";
-import "./workspace-transitions.css";
-import "./studyflow-final-theme.css";
-import "./experience-refinement.css";
-import "./feature-experience.css";
-import "./design-quality.css";
-import "./identity-system.css";
-import "./exam-first-planner.css";
+import "./styles/components.css";
 
 // Analytics is optional. Do not emit a broken /umami request when no endpoint is configured.
 const analyticsEndpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT?.trim();

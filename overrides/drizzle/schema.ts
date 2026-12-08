@@ -3,6 +3,7 @@ import {
   foreignKey,
   index,
   int,
+  mediumtext,
   mysqlEnum,
   mysqlTable,
   text,
@@ -41,7 +42,7 @@ export const studentProfiles = mysqlTable(
     track: varchar("track", { length: 100 }).notNull(),
     subjectsJson: text("subjectsJson").notNull(),
     teacherSelectionsJson: text("teacherSelectionsJson").notNull(),
-    selectionJson: text("selectionJson"),
+    selectionJson: mediumtext("selectionJson"),
     backlogJson: text("backlogJson").notNull(),
     obstacle: varchar("obstacle", { length: 600 }).notNull(),
     completedAt: timestamp("completedAt"),
@@ -470,6 +471,207 @@ export const plannerReconciliationJobs = mysqlTable(
   ],
 );
 
+export const lessonProgressRecords = mysqlTable(
+  "lessonProgressRecords",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    subjectId: varchar("subjectId", { length: 80 }).notNull(),
+    branchId: varchar("branchId", { length: 80 }).notNull(),
+    nodeId: varchar("nodeId", { length: 100 }).notNull(),
+    state: mysqlEnum("state", [
+      "not_started",
+      "in_progress",
+      "completed",
+      "blocked",
+      "awaiting_homework",
+      "awaiting_exam",
+      "confirmed_mastery",
+    ])
+      .default("not_started")
+      .notNull(),
+    legacyState: varchar("legacyState", { length: 40 }),
+    homeworkCompleted: boolean("homeworkCompleted").default(false).notNull(),
+    examPassed: boolean("examPassed").default(false).notNull(),
+    masteryConfirmed: boolean("masteryConfirmed").default(false).notNull(),
+    blockerReason: varchar("blockerReason", { length: 400 }),
+    source: varchar("source", { length: 60 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [
+    uniqueIndex("lesson_progress_user_subject_node_unique").on(table.userId, table.subjectId, table.nodeId),
+    index("lesson_progress_user_subject_state_idx").on(table.userId, table.subjectId, table.state),
+  ],
+);
+
+export const aiApprovalProposals = mysqlTable(
+  "aiApprovalProposals",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    conversationId: int("conversationId"),
+    workflowRunId: int("workflowRunId"),
+    proposalType: mysqlEnum("proposalType", [
+      "reschedule_task",
+      "reprioritize_task",
+      "create_task",
+      "update_task",
+      "rebalance_day",
+      "apply_plan_patch",
+    ]).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    rationale: text("rationale").notNull(),
+    impactSummary: varchar("impactSummary", { length: 500 }).notNull(),
+    payloadJson: mediumtext("payloadJson").notNull(),
+    status: mysqlEnum("status", ["pending", "approved", "rejected", "expired"])
+      .default("pending")
+      .notNull(),
+    decidedAt: timestamp("decidedAt"),
+    executedResultJson: text("executedResultJson"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [
+    index("ai_approval_proposals_user_status_created_idx").on(table.userId, table.status, table.createdAt),
+  ],
+);
+
+export const aiWorkflowRuns = mysqlTable(
+  "aiWorkflowRuns",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    workflowType: varchar("workflowType", { length: 60 }).notNull(),
+    status: mysqlEnum("status", [
+      "running",
+      "completed",
+      "failed",
+      "awaiting_approval",
+      "blocked",
+    ]).notNull(),
+    providerId: varchar("providerId", { length: 60 }).notNull(),
+    modelId: varchar("modelId", { length: 120 }).notNull(),
+    stagesJson: mediumtext("stagesJson").notNull(),
+    inputSummary: varchar("inputSummary", { length: 500 }).notNull(),
+    outputSummary: text("outputSummary"),
+    promptTokens: int("promptTokens"),
+    completionTokens: int("completionTokens"),
+    durationMs: int("durationMs"),
+    errorMessage: varchar("errorMessage", { length: 500 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    completedAt: timestamp("completedAt"),
+  },
+  table => [
+    index("ai_workflow_runs_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const imageWorkspaceAssets = mysqlTable(
+  "imageWorkspaceAssets",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    title: varchar("title", { length: 180 }).notNull(),
+    kind: mysqlEnum("kind", ["reference_upload", "generated_image", "study_diagram"]).notNull(),
+    prompt: text("prompt"),
+    subjectId: varchar("subjectId", { length: 80 }),
+    nodeId: varchar("nodeId", { length: 100 }),
+    tags: varchar("tags", { length: 320 }).default("").notNull(),
+    mimeType: varchar("mimeType", { length: 120 }).notNull(),
+    width: int("width"),
+    height: int("height"),
+    sizeBytes: int("sizeBytes").notNull(),
+    storageMode: mysqlEnum("storageMode", ["local_dev", "cloud_s3", "inline_svg"])
+      .default("local_dev")
+      .notNull(),
+    fileKey: varchar("fileKey", { length: 512 }).notNull(),
+    fileUrl: mediumtext("fileUrl").notNull(),
+    parentAssetId: int("parentAssetId"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  table => [
+    index("image_workspace_assets_user_kind_created_idx").on(table.userId, table.kind, table.createdAt),
+  ],
+);
+
+export const imageGenerationJobs = mysqlTable(
+  "imageGenerationJobs",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    mode: mysqlEnum("mode", ["generate", "edit", "variation", "study_diagram"]).notNull(),
+    providerId: varchar("providerId", { length: 60 }).notNull(),
+    modelId: varchar("modelId", { length: 120 }),
+    prompt: text("prompt").notNull(),
+    negativePrompt: text("negativePrompt"),
+    referenceAssetId: int("referenceAssetId"),
+    aspectRatio: varchar("aspectRatio", { length: 16 }).default("1:1").notNull(),
+    status: mysqlEnum("status", [
+      "queued",
+      "running",
+      "completed",
+      "failed",
+      "blocked_missing_credentials",
+    ])
+      .default("queued")
+      .notNull(),
+    progressPct: int("progressPct").default(0).notNull(),
+    failureReason: varchar("failureReason", { length: 500 }),
+    resultAssetId: int("resultAssetId"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [
+    index("image_generation_jobs_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export const integrationConnections = mysqlTable(
+  "integrationConnections",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+    providerKey: varchar("providerKey", { length: 60 }).notNull(),
+    status: mysqlEnum("status", [
+      "connected",
+      "configured_readonly",
+      "not_configured",
+      "disconnected",
+      "error",
+      "requires_authorization",
+    ])
+      .default("not_configured")
+      .notNull(),
+    enabled: boolean("enabled").default(false).notNull(),
+    permissionsJson: text("permissionsJson").notNull(),
+    configMetaJson: text("configMetaJson").notNull(),
+    lastSyncAt: timestamp("lastSyncAt"),
+    lastError: varchar("lastError", { length: 400 }),
+    revokedAt: timestamp("revokedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  table => [
+    uniqueIndex("integration_connections_user_provider_unique").on(table.userId, table.providerKey),
+  ],
+);
+
+export const guardianShareSettings = mysqlTable(
+  "guardianShareSettings",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    userId: int("userId").notNull().unique().references(() => users.id, { onDelete: "cascade" }),
+    enabled: boolean("enabled").default(false).notNull(),
+    guardianLabel: varchar("guardianLabel", { length: 120 }).default("ولي الأمر").notNull(),
+    showTaskCompletion: boolean("showTaskCompletion").default(true).notNull(),
+    showExamDates: boolean("showExamDates").default(true).notNull(),
+    showCurriculumProgress: boolean("showCurriculumProgress").default(true).notNull(),
+    showScheduleConsistency: boolean("showScheduleConsistency").default(true).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+);
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 export type StudentProfile = typeof studentProfiles.$inferSelect;
@@ -484,3 +686,18 @@ export type LibraryAttachment = typeof libraryAttachments.$inferSelect;
 export type ReminderSetting = typeof reminderSettings.$inferSelect;
 export type AssistantConversation = typeof assistantConversations.$inferSelect;
 export type AssistantMessage = typeof assistantMessages.$inferSelect;
+export type LessonProgressRecord = typeof lessonProgressRecords.$inferSelect;
+export type InsertLessonProgressRecord = typeof lessonProgressRecords.$inferInsert;
+export type AiApprovalProposal = typeof aiApprovalProposals.$inferSelect;
+export type InsertAiApprovalProposal = typeof aiApprovalProposals.$inferInsert;
+export type AiWorkflowRun = typeof aiWorkflowRuns.$inferSelect;
+export type InsertAiWorkflowRun = typeof aiWorkflowRuns.$inferInsert;
+export type ImageWorkspaceAsset = typeof imageWorkspaceAssets.$inferSelect;
+export type InsertImageWorkspaceAsset = typeof imageWorkspaceAssets.$inferInsert;
+export type ImageGenerationJob = typeof imageGenerationJobs.$inferSelect;
+export type InsertImageGenerationJob = typeof imageGenerationJobs.$inferInsert;
+export type IntegrationConnection = typeof integrationConnections.$inferSelect;
+export type InsertIntegrationConnection = typeof integrationConnections.$inferInsert;
+export type GuardianShareSetting = typeof guardianShareSettings.$inferSelect;
+export type InsertGuardianShareSetting = typeof guardianShareSettings.$inferInsert;
+

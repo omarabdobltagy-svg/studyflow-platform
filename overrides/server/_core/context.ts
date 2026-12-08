@@ -4,9 +4,11 @@ import type { CreateExpressContextOptions } from "@trpc/server/adapters/express"
 import type { User } from "../../drizzle/schema";
 import { COOKIE_NAME } from "@shared/const";
 import { getUserByOpenId } from "../db";
-
-const LOCAL_SESSION_ISSUER = "studyflow-local";
-const LOCAL_SESSION_AUDIENCE = "studyflow-app";
+import {
+  getLocalSessionSecret,
+  LOCAL_SESSION_AUDIENCE,
+  LOCAL_SESSION_ISSUER,
+} from "./env";
 
 export type TrpcContext = {
   req: CreateExpressContextOptions["req"];
@@ -14,32 +16,52 @@ export type TrpcContext = {
   user: User | null;
 };
 
+export async function verifyLocalSessionCookie(
+  cookieValue: string | undefined | null
+): Promise<User | null> {
+  if (!cookieValue) return null;
+  const sessionSecret = getLocalSessionSecret();
+  if (!sessionSecret) return null;
+
+  try {
+    const { payload } = await jwtVerify(
+      cookieValue,
+      new TextEncoder().encode(sessionSecret),
+      {
+        issuer: LOCAL_SESSION_ISSUER,
+        audience: LOCAL_SESSION_AUDIENCE,
+        algorithms: ["HS256"],
+      }
+    );
+    if (typeof payload.sub !== "string" || payload.sub.length === 0) {
+      return null;
+    }
+    const candidate = (await getUserByOpenId(payload.sub)) ?? null;
+    if (!candidate) return null;
+    const tokenVersion =
+      payload.ver === undefined
+        ? 0
+        : typeof payload.ver === "number" && Number.isInteger(payload.ver)
+          ? payload.ver
+          : NaN;
+    const storedVersion = candidate.sessionVersion ?? 0;
+    if (tokenVersion !== storedVersion) return null;
+    return candidate;
+  } catch {
+    // Missing, expired, mismatched sessionVersion, or invalid sessions are treated as unauthenticated.
+    return null;
+  }
+}
+
 export async function createContext(
   opts: CreateExpressContextOptions
 ): Promise<TrpcContext> {
   let user: User | null = null;
-  const sessionSecret = process.env.APP_SESSION_SECRET;
-
-  if (sessionSecret) {
-    try {
-      const cookie = parseCookie(opts.req.headers.cookie ?? "")[COOKIE_NAME];
-      if (cookie) {
-        const { payload } = await jwtVerify(
-          cookie,
-          new TextEncoder().encode(sessionSecret),
-          { issuer: LOCAL_SESSION_ISSUER, audience: LOCAL_SESSION_AUDIENCE }
-        );
-        if (typeof payload.sub === "string" && payload.sub.length > 0) {
-          const candidate = (await getUserByOpenId(payload.sub)) ?? null;
-          const tokenVersion = typeof payload.ver === "number" ? payload.ver : 0;
-          const storedVersion = candidate?.sessionVersion ?? 0;
-          if (candidate && tokenVersion === storedVersion) user = candidate;
-        }
-      }
-    } catch {
-      // Missing, expired or invalid sessions are treated as unauthenticated.
-      user = null;
-    }
+  try {
+    const cookie = parseCookie(opts.req.headers.cookie ?? "")[COOKIE_NAME];
+    user = await verifyLocalSessionCookie(cookie);
+  } catch {
+    user = null;
   }
 
   return {
@@ -48,3 +70,4 @@ export async function createContext(
     user,
   };
 }
+

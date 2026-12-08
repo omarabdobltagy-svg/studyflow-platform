@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  ARABIC_CORE_BRANCH_IDS,
+  ENGLISH_LESSON_CATEGORIES,
   SIE_SUBJECTS,
   SIE_TRACKS,
+  getArabicCoreBranches,
+  getEnglishCategoryBadgeLabel,
+  getEnglishLessonCategory,
   getSIECheckpointBranches,
   getSIECheckpointChoiceDisplayLabel,
   getSIECheckpointChoiceTypeLabel,
@@ -42,12 +47,12 @@ describe("Arabic course taxonomy", () => {
       .toContain("العلم نور");
   });
 
-  it("includes all 21 indexed teacher-course lessons with their sequence numbers and source", () => {
+  it("includes all 29 sequenced Arabic teacher-course and story checkpoints with their sequence numbers and source", () => {
     const choices = getSIECheckpointChoices("ARB_G2_BAC");
     const platformLessons = choices.filter(choice => choice.courseSequenceNumber);
-    expect(platformLessons).toHaveLength(21);
+    expect(platformLessons).toHaveLength(29);
     expect(platformLessons.map(choice => choice.courseSequenceNumber).sort((a, b) => (a ?? 0) - (b ?? 0)))
-      .toEqual(Array.from({ length: 21 }, (_, index) => index + 1));
+      .toEqual(Array.from({ length: 29 }, (_, index) => index + 1));
     expect(choices.find(choice => choice.courseSequenceNumber === 19)).toMatchObject({
       title: "الإطناب",
       lessonType: "rhetoric",
@@ -141,14 +146,16 @@ describe("Arabic course taxonomy", () => {
     expect(teacherTopics.find(unit => unit.title === "الأدب والقصة")?.lessonCount).toBe(12);
   });
 
-  it("hides the standalone Reading branch while preserving legacy text IDs inside official units", () => {
+  it("exposes only the 4 supported student-facing Arabic branches while preserving legacy IDs internally", () => {
     const rawReading = getSIECheckpointBranches("ARB_G2_BAC").find(branch => branch.branchId === "ARB_READING");
     expect(rawReading?.choices.map(choice => choice.nodeId)).toContain("ARB_U1_L1");
 
     const visible = getSIEStudentVisibleBranches("ARB_G2_BAC");
-    expect(visible.map(branch => branch.branchId)).not.toContain("ARB_READING");
     expect(visible.map(branch => branch.branchId)).toEqual([
-      "ARB_NAHW", "ARB_BALAGHA", "ARB_TEXTS", "ARB_EXPRESSION", "ARB_SPELLING", "ARB_LITERATURE",
+      "ARB_NAHW", "ARB_BALAGHA", "ARB_TEXTS", "ARB_EXPRESSION",
+    ]);
+    expect(visible.map(branch => branch.branchTitle)).toEqual([
+      "النحو", "البلاغة", "النصوص", "التعبير",
     ]);
 
     const firstUnitReading = getSIECheckpointUnits("ARB_G2_BAC")
@@ -270,7 +277,8 @@ describe("Arabic course taxonomy", () => {
     const choices = getSIECheckpointChoices("ARB_G2_BAC");
     const rhetoric = choices.find(choice => choice.courseSequenceNumber === 19)!;
     expect(getSIECheckpointChoiceTypeLabel(rhetoric)).toBe("بلاغة");
-    expect(getSIECheckpointChoiceDisplayLabel(rhetoric)).toContain("الدرس 19 من 21");
+    expect(getSIECheckpointChoiceDisplayLabel(rhetoric)).toContain("الإطناب");
+    expect(getSIECheckpointChoiceDisplayLabel(rhetoric)).not.toContain("من 21");
     expect(getSIECheckpointChoiceDisplayLabel(rhetoric)).toContain("الفرع: البلاغة");
     expect(getSIECheckpointChoiceDisplayLabel(rhetoric)).toContain("فهرس منصة الشرح");
   });
@@ -334,7 +342,9 @@ describe("subject curriculum layouts", () => {
       expect(vocabulary).toHaveLength(1);
       expect(vocabulary[0]).toMatchObject({ title: "Vocabulary", lessonNumber: "1", unitNumber });
       expect(grammar).toHaveLength(expectedGrammarCounts[unitNumber - 1]);
-      expect(grammar.map(choice => choice.lessonNumber)).toEqual(grammar.map((_choice, index) => String(index + 2)));
+      expect(grammar.map(choice => choice.lessonNumber)).toEqual(
+        unitNumber === 1 ? ["2", "4 & 5"] : grammar.map((_choice, index) => String(index + 2))
+      );
       expect(grammar.every(choice => Boolean(choice.title.trim()))).toBe(true);
     }
   });
@@ -368,11 +378,11 @@ describe("subject curriculum layouts", () => {
   it("organizes English lessons under the ten textbook units, with one Vocabulary lesson and the curriculum Grammar lessons inside each unit", () => {
     const branches = getSIECheckpointBranches("ENG1_G2_BAC");
     expect(branches.map(branch => branch.branchId)).toEqual([
-      "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_TEXTBOOK", "ENG_STORY",
+      "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_TEXTBOOK", "ENG_STORY",
     ]);
+    expect(branches.some(branch => branch.branchId === "ENG_GRE")).toBe(false);
     expect(branches.find(branch => branch.branchId === "ENG_VOCABULARY")?.choices).toHaveLength(10);
     expect(branches.find(branch => branch.branchId === "ENG_GRAMMAR")?.choices).toHaveLength(21);
-    expect(branches.find(branch => branch.branchId === "ENG_GRE")?.choices).toHaveLength(4);
     expect(branches.find(branch => branch.branchId === "ENG_TEXTBOOK")?.choices).toHaveLength(40);
     expect(branches.find(branch => branch.branchId === "ENG_TEXTBOOK")?.branchTitle).toBe("الوحدات (Units)");
     expect(branches.find(branch => branch.branchId === "ENG_STORY")?.choices).toHaveLength(10);
@@ -384,17 +394,16 @@ describe("subject curriculum layouts", () => {
       nodeId: choice.nodeId, title: choice.title, lessonNumber: choice.lessonNumber, unitNumber: choice.unitNumber,
     }))).toEqual([
       { nodeId: "ENG_GRAMMAR_U1", title: "Participial Phrases and Relative Clauses", lessonNumber: "2", unitNumber: 1 },
-      { nodeId: "ENG_GRAMMAR_U1_2", title: "Conditional Structures", lessonNumber: "3", unitNumber: 1 },
+      { nodeId: "ENG_GRAMMAR_U1_2", title: "Conditional Structures", lessonNumber: "4 & 5", unitNumber: 1 },
       { nodeId: "ENG_GRAMMAR_U2", title: "Gerunds and Infinitives", lessonNumber: "2", unitNumber: 2 },
     ]);
     expect(branches.find(branch => branch.branchId === "ENG_GRAMMAR")?.choices.at(-1)).toMatchObject({
       nodeId: "ENG_GRAMMAR_U10_2", title: "Quantifiers", lessonNumber: "3", unitNumber: 10,
     });
-    expect(branches.find(branch => branch.branchId === "ENG_GRE")?.choices[0].sourceLabel).toContain("خارج المقرر الوزاري");
 
     const visible = getSIEStudentVisibleBranches("ENG1_G2_BAC");
     expect(visible.map(branch => branch.branchId)).toEqual([
-      "ENG_TEXTBOOK", "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_GRE", "ENG_STORY",
+      "ENG_TEXTBOOK", "ENG_VOCABULARY", "ENG_GRAMMAR", "ENG_STORY",
     ]);
     expect(visible[0].branchTitle).toBe("الوحدات (Units)");
     expect(visible[1].choices[0]).toMatchObject({ lessonNumber: "1", lessonType: "vocabulary", unitNumber: 1 });
@@ -484,3 +493,94 @@ describe("retired second-language subject", () => {
   });
 
 });
+
+describe("Next-Gen curriculum branch & category helpers", () => {
+  it("exposes only the 4 Arabic core branches via getArabicCoreBranches while keeping raw branches intact", () => {
+    expect(ARABIC_CORE_BRANCH_IDS).toEqual([
+      "ARB_NAHW",
+      "ARB_BALAGHA",
+      "ARB_TEXTS",
+      "ARB_EXPRESSION",
+    ]);
+    const core = getArabicCoreBranches();
+    expect(core.map(branch => branch.branchId)).toEqual([...ARABIC_CORE_BRANCH_IDS]);
+    expect(core.map(branch => branch.branchTitle)).toEqual([
+      "النحو",
+      "البلاغة",
+      "النصوص",
+      "التعبير",
+    ]);
+    expect(getSIEStudentVisibleBranches("ARB_G2_BAC").map(branch => branch.branchId)).toEqual([
+      "ARB_NAHW",
+      "ARB_BALAGHA",
+      "ARB_TEXTS",
+      "ARB_EXPRESSION",
+    ]);
+
+    // Legacy raw branches remain accessible so previously saved student progress is never lost.
+    const progressBranchIds = getSIECheckpointProgressBranches("ARB_G2_BAC").map(branch => branch.branchId);
+    expect(progressBranchIds).toEqual([
+      "ARB_NAHW",
+      "ARB_BALAGHA",
+      "ARB_READING",
+      "ARB_TEXTS",
+      "ARB_EXPRESSION",
+      "ARB_SPELLING",
+      "ARB_LITERATURE",
+    ]);
+    const rawIds = new Set(getSIECheckpointChoices("ARB_G2_BAC").map(choice => choice.nodeId));
+    expect(rawIds.has("ARB_C09_TAA_MARBUTA")).toBe(true);
+    expect(rawIds.has("ARB_C12_STORY1")).toBe(true);
+    expect(rawIds.has("ARB_U1_L1")).toBe(true);
+  });
+
+  it("classifies English lessons across Vocabulary, Grammar, GRE, Story, and Reading & Skills without inventing lessons", () => {
+    expect(ENGLISH_LESSON_CATEGORIES).toEqual([
+      "Vocabulary",
+      "Grammar",
+      "GRE",
+      "Story",
+      "Reading & Skills",
+    ]);
+
+    const englishBranches = getSIECheckpointBranches("ENG1_G2_BAC");
+    const vocabChoice = englishBranches.find(b => b.branchId === "ENG_VOCABULARY")!.choices[0];
+    const grammarChoice = englishBranches.find(b => b.branchId === "ENG_GRAMMAR")!.choices[0];
+    const storyChoice = englishBranches.find(b => b.branchId === "ENG_STORY")!.choices[0];
+    const readingTopic = englishBranches.find(b => b.branchId === "ENG_TEXTBOOK")!.choices.find(
+      c => c.nodeId === "ENG_U5_SEC_B_T1"
+    )!; // "Greening Projects in Egypt" must NOT false-positive as GRE!
+
+    expect(getEnglishLessonCategory(vocabChoice)).toBe("Vocabulary");
+    expect(getEnglishLessonCategory(grammarChoice)).toBe("Grammar");
+    expect(getEnglishLessonCategory(storyChoice)).toBe("Story");
+    expect(getEnglishLessonCategory(readingTopic)).toBe("Reading & Skills");
+
+    // Supplementary teacher track tagged as GRE is recognized cleanly without adding fake textbook nodes.
+    expect(getEnglishLessonCategory({
+      nodeId: "TEACHER_TRACK_1",
+      title: "Sentence Completion Practice",
+      lessonType: "gre",
+    })).toBe("GRE");
+    expect(getEnglishLessonCategory({
+      nodeId: "TEACHER_TRACK_2",
+      title: "Critical Reading Drills",
+      tags: ["supplementary", "gre"],
+    })).toBe("GRE");
+    expect(getEnglishLessonCategory({
+      nodeId: "ENG_GRE_TRACK_1",
+      title: "Vocabulary Analogies",
+      branchId: "ENG_GRE",
+    })).toBe("GRE");
+
+    expect(getEnglishCategoryBadgeLabel("Vocabulary")).toBe("مفردات (Vocabulary)");
+    expect(getEnglishCategoryBadgeLabel("Grammar")).toBe("قواعد (Grammar)");
+    expect(getEnglishCategoryBadgeLabel("GRE")).toBe("مسار تكميلي (GRE)");
+    expect(getEnglishCategoryBadgeLabel("Story")).toBe("القصة (Story)");
+    expect(getEnglishCategoryBadgeLabel("Reading & Skills")).toBe("القراءة والمهارات (Reading & Skills)");
+
+    // No GRE lessons invented inside official textbook choices.
+    expect(getSIECheckpointChoices("ENG1_G2_BAC").some(choice => choice.lessonType === "gre")).toBe(false);
+  });
+});
+

@@ -1,4 +1,13 @@
-# StudyFlow deployment and verified runtime behavior
+> [!CAUTION]
+> **PERMANENTLY DISCONTINUED — DO NOT USE FOR NEW DEPLOYMENTS**
+>
+> Railway Preview and Production deployments (`studyflow-preview-360-production.up.railway.app`, `RAILWAY_PUBLIC_DOMAIN`, and Railway Secrets) have been **permanently retired**. StudyFlow Next-Gen now operates on **Antigravity Remote**.
+>
+> See [`ANTIGRAVITY_OPERATIONS.md`](./ANTIGRAVITY_OPERATIONS.md) for active runtime operations, local MySQL 8 setup, migrations, and environment management, and [`API_KEYS_SETUP.md`](./API_KEYS_SETUP.md) for credential setup. The sections below are retained solely as a historical record.
+
+---
+
+# StudyFlow deployment and verified runtime behavior (Historical Railway Archive)
 
 The StudyFlow application is built from `Dockerfile`, which extracts the source archive and overlays the maintained files under `overrides/` before creating `dist/index.js`.
 

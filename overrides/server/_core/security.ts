@@ -41,3 +41,18 @@ export function isAllowedSameOrigin(
     return false;
   }
 }
+
+/**
+ * Redacts credentials, bearer tokens, DB passwords, and known API key prefixes
+ * before writing operational diagnostics or error summaries.
+ */
+export function redactSensitiveText(input: string): string {
+  return input
+    .replace(/(authorization\s*:\s*bearer\s+)[^\s,;]+/gi, "$1[REDACTED]")
+    .replace(/(bearer\s+)[A-Za-z0-9._\-+/=]{8,}/gi, "$1[REDACTED]")
+    .replace(/(mysql:\/\/[^:\s/@]+:)[^@\s/]+(@)/gi, "$1[REDACTED]$2")
+    .replace(/([?&](?:key|token|access_token|secret|api_key)=)[^&\s]+/gi, "$1[REDACTED]")
+    .replace(/\b(?:sk-or-v1-|sk-|nvapi-|AIza)[A-Za-z0-9_\-]{8,}/g, "[REDACTED]")
+    .replace(/scrypt\$[a-f0-9]+\$[a-f0-9]+/gi, "scrypt$[REDACTED]");
+}
+

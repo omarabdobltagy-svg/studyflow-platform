@@ -6,7 +6,8 @@ import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
-import { ENV } from "./env";
+import { verifyLocalSessionCookie } from "./context";
+import { ENV, LOCAL_SESSION_ISSUER } from "./env";
 import type {
   ExchangeTokenRequest,
   ExchangeTokenResponse,
@@ -203,12 +204,18 @@ class SDKServer {
       console.warn("[Auth] Missing session cookie");
       return null;
     }
+    if (!ENV.cookieSecret) {
+      return null;
+    }
 
     try {
       const secretKey = this.getSessionSecret();
       const { payload } = await jwtVerify(cookieValue, secretKey, {
         algorithms: ["HS256"],
       });
+      if (payload.iss === LOCAL_SESSION_ISSUER) {
+        return null;
+      }
       const { openId, appId, name } = payload as Record<string, unknown>;
 
       if (
@@ -257,7 +264,7 @@ class SDKServer {
   }
 
   async authenticateRequest(req: Request): Promise<AuthenticatedUser> {
-    // 1. Prefer the session cookie (regular OAuth login).
+    // 1. Prefer the session cookie (local StudyFlow JWT or regular OAuth login).
     const cookies = this.parseCookies(req.headers.cookie);
     let sessionToken = cookies.get(COOKIE_NAME);
 
@@ -271,6 +278,18 @@ class SDKServer {
       }
     }
 
+    if (!sessionToken) {
+      throw ForbiddenError("Invalid session cookie");
+    }
+
+    // 3. First check local StudyFlow JWT sessions (getLocalSessionSecret(),
+    //    issuer "studyflow-local", audience "studyflow-app", sessionVersion check).
+    const localUser = await verifyLocalSessionCookie(sessionToken);
+    if (localUser) {
+      return localUser;
+    }
+
+    // 4. Fall back to legacy Manus OAuth / scheduled cron sessions.
     const session = await this.verifySession(sessionToken);
 
     if (!session) {
