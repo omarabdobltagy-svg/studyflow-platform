@@ -1,51 +1,19 @@
 import DashboardLayout from "@/components/DashboardLayout";
-import {
-  EmptyStateCard,
-  GlassPanel,
-  MetricTile,
-  RouteSkeleton,
-  SectionHeader,
-  StatusBadge,
-  SurfaceCard,
-} from "@/components/design-system";
+import CurriculumProgressScene, { type SceneBranch } from "@/components/CurriculumProgressScene";
 import { Button } from "@/components/ui/button";
-import { useShell } from "@/contexts/ShellContext";
-import { displayBranchTitle, displayCurriculumTitle } from "@/lib/curriculum-display";
 import { trpc } from "@/lib/trpc";
+import { displayBranchTitle, displayCurriculumTitle } from "@/lib/curriculum-display";
+import { isStudentLessonState, type StudentLessonState } from "@shared/sie-lesson-state";
 import {
-  getEnglishCategoryBadgeLabel,
-  getEnglishLessonCategory,
   getSIEStudentVisibleBranches,
+  getSIECheckpointProgressOptions,
   getSIESubject,
   getSIETeacher,
   type SIECheckpointChoice,
 } from "@shared/sie-catalog";
-import {
-  CANONICAL_LESSON_PROGRESS_STATES,
-  getCanonicalLessonProgressLabel,
-  getEffectiveStudentLessonState,
-  isCanonicalLessonComplete,
-  isCanonicalLessonProgressState,
-  isStudentLessonState,
-  summarizeCanonicalLessonStates,
-  toCanonicalLessonProgressState,
-  type CanonicalLessonProgressState,
-  type StudentLessonState,
-} from "@shared/sie-lesson-state";
-import {
-  ArrowLeft,
-  BookOpenCheck,
-  BookOpenText,
-  CircleHelp,
-  ExternalLink,
-  Gauge,
-  Network,
-  ShieldAlert,
-  Target,
-} from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, BookOpenCheck, BookOpenText, CircleHelp, Gauge, Network, RefreshCw, Target } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
-import { toast } from "sonner";
 
 type LearningGap = {
   referenceSource: "teacher" | "school" | "unavailable";
@@ -60,108 +28,39 @@ type LearningGap = {
   status: "calculated" | "student_position_missing" | "reference_missing";
 };
 
-type ProgressRecordItem = {
-  subjectId: string;
-  branchId: string;
-  nodeId: string;
-  state: string;
-  blockerReason?: string | null;
-  homeworkCompleted?: boolean;
-  examPassed?: boolean;
-  masteryConfirmed?: boolean;
-};
-
-type LessonNodeView = {
-  choice: SIECheckpointChoice;
-  index: number;
-  canonicalState: CanonicalLessonProgressState;
-  blockerReason: string | null;
-  homeworkCompleted: boolean;
-  examPassed: boolean;
-  masteryConfirmed: boolean;
-  englishCategoryLabel: string | null;
-  isNext: boolean;
-};
-
 type BranchView = {
   branchId: string;
   branchTitle: string;
   branchType: string;
   pointLabel: string;
   choices: SIECheckpointChoice[];
-  nodes: LessonNodeView[];
-  summary: ReturnType<typeof summarizeCanonicalLessonStates>;
+  lessonStates: Record<string, StudentLessonState>;
   gap: LearningGap | null;
   nextLesson: SIECheckpointChoice | null;
   minutesPerLesson: number | null;
 };
 
 function gapLabel(gap: LearningGap | null, pointLabel: string) {
-  if (!gap || gap.status !== "calculated" || gap.gapCount === null) {
-    return "فجوة غير محسوبة بعد";
-  }
+  if (!gap || gap.status !== "calculated" || gap.gapCount === null) return "غير محسوبة بعد";
   if (gap.gapCount > 0) return `فجوة مرجعية: ${gap.gapCount} ${pointLabel}`;
   if ((gap.aheadCount ?? 0) > 0) return `متقدم بـ ${gap.aheadCount} ${pointLabel}`;
   return "متوافق مع المرجع";
 }
 
-function resolveCanonicalState(params: {
-  record?: ProgressRecordItem;
-  learningLegacyState?: unknown;
-  effectiveLegacyState: StudentLessonState;
-}): CanonicalLessonProgressState {
-  if (params.record && isCanonicalLessonProgressState(params.record.state)) {
-    return params.record.state;
-  }
-  const legacy = isStudentLessonState(params.learningLegacyState)
-    ? params.learningLegacyState
-    : params.effectiveLegacyState;
-  return toCanonicalLessonProgressState({
-    legacyState: legacy,
-    homeworkCompleted: params.record?.homeworkCompleted,
-    examPassed: params.record?.examPassed,
-    masteryConfirmed: params.record?.masteryConfirmed,
-    blockerReason: params.record?.blockerReason,
-  });
-}
-
 export default function CurriculumMap() {
   const [, setLocation] = useLocation();
-  const utils = trpc.useUtils();
-  const { openLessonDetail } = useShell();
-
   const profile = trpc.studentProfile.get.useQuery();
   const learning = trpc.learning.get.useQuery();
-  const progressSummary = trpc.progress.summary.useQuery();
-
   const [subjectId, setSubjectId] = useState("");
   const [selectedBranchId, setSelectedBranchId] = useState("");
-  const [viewMode, setViewMode] = useState<"map" | "list">("map");
-  const [stateFilter, setStateFilter] = useState<"all" | CanonicalLessonProgressState>("all");
+  const [viewMode, setViewMode] = useState<"3d" | "list">("3d");
 
-  const subjects = useMemo(
-    () =>
-      (profile.data?.subjectIds ?? []).filter(
-        id => id !== "SECOND_LANGUAGE_G2_BAC_PENDING",
-      ),
-    [profile.data?.subjectIds],
-  );
-
+  const subjects = profile.data?.subjectIds ?? [];
   useEffect(() => {
     if (!subjectId && subjects.length) setSubjectId(subjects[0]);
   }, [subjectId, subjects]);
 
-  const progressList = trpc.progress.list.useQuery(
-    subjectId ? { subjectId } : undefined,
-    { enabled: Boolean(subjectId) },
-  );
-
-  // Enforce Arabic 4-branch boundaries & English branch ordering via catalog helper
-  const branches = useMemo(
-    () => (subjectId ? getSIEStudentVisibleBranches(subjectId) : []),
-    [subjectId],
-  );
-
+  const branches = useMemo(() => getSIEStudentVisibleBranches(subjectId), [subjectId]);
   useEffect(() => {
     if (!branches.length) {
       setSelectedBranchId("");
@@ -172,213 +71,81 @@ export default function CurriculumMap() {
     }
   }, [branches, selectedBranchId]);
 
-  const updateLessonState = trpc.progress.updateLessonState.useMutation({
-    onSuccess: async updated => {
-      await Promise.all([
-        utils.progress.list.invalidate(),
-        utils.progress.summary.invalidate(),
-        utils.learning.get.invalidate(),
-        utils.studentProfile.get.invalidate(),
-        utils.plans.currentDaily.invalidate(),
-        utils.dashboard.summary.invalidate(),
-      ]);
-      if (updated) {
-        toast.success(
-          `تم تحديث حالة الدرس إلى «${getCanonicalLessonProgressLabel(updated.state as CanonicalLessonProgressState)}»`,
-        );
-      }
-    },
-    onError: error => {
-      toast.error(error.message || "تعذّر تحديث حالة الدرس.");
-    },
-  });
-
   const selection = (profile.data?.selection ?? {}) as Record<string, any>;
   const subjectProgress = (learning.data?.courseProgress?.[subjectId] ?? {}) as Record<string, any>;
   const branchProgress = (subjectProgress.branches ?? {}) as Record<string, Record<string, any>>;
   const subjectGaps = ((learning.data as any)?.gapByBranch?.[subjectId] ?? {}) as Record<string, LearningGap>;
-  const lessonStateRecords = ((learning.data as any)?.lessonStateByBranch?.[subjectId] ?? {}) as Record<
-    string,
-    { byNode?: Record<string, unknown> }
-  >;
+  const lessonStateRecords = ((learning.data as any)?.lessonStateByBranch?.[subjectId] ?? {}) as Record<string, { byNode?: Record<string, unknown> }>;
 
-  const progressByNode = useMemo(() => {
-    const map = new Map<string, ProgressRecordItem>();
-    for (const rec of (progressList.data?.records ?? []) as ProgressRecordItem[]) {
-      if (!subjectId || rec.subjectId === subjectId) {
-        map.set(rec.nodeId, rec);
-      }
-    }
-    return map;
-  }, [progressList.data?.records, subjectId]);
-
-  const teacherId =
-    (selection.teacherChoices as Record<string, string> | undefined)?.[subjectId] ??
-    profile.data?.teacherSelections?.[subjectId];
-  const teacher = teacherId && teacherId !== "__SKIP__" ? getSIETeacher(teacherId) : undefined;
-  const subject = getSIESubject(subjectId);
-  const subjectName = subject?.nameAr || subjectId;
-
-  const branchViews: BranchView[] = useMemo(() => {
-    return branches.map(branch => {
-      const gap = subjectGaps[branch.branchId] ?? null;
-      const saved = branchProgress[branch.branchId] ?? {};
-      const rawStates = lessonStateRecords[branch.branchId]?.byNode ?? {};
-      const studentFrontierId =
-        typeof saved.lastCompletedLessonId === "string"
-          ? saved.lastCompletedLessonId
-          : "__UNKNOWN__";
-      const modelVersion = Number(saved.lessonStateModelVersion ?? 0);
-
-      const nodes: LessonNodeView[] = branch.choices.map((choice, index) => {
-        const record = progressByNode.get(choice.nodeId);
-        const effectiveLegacy = getEffectiveStudentLessonState({
-          choices: branch.choices,
-          nodeId: choice.nodeId,
-          studentFrontierId,
-          lessonStateModelVersion: modelVersion,
-          saved: (saved.lessonStates ?? {})[choice.nodeId],
-        });
-        const canonicalState = resolveCanonicalState({
-          record,
-          learningLegacyState: rawStates[choice.nodeId],
-          effectiveLegacyState: effectiveLegacy,
-        });
-        const englishCategoryLabel =
-          subjectId === "ENG1_G2_BAC"
-            ? getEnglishCategoryBadgeLabel(getEnglishLessonCategory(choice))
-            : null;
-        const isNext =
-          !isCanonicalLessonComplete(canonicalState) &&
-          typeof gap?.studentPosition === "number" &&
-          index === gap.studentPosition;
-
-        return {
-          choice,
-          index,
-          canonicalState,
-          blockerReason: record?.blockerReason ?? null,
-          homeworkCompleted: Boolean(record?.homeworkCompleted),
-          examPassed: Boolean(record?.examPassed),
-          masteryConfirmed:
-            Boolean(record?.masteryConfirmed) || canonicalState === "confirmed_mastery",
-          englishCategoryLabel,
-          isNext,
-        };
-      });
-
-      const summary = summarizeCanonicalLessonStates(
-        nodes.map(node => node.canonicalState),
-      );
-      const nextIndex = gap?.studentPosition;
-      const nextLesson =
-        typeof nextIndex === "number" &&
-        nextIndex >= 0 &&
-        nextIndex < branch.choices.length
-          ? branch.choices[nextIndex]
-          : null;
-
-      return {
-        branchId: branch.branchId,
-        branchTitle: branch.branchTitle,
-        branchType: branch.branchType,
-        pointLabel: branch.branchType === "official_section" ? "موضوع" : "درس",
-        choices: branch.choices,
-        nodes,
-        summary,
-        gap,
-        nextLesson,
-        minutesPerLesson: Number.isFinite(Number(saved.estimatedMinutesPerLesson))
-          ? Number(saved.estimatedMinutesPerLesson)
-          : Number.isFinite(Number(subjectProgress.estimatedMinutesPerLesson))
-            ? Number(subjectProgress.estimatedMinutesPerLesson)
-            : null,
-      };
-    });
-  }, [
-    branches,
-    subjectId,
-    subjectGaps,
-    branchProgress,
-    lessonStateRecords,
-    progressByNode,
-    subjectProgress.estimatedMinutesPerLesson,
-  ]);
-
-  const activeBranchView =
-    branchViews.find(b => b.branchId === selectedBranchId) ?? branchViews[0] ?? null;
-
-  const subjectOverallSummary = useMemo(() => {
-    const allStates = branchViews.flatMap(b =>
-      b.nodes.map(n => n.canonicalState),
-    );
-    return summarizeCanonicalLessonStates(allStates);
-  }, [branchViews]);
-
-  const knownGaps = branchViews.filter(
-    branch => branch.gap?.status === "calculated" && branch.gap.gapCount !== null,
-  );
-  const branchesWithGap = knownGaps.filter(
-    branch => (branch.gap?.gapCount ?? 0) > 0,
-  ).length;
-  const priorityBranch =
-    knownGaps
-      .filter(branch => (branch.gap?.gapCount ?? 0) > 0)
-      .sort((a, b) => {
-        const ratioA =
-          (a.gap?.referencePosition ?? 0) > 0
-            ? (a.gap?.gapCount ?? 0) / (a.gap?.referencePosition ?? 1)
-            : 0;
-        const ratioB =
-          (b.gap?.referencePosition ?? 0) > 0
-            ? (b.gap?.gapCount ?? 0) / (b.gap?.referencePosition ?? 1)
-            : 0;
-        return ratioB - ratioA;
-      })[0] ?? null;
-
-  const handleOpenLesson = (branch: BranchView, node: LessonNodeView) => {
-    openLessonDetail({
-      subjectId,
-      subjectName,
+  const branchViews: BranchView[] = useMemo(() => branches.map(branch => {
+    const gap = subjectGaps[branch.branchId] ?? null;
+    const saved = branchProgress[branch.branchId] ?? {};
+    const rawStates = lessonStateRecords[branch.branchId]?.byNode ?? {};
+    const lessonStates = Object.fromEntries(branch.choices.map(choice => [
+      choice.nodeId,
+      isStudentLessonState(rawStates[choice.nodeId]) ? rawStates[choice.nodeId] : "not_recorded",
+    ])) as Record<string, StudentLessonState>;
+    const nextIndex = gap?.studentPosition;
+    const nextLesson = typeof nextIndex === "number" && nextIndex >= 0 && nextIndex < branch.choices.length
+      ? branch.choices[nextIndex]
+      : null;
+    return {
       branchId: branch.branchId,
-      branchName: displayBranchTitle(branch.branchTitle),
-      nodeId: node.choice.nodeId,
-      lessonTitle: displayCurriculumTitle(node.choice.title),
-      teacherId: teacherId && teacherId !== "__SKIP__" ? teacherId : null,
-      teacherName: teacher?.nameAr ?? null,
-      state: node.canonicalState,
-      blockerReason: node.blockerReason,
-      homeworkCompleted: node.homeworkCompleted,
-      examPassed: node.examPassed,
-      masteryConfirmed: node.masteryConfirmed,
-      confirmationStatus:
-        branch.gap?.referenceSource === "teacher" ? "confirmed" : "estimated",
-    });
-  };
+      branchTitle: branch.branchTitle,
+      branchType: branch.branchType,
+      pointLabel: branch.branchType === "official_section" ? "موضوع" : "درس",
+      choices: branch.choices,
+      lessonStates,
+      gap,
+      nextLesson,
+      minutesPerLesson: Number.isFinite(Number(saved.estimatedMinutesPerLesson))
+        ? Number(saved.estimatedMinutesPerLesson)
+        : Number.isFinite(Number(subjectProgress.estimatedMinutesPerLesson))
+          ? Number(subjectProgress.estimatedMinutesPerLesson)
+          : null,
+    };
+  }), [branches, subjectGaps, branchProgress, subjectProgress, lessonStateRecords]);
 
-  const handleInlineStateChange = (
-    branchId: string,
-    nodeId: string,
-    nextState: CanonicalLessonProgressState,
-  ) => {
-    updateLessonState.mutate({
-      subjectId,
-      branchId,
-      nodeId,
-      state: nextState,
-      ...(nextState === "confirmed_mastery" ? { masteryConfirmed: true } : {}),
-      ...(nextState === "blocked"
-        ? { blocked: true }
-        : { blocked: false, blockerReason: null }),
-      ...(nextState === "awaiting_homework"
-        ? { awaitingHomework: true, homeworkCompleted: false }
-        : {}),
-      ...(nextState === "awaiting_exam"
-        ? { awaitingExam: true, examPassed: false }
-        : {}),
-      source: "student_self_report",
-    });
-  };
+  const sceneBranches: SceneBranch[] = useMemo(() => branchViews.map(branch => ({
+    branchId: branch.branchId,
+    title: displayBranchTitle(branch.branchTitle),
+    nodes: branch.choices.map((choice, index) => {
+      const gap = branch.gap;
+      const studentPosition = gap?.studentPosition ?? null;
+      const referencePosition = gap?.referencePosition ?? null;
+      const lessonState = branch.lessonStates[choice.nodeId] ?? "not_recorded";
+      const insideTeacherRange = referencePosition !== null && index < referencePosition;
+      let state: SceneBranch["nodes"][number]["state"] = "future";
+      if (lessonState === "studied") state = "completed";
+      else if (lessonState === "needs_review") state = "review";
+      else if (lessonState === "watched_only") state = "watched";
+      else if (lessonState === "not_watched" && insideTeacherRange) state = "gap";
+      else if (lessonState === "not_recorded" && insideTeacherRange) state = "unmapped";
+      else if (index === studentPosition) state = "next";
+      return { nodeId: choice.nodeId, title: displayCurriculumTitle(choice.title), state };
+    }),
+  })), [branchViews]);
+
+  const knownGaps = branchViews.filter(branch => branch.gap?.status === "calculated" && branch.gap.gapCount !== null);
+  const branchesWithGap = knownGaps.filter(branch => (branch.gap?.gapCount ?? 0) > 0).length;
+  const knownReferences = branchViews.filter(branch => Boolean(branch.gap && branch.gap.referenceSource !== "unavailable")).length;
+  const trackedPositions = branchViews.filter(branch => branch.gap?.studentPosition !== null && branch.gap?.studentPosition !== undefined).length;
+  const priorityBranch = knownGaps
+    .filter(branch => (branch.gap?.gapCount ?? 0) > 0)
+    .sort((a, b) => {
+      const ratioA = (a.gap?.referencePosition ?? 0) > 0 ? (a.gap?.gapCount ?? 0) / (a.gap?.referencePosition ?? 1) : 0;
+      const ratioB = (b.gap?.referencePosition ?? 0) > 0 ? (b.gap?.gapCount ?? 0) / (b.gap?.referencePosition ?? 1) : 0;
+      return ratioB - ratioA;
+    })[0] ?? null;
+
+  const teacherId = (selection.teacherChoices as Record<string, string> | undefined)?.[subjectId]
+    ?? profile.data?.teacherSelections?.[subjectId];
+  const teacher = teacherId ? getSIETeacher(teacherId) : undefined;
+  const subject = getSIESubject(subjectId);
+
+  const selectBranch = useCallback((branchId: string) => {
+    setSelectedBranchId(branchId);
+  }, []);
 
   const goToStudy = (branchId = selectedBranchId, lessonId?: string) => {
     const query = new URLSearchParams();
@@ -388,517 +155,197 @@ export default function CurriculumMap() {
     setLocation("/study?" + query.toString());
   };
 
+  const scrollToBranch = (branchId: string) => {
+    setSelectedBranchId(branchId);
+    requestAnimationFrame(() => document.getElementById("curriculum-branch-" + branchViews.find(item => item.branchId === branchId)?.branchId)?.scrollIntoView({ behavior: "smooth", block: "center" }));
+  };
+
   return (
     <DashboardLayout
-      title="خريطة المنهج التفاعلية"
-      description="عرض فوري لحالة كل درس بنظام الحالات السبع القياسي، متزامن مع موضع المدرس وفجوات التراكم."
-      action={
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => goToStudy(selectedBranchId)}
-          className="min-h-[40px] gap-2 rounded-xl border-[var(--sf-gold-border)] bg-[var(--sf-bg-elevated)] text-xs"
-        >
-          <ExternalLink className="size-3.5 text-[var(--sf-gold)]" />
-          فتح صفحة المذاكرة
-        </Button>
-      }
+      title="خريطة المنهج"
+      description="تابع تقدمك وآخر موضع للمدرس داخل كل فرع من فروع المنهج."
+      action={<span className="sf-page-action-label"><Network className="size-4" />بيانات المنهج</span>}
     >
-      <div className="min-w-0 space-y-5" dir="rtl">
-        {(profile.isError || learning.isError) && (
-          <EmptyStateCard
-            tone="danger"
-            compact
-            title="تعذّر تحميل بعض بيانات المنهج"
-            description="لم يتم استبدال البيانات المفقودة بأرقام صفرية. أعد المحاولة بعد التحقق من الاتصال."
-            action={
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  void profile.refetch();
-                  void learning.refetch();
-                }}
-              >
-                إعادة المحاولة
-              </Button>
-            }
-          />
-        )}
+      {profile.isError && <div className="app-card p-4 text-sm text-destructive">تعذّر تحميل ملفك الدراسي. أعد المحاولة بعد التحقق من الاتصال.</div>}
+      {learning.isError && <div className="app-card p-4 text-sm text-destructive">تعذّر تحميل بيانات التقدم. لم يتم استبدال البيانات المفقودة بأرقام صفرية.</div>}
 
-        {/* Filter & Subject Bar */}
-        <GlassPanel accent="gold" padding="md" className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[var(--sf-gold-border)] bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]">
-                <Network className="size-5" />
-              </span>
-              <div className="min-w-0">
-                <h2 className="text-base font-bold text-[var(--sf-ink-primary)] sm:text-lg">
-                  {subjectName || "اختر المادة"}
-                </h2>
-                <p className="text-xs text-[var(--sf-ink-secondary)]">
-                  {teacher?.nameAr
-                    ? `المرجع: أ. ${teacher.nameAr}`
-                    : "لم يُحدد مدرس لهذه المادة بعد"}
-                  {subjectId === "ARB_G2_BAC" &&
-                    " · الفروع المعتمدة: النحو، البلاغة، النصوص، التعبير"}
-                </p>
-              </div>
-            </div>
+      <section className="sf-map-hero mb-5">
+        <div className="sf-map-hero-copy">
+          <p className="sf-map-eyebrow">متابعة المنهج والتقدم</p>
+          <h2>اعرف مكانك في المنهج،<br />وما الذي يستحق تركيزك الآن.</h2>
+          <p>الخريطة تجمع تقدمك مع مرجع المدرس أو الفصل، وتحسب الفجوة داخل كل وحدة على حدة. الفروع غير الموثقة تظل ظاهرة كبيانات غير مكتملة.</p>
+        </div>
+        <div className="sf-map-hero-meta">
+          <span><b>{branches.length}</b><small>مسارات المادة</small></span>
+          <span><b>{trackedPositions}</b><small>مواضع طالب مسجلة</small></span>
+        </div>
+      </section>
 
-            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-              <label className="sr-only" htmlFor="map-subject-select">
-                المادة الدراسية
-              </label>
-              <select
-                id="map-subject-select"
-                value={subjectId}
-                onChange={e => setSubjectId(e.target.value)}
-                disabled={profile.isLoading || subjects.length === 0}
-                className="min-h-[42px] min-w-[180px] flex-1 rounded-xl border border-[var(--sf-border-default)] bg-[var(--sf-bg-surface)] px-3 text-xs font-semibold text-[var(--sf-ink-primary)] sm:flex-initial"
-              >
-                {subjects.map(id => (
-                  <option key={id} value={id}>
-                    {getSIESubject(id)?.nameAr || id}
-                  </option>
-                ))}
-              </select>
+      <section className="sf-map-filter-bar app-card mb-5">
+        <div className="sf-map-filter-title">
+          <BookOpenText className="size-5" />
+          <div><b>اختر المادة</b><small>{teacher?.nameAr || "المدرس لم يُحدد في هذه المادة"}</small></div>
+        </div>
+        <select
+          aria-label="المادة الدراسية"
+          value={subjectId}
+          onChange={event => setSubjectId(event.target.value)}
+          disabled={profile.isLoading || subjects.length === 0}
+          className="sf-map-subject-select"
+        >
+          {subjects.map(id => <option value={id} key={id}>{getSIESubject(id)?.nameAr || id}</option>)}
+        </select>
+        <div className="sf-map-view-toggle" role="group" aria-label="طريقة عرض الخريطة">
+          <button type="button" aria-pressed={viewMode === "3d"} onClick={() => setViewMode("3d")}>الخريطة التفاعلية</button>
+          <button type="button" aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")}>الدروس والوحدات</button>
+        </div>
+      </section>
 
-              <div
-                className="flex rounded-xl border border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] p-1"
-                role="group"
-                aria-label="طريقة عرض الخريطة"
-              >
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "map"}
-                  onClick={() => setViewMode("map")}
-                  className={
-                    "min-h-[34px] rounded-lg px-3 text-xs font-semibold transition " +
-                    (viewMode === "map"
-                      ? "bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]"
-                      : "text-[var(--sf-ink-secondary)]")
-                  }
-                >
-                  خريطة المسار
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "list"}
-                  onClick={() => setViewMode("list")}
-                  className={
-                    "min-h-[34px] rounded-lg px-3 text-xs font-semibold transition " +
-                    (viewMode === "list"
-                      ? "bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]"
-                      : "text-[var(--sf-ink-secondary)]")
-                  }
-                >
-                  كل الفروع
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 7-State Legend */}
-          <div
-            className="flex flex-wrap items-center gap-1.5 border-t border-[var(--sf-border-subtle)] pt-3"
-            aria-label="دليل الحالات السبع القياسية"
-          >
-            <button
-              type="button"
-              onClick={() => setStateFilter("all")}
-              className={
-                "min-h-[28px] rounded-full border px-2.5 text-[11px] font-bold transition " +
-                (stateFilter === "all"
-                  ? "border-[var(--sf-gold)] bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]"
-                  : "border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] text-[var(--sf-ink-secondary)]")
-              }
-            >
-              الكل ({subjectOverallSummary.total})
-            </button>
-            {CANONICAL_LESSON_PROGRESS_STATES.map(state => {
-              const active = stateFilter === state;
-              return (
-                <button
-                  key={state}
-                  type="button"
-                  onClick={() => setStateFilter(active ? "all" : state)}
-                  className={
-                    "rounded-full transition " +
-                    (active ? "ring-2 ring-[var(--sf-gold)]" : "opacity-90 hover:opacity-100")
-                  }
-                >
-                  <StatusBadge size="sm" status={state} />
-                </button>
-              );
-            })}
-          </div>
-        </GlassPanel>
-
-        {/* Metrics Strip */}
-        <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <MetricTile
-            label="إجمالي دروس المادة"
-            value={subjectOverallSummary.total}
-            hint={`${branches.length} مسارات معتمدة`}
-            icon={<BookOpenText className="size-4" />}
-            tone="gold"
-          />
-          <MetricTile
-            label="مكتمل وإتقان مؤكد"
-            value={
-              subjectOverallSummary.completed +
-              subjectOverallSummary.confirmedMastery
-            }
-            hint={`إتقان مؤكد: ${subjectOverallSummary.confirmedMastery}`}
-            icon={<BookOpenCheck className="size-4" />}
-            tone="completed"
-          />
-          <MetricTile
-            label="متوقف أو بانتظار بوابة"
-            value={
-              subjectOverallSummary.blocked +
-              subjectOverallSummary.awaitingHomework +
-              subjectOverallSummary.awaitingExam
-            }
-            hint={`متوقف: ${subjectOverallSummary.blocked} · واجب/امتحان: ${
-              subjectOverallSummary.awaitingHomework +
-              subjectOverallSummary.awaitingExam
-            }`}
-            icon={<ShieldAlert className="size-4" />}
-            tone={
-              subjectOverallSummary.blocked > 0 ? "danger" : "warning"
-            }
-          />
-          <MetricTile
-            label="فروع بها فجوة مرجعية"
-            value={branchesWithGap}
-            hint={`من أصل ${knownGaps.length} مسار محسوب${
-              progressSummary.data ? ` · مسجل كليًا: ${progressSummary.data.persistedRecordCount}` : ""
-            }`}
-            icon={<Gauge className="size-4" />}
-            tone="wine"
-          />
+      {!profile.isLoading && subject && !subject.curriculumAvailable && branches.length === 0 && (
+        <section className="app-card mb-5 p-5">
+          <div className="flex items-start gap-3"><CircleHelp className="mt-1 size-5 shrink-0 text-muted-foreground" /><div><h3 className="font-bold">فهرس هذه المادة غير محمّل بعد</h3><p className="mt-2 text-sm leading-7 text-muted-foreground">{subject.note || "لا تتوفر نقاط منهج موثقة لهذه المادة في نسخة الفهرس الحالية."}</p></div></div>
         </section>
+      )}
 
-        {/* Priority Callout */}
-        {priorityBranch && (
-          <SurfaceCard variant="wine" padding="md">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <p className="eyebrow">أولوية المذاكرة</p>
-                <h3 className="text-sm font-bold text-[var(--sf-ink-primary)] sm:text-base">
-                  {displayBranchTitle(priorityBranch.branchTitle)} ·{" "}
-                  {gapLabel(priorityBranch.gap, priorityBranch.pointLabel)}
-                </h3>
-                {priorityBranch.nextLesson && (
-                  <p className="text-xs text-[var(--sf-ink-secondary)]">
-                    الخطوة التالية: {displayCurriculumTitle(priorityBranch.nextLesson.title)}
-                  </p>
-                )}
-              </div>
-              <Button
-                type="button"
-                onClick={() =>
-                  goToStudy(priorityBranch.branchId, priorityBranch.nextLesson?.nodeId)
-                }
-                className="sf-btn-gold min-h-[40px] gap-2 rounded-xl text-xs"
-              >
-                فتح نقطة البداية
-                <ArrowLeft className="size-4" />
-              </Button>
-            </div>
-          </SurfaceCard>
-        )}
+      {viewMode === "3d" && branches.length > 0 && (
+        <section className="sf-map-scene-card mb-5">
+          <div className="sf-map-scene-heading">
+            <div><p className="sf-map-eyebrow">الخريطة التفاعلية</p><h3>خريطة الوحدات والدروس</h3><p>استعرض الوحدات والدروس، ثم افتح الدرس لتحديث تقدمك وموضع المدرس.</p></div>
+            <span className="sf-map-scene-count">{branches.length} وحدات</span>
+          </div>
+          <CurriculumProgressScene branches={sceneBranches} onSelectBranch={selectBranch} />
+          <div className="sf-map-legend">
+            <span><i className="is-complete" />ذاكرته وفهمته</span>
+            <span><i className="is-watched" />شاهدت شرحه</span>
+            <span><i className="is-review" />يحتاج مراجعة</span>
+            <span><i className="is-gap" />فاتك داخل شرح المدرس</span>
+            <span><i className="is-unmapped" />حالته غير مسجلة</span>
+            <span><i className="is-next" />التالي</span>
+          </div>
+        </section>
+      )}
 
+      <section className="grid gap-4 md:grid-cols-3 mb-5">
+        <article className="sf-map-metric"><span><Target className="size-4" />الفجوات المحسوبة</span><b>{learning.isLoading ? "—" : knownGaps.length}</b><small>من أصل {branches.length} وحدات</small></article>
+        <article className="sf-map-metric"><span><Gauge className="size-4" />نقاط التراكم المرجعية</span><b>{learning.isLoading ? "—" : branchesWithGap}</b><small>وحدات بها دروس متأخرة</small></article>
+        <article className="sf-map-metric"><span><BookOpenCheck className="size-4" />مراجع معروفة</span><b>{learning.isLoading ? "—" : knownReferences}</b><small>مدرس أو تقدم فصل مسجل</small></article>
+      </section>
+
+      {priorityBranch && (
+        <section className="sf-map-priority mb-5">
+          <div className="sf-map-priority-copy">
+            <p className="sf-map-eyebrow">أولوية المذاكرة</p>
+            <h3>أعلى فجوة نسبية معروفة</h3>
+            <p>{displayBranchTitle(priorityBranch.branchTitle)} · {gapLabel(priorityBranch.gap, priorityBranch.pointLabel)}</p>
+            {priorityBranch.nextLesson && <small>الخطوة التالية: {displayCurriculumTitle(priorityBranch.nextLesson.title)}</small>}
+          </div>
+          <Button type="button" onClick={() => goToStudy(priorityBranch.branchId, priorityBranch.nextLesson?.nodeId)} className="sf-map-priority-button">
+            افتح نقطة البداية <ArrowLeft className="size-4" />
+          </Button>
+        </section>
+      )}
+
+      <section className="sf-map-branches">
+        <div className="sf-map-section-heading"><div><p className="sf-map-eyebrow">حالة فروع المنهج</p><h3>تفاصيل فروع المنهج</h3></div><span>{branches.length} فروع مستقلة</span></div>
         {profile.isLoading || learning.isLoading ? (
-          <RouteSkeleton variant="cards" cards={3} />
-        ) : !profile.isLoading && subject && !subject.curriculumAvailable && branches.length === 0 ? (
-          <EmptyStateCard
-            icon={<CircleHelp className="size-6" />}
-            title="فهرس هذه المادة غير محمّل بعد"
-            description={
-              subject.note ||
-              "لا تتوفر نقاط منهج موثقة لهذه المادة في نسخة الفهرس الحالية، ولن يتم اختراع دروس."
-            }
-          />
+          <div className="app-card p-5 text-sm text-muted-foreground">جارٍ تجميع مواضعك من الملف الدراسي...</div>
         ) : branches.length === 0 ? (
-          <EmptyStateCard
-            title="لا توجد فروع موثقة لهذه المادة"
-            description="اختر مادة أخرى أو أكمل إعداد ملفك الدراسي."
-          />
-        ) : viewMode === "map" && activeBranchView ? (
-          /* Pure-DOM/SVG Interactive Map Canvas */
-          <section className="sf-map-canvas space-y-4 p-4 sm:p-6">
-            <SectionHeader
-              eyebrow="خريطة المسار التفاعلية (بدون WebGL)"
-              title={displayBranchTitle(activeBranchView.branchTitle)}
-              description="انقر على أي عقدة درس لفتح لوحة التفاصيل الكاملة، أو حدّث الحالة السبعية مباشرة."
-              badge={
-                <span className="sf-gold-pill">
-                  {activeBranchView.choices.length} {activeBranchView.pointLabel}
-                </span>
-              }
-            />
-
-            {/* Branch Switcher */}
-            {branchViews.length > 1 && (
-              <div className="flex flex-wrap gap-2" role="tablist" aria-label="فروع المادة">
-                {branchViews.map(branch => {
-                  const active = branch.branchId === activeBranchView.branchId;
-                  return (
-                    <button
-                      key={branch.branchId}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setSelectedBranchId(branch.branchId)}
-                      className={
-                        "min-h-[40px] rounded-xl border px-3.5 py-2 text-xs font-bold transition " +
-                        (active
-                          ? "border-[var(--sf-gold)] bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]"
-                          : "border-[var(--sf-border-default)] bg-[var(--sf-bg-elevated)] text-[var(--sf-ink-secondary)] hover:border-[var(--sf-gold-border)]")
-                      }
-                    >
-                      {displayBranchTitle(branch.branchTitle)} (
-                      {branch.summary.completed + branch.summary.confirmedMastery}/
-                      {branch.summary.total})
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* SVG-Connected Pure DOM Node Grid */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {activeBranchView.nodes
-                .filter(
-                  node =>
-                    stateFilter === "all" || node.canonicalState === stateFilter,
-                )
-                .map((node, idx, arr) => {
-                  const isMastered = node.canonicalState === "confirmed_mastery";
-                  const isCompleted = node.canonicalState === "completed";
-                  const isBlocked = node.canonicalState === "blocked";
-                  const isPending =
-                    updateLessonState.isPending &&
-                    updateLessonState.variables?.nodeId === node.choice.nodeId;
-
-                  return (
-                    <article
-                      key={node.choice.nodeId}
-                      className={
-                        "relative flex min-w-0 flex-col justify-between gap-3 rounded-2xl border p-3.5 transition " +
-                        (isMastered
-                          ? "border-[var(--sf-state-mastery-border)] bg-[var(--sf-state-mastery-subtle)]"
-                          : isCompleted
-                            ? "border-[var(--sf-state-completed-border)] bg-[var(--sf-bg-elevated)]"
-                            : isBlocked
-                              ? "border-[var(--sf-state-danger-border)] bg-[var(--sf-state-danger-subtle)]"
-                              : node.isNext
-                                ? "border-[var(--sf-gold)] bg-[var(--sf-bg-surface)] ring-1 ring-[var(--sf-gold-border)]"
-                                : "border-[var(--sf-border-default)] bg-[var(--sf-bg-elevated)]")
-                      }
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleOpenLesson(activeBranchView, node)}
-                        className="w-full min-w-0 text-right focus-visible:outline-none"
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="num flex size-7 shrink-0 items-center justify-center rounded-lg border border-[var(--sf-gold-border)] bg-[var(--sf-bg-base)] text-xs font-bold text-[var(--sf-gold-bright)]">
-                              {node.index + 1}
-                            </span>
-                            <div className="min-w-0">
-                              {node.choice.unitTitle && (
-                                <p className="truncate text-[10px] text-[var(--sf-ink-muted)]">
-                                  {displayCurriculumTitle(node.choice.unitTitle)}
-                                </p>
-                              )}
-                              <h4 className="break-words text-sm font-bold text-[var(--sf-ink-primary)]">
-                                {displayCurriculumTitle(node.choice.title)}
-                              </h4>
-                            </div>
-                          </div>
-                          <StatusBadge size="sm" status={node.canonicalState} />
-                        </div>
-
-                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                          {node.englishCategoryLabel && (
-                            <span className="sf-gold-pill text-[10px]">
-                              {node.englishCategoryLabel}
-                            </span>
-                          )}
-                          {node.isNext && (
-                            <span className="sf-wine-badge text-[10px]">
-                              <Target className="size-3" />
-                              الخطوة التالية
-                            </span>
-                          )}
-                          {node.blockerReason && (
-                            <span className="text-[11px] text-[var(--sf-state-danger)]">
-                              سبب التوقف: {node.blockerReason}
-                            </span>
-                          )}
-                        </div>
-                      </button>
-
-                      {/* Inline Quick 7-State Selector */}
-                      <div className="flex items-center justify-between gap-2 border-t border-[var(--sf-border-subtle)] pt-2.5">
-                        <label className="min-w-0 flex-1">
-                          <span className="sr-only">
-                            تحديث حالة {node.choice.title}
-                          </span>
-                          <select
-                            value={node.canonicalState}
-                            disabled={isPending}
-                            onChange={e =>
-                              handleInlineStateChange(
-                                activeBranchView.branchId,
-                                node.choice.nodeId,
-                                e.target.value as CanonicalLessonProgressState,
-                              )
-                            }
-                            className="min-h-[36px] w-full rounded-xl border border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] px-2.5 text-[11px] font-semibold text-[var(--sf-ink-primary)]"
-                          >
-                            {CANONICAL_LESSON_PROGRESS_STATES.map(state => (
-                              <option key={state} value={state}>
-                                {getCanonicalLessonProgressLabel(state)}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        {idx < arr.length - 1 && (
-                          <svg
-                            width="20"
-                            height="12"
-                            viewBox="0 0 20 12"
-                            aria-hidden="true"
-                            className="shrink-0 text-[var(--sf-gold-muted)]"
-                          >
-                            <path
-                              d="M19 6H3M7 2L3 6l4 4"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.6"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-            </div>
-          </section>
+          <div className="app-card p-5 text-sm text-muted-foreground">لا توجد فروع موثقة لهذه المادة في الفهرس الحالي.</div>
         ) : (
-          /* All Branches List View */
-          <section className="grid gap-4 xl:grid-cols-2">
+          <div className="grid gap-3 xl:grid-cols-2">
             {branchViews.map(branch => {
-              const completedCount =
-                branch.summary.completed + branch.summary.confirmedMastery;
-              const pct = branch.choices.length
+              const gap = branch.gap;
+              const completedCount = branch.choices.filter(choice => branch.lessonStates[choice.nodeId] === "studied").length;
+              const watchedOnlyCount = branch.choices.filter(choice => branch.lessonStates[choice.nodeId] === "watched_only").length;
+              const reviewCount = branch.choices.filter(choice => branch.lessonStates[choice.nodeId] === "needs_review").length;
+              const unknownCount = branch.choices.filter(choice => branch.lessonStates[choice.nodeId] === "not_recorded").length;
+              const progress = branch.choices.length
                 ? Math.round((completedCount / branch.choices.length) * 100)
-                : 0;
-              const visibleNodes = branch.nodes.filter(
-                n => stateFilter === "all" || n.canonicalState === stateFilter,
-              );
-
+                : null;
+              const referenceProgress = gap?.referencePosition !== null && gap?.referencePosition !== undefined
+                ? Math.round((Math.max(0, Math.min(branch.choices.length, gap.referencePosition)) / Math.max(1, branch.choices.length)) * 100)
+                : null;
+              const isSelected = branch.branchId === selectedBranchId;
               return (
-                <SurfaceCard key={branch.branchId} padding="md" className="space-y-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="text-base font-bold text-[var(--sf-ink-primary)]">
-                        {displayBranchTitle(branch.branchTitle)}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-[var(--sf-ink-secondary)]">
-                        {completedCount} من {branch.choices.length} مكتمل ({pct}%) ·{" "}
-                        {gapLabel(branch.gap, branch.pointLabel)}
-                      </p>
+                <article
+                  id={"curriculum-branch-" + branch.branchId}
+                  key={branch.branchId}
+                  className={"sf-map-branch-card " + (isSelected ? "is-selected" : "")}
+                >
+                  <button type="button" className="sf-map-branch-select" onClick={() => scrollToBranch(branch.branchId)}>
+                    <span className="sf-map-branch-mark"><Network className="size-4" /></span>
+                    <span className="sf-map-branch-titles"><b>{displayBranchTitle(branch.branchTitle)}</b><small>{branch.choices.length} {branch.pointLabel === "درس" ? "دروس" : "موضوعات"}</small></span>
+                    <span className="sf-map-gap-status">{gapLabel(gap, branch.pointLabel)}</span>
+                  </button>
+                  <div className="sf-map-branch-progress">
+                    <div className="sf-map-progress-rail" aria-label="تقدمك مقارنة بموضع المدرس">
+                      {referenceProgress !== null && <b style={{ width: referenceProgress + "%" }} />}
+                      <i style={{ width: progress === null ? "0%" : progress + "%" }} />
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => goToStudy(branch.branchId)}
-                      className="min-h-[36px] rounded-xl text-xs"
-                    >
-                      تحديث في صفحة المذاكرة
-                    </Button>
+                    <span>{progress === null ? "لا توجد نقاط مفهرسة" : completedCount + " من " + branch.choices.length + " ذاكرها وفهمها · " + progress + "%"}</span>
+                    <small className="block mt-1 text-muted-foreground">وصل شرحك إلى {gap?.studentPosition ?? "موضع غير محدد"} نقطة من {branch.choices.length}</small>
                   </div>
-
-                  <div className="h-2 overflow-hidden rounded-full bg-[var(--sf-bg-base)]">
-                    <div
-                      className="h-full rounded-full bg-[var(--sf-gold)] transition-all"
-                      style={{ width: `${pct}%` }}
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    {visibleNodes.map(node => {
-                      const isPending =
-                        updateLessonState.isPending &&
-                        updateLessonState.variables?.nodeId === node.choice.nodeId;
+                  <div className="sf-map-branch-steps" role="list" aria-label="التسلسل التفصيلي للدروس">
+                    {branch.choices.map((choice, index) => {
+                      const lessonState = branch.lessonStates[choice.nodeId] ?? "not_recorded";
+                      const isCompleted = lessonState === "studied";
+                      const isNeedsReview = lessonState === "needs_review";
+                      const isWatchedOnly = lessonState === "watched_only";
+                      const insideTeacherRange = gap?.referencePosition !== null && gap?.referencePosition !== undefined && index < gap.referencePosition;
+                      const isBehindTeacher = lessonState === "not_watched" && insideTeacherRange;
+                      const isUnmapped = lessonState === "not_recorded" && insideTeacherRange;
+                      const isNext = !isCompleted && !isNeedsReview && !isWatchedOnly && !isBehindTeacher && !isUnmapped
+                        && typeof gap?.studentPosition === "number" && index === gap.studentPosition;
+                      const state = isCompleted ? "completed" : isNeedsReview ? "review" : isWatchedOnly ? "watched"
+                        : isBehindTeacher ? "gap" : isUnmapped ? "unmapped" : isNext ? "next" : "future";
+                      const isEnglish = subjectId === "ENG1_G2_BAC";
+                      const stepLabel = branch.pointLabel === "موضوع" ? "الموضوع" : "الدرس";
+                      const localizedTitle = displayCurriculumTitle(choice.title);
+                      const localizedUnit = displayCurriculumTitle(choice.unitTitle);
+                      const cleanUnitTitle = localizedUnit.replace(/^الوحدة\s+\d+\s*[:：-]?\s*/u, "");
+                      const unitLabel = choice.unitTitle
+                        ? (isEnglish && choice.unitNumber
+                          ? "Unit " + choice.unitNumber + " — " + cleanUnitTitle
+                          : choice.unitNumber ? "الوحدة " + choice.unitNumber.toLocaleString("ar-EG") + " · " + cleanUnitTitle : localizedUnit)
+                        : "";
+                      const lessonLabel = isEnglish
+                        ? choice.branchId === "ENG_VOCABULARY" ? "Lesson 1 — Vocabulary"
+                          : choice.branchId === "ENG_GRAMMAR" ? "Lesson " + (choice.lessonNumber || "2") + " — Grammar"
+                          : choice.lessonNumber ? "Lesson " + choice.lessonNumber : "Lesson " + (index + 1)
+                        : stepLabel + " " + (choice.lessonNumber ?? index + 1);
                       return (
-                        <div
-                          key={node.choice.nodeId}
-                          className="flex flex-col gap-2 rounded-xl border border-[var(--sf-border-subtle)] bg-[var(--sf-bg-base)] p-3 sm:flex-row sm:items-center sm:justify-between"
+                        <button
+                          key={choice.nodeId}
+                          type="button"
+                          role="listitem"
+                          onClick={() => goToStudy(branch.branchId, choice.nodeId)}
+                          className={"sf-map-step sf-map-step-" + state}
+                          aria-label={[unitLabel, lessonLabel, localizedTitle].filter(Boolean).join(" — ")}
                         >
-                          <button
-                            type="button"
-                            onClick={() => handleOpenLesson(branch, node)}
-                            className="min-w-0 flex-1 text-right"
-                          >
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="num text-[11px] font-bold text-[var(--sf-gold)]">
-                                #{node.index + 1}
-                              </span>
-                              <span className="break-words text-xs font-bold text-[var(--sf-ink-primary)]">
-                                {displayCurriculumTitle(node.choice.title)}
-                              </span>
-                              <StatusBadge size="sm" status={node.canonicalState} />
-                              {node.englishCategoryLabel && (
-                                <span className="sf-gold-pill text-[10px]">
-                                  {node.englishCategoryLabel}
-                                </span>
-                              )}
-                            </div>
-                          </button>
-
-                          <select
-                            aria-label={`حالة ${node.choice.title}`}
-                            value={node.canonicalState}
-                            disabled={isPending}
-                            onChange={e =>
-                              handleInlineStateChange(
-                                branch.branchId,
-                                node.choice.nodeId,
-                                e.target.value as CanonicalLessonProgressState,
-                              )
-                            }
-                            className="min-h-[36px] w-full shrink-0 rounded-xl border border-[var(--sf-border-default)] bg-[var(--sf-bg-elevated)] px-2.5 text-[11px] font-semibold text-[var(--sf-ink-primary)] sm:w-44"
-                          >
-                            {CANONICAL_LESSON_PROGRESS_STATES.map(state => (
-                              <option key={state} value={state}>
-                                {getCanonicalLessonProgressLabel(state)}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
+                          {unitLabel && <small className="sf-map-step-unit">{unitLabel}</small>}
+                          <span className="sf-map-step-number">{lessonLabel}</span>
+                          <b>{localizedTitle}</b>
+                          {localizedTitle !== choice.title && <small className="sf-map-step-original" dir="ltr">{choice.title}</small>}
+                          <em>{isCompleted ? "ذاكرته وفهمته" : isNeedsReview ? "يحتاج مراجعة" : isWatchedOnly ? "شاهد الشرح فقط" : isBehindTeacher ? "فاتك داخل شرح المدرس" : isUnmapped ? "حالة المذاكرة غير مسجلة" : isNext ? "التالي" : "لاحقًا"}</em>
+                        </button>
                       );
                     })}
                   </div>
-                </SurfaceCard>
+                  <div className="sf-map-branch-details">
+                    <p>آخر درس وصلت له في الشرح: <b>{gap?.studentFrontierTitle || (gap?.studentPosition === 0 ? "لم تبدأ بعد" : "غير محدد")}</b></p>
+                    <p>مرجع التدريس: <b>{gap?.referenceFrontierTitle || (gap?.referencePosition === 0 ? "لم يبدأ بعد" : "غير متاح")}</b><small>{gap?.referenceSource === "teacher" ? "المدرس" : gap?.referenceSource === "school" ? "الفصل" : "لا يوجد مرجع موثق"}</small></p>
+                    <p>وقت دراسة الموضوع المتوقع: <b>{branch.minutesPerLesson === null ? "غير محدد" : branch.minutesPerLesson + " دقيقة"}</b></p>
+                  </div>
+                  <div className="sf-map-branch-actions">
+                    <Button type="button" variant="outline" onClick={() => goToStudy(branch.branchId)} className="sf-map-update-button">تحديث تقدم الوحدة</Button>
+                    {branch.nextLesson && <Button type="button" onClick={() => goToStudy(branch.branchId, branch.nextLesson?.nodeId)} className="sf-map-next-button">ابدأ: {`الدرس ${branch.nextLesson.lessonNumber ?? ""}`}</Button>}
+                  </div>
+                </article>
               );
             })}
-          </section>
+          </div>
         )}
-      </div>
+      </section>
     </DashboardLayout>
   );
 }

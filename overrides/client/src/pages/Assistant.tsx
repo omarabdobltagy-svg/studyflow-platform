@@ -1,80 +1,25 @@
-import { AIChatBox, type Message } from "@/components/AIChatBox";
 import DashboardLayout from "@/components/DashboardLayout";
-import {
-  ConfirmationBadge,
-  EmptyStateCard,
-  GlassPanel,
-  MetricTile,
-  SectionHeader,
-  StatusBadge,
-  SurfaceCard,
-  type StudyFlowStatus,
-} from "@/components/design-system";
+import { AIChatBox } from "@/components/AIChatBox";
 import { Button } from "@/components/ui/button";
-import { getCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
-import { getSIESubject } from "@shared/sie-catalog";
 import { trpc } from "@/lib/trpc";
-import {
-  AlertTriangle,
-  Bot,
-  CalendarClock,
-  Check,
-  Cpu,
-  History,
-  ListChecks,
-  Loader2,
-  MessageSquare,
-  Plus,
-  RefreshCw,
-  ShieldAlert,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-  X,
-} from "lucide-react";
+import { BookOpen, FileText, MessageSquare, Paperclip, Plus, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "wouter";
 import { toast } from "sonner";
 
-type ChatThread = {
-  id: string;
-  title: string;
-  messages: Message[];
-  updatedAt: number;
-};
-
-const STORAGE_KEY = "studyflow.operational_assistant.threads.v1";
-
-const OPERATIONAL_PROMPTS = [
-  "رتّب مهامي المتراكمة",
-  "فحص استعداد الامتحانات",
-  "حلّل الدروس المعلّقة",
+type ChatMessage = { role: "user" | "assistant"; content: string };
+type AssistantTextAttachment = { id: string; name: string; content: string; size: number };
+type ChatThread = { id: string; title: string; messages: ChatMessage[]; updatedAt: number };
+const STORAGE_KEY = "studyflow.assistant.conversations.v2";
+const suggestions = [
+  "اشرح لي درسًا من منهج المادة التي أدرسها خطوة بخطوة.",
+  "وضّح لي فكرة في آخر درس وصلت إليه، واربطها بشرح المدرس.",
+  "فسّر لي سبب ترتيب الخطوة التالية في خطتي.",
+  "هل يوجد التزام أو موعد يحتاج أن أراعيه قبل المحاضرة القادمة؟",
+  "ما الفرق بين المفاهيم الأساسية في هذا الموضوع؟",
 ];
 
-const PROPOSAL_TYPE_LABELS: Record<string, string> = {
-  reschedule_task: "إعادة جدولة مهمة",
-  reprioritize_task: "تعديل أولوية مهمة",
-  create_task: "إنشاء مهمة",
-  update_task: "تحديث مهمة",
-  rebalance_day: "تخفيف ضغط اليوم",
-  apply_plan_patch: "تعديل الخطة",
-};
-
-const DIAGNOSTIC_KIND_LABELS: Record<string, string> = {
-  schedule_conflict: "تعارض مواعيد",
-  overloaded_day: "يوم مزدحم",
-  overdue_or_blocked: "متأخر / متوقف",
-  unmet_gate: "متطلب غير مكتمل",
-  missing_data: "بيانات ناقصة",
-};
-
 function newThread(): ChatThread {
-  return {
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-    title: "جلسة تشغيلية جديدة",
-    messages: [],
-    updatedAt: Date.now(),
-  };
+  return { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), title: "محادثة جديدة", messages: [], updatedAt: Date.now() };
 }
 
 function loadThreads(): ChatThread[] {
@@ -82,52 +27,52 @@ function loadThreads(): ChatThread[] {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((item: unknown) => {
-        if (!item || typeof item !== "object") return false;
-        const record = item as Record<string, unknown>;
-        return (
-          typeof record.id === "string" &&
-          typeof record.title === "string" &&
-          Array.isArray(record.messages) &&
-          typeof record.updatedAt === "number"
-        );
-      })
-      .map((item: unknown) => {
-        const record = item as Record<string, unknown>;
-        const messages = (record.messages as unknown[])
-          .filter((msg: unknown) => {
-            if (!msg || typeof msg !== "object") return false;
-            const entry = msg as Record<string, unknown>;
-            return (
-              ["user", "assistant"].includes(String(entry.role)) &&
-              typeof entry.content === "string" &&
-              (entry.content as string).length <= 12_000
-            );
-          })
-          .map(msg => {
-            const entry = msg as Record<string, unknown>;
-            return {
-              role: entry.role as "user" | "assistant",
-              content: String(entry.content),
-            };
-          })
-          .slice(-40);
-        return {
-          id: String(record.id),
-          title: String(record.title).slice(0, 80),
-          updatedAt: Number(record.updatedAt),
-          messages,
-        };
-      })
-      .slice(0, 30);
+    const valid = parsed.filter((item: unknown) => {
+      if (!item || typeof item !== "object") return false;
+      const record = item as Record<string, unknown>;
+      return typeof record.id === "string" && typeof record.title === "string"
+        && Array.isArray(record.messages) && typeof record.updatedAt === "number";
+    }).map((item: unknown) => {
+      const record = item as Record<string, unknown>;
+      const messages = (record.messages as unknown[]).filter((message: unknown) => {
+        if (!message || typeof message !== "object") return false;
+        const entry = message as Record<string, unknown>;
+        return ["user", "assistant"].includes(String(entry.role))
+          && typeof entry.content === "string"
+          && (entry.content as string).length <= 12_000;
+      }) as ChatMessage[];
+      return {
+        id: String(record.id),
+        title: String(record.title).slice(0, 80),
+        updatedAt: Number(record.updatedAt),
+        messages: messages.slice(-40),
+      };
+    }).slice(0, 30);
+    return valid;
   } catch {
     return [];
   }
 }
 
+function updateThreadMessage(
+  current: ChatThread[],
+  threadId: string,
+  content: string,
+  removeEmptyPlaceholder = false,
+): ChatThread[] {
+  return current.map(thread => {
+    if (thread.id !== threadId) return thread;
+    const messages = [...thread.messages];
+    const last = messages[messages.length - 1];
+    if (last?.role === "assistant" && (last.content === "" || !removeEmptyPlaceholder)) {
+      if (removeEmptyPlaceholder && !content) messages.pop();
+      else messages[messages.length - 1] = { role: "assistant", content };
+    }
+    return { ...thread, messages: messages.slice(-40), updatedAt: Date.now() };
+  });
+}
+
 export default function Assistant() {
-  const utils = trpc.useUtils();
   const [initialThreads] = useState<ChatThread[]>(() => {
     const local = loadThreads();
     return local.length ? local : [newThread()];
@@ -136,897 +81,442 @@ export default function Assistant() {
   const [selectedId, setSelectedId] = useState(initialThreads[0]?.id ?? "");
   const [historyMode, setHistoryMode] = useState<"loading" | "remote" | "local">("loading");
   const historyHydrationRef = useRef(false);
-  const [preferZeroCost, setPreferZeroCost] = useState(false);
-  const [approvalFilter, setApprovalFilter] = useState<"all" | "pending" | "resolved">("all");
-  const [lastTurnMode, setLastTurnMode] = useState<{
-    providerUsed: string;
-    modelUsed: string;
-    isDeterministicFallback: boolean;
-    workflowRunId?: number;
-  } | null>(null);
-
-  // Server Queries
-  const threadsQuery = trpc.ai.threads.list.useQuery(undefined, {
+  const [streamingThreadId, setStreamingThreadId] = useState<string | null>(null);
+  const [pendingAttachments, setPendingAttachments] = useState<AssistantTextAttachment[]>([]);
+  const attachmentInputRef = useRef<HTMLInputElement | null>(null);
+  const assistantThreadsQuery = trpc.ai.threads.list.useQuery(undefined, {
     staleTime: 30_000,
     refetchOnWindowFocus: false,
   });
-  const saveThreadMutation = trpc.ai.threads.save.useMutation();
-  const deleteThreadMutation = trpc.ai.threads.delete.useMutation();
+  const saveAssistantThread = trpc.ai.threads.save.useMutation();
+  const deleteAssistantThread = trpc.ai.threads.delete.useMutation();
+  const activeThread = useMemo(
+    () => threads.find(thread => thread.id === selectedId) || threads[0],
+    [threads, selectedId],
+  );
+  const profile = trpc.studentProfile.get.useQuery();
+  const assistantContextReady = Boolean(profile.data && !profile.isLoading && !profile.isError);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const streamingThreadRef = useRef<string | null>(null);
 
-  const providersQuery = trpc.orchestration.providers.useQuery(undefined, {
-    staleTime: 20_000,
-  });
-  const diagnosticsQuery = trpc.orchestration.diagnostics.useQuery(undefined, {
-    staleTime: 15_000,
-  });
-  const approvalsQuery = trpc.approvals.list.useQuery(undefined, {
-    staleTime: 10_000,
-  });
-
-  // Grounding Context Queries
-  const profileQuery = trpc.studentProfile.get.useQuery(undefined, {
-    staleTime: 30_000,
-  });
-  const tasksQuery = trpc.tasks.list.useQuery(undefined, {
-    staleTime: 15_000,
-  });
-  const progressSummaryQuery = trpc.progress.summary.useQuery(undefined, {
-    staleTime: 15_000,
-  });
-
-  // Hydrate conversation threads from account storage
   useEffect(() => {
     if (historyHydrationRef.current) return;
-    if (threadsQuery.isError) {
+    if (assistantThreadsQuery.isError) {
       historyHydrationRef.current = true;
       setHistoryMode("local");
+      toast.error("تعذّر تحميل سجل المحادثات من الحساب؛ سيظل السجل المحلي محفوظًا على هذا الجهاز.");
       return;
     }
-    if (!threadsQuery.isSuccess) return;
+    if (!assistantThreadsQuery.isSuccess) return;
 
     historyHydrationRef.current = true;
     let cancelled = false;
     void (async () => {
-      const serverThreads: ChatThread[] = threadsQuery.data.map(thread => ({
+      const serverThreads: ChatThread[] = assistantThreadsQuery.data.map(thread => ({
         id: thread.clientId,
         title: thread.title,
         messages: thread.messages,
-        updatedAt:
-          thread.updatedAt instanceof Date
-            ? thread.updatedAt.getTime()
-            : Date.parse(String(thread.updatedAt)) || Date.now(),
+        updatedAt: thread.updatedAt instanceof Date
+          ? thread.updatedAt.getTime()
+          : Date.parse(String(thread.updatedAt)) || Date.now(),
       }));
       const localThreads = loadThreads();
-      const merged = new Map(serverThreads.map(t => [t.id, t]));
-      const toMigrate: ChatThread[] = [];
+      const merged = new Map(serverThreads.map(thread => [thread.id, thread]));
+      const threadsToMigrate: ChatThread[] = [];
       for (const localThread of localThreads) {
-        const remote = merged.get(localThread.id);
-        if (!remote || localThread.updatedAt > remote.updatedAt) {
+        const serverVersion = merged.get(localThread.id);
+        if (!serverVersion || localThread.updatedAt > serverVersion.updatedAt) {
           merged.set(localThread.id, localThread);
-          toMigrate.push(localThread);
+          threadsToMigrate.push(localThread);
         }
       }
-      const next = [...merged.values()]
+      const nextThreads = [...merged.values()]
         .sort((a, b) => b.updatedAt - a.updatedAt)
         .slice(0, 30);
-      const resolved = next.length ? next : [newThread()];
+      const resolvedThreads = nextThreads.length ? nextThreads : [newThread()];
       if (cancelled) return;
-      setThreads(resolved);
-      setSelectedId(current =>
-        resolved.some(t => t.id === current) ? current : resolved[0].id,
-      );
+      setThreads(resolvedThreads);
+      setSelectedId(current => resolvedThreads.some(thread => thread.id === current)
+        ? current : resolvedThreads[0].id);
 
       try {
-        for (const t of toMigrate) {
-          const cleanMessages = t.messages
-            .filter(m => (m.role === "user" || m.role === "assistant") && m.content.trim())
-            .slice(-40)
-            .map(m => ({ role: m.role as "user" | "assistant", content: m.content }));
-          if (!cleanMessages.length) continue;
-          await saveThreadMutation.mutateAsync({
-            clientId: t.id,
-            title: t.title || "جلسة تشغيلية",
-            messages: cleanMessages,
+        for (const thread of threadsToMigrate) {
+          await saveAssistantThread.mutateAsync({
+            clientId: thread.id,
+            title: thread.title,
+            messages: thread.messages.filter(message => message.content.trim()).slice(-40),
           });
         }
         if (cancelled) return;
         setHistoryMode("remote");
-        try {
-          window.localStorage.removeItem(STORAGE_KEY);
-        } catch {
-          // ignore
-        }
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* server copy is authoritative */ }
       } catch {
-        if (!cancelled) setHistoryMode("local");
+        if (cancelled) return;
+        setHistoryMode("local");
+        toast.error("لم يكتمل نقل بعض المحادثات إلى الحساب؛ احتفظنا بالنسخة المحلية ولم نحذفها.");
       }
     })();
 
-    return () => {
-      cancelled = true;
-    };
-  }, [threadsQuery.data, threadsQuery.isError, threadsQuery.isSuccess]);
-
-  useEffect(() => {
-    if (historyMode === "remote") {
-      try {
-        window.localStorage.removeItem(STORAGE_KEY);
-      } catch {
-        // ignore
-      }
-      return;
-    }
-    try {
-      window.localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(
-          threads.slice(0, 30).map(t => ({
-            ...t,
-            messages: t.messages.map(m => ({ role: m.role, content: m.content })),
-          })),
-        ),
-      );
-    } catch {
-      // ignore
-    }
-  }, [threads, historyMode]);
-
-  const activeThread = useMemo(
-    () => threads.find(t => t.id === selectedId) ?? threads[0],
-    [threads, selectedId],
-  );
+    return () => { cancelled = true; };
+  }, [assistantThreadsQuery.data, assistantThreadsQuery.isError, assistantThreadsQuery.isSuccess]);
 
   const persistThread = async (thread: ChatThread) => {
     if (historyMode !== "remote") return;
-    const cleanMessages = thread.messages
-      .filter(m => (m.role === "user" || m.role === "assistant") && m.content.trim())
-      .slice(-40)
-      .map(m => ({ role: m.role as "user" | "assistant", content: m.content }));
-    if (!cleanMessages.length) return;
     try {
-      await saveThreadMutation.mutateAsync({
+      await saveAssistantThread.mutateAsync({
         clientId: thread.id,
-        title: (thread.title || "جلسة تشغيلية").slice(0, 80),
-        messages: cleanMessages,
+        title: thread.title,
+        messages: thread.messages.filter(message => message.content.trim()).slice(-40),
       });
     } catch {
       setHistoryMode("local");
+      toast.error("تعذّر مزامنة هذه المحادثة مع الحساب؛ احتفظنا بها محليًا على هذا الجهاز.");
     }
   };
 
-  // Mutations: Operational Turn + Human Approvals
-  const runTurnMutation = trpc.orchestration.runTurn.useMutation({
-    onSuccess: async () => {
-      await Promise.all([
-        utils.approvals.list.invalidate(),
-        utils.orchestration.diagnostics.invalidate(),
-        utils.orchestration.runs.invalidate(),
-        utils.orchestration.providers.invalidate(),
-      ]);
-    },
-    onError: error => {
-      toast.error(error.message || "تعذّر تشغيل المساعد التشغيلي.");
-    },
-  });
+  const stopCurrentStream = (preservePartial = true) => {
+    const threadId = streamingThreadRef.current;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    streamingThreadRef.current = null;
+    setStreamingThreadId(null);
+    // An empty placeholder is never a message; preserve real partial text only.
+    if (threadId) {
+      setThreads(current => updateThreadMessage(current, threadId, "", true));
+    }
+  };
 
-  const approveMutation = trpc.approvals.approve.useMutation({
-    onSuccess: async result => {
-      await Promise.all([
-        utils.approvals.list.invalidate(),
-        utils.orchestration.diagnostics.invalidate(),
-        utils.orchestration.runs.invalidate(),
-        utils.tasks.list.invalidate(),
-        utils.plans.currentDaily.invalidate(),
-        utils.dashboard.summary.invalidate(),
-        utils.progress.summary.invalidate(),
-        utils.ai.history.invalidate(),
-      ]);
-      toast.success(`تم اعتماد وتنفيذ: ${result.proposal.title}`);
-    },
-    onError: error => {
-      toast.error(error.message || "تعذّر اعتماد المقترح.");
-    },
-  });
+  useEffect(() => () => {
+    abortControllerRef.current?.abort();
+  }, []);
 
-  const rejectMutation = trpc.approvals.reject.useMutation({
-    onSuccess: async result => {
-      await Promise.all([
-        utils.approvals.list.invalidate(),
-        utils.orchestration.diagnostics.invalidate(),
-        utils.orchestration.runs.invalidate(),
-        utils.ai.history.invalidate(),
-      ]);
-      toast.info(`تم رفض المقترح دون أي تعديل: ${result.title}`);
-    },
-    onError: error => {
-      toast.error(error.message || "تعذّر رفض المقترح.");
-    },
-  });
+  useEffect(() => {
+    if (historyMode === "remote") {
+      try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* remote history is authoritative */ }
+      return;
+    }
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(threads.slice(0, 30)));
+    } catch {
+      toast.error("تعذّر حفظ النسخة المحلية من المحادثات.");
+    }
+  }, [threads, activeThread?.id, historyMode]);
 
   const createConversation = () => {
-    const t = newThread();
-    setThreads(current => [t, ...current].slice(0, 30));
-    setSelectedId(t.id);
+    stopCurrentStream(true);
+    const thread = newThread();
+    setThreads(current => [thread, ...current].slice(0, 30));
+    setSelectedId(thread.id);
+    void persistThread(thread);
+  };
+
+  const chooseConversation = (threadId: string) => {
+    if (streamingThreadRef.current && streamingThreadRef.current !== threadId) {
+      stopCurrentStream(true);
+    }
+    setSelectedId(threadId);
   };
 
   const deleteConversation = async () => {
     if (!activeThread) return;
-    const target = activeThread;
-    const remaining = threads.filter(t => t.id !== target.id);
+    const deletedThread = activeThread;
+    if (streamingThreadRef.current === deletedThread.id) stopCurrentStream(false);
+    const remaining = threads.filter(thread => thread.id !== deletedThread.id);
     const next = remaining.length ? remaining : [newThread()];
     setThreads(next);
     setSelectedId(next[0].id);
-    if (historyMode === "remote" && target.messages.length > 0) {
+    if (historyMode === "remote") {
       try {
-        await deleteThreadMutation.mutateAsync({ clientId: target.id });
-        toast.success("تم حذف الجلسة من سجل الحساب.");
+        await deleteAssistantThread.mutateAsync({ clientId: deletedThread.id });
       } catch {
-        toast.error("تعذّر حذف الجلسة من السجل السحابي.");
+        setThreads(current => [deletedThread, ...current.filter(thread => thread.id !== deletedThread.id)].slice(0, 30));
+        setSelectedId(deletedThread.id);
+        toast.error("تعذّر حذف المحادثة من الحساب؛ أُعيدت إلى السجل.");
+        return;
       }
+      toast.success("تم حذف المحادثة من سجل الحساب.");
+      return;
     }
+    toast.success("حُذفت المحادثة من السجل المحلي على هذا الجهاز.");
   };
 
-  const handleSendMessage = async (content: string) => {
+  const sendMessage = async (content: string) => {
     const trimmed = content.trim();
-    if (!trimmed || !activeThread || runTurnMutation.isPending) return;
+    if (!trimmed || !activeThread) return;
 
+    stopCurrentStream(true);
     const threadId = activeThread.id;
-    const userMessage: Message = { role: "user", content: trimmed };
-    const nextTitle = activeThread.messages.length
-      ? activeThread.title
-      : trimmed.slice(0, 48);
+    const attachments = pendingAttachments.slice(0, 3);
+    const attachmentContext = attachments.map(file =>
+      "اسم الملف: " + file.name + "\nمحتوى الملف:\n" + file.content
+    ).join("\n\n--- ملف آخر ---\n\n").slice(0, 7_500);
+    const userMessage: ChatMessage = {
+      role: "user",
+      content: trimmed + (attachments.length ? "\n\n📎 مرفقات: " + attachments.map(file => file.name).join("، ") : ""),
+    };
+    const requestMessages = [...activeThread.messages, userMessage].slice(-20);
+    const visibleMessages = [...activeThread.messages, userMessage, { role: "assistant" as const, content: "" }].slice(-40);
 
-    const optimisticMessages = [...activeThread.messages, userMessage].slice(-40);
-    setThreads(current =>
-      current.map(t =>
-        t.id === threadId
-          ? { ...t, title: nextTitle, messages: optimisticMessages, updatedAt: Date.now() }
-          : t,
-      ),
-    );
+    setThreads(current => current.map(thread => thread.id === threadId
+      ? {
+          ...thread,
+          title: thread.messages.length ? thread.title : trimmed.slice(0, 42),
+          messages: visibleMessages,
+          updatedAt: Date.now(),
+        }
+      : thread
+    ));
+
+    if (attachments.length) setPendingAttachments([]);
+    await persistThread({
+      ...activeThread,
+      title: activeThread.messages.length ? activeThread.title : trimmed.slice(0, 42),
+      messages: [...activeThread.messages, userMessage].slice(-40),
+      updatedAt: Date.now(),
+    });
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    streamingThreadRef.current = threadId;
+    setStreamingThreadId(threadId);
+    let streamedText = "";
+    let buffer = "";
+
+    const appendToken = (token: string) => {
+      if (!token) return;
+      streamedText += token;
+      setThreads(current => updateThreadMessage(current, threadId, streamedText));
+    };
+
+    const consumeEvent = (eventBlock: string) => {
+      const lines = eventBlock.split(/\r?\n/);
+      const eventName = lines.find(line => line.startsWith("event:"))?.slice(6).trim();
+      const data = lines.filter(line => line.startsWith("data:"))
+        .map(line => line.slice(5).trim()).join("\n");
+      if (!data || data === "[DONE]") return;
+      let payload: Record<string, unknown>;
+      try {
+        payload = JSON.parse(data) as Record<string, unknown>;
+      } catch {
+        return;
+      }
+      if (eventName === "error" || typeof payload.error === "string") {
+        throw new Error(typeof payload.error === "string" ? payload.error : "تعذّر إكمال الرد.");
+      }
+      if (typeof payload.token === "string") appendToken(payload.token);
+    };
 
     try {
-      const result = await runTurnMutation.mutateAsync({
-        message: trimmed,
-        includeProposals: true,
-        preferZeroCost,
-      });
-
-      setLastTurnMode({
-        providerUsed: result.providerUsed,
-        modelUsed: result.modelUsed,
-        isDeterministicFallback: result.isDeterministicFallback,
-        workflowRunId: result.workflowRunId,
-      });
-
-      const assistantMessage: Message = {
-        role: "assistant",
-        content: result.replyAr,
-        meta: {
-          providerUsed: result.providerUsed,
-          modelUsed: result.modelUsed,
-          isDeterministicFallback: result.isDeterministicFallback,
-          workflowRunId: result.workflowRunId,
-          workflowStatus: result.workflowStatus,
-          proposalsCount: result.proposals.length,
+      const response = await fetch("/api/assistant/stream", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
         },
-      };
+        body: JSON.stringify({
+          messages: requestMessages,
+          context: attachmentContext || undefined,
+        }),
+        signal: controller.signal,
+      });
+      if (!response.ok) {
+        let message = "تعذّر الاتصال بالمساعد الدراسي.";
+        try {
+          const payload = await response.json() as { error?: string; message?: string };
+          message = payload.message || payload.error || message;
+        } catch {
+          // Keep the safe generic message if the server does not return JSON.
+        }
+        throw new Error(message);
+      }
+      if (!response.body) throw new Error("المتصفح لم يتمكن من استقبال تدفق الرد.");
 
-      const completedMessages = [...optimisticMessages, assistantMessage].slice(-40);
-      const completedThread: ChatThread = {
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split(/\r?\n\r?\n/);
+        buffer = events.pop() ?? "";
+        for (const eventBlock of events) consumeEvent(eventBlock);
+      }
+      buffer += decoder.decode();
+      if (buffer.trim()) consumeEvent(buffer);
+      if (!streamedText.trim()) throw new Error("وصلت استجابة فارغة. جرّب السؤال مرة أخرى.");
+      const completedMessages: ChatMessage[] = [
+        ...activeThread.messages,
+        userMessage,
+        { role: "assistant" as const, content: streamedText },
+      ].slice(-40);
+      const completedThread = {
         ...activeThread,
-        title: nextTitle,
+        title: activeThread.messages.length ? activeThread.title : trimmed.slice(0, 42),
         messages: completedMessages,
         updatedAt: Date.now(),
       };
-      setThreads(current =>
-        current.map(t => (t.id === threadId ? completedThread : t)),
-      );
+      setThreads(current => current.map(thread => thread.id === threadId ? completedThread : thread));
       await persistThread(completedThread);
-
-      if (result.proposals.length > 0) {
-        toast.info(
-          `أُضيف ${result.proposals.length} مقترح تعديل بانتظار موافقتك الصريحة في لوحة الاعتماد.`,
-        );
-      }
-    } catch {
-      await persistThread({
+    } catch (error) {
+      const finalMessages: ChatMessage[] = [
+        ...activeThread.messages,
+        userMessage,
+        ...(streamedText.trim() ? [{ role: "assistant" as const, content: streamedText }] : []),
+      ].slice(-40);
+      const finalThread = {
         ...activeThread,
-        title: nextTitle,
-        messages: optimisticMessages,
+        title: activeThread.messages.length ? activeThread.title : trimmed.slice(0, 42),
+        messages: finalMessages,
         updatedAt: Date.now(),
-      });
+      };
+      setThreads(current => current.map(thread => thread.id === threadId ? finalThread : thread));
+      void persistThread(finalThread);
+      if (!(error instanceof DOMException && error.name === "AbortError")) {
+        toast.error(error instanceof Error ? error.message : "تعذّر الرد الآن. حاول مرة أخرى.");
+      }
+    } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        streamingThreadRef.current = null;
+        setStreamingThreadId(null);
+      }
     }
   };
 
-  // Context Grounding Computations
-  const providers = providersQuery.data?.providers ?? [];
-  const availableExternalProviders = providers.filter(
-    p => p.id !== "deterministic_local" && p.available,
-  );
-  const effectiveMode = useMemo(() => {
-    if (lastTurnMode) {
-      return lastTurnMode.providerUsed === "deterministic_local"
-        ? {
-            modeKey: "deterministic_operational" as const,
-            label: "deterministic_operational",
-            title: "محرك تشغيلي حتمي (صفر تكلفة)",
-            status: "ready" as StudyFlowStatus,
-          }
-        : {
-            modeKey: "live_provider" as const,
-            label: lastTurnMode.providerUsed,
-            title: `مزوّد خارجي مباشر: ${lastTurnMode.modelUsed}`,
-            status: "connected" as StudyFlowStatus,
-          };
-    }
-    if (preferZeroCost || availableExternalProviders.length === 0) {
-      return {
-        modeKey: "deterministic_operational" as const,
-        label: "deterministic_operational",
-        title:
-          availableExternalProviders.length === 0
-            ? "محرك تشغيلي حتمي (لا توجد مفاتيح مزوّد خارجي مفعلة)"
-            : "محرك تشغيلي حتمي (وضع صفر تكلفة مفعّل)",
-        status: "ready" as StudyFlowStatus,
-      };
-    }
-    const primary = availableExternalProviders[0];
-    return {
-      modeKey: "live_provider" as const,
-      label: primary.id,
-      title: `جاهز عبر ${primary.labelAr}`,
-      status: "connected" as StudyFlowStatus,
-    };
-  }, [lastTurnMode, preferZeroCost, availableExternalProviders]);
-
-  const activeSubjectIds = useMemo(
-    () =>
-      (profileQuery.data?.subjectIds ?? []).filter(
-        id => id !== "SECOND_LANGUAGE_G2_BAC_PENDING",
-      ),
-    [profileQuery.data?.subjectIds],
-  );
-  const pendingTasksCount = useMemo(
-    () => (tasksQuery.data ?? []).filter(t => t.status !== "done").length,
-    [tasksQuery.data],
-  );
-  const blockedLessonsCount = progressSummaryQuery.data?.overall.blocked ?? 0;
-
-  const selection = (profileQuery.data?.selection ?? {}) as Record<string, any>;
-  const examsSummary = useMemo(() => {
-    const cairoExams = getCairoSecondYearBaccalaureateExams(profileQuery.data);
-    const customDates = (selection.examDates ?? {}) as Record<string, string>;
-    const confirmedCount = Object.values(customDates).filter(
-      v => typeof v === "string" && v.trim().length > 0,
-    ).length;
-    return {
-      confirmedCount,
-      estimatedDirectorateCount: cairoExams.length,
-    };
-  }, [profileQuery.data, selection.examDates]);
-
-  const proposals = approvalsQuery.data ?? [];
-  const pendingProposals = useMemo(
-    () => proposals.filter(p => p.status === "pending"),
-    [proposals],
-  );
-  const filteredProposals = useMemo(() => {
-    if (approvalFilter === "pending") return pendingProposals;
-    if (approvalFilter === "resolved") {
-      return proposals.filter(p => p.status !== "pending");
-    }
-    return proposals;
-  }, [proposals, pendingProposals, approvalFilter]);
-
-  const diagnostics = diagnosticsQuery.data;
+  const activeIsStreaming = Boolean(activeThread && streamingThreadId === activeThread.id);
 
   return (
-    <DashboardLayout
-      title="المساعد التشغيلي للمذاكرة"
-      description="تشخيص خطة المذاكرة، ترتيب المهام المتراكمة، فحص التعارضات واستعداد الامتحانات. مساعد تشغيلي غير تعليمي ولا يعدّل أي مهمة أو خطة دون موافقتك الصريحة."
-      action={
-        <Link href="/ai-activity">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="min-h-[40px] gap-2 rounded-xl border-[var(--sf-gold-border)] bg-[var(--sf-bg-elevated)] text-xs"
-          >
-            <History className="size-3.5 text-[var(--sf-gold)]" />
-            سجل التنسيق والمزوّدات
-          </Button>
-        </Link>
-      }
-    >
-      <div className="min-w-0 space-y-5" dir="rtl">
-        {/* Top Operational Banner + Mode Indicator */}
-        <GlassPanel accent="gold" padding="md" className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex min-w-0 items-start gap-3">
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl border border-[var(--sf-gold-border)] bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]">
-                <Bot className="size-5" />
-              </span>
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-bold text-[var(--sf-ink-primary)] sm:text-lg">
-                    غرفة العمليات والتشخيص
-                  </h2>
-                  <StatusBadge
-                    size="sm"
-                    status={effectiveMode.status}
-                    label={effectiveMode.label}
-                  />
-                  <span className="sf-wine-badge">تشغيلي غير تعليمي</span>
-                </div>
-                <p className="text-xs leading-6 text-[var(--sf-ink-secondary)]">
-                  {effectiveMode.title} · يعمل من بياناتك الفعلية فقط، وكل اقتراح تعديل يتوقف عند بوابة الموافقة البشرية.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                aria-pressed={preferZeroCost}
-                onClick={() => setPreferZeroCost(v => !v)}
-                className={
-                  "min-h-[38px] rounded-xl border px-3 py-1.5 text-xs font-semibold transition " +
-                  (preferZeroCost
-                    ? "border-[var(--sf-gold)] bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]"
-                    : "border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] text-[var(--sf-ink-secondary)]")
-                }
-              >
-                {preferZeroCost
-                  ? "وضع صفر تكلفة مفعّل"
-                  : "تفضيل الوضع المحلي (صفر تكلفة)"}
-              </button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  void Promise.all([
-                    diagnosticsQuery.refetch(),
-                    providersQuery.refetch(),
-                    approvalsQuery.refetch(),
-                  ]);
-                }}
-                disabled={
-                  diagnosticsQuery.isFetching ||
-                  providersQuery.isFetching ||
-                  approvalsQuery.isFetching
-                }
-                className="min-h-[38px] gap-1.5 rounded-xl border-[var(--sf-border-default)] text-xs"
-              >
-                <RefreshCw
-                  className={
-                    "size-3.5 " +
-                    (diagnosticsQuery.isFetching ? "animate-spin" : "")
-                  }
-                />
-                تحديث التشخيص
-              </Button>
+    <DashboardLayout title="المساعد المعرفي للمنهج" description="مساحة مستقلة لشرح المفاهيم وفهم الدروس والرجوع إلى مصادر المنهج. لا تدير خطة مذاكرتك ولا تغيّر مهامك.">
+      <section className="sf-assistant-shell mb-5 overflow-hidden rounded-[1.5rem] border border-border/70 bg-card">
+        <div className="flex flex-col gap-4 border-b border-border/70 bg-gradient-to-l from-secondary/75 via-card to-card p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg"><Sparkles className="size-5" /></span>
+            <div>
+              <div className="flex flex-wrap items-center gap-2"><h2 className="text-lg font-bold">مساعد StudyFlow</h2><span className="sf-assistant-live-state"><i/>{assistantContextReady?"فهرس موادك جاهز":profile.isError?"تعذّر تحميل المواد":"جارٍ تحميل موادك"}</span></div>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">اسأل عن درس أو مصطلح أو فكرة في الكتاب. هذه المحادثة مستقلة عن محرك التخطيط ولوحة اليوم.</p>
             </div>
           </div>
-
-          {/* Grounding Context Summary Strip */}
-          <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-            <MetricTile
-              label="المواد النشطة"
-              value={activeSubjectIds.length}
-              hint={
-                activeSubjectIds.length
-                  ? activeSubjectIds
-                      .slice(0, 2)
-                      .map(id => getSIESubject(id)?.nameAr ?? id)
-                      .join(" · ")
-                  : "أضف موادك من الإعدادات"
-              }
-              tone="gold"
-            />
-            <MetricTile
-              label="المهام المفتوحة"
-              value={pendingTasksCount}
-              hint="مهام قيد المتابعة حاليًا"
-              tone={pendingTasksCount > 6 ? "warning" : "default"}
-            />
-            <MetricTile
-              label="الدروس المتوقفة"
-              value={blockedLessonsCount}
-              hint="دروس بحالة متوقف (Blocked)"
-              tone={blockedLessonsCount > 0 ? "danger" : "completed"}
-            />
-            <MetricTile
-              label="الامتحانات"
-              value={examsSummary.confirmedCount}
-              hint={
-                examsSummary.estimatedDirectorateCount > 0
-                  ? `+ ${examsSummary.estimatedDirectorateCount} تقديرية بالجدول`
-                  : "مؤكدة من الطالب"
-              }
-              badge={
-                <ConfirmationBadge
-                  size="sm"
-                  status={
-                    examsSummary.confirmedCount > 0 ? "confirmed" : "estimated"
-                  }
-                />
-              }
-              tone="wine"
-            />
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-muted px-3 py-2"><BookOpen className="size-3.5"/>{profile.data?.subjectIds?.length ?? 0} مواد في ملفك</span>
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-muted px-3 py-2"><ShieldCheck className="size-3.5"/>تفضيلاتك الدراسية محفوظة</span>
           </div>
-        </GlassPanel>
-
-        {/* Main Workspace: Chat + Threads on Left, Diagnostics + Approvals Rail on Right */}
-        <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-          {/* Left Column: Conversations + Operational Chat */}
-          <div className="min-w-0 space-y-4">
-            <SurfaceCard padding="sm" className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="size-4 text-[var(--sf-gold)]" />
-                  <span className="text-xs font-bold text-[var(--sf-ink-primary)]">
-                    الجلسات التشغيلية ({threads.length})
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    size="sm"
-                    onClick={createConversation}
-                    className="sf-btn-gold min-h-[36px] gap-1.5 rounded-xl px-3 text-xs"
-                  >
-                    <Plus className="size-3.5" />
-                    جلسة جديدة
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => void deleteConversation()}
-                    disabled={!activeThread?.messages.length}
-                    aria-label="حذف الجلسة الحالية"
-                    className="min-h-[36px] gap-1 rounded-xl text-xs text-[var(--sf-ink-secondary)] hover:text-[var(--sf-state-danger)]"
-                  >
-                    <Trash2 className="size-3.5" />
-                    حذف
-                  </Button>
-                </div>
-              </div>
-
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {threads
-                  .slice()
-                  .sort((a, b) => b.updatedAt - a.updatedAt)
-                  .map(thread => {
-                    const isSelected = activeThread?.id === thread.id;
-                    return (
-                      <button
-                        key={thread.id}
-                        type="button"
-                        onClick={() => setSelectedId(thread.id)}
-                        className={
-                          "min-h-[42px] min-w-[140px] max-w-[220px] shrink-0 rounded-xl border px-3 py-2 text-right transition " +
-                          (isSelected
-                            ? "border-[var(--sf-gold)] bg-[var(--sf-gold-subtle)] text-[var(--sf-ink-primary)]"
-                            : "border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] text-[var(--sf-ink-secondary)] hover:border-[var(--sf-gold-border)]")
-                        }
-                      >
-                        <span className="block truncate text-xs font-bold">
-                          {thread.title}
-                        </span>
-                        <span className="mt-0.5 block truncate text-[10px] text-[var(--sf-ink-muted)]">
-                          {thread.messages.at(-1)?.content || "جاهزة للأمر التشغيلي"}
-                        </span>
-                      </button>
-                    );
-                  })}
-              </div>
-            </SurfaceCard>
-
-            <AIChatBox
-              key={activeThread?.id}
-              messages={activeThread?.messages ?? []}
-              onSendMessage={msg => void handleSendMessage(msg)}
-              isLoading={runTurnMutation.isPending}
-              height="min(62dvh, 580px)"
-              placeholder="مثال: رتّب مهامي المتراكمة أو افحص استعداد الامتحانات..."
-              emptyStateMessage="اطلب تشخيصًا تشغيليًا أو ترحيل مهام مزدحمة أو فحص استعداد الامتحان. سيتم توليد مقترحات للموافقة دون تعديل تلقائي."
-              suggestedPrompts={OPERATIONAL_PROMPTS}
-              quickPrompts={OPERATIONAL_PROMPTS}
-            />
-          </div>
-
-          {/* Right Rail: Human Approval Cards + Diagnostics + Provider Readiness */}
-          <aside className="min-w-0 space-y-5" aria-label="لوحة التشخيص والموافقات">
-            {/* Human Approval Cards Section */}
-            <SurfaceCard variant="wine" padding="md" className="space-y-4">
-              <SectionHeader
-                eyebrow="بوابة التحكم البشري"
-                title="مقترحات بانتظار موافقتك"
-                description="لا ينفّذ المساعد أي تعديل على المهام أو الخطة قبل ضغطك على «موافقة وتنفيذ»."
-                badge={
-                  <StatusBadge
-                    size="sm"
-                    status={pendingProposals.length > 0 ? "pending" : "ready"}
-                    label={
-                      pendingProposals.length > 0
-                        ? `${pendingProposals.length} معلّق`
-                        : "لا توجد معلقات"
-                    }
-                  />
-                }
-              />
-
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="تصفية المقترحات">
-                {(
-                  [
-                    ["all", `الكل (${proposals.length})`],
-                    ["pending", `المعلّقة (${pendingProposals.length})`],
-                    ["resolved", `المحسومة (${proposals.length - pendingProposals.length})`],
-                  ] as const
-                ).map(([key, label]) => (
-                  <button
-                    key={key}
-                    type="button"
-                    aria-pressed={approvalFilter === key}
-                    onClick={() => setApprovalFilter(key)}
-                    className={
-                      "min-h-[34px] rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition " +
-                      (approvalFilter === key
-                        ? "border-[var(--sf-gold)] bg-[var(--sf-gold-subtle)] text-[var(--sf-gold-bright)]"
-                        : "border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] text-[var(--sf-ink-secondary)]")
-                    }
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              {approvalsQuery.isLoading ? (
-                <div className="flex items-center gap-2 py-4 text-xs text-[var(--sf-ink-secondary)]">
-                  <Loader2 className="size-4 animate-spin text-[var(--sf-gold)]" />
-                  جارٍ تحميل مقترحات الموافقة…
-                </div>
-              ) : filteredProposals.length === 0 ? (
-                <EmptyStateCard
-                  compact
-                  icon={<ShieldCheck className="size-5" />}
-                  title={
-                    proposals.length === 0
-                      ? "لا توجد مقترحات تعديل حتى الآن"
-                      : "لا توجد مقترحات ضمن هذا الفلتر"
-                  }
-                  description="جرّب إرسال «رتّب مهامي المتراكمة» أو «حلّل الدروس المعلّقة» لتوليد مقترحات قابلة للاعتماد."
-                />
-              ) : (
-                <div className="max-h-[480px] space-y-3 overflow-y-auto overscroll-contain pl-0.5">
-                  {filteredProposals.map(proposal => {
-                    const isPending = proposal.status === "pending";
-                    const isBusy =
-                      (approveMutation.isPending &&
-                        approveMutation.variables?.proposalId === proposal.id) ||
-                      (rejectMutation.isPending &&
-                        rejectMutation.variables?.proposalId === proposal.id);
-
-                    return (
-                      <article
-                        key={proposal.id}
-                        data-testid="ai-approval-card"
-                        className="space-y-3 rounded-2xl border border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] p-3.5"
-                      >
-                        <div className="flex flex-wrap items-start justify-between gap-2">
-                          <div className="min-w-0 flex-1 space-y-1">
-                            <span className="text-[11px] font-bold text-[var(--sf-gold)]">
-                              {PROPOSAL_TYPE_LABELS[proposal.proposalType] ??
-                                proposal.proposalType}
-                            </span>
-                            <h3 className="text-sm font-bold text-[var(--sf-ink-primary)]">
-                              {proposal.title}
-                            </h3>
-                          </div>
-                          <StatusBadge size="sm" status={proposal.status} />
-                        </div>
-
-                        <p className="text-xs leading-6 text-[var(--sf-ink-secondary)]">
-                          {proposal.rationale}
-                        </p>
-
-                        <div className="rounded-xl border border-[var(--sf-border-subtle)] bg-[var(--sf-bg-elevated)] px-3 py-2 text-[11px] leading-5 text-[var(--sf-ink-primary)]">
-                          <strong className="text-[var(--sf-gold-bright)]">
-                            الأثر المتوقع:{" "}
-                          </strong>
-                          {proposal.impactSummary}
-                        </div>
-
-                        {isPending ? (
-                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                            <Button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                approveMutation.mutate({ proposalId: proposal.id })
-                              }
-                              className="sf-btn-gold min-h-[42px] w-full gap-1.5 rounded-xl text-xs"
-                            >
-                              {isBusy && approveMutation.isPending ? (
-                                <Loader2 className="size-3.5 animate-spin" />
-                              ) : (
-                                <Check className="size-3.5" />
-                              )}
-                              موافقة وتنفيذ
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              disabled={isBusy}
-                              onClick={() =>
-                                rejectMutation.mutate({ proposalId: proposal.id })
-                              }
-                              className="min-h-[42px] w-full gap-1.5 rounded-xl border-[var(--sf-state-danger-border)] bg-[var(--sf-state-danger-subtle)] text-xs font-semibold text-[var(--sf-state-danger)] hover:bg-[var(--sf-state-danger-subtle)]"
-                            >
-                              {isBusy && rejectMutation.isPending ? (
-                                <Loader2 className="size-3.5 animate-spin" />
-                              ) : (
-                                <X className="size-3.5" />
-                              )}
-                              رفض
-                            </Button>
-                          </div>
-                        ) : (
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sf-border-subtle)] pt-2 text-[11px] text-[var(--sf-ink-muted)]">
-                            <span>
-                              {proposal.status === "approved"
-                                ? "تم التنفيذ بعد موافقتك"
-                                : proposal.status === "rejected"
-                                  ? "مرفوض — لم يتغير شيء"
-                                  : "منتهي الصلاحية"}
-                            </span>
-                            {proposal.decidedAt && (
-                              <span>
-                                {new Intl.DateTimeFormat("ar-EG", {
-                                  timeZone: "Africa/Cairo",
-                                  dateStyle: "short",
-                                  timeStyle: "short",
-                                }).format(new Date(proposal.decidedAt))}
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
-            </SurfaceCard>
-
-            {/* Operational Diagnostics Rail */}
-            <SurfaceCard padding="md" className="space-y-3">
-              <SectionHeader
-                eyebrow="التشخيص التشغيلي المباشر"
-                title="ملاحظات الحالة الحالية"
-                badge={
-                  <StatusBadge
-                    size="sm"
-                    status={
-                      (diagnostics?.counts.total ?? 0) > 0 ? "partial" : "completed"
-                    }
-                    label={
-                      diagnostics
-                        ? `${diagnostics.counts.total} ملاحظة`
-                        : "جارٍ الفحص"
-                    }
-                  />
-                }
-              />
-
-              {diagnostics?.summaryAr && (
-                <p className="rounded-xl border border-[var(--sf-border-subtle)] bg-[var(--sf-bg-base)] p-3 text-xs leading-6 text-[var(--sf-ink-secondary)]">
-                  {diagnostics.summaryAr}
-                </p>
-              )}
-
-              {diagnostics && diagnostics.items.length > 0 ? (
-                <div className="space-y-2.5">
-                  {diagnostics.items.slice(0, 5).map(item => (
-                    <article
-                      key={item.id}
-                      className="space-y-2 rounded-xl border border-[var(--sf-border-default)] bg-[var(--sf-bg-base)] p-3"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--sf-gold)]">
-                          <AlertTriangle className="size-3.5" />
-                          {DIAGNOSTIC_KIND_LABELS[item.kind] ?? item.kind}
-                        </span>
-                        <StatusBadge
-                          size="sm"
-                          status={
-                            item.severity === "high" ? "error" : "partial"
-                          }
-                          label={
-                            item.severity === "high"
-                              ? "أولوية عالية"
-                              : "متابعة"
-                          }
-                        />
-                      </div>
-                      <h4 className="text-xs font-bold text-[var(--sf-ink-primary)]">
-                        {item.titleAr}
-                      </h4>
-                      <p className="text-[11px] leading-5 text-[var(--sf-ink-secondary)]">
-                        {item.detailAr}
-                      </p>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={runTurnMutation.isPending}
-                        onClick={() =>
-                          void handleSendMessage(
-                            `حلّل هذه الملاحظة واقترح خطوة تشغيلية آمنة: ${item.titleAr}`,
-                          )
-                        }
-                        className="min-h-[34px] w-full justify-center gap-1.5 rounded-lg border-[var(--sf-gold-border)] text-[11px] text-[var(--sf-gold-bright)]"
-                      >
-                        <Sparkles className="size-3" />
-                        {item.suggestedActionLabelAr}
-                      </Button>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                !diagnosticsQuery.isLoading && (
-                  <p className="text-xs text-[var(--sf-ink-muted)]">
-                    لا توجد تعارضات مواعيد أو أيام مزدحمة أو عوائق مسجلة حاليًا.
-                  </p>
-                )
-              )}
-            </SurfaceCard>
-
-            {/* Provider Readiness Card */}
-            <SurfaceCard variant="subtle" padding="md" className="space-y-3">
-              <SectionHeader
-                eyebrow="جاهزية المزوّدات"
-                title="حالة محركات الذكاء الاصطناعي"
-              />
-              <div className="space-y-2">
-                {providers.map(provider => (
-                  <div
-                    key={provider.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--sf-border-subtle)] bg-[var(--sf-bg-elevated)] px-3 py-2.5"
-                  >
-                    <div className="min-w-0">
-                      <p className="flex items-center gap-1.5 text-xs font-bold text-[var(--sf-ink-primary)]">
-                        <Cpu className="size-3.5 text-[var(--sf-gold)]" />
-                        <span className="truncate">{provider.labelAr}</span>
-                      </p>
-                      {provider.blockedReason ? (
-                        <p className="mt-0.5 text-[10px] text-[var(--sf-ink-muted)]">
-                          {provider.blockedReason}
-                        </p>
-                      ) : (
-                        <p className="mt-0.5 font-mono text-[10px] text-[var(--sf-ink-muted)]" dir="ltr">
-                          {provider.defaultModel}
-                        </p>
-                      )}
-                    </div>
-                    <StatusBadge
-                      size="sm"
-                      status={
-                        provider.available
-                          ? "ready"
-                          : provider.configured
-                            ? "paused"
-                            : "not_configured"
-                      }
-                    />
-                  </div>
-                ))}
-              </div>
-            </SurfaceCard>
-          </aside>
         </div>
-      </div>
+        <div className="grid gap-4 p-3 sm:p-4 lg:grid-cols-[250px_minmax(0,1fr)]">
+          <aside className="sf-assistant-sidebar flex min-w-0 flex-col rounded-2xl border border-border/70 bg-muted/20 p-3">
+            <Button type="button" onClick={createConversation} className="mb-3 h-11 w-full justify-center gap-2 rounded-xl bg-primary">
+              <Plus className="size-4" />محادثة جديدة
+            </Button>
+            <div className="mb-2 flex items-center justify-between px-1 text-xs font-semibold text-muted-foreground">
+              <span>محادثاتك</span><span>{threads.length}</span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-1 lg:max-h-[520px] lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden">
+              {threads.slice().sort((left, right) => right.updatedAt - left.updatedAt).map(thread => (
+                <button
+                  type="button"
+                  key={thread.id}
+                  onClick={() => chooseConversation(thread.id)}
+                  className={"min-w-40 rounded-xl border px-3 py-3 text-right transition-colors lg:w-full " + (activeThread?.id === thread.id ? "border-primary/30 bg-primary/10 text-foreground" : "border-transparent bg-background hover:border-border")}
+                >
+                  <span className="flex items-center gap-2"><MessageSquare className="size-3.5 shrink-0 text-primary" /><span className="truncate text-sm font-semibold">{thread.title}</span></span>
+                  <span className="mt-2 block truncate text-[11px] text-muted-foreground">{thread.messages[0]?.content || "ابدأ محادثة جديدة"}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 hidden text-[11px] leading-5 text-muted-foreground lg:block">سجل هذه المحادثات محفوظ على هذا الجهاز. تفضيلات الذاكرة الدراسية المختارة محفوظة ضمن ملف حسابك.</p>
+          </aside>
+          <div className="sf-assistant-workspace min-w-0">
+            <div className="mb-3 flex items-center justify-between gap-3 px-1">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold">{activeThread?.title || "محادثة جديدة"}</p>
+                <p className="mt-1 text-[11px] text-muted-foreground">{activeIsStreaming ? "المساعد بيكتب الرد الآن..." : "يمكنك تعديل نص الإملاء الصوتي قبل إرساله."}</p>
+              </div>
+              <div className="flex shrink-0 items-center gap-1">
+                {activeIsStreaming && <Button type="button" variant="outline" size="sm" onClick={() => stopCurrentStream(true)} className="h-9 rounded-xl text-xs">إيقاف الرد</Button>}
+                <Button type="button" variant="ghost" size="sm" disabled={!activeThread?.messages.length} onClick={deleteConversation} className="gap-2 rounded-xl text-muted-foreground hover:text-destructive"><Trash2 className="size-3.5" />حذف</Button>
+              </div>
+            </div>
+            <div className="sf-assistant-chat-panel">
+              <AIChatBox
+                key={activeThread?.id}
+                messages={activeThread?.messages || []}
+                onSendMessage={sendMessage}
+                isLoading={activeIsStreaming}
+                height="min(72vh, 760px)"
+                placeholder="اسأل عن درس أو مفهوم في منهجك..."
+                emptyStateMessage="ابدأ بسؤال عن درس أو مفهوم، أو اطلب توضيحًا لشرح المدرس."
+                suggestedPrompts={suggestions}
+                inputAccessory={pendingAttachments.length > 0 ? (
+                  <div className="sf-assistant-attachment-list w-full" aria-label="الملفات المرفقة">
+                    {pendingAttachments.map(file => (
+                      <span className="sf-assistant-attachment-chip" key={file.id}>
+                        <FileText className="size-4" />
+                        <span>{file.name}</span>
+                        <button type="button" onClick={() => setPendingAttachments(current => current.filter(item => item.id !== file.id))} aria-label={"إزالة " + file.name}><X className="size-3.5" /></button>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                inputActions={
+                  <>
+                    <input
+                      ref={attachmentInputRef}
+                      type="file"
+                      hidden
+                      multiple
+                      accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.tsx,.jsx,text/plain,text/markdown,text/csv,application/json,text/html,text/css"
+                      onChange={async event => {
+                        const selected = Array.from(event.currentTarget.files ?? []);
+                        event.currentTarget.value = "";
+                        const supported = /\.(txt|md|csv|json|html|css|js|ts|tsx|jsx)$/i;
+                        const additions: AssistantTextAttachment[] = [];
+                        for (const file of selected.slice(0, 3 - pendingAttachments.length)) {
+                          if (!supported.test(file.name)) {
+                            toast.error(file.name + " غير مدعوم حاليًا. استخدم TXT أو MD أو CSV أو JSON أو HTML أو ملفات الكود.");
+                            continue;
+                          }
+                          if (file.size > 1_500_000) {
+                            toast.error(file.name + " أكبر من الحد المسموح (1.5 MB).");
+                            continue;
+                          }
+                          try {
+                            const content = await file.text();
+                            if (!content.trim()) {
+                              toast.error(file.name + " لا يحتوي على نص قابل للقراءة.");
+                              continue;
+                            }
+                            additions.push({
+                              id: file.name + "-" + file.lastModified + "-" + Math.random().toString(36).slice(2, 7),
+                              name: file.name,
+                              content: content.slice(0, 7_000),
+                              size: file.size,
+                            });
+                          } catch {
+                            toast.error("تعذرت قراءة الملف " + file.name + ".");
+                          }
+                        }
+                        if (additions.length) setPendingAttachments(current => [...current, ...additions].slice(0, 3));
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="icon"
+                      onClick={() => attachmentInputRef.current?.click()}
+                      disabled={activeIsStreaming || pendingAttachments.length >= 3}
+                      aria-label="إرفاق ملف نصي"
+                      title="إرفاق ملف نصي"
+                      className="h-[38px] w-[38px] shrink-0 rounded-xl"
+                    >
+                      <Paperclip className="size-4" />
+                    </Button>
+                  </>
+                }
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+      <p className="sf-assistant-disclosure px-1 text-xs leading-6 text-muted-foreground">المساعد يستطيع قراءة محتوى الملفات النصية المرفقة هنا. ملفات PDF وWord والصور غير مدعومة في هذا المسار بعد؛ لا تُرسل كأنها قُرئت بالفعل. فهرسة الكتب المرفوعة وربطها ببحث معرفي دائم مرحلة منفصلة.</p>
     </DashboardLayout>
   );
 }
