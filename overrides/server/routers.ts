@@ -118,6 +118,9 @@ import { discoverTeacherForSubject, getTeacherCourseFactsWithRefresh } from "./t
 import { getEffectiveStudentLessonState, summarizeStudentLessonStates, STUDENT_LESSON_STATES, isStudentLessonState, type StudentLessonState } from "@shared/sie-lesson-state";
 import { getDueTeacherClassFollowups, buildTeacherClassFollowupKey, type TeacherClassFollowupRecord } from "./teacherClassFollowups";
 import { isStudyFlowManagedGoal, taskLooksLikeTeacherObligation, getRootGoalForTask } from "./proactiveTaskReconciliation";
+import { getLocalSessionSecret } from "./_core/env";
+import { nextgenRouters } from "./routers/nextgenRouter";
+import { runOperationalAssistantTurn } from "./ai/operationalAssistant";
 
 
 
@@ -1251,6 +1254,7 @@ async function ensureDailyPlanForStudent(userId: number, dailyMinutes: number, f
         startDate,
         pace: dailyMinutes <= 60 ? "relaxed" : dailyMinutes <= 150 ? "balanced" : "intensive",
         persist: false,
+        allowZeroCostFallback: true,
         existingCurriculumTasks,
         existingTasks: tasksForPlanning.map(task => ({
           id: task.id,
@@ -2248,9 +2252,19 @@ export async function runAssistantChat(
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
           console.error("[StudyFlow AI] Provider request failed:", message);
-          if (message.includes("AI_API_KEY is not configured")) {
-            failAIActivity(userId, activityId, "المساعد غير مفعّل لأن مفتاح مزود الذكاء الاصطناعي غير مهيأ.");
-            return { content: "المساعد الذكي لم يُفعّل بعد. أضف مفتاح مزود الذكاء الاصطناعي في متغير AI_API_KEY داخل Railway، وسيعمل المساعد دون تغيير بياناتك." };
+          if (/AI_API_KEY is not configured|NVIDIA_API_KEY is not configured/i.test(message)) {
+            const operationalResult = await runOperationalAssistantTurn({
+              userId,
+              message: studentQuestion || "راجع حالتي وخطة المذاكرة الحالية",
+              includeProposals: Boolean(input.planner),
+              preferZeroCost: true,
+            });
+            onToken?.(operationalResult.replyAr);
+            completeAIActivity(userId, activityId, "اكتمل الرد التشغيلي عبر المحرك الحتمي المحلي.");
+            return {
+              content: operationalResult.replyAr,
+              webSearchAvailable: false,
+            };
           }
           throw new TRPCError({ code: "BAD_GATEWAY", message: "المساعد غير متاح حاليًا من مزود الذكاء الاصطناعي. حاول مرة أخرى لاحقًا." });
         }
@@ -2299,7 +2313,7 @@ export const appRouter = router({
         message: "أدخل رقم الهاتف أو اسم المستخدم.",
       }))
       .mutation(async ({ ctx, input }) => {
-        const sessionSecret = process.env.APP_SESSION_SECRET;
+        const sessionSecret = getLocalSessionSecret();
         if (!sessionSecret) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "تسجيل الدخول غير مُهيأ على الخادم." });
         const ip = getRateLimitClientIp(ctx.req);
         const now = Date.now();
@@ -2335,7 +2349,7 @@ export const appRouter = router({
         password: z.string().min(10).max(160),
       }))
       .mutation(async ({ ctx, input }) => {
-        const sessionSecret = process.env.APP_SESSION_SECRET;
+        const sessionSecret = getLocalSessionSecret();
         if (!sessionSecret) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "إنشاء الحساب غير مُهيأ على الخادم." });
         const ip = getRateLimitClientIp(ctx.req);
         if (!registrationRateLimiter.consume(ip, Date.now())) throw new TRPCError({ code: "FORBIDDEN", message: "وصلت إلى عدد محاولات التسجيل المسموح. حاول بعد 15 دقيقة." });
@@ -2402,7 +2416,7 @@ export const appRouter = router({
         if (verifyLocalPassword(input.newPassword, user.passwordHash)) {
           throw new TRPCError({ code: "BAD_REQUEST", message: "كلمة المرور الجديدة يجب أن تختلف عن الحالية." });
         }
-        const sessionSecret = process.env.APP_SESSION_SECRET;
+        const sessionSecret = getLocalSessionSecret();
         if (!sessionSecret) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: "تعذّر تحديث الجلسة الآمنة." });
 
         const updatedUser = await changeLocalAuthPassword(user.id, hashLocalPassword(input.newPassword));
@@ -5387,6 +5401,7 @@ export const appRouter = router({
               pace: input.pace,
               paceLevel: input.paceLevel as 1 | 2 | 3,
               deadline: input.deadline,
+              allowZeroCostFallback: true,
               memorySnapshot: currentOperationalContext.memorySnapshot,
               context: "هذه خطة تشغيلية قصيرة المدى وليست الخطة السنوية أو مجرد متراكمات. نمط الطالب: "
                 + (input.planningMode === "backlog" ? "المتراكم أولًا" : input.planningMode === "teacher_sync" ? "مواكبة حصص المدرسين" : "ذكي متوازن")
@@ -5625,6 +5640,7 @@ export const appRouter = router({
       }),
 
   }),
+  ...nextgenRouters,
 });
 
 export type AppRouter = typeof appRouter;

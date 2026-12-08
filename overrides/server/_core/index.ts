@@ -18,6 +18,8 @@ import { sdk } from "./sdk";
 import { processScheduledReminder } from "../reminders";
 import { getSecurityHeaders, isAllowedSameOrigin } from "./security";
 import { getNetworkTimeSnapshot, startNetworkTimeSync } from "../network-time";
+import { getImageAssetBinary } from "../services/imageWorkspaceService";
+import { buildIcsCalendarForUser, verifyCalendarFeedSignature } from "../services/integrationsService";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -83,6 +85,52 @@ async function startServer() {
       serverTime: new Date(snapshot.serverTimeMs).toISOString(),
       timeZone: "Africa/Cairo",
     });
+  });
+
+  app.get("/api/image-workspace/assets/:assetId/content", async (req, res) => {
+    const context = await createContext({ req, res } as unknown as Parameters<typeof createContext>[0]);
+    if (!context.user) return res.status(401).json({ error: "authentication required" });
+    const assetId = Number(req.params.assetId);
+    if (!Number.isSafeInteger(assetId) || assetId <= 0) {
+      return res.status(400).json({ error: "invalid asset id" });
+    }
+    try {
+      const binary = await getImageAssetBinary(context.user.id, assetId);
+      if (!binary) return res.status(404).json({ error: "asset not found" });
+      res.setHeader("Content-Type", binary.mimeType);
+      res.setHeader("Cache-Control", "private, no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'; style-src 'unsafe-inline'");
+      return res.status(200).send(binary.buffer);
+    } catch (error) {
+      console.error("[StudyFlow ImageWorkspace] Asset read failed:", error instanceof Error ? error.message : String(error));
+      return res.status(502).json({ error: "unable to retrieve image asset" });
+    }
+  });
+
+  app.get("/api/calendar/export.ics", async (req, res) => {
+    let targetUserId: number | null = null;
+    const rawUid = typeof req.query.uid === "string" ? Number(req.query.uid) : NaN;
+    const rawSig = typeof req.query.sig === "string" ? req.query.sig : "";
+    if (Number.isSafeInteger(rawUid) && rawUid > 0 && rawSig) {
+      const valid = await verifyCalendarFeedSignature(rawUid, rawSig);
+      if (valid) targetUserId = rawUid;
+    }
+    if (!targetUserId) {
+      const context = await createContext({ req, res } as unknown as Parameters<typeof createContext>[0]);
+      if (context.user) targetUserId = context.user.id;
+    }
+    if (!targetUserId) return res.status(401).json({ error: "authentication required" });
+    try {
+      const ics = await buildIcsCalendarForUser(targetUserId);
+      res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="studyflow-calendar.ics"');
+      res.setHeader("Cache-Control", "private, no-store");
+      return res.status(200).send(ics);
+    } catch (error) {
+      console.error("[StudyFlow Calendar] ICS export failed:", error instanceof Error ? error.message : String(error));
+      return res.status(500).json({ error: "unable to export calendar" });
+    }
   });
 
   // YouTube WebSub verification and delivery endpoint. Only public channel feed
@@ -211,8 +259,7 @@ async function startServer() {
   startPlannerReconciliationWorker();
 
   const syncYoutubeSubscriptions = async () => {
-    const publicUrl = process.env.STUDYFLOW_PUBLIC_URL?.trim()
-      || (process.env.RAILWAY_PUBLIC_DOMAIN ? "https://" + process.env.RAILWAY_PUBLIC_DOMAIN.trim() : "");
+    const publicUrl = process.env.STUDYFLOW_PUBLIC_URL?.trim() || "";
     const verifyToken = process.env.STUDYFLOW_YOUTUBE_WEBHOOK_VERIFY_TOKEN?.trim() ?? "";
     const secret = process.env.STUDYFLOW_YOUTUBE_WEBHOOK_SECRET?.trim() ?? "";
     if (!publicUrl || !verifyToken || secret.length < 24) {

@@ -5,14 +5,24 @@ import { randomUUID } from "node:crypto";
 import { storageDelete } from "./storage";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
+  aiApprovalProposals,
   aiPlans,
+  aiWorkflowRuns,
   assistantConversations,
   assistantMessages,
   bookChapters,
   books,
   calendarEvents,
   goals,
+  guardianShareSettings,
+  imageGenerationJobs,
+  imageWorkspaceAssets,
+  InsertAiApprovalProposal,
+  InsertImageGenerationJob,
+  InsertImageWorkspaceAsset,
   InsertUser,
+  integrationConnections,
+  lessonProgressRecords,
   libraryAttachments,
   routineCompletions,
   routineItems,
@@ -20,6 +30,7 @@ import {
   studentActivityEvents,
   plannerReconciliationJobs,
   studentProfiles,
+  studyNotes,
   studySessions,
   taskChangeLogs,
   teacherCourseFacts,
@@ -27,6 +38,14 @@ import {
   tasks,
   users,
 } from "../drizzle/schema";
+import {
+  isCanonicalLessonProgressState,
+  isStudentLessonState,
+  toCanonicalLessonProgressState,
+  toLegacyStudentLessonState,
+  type CanonicalLessonProgressState,
+  type StudentLessonState,
+} from "@shared/sie-lesson-state";
 import { ENV } from "./_core/env";
 import { resolveStudentSubjectIds } from "./student-subjects";
 import { matchCompletedPlanSteps } from "./plannerTaskMatching";
@@ -2267,3 +2286,741 @@ export async function getStudyAnalytics(userId: number, timeZone = "UTC") {
     subjects: Array.from(subjects.entries()).map(([name, value]) => ({ name, ...value, rate: value.total ? Math.round((value.completed / value.total) * 100) : 0 })).sort((a, b) => b.total - a.total),
   };
 }
+
+function getInsertId(result: unknown): number {
+  if (Array.isArray(result) && result[0] && typeof result[0] === "object") {
+    return Number((result[0] as { insertId?: unknown }).insertId ?? 0);
+  }
+  if (result && typeof result === "object" && "insertId" in result) {
+    return Number((result as { insertId?: unknown }).insertId ?? 0);
+  }
+  return 0;
+}
+
+export type UpsertLessonProgressInput = {
+  subjectId: string;
+  branchId: string;
+  nodeId: string;
+  state?: CanonicalLessonProgressState;
+  legacyState?: StudentLessonState;
+  homeworkCompleted?: boolean;
+  examPassed?: boolean;
+  masteryConfirmed?: boolean;
+  blocked?: boolean;
+  blockerReason?: string | null;
+  awaitingHomework?: boolean;
+  awaitingExam?: boolean;
+  source?: string | null;
+  syncProfileSelection?: boolean;
+};
+
+export async function listLessonProgressRecords(userId: number, subjectId?: string) {
+  const db = await requireDb();
+  const whereClause = subjectId
+    ? and(eq(lessonProgressRecords.userId, userId), eq(lessonProgressRecords.subjectId, subjectId))
+    : eq(lessonProgressRecords.userId, userId);
+  return db
+    .select()
+    .from(lessonProgressRecords)
+    .where(whereClause)
+    .orderBy(asc(lessonProgressRecords.subjectId), asc(lessonProgressRecords.nodeId));
+}
+
+export async function upsertLessonProgressRecord(userId: number, input: UpsertLessonProgressInput) {
+  const db = await requireDb();
+  const subjectId = input.subjectId.trim().slice(0, 80);
+  const branchId = input.branchId.trim().slice(0, 80);
+  const nodeId = input.nodeId.trim().slice(0, 100);
+  if (!subjectId || !branchId || !nodeId) {
+    throw new Error("بيانات الدرس غير مكتملة لحفظ التقدم.");
+  }
+
+  let canonicalState: CanonicalLessonProgressState;
+  let legacyState: StudentLessonState;
+  if (input.state && isCanonicalLessonProgressState(input.state)) {
+    canonicalState = input.state;
+    legacyState =
+      input.legacyState && isStudentLessonState(input.legacyState)
+        ? input.legacyState
+        : toLegacyStudentLessonState(canonicalState);
+  } else if (input.legacyState && isStudentLessonState(input.legacyState)) {
+    legacyState = input.legacyState;
+    canonicalState = toCanonicalLessonProgressState({
+      legacyState,
+      homeworkCompleted: input.homeworkCompleted,
+      examPassed: input.examPassed,
+      masteryConfirmed: input.masteryConfirmed,
+      blocked: input.blocked,
+      blockerReason: input.blockerReason,
+      awaitingHomework: input.awaitingHomework,
+      awaitingExam: input.awaitingExam,
+    });
+  } else {
+    canonicalState = toCanonicalLessonProgressState({
+      homeworkCompleted: input.homeworkCompleted,
+      examPassed: input.examPassed,
+      masteryConfirmed: input.masteryConfirmed,
+      blocked: input.blocked,
+      blockerReason: input.blockerReason,
+      awaitingHomework: input.awaitingHomework,
+      awaitingExam: input.awaitingExam,
+    });
+    legacyState = toLegacyStudentLessonState(canonicalState);
+  }
+
+  const homeworkCompleted = Boolean(input.homeworkCompleted);
+  const examPassed = Boolean(input.examPassed);
+  const masteryConfirmed = input.masteryConfirmed ?? canonicalState === "confirmed_mastery";
+  const blockerReason =
+    input.blockerReason?.trim().slice(0, 400) ||
+    (canonicalState === "blocked" ? "متوقف" : null);
+  const source = input.source?.trim().slice(0, 60) || "student_self_report";
+  const now = new Date();
+
+  return db.transaction(async tx => {
+    await tx
+      .insert(lessonProgressRecords)
+      .values({
+        userId,
+        subjectId,
+        branchId,
+        nodeId,
+        state: canonicalState,
+        legacyState,
+        homeworkCompleted,
+        examPassed,
+        masteryConfirmed,
+        blockerReason,
+        source,
+      })
+      .onDuplicateKeyUpdate({
+        set: {
+          branchId,
+          state: canonicalState,
+          legacyState,
+          homeworkCompleted,
+          examPassed,
+          masteryConfirmed,
+          blockerReason,
+          source,
+          updatedAt: now,
+        },
+      });
+
+    if (input.syncProfileSelection !== false) {
+      const profileRows = await tx
+        .select({
+          id: studentProfiles.id,
+          selectionJson: studentProfiles.selectionJson,
+        })
+        .from(studentProfiles)
+        .where(eq(studentProfiles.userId, userId))
+        .limit(1);
+
+      if (profileRows[0]) {
+        const selection = parseJson<Record<string, any>>(profileRows[0].selectionJson ?? "{}", {});
+        const courseProgress =
+          selection.learningCourseProgress && typeof selection.learningCourseProgress === "object"
+            ? { ...selection.learningCourseProgress }
+            : {};
+        const subjectEntry =
+          courseProgress[subjectId] && typeof courseProgress[subjectId] === "object"
+            ? { ...courseProgress[subjectId] }
+            : {};
+        const branchesEntry =
+          subjectEntry.branches && typeof subjectEntry.branches === "object"
+            ? { ...subjectEntry.branches }
+            : {};
+        const branchEntry =
+          branchesEntry[branchId] && typeof branchesEntry[branchId] === "object"
+            ? { ...branchesEntry[branchId] }
+            : {};
+        const lessonStates =
+          branchEntry.lessonStates && typeof branchEntry.lessonStates === "object"
+            ? { ...branchEntry.lessonStates }
+            : {};
+
+        lessonStates[nodeId] = {
+          ...(lessonStates[nodeId] && typeof lessonStates[nodeId] === "object" ? lessonStates[nodeId] : {}),
+          state: legacyState,
+          canonicalState,
+          homeworkCompleted,
+          examPassed,
+          masteryConfirmed,
+          blocked: canonicalState === "blocked",
+          blockerReason,
+          awaitingHomework: canonicalState === "awaiting_homework",
+          awaitingExam: canonicalState === "awaiting_exam",
+          updatedAt: now.toISOString(),
+          source,
+        };
+
+        branchEntry.lessonStates = lessonStates;
+        branchesEntry[branchId] = branchEntry;
+        subjectEntry.branches = branchesEntry;
+        courseProgress[subjectId] = subjectEntry;
+        selection.learningCourseProgress = courseProgress;
+
+        await tx
+          .update(studentProfiles)
+          .set({ selectionJson: JSON.stringify(selection) })
+          .where(eq(studentProfiles.id, profileRows[0].id));
+      }
+    }
+
+    const updatedRows = await tx
+      .select()
+      .from(lessonProgressRecords)
+      .where(
+        and(
+          eq(lessonProgressRecords.userId, userId),
+          eq(lessonProgressRecords.subjectId, subjectId),
+          eq(lessonProgressRecords.nodeId, nodeId),
+        ),
+      )
+      .limit(1);
+    return updatedRows[0] ?? null;
+  });
+}
+
+export async function listAiApprovalProposals(
+  userId: number,
+  status?: "pending" | "approved" | "rejected" | "expired",
+  limit = 50,
+) {
+  const db = await requireDb();
+  const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
+  const whereClause = status
+    ? and(eq(aiApprovalProposals.userId, userId), eq(aiApprovalProposals.status, status))
+    : eq(aiApprovalProposals.userId, userId);
+  return db
+    .select()
+    .from(aiApprovalProposals)
+    .where(whereClause)
+    .orderBy(desc(aiApprovalProposals.createdAt), desc(aiApprovalProposals.id))
+    .limit(safeLimit);
+}
+
+export async function createAiApprovalProposal(
+  userId: number,
+  input: Omit<InsertAiApprovalProposal, "id" | "userId" | "createdAt" | "decidedAt" | "executedResultJson"> & {
+    status?: "pending" | "approved" | "rejected" | "expired";
+  },
+) {
+  const db = await requireDb();
+  const result = await db.insert(aiApprovalProposals).values({
+    userId,
+    conversationId: input.conversationId ?? null,
+    workflowRunId: input.workflowRunId ?? null,
+    proposalType: input.proposalType,
+    title: input.title.trim().slice(0, 200),
+    rationale: input.rationale.trim(),
+    impactSummary: input.impactSummary.trim().slice(0, 500),
+    payloadJson: input.payloadJson,
+    status: input.status ?? "pending",
+  });
+  const id = getInsertId(result);
+  const rows = await db
+    .select()
+    .from(aiApprovalProposals)
+    .where(and(eq(aiApprovalProposals.id, id), eq(aiApprovalProposals.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function getAiApprovalProposalById(userId: number, proposalId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(aiApprovalProposals)
+    .where(and(eq(aiApprovalProposals.id, proposalId), eq(aiApprovalProposals.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function updateAiApprovalProposalStatus(
+  userId: number,
+  proposalId: number,
+  patch: {
+    status: "pending" | "approved" | "rejected" | "expired";
+    decidedAt?: Date | null;
+    executedResultJson?: string | null;
+  },
+) {
+  const db = await requireDb();
+  const result = await db
+    .update(aiApprovalProposals)
+    .set({
+      status: patch.status,
+      decidedAt: patch.decidedAt === undefined ? new Date() : patch.decidedAt,
+      ...(patch.executedResultJson !== undefined ? { executedResultJson: patch.executedResultJson } : {}),
+    })
+    .where(and(eq(aiApprovalProposals.id, proposalId), eq(aiApprovalProposals.userId, userId)));
+  if (Number(result[0]?.affectedRows ?? 0) === 0) return null;
+  return getAiApprovalProposalById(userId, proposalId);
+}
+
+export async function listAiWorkflowRuns(userId: number, limit = 25) {
+  const db = await requireDb();
+  const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
+  return db
+    .select()
+    .from(aiWorkflowRuns)
+    .where(eq(aiWorkflowRuns.userId, userId))
+    .orderBy(desc(aiWorkflowRuns.createdAt), desc(aiWorkflowRuns.id))
+    .limit(safeLimit);
+}
+
+export async function listImageAssets(
+  userId: number,
+  options: {
+    kind?: "reference_upload" | "generated_image" | "study_diagram";
+    subjectId?: string;
+    limit?: number;
+  } = {},
+) {
+  const db = await requireDb();
+  const safeLimit = Math.max(1, Math.min(100, Math.trunc(options.limit ?? 50)));
+  const conditions = [eq(imageWorkspaceAssets.userId, userId)];
+  if (options.kind) conditions.push(eq(imageWorkspaceAssets.kind, options.kind));
+  if (options.subjectId?.trim()) conditions.push(eq(imageWorkspaceAssets.subjectId, options.subjectId.trim()));
+  return db
+    .select()
+    .from(imageWorkspaceAssets)
+    .where(and(...conditions))
+    .orderBy(desc(imageWorkspaceAssets.createdAt), desc(imageWorkspaceAssets.id))
+    .limit(safeLimit);
+}
+
+export async function getImageAssetForUser(userId: number, assetId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(imageWorkspaceAssets)
+    .where(and(eq(imageWorkspaceAssets.id, assetId), eq(imageWorkspaceAssets.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function createImageAsset(
+  userId: number,
+  input: Omit<InsertImageWorkspaceAsset, "id" | "userId" | "createdAt">,
+) {
+  const db = await requireDb();
+  const result = await db.insert(imageWorkspaceAssets).values({
+    ...input,
+    userId,
+    title: input.title.trim().slice(0, 180) || "مورد مرئي",
+    tags: (input.tags ?? "").slice(0, 320),
+  });
+  const id = getInsertId(result);
+  const created = await getImageAssetForUser(userId, id);
+  if (!created) throw new Error("تعذّر حفظ المورد المرئي في قاعدة البيانات.");
+  return created;
+}
+
+export async function deleteImageAsset(userId: number, assetId: number) {
+  const db = await requireDb();
+  const existing = await getImageAssetForUser(userId, assetId);
+  if (!existing) return null;
+  const result = await db
+    .delete(imageWorkspaceAssets)
+    .where(and(eq(imageWorkspaceAssets.id, assetId), eq(imageWorkspaceAssets.userId, userId)));
+  if (Number(result[0]?.affectedRows ?? 0) === 0) return null;
+  return existing;
+}
+
+export async function listImageJobs(userId: number, limit = 30) {
+  const db = await requireDb();
+  const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
+  return db
+    .select()
+    .from(imageGenerationJobs)
+    .where(eq(imageGenerationJobs.userId, userId))
+    .orderBy(desc(imageGenerationJobs.createdAt), desc(imageGenerationJobs.id))
+    .limit(safeLimit);
+}
+
+export async function getImageJobForUser(userId: number, jobId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(imageGenerationJobs)
+    .where(and(eq(imageGenerationJobs.id, jobId), eq(imageGenerationJobs.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export async function createImageJob(
+  userId: number,
+  input: Omit<InsertImageGenerationJob, "id" | "userId" | "createdAt" | "updatedAt">,
+) {
+  const db = await requireDb();
+  const result = await db.insert(imageGenerationJobs).values({
+    ...input,
+    userId,
+    providerId: input.providerId.slice(0, 60),
+    modelId: input.modelId ? input.modelId.slice(0, 120) : null,
+    aspectRatio: (input.aspectRatio ?? "1:1").slice(0, 16),
+    failureReason: input.failureReason ? input.failureReason.slice(0, 500) : null,
+  });
+  const id = getInsertId(result);
+  const created = await getImageJobForUser(userId, id);
+  if (!created) throw new Error("تعذّر إنشاء سجل مهمة توليد الصورة.");
+  return created;
+}
+
+export async function updateImageJob(
+  userId: number,
+  jobId: number,
+  patch: Partial<Pick<InsertImageGenerationJob, "status" | "progressPct" | "failureReason" | "resultAssetId">>,
+) {
+  const db = await requireDb();
+  const setValues: Record<string, unknown> = { updatedAt: new Date() };
+  if (patch.status !== undefined) setValues.status = patch.status;
+  if (patch.progressPct !== undefined) setValues.progressPct = patch.progressPct;
+  if (patch.failureReason !== undefined) {
+    setValues.failureReason = patch.failureReason === null ? null : patch.failureReason.slice(0, 500);
+  }
+  if (patch.resultAssetId !== undefined) setValues.resultAssetId = patch.resultAssetId;
+  const result = await db
+    .update(imageGenerationJobs)
+    .set(setValues)
+    .where(and(eq(imageGenerationJobs.id, jobId), eq(imageGenerationJobs.userId, userId)));
+  if (Number(result[0]?.affectedRows ?? 0) === 0) return null;
+  return getImageJobForUser(userId, jobId);
+}
+
+export async function listIntegrationConnections(userId: number) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(integrationConnections)
+    .where(eq(integrationConnections.userId, userId))
+    .orderBy(asc(integrationConnections.providerKey));
+}
+
+export async function getIntegrationConnection(userId: number, providerKey: string) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(integrationConnections)
+    .where(
+      and(
+        eq(integrationConnections.userId, userId),
+        eq(integrationConnections.providerKey, providerKey.trim().slice(0, 60)),
+      ),
+    )
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export type UpsertIntegrationConnectionInput = {
+  providerKey: string;
+  status: "connected" | "configured_readonly" | "not_configured" | "disconnected" | "error" | "requires_authorization";
+  enabled: boolean;
+  permissionsJson: string;
+  configMetaJson: string;
+  lastSyncAt?: Date | null;
+  lastError?: string | null;
+  revokedAt?: Date | null;
+};
+
+export async function upsertIntegrationConnection(
+  userId: number,
+  input: UpsertIntegrationConnectionInput,
+) {
+  const db = await requireDb();
+  const providerKey = input.providerKey.trim().slice(0, 60);
+  const now = new Date();
+  await db
+    .insert(integrationConnections)
+    .values({
+      userId,
+      providerKey,
+      status: input.status,
+      enabled: input.enabled,
+      permissionsJson: input.permissionsJson,
+      configMetaJson: input.configMetaJson,
+      lastSyncAt: input.lastSyncAt ?? null,
+      lastError: input.lastError ? input.lastError.slice(0, 400) : null,
+      revokedAt: input.revokedAt ?? null,
+    })
+    .onDuplicateKeyUpdate({
+      set: {
+        status: input.status,
+        enabled: input.enabled,
+        permissionsJson: input.permissionsJson,
+        configMetaJson: input.configMetaJson,
+        ...(input.lastSyncAt !== undefined ? { lastSyncAt: input.lastSyncAt } : {}),
+        ...(input.lastError !== undefined
+          ? { lastError: input.lastError ? input.lastError.slice(0, 400) : null }
+          : {}),
+        ...(input.revokedAt !== undefined ? { revokedAt: input.revokedAt } : {}),
+        updatedAt: now,
+      },
+    });
+  const saved = await getIntegrationConnection(userId, providerKey);
+  if (!saved) throw new Error("تعذّر حفظ إعدادات التكامل.");
+  return saved;
+}
+
+export async function getGuardianShareSettings(userId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(guardianShareSettings)
+    .where(eq(guardianShareSettings.userId, userId))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export type UpsertGuardianShareSettingsInput = {
+  enabled?: boolean;
+  guardianLabel?: string;
+  showTaskCompletion?: boolean;
+  showExamDates?: boolean;
+  showCurriculumProgress?: boolean;
+  showScheduleConsistency?: boolean;
+};
+
+export async function upsertGuardianShareSettings(
+  userId: number,
+  input: UpsertGuardianShareSettingsInput,
+) {
+  const db = await requireDb();
+  const existing = await getGuardianShareSettings(userId);
+  const values = {
+    userId,
+    enabled: input.enabled ?? existing?.enabled ?? false,
+    guardianLabel: (input.guardianLabel ?? existing?.guardianLabel ?? "ولي الأمر").trim().slice(0, 120) || "ولي الأمر",
+    showTaskCompletion: input.showTaskCompletion ?? existing?.showTaskCompletion ?? true,
+    showExamDates: input.showExamDates ?? existing?.showExamDates ?? true,
+    showCurriculumProgress: input.showCurriculumProgress ?? existing?.showCurriculumProgress ?? true,
+    showScheduleConsistency: input.showScheduleConsistency ?? existing?.showScheduleConsistency ?? true,
+  };
+  await db
+    .insert(guardianShareSettings)
+    .values(values)
+    .onDuplicateKeyUpdate({
+      set: {
+        enabled: values.enabled,
+        guardianLabel: values.guardianLabel,
+        showTaskCompletion: values.showTaskCompletion,
+        showExamDates: values.showExamDates,
+        showCurriculumProgress: values.showCurriculumProgress,
+        showScheduleConsistency: values.showScheduleConsistency,
+        updatedAt: new Date(),
+      },
+    });
+  return getGuardianShareSettings(userId);
+}
+
+export type StudyNoteTemplate = "free" | "lecture" | "sq3r" | "review";
+
+export async function listStudyNotes(
+  userId: number,
+  options: {
+    template?: StudyNoteTemplate;
+    search?: string;
+    limit?: number;
+  } = {},
+) {
+  const db = await requireDb();
+  const safeLimit = Math.max(1, Math.min(200, Math.trunc(options.limit ?? 100)));
+  const conditions = [eq(studyNotes.userId, userId)];
+  if (options.template) conditions.push(eq(studyNotes.template, options.template));
+  const searchTerm = options.search?.trim();
+  if (searchTerm) {
+    const pattern = `%${searchTerm}%`;
+    const searchCond = or(
+      like(studyNotes.title, pattern),
+      like(studyNotes.content, pattern),
+      like(studyNotes.tags, pattern),
+    );
+    if (searchCond) conditions.push(searchCond);
+  }
+  return db
+    .select()
+    .from(studyNotes)
+    .where(and(...conditions))
+    .orderBy(desc(studyNotes.isPinned), desc(studyNotes.updatedAt), desc(studyNotes.id))
+    .limit(safeLimit);
+}
+
+export async function getStudyNoteById(userId: number, noteId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select()
+    .from(studyNotes)
+    .where(and(eq(studyNotes.id, noteId), eq(studyNotes.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+async function assertStudyNoteRelationsOwnership(
+  userId: number,
+  relations: {
+    bookId?: number | null;
+    chapterId?: number | null;
+    taskId?: number | null;
+    goalId?: number | null;
+  },
+) {
+  const db = await requireDb();
+  if (relations.bookId) {
+    const ownedBook = await db
+      .select({ id: books.id })
+      .from(books)
+      .where(and(eq(books.id, relations.bookId), eq(books.userId, userId)))
+      .limit(1);
+    if (!ownedBook[0]) throw new Error("لا يمكن ربط الملاحظة بكتاب لا تملكه.");
+  }
+  if (relations.chapterId) {
+    const chapter = await db
+      .select({ id: bookChapters.id, bookId: bookChapters.bookId })
+      .from(bookChapters)
+      .where(eq(bookChapters.id, relations.chapterId))
+      .limit(1);
+    if (!chapter[0]) throw new Error("الفصل المحدد غير موجود.");
+    if (relations.bookId && chapter[0].bookId !== relations.bookId) {
+      throw new Error("الفصل المحدد لا يتبع للكتاب المختار.");
+    }
+    const ownedBook = await db
+      .select({ id: books.id })
+      .from(books)
+      .where(and(eq(books.id, chapter[0].bookId), eq(books.userId, userId)))
+      .limit(1);
+    if (!ownedBook[0]) throw new Error("لا يمكن ربط الملاحظة بفصل في كتاب لا تملكه.");
+  }
+  if (relations.taskId) {
+    const ownedTask = await db
+      .select({ id: tasks.id })
+      .from(tasks)
+      .where(and(eq(tasks.id, relations.taskId), eq(tasks.userId, userId)))
+      .limit(1);
+    if (!ownedTask[0]) throw new Error("لا يمكن ربط الملاحظة بمهمة لا تملكها.");
+  }
+  if (relations.goalId) {
+    const ownedGoal = await db
+      .select({ id: goals.id })
+      .from(goals)
+      .where(and(eq(goals.id, relations.goalId), eq(goals.userId, userId)))
+      .limit(1);
+    if (!ownedGoal[0]) throw new Error("لا يمكن ربط الملاحظة بهدف لا تملكه.");
+  }
+}
+
+export async function createStudyNote(
+  userId: number,
+  input: {
+    title: string;
+    content: string;
+    template?: StudyNoteTemplate;
+    tags?: string;
+    isPinned?: boolean;
+    bookId?: number | null;
+    chapterId?: number | null;
+    taskId?: number | null;
+    goalId?: number | null;
+  },
+) {
+  await assertStudyNoteRelationsOwnership(userId, input);
+  const db = await requireDb();
+  const result = await db.insert(studyNotes).values({
+    userId,
+    title: input.title.trim().slice(0, 180) || "ملاحظة دراسية",
+    content: input.content,
+    template: input.template ?? "free",
+    tags: (input.tags ?? "").trim().slice(0, 320),
+    isPinned: Boolean(input.isPinned),
+    bookId: input.bookId ?? null,
+    chapterId: input.chapterId ?? null,
+    taskId: input.taskId ?? null,
+    goalId: input.goalId ?? null,
+  });
+  const id = getInsertId(result);
+  const created = await getStudyNoteById(userId, id);
+  if (!created) throw new Error("تعذّر حفظ الملاحظة الدراسية.");
+  return created;
+}
+
+export async function updateStudyNote(
+  userId: number,
+  noteId: number,
+  patch: {
+    title?: string;
+    content?: string;
+    template?: StudyNoteTemplate;
+    tags?: string;
+    isPinned?: boolean;
+    bookId?: number | null;
+    chapterId?: number | null;
+    taskId?: number | null;
+    goalId?: number | null;
+  },
+) {
+  const existing = await getStudyNoteById(userId, noteId);
+  if (!existing) throw new Error("الملاحظة غير موجودة أو لا تملك تعديلها.");
+  await assertStudyNoteRelationsOwnership(userId, patch);
+  const db = await requireDb();
+  const setValues: Record<string, unknown> = { updatedAt: new Date() };
+  if (patch.title !== undefined) setValues.title = patch.title.trim().slice(0, 180) || existing.title;
+  if (patch.content !== undefined) setValues.content = patch.content;
+  if (patch.template !== undefined) setValues.template = patch.template;
+  if (patch.tags !== undefined) setValues.tags = patch.tags.trim().slice(0, 320);
+  if (patch.isPinned !== undefined) setValues.isPinned = Boolean(patch.isPinned);
+  if (patch.bookId !== undefined) setValues.bookId = patch.bookId;
+  if (patch.chapterId !== undefined) setValues.chapterId = patch.chapterId;
+  if (patch.taskId !== undefined) setValues.taskId = patch.taskId;
+  if (patch.goalId !== undefined) setValues.goalId = patch.goalId;
+
+  await db
+    .update(studyNotes)
+    .set(setValues)
+    .where(and(eq(studyNotes.id, noteId), eq(studyNotes.userId, userId)));
+  const updated = await getStudyNoteById(userId, noteId);
+  if (!updated) throw new Error("الملاحظة غير موجودة أو لا تملك تعديلها.");
+  return updated;
+}
+
+export async function deleteStudyNote(userId: number, noteId: number) {
+  const db = await requireDb();
+  const result = await db
+    .delete(studyNotes)
+    .where(and(eq(studyNotes.id, noteId), eq(studyNotes.userId, userId)));
+  if (Number(result[0]?.affectedRows ?? 0) === 0) {
+    throw new Error("الملاحظة غير موجودة أو لا تملك حذفها.");
+  }
+  return { success: true };
+}
+
+export async function getDatabaseHealthSummary() {
+  const db = await getDb();
+  if (!db) {
+    return {
+      connected: false,
+      tableCount: 0,
+      persistenceClassification: "TEMPORARY DEVELOPMENT ONLY" as const,
+    };
+  }
+  try {
+    const rows = await db.execute(
+      sql`SELECT COUNT(*) AS tableCount FROM information_schema.tables WHERE table_schema = DATABASE()`,
+    );
+    const firstRow = Array.isArray(rows) && Array.isArray(rows[0]) ? rows[0][0] : undefined;
+    const tableCount = Number((firstRow as Record<string, unknown> | undefined)?.tableCount ?? 0);
+    return {
+      connected: true,
+      tableCount: Number.isFinite(tableCount) ? tableCount : 0,
+      persistenceClassification: "TEMPORARY DEVELOPMENT ONLY" as const,
+    };
+  } catch {
+    return {
+      connected: false,
+      tableCount: 0,
+      persistenceClassification: "TEMPORARY DEVELOPMENT ONLY" as const,
+    };
+  }
+}
+

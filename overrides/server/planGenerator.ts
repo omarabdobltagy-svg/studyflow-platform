@@ -4,8 +4,10 @@ import { calculateLearningGap } from "@shared/sie-learning-progress";
 import { getDateKeyInTimeZone } from "@shared/date-time";
 import { getCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getMonthlyExamScopeRecord } from "@shared/monthly-exam-scope";
+import { ENV } from "./_core/env";
 import { invokeLLM, invokeNvidiaLLM } from "./_core/llm";
 import { isPrimaryProviderFallbackEligible } from "./_core/llmFallback";
+import { buildDeterministicAcademicPlan } from "./ai/planningEngine";
 import { updateAIActivity } from "./aiActivity";
 import {
   evaluatePlanQuality,
@@ -2162,6 +2164,7 @@ export async function generatePersonalPlan(
     activityId?: string;
     memorySnapshot?: Record<string, unknown>;
     persist?: boolean;
+    allowZeroCostFallback?: boolean;
   } = {}
 ): Promise<GeneratedPlan> {
   const dailyMinutes = Math.max(20, Math.min(600, Math.trunc(constraints.dailyMinutes ?? 120)));
@@ -2365,45 +2368,98 @@ export async function generatePersonalPlan(
     }
   };
 
-  let providerUsed: "primary" | "NVIDIA" = "primary";
-  try {
+  const isUnconfiguredKeyError = (error: unknown) => {
+    const message = error instanceof Error ? error.message : String(error);
+    return /AI_API_KEY is not configured|NVIDIA_API_KEY is not configured/i.test(message);
+  };
+  const buildDeterministicPlanFallback = () => buildDeterministicAcademicPlan({
+    profile,
+    prompt,
+    existingTasks,
+    existingCurriculumTasks,
+    planningMode,
+    scope: planScope,
+    pace: selectedPace,
+    horizonDays,
+    startDate: constraints.startDate,
+    dailyMinutes,
+    daysPerWeek,
+  });
+
+  let providerUsed: "primary" | "NVIDIA" | "deterministic" = "primary";
+  let plan: GeneratedPlan | undefined;
+
+  if (constraints.allowZeroCostFallback === true && !ENV.allowExternalAi) {
+    console.info("[StudyFlow planner] External AI disabled; synthesizing plan via deterministic academic planner.");
+    plan = buildDeterministicPlanFallback();
+    providerUsed = "deterministic";
+  } else {
     try {
-      response = await invokeCompact(invokeLLM, 4_096, false, true);
-    } catch (primaryError) {
-      if (isPrimaryProviderFallbackEligible(primaryError)) {
-        response = await invokeNvidiaFallback();
-        providerUsed = "NVIDIA";
-      } else if (isUnsupportedJsonMode(primaryError)) {
-        try {
-          response = await invokeCompact(invokeLLM, 4_096, false, false);
-        } catch (retryError) {
-          if (isPrimaryProviderFallbackEligible(retryError)) {
+      try {
+        response = await invokeCompact(invokeLLM, 4_096, false, true);
+      } catch (primaryError) {
+        if (isPrimaryProviderFallbackEligible(primaryError)) {
+          try {
             response = await invokeNvidiaFallback();
             providerUsed = "NVIDIA";
-          } else {
-            throw retryError;
+          } catch (nvidiaError) {
+            if (
+              constraints.allowZeroCostFallback === true
+              && isUnconfiguredKeyError(primaryError)
+              && isUnconfiguredKeyError(nvidiaError)
+            ) {
+              console.info("[StudyFlow planner] External AI keys are unconfigured; synthesizing plan via deterministic academic planner.");
+              plan = buildDeterministicPlanFallback();
+              providerUsed = "deterministic";
+            } else {
+              throw nvidiaError;
+            }
           }
+        } else if (isUnsupportedJsonMode(primaryError)) {
+          try {
+            response = await invokeCompact(invokeLLM, 4_096, false, false);
+          } catch (retryError) {
+            if (isPrimaryProviderFallbackEligible(retryError)) {
+              try {
+                response = await invokeNvidiaFallback();
+                providerUsed = "NVIDIA";
+              } catch (nvidiaError) {
+                if (
+                  constraints.allowZeroCostFallback === true
+                  && isUnconfiguredKeyError(retryError)
+                  && isUnconfiguredKeyError(nvidiaError)
+                ) {
+                  console.info("[StudyFlow planner] External AI keys are unconfigured; synthesizing plan via deterministic academic planner.");
+                  plan = buildDeterministicPlanFallback();
+                  providerUsed = "deterministic";
+                } else {
+                  throw nvidiaError;
+                }
+              }
+            } else {
+              throw retryError;
+            }
+          }
+        } else {
+          throw primaryError;
         }
-      } else {
-        throw primaryError;
       }
+    } catch (error) {
+      console.error("[StudyFlow planner] Provider request failed:", error instanceof Error ? error.message.slice(0, 700) : "Unknown provider error");
+      throw plannerProviderError(error);
     }
-  } catch (error) {
-    console.error("[StudyFlow planner] Provider request failed:", error instanceof Error ? error.message.slice(0, 700) : "Unknown provider error");
-    throw plannerProviderError(error);
   }
 
-  let plan: GeneratedPlan | undefined;
   if (providerUsed === "primary") {
     try {
-      plan = parseProviderResponse(response, "primary");
+      plan = parseProviderResponse(response!, "primary");
     } catch (primaryOutputError) {
       // HTTP 200 is not sufficient: some reasoning models consume the whole
       // token budget and finish with length but provide no final content.
       console.warn("[StudyFlow planner] Primary provider response is unusable; invoking NVIDIA fallback.", {
-        model: response.model || null,
-        finishReason: response.choices?.[0]?.finish_reason ?? null,
-        completionTokens: response.usage?.completion_tokens ?? null,
+        model: response!.model || null,
+        finishReason: response!.choices?.[0]?.finish_reason ?? null,
+        completionTokens: response!.usage?.completion_tokens ?? null,
         reason: primaryOutputError instanceof Error ? primaryOutputError.message.slice(0, 180) : "invalid primary output",
       });
       try {
@@ -2417,7 +2473,7 @@ export async function generatePersonalPlan(
   }
 
   if (providerUsed === "NVIDIA") {
-    plan = parseProviderResponse(response, "NVIDIA");
+    plan = parseProviderResponse(response!, "NVIDIA");
   }
   updatePlanGenerationProgress(userId, "validation", undefined, undefined, constraints.activityId);
   if (!plan) {
@@ -2550,6 +2606,28 @@ export async function generatePersonalPlan(
     // Finish candidate selection and deduplication before assigning dates.
     // Otherwise appended backlog/curriculum steps would have no due date.
     plan = applyDailyPlanDepth(plan, profile, existingTasks);
+    if (providerUsed === "deterministic" && plan.steps.length === 0) {
+      plan = {
+        ...plan,
+        steps: [
+          planSchema.shape.steps.element.parse({
+            day: "",
+            title: "تأكيد موضع الطالب وموضع المدرس في المواد المختارة",
+            detail: "لم يُحدد موضعك أو موضع المدرس بعد في المواد المسجلة؛ افتح صفحة التقدم الأكاديمي وأكّد آخر درس في كل فرع لتوليد جدول المتراكم بدقة.",
+            phaseId: "steady",
+            minutes: 0,
+            category: "تنظيم الدراسة",
+            curriculumNodeIds: [],
+            priority: "high",
+            difficulty: "unknown",
+            lessonSize: "unknown",
+            difficultyBasis: "unknown",
+            difficultyConfidence: "low",
+            sourcePages: [],
+          }),
+        ],
+      };
+    }
     plan = {
       ...plan,
       steps: plan.steps.map(step => ({
