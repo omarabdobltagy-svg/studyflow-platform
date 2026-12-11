@@ -644,3 +644,260 @@ html body .sf-shell-v3 .sf-main :is(button,a,[role="button"]).pressable:active {
   html body .sf-shell-v3 .sf-mobile-dock .sf-mobile-dock-item svg { width: 15px !important; height: 15px !important; }
   html body .sf-shell-v3 .sf-heading-copy h1 { font-size: 12px !important; }
 }
+
+
+/* NextGen compatibility bridge: map legacy theme variables to semantic tokens.
+   The body-level style mount keeps this layer last after route-level CSS chunks. */
+:root,
+:root:not(.dark) {
+  --sf-ember: #14532D;
+  --sf-ember-deep: #0B2F1B;
+  --sf-brass: #14532D;
+  --sf-brass-bright: #16A34A;
+  --sf-brass-soft: #E5F3E9;
+  --sf-wine: #14532D;
+  --sf-wine-deep: #0B2F1B;
+  --sf-gold: #14532D;
+  --sf-gold-bright: #16A34A;
+  --sf-gold-soft: #E5F3E9;
+  --sf-cine-gold: #14532D;
+  --sf-cine-gold-bright: #16A34A;
+  --sf-cine-gold-line: rgba(20,83,45,.24);
+  --sf-tu-gold: #14532D;
+  --sf-tu-light: #16A34A;
+  --sf-tu-muted: #66716B;
+  --sie-gold: #14532D;
+  --sie-gold-light: #16A34A;
+  --sie-wine: #14532D;
+  --sie-wine-deep: #0B2F1B;
+  --sie-red: #C94F45;
+  --sie-red-soft: rgba(201,79,69,.12);
+  --sie-success: #16A34A;
+  --sie-violet: #7C3AED;
+  --sie-mint: #22C55E;
+  --sf-lavender: #7C3AED;
+  --sf-lavender-bright: #A855F7;
+  --sf-lavender-soft: rgba(124,58,237,.14);
+  --sf-purple: #7C3AED;
+  --sf-violet: #7C3AED;
+  --sf-lilac: #A855F7;
+  --sf-rose: #A855F7;
+  --sf-blue: #64748B;
+  --sf-mint: #22C55E;
+  --sf-cyan: #4ADE80;
+  --sf-coral: #EF4444;
+  --sf-yellow: #F97316;
+  --sf-page-accent: #14532D;
+  --sf-navigation-accent: #16A34A;
+  --sf-navigation-active: rgba(22,163,74,.13);
+  --sf-navigation-hover: rgba(22,163,74,.07);
+  --sf-map-accent: #16A34A;
+  --sf-map-line: rgba(22,163,74,.3);
+  --sf-success: #16A34A;
+  --sf-warning: #F97316;
+  --sf-danger: #C94F45;
+  --sf-obsidian: #07070A;
+  --sf-graphite: #111116;
+  --sf-glass: rgba(255,255,255,.075);
+  --sf-liquid-gold: #14532D;
+  --sf-liquid-gold-bright: #16A34A;
+  --sf-deep-wine: #0B2F1B;
+  --sf-ivory: #F7F8FA;
+  --sf-muted: #66716B;
+  --sf-v3-gold: #14532D;
+  --sf-v3-gold-soft: #16A34A;
+  --sf-v3-ink: #15181B;
+  --sf-v3-carbon: #07070A;
+  --sf-v3-carbon-raised: #111116;
+  --sf-v3-glass: rgba(255,255,255,.075);
+  --sf-v3-glass-high: rgba(255,255,255,.12);
+  --sf-v3-rim: rgba(255,255,255,.09);
+  --sf-v3-rim-soft: rgba(255,255,255,.05);
+  --sf-v3-content: #15181B;
+  --sf-v3-content-soft: #66716B;
+}
+:root.dark {
+  color-scheme: dark;
+  --background: #07070A;
+  --foreground: #F4F4F6;
+  --card: #111116;
+  --card-foreground: #F4F4F6;
+  --popover: #16161D;
+  --popover-foreground: #F4F4F6;
+  --primary: #A855F7;
+  --primary-foreground: #FFFFFF;
+  --secondary: #1C1C24;
+  --secondary-foreground: #EDEDF1;
+  --muted: #17171E;
+  --muted-foreground: #A1A1AA;
+  --accent: rgba(124,58,237,.17);
+  --accent-foreground: #D8B4FE;
+  --border: rgba(255,255,255,.085);
+  --input: rgba(255,255,255,.15);
+  --ring: #A855F7;
+  --sf-ember: #7C3AED;
+  --sf-ember-deep: #2E1065;
+  --sf-brass: #7C3AED;
+  --sf-brass-bright: #A855F7;
+  --sf-brass-soft: rgba(168,85,247,.18);
+  --sf-wine: #7C3AED;
+  --sf-wine-deep: #2E1065;
+  --sf-gold: #7C3AED;
+  --sf-gold-bright: #A855F7;
+  --sf-gold-soft: rgba(168,85,247,.18);
+  --sf-cine-gold: #A855F7;
+  --sf-cine-gold-bright: #D8B4FE;
+  --sf-cine-gold-line: rgba(168,85,247,.25);
+  --sf-tu-gold: #A855F7;
+  --sf-tu-light: #D8B4FE;
+  --sf-tu-muted: #A1A1AA;
+  --sie-gold: #A855F7;
+  --sie-gold-light: #D8B4FE;
+  --sie-wine: #7C3AED;
+  --sie-wine-deep: #2E1065;
+  --sie-red: #EF4444;
+  --sie-red-soft: rgba(239,68,68,.12);
+  --sie-success: #22C55E;
+  --sie-violet: #A855F7;
+  --sie-mint: #4ADE80;
+  --sf-lavender: #7C3AED;
+  --sf-lavender-bright: #A855F7;
+  --sf-lavender-soft: rgba(124,58,237,.18);
+  --sf-purple: #7C3AED;
+  --sf-violet: #A855F7;
+  --sf-lilac: #D8B4FE;
+  --sf-rose: #C084FC;
+  --sf-blue: #94A3B8;
+  --sf-mint: #22C55E;
+  --sf-cyan: #4ADE80;
+  --sf-coral: #EF4444;
+  --sf-yellow: #F97316;
+  --sf-page-accent: #A855F7;
+  --sf-navigation-accent: #A855F7;
+  --sf-navigation-active: rgba(168,85,247,.16);
+  --sf-navigation-hover: rgba(168,85,247,.08);
+  --sf-map-accent: #22C55E;
+  --sf-map-line: rgba(74,222,128,.32);
+  --sf-success: #22C55E;
+  --sf-warning: #F97316;
+  --sf-danger: #EF4444;
+  --sf-obsidian: #07070A;
+  --sf-graphite: #111116;
+  --sf-glass: rgba(255,255,255,.075);
+  --sf-liquid-gold: #7C3AED;
+  --sf-liquid-gold-bright: #A855F7;
+  --sf-deep-wine: #2E1065;
+  --sf-ivory: #F4F4F6;
+  --sf-muted: #A1A1AA;
+  --sf-v3-gold: #A855F7;
+  --sf-v3-gold-soft: #D8B4FE;
+  --sf-v3-ink: #F4F4F6;
+  --sf-v3-carbon: #07070A;
+  --sf-v3-carbon-raised: #111116;
+  --sf-v3-glass: rgba(255,255,255,.075);
+  --sf-v3-glass-high: rgba(255,255,255,.12);
+  --sf-v3-rim: rgba(255,255,255,.09);
+  --sf-v3-rim-soft: rgba(255,255,255,.05);
+  --sf-v3-content: #F4F4F6;
+  --sf-v3-content-soft: #A1A1AA;
+}
+
+/* Higher-specificity shell tokens replace the former marble/burgundy presets. */
+html:not(.dark) body .sf-app-shell.sf-shell-v3 {
+  --background: #F7F8FA !important;
+  --foreground: #15181B !important;
+  --card: #FFFFFF !important;
+  --card-foreground: #15181B !important;
+  --primary: #14532D !important;
+  --primary-foreground: #FFFFFF !important;
+  --accent: #E5F3E9 !important;
+  --accent-foreground: #14532D !important;
+  --border: rgba(16,24,20,.09) !important;
+  --muted-foreground: #66716B !important;
+}
+html.dark body .sf-app-shell.sf-shell-v3 {
+  --background: #07070A !important;
+  --foreground: #F4F4F6 !important;
+  --card: #111116 !important;
+  --card-foreground: #F4F4F6 !important;
+  --primary: #A855F7 !important;
+  --primary-foreground: #FFFFFF !important;
+  --accent: rgba(124,58,237,.17) !important;
+  --accent-foreground: #D8B4FE !important;
+  --border: rgba(255,255,255,.085) !important;
+  --muted-foreground: #A1A1AA !important;
+}
+
+/* Remove the old brass vein overlay. Ambient depth comes from the new shell gradients. */
+html body::before,
+html body::after {
+  background-image: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Override the old high-specificity cinematic page accents without touching markup or state. */
+html body .sf-app-shell.sf-shell-v3 .sf-main-home :is(
+  .sf-home-study-map-title > span,.sf-home-study-map-progress-copy strong,
+  .sf-home-study-map-progress > b,.sf-home-study-map-footer strong
+),
+html body .sf-app-shell.sf-shell-v3 .sf-main-study :is(
+  .sf-study-hero-visual-caption,.sf-study-hero-metric strong,.sf-study-hero-progress b
+),
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner :is(
+  .sf-plan-loading-copy > p,.sf-plan-loading-ring-value,.sf-plan-loading-mark
+) {
+  color: #A855F7 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home :is(
+  .sf-home-study-map-progress-rail > div,.sf-home-study-step.is-next .sf-home-study-step-content
+) {
+  border-color: rgba(74,222,128,.34) !important;
+  background: linear-gradient(135deg,rgba(124,58,237,.08),rgba(34,197,94,.07)),#111116 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-progress-rail > div {
+  background: linear-gradient(90deg,#22C55E,#4ADE80) !important;
+  box-shadow: 0 0 16px rgba(34,197,94,.32) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-study .sf-study-hero-track i,
+html body .sf-app-shell.sf-shell-v3 .sf-main-planner .sf-plan-loading-progress > i {
+  background: linear-gradient(90deg,#22C55E,#4ADE80) !important;
+  box-shadow: 0 0 13px rgba(34,197,94,.28) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main :is(
+  .sf-home-study-step.is-next .sf-home-study-step-action,
+  .sf-home-exam-action,.sf-plan-loading-primary-badge
+) {
+  color: #FFFFFF !important;
+  border-color: rgba(168,85,247,.35) !important;
+  background: linear-gradient(135deg,#7C3AED,#A855F7) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main :is(.sf-home-study-step.is-done .sf-home-study-step-marker,.sf-execution-step.is-done .sf-execution-step-index) {
+  color: #FFFFFF !important;
+  background: #16A34A !important;
+}
+
+/* Make the fixed desktop dock genuinely centered and glassy after route CSS chunks load. */
+html body .sf-app-shell.sf-shell-v3 .sf-desktop-dock {
+  position: fixed !important;
+  top: 13px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  width: max-content !important;
+  max-width: calc(100vw - 28px) !important;
+  margin: 0 !important;
+  transform: translateX(-50%) !important;
+  z-index: 160 !important;
+  border: 1px solid rgba(255,255,255,.15) !important;
+  border-radius: 23px !important;
+  background: linear-gradient(130deg,rgba(255,255,255,.16),rgba(255,255,255,.035) 48%,rgba(168,85,247,.08)),rgba(12,12,17,.84) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.21),0 18px 52px rgba(0,0,0,.34) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+  backdrop-filter: blur(30px) saturate(180%) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-mobile-dock {
+  border: 1px solid rgba(255,255,255,.20) !important;
+  background: linear-gradient(130deg,rgba(255,255,255,.15),rgba(255,255,255,.035)),rgba(12,12,17,.84) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.20),0 18px 54px rgba(0,0,0,.38) !important;
+}
