@@ -7,6 +7,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { PersistentDashboardLayout } from "./components/DashboardLayout";
 import RouteContentSkeleton from "./components/RouteContentSkeleton";
 import { AuthSessionProvider } from "./contexts/AuthSessionContext";
+import nextgenStyles from "./studyflow-final-theme.css?inline";
 
 // Keep the initial application shell small. Heavy route modules (curriculum,
 // analytics, books) are requested only when the student opens those screens.
@@ -124,6 +125,8 @@ function App() {
               <TeacherClassFollowup />
             </Suspense>
           </WouterRouter>
+          {/* Mount the design system after route content so lazy-loaded CSS cannot overwrite it. */}
+          <style id="studyflow-nextgen-design-system">{nextgenStyles}</style>
           </AuthSessionProvider>
         </TooltipProvider>
       </ThemeProvider>
