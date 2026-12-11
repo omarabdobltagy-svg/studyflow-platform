@@ -24,7 +24,6 @@ import "./planner-cinematic-map.css";
 import "./presentation-stability.css";
 import "./premium-marble.css";
 import "./studyflow-cinematic-experience.css";
-import "./studyflow-final-theme.css";
 
 // Analytics is optional. Do not emit a broken /umami request when no endpoint is configured.
 const analyticsEndpoint = import.meta.env.VITE_ANALYTICS_ENDPOINT?.trim();
