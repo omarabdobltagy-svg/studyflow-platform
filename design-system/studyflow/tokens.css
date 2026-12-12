@@ -1,0 +1,34 @@
+/* StudyFlow token contract — documentation artifact, not imported at runtime. */
+:root {
+  /* Primitive */
+  --sf-primitive-graphite: #090A0C;
+  --sf-primitive-surface: #121518;
+  --sf-primitive-ivory: #F1EEE7;
+  --sf-primitive-brass: #A88445;
+  --sf-primitive-gold: #E2C47D;
+  --sf-primitive-wine: #5C2434;
+  --sf-primitive-danger: #A9444D;
+  --sf-space-1: 4px;
+  --sf-space-2: 8px;
+  --sf-space-3: 12px;
+  --sf-space-4: 16px;
+  --sf-space-5: 20px;
+  --sf-space-6: 24px;
+  --sf-space-8: 32px;
+
+  /* Semantic */
+  --sf-semantic-canvas: var(--background);
+  --sf-semantic-surface: var(--card);
+  --sf-semantic-content: var(--foreground);
+  --sf-semantic-muted: var(--muted-foreground);
+  --sf-semantic-primary: var(--sf-brass-bright);
+  --sf-semantic-border: var(--border);
+
+  /* Components */
+  --sf-home-surface: var(--sf-semantic-surface);
+  --sf-home-content: var(--sf-semantic-content);
+  --sf-home-muted: var(--sf-semantic-muted);
+  --sf-home-accent: var(--sf-semantic-primary);
+  --sf-home-radius: 22px;
+  --sf-home-gap: 20px;
+}
