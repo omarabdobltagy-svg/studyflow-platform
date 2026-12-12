@@ -567,7 +567,7 @@ export default function Home() {
       description="اعرف أولويتك، ابدأ المذاكرة، وتابع تقدمك من مكان واحد."
       action={<Button type="button" data-testid="home-open-planner" aria-label="فتح خطة المذاكرة" onClick={() => setLocation("/planner")} className="sf-home-plan-action-btn gap-2 rounded-xl"><Sparkles className="size-4" />خطة المذاكرة</Button>}
     >
-      <div className="space-y-6 pb-6">
+      <div className="sf-home-layout space-y-6 pb-6">
         <header className="sf-home-greeting flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted-foreground">{cairoDate(serverNow)}</p>
@@ -676,7 +676,7 @@ export default function Home() {
           )}
         </AnimatePresence>
 
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
+        <div className="sf-home-priority-grid grid gap-5 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,.75fr)]">
           <section className="sf-next-action-card relative overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-primary via-primary/50 to-transparent" />
             <div className="p-5 sm:p-7">
@@ -863,110 +863,116 @@ export default function Home() {
           )}
         </section>
 
-        {upcomingExams.length > 0 && (
-          <ExamMissionScene
-            exam={upcomingExams[0]}
-            daysUntil={daysUntilExam(upcomingExams[0].date)}
-          />
-        )}
-        {upcomingExams.length > 0 && (
-          <section className="sf-home-exam-calendar" aria-labelledby="sf-home-exam-calendar-title">
-            <header className="sf-home-exam-calendar-header">
-              <div>
-                <span className="sf-sp-eyebrow">مواعيد الاختبارات</span>
-                <h3 id="sf-home-exam-calendar-title">اختباراتك القادمة</h3>
-                <p>مواعيد القاهرة المنشورة للمواد الموجودة في ملفك؛ راجع إعلان المدرسة للتأكيد النهائي.</p>
+        {(upcomingExams.length > 0 || upcomingTeacherSessions.length > 0) && (
+          <div className="sf-home-support-grid">
+            {upcomingExams.length > 0 && (
+              <div className="sf-home-exam-column">
+            {upcomingExams.length > 0 && (
+              <ExamMissionScene
+                exam={upcomingExams[0]}
+                daysUntil={daysUntilExam(upcomingExams[0].date)}
+              />
+            )}
+            {upcomingExams.length > 0 && (
+              <section className="sf-home-exam-calendar" aria-labelledby="sf-home-exam-calendar-title">
+                <header className="sf-home-exam-calendar-header">
+                  <div>
+                    <span className="sf-sp-eyebrow">مواعيد الاختبارات</span>
+                    <h3 id="sf-home-exam-calendar-title">اختباراتك القادمة</h3>
+                    <p>مواعيد القاهرة المنشورة للمواد الموجودة في ملفك؛ راجع إعلان المدرسة للتأكيد النهائي.</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="sf-home-exam-calendar-status">جدول القاهرة المنشور</span>
+                    <Button type="button" variant="outline" size="sm" className="rounded-full"
+                      onClick={() => setLocation("/planner")}>افتح خطة المذاكرة</Button>
+                  </div>
+                </header>
+                <div className="sf-home-exam-calendar-track">
+                  {upcomingExams.map(exam => {
+                    const days = daysUntilExam(exam.date);
+                    const dateLabel = new Intl.DateTimeFormat("ar-EG", {
+                      day: "numeric", month: "long", timeZone: "Africa/Cairo",
+                    }).format(new Date(exam.date + "T12:00:00Z"));
+                    return (
+                      <article key={exam.subjectId} className={"sf-home-exam-item" + (days === 0 ? " is-exam-today" : days === 1 ? " is-exam-tomorrow" : "")} data-exam-date={exam.date}>
+                        <div className="sf-home-exam-item-date">
+                          <span>{exam.dayName}</span>
+                          <strong>{dateLabel}</strong>
+                        </div>
+                        <div className="sf-home-exam-item-subject">
+                          <b>{exam.subjectName}</b>
+                        </div>
+                        <span className="sf-home-exam-countdown">
+                          {days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + days.toLocaleString("ar-EG") + " يوم"}
+                        </span>
+                        {days === 0 && (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            className="sf-home-exam-complete"
+                            disabled={markMonthlyExamCompleted.isPending}
+                            onClick={() => setExamToComplete({ subjectId: exam.subjectId, date: exam.date, subjectName: exam.subjectName })}
+                          >
+                            {markMonthlyExamCompleted.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
+                            خلصت الامتحان
+                          </Button>
+                        )}
+                      </article>
+                    );
+                  })}
+                </div>
+                <footer className="sf-home-exam-calendar-footer">
+                  <p>المواعيد بحسب جدول مديرية القاهرة المنشور؛ تأكد من الموعد مع مدرستك.</p>
+                </footer>
+              </section>
+            )}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="sf-home-exam-calendar-status">جدول القاهرة المنشور</span>
-                <Button type="button" variant="outline" size="sm" className="rounded-full"
-                  onClick={() => setLocation("/planner")}>افتح خطة المذاكرة</Button>
-              </div>
-            </header>
-            <div className="sf-home-exam-calendar-track">
-              {upcomingExams.map(exam => {
-                const days = daysUntilExam(exam.date);
-                const dateLabel = new Intl.DateTimeFormat("ar-EG", {
-                  day: "numeric", month: "long", timeZone: "Africa/Cairo",
-                }).format(new Date(exam.date + "T12:00:00Z"));
-                return (
-                  <article key={exam.subjectId} className={"sf-home-exam-item" + (days === 0 ? " is-exam-today" : days === 1 ? " is-exam-tomorrow" : "")} data-exam-date={exam.date}>
-                    <div className="sf-home-exam-item-date">
-                      <span>{exam.dayName}</span>
-                      <strong>{dateLabel}</strong>
-                    </div>
-                    <div className="sf-home-exam-item-subject">
-                      <b>{exam.subjectName}</b>
-                    </div>
-                    <span className="sf-home-exam-countdown">
-                      {days === 0 ? "اليوم" : days === 1 ? "غدًا" : "بعد " + days.toLocaleString("ar-EG") + " يوم"}
+            )}
+          {upcomingTeacherSessions.length > 0 && (
+            <section className="sf-home-teacher-timeline" aria-labelledby="sf-home-teacher-timeline-title">
+              <header>
+                <div>
+                  <span>مزامنة الحصص</span>
+                  <h3 id="sf-home-teacher-timeline-title">مواعيد المدرسين القادمة</h3>
+                  <p>يعرض كل أيام ومواعيد الحصص المسجلة لكل مدرس.</p>
+                </div>
+                <Badge variant="outline" className="sf-home-teacher-count">{groupedTeacherSessions.length.toLocaleString("ar-EG")} بطاقات · {upcomingTeacherSessions.length.toLocaleString("ar-EG")} حصص</Badge>
+              </header>
+              <ol>
+                {groupedTeacherSessions.map(group => (
+                  <li key={group.key}>
+                    <span className="sf-home-teacher-copy">
+                      <strong>{group.subjectName}</strong>
+                      <small>{group.teacherName}</small>
+                      <span className="sf-home-teacher-slot-list" aria-label={"مواعيد " + group.teacherName}>
+                        {group.sessions.map(session => {
+                          const conflict = teacherSessionConflicts.has(session.sortDate + "::" + session.time);
+                          const sessionDate = new Date(session.sortDate + "T12:00:00.000Z");
+                          const weekday = new Intl.DateTimeFormat("ar-EG", {
+                            weekday: "long", timeZone: "Africa/Cairo",
+                          }).format(sessionDate);
+                          const dateLabel = new Intl.DateTimeFormat("ar-EG", {
+                            day: "numeric", month: "short", timeZone: "Africa/Cairo",
+                          }).format(sessionDate);
+                          return (
+                            <span key={session.key} className={"sf-home-teacher-slot-chip" + (conflict ? " is-conflict" : "")}>
+                              <b>{weekday}</b>
+                              <small>{dateLabel}</small>
+                              <span dir="ltr">{formatTime12Hour(session.time)}</span>
+                              {conflict && <em>تعارض في الموعد</em>}
+                            </span>
+                          );
+                        })}
+                      </span>
                     </span>
-                    {days === 0 && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        className="sf-home-exam-complete"
-                        disabled={markMonthlyExamCompleted.isPending}
-                        onClick={() => setExamToComplete({ subjectId: exam.subjectId, date: exam.date, subjectName: exam.subjectName })}
-                      >
-                        {markMonthlyExamCompleted.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
-                        خلصت الامتحان
-                      </Button>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-            <footer className="sf-home-exam-calendar-footer">
-              <p>المواعيد بحسب جدول مديرية القاهرة المنشور؛ تأكد من الموعد مع مدرستك.</p>
-            </footer>
-          </section>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          </div>
         )}
-
-        {upcomingTeacherSessions.length > 0 && (
-          <section className="sf-home-teacher-timeline" aria-labelledby="sf-home-teacher-timeline-title">
-            <header>
-              <div>
-                <span>مزامنة الحصص</span>
-                <h3 id="sf-home-teacher-timeline-title">مواعيد المدرسين القادمة</h3>
-                <p>يعرض كل أيام ومواعيد الحصص المسجلة لكل مدرس.</p>
-              </div>
-              <Badge variant="outline" className="sf-home-teacher-count">{groupedTeacherSessions.length.toLocaleString("ar-EG")} بطاقات · {upcomingTeacherSessions.length.toLocaleString("ar-EG")} حصص</Badge>
-            </header>
-            <ol>
-              {groupedTeacherSessions.map(group => (
-                <li key={group.key}>
-                  <span className="sf-home-teacher-copy">
-                    <strong>{group.subjectName}</strong>
-                    <small>{group.teacherName}</small>
-                    <span className="sf-home-teacher-slot-list" aria-label={"مواعيد " + group.teacherName}>
-                      {group.sessions.map(session => {
-                        const conflict = teacherSessionConflicts.has(session.sortDate + "::" + session.time);
-                        const sessionDate = new Date(session.sortDate + "T12:00:00.000Z");
-                        const weekday = new Intl.DateTimeFormat("ar-EG", {
-                          weekday: "long", timeZone: "Africa/Cairo",
-                        }).format(sessionDate);
-                        const dateLabel = new Intl.DateTimeFormat("ar-EG", {
-                          day: "numeric", month: "short", timeZone: "Africa/Cairo",
-                        }).format(sessionDate);
-                        return (
-                          <span key={session.key} className={"sf-home-teacher-slot-chip" + (conflict ? " is-conflict" : "")}>
-                            <b>{weekday}</b>
-                            <small>{dateLabel}</small>
-                            <span dir="ltr">{formatTime12Hour(session.time)}</span>
-                            {conflict && <em>تعارض في الموعد</em>}
-                          </span>
-                        );
-                      })}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-
         {!serverNow && (
           <section className="app-card flex flex-wrap items-center justify-between gap-3 p-4" role="status" aria-live="polite">
             <p className="text-sm text-muted-foreground">
