@@ -828,13 +828,33 @@ html.dark body .sf-app-shell.sf-shell-v3 {
   --muted-foreground: #A1A1AA !important;
 }
 
-/* Remove the old brass vein overlay. Ambient depth comes from the new shell gradients. */
-html body::before,
+/* Graphite marble atmosphere — subtle gold mineral veins behind transparent app shells. */
 html body::after {
-  background-image: none !important;
-  opacity: 0 !important;
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
   pointer-events: none !important;
+  opacity: .68 !important;
+  background-color: transparent !important;
+  background-image:
+    radial-gradient(ellipse 72% 54% at 10% 4%, rgba(92,36,52,.25), transparent 69%),
+    radial-gradient(ellipse 58% 42% at 93% 82%, rgba(168,132,69,.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M-120 185 C90 92 178 354 365 296 S625 130 802 230 S1084 447 1328 281 S1570 152 1735 201' stroke='%23E2C47D' stroke-width='2.1' opacity='.20'/%3E%3Cpath d='M-118 188 C94 100 181 359 368 302 S627 139 806 238 S1087 453 1334 289 S1572 163 1738 211' stroke='%23F4E7C7' stroke-width='.7' opacity='.17'/%3E%3Cpath d='M195 1090 C376 844 298 687 576 600 S916 539 1068 350 S1350 120 1688 -72' stroke='%23C49A50' stroke-width='1.7' opacity='.16'/%3E%3Cpath d='M802 232 C759 337 858 387 1015 389 S1218 344 1366 384' stroke='%23E2C47D' stroke-width='1.1' opacity='.15'/%3E%3Cpath d='M430 296 C482 384 507 457 472 540 S397 665 440 735' stroke='%23E2C47D' stroke-width='.8' opacity='.12'/%3E%3Cpath d='M1090 447 C1136 548 1220 567 1335 548 S1487 510 1615 560' stroke='%23F4E7C7' stroke-width='.7' opacity='.11'/%3E%3C/g%3E%3C/svg%3E");
+  background-position: center, right bottom, center;
+  background-size: auto, auto, cover;
+  background-repeat: no-repeat;
 }
+html body #root {
+  position: relative;
+  z-index: 1;
+}
+html:not(.dark) body::after {
+  opacity: .34 !important;
+  filter: saturate(.72);
+}
+
 
 /* Override the old high-specificity cinematic page accents without touching markup or state. */
 html body .sf-app-shell.sf-shell-v3 .sf-main-home :is(
