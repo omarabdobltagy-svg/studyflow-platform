@@ -1557,3 +1557,12 @@ html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-map3d-node {
   min-width: 44px !important;
   min-height: 44px !important;
 }
+
+
+/* Keep the app shell transparent so the body-level graphite / brass atmosphere
+   remains visible behind the UI. Content surfaces own their own opaque fills. */
+html body .sf-app-shell.sf-shell-v3 {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
