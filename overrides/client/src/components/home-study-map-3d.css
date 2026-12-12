@@ -997,8 +997,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node[aria-pressed="t
 /* Branching route: projected controls sit on top of the 3D terrain, not in a grid. */
 .sf-home-map3d-stage {
   width: min(100%, 1080px) !important;
-  height: clamp(430px, 54vw, 580px) !important;
-  min-height: 430px !important;
+  height: clamp(320px, 34vw, 390px) !important;
+  min-height: 320px !important;
   border-radius: 26px !important;
   border-color: rgba(224, 190, 120, .38) !important;
   background:
@@ -1077,8 +1077,8 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node[aria-pressed="t
 }
 @media (max-width: 680px) {
   .sf-home-map3d-stage {
-    height: clamp(420px, 122vw, 500px) !important;
-    min-height: 420px !important;
+    height: clamp(286px, 82vw, 330px) !important;
+    min-height: 286px !important;
     border-radius: 19px !important;
   }
   .sf-home-map3d-branch-label {
@@ -1168,4 +1168,17 @@ html body .sf-app-shell.sf-shell-v3 .sf-main .sf-home-map3d-node[aria-pressed="t
   .sf-home-map3d-expanded-bar { flex-wrap:wrap; }
   .sf-home-map3d-zoom-controls { order:3; width:100%; }
   .sf-home-map3d-expanded-close { margin-inline-start:auto; }
+}
+
+
+/* Expanded canvas remains spacious; the compact dimensions apply only to the inline dashboard map. */
+.sf-home-map3d.is-expanded .sf-home-map3d-stage {
+  height: min(74dvh, 820px) !important;
+  min-height: 320px !important;
+}
+@media (max-width: 680px) {
+  .sf-home-map3d.is-expanded .sf-home-map3d-stage {
+    height: min(68dvh, 720px) !important;
+    min-height: 300px !important;
+  }
 }
