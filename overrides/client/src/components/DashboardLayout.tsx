@@ -595,6 +595,7 @@ function DashboardShell({ title, description, children, action }: DashboardLayou
     <div className="sf-app-shell sf-shell-v3" data-testid="studyflow-persistent-shell">
       <div className="sf-app-frame" data-page={pageKey}>
         <div className="sf-app-main">
+          <a className="sf-skip-link" href="#main-content">تخطي إلى المحتوى الرئيسي</a>
           <motion.header
             className="sf-topbar sf-topbar-editorial"
             initial={false}
@@ -707,7 +708,7 @@ function DashboardShell({ title, description, children, action }: DashboardLayou
             </div>
           </motion.header>
 
-          <main className={"sf-main sf-main-" + pageKey}>
+          <main id="main-content" tabIndex={-1} className={"sf-main sf-main-" + pageKey}>
             <div ref={pageContentRef} className={"sf-page sf-page-" + pageKey} data-page={pageKey}>
               {studentProfile.isError && (
                 <QueryErrorNotice onRetry={() => void studentProfile.refetch()} label="تعذّر التحقق من ملفك الدراسي. بياناتك لم تُحذف؛ أعد المحاولة." />
