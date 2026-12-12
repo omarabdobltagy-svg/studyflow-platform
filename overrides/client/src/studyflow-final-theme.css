@@ -1509,3 +1509,31 @@ html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-gr
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Keyboard skip navigation — visible only when focused. */
+html body .sf-app-shell.sf-shell-v3 .sf-skip-link {
+  position: fixed;
+  z-index: 150;
+  inset-block-start: 8px;
+  inset-inline-start: 12px;
+  transform: translateY(calc(-100% - 12px));
+  padding: 11px 15px;
+  border: 1px solid var(--sf-brass-bright, var(--ring));
+  border-radius: 12px;
+  color: #17130A;
+  background: var(--sf-brass-bright, var(--ring));
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  box-shadow: 0 12px 30px rgba(0,0,0,.28);
+}
+html body .sf-app-shell.sf-shell-v3 .sf-skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid var(--foreground);
+  outline-offset: 3px;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-map3d-node {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
