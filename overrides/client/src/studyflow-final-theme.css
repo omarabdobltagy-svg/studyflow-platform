@@ -1566,3 +1566,16 @@ html body .sf-app-shell.sf-shell-v3 {
   background-color: transparent !important;
   background-image: none !important;
 }
+
+
+/* Match the root dark/light selectors used by the legacy shell backgrounds. */
+html.dark body .sf-app-shell.sf-shell-v3 {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
