@@ -1093,3 +1093,419 @@ html:not(.dark) {
   --sf-brass: #A88445 !important;
   --sf-brass-bright: #E2C47D !important;
 }
+
+
+/* ==========================================================================
+   STUDYFLOW HOME — product-specific composition
+   Applied after route styles by App.tsx. Content is matte; glass is reserved
+   for navigation and intentional transient controls.
+   ========================================================================== */
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home {
+  --sf-home-gap: 20px;
+  --sf-home-radius: 22px;
+  --sf-home-surface: var(--card);
+  --sf-home-foreground: var(--card-foreground);
+  --sf-home-muted: var(--muted-foreground);
+  --sf-home-border: var(--border);
+  --sf-home-accent: var(--sf-brass-bright, var(--primary));
+  --sf-home-soft-accent: rgba(226,196,125,.075);
+}
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-layout {
+  display: grid;
+  align-content: start;
+  gap: var(--sf-home-gap);
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-layout > * {
+  min-width: 0;
+  margin-block: 0 !important;
+}
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-greeting {
+  align-items: center !important;
+  gap: 12px 20px !important;
+  padding: 3px 2px 1px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-greeting h2 {
+  max-width: 28ch;
+  font-size: clamp(23px, 2.2vw, 31px) !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-greeting > div:first-child > p:last-child {
+  max-width: 58ch;
+  margin-block-start: 7px !important;
+  font-size: 14px !important;
+  line-height: 1.8 !important;
+  color: var(--sf-home-muted) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-priority-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr) !important;
+  align-items: stretch;
+  gap: 16px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-priority-grid > * {
+  min-width: 0;
+  height: 100%;
+  border: 1px solid var(--sf-home-border) !important;
+  border-radius: var(--sf-home-radius) !important;
+  background: var(--sf-home-surface) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 14px 34px -28px rgba(0,0,0,.62) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-next-action-card {
+  overflow: hidden;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-next-action-card > div:first-child {
+  background: linear-gradient(90deg, transparent, var(--sf-home-accent), transparent) !important;
+  opacity: .72;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-next-action-card h3 {
+  max-width: 34ch;
+  line-height: 1.45 !important;
+  text-wrap: balance;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-next-action-card p {
+  max-width: 66ch;
+  line-height: 1.85 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-priority-grid .sf-progress-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(18px, 2vw, 24px) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-progress-card > div:nth-of-type(2) > div {
+  border: 1px solid var(--sf-home-border);
+  background: var(--sf-home-soft-accent) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-progress-card strong {
+  font-variant-numeric: tabular-nums;
+}
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map {
+  min-width: 0;
+  padding: clamp(16px, 2vw, 23px) !important;
+  border: 1px solid var(--sf-home-border) !important;
+  border-radius: 24px !important;
+  background: var(--sf-home-surface) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.045), 0 16px 36px -30px rgba(0,0,0,.68) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-header {
+  align-items: center;
+  gap: 12px 18px !important;
+  padding-block-end: 14px !important;
+  border-color: var(--sf-home-border) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-title h3 {
+  font-size: clamp(18px, 1.8vw, 23px) !important;
+  line-height: 1.4 !important;
+  text-wrap: balance;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-title p {
+  max-width: 56ch;
+  line-height: 1.7 !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-body {
+  gap: 13px !important;
+  padding-block-start: 14px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-summary {
+  padding: 12px 14px !important;
+  border: 1px solid var(--sf-home-border) !important;
+  border-radius: 15px !important;
+  background: var(--sf-home-soft-accent) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-map3d {
+  min-height: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-map3d-stage {
+  width: min(100%, 980px) !important;
+  margin-inline: auto;
+  border-radius: 19px !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px !important;
+  padding-block-start: 13px !important;
+  border-color: var(--sf-home-border) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer > div {
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.7;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer span {
+  display: block;
+  max-width: 62ch;
+  margin-block-start: 3px;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--sf-home-muted);
+}
+
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(300px, .92fr);
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-grid > * {
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-grid > :only-child {
+  grid-column: 1 / -1;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-column {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-exam-mission-scene,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline {
+  min-width: 0;
+  margin: 0 !important;
+  border: 1px solid var(--sf-home-border) !important;
+  border-radius: var(--sf-home-radius) !important;
+  background: var(--sf-home-surface) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 14px 34px -30px rgba(0,0,0,.68) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline {
+  padding: clamp(15px, 1.65vw, 20px) !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar-header,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 14px !important;
+  margin-block-end: 13px;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar-header h3,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline > header h3 {
+  margin-block-start: 5px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar-header p,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline > header p {
+  max-width: 48ch;
+  margin-block-start: 4px;
+  color: var(--sf-home-muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar-track {
+  display: grid;
+  gap: 8px;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 11px 12px !important;
+  border: 1px solid var(--sf-home-border) !important;
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--sf-home-surface) 88%, var(--sf-home-accent) 12%) !important;
+  box-shadow: none !important;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-item-date,
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-item-subject {
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-item-subject b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-countdown {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline > ol {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline > ol > li {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--sf-home-border);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--sf-home-surface) 91%, var(--sf-home-accent) 9%);
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-copy > strong {
+  font-size: 13px;
+  line-height: 1.6;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-copy > small {
+  color: var(--sf-home-muted);
+  font-size: 12px;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-slot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-block-start: 6px;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-slot-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid var(--sf-home-border);
+  border-radius: 10px;
+  color: var(--sf-home-foreground);
+  background: var(--sf-home-soft-accent);
+  font-size: 11px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-slot-chip small {
+  color: var(--sf-home-muted);
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-guide-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 2px max(14px, env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--sf-home-border);
+  background: transparent;
+  box-shadow: none;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-guide-footer strong {
+  font-size: 13px;
+}
+html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-guide-footer p {
+  margin-block-start: 3px;
+  color: var(--sf-home-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Light mode uses opaque surfaces rather than transparent glass panels. */
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home {
+  --sf-home-surface: #FBF8F0;
+  --sf-home-foreground: #24201C;
+  --sf-home-muted: #756B60;
+  --sf-home-border: rgba(43,41,35,.13);
+  --sf-home-soft-accent: rgba(168,132,69,.08);
+}
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-priority-grid > *,
+html:not(.dark) body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-grid > * {
+  color: var(--sf-home-foreground);
+}
+
+/* Tablet and phone: one reading column, no clipped content behind the dock. */
+@media (max-width: 980px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-priority-grid,
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+@media (max-width: 640px) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-layout {
+    gap: 15px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-greeting {
+    align-items: flex-start !important;
+    padding-inline: 1px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-greeting h2 {
+    font-size: clamp(21px, 6vw, 26px) !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-greeting > div:first-child > p:last-child {
+    font-size: 14px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-priority-grid {
+    gap: 12px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-next-action-card > div:last-child {
+    padding: 18px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map {
+    padding: 13px !important;
+    border-radius: 19px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-header {
+    align-items: flex-start !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer > div {
+    flex: 1 1 100%;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-study-map-footer > button {
+    width: 100%;
+    min-height: 44px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-support-grid {
+    gap: 12px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-calendar,
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-timeline {
+    padding: 14px !important;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-exam-countdown {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-teacher-slot-chip {
+    min-height: 40px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-guide-footer {
+    padding-block-end: max(82px, calc(68px + env(safe-area-inset-bottom)));
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-guide-footer > button {
+    min-height: 44px;
+  }
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-map3d-zoom-controls button,
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home .sf-home-map3d-expand {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body .sf-app-shell.sf-shell-v3 .sf-main-home :is(
+    .sf-home-layout *, .sf-home-support-grid *, .sf-home-priority-grid *
+  ) {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
