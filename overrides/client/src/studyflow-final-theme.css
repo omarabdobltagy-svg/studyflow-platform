@@ -1079,3 +1079,17 @@ html body .sf-login-screen.sf-shell-v3 .sf-auth-input:focus-visible {
 @media (prefers-reduced-motion:reduce) {
   html body .sf-app-shell.sf-shell-v3::before { animation: none !important; }
 }
+
+
+/* Explicit root-level identity contract: auth routes may render before the app shell. */
+html.dark {
+  --sf-ember: #2B2923 !important;
+  --sf-brass: #A88445 !important;
+  --sf-brass-bright: #E2C47D !important;
+  --primary: #E2C47D !important;
+}
+html:not(.dark) {
+  --sf-ember: #2B2923 !important;
+  --sf-brass: #A88445 !important;
+  --sf-brass-bright: #E2C47D !important;
+}
