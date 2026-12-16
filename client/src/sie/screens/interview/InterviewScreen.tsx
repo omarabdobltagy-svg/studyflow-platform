@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { useLocation } from "wouter";
 import { Moon, Sun, ArrowUpLeft, Check, LockKeyhole, UserRound } from "lucide-react";
 import { AR } from "../../copy/ar";
 import { ScreenFrame } from "../../design/accent";
@@ -11,6 +12,7 @@ export function InterviewScreen() {
   const { theme, toggleTheme } = useSieTheme();
   const rootRef = useRef<HTMLDivElement>(null);
   const [guestReady, setGuestReady] = useState(false);
+  const [, setLocation] = useLocation();
 
   useScreenEntrance(rootRef, "welcome");
 
@@ -71,11 +73,11 @@ export function InterviewScreen() {
               <div className={styles.actionGroup}>
                 <Button
                   variant="editorialCta"
-                  onClick={() => setGuestReady((current) => !current)}
+                  onClick={() => { setGuestReady(true); setLocation("/onboarding"); }}
                   aria-expanded={guestReady}
                   aria-controls="guest-start-panel"
                 >
-                  {guestReady ? "إخفاء التفاصيل" : "ابدأ تهيئة ملفك"}
+                  ابدأ تهيئة ملفك
                   <ArrowUpLeft size={18} strokeWidth={1.8} />
                 </Button>
 
