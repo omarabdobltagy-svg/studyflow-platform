@@ -13,6 +13,7 @@
 | WAVE-3-F | Week clears the floating dock at 360 | PASS | 8cca6a43 | bottom padding raised; measured clear at 360 |
 | WAVE-3.1 | Subject cards print the canonical branch count | PASS | 92b2bac | `npm run check` exit 0; `npx vitest run` 492 passed / 2 skipped |
 | WAVE-3.2 | Demo badge reads the served snapshot; the worker bundle is built from core | PASS | n/a (this commit) | `npm run check` exit 0; `npx vitest run` 495 passed / 2 skipped |
+| WAVE-4-DEPLOY | Live URL serves the branch HEAD | PASS | 90a53e7 | worker rebuilt from `edge-worker/sie-worker.ts` (byte-identical, no diff to commit); deployed version `f3b5a7fd-6155-4cca-9fb2-e5f9b256b296`; live `/api/core/bootstrap` → `isSeed true`, `dataOrigin demo`, `todayIso 2026-12-16`; live HTML serves `assets/index-Ckz1t2kR.js`, the same hash as the local build |
 
 ## Current baseline
 
@@ -22,13 +23,13 @@
   - `core/auth.ts(174,7): error TS2322: Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'BufferSource'.`
   - `core/engine.ts(1057,61): error TS2339: Property 'isOverdue' does not exist on type 'PlanNode'.`
   - `core/engine.ts(1311,5): error TS2741: Property 'navPosition' is missing in type '{ mode: PlanMode; capMin: CapOption; studyWindow: StudyWindow; interviewCompleted: boolean; interviewStep: number; teachers: { subjectId: string; subjectName: string; teacherName: string; availableTeachers: string[]; }[]; memory: { ... }[]; }' but required in type '{ mode: PlanMode; capMin: CapOption; studyWindow: StudyWindow; navPosition: NavDockPosition; interviewCompleted: boolean; interviewStep: number; teachers: { ... }[]; memory: { ... }[]; }'.`
-- Tests: `npx vitest run` → 476 passed / 2 skipped (66 files passed, 1 skipped).
+- Tests: `npx vitest run` → 495 passed / 2 skipped (69 files passed, 1 skipped).
+- Live: https://studyflow-nextgen.studyflow-omar.workers.dev, worker `studyflow-nextgen`, deployed version `f3b5a7fd-6155-4cca-9fb2-e5f9b256b296` from commit `90a53e7` (WAVE-4-DEPLOY, owner-approved Dec 16, 2026).
 - Origin branches at baseline: `dev`, `main`, `feature/guest-onboarding-profile-wizard`.
 
 ## Do not touch
 
 - `main` and production.
-- `wrangler deploy`.
-- The `studyflow-nextgen` worker.
+- `wrangler deploy` to anything other than `studyflow-nextgen` (the owner approved publishing to `studyflow-nextgen` only, Dec 16, 2026; the approval does not extend to `main` or production).
 - Any paid service.
 - Any secret.
