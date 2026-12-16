@@ -173,11 +173,11 @@ export function YearScreen() {
 
                   <div className={styles.paceRow}>
                     <span className={styles.paceItem}>
-                      <span className={styles.paceLabel}>{AR.year.studentPrefix}</span>
+                      <span className={styles.paceLabel}>موقع خطة المدرس</span>
                       <span className={styles.paceValue}>{months[sub.studentAt] ?? "—"}</span>
                     </span>
                     <span className={styles.paceItem}>
-                      <span className={styles.paceLabel}>{AR.year.expectedPrefix}</span>
+                      <span className={styles.paceLabel}>المدى المتوقع في الخطة</span>
                       <span className={styles.paceValue}>
                         {sub.expected ? `${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}` : AR.year.unknownExpected}
                       </span>

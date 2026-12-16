@@ -127,8 +127,12 @@ export function WorkflowScreen() {
       );
     }
 
-    const activeCompScore = activeNode ? (snapshot.comparisons[activeNode.id]?.chosenTotal ?? 85) : 85;
-    const activeTickCount = Math.max(1, Math.min(20, Math.round((activeCompScore / 100) * 20)));
+    // The score is the engine's own weighted rubric out of 100. With no
+    // comparison there is no score, and nothing is printed in its place.
+    const activeComp = activeNode ? snapshot.comparisons[activeNode.id] : undefined;
+    const activeTickCount = activeComp
+      ? Math.max(1, Math.min(20, Math.round((activeComp.chosenTotal / 100) * 20)))
+      : 0;
 
     return (
       <div ref={rootRef} className={styles.layout}>
@@ -406,25 +410,33 @@ export function WorkflowScreen() {
         {activeNode && (
           <aside className={styles.railCol} aria-label={AR.workflow.desktopRailTitle}>
             <Card>
-              <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
-                {AR.workflow.railScoreCaption}
-              </p>
-              <TapNumber
-                value={snapshot.comparisons[activeNode.id]?.chosenTotal ?? activeNode.estimateMin}
-                unit={snapshot.comparisons[activeNode.id] ? AR.whySheet.scoreOutOf : AR.workflow.minutesFull}
-                size="display"
-                accentColor
-                ariaLabel={AR.workflow.desktopWhyBtn}
-                onClick={() => sheets.openWhy(activeNode.id)}
-              />
-              <div className={styles.ticksBar} aria-hidden="true">
-                {Array.from({ length: 20 }, (_, i) => (
-                  <span
-                    key={i}
-                    className={[styles.tick, i < activeTickCount ? styles.tickActive : ""].filter(Boolean).join(" ")}
+              {activeComp ? (
+                <>
+                  <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
+                    {AR.workflow.railScoreCaption}
+                  </p>
+                  <TapNumber
+                    value={activeComp.chosenTotal}
+                    unit={AR.whySheet.scoreOutOf}
+                    size="display"
+                    accentColor
+                    ariaLabel={AR.workflow.desktopWhyBtn}
+                    onClick={() => sheets.openWhy(activeNode.id)}
                   />
-                ))}
-              </div>
+                  <div className={styles.ticksBar} aria-hidden="true">
+                    {Array.from({ length: 20 }, (_, i) => (
+                      <span
+                        key={i}
+                        className={[styles.tick, i < activeTickCount ? styles.tickActive : ""].filter(Boolean).join(" ")}
+                      />
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
+                  مفيش مقارنة مصادر للخطوة دي، فمفيش تقييم.
+                </p>
+              )}
               <p className="t-small" style={{ color: "var(--text-muted)", marginTop: "var(--s-3)" }}>
                 {activeNode.reason.text}
               </p>
