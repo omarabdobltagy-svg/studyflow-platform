@@ -22,6 +22,17 @@ const AR_MONTHS = [
   "ديسمبر",
 ] as const;
 
+const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+
+/**
+ * Arabic screens print Arabic-Indic digits, everywhere, from one function.
+ * A Western digit on an Arabic screen is a bug, and it used to happen one
+ * screen at a time because each screen formatted its own numbers.
+ */
+export function arDigits(input: string | number): string {
+  return String(input).replace(/[0-9]/g, (digit) => AR_DIGITS[Number(digit)]!);
+}
+
 export function formatArabicDateParts(dateIso: string): { weekday: string; dayMonth: string; full: string } {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateIso);
   if (!m) return { weekday: "", dayMonth: dateIso, full: dateIso };

@@ -14,8 +14,8 @@ import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
 import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
-import { SubjectArt, SubjectMark } from "../../primitives/SubjectArt";
-import { subjectSeed, subjectTint } from "../../design/subjectTone";
+import { arDigits } from "../../copy/ar";
+import { SubjectMark } from "../../primitives/SubjectArt";
 import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
 
@@ -150,7 +150,7 @@ export function PlanCanvas({
         ...edge,
         done: nodes[edge.index].status === "done",
         live: nodes[edge.index].id === activeId,
-        label: `خطوة ${edge.index + 2}`,
+        label: `خطوة ${arDigits(edge.index + 2)}`,
       })),
     [nodes, layout, activeId],
   );
@@ -277,7 +277,7 @@ export function PlanCanvas({
                         <span className={styles.nodeTitle}>{node.title}</span>
                         <span className={styles.nodeSub}>
                           {node.subjectName} · {cardKindLabel(kind)}
-                          {clock ? ` · ${node.estimateMin} د` : ""}
+                          {clock ? ` · ${arDigits(node.estimateMin)} د` : ""}
                         </span>
                       </span>
                       {isDone && (
@@ -286,10 +286,6 @@ export function PlanCanvas({
                         </span>
                       )}
                     </div>
-
-                    <span className={styles.nodeMedia} style={{ color: subjectTint(node.subjectName) }}>
-                      <SubjectArt subject={node.subjectName} seed={subjectSeed(node.id)} />
-                    </span>
 
                     {/* The card carries its own information: what the step is,
                         which subject, and where it came from, before anything
@@ -305,19 +301,19 @@ export function PlanCanvas({
                       </div>
                       <div className={styles.factRow}>
                         <dt>المصدر</dt>
-                        <dd>{node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}</dd>
+                        <dd>{arDigits(node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي")}</dd>
                       </div>
                     </dl>
 
                     <p className={styles.nodeBodyText}>
-                      {node.reasonText ??
+                      {arDigits(node.reasonText ??
                         (node.lessonLabels && node.lessonLabels.length > 0
                           ? node.lessonLabels.join(" · ")
-                          : "خطوة في خطة النهاردة، من غير تفاصيل زيادة في المصدر.")}
+                          : "خطوة في خطة النهاردة، من غير تفاصيل زيادة في المصدر."))}
                     </p>
 
                     <div className={styles.nodeFoot}>
-                      <span className={styles.nodeChip}>{clock ? `${node.estimateMin} دقيقة` : "بدون وقت"}</span>
+                      <span className={styles.nodeChip}>{clock ? `${arDigits(node.estimateMin)} دقيقة` : "بدون وقت"}</span>
                       <span className={styles.nodeChip}>
                         {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                       </span>
@@ -361,7 +357,7 @@ export function PlanCanvas({
                           {facts.provenance && <span className={styles.provenance}>{facts.provenance}</span>}
                         </div>
                         <div className={styles.detailFoot} data-detail-item="true">
-                          <span className={styles.detailChip}>{clock ? `${node.estimateMin} دقيقة` : "بدون وقت"}</span>
+                          <span className={styles.detailChip}>{clock ? `${arDigits(node.estimateMin)} دقيقة` : "بدون وقت"}</span>
                           <span className={styles.detailChip}>
                             {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                           </span>

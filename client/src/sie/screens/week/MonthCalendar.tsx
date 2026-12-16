@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AR, formatArabicDateParts } from "../../copy/ar";
+import { AR, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
@@ -123,7 +123,7 @@ export function MonthCalendar({
       <header className={styles.head} data-entrance="true">
         <div className={styles.headTitle}>
           <h2 className={styles.month}>{monthName}</h2>
-          <span className={styles.year}>{cursor.year}</span>
+          <span className={styles.year}>{arDigits(cursor.year)}</span>
         </div>
         <div className={styles.headActions}>
           <button type="button" className={styles.todayBtn} onClick={() => onSelect(todayIso)}>
@@ -153,7 +153,7 @@ export function MonthCalendar({
               aria-pressed={isSelected}
             >
               <span className={styles.stripWeekday}>{parts.weekday}</span>
-              <span className={styles.stripNum}>{Number(iso.slice(8, 10))}</span>
+              <span className={styles.stripNum}>{arDigits(Number(iso.slice(8, 10)))}</span>
               <span className={styles.stripDots} aria-hidden="true">
                 {(day?.nodes ?? []).slice(0, 3).map((node) => (
                   <span key={node.id} className={styles.dot} style={{ background: subjectToken(node.subjectName) }} />
@@ -194,7 +194,7 @@ export function MonthCalendar({
                   type="button"
                   role="gridcell"
                   aria-selected={isSelected}
-                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${nodes.length} ${nodes.length === 1 ? "خطوة" : "خطوات"}` : ""}`}
+                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${arDigits(nodes.length)} ${nodes.length === 1 ? "خطوة" : "خطوات"}` : ""}`}
                   className={[
                     styles.cell,
                     cell.inMonth ? "" : styles.cellOutside,
@@ -206,14 +206,14 @@ export function MonthCalendar({
                     .join(" ")}
                   onClick={() => onSelect(cell.iso)}
                 >
-                  <span className={styles.cellNum}>{cell.day}</span>
+                  <span className={styles.cellNum}>{arDigits(cell.day)}</span>
                   <span className={styles.cellMarks} aria-hidden="true">
                     {Array.from(new Set(nodes.map((n) => n.subjectName)))
                       .slice(0, 3)
                       .map((subject) => (
                         <span key={subject} className={styles.cellDot} style={{ background: subjectToken(subject) }} />
                       ))}
-                    {nodes.length > 3 && <span className={styles.cellCount}>{nodes.length}</span>}
+                    {nodes.length > 3 && <span className={styles.cellCount}>{arDigits(nodes.length)}</span>}
                   </span>
                   {day?.examIds?.length ? <span className={styles.cellExam} aria-hidden="true" /> : null}
                 </button>
@@ -229,7 +229,7 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${selectedDay.nodes.length} ${selectedDay.nodes.length === 1 ? "خطوة" : "خطوات"}${clock ? ` · ${selectedDay.loadMin} من ${selectedDay.capMin} دقيقة` : ""}`}
+              : `${arDigits(selectedDay.nodes.length)} ${selectedDay.nodes.length === 1 ? "خطوة" : "خطوات"}${clock ? ` · ${arDigits(selectedDay.loadMin)} من ${arDigits(selectedDay.capMin)} دقيقة` : ""}`}
           </span>
         </div>
 
@@ -252,7 +252,7 @@ export function MonthCalendar({
                       <span className={styles.rowTitle}>{node.title}</span>
                       <span className={styles.rowSub}>
                         {node.subjectName} · {kindLabel(node.kind)}
-                        {clock ? ` · ${node.estimateMin} دقيقة` : ""}
+                        {clock ? ` · ${arDigits(node.estimateMin)} دقيقة` : ""}
                       </span>
                     </span>
                     <span className={styles.rowState}>{node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}</span>
