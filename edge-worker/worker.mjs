@@ -17674,7 +17674,16 @@ var sie_worker_default = {
       return jsonResponse(bodyOut, res.status, setCookies);
     }
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetRes = await env.ASSETS.fetch(request);
+      if (url2.pathname.startsWith("/assets/") && assetRes.headers.get("content-type")?.includes("text/html")) {
+        return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
+      }
+      if ((assetRes.headers.get("content-type") ?? "").includes("text/html")) {
+        const headers = new Headers(assetRes.headers);
+        headers.set("cache-control", "no-store, must-revalidate");
+        return new Response(assetRes.body, { status: assetRes.status, headers });
+      }
+      return assetRes;
     }
     return new Response("SIE Worker running", { status: 200 });
   }

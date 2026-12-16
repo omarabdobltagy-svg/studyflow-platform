@@ -269,7 +269,23 @@ export default {
     }
 
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      const assetRes = await env.ASSETS.fetch(request);
+      // A hashed file that no longer exists must be a real 404. The assets
+      // binding answers an unknown /assets/* path with index.html, and a module
+      // script served as text/html is refused by the browser: the app never
+      // boots and the student gets an empty page. A 404 lets the client notice
+      // the stale build and reload once onto the current one.
+      if (url.pathname.startsWith("/assets/") && assetRes.headers.get("content-type")?.includes("text/html")) {
+        return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
+      }
+      // The HTML shell itself must never be reused across deploys: it names the
+      // exact hashed bundles for this build.
+      if ((assetRes.headers.get("content-type") ?? "").includes("text/html")) {
+        const headers = new Headers(assetRes.headers);
+        headers.set("cache-control", "no-store, must-revalidate");
+        return new Response(assetRes.body, { status: assetRes.status, headers });
+      }
+      return assetRes;
     }
     return new Response("SIE Worker running", { status: 200 });
   },

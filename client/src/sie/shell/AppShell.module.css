@@ -12,10 +12,14 @@
   margin-inline: auto;
   padding-inline: var(--page-x);
   padding-top: var(--s-6);
+  /* The dock floats over the page on every screen, so the scroll area carries
+     the dock's own height plus a real gap: the last card and the change panel
+     can always be scrolled clear of the bar. */
   padding-bottom: calc(
-    176px +
-    env(safe-area-inset-bottom, 0px) +
-    var(--s-6)
+    var(--dock-h, 76px) +
+    14px +
+    32px +
+    env(safe-area-inset-bottom, 0px)
   );
   display: flex;
   flex-direction: column;
@@ -45,7 +49,7 @@
   /* The dock floats here too: keep the same clearance the phone gets, or the
      last card ends up underneath it. */
   .main {
-    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--dock-h, 76px) + 14px + 32px + env(safe-area-inset-bottom, 0px));
     /* A short day fills the window instead of hugging the top: the composition
        is centred in the space between the header and the dock. */
     justify-content: center;
