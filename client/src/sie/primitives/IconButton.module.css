@@ -1,0 +1,32 @@
+.iconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctrl-h);
+  height: var(--ctrl-h);
+  min-width: var(--ctrl-h);
+  min-height: var(--ctrl-h);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background-color: transparent;
+  color: var(--text);
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+  flex-shrink: 0;
+}
+
+.subtle {
+  border-color: transparent;
+}
+
+.iconBtn:disabled {
+  opacity: 0.5;
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .iconBtn:not(:disabled):hover {
+    background-color: var(--surface-high);
+    border-color: var(--line-active);
+  }
+}

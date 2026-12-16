@@ -1,0 +1,44 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  width: 100%;
+}
+
+.block {
+  background-color: var(--surface-high);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+
+.nodeShape {
+  height: var(--s-24);
+  border-radius: var(--r-node);
+}
+
+.lineLong {
+  height: var(--s-5);
+  width: 72%;
+  border-radius: var(--r-pill);
+}
+
+.lineShort {
+  height: var(--s-4);
+  width: 44%;
+  border-radius: var(--r-pill);
+}
+
+.chartShape {
+  height: var(--s-24);
+  border-radius: var(--r-card);
+}
+
+.rowGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--card-pad);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-node);
+}

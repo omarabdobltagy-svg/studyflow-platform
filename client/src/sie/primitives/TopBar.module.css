@@ -1,0 +1,134 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  min-height: calc(var(--topbar-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--page-x) 0;
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(var(--blur-glass));
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.startGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.logoSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s-1);
+  flex-shrink: 0;
+}
+
+.logoImg {
+  height: var(--logo-mark-min);
+  width: auto;
+  display: block;
+}
+
+.title {
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.tabs {
+  display: none;
+}
+
+.endGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-shrink: 0;
+}
+
+.tabLink,
+.moreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--ctrl-h);
+  padding-inline: clamp(9px, 1vw, 16px);
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.moreButton {
+  border-radius: var(--r-sm);
+}
+
+.tabActive {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+@media (min-width: 1024px) {
+  .startGroup {
+    flex: 0 1 auto;
+    max-width: 25%;
+  }
+
+  .tabs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-inline: contain;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .startGroup {
+    max-width: 30%;
+  }
+
+  .tabLink,
+  .moreButton {
+    padding-inline: 16px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tabLink:hover,
+  .moreButton:hover {
+    color: var(--text);
+    background-color: var(--surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabLink,
+  .moreButton {
+    transition: none;
+  }
+}

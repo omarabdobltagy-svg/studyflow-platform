@@ -1,0 +1,62 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: 100%;
+}
+
+.axis {
+  position: relative;
+  height: var(--s-8);
+  display: flex;
+  align-items: center;
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  height: var(--s-2);
+  border-radius: var(--r-pill);
+  background-color: var(--surface-high);
+  border: 1px solid var(--line);
+}
+
+.expectedBand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: var(--r-pill);
+  background-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  border: 1px solid var(--accent);
+}
+
+.studentDot {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: var(--s-4);
+  height: var(--s-4);
+  border-radius: var(--r-pill);
+  background-color: var(--text);
+  border: 1px solid var(--bg);
+  transform: translate(50%, -50%);
+}
+
+.teacherRing {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  width: var(--s-4);
+  height: var(--s-4);
+  border-radius: var(--r-pill);
+  background-color: var(--bg);
+  border: 1px solid var(--text-muted);
+  transform: translate(50%, -50%);
+}
+
+.months {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-1);
+  color: var(--text-muted);
+}

@@ -1,0 +1,68 @@
+import React, { lazy, Suspense } from "react";
+import { Route, Switch } from "wouter";
+import { Skeleton } from "../primitives";
+import { WorkflowScreen } from "../screens/workflow/WorkflowScreen";
+
+/**
+ * Lazy route loader that survives a stale cached index.html after a deploy.
+ * When a hashed chunk no longer exists (404), reload once with a cache-busting query
+ * so the browser fetches the current build instead of showing an error screen.
+ */
+function lazyScreen<T extends { default: React.ComponentType<any> }>(factory: () => Promise<T>) {
+  return lazy(() =>
+    factory().catch((error: unknown) => {
+      const key = "sie:chunk-reload";
+      if (typeof window !== "undefined" && !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, "1");
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", String(Date.now()));
+        window.location.replace(url.toString());
+        return new Promise<T>(() => {});
+      }
+      sessionStorage.removeItem(key);
+      throw error;
+    }),
+  );
+}
+
+const WeekScreen = lazyScreen(() => import("../screens/week/WeekScreen"));
+const YearScreen = lazyScreen(() => import("../screens/year/YearScreen"));
+const ExamsScreen = lazyScreen(() => import("../screens/exams/ExamsScreen"));
+const ChangesScreen = lazyScreen(() => import("../screens/changes/ChangesScreen"));
+const ProgressScreen = lazyScreen(() => import("../screens/progress/ProgressScreen"));
+const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewScreen"));
+const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
+const SettingsScreen = lazyScreen(() => import("../screens/settings/SettingsScreen"));
+const PrimitivesShowcase = import.meta.env.DEV
+  ? lazy(() => import("../primitives/PrimitivesShowcase").then((m) => ({ default: m.PrimitivesShowcase })))
+  : null;
+
+function RouteFallback() {
+  return (
+    <div className="container-sie" style={{ paddingBlock: "var(--s-6)" }}>
+      <Skeleton variant="workflow" />
+    </div>
+  );
+}
+
+export function SieRoutes() {
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <Switch>
+        <Route path="/" component={WorkflowScreen} />
+        <Route path="/week" component={WeekScreen} />
+        <Route path="/year" component={YearScreen} />
+        <Route path="/exams" component={ExamsScreen} />
+        <Route path="/changes" component={ChangesScreen} />
+        <Route path="/progress" component={ProgressScreen} />
+        <Route path="/welcome" component={InterviewScreen} />
+        <Route path="/account" component={AccountGateScreen} />
+        <Route path="/settings" component={SettingsScreen} />
+        {import.meta.env.DEV && PrimitivesShowcase && (
+          <Route path="/__primitives" component={PrimitivesShowcase} />
+        )}
+        <Route component={WorkflowScreen} />
+      </Switch>
+    </Suspense>
+  );
+}

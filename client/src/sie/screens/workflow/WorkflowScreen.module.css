@@ -1,0 +1,235 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--block-gap);
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.chainCol {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+  max-width: calc(var(--sheet-w) + var(--s-24) + var(--s-16));
+  margin-inline: auto;
+}
+
+.foldedList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  opacity: 0.92;
+}
+
+.foldedRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--ctrl-h);
+  padding-inline: var(--s-4);
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  text-align: start;
+}
+
+.activeZone {
+  padding-block: var(--s-3);
+  min-width: 0;
+}
+
+.outerFrame {
+  padding: var(--s-2);
+  border-radius: var(--r-editorial);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.activeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.activeBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  min-width: 0;
+}
+
+.activeBody h2 {
+  overflow-wrap: anywhere;
+}
+
+.lessonChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.activeFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  flex-wrap: wrap;
+}
+
+.stepNav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.upcomingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.upcomingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: var(--ctrl-h);
+  min-width: 0;
+  padding-inline: var(--s-4);
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  opacity: 0.88;
+  text-align: start;
+}
+
+.upcomingRow > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.todayMeterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-card);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+.nowrapMeta {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.railCol {
+  display: none;
+  min-width: 0;
+}
+
+.ticksBar {
+  display: grid;
+  grid-template-columns: repeat(20, minmax(0, 1fr));
+  gap: 3px;
+  height: 28px;
+  margin-top: var(--s-3);
+}
+
+.tick {
+  border-radius: 2px;
+  background-color: var(--line-active);
+  height: 100%;
+}
+
+.tickActive {
+  background-color: var(--accent);
+}
+
+.railStats {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--s-3);
+}
+
+.railStatRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-block: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+
+.desktopToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  border-radius: var(--r-card);
+  border: 1px solid var(--line-active);
+  background-color: var(--glass);
+  backdrop-filter: blur(var(--blur-glass));
+  margin-top: var(--s-4);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+
+  .chainCol {
+    grid-column: 1 / 9;
+    max-width: none;
+    margin-inline: 0;
+    min-height: 100%;
+  }
+
+  .activeZone {
+    padding-block: var(--s-6);
+  }
+
+  .railCol {
+    grid-column: 9 / 13;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--s-6));
+    align-self: start;
+  }
+
+  .railCol > * {
+    width: 100%;
+  }
+}
+
+@media (max-width: 1023px) {
+  .chainCol {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foldedRow,
+  .upcomingRow {
+    transition: none;
+  }
+}

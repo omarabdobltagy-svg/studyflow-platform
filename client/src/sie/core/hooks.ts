@@ -1,0 +1,124 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { CapOption, CoreBootstrapSnapshot, MissCause, PlanMode, StudyWindow } from "@core/types";
+import { coreApiClient, readDevQueryParam } from "./client";
+
+function makeIdemKey(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `k_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export function useBootstrap() {
+  const scenario = readDevQueryParam("scenario");
+  const forcedState = readDevQueryParam("state");
+
+  const query = useQuery<CoreBootstrapSnapshot>({
+    queryKey: ["sie", "bootstrap", scenario ?? "default", forcedState ?? "live"],
+    queryFn: async () => {
+      if (forcedState === "loading") {
+        // Hold in loading state intentionally for QA inspection of skeletons
+        return new Promise<CoreBootstrapSnapshot>(() => {});
+      }
+      return coreApiClient.getBootstrap(scenario);
+    },
+    staleTime: 10_000,
+    retry: 1,
+  });
+
+  return query;
+}
+
+export function useCoreActions() {
+  const qc = useQueryClient();
+  const scenario = readDevQueryParam("scenario");
+  const key = ["sie", "bootstrap", scenario ?? "default", readDevQueryParam("state") ?? "live"] as const;
+
+  const setSnapshot = (snap: CoreBootstrapSnapshot) => {
+    qc.setQueryData(key, snap);
+  };
+
+  const completeNode = useMutation({
+    mutationFn: ({ nodeId, actualMin }: { nodeId: string; actualMin?: number }) =>
+      coreApiClient.completeNode(nodeId, makeIdemKey(), actualMin),
+    onMutate: async ({ nodeId }) => {
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<CoreBootstrapSnapshot>(key);
+      if (prev) {
+        const next: CoreBootstrapSnapshot = {
+          ...prev,
+          plan: {
+            ...prev.plan,
+            days: prev.plan.days.map((d) => ({
+              ...d,
+              nodes: d.nodes.map((n) => (n.id === nodeId ? { ...n, status: "done" } : n)),
+            })),
+          },
+        };
+        qc.setQueryData(key, next);
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
+    },
+    onSuccess: (res) => {
+      setSnapshot(res.snapshot);
+    },
+  });
+
+  const markMissed = useMutation({
+    mutationFn: ({ nodeId, cause }: { nodeId: string; cause: MissCause }) =>
+      coreApiClient.markMissedOrNotUnderstood(nodeId, cause, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const reschedule = useMutation({
+    mutationFn: ({ nodeId, targetDate }: { nodeId: string; targetDate: string }) =>
+      coreApiClient.rescheduleNode(nodeId, targetDate, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const undo = useMutation({
+    mutationFn: (changeId: string) => coreApiClient.undoChange(changeId, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const answerQuestion = useMutation({
+    mutationFn: ({ questionId, choiceId }: { questionId: string; choiceId: string }) =>
+      coreApiClient.answerQuestion(questionId, choiceId, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const submitInterview = useMutation({
+    mutationFn: ({ answers, completed, step }: { answers: Record<string, string>; completed: boolean; step: number }) =>
+      coreApiClient.submitInterview(answers, completed, step, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const updateSettings = useMutation({
+    mutationFn: (patch: {
+      mode?: PlanMode;
+      capMin?: CapOption;
+      studyWindow?: StudyWindow;
+      teacherChoice?: { subjectId: string; teacherName: string };
+    }) => coreApiClient.updateSettings(patch, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const clearMemoryItem = useMutation({
+    mutationFn: (memoryId: string) => coreApiClient.clearMemoryItem(memoryId),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  return {
+    completeNode,
+    markMissed,
+    reschedule,
+    undo,
+    answerQuestion,
+    submitInterview,
+    updateSettings,
+    clearMemoryItem,
+  };
+}

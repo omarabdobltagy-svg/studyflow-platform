@@ -1,0 +1,48 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--pill-h);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.strong {
+  color: var(--text);
+  border-color: var(--line-active);
+}
+
+.dashed {
+  border-style: dashed;
+  border-color: var(--line-active);
+  color: var(--text);
+}
+
+.accentSolid {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+.markerDot {
+  width: var(--s-2);
+  height: var(--s-2);
+  border-radius: var(--r-pill);
+  background-color: var(--wine);
+  flex-shrink: 0;
+}
+
+.accentDot {
+  width: var(--s-2);
+  height: var(--s-2);
+  border-radius: var(--r-pill);
+  background-color: var(--accent);
+  flex-shrink: 0;
+}

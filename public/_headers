@@ -1,0 +1,10 @@
+/
+  Cache-Control: no-store, must-revalidate
+/index.html
+  Cache-Control: no-store, must-revalidate
+/welcome
+  Cache-Control: no-store, must-revalidate
+/account
+  Cache-Control: no-store, must-revalidate
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

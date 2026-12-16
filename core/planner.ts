@@ -1,0 +1,573 @@
+import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { assertCalmEgyptianCopy } from "./llm";
+import { selectBestSourceForLessons, toSourceRef } from "./rules";
+import type {
+  CapOption,
+  Comparison,
+  Exam,
+  Lesson,
+  LessonProgressState,
+  PlanDay,
+  PlanMode,
+  PlanNode,
+  PlanVersion,
+  Student,
+  StudySource,
+} from "./types";
+
+const ARABIC_DAYS = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+const ARABIC_MONTHS = [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
+];
+
+export function addDaysIso(iso: string, offset: number): string {
+  const d = new Date(iso + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+export function formatDayLabelAr(dateIso: string, todayIso: string): string {
+  if (dateIso === todayIso) return "النهارده";
+  if (dateIso === addDaysIso(todayIso, 1)) return "بكرة";
+  const d = new Date(dateIso + "T00:00:00Z");
+  const dow = ARABIC_DAYS[d.getUTCDay()];
+  const dayNum = d.getUTCDate();
+  const mon = ARABIC_MONTHS[d.getUTCMonth()];
+  return `${dow} ${dayNum} ${mon}`;
+}
+
+export function formatLessonsCountAr(n: number): string {
+  if (n <= 0) return "0 دروس";
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسين";
+  if (n <= 10) return `${n} دروس`;
+  return `${n} درس`;
+}
+
+export function resolveNumericCap(cap: CapOption): number {
+  return cap === "variable" ? 45 : cap;
+}
+
+export function selectDeterministicMode(params: {
+  student: Student;
+  exams: Exam[];
+  todayIso: string;
+  adherenceVariancePct: number;
+  remainingLoadMin: number;
+}): { mode: PlanMode; reason: string } {
+  const { student, exams, todayIso, adherenceVariancePct, remainingLoadMin } = params;
+  const nearExam = exams.find((e) => {
+    if (!e.date || e.confidence < 60) return false;
+    const diff = Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000);
+    return diff >= 0 && diff <= 21;
+  });
+
+  if (nearExam && remainingLoadMin > resolveNumericCap(student.dailyMinuteCap) * 7) {
+    return {
+      mode: "time",
+      reason: `فيه امتحان قريب لـ ${nearExam.subjectName}، فوضع الوقت يضمن إننا ما نعدّيش ميزانيتك اليومية`,
+    };
+  }
+  if (student.dailyMinuteCap === "variable" || adherenceVariancePct > 40) {
+    return {
+      mode: "task",
+      reason: "وقتك اليومي متغير، فوضع المهمة الواحدة أريح وأوضح ليك",
+    };
+  }
+  return {
+    mode: student.planMode,
+    reason: student.planMode === "time" ? "ماشيين على وضع الوقت حسب اختيارك" : "ماشيين على وضع المهمة الواحدة حسب اختيارك",
+  };
+}
+
+export function buildDeterministicPlan(params: {
+  student: Student;
+  lessonStates: Record<string, LessonProgressState>;
+  sources: StudySource[];
+  exams: Exam[];
+  todayIso: string;
+  nextVersion: number;
+  existingCompletedToday?: PlanNode[];
+  existingPinnedDates?: Record<string, string>; // lessonId -> preserved manual dueDate
+  thinForWindowDays?: number; // when backlog / tight exam forces dropping optional depth
+  pinnedFirstNodeSubjectId?: string;
+}): {
+  plan: PlanVersion;
+  comparisons: Record<string, Comparison>;
+  questionsNeeded: { nodeId: string; lessonId: string; subjectName: string }[];
+} {
+  const {
+    student,
+    lessonStates,
+    sources,
+    exams,
+    todayIso,
+    nextVersion,
+    existingCompletedToday = [],
+    existingPinnedDates = {},
+    thinForWindowDays,
+  } = params;
+
+  const cap = resolveNumericCap(student.dailyMinuteCap);
+  const maxAllowedDailyMin = Math.min(Math.floor(cap * 1.25), cap + 15);
+  const mode = student.planMode;
+  const enrolledSet = new Set(student.enrolledSubjectIds);
+
+  // Eligible lessons in curriculum prerequisite order
+  const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
+  const allCandidateLessons = CATALOG_LESSONS.filter(
+    (l) => enrolledSet.has(l.subjectId) && !lessonStates[l.id]?.confirmedCompletion,
+  ).sort((a, b) => {
+    const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
+    const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
+    if (aNeeds !== bNeeds) return aNeeds - bNeeds;
+    // Prerequisite gaps / earlier order outrank optional depth
+    const aOpt = a.optionalDepth ? 1 : 0;
+    const bOpt = b.optionalDepth ? 1 : 0;
+    if (aOpt !== bOpt) return aOpt - bOpt;
+    if (a.order !== b.order) return a.order - b.order;
+    return (subjectOrder.get(a.subjectId) ?? 0) - (subjectOrder.get(b.subjectId) ?? 0);
+  });
+
+  // Prioritize subjects with exams within 14 days
+  const urgentSubjects = new Set(
+    exams
+      .filter((e) => {
+        if (!e.date || e.confidence < 60) return false;
+        const diff = Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000);
+        return diff >= 0 && diff <= 14;
+      })
+      .map((e) => e.subjectId),
+  );
+
+  allCandidateLessons.sort((a, b) => {
+    const au = urgentSubjects.has(a.subjectId) ? 0 : 1;
+    const bu = urgentSubjects.has(b.subjectId) ? 0 : 1;
+    if (au !== bu) return au - bu;
+    return a.order - b.order;
+  });
+
+  // Group lessons that share a single high-coverage compressed review (never create 3 nodes when 1 review covers all 3)
+  const scheduledGroups: Lesson[][] = [];
+  const consumedLessonIds = new Set<string>();
+
+  for (const lesson of allCandidateLessons) {
+    if (consumedLessonIds.has(lesson.id)) continue;
+    const st = lessonStates[lesson.id];
+    const exposures = st?.exposures ?? 0;
+
+    // Look for a multi-lesson compressed review if seen once before
+    if (exposures >= 1) {
+      const bundleReview = sources.find(
+        (s) =>
+          s.kind === "review" &&
+          !s.locked &&
+          s.coverageRatio >= 0.8 &&
+          s.lessonIds.length > 1 &&
+          s.lessonIds.includes(lesson.id),
+      );
+      if (bundleReview) {
+        const bundleLessons = bundleReview.lessonIds
+          .map((lid) => allCandidateLessons.find((x) => x.id === lid))
+          .filter((x): x is Lesson => Boolean(x) && !consumedLessonIds.has(x!.id));
+        if (bundleLessons.length > 1) {
+          bundleLessons.forEach((bl) => consumedLessonIds.add(bl.id));
+          scheduledGroups.push(bundleLessons);
+          continue;
+        }
+      }
+    }
+
+    consumedLessonIds.add(lesson.id);
+    scheduledGroups.push([lesson]);
+  }
+
+  // Convert groups to logical pre-split items via rules.ts
+  interface RawPlannedItem {
+    group: Lesson[];
+    subjectId: string;
+    subjectName: string;
+    kind: PlanNode["kind"];
+    title: string;
+    minutes: number;
+    reasonText: string;
+    reasonRuleId: string;
+    reasonSource: string;
+    confidence: number;
+    sourceId: string | null;
+    status: PlanNode["status"];
+    optionalDepth: boolean;
+    pinnedDate?: string;
+    comparison?: Comparison;
+  }
+
+  const comparisons: Record<string, Comparison> = {};
+  const questionsNeeded: { nodeId: string; lessonId: string; subjectName: string }[] = [];
+  const rawItems: RawPlannedItem[] = [];
+
+  for (const group of scheduledGroups) {
+    const primary = group[0];
+    const subName = CATALOG_SUBJECTS.find((s) => s.id === primary.subjectId)?.nameAr ?? primary.subjectId;
+    const res = selectBestSourceForLessons({
+      lessons: group,
+      student,
+      allSources: sources,
+      teachers: CATALOG_TEACHERS,
+      lessonStates,
+      exams,
+      todayIso,
+    });
+
+    const nodeKind: PlanNode["kind"] =
+      res.chosen?.kind === "review" ? "review" : "lesson";
+
+    const title =
+      group.length > 1
+        ? `مراجعة ${primary.chapterTitle} (${formatLessonsCountAr(group.length)})`
+        : primary.titleAr;
+
+    const status: PlanNode["status"] = res.needsExplanationQuestion
+      ? "needs_explanation"
+      : "upcoming";
+
+    rawItems.push({
+      group,
+      subjectId: primary.subjectId,
+      subjectName: subName,
+      kind: nodeKind,
+      title: assertCalmEgyptianCopy(title),
+      minutes: res.chosen?.actualDurationMin ?? 30,
+      reasonText: assertCalmEgyptianCopy(res.reasonText),
+      reasonRuleId: res.reasonRuleId,
+      reasonSource: res.reasonSource,
+      confidence: res.confidence,
+      sourceId: res.chosen?.id ?? null,
+      status,
+      optionalDepth: group.every((l) => Boolean(l.optionalDepth)),
+      pinnedDate: existingPinnedDates[primary.id],
+      comparison: res.comparison,
+    });
+  }
+
+  // Thin out optional depth BEFORE stacking when exam/window capacity requires it
+  const windowDays = thinForWindowDays ?? 7;
+  const totalWindowCap = windowDays * cap;
+  let runningEst = rawItems.reduce((acc, it) => acc + it.minutes, 0);
+  const droppedNodeTitles: string[] = [];
+
+  const keptItems: RawPlannedItem[] = [];
+  // Keep urgent/core items first; drop optionalDepth tail if over capacity
+  for (let i = rawItems.length - 1; i >= 0; i--) {
+    const it = rawItems[i];
+    if (runningEst > totalWindowCap && it.optionalDepth && !urgentSubjects.has(it.subjectId)) {
+      runningEst -= it.minutes;
+      droppedNodeTitles.push(it.title);
+    } else {
+      keptItems.unshift(it);
+    }
+  }
+
+  // Split long nodes in TIME mode, preserve full items in TASK mode
+  const finalNodesQueue: PlanNode[] = [];
+  for (const item of keptItems) {
+    const baseId = `node_${item.group.map((l) => l.id).join("_")}`;
+    const lessonsLabels = item.group.map((l) => l.titleAr);
+    const chosenSource = item.sourceId ? sources.find((s) => s.id === item.sourceId) ?? null : null;
+
+    if (mode === "time" && item.minutes > cap) {
+      const part1Min = cap;
+      const part2Min = Math.max(10, item.minutes - cap);
+      const id1 = `${baseId}_p1`;
+      const id2 = `${baseId}_p2`;
+
+      if (item.comparison) {
+        comparisons[id1] = { ...item.comparison, nodeId: id1 };
+        comparisons[id2] = { ...item.comparison, nodeId: id2 };
+      }
+      finalNodesQueue.push({
+        id: id1,
+        kind: item.kind,
+        title: `${item.title} — الجزء\u00A01`,
+        subjectId: item.subjectId,
+        subjectName: item.subjectName,
+        linkedLessonIds: item.group.map((l) => l.id),
+        lessonLabels: lessonsLabels,
+        estimatedMinutes: part1Min,
+        partIndex: 1,
+        partTotal: 2,
+        dueDate: item.pinnedDate ?? todayIso,
+        status: item.status,
+        reason: item.reasonText,
+        reasonRuleId: item.reasonRuleId,
+        reasonSource: item.reasonSource,
+        selectedSourceId: item.sourceId,
+        comparison: item.comparison ? { ...item.comparison, nodeId: id1 } : undefined,
+        source: chosenSource?.source ?? item.reasonSource,
+        confidence: item.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+        optionalDepth: item.optionalDepth,
+      });
+      finalNodesQueue.push({
+        id: id2,
+        kind: item.kind,
+        title: `${item.title} — الجزء\u00A02`,
+        subjectId: item.subjectId,
+        subjectName: item.subjectName,
+        linkedLessonIds: item.group.map((l) => l.id),
+        lessonLabels: lessonsLabels,
+        estimatedMinutes: Math.min(maxAllowedDailyMin, part2Min),
+        partIndex: 2,
+        partTotal: 2,
+        dueDate: item.pinnedDate ?? addDaysIso(todayIso, 1),
+        status: item.status,
+        reason: `${item.reasonText} (تكميل الجزء التاني في ميزانية يومك)`,
+        reasonRuleId: item.reasonRuleId,
+        reasonSource: item.reasonSource,
+        selectedSourceId: item.sourceId,
+        comparison: item.comparison ? { ...item.comparison, nodeId: id2 } : undefined,
+        source: chosenSource?.source ?? item.reasonSource,
+        confidence: item.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+        optionalDepth: item.optionalDepth,
+      });
+    } else {
+      if (item.comparison) {
+        comparisons[baseId] = { ...item.comparison, nodeId: baseId };
+      }
+      if (item.status === "needs_explanation") {
+        questionsNeeded.push({
+          nodeId: baseId,
+          lessonId: item.group[0].id,
+          subjectName: item.subjectName,
+        });
+      }
+      finalNodesQueue.push({
+        id: baseId,
+        kind: item.kind,
+        title: item.title,
+        subjectId: item.subjectId,
+        subjectName: item.subjectName,
+        linkedLessonIds: item.group.map((l) => l.id),
+        lessonLabels: lessonsLabels,
+        estimatedMinutes: item.minutes,
+        dueDate: item.pinnedDate ?? todayIso,
+        status: item.status,
+        reason: item.reasonText,
+        reasonRuleId: item.reasonRuleId,
+        reasonSource: item.reasonSource,
+        selectedSourceId: item.sourceId,
+        comparison: item.comparison ? { ...item.comparison, nodeId: baseId } : undefined,
+        source: chosenSource?.source ?? item.reasonSource,
+        confidence: item.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+        optionalDepth: item.optionalDepth,
+      });
+    }
+  }
+
+  // Create 7–15 day horizon covering upcoming exams within 14 days and their 24h buffer days
+  const maxExamOffset = exams
+    .filter((e) => e.date && e.confidence >= 60)
+    .map((e) =>
+      Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000),
+    )
+    .filter((diff) => diff >= 0 && diff <= 14)
+    .reduce((mx, diff) => Math.max(mx, diff), 0);
+  const horizonDays = Math.max(
+    7,
+    Math.min(15, Math.max(thinForWindowDays ? thinForWindowDays + 1 : 7, maxExamOffset + 1)),
+  );
+  const days: PlanDay[] = [];
+  for (let d = 0; d < horizonDays; d++) {
+    const date = addDaysIso(todayIso, d);
+    const examsOnDay = exams.filter((e) => e.date === date && e.confidence >= 60);
+    const examsTomorrow = exams.filter((e) => e.date === addDaysIso(date, 1) && e.confidence >= 60);
+    const isBuffer = examsTomorrow.length > 0 && d > 0;
+    const nodes: PlanNode[] = d === 0 ? [...existingCompletedToday] : [];
+
+    // Put buffer consolidation node before exam (0 new lectures in last 24h)
+    if (isBuffer) {
+      const targetExam = examsTomorrow[0];
+      nodes.push({
+        id: `node_buffer_${targetExam.id}_${date}`,
+        kind: "buffer",
+        title: `تثبيت خفيف قبل امتحان ${targetExam.subjectName}`,
+        subjectId: targetExam.subjectId,
+        subjectName: targetExam.subjectName,
+        linkedLessonIds: targetExam.lessonIds,
+        lessonLabels: targetExam.lessonIds
+          .map((lid) => CATALOG_LESSONS.find((l) => l.id === lid)?.titleAr ?? lid)
+          .slice(0, 3),
+        estimatedMinutes: Math.min(30, cap),
+        dueDate: date,
+        status: "upcoming",
+        reason: "آخر 24 ساعة قبل الامتحان للتثبيت بس، من غير أي شرح جديد",
+        reasonRuleId: "RULE_24H_EXAM_FREEZE",
+        reasonSource: targetExam.dateSource,
+        selectedSourceId: null,
+        source: targetExam.dateSource,
+        confidence: targetExam.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+      });
+    }
+
+    // Add scheduled exam node markers on exam day
+    for (const ex of examsOnDay) {
+      nodes.push({
+        id: `node_exam_${ex.id}`,
+        kind: "exam",
+        title: `امتحان ${ex.type === "monthly" ? "شهري" : "مقرر"}: ${ex.subjectName}`,
+        subjectId: ex.subjectId,
+        subjectName: ex.subjectName,
+        linkedLessonIds: ex.lessonIds,
+        lessonLabels: ex.lessonIds
+          .map((lid) => CATALOG_LESSONS.find((l) => l.id === lid)?.titleAr ?? lid)
+          .slice(0, 3),
+        estimatedMinutes: Math.min(45, cap),
+        dueDate: date,
+        status: "upcoming",
+        reason: ex.confirmed
+          ? `امتحان مؤكد من: ${ex.dateSource}`
+          : `امتحان متوقع (${ex.dateLabel}) — المصدر: ${ex.dateSource}`,
+        reasonRuleId: "RULE_EXAM_MILESTONE",
+        reasonSource: ex.dateSource,
+        selectedSourceId: null,
+        source: ex.dateSource,
+        confidence: ex.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+      });
+    }
+
+    days.push({
+      date,
+      dayLabel: formatDayLabelAr(date, todayIso),
+      capMin: cap,
+      loadMin: nodes.reduce((s, n) => s + n.estimatedMinutes, 0),
+      nodes,
+      isBuffer,
+      examIds: examsOnDay.map((e) => e.id),
+    });
+  }
+
+  // Place manually pinned items onto their exact days first (respecting student.rescheduled)
+  const unpinned: PlanNode[] = [];
+  for (const node of finalNodesQueue) {
+    const lessonId = node.linkedLessonIds[0];
+    const pinnedDate = existingPinnedDates[lessonId];
+    if (pinnedDate) {
+      const targetDay = days.find((d) => d.date === pinnedDate);
+      if (targetDay && !targetDay.isBuffer) {
+        node.dueDate = targetDay.date;
+        targetDay.nodes.push(node);
+        targetDay.loadMin += node.estimatedMinutes;
+        continue;
+      }
+    }
+    unpinned.push(node);
+  }
+
+  // Allocate unpinned nodes respecting:
+  // - Task mode: max 1 study node per day (never stacked)
+  // - Time mode: cap + <= 1.25x ceiling & max 3 new nodes/day & no two sources for same lesson on same day
+  // - Never schedule new lecture inside 24h before an exam on that subject
+  let cursor = 0;
+  for (const node of unpinned) {
+    let placed = false;
+    for (let attempt = 0; attempt < days.length; attempt++) {
+      const dayIdx = (cursor + attempt) % days.length;
+      const day = days[dayIdx];
+      if (dayIdx < cursor) continue; // keep chronological forward order
+
+      // Check 24h exam freeze on this subject
+      const nextDayHasExamForSubj = exams.some(
+        (e) =>
+          e.subjectId === node.subjectId &&
+          e.confidence >= 60 &&
+          (e.date === day.date || e.date === addDaysIso(day.date, 1)),
+      );
+      if (nextDayHasExamForSubj && node.kind === "lesson") continue;
+
+      // Never two nodes touching the exact same primary lesson on the same day
+      const sameLessonAlreadyOnDay = day.nodes.some(
+        (existing) =>
+          existing.kind !== "buffer" &&
+          existing.linkedLessonIds.some((lid) => node.linkedLessonIds.includes(lid)),
+      );
+      if (sameLessonAlreadyOnDay) continue;
+
+      const activeDayNewNodes = day.nodes.filter((n) => n.kind === "lesson" || n.kind === "review").length;
+      if (mode === "task") {
+        if (day.isBuffer || activeDayNewNodes >= 1) continue;
+      } else {
+        if (day.isBuffer) continue;
+        if (activeDayNewNodes >= 3) continue;
+        const proposedLoad = day.loadMin + node.estimatedMinutes;
+        const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0
+          ? Math.max(maxAllowedDailyMin, cap)
+          : maxAllowedDailyMin;
+        if (proposedLoad > hardCap) continue;
+      }
+
+      node.dueDate = day.date;
+      day.nodes.push(node);
+      day.loadMin += node.estimatedMinutes;
+      if (mode === "task") cursor = dayIdx + 1;
+      placed = true;
+      break;
+    }
+
+    // If unplaced inside 7-day window because of tight caps, place in next non-buffer day after tail
+    if (!placed) {
+      const tailIdx = days.findIndex((d, idx) => idx >= cursor && !d.isBuffer && d.loadMin + node.estimatedMinutes <= maxAllowedDailyMin);
+      if (tailIdx >= 0) {
+        node.dueDate = days[tailIdx].date;
+        days[tailIdx].nodes.push(node);
+        days[tailIdx].loadMin += node.estimatedMinutes;
+      }
+    }
+  }
+
+  // Promote first non-done node on today (or earliest non-done node) to "active" unless overdue/needs_explanation
+  let activeAssigned = false;
+  for (const day of days) {
+    for (const node of day.nodes) {
+      if (node.status === "done" || node.kind === "buffer" || node.kind === "exam") continue;
+      if (!activeAssigned) {
+        if (node.status !== "needs_explanation") {
+          node.status = "active";
+        }
+        activeAssigned = true;
+      } else if (node.status === "active") {
+        node.status = "upcoming";
+      }
+    }
+  }
+
+  return {
+    plan: {
+      version: nextVersion,
+      mode,
+      generatedAt: new Date().toISOString(),
+      days,
+      droppedNodeTitles,
+    },
+    comparisons,
+    questionsNeeded,
+  };
+}

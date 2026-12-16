@@ -1,0 +1,107 @@
+.compactCard {
+  padding: var(--s-3);
+}
+
+.scoreSummaryCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.scoreBadge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-1);
+  flex-shrink: 0;
+}
+
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.criterionRow {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.trackPair {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.barTrack {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 7px;
+  width: 100%;
+  border-radius: var(--r-pill);
+  background-color: var(--bg);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.barChosen {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background-color: var(--accent);
+}
+
+.barAlt {
+  height: 100%;
+  border-radius: var(--r-pill);
+  background-color: var(--text-faint);
+}
+
+.rowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text-muted);
+}
+
+.swatchAccent {
+  width: var(--s-3);
+  height: 6px;
+  border-radius: var(--r-pill);
+  background-color: var(--accent);
+}
+
+.swatchAlt {
+  width: var(--s-3);
+  height: 6px;
+  border-radius: var(--r-pill);
+  background-color: var(--text-faint);
+}
+
+.scoreMetaPair {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.scoreChosenText {
+  color: var(--text);
+  font-weight: 600;
+}

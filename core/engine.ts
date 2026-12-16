@@ -1,0 +1,1306 @@
+import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
+import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
+import { computeYearMap } from "./pacing";
+import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumericCap, selectDeterministicMode } from "./planner";
+import { cleanSourceLabel } from "./rules";
+import type {
+  AuthViewerInfo,
+  BacklogSummary,
+  CapOption,
+  Comparison,
+  CoreBootstrapSnapshot,
+  CoreEvent,
+  CoreQuestion,
+  CoreState,
+  Decision,
+  NavDockPosition,
+  PlanMode,
+  PlanNode,
+  RoadmapExamItem,
+  RoadmapSnapshot,
+  RoadmapSubjectFolder,
+  StudyWindow,
+} from "./types";
+import { CoreEventSchema, confidenceTier } from "./types";
+
+export class CoreBoundaryError extends Error {
+  readonly status: number;
+  constructor(message: string, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function toUIConfidence(score: number, source: string): "confirmed" | "probable" | "unconfirmed" {
+  const t = confidenceTier(score, source);
+  return t === "rejected" ? "unconfirmed" : t;
+}
+
+function daysUntilExam(todayIso: string, exams: CoreState["exams"]): number | undefined {
+  const valid = exams
+    .filter((e) => e.date && e.confidence >= 60 && e.date >= todayIso)
+    .map((e) => Math.max(1, Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000)));
+  if (valid.length === 0) return undefined;
+  return Math.min(...valid);
+}
+
+function saveUndoCheckpoint(state: CoreState): void {
+  const v = state.currentPlan.version;
+  state.planHistory[v] = structuredClone(state.currentPlan);
+  state.previousStatesForUndo[v] = {
+    lessonStates: structuredClone(state.lessonStates),
+    student: structuredClone(state.student),
+  };
+  // Retain up to last 10 plan snapshots cleanly
+  const keys = Object.keys(state.planHistory).map(Number).sort((a, b) => a - b);
+  while (keys.length > 10) {
+    const old = keys.shift()!;
+    delete state.planHistory[old];
+    delete state.previousStatesForUndo[old];
+  }
+}
+
+function collectPinnedAndCompleted(state: CoreState): {
+  completedToday: PlanNode[];
+  pinnedDates: Record<string, string>;
+} {
+  const completedToday: PlanNode[] = [];
+  const pinnedDates: Record<string, string> = {};
+  const todayDay = state.currentPlan.days.find((d) => d.date === state.todayIso);
+  if (todayDay) {
+    for (const n of todayDay.nodes) {
+      if (n.status === "done") completedToday.push(structuredClone(n));
+    }
+  }
+  for (const d of state.decisions) {
+    if (d.eventType === "student.rescheduled" && !d.undoneAt) {
+      const lid = typeof d.inputs.lessonId === "string" ? d.inputs.lessonId : null;
+      const target = typeof d.inputs.targetDate === "string" ? d.inputs.targetDate : null;
+      if (lid && target) pinnedDates[lid] = target;
+    }
+  }
+  return { completedToday, pinnedDates };
+}
+
+function recordDecision(
+  state: CoreState,
+  partial: Omit<Decision, "id" | "source" | "confidence" | "created_at" | "version" | "previousPlanVersion" | "newPlanVersion">,
+  prevVersion: number,
+  newVersion: number,
+): Decision {
+  const d: Decision = {
+    ...partial,
+    id: `dec_${Date.now()}_${state.decisions.length + 1}`,
+    summary: assertCalmEgyptianCopy(partial.summary),
+    reason: assertCalmEgyptianCopy(partial.reason),
+    previousPlanVersion: prevVersion,
+    newPlanVersion: newVersion,
+    source: "محرك قرار SIE",
+    confidence: 94,
+    created_at: new Date().toISOString(),
+    version: newVersion,
+  };
+  state.decisions.unshift(d);
+  return d;
+}
+
+export function applyCoreEvent(
+  state: CoreState,
+  rawEvent: unknown,
+): { state: CoreState; change?: CoreBootstrapSnapshot["changes"][number]; question?: CoreQuestion; deduped: boolean } {
+  const parsed = CoreEventSchema.safeParse(rawEvent);
+  if (!parsed.success) {
+    throw new CoreBoundaryError(`نوع حدث أو بيانات غير مقبولة عند بوابة المحرك: ${parsed.error.issues[0]?.message ?? "invalid"}`, 400);
+  }
+  const event: CoreEvent = parsed.data;
+
+  // Idempotency check: safe replay
+  if (state.processedIdempotencyKeys[event.idempotencyKey]) {
+    return { state, deduped: true };
+  }
+
+  applyMemoryDecay(state, new Date().toISOString());
+
+  const prevVersion = state.currentPlan.version;
+  const nextVersion = prevVersion + 1;
+  saveUndoCheckpoint(state);
+
+  let emittedDecision: Decision | undefined;
+  let emittedQuestion: CoreQuestion | undefined;
+  let suppressReplanCard = false;
+
+  if (event.type === "teacher.announcement") {
+    const { announcementId, rawText, teacherId, subjectId, choiceId } = event.payload;
+    if (choiceId && announcementId) {
+      const ann = state.announcements.find((a) => a.id === announcementId);
+      const q = state.questions.find((qq) => qq.targetId === announcementId);
+      if (q) q.answeredChoiceId = choiceId;
+
+      if (choiceId === "unsure") {
+        if (q) q.dismissed = true;
+        state.processedIdempotencyKeys[event.idempotencyKey] = {
+          at: new Date().toISOString(),
+          status: 200,
+          summary: "أبقينا الإعلان غير مؤكد بناءً على اختيار الطالب",
+        };
+        return { state, deduped: false };
+      }
+
+      if (ann && choiceId.startsWith("set_")) {
+        const chosenDate = choiceId.slice(4);
+        ann.effectiveDate = chosenDate;
+        ann.effectiveDateLabel = chosenDate;
+        ann.confidence = 86;
+        ann.enteredPlan = true;
+        const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+        const built = buildDeterministicPlan({
+          student: state.student,
+          lessonStates: state.lessonStates,
+          sources: state.sources,
+          exams: state.exams,
+          todayIso: state.todayIso,
+          nextVersion,
+          existingCompletedToday: completedToday,
+          existingPinnedDates: pinnedDates,
+          thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+        });
+        state.currentPlan = built.plan;
+        emittedDecision = recordDecision(
+          state,
+          {
+            authority: "autonomous",
+            eventId: event.idempotencyKey,
+            eventType: event.type,
+            inputs: { announcementId, chosenDate },
+            ruleFired: "RULE_ANNOUNCEMENT_CONFIRMED",
+            summary: `أضفنا ميعاد ${ann.teacherName} (${chosenDate}) في الخطة`,
+            reason: "أكدت الميعاد بنفسك فدخل الحسابات الرسمية للخطة",
+            undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+          },
+          prevVersion,
+          nextVersion,
+        );
+        ann.decisionId = emittedDecision.id;
+      }
+    } else if (rawText) {
+      const parsedAnn = parseTeacherAnnouncement(rawText, state.todayIso);
+      const teacher =
+        CATALOG_TEACHERS.find((t) => t.id === teacherId) ??
+        CATALOG_TEACHERS.find((t) => t.subjectId === subjectId) ??
+        CATALOG_TEACHERS[0];
+      const subName = CATALOG_SUBJECTS.find((s) => s.id === teacher.subjectId)?.nameAr ?? "اللغة العربية";
+      const newAnnId = `ann_${Date.now()}`;
+      const newQId = parsedAnn.needsConfirmationQuestion ? `q_${newAnnId}` : null;
+
+      state.announcements.unshift({
+        id: newAnnId,
+        teacherId: teacher.id,
+        teacherName: teacher.nameAr,
+        subjectId: teacher.subjectId,
+        subjectName: subName,
+        kind: parsedAnn.kind,
+        originalText: rawText,
+        effectiveDate: parsedAnn.effectiveDateIso,
+        effectiveDateLabel: parsedAnn.effectiveDateLabel,
+        lessonIds: [],
+        enteredPlan: !parsedAnn.needsConfirmationQuestion,
+        decisionId: null,
+        questionId: newQId,
+        expiresAt: addDaysIso(state.todayIso, 90) + "T10:00:00.000Z",
+        source: `إعلان ${teacher.nameAr}`,
+        confidence: parsedAnn.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+      });
+
+      if (parsedAnn.needsConfirmationQuestion && newQId) {
+        emittedQuestion = {
+          id: newQId,
+          kind: "announcement_date",
+          targetId: newAnnId,
+          text: `${teacher.nameAr} بعت إعلان من غير تاريخ محدد ("${rawText.slice(0, 60)}") — تحب نسجل ميعاده إمتى؟`,
+          contextLabel: "إعلان محتاج تأكيد واحد",
+          choices: [
+            { id: `set_${addDaysIso(state.todayIso, 3)}`, label: "بعد 3 أيام" },
+            { id: `set_${addDaysIso(state.todayIso, 6)}`, label: "الأسبوع الجاي" },
+            { id: "unsure", label: "مش متأكد" },
+          ],
+          askedAt: new Date().toISOString(),
+        };
+        state.questions.unshift(emittedQuestion);
+        // Unconfirmed announcement NEVER enters plan calculations
+        state.processedIdempotencyKeys[event.idempotencyKey] = {
+          at: new Date().toISOString(),
+          status: 200,
+          summary: "stored_unconfirmed_announcement",
+        };
+        return { state, question: emittedQuestion, deduped: false };
+      } else {
+        const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+        const built = buildDeterministicPlan({
+          student: state.student,
+          lessonStates: state.lessonStates,
+          sources: state.sources,
+          exams: state.exams,
+          todayIso: state.todayIso,
+          nextVersion,
+          existingCompletedToday: completedToday,
+          existingPinnedDates: pinnedDates,
+        });
+        state.currentPlan = built.plan;
+        emittedDecision = recordDecision(
+          state,
+          {
+            authority: "autonomous",
+            eventId: event.idempotencyKey,
+            eventType: event.type,
+            inputs: { announcementId: newAnnId },
+            ruleFired: "RULE_ANNOUNCEMENT_PARSED",
+            summary: `حدّثنا الخطة بناءً على إعلان ${teacher.nameAr}`,
+            reason: `الإعلان حمل تاريخ محدد (${parsedAnn.effectiveDateLabel}) ودخل الخطة`,
+            undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+          },
+          prevVersion,
+          nextVersion,
+        );
+      }
+    }
+  } else if (event.type === "content.review.published" || event.type === "content.lecture.published") {
+    const src = state.sources.find((s) => s.id === event.payload.sourceId);
+    if (!src) throw new CoreBoundaryError("المصدر المطلوب غير موجود في الفهرس", 404);
+    const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+    const built = buildDeterministicPlan({
+      student: state.student,
+      lessonStates: state.lessonStates,
+      sources: state.sources,
+      exams: state.exams,
+      todayIso: state.todayIso,
+      nextVersion,
+      existingCompletedToday: completedToday,
+      existingPinnedDates: pinnedDates,
+      thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    });
+    state.currentPlan = built.plan;
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { sourceId: src.id },
+        ruleFired: src.kind === "review" ? "RULE_REVIEW_PUBLISHED" : "RULE_LECTURE_PUBLISHED",
+        summary: `أعدنا ترتيب خطوتك بعد نشر ${src.label}`,
+        reason: `المصدر يغطي ${formatLessonsCountAr(src.lessonIds.length)} وبيدخل حسب قواعد المراجعة والشرح`,
+        affectedSubjectId: src.subjectId,
+        undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      },
+      prevVersion,
+      nextVersion,
+    );
+  } else if (event.type === "exam.scheduled") {
+    let exam = state.exams.find((e) => e.id === event.payload.examId);
+    if (!exam) {
+      exam = {
+        id: event.payload.examId,
+        type: "monthly",
+        subjectId: "ARB_G2_BAC",
+        subjectName: "اللغة العربية",
+        lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
+        date: event.payload.date ?? addDaysIso(state.todayIso, 10),
+        dateLabel: event.payload.date ?? addDaysIso(state.todayIso, 10),
+        confirmed: event.payload.confirmed ?? false,
+        dateSource: event.payload.confirmed ? "تأكيد الطالب" : "إعلان المدرس",
+        source: event.payload.confirmed ? "تأكيد الطالب" : "إعلان المدرس",
+        confidence: event.payload.confirmed ? 95 : 72,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+      };
+      state.exams.unshift(exam);
+    } else {
+      if (event.payload.date) {
+        exam.date = event.payload.date;
+        exam.dateLabel = event.payload.date;
+      }
+      if (typeof event.payload.confirmed === "boolean") {
+        exam.confirmed = event.payload.confirmed;
+        exam.confidence = event.payload.confirmed ? 96 : 72;
+      }
+    }
+    const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+    const built = buildDeterministicPlan({
+      student: state.student,
+      lessonStates: state.lessonStates,
+      sources: state.sources,
+      exams: state.exams,
+      todayIso: state.todayIso,
+      nextVersion,
+      existingCompletedToday: completedToday,
+      existingPinnedDates: pinnedDates,
+      thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    });
+    state.currentPlan = built.plan;
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { examId: exam.id, date: exam.date },
+        ruleFired: "RULE_EXAM_RERANK",
+        summary: `ظبطنا الخطة على ميعاد امتحان ${exam.subjectName} مع يوم احتياطي قبله`,
+        reason: exam.confirmed
+          ? "رتّبنا المراجعة قبل الامتحان المؤكد ومن غير محتوى جديد في آخر 24 ساعة"
+          : "الامتحان لسه متوقع من إعلان، فرتّبنا الخطة مع يوم احتياطي تحسّبًا له",
+        affectedSubjectId: exam.subjectId,
+        undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      },
+      prevVersion,
+      nextVersion,
+    );
+  } else if (event.type === "student.completed") {
+    const { nodeId, actualMin } = event.payload;
+    let targetNode: PlanNode | undefined;
+    for (const day of state.currentPlan.days) {
+      const found = day.nodes.find((n) => n.id === nodeId);
+      if (found) {
+        targetNode = found;
+        break;
+      }
+    }
+    if (!targetNode) throw new CoreBoundaryError("الخطوة المطلوبة مش موجودة في الخطة الحالية", 404);
+
+    targetNode.status = "done";
+    const dur = actualMin ?? targetNode.estimatedMinutes;
+    state.actualSessionDurationsMin.push(dur);
+
+    for (const lid of targetNode.linkedLessonIds) {
+      const cur = state.lessonStates[lid];
+      if (cur) {
+        cur.exposures += 1;
+        cur.covered = true;
+        // Split part 1 doesn't finalize full lesson confirmation until part 2 completes
+        if (!targetNode.partTotal || targetNode.partIndex === targetNode.partTotal) {
+          cur.confirmedCompletion = true;
+        }
+        cur.lastExposureAt = new Date().toISOString();
+        cur.lastSourceId = targetNode.selectedSourceId;
+        cur.needsExplanation = false;
+      }
+      state.evidences.unshift({
+        id: `ev_${Date.now()}_${lid}`,
+        lessonId: lid,
+        nodeId,
+        studentConfirmation: true,
+        actualTimeSpentMin: dur,
+        quizResultPct: null,
+        absentDay: false,
+        understood: true,
+        source: "تأكيد الطالب من المحور",
+        confidence: 78,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+      });
+    }
+
+    // Advance next upcoming study node to active
+    let activatedNext = false;
+    for (const day of state.currentPlan.days) {
+      for (const n of day.nodes) {
+        if (n.status === "done" || n.kind === "buffer" || n.kind === "exam") continue;
+        if (!activatedNext) {
+          n.status = "active";
+          activatedNext = true;
+        }
+      }
+    }
+    state.currentPlan.version = nextVersion;
+    state.currentPlan.generatedAt = new Date().toISOString();
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { nodeId, actualMin: dur },
+        ruleFired: "RULE_STUDENT_COMPLETED",
+        summary: `سجّلنا إنهاء ${targetNode.title}`,
+        reason: "تأكيدك دخل سجل التغطية والخطوة الجاية اتفتحت",
+        nodeId,
+        affectedSubjectId: targetNode.subjectId,
+        undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      },
+      prevVersion,
+      nextVersion,
+    );
+    emittedQuestion = checkBehavioralCapCalibration(state) ?? undefined;
+  } else if (event.type === "student.absent") {
+    if (!state.recentAbsentDates.includes(event.payload.date)) {
+      state.recentAbsentDates.push(event.payload.date);
+    }
+    // Replan cleanly when 3+ absent days accumulate within 14 days
+    if (state.recentAbsentDates.length >= 3) {
+      const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+      const built = buildDeterministicPlan({
+        student: state.student,
+        lessonStates: state.lessonStates,
+        sources: state.sources,
+        exams: state.exams,
+        todayIso: state.todayIso,
+        nextVersion,
+        existingCompletedToday: completedToday,
+        existingPinnedDates: pinnedDates,
+        thinForWindowDays: 5,
+      });
+      state.currentPlan = built.plan;
+      const dropped = built.plan.droppedNodeTitles;
+      const reasonText =
+        dropped.length > 0
+          ? `خففنا ${dropped.slice(0, 2).join(" و")} عشان الخطة تناسب الأيام الجاية من غير تكديس`
+          : "الخطة دلوقتي متوزعة على أيام أكتر عشان تمشي في نفس وقتك اليومي";
+      emittedDecision = recordDecision(
+        state,
+        {
+          authority: "autonomous",
+          eventId: event.idempotencyKey,
+          eventType: event.type,
+          inputs: { absentDates: state.recentAbsentDates },
+          ruleFired: "RULE_ABSENT_3D_REPLAN",
+          summary: "الخطة دلوقتي متوزعة بهدوء على الأيام الجاية، وخطوة النهارده جاهزة",
+          reason: reasonText,
+          nodeId: built.plan.days[0]?.nodes[0]?.id,
+          undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+        },
+        prevVersion,
+        nextVersion,
+      );
+    } else {
+      state.currentPlan.version = nextVersion;
+    }
+  } else if (event.type === "plan.missed") {
+    const { nodeId, cause } = event.payload;
+    let targetNode: PlanNode | undefined;
+    for (const day of state.currentPlan.days) {
+      const found = day.nodes.find((n) => n.id === nodeId);
+      if (found) {
+        targetNode = found;
+        break;
+      }
+    }
+    if (!targetNode) throw new CoreBoundaryError("الخطوة مش موجودة في الخطة", 404);
+
+    // Rate limit 1 replan per subject per day unless student explicitly clicked "مش فاهم"
+    const subId = targetNode.subjectId;
+    if (cause === "not_understood") {
+      for (const lid of targetNode.linkedLessonIds) {
+        const ls = state.lessonStates[lid];
+        if (ls) {
+          ls.needsExplanation = true;
+          if (targetNode.selectedSourceId && !ls.failedSourceIds.includes(targetNode.selectedSourceId)) {
+            ls.failedSourceIds.push(targetNode.selectedSourceId);
+          }
+        }
+      }
+      const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+      const built = buildDeterministicPlan({
+        student: state.student,
+        lessonStates: state.lessonStates,
+        sources: state.sources,
+        exams: state.exams,
+        todayIso: state.todayIso,
+        nextVersion,
+        existingCompletedToday: completedToday,
+        existingPinnedDates: pinnedDates,
+        thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+      });
+      state.currentPlan = built.plan;
+
+      const qNeed = built.questionsNeeded[0];
+      if (qNeed) {
+        emittedQuestion = {
+          id: `q_explain_${nodeId}_${Date.now()}`,
+          kind: "not_understood_source",
+          targetId: nodeId,
+          text: `مفيش شرح بديل تاني جاهز لدرس "${targetNode.title}" — إيه أكتر حاجة وقفت معاك؟`,
+          contextLabel: "تحديد نوع الشرح المناسب",
+          choices: [
+            { id: "need_examples", label: "محتاج أمثلة وحل خطوة بخطوة" },
+            { id: "fast_pace", label: "المدرس كان سريع ومحتاج تأسيس أهدى" },
+            { id: "unsure", label: "مش متأكد" },
+          ],
+          askedAt: new Date().toISOString(),
+        };
+        state.questions.unshift(emittedQuestion);
+      }
+
+      emittedDecision = recordDecision(
+        state,
+        {
+          authority: "autonomous",
+          eventId: event.idempotencyKey,
+          eventType: event.type,
+          inputs: { nodeId, cause, excludedSource: targetNode.selectedSourceId },
+          ruleFired: qNeed ? "RULE_EXPLAIN_4_NEEDS_QUESTION" : "RULE_EXPLAIN_4_ALT_TEACHER",
+          summary: qNeed
+            ? `علّمنا "${targetNode.title}" كمحتاج توضيح وسألناك سؤال واحد`
+            : `غيّرنا مصدر "${targetNode.title}" لشرح مدرس تاني أسهل في النقطة دي`,
+          reason: "الشرح اللي فات ما كانش واضح، فمستحيل نكرره بنفس الطريقة",
+          nodeId,
+          affectedSubjectId: subId,
+          undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+        },
+        prevVersion,
+        nextVersion,
+      );
+    } else {
+      // no_time / estimate_too_big -> defer cleanly to tomorrow without guilt
+      const tomorrowIso = addDaysIso(state.todayIso, 1);
+      for (const lid of targetNode.linkedLessonIds) {
+        const d: Decision = recordDecision(
+          state,
+          {
+            authority: "autonomous",
+            eventId: event.idempotencyKey,
+            eventType: event.type,
+            inputs: { nodeId, cause, lessonId: lid, targetDate: tomorrowIso },
+            ruleFired: cause === "estimate_too_big" ? "RULE_SPLIT_BIG_NODE" : "RULE_DEFER_NO_TIME",
+            summary: `أجلنا "${targetNode.title}" لبكرة في حدود ميزانيتك`,
+            reason: cause === "estimate_too_big" ? "الوقت المقدر كان أكبر من المتاح فقسمناه" : "ما كانش فيه وقت النهارده فنقلناها لليوم الجاي",
+            nodeId,
+            affectedSubjectId: subId,
+            undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+          },
+          prevVersion,
+          nextVersion,
+        );
+        emittedDecision = d;
+        break;
+      }
+      const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+      pinnedDates[targetNode.linkedLessonIds[0]] = tomorrowIso;
+      const built = buildDeterministicPlan({
+        student: state.student,
+        lessonStates: state.lessonStates,
+        sources: state.sources,
+        exams: state.exams,
+        todayIso: state.todayIso,
+        nextVersion,
+        existingCompletedToday: completedToday,
+        existingPinnedDates: pinnedDates,
+      });
+      state.currentPlan = built.plan;
+    }
+  } else if (event.type === "student.rescheduled") {
+    const { nodeId, targetDate } = event.payload;
+    let foundNode: PlanNode | undefined;
+    for (const day of state.currentPlan.days) {
+      const f = day.nodes.find((n) => n.id === nodeId);
+      if (f) {
+        foundNode = f;
+        break;
+      }
+    }
+    if (!foundNode) throw new CoreBoundaryError("الخطوة مش موجودة في الخطة", 404);
+    const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+    pinnedDates[foundNode.linkedLessonIds[0]] = targetDate;
+
+    const built = buildDeterministicPlan({
+      student: state.student,
+      lessonStates: state.lessonStates,
+      sources: state.sources,
+      exams: state.exams,
+      todayIso: state.todayIso,
+      nextVersion,
+      existingCompletedToday: completedToday,
+      existingPinnedDates: pinnedDates,
+    });
+    state.currentPlan = built.plan;
+    // Recorded cleanly in history, NO replan banner emitted per Master Prompt §2.6
+    recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { nodeId, lessonId: foundNode.linkedLessonIds[0], targetDate },
+        ruleFired: "RULE_STUDENT_RESCHEDULED",
+        summary: `نقلت "${foundNode.title}" ليوم ${targetDate}`,
+        reason: "قرارك محفوظ واتنفذ في الخطة",
+        nodeId,
+        affectedSubjectId: foundNode.subjectId,
+        undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      },
+      prevVersion,
+      nextVersion,
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "interview.answered") {
+    const { answers, completed, step } = event.payload;
+    state.isSeed = false;
+    state.student.history.push({
+      version: prevVersion,
+      recordedAt: new Date().toISOString(),
+      mode: state.student.planMode,
+      capMin: state.student.dailyMinuteCap,
+      studyWindow: state.student.studyWindow,
+      selectedSubjectIds: [...state.student.enrolledSubjectIds],
+      teacherBySubject: { ...state.student.teacherBySubject },
+    });
+
+    if (answers.capMin) {
+      const rawCap = answers.capMin === "variable" ? "variable" : (Number(answers.capMin) as CapOption);
+      state.student.dailyMinuteCap = rawCap;
+      state.student.effectiveCapMinutes = resolveNumericCap(rawCap);
+    }
+    if (answers.mode === "time" || answers.mode === "task") {
+      state.student.planMode = answers.mode;
+    } else if (answers.capMin) {
+      const det = selectDeterministicMode({
+        student: state.student,
+        exams: state.exams,
+        todayIso: state.todayIso,
+        adherenceVariancePct: state.adherenceVariancePct,
+        remainingLoadMin: 300,
+      });
+      state.student.planMode = det.mode;
+    }
+    if (answers.studyWindow === "morning" || answers.studyWindow === "afternoon" || answers.studyWindow === "night") {
+      state.student.studyWindow = answers.studyWindow as StudyWindow;
+    }
+    if (answers.nextExamDate && answers.nextExamDate !== "none") {
+      const existing = state.exams[0];
+      if (existing) {
+        existing.date = answers.nextExamDate;
+        existing.dateLabel = answers.nextExamDate;
+        existing.confirmed = true;
+        existing.confidence = 92;
+        existing.dateSource = "تأكيد الطالب في الإعداد الأولي";
+      }
+    }
+    if (answers.teachersJson) {
+      try {
+        const map = JSON.parse(answers.teachersJson) as Record<string, string>;
+        state.student.teacherBySubject = { ...state.student.teacherBySubject, ...map };
+      } catch {
+        /* ignore invalid partial json */
+      }
+    }
+    if (answers.subjectsCsv) {
+      const subs = answers.subjectsCsv.split(",").map((s) => s.trim()).filter(Boolean);
+      if (subs.length > 0) state.student.enrolledSubjectIds = subs;
+    }
+    state.student.interviewCompleted = completed;
+    state.student.interviewStep = completed ? 6 : Math.max(state.student.interviewStep, step ?? 1);
+
+    const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+    const built = buildDeterministicPlan({
+      student: state.student,
+      lessonStates: state.lessonStates,
+      sources: state.sources,
+      exams: state.exams,
+      todayIso: state.todayIso,
+      nextVersion,
+      existingCompletedToday: completedToday,
+      existingPinnedDates: pinnedDates,
+      thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    });
+    state.currentPlan = built.plan;
+
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { completed, step: state.student.interviewStep },
+        ruleFired: completed ? "RULE_INTERVIEW_COMPLETED" : "RULE_INTERVIEW_PROVISIONAL",
+        summary: completed
+          ? "جهّزنا خطتك المبدئية بناءً على اختياراتك"
+          : "عملنالك خطة مبدئية تقدر تبدأ بيها وتكمل الأسئلة بعدين",
+        reason: `الوضع: ${state.student.planMode === "time" ? `بالوقت (${state.student.effectiveCapMinutes} د)` : "بالمهمة الواحدة"}`,
+        undoUntil: null,
+      },
+      prevVersion,
+      nextVersion,
+    );
+  } else if (event.type === "student.lesson_toggled") {
+    const { lessonId, completed } = event.payload;
+    const lesson = CATALOG_LESSONS.find((l) => l.id === lessonId);
+    if (!lesson) {
+      throw new CoreBoundaryError("الدرس ده مش موجود في المنهج الحالي", 404);
+    }
+    state.isSeed = false;
+    const cur = state.lessonStates[lessonId];
+    if (cur) {
+      if (completed) {
+        cur.exposures = Math.max(1, cur.exposures + (cur.covered ? 0 : 1));
+        cur.covered = true;
+        cur.confirmedCompletion = true;
+        cur.lastExposureAt = new Date().toISOString();
+        cur.needsExplanation = false;
+        cur.confidence = 95;
+      } else {
+        cur.covered = false;
+        cur.confirmedCompletion = false;
+        cur.confidence = 75;
+      }
+    }
+
+    const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+    const filteredCompleted = completed
+      ? completedToday
+      : completedToday.filter((n) => !n.linkedLessonIds.includes(lessonId));
+    const built = buildDeterministicPlan({
+      student: state.student,
+      lessonStates: state.lessonStates,
+      sources: state.sources,
+      exams: state.exams,
+      todayIso: state.todayIso,
+      nextVersion,
+      existingCompletedToday: filteredCompleted,
+      existingPinnedDates: pinnedDates,
+      thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    });
+    state.currentPlan = built.plan;
+
+    const subName = CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? "المادة";
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "ask_one_tap",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { lessonId, completed },
+        ruleFired: completed ? "RULE_ROADMAP_LESSON_DONE" : "RULE_ROADMAP_LESSON_UNDONE",
+        summary: completed
+          ? `علّمنا درس "${lesson.titleAr}" كمكتمل في ${subName}`
+          : `رجّعنا درس "${lesson.titleAr}" ضمن الدروس المتبقية`,
+        reason: completed
+          ? "حدثنا خريطة المنهج وشيلنا الدرس من خطة الأيام الجاية عشان وقتك يروح للمتبقي"
+          : "رجّعنا الدرس لقائمة المتاح عشان نرتبه في وقته المناسب",
+        affectedSubjectId: lesson.subjectId,
+        undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      },
+      prevVersion,
+      nextVersion,
+    );
+  }
+
+  state.processedIdempotencyKeys[event.idempotencyKey] = {
+    at: new Date().toISOString(),
+    status: 200,
+    summary: emittedDecision?.ruleFired ?? "applied",
+  };
+
+  return {
+    state,
+    change:
+      emittedDecision && !suppressReplanCard
+        ? {
+            id: emittedDecision.id,
+            at: emittedDecision.created_at,
+            summary: emittedDecision.summary,
+            reason: emittedDecision.reason,
+            autonomous: emittedDecision.authority === "autonomous",
+            undoUntil: emittedDecision.undoUntil,
+            nodeId: emittedDecision.nodeId,
+          }
+        : undefined,
+    question: emittedQuestion,
+    deduped: false,
+  };
+}
+
+export function switchSettingsAndReplan(
+  state: CoreState,
+  patch: Partial<{
+    mode: PlanMode;
+    capMin: CapOption;
+    studyWindow: StudyWindow;
+    navPosition: NavDockPosition;
+    teacherBySubject: Record<string, string>;
+  }>,
+  idempotencyKey: string,
+): { state: CoreState; change?: CoreBootstrapSnapshot["changes"][number] } {
+  if (state.processedIdempotencyKeys[idempotencyKey]) {
+    return { state };
+  }
+  const prevVersion = state.currentPlan.version;
+  const nextVersion = prevVersion + 1;
+  saveUndoCheckpoint(state);
+
+  const prevMode = state.student.planMode;
+  const totalTrackedNodes = state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0);
+  const onlyNavChanged =
+    patch.navPosition !== undefined &&
+    patch.mode === undefined &&
+    patch.capMin === undefined &&
+    patch.studyWindow === undefined &&
+    patch.teacherBySubject === undefined;
+
+  if (patch.mode) state.student.planMode = patch.mode;
+  if (patch.capMin !== undefined) {
+    state.student.dailyMinuteCap = patch.capMin;
+    state.student.effectiveCapMinutes = resolveNumericCap(patch.capMin);
+  }
+  if (patch.studyWindow) state.student.studyWindow = patch.studyWindow;
+  if (patch.navPosition === "top" || patch.navPosition === "bottom") {
+    state.student.navPosition = patch.navPosition;
+  }
+  if (patch.teacherBySubject) {
+    state.student.teacherBySubject = { ...state.student.teacherBySubject, ...patch.teacherBySubject };
+  }
+
+  if (!onlyNavChanged) {
+    const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+    const built = buildDeterministicPlan({
+      student: state.student,
+      lessonStates: state.lessonStates,
+      sources: state.sources,
+      exams: state.exams,
+      todayIso: state.todayIso,
+      nextVersion,
+      existingCompletedToday: completedToday,
+      existingPinnedDates: pinnedDates,
+      thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    });
+    state.currentPlan = built.plan;
+  } else {
+    state.currentPlan.version = nextVersion;
+  }
+
+  const isModeSwitch = patch.mode && patch.mode !== prevMode;
+  const summary = onlyNavChanged
+    ? `نقلنا شريط التنقل العائم إلى ${state.student.navPosition === "bottom" ? "أسفل الشاشة" : "أعلى الشاشة"}`
+    : isModeSwitch
+      ? patch.mode === "time"
+        ? `حوّلنا ${Math.max(1, totalTrackedNodes)} خطوة لخطة بالوقت، ومفيش حاجة اتمسحت`
+        : `حوّلنا ${Math.max(1, totalTrackedNodes)} خطوة لوضع المهمة الواحدة، وكل التقدم محفوظ`
+      : "حدّثنا إعداداتك وأعدنا ترتيب الخطة من غير فقدان أي إنجاز";
+
+  const dec = recordDecision(
+    state,
+    {
+      authority: "ask_one_tap",
+      eventId: idempotencyKey,
+      eventType: "interview.answered",
+      inputs: patch,
+      ruleFired: onlyNavChanged
+        ? "RULE_NAV_DOCK_POSITION_UPDATED"
+        : isModeSwitch
+          ? "RULE_MODE_SWITCH_LOSSLESS"
+          : "RULE_SETTINGS_UPDATED",
+      summary,
+      reason: onlyNavChanged
+        ? "اختيارك لمكان شريط التنقل محفوظ لحسابك على طول"
+        : "التبديل يحافظ على كل الدروس المنجزة ويعدل التوقيتات بس",
+      undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+    },
+    prevVersion,
+    nextVersion,
+  );
+
+  state.processedIdempotencyKeys[idempotencyKey] = {
+    at: new Date().toISOString(),
+    status: 200,
+    summary: dec.ruleFired,
+  };
+
+  return {
+    state,
+    change: {
+      id: dec.id,
+      at: dec.created_at,
+      summary: dec.summary,
+      reason: dec.reason,
+      autonomous: false,
+      undoUntil: dec.undoUntil,
+    },
+  };
+}
+
+export function undoDecisionById(state: CoreState, changeId: string | undefined, idempotencyKey: string): CoreState {
+  if (state.processedIdempotencyKeys[idempotencyKey]) return state;
+
+  const targetDecision = changeId
+    ? state.decisions.find((d) => d.id === changeId)
+    : state.decisions.find((d) => !d.undoneAt && d.undoUntil && Date.parse(d.undoUntil) > Date.now());
+
+  if (!targetDecision) {
+    throw new CoreBoundaryError("مفيش تعديل متاح للتراجع عنه دلوقتي", 404);
+  }
+  if (targetDecision.undoUntil && Date.parse(targetDecision.undoUntil) < Date.now()) {
+    throw new CoreBoundaryError("انتهت مهلة الـ 24 ساعة للتراجع عن التعديل ده", 400);
+  }
+
+  const prevPlan = state.planHistory[targetDecision.previousPlanVersion];
+  const prevSubState = state.previousStatesForUndo[targetDecision.previousPlanVersion];
+  if (prevPlan) {
+    state.currentPlan = structuredClone(prevPlan);
+  }
+  if (prevSubState) {
+    state.lessonStates = structuredClone(prevSubState.lessonStates);
+    state.student = structuredClone(prevSubState.student);
+  }
+  targetDecision.undoneAt = new Date().toISOString();
+  state.processedIdempotencyKeys[idempotencyKey] = {
+    at: new Date().toISOString(),
+    status: 200,
+    summary: "undone",
+  };
+  return state;
+}
+
+/** Single source of truth snapshot read by ALL screens cleanly. */
+export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
+  const yearMap = computeYearMap(state);
+  const viewerVal: AuthViewerInfo = viewer ?? {
+    authenticated: false,
+    userId: null,
+    identifierMasked: null,
+    displayName: null,
+  };
+
+  // Comparisons dictionary built cleanly from plan nodes
+  const comparisons: Record<string, Comparison> = {};
+  for (const day of state.currentPlan.days) {
+    for (const node of day.nodes) {
+      if (node.comparison) {
+        comparisons[node.id] = { ...node.comparison, nodeId: node.id };
+      }
+    }
+  }
+
+  // Single-source-of-truth coverage & adherence math
+  const enrolledLessons = CATALOG_LESSONS.filter((l) => state.student.enrolledSubjectIds.includes(l.subjectId));
+  const coveredCount = enrolledLessons.filter((l) => state.lessonStates[l.id]?.covered).length;
+  const coveragePct = enrolledLessons.length > 0 ? Math.round((coveredCount / enrolledLessons.length) * 100) : 0;
+
+  const dayOffsets = Array.from({ length: 14 }, (_, idx) => idx - 13);
+  const cap = resolveNumericCap(state.student.dailyMinuteCap);
+  const daily14 = dayOffsets.map((offset, idx) => {
+    const date = addDaysIso(state.todayIso, offset);
+    const dObj = new Date(date + "T00:00:00Z");
+    const dayShort = `${dObj.getUTCDate()}`;
+    const isToday = offset === 0;
+    let est = 0;
+    let actual = 0;
+    if (state.scenarioName !== "empty") {
+      if (isToday) {
+        est = state.currentPlan.days[0]?.loadMin ?? cap;
+        actual =
+          state.currentPlan.days[0]?.nodes
+            .filter((n) => n.status === "done")
+            .reduce((s, n) => s + n.estimatedMinutes, 0) ?? 0;
+      } else if (state.recentAbsentDates.includes(date)) {
+        est = 0;
+        actual = 0;
+      } else {
+        est = cap;
+        actual = state.actualSessionDurationsMin[idx % Math.max(1, state.actualSessionDurationsMin.length)] ?? 0;
+      }
+    }
+    return { date, dayShort, estimatedMin: est, actualMin: actual, isToday };
+  });
+
+  const actual14Min = daily14.reduce((s, d) => s + d.actualMin, 0);
+  const estimated14Min = daily14.reduce((s, d) => s + d.estimatedMin, 0);
+  const adherencePct =
+    state.scenarioName === "empty"
+      ? 0
+      : Math.min(100, Math.round((actual14Min / Math.max(1, estimated14Min)) * 100));
+
+  const bySubject = state.student.enrolledSubjectIds.map((subId) => {
+    const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
+    const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
+    const cov = lessons.filter((l) => state.lessonStates[l.id]?.covered).length;
+    const est = lessons.length * 40;
+    const act = cov * 38;
+    return {
+      subjectName: sub?.nameAr ?? subId,
+      coveredLessons: cov,
+      totalLessons: lessons.length,
+      actualMin: act,
+      estimatedMin: est,
+      reasonId: `prog_${subId}`,
+    };
+  });
+
+  const overdueNodes = state.currentPlan.days.flatMap((d) =>
+    d.nodes.filter((n) => n.status !== "done" && (Boolean(n.isOverdue) || d.date < state.todayIso)),
+  );
+  const droppedTitles = state.currentPlan.droppedNodeTitles ?? [];
+  const overdueCount = overdueNodes.length > 0 ? overdueNodes.length : droppedTitles.length;
+  const totalBacklogMinutes =
+    overdueNodes.length > 0
+      ? overdueNodes.reduce((sum, n) => sum + n.estimatedMinutes, 0)
+      : droppedTitles.length * 35;
+  const deferredLessonTitles =
+    overdueNodes.length > 0 ? overdueNodes.map((n) => n.title) : droppedTitles.slice(0, 6);
+  const backlog: BacklogSummary = {
+    overdueCount,
+    totalMinutes: totalBacklogMinutes,
+    deferredLessonTitles,
+    absentDaysCount: state.recentAbsentDates.length,
+    suggestionAr:
+      overdueCount > 0
+        ? `نقدر نوزّع ${formatLessonsCountAr(overdueCount)} من المتراكم بهدوء على الأيام الفاضية من غير ما اليوم يتزحم`
+        : state.recentAbsentDates.length > 0
+          ? "جدولك اتظبط بعد أيام الراحة وتقدر تخفف ضغط اليوم بضغطة واحدة لو حابب"
+          : "جدولك هادي دلوقتي ومفيش تراكم متجمع، وتقدر تعدل توزيع اليوم في أي وقت",
+  };
+
+  const roadmapSubjects: RoadmapSubjectFolder[] = state.student.enrolledSubjectIds.map((subId) => {
+    const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
+    const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId).sort((a, b) => a.order - b.order);
+    const preferredTeacherId = state.student.teacherBySubject[subId];
+    const unitsMap = new Map<string, RoadmapSubjectFolder["units"][number]>();
+    let subCompleted = 0;
+
+    for (const l of lessons) {
+      const st = state.lessonStates[l.id];
+      const completed = Boolean(st?.confirmedCompletion || st?.covered);
+      const covered = Boolean(st?.covered);
+      if (completed) subCompleted += 1;
+
+      const matchedSrc =
+        state.sources.find(
+          (s) => l.sourceIds.includes(s.id) && (!preferredTeacherId || s.teacherId === preferredTeacherId),
+        ) ?? state.sources.find((s) => l.sourceIds.includes(s.id));
+
+      const unitTitle = l.chapterTitle || "الوحدة الأساسية";
+      let grp = unitsMap.get(unitTitle);
+      if (!grp) {
+        grp = { title: unitTitle, completedCount: 0, totalCount: 0, lessons: [] };
+        unitsMap.set(unitTitle, grp);
+      }
+      grp.totalCount += 1;
+      if (completed) grp.completedCount += 1;
+      grp.lessons.push({
+        id: l.id,
+        title: l.titleAr,
+        chapterTitle: unitTitle,
+        order: l.order,
+        completed,
+        covered,
+        needsExplanation: Boolean(st?.needsExplanation),
+        estimatedMinutes: matchedSrc?.actualDurationMin ?? 40,
+        sourceLabel: matchedSrc ? cleanSourceLabel(matchedSrc.label) : null,
+      });
+    }
+
+    const totalCount = lessons.length;
+    return {
+      subjectId: subId,
+      subjectName: sub?.nameAr ?? subId,
+      completedCount: subCompleted,
+      totalCount,
+      pct: totalCount > 0 ? Math.round((subCompleted / totalCount) * 100) : 0,
+      units: Array.from(unitsMap.values()),
+    };
+  });
+
+  const overallCompleted = roadmapSubjects.reduce((s, f) => s + f.completedCount, 0);
+  const overallTotal = roadmapSubjects.reduce((s, f) => s + f.totalCount, 0);
+  const roadmapExams: RoadmapExamItem[] = state.exams
+    .filter((e) => confidenceTier(e.confidence, e.source) !== "rejected")
+    .map((e) => {
+      const dl =
+        e.date && e.date >= state.todayIso
+          ? Math.max(
+              0,
+              Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(state.todayIso + "T00:00:00Z")) / 86400000),
+            )
+          : null;
+      return {
+        id: e.id,
+        subjectId: e.subjectId,
+        subjectName: e.subjectName,
+        title: `امتحان ${e.subjectName}`,
+        date: e.date,
+        dateLabel: e.dateLabel,
+        confirmed: e.confirmed && e.confidence >= 60,
+        confidence: toUIConfidence(e.confidence, e.source),
+        daysLeft: dl,
+        scopeCount: e.lessonIds.length,
+        coveredCount: e.lessonIds.filter((lid) => state.lessonStates[lid]?.covered).length,
+      };
+    });
+
+  const roadmap: RoadmapSnapshot = {
+    overallCompleted,
+    overallTotal,
+    overallPct: overallTotal > 0 ? Math.round((overallCompleted / overallTotal) * 100) : 0,
+    subjects: roadmapSubjects,
+    exams: roadmapExams,
+  };
+
+  const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
+
+  return {
+    isSeed: state.isSeed,
+    todayIso: state.todayIso,
+    viewer: viewerVal,
+    backlog,
+    roadmap,
+    plan: {
+      version: state.currentPlan.version,
+      mode: state.currentPlan.mode,
+      generatedAt: state.currentPlan.generatedAt,
+      lastKnown: false,
+      days: state.currentPlan.days.map((day) => ({
+        date: day.date,
+        dayLabel: day.dayLabel,
+        capMin: day.capMin,
+        loadMin: day.loadMin,
+        isBuffer: day.isBuffer,
+        examIds: day.examIds,
+        nodes: day.nodes.map((node) => {
+          const matchedSource = node.selectedSourceId
+            ? state.sources.find((x) => x.id === node.selectedSourceId)
+            : undefined;
+          const sourceObj = matchedSource
+            ? {
+                id: matchedSource.id,
+                label: cleanSourceLabel(matchedSource.label),
+                teacherName: matchedSource.teacherName,
+                platform: matchedSource.platform,
+                minutes: matchedSource.actualDurationMin,
+                locked: matchedSource.locked,
+                thumbnailUrl: matchedSource.thumbnailUrl,
+              }
+            : node.kind === "buffer" || node.kind === "exam"
+              ? {
+                  id: `src_ref_${node.id}`,
+                  label: cleanSourceLabel(node.reasonSource || node.source),
+                  teacherName: node.subjectName,
+                  platform: "other" as const,
+                  minutes: node.estimatedMinutes,
+                  locked: false,
+                }
+              : null;
+
+          return {
+            id: node.id,
+            kind: node.kind,
+            title: node.title,
+            subjectName: node.subjectName,
+            lessonLabels: node.lessonLabels,
+            estimateMin: node.estimatedMinutes,
+            partIndex: node.partIndex,
+            partTotal: node.partTotal,
+            dueDate: node.dueDate,
+            status: node.status,
+            reason: {
+              text: node.reason,
+              ruleId: node.reasonRuleId,
+              source: sourceObj,
+              confidence: toUIConfidence(node.confidence, node.source),
+            },
+            source: sourceObj,
+          };
+        }),
+      })),
+    },
+    changes: state.decisions
+      .filter((d) => !d.undoneAt)
+      .map((d) => ({
+        id: d.id,
+        at: d.created_at,
+        summary: d.summary,
+        reason: d.reason,
+        autonomous: d.authority === "autonomous",
+        undoUntil: d.undoUntil,
+        nodeId: d.nodeId,
+      })),
+    yearMap,
+    announcements: state.announcements
+      .filter((a) => confidenceTier(a.confidence, a.source) !== "rejected")
+      .map((a) => ({
+        id: a.id,
+        teacherName: a.teacherName,
+        subjectName: a.subjectName,
+        kind: a.kind,
+        originalText: a.originalText,
+        effectiveDateLabel: a.effectiveDateLabel,
+        confidence: toUIConfidence(a.confidence, a.source),
+        enteredPlan: a.enteredPlan,
+        decisionId: a.decisionId,
+        questionId: a.questionId,
+        at: a.created_at,
+      })),
+    exams: state.exams
+      .filter((e) => confidenceTier(e.confidence, e.source) !== "rejected")
+      .map((e) => ({
+        id: e.id,
+        type: e.type,
+        subjectName: e.subjectName,
+        dateLabel: e.dateLabel,
+        confirmed: e.confirmed && e.confidence >= 60,
+        confidence: toUIConfidence(e.confidence, e.source),
+        dateSourceLabel: e.dateSource,
+        lessonsInScope: e.lessonIds.map(
+          (lid) => CATALOG_LESSONS.find((l) => l.id === lid)?.titleAr ?? lid,
+        ),
+      })),
+    progress: {
+      metrics: [
+        {
+          metricId: "m_actual_est",
+          label: "الوقت الفعلي مقابل المتوقع (14 يوم)",
+          value: state.scenarioName === "empty" ? "0" : `${actual14Min}/${estimated14Min}`,
+          unit: "دقيقة",
+          reasonId: "why_actual_est",
+          reasonText: `مجموع الدقائق المسجلة في آخر 14 يوم (${actual14Min} دقيقة) مقارنة بالميزانية المتوقعة (${estimated14Min} دقيقة)`,
+        },
+        {
+          metricId: "m_coverage",
+          label: "التغطية من المنهج",
+          value: `${coveragePct}`,
+          unit: "%",
+          reasonId: "why_coverage",
+          reasonText: `${coveredCount} من ${enrolledLessons.length} درس مقرر اتغطوا بأدلة مسجلة`,
+        },
+        {
+          metricId: "m_adherence",
+          label: "الالتزام الهادئ",
+          value: `${adherencePct}`,
+          unit: "%",
+          reasonId: "why_adherence",
+          reasonText: "محسوب من جلساتك الفعلية من غير ما يحاسبك على أيام الراحة أو الظروف",
+        },
+      ],
+      daily14,
+      bySubject,
+    },
+    pendingQuestion: pendingQuestionObj
+      ? {
+          id: pendingQuestionObj.id,
+          text: pendingQuestionObj.text,
+          contextLabel: pendingQuestionObj.contextLabel,
+          choices: pendingQuestionObj.choices,
+        }
+      : null,
+    settings: {
+      mode: state.student.planMode,
+      capMin: state.student.dailyMinuteCap,
+      studyWindow: state.student.studyWindow,
+      interviewCompleted: state.student.interviewCompleted,
+      interviewStep: state.student.interviewStep,
+      teachers: state.student.enrolledSubjectIds.map((subId) => {
+        const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
+        const currentTid = state.student.teacherBySubject[subId];
+        const currentTeacher = CATALOG_TEACHERS.find((t) => t.id === currentTid);
+        const allForSub = CATALOG_TEACHERS.filter((t) => t.subjectId === subId).map((t) => t.nameAr);
+        return {
+          subjectId: subId,
+          subjectName: sub?.nameAr ?? subId,
+          teacherName: currentTeacher?.nameAr ?? allForSub[0] ?? "مدرس المادة",
+          availableTeachers: allForSub,
+        };
+      }),
+      memory: formatMemoryForUI(state.memoryItems, new Date().toISOString()),
+    },
+    comparisons,
+  };
+}

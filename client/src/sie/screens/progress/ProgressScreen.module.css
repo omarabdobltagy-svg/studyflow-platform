@@ -1,0 +1,371 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  min-width: 0;
+  width: 100%;
+}
+
+.metricsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+  min-width: 0;
+}
+
+.metricCell,
+.metricCard {
+  min-width: 0;
+  width: 100%;
+}
+
+.metricCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  height: 100%;
+  overflow: hidden;
+}
+
+.metricLabelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.metricLabelRow p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metricTick {
+  width: 3px;
+  height: 14px;
+  border-radius: var(--r-pill);
+  background-color: var(--accent);
+  flex-shrink: 0;
+}
+
+.mainGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.9fr);
+  gap: var(--grid-gap);
+  align-items: start;
+  min-width: 0;
+}
+
+.chartCol,
+.subjectsCol {
+  min-width: 0;
+}
+
+.chartCard,
+.subjectsCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-width: 0;
+  height: 100%;
+}
+
+.chartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.swatchActual,
+.swatchEst {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.swatchActual {
+  background: var(--accent);
+}
+
+.swatchEst {
+  background: var(--text-faint);
+  opacity: 0.7;
+}
+
+.chartArea {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: var(--s-2);
+  min-width: 0;
+  direction: ltr;
+}
+
+.axis {
+  height: 238px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-block: 1px 22px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.chartPlot {
+  position: relative;
+  height: 238px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gridLines {
+  position: absolute;
+  inset: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.gridLines span {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: var(--line);
+}
+
+.chartBars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: clamp(2px, 0.65vw, 8px);
+  min-width: 0;
+}
+
+.dayGroup {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 22px;
+  min-width: 0;
+  height: 100%;
+}
+
+.barPair {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(2px, 0.25vw, 4px);
+  min-height: 0;
+  padding-inline: 1px;
+}
+
+.barEstimated,
+.barActual {
+  display: block;
+  width: min(42%, 13px);
+  min-width: 2px;
+  max-height: 100%;
+  border-radius: 4px 4px 2px 2px;
+  transform-origin: center bottom;
+  will-change: transform;
+}
+
+.barEstimated {
+  background: var(--text-faint);
+  opacity: 0.55;
+}
+
+.barActual {
+  background: var(--accent);
+}
+
+.chartDayLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.chartEmpty {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line-active);
+  border-radius: var(--r-card);
+  padding: var(--s-4);
+  text-align: center;
+}
+
+.dayButtonsRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.dayBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 48px;
+  padding: var(--s-2) 2px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.subjectList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.subjectRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.subjectRow:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.subjectRowTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.subjectRowTop > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.subjectActionWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex-shrink: 0;
+}
+
+.subjectTicks {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 3px;
+  height: 7px;
+}
+
+.subjectTick {
+  border-radius: var(--r-pill);
+  background: var(--line-active);
+}
+
+.subjectTickActive {
+  background: var(--accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dayBtn:hover {
+    border-color: var(--line-hover);
+    background: var(--surface-high);
+  }
+}
+
+@media (max-width: 900px) {
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .metricsRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+
+  .metricCell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .chartCard,
+  .subjectsCard {
+    padding: var(--s-4);
+  }
+
+  .chartArea {
+    grid-template-columns: 25px minmax(0, 1fr);
+    gap: var(--s-1);
+  }
+
+  .axis,
+  .chartPlot {
+    height: 220px;
+  }
+
+  .axis {
+    padding-bottom: 22px;
+  }
+
+  .chartBars {
+    gap: 2px;
+  }
+
+  .barPair {
+    gap: 2px;
+  }
+
+  .barEstimated,
+  .barActual {
+    width: 42%;
+  }
+
+  .dayButtonsRow {
+    gap: 5px;
+  }
+
+  .dayBtn {
+    min-height: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dayBtn {
+    transition: none;
+  }
+
+  .barEstimated,
+  .barActual {
+    will-change: auto;
+  }
+}

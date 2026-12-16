@@ -1,0 +1,120 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.prefsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: stretch;
+  min-width: 0;
+}
+
+.prefsGrid > div {
+  display: flex;
+  min-width: 0;
+}
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-4);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background:
+    linear-gradient(
+      145deg,
+      color-mix(in srgb, var(--surface-high) 25%, transparent),
+      transparent 62%
+    ),
+    var(--surface);
+}
+
+.prefControlRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.prefControlRow h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.teacherRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.teacherRow > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.teacherRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.memoryList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.memoryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.memoryRow > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.memoryRow:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.confirmActions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+@media (min-width: 760px) {
+  .prefsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+}
+
+@media (min-width: 1280px) {
+  .prefsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

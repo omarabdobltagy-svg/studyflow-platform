@@ -1,0 +1,74 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+}
+
+.introCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.subjectsGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-6);
+  align-items: stretch;
+}
+
+.subjectsGrid > div {
+  display: flex;
+}
+
+.cardInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s-4);
+  height: 100%;
+}
+
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-2);
+  flex-wrap: nowrap;
+}
+
+.cardHead > button {
+  flex-shrink: 0;
+}
+
+.aheadNote {
+  color: var(--text-muted);
+  border-inline-start: 2px solid var(--accent);
+  padding-inline-start: var(--s-3);
+}
+
+.chaptersList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.chapterRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-block: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.chapterRow:last-child {
+  border-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+  .subjectsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+  }
+}

@@ -1,0 +1,415 @@
+import { createScenarioState } from "./scenarios";
+import type { CoreState } from "./types";
+
+export const AUTH_COOKIE_NAME = "sie_auth";
+export const SID_COOKIE_NAME = "sie_sid";
+export const AUTH_TOKEN_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
+
+export interface AuthViewer {
+  authenticated: boolean;
+  userId: string | null;
+  identifierMasked: string | null;
+  displayName: string | null;
+}
+
+export interface AuthAccountRecord {
+  id: string;
+  identifierNormalized: string;
+  identifierKind: "phone" | "email";
+  displayName: string;
+  passwordSaltHex: string;
+  passwordHashHex: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AuthAccountStore {
+  findByIdentifier(normalized: string): Promise<AuthAccountRecord | null>;
+  findById(userId: string): Promise<AuthAccountRecord | null>;
+  create(record: AuthAccountRecord): Promise<void>;
+}
+
+export interface AuthStateStoreLike {
+  get(studentKey: string): Promise<CoreState | null>;
+  set(studentKey: string, state: CoreState): Promise<void>;
+}
+
+export interface AuthHttpRequest {
+  method: string;
+  path: string;
+  body: unknown;
+  cookies: Record<string, string>;
+  guestStudentKey: string;
+  authSecret: string;
+  isSecureRequest?: boolean;
+}
+
+export interface AuthHttpResponse {
+  status: number;
+  body: unknown;
+  setCookie?: string;
+  clearAuthCookie?: boolean;
+}
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+function bytesToHex(bytes: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) {
+    out += bytes[i]!.toString(16).padStart(2, "0");
+  }
+  return out;
+}
+
+function hexToBytes(hex: string): Uint8Array {
+  const clean = hex.trim();
+  const len = Math.floor(clean.length / 2);
+  const out = new Uint8Array(len);
+  for (let i = 0; i < len; i++) {
+    out[i] = Number.parseInt(clean.slice(i * 2, i * 2 + 2), 16) || 0;
+  }
+  return out;
+}
+
+function toBase64Url(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]!);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function fromBase64Url(input: string): Uint8Array | null {
+  try {
+    const padded = input.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (input.length % 4)) % 4);
+    const binary = atob(padded);
+    const out = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      out[i] = binary.charCodeAt(i);
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  const maxLen = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < maxLen; i++) {
+    const ca = i < a.length ? a.charCodeAt(i) : 0;
+    const cb = i < b.length ? b.charCodeAt(i) : 0;
+    diff |= ca ^ cb;
+  }
+  return diff === 0;
+}
+
+export function normalizeAuthIdentifier(
+  raw: string,
+): { ok: true; kind: "phone" | "email"; normalized: string } | { ok: false; errorAr: string } {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return { ok: false, errorAr: "اكتب رقم الموبايل أو البريد الإلكتروني الأول" };
+  }
+
+  if (trimmed.includes("@")) {
+    const email = trimmed.toLowerCase();
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) && email.length <= 160) {
+      return { ok: true, kind: "email", normalized: email };
+    }
+    return { ok: false, errorAr: "صيغة البريد الإلكتروني مش مظبوطة — راجعها وجرّب تاني" };
+  }
+
+  // Phone normalization: support Egyptian mobile (010/011/012/015, +201..., 201..., 00201...) or E.164
+  const compact = trimmed.replace(/[\s\-().]+/g, "");
+  if (/^01[0125]\d{8}$/.test(compact)) {
+    return { ok: true, kind: "phone", normalized: `+20${compact.slice(1)}` };
+  }
+  if (/^201[0125]\d{8}$/.test(compact)) {
+    return { ok: true, kind: "phone", normalized: `+${compact}` };
+  }
+  if (/^\+201[0125]\d{8}$/.test(compact)) {
+    return { ok: true, kind: "phone", normalized: compact };
+  }
+  if (/^00201[0125]\d{8}$/.test(compact)) {
+    return { ok: true, kind: "phone", normalized: `+${compact.slice(2)}` };
+  }
+  if (/^\+[1-9]\d{7,14}$/.test(compact)) {
+    return { ok: true, kind: "phone", normalized: compact };
+  }
+
+  return { ok: false, errorAr: "اكتب رقم موبايل مصري صحيح (11 رقم) أو بريد إلكتروني سليم" };
+}
+
+export function maskIdentifier(normalized: string, kind: "phone" | "email"): string {
+  if (kind === "phone") {
+    if (normalized.startsWith("+201") && normalized.length >= 13) {
+      return `0${normalized.slice(3, 5)}****${normalized.slice(-2)}`;
+    }
+    return `${normalized.slice(0, 4)}****${normalized.slice(-2)}`;
+  }
+  const atIdx = normalized.indexOf("@");
+  if (atIdx <= 1) return normalized;
+  const local = normalized.slice(0, atIdx);
+  const domain = normalized.slice(atIdx + 1);
+  return `${local.slice(0, Math.min(2, local.length))}***@${domain}`;
+}
+
+export async function hashPasswordPbkdf2(password: string, existingSaltHex?: string): Promise<{ saltHex: string; hashHex: string }> {
+  const saltBytes = existingSaltHex
+    ? hexToBytes(existingSaltHex)
+    : globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const saltHex = bytesToHex(saltBytes);
+  const keyMaterial = await globalThis.crypto.subtle.importKey(
+    "raw",
+    enc.encode(password),
+    "PBKDF2",
+    false,
+    ["deriveBits"],
+  );
+  const bits = await globalThis.crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: saltBytes,
+      iterations: 100_000,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    256,
+  );
+  return { saltHex, hashHex: bytesToHex(new Uint8Array(bits)) };
+}
+
+export async function verifyPasswordPbkdf2(password: string, saltHex: string, expectedHashHex: string): Promise<boolean> {
+  const { hashHex } = await hashPasswordPbkdf2(password, saltHex);
+  return timingSafeEqualStr(hashHex, expectedHashHex);
+}
+
+async function importHmacKey(secret: string): Promise<CryptoKey> {
+  return globalThis.crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+}
+
+export async function signAuthSessionToken(userId: string, secret: string, ttlSec = AUTH_TOKEN_TTL_SEC): Promise<string> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const payload = { sub: userId, iat: nowSec, exp: nowSec + ttlSec };
+  const payloadB64 = toBase64Url(enc.encode(JSON.stringify(payload)));
+  const key = await importHmacKey(secret);
+  const sig = await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(payloadB64));
+  return `${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
+}
+
+export async function verifyAuthSessionToken(token: string, secret: string): Promise<{ userId: string } | null> {
+  const dotIdx = token.indexOf(".");
+  if (dotIdx <= 0) return null;
+  const payloadB64 = token.slice(0, dotIdx);
+  const sigB64 = token.slice(dotIdx + 1);
+  if (!payloadB64 || !sigB64) return null;
+
+  const key = await importHmacKey(secret);
+  const expectedSig = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(payloadB64)));
+  const expectedSigB64 = toBase64Url(expectedSig);
+  if (!timingSafeEqualStr(sigB64, expectedSigB64)) return null;
+
+  const rawBytes = fromBase64Url(payloadB64);
+  if (!rawBytes) return null;
+  try {
+    const parsed = JSON.parse(dec.decode(rawBytes)) as { sub?: unknown; exp?: unknown };
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (typeof parsed.sub !== "string" || !parsed.sub) return null;
+    if (typeof parsed.exp !== "number" || parsed.exp <= nowSec) return null;
+    return { userId: parsed.sub };
+  } catch {
+    return null;
+  }
+}
+
+export function buildAuthCookieHeader(token: string, isSecure = false): string {
+  return `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${AUTH_TOKEN_TTL_SEC}${isSecure ? "; Secure" : ""}`;
+}
+
+export function buildClearAuthCookieHeader(isSecure = false): string {
+  return `${AUTH_COOKIE_NAME}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0${isSecure ? "; Secure" : ""}`;
+}
+
+export function unauthenticatedViewer(): AuthViewer {
+  return {
+    authenticated: false,
+    userId: null,
+    identifierMasked: null,
+    displayName: null,
+  };
+}
+
+export function toViewer(record: AuthAccountRecord): AuthViewer {
+  return {
+    authenticated: true,
+    userId: record.id,
+    identifierMasked: maskIdentifier(record.identifierNormalized, record.identifierKind),
+    displayName: record.displayName,
+  };
+}
+
+export async function resolveAuthViewer(params: {
+  cookies: Record<string, string>;
+  authSecret: string;
+  accountStore: AuthAccountStore;
+}): Promise<AuthViewer> {
+  const token = params.cookies[AUTH_COOKIE_NAME];
+  if (!token) return unauthenticatedViewer();
+  const verified = await verifyAuthSessionToken(token, params.authSecret);
+  if (!verified) return unauthenticatedViewer();
+  const account = await params.accountStore.findById(verified.userId);
+  if (!account) return unauthenticatedViewer();
+  return toViewer(account);
+}
+
+function generateUserId(): string {
+  const uuid =
+    typeof globalThis.crypto.randomUUID === "function"
+      ? globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 16)
+      : bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(8)));
+  return `u_${uuid}`;
+}
+
+function sanitizeDisplayName(raw: unknown): string {
+  if (typeof raw !== "string") return "طالب البكالوريا";
+  const cleaned = raw.replace(/[!\u0660-\u0669]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
+  return cleaned || "طالب البكالوريا";
+}
+
+export async function handleAuthHttp(
+  req: AuthHttpRequest,
+  accountStore: AuthAccountStore,
+  stateStore: AuthStateStoreLike,
+): Promise<AuthHttpResponse> {
+  const path = req.path.replace(/^\/api\/core/, "");
+  const method = req.method.toUpperCase();
+  const secure = Boolean(req.isSecureRequest);
+
+  if (method === "GET" && path === "/auth/me") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore,
+    });
+    return { status: 200, body: { viewer } };
+  }
+
+  if (method === "POST" && path === "/auth/register") {
+    const bodyObj = typeof req.body === "object" && req.body !== null ? (req.body as Record<string, unknown>) : {};
+    const idRes = normalizeAuthIdentifier(typeof bodyObj.identifier === "string" ? bodyObj.identifier : "");
+    if (!idRes.ok) {
+      return { status: 400, body: { errorAr: idRes.errorAr } };
+    }
+    const password = typeof bodyObj.password === "string" ? bodyObj.password : "";
+    if (password.length < 8) {
+      return { status: 400, body: { errorAr: "كلمة المرور لازم تكون 8 حروف أو أرقام على الأقل" } };
+    }
+    if (password.length > 128) {
+      return { status: 400, body: { errorAr: "كلمة المرور طويلة زيادة عن اللازم" } };
+    }
+
+    const existing = await accountStore.findByIdentifier(idRes.normalized);
+    if (existing) {
+      return { status: 409, body: { errorAr: "الحساب ده متسجل قبل كده — تقدر تسجل دخولك على طول" } };
+    }
+
+    const displayName = sanitizeDisplayName(bodyObj.displayName);
+    const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
+    const nowIso = new Date().toISOString();
+    const record: AuthAccountRecord = {
+      id: generateUserId(),
+      identifierNormalized: idRes.normalized,
+      identifierKind: idRes.kind,
+      displayName,
+      passwordSaltHex: saltHex,
+      passwordHashHex: hashHex,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    await accountStore.create(record);
+
+    // Migrate active guest customizations when non-seed, otherwise start user with structured starter state
+    const userStateKey = `user:${record.id}`;
+    const guestState = req.guestStudentKey ? await stateStore.get(req.guestStudentKey) : null;
+    if (guestState && !guestState.isSeed) {
+      const migrated = structuredClone(guestState);
+      migrated.student.id = record.id;
+      migrated.student.displayName = record.displayName;
+      migrated.student.navPosition = guestState.student.navPosition ?? "top";
+      migrated.isSeed = false;
+      await stateStore.set(userStateKey, migrated);
+    } else {
+      const fresh = createScenarioState("normal");
+      fresh.isSeed = false;
+      fresh.student.id = record.id;
+      fresh.student.displayName = record.displayName;
+      fresh.student.navPosition = "top";
+      await stateStore.set(userStateKey, fresh);
+    }
+
+    const token = await signAuthSessionToken(record.id, req.authSecret);
+    return {
+      status: 201,
+      body: { viewer: toViewer(record) },
+      setCookie: buildAuthCookieHeader(token, secure),
+    };
+  }
+
+  if (method === "POST" && path === "/auth/login") {
+    const bodyObj = typeof req.body === "object" && req.body !== null ? (req.body as Record<string, unknown>) : {};
+    const idRes = normalizeAuthIdentifier(typeof bodyObj.identifier === "string" ? bodyObj.identifier : "");
+    if (!idRes.ok) {
+      return { status: 400, body: { errorAr: idRes.errorAr } };
+    }
+    const password = typeof bodyObj.password === "string" ? bodyObj.password : "";
+    if (!password) {
+      return { status: 400, body: { errorAr: "اكتب كلمة المرور الأول" } };
+    }
+
+    const account = await accountStore.findByIdentifier(idRes.normalized);
+    if (!account) {
+      return { status: 401, body: { errorAr: "بيانات الدخول مش مظبوطة — راجع الموبايل أو البريد وكلمة المرور" } };
+    }
+    const valid = await verifyPasswordPbkdf2(password, account.passwordSaltHex, account.passwordHashHex);
+    if (!valid) {
+      return { status: 401, body: { errorAr: "بيانات الدخول مش مظبوطة — راجع الموبايل أو البريد وكلمة المرور" } };
+    }
+
+    const userStateKey = `user:${account.id}`;
+    const existingState = await stateStore.get(userStateKey);
+    if (!existingState) {
+      const fresh = createScenarioState("normal");
+      fresh.isSeed = false;
+      fresh.student.id = account.id;
+      fresh.student.displayName = account.displayName;
+      fresh.student.navPosition = "top";
+      await stateStore.set(userStateKey, fresh);
+    }
+
+    const token = await signAuthSessionToken(account.id, req.authSecret);
+    return {
+      status: 200,
+      body: { viewer: toViewer(account) },
+      setCookie: buildAuthCookieHeader(token, secure),
+    };
+  }
+
+  if (method === "POST" && path === "/auth/logout") {
+    return {
+      status: 200,
+      body: { ok: true, viewer: unauthenticatedViewer() },
+      setCookie: buildClearAuthCookieHeader(secure),
+      clearAuthCookie: true,
+    };
+  }
+
+  return { status: 404, body: { errorAr: "مسار الحساب غير موجود" } };
+}

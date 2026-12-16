@@ -1,0 +1,461 @@
+import {
+  CATALOG_LESSONS,
+  CATALOG_SOURCES,
+  CATALOG_SUBJECTS,
+  CATALOG_TEACHERS,
+  INITIAL_ANNOUNCEMENTS,
+  INITIAL_EXAMS,
+} from "./catalog";
+import { buildDeterministicPlan } from "./planner";
+import type {
+  CoreState,
+  Exam,
+  LessonProgressState,
+  PlanMode,
+  Student,
+} from "./types";
+
+export type ScenarioId =
+  | "normal"
+  | "empty"
+  | "dayDone"
+  | "unconfirmed"
+  | "backlog"
+  | "review_seen"
+  | "review_unseen"
+  | "exam10"
+  | "week_away"
+  | "unclear_announcement"
+  | "partial_interview"
+  | "mode_switch"
+  | "not_understood"
+  | "year_uncertain";
+
+export const TODAY_DEFAULT_ISO = "2026-12-15";
+
+function makeBaseStudent(overrides: Partial<Student> = {}): Student {
+  const enrolled = CATALOG_SUBJECTS.map((s) => s.id);
+  return {
+    id: "student_bac_eng_cs_1",
+    trackId: "BAC_ENG_CS",
+    trackNameAr: "البكالوريا المصرية — الهندسة وعلوم الحاسب",
+    enrolledSubjectIds: enrolled,
+    finalExamApproxDate: "2027-06-05",
+    finalExamConfirmed: false,
+    dailyMinuteCap: 45,
+    effectiveCapMinutes: 45,
+    planMode: "time",
+    studyWindow: "night",
+    timezone: "Africa/Cairo",
+    constraints: [
+      {
+        id: "con_focus_night",
+        kind: "focus_window",
+        label: "التركيز يقل بعد الساعة 11 بالليل",
+        maxHourLocal: 23,
+        source: "إعدادات الطالب",
+        confidence: 95,
+        created_at: "2026-12-01T10:00:00.000Z",
+        version: 1,
+      },
+    ],
+    teacherBySubject: {
+      ARB_G2_BAC: "T_AR_MOHAMED_SALAH",
+      ENG1_G2_BAC: "T_EN_AHMED_SOBHY",
+      HIS_G2_BAC: "T_HIS_AHMED_GHONIEM",
+      PROG_AI_G2_BAC: "T_PROG_KHALED_ASHRAF",
+    },
+    interviewCompleted: true,
+    interviewStep: 6,
+    history: [],
+    source: "نموذج الطالب الأولي",
+    confidence: 90,
+    created_at: "2026-12-01T10:00:00.000Z",
+    version: 1,
+    ...overrides,
+  };
+}
+
+function emptyLessonStates(): Record<string, LessonProgressState> {
+  const rec: Record<string, LessonProgressState> = {};
+  for (const l of CATALOG_LESSONS) {
+    rec[l.id] = {
+      lessonId: l.id,
+      exposures: 0,
+      covered: false,
+      confirmedCompletion: false,
+      lastExposureAt: null,
+      lastSourceId: null,
+      confidence: 80,
+      needsExplanation: false,
+      failedSourceIds: [],
+    };
+  }
+  return rec;
+}
+
+export function createScenarioState(scenario: ScenarioId = "normal", todayIso: string = TODAY_DEFAULT_ISO): CoreState {
+  const student = makeBaseStudent();
+  const lessonStates = emptyLessonStates();
+  let exams: Exam[] = structuredClone(INITIAL_EXAMS);
+  let announcements = structuredClone(INITIAL_ANNOUNCEMENTS);
+  const questions: CoreState["questions"] = [];
+  const decisions: CoreState["decisions"] = [];
+  let recentAbsentDates: string[] = [];
+  let thinForWindowDays: number | undefined;
+  let actualDurations = [42, 45, 38, 45, 40, 44, 41];
+
+  // Mark realistic foundational progress for "normal" state
+  const markDone = (ids: string[]) => {
+    for (const id of ids) {
+      lessonStates[id] = {
+        ...lessonStates[id],
+        exposures: 2,
+        covered: true,
+        confirmedCompletion: true,
+        lastExposureAt: "2026-12-13T18:00:00.000Z",
+        confidence: 92,
+      };
+    }
+  };
+
+  if (scenario === "empty") {
+    student.interviewCompleted = false;
+    student.interviewStep = 0;
+    return {
+      schemaVersion: 2,
+      isSeed: true,
+      scenarioName: scenario,
+      todayIso,
+      student,
+      lessonStates,
+      sources: structuredClone(CATALOG_SOURCES),
+      announcements: [],
+      exams,
+      evidences: [],
+      decisions: [],
+      questions: [],
+      memoryItems: [],
+      currentPlan: {
+        version: 0,
+        mode: student.planMode,
+        generatedAt: new Date().toISOString(),
+        days: [],
+        droppedNodeTitles: [],
+      },
+      planHistory: {},
+      previousStatesForUndo: {},
+      processedIdempotencyKeys: {},
+      replanCountTodayBySubject: {},
+      recentAbsentDates: [],
+      adherenceVariancePct: 12,
+      actualSessionDurationsMin: [],
+      weeksTracked: 1,
+    };
+  }
+
+  if (scenario === "review_seen") {
+    // Student saw ARB_U1_L1..L3 once, exam in 9 days (2026-12-24) -> should pick 40m combined review node!
+    for (const id of ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"]) {
+      lessonStates[id] = {
+        ...lessonStates[id],
+        exposures: 1,
+        covered: false,
+        confirmedCompletion: false,
+        lastExposureAt: "2026-12-08T17:00:00.000Z",
+        lastSourceId: "SRC_ARB_U1_LEC60",
+        confidence: 88,
+      };
+    }
+    markDone(["PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+  } else if (scenario === "review_unseen") {
+    // Student NEVER saw ARB_U1_L1..L3, even though review exists -> MUST pick 60m lecture!
+    markDone(["PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+  } else if (scenario === "exam10") {
+    // Exam in 10 days (2026-12-25) from announcement (probable), load compressed cleanly with 24h buffer
+    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    exams = [
+      {
+        id: "EXAM_ARB_10D",
+        type: "monthly",
+        subjectId: "ARB_G2_BAC",
+        subjectName: "اللغة العربية",
+        lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
+        date: "2026-12-25",
+        dateLabel: "الجمعة 25 ديسمبر (متوقع من إعلان المدرس)",
+        confirmed: false,
+        dateSource: "إعلان قناة بسطتهالك — محتاج تأكيد نهائي",
+        source: "قناة أ. محمد صلاح — تليجرام",
+        confidence: 72,
+        created_at: "2026-12-15T06:00:00.000Z",
+        version: 1,
+      },
+      ...INITIAL_EXAMS.slice(1),
+    ];
+    thinForWindowDays = 10;
+  } else if (scenario === "backlog" || scenario === "week_away") {
+    markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    recentAbsentDates =
+      scenario === "week_away"
+        ? ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]
+        : ["2026-12-12", "2026-12-13", "2026-12-14"];
+    thinForWindowDays = 5;
+  } else if (scenario === "mode_switch") {
+    student.planMode = "task" as PlanMode;
+    markDone(["PROG_1_1", "ENG_U1_L1"]);
+  } else if (scenario === "not_understood") {
+    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    lessonStates["ARB_U1_L1"] = {
+      ...lessonStates["ARB_U1_L1"],
+      exposures: 1,
+      needsExplanation: true,
+      failedSourceIds: ["SRC_ARB_U1_LEC60"],
+    };
+  } else if (scenario === "partial_interview") {
+    student.interviewCompleted = false;
+    student.interviewStep = 3;
+    student.dailyMinuteCap = 30;
+    student.effectiveCapMinutes = 30;
+  } else if (scenario === "year_uncertain") {
+    student.finalExamConfirmed = false;
+    markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+  } else {
+    // normal, dayDone, unconfirmed, unclear_announcement
+    markDone(["PROG_1_1", "PROG_1_2", "ENG_U1_L1", "HIS_U1_L1", "ARB_U1_L1"]);
+    // Mark ARB_U1_L2 seen once so combined review vs next lesson surfaces naturally
+    lessonStates["ARB_U1_L2"].exposures = 1;
+    lessonStates["ARB_U1_L3"].exposures = 1;
+  }
+
+  if (scenario === "unconfirmed" || scenario === "unclear_announcement") {
+    questions.push({
+      id: "Q_ANN_PROG_DATE",
+      kind: "announcement_date",
+      targetId: "ANN_PROG_UNCLEAR_DATE",
+      text: "م. خالد أشرف أعلن تأجيل حصة تطبيقات الويب للأسبوع الجاي من غير يوم محدد — تحب نسجلها إمتى؟",
+      contextLabel: "إعلان من جروب تليجرام برمجة بكالوريا",
+      choices: [
+        { id: "set_2026-12-20", label: "الحد 20 ديسمبر" },
+        { id: "set_2026-12-22", label: "التلات 22 ديسمبر" },
+        { id: "unsure", label: "مش متأكد" },
+      ],
+      askedAt: "2026-12-15T07:00:00.000Z",
+    });
+  }
+
+  const built = buildDeterministicPlan({
+    student,
+    lessonStates,
+    sources: CATALOG_SOURCES,
+    exams,
+    todayIso,
+    nextVersion: 1,
+    thinForWindowDays,
+  });
+
+  // For dayDone scenario: mark today's scheduled nodes completed so Workflow renders "خلصت اللي عليك النهارده"
+  if (scenario === "dayDone" && built.plan.days[0]) {
+    for (const node of built.plan.days[0].nodes) {
+      node.status = "done";
+      for (const lid of node.linkedLessonIds) {
+        lessonStates[lid] = {
+          ...lessonStates[lid],
+          exposures: lessonStates[lid].exposures + 1,
+          covered: true,
+          confirmedCompletion: true,
+        };
+      }
+    }
+  }
+
+  if (scenario === "backlog" || scenario === "week_away") {
+    const droppedText =
+      built.plan.droppedNodeTitles.length > 0
+        ? `خففنا ${built.plan.droppedNodeTitles.slice(0, 2).join(" و")} عشان الخطة تفضل على قد وقتك اليومي`
+        : "وزّعنا الحمل بهدوء على الأيام الجاية عشان مفيش يوم يزيد عن ميزانيتك";
+    decisions.unshift({
+      id: `dec_init_${scenario}`,
+      authority: "autonomous",
+      eventId: `evt_init_${scenario}`,
+      eventType: "student.absent",
+      inputs: { absentDays: recentAbsentDates.length, dropped: built.plan.droppedNodeTitles },
+      ruleFired: "RULE_REPLAN_THIN_BEFORE_STACK",
+      summary:
+        scenario === "week_away"
+          ? "رتّبنا خطة أخف من غير تراكم بعد الغياب، وخطوة النهارده جاهزة"
+          : "الخطة اتوزعت على الأيام الجاية عشان تناسب ميزانيتك من غير ضغط",
+      reason: droppedText,
+      nodeId: built.plan.days[0]?.nodes[0]?.id,
+      previousPlanVersion: 1,
+      newPlanVersion: 1,
+      undoUntil: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
+      source: "محرك التخطيط التلقائي",
+      confidence: 92,
+      created_at: new Date().toISOString(),
+      version: 1,
+    });
+  }
+
+  // In day-to-day normal/exam10 scenarios keep initial decisions explaining current plan state
+  if (scenario === "exam10") {
+    decisions.unshift({
+      id: "dec_initial_plan",
+      authority: "autonomous",
+      eventId: "evt_initial_plan",
+      eventType: "exam.scheduled",
+      inputs: { examId: exams[0]?.id },
+      ruleFired: "RULE_EXAM_PROBABILISTIC_FIT",
+      summary: "رتّبنا الخطة على 10 أيام قبل امتحان العربي مع يوم احتياطي قبله",
+      reason:
+        built.plan.days[0]?.nodes[0]?.reason ??
+        "الأولوية للدروس اللي تغطي الامتحان القريب في حدود ميزانيتك",
+      nodeId: built.plan.days[0]?.nodes[0]?.id,
+      previousPlanVersion: 1,
+      newPlanVersion: 1,
+      undoUntil: null,
+      source: "محرك القرار",
+      confidence: 90,
+      created_at: "2026-12-15T06:00:00.000Z",
+      version: 1,
+    });
+  } else if (scenario === "normal") {
+    decisions.push(
+      {
+        id: "dec_initial_plan",
+        authority: "autonomous",
+        eventId: "evt_initial_plan",
+        eventType: "content.review.published",
+        inputs: { examId: exams[0]?.id },
+        ruleFired: "RULE_REVIEW_VS_LECTURE",
+        summary: "اخترنا مراجعة مضغوطة للوحدة الأولى بدل إعادة الشرح الكامل",
+        reason:
+          built.plan.days[0]?.nodes[0]?.reason ??
+          "شفت الدروس دي قبل كده والمراجعة بتغطيها في 40 دقيقة قبل الامتحان",
+        nodeId: built.plan.days[0]?.nodes[0]?.id,
+        previousPlanVersion: 1,
+        newPlanVersion: 1,
+        undoUntil: new Date(Date.now() + 15 * 3600 * 1000).toISOString(),
+        source: "محرك القرار",
+        confidence: 92,
+        created_at: "2026-12-15T06:30:00.000Z",
+        version: 1,
+      },
+      {
+        id: "dec_exam_buffer",
+        authority: "autonomous",
+        eventId: "evt_exam_buffer",
+        eventType: "exam.scheduled",
+        inputs: { examId: exams[0]?.id },
+        ruleFired: "RULE_EXAM_PROBABILISTIC_FIT",
+        summary: "حجزنا يوم احتياطي قبل امتحان العربي المتوقع يوم 24 ديسمبر",
+        reason: "عشان آخر 24 ساعة قبل الامتحان تفضل للمراجعة الهادية من غير دروس جديدة",
+        previousPlanVersion: 1,
+        newPlanVersion: 1,
+        undoUntil: new Date(Date.now() + 4 * 3600 * 1000).toISOString(),
+        source: "محرك التخطيط التلقائي",
+        confidence: 88,
+        created_at: "2026-12-14T19:15:00.000Z",
+        version: 1,
+      },
+      {
+        id: "dec_cap_setup",
+        authority: "ask_one_tap",
+        eventId: "evt_cap_setup",
+        eventType: "interview.answered",
+        inputs: { capMin: student.effectiveCapMinutes, studyWindow: student.studyWindow },
+        ruleFired: "RULE_INTERVIEW_COMPLETED",
+        summary: "ثبّتنا ميزانية المذاكرة اليومية على 45 دقيقة بالليل",
+        reason: "بناءً على اختياراتك في الإعداد الأولي مع راحة بعد الساعة 11 بالليل",
+        previousPlanVersion: 1,
+        newPlanVersion: 1,
+        undoUntil: null,
+        source: "اختيار الطالب",
+        confidence: 95,
+        created_at: "2026-12-13T17:00:00.000Z",
+        version: 1,
+      },
+    );
+  }
+
+  const memoryItems: CoreState["memoryItems"] = [
+    {
+      id: "mem_cap",
+      category: "preference",
+      label: "الميزانية اليومية للمذاكرة",
+      valueSummary: `${student.effectiveCapMinutes} دقيقة في اليوم (${student.planMode === "time" ? "بالوقت" : "بالمهمة"})`,
+      recordedAt: student.created_at,
+      expiresAt: null,
+      confidence: 95,
+      deletable: false,
+    },
+    {
+      id: "mem_window",
+      category: "constraint",
+      label: "وقت التركيز المفضل",
+      valueSummary:
+        student.studyWindow === "morning"
+          ? "الصبح — مع راحة بعد 11 بالليل"
+          : student.studyWindow === "afternoon"
+            ? "بعد الضهر — مع راحة بعد 11 بالليل"
+            : "بالليل — من غير مذاكرة بعد 11 بالليل",
+      recordedAt: student.created_at,
+      expiresAt: null,
+      confidence: 95,
+      deletable: false,
+    },
+    {
+      id: "mem_ann_text",
+      category: "announcement_text",
+      label: "نص إعلان تأجيل حصة تطبيقات الويب",
+      valueSummary: "محتفظ بيه للرجوع له 90 يوم وبعدها يفضل الملخص بس",
+      recordedAt: "2026-12-14T15:00:00.000Z",
+      expiresAt: "2027-03-14T15:00:00.000Z",
+      confidence: 42,
+      deletable: true,
+    },
+  ];
+
+  // Guarantee year_uncertain displays explicit low-confidence pacing fallback
+  if (scenario === "year_uncertain") {
+    exams = exams.map((e) => ({ ...e, confirmed: false, confidence: 40, date: null, dateLabel: "لسه ما اتأكدش" }));
+  }
+
+  return {
+    schemaVersion: 2,
+    isSeed: true,
+    scenarioName: scenario,
+    todayIso,
+    student,
+    lessonStates,
+    sources: structuredClone(CATALOG_SOURCES),
+    announcements,
+    exams,
+    evidences: [
+      {
+        id: "ev_hist_1",
+        lessonId: "PROG_1_1",
+        studentConfirmation: true,
+        actualTimeSpentMin: 42,
+        quizResultPct: null,
+        absentDay: false,
+        understood: true,
+        source: "سجل الجلسات السابقة",
+        confidence: 90,
+        created_at: "2026-12-12T18:00:00.000Z",
+        version: 1,
+      },
+    ],
+    decisions,
+    questions,
+    memoryItems,
+    currentPlan: built.plan,
+    planHistory: { [built.plan.version]: structuredClone(built.plan) },
+    previousStatesForUndo: {},
+    processedIdempotencyKeys: {},
+    replanCountTodayBySubject: {},
+    recentAbsentDates,
+    adherenceVariancePct: scenario === "backlog" ? 28 : 14,
+    actualSessionDurationsMin: actualDurations,
+    weeksTracked: 2,
+  };
+}

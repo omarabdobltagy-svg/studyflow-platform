@@ -1,0 +1,214 @@
+import type {
+  CapOption,
+  Comparison,
+  CoreBootstrapSnapshot,
+  MissCause,
+  PlanMode,
+  StudyWindow,
+} from "@core/types";
+
+const LAST_KNOWN_KEY = "sie-last-known-snapshot";
+
+export interface CoreApiClient {
+  getBootstrap(scenario?: string): Promise<CoreBootstrapSnapshot>;
+  completeNode(nodeId: string, idempotencyKey: string, actualMin?: number): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  markMissedOrNotUnderstood(nodeId: string, cause: MissCause, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; question: CoreBootstrapSnapshot["pendingQuestion"] }>;
+  rescheduleNode(nodeId: string, targetDate: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  undoChange(changeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  getComparison(nodeId: string, scenario?: string): Promise<Comparison>;
+  answerQuestion(questionId: string, choiceId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  submitInterview(answers: Record<string, string>, completed: boolean, step: number, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  updateSettings(patch: { mode?: PlanMode; capMin?: CapOption; studyWindow?: StudyWindow; teacherChoice?: { subjectId: string; teacherName: string } }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  clearMemoryItem(memoryId: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  setDevScenario(scenario: string): Promise<CoreBootstrapSnapshot>;
+}
+
+export function saveLastKnownSnapshot(snap: CoreBootstrapSnapshot): void {
+  try {
+    localStorage.setItem(
+      LAST_KNOWN_KEY,
+      JSON.stringify({ ...snap, plan: { ...snap.plan, lastKnown: true } }),
+    );
+  } catch {
+    /* ignore storage error */
+  }
+}
+
+export function loadLastKnownSnapshot(): CoreBootstrapSnapshot | null {
+  try {
+    const raw = localStorage.getItem(LAST_KNOWN_KEY);
+    if (!raw) return null;
+    return JSON.parse(raw) as CoreBootstrapSnapshot;
+  } catch {
+    return null;
+  }
+}
+
+export function readDevQueryParam(name: "scenario" | "state"): string | undefined {
+  if (typeof window === "undefined") return undefined;
+  const params = new URLSearchParams(window.location.search);
+  const val = params.get(name)?.trim() || undefined;
+  if (!val) return undefined;
+  // ?scenario= and ?state= are dev/QA hooks allowed in DEV or local QA loopback
+  const isLocal = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+  if (import.meta.env.DEV || isLocal) return val;
+  return undefined;
+}
+
+function buildUrl(path: string, scenario?: string): string {
+  const sc = scenario ?? readDevQueryParam("scenario");
+  if (!sc) return `/api/core${path}`;
+  const join = path.includes("?") ? "&" : "?";
+  return `/api/core${path}${join}scenario=${encodeURIComponent(sc)}`;
+}
+
+async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): Promise<T> {
+  const res = await fetch(buildUrl(path, scenario), {
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(init?.headers ?? {}),
+    },
+    ...init,
+  });
+  const text = await res.text();
+  let parsed: unknown = {};
+  try {
+    parsed = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("استجابة غير صالحة من الخادم");
+  }
+  if (!res.ok) {
+    const msg =
+      typeof parsed === "object" && parsed !== null && "error" in parsed
+        ? String((parsed as { error: unknown }).error)
+        : `خطأ ${res.status}`;
+    throw new Error(msg);
+  }
+  return parsed as T;
+}
+
+export const coreApiClient: CoreApiClient = {
+  async getBootstrap(scenario) {
+    const forcedState = readDevQueryParam("state");
+    if (forcedState === "error") {
+      throw new Error("تعذّر الاتصال مؤقتًا");
+    }
+    if (forcedState === "offline") {
+      const cached = loadLastKnownSnapshot();
+      if (cached) return { ...cached, plan: { ...cached.plan, lastKnown: true } };
+      throw new Error("أنت غير متصل حاليًا");
+    }
+    try {
+      const snap = await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario);
+      saveLastKnownSnapshot(snap);
+      return snap;
+    } catch (err) {
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        const cached = loadLastKnownSnapshot();
+        if (cached) return { ...cached, plan: { ...cached.plan, lastKnown: true } };
+      }
+      throw err;
+    }
+  },
+
+  async completeNode(nodeId, idempotencyKey, actualMin) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
+      `/plan/nodes/${encodeURIComponent(nodeId)}/complete`,
+      { method: "POST", body: JSON.stringify({ idempotencyKey, actualMin }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async markMissedOrNotUnderstood(nodeId, cause, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; question: CoreBootstrapSnapshot["pendingQuestion"] }>(
+      "/events",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          type: "plan.missed",
+          idempotencyKey,
+          payload: { nodeId, cause },
+        }),
+      },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async rescheduleNode(nodeId, targetDate, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      "/events",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          type: "student.rescheduled",
+          idempotencyKey,
+          payload: { nodeId, targetDate },
+        }),
+      },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async undoChange(changeId, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      "/plan/undo",
+      { method: "POST", body: JSON.stringify({ changeId, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async getComparison(nodeId, scenario) {
+    return reqJson<Comparison>(`/nodes/${encodeURIComponent(nodeId)}/why`, { method: "GET" }, scenario);
+  },
+
+  async answerQuestion(questionId, choiceId, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
+      `/questions/${encodeURIComponent(questionId)}/answer`,
+      { method: "POST", body: JSON.stringify({ choiceId, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async submitInterview(answers, completed, step, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      "/interview/answers",
+      { method: "POST", body: JSON.stringify({ answers, completed, step, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async updateSettings(patch, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
+      "/settings",
+      { method: "POST", body: JSON.stringify({ ...patch, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async clearMemoryItem(memoryId) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      `/memory/${encodeURIComponent(memoryId)}`,
+      { method: "DELETE" },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async setDevScenario(scenario) {
+    const snap = await reqJson<CoreBootstrapSnapshot>(
+      "/scenario",
+      { method: "POST", body: JSON.stringify({ scenario }) },
+      scenario,
+    );
+    saveLastKnownSnapshot(snap);
+    return snap;
+  },
+};

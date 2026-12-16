@@ -1,0 +1,137 @@
+[
+  {
+    "filename": "r1-flow-dark.jpg",
+    "xref": 202,
+    "width": 1480,
+    "height": 1110,
+    "format": "jpeg",
+    "bytes": 218597,
+    "sha256": "3d91472a95f8991e428859e8e88efcee71ac0c136bb8f3e358680a8c2a8a5426"
+  },
+  {
+    "filename": "r2-node-content.jpg",
+    "xref": 214,
+    "width": 720,
+    "height": 540,
+    "format": "jpeg",
+    "bytes": 28740,
+    "sha256": "2dad35ba9bf2c610a59d96a8175d468aef8aa9ed5b7b9b5271dc71925c62e727"
+  },
+  {
+    "filename": "r3-canvas-rail.jpg",
+    "xref": 216,
+    "width": 720,
+    "height": 540,
+    "format": "jpeg",
+    "bytes": 30883,
+    "sha256": "34f72ef13305cc24206a4c8840baba105c53c994f1fe2489a8207e96d80dd4f8"
+  },
+  {
+    "filename": "r4-object-perspective.jpg",
+    "xref": 227,
+    "width": 1480,
+    "height": 1110,
+    "format": "jpeg",
+    "bytes": 142580,
+    "sha256": "ec7ef22130b5200581aa16ef5b67ae3995f58d4d832f21cb8bb22bb80703fda6"
+  },
+  {
+    "filename": "r5-analytics-dark.jpg",
+    "xref": 229,
+    "width": 800,
+    "height": 600,
+    "format": "jpeg",
+    "bytes": 51470,
+    "sha256": "404acff5342d421a2ef52faecc8c2a581400afc9eafb3350b1f8351e75be6fe5"
+  },
+  {
+    "filename": "r6-mockup-hand.jpg",
+    "xref": 240,
+    "width": 1480,
+    "height": 1110,
+    "format": "jpeg",
+    "bytes": 84260,
+    "sha256": "6261e398a554084087500a07ae18ee0a26078afa754e52ba56ee23b87b6c61f2"
+  },
+  {
+    "filename": "r7-light-warm.jpg",
+    "xref": 250,
+    "width": 800,
+    "height": 600,
+    "format": "jpeg",
+    "bytes": 41667,
+    "sha256": "cea8e016533aeed8c580a7ff1393e1cdbde8ea705faf534c8451b6a6d52f345b"
+  },
+  {
+    "filename": "r8-generic-template.jpg",
+    "xref": 252,
+    "width": 702,
+    "height": 1600,
+    "format": "jpeg",
+    "bytes": 87634,
+    "sha256": "d579c611e865cd2747205eb1013403cdafdba5d89564e7b757fb7a45450d5ef8"
+  },
+  {
+    "filename": "r9-editorial.jpg",
+    "xref": 272,
+    "width": 1504,
+    "height": 1128,
+    "format": "jpeg",
+    "bytes": 144397,
+    "sha256": "f39421c6312fc468e11c85c7f457c0206410d63844d33d390504f38c3692e693"
+  },
+  {
+    "filename": "r10-video-frame.png",
+    "xref": 274,
+    "width": 1024,
+    "height": 576,
+    "format": "png",
+    "bytes": 427457,
+    "sha256": "3041638c2c2b4a85948da2ebe1bf10485192da785397341268a18f6d7c10b4bb"
+  },
+  {
+    "filename": "logo-lockup.png",
+    "xref": 285,
+    "width": 1244,
+    "height": 1611,
+    "format": "png",
+    "bytes": 312628,
+    "sha256": "80949eabf327ec2ff660bd4fe352e2abb9296d0a331e4879809ae41c53154642"
+  },
+  {
+    "filename": "logo-mark.png",
+    "xref": 296,
+    "width": 1334,
+    "height": 1511,
+    "format": "png",
+    "bytes": 262419,
+    "sha256": "2d5198fc4a3eef8998ffbd8cc039d94eb87bb183e9faa594bb7246d7ade7fc19"
+  },
+  {
+    "filename": "logo-clearspace.png",
+    "xref": 298,
+    "width": 1600,
+    "height": 900,
+    "format": "png",
+    "bytes": 116609,
+    "sha256": "4908f7c23cad9a35a28a8c7f2389f92c0e03f15bcb2662d6c1641b1f77c76753"
+  },
+  {
+    "filename": "logo-minsize.png",
+    "xref": 309,
+    "width": 1600,
+    "height": 520,
+    "format": "png",
+    "bytes": 62650,
+    "sha256": "7f13a280bff0373c49b625c9df8cb17ba09a3344fc6a4b28fcc8c7695f843794"
+  },
+  {
+    "filename": "logo-icons.png",
+    "xref": 311,
+    "width": 1845,
+    "height": 553,
+    "format": "png",
+    "bytes": 340614,
+    "sha256": "d12ad5fcf776761deacfdb7af6e490bae73408e7feb99e4c15056477523b388c"
+  }
+]

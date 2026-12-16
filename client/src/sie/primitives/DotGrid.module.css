@@ -1,0 +1,7 @@
+.gridBg {
+  position: relative;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.25px, transparent 1.25px);
+  background-size: var(--dot-step) var(--dot-step);
+}

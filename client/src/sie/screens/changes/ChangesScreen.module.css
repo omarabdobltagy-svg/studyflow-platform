@@ -1,0 +1,85 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  width: 100%;
+  min-width: 0;
+}
+
+.list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  width: 100%;
+  min-width: 0;
+  padding-inline-start: var(--s-6);
+}
+
+.list::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  top: var(--s-5);
+  bottom: var(--s-5);
+  width: 1px;
+  background:
+    linear-gradient(
+      to bottom,
+      var(--accent),
+      var(--line-active) 18%,
+      var(--line-active) 82%,
+      transparent
+    );
+}
+
+.timelineItem {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.timelineDot {
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--s-6));
+  top: var(--s-5);
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  border: 2px solid var(--bg);
+  box-shadow: 0 0 0 1px var(--line-active);
+}
+
+.cardSlot {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 760px) {
+  .list {
+    gap: var(--s-4) var(--grid-gap);
+  }
+}
+
+@media (min-width: 1100px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .list::before {
+    inset-inline-start: 4px;
+  }
+
+  .timelineItem {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timelineDot {
+    box-shadow: none;
+  }
+}
