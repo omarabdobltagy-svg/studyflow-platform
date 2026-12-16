@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { isDemoSnapshot } from "./snapshotOrigin";
 import { useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
@@ -85,7 +86,7 @@ export function AppShell({
         <header className={styles.pageHead}>
           <div className={styles.pageHeadTop}>
             <MehwarLockup size="sm" />
-            {snapshot?.dataOrigin === "demo" && <span className={styles.seedPill}>بيانات تجريبية</span>}
+            {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>بيانات تجريبية</span>}
           </div>
           <h1 className="t-h1">{title}</h1>
         </header>

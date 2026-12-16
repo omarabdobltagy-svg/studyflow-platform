@@ -11,7 +11,8 @@
 | WAVE-2-SSOT-C | Provenance types: data origin, exam date status, block time source, each surfaced in the UI | PASS | 98744bb | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 483 passed / 2 skipped |
 | WAVE-3-A..E | Canonical four branches, required lesson source tag, subjects awaiting a source | PASS | n/a (this commit) | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 489 passed / 2 skipped |
 | WAVE-3-F | Week clears the floating dock at 360 | PASS | 8cca6a43 | bottom padding raised; measured clear at 360 |
-| WAVE-3.1 | Subject cards print the canonical branch count | PASS | n/a (this commit) | `npm run check` exit 0; `npx vitest run` 492 passed / 2 skipped |
+| WAVE-3.1 | Subject cards print the canonical branch count | PASS | 92b2bac | `npm run check` exit 0; `npx vitest run` 492 passed / 2 skipped |
+| WAVE-3.2 | Demo badge reads the served snapshot; the worker bundle is built from core | PASS | n/a (this commit) | `npm run check` exit 0; `npx vitest run` 495 passed / 2 skipped |
 
 ## Current baseline
 
