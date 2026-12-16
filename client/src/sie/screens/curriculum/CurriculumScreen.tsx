@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, FolderOpen } from "lucide-react";
 import { useLocation } from "wouter";
-import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, type SIECheckpointChoice } from "@shared/sie-catalog";
+import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle, type SIECheckpointChoice } from "@shared/sie-catalog";
 import { AR } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { gsap } from "../../motion/motion";
@@ -37,12 +37,12 @@ const SOURCE_STATE_ORDER: SourceState[] = ["book", "explained", "limited", "miss
  * the data does not say, so the label says exactly that.
  */
 function sourceState(lesson: Lesson): SourceState {
-  const label = (lesson.sourceLabel ?? "").trim();
-  if (!label) return "missing";
-  if (/^فهرس منصة/.test(label)) return "explained";
-  if (/^فهرس/.test(label)) return "limited";
-  if (/^كتاب/.test(label)) return "book";
-  return "explained";
+  switch (lesson.sourceTag) {
+    case "موثق من الكتاب": return "book";
+    case "شرح مستند إلى الكتاب": return "explained";
+    case "استنتاج محدود": return "limited";
+    default: return "missing";
+  }
 }
 
 function subjectIdFor(nameAr: string): string | null {
@@ -50,10 +50,11 @@ function subjectIdFor(nameAr: string): string | null {
   return hit ? hit.subjectId : null;
 }
 
-function branchGroups(lessons: Lesson[]) {
+function branchGroups(lessons: Lesson[], subjectId?: string | null) {
   const map = new Map<string, Lesson[]>();
   for (const lesson of lessons) {
-    const key = lesson.branchTitle || lesson.unitTitle || "دروس";
+    const canonical = subjectId ? canonicalBranchTitle(subjectId, lesson) : null;
+    const key = canonical || lesson.branchTitle || lesson.unitTitle || "دروس";
     if (!map.has(key)) map.set(key, []);
     map.get(key)!.push(lesson);
   }
@@ -134,7 +135,7 @@ export function CurriculumScreen() {
             {subjects.map((subject) => {
               const id = subjectIdFor(subject.subjectName);
               const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
-              const branches = branchGroups(lessons);
+              const branches = branchGroups(lessons, id);
               const covered = branches.reduce(
                 (sum, branch) => sum + branch.items.filter((lesson) => doneTitles.has(lesson.title.trim())).length,
                 0,
@@ -176,12 +177,12 @@ export function CurriculumScreen() {
                   ) : (
                     <>
                       <span className={styles.folderMeta}>
-                        <span className="num">{subject.lessonTotal}</span> درس
+                        بنية بدون مصدر
                         <span className={styles.dot} aria-hidden="true" />
-                        فهرس مش محمّل
+                        عدد الدروس مش معروف
                       </span>
                       <span className={styles.folderFoot}>
-                        <span className={styles.folderPct}>مفيش تفاصيل للدروس في البيانات</span>
+                        <span className={styles.folderPct}>المادة جاهزة، فهرس دروسها لسه مش متاح</span>
                       </span>
                     </>
                   )}
@@ -262,7 +263,7 @@ export function CurriculumScreen() {
               فهرس المادة مش محمّل في البيانات.
             </p>
           )}
-          {branchGroups(activeLessons).map((branch) => (
+          {branchGroups(activeLessons, subjectIdFor(openSubject ?? "")).map((branch) => (
             <div key={branch.title} className={styles.branchBlock}>
               <span className={styles.branchTitle}>{branch.title}</span>
               {branch.items.map((lesson) => {

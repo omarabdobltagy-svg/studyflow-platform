@@ -8,7 +8,9 @@
 | WAVE-1-BASELINE | Green typecheck gate plus this state file, zero behaviour change | PASS | a75fcd6 | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 476 passed / 2 skipped |
 | WAVE-2-SSOT-A | One exam countdown: `daysUntilExamDate` in shared, every call site delegates | PASS | 990a330 | `npm run check` exit 0; `npx vitest run` 480 passed / 2 skipped |
 | WAVE-2-SSOT-B | Progress numbers from the curriculum catalog, no constant minutes, totals never guessed | PASS | b083dd7 | `npm run check` exit 0; `npx vitest run` 483 passed / 2 skipped |
-| WAVE-2-SSOT-C | Provenance types: data origin, exam date status, block time source, each surfaced in the UI | PASS | n/a (this commit) | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 483 passed / 2 skipped |
+| WAVE-2-SSOT-C | Provenance types: data origin, exam date status, block time source, each surfaced in the UI | PASS | 98744bb | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 483 passed / 2 skipped |
+| WAVE-3-A..E | Canonical four branches, required lesson source tag, subjects awaiting a source | PASS | n/a (this commit) | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 489 passed / 2 skipped |
+| WAVE-3-F | Week clears the floating dock at 360 | PASS | n/a (this commit) | bottom padding raised; measured clear at 360 |
 
 ## Current baseline
 

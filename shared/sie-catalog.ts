@@ -703,8 +703,24 @@ export function validateSIESubjectSelection(systemId: SIESystemId, trackId: stri
 
 
 /** نقطة منهج رسمية مع فرع مستقل داخل بنية الكتاب. */
+/** The four states a lesson's source can be in. Nothing else is a valid tag. */
+export type LessonSourceTag =
+  | "موثق من الكتاب"
+  | "شرح مستند إلى الكتاب"
+  | "استنتاج محدود"
+  | "المصدر غير متاح";
+
+export const LESSON_SOURCE_TAGS: readonly LessonSourceTag[] = [
+  "موثق من الكتاب",
+  "شرح مستند إلى الكتاب",
+  "استنتاج محدود",
+  "المصدر غير متاح",
+];
+
 export type SIECheckpointChoice = {
   nodeId: string;
+  /** Required: a lesson without a source tag does not typecheck. */
+  sourceTag: LessonSourceTag;
   title: string;
   unitTitle: string;
   note?: string;
@@ -718,6 +734,54 @@ export type SIECheckpointChoice = {
   branchTitle?: string;
   branchType?: "official_unit" | "official_section" | "course_track";
 };
+
+
+/**
+ * The agreed branch shape. Arabic has exactly four branches and English has
+ * exactly four; a lesson is placed by the branch its own curriculum data
+ * already names, never by a guess.
+ */
+export const SIE_CANONICAL_BRANCHES: Record<string, readonly string[]> = {
+  ARB_G2_BAC: ["نحو", "بلاغة", "نصوص", "تعبير"],
+  ENG1_G2_BAC: ["Vocabulary", "Grammar", "GRE", "Story"],
+};
+
+/** Old branch id -> the canonical branch that replaces it. */
+const CANONICAL_BRANCH_BY_OLD: Record<string, Record<string, string>> = {
+  ARB_G2_BAC: {
+    ARB_NAHW: "نحو",
+    ARB_BALAGHA: "بلاغة",
+    ARB_TEXTS: "نصوص",
+    ARB_READING: "نصوص",
+    ARB_LITERATURE: "نصوص",
+    ARB_EXPRESSION: "تعبير",
+    ARB_SPELLING: "تعبير",
+  },
+  ENG1_G2_BAC: {
+    ENG_STORY: "Story",
+    ENG_VOCABULARY: "Vocabulary",
+    ENG_GRAMMAR: "Grammar",
+  },
+};
+
+/** The canonical branch a lesson belongs to, from its own recorded branch. */
+export function canonicalBranchTitle(
+  subjectId: string,
+  choice: { branchId?: string; lessonType?: string },
+): string | null {
+  const map = CANONICAL_BRANCH_BY_OLD[subjectId];
+  if (!map) return null;
+  if (choice.branchId && map[choice.branchId]) return map[choice.branchId];
+  if (choice.lessonType === "story") return "Story";
+  return null;
+}
+
+/** Subjects that have no lesson index in the curriculum data at all. */
+export function getSubjectsAwaitingSource(): { subjectId: string; nameAr: string }[] {
+  return SIE_SUBJECTS
+    .filter(subject => !(SIE_CHECKPOINT_CHOICES[subject.subjectId]?.length > 0))
+    .map(subject => ({ subjectId: subject.subjectId, nameAr: subject.nameAr }));
+}
 
 export type SIECheckpointBranch = {
   branchId: string;
@@ -789,7 +853,24 @@ function getOfficialBranch(subjectId: string, choice: SIECheckpointChoice) {
   };
 }
 
-export const SIE_CHECKPOINT_CHOICES: Record<string, SIECheckpointChoice[]> = {
+type RawCheckpointChoice = Omit<SIECheckpointChoice, "sourceTag">;
+
+/**
+ * Read the source tag from the curriculum data only: a book citation is
+ * documented, a platform explanation index is grounded in the book, a bare
+ * lesson index is a limited inference, and no source field at all is exactly
+ * that - unavailable. No tag is ever guessed.
+ */
+export function lessonSourceTagFor(choice: RawCheckpointChoice): LessonSourceTag {
+  const label = (choice.sourceLabel ?? "").trim();
+  if (!label) return "المصدر غير متاح";
+  if (/^فهرس منصة/.test(label)) return "شرح مستند إلى الكتاب";
+  if (/^فهرس/.test(label)) return "استنتاج محدود";
+  if (/^كتاب/.test(label)) return "موثق من الكتاب";
+  return "شرح مستند إلى الكتاب";
+}
+
+const SIE_CHECKPOINT_CHOICES_RAW: Record<string, RawCheckpointChoice[]> = {
   ARB_G2_BAC: [
     // Arabic teacher-course sequence: 21 lessons grouped by their real learning branch.
     { nodeId: "ARB_U1_L1", title: "العلم بين القانون والضمير", unitTitle: "العلم والضمير", unitNumber: 1, lessonNumber: "1", courseSequenceNumber: 1, lessonType: "reading", sourceLabel: "فهرس الدروس وكتاب الطالب", branchId: "ARB_READING", branchTitle: "القراءة", branchType: "course_track" },
@@ -988,6 +1069,18 @@ export const SIE_CHECKPOINT_CHOICES: Record<string, SIECheckpointChoice[]> = {
   ],
 };
 
+/** Every lesson, with its source tag attached. */
+export const SIE_CHECKPOINT_CHOICES: Record<string, SIECheckpointChoice[]> = Object.fromEntries(
+  Object.entries(SIE_CHECKPOINT_CHOICES_RAW).map(([subjectId, choices]) => [
+    subjectId,
+    choices.map(choice => ({
+      ...choice,
+      sourceTag: lessonSourceTagFor(choice),
+
+    })),
+  ]),
+);
+
 const SIE_CHECKPOINT_CHOICES_WITH_BRANCH: Record<string, SIECheckpointChoice[]> =
   Object.fromEntries(Object.entries(SIE_CHECKPOINT_CHOICES).map(([subjectId, choices]) => [
     subjectId,
@@ -1145,8 +1238,8 @@ export function getSIECheckpointBranches(subjectId: string): SIECheckpointBranch
     );
 
     return [
-      { branchId: "ENG_VOCABULARY", branchTitle: "دروس المفردات داخل الوحدات", branchType: "course_track", choices: vocabularyChoices },
-      { branchId: "ENG_GRAMMAR", branchTitle: "دروس القواعد داخل الوحدات", branchType: "course_track", choices: grammarChoices },
+      { branchId: "ENG_VOCABULARY", branchTitle: "دروس المفردات داخل الوحدات", branchType: "course_track", choices: vocabularyChoices.map(choice => ({ ...choice, sourceTag: lessonSourceTagFor(choice) })) },
+      { branchId: "ENG_GRAMMAR", branchTitle: "دروس القواعد داخل الوحدات", branchType: "course_track", choices: grammarChoices.map(choice => ({ ...choice, sourceTag: lessonSourceTagFor(choice) })) },
       {
         branchId: textbookBranchId,
         branchTitle: "الوحدات (Units)",
@@ -1156,13 +1249,14 @@ export function getSIECheckpointBranches(subjectId: string): SIECheckpointBranch
           branchId: textbookBranchId,
           branchTitle: "الوحدات (Units)",
           branchType: "course_track",
+          sourceTag: lessonSourceTagFor(choice),
         })),
       },
       {
         branchId: "ENG_STORY",
         branchTitle: "القصة - The Lost World",
         branchType: "course_track",
-        choices: storyChoices,
+        choices: storyChoices.map(choice => ({ ...choice, sourceTag: lessonSourceTagFor(choice) })),
       },
     ];
   }

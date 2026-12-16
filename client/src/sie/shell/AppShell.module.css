@@ -13,7 +13,7 @@
   padding-inline: var(--page-x);
   padding-top: var(--s-6);
   padding-bottom: calc(
-    104px +
+    136px +
     env(safe-area-inset-bottom, 0px) +
     var(--s-6)
   );
