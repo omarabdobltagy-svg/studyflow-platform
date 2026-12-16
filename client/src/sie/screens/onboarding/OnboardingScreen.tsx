@@ -9,7 +9,10 @@ import {
   getSIESubject,
   getSIESubjectsForTrack,
   getSIETeachersForSubject,
+  getSIETeacher,
   getSIECheckpointChoicesForTeacher,
+  getSIECheckpointProgressBranches,
+  SIE_CATALOG_META,
   type SIESystemId,
 } from "@shared/sie-catalog";
 import type {
@@ -53,22 +56,28 @@ function emptyProfile(): LegacyStudentOnboardingProfile {
     currentStep: 0,
     updatedAt: new Date().toISOString(),
     selection: {
+      packageVersion: SIE_CATALOG_META.packageVersion,
       systemId: "",
+      academicYear: SIE_CATALOG_META.academicYear,
       gradeYear: "",
+      gradeId: SIE_CATALOG_META.gradeId,
       trackId: "",
-      electiveSubjectId: "",
+      electiveSubjectId: null,
       subjectIds: [],
       teacherChoices: {},
-      teacherFrontiers: {},
       courseModes: {},
+      learningCourseProgress: {},
       customTeacherNames: {},
       customTeacherProfiles: {},
       teacherSchedules: {},
-      teacherScheduleUnfixed: {},
+      teacherScheduleUnfixedSubjectIds: [],
       teacherAccessRequirements: {},
       teacherHomeworkPolicy: {},
       teacherHomeworkRequiredBeforeNextLecture: {},
       teacherPreLectureExamRequired: {},
+      teacherProgressState: {},
+      teacherFrontiers: {},
+      teacherProgressEvents: [],
     },
   };
 }
@@ -143,6 +152,8 @@ export function OnboardingScreen() {
           const normalized = {
             ...base,
             ...saved,
+            teacherSelections: saved.teacherSelections ?? {},
+            subjects: saved.subjects ?? [],
             selection: { ...base.selection, ...(saved.selection ?? {}) },
           } as LegacyStudentOnboardingProfile;
           setProfile(normalized);
@@ -226,7 +237,7 @@ export function OnboardingScreen() {
       const id = subject.subjectId;
       const teacher = selection.teacherChoices[id];
       const method = selection.courseModes[id];
-      const scheduleReady = selection.teacherScheduleUnfixed[id] === true || (selection.teacherSchedules[id] ?? []).length > 0;
+      const scheduleReady = selection.teacherScheduleUnfixedSubjectIds.includes(id) || (selection.teacherSchedules[id] ?? []).length > 0;
       return Boolean(teacher && method && scheduleReady);
     }),
   ][step];
@@ -244,8 +255,8 @@ export function OnboardingScreen() {
 
   const setTrack = (trackId: string) => {
     const nextTrack = getSIETrack(trackId);
-    updateSelection({ trackId, electiveSubjectId: "", subjectIds: [] });
-    updateProfile({ track: nextTrack?.nameAr ?? "" });
+    updateSelection({ trackId, electiveSubjectId: null, subjectIds: [] });
+    updateProfile({ track: nextTrack?.nameAr ?? "", subjects: [], teacherSelections: {} });
   };
 
   const moveNext = async () => {
@@ -256,12 +267,86 @@ export function OnboardingScreen() {
       setProfile(current => ({ ...current, currentStep: nextStep }));
       return;
     }
+    const subjectIds = selectedSubjects.map(subject => subject.subjectId);
+    const subjectNames = selectedSubjects.map(subject => subject.nameAr);
+    const teacherChoices = Object.fromEntries(subjectIds.map(id => [id, selection.teacherChoices[id] || SKIP_TEACHER]));
+    const teacherSelections = Object.fromEntries(subjectIds
+      .filter(id => teacherChoices[id] !== SKIP_TEACHER)
+      .map(id => [id, teacherChoices[id]]));
+    const teacherFrontiers = Object.fromEntries(subjectIds
+      .filter(id => Boolean(selection.teacherFrontiers[id]))
+      .map(id => [id, selection.teacherFrontiers[id]]));
+    const teacherProgressState = Object.fromEntries(Object.entries(teacherSelections).map(([subjectId, teacherId]) => {
+      const teacher = getSIETeacher(teacherId);
+      const report = teacherFrontiers[subjectId] ?? (teacher?.studentInputRequired ? "__DEFERRED__" : "__NOT_REQUIRED__");
+      const isNode = !["__NOT_STARTED__", "__UNKNOWN__", "__DEFERRED__", "__NOT_REQUIRED__"].includes(report);
+      const isNotRequired = report === "__NOT_REQUIRED__";
+      return [subjectId, {
+        teacherId,
+        teacherSourceId: teacher?.sourceId ?? null,
+        teacherSourceUrl: teacher?.profileUrl ?? null,
+        shortlistPosition: teacher?.shortlistPosition ?? null,
+        coursePresence: teacher?.coursePresence ?? "unknown",
+        courseVerifiedFor: teacher?.courseVerifiedFor ?? null,
+        teacherPublicContentFrontier: teacher?.latestPublicCheckpoint ?? null,
+        teacherPublicContentFrontierDate: teacher?.latestCheckpointDate ?? null,
+        teacherPublicContentSegments: teacher?.publicSegments ?? [],
+        teacherPaidCourseFrontier: teacher?.paidCourseCatalogFrontier ?? null,
+        teacherPaidCoursePositionStatus: teacher?.paidCoursePositionStatus ?? "unknown",
+        studentAttendedFrontier: isNode ? report : null,
+        status: isNotRequired ? "not_required" : report === "__NOT_STARTED__" ? "not_started_with_teacher" : report === "__UNKNOWN__" ? "unknown" : report === "__DEFERRED__" ? "unlocated" : "student_reported",
+        evidenceSource: isNotRequired ? "not_required" : isNode ? "student_selection" : "student_selection_state",
+        confidence: isNotRequired ? "not_applicable" : "student_reported",
+        selectedAt: new Date().toISOString(),
+      }];
+    }));
+    const learningCourseProgress = Object.fromEntries(subjectIds.map(subjectId => {
+      const report = teacherFrontiers[subjectId] ?? "__UNKNOWN__";
+      const teacherId = teacherChoices[subjectId] === SKIP_TEACHER ? null : teacherChoices[subjectId];
+      const teacherName = teacherId ? getSIETeacher(teacherId)?.nameAr ?? "" : selection.customTeacherNames[subjectId] ?? "";
+      const branches = Object.fromEntries(getSIECheckpointProgressBranches(subjectId).map(branch => {
+        const reportMatchesBranch = branch.choices.some(choice => choice.nodeId === report);
+        return [branch.branchId, {
+          lastCompletedLessonId: reportMatchesBranch ? report : report === "__NOT_STARTED__" ? "__NOT_STARTED__" : "__UNKNOWN__",
+          lessonStateModelVersion: 1,
+          teacherId,
+          teacherName,
+          teacherTeachingFrontierId: "__UNKNOWN__",
+          teacherFrontierConfirmedAt: null,
+          teacherTeachingFrontierEvidence: null,
+          updatedAt: new Date().toISOString(),
+        }];
+      }));
+      return [subjectId, { courseMode: selection.courseModes[subjectId], teacherId, teacherName, teacherTeachingFrontierId: "__UNKNOWN__", teacherCourseFrontier: "", branches, updatedAt: new Date().toISOString() }];
+    }));
     const finalProfile = makeIdempotencySafeProfile({
       ...profile,
+      subjects: subjectNames,
+      teacherSelections,
+      completedAt: new Date().toISOString(),
       selection: {
         ...profile.selection,
-        subjectIds: selectedSubjects.map(subject => subject.subjectId),
-        gradeYear: profile.gradeYear,
+        subjectIds,
+        teacherChoices,
+        courseModes: Object.fromEntries(subjectIds.map(id => [id, selection.courseModes[id]])),
+        teacherFrontiers,
+        teacherProgressState,
+        learningCourseProgress,
+        teacherProgressEvents: Object.entries(teacherFrontiers).map(([subjectId, report]) => ({
+          subjectId,
+          teacherId: teacherSelections[subjectId] ?? null,
+          report,
+          eventType: "student_reported_frontier",
+          evidenceSource: "student_selection",
+          occurredAt: new Date().toISOString(),
+        })),
+        teacherSchedules: Object.fromEntries(subjectIds.map(id => [id, (selection.teacherSchedules[id] ?? []).slice().sort((a,b) => a.dayOfWeek-b.dayOfWeek || a.startTime.localeCompare(b.startTime))])),
+        teacherScheduleUnfixedSubjectIds: subjectIds.filter(id => selection.teacherScheduleUnfixedSubjectIds.includes(id)),
+        teacherAccessRequirements: Object.fromEntries(subjectIds.map(id => [id, selection.teacherAccessRequirements[id] ?? "unknown"])),
+        teacherHomeworkPolicy: Object.fromEntries(subjectIds.map(id => [id, selection.teacherHomeworkPolicy[id] ?? "unknown"])),
+        teacherHomeworkRequiredBeforeNextLecture: Object.fromEntries(subjectIds.map(id => [id, selection.teacherHomeworkRequiredBeforeNextLecture[id] ?? "unknown"])),
+        teacherPreLectureExamRequired: Object.fromEntries(subjectIds.map(id => [id, selection.teacherPreLectureExamRequired[id] ?? "unknown"])),
+        completedAt: new Date().toISOString(),
       },
     }, 5, true);
     setSaving(true);
@@ -294,13 +379,24 @@ export function OnboardingScreen() {
 
   const setTeacher = (subjectId: string, teacherId: string) => {
     updateSubjectMap("teacherChoices", subjectId, teacherId);
+    setProfile(current => {
+      const teacherSelections = { ...current.teacherSelections };
+      if (teacherId && teacherId !== SKIP_TEACHER) teacherSelections[subjectId] = teacherId;
+      else delete teacherSelections[subjectId];
+      return { ...current, teacherSelections };
+    });
+    updateSubjectMap("teacherFrontiers", subjectId, "");
     if (teacherId !== SKIP_TEACHER) {
       const teacher = getSIETeachersForSubject(subjectId, systemId).find(item => item.teacherId === teacherId);
       if (teacher?.suggestedDefaultSchedule?.length && !(selection.teacherSchedules[subjectId]?.length)) {
         updateSubjectMap("teacherSchedules", subjectId, teacher.suggestedDefaultSchedule.map(slot => ({ ...slot })));
       }
       updateSubjectMap("customTeacherNames", subjectId, "");
-      updateSubjectMap("customTeacherProfiles", subjectId, undefined as never);
+      setProfile(current => {
+        const customTeacherProfiles = { ...current.selection.customTeacherProfiles };
+        delete customTeacherProfiles[subjectId];
+        return { ...current, selection: { ...current.selection, customTeacherProfiles } };
+      });
     }
   };
 
@@ -466,7 +562,14 @@ export function OnboardingScreen() {
                               <span>اسم مدرس غير موجود بالقائمة</span>
                               <input value={selection.customTeacherNames[id] ?? ""} onChange={event => {
                                 updateSubjectMap("customTeacherNames", id, event.target.value);
-                                if (event.target.value.trim()) updateSubjectMap("teacherChoices", id, SKIP_TEACHER);
+                                if (event.target.value.trim()) {
+                                  updateSubjectMap("teacherChoices", id, SKIP_TEACHER);
+                                  setProfile(current => {
+                                    const teacherSelections = { ...current.teacherSelections };
+                                    delete teacherSelections[id];
+                                    return { ...current, teacherSelections };
+                                  });
+                                }
                               }} placeholder="اكتب الاسم عند الحاجة" />
                             </label>
                             {selectedTeacher && (
@@ -501,13 +604,15 @@ export function OnboardingScreen() {
                               <Clock3 size={19} />
                             </div>
                             <label className={styles.unfixed}>
-                              <input type="checkbox" checked={Boolean(selection.teacherScheduleUnfixed[id])} onChange={event => {
-                                updateSubjectMap("teacherScheduleUnfixed", id, event.target.checked);
+                              <input type="checkbox" checked={selection.teacherScheduleUnfixedSubjectIds.includes(id)} onChange={event => {
+                                const ids = new Set(selection.teacherScheduleUnfixedSubjectIds);
+                                if (event.target.checked) ids.add(id); else ids.delete(id);
+                                updateSelection({ teacherScheduleUnfixedSubjectIds: [...ids] });
                                 if (event.target.checked) updateSubjectMap("teacherSchedules", id, []);
                               }} />
                               <span><b>مواعيد المحاضرات غير ثابتة</b><small>المدرس يعلن موعد كل محاضرة بشكل منفصل.</small></span>
                             </label>
-                            {!selection.teacherScheduleUnfixed[id] && (
+                            {!selection.teacherScheduleUnfixedSubjectIds.includes(id) && (
                               <>
                                 {schedule.map((slot, index) => (
                                   <div key={index} className={styles.scheduleRow}>
