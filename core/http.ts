@@ -193,6 +193,51 @@ export async function handleCoreHttp(
       };
     }
 
+
+    if (method === "GET" && path === "/onboarding/profile") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      return { status: 200, body: { profile: state.onboardingProfile ?? null } };
+    }
+
+    if (method === "PUT" && path === "/onboarding/profile") {
+      const bodyObj = (req.body ?? {}) as { profile?: unknown };
+      if (!bodyObj.profile || typeof bodyObj.profile !== "object" || Array.isArray(bodyObj.profile)) {
+        return { status: 400, body: { error: "بيانات ملف التهيئة غير صالحة" } };
+      }
+      const profile = bodyObj.profile as Record<string, unknown>;
+      const encoded = JSON.stringify(profile);
+      if (encoded.length > 100_000) {
+        return { status: 413, body: { error: "حجم ملف التهيئة أكبر من المسموح" } };
+      }
+      const selection = profile.selection;
+      if (
+        profile.version !== 1
+        || typeof profile.studentName !== "string"
+        || typeof profile.phone !== "string"
+        || typeof profile.age !== "number"
+        || !Number.isInteger(profile.age)
+        || profile.age < 5
+        || profile.age > 100
+        || typeof profile.educationSystem !== "string"
+        || typeof profile.gradeYear !== "string"
+        || typeof profile.track !== "string"
+        || !selection
+        || typeof selection !== "object"
+        || Array.isArray(selection)
+      ) {
+        return { status: 400, body: { error: "ملف التهيئة لا يطابق بنية ملف الطالب المطلوبة" } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      state.onboardingProfile = {
+        ...(profile as any),
+        completed: profile.completed === true,
+        currentStep: typeof profile.currentStep === "number" ? Math.max(0, Math.min(5, Math.trunc(profile.currentStep))) : 0,
+        updatedAt: new Date().toISOString(),
+      } as typeof state.onboardingProfile;
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { profile: state.onboardingProfile, saved: true } };
+    }
+
     if (method === "POST" && path === "/interview/answers") {
       const bodyObj = (req.body ?? {}) as {
         answers?: Record<string, string>;
