@@ -202,12 +202,12 @@ export async function handleCoreHttp(
     if (method === "PUT" && path === "/onboarding/profile") {
       const bodyObj = (req.body ?? {}) as { profile?: unknown };
       if (!bodyObj.profile || typeof bodyObj.profile !== "object" || Array.isArray(bodyObj.profile)) {
-        return { status: 400, body: { error: "بيانات ملف التهيئة غير صالحة" } };
+        return { status: 400, body: { error: "INVALID_PROFILE" } };
       }
       const profile = bodyObj.profile as Record<string, unknown>;
       const encoded = JSON.stringify(profile);
       if (encoded.length > 100_000) {
-        return { status: 413, body: { error: "حجم ملف التهيئة أكبر من المسموح" } };
+        return { status: 413, body: { error: "PROFILE_TOO_LARGE" } };
       }
       const selection = profile.selection as Record<string, unknown> | undefined;
       const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -238,7 +238,7 @@ export async function handleCoreHttp(
         || !isRecord(selection.teacherSchedules)
         || !Array.isArray(selection.teacherScheduleUnfixedSubjectIds)
       ) {
-        return { status: 400, body: { error: "ملف التهيئة لا يطابق بنية ملف الطالب المطلوبة" } };
+        return { status: 400, body: { error: "PROFILE_SCHEMA_MISMATCH" } };
       }
       if (completed) {
         const expectedSystem = selection.systemId === "EG_BACCALAUREATE"
@@ -254,7 +254,7 @@ export async function handleCoreHttp(
           || profile.subjects.length !== subjectIds.length
           || !isRecord(profile.teacherSelections)
         ) {
-          return { status: 400, body: { error: "بيانات النظام أو المواد أو العمر غير متطابقة داخل ملف الطالب" } };
+          return { status: 400, body: { error: "PROFILE_DATA_MISMATCH" } };
         }
         const unfixed = new Set((selection.teacherScheduleUnfixedSubjectIds as unknown[]).filter((id): id is string => typeof id === "string"));
         for (const subjectId of subjectIds) {
@@ -268,8 +268,9 @@ export async function handleCoreHttp(
             || schedule.length > 14
             || (!schedule.length && !unfixed.has(subjectId))
           ) {
-            return { status: 400, body: { error: "أكمل طريقة المتابعة وموعد المحاضرة لكل مادة" } };
+            return { status: 400, body: { error: "PROFILE_SETUP_INCOMPLETE" } };
           }
+          const seenSlots = new Set<string>();
           for (const slot of schedule) {
             if (
               !isRecord(slot)
@@ -280,8 +281,13 @@ export async function handleCoreHttp(
               || typeof slot.startTime !== "string"
               || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(slot.startTime)
             ) {
-              return { status: 400, body: { error: "يوجد موعد محاضرة غير صالح" } };
+              return { status: 400, body: { error: "INVALID_LECTURE_SLOT" } };
             }
+            const slotKey = slot.dayOfWeek + "::" + slot.startTime;
+            if (seenSlots.has(slotKey)) {
+              return { status: 400, body: { error: "DUPLICATE_LECTURE_SLOT" } };
+            }
+            seenSlots.add(slotKey);
           }
         }
       }
