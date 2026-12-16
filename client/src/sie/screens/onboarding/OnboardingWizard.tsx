@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { ArrowRight, ArrowLeft, Check, GraduationCap, Loader2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, GraduationCap, CalendarDays, Phone } from "lucide-react";
 import {
   SIE_SYSTEMS,
   getSIETracks,
@@ -26,7 +26,23 @@ const STEPS = [
   "المدرس ومواعيد المحاضرات",
 ] as const;
 
-const DAYS = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"] as const;
+const DAY_NAMES = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"] as const;
+const MONTH_NAMES = [
+  "يناير",
+  "فبراير",
+  "مارس",
+  "أبريل",
+  "مايو",
+  "يونيو",
+  "يوليو",
+  "أغسطس",
+  "سبتمبر",
+  "أكتوبر",
+  "نوفمبر",
+  "ديسمبر",
+] as const;
+
+const PHONE_RE = /^01[0125]\d{8}$/;
 
 export type SubjectSetup = {
   teacherId: string;
@@ -40,7 +56,10 @@ export type SubjectSetup = {
 export type OnboardingDraft = {
   studentName: string;
   phone: string;
-  age: string;
+  guardianPhone: string;
+  birthYear: string;
+  birthMonth: string;
+  birthDay: string;
   systemId: SIESystemId | "";
   gradeYear: string;
   trackId: string;
@@ -61,7 +80,10 @@ const emptySetup: SubjectSetup = {
 const emptyDraft: OnboardingDraft = {
   studentName: "",
   phone: "",
-  age: "",
+  guardianPhone: "",
+  birthYear: "",
+  birthMonth: "",
+  birthDay: "",
   systemId: "",
   gradeYear: "",
   trackId: "",
@@ -78,6 +100,71 @@ function readDraft(): OnboardingDraft {
   } catch {
     return emptyDraft;
   }
+}
+
+function birthYears(): number[] {
+  const now = new Date();
+  const years: number[] = [];
+  for (let year = now.getFullYear() - 8; year >= now.getFullYear() - 60; year -= 1) years.push(year);
+  return years;
+}
+
+function daysInMonth(year: number, month: number): number {
+  if (!year || !month) return 31;
+  return new Date(year, month, 0).getDate();
+}
+
+function computeAge(year: number, month: number, day: number): number | null {
+  if (!year || !month || !day) return null;
+  const today = new Date();
+  let age = today.getFullYear() - year;
+  const beforeBirthday =
+    today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
+  if (beforeBirthday) age -= 1;
+  return age >= 0 && age < 120 ? age : null;
+}
+
+function isoDate(year: string, month: string, day: string): string | null {
+  if (!year || !month || !day) return null;
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+type WheelProps = {
+  label: string;
+  values: Array<{ value: string; label: string }>;
+  selected: string;
+  onSelect: (value: string) => void;
+};
+
+function Wheel({ label, values, selected, onSelect }: WheelProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || !selected) return;
+    const item = list.querySelector<HTMLElement>(`[data-value="${selected}"]`);
+    if (item) item.scrollIntoView({ block: "center", inline: "nearest" });
+  }, [selected]);
+
+  return (
+    <div className={styles.wheel}>
+      <span className={styles.wheelLabel}>{label}</span>
+      <div className={styles.wheelList} ref={listRef} role="group" aria-label={label}>
+        {values.map((entry) => (
+          <button
+            key={entry.value}
+            type="button"
+            data-value={entry.value}
+            className={[styles.wheelItem, entry.value === selected ? styles.wheelItemActive : ""].join(" ")}
+            onClick={() => onSelect(entry.value)}
+            aria-pressed={entry.value === selected}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export function OnboardingWizard() {
@@ -99,10 +186,7 @@ export function OnboardingWizard() {
     }
   }, [draft]);
 
-  const tracks = useMemo(
-    () => (draft.systemId ? getSIETracks(draft.systemId) : []),
-    [draft.systemId],
-  );
+  const tracks = useMemo(() => (draft.systemId ? getSIETracks(draft.systemId) : []), [draft.systemId]);
 
   const gradeYears = useMemo(() => {
     const seen: string[] = [];
@@ -124,12 +208,25 @@ export function OnboardingWizard() {
     const seen = new Set(base.map((subject) => subject.subjectId));
     return [...base, ...electives.filter((subject) => !seen.has(subject.subjectId))];
   }, [track, draft.electiveSubjectIds]);
+
   const electiveGroups = useMemo(() => (track ? getSIEElectiveGroups(track.trackId) : []), [track]);
 
   const selectedSubjects = useMemo(
     () => trackSubjects.filter((subject) => draft.subjectIds.includes(subject.subjectId)),
     [trackSubjects, draft.subjectIds],
   );
+
+  const years = useMemo(birthYears, []);
+  const monthOptions = useMemo(
+    () => MONTH_NAMES.map((name, index) => ({ value: String(index + 1), label: name })),
+    [],
+  );
+  const dayCount = daysInMonth(Number(draft.birthYear), Number(draft.birthMonth));
+  const dayOptions = useMemo(
+    () => Array.from({ length: dayCount }, (_, index) => ({ value: String(index + 1), label: String(index + 1) })),
+    [dayCount],
+  );
+  const age = computeAge(Number(draft.birthYear), Number(draft.birthMonth), Number(draft.birthDay));
 
   function patch(next: Partial<OnboardingDraft>) {
     setDraft((current) => ({ ...current, ...next }));
@@ -169,7 +266,9 @@ export function OnboardingWizard() {
     const groupIds = group.map((subject) => subject.subjectId);
     const subjectIds = Array.from(
       new Set([
-        ...draft.subjectIds.filter((id) => alreadyChosen ? id !== subjectId : !groupIds.includes(id) || id === subjectId),
+        ...draft.subjectIds.filter((id) =>
+          alreadyChosen ? id !== subjectId : !groupIds.includes(id) || id === subjectId,
+        ),
         ...(alreadyChosen ? [] : [subjectId]),
       ]),
     );
@@ -197,9 +296,12 @@ export function OnboardingWizard() {
   function stepError(target: number): string | null {
     if (target === 0) {
       if (!draft.studentName.trim()) return "اكتب اسم الطالب.";
-      if (!draft.phone.trim()) return "اكتب رقم الموبايل.";
-      const age = Number(draft.age);
-      if (!draft.age.trim() || Number.isNaN(age) || age < 8 || age > 60) return "اكتب سنًا صحيحًا.";
+      if (!PHONE_RE.test(draft.phone.trim())) return "رقم الموبايل لازم يكون رقم مصري صحيح (11 رقم يبدأ بـ 01).";
+      if (!PHONE_RE.test(draft.guardianPhone.trim())) {
+        return "رقم ولي الأمر لازم يكون رقم مصري صحيح (11 رقم يبدأ بـ 01).";
+      }
+      if (!draft.birthYear || !draft.birthMonth || !draft.birthDay) return "اختار تاريخ الميلاد.";
+      if (age === null) return "تاريخ الميلاد غير صحيح.";
     }
     if (target === 1 && !draft.systemId) return "اختر النظام الدراسي.";
     if (target === 2 && !draft.gradeYear) return "اختر السنة الدراسية.";
@@ -245,53 +347,73 @@ export function OnboardingWizard() {
     setStep((current) => Math.max(current - 1, 0));
   }
 
-  function finish() {
+  async function finish() {
     const problem = stepError(5);
     if (problem) {
       setError(problem);
       return;
     }
     setSaving(true);
-    try {
-      const teacherSelections: Record<string, string> = {};
-      const courseModes: Record<string, string> = {};
-      const teacherSchedules: Record<string, { dayOfWeek: number; startTime: string }> = {};
-      const teacherScheduleUnfixed: Record<string, boolean> = {};
-      for (const subject of selectedSubjects) {
-        const setup = draft.subjects[subject.subjectId] ?? emptySetup;
-        teacherSelections[subject.subjectId] = setup.teacherId || `custom:${setup.customTeacher.trim()}`;
-        courseModes[subject.subjectId] = setup.mode;
-        if (setup.unfixed) {
-          teacherScheduleUnfixed[subject.subjectId] = true;
-        } else if (setup.lectureDay && setup.lectureTime) {
-          teacherSchedules[subject.subjectId] = {
-            dayOfWeek: Number(setup.lectureDay),
-            startTime: setup.lectureTime,
-          };
-        }
+    const teacherSelections: Record<string, string> = {};
+    const courseModes: Record<string, string> = {};
+    const teacherSchedules: Record<string, { dayOfWeek: number; startTime: string }> = {};
+    const teacherScheduleUnfixed: Record<string, boolean> = {};
+    for (const subject of selectedSubjects) {
+      const setup = draft.subjects[subject.subjectId] ?? emptySetup;
+      teacherSelections[subject.subjectId] = setup.teacherId || `custom:${setup.customTeacher.trim()}`;
+      courseModes[subject.subjectId] = setup.mode;
+      if (setup.unfixed) {
+        teacherScheduleUnfixed[subject.subjectId] = true;
+      } else if (setup.lectureDay && setup.lectureTime) {
+        teacherSchedules[subject.subjectId] = {
+          dayOfWeek: Number(setup.lectureDay),
+          startTime: setup.lectureTime,
+        };
       }
-      const profile = {
-        version: 1,
-        guest: true,
-        savedAt: new Date().toISOString(),
-        studentName: draft.studentName.trim(),
-        phone: draft.phone.trim(),
-        age: Number(draft.age),
-        systemId: draft.systemId,
-        gradeYear: draft.gradeYear,
-        trackId: draft.trackId,
-        electiveSubjectIds: draft.electiveSubjectIds,
-        subjectIds: draft.subjectIds,
-        teacherSelections,
-        courseModes,
-        teacherSchedules,
-        teacherScheduleUnfixed,
-      };
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
-      localStorage.removeItem(DRAFT_KEY);
+    }
+    const profile = {
+      version: 2,
+      guest: true,
+      savedAt: new Date().toISOString(),
+      studentName: draft.studentName.trim(),
+      phone: draft.phone.trim(),
+      guardianPhone: draft.guardianPhone.trim(),
+      dateOfBirth: isoDate(draft.birthYear, draft.birthMonth, draft.birthDay),
+      age,
+      systemId: draft.systemId,
+      gradeYear: draft.gradeYear,
+      trackId: draft.trackId,
+      electiveSubjectIds: draft.electiveSubjectIds,
+      subjectIds: draft.subjectIds,
+      teacherSelections,
+      courseModes,
+      teacherSchedules,
+      teacherScheduleUnfixed,
+    };
+
+    try {
+      const res = await fetch("/api/core/onboarding", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profile,
+          idempotencyKey: `onb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        }),
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        throw new Error((payload as { error?: string }).error || "تعذر حفظ الملف على السيرفر.");
+      }
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* local mirror is best-effort */
+      }
       setSaved(true);
-    } catch {
-      setError("تعذر حفظ الملف على الجهاز. تأكد إن المتصفح مش في وضع خاص وجرب تاني.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "تعذر حفظ الملف على السيرفر. جرب تاني.");
     } finally {
       setSaving(false);
     }
@@ -306,7 +428,7 @@ export function OnboardingWizard() {
           </span>
           <h1 className={styles.doneTitle}>ملفك الدراسي اتسجل</h1>
           <p className={styles.doneText}>
-            حفظنا بياناتك ومدرسيك ومواعيدك على الجهاز كملف زائر. تقدر ترجع تعدّل أي حاجة من الإعدادات بعدين.
+            حفظنا بياناتك ومدرسيك ومواعيدك في جلسة الزائر بتاعتك. تقدر ترجع تعدّل أي حاجة من الإعدادات بعدين.
           </p>
           <Button variant="editorialCta" onClick={() => navigate("/")}>
             افتح خطتي
@@ -364,32 +486,68 @@ export function OnboardingWizard() {
                 autoComplete="name"
               />
             </label>
+
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>رقم الموبايل</span>
+              <span className={styles.fieldLabel}>
+                <Phone size={14} strokeWidth={1.8} aria-hidden="true" /> رقم موبايل الطالب
+              </span>
               <input
                 className={styles.input}
                 value={draft.phone}
-                onChange={(event) => patch({ phone: event.target.value })}
+                onChange={(event) => patch({ phone: event.target.value.replace(/[^\d]/g, "").slice(0, 11) })}
                 placeholder="01xxxxxxxxx"
                 inputMode="tel"
                 autoComplete="tel"
                 dir="ltr"
               />
             </label>
+
             <label className={styles.field}>
-              <span className={styles.fieldLabel}>العمر</span>
+              <span className={styles.fieldLabel}>
+                <Phone size={14} strokeWidth={1.8} aria-hidden="true" /> رقم موبايل ولي الأمر
+              </span>
               <input
                 className={styles.input}
-                value={draft.age}
-                onChange={(event) => patch({ age: event.target.value.replace(/[^\d]/g, "").slice(0, 2) })}
-                placeholder="17"
-                inputMode="numeric"
-                type="number"
-                min={8}
-                max={60}
+                value={draft.guardianPhone}
+                onChange={(event) =>
+                  patch({ guardianPhone: event.target.value.replace(/[^\d]/g, "").slice(0, 11) })
+                }
+                placeholder="01xxxxxxxxx"
+                inputMode="tel"
+                autoComplete="tel"
+                dir="ltr"
               />
-              <span className={styles.fieldHint}>السن بالسنة، ومش بيتغير لوحده بعد كده.</span>
+              <span className={styles.fieldHint}>رقم مختلف عن رقم الطالب، بنستخدمه للتواصل مع ولي الأمر.</span>
             </label>
+
+            <div className={styles.field}>
+              <span className={styles.fieldLabel}>
+                <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" /> تاريخ الميلاد
+              </span>
+              <div className={styles.wheelRow}>
+                <Wheel
+                  label="السنة"
+                  values={years.map((year) => ({ value: String(year), label: String(year) }))}
+                  selected={draft.birthYear}
+                  onSelect={(value) => patch({ birthYear: value })}
+                />
+                <Wheel
+                  label="الشهر"
+                  values={monthOptions}
+                  selected={draft.birthMonth}
+                  onSelect={(value) => patch({ birthMonth: value })}
+                />
+                <Wheel
+                  label="اليوم"
+                  values={dayOptions}
+                  selected={draft.birthDay}
+                  onSelect={(value) => patch({ birthDay: value })}
+                />
+              </div>
+              <p className={styles.ageResult} aria-live="polite">
+                {age === null ? "اختار تاريخ الميلاد عشان نحسب السن." : `السن: ${age} سنة`}
+              </p>
+            </div>
           </section>
         )}
 
@@ -563,35 +721,34 @@ export function OnboardingWizard() {
                     </div>
                   </div>
 
-                  <div className={styles.scheduleRow}>
-                    <div className={styles.field}>
-                      <span className={styles.fieldLabel}>يوم المحاضرة</span>
-                      <div className={styles.chipRow} role="group" aria-label={`يوم محاضرة ${subject.nameAr}`}>
-                        {DAYS.map((day, index) => (
-                          <button
-                            key={day}
-                            type="button"
-                            disabled={setup.unfixed}
-                            className={[styles.chip, setup.lectureDay === String(index) ? styles.chipActive : ""].join(" ")}
-                            onClick={() => updateSetup(subject.subjectId, { lectureDay: String(index) })}
-                            aria-pressed={setup.lectureDay === String(index)}
-                          >
-                            {day}
-                          </button>
-                        ))}
-                      </div>
+                  <div className={styles.field}>
+                    <span className={styles.fieldLabel}>يوم المحاضرة</span>
+                    <div className={styles.chipRow} role="group" aria-label={`يوم محاضرة ${subject.nameAr}`}>
+                      {DAY_NAMES.map((day, index) => (
+                        <button
+                          key={day}
+                          type="button"
+                          disabled={setup.unfixed}
+                          className={[styles.chip, setup.lectureDay === String(index) ? styles.chipActive : ""].join(" ")}
+                          onClick={() => updateSetup(subject.subjectId, { lectureDay: String(index) })}
+                          aria-pressed={setup.lectureDay === String(index)}
+                        >
+                          {day}
+                        </button>
+                      ))}
                     </div>
-                    <label className={styles.field}>
-                      <span className={styles.fieldLabel}>ميعاد المحاضرة</span>
-                      <input
-                        type="time"
-                        className={styles.input}
-                        value={setup.lectureTime}
-                        disabled={setup.unfixed}
-                        onChange={(event) => updateSetup(subject.subjectId, { lectureTime: event.target.value })}
-                      />
-                    </label>
                   </div>
+
+                  <label className={styles.field}>
+                    <span className={styles.fieldLabel}>ميعاد المحاضرة</span>
+                    <input
+                      type="time"
+                      className={styles.input}
+                      value={setup.lectureTime}
+                      disabled={setup.unfixed}
+                      onChange={(event) => updateSetup(subject.subjectId, { lectureTime: event.target.value })}
+                    />
+                  </label>
 
                   <label className={styles.checkRow}>
                     <input
@@ -615,8 +772,7 @@ export function OnboardingWizard() {
       </div>
 
       <footer className={styles.footer}>
-        <Button variant="editorialCta" onClick={step === STEPS.length - 1 ? finish : goNext} disabled={saving}>
-          {saving ? <Loader2 size={18} className={styles.spinner} /> : null}
+        <Button variant="editorialCta" onClick={step === STEPS.length - 1 ? finish : goNext} loading={saving}>
           {step === STEPS.length - 1 ? "احفظ ملفي" : "التالي"}
           {step === STEPS.length - 1 ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}
         </Button>

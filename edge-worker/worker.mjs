@@ -3933,6 +3933,53 @@ async function handleCoreHttp(req, store) {
         body: { snapshot: computeBootstrapSnapshot(res.state), change: res.change ?? null }
       };
     }
+    if (method === "GET" && path === "/onboarding") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      return { status: 200, body: { profile: state.guestProfile ?? null } };
+    }
+    if (method === "POST" && path === "/onboarding") {
+      const bodyObj = req.body ?? {};
+      const profile = bodyObj.profile ?? {};
+      const subjectIds = Array.isArray(profile.subjectIds)
+        ? profile.subjectIds.filter((id) => CATALOG_SUBJECTS.some((s) => s.id === id))
+        : [];
+      if (subjectIds.length === 0) {
+        return { status: 400, body: { error: "\u0644\u0627 \u062a\u0648\u062c\u062f \u0645\u0648\u0627\u062f \u0635\u0627\u0644\u062d\u0629" } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const teacherBySubject = {};
+      const selections = profile.teacherSelections ?? {};
+      for (const [subjectId, value] of Object.entries(selections)) {
+        if (typeof value !== "string") continue;
+        const match = CATALOG_TEACHERS.find((t) => t.id === value && t.subjectId === subjectId);
+        if (match) teacherBySubject[subjectId] = match.id;
+      }
+      state.student.enrolledSubjectIds = subjectIds;
+      state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
+      state.student.interviewCompleted = true;
+      state.guestProfile = {
+        studentName: typeof profile.studentName === "string" ? profile.studentName : null,
+        phone: typeof profile.phone === "string" ? profile.phone : null,
+        age: typeof profile.age === "number" ? profile.age : null,
+        systemId: profile.systemId ?? null,
+        gradeYear: profile.gradeYear ?? null,
+        trackId: profile.trackId ?? null,
+        electiveSubjectIds: Array.isArray(profile.electiveSubjectIds) ? profile.electiveSubjectIds : [],
+        subjectIds,
+        courseModes: profile.courseModes ?? {},
+        teacherSchedules: profile.teacherSchedules ?? {},
+        teacherScheduleUnfixed: profile.teacherScheduleUnfixed ?? {},
+        savedAt: (new Date()).toISOString()
+      };
+      const res = switchSettingsAndReplan(
+        state,
+        { teacherBySubject },
+        bodyObj.idempotencyKey || `onb_${Date.now()}`
+      );
+      res.state.guestProfile = state.guestProfile;
+      await store.save(req.studentKey, res.state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(res.state), profile: res.state.guestProfile } };
+    }
     if (method === "DELETE" && path.startsWith("/memory/")) {
       const memId = decodeURIComponent(path.slice("/memory/".length));
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
