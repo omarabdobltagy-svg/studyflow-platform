@@ -604,15 +604,11 @@ export function OnboardingScreen() {
                             <label className={styles.field}>
                               <span>{ONBOARDING_AR.teacher.customLabel}</span>
                               <input value={selection.customTeacherNames[id] ?? ""} onChange={event => {
-                                updateSubjectMap("customTeacherNames", id, event.target.value);
                                 if (event.target.value.trim()) {
-                                  updateSubjectMap("teacherChoices", id, SKIP_TEACHER);
-                                  updateSubjectMap("teacherFrontiers", id, "");
-                                  setProfile(current => {
-                                    const teacherSelections = { ...current.teacherSelections };
-                                    delete teacherSelections[id];
-                                    return { ...current, teacherSelections };
-                                  });
+                                  setTeacher(id, SKIP_TEACHER);
+                                  updateSubjectMap("customTeacherNames", id, event.target.value);
+                                } else {
+                                  updateSubjectMap("customTeacherNames", id, "");
                                 }
                               }} placeholder={ONBOARDING_AR.teacher.customPlaceholder} />
                             </label>
