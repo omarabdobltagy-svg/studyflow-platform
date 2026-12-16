@@ -144,15 +144,17 @@
 }
 
 .ticksBar {
-  display: grid;
-  grid-template-columns: repeat(20, minmax(0, 1fr));
-  gap: 3px;
-  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
   margin-top: var(--s-3);
 }
 
 .tick {
-  border-radius: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
   background-color: var(--line-active);
   height: 100%;
 }
@@ -316,10 +318,9 @@
     grid-column: 1 / -1;
   }
 
+  /* Wherever the board is on screen, the step appears once, on the board. */
   .chainCol {
-    grid-column: 1;
-    max-width: none;
-    margin-inline: 0;
+    display: none;
   }
 
   .railCol {
@@ -342,25 +343,27 @@
     grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
+  /* On a wide screen the step you are on appears once, on the board. The column
+     beside it does a different job: the day's numbers and what comes after it.
+     Repeating the card here was the same step twice, three inches apart. */
   .canvasRow {
-    grid-column: 1 / 9;
-    grid-row: 1 / span 2;
-    position: sticky;
-    top: calc(var(--topbar-h) + var(--s-4));
+    grid-column: 1 / 10;
+    grid-row: 1;
     align-self: start;
   }
 
   .chainCol {
-    grid-column: 9 / 13;
-    grid-row: 1;
-    max-width: none;
-    margin-inline: 0;
+    display: none;
   }
 
   .railCol {
-    grid-column: 9 / 13;
-    grid-row: 2;
+    grid-column: 10 / 13;
+    grid-row: 1;
     position: static;
+    align-self: start;
+    /* The board carries its own head (title and zoom) above the cards, so the
+       rail starts on the same line as the first card, not on the section's. */
+    margin-block-start: 46px;
   }
 }
 

@@ -149,7 +149,7 @@ export const AR = {
   },
   whySheet: {
     title: "ليه المصدر ده؟",
-    scoreOutOf: "من 100",
+    scoreOutOf: "من ١٠٠",
     vsText: "مقابل",
     criteriaHeading: "معايير الاختيار",
     alternativesHeading: "المصادر البديلة ولماذا استُبعدت",
