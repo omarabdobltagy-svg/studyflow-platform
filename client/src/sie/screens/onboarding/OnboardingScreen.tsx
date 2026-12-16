@@ -148,7 +148,7 @@ export function OnboardingScreen() {
             ...saved,
             teacherSelections: saved.teacherSelections ?? {},
             subjects: saved.subjects ?? [],
-            selection: { ...base.selection, ...(saved.selection ?? {}) },
+            selection: { ...base.selection, ...(saved.selection ?? {}), age: typeof saved.selection?.age === "number" ? saved.selection.age : saved.age ?? 0 },
           } as LegacyStudentOnboardingProfile;
           setProfile(normalized);
           setStep(Math.max(0, Math.min(5, normalized.currentStep ?? 0)));
@@ -208,7 +208,13 @@ export function OnboardingScreen() {
   }, [track, fixedSubjects, electiveOptions, selection.electiveSubjectId]);
 
   const updateProfile = (patch: Partial<LegacyStudentOnboardingProfile>) => {
-    setProfile(current => ({ ...current, ...patch }));
+    setProfile(current => ({
+      ...current,
+      ...patch,
+      ...(typeof patch.age === "number"
+        ? { selection: { ...current.selection, age: patch.age } }
+        : {}),
+    }));
   };
   const updateSelection = (patch: Partial<LegacyStudentOnboardingProfile["selection"]>) => {
     setProfile(current => ({ ...current, selection: { ...current.selection, ...patch } }));
