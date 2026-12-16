@@ -107,10 +107,10 @@ export function SubjectMark({ subject, size = 12, className = "" }: { subject: s
 /** Four crops per family, chosen by a stable seed, so siblings differ. */
 function cropFor(seed: number) {
   const crops = [
-    { scale: 1.55, x: -6, y: -16, rotate: -6, opacity: 0.2 },
-    { scale: 2.1, x: -58, y: -48, rotate: 4, opacity: 0.17 },
-    { scale: 1.25, x: 18, y: -6, rotate: 0, opacity: 0.22 },
-    { scale: 2.6, x: -110, y: -74, rotate: -3, opacity: 0.15 },
+    { scale: 1.55, x: -6, y: -16, rotate: -6, opacity: 0.5 },
+    { scale: 2.1, x: -58, y: -48, rotate: 4, opacity: 0.42 },
+    { scale: 1.25, x: 18, y: -6, rotate: 0, opacity: 0.55 },
+    { scale: 2.6, x: -110, y: -74, rotate: -3, opacity: 0.38 },
   ];
   return crops[Math.abs(seed) % crops.length];
 }
@@ -133,9 +133,9 @@ export function SubjectArt({
       <svg className={styles.art} viewBox="0 0 160 60" preserveAspectRatio="xMidYMid slice" focusable="false">
         <defs>
           <linearGradient id={`${uid}_wash`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.1" />
-            <stop offset="65%" stopColor="currentColor" stopOpacity="0.035" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.015" />
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.26" />
+            <stop offset="65%" stopColor="currentColor" stopOpacity="0.09" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.04" />
           </linearGradient>
         </defs>
         <rect width="160" height="60" fill={`url(#${uid}_wash)`} />
@@ -143,7 +143,7 @@ export function SubjectArt({
           transform={`translate(${crop.x} ${crop.y}) rotate(${crop.rotate} 80 30) scale(${crop.scale})`}
           fill="none"
           stroke="currentColor"
-          strokeWidth={1.2}
+          strokeWidth={1.6}
           strokeLinecap="round"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"

@@ -62,6 +62,9 @@ export function MonthCalendar({
   const matrix = useMemo(() => monthMatrix(cursor.year, cursor.month), [cursor.year, cursor.month]);
   const week = useMemo(() => weekOf(selectedIso), [selectedIso]);
   const [openNodeId, setOpenNodeId] = useState<string | null>(null);
+  // only reachable on a screen too short for a month grid: the day leads, the
+  // month opens on a tap
+  const [monthOpen, setMonthOpen] = useState(false);
   const selectedDay = byDate.get(selectedIso);
   const gridRef = useRef<HTMLDivElement>(null);
   const agendaRef = useRef<HTMLDivElement>(null);
@@ -161,7 +164,16 @@ export function MonthCalendar({
         })}
       </div>
 
-      <div className={styles.grid} role="grid" aria-label={`تقويم ${monthName} ${cursor.year}`} ref={gridRef} data-entrance="true">
+      <button
+        type="button"
+        className={styles.monthToggle}
+        aria-expanded={monthOpen}
+        onClick={() => setMonthOpen((open) => !open)}
+      >
+        {monthOpen ? "اقفل الشهر" : "الشهر كامل"}
+      </button>
+
+      <div className={[styles.grid, monthOpen ? styles.gridOpen : ""].filter(Boolean).join(" ")} role="grid" aria-label={`تقويم ${monthName} ${cursor.year}`} ref={gridRef} data-entrance="true">
         <div className={styles.gridHead} role="row">
           {AR_WEEKDAY_SHORT.map((name) => (
             <span key={name} role="columnheader" className={styles.gridHeadCell}>

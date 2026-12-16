@@ -297,7 +297,13 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  padding-block-start: var(--s-2);
+  padding-block-start: 0;
+}
+
+/* A month toggle exists for one reason: on a screen too short for a grid, the
+   agenda leads and the month is one tap away. Hidden everywhere else. */
+.monthToggle {
+  display: none;
 }
 
 .agendaHead {
@@ -560,5 +566,40 @@
 
   .grid {
     padding: var(--s-2);
+  }
+}
+
+@media (max-height: 700px) {
+  .wrap {
+    gap: var(--s-2);
+  }
+}
+
+/* A phone held sideways: the day leads, the month is a tap away. */
+@media (max-height: 420px) {
+  .grid {
+    display: none;
+  }
+
+  .gridOpen {
+    display: flex;
+  }
+
+  .strip {
+    display: grid;
+  }
+
+  .monthToggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
   }
 }

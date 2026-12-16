@@ -29,7 +29,7 @@ export function subjectToken(subject: string): string {
 }
 
 export function subjectTint(subject: string): string {
-  return `color-mix(in srgb, ${subjectToken(subject)} 34%, var(--text-muted))`;
+  return `color-mix(in srgb, ${subjectToken(subject)} 52%, var(--text-muted))`;
 }
 
 export function subjectSeed(id: string): number {
