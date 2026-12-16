@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { BarChart3, CalendarDays, Compass, Layers, Menu, Play } from "lucide-react";
+import { BarChart3, CalendarDays, Compass, Layers, Menu } from "lucide-react";
 import { Link } from "wouter";
 import { AR } from "../copy/ar";
 import { gsap } from "../motion/motion";
@@ -28,13 +28,9 @@ const ITEMS: Array<{
 export function CommandDock({
   active,
   onMoreClick,
-  onPrimary,
-  primaryLabel,
 }: {
   active: DockNavKey;
   onMoreClick: () => void;
-  onPrimary?: () => void;
-  primaryLabel?: string;
 }) {
   const dockRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -123,19 +119,7 @@ export function CommandDock({
   return (
     <nav className={styles.dock} aria-label={AR.nav.navLabelBottom} ref={dockRef}>
       <span className={styles.indicator} ref={indicatorRef} aria-hidden="true" />
-      {ITEMS.slice(0, 2).map(renderItem)}
-      {onPrimary && (
-        <button
-          type="button"
-          data-dock-item
-          className={styles.primary}
-          aria-label={primaryLabel ?? "ابدأ"}
-          onClick={onPrimary}
-        >
-          <Play size={20} strokeWidth={2.2} aria-hidden="true" />
-        </button>
-      )}
-      {ITEMS.slice(2).map(renderItem)}
+      {ITEMS.map(renderItem)}
       <button
         type="button"
         onClick={onMoreClick}

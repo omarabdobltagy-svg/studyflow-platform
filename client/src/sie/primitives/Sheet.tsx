@@ -80,7 +80,7 @@ export function Sheet({
                 {description}
               </Dialog.Description>
             </div>
-            <IconButton aria-label={AR.nav.close} subtle onClick={() => onOpenChange(false)}>
+            <IconButton aria-label={AR.nav.close} title={AR.nav.close} subtle onClick={() => onOpenChange(false)}>
               <X size={24} strokeWidth={1.5} />
             </IconButton>
           </div>

@@ -13,6 +13,10 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
+import { CardExpand } from "../../primitives/CardExpand";
+import { rectFrom, type ScreenRect } from "../../motion/folderMorph";
+import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
+import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
 
 export type CanvasNode = {
@@ -22,24 +26,12 @@ export type CanvasNode = {
   estimateMin: number;
   status: string;
   kind?: string;
+  lessonLabels?: string[];
+  source?: { label: string; teacherName?: string; platform?: string } | null;
+  reasonText?: string;
 };
 
-type Placed = {
-  node: CanvasNode;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-};
-
-type Wire = {
-  id: string;
-  d: string;
-  mid: { x: number; y: number };
-  done: boolean;
-  live: boolean;
-  label: string;
-};
+type Edge = CanvasEdge & { done: boolean; live: boolean; label: string };
 
 const ICONS = [Languages, Sigma, BookOpen, Braces, FlaskConical, Globe2, Calculator];
 
@@ -74,90 +66,59 @@ export function PlanCanvas({
 }) {
   const clock = showsClock(mode);
   const boardRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [placed, setPlaced] = useState<Placed[]>([]);
   const [zoom, setZoom] = useState(1);
+  const [expanded, setExpanded] = useState<{ node: CanvasNode; rect: ScreenRect | null } | null>(null);
 
-  const columns = useMemo(() => {
-    const map = new Map<string, CanvasNode[]>();
-    for (const node of nodes) {
-      const list = map.get(node.subjectName) ?? [];
-      list.push(node);
-      map.set(node.subjectName, list);
-    }
-    return Array.from(map.entries()).map(([subject, list], idx) => ({ subject, list, idx }));
-  }, [nodes]);
-
-  const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
+  const [boardW, setBoardW] = useState(0);
+  const [heights, setHeights] = useState<Record<string, number>>({});
 
   useLayoutEffect(() => {
     const board = boardRef.current;
     if (!board) return;
-    const measure = () => {
-      const rect = board.getBoundingClientRect();
-      const cards = Array.from(board.querySelectorAll<HTMLElement>("[data-canvas-node]"));
-      const boardRect = rect;
-      setSize({ w: rect.width, h: rect.height });
-      setPlaced(
-        cards.map((card) => {
-          const r = card.getBoundingClientRect();
-          return {
-            node: nodeById.get(card.dataset.canvasNode ?? "") ?? {
-              id: card.dataset.canvasNode ?? "",
-              title: "",
-              subjectName: "",
-              estimateMin: 0,
-              status: "",
-            },
-            x: r.left - boardRect.left,
-            y: r.top - boardRect.top,
-            w: r.width,
-            h: r.height,
-          };
-        }),
-      );
+    const measureWidth = () => {
+      const cs = getComputedStyle(board);
+      const pad = parseFloat(cs.paddingInlineStart || "0") + parseFloat(cs.paddingInlineEnd || "0");
+      setBoardW(Math.max(0, Math.round(board.clientWidth - pad)));
     };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(board);
-    window.addEventListener("resize", measure);
+    measureWidth();
+    const ro = new ResizeObserver(measureWidth);
+    ro.observe(board);
+    window.addEventListener("resize", measureWidth);
     return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", measure);
+      ro.disconnect();
+      window.removeEventListener("resize", measureWidth);
     };
-  }, [nodes, zoom, nodeById]);
+  }, []);
 
-  const wires = useMemo<Wire[]>(() => {
-    if (placed.length < 2) return [];
-    const out: Wire[] = [];
-    for (let i = 0; i < placed.length - 1; i += 1) {
-      const a = placed[i];
-      const b = placed[i + 1];
-      // Same row: the two cards overlap vertically, whatever their exact tops.
-      const horizontal = b.y < a.y + a.h && a.y < b.y + b.h;
-      let d: string;
-      let mid: { x: number; y: number };
-      if (horizontal) {
-        const goingLeft = b.x < a.x;
-        const fromX = goingLeft ? a.x : a.x + a.w;
-        const toX = goingLeft ? b.x + b.w : b.x;
-        const y = a.y + a.h / 2;
-        const bend = Math.max(28, Math.abs(fromX - toX) / 2);
-        const dir = goingLeft ? -1 : 1;
-        d = `M ${fromX} ${y} C ${fromX + bend * dir} ${y}, ${toX - bend * dir} ${y}, ${toX} ${y}`;
-        mid = { x: (fromX + toX) / 2, y: y - 16 };
-      } else {
-        const x = a.x + a.w / 2;
-        const fromY = a.y + a.h;
-        const toY = b.y;
-        const bend = Math.max(24, Math.abs(toY - fromY) / 2);
-        d = `M ${x} ${fromY} C ${x} ${fromY + bend}, ${x} ${toY - bend}, ${x} ${toY}`;
-        mid = { x: x + 34, y: (fromY + toY) / 2 };
-      }
-      out.push({ id: `wire_${i}`, d, mid, done: a.node.status === "done", live: a.node.id === activeId, label: `${i + 1}` });
-    }
-    return out;
-  }, [placed, activeId]);
+  // A card's height depends only on its width, so heights settle after the first
+  // paint and the grid positions follow from them.
+  useLayoutEffect(() => {
+    const board = boardRef.current;
+    if (!board) return;
+    const next: Record<string, number> = {};
+    board.querySelectorAll<HTMLElement>("[data-canvas-node]").forEach((el) => {
+      const id = el.dataset.canvasNode;
+      if (id) next[id] = el.offsetHeight;
+    });
+    setHeights((prev) => {
+      const ids = Object.keys(next);
+      if (ids.length !== Object.keys(prev).length) return next;
+      return ids.every((id) => Math.abs((prev[id] ?? 0) - next[id]) < 1) ? prev : next;
+    });
+  }, [boardW, nodes, zoom]);
+
+  const layout = useMemo(() => layoutCanvas(nodes, heights, boardW), [nodes, heights, boardW]);
+
+  const edges = useMemo<Edge[]>(
+    () =>
+      canvasEdges(nodes, layout).map((edge) => ({
+        ...edge,
+        done: nodes[edge.index].status === "done",
+        live: nodes[edge.index].id === activeId,
+        label: `خطوة ${edge.index + 2}`,
+      })),
+    [nodes, layout, activeId],
+  );
 
   useEffect(() => {
     const board = boardRef.current;
@@ -188,91 +149,164 @@ export function PlanCanvas({
           <span className={styles.headMeta}>
             {arSteps(nodes.length)}
             <span className={styles.branchDot} aria-hidden="true" />
-            {columns.length === 1 ? "مادة واحدة" : `${columns.length} مواد`}
+            {new Set(nodes.map((n) => n.subjectName)).size === 1
+              ? "مادة واحدة"
+              : `${new Set(nodes.map((n) => n.subjectName)).size} مواد`}
           </span>
         </div>
         <div className={styles.zoom} role="group" aria-label="تكبير اللوحة">
-          <button type="button" aria-label="تصغير" onClick={() => setZoom((z) => Math.max(0.7, Math.round((z - 0.1) * 10) / 10))}>
+          <button type="button" aria-label="تصغير" title="تصغير" onClick={() => setZoom((z) => Math.max(0.7, Math.round((z - 0.1) * 10) / 10))}>
             <Minus size={15} strokeWidth={2} />
           </button>
-          <button type="button" aria-label="تكبير" onClick={() => setZoom((z) => Math.min(1.3, Math.round((z + 0.1) * 10) / 10))}>
+          <button type="button" aria-label="تكبير" title="تكبير" onClick={() => setZoom((z) => Math.min(1.3, Math.round((z + 0.1) * 10) / 10))}>
             <Plus size={15} strokeWidth={2} />
           </button>
-          <button type="button" aria-label="ملاءمة" onClick={() => setZoom(1)}>
+          <button type="button" className={styles.zoomLabel} aria-label="ملاءمة اللوحة" title="ملاءمة اللوحة" onClick={() => setZoom(1)}>
             <Maximize2 size={15} strokeWidth={2} />
+            <span>ملاءمة</span>
           </button>
         </div>
       </header>
 
       <div className={styles.board} ref={boardRef} style={{ ["--zoom" as string]: String(zoom) }}>
-        <div className={styles.boardInner}>
-          <svg className={styles.wires} width={size.w} height={size.h} aria-hidden="true">
-            {wires.map((wire) => (
-              <g key={wire.id}>
-                <path d={wire.d} className={[styles.wireGlow, wire.done ? styles.wireDone : "", wire.live ? styles.wireLive : ""].filter(Boolean).join(" ")} />
-                <path d={wire.d} data-canvas-path className={[styles.wire, wire.done ? styles.wireDone : "", wire.live ? styles.wireLive : ""].filter(Boolean).join(" ")} />
-                <circle cx={wire.mid.x} cy={wire.mid.y + 14} r={3} className={styles.port} />
+        <div className={styles.boardInner} style={{ height: layout.height }}>
+          <svg className={styles.wires} width={layout.width} height={layout.height} aria-hidden="true">
+            <defs>
+              <marker id="mehwar-edge-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" />
+              </marker>
+            </defs>
+            {edges.map((edge) => (
+              <g key={edge.id}>
+                <path
+                  d={edge.d}
+                  className={[styles.wireGlow, edge.done ? styles.wireDone : "", edge.live ? styles.wireLive : ""].filter(Boolean).join(" ")}
+                />
+                <path
+                  d={edge.d}
+                  data-canvas-path
+                  className={[styles.wire, edge.done ? styles.wireDone : "", edge.live ? styles.wireLive : ""].filter(Boolean).join(" ")}
+                  markerEnd="url(#mehwar-edge-arrow)"
+                />
+                <circle cx={edge.start.x} cy={edge.start.y} r={4} className={styles.portOut} />
+                <circle cx={edge.end.x} cy={edge.end.y} r={4} className={styles.portIn} />
               </g>
             ))}
           </svg>
 
-          {wires.map((wire) => (
+          {edges.map((edge) => (
             <span
-              key={`label_${wire.id}`}
+              key={`label_${edge.id}`}
               className={styles.edgeLabel}
-              style={{ insetInlineStart: wire.mid.x, insetBlockStart: wire.mid.y }}
+              style={{ left: edge.mid.x, top: edge.mid.y }}
               aria-hidden="true"
             >
-              {wire.label}
+              {edge.label}
             </span>
           ))}
 
-          <div className={styles.flow}>
-            <span className={styles.rootChip} aria-hidden="true">
-              <span className={styles.rootDot} />
-              خطة النهاردة
-            </span>
-            <span className={styles.flowJoint} aria-hidden="true" />
-            {nodes.map((node, index) => {
-              const isDone = node.status === "done";
-              const isLive = node.id === activeId;
-              const showSubject = index === 0 || nodes[index - 1].subjectName !== node.subjectName;
-              return (
-                <React.Fragment key={node.id}>
-                  {index > 0 && <span className={styles.flowJoint} aria-hidden="true" />}
-                  <div className={styles.step}>
-                    {showSubject && <span className={styles.columnTitle}>{node.subjectName}</span>}
-                    <button
-                      type="button"
-                      data-canvas-node={node.id}
-                      className={[styles.node, isDone ? styles.nodeDone : "", isLive ? styles.nodeLive : ""].filter(Boolean).join(" ")}
-                      onClick={() => onOpen(node.id)}
-                    >
-                      <span className={styles.nodeStack} aria-hidden="true" />
-                      <span className={styles.nodeBody}>
-                        <span className={styles.nodeIcon}>{iconFor(node.subjectName, index)}</span>
-                        <span className={styles.nodeText}>
-                          <span className={styles.nodeTitle}>{node.title}</span>
-                          <span className={styles.nodeSub}>
-                            {node.kind === "review" ? "مراجعة" : node.kind === "exam" ? "امتحان" : "درس"}
-                            {clock ? ` · ${node.estimateMin} د` : ""}
-                          </span>
-                        </span>
-                        {isDone && (
-                          <span className={styles.tick} aria-hidden="true">
-                            <Check size={13} strokeWidth={3} />
-                          </span>
-                        )}
+          {nodes.map((node, index) => {
+            const box = layout.pos.get(node.id);
+            if (!box) return null;
+            const isDone = node.status === "done";
+            const isLive = node.id === activeId;
+            return (
+              <div key={node.id} className={styles.card} style={{ left: box.x, top: box.y, width: box.w }}>
+                <button
+                  type="button"
+                  data-canvas-node={node.id}
+                  className={[styles.node, isDone ? styles.nodeDone : "", isLive ? styles.nodeLive : ""].filter(Boolean).join(" ")}
+                  onClick={(event) => {
+                    const rect = rectFrom(event.currentTarget);
+                    setExpanded({ node, rect });
+                  }}
+                >
+                  <span className={styles.nodeStack} aria-hidden="true" />
+                  <span className={styles.nodeBody}>
+                    <span className={styles.nodeIcon}>{iconFor(node.subjectName, index)}</span>
+                    <span className={styles.nodeText}>
+                      <span className={styles.nodeTitle}>{node.title}</span>
+                      <span className={styles.nodeSub}>
+                        {node.subjectName} · {cardKindLabel(cardKindOf(node.kind))}
+                        {clock ? ` · ${node.estimateMin} د` : ""}
                       </span>
-                      <span className={styles.portDot} aria-hidden="true" />
-                    </button>
-                  </div>
-                </React.Fragment>
-              );
-            })}
-          </div>
+                    </span>
+                    {isDone && (
+                      <span className={styles.tick} aria-hidden="true">
+                        <Check size={13} strokeWidth={3} />
+                      </span>
+                    )}
+                  </span>
+                  <span className={styles.nodeHint} aria-hidden="true">اضغط للتفاصيل</span>
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
+      <CardExpand
+        open={Boolean(expanded)}
+        originRect={expanded?.rect ?? null}
+        title={expanded?.node.title ?? ""}
+        description={expanded ? `${expanded.node.subjectName} · ${cardKindLabel(cardKindOf(expanded.node.kind))}` : ""}
+        onClose={() => setExpanded(null)}
+      >
+        {expanded ? (
+          (() => {
+            const facts = cardFactsFor(expanded.node.subjectName, [
+              ...(expanded.node.lessonLabels ?? []),
+              expanded.node.title,
+            ]);
+            const kind = cardKindOf(expanded.node.kind);
+            return (
+              <>
+                <div className={styles.detailRow} data-stagger>
+                  <span className={styles.detailLabel}>الكارت دي بتاعة إيه</span>
+                  <span className={styles.detailValue}>{expanded.node.title}</span>
+                  {expanded.node.lessonLabels && expanded.node.lessonLabels.length > 0 && (
+                    <span className={styles.detailNote}>{expanded.node.lessonLabels.join(" · ")}</span>
+                  )}
+                </div>
+                <div className={styles.detailRow} data-stagger>
+                  <span className={styles.detailLabel}>تبع مادة إيه</span>
+                  <span className={styles.detailValue}>{expanded.node.subjectName}</span>
+                  <span className={styles.detailNote}>
+                    {facts.branch ? `فرع: ${facts.branch}` : "الفرع مش محمّل في الفهرس"}
+                  </span>
+                </div>
+                <div className={styles.detailRow} data-stagger>
+                  <span className={styles.detailLabel}>محاضرة ولا مراجعة</span>
+                  <span className={styles.detailValue}>{cardKindLabel(kind)}</span>
+                  <span className={styles.detailNote}>
+                    {kind === "review"
+                      ? "جلسة مراجعة على دروس اتشافت قبل كده"
+                      : kind === "exam"
+                        ? "مرتبطة بامتحان"
+                        : kind === "lecture"
+                          ? "شرح جديد"
+                          : "خطوة في الخطة"}
+                  </span>
+                </div>
+                <div className={styles.detailRow} data-stagger>
+                  <span className={styles.detailLabel}>المصدر</span>
+                  <span className={styles.detailValue}>{expanded.node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}</span>
+                  <span className={styles.detailNote}>
+                    {[expanded.node.source?.teacherName, expanded.node.source?.platform].filter(Boolean).join(" · ")}
+                  </span>
+                  {facts.provenance && <span className={styles.provenance}>{facts.provenance}</span>}
+                </div>
+                <div className={styles.detailFoot} data-stagger>
+                  <span className={styles.detailChip}>{clock ? `${expanded.node.estimateMin} دقيقة` : "بدون وقت"}</span>
+                  <span className={styles.detailChip}>
+                    {expanded.node.status === "done" ? "خلصت" : expanded.node.status === "active" ? "متاح دلوقتي" : "لسه"}
+                  </span>
+                </div>
+                {expanded.node.reasonText && <p className={styles.detailReason} data-stagger>{expanded.node.reasonText}</p>}
+              </>
+            );
+          })()
+        ) : null}
+      </CardExpand>
     </section>
   );
 }

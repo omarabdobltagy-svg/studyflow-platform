@@ -110,15 +110,6 @@ export function AppShell({
     };
   }, [title, activeRoute]);
 
-  const nextNodeId = useMemo(() => {
-    const days = snapshot?.plan.days ?? [];
-    for (const day of days) {
-      const node = day.nodes.find((n) => n.status !== "done");
-      if (node) return node.id;
-    }
-    return null;
-  }, [snapshot]);
-
   const moreRoutes = ["/exams", "/changes", "/settings"];
   const moreIsActive = moreRoutes.includes(activeRoute);
 
@@ -151,8 +142,6 @@ export function AppShell({
       <CommandDock
         active={dockActive}
         onMoreClick={() => setMoreOpen(true)}
-        onPrimary={nextNodeId ? () => sheets.openNode(nextNodeId) : undefined}
-        primaryLabel="ابدأ الخطوة اللي عليك"
       />
       <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} activeRoute={activeRoute} />
 

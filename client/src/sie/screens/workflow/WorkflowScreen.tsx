@@ -189,6 +189,11 @@ export function WorkflowScreen() {
                 estimateMin: node.estimateMin,
                 status: node.status,
                 kind: node.kind,
+                lessonLabels: node.lessonLabels,
+                source: node.source
+                  ? { label: node.source.label, teacherName: node.source.teacherName, platform: node.source.platform }
+                  : null,
+                reasonText: node.reason?.text,
               }))}
               onOpen={(id) => sheets.openNode(id)}
             />

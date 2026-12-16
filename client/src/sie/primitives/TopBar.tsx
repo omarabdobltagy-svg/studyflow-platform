@@ -69,6 +69,7 @@ export function TopBar({
       <div className={styles.endGroup}>
         <IconButton
           aria-label={theme === "dark" ? AR.nav.themeToLight : AR.nav.themeToDark}
+          title={theme === "dark" ? AR.nav.themeToLight : AR.nav.themeToDark}
           onClick={toggleTheme}
         >
           {theme === "dark" ? <Sun size={20} strokeWidth={1.7} /> : <Moon size={20} strokeWidth={1.7} />}
