@@ -425,7 +425,7 @@ export interface LegacyStudentOnboardingProfile {
   studentName: string;
   phone: string;
   age: number;
-  educationSystem: "baccalaureate" | "general_secondary";
+  educationSystem: "" | "baccalaureate" | "general_secondary";
   gradeYear: string;
   track: string;
   subjects: string[];
