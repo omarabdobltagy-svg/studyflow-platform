@@ -42,7 +42,7 @@ function iconFor(subject: string, index: number) {
 function arSteps(count: number) {
   if (count === 1) return "خطوة واحدة";
   if (count === 2) return "خطوتان";
-  return `${count} خطوات`;
+  return `${arDigits(count)} خطوات`;
 }
 
 /**
@@ -185,7 +185,7 @@ export function PlanCanvas({
             <span className={styles.branchDot} aria-hidden="true" />
             {new Set(nodes.map((n) => n.subjectName)).size === 1
               ? "مادة واحدة"
-              : `${new Set(nodes.map((n) => n.subjectName)).size} مواد`}
+              : `${arDigits(new Set(nodes.map((n) => n.subjectName)).size)} مواد`}
           </span>
         </div>
         <div className={styles.zoom} role="group" aria-label="تكبير اللوحة">
@@ -353,7 +353,7 @@ export function PlanCanvas({
                             {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                           </span>
                         </div>
-                        {node.reasonText && <p className={styles.detailReason}>{arDigits(node.reasonText)}</p>}
+                        {node.reasonText && clock && <p className={styles.detailReason}>{arDigits(node.reasonText)}</p>}
                         <span className={styles.detailClose} aria-hidden="true">اضغط تاني عشان تقفل</span>
                       </div>
                     )}

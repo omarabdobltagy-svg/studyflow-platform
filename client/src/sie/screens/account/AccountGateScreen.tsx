@@ -41,7 +41,7 @@ export default function AccountGateScreen() {
       return;
     }
     if (password.length < (isRegister ? 8 : 1)) {
-      setErrorAr(isRegister ? "كلمة المرور لازم تكون 8 حروف أو أرقام على الأقل" : "اكتب كلمة المرور الأول");
+      setErrorAr(isRegister ? "كلمة المرور لازم تكون ٨ حروف أو أرقام على الأقل" : "اكتب كلمة المرور الأول");
       return;
     }
     setPending(true);
@@ -158,7 +158,7 @@ export default function AccountGateScreen() {
                     type={showPassword ? "text" : "password"}
                     name="password"
                     autoComplete={isRegister ? "new-password" : "current-password"}
-                    placeholder={isRegister ? "8 أحرف أو أرقام على الأقل" : "اكتب كلمة المرور"}
+                    placeholder={isRegister ? "٨ أحرف أو أرقام على الأقل" : "اكتب كلمة المرور"}
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                   />

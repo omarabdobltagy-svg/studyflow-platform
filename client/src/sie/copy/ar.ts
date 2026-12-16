@@ -1,9 +1,9 @@
 export function formatLessonsCount(n: number): string {
-  if (n <= 0) return "0 دروس";
+  if (n <= 0) return "٠ دروس";
   if (n === 1) return "درس واحد";
   if (n === 2) return "درسين";
-  if (n <= 10) return `${n} دروس`;
-  return `${n} درس`;
+  if (n <= 10) return `${arDigits(n)} دروس`;
+  return `${arDigits(n)} درس`;
 }
 
 const AR_WEEKDAYS = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"] as const;
@@ -50,7 +50,7 @@ export function formatArabicTimestamp(iso: string): string {
   const month = AR_MONTHS[d.getUTCMonth()] ?? "";
   const hh = String(d.getUTCHours()).padStart(2, "0");
   const mm = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${dayNum} ${month} · ${hh}:${mm}`;
+  return `${arDigits(dayNum)} ${month} · ${arDigits(hh)}:${arDigits(mm)}`;
 }
 
 export const AR = {
@@ -98,11 +98,11 @@ export const AR = {
   },
   workflow: {
     screenTitle: "النهارده",
-    emptyBody: "جاوب على 6 أسئلة قصيرة في أقل من دقيقة ونرتّبلك خطة هادية على مقاس وقتك",
+    emptyBody: "جاوب على ٦ أسئلة قصيرة في أقل من دقيقة ونرتّبلك خطة هادية على مقاس وقتك",
     dayDoneTitle: "خلصت اللي عليك النهارده",
     dayDoneSub: "ارتاح، ودي أول خطوة لبكرة لو حابب تشوفها بدري",
     dayDoneNextBtn: "شوف بكرة",
-    morePrevious: (n: number) => `و${n} كمان`,
+    morePrevious: (n: number) => `و${arDigits(n)} كمان`,
     statusReady: "الحالة: متاح دلوقتي",
     statusOverdue: "الحالة: خطوة مؤجلة محتاجة قرار",
     statusNeedsExplain: "الحالة: محتاجة توضيح أو مصدر أنسب",
@@ -119,13 +119,14 @@ export const AR = {
     todayLoadSuffix: "النهارده",
     scheduledTodayLabel: "مجدول النهارده",
     withinCapHint: "ضمن الميزانية المرنة",
-    partBadge: (idx: number, total: number) => `الجزء\u00A0${idx} من ${total}`,
+    partBadge: (idx: number, total: number) => `الجزء\u00A0${arDigits(idx)} من ${arDigits(total)}`,
     overdueAction: "أجّلها ليوم فاضي",
     desktopRailTitle: "ملخص الخطوة الحالية",
     railScoreCaption: "تقييم ملاءمة المصدر",
     railDoneLabel: "خلص النهارده",
     railActiveLabel: "الخطوة الحالية",
     railNextLabel: "اللي جاي",
+    railTaskNote: "الخطة بالمهمة: خطوة النهاردة، من غير ساعة.",
     desktopWhyBtn: "ليه المصدر ده؟",
     railWhyCaption: "ليه الخطوة دي النهاردة",
   },
@@ -161,11 +162,11 @@ export const AR = {
     emptyAlt: "ده المصدر الوحيد المفتوح والمطابق لمنهجك دلوقتي",
     dayLoadHeading: "توزيع حمل اليوم",
     dayLoadSummary: (used: number, cap: number) =>
-      `مجموع الخطوات المجدولة ${used} دقيقة من أصل ميزانيتك (${cap} دقيقة)`,
+      `مجموع الخطوات المجدولة ${arDigits(used)} دقيقة من أصل ميزانيتك (${arDigits(cap)} دقيقة)`,
     subjectCoverageSummary: (cov: number, total: number, actMin: number) =>
-      `غطّيت ${cov} من ${formatLessonsCount(total)} في المادة دي بإجمالي ${actMin} دقيقة مذاكرة مسجلة`,
+      `غطّيت ${arDigits(cov)} من ${formatLessonsCount(total)} في المادة دي بإجمالي ${arDigits(actMin)} دقيقة مذاكرة مسجلة`,
     day14Summary: (act: number, est: number) =>
-      `ذاكرت ${act} دقيقة فعليًا مقابل ${est} دقيقة في ميزانية اليوم ده`,
+      `ذاكرت ${arDigits(act)} دقيقة فعليًا مقابل ${arDigits(est)} دقيقة في ميزانية اليوم ده`,
   },
   coreQuestion: {
     title: "نقطة محتاجة تأكيد واحد",
@@ -181,7 +182,7 @@ export const AR = {
     onTargetBudget: "في حدود الميزانية",
     fullWeekHeading: "تفاصيل أيام الأسبوع",
     overviewAria: "ملخص أيام الأسبوع السبعة",
-    dayLoadAria: (used: number, cap: number) => `${used} من ${cap} دقيقة — اضغط لمعرفة التوزيع`,
+    dayLoadAria: (used: number, cap: number) => `${arDigits(used)} من ${arDigits(cap)} دقيقة — اضغط لمعرفة التوزيع`,
   },
   year: {
     screenTitle: "السنة",
@@ -196,7 +197,7 @@ export const AR = {
     planPositionLabel: "مكانك في خطة السنة",
     expectedRangeLabel: "المدى المتوقع في خطة السنة",
     todayOnTrack: (month: string, left: number) =>
-      `النهاردة في ${month} في التقويم · فاضل ${left} شهور على آخر السنة`,
+      `النهاردة في ${month} في التقويم · فاضل ${arDigits(left)} شهور على آخر السنة`,
     railWhyCaption: "ليه الخطوة دي النهاردة",
     planMonthsNote:
       "الشهور اللي جنب كل مادة هي خطة المدرسة للسنة الدراسية — مش تاريخ النهاردة.",
@@ -204,7 +205,7 @@ export const AR = {
     unitsBtn: "الوحدات",
     subjectTapAria: (name: string) => `عرض تفاصيل وحدات ${name}`,
     totalLessonsLabel: (n: number) => `إجمالي المنهج: ${formatLessonsCount(n)}`,
-    chapterProgress: (cov: number, total: number) => `خلصت ${cov} من ${formatLessonsCount(total)}`,
+    chapterProgress: (cov: number, total: number) => `خلصت ${arDigits(cov)} من ${formatLessonsCount(total)}`,
     emptyBody: "أول ما تختار موادك، خريطة السنة هتظهر هنا",
   },
   teachers: {
@@ -255,20 +256,20 @@ export const AR = {
     manualTag: "إنت عدّلتها",
     ackBtn: "تمام",
     undoBtn: "تراجع",
-    undoWindowHint: "متاح التراجع خلال 24 ساعة",
+    undoWindowHint: "متاح التراجع خلال ٢٤ ساعة",
   },
   progress: {
     screenTitle: "التقدّم",
-    chartTitle: "الدقائق الفعلية مقابل المتوقعة — آخر 14 يوم",
-    chartAria: "مخطط الدقائق الفعلية مقابل المتوقعة لآخر 14 يوم",
+    chartTitle: "الدقائق الفعلية مقابل المتوقعة — آخر ١٤ يوم",
+    chartAria: "مخطط الدقائق الفعلية مقابل المتوقعة لآخر ١٤ يوم",
     dayBarAria: (date: string, act: number, est: number) =>
-      `يوم ${date}: الفعلي ${act} دقيقة والمتوقع ${est} دقيقة`,
+      `يوم ${arDigits(date)}: الفعلي ${arDigits(act)} دقيقة والمتوقع ${arDigits(est)} دقيقة`,
     dayDetailsHeading: "تفاصيل الأيام الأخيرة",
     actualLabel: "الفعلي",
     estimatedLabel: "المتوقع",
     bySubjectHeading: "التغطية حسب المادة",
     emptyBody: "أول ما تخلص جلسة مذاكرة واحدة، رسم التقدّم هيبدأ يظهر هنا",
-    subjectLessons: (c: number, t: number) => `${c} من ${formatLessonsCount(t)}`,
+    subjectLessons: (c: number, t: number) => `${arDigits(c)} من ${formatLessonsCount(t)}`,
   },
   settings: {
     screenTitle: "الإعدادات",
@@ -279,9 +280,9 @@ export const AR = {
     modeTaskDesc: "خطوة واحدة واضحة كل يوم من غير ضغط عدّاد",
     capHeading: "الوقت المتاح كل يوم",
     capOptions: {
-      "30": "30 دقيقة",
-      "45": "45 دقيقة",
-      "60": "60 دقيقة",
+      "30": "٣٠ دقيقة",
+      "45": "٤٥ دقيقة",
+      "60": "٦٠ دقيقة",
       variable: "مش ثابت",
     },
     windowHeading: "وقت البداية المفضل",
@@ -309,17 +310,17 @@ export const AR = {
     editorialHeadline: "خطوة واحدة واضحة كل يوم.",
     editorialCardTitle: "فكرة SIE بسيطة",
     editorialCardBody: "بترتّب خطتك حوالين حصص مدرسينك وامتحاناتك الحقيقية، وتشيل عنك حيرة تبدأ بإيه النهارده.",
-    editorialStat1Value: "45 د",
+    editorialStat1Value: "٤٥ د",
     editorialStat1Label: "ميزانية بداية هادية",
     editorialStat2Value: "4",
     editorialStat2Label: "مواد مترابطة في المسار",
     previewBadge: "معاينة خطوة النهارده",
     previewFallbackTitle: "مراجعة البلاغة والتشبيه",
-    previewFallbackSource: "محمد صلاح · 40 دقيقة",
+    previewFallbackSource: "محمد صلاح · ٤٠ دقيقة",
     editorialCta: "يلا نبدأ",
     resumeCta: "كمّل الأسئلة",
     sheetTitle: "إعداد خطتك السريع",
-    sheetProgress: (step: number, total: number) => `${step} من ${total}`,
+    sheetProgress: (step: number, total: number) => `${arDigits(step)} من ${arDigits(total)}`,
     provisionalHint: "تقدر تقفل في أي وقت وهنجهّز خطة مبدئية فورًا",
     skipBtn: "تخطّى",
     backBtn: "السابق",
@@ -328,15 +329,15 @@ export const AR = {
     steps: {
       s1Title: "أقرب امتحان إمتى؟",
       s1Choices: [
-        { id: "2026-12-24", label: "خلال أسبوعين (الخميس 24 ديسمبر)" },
+        { id: "2026-12-24", label: "خلال أسبوعين (الخميس ٢٤ ديسمبر)" },
         { id: "2027-01-10", label: "الشهر الجاي (أوائل يناير)" },
         { id: "none", label: "مفيش امتحان محدد دلوقتي" },
       ],
       s2Title: "كام دقيقة تقدر تديها للمذاكرة بجد في اليوم؟",
       s2Choices: [
-        { id: "30", label: "30 دقيقة — بداية خفيفة وثابتة" },
-        { id: "45", label: "45 دقيقة — التوازن الافتراضي" },
-        { id: "60", label: "60 دقيقة — جلسة كاملة كل يوم" },
+        { id: "30", label: "٣٠ دقيقة — بداية خفيفة وثابتة" },
+        { id: "45", label: "٤٥ دقيقة — التوازن الافتراضي" },
+        { id: "60", label: "٦٠ دقيقة — جلسة كاملة كل يوم" },
         { id: "variable", label: "وقتي مش ثابت حسب اليوم" },
       ],
       s3Title: "تحب الخطة تمشي بالوقت ولا بالمهمة؟",
@@ -357,7 +358,7 @@ export const AR = {
       ],
       s6Title: "إيه أكتر حاجة ممكن توقفك في يوم عادي؟ (اختياري)",
       s6Choices: [
-        { id: "after_11pm", label: "التركيز بيقل بعد الساعة 11 بالليل" },
+        { id: "after_11pm", label: "التركيز بيقل بعد الساعة ١١ بالليل" },
         { id: "school_load", label: "زحمة مواعيد المدرسة والدروس في نص الأسبوع" },
         { id: "none_blocker", label: "مفيش عائق ثابت دلوقتي" },
       ],

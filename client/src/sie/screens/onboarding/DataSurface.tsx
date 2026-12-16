@@ -1,3 +1,4 @@
+import { arDigits } from "../../copy/ar";
 import React, { useEffect, useRef, useState } from "react";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
@@ -111,7 +112,7 @@ export function DataSurface({ draft, patch, age, years, monthOptions, dayOptions
         </div>
 
         <p className={s.age} ref={ageRef} aria-live="polite">
-          {age === null ? "بنحسب سنّك أول ما تختار التاريخ" : `السن: ${age} سنة`}
+          {age === null ? "بنحسب سنّك أول ما تختار التاريخ" : `السن: ${arDigits(age)} سنة`}
         </p>
       </div>
     </div>

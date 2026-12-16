@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, FolderOpen } from "lucide-react";
 import { useLocation } from "wouter";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle, subjectBranchCount, type SIECheckpointChoice } from "@shared/sie-catalog";
-import { AR } from "../../copy/ar";
+import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
@@ -107,7 +107,7 @@ export function CurriculumScreen() {
     const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
     if (lessons.length === 0) return "فهرس المادة مش محمّل في البيانات";
     const groups = branchGroups(lessons, id).length;
-    return `${lessons.length} درس على ${arPlural(groups, "فرع واحد", "فرعين", "فروع")}`;
+    return `${arDigits(lessons.length)} درس على ${arPlural(groups, "فرع واحد", "فرعين", "فروع")}`;
   };
 
   const renderBody = () => {

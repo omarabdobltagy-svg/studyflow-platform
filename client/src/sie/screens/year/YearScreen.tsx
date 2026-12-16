@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useLocation } from "wouter";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle, subjectBranchCount } from "@shared/sie-catalog";
-import { AR, formatLessonsCount } from "../../copy/ar";
+import { AR, arDigits, formatLessonsCount } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Card, EmptyState, ErrorState, Pill, Sheet, Skeleton } from "../../primitives";
@@ -189,7 +189,7 @@ export function YearScreen() {
                     <span className={styles.paceItem}>
                       <span className={styles.paceLabel}>{AR.year.teachersPrefix}</span>
                       <span className={styles.paceValue}>
-                        {sub.teachersAt ? `${sub.teachersAt.value} دروس` : "—"}
+                        {sub.teachersAt ? `${arDigits(sub.teachersAt.value)} دروس` : "—"}
                       </span>
                     </span>
                   </div>

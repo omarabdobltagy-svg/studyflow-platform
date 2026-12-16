@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap, useCoreActions, usePlanBrief } from "../../core/hooks";
 import { arDigits } from "../../copy/ar";
+import { showsClock } from "../week/planClock";
 import { useNodeTransition } from "../../motion/useNodeTransition";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import {
@@ -55,6 +56,8 @@ export function WorkflowScreen() {
 
   const safeIdx = Math.max(0, Math.min(focusedOffset, Math.max(0, selectableNodes.length - 1)));
   const activeNode = selectableNodes[safeIdx] ?? null;
+  // Task mode carries no clock: no cap and no per-step minutes anywhere.
+  const clock = showsClock(snapshot?.plan.mode);
   const upcomingNodes = selectableNodes.slice(safeIdx + 1, safeIdx + 3);
   const visibleDone = doneNodes.slice(0, 3);
   const extraDoneCount = Math.max(0, doneNodes.length - 3);
@@ -193,16 +196,20 @@ export function WorkflowScreen() {
               activeId={activeNode?.id}
               nodes={today.nodes.map((node) => ({
                 id: node.id,
-                title: node.title,
-                subjectName: node.subjectName,
+                title: arDigits(node.title),
+                subjectName: arDigits(node.subjectName),
                 estimateMin: node.estimateMin,
                 status: node.status,
                 kind: node.kind,
-                lessonLabels: node.lessonLabels,
+                lessonLabels: node.lessonLabels?.map(arDigits),
                 source: node.source
-                  ? { label: node.source.label, teacherName: node.source.teacherName, platform: node.source.platform }
+                  ? {
+                      label: arDigits(node.source.label),
+                      teacherName: arDigits(node.source.teacherName),
+                      platform: arDigits(node.source.platform),
+                    }
                   : null,
-                reasonText: node.reason?.text,
+                reasonText: node.reason?.text ? arDigits(node.reason.text) : undefined,
               }))}
               onOpen={(id) => sheets.openNode(id)}
               />
@@ -429,7 +436,7 @@ export function WorkflowScreen() {
                 {AR.workflow.railWhyCaption}
               </p>
               <p className="t-small" style={{ color: "var(--text-muted)", marginTop: "var(--s-3)" }}>
-                {arDigits(activeNode.reason.text)}
+                {clock ? arDigits(activeNode.reason.text) : AR.workflow.railTaskNote}
               </p>
               <div className={styles.railStats}>
                 <div className={styles.railStatRow}>
@@ -440,12 +447,14 @@ export function WorkflowScreen() {
                 </div>
                 <div className={styles.railStatRow}>
                   <span className="t-small" style={{ color: "var(--text-muted)" }}>{AR.workflow.railActiveLabel}</span>
-                  <span className="t-small num" style={{ fontWeight: 600 }}>{arDigits(activeNode.estimateMin)} {AR.workflow.minuteUnit}</span>
+                  <span className="t-small num" style={{ fontWeight: 600 }}>
+                    {clock ? `${arDigits(activeNode.estimateMin)} ${AR.workflow.minuteUnit}` : "—"}
+                  </span>
                 </div>
                 <div className={styles.railStatRow}>
                   <span className="t-small" style={{ color: "var(--text-muted)" }}>{AR.workflow.railNextLabel}</span>
                   <span className="t-small num" style={{ fontWeight: 600 }}>
-                    {upcomingNodes[0] ? `${arDigits(upcomingNodes[0].estimateMin)} ${AR.workflow.minuteUnit}` : "—"}
+                    {upcomingNodes[0] && clock ? `${arDigits(upcomingNodes[0].estimateMin)} ${AR.workflow.minuteUnit}` : "—"}
                   </span>
                 </div>
               </div>
