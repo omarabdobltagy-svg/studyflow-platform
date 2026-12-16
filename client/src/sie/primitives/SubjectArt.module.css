@@ -1,0 +1,23 @@
+.mark {
+  display: block;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+
+.band {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 5;
+  overflow: hidden;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--glass-border, rgba(255, 255, 255, 0.06));
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

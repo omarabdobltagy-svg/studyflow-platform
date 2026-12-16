@@ -97,7 +97,8 @@
   padding: 8px 4px 7px;
   border: 0;
   border-radius: 14px;
-  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  background-color: var(--level-cell);
+  box-shadow: inset 0 0 0 1px var(--glass-border);
   color: var(--text-muted);
   cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
@@ -109,12 +110,15 @@
 }
 
 .stripDayOn {
-  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  background-color: var(--level-selected);
   color: var(--text);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent-live),
+    0 10px 24px -14px rgba(56, 196, 99, 0.5);
 }
 
 .stripDayToday .stripNum {
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--text) 45%, transparent);
+  box-shadow: 0 0 0 1.5px var(--accent-live-line);
 }
 
 .stripWeekday {
@@ -153,11 +157,14 @@
   flex-direction: column;
   gap: 6px;
   padding: var(--s-3);
-  border-radius: var(--r-card);
-  background-color: color-mix(in srgb, var(--tone-1) 72%, #000);
+  border-radius: 22px;
+  background-color: var(--level-surface);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent),
-    0 20px 50px color-mix(in srgb, #000 34%, transparent);
+    inset 0 0 0 1px var(--glass-border),
+    inset 0 1px 0 var(--glass-highlight),
+    0 30px 70px -30px rgba(0, 0, 0, 0.85);
 }
 
 .gridHead,
@@ -182,19 +189,25 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  min-height: 62px;
-  padding: 7px 8px 6px;
+  min-height: 56px;
+  padding: 6px 7px 5px;
   border: 0;
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--text) 3%, transparent);
+  border-radius: 14px;
+  background-color: var(--level-cell);
   color: var(--text);
   text-align: start;
   cursor: pointer;
+  box-shadow:
+    inset 0 0 0 1px var(--glass-border),
+    inset 0 1px 0 var(--glass-highlight);
   transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .cell:hover {
-  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  background-color: var(--glass-2);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .cell:active {
@@ -207,12 +220,17 @@
 }
 
 .cellToday {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 40%, transparent);
+  box-shadow:
+    inset 0 0 0 1px var(--accent-live-line),
+    inset 0 1px 0 var(--glass-highlight);
 }
 
 .cellOn {
-  background-color: color-mix(in srgb, var(--text) 14%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 52%, transparent);
+  background-color: var(--level-selected);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent-live),
+    inset 0 1px 0 var(--glass-highlight),
+    0 12px 28px -14px rgba(56, 196, 99, 0.55);
 }
 
 .cellNum {
@@ -221,22 +239,24 @@
   line-height: 1;
 }
 
-.cellBars {
+.cellMarks {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
+  align-items: center;
+  gap: 4px;
   margin-block-start: auto;
 }
 
-.cellBar {
-  height: 3px;
-  border-radius: 2px;
-  opacity: 0.9;
+.cellDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  opacity: 0.95;
 }
 
-.cellMore {
+.cellCount {
+  margin-inline-start: 2px;
   font-size: 9px;
+  font-weight: 500;
   color: var(--text-muted);
 }
 
@@ -247,7 +267,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background-color: var(--signal);
+  background-color: var(--amber);
 }
 
 /* ---- the selected day, secondary to the grid ---- */
@@ -300,7 +320,8 @@
   padding: 10px 12px;
   border: 0;
   border-radius: 14px;
-  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  background-color: var(--level-cell);
+  box-shadow: inset 0 0 0 1px var(--glass-border), inset 0 1px 0 var(--glass-highlight);
   color: var(--text);
   text-align: start;
   cursor: pointer;
@@ -312,14 +333,15 @@
 }
 
 .agendaRowOpen {
-  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+  background-color: var(--glass-2);
+  box-shadow: inset 0 0 0 1px var(--accent-live-line);
 }
 
-.rowMark {
-  width: 3px;
-  align-self: stretch;
-  border-radius: 2px;
-  flex: 0 0 3px;
+.rowDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 6px;
 }
 
 .rowText {
@@ -364,7 +386,7 @@
 
 @media (min-width: 768px) {
   .cell {
-    min-height: 72px;
+    min-height: 64px;
   }
 
   .month {
@@ -379,6 +401,41 @@
   .gridHead,
   .gridRow {
     gap: 8px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .wrap {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      "head head"
+      "strip strip"
+      "grid agenda";
+    align-items: start;
+    column-gap: var(--s-5);
+    max-width: 1180px;
+    margin-inline: auto;
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .strip {
+    grid-area: strip;
+  }
+
+  .grid {
+    grid-area: grid;
+  }
+
+  .agenda {
+    grid-area: agenda;
+    position: sticky;
+    inset-block-start: var(--s-4);
+    padding-block-start: 0;
   }
 }
 

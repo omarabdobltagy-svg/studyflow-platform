@@ -28,7 +28,7 @@ export type CalendarDay = {
 };
 
 /** One colour per subject, from the product's own tokens. Data colour, not chrome. */
-const SUBJECT_TOKENS = ["var(--signal)", "var(--violet)", "var(--wine)", "var(--amber)", "var(--text-muted)"];
+const SUBJECT_TOKENS = ["var(--accent-live)", "var(--violet)", "var(--wine)", "var(--amber)", "var(--text-muted)"];
 
 function subjectToken(subject: string): string {
   let hash = 0;
@@ -159,12 +159,14 @@ export function MonthCalendar({
                   onClick={() => onSelect(cell.iso)}
                 >
                   <span className={styles.cellNum}>{cell.day}</span>
-                  <span className={styles.cellBars} aria-hidden="true">
-                    {nodes.slice(0, 3).map((node) => (
-                      <span key={node.id} className={styles.cellBar} style={{ background: subjectToken(node.subjectName) }} />
-                    ))}
+                  <span className={styles.cellMarks} aria-hidden="true">
+                    {Array.from(new Set(nodes.map((n) => n.subjectName)))
+                      .slice(0, 3)
+                      .map((subject) => (
+                        <span key={subject} className={styles.cellDot} style={{ background: subjectToken(subject) }} />
+                      ))}
+                    {nodes.length > 3 && <span className={styles.cellCount}>{nodes.length}</span>}
                   </span>
-                  {nodes.length > 3 && <span className={styles.cellMore}>+{nodes.length - 3}</span>}
                   {day?.examIds?.length ? <span className={styles.cellExam} aria-hidden="true" /> : null}
                 </button>
               );
@@ -197,7 +199,7 @@ export function MonthCalendar({
                     aria-expanded={isOpen}
                     onClick={() => setOpenNodeId(isOpen ? null : node.id)}
                   >
-                    <span className={styles.rowMark} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true" />
+                    <span className={styles.rowDot} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true" />
                     <span className={styles.rowText}>
                       <span className={styles.rowTitle}>{node.title}</span>
                       <span className={styles.rowSub}>

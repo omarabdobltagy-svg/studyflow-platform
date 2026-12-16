@@ -33,6 +33,27 @@
   --violet: #8B7BD8;
   --wine: #A33A4A;
 
+  /* Live accent, taken from the reference: green carries live state, wires,
+     edges and data marks. Signal stays the single brand mark per screen. */
+  --accent-live: #38C463;
+  --accent-live-soft: rgba(56, 196, 99, 0.16);
+  --accent-live-line: rgba(56, 196, 99, 0.55);
+
+  /* Glass, measured off the reference: dark fill, hairline border, top
+     highlight, and four levels so a surface, a cell, a selection and the
+     chrome never read as the same layer. */
+  --glass-1: rgba(20, 22, 21, 0.72);
+  --glass-2: rgba(28, 31, 29, 0.78);
+  --glass-3: rgba(36, 40, 37, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.08);
+  --glass-blur: blur(20px) saturate(1.2);
+
+  --level-surface: color-mix(in srgb, #0a0b0a 88%, transparent);
+  --level-cell: var(--glass-1);
+  --level-selected: var(--glass-3);
+  --level-chrome: rgba(14, 16, 15, 0.82);
+
   --accent: var(--text);
   --accent-fg: var(--bg);
 

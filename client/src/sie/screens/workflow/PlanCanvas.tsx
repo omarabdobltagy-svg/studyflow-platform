@@ -14,6 +14,7 @@ import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
 import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
+import { SubjectArt, SubjectMark } from "../../primitives/SubjectArt";
 import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
 
@@ -242,7 +243,9 @@ export function PlanCanvas({
                   <span className={styles.nodeStack} aria-hidden="true" />
                   <div className={styles.nodeBody}>
                     <div className={styles.nodeHead}>
-                      <span className={styles.nodeIcon}>{iconFor(node.subjectName, index)}</span>
+                      <span className={styles.nodeIcon}>
+                        <SubjectMark subject={node.subjectName} size={18} />
+                      </span>
                       <span className={styles.nodeText}>
                         <span className={styles.nodeTitle}>{node.title}</span>
                         <span className={styles.nodeSub}>
@@ -256,6 +259,10 @@ export function PlanCanvas({
                         </span>
                       )}
                     </div>
+
+                    <span className={styles.nodeMedia}>
+                      <SubjectArt subject={node.subjectName} />
+                    </span>
 
                     {isOpen && (
                       <div className={styles.nodeDetail}>
