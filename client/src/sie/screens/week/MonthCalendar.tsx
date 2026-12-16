@@ -1,6 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AR, formatArabicDateParts } from "../../copy/ar";
+import { gsap } from "../../motion/motion";
+import { prefersReducedMotion } from "../../motion/reducedMotion";
+import { cascadeIn } from "../../motion/folderMorph";
 import { showsClock } from "./planClock";
 import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
 import styles from "./MonthCalendar.module.css";
@@ -27,8 +30,9 @@ export type CalendarDay = {
   nodes: CalendarNode[];
 };
 
-/** One colour per subject, from the product's own tokens. Data colour, not chrome. */
-const SUBJECT_TOKENS = ["var(--accent-live)", "var(--violet)", "var(--wine)", "var(--amber)", "var(--text-muted)"];
+/** One colour per subject, from the product's own tokens. Data colour, not chrome.
+ *  Amber is not in this list on purpose: it means a money or loss warning now. */
+const SUBJECT_TOKENS = ["var(--accent-live)", "var(--violet)", "var(--wine)", "var(--data-4)", "var(--text-muted)"];
 
 function subjectToken(subject: string): string {
   let hash = 0;
@@ -68,6 +72,47 @@ export function MonthCalendar({
   const week = useMemo(() => weekOf(selectedIso), [selectedIso]);
   const [openNodeId, setOpenNodeId] = useState<string | null>(null);
   const selectedDay = byDate.get(selectedIso);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const agendaRef = useRef<HTMLDivElement>(null);
+  const monthKey = `${cursor.year}-${cursor.month}`;
+
+  // Turning the month flips the cells in, like pages of the same block. Only
+  // after the first paint, and never under reduced motion.
+  const firstMonthRef = useRef(true);
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    if (firstMonthRef.current) {
+      firstMonthRef.current = false;
+      return;
+    }
+    if (prefersReducedMotion()) return;
+    const cells = grid.querySelectorAll<HTMLElement>("[role=gridcell]");
+    if (!cells.length) return;
+    const tween = gsap.fromTo(
+      cells,
+      { opacity: 0, y: 10, scale: 0.97 },
+      {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: 0.34,
+        stagger: 0.006,
+        ease: "power3.out",
+        clearProps: "opacity,transform",
+        overwrite: true,
+      },
+    );
+    return () => {
+      tween.kill();
+      gsap.set(cells, { clearProps: "opacity,transform" });
+    };
+  }, [monthKey]);
+
+  // Picking a day opens that day: its rows come out of the head one after another.
+  useEffect(() => {
+    cascadeIn(agendaRef.current, "[data-row]");
+  }, [selectedIso]);
 
   const monthName = formatArabicDateParts(isoOf(cursor.year, cursor.month, 1)).dayMonth.split(" ").slice(1).join(" ");
 
@@ -81,7 +126,7 @@ export function MonthCalendar({
 
   return (
     <div className={styles.wrap}>
-      <header className={styles.head}>
+      <header className={styles.head} data-entrance="true">
         <div className={styles.headTitle}>
           <h2 className={styles.month}>{monthName}</h2>
           <span className={styles.year}>{cursor.year}</span>
@@ -99,7 +144,7 @@ export function MonthCalendar({
         </div>
       </header>
 
-      <div className={styles.strip} role="group" aria-label="أسبوع اليوم المختار">
+      <div className={styles.strip} role="group" aria-label="أسبوع اليوم المختار" data-entrance="true">
         {week.map((iso) => {
           const day = byDate.get(iso);
           const parts = formatArabicDateParts(iso);
@@ -125,7 +170,7 @@ export function MonthCalendar({
         })}
       </div>
 
-      <div className={styles.grid} role="grid" aria-label={`تقويم ${monthName} ${cursor.year}`}>
+      <div className={styles.grid} role="grid" aria-label={`تقويم ${monthName} ${cursor.year}`} ref={gridRef} data-entrance="true">
         <div className={styles.gridHead} role="row">
           {AR_WEEKDAY_SHORT.map((name) => (
             <span key={name} role="columnheader" className={styles.gridHeadCell}>
@@ -175,7 +220,7 @@ export function MonthCalendar({
         ))}
       </div>
 
-      <section className={styles.agenda} aria-label="خطة اليوم المختار">
+      <section className={styles.agenda} aria-label="خطة اليوم المختار" ref={agendaRef} data-entrance="true">
         <div className={styles.agendaHead}>
           <h3 className={styles.agendaTitle}>{formatArabicDateParts(selectedIso).full}</h3>
           <span className={styles.agendaMeta}>
@@ -192,7 +237,7 @@ export function MonthCalendar({
             {selectedDay.nodes.map((node) => {
               const isOpen = openNodeId === node.id;
               return (
-                <li key={node.id}>
+                <li key={node.id} data-row="true">
                   <button
                     type="button"
                     className={[styles.agendaRow, isOpen ? styles.agendaRowOpen : ""].filter(Boolean).join(" ")}

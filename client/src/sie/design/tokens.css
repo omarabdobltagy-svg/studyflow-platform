@@ -29,9 +29,18 @@
   --elev-2: 0 2px 3px rgba(0, 0, 0, 0.32), 0 18px 40px -22px rgba(0, 0, 0, 0.7);
   --elev-3: 0 4px 10px rgba(0, 0, 0, 0.36), 0 34px 70px -30px rgba(0, 0, 0, 0.75);
   --elev-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  /* Amber is reserved for one meaning only: a warning about money or loss.
+     Everything that used to borrow it now has a token of its own. */
   --amber: #D9A227;
   --violet: #8B7BD8;
   --wine: #A33A4A;
+  --data-4: #5A93B8; /* fourth data colour, so subject marks never read as a warning */
+
+  /* Errors get their own tone: a desaturated rose, never amber. */
+  --error: #C9737F;
+  --error-strong: #D98A94;
+  --error-soft: rgba(201, 115, 127, 0.14);
+  --error-line: rgba(201, 115, 127, 0.42);
 
   /* Live accent, taken from the reference: green carries live state, wires,
      edges and data marks. Signal stays the single brand mark per screen. */
@@ -63,6 +72,20 @@
   --r-node: 20px;
   --r-editorial: 24px;
   --r-pill: 999px;
+
+  /* Motion: one scale for the whole product. The JS mirrors these in
+     motion/motion.ts, so a duration is written once and read everywhere. */
+  --dur-micro: 120ms;
+  --dur-state: 180ms;
+  --dur-panel: 240ms;
+  --dur-node: 320ms;
+  --dur-screen: 420ms;
+  --ease-std: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --travel-micro: 8px;
+  --travel-panel: 16px;
+  --travel-screen: 24px;
 
   /* 4px grid spacing scale */
   --s-1: 4px;

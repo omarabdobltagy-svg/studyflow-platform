@@ -117,6 +117,32 @@ export function PlanCanvas({
     return () => window.removeEventListener("keydown", onKey);
   }, [openId]);
 
+  // Opening a card is the folder opening: the card takes the light, then its
+  // four blocks come out one after another. Closing is instant, so nothing is
+  // ever left half-shut.
+  useEffect(() => {
+    const board = boardRef.current;
+    if (!board || !openId || prefersReducedMotion()) return;
+    const node = board.querySelector<HTMLElement>(`[data-canvas-node="${openId}"]`);
+    if (!node) return;
+    const detail = node.querySelector<HTMLElement>("[data-detail]");
+    const items = detail ? Array.from(detail.querySelectorAll<HTMLElement>("[data-detail-item]")) : [];
+    const tl = gsap.timeline();
+    tl.fromTo(node, { scale: 0.986 }, { scale: 1, duration: 0.34, ease: "power3.out", clearProps: "transform" });
+    if (items.length) {
+      tl.fromTo(
+        items,
+        { y: 12, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.36, stagger: 0.05, ease: "power3.out", clearProps: "transform,opacity" },
+        0.02,
+      );
+    }
+    return () => {
+      tl.kill();
+      gsap.set([node, ...items], { clearProps: "transform,opacity" });
+    };
+  }, [openId]);
+
   const edges = useMemo<Edge[]>(
     () =>
       canvasEdges(nodes, layout).map((edge) => ({
@@ -265,22 +291,22 @@ export function PlanCanvas({
                     </span>
 
                     {isOpen && (
-                      <div className={styles.nodeDetail}>
-                        <div className={styles.detailRow}>
+                      <div className={styles.nodeDetail} data-detail="true">
+                        <div className={styles.detailRow} data-detail-item="true">
                           <span className={styles.detailLabel}>الكارت دي بتاعة إيه</span>
                           <span className={styles.detailValue}>{node.title}</span>
                           {node.lessonLabels && node.lessonLabels.length > 0 && (
                             <span className={styles.detailNote}>{node.lessonLabels.join(" · ")}</span>
                           )}
                         </div>
-                        <div className={styles.detailRow}>
+                        <div className={styles.detailRow} data-detail-item="true">
                           <span className={styles.detailLabel}>تبع مادة إيه</span>
                           <span className={styles.detailValue}>{node.subjectName}</span>
                           <span className={styles.detailNote}>
                             {facts.branch ? `فرع: ${facts.branch}` : "الفرع مش محمّل في الفهرس"}
                           </span>
                         </div>
-                        <div className={styles.detailRow}>
+                        <div className={styles.detailRow} data-detail-item="true">
                           <span className={styles.detailLabel}>محاضرة ولا مراجعة</span>
                           <span className={styles.detailValue}>{cardKindLabel(kind)}</span>
                           <span className={styles.detailNote}>
@@ -293,7 +319,7 @@ export function PlanCanvas({
                                   : "خطوة في الخطة"}
                           </span>
                         </div>
-                        <div className={styles.detailRow}>
+                        <div className={styles.detailRow} data-detail-item="true">
                           <span className={styles.detailLabel}>المصدر</span>
                           <span className={styles.detailValue}>{node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}</span>
                           <span className={styles.detailNote}>
@@ -301,7 +327,7 @@ export function PlanCanvas({
                           </span>
                           {facts.provenance && <span className={styles.provenance}>{facts.provenance}</span>}
                         </div>
-                        <div className={styles.detailFoot}>
+                        <div className={styles.detailFoot} data-detail-item="true">
                           <span className={styles.detailChip}>{clock ? `${node.estimateMin} دقيقة` : "بدون وقت"}</span>
                           <span className={styles.detailChip}>
                             {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}

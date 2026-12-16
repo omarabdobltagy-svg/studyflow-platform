@@ -109,10 +109,14 @@ export function YearScreen() {
           </div>
           {todayMonthIndex >= 0 && (
             <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)", margin: 0 }}>
-              إنت في {months[todayMonthIndex]} · فاضل {months.length - 1 - todayMonthIndex} شهور على آخر السنة
+              {AR.year.todayOnTrack(months[todayMonthIndex], months.length - 1 - todayMonthIndex)}
             </p>
           )}
         </Card>
+
+        <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)", margin: 0 }}>
+          {AR.year.planMonthsNote}
+        </p>
 
         <div className={styles.subjectsGrid}>
           {subjects.map((sub) => {
@@ -173,11 +177,11 @@ export function YearScreen() {
 
                   <div className={styles.paceRow}>
                     <span className={styles.paceItem}>
-                      <span className={styles.paceLabel}>موقع خطة المدرس</span>
+                      <span className={styles.paceLabel}>{AR.year.planPositionLabel}</span>
                       <span className={styles.paceValue}>{months[sub.studentAt] ?? "—"}</span>
                     </span>
                     <span className={styles.paceItem}>
-                      <span className={styles.paceLabel}>المدى المتوقع في الخطة</span>
+                      <span className={styles.paceLabel}>{AR.year.expectedRangeLabel}</span>
                       <span className={styles.paceValue}>
                         {sub.expected ? `${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}` : AR.year.unknownExpected}
                       </span>

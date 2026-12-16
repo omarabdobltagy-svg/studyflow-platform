@@ -104,7 +104,7 @@
   background: linear-gradient(
     to left,
     color-mix(in srgb, var(--text) 22%, transparent),
-    color-mix(in srgb, var(--signal) 62%, transparent)
+    color-mix(in srgb, var(--accent-live) 62%, transparent)
   );
 }
 
@@ -128,8 +128,8 @@
 .trackStop[data-now="true"] .trackDot {
   width: 11px;
   height: 11px;
-  background-color: var(--signal);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--signal) 70%, transparent);
+  background-color: var(--accent-live);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent-live) 70%, transparent);
 }
 
 .trackStop[data-exam="true"] .trackDot {
@@ -226,7 +226,7 @@
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--signal) 70%, transparent), var(--signal));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-live) 70%, transparent), var(--accent-live));
 }
 
 .paceRow {

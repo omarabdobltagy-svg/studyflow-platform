@@ -104,6 +104,19 @@
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
+.stripDay:active {
+  transform: scale(0.96);
+}
+
+.stripDay:focus-visible,
+.cell:focus-visible,
+.agendaRow:focus-visible,
+.navBtn:focus-visible,
+.todayBtn:focus-visible {
+  outline: 2px solid var(--accent-live-line);
+  outline-offset: 2px;
+}
+
 .stripDay:hover {
   background-color: color-mix(in srgb, var(--text) 8%, transparent);
   color: var(--text);
@@ -189,7 +202,10 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
-  min-height: 56px;
+  /* The month has to fit above the dock on first paint at every height, not
+     only at every width: six rows share whatever height is left after the
+     head, the strip and the dock. Floor 34px, ceiling 64px. */
+  min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 340px)) / 6), var(--cell-max, 56px));
   padding: 6px 7px 5px;
   border: 0;
   border-radius: 14px;
@@ -264,10 +280,16 @@
   position: absolute;
   inset-block-start: 7px;
   inset-inline-end: 8px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--amber);
+  width: 6px;
+  height: 6px;
+  border-radius: 1.5px;
+  transform: rotate(45deg);
+  background-color: color-mix(in srgb, var(--text) 76%, transparent);
+}
+
+.cellCount,
+.cellExam {
+  pointer-events: none;
 }
 
 /* ---- the selected day, secondary to the grid ---- */
@@ -332,6 +354,10 @@
   background-color: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
+.agendaRow:active {
+  transform: scale(0.992);
+}
+
 .agendaRowOpen {
   background-color: var(--glass-2);
   box-shadow: inset 0 0 0 1px var(--accent-live-line);
@@ -386,11 +412,16 @@
 
 @media (min-width: 768px) {
   .cell {
-    min-height: 64px;
+    --cell-max: 60px;
+    min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 300px)) / 6), var(--cell-max));
   }
 
   .month {
-    font-size: 34px;
+    font-size: 30px;
+  }
+
+  .wrap {
+    gap: var(--s-3);
   }
 
   .grid {
@@ -402,10 +433,15 @@
   .gridRow {
     gap: 8px;
   }
+
+  .agenda {
+    padding-block-start: 0;
+  }
 }
 
 @media (min-width: 1200px) {
   .wrap {
+    --grid-overhead: 250px;
     width: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
@@ -441,7 +477,8 @@
 
 @media (min-width: 1100px) {
   .cell {
-    min-height: 60px;
+    --cell-max: 64px;
+    min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 260px)) / 6), var(--cell-max));
     padding: 7px 10px 7px;
   }
 
@@ -462,8 +499,38 @@
   .cellNum {
     font-size: 13px;
   }
+}
 
-  .cellBar {
-    height: 4px;
+/* Reduced motion: every state change is instant, and the final state is the
+   same one the animation ends on. */
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .stripDay,
+  .agendaRow,
+  .navBtn,
+  .todayBtn {
+    transition: none;
+  }
+
+  .cell:active,
+  .stripDay:active,
+  .agendaRow:active {
+    transform: none;
+  }
+}
+
+/* Short viewports (landscape phones, small laptops): the week strip repeats the
+   row the grid already highlights, so it goes, and the month gets the height. */
+@media (max-height: 760px) {
+  .strip {
+    display: none;
+  }
+
+  .head {
+    margin-block-end: calc(var(--s-1) * -1);
+  }
+
+  .cell {
+    --grid-overhead: 250px;
   }
 }

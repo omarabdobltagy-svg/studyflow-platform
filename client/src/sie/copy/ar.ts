@@ -181,6 +181,12 @@ export const AR = {
     lessonsUnit: "دروس",
     unknownExpected: "مكانك المتوقع مش معروف لسه",
     aheadNote: "إنت سابق المدى المتوقع بهدوء",
+    planPositionLabel: "مكانك في خطة السنة",
+    expectedRangeLabel: "المدى المتوقع في خطة السنة",
+    todayOnTrack: (month: string, left: number) =>
+      `النهاردة في ${month} في التقويم · فاضل ${left} شهور على آخر السنة`,
+    planMonthsNote:
+      "الشهور اللي جنب كل مادة هي خطة المدرسة للسنة الدراسية — مش تاريخ النهاردة.",
     detailTitle: "تفاصيل وحدات المادة",
     unitsBtn: "الوحدات",
     subjectTapAria: (name: string) => `عرض تفاصيل وحدات ${name}`,

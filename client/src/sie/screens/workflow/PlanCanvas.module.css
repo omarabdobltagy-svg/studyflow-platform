@@ -174,10 +174,10 @@
 
 .nodeOpen.nodeLive .nodeBody {
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--signal) 58%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-live) 58%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent),
-    0 26px 60px color-mix(in srgb, var(--signal) 20%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--accent-live) 22%, transparent),
+    0 26px 60px color-mix(in srgb, var(--accent-live) 20%, transparent);
 }
 
 .nodeDetail {
@@ -404,15 +404,15 @@
     linear-gradient(180deg, color-mix(in srgb, #fff 9%, transparent), transparent 58%),
     color-mix(in srgb, var(--tone-3) 96%, #000);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--signal) 52%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--accent-live) 52%, transparent),
     inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent),
     0 22px 44px color-mix(in srgb, #000 46%, transparent);
 }
 
 .node:hover .nodeIcon,
 .node:active .nodeIcon {
-  background-color: color-mix(in srgb, var(--signal) 16%, transparent);
-  color: var(--signal);
+  background-color: color-mix(in srgb, var(--accent-live) 16%, transparent);
+  color: var(--accent-live);
 }
 
 .detailRow {
@@ -449,8 +449,8 @@
   margin-block-start: 4px;
   padding: 3px 9px;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--signal) 16%, transparent);
-  color: var(--signal);
+  background-color: color-mix(in srgb, var(--accent-live) 16%, transparent);
+  color: var(--accent-live);
   font-size: 11px;
   font-weight: 500;
 }
@@ -474,4 +474,43 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--text-muted);
+}
+
+/* ---- motion: press, live pulse, and the reduced-motion final states ---- */
+.node:active {
+  transform: translateY(0) scale(0.994);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portIn {
+    animation: sie-port-live 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes sie-port-live {
+  0%,
+  100% {
+    opacity: 0.82;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .node {
+    transition: none;
+  }
+
+  .node:hover,
+  .node:focus-visible,
+  .node:active {
+    transform: none;
+  }
+
+  .portIn {
+    animation: none;
+  }
 }

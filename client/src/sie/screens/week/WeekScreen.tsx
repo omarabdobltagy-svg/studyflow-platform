@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
+import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import { MonthCalendar, type CalendarDay } from "./MonthCalendar";
@@ -16,6 +17,8 @@ export function WeekScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const [, setLocation] = useLocation();
   const search = useSearch();
+  const rootRef = useRef<HTMLDivElement>(null);
+  useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${snapshot?.plan.days.length ?? 0}`);
 
   const days = snapshot?.plan.days ?? [];
   const todayIso = days[0]?.date ?? "";
@@ -67,7 +70,7 @@ export function WeekScreen() {
     }));
 
     return (
-      <div className={styles.weekWrap}>
+      <div className={styles.weekWrap} ref={rootRef}>
         <MonthCalendar
           days={calendarDays}
           todayIso={todayIso}
