@@ -481,7 +481,7 @@ export function OnboardingScreen() {
                     <label className={styles.field}>
                       <span>{ONBOARDING_AR.identity.phone}</span>
                       <input type="tel" inputMode="tel" autoComplete="tel" value={profile.phone} onChange={event => updateProfile({ phone: event.target.value })} placeholder=ONBOARDING_AR.identity.phonePlaceholder />
-                      {profile.phone && !validPhone && <small className={styles.errorText}>أدخل رقمًا صحيحًا بصيغة محلية أو دولية.</small>}
+                      {profile.phone && !validPhone && <small className={styles.errorText}>{ONBOARDING_AR.identity.phoneError}</small>}
                     </label>
                     <label className={styles.field}>
                       <span>{ONBOARDING_AR.identity.age}</span>
@@ -664,7 +664,7 @@ export function OnboardingScreen() {
                                   </div>
                                 ))}
                                 <Button type="button" variant="secondary" onClick={() => updateSubjectMap("teacherSchedules", id, [...schedule, { dayOfWeek: 0, startTime: "18:00" }])} disabled={schedule.length >= 14}>
-                                  <Plus size={16} /> إضافة موعد
+                                  <Plus size={16} /> {ONBOARDING_AR.teacher.addSchedule}
                                 </Button>
                               </>
                             )}
