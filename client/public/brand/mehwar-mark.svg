@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="512" height="512" role="img" aria-label="شعار مِحور MEHWAR">
+  <title>MEHWAR Logo</title>
+  <!-- Central Axis & Upward Arrow (Navigation & Stability) -->
+  <path d="M120 206 V42" fill="none" stroke="#0B0E14" stroke-width="14" stroke-linecap="round"/>
+  <path d="M98 64 L120 40 L142 64" fill="none" stroke="#0B0E14" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Flowing Rounded M / م Orbital Loop (Convergence & Adaptability) -->
+  <path d="M174 176 V92 C174 68 152 62 138 78 L120 96 C94 98 78 118 82 142 C84 152 90 160 98 165" fill="none" stroke="#0B0E14" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M104 84 L96 76 C82 62 66 68 66 92 V160 C66 184 86 190 104 180 C114 175 128 176 140 168 C158 156 162 130 148 112 C144 107 140 104 136 102" fill="none" stroke="#0B0E14" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Central Pivot Dot (Signal Orange) -->
+  <circle cx="120" cy="134" r="15" fill="#E65518"/>
+</svg>

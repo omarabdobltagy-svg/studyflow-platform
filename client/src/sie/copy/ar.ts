@@ -44,9 +44,9 @@ export function formatArabicTimestamp(iso: string): string {
 
 export const AR = {
   brand: {
-    name: "SIE",
+    name: "مِحور",
     seedTag: "بيانات تجريبية",
-    logoAlt: "شعار SIE",
+    logoAlt: "شعار مِحور MEHWAR",
   },
   nav: {
     workflow: "المحور",

@@ -5,6 +5,7 @@ import { AR } from "../copy/ar";
 import { useSieTheme } from "../design/theme";
 import { IconButton } from "./IconButton";
 import { Pill } from "./Pill";
+import { MehwarLockup } from "../design/MehwarLockup";
 import styles from "./TopBar.module.css";
 
 export interface TopBarTab {
@@ -29,19 +30,12 @@ export function TopBar({
   onMoreClick,
 }: TopBarProps) {
   const { theme, toggleTheme } = useSieTheme();
-  const markSrc = theme === "dark" ? "/brand/mark-dark.webp" : "/brand/mark-light.webp";
 
   return (
     <header className={styles.bar}>
       <div className={styles.startGroup}>
         <div className={styles.logoSlot} data-logo-mark="true">
-          <img
-            src={markSrc}
-            alt={AR.brand.logoAlt}
-            className={styles.logoImg}
-            width={32}
-            height={36}
-          />
+          <MehwarLockup size="sm" compactMobile />
         </div>
         <h1 className={`t-h3 ${styles.title}`}>{title}</h1>
         {isSeed && <Pill>{AR.brand.seedTag}</Pill>}

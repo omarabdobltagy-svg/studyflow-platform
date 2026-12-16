@@ -1,11 +1,11 @@
 :root {
   /* 15 canonical palette tokens (Master Prompt Phase 4) */
-  --obsidian: #14171A;
-  --obsidian-raised: #191D21;
-  --obsidian-high: #21262B;
-  --pearl: #E0D1C5;
-  --pearl-muted: #A2988F;
-  --pearl-faint: #6E6763;
+  --obsidian: #0B0E14;
+  --obsidian-raised: #10141B;
+  --obsidian-high: #171C25;
+  --pearl: #F8F9FA;
+  --pearl-muted: #A7ADB8;
+  --pearl-faint: #6F7681;
 
   --sand: #F5F0EA;
   --sand-raised: #FBF8F4;

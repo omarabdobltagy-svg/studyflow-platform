@@ -6,6 +6,7 @@ import { ScreenFrame } from "../../design/accent";
 import { useSieTheme } from "../../design/theme";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, IconButton } from "../../primitives";
+import { MehwarLockup } from "../../design/MehwarLockup";
 import styles from "./InterviewScreen.module.css";
 
 export function InterviewScreen() {
@@ -16,23 +17,12 @@ export function InterviewScreen() {
 
   useScreenEntrance(rootRef, "welcome");
 
-  const lockupSrc =
-    theme === "dark" ? "/brand/lockup-dark.webp" : "/brand/lockup-light.webp";
-
   return (
     <ScreenFrame accent="signal">
       <div className={styles.editorialShell} dir="rtl">
         <header className={styles.topBar}>
-          <a
-            href="/welcome"
-            className={styles.logoWrap}
-            aria-label={AR.brand.logoAlt}
-          >
-            <img
-              src={lockupSrc}
-              alt={AR.brand.logoAlt}
-              className={styles.lockupImg}
-            />
+          <a href="/welcome" className={styles.logoWrap} aria-label="مِحور — نظام تشغيل المذاكرة">
+            <MehwarLockup size="md" showSubline />
           </a>
 
           <div className={styles.headerActions}>
@@ -66,7 +56,7 @@ export function InterviewScreen() {
               </h1>
 
               <p className={styles.description}>
-                جهّز ملفك الدراسي مرة واحدة، وخلي StudyFlow يبني فهمًا واضحًا
+                جهّز ملفك الدراسي مرة واحدة، وخلي محور يبني فهمًا واضحًا
                 لنظامك وموادك ومدرّسيك ومكانك الحالي في المنهج.
               </p>
 
@@ -121,7 +111,7 @@ export function InterviewScreen() {
               <div className={styles.overviewCard}>
                 <div className={styles.overviewHeader}>
                   <span className={styles.overviewKicker}>ملفك الدراسي</span>
-                  <span className={styles.overviewIndex}>SIE / 01</span>
+                  <span className={styles.overviewIndex}>MEHWAR / 01</span>
                 </div>
 
                 <div className={styles.overviewTitle}>
@@ -177,7 +167,7 @@ export function InterviewScreen() {
           </section>
 
           <footer className={styles.pageFooter}>
-            <span>STUDENT INTELLIGENCE ECOSYSTEM</span>
+            <span>SIE — STUDENT INTELLIGENCE ECOSYSTEM</span>
             <span className={styles.footerDivider} />
             <span>تهيئة ملفك الدراسي</span>
           </footer>

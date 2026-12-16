@@ -43,9 +43,9 @@ export default function AccountGateScreen() {
             onClick={() => setLocation("/welcome")}
             aria-label="العودة إلى الترحيب"
           >
-            <span className={styles.brandMark}>SIE</span>
+            <span className={styles.brandMark}>مِحور</span>
             <span className={styles.brandDivider} />
-            <span className={styles.brandName}>Student Intelligence Ecosystem</span>
+            <span className={styles.brandName}>MEHWAR · نظام تشغيل المذاكرة</span>
           </button>
 
           <IconButton

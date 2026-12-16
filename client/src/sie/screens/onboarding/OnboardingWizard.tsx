@@ -12,6 +12,8 @@ import {
 } from "@shared/sie-catalog";
 import { Button } from "../../primitives";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { gsap } from "../../motion/motion";
+import { prefersReducedMotion } from "../../motion/reducedMotion";
 import styles from "./OnboardingWizard.module.css";
 
 const DRAFT_KEY = "sie:onboarding:draft:v1";
@@ -43,6 +45,15 @@ const MONTH_NAMES = [
 ] as const;
 
 const PHONE_RE = /^01[0125]\d{8}$/;
+
+const HOUR_OPTIONS = Array.from({ length: 24 }, (_, index) => {
+  const value = String(index).padStart(2, "0");
+  return { value, label: value };
+});
+const MINUTE_OPTIONS = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"].map((value) => ({
+  value,
+  label: value,
+}));
 
 export type SubjectSetup = {
   teacherId: string;
@@ -138,6 +149,36 @@ type WheelProps = {
 
 function Wheel({ label, values, selected, onSelect }: WheelProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const settleRef = useRef<number | null>(null);
+
+  function handleScroll() {
+    const list = listRef.current;
+    if (!list) return;
+    if (settleRef.current) window.clearTimeout(settleRef.current);
+    settleRef.current = window.setTimeout(() => {
+      const items = Array.from(list.querySelectorAll<HTMLElement>("[data-value]"));
+      if (items.length === 0) return;
+      const listRect = list.getBoundingClientRect();
+      const center = listRect.top + listRect.height / 2;
+      let best = items[0];
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (const item of items) {
+        const rect = item.getBoundingClientRect();
+        const distance = Math.abs(rect.top + rect.height / 2 - center);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = item;
+        }
+      }
+      const value = best.dataset.value ?? "";
+      if (value && value !== selected) onSelect(value);
+      if (!prefersReducedMotion()) {
+        const targetRect = best.getBoundingClientRect();
+        const delta = targetRect.top - listRect.top - (list.clientHeight - targetRect.height) / 2;
+        gsap.to(list, { scrollTop: list.scrollTop + delta, duration: 0.32, ease: "power3.out" });
+      }
+    }, 120);
+  }
 
   useEffect(() => {
     const list = listRef.current;
@@ -149,7 +190,7 @@ function Wheel({ label, values, selected, onSelect }: WheelProps) {
   return (
     <div className={styles.wheel}>
       <span className={styles.wheelLabel}>{label}</span>
-      <div className={styles.wheelList} ref={listRef} role="group" aria-label={label}>
+      <div className={styles.wheelList} ref={listRef} role="group" aria-label={label} onScroll={handleScroll}>
         {values.map((entry) => (
           <button
             key={entry.value}
@@ -170,6 +211,10 @@ function Wheel({ label, values, selected, onSelect }: WheelProps) {
 export function OnboardingWizard() {
   const [, navigate] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
+  const stepBodyRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const directionRef = useRef(1);
+  const doneRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<OnboardingDraft>(() => readDraft());
   const [saving, setSaving] = useState(false);
@@ -177,6 +222,58 @@ export function OnboardingWizard() {
   const [error, setError] = useState<string | null>(null);
 
   useScreenEntrance(rootRef, "onboarding");
+
+  // Step transition: content slides in from the direction of travel. No opacity 0 start,
+  // so the screen is never blank if the animation is interrupted.
+  useEffect(() => {
+    const el = stepBodyRef.current;
+    if (!el || prefersReducedMotion()) return;
+    const from = directionRef.current > 0 ? -26 : 26;
+    const tween = gsap.fromTo(
+      el,
+      { x: from, opacity: 0.55 },
+      { x: 0, opacity: 1, duration: 0.42, ease: "power3.out", clearProps: "transform,opacity" },
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [step]);
+
+  // Completion screen arrival: deliberate, and skipped entirely under reduced motion.
+  useEffect(() => {
+    const el = doneRef.current;
+    if (!el || !saved || prefersReducedMotion()) return;
+    const children = Array.from(el.children);
+    const tl = gsap.timeline();
+    tl.fromTo(el, { y: 18, scale: 0.985 }, { y: 0, scale: 1, duration: 0.5, ease: "power3.out" });
+    tl.fromTo(children, { y: 10 }, { y: 0, duration: 0.4, stagger: 0.07, ease: "power2.out" }, "-=0.25");
+    return () => {
+      tl.kill();
+    };
+  }, [saved]);
+
+  // Press feedback on every tappable control inside the wizard.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || prefersReducedMotion()) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>("button, ." + styles.wheelItem));
+    const cleanups: Array<() => void> = [];
+    for (const el of targets) {
+      const down = () => gsap.to(el, { scale: 0.965, duration: 0.12, ease: "power2.out", overwrite: true });
+      const up = () => gsap.to(el, { scale: 1, duration: 0.22, ease: "back.out(2.2)", overwrite: true });
+      el.addEventListener("pointerdown", down);
+      el.addEventListener("pointerup", up);
+      el.addEventListener("pointerleave", up);
+      el.addEventListener("pointercancel", up);
+      cleanups.push(() => {
+        el.removeEventListener("pointerdown", down);
+        el.removeEventListener("pointerup", up);
+        el.removeEventListener("pointerleave", up);
+        el.removeEventListener("pointercancel", up);
+      });
+    }
+    return () => cleanups.forEach((fn) => fn());
+  }, [step, saved]);
 
   useEffect(() => {
     try {
@@ -335,6 +432,7 @@ export function OnboardingWizard() {
       return;
     }
     setError(null);
+    directionRef.current = 1;
     setStep((current) => Math.min(current + 1, STEPS.length - 1));
   }
 
@@ -344,6 +442,7 @@ export function OnboardingWizard() {
       navigate("/welcome");
       return;
     }
+    directionRef.current = -1;
     setStep((current) => Math.max(current - 1, 0));
   }
 
@@ -422,7 +521,7 @@ export function OnboardingWizard() {
   if (saved) {
     return (
       <div className={styles.shell} dir="rtl">
-        <div className={styles.doneCard} role="status">
+        <div className={styles.doneCard} role="status" ref={doneRef}>
           <span className={styles.doneIcon}>
             <Check size={22} strokeWidth={2.2} />
           </span>
@@ -467,11 +566,13 @@ export function OnboardingWizard() {
             key={label}
             className={[styles.progressDot, index <= step ? styles.progressDotActive : ""].join(" ")}
             aria-hidden="true"
+            style={{ transform: index === step ? "scaleY(2.4)" : undefined }}
           />
         ))}
       </div>
 
-      <div ref={rootRef} className={styles.body} data-entrance="true">
+      <div ref={rootRef} className={styles.body}>
+        <div ref={stepBodyRef} className={styles.stepBody}>
         <h1 className={styles.stepTitle}>{STEPS[step]}</h1>
 
         {step === 0 && (
@@ -669,24 +770,33 @@ export function OnboardingWizard() {
 
                   <div className={styles.field}>
                     <span className={styles.fieldLabel}>المدرس</span>
-                    <div className={styles.chipRow} role="group" aria-label={`مدرس ${subject.nameAr}`}>
+                    <div className={styles.choiceList} role="radiogroup" aria-label={`مدرس ${subject.nameAr}`}>
                       {teachers.length === 0 && (
                         <span className={styles.fieldHint}>
                           مفيش مدرس متسجل للمادة دي في الكتالوج — اكتب اسم المدرس بنفسك.
                         </span>
                       )}
-                      {teachers.map((teacher) => (
-                        <button
-                          key={teacher.teacherId}
-                          type="button"
-                          className={[styles.chip, setup.teacherId === teacher.teacherId ? styles.chipActive : ""].join(" ")}
-                          onClick={() => updateSetup(subject.subjectId, { teacherId: teacher.teacherId })}
-                          aria-pressed={setup.teacherId === teacher.teacherId}
-                        >
-                          {teacher.nameAr}
-                          <span className={styles.chipSub}> {teacher.brandName}</span>
-                        </button>
-                      ))}
+                      {teachers.map((teacher) => {
+                        const active = setup.teacherId === teacher.teacherId;
+                        return (
+                          <button
+                            key={teacher.teacherId}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            className={[styles.choiceCard, active ? styles.choiceCardActive : ""].join(" ")}
+                            onClick={() => updateSetup(subject.subjectId, { teacherId: teacher.teacherId })}
+                          >
+                            <span className={styles.choiceMark} aria-hidden="true">
+                              {active ? <Check size={15} strokeWidth={3} /> : null}
+                            </span>
+                            <span className={styles.choiceBody}>
+                              <span className={styles.choiceTitle}>{teacher.nameAr}</span>
+                              <span className={styles.choiceMeta}>{teacher.brandName}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                     {teachers.length === 0 && (
                       <input
@@ -701,37 +811,42 @@ export function OnboardingWizard() {
 
                   <div className={styles.field}>
                     <span className={styles.fieldLabel}>طريقة المتابعة</span>
-                    <div className={styles.chipRow}>
+                    <div className={styles.choiceGrid} role="radiogroup" aria-label={`طريقة متابعة ${subject.nameAr}`}>
                       <button
                         type="button"
-                        className={[styles.chip, setup.mode === "center" ? styles.chipActive : ""].join(" ")}
+                        role="radio"
+                        aria-checked={setup.mode === "center"}
+                        className={[styles.choiceTile, setup.mode === "center" ? styles.choiceCardActive : ""].join(" ")}
                         onClick={() => updateSetup(subject.subjectId, { mode: "center" })}
-                        aria-pressed={setup.mode === "center"}
                       >
-                        سنتر / حضور
+                        <GraduationCap size={18} strokeWidth={1.8} aria-hidden="true" />
+                        <span className={styles.choiceTileLabel}>سنتر / حضور</span>
                       </button>
                       <button
                         type="button"
-                        className={[styles.chip, setup.mode === "online" ? styles.chipActive : ""].join(" ")}
+                        role="radio"
+                        aria-checked={setup.mode === "online"}
+                        className={[styles.choiceTile, setup.mode === "online" ? styles.choiceCardActive : ""].join(" ")}
                         onClick={() => updateSetup(subject.subjectId, { mode: "online" })}
-                        aria-pressed={setup.mode === "online"}
                       >
-                        أونلاين
+                        <CalendarDays size={18} strokeWidth={1.8} aria-hidden="true" />
+                        <span className={styles.choiceTileLabel}>أونلاين</span>
                       </button>
                     </div>
                   </div>
 
                   <div className={styles.field}>
                     <span className={styles.fieldLabel}>يوم المحاضرة</span>
-                    <div className={styles.chipRow} role="group" aria-label={`يوم محاضرة ${subject.nameAr}`}>
+                    <div className={styles.dayGrid} role="radiogroup" aria-label={`يوم محاضرة ${subject.nameAr}`}>
                       {DAY_NAMES.map((day, index) => (
                         <button
                           key={day}
                           type="button"
+                          role="radio"
+                          aria-checked={setup.lectureDay === String(index)}
                           disabled={setup.unfixed}
-                          className={[styles.chip, setup.lectureDay === String(index) ? styles.chipActive : ""].join(" ")}
+                          className={[styles.dayTile, setup.lectureDay === String(index) ? styles.choiceCardActive : ""].join(" ")}
                           onClick={() => updateSetup(subject.subjectId, { lectureDay: String(index) })}
-                          aria-pressed={setup.lectureDay === String(index)}
                         >
                           {day}
                         </button>
@@ -739,16 +854,31 @@ export function OnboardingWizard() {
                     </div>
                   </div>
 
-                  <label className={styles.field}>
+                  <div className={styles.field}>
                     <span className={styles.fieldLabel}>ميعاد المحاضرة</span>
-                    <input
-                      type="time"
-                      className={styles.input}
-                      value={setup.lectureTime}
-                      disabled={setup.unfixed}
-                      onChange={(event) => updateSetup(subject.subjectId, { lectureTime: event.target.value })}
-                    />
-                  </label>
+                    <div className={[styles.timeWheels, setup.unfixed ? styles.timeDisabled : ""].join(" ")}>
+                      <Wheel
+                        label="الساعة"
+                        values={HOUR_OPTIONS}
+                        selected={setup.lectureTime ? setup.lectureTime.split(":")[0] : ""}
+                        onSelect={(value) =>
+                          updateSetup(subject.subjectId, {
+                            lectureTime: `${value}:${setup.lectureTime ? setup.lectureTime.split(":")[1] : "00"}`,
+                          })
+                        }
+                      />
+                      <Wheel
+                        label="الدقيقة"
+                        values={MINUTE_OPTIONS}
+                        selected={setup.lectureTime ? setup.lectureTime.split(":")[1] : ""}
+                        onSelect={(value) =>
+                          updateSetup(subject.subjectId, {
+                            lectureTime: `${setup.lectureTime ? setup.lectureTime.split(":")[0] : "12"}:${value}`,
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
 
                   <label className={styles.checkRow}>
                     <input
@@ -769,6 +899,7 @@ export function OnboardingWizard() {
             {error}
           </p>
         )}
+        </div>
       </div>
 
       <footer className={styles.footer}>
