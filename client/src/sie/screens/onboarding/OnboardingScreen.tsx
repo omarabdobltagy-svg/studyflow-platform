@@ -476,16 +476,16 @@ export function OnboardingScreen() {
                   <div className={styles.fieldGrid}>
                     <label className={styles.field}>
                       <span>{ONBOARDING_AR.identity.name}</span>
-                      <input autoComplete="name" value={profile.studentName} maxLength={120} onChange={event => updateProfile({ studentName: event.target.value })} placeholder=ONBOARDING_AR.identity.namePlaceholder />
+                      <input autoComplete="name" value={profile.studentName} maxLength={120} onChange={event => updateProfile({ studentName: event.target.value })} placeholder={ONBOARDING_AR.identity.namePlaceholder} />
                     </label>
                     <label className={styles.field}>
                       <span>{ONBOARDING_AR.identity.phone}</span>
-                      <input type="tel" inputMode="tel" autoComplete="tel" value={profile.phone} onChange={event => updateProfile({ phone: event.target.value })} placeholder=ONBOARDING_AR.identity.phonePlaceholder />
+                      <input type="tel" inputMode="tel" autoComplete="tel" value={profile.phone} onChange={event => updateProfile({ phone: event.target.value })} placeholder={ONBOARDING_AR.identity.phonePlaceholder} />
                       {profile.phone && !validPhone && <small className={styles.errorText}>{ONBOARDING_AR.identity.phoneError}</small>}
                     </label>
                     <label className={styles.field}>
                       <span>{ONBOARDING_AR.identity.age}</span>
-                      <input type="number" min={5} max={100} step={1} value={profile.age || ""} onChange={event => updateProfile({ age: Number(event.target.value) || 0 })} placeholder=ONBOARDING_AR.identity.agePlaceholder />
+                      <input type="number" min={5} max={100} step={1} value={profile.age || ""} onChange={event => updateProfile({ age: Number(event.target.value) || 0 })} placeholder={ONBOARDING_AR.identity.agePlaceholder} />
                     </label>
                     <p className={styles.fieldHint}>{ONBOARDING_AR.identity.phoneHint}</p>
                   </div>
@@ -660,7 +660,7 @@ export function OnboardingScreen() {
                                       <span>{ONBOARDING_AR.teacher.startTime}</span>
                                       <input type="time" value={slot.startTime} onChange={event => updateSchedule(id, index, { startTime: event.target.value })} />
                                     </label>
-                                    <button type="button" className={styles.iconAction} aria-label=ONBOARDING_AR.teacher.deleteSchedule onClick={() => updateSubjectMap("teacherSchedules", id, schedule.filter((_, slotIndex) => slotIndex !== index))}><Trash2 size={17} /></button>
+                                    <button type="button" className={styles.iconAction} aria-label={ONBOARDING_AR.teacher.deleteSchedule} onClick={() => updateSubjectMap("teacherSchedules", id, schedule.filter((_, slotIndex) => slotIndex !== index))}><Trash2 size={17} /></button>
                                   </div>
                                 ))}
                                 <Button type="button" variant="secondary" onClick={() => updateSubjectMap("teacherSchedules", id, [...schedule, { dayOfWeek: 0, startTime: "18:00" }])} disabled={schedule.length >= 14}>
