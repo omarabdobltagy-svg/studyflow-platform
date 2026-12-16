@@ -1,15 +1,15 @@
 .card {
   position: relative;
   background-color: var(--surface);
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--r-card);
   padding: var(--card-pad);
+  box-shadow: var(--elev-1);
 }
 
 .lifted {
   background-color: var(--surface-high);
-  border-color: var(--line-active);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--elev-2);
 }
 
 .node {
@@ -17,8 +17,8 @@
 }
 
 .dashed {
-  border-style: dashed;
-  border-color: var(--line-active);
+  background-color: var(--tone-1);
+  box-shadow: none;
 }
 
 .overdue {

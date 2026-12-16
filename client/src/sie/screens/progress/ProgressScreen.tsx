@@ -407,7 +407,7 @@ export function ProgressScreen() {
   return (
     <AppShell
       title={AR.progress.screenTitle}
-      accent="signal"
+      accent="none"
       activeRoute="/progress"
       snapshot={snapshot}
     >

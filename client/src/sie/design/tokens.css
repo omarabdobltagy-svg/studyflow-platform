@@ -90,29 +90,29 @@
   --lh-display: 1.5;
 
   --fs-h1: 28px;
-  --lh-h1: 1.5;
+  --lh-h1: 36px;
 
-  --fs-h2: 22px;
-  --lh-h2: 1.5;
+  --fs-h2: 21px;
+  --lh-h2: 30px;
 
   --fs-h3: 17px;
   --lh-h3: 1.5;
 
-  --fs-body: 15px;
-  --lh-body: 1.75;
+  --fs-body: 16px;
+  --lh-body: 24px;
 
   --fs-small: 13px;
-  --lh-small: 1.7;
+  --lh-small: 20px;
 
   --fs-meta: 12px;
-  --lh-meta: 1.6;
+  --lh-meta: 18px;
 }
 
 :root,
 [data-theme="dark"] {
   --bg: var(--obsidian);
-  --surface: var(--tone-1);
-  --surface-high: var(--tone-2);
+  --surface: var(--tone-2);
+  --surface-high: var(--tone-3);
   --text: var(--pearl);
   --text-muted: var(--pearl-muted);
   --text-faint: var(--pearl-faint);

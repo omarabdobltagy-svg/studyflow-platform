@@ -17,14 +17,15 @@
 }
 
 .primary {
-  background-color: var(--accent);
-  color: var(--accent-fg);
+  background-color: var(--pearl);
+  color: var(--obsidian);
+  box-shadow: var(--elev-1);
 }
 
 .secondary {
-  background-color: transparent;
-  border-color: var(--line-active);
+  background-color: var(--tone-2);
   color: var(--text);
+  box-shadow: var(--elev-1);
 }
 
 .quiet {

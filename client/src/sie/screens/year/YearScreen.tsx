@@ -115,7 +115,7 @@ export function YearScreen() {
           }}
           title={activeSubject ? activeSubject.subjectName : AR.year.detailTitle}
           description={AR.year.detailTitle}
-          accent="amber"
+          accent="none"
         >
           {activeSubject && (
             <Card>
@@ -137,7 +137,7 @@ export function YearScreen() {
   };
 
   return (
-    <AppShell title={AR.year.screenTitle} accent="amber" activeRoute="/year" snapshot={snapshot}>
+    <AppShell title={AR.year.screenTitle} accent="none" activeRoute="/year" snapshot={snapshot}>
       {renderBody()}
     </AppShell>
   );

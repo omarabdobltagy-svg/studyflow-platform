@@ -223,7 +223,7 @@ export function ExamsScreen() {
   return (
     <AppShell
       title={AR.exams.screenTitle}
-      accent="signal"
+      accent="none"
       activeRoute="/exams"
       snapshot={snapshot}
     >

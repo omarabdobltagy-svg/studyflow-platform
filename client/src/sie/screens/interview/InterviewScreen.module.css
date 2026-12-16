@@ -248,7 +248,7 @@
   position: relative;
   overflow: hidden;
   padding: clamp(20px, 2.8vw, 32px);
-  border: 1px solid var(--line-active);
+  border: 0;
   border-radius: var(--r-editorial);
   background:
     radial-gradient(
@@ -348,7 +348,7 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line-active);
+  border: 0;
   border-radius: 10px;
   color: var(--signal);
   background: color-mix(in srgb, var(--signal) 7%, var(--surface));
@@ -412,7 +412,7 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid var(--line-active);
+  border: 0;
   border-radius: 50%;
   color: var(--text-muted);
   font-family: var(--font-num);

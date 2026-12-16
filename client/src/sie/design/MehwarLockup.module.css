@@ -55,9 +55,10 @@
 }
 
 .sm .tile {
-  width: 30px;
-  height: 30px;
-  padding: 4px;
+  /* brand: the mark never goes below 32px, with a dot-diameter safe area */
+  width: 42px;
+  height: 42px;
+  padding: 5px;
 }
 
 .sm .wordmark {

@@ -59,7 +59,7 @@
   flex-wrap: wrap;
   min-width: 0;
   padding-block: var(--s-3);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .teacherRow > span:first-child {
@@ -86,7 +86,7 @@
   flex-wrap: wrap;
   min-width: 0;
   padding-block: var(--s-3);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 0;
 }
 
 .memoryRow > div {

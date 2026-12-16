@@ -129,7 +129,7 @@
 .accountPanel {
   width: 100%;
   padding: clamp(22px, 3vw, 32px);
-  border: 1px solid var(--line-active);
+  border: 0;
   border-radius: var(--r-editorial);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow: var(--shadow-2);
@@ -235,7 +235,7 @@
   min-width: 0;
   height: 49px;
   padding: 0 14px;
-  border: 1px solid var(--line-active);
+  border: 0;
   border-radius: 12px;
   outline: none;
   color: var(--text);
@@ -330,7 +330,7 @@
   gap: 9px;
   margin-top: 15px;
   padding: 10px;
-  border: 1px solid var(--line-active);
+  border: 0;
   border-radius: 12px;
   color: var(--text);
   background: transparent;
@@ -341,6 +341,7 @@
   transition:
     border-color 160ms ease,
     background 160ms ease;
+  box-shadow: var(--elev-1);
 }
 
 .guestButton:hover {

@@ -183,10 +183,11 @@
   gap: var(--s-2);
   padding: var(--s-2);
   border-radius: var(--r-card);
-  border: 1px solid var(--line-active);
+  border: 0;
   background-color: var(--glass);
   backdrop-filter: blur(var(--blur-glass));
   margin-top: var(--s-4);
+  box-shadow: var(--elev-1);
 }
 
 @media (min-width: 1024px) {

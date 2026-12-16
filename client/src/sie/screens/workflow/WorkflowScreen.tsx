@@ -410,7 +410,7 @@ export function WorkflowScreen() {
   };
 
   return (
-    <AppShell title={AR.workflow.screenTitle} accent="signal" activeRoute="/" snapshot={snapshot} useDotGrid>
+    <AppShell title={AR.workflow.screenTitle} accent="none" activeRoute="/" snapshot={snapshot} useDotGrid>
       {renderBody()}
     </AppShell>
   );

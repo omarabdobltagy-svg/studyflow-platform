@@ -27,7 +27,7 @@
   height: 6px;
   border-radius: var(--r-pill);
   background-color: var(--surface-high);
-  border: 1px solid var(--line-active);
+  border: 0;
   transform: translateX(50%);
 }
 

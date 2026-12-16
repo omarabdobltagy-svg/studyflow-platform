@@ -11,7 +11,7 @@
   height: var(--s-6);
   border-radius: var(--r-pill);
   background-color: var(--surface-high);
-  border: 1px solid var(--line-active);
+  border: 0;
   padding: var(--s-1);
   display: inline-flex;
   align-items: center;
