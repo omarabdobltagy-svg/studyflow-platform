@@ -20,6 +20,7 @@ import {
   TapNumber,
 } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
+import { PlanCanvas } from "./PlanCanvas";
 import styles from "./WorkflowScreen.module.css";
 
 export function WorkflowScreen() {
@@ -130,6 +131,22 @@ export function WorkflowScreen() {
 
     return (
       <div ref={rootRef} className={styles.layout}>
+        {today && today.nodes.length > 0 && (
+          <div data-entrance="true" className={styles.canvasRow}>
+            <PlanCanvas
+              ariaLabel={AR.workflow.screenTitle}
+              nodes={today.nodes.map((node) => ({
+                id: node.id,
+                title: node.title,
+                subjectName: node.subjectName,
+                estimateMin: node.estimateMin,
+                status: node.status,
+                kind: node.kind,
+              }))}
+              onOpen={(id) => sheets.openNode(id)}
+            />
+          </div>
+        )}
         <section
           className={styles.chainCol}
           aria-label={AR.workflow.screenTitle}

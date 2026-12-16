@@ -234,3 +234,8 @@
     transition: none;
   }
 }
+.canvasRow {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+}

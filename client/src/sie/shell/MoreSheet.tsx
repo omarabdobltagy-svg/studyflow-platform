@@ -1,6 +1,7 @@
 import React from "react";
 import {
   CalendarCheck,
+  FolderOpen,
   ChevronLeft,
   History,
   SlidersHorizontal,
@@ -10,7 +11,7 @@ import { AR } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
-type MoreRoute = "/exams" | "/changes" | "/settings";
+type MoreRoute = "/curriculum" | "/exams" | "/changes" | "/settings";
 
 export function MoreSheet({
   open,

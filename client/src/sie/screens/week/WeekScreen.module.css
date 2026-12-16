@@ -303,3 +303,8 @@
     transition: none;
   }
 }
+@media (min-width: 900px) {
+  .scroller {
+    display: none;
+  }
+}

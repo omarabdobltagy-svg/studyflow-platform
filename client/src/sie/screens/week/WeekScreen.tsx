@@ -6,6 +6,7 @@ import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Card, EmptyState, ErrorState, Pill, Skeleton, TapNumber } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
+import { WeekTimetable } from "./WeekTimetable";
 import styles from "./WeekScreen.module.css";
 
 export function WeekScreen() {
@@ -61,6 +62,22 @@ export function WeekScreen() {
             );
           })}
         </div>
+
+        <WeekTimetable
+          ariaLabel={AR.week.fullWeekHeading}
+          days={days.map((day) => ({
+            date: day.date,
+            dayLabel: day.dayLabel,
+            nodes: day.nodes.map((node) => ({
+              id: node.id,
+              title: node.title,
+              subjectName: node.subjectName,
+              estimateMin: node.estimateMin,
+              status: node.status,
+            })),
+          }))}
+          onOpen={(id) => sheets.openNode(id)}
+        />
 
         <div className={styles.scroller} role="region" aria-label={AR.week.fullWeekHeading}>
           {days.map((day, idx) => {

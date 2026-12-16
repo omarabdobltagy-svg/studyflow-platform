@@ -1,0 +1,251 @@
+/* Week as a timetable. Tonal columns, no strokes around blocks. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.dayChips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.dayChips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tone-2);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: var(--fs-small);
+  cursor: pointer;
+}
+
+.chipOn {
+  background: var(--tone-4);
+  color: var(--pearl);
+}
+
+.chipDay {
+  font-weight: 600;
+}
+
+.chipMeta {
+  font-size: var(--fs-meta);
+  color: var(--text-faint);
+}
+
+.chipOn .chipMeta {
+  color: var(--pearl);
+  opacity: 0.75;
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.axis {
+  position: relative;
+}
+
+.axisLabel {
+  position: absolute;
+  inset-inline-start: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
+
+.columns {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.col {
+  position: relative;
+  border-radius: 16px;
+  background: var(--tone-1);
+  min-width: 0;
+}
+
+.colActive {
+  background: var(--tone-2);
+}
+
+.colHead {
+  position: absolute;
+  inset-inline: 0;
+  top: -2px;
+  display: none;
+}
+
+.colDay {
+  font-size: var(--fs-small);
+  font-weight: 600;
+}
+
+.colDate {
+  font-size: var(--fs-meta);
+  color: var(--text-faint);
+}
+
+.hourLine {
+  position: absolute;
+  inset-inline: 6px;
+  height: 1px;
+  background: var(--tone-2);
+  opacity: 0.7;
+}
+
+.block {
+  position: absolute;
+  inset-inline: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--tone-3);
+  box-shadow: var(--elev-1);
+  color: var(--text);
+  text-align: start;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.block:hover {
+  background: var(--tone-4);
+}
+
+.blockDone {
+  background: var(--tone-2);
+  color: var(--text-muted);
+  box-shadow: none;
+}
+
+.blockSubject {
+  font-size: 10px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blockTitle {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.blockMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10px;
+  color: var(--text-faint);
+}
+
+.blockUnit {
+  font-size: 10px;
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--text-faint);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* Phone: one day at a time, wider blocks. */
+@media (max-width: 899px) {
+  .columns {
+    grid-auto-flow: column;
+  }
+
+  .col {
+    display: none;
+  }
+
+  .colActive {
+    display: block;
+    grid-column: 1 / -1;
+  }
+
+  .blockSubject {
+    font-size: 11px;
+  }
+
+  .blockTitle {
+    font-size: 12px;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+@media (min-width: 900px) {
+  .dayChips {
+    display: none;
+  }
+
+  .grid {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .colHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    position: static;
+  }
+
+  .columns {
+    padding-top: 34px;
+  }
+
+  .col {
+    min-height: 100%;
+  }
+
+  .colHead {
+    position: absolute;
+    top: -34px;
+    inset-inline: 0;
+  }
+}
