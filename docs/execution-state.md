@@ -1,0 +1,27 @@
+# Orchestrator execution state
+
+## Waves
+
+| Wave | Objective | Status | Commit | Gate result |
+| --- | --- | --- | --- | --- |
+| WAVE-0-BASELINE | Recon only: branch/remote/branch-list/build/test inventory, no changes | PASS | 497a274 | `npm run build` exit 0; `npm run check` exit 1 (3 pre-existing errors); `npx vitest run` 476 passed / 2 skipped |
+| WAVE-1-BASELINE | Green typecheck gate plus this state file, zero behaviour change | PASS | n/a (added by this commit) | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 476 passed / 2 skipped |
+
+## Current baseline
+
+- Working branch: `feature/studyflow-exam-first-planner-rebuild-2026-11-28`, created from `dev` at `497a274640c2a28aabc933b47a59d68057e75ce0`.
+- Build: `npm run build` → exit 0.
+- Typecheck before Wave 1: `npm run check` → exit 1, three errors, verbatim:
+  - `core/auth.ts(174,7): error TS2322: Type 'Uint8Array<ArrayBufferLike>' is not assignable to type 'BufferSource'.`
+  - `core/engine.ts(1057,61): error TS2339: Property 'isOverdue' does not exist on type 'PlanNode'.`
+  - `core/engine.ts(1311,5): error TS2741: Property 'navPosition' is missing in type '{ mode: PlanMode; capMin: CapOption; studyWindow: StudyWindow; interviewCompleted: boolean; interviewStep: number; teachers: { subjectId: string; subjectName: string; teacherName: string; availableTeachers: string[]; }[]; memory: { ... }[]; }' but required in type '{ mode: PlanMode; capMin: CapOption; studyWindow: StudyWindow; navPosition: NavDockPosition; interviewCompleted: boolean; interviewStep: number; teachers: { ... }[]; memory: { ... }[]; }'.`
+- Tests: `npx vitest run` → 476 passed / 2 skipped (66 files passed, 1 skipped).
+- Origin branches at baseline: `dev`, `main`, `feature/guest-onboarding-profile-wizard`.
+
+## Do not touch
+
+- `main` and production.
+- `wrangler deploy`.
+- The `studyflow-nextgen` worker.
+- Any paid service.
+- Any secret.

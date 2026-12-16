@@ -62,7 +62,7 @@ function bytesToHex(bytes: Uint8Array): string {
   return out;
 }
 
-function hexToBytes(hex: string): Uint8Array {
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
   const clean = hex.trim();
   const len = Math.floor(clean.length / 2);
   const out = new Uint8Array(len);

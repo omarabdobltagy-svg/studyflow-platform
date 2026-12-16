@@ -1054,7 +1054,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
   });
 
   const overdueNodes = state.currentPlan.days.flatMap((d) =>
-    d.nodes.filter((n) => n.status !== "done" && (Boolean(n.isOverdue) || d.date < state.todayIso)),
+    d.nodes.filter((n) => n.status !== "done" && d.date < state.todayIso),
   );
   const droppedTitles = state.currentPlan.droppedNodeTitles ?? [];
   const overdueCount = overdueNodes.length > 0 ? overdueNodes.length : droppedTitles.length;
@@ -1312,6 +1312,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       mode: state.student.planMode,
       capMin: state.student.dailyMinuteCap,
       studyWindow: state.student.studyWindow,
+      navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,
       interviewStep: state.student.interviewStep,
       teachers: state.student.enrolledSubjectIds.map((subId) => {
