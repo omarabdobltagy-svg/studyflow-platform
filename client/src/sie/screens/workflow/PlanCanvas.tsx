@@ -214,10 +214,6 @@ export function PlanCanvas({
               <g key={edge.id}>
                 <path
                   d={edge.d}
-                  className={[styles.wireGlow, edge.done ? styles.wireDone : "", edge.live ? styles.wireLive : ""].filter(Boolean).join(" ")}
-                />
-                <path
-                  d={edge.d}
                   data-canvas-path
                   className={[styles.wire, edge.done ? styles.wireDone : "", edge.live ? styles.wireLive : ""].filter(Boolean).join(" ")}
                   markerEnd="url(#mehwar-edge-arrow)"

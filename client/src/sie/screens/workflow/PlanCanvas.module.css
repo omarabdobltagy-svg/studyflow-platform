@@ -145,8 +145,8 @@
 }
 
 .portIn {
+  /* a plain dot: no bloom, nothing that spills into a card's edge */
   fill: var(--accent-live);
-  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent-live) 70%, transparent));
 }
 
 .card {
@@ -307,6 +307,13 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  /* the pairs stay close together instead of reading as a table across the
+     whole card: a column that hugs its content, capped so a wide card never
+     pulls the label and the value to opposite edges. */
+  width: 268px;
+  max-width: 100%;
+  /* hugs the reading edge of the card, not floating in its middle */
+  align-self: flex-start;
   margin: 0;
   padding: 8px 11px;
   border-radius: 10px;

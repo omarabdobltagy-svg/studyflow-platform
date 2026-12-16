@@ -46,6 +46,9 @@
      last card ends up underneath it. */
   .main {
     padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
+    /* A short day fills the window instead of hugging the top: the composition
+       is centred in the space between the header and the dock. */
+    justify-content: center;
   }
 }
 
