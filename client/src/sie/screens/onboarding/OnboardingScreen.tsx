@@ -49,9 +49,11 @@ function emptyProfile(): LegacyStudentOnboardingProfile {
     studentName: "",
     phone: "",
     age: 0,
-    educationSystem: "",
+    educationSystem: "baccalaureate",
     gradeYear: "",
     track: "",
+    subjects: [],
+    teacherSelections: {},
     completed: false,
     currentStep: 0,
     updatedAt: new Date().toISOString(),
@@ -212,16 +214,16 @@ export function OnboardingScreen() {
   const updateSelection = (patch: Partial<LegacyStudentOnboardingProfile["selection"]>) => {
     setProfile(current => ({ ...current, selection: { ...current.selection, ...patch } }));
   };
-  const updateSubjectMap = <K extends keyof LegacyStudentOnboardingProfile["selection"]>(
-    key: K,
+  const updateSubjectMap = (
+    key: keyof LegacyStudentOnboardingProfile["selection"],
     subjectId: string,
-    value: NonNullable<LegacyStudentOnboardingProfile["selection"][K]> extends Record<string, infer V> ? V : never,
+    value: unknown,
   ) => {
     setProfile(current => ({
       ...current,
       selection: {
         ...current.selection,
-        [key]: { ...(current.selection[key] as Record<string, unknown>), [subjectId]: value },
+        [key]: { ...(current.selection[key] as Record<string, unknown>), [subjectId]: value } as never,
       },
     }));
   };
@@ -247,10 +249,16 @@ export function OnboardingScreen() {
       systemId: nextSystemId,
       gradeYear: "",
       trackId: "",
-      electiveSubjectId: "",
+      electiveSubjectId: null,
       subjectIds: [],
     });
-    updateProfile({ educationSystem: nextSystemId, gradeYear: "", track: "" });
+    updateProfile({
+      educationSystem: nextSystemId === "EG_BACCALAUREATE" ? "baccalaureate" : "general_secondary",
+      gradeYear: "",
+      track: "",
+      subjects: [],
+      teacherSelections: {},
+    });
   };
 
   const setTrack = (trackId: string) => {
@@ -538,7 +546,7 @@ export function OnboardingScreen() {
                     <p className={styles.fieldHint}>أكمل بيانات كل مادة. يمكنك اختيار «لم أحدد مدرسًا بعد»، لكن يجب تحديد طريقة المتابعة وتسجيل موعد أو اختيار أن المواعيد غير ثابتة.</p>
                     {selectedSubjects.map((subject, subjectIndex) => {
                       const id = subject.subjectId;
-                      const teachers = getSIETeachersForSubject(id, systemId);
+                      const teachers = getSIETeachersForSubject(id, systemId as SIESystemId);
                       const teacherId = selection.teacherChoices[id] ?? "";
                       const selectedTeacher = teacherId && teacherId !== SKIP_TEACHER ? teachers.find(item => item.teacherId === teacherId) : undefined;
                       const checkpoints = selectedTeacher ? getSIECheckpointChoicesForTeacher(selectedTeacher.teacherId) : [];
@@ -651,7 +659,7 @@ export function OnboardingScreen() {
                             ] as const).map(([key, label]) => (
                               <label key={key} className={styles.field}>
                                 <span>{label}</span>
-                                <select value={selection[key][id] ?? "unknown"} onChange={event => updateSubjectMap(key, id, event.target.value as LegacyTeacherRequirementState)}>
+                                <select value={(selection[key] as Record<string, string>)[id] ?? "unknown"} onChange={event => updateSubjectMap(key, id, event.target.value as LegacyTeacherRequirementState)}>
                                   {REQUIREMENT_VALUES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
                                 </select>
                               </label>
