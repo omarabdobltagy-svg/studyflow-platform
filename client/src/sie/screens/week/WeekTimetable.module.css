@@ -51,7 +51,7 @@
 .grid {
   position: relative;
   display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-columns: 54px minmax(0, 1fr);
   gap: 8px;
   min-width: 0;
 }
@@ -64,6 +64,8 @@
 .axisLabel {
   position: absolute;
   inset-inline-start: 0;
+  inset-inline-end: 6px;
+  text-align: start;
   transform: translateY(-50%);
   font-size: 11px;
   color: var(--text-faint);
