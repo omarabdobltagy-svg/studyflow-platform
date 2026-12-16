@@ -140,7 +140,9 @@ export function CurriculumScreen() {
                 0,
               );
               const indexed = lessons.length > 0;
-              const total = lessons.length || subject.lessonTotal;
+              // The catalog is the only source of a lesson total; with no index
+              // the card says so instead of borrowing a number from elsewhere.
+              const total = lessons.length;
               const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
               return (
                 <button

@@ -6,7 +6,8 @@
 | --- | --- | --- | --- | --- |
 | WAVE-0-BASELINE | Recon only: branch/remote/branch-list/build/test inventory, no changes | PASS | 497a274 | `npm run build` exit 0; `npm run check` exit 1 (3 pre-existing errors); `npx vitest run` 476 passed / 2 skipped |
 | WAVE-1-BASELINE | Green typecheck gate plus this state file, zero behaviour change | PASS | a75fcd6 | `npm run check` exit 0; `npm run build` exit 0; `npx vitest run` 476 passed / 2 skipped |
-| WAVE-2-SSOT-A | One exam countdown: `daysUntilExamDate` in shared, every call site delegates | PASS | n/a (this commit) | `npm run check` exit 0; `npx vitest run` 480 passed / 2 skipped |
+| WAVE-2-SSOT-A | One exam countdown: `daysUntilExamDate` in shared, every call site delegates | PASS | 990a330 | `npm run check` exit 0; `npx vitest run` 480 passed / 2 skipped |
+| WAVE-2-SSOT-B | Progress numbers from the curriculum catalog, no constant minutes, totals never guessed | PASS | n/a (this commit) | `npm run check` exit 0; `npx vitest run` 483 passed / 2 skipped |
 
 ## Current baseline
 

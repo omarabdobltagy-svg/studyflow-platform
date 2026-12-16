@@ -1,3 +1,5 @@
+import { SIE_CHECKPOINT_CHOICES } from "./sie-catalog";
+
 export type LearningReferenceSource = "teacher" | "school" | "unavailable";
 
 export type LearningGapInput = {
@@ -247,4 +249,29 @@ export function getNextLearningTarget(
   const nextSubjectId = subjectIds[subjectIndex + 1];
   if (!nextSubjectId) return null;
   return { subjectId: nextSubjectId, branchId: null };
+}
+
+/**
+ * Lesson totals come from the curriculum catalog and nowhere else. A subject
+ * with no index in the catalog returns null so callers show "unknown" instead
+ * of inventing a count.
+ */
+export function catalogLessonCount(subjectId: string): number | null {
+  const lessons = SIE_CHECKPOINT_CHOICES[subjectId];
+  return Array.isArray(lessons) && lessons.length > 0 ? lessons.length : null;
+}
+
+/** Total lessons across a subject set, plus the subjects the catalog cannot answer for. */
+export function catalogLessonTotals(subjectIds: readonly string[]): {
+  totalLessons: number;
+  unknownSubjectIds: string[];
+} {
+  let totalLessons = 0;
+  const unknownSubjectIds: string[] = [];
+  for (const subjectId of subjectIds) {
+    const count = catalogLessonCount(subjectId);
+    if (count === null) unknownSubjectIds.push(subjectId);
+    else totalLessons += count;
+  }
+  return { totalLessons, unknownSubjectIds };
 }

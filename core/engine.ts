@@ -1,4 +1,5 @@
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
+import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -1043,12 +1044,22 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
     const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
     const cov = lessons.filter((l) => state.lessonStates[l.id]?.covered).length;
-    const est = lessons.length * 40;
-    const act = cov * 38;
+    // Minutes come from the plan's own estimates and from what was actually
+    // recorded; nothing here is a constant.
+    const est = state.currentPlan.days.reduce(
+      (sum, day) => sum + day.nodes.filter((n) => n.subjectId === subId).reduce((s2, n) => s2 + n.estimatedMinutes, 0),
+      0,
+    );
+    const act = state.evidences
+      .filter((e) => lessons.some((l) => l.id === e.lessonId) && typeof e.actualTimeSpentMin === "number")
+      .reduce((sum, e) => sum + (e.actualTimeSpentMin ?? 0), 0);
+    const catalogTotal = catalogLessonCount(subId);
     return {
       subjectName: sub?.nameAr ?? subId,
       coveredLessons: cov,
       totalLessons: lessons.length,
+      catalogTotalLessons: catalogTotal,
+      totalKnown: catalogTotal !== null || lessons.length > 0,
       actualMin: act,
       estimatedMin: est,
       reasonId: `prog_${subId}`,

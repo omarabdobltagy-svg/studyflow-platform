@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { SIE_CHECKPOINT_CHOICES } from "./sie-catalog";
+import { catalogLessonCount, catalogLessonTotals } from "./sie-learning-progress";
 import {
   calculateLearningGap,
   calculateLearningGapsByBranch,
@@ -261,5 +263,28 @@ describe("automatic curriculum advancement", () => {
   it("does not advance from an unknown branch or an unselected subject", () => {
     expect(getNextLearningTarget(subjects, "ARB_G2_BAC", branches, "missing")).toBeNull();
     expect(getNextLearningTarget(subjects, "not-selected", branches, "unit-a")).toBeNull();
+  });
+});
+
+describe("curriculum lesson totals", () => {
+  it("takes every subject total from the catalog itself", () => {
+    for (const [subjectId, lessons] of Object.entries(SIE_CHECKPOINT_CHOICES)) {
+      expect(catalogLessonCount(subjectId)).toBe(lessons.length);
+    }
+  });
+
+  it("sums a subject set without inventing or double counting", () => {
+    const subjectIds = Object.keys(SIE_CHECKPOINT_CHOICES).slice(0, 4);
+    const expected = subjectIds.reduce((sum, id) => sum + (SIE_CHECKPOINT_CHOICES[id]?.length ?? 0), 0);
+    const totals = catalogLessonTotals(subjectIds);
+    expect(totals.totalLessons).toBe(expected);
+    expect(totals.unknownSubjectIds).toEqual([]);
+  });
+
+  it("reports a subject the catalog cannot answer for as unknown, not zero", () => {
+    expect(catalogLessonCount("NOT_IN_CATALOG")).toBeNull();
+    const totals = catalogLessonTotals(["NOT_IN_CATALOG"]);
+    expect(totals.totalLessons).toBe(0);
+    expect(totals.unknownSubjectIds).toEqual(["NOT_IN_CATALOG"]);
   });
 });
