@@ -96,13 +96,7 @@ export default function AccountGateScreen() {
           <section className={styles.accountPanel} data-entrance="true">
             <div className={styles.panelTop}>
               <div>
-                <span className={styles.panelIndex}>بيانات الحساب</span>
                 <h2>{isRegister ? "إنشاء حساب جديد" : "أهلًا بعودتك"}</h2>
-                <p>
-                  {isRegister
-                    ? "ابدأ حسابك واحتفظ بملفك الدراسي."
-                    : "سجّل دخولك للمتابعة إلى مساحتك الدراسية."}
-                </p>
               </div>
 
             </div>
@@ -182,12 +176,6 @@ export default function AccountGateScreen() {
                   </button>
                 </div>
               </label>
-
-              {!isRegister && (
-                <div className={styles.formMeta}>
-                  <span>تأكد من صحة بيانات الدخول قبل المتابعة.</span>
-                </div>
-              )}
 
               {errorAr && (
                 <p className={styles.error} role="alert">
