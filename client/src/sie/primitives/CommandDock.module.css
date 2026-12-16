@@ -136,3 +136,15 @@
     transition: none;
   }
 }
+
+/* On a phone the dock spans the screen. A floating pill leaves slivers of the
+   page showing beside it, and text cut mid-word beside the bar reads as a
+   printing error. Full width means nothing can peek out. */
+@media (max-width: 520px) {
+  .dock {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+  }
+}

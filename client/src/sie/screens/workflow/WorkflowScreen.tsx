@@ -250,7 +250,7 @@ export function WorkflowScreen() {
           )}
 
           {recentChange && (
-            <div data-entrance="true">
+            <div data-entrance="true" className={styles.changeBlock}>
               <ChangeCard
                 change={recentChange}
                 clock={clock}

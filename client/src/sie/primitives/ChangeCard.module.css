@@ -27,7 +27,8 @@
 
 .actions {
   display: flex;
-  align-items: center;
-  gap: var(--s-2);
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-4);
+  margin-block-start: var(--s-3);
 }
