@@ -1,3 +1,4 @@
+import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -38,11 +39,12 @@ function toUIConfidence(score: number, source: string): "confirmed" | "probable"
 }
 
 function daysUntilExam(todayIso: string, exams: CoreState["exams"]): number | undefined {
-  const valid = exams
-    .filter((e) => e.date && e.confidence >= 60 && e.date >= todayIso)
-    .map((e) => Math.max(1, Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000)));
-  if (valid.length === 0) return undefined;
-  return Math.min(...valid);
+  const next = nextExamCountdown(
+    exams.filter((e) => e.confidence >= 60).map((e) => e.date),
+    todayIso,
+  );
+  if (!next) return undefined;
+  return Math.max(1, next.days);
 }
 
 function saveUndoCheckpoint(state: CoreState): void {

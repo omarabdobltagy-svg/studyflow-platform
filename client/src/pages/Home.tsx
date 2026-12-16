@@ -10,9 +10,9 @@ import { trpc } from "@/lib/trpc";
 import { getNextOpenPlanStep } from "@/lib/plan-actions";
 import { getPlannerStepCurriculum } from "@/lib/planner-curriculum";
 import { displayCurriculumTitle } from "@/lib/curriculum-display";
-import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, getUpcomingCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
+import { CAIRO_BAC_EXAM_CALENDAR_NOTICE, daysUntilExamDate, getUpcomingCairoSecondYearBaccalaureateExams } from "@shared/cairo-baccalaureate-exam-calendar";
 import { getSIEStudentVisibleBranches, getSIECheckpointProgressBranches, getSIESubject, matchSIECheckpointTask, normalizeSIECheckpointFrontier } from "@shared/sie-catalog";
-import { formatTime12Hour, getCalendarDaysBetween, getDateKeyInTimeZone } from "@shared/date-time";
+import { formatTime12Hour, getDateKeyInTimeZone } from "@shared/date-time";
 import { buildMonthlyExamCoveredScope } from "@shared/monthly-exam-scope";
 import MonthlyExamScopeManager from "@/components/MonthlyExamScopeManager";
 import {
@@ -379,7 +379,7 @@ export default function Home() {
     [profile.data?.educationSystem, profile.data?.gradeYear, profile.data?.subjectIds, cairoExamDate, serverNow, completedMonthlyExamKeys],
   );
   const monthlyExamScopeRecords = ((profile.data?.selection as Record<string, any> | undefined)?.monthlyExamScopes ?? {}) as Record<string, unknown>;
-  const daysUntilExam = (date: string) => cairoExamDate ? Math.max(0, getCalendarDaysBetween(cairoExamDate, date)) : 0;
+  const daysUntilExam = (date: string) => (cairoExamDate ? Math.max(0, daysUntilExamDate(date, cairoExamDate)) : 0);
   const homeNextStepIndex = homeNextStep ? homeStudySteps.indexOf(homeNextStep) : -1;
   const taskCount = summary.data?.taskStats.total ?? 0;
   const completed = summary.data?.taskStats.completed ?? 0;

@@ -1,4 +1,4 @@
-import { getDateKeyInTimeZone } from "./date-time";
+import { getCalendarDaysBetween, getDateKeyInTimeZone } from "./date-time";
 import { SIE_CATALOG_META } from "./sie-catalog";
 
 export type CairoSecondYearBaccalaureateExamProfile = {
@@ -64,6 +64,29 @@ export function getCairoSecondYearBaccalaureateExams(
   return [...exams, ...specialization]
     .map(exam => ({ ...exam, scope: "cairo_directorate_proposed" as const, schoolConfirmed: false as const }))
     .sort((left, right) => left.date.localeCompare(right.date) || left.subjectName.localeCompare(right.subjectName, "ar"));
+}
+
+/**
+ * The one exam countdown in the product. Whole Cairo calendar days from the
+ * student's today to the exam date: 0 means today, negative means it passed.
+ * Every screen and every engine rule asks this function, so no two places can
+ * disagree about how many days are left.
+ */
+export function daysUntilExamDate(examDateIso: string, todayIso: string): number {
+  return getCalendarDaysBetween(todayIso, examDateIso);
+}
+
+/** The nearest exam that has not passed yet, with its countdown. */
+export function nextExamCountdown(
+  examDates: ReadonlyArray<string | null | undefined>,
+  todayIso: string,
+): { date: string; days: number } | null {
+  const upcoming = examDates
+    .filter((date): date is string => typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date))
+    .map(date => ({ date, days: daysUntilExamDate(date, todayIso) }))
+    .filter(item => item.days >= 0)
+    .sort((left, right) => left.days - right.days);
+  return upcoming[0] ?? null;
 }
 
 export function getCairoMonthlyExamCompletionKey(subjectId: string, date: string): string {

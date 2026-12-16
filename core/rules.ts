@@ -1,3 +1,4 @@
+import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CURRICULUM_VERSION } from "./catalog";
 import type {
   Comparison,
@@ -22,11 +23,7 @@ export interface RuleDecisionResult {
   rejectedIds: string[];
 }
 
-function daysBetween(fromIso: string, toIso: string): number {
-  const a = Date.parse(fromIso + "T00:00:00Z");
-  const b = Date.parse(toIso + "T00:00:00Z");
-  return Math.round((b - a) / 86400000);
-}
+
 
 export function cleanSourceLabel(raw: string): string {
   return raw.replace(/\s*\(\d+\s*(?:دقيقة|د)\)\s*$/u, "").trim();
@@ -72,7 +69,7 @@ export function selectBestSourceForLessons(params: {
     )
     .sort((a, b) => (a.date! < b.date! ? -1 : 1));
   const nearestExam = relevantExams[0] ?? null;
-  const daysToExam = nearestExam?.date ? Math.max(0, daysBetween(todayIso, nearestExam.date)) : 90;
+  const daysToExam = nearestExam?.date ? Math.max(0, daysUntilExamDate(nearestExam.date, todayIso)) : 90;
 
   // Failed sources across the target lessons (from "مش فاهم")
   const failedSet = new Set<string>();

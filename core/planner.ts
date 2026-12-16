@@ -1,3 +1,4 @@
+import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
@@ -69,7 +70,7 @@ export function selectDeterministicMode(params: {
   const { student, exams, todayIso, adherenceVariancePct, remainingLoadMin } = params;
   const nearExam = exams.find((e) => {
     if (!e.date || e.confidence < 60) return false;
-    const diff = Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000);
+    const diff = daysUntilExamDate(e.date, todayIso);
     return diff >= 0 && diff <= 21;
   });
 
@@ -145,7 +146,7 @@ export function buildDeterministicPlan(params: {
     exams
       .filter((e) => {
         if (!e.date || e.confidence < 60) return false;
-        const diff = Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000);
+        const diff = daysUntilExamDate(e.date, todayIso);
         return diff >= 0 && diff <= 14;
       })
       .map((e) => e.subjectId),
@@ -382,9 +383,7 @@ export function buildDeterministicPlan(params: {
   // Create 7–15 day horizon covering upcoming exams within 14 days and their 24h buffer days
   const maxExamOffset = exams
     .filter((e) => e.date && e.confidence >= 60)
-    .map((e) =>
-      Math.round((Date.parse(e.date + "T00:00:00Z") - Date.parse(todayIso + "T00:00:00Z")) / 86400000),
-    )
+    .map((e) => daysUntilExamDate(e.date as string, todayIso))
     .filter((diff) => diff >= 0 && diff <= 14)
     .reduce((mx, diff) => Math.max(mx, diff), 0);
   const horizonDays = Math.max(
