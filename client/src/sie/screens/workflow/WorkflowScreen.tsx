@@ -253,6 +253,7 @@ export function WorkflowScreen() {
             <div data-entrance="true">
               <ChangeCard
                 change={recentChange}
+                clock={clock}
                 undoLoading={undo.isPending}
                 onAcknowledge={(id) => setDismissedChangeIds((p) => ({ ...p, [id]: true }))}
                 onUndo={(id) => void undo.mutateAsync(id)}
@@ -344,7 +345,14 @@ export function WorkflowScreen() {
                       <h2 className="t-h2">{activeNode.title}</h2>
                       {activeNode.source && (
                         <p className="t-small" style={{ color: "var(--text-muted)" }}>
-                          {activeNode.source.label} · <span className="num">{arDigits(activeNode.estimateMin)}</span> {AR.workflow.minutesFull}
+                          {activeNode.source.label}
+                          {clock && (
+                            <>
+                              {" · "}
+                              <span className="num">{arDigits(activeNode.estimateMin)}</span>{" "}
+                              {AR.workflow.minutesFull}
+                            </>
+                          )}
                         </p>
                       )}
                       <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>

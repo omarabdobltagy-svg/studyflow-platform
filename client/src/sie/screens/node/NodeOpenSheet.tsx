@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../../copy/ar";
+import { showsClock } from "../week/planClock";
 import { useCoreActions } from "../../core/hooks";
 import {
   Button,
@@ -120,7 +121,12 @@ export function NodeOpenSheet({
             )}
 
             <div style={{ marginTop: "var(--s-3)", paddingTop: "var(--s-3)", borderTop: "1px solid var(--line)" }}>
-              <ReasonLine expanded reason={node.reason.text} onClick={() => onOpenWhy(node.id)} />
+              <ReasonLine
+                expanded
+                reason={node.reason.text}
+                clock={showsClock(snapshot?.plan.mode)}
+                onClick={() => onOpenWhy(node.id)}
+              />
             </div>
 
             {node.lessonLabels.length > 0 && (

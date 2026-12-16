@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { AR, formatArabicTimestamp } from "../copy/ar";
+import { AR, arDigits, formatArabicTimestamp } from "../copy/ar";
 import { DUR, EASE, gsap, TRAVEL } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import { Button } from "./Button";
@@ -12,11 +12,14 @@ export function ChangeCard({
   onAcknowledge,
   onUndo,
   undoLoading = false,
+  clock = true,
 }: {
   change: CoreBootstrapSnapshot["changes"][number];
   onAcknowledge?: (id: string) => void;
   onUndo?: (id: string) => void;
   undoLoading?: boolean;
+  /** Task mode carries no clock, so the minutes in the reason stay off the page. */
+  clock?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const canUndo = Boolean(
@@ -48,8 +51,8 @@ export function ChangeCard({
           {formatArabicTimestamp(change.at)}
         </span>
       </div>
-      <p className={`t-body ${styles.summary}`}>{change.summary}</p>
-      <p className={`t-small ${styles.reason}`}>{change.reason}</p>
+      <p className={`t-body ${styles.summary}`}>{arDigits(change.summary)}</p>
+      {clock && <p className={`t-small ${styles.reason}`}>{arDigits(change.reason)}</p>}
       {(onAcknowledge || (canUndo && onUndo)) && (
         <div className={styles.actions}>
           {onAcknowledge && (

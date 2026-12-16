@@ -298,10 +298,16 @@ export function PlanCanvas({
                     </dl>
 
                     <p className={styles.nodeBodyText}>
-                      {arDigits(node.reasonText ??
-                        (node.lessonLabels && node.lessonLabels.length > 0
-                          ? node.lessonLabels.join(" · ")
-                          : "خطوة في خطة النهاردة، من غير تفاصيل زيادة في المصدر."))}
+                      {arDigits(
+                        clock
+                          ? node.reasonText ??
+                              (node.lessonLabels && node.lessonLabels.length > 0
+                                ? node.lessonLabels.join(" · ")
+                                : "خطوة في خطة النهاردة، من غير تفاصيل زيادة في المصدر.")
+                          : (node.lessonLabels && node.lessonLabels.length > 0
+                              ? node.lessonLabels.join(" · ")
+                              : "خطوة في خطة النهاردة، من غير تفاصيل زيادة في المصدر."),
+                      )}
                     </p>
 
                     <div className={styles.nodeFoot}>

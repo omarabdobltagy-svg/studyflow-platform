@@ -80,6 +80,7 @@ export function SettingsScreen() {
           <div data-entrance="true">
             <ChangeCard
               change={lastChange}
+              clock={s.mode !== "task"}
               undoLoading={undo.isPending}
               onAcknowledge={() => setLastChange(null)}
               onUndo={async (id) => {
