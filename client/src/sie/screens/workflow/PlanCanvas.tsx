@@ -13,8 +13,6 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
-import { CardExpand } from "../../primitives/CardExpand";
-import { rectFrom, type ScreenRect } from "../../motion/folderMorph";
 import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
 import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
@@ -67,7 +65,7 @@ export function PlanCanvas({
   const clock = showsClock(mode);
   const boardRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
-  const [expanded, setExpanded] = useState<{ node: CanvasNode; rect: ScreenRect | null } | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const [boardW, setBoardW] = useState(0);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -105,9 +103,18 @@ export function PlanCanvas({
       if (ids.length !== Object.keys(prev).length) return next;
       return ids.every((id) => Math.abs((prev[id] ?? 0) - next[id]) < 1) ? prev : next;
     });
-  }, [boardW, nodes, zoom]);
+  }, [boardW, nodes, zoom, openId]);
 
   const layout = useMemo(() => layoutCanvas(nodes, heights, boardW), [nodes, heights, boardW]);
+
+  useEffect(() => {
+    if (!openId) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpenId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openId]);
 
   const edges = useMemo<Edge[]>(
     () =>
@@ -210,103 +217,101 @@ export function PlanCanvas({
             if (!box) return null;
             const isDone = node.status === "done";
             const isLive = node.id === activeId;
+            const isOpen = openId === node.id;
+            const kind = cardKindOf(node.kind);
+            const facts = cardFactsFor(node.subjectName, [...(node.lessonLabels ?? []), node.title]);
+            const toggle = () => setOpenId(isOpen ? null : node.id);
             return (
               <div key={node.id} className={styles.card} style={{ left: box.x, top: box.y, width: box.w }}>
-                <button
-                  type="button"
+                <div
+                  role="button"
+                  tabIndex={0}
                   data-canvas-node={node.id}
-                  className={[styles.node, isDone ? styles.nodeDone : "", isLive ? styles.nodeLive : ""].filter(Boolean).join(" ")}
-                  onClick={(event) => {
-                    const rect = rectFrom(event.currentTarget);
-                    setExpanded({ node, rect });
+                  data-open={isOpen ? "true" : "false"}
+                  aria-expanded={isOpen}
+                  aria-label={node.title}
+                  className={[styles.node, isDone ? styles.nodeDone : "", isLive ? styles.nodeLive : "", isOpen ? styles.nodeOpen : ""].filter(Boolean).join(" ")}
+                  onClick={toggle}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      toggle();
+                    }
                   }}
                 >
                   <span className={styles.nodeStack} aria-hidden="true" />
-                  <span className={styles.nodeBody}>
-                    <span className={styles.nodeIcon}>{iconFor(node.subjectName, index)}</span>
-                    <span className={styles.nodeText}>
-                      <span className={styles.nodeTitle}>{node.title}</span>
-                      <span className={styles.nodeSub}>
-                        {node.subjectName} · {cardKindLabel(cardKindOf(node.kind))}
-                        {clock ? ` · ${node.estimateMin} د` : ""}
+                  <div className={styles.nodeBody}>
+                    <div className={styles.nodeHead}>
+                      <span className={styles.nodeIcon}>{iconFor(node.subjectName, index)}</span>
+                      <span className={styles.nodeText}>
+                        <span className={styles.nodeTitle}>{node.title}</span>
+                        <span className={styles.nodeSub}>
+                          {node.subjectName} · {cardKindLabel(kind)}
+                          {clock ? ` · ${node.estimateMin} د` : ""}
+                        </span>
                       </span>
-                    </span>
-                    {isDone && (
-                      <span className={styles.tick} aria-hidden="true">
-                        <Check size={13} strokeWidth={3} />
-                      </span>
+                      {isDone && (
+                        <span className={styles.tick} aria-hidden="true">
+                          <Check size={13} strokeWidth={3} />
+                        </span>
+                      )}
+                    </div>
+
+                    {isOpen && (
+                      <div className={styles.nodeDetail}>
+                        <div className={styles.detailRow}>
+                          <span className={styles.detailLabel}>الكارت دي بتاعة إيه</span>
+                          <span className={styles.detailValue}>{node.title}</span>
+                          {node.lessonLabels && node.lessonLabels.length > 0 && (
+                            <span className={styles.detailNote}>{node.lessonLabels.join(" · ")}</span>
+                          )}
+                        </div>
+                        <div className={styles.detailRow}>
+                          <span className={styles.detailLabel}>تبع مادة إيه</span>
+                          <span className={styles.detailValue}>{node.subjectName}</span>
+                          <span className={styles.detailNote}>
+                            {facts.branch ? `فرع: ${facts.branch}` : "الفرع مش محمّل في الفهرس"}
+                          </span>
+                        </div>
+                        <div className={styles.detailRow}>
+                          <span className={styles.detailLabel}>محاضرة ولا مراجعة</span>
+                          <span className={styles.detailValue}>{cardKindLabel(kind)}</span>
+                          <span className={styles.detailNote}>
+                            {kind === "review"
+                              ? "جلسة مراجعة على دروس اتشافت قبل كده"
+                              : kind === "exam"
+                                ? "مرتبطة بامتحان"
+                                : kind === "lecture"
+                                  ? "شرح جديد"
+                                  : "خطوة في الخطة"}
+                          </span>
+                        </div>
+                        <div className={styles.detailRow}>
+                          <span className={styles.detailLabel}>المصدر</span>
+                          <span className={styles.detailValue}>{node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}</span>
+                          <span className={styles.detailNote}>
+                            {[node.source?.teacherName, node.source?.platform].filter(Boolean).join(" · ")}
+                          </span>
+                          {facts.provenance && <span className={styles.provenance}>{facts.provenance}</span>}
+                        </div>
+                        <div className={styles.detailFoot}>
+                          <span className={styles.detailChip}>{clock ? `${node.estimateMin} دقيقة` : "بدون وقت"}</span>
+                          <span className={styles.detailChip}>
+                            {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
+                          </span>
+                        </div>
+                        {node.reasonText && <p className={styles.detailReason}>{node.reasonText}</p>}
+                        <span className={styles.detailClose} aria-hidden="true">اضغط تاني عشان تقفل</span>
+                      </div>
                     )}
-                  </span>
-                  <span className={styles.nodeHint} aria-hidden="true">اضغط للتفاصيل</span>
-                </button>
+                  </div>
+                  {!isOpen && <span className={styles.nodeHint} aria-hidden="true">اضغط للتفاصيل</span>}
+                </div>
               </div>
             );
           })}
         </div>
       </div>
-      <CardExpand
-        open={Boolean(expanded)}
-        originRect={expanded?.rect ?? null}
-        title={expanded?.node.title ?? ""}
-        description={expanded ? `${expanded.node.subjectName} · ${cardKindLabel(cardKindOf(expanded.node.kind))}` : ""}
-        onClose={() => setExpanded(null)}
-      >
-        {expanded ? (
-          (() => {
-            const facts = cardFactsFor(expanded.node.subjectName, [
-              ...(expanded.node.lessonLabels ?? []),
-              expanded.node.title,
-            ]);
-            const kind = cardKindOf(expanded.node.kind);
-            return (
-              <>
-                <div className={styles.detailRow} data-stagger>
-                  <span className={styles.detailLabel}>الكارت دي بتاعة إيه</span>
-                  <span className={styles.detailValue}>{expanded.node.title}</span>
-                  {expanded.node.lessonLabels && expanded.node.lessonLabels.length > 0 && (
-                    <span className={styles.detailNote}>{expanded.node.lessonLabels.join(" · ")}</span>
-                  )}
-                </div>
-                <div className={styles.detailRow} data-stagger>
-                  <span className={styles.detailLabel}>تبع مادة إيه</span>
-                  <span className={styles.detailValue}>{expanded.node.subjectName}</span>
-                  <span className={styles.detailNote}>
-                    {facts.branch ? `فرع: ${facts.branch}` : "الفرع مش محمّل في الفهرس"}
-                  </span>
-                </div>
-                <div className={styles.detailRow} data-stagger>
-                  <span className={styles.detailLabel}>محاضرة ولا مراجعة</span>
-                  <span className={styles.detailValue}>{cardKindLabel(kind)}</span>
-                  <span className={styles.detailNote}>
-                    {kind === "review"
-                      ? "جلسة مراجعة على دروس اتشافت قبل كده"
-                      : kind === "exam"
-                        ? "مرتبطة بامتحان"
-                        : kind === "lecture"
-                          ? "شرح جديد"
-                          : "خطوة في الخطة"}
-                  </span>
-                </div>
-                <div className={styles.detailRow} data-stagger>
-                  <span className={styles.detailLabel}>المصدر</span>
-                  <span className={styles.detailValue}>{expanded.node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}</span>
-                  <span className={styles.detailNote}>
-                    {[expanded.node.source?.teacherName, expanded.node.source?.platform].filter(Boolean).join(" · ")}
-                  </span>
-                  {facts.provenance && <span className={styles.provenance}>{facts.provenance}</span>}
-                </div>
-                <div className={styles.detailFoot} data-stagger>
-                  <span className={styles.detailChip}>{clock ? `${expanded.node.estimateMin} دقيقة` : "بدون وقت"}</span>
-                  <span className={styles.detailChip}>
-                    {expanded.node.status === "done" ? "خلصت" : expanded.node.status === "active" ? "متاح دلوقتي" : "لسه"}
-                  </span>
-                </div>
-                {expanded.node.reasonText && <p className={styles.detailReason} data-stagger>{expanded.node.reasonText}</p>}
-              </>
-            );
-          })()
-        ) : null}
-      </CardExpand>
     </section>
   );
 }

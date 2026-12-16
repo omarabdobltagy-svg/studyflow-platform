@@ -42,8 +42,10 @@
 }
 
 @media (min-width: 1024px) {
+  /* The dock floats here too: keep the same clearance the phone gets, or the
+     last card ends up underneath it. */
   .main {
-    padding-bottom: var(--s-12);
+    padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px));
   }
 }
 
