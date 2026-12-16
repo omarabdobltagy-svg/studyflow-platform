@@ -425,21 +425,26 @@ export interface LegacyStudentOnboardingProfile {
   studentName: string;
   phone: string;
   age: number;
-  educationSystem: string;
+  educationSystem: "baccalaureate" | "general_secondary";
   gradeYear: string;
   track: string;
+  subjects: string[];
+  teacherSelections: Record<string, string>;
   completed: boolean;
   currentStep: number;
   updatedAt: string;
   selection: {
+    packageVersion: string;
     systemId: string;
+    academicYear: string;
     gradeYear: string;
+    gradeId: string;
     trackId: string;
-    electiveSubjectId: string;
+    electiveSubjectId: string | null;
     subjectIds: string[];
     teacherChoices: Record<string, string>;
-    teacherFrontiers: Record<string, string>;
     courseModes: Record<string, "center" | "online">;
+    learningCourseProgress: Record<string, Record<string, unknown>>;
     customTeacherNames: Record<string, string>;
     customTeacherProfiles: Record<string, {
       nameAr: string;
@@ -451,11 +456,15 @@ export interface LegacyStudentOnboardingProfile {
       notes?: string;
     }>;
     teacherSchedules: Record<string, LegacyTeacherScheduleSlot[]>;
-    teacherScheduleUnfixed: Record<string, boolean>;
+    teacherScheduleUnfixedSubjectIds: string[];
     teacherAccessRequirements: Record<string, LegacyTeacherAccessRequirement>;
     teacherHomeworkPolicy: Record<string, LegacyTeacherRequirementState>;
     teacherHomeworkRequiredBeforeNextLecture: Record<string, LegacyTeacherRequirementState>;
     teacherPreLectureExamRequired: Record<string, LegacyTeacherRequirementState>;
+    teacherProgressState: Record<string, Record<string, unknown>>;
+    teacherFrontiers: Record<string, string>;
+    teacherProgressEvents: Array<Record<string, unknown>>;
+    completedAt?: string;
   };
 }
 
