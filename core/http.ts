@@ -216,8 +216,8 @@ export async function handleCoreHttp(
         || typeof profile.phone !== "string"
         || typeof profile.age !== "number"
         || !Number.isInteger(profile.age)
-        || profile.age < 5
-        || profile.age > 100
+        || (profile.completed === true && (profile.age < 5 || profile.age > 100))
+        || (profile.completed !== true && (profile.age < 0 || profile.age > 100))
         || typeof profile.educationSystem !== "string"
         || typeof profile.gradeYear !== "string"
         || typeof profile.track !== "string"
