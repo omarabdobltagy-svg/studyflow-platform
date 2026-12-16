@@ -19,6 +19,24 @@
 
 | WAVE-6-DEPLOY | Live URL serves WAVE 6 (card opens itself, dock without a centre action, spaced canvas with port-to-port labelled wires) | PASS | 9c2dbfb | worker `studyflow-nextgen`, version `31fedc7d-7833-4650-a4f6-195f9b05e794`; live HTML serves `assets/index-mZgAKnZh.js`; live `/api/core/bootstrap` → `isSeed true`, `dataOrigin demo`, `todayIso 2026-12-16`, `settings.mode time`, `capMin 45`, day 0 has 2 nodes; live DOM at 390/1440: dock renders 5 labelled destinations and no centre button, cards 52px apart at 390 and 64px at 1440, card opens its detail panel with 37px / 60px clear of the dock; short-lived deploy token created in the owning account and deleted afterwards (verified revoked: `Invalid API Token`) |
 
+| WAVE-7-REBUILD | Tablet defect fixes, الأسبوع as a month-grid calendar, a motion system, and surfaces rebuilt against the three Dec-16 references | IN PROGRESS | n/a | scope agreed with main; nothing built yet |
+
+### WAVE 7 plan of record (agreed with main, Dec 16)
+
+Binding visual target: the three images Omar sent at 12:05 («هو ده اللي أنا عايزه») — the full Workflow Design screen, the Building Review card at close range, and the wire/node close-up.
+
+Tablet defects to fix inside this rebuild (measured on live 31fedc7d at 700/768/834/1024, portrait and landscape):
+1. Landscape 1024x768: page bottom padding drops to `var(--s-12)` at >=1024 so content ends under the dock (week «5 ص»/«4 ص» 79px inside the dock band, year two labels, workflow «ليه المصدر ده؟»). Locally fixed at 150px + safe area, not deployed.
+2. 768/834 workflow: the canvas board keeps a fixed 382px height for one row of cards, leaving half the board empty.
+3. 768-900 workflow: the desktop rail is dropped below the canvas as two 340px columns; the active card's «ليه؟» block is squeezed and its footer is cut by the dock.
+4. 768-900 workflow: the coverage chart under «تقييم ملاءمة المصدر 98 من 100» draws ten identical full-height bars.
+5. 700x1000: same stacked rail with only a 20px gap to the canvas.
+
+Decisions:
+- Accent split: a new `--accent-live` green for wires, edges, status and calendar event bars; Signal #E65518 stays the single brand mark per screen. Do not collapse the tokens, do not remove orange (main, Dec 16).
+- Calendar: the month grid is the hero, not a strip above an agenda; the selected day's agenda is secondary; subject bars inside the cells carry the week at a glance; Hijri numbers are dropped at 390 if they do not fit.
+- Card: opens in place on the canvas (built, `9d0117f`), no portal, no scrim, no close X; four blocks in the owner's order plus the «استنتاج محدود» tag; collapse on tap again or Escape.
+
 ## Current baseline
 
 - Working branch: `feature/studyflow-exam-first-planner-rebuild-2026-11-28`, created from `dev` at `497a274640c2a28aabc933b47a59d68057e75ce0`.
