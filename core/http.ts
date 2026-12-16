@@ -225,7 +225,7 @@ export async function handleCoreHttp(
         || (completed && (profile.age < 5 || profile.age > 100))
         || (!completed && (profile.age < 0 || profile.age > 100))
         || (completed && (profile.studentName.trim().length < 2 || !/^\\+[1-9]\\d{7,14}$/.test(profile.phone)))
-        || !["baccalaureate", "general_secondary"].includes(String(profile.educationSystem))
+        || !["", "baccalaureate", "general_secondary"].includes(String(profile.educationSystem))
         || typeof profile.gradeYear !== "string"
         || typeof profile.track !== "string"
         || !isRecord(selection)
