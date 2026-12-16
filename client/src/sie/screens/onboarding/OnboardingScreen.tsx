@@ -132,6 +132,7 @@ export function OnboardingScreen() {
   const [saveError, setSaveError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const autosaveTimerRef = useRef<number | null>(null);
 
   useScreenEntrance(rootRef, "onboarding");
 
@@ -168,6 +169,7 @@ export function OnboardingScreen() {
   useEffect(() => {
     if (!loaded || loading || profile.completed) return;
     const timeout = window.setTimeout(async () => {
+      autosaveTimerRef.current = null;
       setSaving(true);
       try {
         const snapshot = makeIdempotencySafeProfile(profile, step, false);
@@ -180,7 +182,11 @@ export function OnboardingScreen() {
         setSaving(false);
       }
     }, 650);
-    return () => window.clearTimeout(timeout);
+    autosaveTimerRef.current = timeout;
+    return () => {
+      window.clearTimeout(timeout);
+      if (autosaveTimerRef.current === timeout) autosaveTimerRef.current = null;
+    };
   }, [profile, step, loaded, loading]);
 
   const selection = profile.selection;
@@ -352,10 +358,14 @@ export function OnboardingScreen() {
         completedAt: new Date().toISOString(),
       },
     }, 5, true);
+    if (autosaveTimerRef.current !== null) {
+      window.clearTimeout(autosaveTimerRef.current);
+      autosaveTimerRef.current = null;
+    }
     setSaving(true);
     try {
-      await saveQueueRef.current.catch(() => undefined);
-      await putProfile(finalProfile);
+      saveQueueRef.current = saveQueueRef.current.catch(() => undefined).then(() => putProfile(finalProfile));
+      await saveQueueRef.current;
       setProfile(finalProfile);
       setSaveError("");
       setLocation("/");
