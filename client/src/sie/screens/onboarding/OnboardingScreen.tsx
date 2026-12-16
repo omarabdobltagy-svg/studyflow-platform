@@ -207,6 +207,17 @@ export function OnboardingScreen() {
     ];
   }, [track, fixedSubjects, electiveOptions, selection.electiveSubjectId]);
 
+  useEffect(() => {
+    if (step !== 4 || electiveOptions.length !== 1) return;
+    const onlyElectiveId = electiveOptions[0].subjectId;
+    if (selection.electiveSubjectId !== onlyElectiveId) {
+      setProfile(current => ({
+        ...current,
+        selection: { ...current.selection, electiveSubjectId: onlyElectiveId },
+      }));
+    }
+  }, [step, electiveOptions, selection.electiveSubjectId]);
+
   const updateProfile = (patch: Partial<LegacyStudentOnboardingProfile>) => {
     setProfile(current => ({
       ...current,
