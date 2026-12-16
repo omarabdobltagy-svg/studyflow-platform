@@ -209,34 +209,93 @@ export async function handleCoreHttp(
       if (encoded.length > 100_000) {
         return { status: 413, body: { error: "حجم ملف التهيئة أكبر من المسموح" } };
       }
-      const selection = profile.selection;
+      const selection = profile.selection as Record<string, unknown> | undefined;
+      const isRecord = (value: unknown): value is Record<string, unknown> =>
+        Boolean(value) && typeof value === "object" && !Array.isArray(value);
+      const subjectIds = Array.isArray(selection?.subjectIds)
+        ? selection!.subjectIds.filter((value): value is string => typeof value === "string")
+        : [];
+      const completed = profile.completed === true;
       if (
         profile.version !== 1
         || typeof profile.studentName !== "string"
         || typeof profile.phone !== "string"
         || typeof profile.age !== "number"
         || !Number.isInteger(profile.age)
-        || (profile.completed === true && (profile.age < 5 || profile.age > 100))
-        || (profile.completed !== true && (profile.age < 0 || profile.age > 100))
-        || typeof profile.educationSystem !== "string"
+        || (completed && (profile.age < 5 || profile.age > 100))
+        || (!completed && (profile.age < 0 || profile.age > 100))
+        || (completed && (profile.studentName.trim().length < 2 || !/^\\+[1-9]\\d{7,14}$/.test(profile.phone)))
+        || !["baccalaureate", "general_secondary"].includes(String(profile.educationSystem))
         || typeof profile.gradeYear !== "string"
         || typeof profile.track !== "string"
-        || !selection
-        || typeof selection !== "object"
-        || Array.isArray(selection)
+        || !isRecord(selection)
+        || typeof selection.systemId !== "string"
+        || typeof selection.trackId !== "string"
+        || typeof selection.gradeYear !== "string"
+        || typeof selection.age !== "number"
+        || !isRecord(selection.teacherChoices)
+        || !isRecord(selection.courseModes)
+        || !isRecord(selection.teacherSchedules)
+        || !Array.isArray(selection.teacherScheduleUnfixedSubjectIds)
       ) {
         return { status: 400, body: { error: "ملف التهيئة لا يطابق بنية ملف الطالب المطلوبة" } };
+      }
+      if (completed) {
+        const expectedSystem = selection.systemId === "EG_BACCALAUREATE"
+          ? "baccalaureate"
+          : selection.systemId === "EG_GENERAL_SECONDARY" ? "general_secondary" : "";
+        if (
+          !expectedSystem
+          || expectedSystem !== profile.educationSystem
+          || selection.age !== profile.age
+          || subjectIds.length === 0
+          || subjectIds.length > 12
+          || !Array.isArray(profile.subjects)
+          || profile.subjects.length !== subjectIds.length
+          || !isRecord(profile.teacherSelections)
+        ) {
+          return { status: 400, body: { error: "بيانات النظام أو المواد أو العمر غير متطابقة داخل ملف الطالب" } };
+        }
+        const unfixed = new Set((selection.teacherScheduleUnfixedSubjectIds as unknown[]).filter((id): id is string => typeof id === "string"));
+        for (const subjectId of subjectIds) {
+          const mode = selection.courseModes[subjectId];
+          const choice = selection.teacherChoices[subjectId];
+          const schedule = selection.teacherSchedules[subjectId];
+          if (
+            (mode !== "center" && mode !== "online")
+            || typeof choice !== "string"
+            || !Array.isArray(schedule)
+            || schedule.length > 14
+            || (!schedule.length && !unfixed.has(subjectId))
+          ) {
+            return { status: 400, body: { error: "أكمل طريقة المتابعة وموعد المحاضرة لكل مادة" } };
+          }
+          for (const slot of schedule) {
+            if (
+              !isRecord(slot)
+              || typeof slot.dayOfWeek !== "number"
+              || !Number.isInteger(slot.dayOfWeek)
+              || slot.dayOfWeek < 0
+              || slot.dayOfWeek > 6
+              || typeof slot.startTime !== "string"
+              || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(slot.startTime)
+            ) {
+              return { status: 400, body: { error: "يوجد موعد محاضرة غير صالح" } };
+            }
+          }
+        }
       }
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       state.onboardingProfile = {
         ...(profile as any),
-        completed: profile.completed === true,
+        completed,
         currentStep: typeof profile.currentStep === "number" ? Math.max(0, Math.min(5, Math.trunc(profile.currentStep))) : 0,
         updatedAt: new Date().toISOString(),
       } as typeof state.onboardingProfile;
       await store.save(req.studentKey, state);
       return { status: 200, body: { profile: state.onboardingProfile, saved: true } };
     }
+
 
     if (method === "POST" && path === "/interview/answers") {
       const bodyObj = (req.body ?? {}) as {
