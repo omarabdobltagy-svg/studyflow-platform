@@ -307,13 +307,10 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  /* the pairs stay close together instead of reading as a table across the
-     whole card: a column that hugs its content, capped so a wide card never
-     pulls the label and the value to opposite edges. */
-  width: 268px;
-  max-width: 100%;
-  /* hugs the reading edge of the card, not floating in its middle */
-  align-self: flex-start;
+  /* On a phone the pairs stack; from 600px up they sit in one row across the
+     card, each label next to its own value, so the block fills the card
+     instead of floating in it as a small box. */
+  width: 100%;
   margin: 0;
   padding: 8px 11px;
   border-radius: 10px;
@@ -326,6 +323,27 @@
   justify-content: space-between;
   gap: var(--s-2);
   min-width: 0;
+}
+
+@media (min-width: 600px) {
+  .nodeFacts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 14px;
+    align-items: baseline;
+  }
+  .factRow {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .factRow dd {
+    /* the value wraps rather than being cut: a source that ends in an ellipsis
+       tells the student nothing. */
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
 }
 
 .factRow dt {
@@ -601,5 +619,16 @@
 
   .nodeFacts {
     padding: 6px 9px;
+  }
+}
+
+/* The row layout keeps every value readable: nothing in a fact pair is cut
+   short with an ellipsis, the value wraps inside its own cell. */
+@media (min-width: 600px) {
+  .nodeFacts .factRow dd {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
   }
 }
