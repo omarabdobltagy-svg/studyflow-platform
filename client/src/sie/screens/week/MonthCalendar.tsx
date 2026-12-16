@@ -4,6 +4,7 @@ import { AR, formatArabicDateParts } from "../../copy/ar";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
+import { subjectToken } from "../../design/subjectTone";
 import { showsClock } from "./planClock";
 import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
 import styles from "./MonthCalendar.module.css";
@@ -29,16 +30,6 @@ export type CalendarDay = {
   examIds: string[];
   nodes: CalendarNode[];
 };
-
-/** One colour per subject, from the product's own tokens. Data colour, not chrome.
- *  Amber is not in this list on purpose: it means a money or loss warning now. */
-const SUBJECT_TOKENS = ["var(--accent-live)", "var(--violet)", "var(--wine)", "var(--data-4)", "var(--text-muted)"];
-
-function subjectToken(subject: string): string {
-  let hash = 0;
-  for (let i = 0; i < subject.length; i += 1) hash = (hash * 31 + subject.charCodeAt(i)) % 9973;
-  return SUBJECT_TOKENS[hash % SUBJECT_TOKENS.length];
-}
 
 function kindLabel(kind: string | undefined): string {
   if (kind === "review") return "مراجعة";

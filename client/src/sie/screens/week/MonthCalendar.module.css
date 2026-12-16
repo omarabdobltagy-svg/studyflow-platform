@@ -205,7 +205,7 @@
   /* The month has to fit above the dock on first paint at every height, not
      only at every width: six rows share whatever height is left after the
      head, the strip and the dock. Floor 34px, ceiling 64px. */
-  min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 340px)) / 6), var(--cell-max, 56px));
+  min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 320px)) / 6), var(--cell-max, 56px));
   padding: 6px 7px 5px;
   border: 0;
   border-radius: 14px;
@@ -413,7 +413,7 @@
 @media (min-width: 768px) {
   .cell {
     --cell-max: 60px;
-    min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 300px)) / 6), var(--cell-max));
+    min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 210px)) / 6), var(--cell-max));
   }
 
   .month {
@@ -478,7 +478,7 @@
 @media (min-width: 1100px) {
   .cell {
     --cell-max: 64px;
-    min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 260px)) / 6), var(--cell-max));
+    min-height: clamp(34px, calc((100dvh - var(--grid-overhead, 240px)) / 6), var(--cell-max));
     padding: 7px 10px 7px;
   }
 
@@ -532,5 +532,33 @@
 
   .cell {
     --grid-overhead: 250px;
+  }
+}
+
+/* Short viewports get shorter rows rather than a cut month: the grid is the
+   hero, so it keeps every row and gives up cell height instead. */
+@media (max-height: 820px) {
+  .cell {
+    --cell-max: 48px;
+  }
+}
+
+@media (max-height: 700px) {
+  .cell {
+    --cell-max: 40px;
+  }
+}
+
+@media (max-height: 560px) {
+  .cell {
+    --cell-max: 34px;
+  }
+
+  .gridHead {
+    display: none;
+  }
+
+  .grid {
+    padding: var(--s-2);
   }
 }

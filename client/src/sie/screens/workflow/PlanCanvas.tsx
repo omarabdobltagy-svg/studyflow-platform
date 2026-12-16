@@ -15,6 +15,7 @@ import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
 import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
 import { SubjectArt, SubjectMark } from "../../primitives/SubjectArt";
+import { subjectSeed, subjectTint } from "../../design/subjectTone";
 import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
 
@@ -286,9 +287,41 @@ export function PlanCanvas({
                       )}
                     </div>
 
-                    <span className={styles.nodeMedia}>
-                      <SubjectArt subject={node.subjectName} />
+                    <span className={styles.nodeMedia} style={{ color: subjectTint(node.subjectName) }}>
+                      <SubjectArt subject={node.subjectName} seed={subjectSeed(node.id)} />
                     </span>
+
+                    {/* The card carries its own information: what the step is,
+                        which subject, and where it came from, before anything
+                        is opened. */}
+                    <dl className={styles.nodeFacts}>
+                      <div className={styles.factRow}>
+                        <dt>الخطوة</dt>
+                        <dd>{cardKindLabel(kind)}</dd>
+                      </div>
+                      <div className={styles.factRow}>
+                        <dt>المادة</dt>
+                        <dd>{node.subjectName}</dd>
+                      </div>
+                      <div className={styles.factRow}>
+                        <dt>المصدر</dt>
+                        <dd>{node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}</dd>
+                      </div>
+                    </dl>
+
+                    <p className={styles.nodeBodyText}>
+                      {node.reasonText ??
+                        (node.lessonLabels && node.lessonLabels.length > 0
+                          ? node.lessonLabels.join(" · ")
+                          : "خطوة في خطة النهاردة، من غير تفاصيل زيادة في المصدر.")}
+                    </p>
+
+                    <div className={styles.nodeFoot}>
+                      <span className={styles.nodeChip}>{clock ? `${node.estimateMin} دقيقة` : "بدون وقت"}</span>
+                      <span className={styles.nodeChip}>
+                        {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
+                      </span>
+                    </div>
 
                     {isOpen && (
                       <div className={styles.nodeDetail} data-detail="true">
@@ -338,7 +371,6 @@ export function PlanCanvas({
                       </div>
                     )}
                   </div>
-                  {!isOpen && <span className={styles.nodeHint} aria-hidden="true">اضغط للتفاصيل</span>}
                 </div>
               </div>
             );

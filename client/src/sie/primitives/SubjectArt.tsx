@@ -3,8 +3,13 @@ import styles from "./SubjectArt.module.css";
 
 /**
  * The subject's own mark: drawn art per material family, never a stock photo.
- * One SVG serves both sizes — a 12px glyph for a calendar cell, a 16:9 band for
+ * One SVG serves both sizes — a 12px glyph for a calendar cell, a 16:5 band for
  * a card's media area — so the same shape tells you "Arabic" in both places.
+ *
+ * The band is a quiet duotone: one dark base and one desaturated tint, at the
+ * contrast of a photograph printed on the card rather than a lit panel. It must
+ * never compete with the live accent, and two cards of the same subject get
+ * different crops so they read as siblings, not copies.
  */
 
 export type SubjectFamily = "arabic" | "english" | "history" | "code" | "math" | "science" | "other";
@@ -99,25 +104,53 @@ export function SubjectMark({ subject, size = 12, className = "" }: { subject: s
   );
 }
 
-export function SubjectArt({ subject, className = "" }: { subject: string; className?: string }) {
+/** Four crops per family, chosen by a stable seed, so siblings differ. */
+function cropFor(seed: number) {
+  const crops = [
+    { scale: 1.55, x: -6, y: -16, rotate: -6, opacity: 0.2 },
+    { scale: 2.1, x: -58, y: -48, rotate: 4, opacity: 0.17 },
+    { scale: 1.25, x: 18, y: -6, rotate: 0, opacity: 0.22 },
+    { scale: 2.6, x: -110, y: -74, rotate: -3, opacity: 0.15 },
+  ];
+  return crops[Math.abs(seed) % crops.length];
+}
+
+export function SubjectArt({
+  subject,
+  seed = 0,
+  className = "",
+}: {
+  subject: string;
+  /** Any stable number per card. Same subject, different seed = different crop. */
+  seed?: number;
+  className?: string;
+}) {
   const family = subjectFamily(subject);
-  const id = `sa_${family}`;
+  const uid = React.useId().replace(/:/g, "");
+  const crop = cropFor(seed);
   return (
     <span className={[styles.band, className].filter(Boolean).join(" ")} aria-hidden="true">
       <svg className={styles.art} viewBox="0 0 160 60" preserveAspectRatio="xMidYMid slice" focusable="false">
         <defs>
-          <linearGradient id={`${id}_fill`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="currentColor" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="currentColor" stopOpacity="0.02" />
+          <linearGradient id={`${uid}_wash`} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0.1" />
+            <stop offset="65%" stopColor="currentColor" stopOpacity="0.035" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.015" />
           </linearGradient>
-          <pattern id={`${id}_tile`} width="54" height="54" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
-            <g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity="0.38">
-              {glyph(family)}
-            </g>
-          </pattern>
         </defs>
-        <rect width="160" height="60" fill={`url(#${id}_fill)`} />
-        <rect width="160" height="60" fill={`url(#${id}_tile)`} />
+        <rect width="160" height="60" fill={`url(#${uid}_wash)`} />
+        <g
+          transform={`translate(${crop.x} ${crop.y}) rotate(${crop.rotate} 80 30) scale(${crop.scale})`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={1.2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          opacity={crop.opacity}
+        >
+          {glyph(family)}
+        </g>
       </svg>
     </span>
   );

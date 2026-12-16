@@ -1,0 +1,37 @@
+/**
+ * One subject, two tones.
+ *
+ * `subjectToken` is the data colour: the dot in a calendar cell, the mark on a
+ * row. It is allowed to be vivid, because it is the only thing carrying the
+ * subject there.
+ *
+ * `subjectTint` is the same colour pulled towards the page: it paints the art
+ * inside a card, which has to sit at the contrast of a printed photograph and
+ * never read as the live accent. Amber is deliberately absent from the palette:
+ * it means a warning about money or loss now.
+ */
+const SUBJECT_TOKENS = [
+  "var(--accent-live)",
+  "var(--violet)",
+  "var(--wine)",
+  "var(--data-4)",
+  "var(--text-muted)",
+] as const;
+
+function hashOf(subject: string): number {
+  let hash = 0;
+  for (let i = 0; i < subject.length; i += 1) hash = (hash * 31 + subject.charCodeAt(i)) % 9973;
+  return hash;
+}
+
+export function subjectToken(subject: string): string {
+  return SUBJECT_TOKENS[hashOf(subject) % SUBJECT_TOKENS.length];
+}
+
+export function subjectTint(subject: string): string {
+  return `color-mix(in srgb, ${subjectToken(subject)} 34%, var(--text-muted))`;
+}
+
+export function subjectSeed(id: string): number {
+  return hashOf(id);
+}

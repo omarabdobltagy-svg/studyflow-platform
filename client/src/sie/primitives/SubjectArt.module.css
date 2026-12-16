@@ -4,15 +4,17 @@
   overflow: visible;
 }
 
+/* A quiet duotone band: one dark base, one desaturated tint, no glow and no
+   border of its own. It sits inside the card like a printed photograph. */
 .band {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 16 / 5;
+  aspect-ratio: 16 / 4;
   overflow: hidden;
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--text) 6%, transparent);
-  box-shadow: inset 0 0 0 1px var(--glass-border, rgba(255, 255, 255, 0.06));
+  border-radius: 10px;
+  background-color: color-mix(in srgb, #05060a 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .art {
