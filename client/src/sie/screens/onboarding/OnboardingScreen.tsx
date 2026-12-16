@@ -61,6 +61,7 @@ function emptyProfile(): LegacyStudentOnboardingProfile {
       packageVersion: SIE_CATALOG_META.packageVersion,
       systemId: "",
       academicYear: SIE_CATALOG_META.academicYear,
+      age: 0,
       gradeYear: "",
       gradeId: SIE_CATALOG_META.gradeId,
       trackId: "",
@@ -141,6 +142,7 @@ export function OnboardingScreen() {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [loaded, setLoaded] = useState(false);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
 
   useScreenEntrance(rootRef, "onboarding");
 
@@ -179,7 +181,9 @@ export function OnboardingScreen() {
     const timeout = window.setTimeout(async () => {
       setSaving(true);
       try {
-        await putProfile(makeIdempotencySafeProfile(profile, step, false));
+        const snapshot = makeIdempotencySafeProfile(profile, step, false);
+        saveQueueRef.current = saveQueueRef.current.catch(() => undefined).then(() => putProfile(snapshot));
+        await saveQueueRef.current;
         setSaveError("");
       } catch (error) {
         setSaveError(error instanceof Error ? error.message : "تعذر حفظ التغييرات");
@@ -333,6 +337,7 @@ export function OnboardingScreen() {
       teacherSelections,
       selection: {
         ...profile.selection,
+        age: profile.age,
         subjectIds,
         teacherChoices,
         courseModes: Object.fromEntries(subjectIds.map(id => [id, selection.courseModes[id]])),
@@ -358,6 +363,7 @@ export function OnboardingScreen() {
     }, 5, true);
     setSaving(true);
     try {
+      await saveQueueRef.current.catch(() => undefined);
       await putProfile(finalProfile);
       setProfile(finalProfile);
       setSaveError("");
@@ -676,7 +682,7 @@ export function OnboardingScreen() {
             <footer className={styles.footer}>
               <span className={styles.saveState}>{saving ? "جارٍ حفظ بياناتك…" : loaded ? "تُحفظ إجاباتك تلقائيًا في جلسة الزائر" : ""}</span>
               <div className={styles.footerActions}>
-                <Button type="button" variant="ghost" onClick={moveBack} disabled={loading || saving}>
+                <Button type="button" variant="quiet" onClick={moveBack} disabled={loading || saving}>
                   <ArrowRight size={17} /> رجوع
                 </Button>
                 <Button type="button" onClick={moveNext} disabled={loading || saving || !stepValid}>
