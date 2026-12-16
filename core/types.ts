@@ -407,8 +407,62 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
 
 export type CoreEvent = z.infer<typeof CoreEventSchema>;
 
+
+/**
+ * Guest onboarding profile deliberately mirrors the legacy studentProfile.complete
+ * payload. It can be copied into the authenticated student profile without reshaping.
+ */
+export type LegacyTeacherRequirementState = "yes" | "no" | "varies" | "unknown";
+export type LegacyTeacherAccessRequirement =
+  | "homework_and_exam"
+  | "homework_only"
+  | "exam_only"
+  | "none"
+  | "unknown";
+export type LegacyTeacherScheduleSlot = { dayOfWeek: number; startTime: string };
+export interface LegacyStudentOnboardingProfile {
+  version: 1;
+  studentName: string;
+  phone: string;
+  age: number;
+  educationSystem: string;
+  gradeYear: string;
+  track: string;
+  completed: boolean;
+  currentStep: number;
+  updatedAt: string;
+  selection: {
+    systemId: string;
+    gradeYear: string;
+    trackId: string;
+    electiveSubjectId: string;
+    subjectIds: string[];
+    teacherChoices: Record<string, string>;
+    teacherFrontiers: Record<string, string>;
+    courseModes: Record<string, "center" | "online">;
+    customTeacherNames: Record<string, string>;
+    customTeacherProfiles: Record<string, {
+      nameAr: string;
+      brandName: string;
+      sourceUrl: string;
+      availableModes: Array<"center" | "online">;
+      confidence: "low" | "medium" | "high";
+      evidence: Array<{ title: string; url: string; source: string }>;
+      notes?: string;
+    }>;
+    teacherSchedules: Record<string, LegacyTeacherScheduleSlot[]>;
+    teacherScheduleUnfixed: Record<string, boolean>;
+    teacherAccessRequirements: Record<string, LegacyTeacherAccessRequirement>;
+    teacherHomeworkPolicy: Record<string, LegacyTeacherRequirementState>;
+    teacherHomeworkRequiredBeforeNextLecture: Record<string, LegacyTeacherRequirementState>;
+    teacherPreLectureExamRequired: Record<string, LegacyTeacherRequirementState>;
+  };
+}
+
 export interface CoreState {
   schemaVersion: 2;
+  /** Full guest setup, persisted in sie_sid and shaped for legacy account-profile handoff. */
+  onboardingProfile?: LegacyStudentOnboardingProfile;
   isSeed: boolean;
   scenarioName: string;
   todayIso: string; // e.g. 2026-12-15 in Africa/Cairo
