@@ -437,6 +437,7 @@ export interface LegacyStudentOnboardingProfile {
     packageVersion: string;
     systemId: string;
     academicYear: string;
+    age: number;
     gradeYear: string;
     gradeId: string;
     trackId: string;
