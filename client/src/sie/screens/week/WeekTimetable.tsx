@@ -130,15 +130,17 @@ export function WeekTimetable({
                     type="button"
                     data-tt-block
                     className={[styles.block, isDone ? styles.blockDone : ""].filter(Boolean).join(" ")}
-                    style={{ top: pos(start), height: Math.max(48, pos(end) - pos(start) - 4) }}
+                    style={{ top: pos(start), height: Math.max(58, pos(end) - pos(start) - 4) }}
                     onClick={() => onOpen(node.id)}
                   >
-                    <span className={styles.blockSubject}>{node.subjectName}</span>
                     <span className={styles.blockTitle}>{node.title}</span>
-                    <span className={styles.blockMeta}>
-                      <span className="num">{node.estimateMin}</span>
-                      <span className={styles.blockUnit}>د</span>
-                      {isDone && <Check size={12} strokeWidth={2.6} aria-hidden="true" />}
+                    <span className={styles.blockFoot}>
+                      <span className={styles.blockSubject}>{node.subjectName}</span>
+                      <span className={styles.blockMeta}>
+                        <span className="num">{node.estimateMin}</span>
+                        <span className={styles.blockUnit}>د</span>
+                        {isDone && <Check size={12} strokeWidth={2.6} aria-hidden="true" />}
+                      </span>
                     </span>
                   </button>
                 );

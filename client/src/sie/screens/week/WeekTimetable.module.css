@@ -124,7 +124,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 7px 9px;
+  padding: 6px 9px;
   border: 0;
   border-radius: 12px;
   background: var(--tone-3);
@@ -147,6 +147,7 @@
 }
 
 .blockSubject {
+  flex: 0 0 auto;
   font-size: 10px;
   color: var(--text-faint);
   white-space: nowrap;
@@ -155,17 +156,28 @@
 }
 
 .blockTitle {
+  flex: 0 0 auto;
+  display: block;
   font-size: 11px;
   font-weight: 500;
-  line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  line-height: 1.4;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.blockFoot {
+  flex: 0 0 auto;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
 }
 
 .blockMeta {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 3px;
