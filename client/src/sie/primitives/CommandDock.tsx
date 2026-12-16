@@ -117,7 +117,12 @@ export function CommandDock({
   };
 
   return (
-    <nav className={styles.dock} aria-label={AR.nav.navLabelBottom} ref={dockRef}>
+    <>
+      {/* Content keeps scrolling behind the dock; this fade keeps it from being
+          legible at the edge. Full width, transparent at the top, page colour
+          at the bottom, and nothing to show when nothing is under it. */}
+      <div className={styles.mask} aria-hidden="true" />
+      <nav className={styles.dock} aria-label={AR.nav.navLabelBottom} ref={dockRef}>
       <span className={styles.indicator} ref={indicatorRef} aria-hidden="true" />
       {ITEMS.map(renderItem)}
       <button
@@ -136,7 +141,8 @@ export function CommandDock({
           {AR.nav.more}
         </span>
       </button>
-    </nav>
+      </nav>
+    </>
   );
 }
 

@@ -50,5 +50,22 @@
       </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      // A deploy renames the hashed bundles. If this HTML is an older copy, the
+      // entry script it names is gone, nothing executes, and the shell would sit
+      // there forever. So: if the shell is still on screen after a few seconds,
+      // reload once onto the current build.
+      setTimeout(function () {
+        if (!document.getElementById("boot-shell")) return;
+        try {
+          var key = "sie:boot-reload";
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, "1");
+          var url = new URL(window.location.href);
+          url.searchParams.set("v", String(Date.now()));
+          window.location.replace(url.toString());
+        } catch (e) {}
+      }, 4000);
+    </script>
   </body>
 </html>

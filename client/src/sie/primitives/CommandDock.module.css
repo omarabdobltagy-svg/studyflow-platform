@@ -136,3 +136,26 @@
     transition: none;
   }
 }
+
+/* The fade under the floating dock. Not a bar: no edge, no border, just the
+   page colour rising out of transparency with a light blur, so whatever slides
+   under the pill is unreadable rather than sliced in half. */
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 39;
+  height: calc(var(--dock-h, 76px) + 14px + 34px);
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    var(--bg) 0%,
+    color-mix(in srgb, var(--bg) 88%, transparent) 46%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 52%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 52%, transparent 100%);
+}
