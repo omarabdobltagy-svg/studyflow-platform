@@ -3,7 +3,8 @@ import { useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
 import { ScreenFrame, type ScreenAccent } from "../design/accent";
-import { BottomBar, type BottomNavKey, DotGrid, OfflineBanner, TopBar } from "../primitives";
+import { CommandDock, type DockNavKey, DotGrid, OfflineBanner } from "../primitives";
+import { MehwarLockup } from "../design/MehwarLockup";
 import { NodeOpenSheet } from "../screens/node/NodeOpenSheet";
 import { CoreQuestionSheet } from "../screens/question/CoreQuestionSheet";
 import { WhySheet } from "../screens/why/WhySheet";
@@ -67,7 +68,7 @@ export function AppShell({
   const moreRoutes = ["/exams", "/changes", "/settings"];
   const moreIsActive = moreRoutes.includes(activeRoute);
 
-  const bottomNavActive: BottomNavKey =
+  const dockActive: DockNavKey =
     activeRoute === "/"
       ? "workflow"
       : activeRoute === "/week"
@@ -78,27 +79,20 @@ export function AppShell({
             ? "progress"
             : "more";
 
-  const desktopTabs = [
-    { href: "/", label: AR.nav.workflow, active: activeRoute === "/" },
-    { href: "/week", label: AR.nav.week, active: activeRoute === "/week" },
-    { href: "/year", label: AR.nav.year, active: activeRoute === "/year" },
-    { href: "/progress", label: AR.nav.progress, active: activeRoute === "/progress" },
-  ];
-
   const inner = (
     <div className={styles.shell}>
-      <TopBar
-        title={title}
-        isSeed={Boolean(snapshot?.isSeed)}
-        desktopTabs={desktopTabs}
-        moreActive={moreIsActive}
-        onMoreClick={() => setMoreOpen(true)}
-      />
       <main className={styles.main} key={location.split("?")[0]}>
+        <header className={styles.pageHead}>
+          <div className={styles.pageHeadTop}>
+            <MehwarLockup size="sm" />
+            {snapshot?.isSeed && <span className={styles.seedPill}>بيانات تجريبية</span>}
+          </div>
+          <h1 className="t-h1">{title}</h1>
+        </header>
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
-      <BottomBar active={bottomNavActive} onMoreClick={() => setMoreOpen(true)} />
+      <CommandDock active={dockActive} onMoreClick={() => setMoreOpen(true)} />
       <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} activeRoute={activeRoute} />
 
       <NodeOpenSheet

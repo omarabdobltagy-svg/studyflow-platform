@@ -16,3 +16,5 @@ export { EmptyState, ErrorState, OfflineBanner } from "./FeedbackStates";
 export { DotGrid } from "./DotGrid";
 export { Connector } from "./Connector";
 export { RangeBar } from "./RangeBar";
+
+export { CommandDock, type DockNavKey } from "./CommandDock";

@@ -270,6 +270,14 @@
   .dayTitleRow h2 {
     min-height: calc(var(--lh-h3) + var(--lh-h3));
   }
+
+  .dayCard {
+    min-height: 430px;
+  }
+
+  .nodesList {
+    flex: 1;
+  }
 }
 
 @media (min-width: 1280px) {
