@@ -1,0 +1,232 @@
+import React, { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { AR, formatArabicDateParts } from "../../copy/ar";
+import { showsClock } from "./planClock";
+import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
+import styles from "./MonthCalendar.module.css";
+
+export type CalendarNode = {
+  id: string;
+  title: string;
+  subjectName: string;
+  estimateMin: number;
+  status: string;
+  kind?: string;
+  lessonLabels?: string[];
+  source?: { label: string; teacherName?: string; platform?: string } | null;
+  reasonText?: string;
+};
+
+export type CalendarDay = {
+  date: string;
+  dayLabel: string;
+  capMin: number;
+  loadMin: number;
+  isBuffer: boolean;
+  examIds: string[];
+  nodes: CalendarNode[];
+};
+
+/** One colour per subject, from the product's own tokens. Data colour, not chrome. */
+const SUBJECT_TOKENS = ["var(--signal)", "var(--violet)", "var(--wine)", "var(--amber)", "var(--text-muted)"];
+
+function subjectToken(subject: string): string {
+  let hash = 0;
+  for (let i = 0; i < subject.length; i += 1) hash = (hash * 31 + subject.charCodeAt(i)) % 9973;
+  return SUBJECT_TOKENS[hash % SUBJECT_TOKENS.length];
+}
+
+function kindLabel(kind: string | undefined): string {
+  if (kind === "review") return "مراجعة";
+  if (kind === "exam") return "امتحان";
+  if (kind === "lecture") return "محاضرة";
+  return "خطوة";
+}
+
+export function MonthCalendar({
+  days,
+  todayIso,
+  mode,
+  selectedIso,
+  onSelect,
+}: {
+  days: CalendarDay[];
+  todayIso: string;
+  mode?: string;
+  selectedIso: string;
+  onSelect: (iso: string) => void;
+}) {
+  const clock = showsClock(mode as never);
+  // the month on screen is always the month of the selected date, so the URL
+  // is the only state and a reload lands exactly where you were
+  const cursor = useMemo(
+    () => ({ year: Number(selectedIso.slice(0, 4)) || Number(todayIso.slice(0, 4)), month: Number(selectedIso.slice(5, 7)) || Number(todayIso.slice(5, 7)) }),
+    [selectedIso, todayIso],
+  );
+  const byDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days]);
+  const matrix = useMemo(() => monthMatrix(cursor.year, cursor.month), [cursor.year, cursor.month]);
+  const week = useMemo(() => weekOf(selectedIso), [selectedIso]);
+  const [openNodeId, setOpenNodeId] = useState<string | null>(null);
+  const selectedDay = byDate.get(selectedIso);
+
+  const monthName = formatArabicDateParts(isoOf(cursor.year, cursor.month, 1)).dayMonth.split(" ").slice(1).join(" ");
+
+  const move = (delta: number) => {
+    const next = addMonths(cursor.year, cursor.month, delta);
+    // keep the same day of the month where it exists, so the agenda follows you
+    const wanted = Number(selectedIso.slice(8, 10)) || 1;
+    const last = new Date(Date.UTC(next.year, next.month, 0)).getUTCDate();
+    onSelect(isoOf(next.year, next.month, Math.min(wanted, last)));
+  };
+
+  return (
+    <div className={styles.wrap}>
+      <header className={styles.head}>
+        <div className={styles.headTitle}>
+          <h2 className={styles.month}>{monthName}</h2>
+          <span className={styles.year}>{cursor.year}</span>
+        </div>
+        <div className={styles.headActions}>
+          <button type="button" className={styles.todayBtn} onClick={() => onSelect(todayIso)}>
+            النهاردة
+          </button>
+          <button type="button" className={styles.navBtn} aria-label="الشهر اللي فات" title="الشهر اللي فات" onClick={() => move(-1)}>
+            <ChevronRight size={18} strokeWidth={1.8} />
+          </button>
+          <button type="button" className={styles.navBtn} aria-label="الشهر اللي جاي" title="الشهر اللي جاي" onClick={() => move(1)}>
+            <ChevronLeft size={18} strokeWidth={1.8} />
+          </button>
+        </div>
+      </header>
+
+      <div className={styles.strip} role="group" aria-label="أسبوع اليوم المختار">
+        {week.map((iso) => {
+          const day = byDate.get(iso);
+          const parts = formatArabicDateParts(iso);
+          const isSelected = iso === selectedIso;
+          const isToday = iso === todayIso;
+          return (
+            <button
+              key={`strip_${iso}`}
+              type="button"
+              className={[styles.stripDay, isSelected ? styles.stripDayOn : "", isToday ? styles.stripDayToday : ""].filter(Boolean).join(" ")}
+              onClick={() => onSelect(iso)}
+              aria-pressed={isSelected}
+            >
+              <span className={styles.stripWeekday}>{parts.weekday}</span>
+              <span className={styles.stripNum}>{Number(iso.slice(8, 10))}</span>
+              <span className={styles.stripDots} aria-hidden="true">
+                {(day?.nodes ?? []).slice(0, 3).map((node) => (
+                  <span key={node.id} className={styles.dot} style={{ background: subjectToken(node.subjectName) }} />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className={styles.grid} role="grid" aria-label={`تقويم ${monthName} ${cursor.year}`}>
+        <div className={styles.gridHead} role="row">
+          {AR_WEEKDAY_SHORT.map((name) => (
+            <span key={name} role="columnheader" className={styles.gridHeadCell}>
+              {name}
+            </span>
+          ))}
+        </div>
+        {matrix.map((row, r) => (
+          <div key={`row_${r}`} className={styles.gridRow} role="row">
+            {row.map((cell) => {
+              const day = byDate.get(cell.iso);
+              const isSelected = cell.iso === selectedIso;
+              const isToday = cell.iso === todayIso;
+              const nodes = day?.nodes ?? [];
+              return (
+                <button
+                  key={cell.iso}
+                  type="button"
+                  role="gridcell"
+                  aria-selected={isSelected}
+                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${nodes.length} ${nodes.length === 1 ? "خطوة" : "خطوات"}` : ""}`}
+                  className={[
+                    styles.cell,
+                    cell.inMonth ? "" : styles.cellOutside,
+                    isToday ? styles.cellToday : "",
+                    isSelected ? styles.cellOn : "",
+                    nodes.length ? styles.cellBusy : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  onClick={() => onSelect(cell.iso)}
+                >
+                  <span className={styles.cellNum}>{cell.day}</span>
+                  <span className={styles.cellBars} aria-hidden="true">
+                    {nodes.slice(0, 3).map((node) => (
+                      <span key={node.id} className={styles.cellBar} style={{ background: subjectToken(node.subjectName) }} />
+                    ))}
+                  </span>
+                  {nodes.length > 3 && <span className={styles.cellMore}>+{nodes.length - 3}</span>}
+                  {day?.examIds?.length ? <span className={styles.cellExam} aria-hidden="true" /> : null}
+                </button>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+
+      <section className={styles.agenda} aria-label="خطة اليوم المختار">
+        <div className={styles.agendaHead}>
+          <h3 className={styles.agendaTitle}>{formatArabicDateParts(selectedIso).full}</h3>
+          <span className={styles.agendaMeta}>
+            {!selectedDay || selectedDay.nodes.length === 0
+              ? "مفيش خطوات في اليوم ده"
+              : `${selectedDay.nodes.length} ${selectedDay.nodes.length === 1 ? "خطوة" : "خطوات"}${clock ? ` · ${selectedDay.loadMin} من ${selectedDay.capMin} دقيقة` : ""}`}
+          </span>
+        </div>
+
+        {!selectedDay || selectedDay.nodes.length === 0 ? (
+          <p className={styles.agendaEmpty}>اليوم فاضي في الخطة. مفيش حاجة متسجّلة عليه.</p>
+        ) : (
+          <ul className={styles.agendaList}>
+            {selectedDay.nodes.map((node) => {
+              const isOpen = openNodeId === node.id;
+              return (
+                <li key={node.id}>
+                  <button
+                    type="button"
+                    className={[styles.agendaRow, isOpen ? styles.agendaRowOpen : ""].filter(Boolean).join(" ")}
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenNodeId(isOpen ? null : node.id)}
+                  >
+                    <span className={styles.rowMark} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true" />
+                    <span className={styles.rowText}>
+                      <span className={styles.rowTitle}>{node.title}</span>
+                      <span className={styles.rowSub}>
+                        {node.subjectName} · {kindLabel(node.kind)}
+                        {clock ? ` · ${node.estimateMin} دقيقة` : ""}
+                      </span>
+                    </span>
+                    <span className={styles.rowState}>{node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}</span>
+                  </button>
+                  {isOpen && (
+                    <div className={styles.rowDetail}>
+                      {node.lessonLabels && node.lessonLabels.length > 0 && (
+                        <span className={styles.rowLine}>{node.lessonLabels.join(" · ")}</span>
+                      )}
+                      <span className={styles.rowLine}>
+                        المصدر: {node.source?.label ?? "مفيش مصدر مسجّل للخطوة دي"}
+                        {node.source?.teacherName ? ` · ${node.source.teacherName}` : ""}
+                      </span>
+                      {node.reasonText && <span className={styles.rowLine}>{node.reasonText}</span>}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default MonthCalendar;

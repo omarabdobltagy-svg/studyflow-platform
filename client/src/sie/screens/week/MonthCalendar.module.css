@@ -1,0 +1,412 @@
+/* Month calendar: the grid is the hero, everything else supports it. */
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.headTitle {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.month {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.year {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.headActions {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.todayBtn {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.todayBtn:hover {
+  background-color: color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+.todayBtn:active {
+  transform: scale(0.97);
+}
+
+.navBtn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.navBtn:hover {
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.navBtn:active {
+  transform: scale(0.94);
+}
+
+/* ---- the week strip: one row, the week you are standing in ---- */
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.stripDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 7px;
+  border: 0;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.stripDay:hover {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+.stripDayOn {
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+
+.stripDayToday .stripNum {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--text) 45%, transparent);
+}
+
+.stripWeekday {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.stripNum {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stripDots {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+}
+
+.dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+/* ---- the month grid: the hero ---- */
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s-3);
+  border-radius: var(--r-card);
+  background-color: color-mix(in srgb, var(--tone-1) 72%, #000);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 6%, transparent),
+    0 20px 50px color-mix(in srgb, #000 34%, transparent);
+}
+
+.gridHead,
+.gridRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.gridHeadCell {
+  padding-block: 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 62px;
+  padding: 7px 8px 6px;
+  border: 0;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--text) 3%, transparent);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.cell:hover {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.cell:active {
+  transform: scale(0.985);
+}
+
+.cellOutside {
+  color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  background-color: transparent;
+}
+
+.cellToday {
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 40%, transparent);
+}
+
+.cellOn {
+  background-color: color-mix(in srgb, var(--text) 14%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 52%, transparent);
+}
+
+.cellNum {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cellBars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-block-start: auto;
+}
+
+.cellBar {
+  height: 3px;
+  border-radius: 2px;
+  opacity: 0.9;
+}
+
+.cellMore {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.cellExam {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--signal);
+}
+
+/* ---- the selected day, secondary to the grid ---- */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-block-start: var(--s-2);
+}
+
+.agendaHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.agendaTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.agendaMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.agendaEmpty {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.agendaList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agendaRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.agendaRow:hover {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.agendaRowOpen {
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.rowMark {
+  width: 3px;
+  align-self: stretch;
+  border-radius: 2px;
+  flex: 0 0 3px;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rowTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rowSub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rowState {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.rowDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px 10px 18px;
+  border-radius: 0 0 14px 14px;
+  background-color: color-mix(in srgb, var(--text) 3%, transparent);
+}
+
+.rowLine {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+@media (min-width: 768px) {
+  .cell {
+    min-height: 72px;
+  }
+
+  .month {
+    font-size: 34px;
+  }
+
+  .grid {
+    padding: var(--s-4);
+    gap: 8px;
+  }
+
+  .gridHead,
+  .gridRow {
+    gap: 8px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .cell {
+    min-height: 60px;
+    padding: 7px 10px 7px;
+  }
+
+  .stripDay {
+    padding: 6px 4px 5px;
+  }
+
+  .grid {
+    gap: 6px;
+    padding: var(--s-3);
+  }
+
+  .gridHead,
+  .gridRow {
+    gap: 6px;
+  }
+
+  .cellNum {
+    font-size: 13px;
+  }
+
+  .cellBar {
+    height: 4px;
+  }
+}
