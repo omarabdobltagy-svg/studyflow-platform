@@ -3,6 +3,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { AR } from "../copy/ar";
 import { DUR, EASE, gsap } from "../motion/motion";
+import { cascadeIn, morphFromRect, type ScreenRect } from "../motion/folderMorph";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import { IconButton } from "./IconButton";
 import styles from "./Sheet.module.css";
@@ -13,6 +14,8 @@ export interface SheetProps {
   title: string;
   description: string; // always rendered cleanly for a11y
   accent?: "signal" | "amber" | "violet" | "wine" | "none";
+  /** The card that was tapped. The panel grows out of it instead of sliding in. */
+  originRect?: ScreenRect | null;
   children: React.ReactNode;
 }
 
@@ -22,6 +25,7 @@ export function Sheet({
   title,
   description,
   accent = "none",
+  originRect = null,
   children,
 }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -37,15 +41,20 @@ export function Sheet({
         return;
       }
       gsap.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: DUR.state, ease: EASE.std });
-      const isDesktop = window.innerWidth >= 1024;
-      gsap.fromTo(
-        panel,
-        isDesktop ? { x: -24, opacity: 0 } : { y: "100%", opacity: 0.9 },
-        { x: 0, y: 0, opacity: 1, duration: DUR.panel, ease: EASE.enter, clearProps: "transform" },
-      );
+      if (originRect) {
+        morphFromRect(panel, originRect);
+      } else {
+        const isDesktop = window.innerWidth >= 1024;
+        gsap.fromTo(
+          panel,
+          isDesktop ? { x: -24, opacity: 0 } : { y: "100%", opacity: 0.9 },
+          { x: 0, y: 0, opacity: 1, duration: DUR.panel, ease: EASE.enter, clearProps: "transform" },
+        );
+      }
+      cascadeIn(panel);
     });
     return () => ctx.revert();
-  }, [open]);
+  }, [open, originRect]);
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

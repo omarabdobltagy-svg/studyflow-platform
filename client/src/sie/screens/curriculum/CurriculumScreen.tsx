@@ -8,6 +8,7 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { Card, EmptyState, ErrorState, Pill, Sheet, Skeleton } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
+import { rectFrom, type ScreenRect } from "../../motion/folderMorph";
 import styles from "./CurriculumScreen.module.css";
 
 type Lesson = SIECheckpointChoice;
@@ -66,6 +67,8 @@ export function CurriculumScreen() {
   const [, setLocation] = useLocation();
   const sheets = useSheetParams();
   const [openSubject, setOpenSubject] = useState<string | null>(null);
+  const [openBranch, setOpenBranch] = useState<string | null>(null);
+  const [originRect, setOriginRect] = useState<ScreenRect | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
 
   const subjects = snapshot?.yearMap.subjects ?? [];
@@ -152,7 +155,9 @@ export function CurriculumScreen() {
                   type="button"
                   data-folder
                   className={styles.folder}
-                  onClick={() => {
+                  onClick={(event) => {
+                    setOriginRect(rectFrom(event.currentTarget));
+                    setOpenBranch(null);
                     setOpenSubject(subject.subjectName);
                   }}
                 >
@@ -234,8 +239,12 @@ export function CurriculumScreen() {
 
       <Sheet
         open={Boolean(openSubject)}
+        originRect={originRect}
         onOpenChange={(open) => {
-          if (!open) setOpenSubject(null);
+          if (!open) {
+            setOpenSubject(null);
+            setOpenBranch(null);
+          }
         }}
         title={openSubject ?? "المنهج"}
         description={
@@ -244,52 +253,104 @@ export function CurriculumScreen() {
         accent="none"
       >
         <div className={styles.checklist}>
-          {activeLessons.length > 0 && (
-            <div className={styles.srcLegend} aria-label="حالة مصادر الدروس">
-              {SOURCE_STATE_ORDER.map((state) => {
-                const count = activeLessons.filter((lesson) => sourceState(lesson) === state).length;
-                if (count === 0) return null;
-                return (
-                  <span key={state} className={[styles.src, styles[`src_${state}`]].join(" ")}>
-                    <span className={styles.srcDot} aria-hidden="true" />
-                    {SOURCE_STATE_LABEL[state]}
-                    <span className={styles.srcCount}>{count}</span>
-                  </span>
-                );
-              })}
-            </div>
-          )}
           {activeLessons.length === 0 && (
             <p className="t-small" style={{ color: "var(--text-muted)" }}>
               فهرس المادة مش محمّل في البيانات.
             </p>
           )}
-          {branchGroups(activeLessons, subjectIdFor(openSubject ?? "")).map((branch) => (
-            <div key={branch.title} className={styles.branchBlock}>
-              <span className={styles.branchTitle}>{branch.title}</span>
-              {branch.items.map((lesson) => {
-                const done = doneTitles.has(lesson.title.trim());
+
+          {activeLessons.length > 0 && openBranch === null && (
+            <div className={styles.levelEnter} key="branches">
+              <div className={styles.srcLegend} aria-label="حالة مصادر الدروس">
+                {SOURCE_STATE_ORDER.map((state) => {
+                  const count = activeLessons.filter((lesson) => sourceState(lesson) === state).length;
+                  if (count === 0) return null;
+                  return (
+                    <span key={state} className={[styles.src, styles[`src_${state}`]].join(" ")}>
+                      <span className={styles.srcDot} aria-hidden="true" />
+                      {SOURCE_STATE_LABEL[state]}
+                      <span className={styles.srcCount}>{count}</span>
+                    </span>
+                  );
+                })}
+              </div>
+              {branchGroups(activeLessons, subjectIdFor(openSubject ?? "")).map((branch) => {
+                const doneCount = branch.items.filter((lesson) => doneTitles.has(lesson.title.trim())).length;
+                const states = SOURCE_STATE_ORDER.map((state) => ({
+                  state,
+                  count: branch.items.filter((lesson) => sourceState(lesson) === state).length,
+                })).filter((x) => x.count > 0);
                 return (
-                  <div key={lesson.nodeId} className={styles.lessonRow}>
-                    <span className={[styles.check, done ? styles.checkOn : ""].filter(Boolean).join(" ")} aria-hidden="true">
-                      {done && <Check size={12} strokeWidth={3} />}
-                    </span>
-                    <span className={styles.lessonText}>
-                      <span className={styles.lessonTitle}>{lesson.title}</span>
-                      <span className={styles.lessonMeta}>
-                        {lesson.unitTitle}
-                        {lesson.sourceLabel ? ` · ${lesson.sourceLabel}` : ""}
-                      </span>
-                      <span className={[styles.src, styles[`src_${sourceState(lesson)}`]].join(" ")}>
-                        <span className={styles.srcDot} aria-hidden="true" />
-                        {SOURCE_STATE_LABEL[sourceState(lesson)]}
+                  <button
+                    key={branch.title}
+                    type="button"
+                    className={styles.branchCard}
+                    onClick={() => setOpenBranch(branch.title)}
+                  >
+                    <span className={styles.branchCardTop}>
+                      <span className={styles.branchCardName}>{branch.title}</span>
+                      <span className={styles.branchCardArrow} aria-hidden="true">
+                        <ChevronLeft size={16} strokeWidth={2} />
                       </span>
                     </span>
-                  </div>
+                    <span className={styles.branchCardFigure}>
+                      <span className="num">{branch.items.length}</span>
+                      <span className={styles.branchCardUnit}>درس</span>
+                      <span className={styles.branchCardDone}>
+                        <span className="num">{doneCount}/{branch.items.length}</span> خلصت
+                      </span>
+                    </span>
+                    <span className={styles.branchCardTags}>
+                      {states.map(({ state, count }) => (
+                        <span key={state} className={[styles.src, styles[`src_${state}`]].join(" ")}>
+                          <span className={styles.srcDot} aria-hidden="true" />
+                          {SOURCE_STATE_LABEL[state]}
+                          <span className={styles.srcCount}>{count}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </button>
                 );
               })}
             </div>
-          ))}
+          )}
+
+          {openBranch !== null && (
+            <div className={styles.levelEnter} key={`branch_${openBranch}`}>
+              <button type="button" className={styles.backRow} onClick={() => setOpenBranch(null)}>
+                <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
+                كل الفروع
+              </button>
+              {branchGroups(activeLessons, subjectIdFor(openSubject ?? ""))
+                .filter((branch) => branch.title === openBranch)
+                .map((branch) => (
+                  <div key={branch.title} className={styles.branchBlock}>
+                    <span className={styles.branchTitle}>{branch.title}</span>
+                    {branch.items.map((lesson) => {
+                      const done = doneTitles.has(lesson.title.trim());
+                      return (
+                        <div key={lesson.nodeId} className={styles.lessonRow}>
+                          <span className={[styles.check, done ? styles.checkOn : ""].filter(Boolean).join(" ")} aria-hidden="true">
+                            {done && <Check size={12} strokeWidth={3} />}
+                          </span>
+                          <span className={styles.lessonText}>
+                            <span className={styles.lessonTitle}>{lesson.title}</span>
+                            <span className={styles.lessonMeta}>
+                              {lesson.unitTitle}
+                              {lesson.sourceLabel ? ` · ${lesson.sourceLabel}` : ""}
+                            </span>
+                            <span className={[styles.src, styles[`src_${sourceState(lesson)}`]].join(" ")}>
+                              <span className={styles.srcDot} aria-hidden="true" />
+                              {SOURCE_STATE_LABEL[sourceState(lesson)]}
+                            </span>
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
       </Sheet>
     </AppShell>

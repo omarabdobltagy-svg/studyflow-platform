@@ -35,6 +35,7 @@ export function WorkflowScreen() {
   const pointerStartY = useRef<number | null>(null);
 
   const [dismissedChangeIds, setDismissedChangeIds] = useState<Record<string, boolean>>({});
+  const [boardView, setBoardView] = useState<"board" | "list">("board");
   const [focusedOffset, setFocusedOffset] = useState(0);
 
   const today = snapshot?.plan.days[0];
@@ -133,8 +134,50 @@ export function WorkflowScreen() {
       <div ref={rootRef} className={styles.layout}>
         {today && today.nodes.length > 0 && (
           <div data-entrance="true" className={styles.canvasRow}>
+            <div className={styles.boardTabs} role="tablist" aria-label="طريقة عرض خطة النهاردة">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={boardView === "board"}
+                data-active={boardView === "board" ? "true" : "false"}
+                onClick={() => setBoardView("board")}
+              >
+                اللوحة
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={boardView === "list"}
+                data-active={boardView === "list" ? "true" : "false"}
+                onClick={() => setBoardView("list")}
+              >
+                القائمة
+              </button>
+            </div>
+            {boardView === "list" ? (
+              <div className={styles.boardList}>
+                {today.nodes.map((node) => (
+                  <button
+                    key={`bl_${node.id}`}
+                    type="button"
+                    className={styles.boardListRow}
+                    onClick={() => sheets.openNode(node.id)}
+                  >
+                    <span className={styles.boardListText}>
+                      <span className="t-small" style={{ color: "var(--text-muted)" }}>{node.subjectName}</span>
+                      <span className="t-body" style={{ fontWeight: 600 }}>{node.title}</span>
+                    </span>
+                    <span className="t-meta num" data-meta="true">
+                      {node.status === "done" ? "خلصت" : snapshot.plan.mode === "task" ? "لسه" : `${node.estimateMin} ${AR.workflow.minuteUnit}`}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
             <PlanCanvas
               ariaLabel={AR.workflow.screenTitle}
+              mode={snapshot.plan.mode}
+              activeId={activeNode?.id}
               nodes={today.nodes.map((node) => ({
                 id: node.id,
                 title: node.title,
@@ -145,6 +188,7 @@ export function WorkflowScreen() {
               }))}
               onOpen={(id) => sheets.openNode(id)}
             />
+            )}
           </div>
         )}
         <section
@@ -231,7 +275,7 @@ export function WorkflowScreen() {
               ) : (
                 <TapNumber
                   value={AR.workflow.taskModeHint}
-                  unit={activeNode ? `${activeNode.estimateMin} ${AR.workflow.minuteUnit}` : ""}
+                  unit=""
                   ariaLabel={AR.workflow.desktopWhyBtn}
                   onClick={() => activeNode && sheets.openWhy(activeNode.id)}
                 />

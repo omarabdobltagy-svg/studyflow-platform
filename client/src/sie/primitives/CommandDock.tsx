@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from "react";
-import { BarChart3, CalendarDays, Compass, Layers, Menu } from "lucide-react";
+import { BarChart3, CalendarDays, Compass, Layers, Menu, Play } from "lucide-react";
 import { Link } from "wouter";
 import { AR } from "../copy/ar";
 import { gsap } from "../motion/motion";
@@ -25,7 +25,17 @@ const ITEMS: Array<{
  * background, one sliding indicator that travels to the active item, labels
  * under the icons on a phone and a tooltip on hover on a desktop.
  */
-export function CommandDock({ active, onMoreClick }: { active: DockNavKey; onMoreClick: () => void }) {
+export function CommandDock({
+  active,
+  onMoreClick,
+  onPrimary,
+  primaryLabel,
+}: {
+  active: DockNavKey;
+  onMoreClick: () => void;
+  onPrimary?: () => void;
+  primaryLabel?: string;
+}) {
   const dockRef = useRef<HTMLElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
@@ -57,29 +67,75 @@ export function CommandDock({ active, onMoreClick }: { active: DockNavKey; onMor
     };
   }, [active]);
 
+  // A desktop dock magnifies: the item under the pointer grows, its neighbours
+  // a little less. One quickTo per item, cleaned up on unmount.
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock || prefersReducedMotion()) return;
+    const nodes = Array.from(dock.querySelectorAll<HTMLElement>("[data-dock-item]"));
+    if (!nodes.length) return;
+    const setters = nodes.map((el) => gsap.quickTo(el, "scale", { duration: 0.24, ease: "power3.out" }));
+    const lift = (index: number | null) => {
+      nodes.forEach((_, i) => {
+        const distance = index === null ? 9 : Math.abs(i - index);
+        setters[i](index === null ? 1 : distance === 0 ? 1.14 : distance === 1 ? 1.05 : 1);
+      });
+    };
+    const cleanups = nodes.map((el, i) => {
+      const on = () => lift(i);
+      const off = () => lift(null);
+      el.addEventListener("pointerenter", on);
+      el.addEventListener("pointerleave", off);
+      el.addEventListener("focus", on);
+      el.addEventListener("blur", off);
+      return () => {
+        el.removeEventListener("pointerenter", on);
+        el.removeEventListener("pointerleave", off);
+        el.removeEventListener("focus", on);
+        el.removeEventListener("blur", off);
+      };
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
+  const renderItem = (item: (typeof ITEMS)[number]) => {
+    const isActive = active === item.key;
+    return (
+      <Link
+        key={item.key}
+        href={item.href}
+        data-dock-item
+        data-active={isActive ? "true" : "false"}
+        aria-current={isActive ? "page" : undefined}
+        className={[styles.item, isActive ? styles.itemActive : ""].filter(Boolean).join(" ")}
+      >
+        <span className={styles.icon} aria-hidden="true">
+          {item.icon}
+        </span>
+        <span className={styles.label}>{item.label}</span>
+        <span className={styles.tip} role="tooltip">
+          {item.label}
+        </span>
+      </Link>
+    );
+  };
+
   return (
     <nav className={styles.dock} aria-label={AR.nav.navLabelBottom} ref={dockRef}>
       <span className={styles.indicator} ref={indicatorRef} aria-hidden="true" />
-      {ITEMS.map((item) => {
-        const isActive = active === item.key;
-        return (
-          <Link
-            key={item.key}
-            href={item.href}
-            data-active={isActive ? "true" : "false"}
-            aria-current={isActive ? "page" : undefined}
-            className={[styles.item, isActive ? styles.itemActive : ""].filter(Boolean).join(" ")}
-          >
-            <span className={styles.icon} aria-hidden="true">
-              {item.icon}
-            </span>
-            <span className={styles.label}>{item.label}</span>
-            <span className={styles.tip} role="tooltip">
-              {item.label}
-            </span>
-          </Link>
-        );
-      })}
+      {ITEMS.slice(0, 2).map(renderItem)}
+      {onPrimary && (
+        <button
+          type="button"
+          data-dock-item
+          className={styles.primary}
+          aria-label={primaryLabel ?? "ابدأ"}
+          onClick={onPrimary}
+        >
+          <Play size={20} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      )}
+      {ITEMS.slice(2).map(renderItem)}
       <button
         type="button"
         onClick={onMoreClick}

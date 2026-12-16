@@ -239,3 +239,127 @@
   min-width: 0;
   grid-column: 1 / -1;
 }
+
+/* ---- WAVE 5: the canvas is the screen, at every width ---- */
+
+.boardTabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  margin-block-end: var(--s-3);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--tone-3) 78%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+
+.boardTabs button {
+  min-height: 30px;
+  padding-inline: var(--s-3);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.boardTabs button[data-active="true"] {
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+
+.boardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.boardListRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--r-card);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #fff 4%, transparent), transparent 60%),
+    color-mix(in srgb, var(--tone-2) 94%, #000);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent),
+    0 12px 26px color-mix(in srgb, #000 34%, transparent);
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.boardListText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--grid-gap);
+    align-items: start;
+  }
+
+  .canvasRow {
+    grid-column: 1 / -1;
+  }
+
+  .chainCol {
+    grid-column: 1;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .railCol {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    align-self: start;
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--s-6));
+  }
+
+  .railCol > * {
+    width: 100%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .canvasRow {
+    grid-column: 1 / 9;
+    grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(var(--topbar-h) + var(--s-4));
+    align-self: start;
+  }
+
+  .chainCol {
+    grid-column: 9 / 13;
+    grid-row: 1;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .railCol {
+    grid-column: 9 / 13;
+    grid-row: 2;
+    position: static;
+  }
+}

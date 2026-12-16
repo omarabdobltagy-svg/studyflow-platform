@@ -1,10 +1,12 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { isDemoSnapshot } from "./snapshotOrigin";
 import { useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
 import { ScreenFrame, type ScreenAccent } from "../design/accent";
 import { CommandDock, type DockNavKey, DotGrid, OfflineBanner } from "../primitives";
+import { gsap } from "../motion/motion";
+import { prefersReducedMotion } from "../motion/reducedMotion";
 import { MehwarLockup } from "../design/MehwarLockup";
 import { NodeOpenSheet } from "../screens/node/NodeOpenSheet";
 import { CoreQuestionSheet } from "../screens/question/CoreQuestionSheet";
@@ -59,12 +61,63 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [condensed, setCondensed] = useState(false);
   const [location] = useLocation();
   const sheets = useSheetParams();
+  const headRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [activeRoute]);
+
+  // The top bar floats: it stays put, and it condenses once the page moves under it.
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        setCondensed(window.scrollY > 12);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // The title arrives from behind a mask instead of appearing.
+  useEffect(() => {
+    const head = headRef.current;
+    if (!head || prefersReducedMotion()) return;
+    const titleEl = head.querySelector<HTMLElement>("[data-page-title]");
+    const lockup = head.querySelector<HTMLElement>("[data-page-lockup]");
+    const tl = gsap.timeline();
+    if (titleEl) {
+      tl.fromTo(
+        titleEl,
+        { y: 22, opacity: 0, clipPath: "inset(0 0 100% 0)" },
+        { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.55, ease: "power3.out", clearProps: "clipPath,transform" },
+      );
+    }
+    if (lockup) {
+      tl.fromTo(lockup, { scale: 0.92, opacity: 0.6 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power2.out" }, 0);
+    }
+    return () => {
+      tl.kill();
+    };
+  }, [title, activeRoute]);
+
+  const nextNodeId = useMemo(() => {
+    const days = snapshot?.plan.days ?? [];
+    for (const day of days) {
+      const node = day.nodes.find((n) => n.status !== "done");
+      if (node) return node.id;
+    }
+    return null;
+  }, [snapshot]);
 
   const moreRoutes = ["/exams", "/changes", "/settings"];
   const moreIsActive = moreRoutes.includes(activeRoute);
@@ -83,17 +136,24 @@ export function AppShell({
   const inner = (
     <div className={styles.shell}>
       <main className={styles.main} key={location.split("?")[0]}>
-        <header className={styles.pageHead}>
-          <div className={styles.pageHeadTop}>
-            <MehwarLockup size="sm" />
-            {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>بيانات تجريبية</span>}
+        <header className={styles.pageHead} data-condensed={condensed ? "true" : "false"} ref={headRef}>
+          <div className={styles.bar}>
+            <div className={styles.pageHeadTop} data-page-lockup>
+              <MehwarLockup size="sm" />
+              {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>بيانات تجريبية</span>}
+            </div>
           </div>
-          <h1 className="t-h1">{title}</h1>
+          <h1 className="t-h1" data-page-title>{title}</h1>
         </header>
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
-      <CommandDock active={dockActive} onMoreClick={() => setMoreOpen(true)} />
+      <CommandDock
+        active={dockActive}
+        onMoreClick={() => setMoreOpen(true)}
+        onPrimary={nextNodeId ? () => sheets.openNode(nextNodeId) : undefined}
+        primaryLabel="ابدأ الخطوة اللي عليك"
+      />
       <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} activeRoute={activeRoute} />
 
       <NodeOpenSheet

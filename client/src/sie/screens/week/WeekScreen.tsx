@@ -7,6 +7,7 @@ import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Card, EmptyState, ErrorState, Pill, Skeleton, TapNumber } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
 import { WeekTimetable } from "./WeekTimetable";
+import { showsClock } from "./planClock";
 import styles from "./WeekScreen.module.css";
 
 export function WeekScreen() {
@@ -38,12 +39,17 @@ export function WeekScreen() {
       );
     }
 
+    const clock = showsClock(snapshot.settings.mode);
+    const maxSteps = Math.max(1, ...days.map((d) => d.nodes.length));
+
     return (
       <div ref={rootRef} className={styles.weekWrap}>
         <div className={styles.overviewStrip} role="region" aria-label={AR.week.overviewAria} data-entrance="true">
           {days.map((day, idx) => {
             const parts = formatArabicDateParts(day.date);
-            const pct = Math.max(12, Math.min(100, Math.round((day.loadMin / Math.max(1, day.capMin)) * 100)));
+            const pct = clock
+              ? Math.max(12, Math.min(100, Math.round((day.loadMin / Math.max(1, day.capMin)) * 100)))
+              : Math.max(12, Math.min(100, Math.round((day.nodes.length / maxSteps) * 100)));
             return (
               <div
                 key={`ov_${day.date}`}
@@ -56,7 +62,7 @@ export function WeekScreen() {
                   <div className={styles.miniMeterFill} style={{ height: `${pct}%` }} />
                 </div>
                 <span className="t-meta num" data-meta="true" style={{ color: "var(--text-muted)" }}>
-                  {day.loadMin}
+                  {clock ? day.loadMin : day.nodes.length}
                 </span>
               </div>
             );
@@ -104,24 +110,45 @@ export function WeekScreen() {
                           {headSub}
                         </span>
                       </div>
-                      <TapNumber
-                        value={`${day.loadMin}/${day.capMin}`}
-                        unit={AR.workflow.minuteUnit}
-                        ariaLabel={AR.week.dayLoadAria(day.loadMin, day.capMin)}
-                        onClick={() => sheets.openWhy(`day_${day.date}`)}
-                      />
-                    </div>
-                    <div className={styles.loadBarTrack} aria-hidden="true">
-                      <div
-                        className={[styles.loadBarFill, isToday ? styles.loadBarFillToday : ""].filter(Boolean).join(" ")}
-                        style={{ width: `${basePct}%` }}
-                      />
-                      {isOverCap && (
-                        <div className={styles.loadBarFlex} style={{ width: `${flexPct}%` }} />
+                      {clock ? (
+                        <TapNumber
+                          value={`${day.loadMin}/${day.capMin}`}
+                          unit={AR.workflow.minuteUnit}
+                          ariaLabel={AR.week.dayLoadAria(day.loadMin, day.capMin)}
+                          onClick={() => sheets.openWhy(`day_${day.date}`)}
+                        />
+                      ) : (
+                        <TapNumber
+                          value={day.nodes.length === 1 ? "خطوة" : `${day.nodes.length} خطوات`}
+                          unit=""
+                          ariaLabel={AR.week.dayLoadAria(day.nodes.length, day.nodes.length)}
+                          onClick={() => sheets.openWhy(`day_${day.date}`)}
+                        />
                       )}
                     </div>
+                    {clock && (
+                      <div className={styles.loadBarTrack} aria-hidden="true">
+                        <div
+                          className={[styles.loadBarFill, isToday ? styles.loadBarFillToday : ""].filter(Boolean).join(" ")}
+                          style={{ width: `${basePct}%` }}
+                        />
+                        {isOverCap && (
+                          <div className={styles.loadBarFlex} style={{ width: `${flexPct}%` }} />
+                        )}
+                      </div>
+                    )}
                     <span className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
-                      {day.loadMin === 0 ? AR.week.noItemsInDay : isOverCap ? AR.week.withinFlexAllowance : AR.week.onTargetBudget}
+                      {!clock
+                        ? day.nodes.length === 0
+                          ? AR.week.noItemsInDay
+                          : day.nodes.length === 1
+                            ? "خطوة واحدة في اليوم ده"
+                            : `${day.nodes.length} خطوات في اليوم ده`
+                        : day.loadMin === 0
+                          ? AR.week.noItemsInDay
+                          : isOverCap
+                            ? AR.week.withinFlexAllowance
+                            : AR.week.onTargetBudget}
                     </span>
                   </div>
 
@@ -149,7 +176,7 @@ export function WeekScreen() {
                             </span>
                             <span className="t-meta num" data-meta="true" style={{ color: "var(--text-muted)", display: "inline-flex", alignItems: "center", gap: "var(--s-1)", whiteSpace: "nowrap", flexShrink: 0 }}>
                               {node.status === "done" && <Check size={14} strokeWidth={1.75} aria-hidden="true" />}
-                              {node.estimateMin} {AR.workflow.minuteUnit}
+                              {clock ? `${node.estimateMin} ${AR.workflow.minuteUnit}` : node.status === "done" ? "خلصت" : "لسه"}
                             </span>
                           </div>
                           <span className="t-small" style={{ fontWeight: 600, color: "var(--text)" }}>
