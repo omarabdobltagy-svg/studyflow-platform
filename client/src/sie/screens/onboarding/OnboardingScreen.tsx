@@ -344,6 +344,8 @@ export function OnboardingScreen() {
         teacherFrontiers,
         teacherProgressState,
         learningCourseProgress,
+        customTeacherNames: Object.fromEntries(Object.entries(selection.customTeacherNames).filter(([id]) => subjectIds.includes(id))),
+        customTeacherProfiles: Object.fromEntries(Object.entries(selection.customTeacherProfiles).filter(([id]) => subjectIds.includes(id))),
         teacherProgressEvents: Object.entries(teacherFrontiers).map(([subjectId, report]) => ({
           subjectId,
           teacherId: teacherSelections[subjectId] ?? null,
@@ -391,26 +393,55 @@ export function OnboardingScreen() {
   };
 
   const setTeacher = (subjectId: string, teacherId: string) => {
-    updateSubjectMap("teacherChoices", subjectId, teacherId);
+    const teacher = teacherId && teacherId !== SKIP_TEACHER
+      ? getSIETeachersForSubject(subjectId, systemId as SIESystemId).find(item => item.teacherId === teacherId)
+      : undefined;
     setProfile(current => {
       const teacherSelections = { ...current.teacherSelections };
+      const teacherChoices = { ...current.selection.teacherChoices, [subjectId]: teacherId };
+      const teacherFrontiers = { ...current.selection.teacherFrontiers };
+      const customTeacherNames = { ...current.selection.customTeacherNames };
+      const customTeacherProfiles = { ...current.selection.customTeacherProfiles };
+      const courseModes = { ...current.selection.courseModes };
+      const teacherSchedules = { ...current.selection.teacherSchedules };
+      const teacherScheduleUnfixedSubjectIds = current.selection.teacherScheduleUnfixedSubjectIds.filter(id => id !== subjectId);
+      const teacherAccessRequirements = { ...current.selection.teacherAccessRequirements };
+      const teacherHomeworkPolicy = { ...current.selection.teacherHomeworkPolicy };
+      const teacherHomeworkRequiredBeforeNextLecture = { ...current.selection.teacherHomeworkRequiredBeforeNextLecture };
+      const teacherPreLectureExamRequired = { ...current.selection.teacherPreLectureExamRequired };
+      delete teacherFrontiers[subjectId];
+      delete customTeacherNames[subjectId];
+      delete customTeacherProfiles[subjectId];
+      delete courseModes[subjectId];
+      delete teacherSchedules[subjectId];
+      delete teacherAccessRequirements[subjectId];
+      delete teacherHomeworkPolicy[subjectId];
+      delete teacherHomeworkRequiredBeforeNextLecture[subjectId];
+      delete teacherPreLectureExamRequired[subjectId];
       if (teacherId && teacherId !== SKIP_TEACHER) teacherSelections[subjectId] = teacherId;
       else delete teacherSelections[subjectId];
-      return { ...current, teacherSelections };
-    });
-    updateSubjectMap("teacherFrontiers", subjectId, "");
-    if (teacherId !== SKIP_TEACHER) {
-      const teacher = getSIETeachersForSubject(subjectId, systemId).find(item => item.teacherId === teacherId);
-      if (teacher?.suggestedDefaultSchedule?.length && !(selection.teacherSchedules[subjectId]?.length)) {
-        updateSubjectMap("teacherSchedules", subjectId, teacher.suggestedDefaultSchedule.map(slot => ({ ...slot })));
+      if (teacher?.suggestedDefaultSchedule?.length) {
+        teacherSchedules[subjectId] = teacher.suggestedDefaultSchedule.map(slot => ({ ...slot }));
       }
-      updateSubjectMap("customTeacherNames", subjectId, "");
-      setProfile(current => {
-        const customTeacherProfiles = { ...current.selection.customTeacherProfiles };
-        delete customTeacherProfiles[subjectId];
-        return { ...current, selection: { ...current.selection, customTeacherProfiles } };
-      });
-    }
+      return {
+        ...current,
+        teacherSelections,
+        selection: {
+          ...current.selection,
+          teacherChoices,
+          teacherFrontiers,
+          customTeacherNames,
+          customTeacherProfiles,
+          courseModes,
+          teacherSchedules,
+          teacherScheduleUnfixedSubjectIds,
+          teacherAccessRequirements,
+          teacherHomeworkPolicy,
+          teacherHomeworkRequiredBeforeNextLecture,
+          teacherPreLectureExamRequired,
+        },
+      };
+    });
   };
 
   const steps = ONBOARDING_AR.steps;
@@ -577,6 +608,7 @@ export function OnboardingScreen() {
                                 updateSubjectMap("customTeacherNames", id, event.target.value);
                                 if (event.target.value.trim()) {
                                   updateSubjectMap("teacherChoices", id, SKIP_TEACHER);
+                                  updateSubjectMap("teacherFrontiers", id, "");
                                   setProfile(current => {
                                     const teacherSelections = { ...current.teacherSelections };
                                     delete teacherSelections[id];
