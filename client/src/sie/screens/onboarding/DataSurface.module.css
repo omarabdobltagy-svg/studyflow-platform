@@ -1,0 +1,164 @@
+/* One surface for the whole step. No borders anywhere: a raised tonal layer,
+   a soft shadow, and space do the separating. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 6px 14px;
+  border-radius: var(--r-editorial, 24px);
+  background: var(--tone-1);
+  box-shadow: var(--elev-2);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: transparent;
+  transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.22s ease;
+}
+.rowFocus {
+  background: var(--tone-2);
+  box-shadow: var(--elev-1);
+}
+
+.label {
+  font-size: 12px;
+  color: var(--pearl-muted);
+  letter-spacing: 0.01em;
+}
+
+.input {
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--pearl);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  outline: none;
+}
+.input::placeholder {
+  color: #4a515c;
+  font-weight: 500;
+}
+.inputNum {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  font-size: 18px;
+}
+.hint {
+  font-size: 11px;
+  color: var(--pearl-faint);
+  margin-top: 2px;
+}
+
+/* --- date of birth: one integrated element --- */
+.dob {
+  margin-top: 6px;
+  padding: 14px 14px 10px;
+  border-radius: 20px;
+  background: var(--tone-2);
+  box-shadow: var(--elev-1);
+  transition: background 0.24s ease, box-shadow 0.24s ease;
+}
+.dobFocus {
+  background: var(--tone-3);
+  box-shadow: var(--elev-2);
+}
+.dobHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.dobValue {
+  font-size: 12px;
+  color: var(--pearl-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+
+.band {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 0.75fr;
+  height: 138px;
+  border-radius: 16px;
+  background: var(--tone-1);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+/* the single read line shared by all three columns */
+.readLine {
+  position: absolute;
+  inset-inline: 8px;
+  top: 50%;
+  height: 42px;
+  transform: translateY(-50%);
+  border-radius: 12px;
+  background: var(--tone-3);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 16px -10px rgba(0, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.drum {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.drumLabel {
+  position: absolute;
+  top: 4px;
+  inset-inline-start: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #4d5460;
+  z-index: 2;
+  pointer-events: none;
+}
+.drumList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding: 48px 0;
+  z-index: 1;
+}
+.drumList::-webkit-scrollbar {
+  display: none;
+}
+.drumItem {
+  display: block;
+  width: 100%;
+  height: 42px;
+  scroll-snap-align: center;
+  border: 0;
+  background: transparent;
+  color: #5b626d;
+  font-family: inherit;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease, font-size 0.2s ease;
+}
+.drumItemOn {
+  color: var(--pearl);
+  font-weight: 700;
+  font-size: 19px;
+}
+.age {
+  margin: 10px 2px 0;
+  font-size: 12px;
+  color: var(--pearl-muted);
+}

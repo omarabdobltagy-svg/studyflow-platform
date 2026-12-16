@@ -21,7 +21,7 @@
   align-items: center;
   gap: var(--s-1);
   background: transparent;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--r-pill);
   color: var(--text-muted);
   padding: 8px 14px;
@@ -116,8 +116,9 @@
   min-height: var(--ctrl-h);
   padding: 10px 14px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--tone-2);
+  box-shadow: var(--elev-1);
   color: var(--text);
   font-family: inherit;
   font-size: var(--fs-body);
@@ -140,8 +141,9 @@
   gap: 4px;
   padding: 16px;
   border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--tone-2);
+  box-shadow: var(--elev-1);
   color: var(--text);
   font-family: inherit;
   text-align: right;
@@ -154,8 +156,8 @@
 }
 
 .optionCardActive {
-  border-color: var(--accent);
-  background: var(--glass);
+  background: var(--tone-4);
+  box-shadow: var(--elev-2);
 }
 
 .optionTitle {
@@ -187,7 +189,7 @@
 .chip {
   padding: 8px 14px;
   border-radius: var(--r-pill);
-  border: 1px solid var(--line);
+  border: 0;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
@@ -197,9 +199,9 @@
 }
 
 .chipActive {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--glass);
+  color: var(--pearl);
+  background: var(--tone-4);
+  box-shadow: var(--elev-1);
 }
 
 .checkList {
@@ -239,8 +241,9 @@
   gap: var(--s-3);
   padding: 16px;
   border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--tone-1);
+  box-shadow: var(--elev-2);
 }
 
 .subjectHeader {
@@ -260,7 +263,8 @@
   margin: 0;
   padding: 12px 14px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--amber);
+  border: 0;
+  background: rgba(217, 162, 39, 0.12);
   color: var(--amber);
   font-size: var(--fs-meta);
 }
@@ -302,7 +306,7 @@
   max-width: 460px;
   padding: var(--s-6) var(--s-4);
   border-radius: var(--r-editorial);
-  border: 1px solid var(--line);
+  border: 0;
   background: var(--surface);
 }
 
@@ -397,8 +401,9 @@
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--tone-2);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
   padding: 4px;
   display: flex;
   flex-direction: column;
@@ -415,7 +420,7 @@
   flex: 0 0 auto;
   padding: 10px 6px;
   border-radius: var(--r-sm);
-  border: 1px solid transparent;
+  border: 0;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-num);
@@ -430,9 +435,8 @@
 }
 
 .wheelItemActive {
-  background: var(--glass);
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--tone-4);
+  color: var(--pearl);
 }
 
 .ageResult {
@@ -479,8 +483,9 @@
   min-height: 58px;
   padding: 12px 14px;
   border-radius: var(--r-card);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--tone-2);
+  box-shadow: var(--elev-1);
   color: var(--text);
   font-family: inherit;
   text-align: right;
@@ -491,8 +496,8 @@
 }
 
 .choiceCardActive {
-  border-color: var(--accent);
-  background: var(--glass);
+  background: var(--tone-4);
+  box-shadow: var(--elev-2);
 }
 
 .choiceMark {
@@ -545,7 +550,7 @@
   min-height: 64px;
   padding: 10px;
   border-radius: var(--r-card);
-  border: 1px solid var(--line);
+  border: 0;
   background: var(--surface);
   color: var(--text-muted);
   font-family: inherit;
@@ -573,8 +578,9 @@
 .dayTile {
   min-height: 46px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 0;
+  background: var(--tone-2);
+  box-shadow: var(--elev-1);
   color: var(--text-muted);
   font-family: inherit;
   font-size: var(--fs-meta);

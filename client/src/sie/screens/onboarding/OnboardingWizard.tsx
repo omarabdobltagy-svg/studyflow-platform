@@ -14,6 +14,7 @@ import { Button } from "../../primitives";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
+import { DataSurface } from "./DataSurface";
 import styles from "./OnboardingWizard.module.css";
 
 const DRAFT_KEY = "sie:onboarding:draft:v1";
@@ -576,80 +577,14 @@ export function OnboardingWizard() {
         <h1 className={styles.stepTitle}>{STEPS[step]}</h1>
 
         {step === 0 && (
-          <section className={styles.section}>
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>اسم الطالب</span>
-              <input
-                className={styles.input}
-                value={draft.studentName}
-                onChange={(event) => patch({ studentName: event.target.value })}
-                placeholder="الاسم زي ما بتحب يظهر في ملفك"
-                autoComplete="name"
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>
-                <Phone size={14} strokeWidth={1.8} aria-hidden="true" /> رقم موبايل الطالب
-              </span>
-              <input
-                className={styles.input}
-                value={draft.phone}
-                onChange={(event) => patch({ phone: event.target.value.replace(/[^\d]/g, "").slice(0, 11) })}
-                placeholder="01xxxxxxxxx"
-                inputMode="tel"
-                autoComplete="tel"
-                dir="ltr"
-              />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>
-                <Phone size={14} strokeWidth={1.8} aria-hidden="true" /> رقم موبايل ولي الأمر
-              </span>
-              <input
-                className={styles.input}
-                value={draft.guardianPhone}
-                onChange={(event) =>
-                  patch({ guardianPhone: event.target.value.replace(/[^\d]/g, "").slice(0, 11) })
-                }
-                placeholder="01xxxxxxxxx"
-                inputMode="tel"
-                autoComplete="tel"
-                dir="ltr"
-              />
-              <span className={styles.fieldHint}>رقم مختلف عن رقم الطالب، بنستخدمه للتواصل مع ولي الأمر.</span>
-            </label>
-
-            <div className={styles.field}>
-              <span className={styles.fieldLabel}>
-                <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" /> تاريخ الميلاد
-              </span>
-              <div className={styles.wheelRow}>
-                <Wheel
-                  label="السنة"
-                  values={years.map((year) => ({ value: String(year), label: String(year) }))}
-                  selected={draft.birthYear}
-                  onSelect={(value) => patch({ birthYear: value })}
-                />
-                <Wheel
-                  label="الشهر"
-                  values={monthOptions}
-                  selected={draft.birthMonth}
-                  onSelect={(value) => patch({ birthMonth: value })}
-                />
-                <Wheel
-                  label="اليوم"
-                  values={dayOptions}
-                  selected={draft.birthDay}
-                  onSelect={(value) => patch({ birthDay: value })}
-                />
-              </div>
-              <p className={styles.ageResult} aria-live="polite">
-                {age === null ? "اختار تاريخ الميلاد عشان نحسب السن." : `السن: ${age} سنة`}
-              </p>
-            </div>
-          </section>
+          <DataSurface
+            draft={draft}
+            patch={patch}
+            age={age}
+            years={years}
+            monthOptions={monthOptions}
+            dayOptions={dayOptions}
+          />
         )}
 
         {step === 1 && (

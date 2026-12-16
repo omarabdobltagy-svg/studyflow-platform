@@ -15,6 +15,20 @@
   --ink-faint: #8C8580;
 
   --signal: #E65518;
+
+  /* Tonal surfaces - built from Obsidian (#0B0E14) by lifting lightness a few
+     points per layer. Separation comes from tone and a soft shadow, never a
+     stroke. Ink Grey (#2A2F36) is the brand file's mid surface, top of scale. */
+  --tone-1: #101319;
+  --tone-2: #151920;
+  --tone-3: #1B2029;
+  --tone-4: #2A2F36;
+  --tone-5: #343B45;
+
+  --elev-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 18px -12px rgba(0, 0, 0, 0.6);
+  --elev-2: 0 2px 3px rgba(0, 0, 0, 0.32), 0 18px 40px -22px rgba(0, 0, 0, 0.7);
+  --elev-3: 0 4px 10px rgba(0, 0, 0, 0.36), 0 34px 70px -30px rgba(0, 0, 0, 0.75);
+  --elev-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   --amber: #D9A227;
   --violet: #8B7BD8;
   --wine: #A33A4A;
@@ -97,14 +111,16 @@
 :root,
 [data-theme="dark"] {
   --bg: var(--obsidian);
-  --surface: var(--obsidian-raised);
-  --surface-high: var(--obsidian-high);
+  --surface: var(--tone-1);
+  --surface-high: var(--tone-2);
   --text: var(--pearl);
   --text-muted: var(--pearl-muted);
   --text-faint: var(--pearl-faint);
-  --line: rgba(224, 209, 197, 0.10);
-  --line-hover: rgba(224, 209, 197, 0.16);
-  --line-active: rgba(224, 209, 197, 0.24);
+  /* No strokes in the dark system: layers separate by tone. The active value
+     stays visible so keyboard focus remains legible. */
+  --line: transparent;
+  --line-hover: transparent;
+  --line-active: rgba(248, 249, 250, 0.2);
   --glass: rgba(25, 29, 33, 0.78);
   --scrim: rgba(14, 16, 19, 0.72);
   --shadow-1: 0 24px 60px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
