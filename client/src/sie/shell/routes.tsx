@@ -31,6 +31,7 @@ const ExamsScreen = lazyScreen(() => import("../screens/exams/ExamsScreen"));
 const ChangesScreen = lazyScreen(() => import("../screens/changes/ChangesScreen"));
 const ProgressScreen = lazyScreen(() => import("../screens/progress/ProgressScreen"));
 const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewScreen"));
+const OnboardingScreen = lazyScreen(() => import("../screens/onboarding/OnboardingScreen"));
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const SettingsScreen = lazyScreen(() => import("../screens/settings/SettingsScreen"));
 const PrimitivesShowcase = import.meta.env.DEV
@@ -56,6 +57,7 @@ export function SieRoutes() {
         <Route path="/changes" component={ChangesScreen} />
         <Route path="/progress" component={ProgressScreen} />
         <Route path="/welcome" component={InterviewScreen} />
+        <Route path="/onboarding" component={OnboardingScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/settings" component={SettingsScreen} />
         {import.meta.env.DEV && PrimitivesShowcase && (
