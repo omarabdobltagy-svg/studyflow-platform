@@ -105,6 +105,33 @@ function recordDecision(
   return d;
 }
 
+/**
+ * Keep a stored state on the real calendar. When the day has moved since the
+ * plan was built, rebuild the plan from the new today and carry the manual
+ * pins with it, so "today" is never a day behind the clock.
+ */
+export function rollStateToToday(state: CoreState, todayIso: string): { state: CoreState; rolled: boolean } {
+  if (state.todayIso === todayIso) return { state, rolled: false };
+  const { pinnedDates } = collectPinnedAndCompleted(state);
+  const nextVersion = state.currentPlan.version + 1;
+  const built = buildDeterministicPlan({
+    student: state.student,
+    lessonStates: state.lessonStates,
+    sources: state.sources,
+    exams: state.exams,
+    todayIso,
+    nextVersion,
+    existingCompletedToday: [],
+    existingPinnedDates: pinnedDates,
+    thinForWindowDays: daysUntilExam(todayIso, state.exams),
+  });
+  state.planHistory[nextVersion] = structuredClone(state.currentPlan);
+  state.todayIso = todayIso;
+  state.currentPlan = built.plan;
+  state.currentPlan.generatedAt = new Date().toISOString();
+  return { state, rolled: true };
+}
+
 export function applyCoreEvent(
   state: CoreState,
   rawEvent: unknown,

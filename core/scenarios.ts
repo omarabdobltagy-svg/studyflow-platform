@@ -31,7 +31,60 @@ export type ScenarioId =
   | "not_understood"
   | "year_uncertain";
 
-export const TODAY_DEFAULT_ISO = "2026-12-15";
+/**
+ * Today's calendar date in the student's timezone (Africa/Cairo), as YYYY-MM-DD.
+ * Everything dated in the plan hangs off this, so it must come from the clock,
+ * never from a fixed string.
+ */
+export function cairoTodayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Cairo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+export const TODAY_DEFAULT_ISO = cairoTodayIso();
+
+/** The day the seeded world was written against. Seed dates are relative to it. */
+const SEED_ANCHOR_ISO = "2026-12-15";
+
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+function shiftIsoString(value: string, deltaDays: number): string {
+  const m = DATE_RE.exec(value);
+  if (!m) return value;
+  const base = Date.parse(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`);
+  if (Number.isNaN(base)) return value;
+  const moved = new Date(base + deltaDays * 86400000).toISOString().slice(0, 10);
+  return moved + value.slice(10);
+}
+
+/** Move every date in the seeded state so the seed describes the day it was created. */
+function shiftSeedDates<T>(value: T, deltaDays: number, skipKeys: string[] = []): T {
+  if (deltaDays === 0) return value;
+  const walk = (node: unknown): unknown => {
+    if (typeof node === "string") return shiftIsoString(node, deltaDays);
+    if (Array.isArray(node)) return node.map(walk);
+    if (node && typeof node === "object") {
+      const out: Record<string, unknown> = {};
+      for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+        out[k] = skipKeys.includes(k) ? v : walk(v);
+      }
+      return out;
+    }
+    return node;
+  };
+  return walk(value) as T;
+}
+
+function daysBetweenIso(fromIso: string, toIso: string): number {
+  const a = Date.parse(`${fromIso}T00:00:00Z`);
+  const b = Date.parse(`${toIso}T00:00:00Z`);
+  if (Number.isNaN(a) || Number.isNaN(b)) return 0;
+  return Math.round((b - a) / 86400000);
+}
 
 function makeBaseStudent(overrides: Partial<Student> = {}): Student {
   const enrolled = CATALOG_SUBJECTS.map((s) => s.id);
@@ -94,7 +147,7 @@ function emptyLessonStates(): Record<string, LessonProgressState> {
   return rec;
 }
 
-export function createScenarioState(scenario: ScenarioId = "normal", todayIso: string = TODAY_DEFAULT_ISO): CoreState {
+export function createScenarioState(scenario: ScenarioId = "normal", todayIso: string = cairoTodayIso()): CoreState {
   const student = makeBaseStudent();
   const lessonStates = emptyLessonStates();
   let exams: Exam[] = structuredClone(INITIAL_EXAMS);
@@ -420,7 +473,7 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     exams = exams.map((e) => ({ ...e, confirmed: false, confidence: 40, date: null, dateLabel: "لسه ما اتأكدش" }));
   }
 
-  return {
+  const state: CoreState = {
     schemaVersion: 2,
     isSeed: true,
     scenarioName: scenario,
@@ -458,4 +511,24 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     actualSessionDurationsMin: actualDurations,
     weeksTracked: 2,
   };
+
+  // The seed was written against a fixed day; move its world to the real today,
+  // then rebuild the plan so exam and announcement dates line up again.
+  const delta = daysBetweenIso(SEED_ANCHOR_ISO, todayIso);
+  if (delta === 0) return state;
+  const shifted = shiftSeedDates(state, delta, ["todayIso", "currentPlan", "planHistory"]);
+  const rebuilt = buildDeterministicPlan({
+    student: shifted.student,
+    lessonStates: shifted.lessonStates,
+    sources: shifted.sources,
+    exams: shifted.exams,
+    todayIso,
+    nextVersion: shifted.currentPlan.version,
+    existingCompletedToday: [],
+    existingPinnedDates: {},
+    thinForWindowDays: scenario === "exam10" ? 10 : undefined,
+  });
+  shifted.currentPlan = rebuilt.plan;
+  shifted.planHistory = { [rebuilt.plan.version]: structuredClone(rebuilt.plan) };
+  return shifted;
 }

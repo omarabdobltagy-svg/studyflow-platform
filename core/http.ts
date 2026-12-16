@@ -1,12 +1,13 @@
-import { CATALOG_TEACHERS } from "./catalog";
+import { CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import {
   CoreBoundaryError,
   applyCoreEvent,
   computeBootstrapSnapshot,
+  rollStateToToday,
   switchSettingsAndReplan,
   undoDecisionById,
 } from "./engine";
-import { createScenarioState, type ScenarioId } from "./scenarios";
+import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
 import { addDaysIso } from "./planner";
 import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanMode, StudyWindow } from "./types";
 
@@ -61,7 +62,11 @@ async function loadOrSeed(
     return fresh;
   }
   const existing = await store.load(studentKey);
-  if (existing) return existing;
+  if (existing) {
+    const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
+    if (rolled) await store.save(studentKey, state);
+    return state;
+  }
   const fresh = createScenarioState("normal");
   await store.save(studentKey, fresh);
   return fresh;
@@ -95,6 +100,58 @@ export async function handleCoreHttp(
     if (method === "GET" && path === "/memory") {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       return { status: 200, body: computeBootstrapSnapshot(state, req.viewer).settings.memory };
+    }
+
+    if (method === "GET" && path === "/onboarding") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      return { status: 200, body: { profile: state.guestProfile ?? null } };
+    }
+
+    if (method === "POST" && path === "/onboarding") {
+      const bodyObj = (req.body ?? {}) as {
+        profile?: Record<string, unknown>;
+        idempotencyKey?: string;
+      };
+      const profile = (bodyObj.profile ?? {}) as Record<string, unknown>;
+      const subjectIds = Array.isArray(profile.subjectIds)
+        ? (profile.subjectIds as string[]).filter((id) => CATALOG_SUBJECTS.some((s) => s.id === id))
+        : [];
+      if (subjectIds.length === 0) {
+        return { status: 400, body: { error: "لا توجد مواد صالحة" } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const teacherBySubject: Record<string, string> = {};
+      const selections = (profile.teacherSelections ?? {}) as Record<string, unknown>;
+      for (const [subjectId, value] of Object.entries(selections)) {
+        if (typeof value !== "string") continue;
+        const match = CATALOG_TEACHERS.find((t) => t.id === value && t.subjectId === subjectId);
+        if (match) teacherBySubject[subjectId] = match.id;
+      }
+      state.student.enrolledSubjectIds = subjectIds;
+      state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
+      state.student.interviewCompleted = true;
+      state.guestProfile = {
+        studentName: typeof profile.studentName === "string" ? profile.studentName : null,
+        phone: typeof profile.phone === "string" ? profile.phone : null,
+        age: typeof profile.age === "number" ? profile.age : null,
+        systemId: (profile.systemId as string) ?? null,
+        gradeYear: (profile.gradeYear as string) ?? null,
+        trackId: (profile.trackId as string) ?? null,
+        electiveSubjectIds: Array.isArray(profile.electiveSubjectIds) ? (profile.electiveSubjectIds as string[]) : [],
+        subjectIds,
+        courseModes: (profile.courseModes as Record<string, unknown>) ?? {},
+        teacherSchedules: (profile.teacherSchedules as Record<string, unknown>) ?? {},
+        teacherScheduleUnfixed: (profile.teacherScheduleUnfixed as Record<string, unknown>) ?? {},
+        savedAt: new Date().toISOString(),
+      };
+      const res = switchSettingsAndReplan(
+        state,
+        { teacherBySubject },
+        bodyObj.idempotencyKey || `onb_${Date.now()}`,
+      );
+      res.state.guestProfile = state.guestProfile;
+      await store.save(req.studentKey, res.state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(res.state), profile: res.state.guestProfile } };
     }
 
     if (method === "GET" && path.startsWith("/nodes/") && path.endsWith("/why")) {

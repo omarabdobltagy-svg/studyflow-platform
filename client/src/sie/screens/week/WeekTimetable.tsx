@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
@@ -45,6 +45,7 @@ export function WeekTimetable({
   ariaLabel: string;
 }) {
   const [selected, setSelected] = useState(0);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   const laid = useMemo(() => {
     return days.map((day) => {
@@ -58,12 +59,41 @@ export function WeekTimetable({
     });
   }, [days]);
 
-  const maxEnd = Math.max(...laid.map((row) => row.end), (START_HOUR + MIN_HOURS) * 60);
-  const totalHours = Math.ceil((maxEnd - START_HOUR * 60) / 60);
-  const height = totalHours * HOUR_H;
-  const hours = Array.from({ length: totalHours + 1 }, (_, index) => START_HOUR + index);
+  const minHeight = MIN_HOURS * HOUR_H;
+  const baseHours = Math.max(
+    MIN_HOURS,
+    Math.ceil((Math.max(...laid.map((row) => row.end), (START_HOUR + MIN_HOURS) * 60) - START_HOUR * 60) / 60),
+  );
+  // Extra labels so the axis still reads if a block grows past the plan's own span.
+  const hours = Array.from({ length: baseHours + 8 }, (_, index) => START_HOUR + index);
 
   const pos = (minute: number) => ((minute - START_HOUR * 60) / 60) * HOUR_H;
+
+  // Blocks hold their full title, so a block may need more room than its
+  // minutes give it. Lay them out in order and push any block down instead of
+  // letting one cover the next, then size every column to its own blocks.
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const cols = Array.from(grid.querySelectorAll<HTMLElement>("[data-day]"));
+    let tallest = 96;
+    for (const col of cols) {
+      if (!col.getClientRects().length) continue;
+      let bottom = 0;
+      for (const block of Array.from(col.querySelectorAll<HTMLElement>("[data-tt-block]"))) {
+        const base = Number(block.dataset.baseTop || 0);
+        const top = Math.max(base, bottom);
+        block.style.top = `${Math.round(top)}px`;
+        bottom = top + block.offsetHeight + 6;
+      }
+      // Size the column to its own blocks, with a small floor so an empty day
+      // still reads as a day rather than a line.
+      const colHeight = Math.max(bottom, 96);
+      col.style.height = `${Math.round(colHeight)}px`;
+      tallest = Math.max(tallest, colHeight);
+    }
+    grid.style.height = `${Math.round(tallest + 18)}px`;
+  }, [days, selected, laid]);
 
   React.useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -98,7 +128,7 @@ export function WeekTimetable({
         ))}
       </div>
 
-      <div className={styles.grid} style={{ height: height + 24 }}>
+      <div className={styles.grid} ref={gridRef} style={{ height: minHeight + 22 }}>
         <div className={styles.axis} aria-hidden="true">
           {hours.map((hour) => (
             <span key={hour} className={styles.axisLabel} style={{ top: pos(hour * 60) }}>
@@ -113,7 +143,6 @@ export function WeekTimetable({
               key={row.day.date}
               className={[styles.col, index === selected ? styles.colActive : ""].filter(Boolean).join(" ")}
               data-day={index}
-              style={{ height }}
             >
               <span className={styles.colHead}>
                 <span className={styles.colDay}>{row.day.dayLabel}</span>
@@ -130,7 +159,8 @@ export function WeekTimetable({
                     type="button"
                     data-tt-block
                     className={[styles.block, isDone ? styles.blockDone : ""].filter(Boolean).join(" ")}
-                    style={{ top: pos(start), height: Math.max(58, pos(end) - pos(start) - 4) }}
+                    style={{ top: pos(start) }}
+                    data-base-top={pos(start)}
                     onClick={() => onOpen(node.id)}
                   >
                     <span className={styles.blockTitle}>{node.title}</span>

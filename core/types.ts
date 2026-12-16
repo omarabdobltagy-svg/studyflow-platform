@@ -430,6 +430,23 @@ export interface CoreState {
   adherenceVariancePct: number;
   actualSessionDurationsMin: number[];
   weeksTracked: number;
+  guestProfile?: GuestProfile | null;
+}
+
+/** What the student typed in onboarding, kept so a guest session can transfer to a real account. */
+export interface GuestProfile {
+  studentName: string | null;
+  phone: string | null;
+  age: number | null;
+  systemId: string | null;
+  gradeYear: string | null;
+  trackId: string | null;
+  electiveSubjectIds: string[];
+  subjectIds: string[];
+  courseModes: Record<string, unknown>;
+  teacherSchedules: Record<string, unknown>;
+  teacherScheduleUnfixed: Record<string, unknown>;
+  savedAt: string;
 }
 
 // Single unified UI payload computed strictly by CoreEngine (never computed in React)
