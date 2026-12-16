@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CapOption, CoreBootstrapSnapshot, MissCause, PlanMode, StudyWindow } from "@core/types";
+import { fetchViewer, type Viewer } from "./auth";
 import { coreApiClient, readDevQueryParam } from "./client";
 
 function makeIdemKey(): string {
@@ -7,6 +8,19 @@ function makeIdemKey(): string {
     return crypto.randomUUID();
   }
   return `k_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Who is signed in. The planner is only shown to a signed-in account: the
+ * screen reads this and sends an anonymous visitor to the account gate.
+ */
+export function useViewer() {
+  return useQuery<Viewer>({
+    queryKey: ["sie", "viewer"],
+    queryFn: fetchViewer,
+    staleTime: 30_000,
+    retry: 0,
+  });
 }
 
 export function useBootstrap() {

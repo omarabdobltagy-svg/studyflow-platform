@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   Eye,
@@ -13,6 +14,7 @@ import { useLocation } from "wouter";
 import { ScreenFrame } from "../../design/accent";
 import { useSieTheme } from "../../design/theme";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { AuthError, signIn, signUp } from "../../core/auth";
 import { Button, IconButton } from "../../primitives";
 import styles from "./AccountGateScreen.module.css";
 
@@ -28,10 +30,41 @@ export default function AccountGateScreen() {
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [errorAr, setErrorAr] = useState<string | null>(null);
+  const qc = useQueryClient();
 
   useScreenEntrance(rootRef, "account-gate");
 
   const isRegister = mode === "register";
+
+  // One place that decides what the person sees when a real thing goes wrong:
+  // a wrong password, an account that already exists, an unknown identifier, or
+  // a server that is not reachable. The worker writes the sentence.
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (pending) return;
+    setErrorAr(null);
+    if (!identifier.trim()) {
+      setErrorAr("اكتب رقم الموبايل أو البريد الإلكتروني الأول");
+      return;
+    }
+    if (password.length < (isRegister ? 8 : 1)) {
+      setErrorAr(isRegister ? "كلمة المرور لازم تكون 8 حروف أو أرقام على الأقل" : "اكتب كلمة المرور الأول");
+      return;
+    }
+    setPending(true);
+    try {
+      if (isRegister) await signUp(identifier.trim(), password, displayName.trim());
+      else await signIn(identifier.trim(), password);
+      await qc.invalidateQueries({ queryKey: ["sie"] });
+      setLocation("/");
+    } catch (err) {
+      setErrorAr(err instanceof AuthError ? err.message : "حصل خطأ مش متوقع — جرّب تاني");
+    } finally {
+      setPending(false);
+    }
+  };
 
   return (
     <ScreenFrame accent="signal">
@@ -126,10 +159,7 @@ export default function AccountGateScreen() {
               </button>
             </div>
 
-            <form
-              className={styles.form}
-              onSubmit={(event) => event.preventDefault()}
-            >
+            <form className={styles.form} onSubmit={submit} noValidate>
               {isRegister && (
                 <label className={styles.field}>
                   <span>الاسم</span>
@@ -190,13 +220,14 @@ export default function AccountGateScreen() {
                 </div>
               )}
 
-              <Button
-                type="button"
-                variant="editorialCta"
-                fullWidth
-                disabled
-              >
-                {isRegister ? "إنشاء الحساب" : "تسجيل الدخول"}
+              {errorAr && (
+                <p className={styles.error} role="alert">
+                  {errorAr}
+                </p>
+              )}
+
+              <Button type="submit" variant="editorialCta" fullWidth disabled={pending}>
+                {pending ? "لحظة…" : isRegister ? "إنشاء الحساب" : "تسجيل الدخول"}
                 <ArrowRight size={17} />
               </Button>
 

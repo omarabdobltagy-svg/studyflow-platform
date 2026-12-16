@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from "react";
-import { Route, Switch } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
 import { Skeleton } from "../primitives";
+import { useViewer } from "../core/hooks";
 import { WorkflowScreen } from "../screens/workflow/WorkflowScreen";
 
 /**
@@ -47,10 +48,26 @@ function RouteFallback() {
   );
 }
 
+/**
+ * The planner belongs to an account. A visitor who is not signed in gets the
+ * account gate, not a demo of someone else's plan. /welcome and /account stay
+ * open so there is somewhere to land.
+ */
+function RequireAccount({ children }: { children: React.ReactNode }) {
+  const { data: viewer, isLoading } = useViewer();
+  const [location] = useLocation();
+  const isOpen = location === "/account" || location.startsWith("/welcome");
+  if (isOpen) return <>{children}</>;
+  if (isLoading) return <RouteFallback />;
+  if (!viewer?.authenticated) return <Redirect to="/account" />;
+  return <>{children}</>;
+}
+
 export function SieRoutes() {
   return (
-    <Suspense fallback={<RouteFallback />}>
-      <Switch>
+    <RequireAccount>
+      <Suspense fallback={<RouteFallback />}>
+        <Switch>
         <Route path="/" component={WorkflowScreen} />
         <Route path="/week" component={WeekScreen} />
         <Route path="/year" component={YearScreen} />
@@ -65,8 +82,9 @@ export function SieRoutes() {
         {import.meta.env.DEV && PrimitivesShowcase && (
           <Route path="/__primitives" component={PrimitivesShowcase} />
         )}
-        <Route component={WorkflowScreen} />
-      </Switch>
-    </Suspense>
+          <Route component={WorkflowScreen} />
+        </Switch>
+      </Suspense>
+    </RequireAccount>
   );
 }

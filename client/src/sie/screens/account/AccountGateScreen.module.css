@@ -489,3 +489,14 @@
     transition: none;
   }
 }
+/* An error is its own tone: a desaturated rose, never amber. */
+.error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--error-soft);
+  box-shadow: inset 0 0 0 1px var(--error-line);
+  color: var(--error-strong);
+  font-size: var(--fs-meta);
+  line-height: 1.6;
+}

@@ -1,0 +1,148 @@
+import type { AuthAccountRecord, AuthAccountStore } from "../core/auth";
+import type { CoreStateStore } from "../core/http";
+import type { CoreState } from "../core/types";
+
+/**
+ * D1 is the source of truth for accounts and for each signed-in student's plan.
+ * KV stays as the guest scratchpad: a visitor who has not signed up yet still
+ * gets a working demo, and their work is carried into their account when they
+ * register (core/auth.ts already does that migration).
+ */
+
+interface D1Result<T> {
+  results?: T[];
+  success?: boolean;
+}
+
+interface D1Prepared {
+  bind(...values: unknown[]): D1Prepared;
+  first<T = unknown>(): Promise<T | null>;
+  run(): Promise<unknown>;
+  all<T = unknown>(): Promise<D1Result<T>>;
+}
+
+export interface D1Like {
+  prepare(query: string): D1Prepared;
+  batch(statements: D1Prepared[]): Promise<unknown[]>;
+}
+
+interface AccountRow {
+  id: string;
+  identifier_normalized: string;
+  identifier_kind: string;
+  display_name: string;
+  password_salt_hex: string;
+  password_hash_hex: string;
+  created_at: string;
+  updated_at: string;
+}
+
+function toRecord(row: AccountRow): AuthAccountRecord {
+  return {
+    id: row.id,
+    identifierNormalized: row.identifier_normalized,
+    identifierKind: row.identifier_kind === "phone" ? "phone" : "email",
+    displayName: row.display_name,
+    passwordSaltHex: row.password_salt_hex,
+    passwordHashHex: row.password_hash_hex,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export function createD1AccountStore(db: D1Like): AuthAccountStore {
+  return {
+    async findByIdentifier(normalized: string) {
+      const row = await db
+        .prepare("SELECT * FROM accounts WHERE identifier_normalized = ?1")
+        .bind(normalized)
+        .first<AccountRow>();
+      return row ? toRecord(row) : null;
+    },
+    async findById(userId: string) {
+      const row = await db.prepare("SELECT * FROM accounts WHERE id = ?1").bind(userId).first<AccountRow>();
+      return row ? toRecord(row) : null;
+    },
+    async create(record: AuthAccountRecord) {
+      await db
+        .prepare(
+          `INSERT INTO accounts
+            (id, identifier_normalized, identifier_kind, display_name,
+             password_salt_hex, password_hash_hex, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+        )
+        .bind(
+          record.id,
+          record.identifierNormalized,
+          record.identifierKind,
+          record.displayName,
+          record.passwordSaltHex,
+          record.passwordHashHex,
+          record.createdAt,
+          record.updatedAt,
+        )
+        .run();
+    },
+  };
+}
+
+export function createD1StateStore(db: D1Like): CoreStateStore {
+  return {
+    async load(studentKey: string): Promise<CoreState | null> {
+      const row = await db
+        .prepare("SELECT payload FROM states WHERE student_key = ?1")
+        .bind(studentKey)
+        .first<{ payload: string }>();
+      if (!row?.payload) return null;
+      try {
+        return JSON.parse(row.payload) as CoreState;
+      } catch {
+        return null;
+      }
+    },
+    async save(studentKey: string, state: CoreState): Promise<void> {
+      await db
+        .prepare(
+          `INSERT INTO states (student_key, payload, updated_at) VALUES (?1, ?2, ?3)
+           ON CONFLICT(student_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+        )
+        .bind(studentKey, JSON.stringify(state), new Date().toISOString())
+        .run();
+    },
+  };
+}
+
+/** KV remains the guest scratchpad, with the in-isolate cache as a last resort. */
+export function createGuestStateStore(
+  kv: { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> } | undefined,
+  isolateCache: Map<string, CoreState>,
+): CoreStateStore {
+  return {
+    async load(studentKey: string): Promise<CoreState | null> {
+      if (kv) {
+        try {
+          const raw = await kv.get(`sie:v2:${studentKey}`);
+          if (raw) {
+            const parsed = JSON.parse(raw) as CoreState;
+            isolateCache.set(studentKey, parsed);
+            return structuredClone(parsed);
+          }
+        } catch {
+          /* fall through to the isolate cache */
+        }
+      }
+      if (isolateCache.has(studentKey)) return structuredClone(isolateCache.get(studentKey)!);
+      return null;
+    },
+    async save(studentKey: string, state: CoreState): Promise<void> {
+      isolateCache.set(studentKey, structuredClone(state));
+      if (kv) {
+        try {
+          await kv.put(`sie:v2:${studentKey}`, JSON.stringify(state));
+        } catch {
+          /* a transient KV error must not lose the in-isolate copy */
+        }
+      }
+    },
+  };
+}
