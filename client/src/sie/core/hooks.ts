@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CapOption, CoreBootstrapSnapshot, MissCause, PlanMode, StudyWindow } from "@core/types";
+import { fetchPlanBrief, type PlanBriefPayload } from "./aiClient";
 import { fetchViewer, type Viewer } from "./auth";
 import { coreApiClient, readDevQueryParam } from "./client";
 
@@ -19,6 +20,21 @@ export function useViewer() {
     queryKey: ["sie", "viewer"],
     queryFn: fetchViewer,
     staleTime: 30_000,
+    retry: 0,
+  });
+}
+
+/**
+ * The model's brief for the current plan. It is asked once per plan version and
+ * a failure is a normal outcome, not an error state: the deterministic plan is
+ * already on screen.
+ */
+export function usePlanBrief(enabled: boolean, planVersion: number) {
+  return useQuery<PlanBriefPayload>({
+    queryKey: ["sie", "brief", planVersion],
+    queryFn: () => fetchPlanBrief(),
+    enabled,
+    staleTime: 10 * 60_000,
     retry: 0,
   });
 }

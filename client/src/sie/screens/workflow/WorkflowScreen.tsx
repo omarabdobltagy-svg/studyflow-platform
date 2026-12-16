@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Check } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR } from "../../copy/ar";
-import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { useBootstrap, useCoreActions, usePlanBrief } from "../../core/hooks";
 import { useNodeTransition } from "../../motion/useNodeTransition";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import {
@@ -25,6 +25,7 @@ import styles from "./WorkflowScreen.module.css";
 
 export function WorkflowScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
+  const brief = usePlanBrief(Boolean(snapshot), snapshot?.plan.version ?? 0);
   const { completeNode, markMissed, undo } = useCoreActions();
   const [, setLocation] = useLocation();
   const sheets = useSheetParams();
@@ -178,7 +179,14 @@ export function WorkflowScreen() {
                 ))}
               </div>
             ) : (
-            <PlanCanvas
+            <>
+              {(brief.data?.brief?.summary || brief.data?.noteAr) && (
+                <p className={styles.brief} data-entrance="true">
+                  <span className={styles.briefMark} aria-hidden="true" />
+                  {brief.data?.brief?.summary || brief.data?.noteAr}
+                </p>
+              )}
+              <PlanCanvas
               ariaLabel={AR.workflow.screenTitle}
               mode={snapshot.plan.mode}
               activeId={activeNode?.id}
@@ -196,7 +204,8 @@ export function WorkflowScreen() {
                 reasonText: node.reason?.text,
               }))}
               onOpen={(id) => sheets.openNode(id)}
-            />
+              />
+            </>
             )}
           </div>
         )}

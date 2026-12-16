@@ -1,0 +1,246 @@
+import { z } from "zod";
+import { assertCalmEgyptianCopy } from "./llm";
+
+/**
+ * The model's job on this product is narrow on purpose.
+ *
+ * The deterministic planner owns dates, caps and which step exists: those are
+ * rules, and a model must never invent a lesson, a date or a minute count. What
+ * the model adds is the reading of the student's own week: which step to start
+ * with on a given day, why, and one line for the day. Every field it returns is
+ * checked against the real plan before it is shown, and anything that does not
+ * match is dropped instead of displayed.
+ */
+
+export interface BriefNode {
+  id: string;
+  title: string;
+  subject: string;
+  minutes: number;
+  kind: string;
+  examInDays: number | null;
+}
+
+export interface BriefDay {
+  date: string;
+  label: string;
+  capMin: number;
+  nodes: BriefNode[];
+}
+
+export interface BriefInput {
+  todayIso: string;
+  mode: string;
+  capMin: number;
+  examDates: { subject: string; dateIso: string | null }[];
+  days: BriefDay[];
+}
+
+const DaySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  order: z.array(z.string()).default([]),
+  focus: z.string().max(160).default(""),
+});
+
+const ReasonSchema = z.object({
+  nodeId: z.string().min(1),
+  text: z.string().min(1).max(220),
+});
+
+export const BriefSchema = z.object({
+  summary: z.string().min(1).max(320),
+  days: z.array(DaySchema).default([]),
+  reasons: z.array(ReasonSchema).default([]),
+});
+
+export type PlanBrief = z.infer<typeof BriefSchema>;
+
+export interface AiRunner {
+  run(
+    model: string,
+    options: { messages: { role: "system" | "user" | "assistant"; content: string }[]; max_tokens?: number },
+  ): Promise<unknown>;
+}
+
+export const DEFAULT_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+
+/** The prompt is Arabic, terse, and carries the plan as data, never as prose. */
+export function buildBriefMessages(input: BriefInput): { role: "system" | "user"; content: string }[] {
+  const system = [
+    "إنت مساعد تخطيط دراسي لطالب بكالوريا مصري.",
+    "هتستلم خطة أسبوع جاهزة كـ JSON، ومطلوب منك تقراها وتكتب بلغة مصرية هادية.",
+    "قواعد صارمة:",
+    "1) ممنوع تخترع خطوة أو مادة أو تاريخ أو عدد دقايق. استخدم بس الـ id اللي في الخطة.",
+    "2) الترتيب اللي ترجعه لكل يوم لازم يكون نفس مجموعة الـ id بتاعة اليوم ده بالظبط.",
+    "3) ممنوع أي لوم أو تأنيب أو كلام عن الفشل. جمل قصيرة، عملية، وهادية.",
+    "4) لو مش متأكد، سيب الحقل فاضي بدل ما تخترع.",
+    'رجّع JSON بس بالشكل ده: {"summary": string, "days": [{"date": string, "order": [nodeId], "focus": string}], "reasons": [{"nodeId": string, "text": string}]}',
+  ].join("\n");
+
+  const user = JSON.stringify({
+    today: input.todayIso,
+    mode: input.mode,
+    dailyCapMinutes: input.capMin,
+    exams: input.examDates,
+    days: input.days,
+  });
+
+  return [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ];
+}
+
+/** Models wrap JSON in prose or fences; take the object, or nothing. */
+export function extractJson(raw: string): unknown {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const candidate = fenced ? fenced[1]! : trimmed;
+  const start = candidate.indexOf("{");
+  const end = candidate.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  try {
+    return JSON.parse(candidate.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+export interface AcceptedBrief {
+  summary: string;
+  days: { date: string; order: string[]; focus: string }[];
+  reasons: { nodeId: string; text: string }[];
+  dropped: { days: number; reasons: number };
+}
+
+/**
+ * Keep only what the real plan supports: a day's order must be a permutation of
+ * that day's own steps, a reason must belong to a real step, and every sentence
+ * must pass the calm-voice contract.
+ */
+export function acceptBrief(raw: unknown, input: BriefInput): AcceptedBrief | null {
+  const parsed = BriefSchema.safeParse(raw);
+  if (!parsed.success) return null;
+
+  const dayByDate = new Map(input.days.map((day) => [day.date, day]));
+  const nodeIds = new Set(input.days.flatMap((day) => day.nodes.map((node) => node.id)));
+
+  const days: AcceptedBrief["days"] = [];
+  let droppedDays = 0;
+  for (const day of parsed.data.days) {
+    const real = dayByDate.get(day.date);
+    if (!real) {
+      droppedDays += 1;
+      continue;
+    }
+    const wanted = day.order.filter((id) => real.nodes.some((node) => node.id === id));
+    const complete = wanted.length === real.nodes.length && new Set(wanted).size === real.nodes.length;
+    let focus = "";
+    if (day.focus) {
+      try {
+        focus = assertCalmEgyptianCopy(day.focus);
+      } catch {
+        focus = "";
+      }
+    }
+    if (!complete && !focus) {
+      droppedDays += 1;
+      continue;
+    }
+    days.push({ date: day.date, order: complete ? wanted : real.nodes.map((node) => node.id), focus });
+  }
+
+  const reasons: AcceptedBrief["reasons"] = [];
+  let droppedReasons = 0;
+  for (const reason of parsed.data.reasons) {
+    if (!nodeIds.has(reason.nodeId)) {
+      droppedReasons += 1;
+      continue;
+    }
+    try {
+      reasons.push({ nodeId: reason.nodeId, text: assertCalmEgyptianCopy(reason.text) });
+    } catch {
+      droppedReasons += 1;
+    }
+  }
+
+  let summary = "";
+  try {
+    summary = assertCalmEgyptianCopy(parsed.data.summary);
+  } catch {
+    summary = "";
+  }
+  if (!summary && days.length === 0 && reasons.length === 0) return null;
+
+  return { summary, days, reasons, dropped: { days: droppedDays, reasons: droppedReasons } };
+}
+
+export type BriefResult =
+  | { ok: true; model: string; brief: AcceptedBrief; rawChars: number }
+  | { ok: false; code: "no_runner" | "timeout" | "error" | "junk"; messageAr: string; detail?: string };
+
+const TIMEOUT_MS = 12_000;
+
+/** Run the model, then keep only what the plan can stand behind. */
+export async function runBrief(
+  runner: AiRunner | null | undefined,
+  input: BriefInput,
+  options: { model?: string; timeoutMs?: number } = {},
+): Promise<BriefResult> {
+  if (!runner) {
+    return {
+      ok: false,
+      code: "no_runner",
+      messageAr: "موديل الذكاء الاصطناعي مش مربوط على النسخة دي — الخطة الأساسية شغالة زي ما هي",
+    };
+  }
+  const model = options.model || DEFAULT_AI_MODEL;
+  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = await Promise.race([
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 900 }),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
+      }),
+    ]);
+
+    const text =
+      typeof result === "string"
+        ? result
+        : typeof (result as { response?: unknown })?.response === "string"
+          ? ((result as { response: string }).response)
+          : JSON.stringify(result);
+
+    const json = extractJson(text);
+    if (!json) {
+      return {
+        ok: false,
+        code: "junk",
+        messageAr: "الموديل رجّع كلام مش خطة — الخطة الأساسية شغالة زي ما هي",
+      };
+    }
+    const brief = acceptBrief(json, input);
+    if (!brief) {
+      return {
+        ok: false,
+        code: "junk",
+        messageAr: "رد الموديل مش متوافق مع خطتك — الخطة الأساسية شغالة زي ما هي",
+      };
+    }
+    return { ok: true, model, brief, rawChars: text.length };
+  } catch (err) {
+    const isTimeout = err instanceof Error && err.message === "timeout";
+    return {
+      ok: false,
+      code: isTimeout ? "timeout" : "error",
+      messageAr: isTimeout
+        ? "الموديل اتأخر في الرد — الخطة الأساسية شغالة زي ما هي"
+        : "الموديل مش رادّ دلوقتي — الخطة الأساسية شغالة زي ما هي",
+      detail: err instanceof Error ? err.message : String(err),
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

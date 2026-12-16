@@ -5,6 +5,8 @@ import {
   type AuthAccountStore,
 } from "../core/auth";
 import { handleCoreHttp, type CoreStateStore } from "../core/http";
+import { computeBootstrapSnapshot } from "../core/engine";
+import { DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
 import type { CoreState } from "../core/types";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
 
@@ -17,12 +19,19 @@ interface AssetsFetcherLike {
   fetch(req: Request): Promise<Response>;
 }
 
+interface AiBindingLike {
+  run(model: string, options: { messages: { role: string; content: string }[]; max_tokens?: number }): Promise<unknown>;
+}
+
 interface WorkerEnv {
   ASSETS?: AssetsFetcherLike;
   PREVIEW_KV?: KvNamespaceLike;
   DB?: D1Like;
-  /** Signing key for the session cookie. A secret in production, a var locally. */
+  /** Workers AI on the same account: a free allowance, no card. */
+  AI?: AiBindingLike;
   AUTH_SECRET?: string;
+  CF_ACCOUNT_ID?: string;
+  AI_MODEL?: string;
 }
 
 const isolateCache = new Map<string, CoreState>();
@@ -52,15 +61,18 @@ function makeUuid(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function jsonResponse(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      ...extraHeaders,
-    },
+/**
+ * Cookies go out as separate Set-Cookie headers. Joining them into one header
+ * with a comma is not something a browser reliably parses: the session would be
+ * dropped and the person would appear signed out on the next request.
+ */
+function jsonResponse(body: unknown, status = 200, cookies: string[] = []): Response {
+  const headers = new Headers({
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
   });
+  for (const cookie of cookies) headers.append("set-cookie", cookie);
+  return new Response(JSON.stringify(body), { status, headers });
 }
 
 export default {
@@ -130,11 +142,7 @@ export default {
       // ---- account routes: sign up, sign in, sign out, who am I ----
       if (url.pathname.startsWith("/api/core/auth")) {
         if (!accountStore) {
-          return jsonResponse(
-            { errorAr: "تسجيل الدخول مش متاح على النسخة دي — قاعدة البيانات مش مربوطة" },
-            503,
-            setCookies.length ? { "set-cookie": setCookies[0]! } : {},
-          );
+          return jsonResponse({ errorAr: "تسجيل الدخول مش متاح على النسخة دي — قاعدة البيانات مش مربوطة" }, 503, setCookies);
         }
         const res = await handleAuthHttp(
           {
@@ -155,10 +163,9 @@ export default {
           },
         );
         if (res.setCookie) setCookies.push(res.setCookie);
-        const headers: Record<string, string> = {};
-        if (setCookies.length) headers["set-cookie"] = setCookies.join(", ");
-        return jsonResponse(res.body, res.status, headers);
+        return jsonResponse(res.body, res.status, setCookies);
       }
+
 
       // ---- who is asking, and whose plan is it ----
       const viewer = accountStore
@@ -171,18 +178,91 @@ export default {
           ? `${sid}::sc::${query.scenario}`
           : sid;
 
+      // ---- the model reads the week and says how to take it ----
+      if (method === "POST" && url.pathname === "/api/core/ai/brief") {
+        if (!viewer.userId) {
+          return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        }
+        const stateStore = userStore;
+        const state = await stateStore.load(storeKey);
+        if (!state) {
+          return jsonResponse({ errorAr: "مفيش خطة محفوظة للحساب ده لسه" }, 404);
+        }
+        const snap = computeBootstrapSnapshot(state, viewer);
+        const input: BriefInput = {
+          todayIso: snap.todayIso,
+          mode: String(snap.plan.mode),
+          capMin: snap.plan.days[0]?.capMin ?? 45,
+          examDates: (snap.exams ?? []).map((exam) => ({ subject: exam.subjectName, dateIso: exam.dateIso ?? null })),
+          days: snap.plan.days.map((day) => ({
+            date: day.date,
+            label: day.dayLabel,
+            capMin: day.capMin,
+            nodes: day.nodes.map((node) => ({
+              id: node.id,
+              title: node.title,
+              subject: node.subjectName,
+              minutes: node.estimatedMinutes,
+              kind: String(node.kind),
+              examInDays: null,
+            })),
+          })),
+        };
+
+        // A person's own Cloudflare token, if they pasted one, runs the same
+        // prompt on the same models. The binding is the default because it needs
+        // nothing from them.
+        const overrideKey = request.headers.get("x-ai-key") || "";
+        const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
+        let runner: AiRunner | null = null;
+        if (overrideKey && overrideAccount) {
+          runner = {
+            async run(model, options) {
+              const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
+                method: "POST",
+                headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
+                body: JSON.stringify(options),
+              });
+              return (await res.json()) as unknown;
+            },
+          };
+        } else if (env.AI) {
+          runner = {
+            async run(model, options) {
+              return env.AI!.run(model, options);
+            },
+          };
+        }
+
+        const result = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
+        if (result.ok) {
+          return jsonResponse({
+            source: "ai",
+            model: result.model,
+            brief: result.brief,
+            noteAr: null,
+          });
+        }
+        return jsonResponse({
+          source: "fallback",
+          model: null,
+          brief: null,
+          code: result.code,
+          noteAr: result.messageAr,
+        });
+      }
+
+
       const res = await handleCoreHttp(
         { method, path: url.pathname, query, body, studentKey: storeKey, viewer },
         viewer.userId ? userStore : guestStore,
       );
 
-      const headers: Record<string, string> = {};
-      if (setCookies.length) headers["set-cookie"] = setCookies.join(", ");
       const bodyOut =
         res.body && typeof res.body === "object" && !Array.isArray(res.body)
           ? { ...(res.body as Record<string, unknown>), viewer }
           : res.body;
-      return jsonResponse(bodyOut, res.status, headers);
+      return jsonResponse(bodyOut, res.status, setCookies);
     }
 
     if (env.ASSETS) {

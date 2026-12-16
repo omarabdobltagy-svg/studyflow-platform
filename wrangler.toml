@@ -22,3 +22,8 @@ migrations_dir = "migrations"
 
 [vars]
 AUTH_SECRET = "dev-only-secret-replace-in-production"
+
+# Workers AI on the same account: the free allowance, no card, no key from the
+# student. The planner's reading of the week comes from here.
+[ai]
+binding = "AI"
