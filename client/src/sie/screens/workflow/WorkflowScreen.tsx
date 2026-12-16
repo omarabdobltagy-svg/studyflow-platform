@@ -425,42 +425,18 @@ export function WorkflowScreen() {
         {activeNode && (
           <aside className={styles.railCol} aria-label={AR.workflow.desktopRailTitle}>
             <Card>
-              {activeComp ? (
-                <>
-                  <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
-                    {AR.workflow.railScoreCaption}
-                  </p>
-                  <TapNumber
-                    value={arDigits(activeComp.chosenTotal)}
-                    unit={AR.whySheet.scoreOutOf}
-                    size="display"
-                    accentColor
-                    ariaLabel={AR.workflow.desktopWhyBtn}
-                    onClick={() => sheets.openWhy(activeNode.id)}
-                  />
-                  {/* Ten dots, not a bar: the owner rejected bar and pill shapes
-                      as data marks, and the score is already a number. */}
-                  <div className={styles.ticksBar} aria-hidden="true">
-                    {Array.from({ length: 10 }, (_, i) => (
-                      <span
-                        key={i}
-                        className={[styles.tick, i < Math.ceil(activeTickCount / 2) ? styles.tickActive : ""].filter(Boolean).join(" ")}
-                      />
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
-                  مفيش مقارنة مصادر للخطوة دي، فمفيش تقييم.
-                </p>
-              )}
+              <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
+                {AR.workflow.railWhyCaption}
+              </p>
               <p className="t-small" style={{ color: "var(--text-muted)", marginTop: "var(--s-3)" }}>
                 {arDigits(activeNode.reason.text)}
               </p>
               <div className={styles.railStats}>
                 <div className={styles.railStatRow}>
                   <span className="t-small" style={{ color: "var(--text-muted)" }}>{AR.workflow.railDoneLabel}</span>
-                  <span className="t-small num" style={{ fontWeight: 600 }}>{arDigits(doneNodes.length)}</span>
+                  <span className="t-small num" style={{ fontWeight: 600 }}>
+                    {doneNodes.length === 0 ? "ولا خطوة" : `${arDigits(doneNodes.length)} من ${arDigits(today?.nodes.length ?? 0)}`}
+                  </span>
                 </div>
                 <div className={styles.railStatRow}>
                   <span className="t-small" style={{ color: "var(--text-muted)" }}>{AR.workflow.railActiveLabel}</span>

@@ -209,11 +209,11 @@
 .edgeLabel {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--tone-2) 90%, #000);
+  background-color: color-mix(in srgb, var(--tone-1) 96%, #000);
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
   letter-spacing: 0.02em;
   white-space: nowrap;

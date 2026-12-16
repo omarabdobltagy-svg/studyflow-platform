@@ -15,7 +15,6 @@ import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
 import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
 import { arDigits } from "../../copy/ar";
-import { SubjectMark } from "../../primitives/SubjectArt";
 import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
 
@@ -270,11 +269,8 @@ export function PlanCanvas({
                   <span className={styles.nodeStack} aria-hidden="true" />
                   <div className={styles.nodeBody}>
                     <div className={styles.nodeHead}>
-                      <span className={styles.nodeIcon}>
-                        <SubjectMark subject={node.subjectName} size={18} />
-                      </span>
                       <span className={styles.nodeText}>
-                        <span className={styles.nodeTitle}>{node.title}</span>
+                        <span className={styles.nodeTitle}>{arDigits(node.title)}</span>
                         <span className={styles.nodeSub}>
                           {node.subjectName} · {cardKindLabel(kind)}
                           {clock ? ` · ${arDigits(node.estimateMin)} د` : ""}
@@ -313,7 +309,6 @@ export function PlanCanvas({
                     </p>
 
                     <div className={styles.nodeFoot}>
-                      <span className={styles.nodeChip}>{clock ? `${arDigits(node.estimateMin)} دقيقة` : "بدون وقت"}</span>
                       <span className={styles.nodeChip}>
                         {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                       </span>
@@ -323,7 +318,7 @@ export function PlanCanvas({
                       <div className={styles.nodeDetail} data-detail="true">
                         <div className={styles.detailRow} data-detail-item="true">
                           <span className={styles.detailLabel}>الكارت دي بتاعة إيه</span>
-                          <span className={styles.detailValue}>{node.title}</span>
+                          <span className={styles.detailValue}>{arDigits(node.title)}</span>
                           {node.lessonLabels && node.lessonLabels.length > 0 && (
                             <span className={styles.detailNote}>{node.lessonLabels.join(" · ")}</span>
                           )}
@@ -362,7 +357,7 @@ export function PlanCanvas({
                             {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                           </span>
                         </div>
-                        {node.reasonText && <p className={styles.detailReason}>{node.reasonText}</p>}
+                        {node.reasonText && <p className={styles.detailReason}>{arDigits(node.reasonText)}</p>}
                         <span className={styles.detailClose} aria-hidden="true">اضغط تاني عشان تقفل</span>
                       </div>
                     )}

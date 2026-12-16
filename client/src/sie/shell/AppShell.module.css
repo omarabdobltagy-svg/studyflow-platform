@@ -168,3 +168,18 @@
   transform-origin: 50% 0;
   transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* The lockup is a link home, so it behaves like one: a pointer, and a focus
+   ring for the keyboard. */
+.lockupLink {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lockupLink:focus-visible {
+  outline: 2px solid var(--accent-live-line);
+  outline-offset: 4px;
+}

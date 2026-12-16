@@ -16,9 +16,6 @@ export interface MehwarLockupProps {
 export function MehwarLockup({ size = "sm", showSubline = false, compactMobile = false, className = "" }: MehwarLockupProps) {
   return (
     <span className={[styles.lockup, styles[size], compactMobile ? styles.compactMobile : "", className].filter(Boolean).join(" ")} dir="rtl">
-      <span className={styles.tile} aria-hidden="true">
-        <img src="/brand/mehwar-mark.svg" alt="" className={styles.mark} width={40} height={40} />
-      </span>
       <span className={styles.text}>
         <span className={styles.wordmark} dir="ltr">
           MEHWAR

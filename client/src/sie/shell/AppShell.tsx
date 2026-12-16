@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { isDemoSnapshot } from "./snapshotOrigin";
-import { useLocation, useSearch } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
 import { ScreenFrame, type ScreenAccent } from "../design/accent";
@@ -130,7 +130,11 @@ export function AppShell({
         <header className={styles.pageHead} data-condensed={condensed ? "true" : "false"} ref={headRef}>
           <div className={styles.bar}>
             <div className={styles.pageHeadTop} data-page-lockup>
-              <MehwarLockup size="sm" />
+              {/* The lockup is the way home. It used to float on the header with
+                  nothing to do, which read as a stray icon. */}
+              <Link to="/" className={styles.lockupLink} aria-label="مِحور — الصفحة الرئيسية">
+                <MehwarLockup size="sm" />
+              </Link>
               {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>بيانات تجريبية</span>}
             </div>
           </div>

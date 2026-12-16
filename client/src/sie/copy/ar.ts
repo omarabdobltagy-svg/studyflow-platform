@@ -127,6 +127,7 @@ export const AR = {
     railActiveLabel: "الخطوة الحالية",
     railNextLabel: "اللي جاي",
     desktopWhyBtn: "ليه المصدر ده؟",
+    railWhyCaption: "ليه الخطوة دي النهاردة",
   },
   nodeOpen: {
     title: "تفاصيل الخطوة",
@@ -196,6 +197,7 @@ export const AR = {
     expectedRangeLabel: "المدى المتوقع في خطة السنة",
     todayOnTrack: (month: string, left: number) =>
       `النهاردة في ${month} في التقويم · فاضل ${left} شهور على آخر السنة`,
+    railWhyCaption: "ليه الخطوة دي النهاردة",
     planMonthsNote:
       "الشهور اللي جنب كل مادة هي خطة المدرسة للسنة الدراسية — مش تاريخ النهاردة.",
     detailTitle: "تفاصيل وحدات المادة",

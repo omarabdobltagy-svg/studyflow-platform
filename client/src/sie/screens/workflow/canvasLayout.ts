@@ -6,7 +6,9 @@
  * can run under a card, at any width or any number of steps.
  */
 
-export const GAP_X = 64;
+// Wide enough for the step marker to sit in the gap without touching either
+// card's edge.
+export const GAP_X = 88;
 export const GAP_Y = 52;
 export const CARD_MIN_H = 76;
 
@@ -37,7 +39,9 @@ export type CanvasEdge = {
 
 export function canvasColumns(boardW: number): number {
   if (boardW >= 1080) return 3;
-  if (boardW >= 620) return 2;
+  // Two ~300px cards side by side truncate the explanation and put the step
+  // marker on a card's edge, so two columns start where two cards actually fit.
+  if (boardW >= 820) return 2;
   return 1;
 }
 
