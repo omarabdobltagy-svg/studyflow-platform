@@ -575,3 +575,22 @@
     animation: none;
   }
 }
+
+/* A short screen (a phone held sideways): the card keeps what identifies the
+   step and gives up the picture and the paragraph, so the first card is whole
+   above the dock instead of sliced by it. */
+@media (max-height: 520px) {
+  .nodeMedia,
+  .nodeBodyText {
+    display: none;
+  }
+
+  .nodeBody {
+    gap: var(--s-2);
+    padding: 10px;
+  }
+
+  .nodeFacts {
+    padding: 6px 9px;
+  }
+}
