@@ -331,7 +331,6 @@ export function OnboardingScreen() {
       ...profile,
       subjects: subjectNames,
       teacherSelections,
-      completedAt: new Date().toISOString(),
       selection: {
         ...profile.selection,
         subjectIds,
@@ -637,7 +636,7 @@ export function OnboardingScreen() {
                                     <button type="button" className={styles.iconAction} aria-label="حذف الموعد" onClick={() => updateSubjectMap("teacherSchedules", id, schedule.filter((_, slotIndex) => slotIndex !== index))}><Trash2 size={17} /></button>
                                   </div>
                                 ))}
-                                <Button type="button" variant="secondary" onClick={() => updateSubjectMap("teacherSchedules", id, [...schedule, { dayOfWeek: 0, startTime: "18:00" }])}>
+                                <Button type="button" variant="secondary" onClick={() => updateSubjectMap("teacherSchedules", id, [...schedule, { dayOfWeek: 0, startTime: "18:00" }])} disabled={schedule.length >= 14}>
                                   <Plus size={16} /> إضافة موعد
                                 </Button>
                               </>
