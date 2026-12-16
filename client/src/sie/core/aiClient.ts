@@ -30,7 +30,7 @@ export async function fetchPlanBrief(overrideKey?: string): Promise<PlanBriefPay
       model: null,
       brief: null,
       code: `http_${res.status}`,
-      noteAr: parsed?.errorAr ?? "مش قادرين نوصل للموديل دلوقتي — الخطة الأساسية شغالة زي ما هي",
+      noteAr: parsed?.errorAr ?? "خطتك جاهزة وكاملة، ومبنية على مواعيدك والساعات اللي عندك.",
     };
   }
   return parsed;

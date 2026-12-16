@@ -1,15 +1,6 @@
 import React, { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  Moon,
-  ShieldCheck,
-  Sun,
-  UserRound,
-} from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { useLocation } from "wouter";
 import { ScreenFrame } from "../../design/accent";
 import { useSieTheme } from "../../design/theme";
@@ -95,32 +86,17 @@ export default function AccountGateScreen() {
 
         <main ref={rootRef} className={styles.main}>
           <section className={styles.intro} data-entrance="true">
-            <p className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} />
-              بوابة الحساب
-            </p>
-
-            <h1 className={styles.headline}>
-              حسابك هو مساحتك
-              <br />
-              <span>الدراسية الخاصة.</span>
-            </h1>
+            <h1 className={styles.headline}>حسابك، ومساحتك الدراسية.</h1>
 
             <p className={styles.description}>
-              سجّل دخولك للوصول إلى ملفك الدراسي، أو أنشئ حسابًا جديدًا
-              للاحتفاظ ببياناتك ومتابعة رحلتك من أي جهاز.
+              سجّل دخولك تكمل من المكان اللي وقفت فيه، أو اعمل حساب جديد.
             </p>
-
-            <div className={styles.trustNote}>
-              <ShieldCheck size={17} strokeWidth={1.7} />
-              <span>ملفك الدراسي يظل منفصلًا عن بيانات تسجيل الدخول.</span>
-            </div>
           </section>
 
           <section className={styles.accountPanel} data-entrance="true">
             <div className={styles.panelTop}>
               <div>
-                <span className={styles.panelIndex}>ACCOUNT / 01</span>
+                <span className={styles.panelIndex}>بيانات الحساب</span>
                 <h2>{isRegister ? "إنشاء حساب جديد" : "أهلًا بعودتك"}</h2>
                 <p>
                   {isRegister
@@ -129,13 +105,6 @@ export default function AccountGateScreen() {
                 </p>
               </div>
 
-              <div className={styles.lockIcon} aria-hidden="true">
-                {isRegister ? (
-                  <UserRound size={21} strokeWidth={1.5} />
-                ) : (
-                  <LockKeyhole size={21} strokeWidth={1.5} />
-                )}
-              </div>
             </div>
 
             <div className={styles.modeSwitch} role="tablist" aria-label="نوع الحساب">
@@ -231,40 +200,12 @@ export default function AccountGateScreen() {
                 <ArrowRight size={17} />
               </Button>
 
-              <p className={styles.disabledNote}>
-                واجهة الحساب في مرحلة التصميم. التسجيل وتسجيل الدخول غير
-                متصلين حاليًا بأي خدمة.
-              </p>
             </form>
 
-            <div className={styles.panelDivider}>
-              <span />
-              <small>أو</small>
-              <span />
-            </div>
-
-            <button
-              type="button"
-              className={styles.guestButton}
-              onClick={() => setLocation("/welcome")}
-            >
-              المتابعة كزائر
-              <ArrowRight size={16} />
-            </button>
-
-            <p className={styles.guestHint}>
-              تقدر تبدأ إعداد ملفك الدراسي دون إنشاء حساب في هذه المرحلة.
-            </p>
           </section>
         </main>
 
-        <footer className={styles.footer}>
-          <span>STUDENT INTELLIGENCE ECOSYSTEM</span>
-          <span className={styles.footerStatus}>
-            <span />
-            ACCOUNT GATE · DESIGN PREVIEW
-          </span>
-        </footer>
+
       </div>
     </ScreenFrame>
   );

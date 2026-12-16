@@ -191,7 +191,7 @@ export async function runBrief(
     return {
       ok: false,
       code: "no_runner",
-      messageAr: "موديل الذكاء الاصطناعي مش مربوط على النسخة دي — الخطة الأساسية شغالة زي ما هي",
+      messageAr: "خطتك جاهزة وكاملة، ومبنية على مواعيدك والساعات اللي عندك. التحليل الإضافي للأسبوع مش متاح دلوقتي.",
     };
   }
   const model = options.model || DEFAULT_AI_MODEL;
@@ -218,7 +218,7 @@ export async function runBrief(
       return {
         ok: false,
         code: "junk",
-        messageAr: "الموديل رجّع كلام مش خطة — الخطة الأساسية شغالة زي ما هي",
+        messageAr: "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش واضح دلوقتي، فسايبينك على الخطة اللي مبنية على مواعيدك.",
       };
     }
     const brief = acceptBrief(json, input);
@@ -226,7 +226,7 @@ export async function runBrief(
       return {
         ok: false,
         code: "junk",
-        messageAr: "رد الموديل مش متوافق مع خطتك — الخطة الأساسية شغالة زي ما هي",
+        messageAr: "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش متوافق مع خطتك، فسايبينك على الخطة اللي مبنية على مواعيدك.",
       };
     }
     return { ok: true, model, brief, rawChars: text.length };
@@ -236,8 +236,8 @@ export async function runBrief(
       ok: false,
       code: isTimeout ? "timeout" : "error",
       messageAr: isTimeout
-        ? "الموديل اتأخر في الرد — الخطة الأساسية شغالة زي ما هي"
-        : "الموديل مش رادّ دلوقتي — الخطة الأساسية شغالة زي ما هي",
+        ? "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع اتأخر شوية، والخطة اللي قدامك مبنية على مواعيدك."
+        : "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش متاح دلوقتي، والخطة اللي قدامك مبنية على مواعيدك.",
       detail: err instanceof Error ? err.message : String(err),
     };
   } finally {
