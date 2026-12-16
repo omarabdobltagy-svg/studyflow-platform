@@ -180,6 +180,8 @@ export interface Exam extends Provenance {
 
 export interface PlanNode extends Provenance {
   id: string;
+  /** The plan only ever estimates; a real class time has to be stated as one. */
+  timeSource?: TimetableBlockSource;
   kind: NodeKind;
   title: string;
   subjectId: string;
@@ -515,8 +517,18 @@ export interface RoadmapSnapshot {
   exams: RoadmapExamItem[];
 }
 
+/** Where the numbers on screen come from: seeded demo data or verified student data. */
+export type DataOrigin = "demo" | "verified";
+
+/** Whether an exam date is confirmed by a real source or still unconfirmed. */
+export type ExamDateStatus = "confirmed" | "unconfirmed";
+
+/** Whether a timetable block is a plan estimate or a real class time. */
+export type TimetableBlockSource = "plan_estimate" | "class_time";
+
 export interface CoreBootstrapSnapshot {
   isSeed: boolean;
+  dataOrigin: DataOrigin;
   todayIso: string;
   viewer: AuthViewerInfo;
   backlog: BacklogSummary;
@@ -595,6 +607,7 @@ export interface CoreBootstrapSnapshot {
     subjectName: string;
     dateLabel: string;
     confirmed: boolean;
+    dateStatus: ExamDateStatus;
     confidence: UIConfidence;
     dateSourceLabel: string;
     lessonsInScope: string[];

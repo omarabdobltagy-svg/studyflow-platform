@@ -85,7 +85,7 @@ export function AppShell({
         <header className={styles.pageHead}>
           <div className={styles.pageHeadTop}>
             <MehwarLockup size="sm" />
-            {snapshot?.isSeed && <span className={styles.seedPill}>بيانات تجريبية</span>}
+            {snapshot?.dataOrigin === "demo" && <span className={styles.seedPill}>بيانات تجريبية</span>}
           </div>
           <h1 className="t-h1">{title}</h1>
         </header>

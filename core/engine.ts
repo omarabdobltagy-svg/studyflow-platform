@@ -1160,6 +1160,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         date: e.date,
         dateLabel: e.dateLabel,
         confirmed: e.confirmed && e.confidence >= 60,
+        dateStatus: e.confirmed && e.confidence >= 60 ? "confirmed" : "unconfirmed",
         confidence: toUIConfidence(e.confidence, e.source),
         daysLeft: dl,
         scopeCount: e.lessonIds.length,
@@ -1179,6 +1180,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   return {
     isSeed: state.isSeed,
+    dataOrigin: state.isSeed ? "demo" : "verified",
     todayIso: state.todayIso,
     viewer: viewerVal,
     backlog,
@@ -1276,6 +1278,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         type: e.type,
         subjectName: e.subjectName,
         dateLabel: e.dateLabel,
+        dateStatus: e.confirmed && e.confidence >= 60 ? ("confirmed" as const) : ("unconfirmed" as const),
         confirmed: e.confirmed && e.confidence >= 60,
         confidence: toUIConfidence(e.confidence, e.source),
         dateSourceLabel: e.dateSource,

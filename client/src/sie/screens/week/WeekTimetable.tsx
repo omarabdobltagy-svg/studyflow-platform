@@ -181,7 +181,7 @@ export function WeekTimetable({
       </div>
 
       <p className={styles.caption}>
-        الترتيب من {hourLabel(START_HOUR)} حسب تسلسل الخطة — المدة لكل بلوك من تقدير الخطة.
+        ده ترتيب تقديري من الخطة بداية من {hourLabel(START_HOUR)}، مش مواعيد حصص حقيقية.
       </p>
       <span className={styles.srOnly}>{active ? active.day.dayLabel : ""}</span>
     </section>

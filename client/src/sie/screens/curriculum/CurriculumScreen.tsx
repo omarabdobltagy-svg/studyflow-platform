@@ -214,7 +214,8 @@ export function CurriculumScreen() {
                     <Pill>{exam.dateLabel}</Pill>
                   </div>
                   <span className={styles.examMeta}>
-                    {exam.confirmed ? "مؤكد" : "مش مؤكد لسه"} · {exam.dateSourceLabel}
+                    {exam.dateStatus === "unconfirmed" ? "ميعاد مش مؤكد · " : ""}
+                    {exam.dateSourceLabel}
                   </span>
                 </Card>
               ))}
