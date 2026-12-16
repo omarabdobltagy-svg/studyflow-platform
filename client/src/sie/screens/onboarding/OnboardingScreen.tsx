@@ -38,7 +38,7 @@ function emptyProfile(): LegacyStudentOnboardingProfile {
     studentName: "",
     phone: "",
     age: 0,
-    educationSystem: "baccalaureate",
+    educationSystem: "",
     gradeYear: "",
     track: "",
     subjects: [],
