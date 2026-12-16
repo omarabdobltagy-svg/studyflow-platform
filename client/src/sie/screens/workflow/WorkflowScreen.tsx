@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Check } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap, useCoreActions, usePlanBrief } from "../../core/hooks";
+import { arDigits } from "../../copy/ar";
 import { useNodeTransition } from "../../motion/useNodeTransition";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import {
@@ -110,7 +111,7 @@ export function WorkflowScreen() {
             </Card>
             {firstTomorrow && (
               <>
-                <Connector ref={connectorRef} label={`${firstTomorrow.estimateMin} ${AR.workflow.minuteUnit}`} />
+                <Connector ref={connectorRef} label={`${arDigits(firstTomorrow.estimateMin)} ${AR.workflow.minuteUnit}`} />
                 <button
                   type="button"
                   className={styles.upcomingRow}
@@ -118,7 +119,7 @@ export function WorkflowScreen() {
                 >
                   <span className="t-body">{firstTomorrow.subjectName}: {firstTomorrow.title}</span>
                   <span className={`t-meta num ${styles.nowrapMeta}`} data-meta="true">
-                    {firstTomorrow.estimateMin} {AR.workflow.minuteUnit}
+                    {arDigits(firstTomorrow.estimateMin)} {AR.workflow.minuteUnit}
                   </span>
                 </button>
               </>
@@ -173,7 +174,7 @@ export function WorkflowScreen() {
                       <span className="t-body" style={{ fontWeight: 600 }}>{node.title}</span>
                     </span>
                     <span className="t-meta num" data-meta="true">
-                      {node.status === "done" ? "خلصت" : snapshot.plan.mode === "task" ? "لسه" : `${node.estimateMin} ${AR.workflow.minuteUnit}`}
+                      {node.status === "done" ? "خلصت" : snapshot.plan.mode === "task" ? "لسه" : `${arDigits(node.estimateMin)} ${AR.workflow.minuteUnit}`}
                     </span>
                   </button>
                 ))}
@@ -285,7 +286,7 @@ export function WorkflowScreen() {
               </div>
               {snapshot.plan.mode === "time" ? (
                 <TapNumber
-                  value={`${today.loadMin}/${today.capMin}`}
+                  value={arDigits(`${today.loadMin}/${today.capMin}`)}
                   unit={AR.workflow.minuteUnit}
                   ariaLabel={AR.week.dayLoadAria(today.loadMin, today.capMin)}
                   onClick={() => sheets.openWhy(`day_${today.date}`)}
@@ -304,7 +305,7 @@ export function WorkflowScreen() {
           {activeNode && (
             <div className={styles.activeZone} data-entrance="true">
               {visibleDone.length > 0 && (
-                <Connector ref={connectorRef} label={`${activeNode.estimateMin} ${AR.workflow.minuteUnit}`} />
+                <Connector ref={connectorRef} label={`${arDigits(activeNode.estimateMin)} ${AR.workflow.minuteUnit}`} />
               )}
 
               <div className={styles.outerFrame}>
@@ -336,7 +337,7 @@ export function WorkflowScreen() {
                       <h2 className="t-h2">{activeNode.title}</h2>
                       {activeNode.source && (
                         <p className="t-small" style={{ color: "var(--text-muted)" }}>
-                          {activeNode.source.label} · <span className="num">{activeNode.estimateMin}</span> {AR.workflow.minutesFull}
+                          {activeNode.source.label} · <span className="num">{arDigits(activeNode.estimateMin)}</span> {AR.workflow.minutesFull}
                         </p>
                       )}
                       <p className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
@@ -402,7 +403,7 @@ export function WorkflowScreen() {
 
           {upcomingNodes.length > 0 && (
             <div className={styles.upcomingList} data-entrance="true">
-              <Connector label={`${upcomingNodes[0].estimateMin} ${AR.workflow.minuteUnit}`} />
+              <Connector label={`${arDigits(upcomingNodes[0].estimateMin)} ${AR.workflow.minuteUnit}`} />
               {upcomingNodes.map((un) => (
                 <button
                   key={un.id}
@@ -412,7 +413,7 @@ export function WorkflowScreen() {
                 >
                   <span className="t-small">{un.subjectName}: {un.title}</span>
                   <span className={`t-meta num ${styles.nowrapMeta}`} data-meta="true">
-                    {un.estimateMin} {AR.workflow.minuteUnit}
+                    {arDigits(un.estimateMin)} {AR.workflow.minuteUnit}
                   </span>
                 </button>
               ))}
@@ -461,12 +462,12 @@ export function WorkflowScreen() {
                 </div>
                 <div className={styles.railStatRow}>
                   <span className="t-small" style={{ color: "var(--text-muted)" }}>{AR.workflow.railActiveLabel}</span>
-                  <span className="t-small num" style={{ fontWeight: 600 }}>{activeNode.estimateMin} {AR.workflow.minuteUnit}</span>
+                  <span className="t-small num" style={{ fontWeight: 600 }}>{arDigits(activeNode.estimateMin)} {AR.workflow.minuteUnit}</span>
                 </div>
                 <div className={styles.railStatRow}>
                   <span className="t-small" style={{ color: "var(--text-muted)" }}>{AR.workflow.railNextLabel}</span>
                   <span className="t-small num" style={{ fontWeight: 600 }}>
-                    {upcomingNodes[0] ? `${upcomingNodes[0].estimateMin} ${AR.workflow.minuteUnit}` : "—"}
+                    {upcomingNodes[0] ? `${arDigits(upcomingNodes[0].estimateMin)} ${AR.workflow.minuteUnit}` : "—"}
                   </span>
                 </div>
               </div>

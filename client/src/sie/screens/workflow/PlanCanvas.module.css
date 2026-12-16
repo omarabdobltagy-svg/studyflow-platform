@@ -433,7 +433,9 @@
 
 @media (min-width: 1024px) {
   .board {
-    min-height: 420px;
+    /* The board is as tall as its cards. A panel that runs on past the last
+       card leaves a void and an outline that lines up with nothing. */
+    min-height: 0;
   }
 }
 

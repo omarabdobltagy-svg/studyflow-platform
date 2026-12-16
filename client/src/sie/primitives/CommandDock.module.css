@@ -10,8 +10,10 @@
   gap: 2px;
   padding: 8px;
   border-radius: 26px;
-  background: color-mix(in srgb, var(--tone-2) 72%, transparent);
-  backdrop-filter: blur(22px) saturate(1.35);
+  /* Opaque enough that nothing reads through the bar: the dock sits over
+     content, and content showing through it reads as a printing error. */
+  background: color-mix(in srgb, var(--tone-2) 96%, #000);
+  backdrop-filter: blur(28px) saturate(1.2);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
   box-shadow: var(--elev-3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   max-width: calc(100vw - 24px);
