@@ -29,19 +29,8 @@ import styles from "./OnboardingScreen.module.css";
 
 const SKIP_TEACHER = "__SKIP__";
 const DAYS = ONBOARDING_AR.days;
-const REQUIREMENT_VALUES: Array<{ value: LegacyTeacherRequirementState; label: string }> = [
-  { value: "yes", label: "نعم" },
-  { value: "no", label: "لا" },
-  { value: "varies", label: "حسب المحاضرة" },
-  { value: "unknown", label: "مش متأكد" },
-];
-const ACCESS_VALUES: Array<{ value: LegacyTeacherAccessRequirement; label: string }> = [
-  { value: "homework_and_exam", label: "واجب وامتحان" },
-  { value: "homework_only", label: "واجب فقط" },
-  { value: "exam_only", label: "امتحان فقط" },
-  { value: "none", label: "لا يوجد شرط" },
-  { value: "unknown", label: "غير معروف" },
-];
+const REQUIREMENT_VALUES = ONBOARDING_AR.teacher.requirementOptions as ReadonlyArray<{ value: LegacyTeacherRequirementState; label: string }>;
+const ACCESS_VALUES = ONBOARDING_AR.teacher.accessOptions as ReadonlyArray<{ value: LegacyTeacherAccessRequirement; label: string }>;
 
 function emptyProfile(): LegacyStudentOnboardingProfile {
   return {
@@ -117,7 +106,7 @@ async function getSavedProfile(): Promise<LegacyStudentOnboardingProfile | null>
     headers: { Accept: "application/json" },
   });
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload?.error || "تعذر تحميل ملف التهيئة");
+  if (!response.ok) throw new Error(payload?.error || ONBOARDING_AR.state.loadError);
   return payload.profile ?? null;
 }
 
@@ -129,7 +118,7 @@ async function putProfile(profile: LegacyStudentOnboardingProfile): Promise<void
     body: JSON.stringify({ profile }),
   });
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload?.error || "تعذر حفظ بيانات التهيئة");
+  if (!response.ok) throw new Error(payload?.error || ONBOARDING_AR.state.saveError);
 }
 
 export function OnboardingScreen() {
@@ -165,7 +154,7 @@ export function OnboardingScreen() {
         }
       })
       .catch(error => {
-        if (active) setSaveError(error instanceof Error ? error.message : "تعذر تحميل بياناتك");
+        if (active) setSaveError(error instanceof Error ? error.message : ONBOARDING_AR.state.loadDataError);
       })
       .finally(() => {
         if (active) {
@@ -186,7 +175,7 @@ export function OnboardingScreen() {
         await saveQueueRef.current;
         setSaveError("");
       } catch (error) {
-        setSaveError(error instanceof Error ? error.message : "تعذر حفظ التغييرات");
+        setSaveError(error instanceof Error ? error.message : ONBOARDING_AR.state.saveChangesError);
       } finally {
         setSaving(false);
       }
@@ -371,7 +360,7 @@ export function OnboardingScreen() {
       setSaveError("");
       setLocation("/");
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "تعذر حفظ ملفك الدراسي");
+      setSaveError(error instanceof Error ? error.message : ONBOARDING_AR.state.saveProfileError);
     } finally {
       setSaving(false);
     }
@@ -456,7 +445,7 @@ export function OnboardingScreen() {
           </a>
           <div className={styles.topActions}>
             <span>{ONBOARDING_AR.header}</span>
-            <IconButton aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"} onClick={toggleTheme}>
+            <IconButton aria-label={theme === "dark" ? ONBOARDING_AR.theme.light : ONBOARDING_AR.theme.dark} onClick={toggleTheme}>
               <span aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
             </IconButton>
           </div>
@@ -472,7 +461,7 @@ export function OnboardingScreen() {
           <section className={styles.wizard} aria-busy={loading}>
             <div className={styles.progressHeader}>
               <div>
-                <span className={styles.stepCounter}>الخطوة {step + 1} من 6</span>
+                <span className={styles.stepCounter}>{ONBOARDING_AR.progress.stepCounter(step + 1)}</span>
                 <h2>{steps[step]}</h2>
               </div>
               <span className={styles.progressPercent}>{Math.round(((step + 1) / 6) * 100)}%</span>
@@ -486,19 +475,19 @@ export function OnboardingScreen() {
                 {step === 0 && (
                   <div className={styles.fieldGrid}>
                     <label className={styles.field}>
-                      <span>اسم الطالب</span>
-                      <input autoComplete="name" value={profile.studentName} maxLength={120} onChange={event => updateProfile({ studentName: event.target.value })} placeholder="اكتب اسمك" />
+                      <span>{ONBOARDING_AR.identity.name}</span>
+                      <input autoComplete="name" value={profile.studentName} maxLength={120} onChange={event => updateProfile({ studentName: event.target.value })} placeholder=ONBOARDING_AR.identity.namePlaceholder />
                     </label>
                     <label className={styles.field}>
-                      <span>رقم الموبايل</span>
-                      <input type="tel" inputMode="tel" autoComplete="tel" value={profile.phone} onChange={event => updateProfile({ phone: event.target.value })} placeholder="01xxxxxxxxx أو +20xxxxxxxxxx" />
+                      <span>{ONBOARDING_AR.identity.phone}</span>
+                      <input type="tel" inputMode="tel" autoComplete="tel" value={profile.phone} onChange={event => updateProfile({ phone: event.target.value })} placeholder=ONBOARDING_AR.identity.phonePlaceholder />
                       {profile.phone && !validPhone && <small className={styles.errorText}>أدخل رقمًا صحيحًا بصيغة محلية أو دولية.</small>}
                     </label>
                     <label className={styles.field}>
-                      <span>العمر</span>
-                      <input type="number" min={5} max={100} step={1} value={profile.age || ""} onChange={event => updateProfile({ age: Number(event.target.value) || 0 })} placeholder="العمر بالسنوات" />
+                      <span>{ONBOARDING_AR.identity.age}</span>
+                      <input type="number" min={5} max={100} step={1} value={profile.age || ""} onChange={event => updateProfile({ age: Number(event.target.value) || 0 })} placeholder=ONBOARDING_AR.identity.agePlaceholder />
                     </label>
-                    <p className={styles.fieldHint}>يُحفظ الرقم بصيغته الدولية. لا يوجد تحقق برمز OTP في هذه المرحلة.</p>
+                    <p className={styles.fieldHint}>{ONBOARDING_AR.identity.phoneHint}</p>
                   </div>
                 )}
 
@@ -524,10 +513,10 @@ export function OnboardingScreen() {
                       }}>
                         <GraduationCap size={22} />
                         <strong>{year}</strong>
-                        <span>سنة دراسية متاحة في كتالوج النظام المختار</span>
+                        <span>{ONBOARDING_AR.year.availableHint}</span>
                       </button>
                     ))}
-                    {!gradeYears.length && <p className={styles.emptyNote}>لا توجد سنة مرتبطة بمسار متاح لهذا النظام حاليًا.</p>}
+                    {!gradeYears.length && <p className={styles.emptyNote}>{ONBOARDING_AR.year.empty}</p>}
                   </div>
                 )}
 
@@ -537,7 +526,7 @@ export function OnboardingScreen() {
                       <button key={item.trackId} type="button" aria-pressed={selection.trackId === item.trackId} className={selection.trackId === item.trackId ? styles.choiceSelected : styles.choice} onClick={() => setTrack(item.trackId)}>
                         <GraduationCap size={22} />
                         <strong>{item.nameAr}</strong>
-                        <span>{item.note || "مسار دراسي"}</span>
+                        <span>{item.note || ONBOARDING_AR.track.fallback}</span>
                       </button>
                     ))}
                   </div>
@@ -548,24 +537,24 @@ export function OnboardingScreen() {
                     <p className={styles.contextLine}>{SIE_SYSTEMS.find(item => item.systemId === systemId)?.nameAr} · {track.nameAr}</p>
                     {track.fixedSubjectIds ? (
                       <div className={styles.subjectGrid}>
-                        {fixedSubjects.map(subject => <div key={subject.subjectId} className={styles.subjectCard}><strong>{subject.nameAr}</strong><small>{subject.curriculumAvailable ? "فهرس متاح" : "فهرس المنهج لم يُحمّل بعد"}</small></div>)}
+                        {fixedSubjects.map(subject => <div key={subject.subjectId} className={styles.subjectCard}><strong>{subject.nameAr}</strong><small>{subject.curriculumAvailable ? ONBOARDING_AR.subjects.available : ONBOARDING_AR.subjects.pending}</small></div>)}
                       </div>
                     ) : (
                       <>
                         <div className={styles.subjectGrid}>
                           {track.requiredSubjectIds.map(id => {
                             const subject = getSIESubject(id);
-                            return subject ? <div key={id} className={styles.subjectCard}><Check size={16} /><strong>{subject.nameAr}</strong><small>مادة أساسية</small></div> : null;
+                            return subject ? <div key={id} className={styles.subjectCard}><Check size={16} /><strong>{subject.nameAr}</strong><small>{ONBOARDING_AR.subjects.core}</small></div> : null;
                           })}
                         </div>
                         {electiveOptions.length > 0 && (
                           <div className={styles.elective}>
-                            <h3>{electiveOptions.length === 1 ? "المادة التخصصية المقررة" : "اختر مادة تخصصية واحدة"}</h3>
+                            <h3>{electiveOptions.length === 1 ? ONBOARDING_AR.subjects.electiveRequired : ONBOARDING_AR.subjects.electiveChoose}</h3>
                             <div className={styles.choiceGrid}>
                               {electiveOptions.map(subject => (
                                 <button key={subject.subjectId} type="button" aria-pressed={selection.electiveSubjectId === subject.subjectId} className={selection.electiveSubjectId === subject.subjectId ? styles.choiceSelected : styles.choice} onClick={() => updateSelection({ electiveSubjectId: subject.subjectId })}>
                                   <strong>{subject.nameAr}</strong>
-                                  <span>{subject.note || (subject.curriculumAvailable ? "مادة متاحة" : "فهرسها التفصيلي غير محمّل بعد")}</span>
+                                  <span>{subject.note || (subject.curriculumAvailable ? ONBOARDING_AR.subjects.availableHint : ONBOARDING_AR.subjects.pendingHint)}</span>
                                 </button>
                               ))}
                             </div>
@@ -579,7 +568,7 @@ export function OnboardingScreen() {
 
                 {step === 5 && (
                   <div className={styles.teacherSetup}>
-                    <p className={styles.fieldHint}>أكمل بيانات كل مادة. يمكنك اختيار «لم أحدد مدرسًا بعد»، لكن يجب تحديد طريقة المتابعة وتسجيل موعد أو اختيار أن المواعيد غير ثابتة.</p>
+                    <p className={styles.fieldHint}>{ONBOARDING_AR.teacher.intro}</p>
                     {selectedSubjects.map((subject, subjectIndex) => {
                       const id = subject.subjectId;
                       const teachers = getSIETeachersForSubject(id, systemId as SIESystemId);
@@ -590,20 +579,20 @@ export function OnboardingScreen() {
                       return (
                         <article key={id} className={styles.subjectSetupCard}>
                           <div className={styles.subjectSetupHeader}>
-                            <span>المادة {subjectIndex + 1} من {selectedSubjects.length}</span>
+                            <span>{ONBOARDING_AR.progress.subjectCounter(subjectIndex + 1, selectedSubjects.length)}</span>
                             <h3>{subject.nameAr}</h3>
                           </div>
                           <div className={styles.fieldGrid}>
                             <label className={styles.field}>
-                              <span>المدرس</span>
+                              <span>{ONBOARDING_AR.teacher.label}</span>
                               <select value={teacherId} onChange={event => setTeacher(id, event.target.value)}>
-                                <option value="">اختر المدرس</option>
+                                <option value="">{ONBOARDING_AR.teacher.choose}</option>
                                 {teachers.map(teacher => <option key={teacher.teacherId} value={teacher.teacherId}>{teacher.nameAr}{teacher.brandName && teacher.brandName !== teacher.nameAr ? " · " + teacher.brandName : ""}</option>)}
-                                <option value={SKIP_TEACHER}>لم أحدد مدرسًا بعد</option>
+                                <option value={SKIP_TEACHER}>{ONBOARDING_AR.teacher.skip}</option>
                               </select>
                             </label>
                             <label className={styles.field}>
-                              <span>اسم مدرس غير موجود بالقائمة</span>
+                              <span>{ONBOARDING_AR.teacher.customLabel}</span>
                               <input value={selection.customTeacherNames[id] ?? ""} onChange={event => {
                                 updateSubjectMap("customTeacherNames", id, event.target.value);
                                 if (event.target.value.trim()) {
@@ -615,16 +604,16 @@ export function OnboardingScreen() {
                                     return { ...current, teacherSelections };
                                   });
                                 }
-                              }} placeholder="اكتب الاسم عند الحاجة" />
+                              }} placeholder={ONBOARDING_AR.teacher.customPlaceholder} />
                             </label>
                             {selectedTeacher && (
                               <label className={styles.field}>
-                                <span>آخر موضع معروف في كورس المدرس</span>
+                                <span>{ONBOARDING_AR.teacher.frontierLabel}</span>
                                 <select value={selection.teacherFrontiers[id] ?? ""} onChange={event => updateSubjectMap("teacherFrontiers", id, event.target.value)}>
-                                  <option value="">لم أحدد الموضع</option>
-                                  <option value="__NOT_STARTED__">لم أبدأ الكورس</option>
-                                  <option value="__UNKNOWN__">مش عارف وصلت لفين</option>
-                                  <option value="__DEFERRED__">هحدده بعدين</option>
+                                  <option value="">{ONBOARDING_AR.teacher.frontierNone}</option>
+                                  <option value="__NOT_STARTED__">{ONBOARDING_AR.teacher.frontierNotStarted}</option>
+                                  <option value="__UNKNOWN__">{ONBOARDING_AR.teacher.frontierUnknown}</option>
+                                  <option value="__DEFERRED__">{ONBOARDING_AR.teacher.frontierLater}</option>
                                   {checkpoints.map(item => <option key={item.nodeId} value={item.nodeId}>{item.title}</option>)}
                                 </select>
                               </label>
@@ -632,12 +621,12 @@ export function OnboardingScreen() {
                           </div>
 
                           <div className={styles.field}>
-                            <span>طريقة المتابعة</span>
+                            <span>{ONBOARDING_AR.teacher.method}</span>
                             <div className={styles.methodGrid}>
                               {(["center", "online"] as const).map(mode => (
                                 <button key={mode} type="button" aria-pressed={selection.courseModes[id] === mode} className={selection.courseModes[id] === mode ? styles.methodSelected : styles.method} onClick={() => updateSubjectMap("courseModes", id, mode)}>
-                                  <strong>{mode === "center" ? "سنتر / حضور" : "أونلاين"}</strong>
-                                  <small>{mode === "center" ? "محاضرات في مكان أو مجموعة" : "كورس أو محاضرات عبر الإنترنت"}</small>
+                                  <strong>{mode === "center" ? ONBOARDING_AR.teacher.center : ONBOARDING_AR.teacher.online}</strong>
+                                  <small>{mode === "center" ? ONBOARDING_AR.teacher.centerHint : ONBOARDING_AR.teacher.onlineHint}</small>
                                 </button>
                               ))}
                             </div>
@@ -645,7 +634,7 @@ export function OnboardingScreen() {
 
                           <div className={styles.schedule}>
                             <div className={styles.scheduleHeading}>
-                              <div><h4>مواعيد المحاضرات</h4><p>أضف كل موعد أسبوعي معروف لهذه المادة.</p></div>
+                              <div><h4>{ONBOARDING_AR.teacher.scheduleTitle}</h4><p>{ONBOARDING_AR.teacher.scheduleHint}</p></div>
                               <Clock3 size={19} />
                             </div>
                             <label className={styles.unfixed}>
@@ -655,23 +644,23 @@ export function OnboardingScreen() {
                                 updateSelection({ teacherScheduleUnfixedSubjectIds: [...ids] });
                                 if (event.target.checked) updateSubjectMap("teacherSchedules", id, []);
                               }} />
-                              <span><b>مواعيد المحاضرات غير ثابتة</b><small>المدرس يعلن موعد كل محاضرة بشكل منفصل.</small></span>
+                              <span><b>{ONBOARDING_AR.teacher.unfixed}</b><small>{ONBOARDING_AR.teacher.unfixedHint}</small></span>
                             </label>
                             {!selection.teacherScheduleUnfixedSubjectIds.includes(id) && (
                               <>
                                 {schedule.map((slot, index) => (
                                   <div key={index} className={styles.scheduleRow}>
                                     <label className={styles.field}>
-                                      <span>اليوم</span>
+                                      <span>{ONBOARDING_AR.teacher.day}</span>
                                       <select value={slot.dayOfWeek} onChange={event => updateSchedule(id, index, { dayOfWeek: Number(event.target.value) })}>
                                         {DAYS.map((day, dayIndex) => <option key={dayIndex} value={dayIndex}>{day}</option>)}
                                       </select>
                                     </label>
                                     <label className={styles.field}>
-                                      <span>وقت البداية</span>
+                                      <span>{ONBOARDING_AR.teacher.startTime}</span>
                                       <input type="time" value={slot.startTime} onChange={event => updateSchedule(id, index, { startTime: event.target.value })} />
                                     </label>
-                                    <button type="button" className={styles.iconAction} aria-label="حذف الموعد" onClick={() => updateSubjectMap("teacherSchedules", id, schedule.filter((_, slotIndex) => slotIndex !== index))}><Trash2 size={17} /></button>
+                                    <button type="button" className={styles.iconAction} aria-label=ONBOARDING_AR.teacher.deleteSchedule onClick={() => updateSubjectMap("teacherSchedules", id, schedule.filter((_, slotIndex) => slotIndex !== index))}><Trash2 size={17} /></button>
                                   </div>
                                 ))}
                                 <Button type="button" variant="secondary" onClick={() => updateSubjectMap("teacherSchedules", id, [...schedule, { dayOfWeek: 0, startTime: "18:00" }])} disabled={schedule.length >= 14}>
@@ -682,17 +671,17 @@ export function OnboardingScreen() {
                           </div>
 
                           <div className={styles.preferences}>
-                            <h4>متطلبات الوصول وسياسة الواجب والامتحان</h4>
+                            <h4>{ONBOARDING_AR.teacher.preferencesTitle}</h4>
                             <label className={styles.field}>
-                              <span>متطلبات الوصول</span>
+                              <span>{ONBOARDING_AR.teacher.access}</span>
                               <select value={selection.teacherAccessRequirements[id] ?? "unknown"} onChange={event => updateSubjectMap("teacherAccessRequirements", id, event.target.value as LegacyTeacherAccessRequirement)}>
                                 {ACCESS_VALUES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
                               </select>
                             </label>
                             {([
-                              ["teacherHomeworkPolicy", "هل المدرس بيحدد واجبًا؟"],
-                              ["teacherHomeworkRequiredBeforeNextLecture", "هل حل الواجب شرط قبل المحاضرة التالية؟"],
-                              ["teacherPreLectureExamRequired", "هل يوجد امتحان إلزامي قبل المحاضرة التالية؟"],
+                              ["teacherHomeworkPolicy", ONBOARDING_AR.teacher.homeworkPolicy],
+                              ["teacherHomeworkRequiredBeforeNextLecture", ONBOARDING_AR.teacher.homeworkBeforeNext],
+                              ["teacherPreLectureExamRequired", ONBOARDING_AR.teacher.preLectureExam],
                             ] as const).map(([key, label]) => (
                               <label key={key} className={styles.field}>
                                 <span>{label}</span>
@@ -712,20 +701,20 @@ export function OnboardingScreen() {
 
             {saveError && <p className={styles.saveError} role="alert">{saveError}</p>}
             <footer className={styles.footer}>
-              <span className={styles.saveState}>{saving ? "جارٍ حفظ بياناتك…" : loaded ? "تُحفظ إجاباتك تلقائيًا في جلسة الزائر" : ""}</span>
+              <span className={styles.saveState}>{saving ? ONBOARDING_AR.state.saving : loaded ? ONBOARDING_AR.state.saved : ""}</span>
               <div className={styles.footerActions}>
                 <Button type="button" variant="quiet" onClick={moveBack} disabled={loading || saving}>
-                  <ArrowRight size={17} /> رجوع
+                  <ArrowRight size={17} /> {ONBOARDING_AR.actions.back}
                 </Button>
                 <Button type="button" onClick={moveNext} disabled={loading || saving || !stepValid}>
                   {saving ? <LoaderCircle size={17} className={styles.spinner} /> : step === 5 ? <Check size={17} /> : null}
-                  {step === 5 ? "حفظ وإكمال" : "التالي"}
+                  {step === 5 ? ONBOARDING_AR.actions.finish : ONBOARDING_AR.actions.next}
                   {step < 5 && <ArrowLeft size={17} />}
                 </Button>
               </div>
             </footer>
           </section>
-          <p className={styles.privacyNote}>لا يوجد تسجيل دخول أو إنشاء حساب في هذه المرحلة. ملف التهيئة محفوظ على جلسة الزائر ويمكن نقله لاحقًا إلى ملف الطالب بنفس البنية.</p>
+          <p className={styles.privacyNote}>{ONBOARDING_AR.privacyNote}</p>
         </main>
       </div>
     </ScreenFrame>
