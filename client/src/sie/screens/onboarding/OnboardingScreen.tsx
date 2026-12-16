@@ -1,0 +1,585 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, Clock3, GraduationCap, LoaderCircle, Plus, Trash2 } from "lucide-react";
+import { useLocation } from "wouter";
+import {
+  SIE_SYSTEMS,
+  getSIETracks,
+  getSIETrack,
+  getSIEElectiveGroups,
+  getSIESubject,
+  getSIESubjectsForTrack,
+  getSIETeachersForSubject,
+  getSIECheckpointChoicesForTeacher,
+  type SIESystemId,
+} from "@shared/sie-catalog";
+import type {
+  LegacyStudentOnboardingProfile,
+  LegacyTeacherRequirementState,
+  LegacyTeacherAccessRequirement,
+} from "@core/types";
+import { ONBOARDING_AR } from "../../copy/ar";
+import { ScreenFrame } from "../../design/accent";
+import { useSieTheme } from "../../design/theme";
+import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { Button, IconButton } from "../../primitives";
+import styles from "./OnboardingScreen.module.css";
+
+const SKIP_TEACHER = "__SKIP__";
+const DAYS = ONBOARDING_AR.days;
+const REQUIREMENT_VALUES: Array<{ value: LegacyTeacherRequirementState; label: string }> = [
+  { value: "yes", label: "نعم" },
+  { value: "no", label: "لا" },
+  { value: "varies", label: "حسب المحاضرة" },
+  { value: "unknown", label: "مش متأكد" },
+];
+const ACCESS_VALUES: Array<{ value: LegacyTeacherAccessRequirement; label: string }> = [
+  { value: "homework_and_exam", label: "واجب وامتحان" },
+  { value: "homework_only", label: "واجب فقط" },
+  { value: "exam_only", label: "امتحان فقط" },
+  { value: "none", label: "لا يوجد شرط" },
+  { value: "unknown", label: "غير معروف" },
+];
+
+function emptyProfile(): LegacyStudentOnboardingProfile {
+  return {
+    version: 1,
+    studentName: "",
+    phone: "",
+    age: 0,
+    educationSystem: "",
+    gradeYear: "",
+    track: "",
+    completed: false,
+    currentStep: 0,
+    updatedAt: new Date().toISOString(),
+    selection: {
+      systemId: "",
+      gradeYear: "",
+      trackId: "",
+      electiveSubjectId: "",
+      subjectIds: [],
+      teacherChoices: {},
+      teacherFrontiers: {},
+      courseModes: {},
+      customTeacherNames: {},
+      customTeacherProfiles: {},
+      teacherSchedules: {},
+      teacherScheduleUnfixed: {},
+      teacherAccessRequirements: {},
+      teacherHomeworkPolicy: {},
+      teacherHomeworkRequiredBeforeNextLecture: {},
+      teacherPreLectureExamRequired: {},
+    },
+  };
+}
+
+function normalizePhone(value: string): string {
+  const trimmed = value.trim();
+  const digits = trimmed.replace(/[^\\d]/g, "");
+  if (!digits) return "";
+  if (trimmed.startsWith("+")) return "+" + digits;
+  if (digits.startsWith("0020")) return "+" + digits.slice(2);
+  if (digits.startsWith("20")) return "+" + digits;
+  if (digits.startsWith("0")) return "+20" + digits.slice(1);
+  return "+" + digits;
+}
+
+function isPhoneValid(value: string): boolean {
+  return /^\\+[1-9]\\d{7,14}$/.test(normalizePhone(value));
+}
+
+function makeIdempotencySafeProfile(profile: LegacyStudentOnboardingProfile, step: number, completed: boolean) {
+  return {
+    ...profile,
+    phone: normalizePhone(profile.phone),
+    currentStep: step,
+    completed,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+async function getSavedProfile(): Promise<LegacyStudentOnboardingProfile | null> {
+  const response = await fetch("/api/core/onboarding/profile", {
+    method: "GET",
+    credentials: "include",
+    headers: { Accept: "application/json" },
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload?.error || "تعذر تحميل ملف التهيئة");
+  return payload.profile ?? null;
+}
+
+async function putProfile(profile: LegacyStudentOnboardingProfile): Promise<void> {
+  const response = await fetch("/api/core/onboarding/profile", {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ profile }),
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload?.error || "تعذر حفظ بيانات التهيئة");
+}
+
+export function OnboardingScreen() {
+  const { theme, toggleTheme } = useSieTheme();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [, setLocation] = useLocation();
+  const [profile, setProfile] = useState<LegacyStudentOnboardingProfile>(emptyProfile);
+  const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  const [loaded, setLoaded] = useState(false);
+
+  useScreenEntrance(rootRef, "onboarding");
+
+  useEffect(() => {
+    let active = true;
+    getSavedProfile()
+      .then(saved => {
+        if (!active) return;
+        if (saved) {
+          const base = emptyProfile();
+          const normalized = {
+            ...base,
+            ...saved,
+            selection: { ...base.selection, ...(saved.selection ?? {}) },
+          } as LegacyStudentOnboardingProfile;
+          setProfile(normalized);
+          setStep(Math.max(0, Math.min(5, normalized.currentStep ?? 0)));
+        }
+      })
+      .catch(error => {
+        if (active) setSaveError(error instanceof Error ? error.message : "تعذر تحميل بياناتك");
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+          setLoaded(true);
+        }
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!loaded || loading || profile.completed) return;
+    const timeout = window.setTimeout(async () => {
+      setSaving(true);
+      try {
+        await putProfile(makeIdempotencySafeProfile(profile, step, false));
+        setSaveError("");
+      } catch (error) {
+        setSaveError(error instanceof Error ? error.message : "تعذر حفظ التغييرات");
+      } finally {
+        setSaving(false);
+      }
+    }, 650);
+    return () => window.clearTimeout(timeout);
+  }, [profile, step, loaded, loading]);
+
+  const selection = profile.selection;
+  const systemId = selection.systemId as SIESystemId | "";
+  const tracks = systemId ? getSIETracks(systemId) : [];
+  const gradeYears = Array.from(new Set(tracks.map(track => track.gradeYear)));
+  const track = selection.trackId ? getSIETrack(selection.trackId) : undefined;
+  const electiveGroups = track ? getSIEElectiveGroups(track.trackId) : [];
+  const electiveOptions = electiveGroups[0] ?? [];
+  const fixedSubjects = track ? getSIESubjectsForTrack(track.trackId) : [];
+  const selectedSubjects = useMemo(() => {
+    if (!track) return [];
+    if (track.fixedSubjectIds) return fixedSubjects;
+    const elective = electiveOptions.find(item => item.subjectId === selection.electiveSubjectId);
+    return [
+      ...track.requiredSubjectIds.map(getSIESubject).filter((item): item is NonNullable<typeof item> => Boolean(item)),
+      ...(elective ? [elective] : []),
+    ];
+  }, [track, fixedSubjects, electiveOptions, selection.electiveSubjectId]);
+
+  const updateProfile = (patch: Partial<LegacyStudentOnboardingProfile>) => {
+    setProfile(current => ({ ...current, ...patch }));
+  };
+  const updateSelection = (patch: Partial<LegacyStudentOnboardingProfile["selection"]>) => {
+    setProfile(current => ({ ...current, selection: { ...current.selection, ...patch } }));
+  };
+  const updateSubjectMap = <K extends keyof LegacyStudentOnboardingProfile["selection"]>(
+    key: K,
+    subjectId: string,
+    value: NonNullable<LegacyStudentOnboardingProfile["selection"][K]> extends Record<string, infer V> ? V : never,
+  ) => {
+    setProfile(current => ({
+      ...current,
+      selection: {
+        ...current.selection,
+        [key]: { ...(current.selection[key] as Record<string, unknown>), [subjectId]: value },
+      },
+    }));
+  };
+
+  const validPhone = isPhoneValid(profile.phone);
+  const stepValid = [
+    profile.studentName.trim().length >= 2 && validPhone && Number.isInteger(profile.age) && profile.age >= 5 && profile.age <= 100,
+    Boolean(selection.systemId),
+    Boolean(selection.gradeYear),
+    Boolean(selection.trackId),
+    selectedSubjects.length > 0 && (Boolean(track?.fixedSubjectIds) || electiveOptions.length === 0 || Boolean(selection.electiveSubjectId)),
+    selectedSubjects.length > 0 && selectedSubjects.every(subject => {
+      const id = subject.subjectId;
+      const teacher = selection.teacherChoices[id];
+      const method = selection.courseModes[id];
+      const scheduleReady = selection.teacherScheduleUnfixed[id] === true || (selection.teacherSchedules[id] ?? []).length > 0;
+      return Boolean(teacher && method && scheduleReady);
+    }),
+  ][step];
+
+  const setSystem = (nextSystemId: SIESystemId) => {
+    updateSelection({
+      systemId: nextSystemId,
+      gradeYear: "",
+      trackId: "",
+      electiveSubjectId: "",
+      subjectIds: [],
+    });
+    updateProfile({ educationSystem: nextSystemId, gradeYear: "", track: "" });
+  };
+
+  const setTrack = (trackId: string) => {
+    const nextTrack = getSIETrack(trackId);
+    updateSelection({ trackId, electiveSubjectId: "", subjectIds: [] });
+    updateProfile({ track: nextTrack?.nameAr ?? "" });
+  };
+
+  const moveNext = async () => {
+    if (!stepValid || saving) return;
+    if (step < 5) {
+      const nextStep = step + 1;
+      setStep(nextStep);
+      setProfile(current => ({ ...current, currentStep: nextStep }));
+      return;
+    }
+    const finalProfile = makeIdempotencySafeProfile({
+      ...profile,
+      selection: {
+        ...profile.selection,
+        subjectIds: selectedSubjects.map(subject => subject.subjectId),
+        gradeYear: profile.gradeYear,
+      },
+    }, 5, true);
+    setSaving(true);
+    try {
+      await putProfile(finalProfile);
+      setProfile(finalProfile);
+      setSaveError("");
+      setLocation("/");
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "تعذر حفظ ملفك الدراسي");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const moveBack = () => {
+    if (step > 0) {
+      const previous = step - 1;
+      setStep(previous);
+      setProfile(current => ({ ...current, currentStep: previous }));
+    } else {
+      setLocation("/welcome");
+    }
+  };
+
+  const updateSchedule = (subjectId: string, index: number, patch: Partial<{ dayOfWeek: number; startTime: string }>) => {
+    const current = selection.teacherSchedules[subjectId] ?? [];
+    updateSubjectMap("teacherSchedules", subjectId, current.map((slot, slotIndex) => slotIndex === index ? { ...slot, ...patch } : slot));
+  };
+
+  const setTeacher = (subjectId: string, teacherId: string) => {
+    updateSubjectMap("teacherChoices", subjectId, teacherId);
+    if (teacherId !== SKIP_TEACHER) {
+      const teacher = getSIETeachersForSubject(subjectId, systemId).find(item => item.teacherId === teacherId);
+      if (teacher?.suggestedDefaultSchedule?.length && !(selection.teacherSchedules[subjectId]?.length)) {
+        updateSubjectMap("teacherSchedules", subjectId, teacher.suggestedDefaultSchedule.map(slot => ({ ...slot })));
+      }
+      updateSubjectMap("customTeacherNames", subjectId, "");
+      updateSubjectMap("customTeacherProfiles", subjectId, undefined as never);
+    }
+  };
+
+  const steps = ONBOARDING_AR.steps;
+  const lockupSrc = theme === "dark" ? "/brand/lockup-dark.webp" : "/brand/lockup-light.webp";
+
+  return (
+    <ScreenFrame accent="signal">
+      <div className={styles.shell} dir="rtl">
+        <header className={styles.topBar}>
+          <a href="/welcome" className={styles.logoWrap} aria-label="SIE">
+            <img src={lockupSrc} alt="SIE" className={styles.lockup} />
+          </a>
+          <div className={styles.topActions}>
+            <span>{ONBOARDING_AR.header}</span>
+            <IconButton aria-label={theme === "dark" ? "الوضع الفاتح" : "الوضع الداكن"} onClick={toggleTheme}>
+              <span aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
+            </IconButton>
+          </div>
+        </header>
+
+        <main ref={rootRef} className={styles.main}>
+          <section className={styles.heading}>
+            <p className={styles.eyebrow}>SIE / STUDENT PROFILE</p>
+            <h1>{ONBOARDING_AR.title}</h1>
+            <p>{ONBOARDING_AR.description}</p>
+          </section>
+
+          <section className={styles.wizard} aria-busy={loading}>
+            <div className={styles.progressHeader}>
+              <div>
+                <span className={styles.stepCounter}>الخطوة {step + 1} من 6</span>
+                <h2>{steps[step]}</h2>
+              </div>
+              <span className={styles.progressPercent}>{Math.round(((step + 1) / 6) * 100)}%</span>
+            </div>
+            <div className={styles.progressTrack}><span style={{ width: ((step + 1) / 6) * 100 + "%" }} /></div>
+
+            {loading ? (
+              <div className={styles.loading}><LoaderCircle size={22} /> {ONBOARDING_AR.loading}</div>
+            ) : (
+              <div className={styles.stepBody}>
+                {step === 0 && (
+                  <div className={styles.fieldGrid}>
+                    <label className={styles.field}>
+                      <span>اسم الطالب</span>
+                      <input autoComplete="name" value={profile.studentName} maxLength={120} onChange={event => updateProfile({ studentName: event.target.value })} placeholder="اكتب اسمك" />
+                    </label>
+                    <label className={styles.field}>
+                      <span>رقم الموبايل</span>
+                      <input type="tel" inputMode="tel" autoComplete="tel" value={profile.phone} onChange={event => updateProfile({ phone: event.target.value })} placeholder="01xxxxxxxxx أو +20xxxxxxxxxx" />
+                      {profile.phone && !validPhone && <small className={styles.errorText}>أدخل رقمًا صحيحًا بصيغة محلية أو دولية.</small>}
+                    </label>
+                    <label className={styles.field}>
+                      <span>العمر</span>
+                      <input type="number" min={5} max={100} step={1} value={profile.age || ""} onChange={event => updateProfile({ age: Number(event.target.value) || 0 })} placeholder="العمر بالسنوات" />
+                    </label>
+                    <p className={styles.fieldHint}>يُحفظ الرقم بصيغته الدولية. لا يوجد تحقق برمز OTP في هذه المرحلة.</p>
+                  </div>
+                )}
+
+                {step === 1 && (
+                  <div className={styles.choiceGrid}>
+                    {SIE_SYSTEMS.map(item => (
+                      <button key={item.systemId} type="button" aria-pressed={systemId === item.systemId} className={systemId === item.systemId ? styles.choiceSelected : styles.choice} onClick={() => setSystem(item.systemId)}>
+                        <GraduationCap size={22} />
+                        <strong>{item.nameAr}</strong>
+                        <span>{item.description}</span>
+                        <small>{item.verificationNote}</small>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {step === 2 && (
+                  <div className={styles.choiceGrid}>
+                    {gradeYears.map(year => (
+                      <button key={year} type="button" aria-pressed={selection.gradeYear === year} className={selection.gradeYear === year ? styles.choiceSelected : styles.choice} onClick={() => {
+                        updateSelection({ gradeYear: year, trackId: "", electiveSubjectId: "" });
+                        updateProfile({ gradeYear: year, track: "" });
+                      }}>
+                        <GraduationCap size={22} />
+                        <strong>{year}</strong>
+                        <span>سنة دراسية متاحة في كتالوج النظام المختار</span>
+                      </button>
+                    ))}
+                    {!gradeYears.length && <p className={styles.emptyNote}>لا توجد سنة مرتبطة بمسار متاح لهذا النظام حاليًا.</p>}
+                  </div>
+                )}
+
+                {step === 3 && (
+                  <div className={styles.choiceGrid}>
+                    {tracks.filter(item => item.gradeYear === selection.gradeYear).map(item => (
+                      <button key={item.trackId} type="button" aria-pressed={selection.trackId === item.trackId} className={selection.trackId === item.trackId ? styles.choiceSelected : styles.choice} onClick={() => setTrack(item.trackId)}>
+                        <GraduationCap size={22} />
+                        <strong>{item.nameAr}</strong>
+                        <span>{item.note || "مسار دراسي"}</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {step === 4 && track && (
+                  <div className={styles.subjects}>
+                    <p className={styles.contextLine}>{SIE_SYSTEMS.find(item => item.systemId === systemId)?.nameAr} · {track.nameAr}</p>
+                    {track.fixedSubjectIds ? (
+                      <div className={styles.subjectGrid}>
+                        {fixedSubjects.map(subject => <div key={subject.subjectId} className={styles.subjectCard}><strong>{subject.nameAr}</strong><small>{subject.curriculumAvailable ? "فهرس متاح" : "فهرس المنهج لم يُحمّل بعد"}</small></div>)}
+                      </div>
+                    ) : (
+                      <>
+                        <div className={styles.subjectGrid}>
+                          {track.requiredSubjectIds.map(id => {
+                            const subject = getSIESubject(id);
+                            return subject ? <div key={id} className={styles.subjectCard}><Check size={16} /><strong>{subject.nameAr}</strong><small>مادة أساسية</small></div> : null;
+                          })}
+                        </div>
+                        {electiveOptions.length > 0 && (
+                          <div className={styles.elective}>
+                            <h3>{electiveOptions.length === 1 ? "المادة التخصصية المقررة" : "اختر مادة تخصصية واحدة"}</h3>
+                            <div className={styles.choiceGrid}>
+                              {electiveOptions.map(subject => (
+                                <button key={subject.subjectId} type="button" aria-pressed={selection.electiveSubjectId === subject.subjectId} className={selection.electiveSubjectId === subject.subjectId ? styles.choiceSelected : styles.choice} onClick={() => updateSelection({ electiveSubjectId: subject.subjectId })}>
+                                  <strong>{subject.nameAr}</strong>
+                                  <span>{subject.note || (subject.curriculumAvailable ? "مادة متاحة" : "فهرسها التفصيلي غير محمّل بعد")}</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </>
+                    )}
+                    {track.note && <p className={styles.fieldHint}>{track.note}</p>}
+                  </div>
+                )}
+
+                {step === 5 && (
+                  <div className={styles.teacherSetup}>
+                    <p className={styles.fieldHint}>أكمل بيانات كل مادة. يمكنك اختيار «لم أحدد مدرسًا بعد»، لكن يجب تحديد طريقة المتابعة وتسجيل موعد أو اختيار أن المواعيد غير ثابتة.</p>
+                    {selectedSubjects.map((subject, subjectIndex) => {
+                      const id = subject.subjectId;
+                      const teachers = getSIETeachersForSubject(id, systemId);
+                      const teacherId = selection.teacherChoices[id] ?? "";
+                      const selectedTeacher = teacherId && teacherId !== SKIP_TEACHER ? teachers.find(item => item.teacherId === teacherId) : undefined;
+                      const checkpoints = selectedTeacher ? getSIECheckpointChoicesForTeacher(selectedTeacher.teacherId) : [];
+                      const schedule = selection.teacherSchedules[id] ?? [];
+                      return (
+                        <article key={id} className={styles.subjectSetupCard}>
+                          <div className={styles.subjectSetupHeader}>
+                            <span>المادة {subjectIndex + 1} من {selectedSubjects.length}</span>
+                            <h3>{subject.nameAr}</h3>
+                          </div>
+                          <div className={styles.fieldGrid}>
+                            <label className={styles.field}>
+                              <span>المدرس</span>
+                              <select value={teacherId} onChange={event => setTeacher(id, event.target.value)}>
+                                <option value="">اختر المدرس</option>
+                                {teachers.map(teacher => <option key={teacher.teacherId} value={teacher.teacherId}>{teacher.nameAr}{teacher.brandName && teacher.brandName !== teacher.nameAr ? " · " + teacher.brandName : ""}</option>)}
+                                <option value={SKIP_TEACHER}>لم أحدد مدرسًا بعد</option>
+                              </select>
+                            </label>
+                            <label className={styles.field}>
+                              <span>اسم مدرس غير موجود بالقائمة</span>
+                              <input value={selection.customTeacherNames[id] ?? ""} onChange={event => {
+                                updateSubjectMap("customTeacherNames", id, event.target.value);
+                                if (event.target.value.trim()) updateSubjectMap("teacherChoices", id, SKIP_TEACHER);
+                              }} placeholder="اكتب الاسم عند الحاجة" />
+                            </label>
+                            {selectedTeacher && (
+                              <label className={styles.field}>
+                                <span>آخر موضع معروف في كورس المدرس</span>
+                                <select value={selection.teacherFrontiers[id] ?? ""} onChange={event => updateSubjectMap("teacherFrontiers", id, event.target.value)}>
+                                  <option value="">لم أحدد الموضع</option>
+                                  <option value="__NOT_STARTED__">لم أبدأ الكورس</option>
+                                  <option value="__UNKNOWN__">مش عارف وصلت لفين</option>
+                                  <option value="__DEFERRED__">هحدده بعدين</option>
+                                  {checkpoints.map(item => <option key={item.nodeId} value={item.nodeId}>{item.title}</option>)}
+                                </select>
+                              </label>
+                            )}
+                          </div>
+
+                          <div className={styles.field}>
+                            <span>طريقة المتابعة</span>
+                            <div className={styles.methodGrid}>
+                              {(["center", "online"] as const).map(mode => (
+                                <button key={mode} type="button" aria-pressed={selection.courseModes[id] === mode} className={selection.courseModes[id] === mode ? styles.methodSelected : styles.method} onClick={() => updateSubjectMap("courseModes", id, mode)}>
+                                  <strong>{mode === "center" ? "سنتر / حضور" : "أونلاين"}</strong>
+                                  <small>{mode === "center" ? "محاضرات في مكان أو مجموعة" : "كورس أو محاضرات عبر الإنترنت"}</small>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className={styles.schedule}>
+                            <div className={styles.scheduleHeading}>
+                              <div><h4>مواعيد المحاضرات</h4><p>أضف كل موعد أسبوعي معروف لهذه المادة.</p></div>
+                              <Clock3 size={19} />
+                            </div>
+                            <label className={styles.unfixed}>
+                              <input type="checkbox" checked={Boolean(selection.teacherScheduleUnfixed[id])} onChange={event => {
+                                updateSubjectMap("teacherScheduleUnfixed", id, event.target.checked);
+                                if (event.target.checked) updateSubjectMap("teacherSchedules", id, []);
+                              }} />
+                              <span><b>مواعيد المحاضرات غير ثابتة</b><small>المدرس يعلن موعد كل محاضرة بشكل منفصل.</small></span>
+                            </label>
+                            {!selection.teacherScheduleUnfixed[id] && (
+                              <>
+                                {schedule.map((slot, index) => (
+                                  <div key={index} className={styles.scheduleRow}>
+                                    <label className={styles.field}>
+                                      <span>اليوم</span>
+                                      <select value={slot.dayOfWeek} onChange={event => updateSchedule(id, index, { dayOfWeek: Number(event.target.value) })}>
+                                        {DAYS.map((day, dayIndex) => <option key={dayIndex} value={dayIndex}>{day}</option>)}
+                                      </select>
+                                    </label>
+                                    <label className={styles.field}>
+                                      <span>وقت البداية</span>
+                                      <input type="time" value={slot.startTime} onChange={event => updateSchedule(id, index, { startTime: event.target.value })} />
+                                    </label>
+                                    <button type="button" className={styles.iconAction} aria-label="حذف الموعد" onClick={() => updateSubjectMap("teacherSchedules", id, schedule.filter((_, slotIndex) => slotIndex !== index))}><Trash2 size={17} /></button>
+                                  </div>
+                                ))}
+                                <Button type="button" variant="secondary" onClick={() => updateSubjectMap("teacherSchedules", id, [...schedule, { dayOfWeek: 0, startTime: "18:00" }])}>
+                                  <Plus size={16} /> إضافة موعد
+                                </Button>
+                              </>
+                            )}
+                          </div>
+
+                          <div className={styles.preferences}>
+                            <h4>متطلبات الوصول وسياسة الواجب والامتحان</h4>
+                            <label className={styles.field}>
+                              <span>متطلبات الوصول</span>
+                              <select value={selection.teacherAccessRequirements[id] ?? "unknown"} onChange={event => updateSubjectMap("teacherAccessRequirements", id, event.target.value as LegacyTeacherAccessRequirement)}>
+                                {ACCESS_VALUES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+                              </select>
+                            </label>
+                            {([
+                              ["teacherHomeworkPolicy", "هل المدرس بيحدد واجبًا؟"],
+                              ["teacherHomeworkRequiredBeforeNextLecture", "هل حل الواجب شرط قبل المحاضرة التالية؟"],
+                              ["teacherPreLectureExamRequired", "هل يوجد امتحان إلزامي قبل المحاضرة التالية؟"],
+                            ] as const).map(([key, label]) => (
+                              <label key={key} className={styles.field}>
+                                <span>{label}</span>
+                                <select value={selection[key][id] ?? "unknown"} onChange={event => updateSubjectMap(key, id, event.target.value as LegacyTeacherRequirementState)}>
+                                  {REQUIREMENT_VALUES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+                                </select>
+                              </label>
+                            ))}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {saveError && <p className={styles.saveError} role="alert">{saveError}</p>}
+            <footer className={styles.footer}>
+              <span className={styles.saveState}>{saving ? "جارٍ حفظ بياناتك…" : loaded ? "تُحفظ إجاباتك تلقائيًا في جلسة الزائر" : ""}</span>
+              <div className={styles.footerActions}>
+                <Button type="button" variant="ghost" onClick={moveBack} disabled={loading || saving}>
+                  <ArrowRight size={17} /> رجوع
+                </Button>
+                <Button type="button" onClick={moveNext} disabled={loading || saving || !stepValid}>
+                  {saving ? <LoaderCircle size={17} className={styles.spinner} /> : step === 5 ? <Check size={17} /> : null}
+                  {step === 5 ? "حفظ وإكمال" : "التالي"}
+                  {step < 5 && <ArrowLeft size={17} />}
+                </Button>
+              </div>
+            </footer>
+          </section>
+          <p className={styles.privacyNote}>لا يوجد تسجيل دخول أو إنشاء حساب في هذه المرحلة. ملف التهيئة محفوظ على جلسة الزائر ويمكن نقله لاحقًا إلى ملف الطالب بنفس البنية.</p>
+        </main>
+      </div>
+    </ScreenFrame>
+  );
+}
+
+export default OnboardingScreen;
