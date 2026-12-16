@@ -124,3 +124,44 @@ describe("runBrief", () => {
     if (!res.ok) expect(res.code).toBe("timeout");
   });
 });
+
+describe("runBrief against the OpenAI-shaped answer", () => {
+  it("reads choices[0].message.content, which is what the chat models return", async () => {
+    const runner: AiRunner = {
+      run: async () => ({
+        id: "chatcmpl-x",
+        object: "chat.completion",
+        choices: [
+          {
+            index: 0,
+            message: {
+              role: "assistant",
+              content: JSON.stringify({
+                summary: "أسبوع هادي",
+                days: [{ date: "2026-12-16", order: ["n2", "n1"], focus: "ابدأ بالنصوص" }],
+                reasons: [{ nodeId: "n1", text: "المراجعة دي بتغطي اللي شفته" }],
+              }),
+            },
+          },
+        ],
+      }),
+    };
+    const res = await runBrief(runner, input);
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.brief.days[0]?.order).toEqual(["n2", "n1"]);
+  });
+});
+
+describe("unwrapAnswer", () => {
+  it("peels an OpenAI-shaped envelope down to the brief", async () => {
+    const { unwrapAnswer } = await import("../ai");
+    const inner = JSON.stringify({ summary: "خطة", days: [], reasons: [] });
+    expect(unwrapAnswer({ choices: [{ message: { content: inner } }] })).toEqual({ summary: "خطة", days: [], reasons: [] });
+  });
+
+  it("leaves a plain brief alone", async () => {
+    const { unwrapAnswer } = await import("../ai");
+    const plain = { summary: "خطة", days: [], reasons: [] };
+    expect(unwrapAnswer(plain)).toBe(plain);
+  });
+});

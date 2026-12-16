@@ -17238,7 +17238,7 @@ var BriefSchema = external_exports.object({
   days: external_exports.array(DaySchema).default([]),
   reasons: external_exports.array(ReasonSchema).default([])
 });
-var DEFAULT_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+var DEFAULT_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 function buildBriefMessages(input) {
   const system = [
     "\u0625\u0646\u062A \u0645\u0633\u0627\u0639\u062F \u062A\u062E\u0637\u064A\u0637 \u062F\u0631\u0627\u0633\u064A \u0644\u0637\u0627\u0644\u0628 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0645\u0635\u0631\u064A.",
@@ -17274,6 +17274,17 @@ function extractJson(raw) {
   } catch {
     return null;
   }
+}
+function unwrapAnswer(raw) {
+  let current = raw;
+  for (let depth = 0; depth < 3; depth += 1) {
+    const obj = current;
+    if (obj && typeof obj === "object" && typeof obj.summary === "string") return obj;
+    const inner = typeof obj?.response === "string" ? obj.response : typeof obj?.choices?.[0]?.message?.content === "string" ? obj.choices[0].message.content : null;
+    if (!inner) return current;
+    current = extractJson(inner) ?? inner;
+  }
+  return current;
 }
 function acceptBrief(raw, input) {
   const parsed = BriefSchema.safeParse(raw);
@@ -17345,21 +17356,25 @@ async function runBrief(runner, input, options = {}) {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       })
     ]);
-    const text = typeof result === "string" ? result : typeof result?.response === "string" ? result.response : JSON.stringify(result);
+    const asRecord = result ?? {};
+    const choiceContent = asRecord.choices?.[0]?.message?.content;
+    const text = typeof result === "string" ? result : typeof asRecord.response === "string" ? asRecord.response : typeof choiceContent === "string" ? choiceContent : JSON.stringify(result);
     const json2 = extractJson(text);
     if (!json2) {
       return {
         ok: false,
         code: "junk",
-        messageAr: "\u062E\u0637\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u0648\u0643\u0627\u0645\u0644\u0629. \u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0625\u0636\u0627\u0641\u064A \u0644\u0644\u0623\u0633\u0628\u0648\u0639 \u0645\u0634 \u0648\u0627\u0636\u062D \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0641\u0633\u0627\u064A\u0628\u064A\u0646\u0643 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u0644\u064A \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u0649 \u0645\u0648\u0627\u0639\u064A\u062F\u0643."
+        messageAr: "\u062E\u0637\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u0648\u0643\u0627\u0645\u0644\u0629. \u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0625\u0636\u0627\u0641\u064A \u0644\u0644\u0623\u0633\u0628\u0648\u0639 \u0645\u0634 \u0648\u0627\u0636\u062D \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0641\u0633\u0627\u064A\u0628\u064A\u0646\u0643 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u0644\u064A \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u0649 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
+        detail: text.slice(0, 240)
       };
     }
-    const brief = acceptBrief(json2, input);
+    const brief = acceptBrief(unwrapAnswer(json2), input);
     if (!brief) {
       return {
         ok: false,
         code: "junk",
-        messageAr: "\u062E\u0637\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u0648\u0643\u0627\u0645\u0644\u0629. \u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0625\u0636\u0627\u0641\u064A \u0644\u0644\u0623\u0633\u0628\u0648\u0639 \u0645\u0634 \u0645\u062A\u0648\u0627\u0641\u0642 \u0645\u0639 \u062E\u0637\u062A\u0643\u060C \u0641\u0633\u0627\u064A\u0628\u064A\u0646\u0643 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u0644\u064A \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u0649 \u0645\u0648\u0627\u0639\u064A\u062F\u0643."
+        messageAr: "\u062E\u0637\u062A\u0643 \u062C\u0627\u0647\u0632\u0629 \u0648\u0643\u0627\u0645\u0644\u0629. \u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0627\u0644\u0625\u0636\u0627\u0641\u064A \u0644\u0644\u0623\u0633\u0628\u0648\u0639 \u0645\u0634 \u0645\u062A\u0648\u0627\u0641\u0642 \u0645\u0639 \u062E\u0637\u062A\u0643\u060C \u0641\u0633\u0627\u064A\u0628\u064A\u0646\u0643 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u0644\u064A \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u0649 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
+        detail: text.slice(0, 240)
       };
     }
     return { ok: true, model, brief, rawChars: text.length };
@@ -17645,7 +17660,10 @@ var sie_worker_default = {
           model: null,
           brief: null,
           code: result.code,
-          noteAr: result.messageAr
+          noteAr: result.messageAr,
+          // Never shown to the student: this is what an operator reads when the
+          // model misbehaves.
+          debug: result.detail ?? null
         });
       }
       const res = await handleCoreHttp(

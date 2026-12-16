@@ -17,11 +17,10 @@ id = "2a89c3f6381740f993d054115b4eccf5"
 [[d1_databases]]
 binding = "DB"
 database_name = "sie-auth"
-database_id = "local-sie-auth"
+database_id = "310db759-0b7d-4bd5-ad02-4cd3475e9c47"
 migrations_dir = "migrations"
 
-[vars]
-AUTH_SECRET = "dev-only-secret-replace-in-production"
+# AUTH_SECRET is a worker secret (wrangler secret put), never a var in this file.
 
 # Workers AI on the same account: the free allowance, no card, no key from the
 # student. The planner's reading of the week comes from here.

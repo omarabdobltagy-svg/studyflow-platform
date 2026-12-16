@@ -62,7 +62,7 @@ export interface AiRunner {
   ): Promise<unknown>;
 }
 
-export const DEFAULT_AI_MODEL = "@cf/meta/llama-3.1-8b-instruct";
+export const DEFAULT_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
 /** The prompt is Arabic, terse, and carries the plan as data, never as prose. */
 export function buildBriefMessages(input: BriefInput): { role: "system" | "user"; content: string }[] {
@@ -104,6 +104,33 @@ export function extractJson(raw: string): unknown {
   } catch {
     return null;
   }
+}
+
+
+/**
+ * Answers arrive wrapped: a classic `{response: "..."}` or an OpenAI-style
+ * `{choices:[{message:{content:"..."}}]}`, sometimes inside a fence. Peel until
+ * the object that actually has a summary, or give up and let the checks decide.
+ */
+export function unwrapAnswer(raw: unknown): unknown {
+  let current = raw;
+  for (let depth = 0; depth < 3; depth += 1) {
+    const obj = current as {
+      summary?: unknown;
+      response?: unknown;
+      choices?: { message?: { content?: unknown } }[];
+    } | null;
+    if (obj && typeof obj === "object" && typeof obj.summary === "string") return obj;
+    const inner =
+      typeof obj?.response === "string"
+        ? obj.response
+        : typeof obj?.choices?.[0]?.message?.content === "string"
+          ? obj.choices[0]!.message!.content
+          : null;
+    if (!inner) return current;
+    current = extractJson(inner) ?? inner;
+  }
+  return current;
 }
 
 export interface AcceptedBrief {
@@ -206,12 +233,22 @@ export async function runBrief(
       }),
     ]);
 
+    // Workers AI answers in two shapes depending on the model: `{response}` for
+    // the classic text models and OpenAI-style `{choices:[{message:{content}}]}`
+    // for the chat models. Read both, then look for JSON inside the text.
+    const asRecord = (result ?? {}) as {
+      response?: unknown;
+      choices?: { message?: { content?: unknown } }[];
+    };
+    const choiceContent = asRecord.choices?.[0]?.message?.content;
     const text =
       typeof result === "string"
         ? result
-        : typeof (result as { response?: unknown })?.response === "string"
-          ? ((result as { response: string }).response)
-          : JSON.stringify(result);
+        : typeof asRecord.response === "string"
+          ? asRecord.response
+          : typeof choiceContent === "string"
+            ? choiceContent
+            : JSON.stringify(result);
 
     const json = extractJson(text);
     if (!json) {
@@ -219,14 +256,16 @@ export async function runBrief(
         ok: false,
         code: "junk",
         messageAr: "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش واضح دلوقتي، فسايبينك على الخطة اللي مبنية على مواعيدك.",
+        detail: text.slice(0, 240),
       };
     }
-    const brief = acceptBrief(json, input);
+    const brief = acceptBrief(unwrapAnswer(json), input);
     if (!brief) {
       return {
         ok: false,
         code: "junk",
         messageAr: "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش متوافق مع خطتك، فسايبينك على الخطة اللي مبنية على مواعيدك.",
+        detail: text.slice(0, 240),
       };
     }
     return { ok: true, model, brief, rawChars: text.length };

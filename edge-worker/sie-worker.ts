@@ -249,6 +249,9 @@ export default {
           brief: null,
           code: result.code,
           noteAr: result.messageAr,
+          // Never shown to the student: this is what an operator reads when the
+          // model misbehaves.
+          debug: result.detail ?? null,
         });
       }
 
