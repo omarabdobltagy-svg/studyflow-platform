@@ -216,7 +216,7 @@ export function OnboardingScreen() {
       ...current,
       selection: {
         ...current.selection,
-        [key]: { ...(current.selection[key] as Record<string, unknown>), [subjectId]: value } as never,
+        [key]: { ...(current.selection[key] as unknown as Record<string, unknown>), [subjectId]: value } as never,
       },
     }));
   };
@@ -433,7 +433,7 @@ export function OnboardingScreen() {
     });
   };
 
-  const steps = ONBOARDING_AR.steps;
+  const steps: readonly string[] = ONBOARDING_AR.steps;
   const lockupSrc = theme === "dark" ? "/brand/lockup-dark.webp" : "/brand/lockup-light.webp";
 
   return (
@@ -685,7 +685,7 @@ export function OnboardingScreen() {
                             ] as const).map(([key, label]) => (
                               <label key={key} className={styles.field}>
                                 <span>{label}</span>
-                                <select value={(selection[key] as Record<string, string>)[id] ?? "unknown"} onChange={event => updateSubjectMap(key, id, event.target.value as LegacyTeacherRequirementState)}>
+                                <select value={(selection[key] as unknown as Record<string, string>)[id] ?? "unknown"} onChange={event => updateSubjectMap(key, id, event.target.value as LegacyTeacherRequirementState)}>
                                   {REQUIREMENT_VALUES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
                                 </select>
                               </label>
