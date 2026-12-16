@@ -103,7 +103,7 @@ export function CurriculumScreen() {
     const id = subjectIdFor(subjectName);
     const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
     if (lessons.length === 0) return "فهرس المادة مش محمّل في البيانات";
-    const groups = branchGroups(lessons).length;
+    const groups = branchGroups(lessons, id).length;
     return `${lessons.length} درس على ${arPlural(groups, "فرع واحد", "فرعين", "فروع")}`;
   };
 
