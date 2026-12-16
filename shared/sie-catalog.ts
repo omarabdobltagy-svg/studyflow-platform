@@ -744,7 +744,19 @@ export type SIECheckpointChoice = {
 export const SIE_CANONICAL_BRANCHES: Record<string, readonly string[]> = {
   ARB_G2_BAC: ["نحو", "بلاغة", "نصوص", "تعبير"],
   ENG1_G2_BAC: ["Vocabulary", "Grammar", "GRE", "Story"],
+  // Single-path subjects: one branch, the textbook itself.
+  HIS_G2_BAC: ["المقرر"],
+  PROG_AI_G2_BAC: ["المقرر"],
 };
+
+/**
+ * How many branches a subject has, from the canonical constant and nothing
+ * else. A subject with no lesson index has no branches yet, so it reports 0
+ * rather than borrowing a number from somewhere else.
+ */
+export function subjectBranchCount(subjectId: string): number {
+  return SIE_CANONICAL_BRANCHES[subjectId]?.length ?? 0;
+}
 
 /** Old branch id -> the canonical branch that replaces it. */
 const CANONICAL_BRANCH_BY_OLD: Record<string, Record<string, string>> = {

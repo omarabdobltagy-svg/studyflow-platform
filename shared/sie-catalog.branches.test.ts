@@ -5,6 +5,7 @@ import {
   canonicalBranchTitle,
   getSubjectsAwaitingSource,
   LESSON_SOURCE_TAGS,
+  subjectBranchCount,
 } from "./sie-catalog";
 
 describe("canonical curriculum branches", () => {
@@ -65,6 +66,30 @@ describe("subjects awaiting a source", () => {
       if (lessons.length > 0) {
         expect(awaiting.some(a => a.subjectId === subjectId)).toBe(false);
       }
+    }
+  });
+});
+
+describe("subject card branch count", () => {
+  it("prints the canonical count for Arabic, English and History", () => {
+    expect(subjectBranchCount("ARB_G2_BAC")).toBe(SIE_CANONICAL_BRANCHES.ARB_G2_BAC.length);
+    expect(subjectBranchCount("ARB_G2_BAC")).toBe(4);
+    expect(subjectBranchCount("ENG1_G2_BAC")).toBe(SIE_CANONICAL_BRANCHES.ENG1_G2_BAC.length);
+    expect(subjectBranchCount("ENG1_G2_BAC")).toBe(4);
+    expect(subjectBranchCount("HIS_G2_BAC")).toBe(SIE_CANONICAL_BRANCHES.HIS_G2_BAC.length);
+    expect(subjectBranchCount("HIS_G2_BAC")).toBe(1);
+  });
+
+  it("prints zero for a subject still awaiting a source", () => {
+    for (const subject of getSubjectsAwaitingSource()) {
+      expect(subjectBranchCount(subject.subjectId)).toBe(0);
+    }
+  });
+
+  it("never reports more branches than the canonical list for an indexed subject", () => {
+    for (const [subjectId, lessons] of Object.entries(SIE_CHECKPOINT_CHOICES)) {
+      if (lessons.length === 0) continue;
+      expect(subjectBranchCount(subjectId)).toBeLessThanOrEqual(SIE_CANONICAL_BRANCHES[subjectId].length);
     }
   });
 });

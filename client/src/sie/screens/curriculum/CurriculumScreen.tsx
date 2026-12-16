@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, FolderOpen } from "lucide-react";
 import { useLocation } from "wouter";
-import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle, type SIECheckpointChoice } from "@shared/sie-catalog";
+import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle, subjectBranchCount, type SIECheckpointChoice } from "@shared/sie-catalog";
 import { AR } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { gsap } from "../../motion/motion";
@@ -136,6 +136,7 @@ export function CurriculumScreen() {
               const id = subjectIdFor(subject.subjectName);
               const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
               const branches = branchGroups(lessons, id);
+              const canonicalBranchCount = id ? subjectBranchCount(id) : 0;
               const covered = branches.reduce(
                 (sum, branch) => sum + branch.items.filter((lesson) => doneTitles.has(lesson.title.trim())).length,
                 0,
@@ -162,7 +163,7 @@ export function CurriculumScreen() {
                   {indexed ? (
                     <>
                       <span className={styles.folderMeta}>
-                        {arPlural(branches.length, "فرع واحد", "فرعان", "فروع")}
+                        {arPlural(canonicalBranchCount, "فرع واحد", "فرعان", "فروع")}
                         <span className={styles.dot} aria-hidden="true" />
                         <span className="num">{total}</span> درس
                       </span>
