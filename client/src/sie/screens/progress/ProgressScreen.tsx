@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
@@ -13,7 +13,7 @@ import {
   type WeightLevel,
 } from "../../core/priorityWeights";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import { EmptyState, ErrorState, Sheet, Skeleton, useDisplayFrame } from "../../primitives";
+import { EmptyState, ErrorState, Sheet, Skeleton} from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
@@ -116,8 +116,17 @@ export function ProgressScreen() {
   })();
   const sheets = useSheetParams();
   const rootRef = useRef<HTMLDivElement>(null);
-  const display = useDisplayFrame({ label: "شاشة التقدم" });
   const [full, setFull] = useState(false);
+
+  // The full-screen view already had a close button; Escape closes it too.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFull(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [full]);
   const [openLecture, setOpenLecture] = useState<ProgramLecture | null>(null);
   const [weights, setWeights] = useState<Record<string, WeightItem>>({});
   const [weightsState, setWeightsState] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
@@ -369,8 +378,7 @@ export function ProgressScreen() {
     ) : null;
 
     return (
-      <div ref={rootRef} className={[styles.stack, display.className].filter(Boolean).join(" ")}>
-      {display.button}
+      <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
         <header className={styles.head}>
           <button
             type="button"

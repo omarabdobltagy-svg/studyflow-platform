@@ -6,7 +6,7 @@ import { AR, AR_LESSON, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { DUR, EASE, gsap } from "../../motion/motion";
-import { EmptyState, ErrorState, Sheet, Skeleton, useDisplayFrame } from "../../primitives";
+import { EmptyState, ErrorState, Sheet, Skeleton} from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./YearScreen.module.css";
 
@@ -59,8 +59,17 @@ export function YearScreen() {
   const [, setLocation] = useLocation();
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [full, setFull] = useState(false);
+
+  // The full-screen view already had a close button; Escape closes it too.
+  useEffect(() => {
+    if (!full) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFull(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [full]);
   const rootRef = useRef<HTMLDivElement>(null);
-  const display = useDisplayFrame({ label: "خريطة السنة" });
 
   const subjects = (snapshot?.yearMap.subjects ?? []) as YearSubject[];
   const months = subjects[0]?.months ?? [];
@@ -228,8 +237,7 @@ export function YearScreen() {
     }
 
     return (
-      <div ref={rootRef} className={[styles.stack, display.className].filter(Boolean).join(" ")}>
-      {display.button}
+      <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
         <header className={styles.head}>
           <label className={styles.datePill}>
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
