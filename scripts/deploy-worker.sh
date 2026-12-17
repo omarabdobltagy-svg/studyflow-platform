@@ -85,6 +85,20 @@ echo "== 5/5 deploy"
 $WRANGLER deploy --config "$CONFIG" 2>&1 | tee /tmp/deploy.log
 
 echo
+echo "== rendered digits"
+# A source scan passes while a screen still prints Arabic-Indic; this reads the
+# deployed text. Skipped only when no Playwright module is available, and said so.
+if [ -n "${PLAYWRIGHT_MODULE:-}" ]; then
+  PLAYWRIGHT_MODULE="$PLAYWRIGHT_MODULE" CHROME_PATH="${CHROME_PATH:-}" \
+    node scripts/check-digits.mjs "https://studyflow-nextgen.studyflow-omar.workers.dev" || {
+      echo "Arabic-Indic digits are in the rendered app — fix before this URL is shared" >&2
+      exit 1
+    }
+else
+  echo "   skipped: set PLAYWRIGHT_MODULE to run the rendered-text digits check"
+fi
+
+echo
 echo "worker version:"
 grep -oE 'Current Version ID: [0-9a-f-]+' /tmp/deploy.log || true
 echo "url: https://studyflow-nextgen.studyflow-omar.workers.dev"
