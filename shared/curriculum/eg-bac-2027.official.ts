@@ -71,18 +71,21 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "العلم بين القانون والضمير",
             "page": 8,
+            "pageRaw": 8,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "الخلق جوهر الفضيلة",
             "page": 26,
+            "pageRaw": 26,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "العلم نور",
             "page": 41,
+            "pageRaw": 41,
             "kind": "reading"
           }
         ],
@@ -97,18 +100,21 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "التقنية وصناعة الرأي العام",
             "page": 56,
+            "pageRaw": 56,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "بين الذوق والعقل",
             "page": 73,
+            "pageRaw": 73,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "أثر الكلمة وحفظ اللسان",
             "page": 90,
+            "pageRaw": 90,
             "kind": "reading"
           }
         ],
@@ -123,18 +129,21 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "حقوق الإنسان بين العالمية والخصوصية",
             "page": 106,
+            "pageRaw": 106,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "الحرية الفكرية",
             "page": 124,
+            "pageRaw": 124,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "يا أخي الإنسان",
             "page": 143,
+            "pageRaw": 143,
             "kind": "reading"
           }
         ],
@@ -159,18 +168,21 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "المرأة وبناء الدولة الحديثة",
             "page": 8,
+            "pageRaw": 8,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "مصر الحقيقة والمرأة المصري�ة",
             "page": 30,
+            "pageRaw": 30,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "أهواك يا وطني",
             "page": 46,
+            "pageRaw": 46,
             "kind": "reading"
           }
         ],
@@ -185,18 +197,21 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "التفاوض إستراتيجية القيادة الواعية",
             "page": 64,
+            "pageRaw": 64,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "القيادة أمانة وعدل",
             "page": 84,
+            "pageRaw": 84,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "دعوة إلى السلام",
             "page": 100,
+            "pageRaw": 100,
             "kind": "reading"
           }
         ],
@@ -211,18 +226,21 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "المثقف في العصر الرقمي",
             "page": 120,
+            "pageRaw": 120,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "الثقافة أداة لا حلية",
             "page": 139,
+            "pageRaw": 139,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "غربة وحنين",
             "page": 157,
+            "pageRaw": 157,
             "kind": "reading"
           }
         ],
@@ -240,7 +258,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
     "units": [
       {
         "unitNumber": 1,
-        "title": "مصر بين الماضي",
+        "title": "مصر بين الماضي والحاضر",
         "page": null,
         "lessons": [
           {
@@ -252,19 +270,19 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
           {
             "lessonNumber": "2",
             "title": "الدولة المصرية القديمة ومقاومة الاحتلال",
-            "page": 12,
+            "page": 21,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "التحولات الكبرى في مصر (العصر الوسيط)",
-            "page": 13,
+            "page": 31,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
             "title": "التحولات الكبرى في مصر (العصر الحديث)",
-            "page": 14,
+            "page": 41,
             "kind": "reading"
           }
         ],
@@ -272,31 +290,31 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
       },
       {
         "unitNumber": 2,
-        "title": "والحاضر",
+        "title": "تحولات القوة وبناء الوعي بمصر في العصر الحديث والمعاصر",
         "page": null,
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "ثورة 32 يوليو والتحولات الكبرى في مصر",
-            "page": 37,
+            "title": "سياسات الاحتلالبمصر في العصر الحديث",
+            "page": 55,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
-            "title": "الهوية الوطنية في مواجهة الاستعمار الجديد",
-            "page": 38,
+            "title": "صمود الشعب المصري ومقاومة الاحتلال",
+            "page": 64,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
-            "title": "صمود الشعب المصري ومقاومة الاحتلال",
-            "page": 46,
+            "title": "ثورة 32 يوليو والتحولات الكبرى في مصر",
+            "page": 73,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
-            "title": "سياسات الاحتلالبمصر في العصر الحديث",
-            "page": 55,
+            "title": "الهوية الوطنية في مواجهة الاستعمار الجديد",
+            "page": 83,
             "kind": "reading"
           }
         ],
@@ -304,31 +322,31 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
       },
       {
         "unitNumber": 3,
-        "title": "تحولات القوة وبناء الوعي",
+        "title": "مصر وقضايا التحرر الوطني في الوطن العربي وإفريقيا",
         "page": null,
         "lessons": [
           {
             "lessonNumber": "1",
             "title": "حركات التحرر الوطني ضد الاحتلالالفرنسي والإيطالي في العالم العربي",
-            "page": 59,
+            "page": 95,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
-            "title": "مرتكزات الدور المصري إقليميا ودوليا",
-            "page": 211,
+            "title": "حركات التحرر الوطني ضد الاحتلالالبريطاني والإسباني في العالم العربي",
+            "page": 105,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
-            "title": "حركات التحرر الوطني ضد الاحتلالالبريطاني والإسباني في العالم العربي",
-            "page": 501,
+            "title": "مرتكزات الدور المصري إقليميا ودوليا",
+            "page": 112,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
             "title": "دور مصر في دعم حركات التحرر الوطني",
-            "page": 811,
+            "page": 118,
             "kind": "reading"
           }
         ],
@@ -346,31 +364,31 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
     "units": [
       {
         "unitNumber": 4,
-        "title": "الحرب العالمية",
+        "title": "الحرب العالمية الأولى والثانية وتحولات النظام الدولي",
         "page": null,
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "المنظمات الدولية والإقليمية ودورها في حفظ السلام العالمي",
-            "page": 1,
-            "kind": "reading"
-          },
-          {
-            "lessonNumber": "2",
             "title": "مقدمات الحرب العالمية الأولى",
             "page": 9,
             "kind": "reading"
           },
           {
+            "lessonNumber": "2",
+            "title": "الحرب العالمية الأولى: المعارك الكبرى",
+            "page": 17,
+            "kind": "reading"
+          },
+          {
             "lessonNumber": "3",
-            "title": "من الحرب العالمية الثانية إلى الحرب الباردة",
-            "page": 23,
+            "title": "مقدمات الحرب العالمية الثانية",
+            "page": 25,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
-            "title": "حرب أكتوبر 3791م (ملحمة العبور والنصر)",
-            "page": 36,
+            "title": "من الحرب العالمية الثانية إلى الحرب الباردة",
+            "page": 32,
             "kind": "reading"
           }
         ],
@@ -378,31 +396,31 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
       },
       {
         "unitNumber": 5,
-        "title": "الأولى والثانية",
+        "title": "مصر والقضية الفلسطينية",
         "page": null,
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "تحديات تحقيق السلام العالمي",
-            "page": 39,
+            "title": "القضية الفلسطينية والتحولات الدولية حتى عام 8491م",
+            "page": 45,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "مصر والصراع العربي الإسرائيلي",
-            "page": 45,
+            "page": 54,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
-            "title": "مصر والقضية الفلسطينية بعد حرب أكتوبر 3791م",
-            "page": 47,
+            "title": "حرب أكتوبر 3791م (ملحمة العبور والنصر)",
+            "page": 63,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
-            "title": "مقدمات الحرب العالمية الثانية",
-            "page": 52,
+            "title": "مصر والقضية الفلسطينية بعد حرب أكتوبر 3791م",
+            "page": 74,
             "kind": "reading"
           }
         ],
@@ -410,31 +428,31 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
       },
       {
         "unitNumber": 6,
-        "title": "وتحولات النظام الدولي",
+        "title": "السلام العالمي بين الواقع والمأمول",
         "page": null,
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "القضية الفلسطينية والتحولات الدولية حتى عام 8491م",
-            "page": 54,
+            "title": "مفهوم السلام العالمي وتطوره",
+            "page": 86,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
-            "title": "مفهوم السلام العالمي وتطوره",
-            "page": 68,
+            "title": "تحديات تحقيق السلام العالمي",
+            "page": 93,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
-            "title": "الحرب العالمية الأولى: المعارك الكبرى",
-            "page": 71,
+            "title": "المنظمات الدولية والإقليمية ودورها في حفظ السلام العالمي",
+            "page": 100,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
             "title": "دور مصر في دعم السلام العالمي",
-            "page": 501,
+            "page": 105,
             "kind": "reading"
           }
         ],

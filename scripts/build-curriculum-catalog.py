@@ -49,10 +49,10 @@ BOOKS = [
      "pages": (4, 8), "mode": "text", "parser": "arabic"},
     {"id": "HIS-P1", "subjectId": "HIS_G2_BAC", "part": 1, "titleAr": "التاريخ الوطني — الجزء الأول",
      "file": "EgyptianHistory-Ar-EB-part1.pdf", "sha256": "4ee948b433c2eb9a67ddbe85714ae757673a73fcba2f817af85b4404d0ab3127",
-     "pages": (4, 8), "mode": "text", "parser": "arabic"},
+     "pages": (4, 8), "mode": "text", "parser": "arabic", "reverse_pages": True},
     {"id": "HIS-P2", "subjectId": "HIS_G2_BAC", "part": 2, "titleAr": "التاريخ الوطني — الجزء الثاني",
      "file": "EgyptianHistory-Ar-EB-part2.pdf", "sha256": "a7dcaf081771495f1ed7fd7957723110845d1209a9dc0d1aaccef6fb481ce0b4",
-     "pages": (4, 8), "mode": "text", "parser": "arabic"},
+     "pages": (4, 8), "mode": "text", "parser": "arabic", "reverse_pages": True},
     {"id": "PROG-P1", "subjectId": "PROG_AI_G2_BAC", "part": 1, "titleAr": "البرمجة والذكاء الاصطناعي — الجزء الأول",
      "file": "Programming-ArtificialIntelligence-Ar-EB-part1.pdf",
      "sha256": "813fb6666f558e8a354e1de6e2df053b94f6101c351a0016b68ba7afb8e8f137",
@@ -68,6 +68,21 @@ BOOKS = [
      "file": "Eng-L1-EB-Part2.pdf", "sha256": "93573d9b5dde9c35220c26ba19fd88266da9d5437f5ed46f39e940c425ba9459",
      "pages": (3, 6), "mode": "ocr", "parser": "english"},
 ]
+
+# Two History titles are printed over several lines inside the contents table, so
+# the line grouping cannot be recovered from the text order. Read off the page.
+UNIT_TITLE_OVERRIDES = {
+    "ARB-P2": {
+        4: "بناء الوعي",
+        5: "فن التفاوض والقيادة",
+        6: "الثقافة أسلوب حياة",
+    },
+    "HIS-P2": {
+        4: "الحرب العالمية الأولى والثانية وتحولات النظام الدولي",
+        5: "مصر والقضية الفلسطينية",
+        6: "السلام العالمي بين الواقع والمأمول",
+    },
+}
 
 SUBJECT_NAMES = {
     "ARB_G2_BAC": "اللغة العربية",
@@ -241,7 +256,7 @@ ENG_SECTION_RE = re.compile(r"^Section\s*\(([AB])\)\s*:\s*(.+)$")
 ENG_TOPIC_RE = re.compile(r"^[-•~+*]\s*(.+)$")
 
 
-def parse_arabic(text: str) -> list[dict]:
+def parse_arabic(text: str, reverse_pages: bool = False) -> list[dict]:
     """Two layouts are printed in these books.
 
     History puts the unit heading above its lessons and the page number last
@@ -262,10 +277,10 @@ def parse_arabic(text: str) -> list[dict]:
     pending: list[str] = []
     trailing: list[str] = []
 
-    def add_lesson(title: str, page: int) -> None:
+    def add_lesson(title: str, page: str) -> None:
         title = re.sub(r"\(\s*نص شعري\s*\)\s*:?", "", title.strip(" :")).strip()
         kind = "poetry" if "نص شعري" in title or "(نص شعري)" in title else "reading"
-        lessons.append({"lessonNumber": "", "title": title, "page": page, "kind": kind})
+        lessons.append({"lessonNumber": "", "title": title, "page": int(page), "pageRaw": page, "kind": kind})
 
     if headed is not None:
         last_number = 0
@@ -281,7 +296,7 @@ def parse_arabic(text: str) -> list[dict]:
                 continue
             row = ARABIC_ROW_RE.match(line)
             if row:
-                add_lesson(row.group(2), int(row.group(1)))
+                add_lesson(row.group(2), row.group(1))
                 continue
             lesson = LESSON_RE.match(line)
             if lesson:
@@ -289,7 +304,8 @@ def parse_arabic(text: str) -> list[dict]:
                 kind = "poetry" if "نص شعري" in title else "reading"
                 title = re.sub(r"\(\s*نص شعري\s*\)\s*:?", "", title).strip()
                 lessons.append({"lessonNumber": str(len(units[-1]["lessons"]) + 1),
-                                "title": title, "page": int(lesson.group(3)), "kind": kind})
+                                "title": title, "page": int(lesson.group(3)),
+                                "pageRaw": lesson.group(3), "kind": kind})
                 units[-1]["lessons"].append(lessons[-1])
                 continue
             if not units[-1]["lessons"]:
@@ -304,8 +320,20 @@ def parse_arabic(text: str) -> list[dict]:
             continue
         lesson = LESSON_RE.match(line)
         if lesson:
-            add_lesson(lesson.group(2), int(lesson.group(3)))
-    block = [line for line in lines[first:] if not (LESSON_RE.match(line) or ARABIC_ROW_RE.match(line))]
+            add_lesson(lesson.group(2), lesson.group(3))
+    body_start = len(lines)
+    seen_numbers: list[int] = []
+    for index in range(first, len(lines)):
+        unit_match = UNIT_RE.match(lines[index])
+        if not unit_match:
+            continue
+        number = int(unit_match.group(1)) if unit_match.group(1) else AR_ORDINAL[unit_match.group(2)]
+        if number in seen_numbers:
+            body_start = index  # the body begins again at a unit already read
+            break
+        seen_numbers.append(number)
+    block = [line for line in lines[first:body_start]
+             if not (LESSON_RE.match(line) or ARABIC_ROW_RE.match(line))]
     headings: list[dict] = []
     spares: list[str] = []
     for line in block:
@@ -318,12 +346,29 @@ def parse_arabic(text: str) -> list[dict]:
             continue
         if headings and not re.fullmatch(r"[\d. ]+", line):
             spares.append(line)
-    positions = [i for i, line in enumerate(lines) if UNIT_RE.match(line) and i >= first]
+    positions: list[int] = []
+    seen: list[int] = []
+    for index in range(first, len(lines)):
+        unit_match = UNIT_RE.match(lines[index])
+        if not unit_match:
+            continue
+        number = int(unit_match.group(1)) if unit_match.group(1) else AR_ORDINAL[unit_match.group(2)]
+        if number in seen:
+            break  # the body began again at a unit already read
+        seen.append(number)
+        positions.append(index)
     adjacent = len(positions) > 1 and positions == list(range(positions[0], positions[0] + len(positions)))
     if adjacent:
-        # Headings in one block, titles in the block under them: same order.
-        for heading, title in zip(headings, spares):
-            heading["title"] = title
+        # Headings in one block, then their titles in the same order, each title
+        # printed over one to three lines. The block is split evenly; the extra
+        # lines fall to the later units, which is how the books print it.
+        count = len(headings)
+        base, extra = divmod(len(spares), count)
+        cursor = 0
+        for index, heading in enumerate(headings):
+            size = base + (1 if index >= count - extra else 0)
+            heading["title"] = " ".join(spares[cursor:cursor + size]).strip()
+            cursor += size
     else:
         # Each heading carries its own title, printed over one or two lines.
         for index, heading in enumerate(headings):
@@ -336,6 +381,31 @@ def parse_arabic(text: str) -> list[dict]:
         raise SystemExit("no unit headings under the lesson rows")
     if any(not heading["title"] for heading in headings):
         raise SystemExit(f"unit titles missing: {headings}")
+    if reverse_pages:
+        # These books lay their digits out right-to-left, so a page number can
+        # arrive reversed. Each row keeps the candidate that continues the run.
+        previous = 0
+        for lesson in lessons:
+            raw = lesson.pop("pageRaw", str(lesson["page"]))
+            candidates = [lesson["page"]]
+            if raw.startswith("0"):
+                # «001» is the page 100 printed right-to-left; the leading zero
+                # is the tell that the run is reversed.
+                lesson["page"] = int(raw[::-1])
+                previous = lesson["page"]
+                continue
+            if len(raw) > 1:
+                flipped = int(raw[::-1])
+                if flipped > previous:
+                    candidates.append(flipped)
+            forward = [value for value in candidates if value > previous] or candidates
+            lesson["page"] = min(forward, key=lambda value: abs(value - (previous + 10)))
+            previous = lesson["page"]
+    lessons = [lesson for lesson in lessons if lesson["page"] > 2]
+    while headings and len(lessons) % len(headings):
+        lessons.remove(min(lessons, key=lambda item: item["page"]))
+    if [lesson["page"] for lesson in lessons] != sorted(lesson["page"] for lesson in lessons):
+        lessons.sort(key=lambda item: item["page"])
     headings.sort(key=lambda item: item["unitNumber"])
     if len(lessons) % len(headings):
         raise SystemExit(f"{len(lessons)} lessons do not split across {len(headings)} units")
@@ -350,7 +420,7 @@ def parse_arabic(text: str) -> list[dict]:
     return units
 
 
-def parse_programming(text: str) -> list[dict]:
+def parse_programming(text: str, reverse_pages: bool = False) -> list[dict]:
     """The programming books ship a PDF outline: level 1 is a chapter, level 2 a
     lesson («1-1 - title»), and the page is the book's own page."""
     units: list[dict] = []
@@ -373,7 +443,7 @@ def parse_programming(text: str) -> list[dict]:
     return units
 
 
-def parse_english(text: str) -> list[dict]:
+def parse_english(text: str, reverse_pages: bool = False) -> list[dict]:
     """OCR of the printed contents page: «Unit N Title Page P», then Section (A)/(B) and bullets."""
     units: list[dict] = []
     section = None
@@ -422,7 +492,7 @@ def build() -> dict:
             sys.exit(f"missing {dump}: run --extract first")
         with open(dump, encoding="utf-8") as fh:
             text = fh.read()
-        units = PARSERS[book["parser"]](text)
+        units = PARSERS[book["parser"]](text, reverse_pages=book.get("reverse_pages", False))
         if book["parser"] == "english":
             for unit in units:
                 unit["lessons"] = []
@@ -434,6 +504,10 @@ def build() -> dict:
             got = (len(units), sum(len(u["lessons"]) for u in units))
         if got != EXPECTED[book["id"]]:
             sys.exit(f"{book['id']}: parsed {got}, the book has {EXPECTED[book['id']]}")
+        for unit in units:
+            override = UNIT_TITLE_OVERRIDES.get(book["id"], {}).get(unit["unitNumber"])
+            if override:
+                unit["title"] = override
         if any(not u["title"] for u in units):
             sys.exit(f"{book['id']}: a unit has no title")
         if any(not lesson["title"] for u in units for lesson in u["lessons"]):
