@@ -216,6 +216,9 @@
 /* The started state on a card in the week board. Same hairline as the day list:
    one state, one look, wherever the lesson is drawn. */
 .started {
+  /* The card is a column: without this the pill stretches the full width and
+     stops reading as a chip next to the title. */
+  align-self: flex-start;
   margin-inline-start: 6px;
   padding: 0 5px;
   font-size: 9.5px;
