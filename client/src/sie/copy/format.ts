@@ -45,3 +45,19 @@ export function clockTime(iso: string): string {
   const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
   return `${num(get("hour").padStart(2, "0"))}:${num(get("minute").padStart(2, "0"))}`;
 }
+
+/**
+ * A length of time in words, the way a person says it: «9 ساعات و9 دقايق», not
+ * «9:09:00», which reads as a clock time. Minutes in, Arabic out.
+ */
+export function durationAr(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  if (total < 1) return "أقل من دقيقة";
+  const hours = Math.floor(total / 60);
+  const rest = total % 60;
+  const hoursWord = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : hours >= 3 && hours <= 10 ? "ساعات" : "ساعة";
+  const minutesWord = rest === 1 ? "دقيقة" : rest === 2 ? "دقيقتين" : rest >= 3 && rest <= 10 ? "دقايق" : "دقيقة";
+  if (hours === 0) return `${num(total)} ${minutesWord}`;
+  if (rest === 0) return `${num(hours)} ${hoursWord}`;
+  return `${num(hours)} ${hoursWord} و${num(rest)} ${minutesWord}`;
+}

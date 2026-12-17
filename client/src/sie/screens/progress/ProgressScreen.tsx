@@ -3,8 +3,15 @@ import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR } from "../../copy/ar";
-import { clock, num } from "../../copy/format";
+import { clock, durationAr, num } from "../../copy/format";
 import { useBootstrap } from "../../core/hooks";
+import {
+  fetchPriorityWeights,
+  setPriorityWeight,
+  WEIGHT_WORD,
+  type WeightItem,
+  type WeightLevel,
+} from "../../core/priorityWeights";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
@@ -32,6 +39,18 @@ type ProgramLecture = {
   children: ProgramChild[];
 };
 
+/**
+ * The engine hands some measures as a single number and some as a ratio
+ * ("549/615" for actual against planned minutes). Reading a ratio through
+ * Number() turns it into 0, which is how this row once printed "0 دقيقة"
+ * next to a caption that said 549. Render what the engine sent.
+ */
+function metricValueText(value: string, unit: string): string {
+  const raw = num(String(value)).trim();
+  const pretty = /^\d+\s*\/\s*\d+$/.test(raw) ? raw.replace(/\s*\/\s*/, " / ") : raw;
+  return unit === "%" ? `${pretty}%` : `${pretty} ${unit}`;
+}
+
 const KIND_WORD: Record<ProgramChild["kind"], string> = {
   quiz: "كويز",
   homework: "واجب",
@@ -45,6 +64,12 @@ const STATE_WORD: Record<ProgramLecture["state"], string> = {
   done: "خلصت",
 };
 
+/**
+ * Progress is read as a shape, not as a list of cards: one band for the whole
+ * syllabus, one track per subject, the real minutes of the last two weeks, and
+ * the program lectures as a ladder you move down. Every number comes from the
+ * snapshot; nothing here is estimated by the screen.
+ */
 export function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const [, setLocation] = useLocation();
@@ -52,9 +77,16 @@ export function ProgressScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
   const [openLecture, setOpenLecture] = useState<ProgramLecture | null>(null);
+  const [weights, setWeights] = useState<Record<string, WeightItem>>({});
+  const [weightsState, setWeightsState] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
+  const [savingItem, setSavingItem] = useState<string | null>(null);
+  const [weightError, setWeightError] = useState<string | null>(null);
 
   const bySubject = snapshot?.progress.bySubject ?? [];
-  const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId === "m_coverage");
+  // Coverage is the hero of this screen, so its own metric row would repeat the
+  // same number twice. Only the other measures get a row.
+  const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId !== "m_coverage");
+  const daily = snapshot?.progress.daily14 ?? [];
   const programLectures = snapshot?.progress.programLectures ?? null;
   const programTeacher =
     snapshot?.settings.teachers.find((teacher) => teacher.subjectId === "PROG_AI_G2_BAC")?.teacherName ?? null;
@@ -64,25 +96,125 @@ export function ProgressScreen() {
   const totals = useMemo(() => {
     let covered = 0;
     let total = 0;
+    let actualMin = 0;
+    let estimatedMin = 0;
     for (const subject of bySubject) {
       covered += Math.max(0, subject.coveredLessons);
       total += Math.max(0, subject.totalLessons);
+      actualMin += Math.max(0, subject.actualMin ?? 0);
+      estimatedMin += Math.max(0, subject.estimatedMin ?? 0);
     }
-    return { covered, total, pct: total > 0 ? Math.round((covered / total) * 100) : 0 };
+    return {
+      covered,
+      total,
+      actualMin,
+      estimatedMin,
+      pct: total > 0 ? Math.round((covered / total) * 100) : 0,
+    };
   }, [bySubject]);
 
-  // Lectures always follow their own number. Colour never reorders them.
+  // The 14-day band: the tallest real minute count sets the scale, so the bars
+  // read as proportion of the student's own heaviest day, not of a made-up cap.
+  const dayScale = useMemo(() => {
+    const peak = daily.reduce((max, day) => Math.max(max, day.actualMin, day.estimatedMin), 0);
+    return peak > 0 ? peak : 1;
+  }, [daily]);
+
+  const daysWithWork = daily.filter((day) => day.actualMin > 0).length;
+
   const orderedLectures = useMemo(() => {
     const unit = programLectures?.units[0];
     if (!unit) return [] as ProgramLecture[];
     return [...unit.lectures].sort((a, b) => a.order - b.order);
   }, [programLectures]);
 
+  // The weight control lives with the lecture items, so the list is fetched when
+  // a lecture opens rather than on every visit to the screen.
+  React.useEffect(() => {
+    if (!openLecture || weightsState !== "idle") return;
+    setWeightsState("loading");
+    fetchPriorityWeights()
+      .then((payload) => {
+        const map: Record<string, WeightItem> = {};
+        for (const item of payload.items) map[item.id] = item;
+        setWeights(map);
+        setWeightsState("ready");
+      })
+      .catch(() => setWeightsState("unavailable"));
+  }, [openLecture, weightsState]);
+
+  const chooseWeight = async (itemId: string, level: WeightLevel) => {
+    setSavingItem(itemId);
+    setWeightError(null);
+    try {
+      await setPriorityWeight(itemId, level);
+      setWeights((current) => {
+        const existing = current[itemId];
+        if (!existing) return current;
+        return { ...current, [itemId]: { ...existing, currentLevel: level } };
+      });
+    } catch (error) {
+      setWeightError(error instanceof Error ? error.message : "الوزن ماتحفظش");
+    } finally {
+      setSavingItem(null);
+    }
+  };
+
+  const weightControl = (childId: string) => {
+    if (weightsState === "unavailable") {
+      return <span className={styles.weightUnavailable}>تعديل الأولوية مش متاح على النسخة دي</span>;
+    }
+    const item = weights[childId];
+    const current = item?.currentLevel ?? "unknown";
+    const isExplicit = Boolean(item && item.currentLevel !== item.defaultLevel);
+    return (
+      <span className={styles.weightBlock}>
+        <span className={styles.weightRow}>
+          <span className={styles.weightLabel}>الأولوية</span>
+          <span className={styles.weightChoices} role="group" aria-label="أولوية البند">
+            {(["low", "medium", "high"] as WeightLevel[]).map((level) => (
+              <button
+                key={level}
+                type="button"
+                className={styles.weightChoice}
+                data-on={current === level ? "1" : "0"}
+                disabled={savingItem === childId || weightsState !== "ready"}
+                onClick={() => void chooseWeight(childId, level)}
+                aria-pressed={current === level}
+              >
+                {WEIGHT_WORD[level]}
+              </button>
+            ))}
+          </span>
+        </span>
+        {isExplicit ? (
+          <span className={styles.weightExplicit}>الوزن اللي انت حددته</span>
+        ) : current !== "unknown" ? (
+          <span className={styles.weightDefault}>ماشي على قاعدة الخطة</span>
+        ) : null}
+        {weightError && savingItem === null ? <span className={styles.weightError}>{weightError}</span> : null}
+      </span>
+    );
+  };
+
   const heroCaption = (
     <span className={styles.heroCaption}>
       <span>من {num(totals.total)} درس مقرر</span>
     </span>
   );
+
+  /** One cell per lesson: filled cells are the lessons already covered. */
+  const SubjectTrack = ({ covered, total }: { covered: number; total: number }) => {
+    const cells = Math.max(1, Math.min(total, 40));
+    const filled = total > 0 ? Math.round((Math.max(0, covered) / total) * cells) : 0;
+    return (
+      <span className={styles.track} aria-hidden="true">
+        {Array.from({ length: cells }, (_, index) => (
+          <span key={index} className={styles.cell} data-on={index < filled ? "1" : "0"} />
+        ))}
+      </span>
+    );
+  };
 
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="chart" />;
@@ -102,22 +234,24 @@ export function ProgressScreen() {
       );
     }
 
-    const subjectRows = (forOverlay: boolean) =>
+    const subjectRow = (forOverlay: boolean) =>
       bySubject.map((subject) => {
         const total = Math.max(0, subject.totalLessons);
         const covered = Math.max(0, subject.coveredLessons);
         const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
         const content = (
           <>
-            <span className={styles.rowTop}>
+            <span className={styles.subjectHead}>
               <span className={styles.subjectName}>{subject.subjectName}</span>
-              <span className={styles.rowSmall}>
-                {num(covered)} من {num(total)}
+              <span className={styles.subjectNumbers} dir="ltr">
+                {num(covered)}/{num(total)}
               </span>
+              <span className={styles.subjectPct}>{num(pct)}%</span>
             </span>
-            <span className={styles.rowTrack} aria-hidden="true">
-              <span className={styles.rowFill} style={{ width: `${pct}%` }} />
-            </span>
+            <SubjectTrack covered={covered} total={total} />
+            {subject.actualMin > 0 ? (
+              <span className={styles.subjectMinutes}>{durationAr(subject.actualMin)} وقت فعلي</span>
+            ) : null}
           </>
         );
         if (forOverlay) {
@@ -139,6 +273,26 @@ export function ProgressScreen() {
         );
       });
 
+    const band = (
+      <div className={styles.band} aria-hidden="true">
+        {bySubject.map((subject) => {
+          const total = Math.max(0, subject.totalLessons);
+          const covered = Math.max(0, subject.coveredLessons);
+          if (total === 0) return null;
+          return (
+            <span
+              key={`band_${subject.reasonId}`}
+              className={styles.bandGroup}
+              style={{ flexGrow: total }}
+              title={`${subject.subjectName}: ${num(covered)} من ${num(total)}`}
+            >
+              <span className={styles.bandFill} style={{ width: `${total > 0 ? (covered / total) * 100 : 0}%` }} />
+            </span>
+          );
+        })}
+      </div>
+    );
+
     return (
       <div ref={rootRef} className={styles.stack}>
         <header className={styles.head}>
@@ -156,10 +310,19 @@ export function ProgressScreen() {
           <div className={styles.heroTop}>
             <span className={styles.heroBig}>{num(totals.covered)}</span>
             {heroCaption}
+            <span className={styles.heroPct}>{num(totals.pct)}%</span>
           </div>
-          <span className={styles.heroTrack} aria-hidden="true">
-            <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
-          </span>
+          {band}
+          <div className={styles.heroFoot}>
+            <span>
+              التغطية من المقرر: <span dir="ltr">{num(totals.covered)}</span> من{" "}
+              <span dir="ltr">{num(totals.total)}</span> درس مسجّل
+            </span>
+            {/* The time measure lives in its own row above, from daily14. The
+                per-subject minutes do not add up to it (sessions are recorded
+                against the program subject only), so a second total here would
+                contradict the row above on the same screen. */}
+          </div>
         </section>
 
         {metrics.length > 0 && (
@@ -174,8 +337,7 @@ export function ProgressScreen() {
                 <span className={styles.metricHead}>
                   <span className={styles.metricLabel}>{metric.label}</span>
                   <span className={styles.metricValue} dir="ltr">
-                    {num(Number(metric.value) || 0)}
-                    {metric.unit === "%" ? "%" : ` ${metric.unit}`}
+                    {metricValueText(metric.value, metric.unit)}
                   </span>
                 </span>
                 <span className={styles.metricCaption}>{num(metric.reasonText)}</span>
@@ -184,53 +346,109 @@ export function ProgressScreen() {
           </div>
         )}
 
+        <div className={styles.split}>
+          {daily.length > 0 && (
+            <section className={styles.panel}>
+              <div className={styles.panelHead}>
+                <h2 className={styles.panelTitle}>آخر ١٤ يوم</h2>
+                <span className={styles.panelNote}>
+                  <span dir="ltr">{num(daysWithWork)}</span> يوم فيهم شغل مسجّل
+                </span>
+              </div>
+              <div className={styles.chart}>
+                {daily.map((day) => {
+                  const actual = Math.max(0, day.actualMin);
+                  const estimated = Math.max(0, day.estimatedMin);
+                  return (
+                    <div key={day.date} className={styles.chartCol} data-today={day.isToday ? "1" : "0"}>
+                      <span className={styles.chartBars}>
+                        <span
+                          className={styles.chartGhost}
+                          style={{ height: `${Math.max(6, Math.round((estimated / dayScale) * 100))}%` }}
+                        />
+                        <span
+                          className={styles.chartBar}
+                          style={{ height: `${Math.round((actual / dayScale) * 100)}%` }}
+                          title={`${day.date}: ${num(actual)} دقيقة`}
+                        />
+                      </span>
+                      <span className={styles.chartDay}>{day.dayShort}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className={styles.chartLegend}>
+                <span className={styles.legendItem}>
+                  <span className={styles.legendSwatch} data-kind="actual" /> اللي عملته
+                </span>
+                <span className={styles.legendItem}>
+                  <span className={styles.legendSwatch} data-kind="estimated" /> اللي كان مخطط
+                </span>
+              </div>
+            </section>
+          )}
+
+          <section className={styles.panel}>
+            <div className={styles.panelHead}>
+              <h2 className={styles.panelTitle}>{AR.progress.bySubjectHeading}</h2>
+              <span className={styles.panelNote}>كل خانة = درس</span>
+            </div>
+            {bySubject.length > 0 ? (
+              <div className={styles.rows}>{subjectRow(false)}</div>
+            ) : (
+              <p className={styles.legendNote}>{AR.progress.emptyBody}</p>
+            )}
+          </section>
+        </div>
+
         {programLectures && programLectures.total > 0 && (
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>محاضرات البرمجة</h2>
-            <div className={styles.lectureList}>
-              {orderedLectures.map((lecture) => (
-                <button
-                  key={lecture.id}
-                  type="button"
-                  className={styles.lectureCard}
-                  onClick={() => setOpenLecture(lecture)}
-                >
-                  <span className={styles.lectureTop}>
-                    <span className={styles.lectureText}>
-                      <span className={styles.lectureTitle}>المحاضرة {num(lecture.order)}</span>
-                      {lecture.title ? (
-                        <span className={styles.lectureName}>{lecture.title}</span>
-                      ) : (
-                        <span className={styles.lectureNoTitle}>مفيش عنوان على المنصة</span>
-                      )}
-                    </span>
-                    <span className={styles.stateBadge} data-state={lecture.state}>
-                      {STATE_WORD[lecture.state]}
-                    </span>
-                  </span>
-                  <span className={styles.lectureMeta}>
-                    <span className={styles.lectureCount}>
-                      {num(lecture.children.length)} عناصر
-                    </span>
-                    {lecture.state === "locked" && lecture.after !== null ? (
-                      <span className={styles.lockNote}>بيتفتح بعد المحاضرة {num(lecture.after)}</span>
-                    ) : null}
-                  </span>
-                </button>
-              ))}
+            <div className={styles.panelHead}>
+              <h2 className={styles.panelTitle}>محاضرات البرمجة</h2>
+              <span className={styles.panelNote}>
+                <span dir="ltr">{num(programLectures.done)}</span> من{" "}
+                <span dir="ltr">{num(programLectures.total)}</span> خلصوا
+              </span>
             </div>
+            <ol className={styles.ladder}>
+              {orderedLectures.map((lecture) => (
+                <li key={lecture.id} className={styles.ladderStep} data-state={lecture.state}>
+                  <span className={styles.ladderRail} aria-hidden="true">
+                    <span className={styles.ladderNode}>{num(lecture.order)}</span>
+                  </span>
+                  <button type="button" className={styles.ladderCard} onClick={() => setOpenLecture(lecture)}>
+                    <span className={styles.ladderTop}>
+                      <span className={styles.ladderText}>
+                        <span className={styles.ladderTitle}>المحاضرة {num(lecture.order)}</span>
+                        {lecture.title ? (
+                          <span className={styles.ladderName}>{lecture.title}</span>
+                        ) : (
+                          <span className={styles.ladderNoTitle}>مفيش عنوان على المنصة</span>
+                        )}
+                      </span>
+                      <span className={styles.stateBadge} data-state={lecture.state}>
+                        {STATE_WORD[lecture.state]}
+                      </span>
+                    </span>
+                    <span className={styles.ladderMeta}>
+                      <span className={styles.ladderCount}>{num(lecture.children.length)} عناصر</span>
+                      <span className={styles.ladderTicks} aria-hidden="true">
+                        {lecture.children.map((child) => (
+                          <span key={child.id} className={styles.ladderTick} data-done={child.done ? "1" : "0"} />
+                        ))}
+                      </span>
+                      {lecture.state === "locked" && lecture.after !== null ? (
+                        <span className={styles.lockNote}>بيتفتح بعد المحاضرة {num(lecture.after)}</span>
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ol>
             <p className={styles.legendNote}>
               المحاضرات دي عناصر شغل على المنصة مش دروس من فهرس المنهج، عشان كده مش داخلة في نسبة التغطية فوق.
             </p>
           </section>
-        )}
-
-        <h2 className={styles.sectionTitle}>{AR.progress.bySubjectHeading}</h2>
-
-        {bySubject.length > 0 ? (
-          <div className={styles.rows}>{subjectRows(false)}</div>
-        ) : (
-          <p className={styles.legendNote}>{AR.progress.emptyBody}</p>
         )}
 
         {full &&
@@ -243,11 +461,10 @@ export function ProgressScreen() {
                 <div className={styles.heroTop}>
                   <span className={styles.heroBig}>{num(totals.covered)}</span>
                   {heroCaption}
+                  <span className={styles.heroPct}>{num(totals.pct)}%</span>
                 </div>
-                <span className={styles.heroTrack} aria-hidden="true">
-                  <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
-                </span>
-                <div className={styles.rows}>{subjectRows(true)}</div>
+                {band}
+                <div className={styles.rows}>{subjectRow(true)}</div>
               </div>
             </div>,
             document.body,
@@ -310,6 +527,7 @@ export function ProgressScreen() {
                         </span>
                       ) : null}
                     </span>
+                    {weightControl(child.id)}
                   </li>
                 ))}
               </ul>
