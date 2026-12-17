@@ -7,7 +7,7 @@ import {
 import { handlePlatformsHttp } from "../core/platforms";
 import { handleCoreHttp, loadOrSeed, type CoreStateStore } from "../core/http";
 import { computeBootstrapSnapshot } from "../core/engine";
-import { DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
+import { BRIEF_MODEL, DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
 import { PENDING_NOTE_AR, fingerprintOf, planFingerprint, type AnalysisCache } from "../core/aiCache";
 import { createD1AnalysisCache } from "./ai-cache-d1";
 import { computeProgressFacts, runProgressInsight, type ProgressFacts } from "../core/aiProgress";
@@ -243,7 +243,13 @@ export default {
                 if (!stored) {
                   prepared += 1;
                   const runner = aiRunner(env);
-                  const produced = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
+                  // Nobody is waiting for this one, so it may take the time it needs:
+            // the background attempt is allowed to outlast a request.
+            const produced = await runBrief(runner, input, {
+              model: env.AI_MODEL || BRIEF_MODEL,
+              timeoutMs: 24_000,
+              maxTokens: 2600,
+            });
                   if (produced.ok) {
                     await cache.write(row.id, "brief", {
                       fingerprint,
@@ -475,8 +481,25 @@ export default {
         };
         generateInBackground(
           (async () => {
-            const produced = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
-            if (!produced.ok || !cache) return;
+            // Nobody is waiting for this one, so it may take the time it needs:
+            // the background attempt is allowed to outlast a request.
+            const produced = await runBrief(runner, input, {
+              model: env.AI_MODEL || BRIEF_MODEL,
+              timeoutMs: 24_000,
+              maxTokens: 2600,
+            });
+            if (!cache) return;
+            if (!produced.ok) {
+              // Kept where an operator can read it, never shown to the student:
+              // a stored analysis that is missing should say why.
+              await cache.write(viewer.userId as string, "brief:fail", {
+                fingerprint,
+                model: "",
+                generatedAt: new Date().toISOString(),
+                value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) },
+              });
+              return;
+            }
             await cache.write(viewer.userId as string, "brief", {
               fingerprint,
               model: produced.model,

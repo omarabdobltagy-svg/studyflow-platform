@@ -20788,6 +20788,7 @@ var BriefSchema = external_exports.object({
   reasons: external_exports.array(ReasonSchema).default([])
 });
 var DEFAULT_AI_MODEL = "@cf/openai/gpt-oss-120b";
+var BRIEF_MODEL = "@cf/openai/gpt-oss-120b";
 function buildBriefMessages(input) {
   const system = [
     "\u0625\u0646\u062A \u0645\u0633\u0627\u0639\u062F \u062A\u062E\u0637\u064A\u0637 \u062F\u0631\u0627\u0633\u064A \u0644\u0637\u0627\u0644\u0628 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0645\u0635\u0631\u064A.",
@@ -20911,7 +20912,7 @@ async function runBrief(runner, input, options = {}) {
     const result = await Promise.race([
       // A weekly brief is a short, structured read of data we already computed,
       // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 4e3 }),
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: options.maxTokens ?? 4e3 }),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       })
@@ -20949,6 +20950,68 @@ async function runBrief(runner, input, options = {}) {
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+// core/aiCache.ts
+function planFingerprint(input) {
+  const canonical = JSON.stringify({
+    today: input.todayIso,
+    mode: input.mode,
+    cap: input.capMin,
+    exams: input.examDates.map((exam) => `${exam.subject}|${exam.dateIso}`).sort(),
+    days: input.days.map((day) => ({
+      d: day.date,
+      c: day.capMin,
+      n: day.nodes.map((node) => `${node.id}|${node.minutes}|${node.kind}|${node.examInDays ?? ""}`)
+    }))
+  });
+  let hash2 = 2166136261;
+  for (let i = 0; i < canonical.length; i += 1) {
+    hash2 ^= canonical.charCodeAt(i);
+    hash2 = Math.imul(hash2, 16777619) >>> 0;
+  }
+  return `p${hash2.toString(16)}-${canonical.length.toString(16)}`;
+}
+function fingerprintOf(value) {
+  const canonical = JSON.stringify(value);
+  let hash2 = 2166136261;
+  for (let i = 0; i < canonical.length; i += 1) {
+    hash2 ^= canonical.charCodeAt(i);
+    hash2 = Math.imul(hash2, 16777619) >>> 0;
+  }
+  return `f${hash2.toString(16)}-${canonical.length.toString(16)}`;
+}
+var PENDING_NOTE_AR = "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0644\u0633\u0647 \u0628\u064A\u062A\u062D\u0636\u0631. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.";
+
+// edge-worker/ai-cache-d1.ts
+function createD1AnalysisCache(db) {
+  return {
+    async read(userId, kind, fingerprint) {
+      const row = await db.prepare("SELECT fingerprint, model, payload, generated_at FROM ai_analysis WHERE user_id = ?1 AND kind = ?2").bind(userId, kind).first();
+      if (!row || row.fingerprint !== fingerprint) return null;
+      try {
+        return {
+          fingerprint: row.fingerprint,
+          model: row.model ?? "",
+          generatedAt: row.generated_at,
+          value: JSON.parse(row.payload)
+        };
+      } catch {
+        return null;
+      }
+    },
+    async write(userId, kind, entry) {
+      await db.prepare(
+        `INSERT INTO ai_analysis (user_id, kind, fingerprint, model, payload, generated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+           ON CONFLICT(user_id, kind) DO UPDATE SET
+             fingerprint = excluded.fingerprint,
+             model = excluded.model,
+             payload = excluded.payload,
+             generated_at = excluded.generated_at`
+      ).bind(userId, kind, entry.fingerprint, entry.model, JSON.stringify(entry.value), entry.generatedAt).run();
+    }
+  };
 }
 
 // core/aiProgress.ts
@@ -22390,6 +22453,65 @@ function jsonResponse2(body, status = 200, cookies = []) {
   for (const cookie of cookies) headers.append("set-cookie", cookie);
   return new Response(JSON.stringify(body), { status, headers });
 }
+function runnerFor(request, env) {
+  const overrideKey = request.headers.get("x-ai-key") || "";
+  const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
+  if (overrideKey && overrideAccount) {
+    return {
+      async run(model, options) {
+        const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
+          body: JSON.stringify(options)
+        });
+        return await res.json();
+      }
+    };
+  }
+  return aiRunner(env);
+}
+function aiRunner(env) {
+  if (!env.AI) return null;
+  return {
+    async run(model, options) {
+      return env.AI.run(model, options);
+    }
+  };
+}
+function briefInputFor(state, viewer) {
+  const snap = computeBootstrapSnapshot(state, viewer);
+  const examDateBySubject = /* @__PURE__ */ new Map();
+  for (const shown of snap.exams ?? []) {
+    const record2 = state.exams.find((exam) => exam.id === shown.id);
+    if (record2?.date) examDateBySubject.set(shown.subjectName, record2.date);
+  }
+  const daysTo = (iso) => {
+    if (!iso) return null;
+    const from = Date.parse(`${snap.todayIso}T00:00:00Z`);
+    const to = Date.parse(`${iso}T00:00:00Z`);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+    return Math.round((to - from) / 864e5);
+  };
+  return {
+    todayIso: snap.todayIso,
+    mode: String(snap.plan.mode),
+    capMin: snap.plan.days[0]?.capMin ?? 45,
+    examDates: [...examDateBySubject].map(([subject, dateIso]) => ({ subject, dateIso })),
+    days: snap.plan.days.map((day) => ({
+      date: day.date,
+      label: day.dayLabel,
+      capMin: day.capMin,
+      nodes: day.nodes.map((node) => ({
+        id: node.id,
+        title: node.title,
+        subject: node.subjectName,
+        minutes: node.estimateMin,
+        kind: String(node.kind),
+        examInDays: daysTo(examDateBySubject.get(node.subjectName))
+      }))
+    }))
+  };
+}
 var sie_worker_default = {
   /**
    * The nightly pass: one run over every account, in batches, before the day
@@ -22409,6 +22531,7 @@ var sie_worker_default = {
         if (!env.DB) return;
         const store = createD1StateStore(env.DB);
         const today = cairoTodayIso();
+        let prepared = 0;
         let offset = 0;
         for (; ; ) {
           const rows = await env.DB.prepare("SELECT id FROM accounts LIMIT 100 OFFSET ?1").bind(offset).all();
@@ -22435,6 +22558,37 @@ var sie_worker_default = {
               };
             }
             await store.save(key, next);
+            if (env.DB && prepared < 3) {
+              try {
+                const input = briefInputFor(next, {
+                  authenticated: true,
+                  userId: row.id,
+                  identifierMasked: null,
+                  displayName: null
+                });
+                const fingerprint = planFingerprint(input);
+                const cache = createD1AnalysisCache(env.DB);
+                const stored = await cache.read(row.id, "brief", fingerprint);
+                if (!stored) {
+                  prepared += 1;
+                  const runner = aiRunner(env);
+                  const produced = await runBrief(runner, input, {
+                    model: env.AI_MODEL || BRIEF_MODEL,
+                    timeoutMs: 24e3,
+                    maxTokens: 2600
+                  });
+                  if (produced.ok) {
+                    await cache.write(row.id, "brief", {
+                      fingerprint,
+                      model: produced.model,
+                      generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+                      value: produced.brief
+                    });
+                  }
+                }
+              } catch {
+              }
+            }
           }
           offset += list.length;
           if (list.length < 100) break;
@@ -22442,7 +22596,7 @@ var sie_worker_default = {
       })()
     );
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url2 = new URL(request.url);
     const readApi = await handleReadApi(request, env, url2);
     if (readApi) return readApi;
@@ -22576,77 +22730,54 @@ var sie_worker_default = {
         if (!state) {
           return jsonResponse2({ errorAr: "\u0645\u0641\u064A\u0634 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647" }, 404);
         }
-        const snap = computeBootstrapSnapshot(state, viewer);
-        const examDateBySubject = /* @__PURE__ */ new Map();
-        for (const shown of snap.exams ?? []) {
-          const record2 = state.exams.find((exam) => exam.id === shown.id);
-          if (record2?.date) examDateBySubject.set(shown.subjectName, record2.date);
-        }
-        const daysTo = (iso) => {
-          if (!iso) return null;
-          const from = Date.parse(`${snap.todayIso}T00:00:00Z`);
-          const to = Date.parse(`${iso}T00:00:00Z`);
-          if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
-          return Math.round((to - from) / 864e5);
-        };
-        const input = {
-          todayIso: snap.todayIso,
-          mode: String(snap.plan.mode),
-          capMin: snap.plan.days[0]?.capMin ?? 45,
-          examDates: [...examDateBySubject].map(([subject, dateIso]) => ({ subject, dateIso })),
-          days: snap.plan.days.map((day) => ({
-            date: day.date,
-            label: day.dayLabel,
-            capMin: day.capMin,
-            nodes: day.nodes.map((node) => ({
-              id: node.id,
-              title: node.title,
-              subject: node.subjectName,
-              minutes: node.estimatedMinutes,
-              kind: String(node.kind),
-              examInDays: daysTo(examDateBySubject.get(node.subjectName))
-            }))
-          }))
-        };
-        const overrideKey = request.headers.get("x-ai-key") || "";
-        const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
-        let runner = null;
-        if (overrideKey && overrideAccount) {
-          runner = {
-            async run(model, options) {
-              const res2 = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
-                method: "POST",
-                headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
-                body: JSON.stringify(options)
-              });
-              return await res2.json();
-            }
-          };
-        } else if (env.AI) {
-          runner = {
-            async run(model, options) {
-              return env.AI.run(model, options);
-            }
-          };
-        }
-        const result = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
-        if (result.ok) {
+        const input = briefInputFor(state, viewer);
+        const runner = runnerFor(request, env);
+        const fingerprint = planFingerprint(input);
+        const cache = env.DB ? createD1AnalysisCache(env.DB) : null;
+        const stored = cache ? await cache.read(viewer.userId, "brief", fingerprint) : null;
+        if (stored) {
           return jsonResponse2({
-            source: "ai",
-            model: result.model,
-            brief: result.brief,
+            source: "stored",
+            model: stored.model,
+            brief: stored.value,
+            generatedAt: stored.generatedAt,
             noteAr: null
           });
         }
+        const generateInBackground = (work) => {
+          if (ctx?.waitUntil) ctx.waitUntil(work);
+          else void work;
+        };
+        generateInBackground(
+          (async () => {
+            const produced = await runBrief(runner, input, {
+              model: env.AI_MODEL || BRIEF_MODEL,
+              timeoutMs: 24e3,
+              maxTokens: 2600
+            });
+            if (!cache) return;
+            if (!produced.ok) {
+              await cache.write(viewer.userId, "brief:fail", {
+                fingerprint,
+                model: "",
+                generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+                value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) }
+              });
+              return;
+            }
+            await cache.write(viewer.userId, "brief", {
+              fingerprint,
+              model: produced.model,
+              generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+              value: produced.brief
+            });
+          })().catch(() => void 0)
+        );
         return jsonResponse2({
-          source: "fallback",
+          source: "pending",
           model: null,
           brief: null,
-          code: result.code,
-          noteAr: result.messageAr,
-          // Never shown to the student: this is what an operator reads when the
-          // model misbehaves.
-          debug: result.detail ?? null
+          noteAr: PENDING_NOTE_AR
         });
       }
       if (method === "POST" && url2.pathname === "/api/core/ai/progress") {
@@ -22700,39 +22831,53 @@ var sie_worker_default = {
             setCookies
           );
         }
-        const overrideKey = request.headers.get("x-ai-key") || "";
-        const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
-        let runner = null;
-        if (overrideKey && overrideAccount) {
-          runner = {
-            async run(model, options) {
-              const res2 = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
-                method: "POST",
-                headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
-                body: JSON.stringify(options)
-              });
-              return await res2.json();
-            }
-          };
-        } else if (env.AI) {
-          runner = {
-            async run(model, options) {
-              return env.AI.run(model, options);
-            }
-          };
-        }
-        const result = await runProgressInsight(runner, facts, question || null, {
-          model: env.AI_MODEL || DEFAULT_AI_MODEL
-        });
-        if (result.ok) {
+        const runner = runnerFor(request, env);
+        const insightKind = question ? `progress:q:${question}` : "progress";
+        const insightFingerprint = fingerprintOf({ facts, question });
+        const insightCache = env.DB ? createD1AnalysisCache(env.DB) : null;
+        const storedInsight = insightCache ? await insightCache.read(
+          viewer.userId,
+          insightKind,
+          insightFingerprint
+        ) : null;
+        if (storedInsight) {
           return jsonResponse2(
-            { source: "ai", model: result.model, facts, insight: result.insight, noteAr: null },
+            {
+              source: "stored",
+              model: storedInsight.model,
+              facts,
+              insight: storedInsight.value,
+              generatedAt: storedInsight.generatedAt,
+              noteAr: null
+            },
             200,
             setCookies
           );
         }
+        if (ctx?.waitUntil) {
+          ctx.waitUntil(
+            (async () => {
+              const produced = await runProgressInsight(runner, facts, question || null, {
+                model: env.AI_MODEL || DEFAULT_AI_MODEL
+              });
+              if (!produced.ok || !insightCache) return;
+              await insightCache.write(viewer.userId, insightKind, {
+                fingerprint: insightFingerprint,
+                model: produced.model,
+                generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+                value: produced.insight
+              });
+            })().catch(() => void 0)
+          );
+        }
         return jsonResponse2(
-          { source: "fallback", model: null, facts, insight: factsOnly, code: result.code, noteAr: result.messageAr },
+          {
+            source: "pending",
+            model: null,
+            facts,
+            insight: factsOnly,
+            noteAr: PENDING_NOTE_AR
+          },
           200,
           setCookies
         );

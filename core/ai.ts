@@ -94,6 +94,14 @@ export interface AiRunner {
  */
 export const DEFAULT_AI_MODEL = "@cf/openai/gpt-oss-120b";
 
+/**
+ * The week brief is a long answer: fourteen days of ordering plus reasons, so it
+ * is written by the model that answers it as JSON at a predictable speed. The
+ * small fast model returned markdown prose instead of JSON on the same payload,
+ * which the checks in acceptBrief correctly refused.
+ */
+export const BRIEF_MODEL = "@cf/openai/gpt-oss-120b";
+
 /** The prompt is Arabic, terse, and carries the plan as data, never as prose. */
 export function buildBriefMessages(input: BriefInput): { role: "system" | "user"; content: string }[] {
   const system = [
@@ -179,8 +187,44 @@ export interface AcceptedBrief {
  * that day's own steps, a reason must belong to a real step, and every sentence
  * must pass the calm-voice contract.
  */
+/**
+ * A good answer with one over-long sentence used to be thrown away whole: the
+ * schema capped every string, so a focus line of 200 characters failed the parse
+ * and the student got the fallback. Shape it first, then judge it.
+ */
+function normalizeBrief(raw: unknown): unknown {
+  const record = (raw ?? {}) as Record<string, unknown>;
+  const clip = (value: unknown, max: number): string => (typeof value === "string" ? value.trim().slice(0, max) : "");
+  const days = Array.isArray(record.days) ? record.days : [];
+  const reasons = Array.isArray(record.reasons) ? record.reasons : [];
+  return {
+    summary: clip(record.summary, 320),
+    days: days
+      .filter((day) => day && typeof day === "object")
+      .map((day) => {
+        const entry = day as Record<string, unknown>;
+        return {
+          date: typeof entry.date === "string" ? entry.date.trim() : "",
+          order: Array.isArray(entry.order) ? entry.order.filter((id): id is string => typeof id === "string") : [],
+          focus: clip(entry.focus, 160),
+        };
+      })
+      .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date)),
+    reasons: reasons
+      .filter((reason) => reason && typeof reason === "object")
+      .map((reason) => {
+        const entry = reason as Record<string, unknown>;
+        return {
+          nodeId: typeof entry.nodeId === "string" ? entry.nodeId : "",
+          text: clip(entry.text, 220),
+        };
+      })
+      .filter((reason) => reason.nodeId.length > 0 && reason.text.length > 0),
+  };
+}
+
 export function acceptBrief(raw: unknown, input: BriefInput): AcceptedBrief | null {
-  const parsed = BriefSchema.safeParse(raw);
+  const parsed = BriefSchema.safeParse(normalizeBrief(raw));
   if (!parsed.success) return null;
 
   const dayByDate = new Map(input.days.map((day) => [day.date, day]));
@@ -262,7 +306,7 @@ const TIMEOUT_MS = 28_000;
 export async function runBrief(
   runner: AiRunner | null | undefined,
   input: BriefInput,
-  options: { model?: string; timeoutMs?: number } = {},
+  options: { model?: string; timeoutMs?: number; maxTokens?: number } = {},
 ): Promise<BriefResult> {
   if (!runner) {
     return {
@@ -279,7 +323,7 @@ export async function runBrief(
     const result = await Promise.race([
       // A weekly brief is a short, structured read of data we already computed,
       // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 4000 }),
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: options.maxTokens ?? 4000 }),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       }),
