@@ -48,7 +48,7 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
   {
     id: "PROG_LEC_05",
     order: 5,
-    title: null,
+    title: "تقنيات التشفير والمصادقة",
     afterId: null, // محاضرات ١–٤ خلصت
     done: false,
     children: [

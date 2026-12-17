@@ -568,16 +568,10 @@
   border: 0;
   border-radius: var(--r-card);
   background: var(--surface);
-  box-shadow: inset -3px 0 0 0 var(--prio);
   font: inherit;
   text-align: start;
   cursor: pointer;
 }
-
-.lectureCard[data-priority="high"] { --prio: #e05a5a; }
-.lectureCard[data-priority="medium"] { --prio: #d9a227; }
-.lectureCard[data-priority="low"] { --prio: #5a93b8; }
-.lectureCard[data-priority="unknown"] { --prio: #6f7681; }
 
 .lectureTop {
   display: flex;
@@ -742,9 +736,16 @@
   color: var(--text-faint);
 }
 
-.childTitle {
+.childText {
   flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.childTitle {
   font-size: 12.5px;
   color: var(--text);
 }

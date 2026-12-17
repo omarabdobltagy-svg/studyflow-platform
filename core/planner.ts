@@ -57,8 +57,18 @@ export function formatLessonsCountAr(n: number): string {
   return `${n} درس`;
 }
 
+/** Minutes a named daily-cap choice resolves to for planning. Not a progress measure. */
+const NAMED_CAP_MINUTES: Record<string, number> = {
+  variable: 45,
+  shifts: 60, // project shift / study shift / work shift
+  split: 120, // two separate hours across the day
+  after_school: 45,
+  weekend: 90,
+};
+
 export function resolveNumericCap(cap: CapOption): number {
-  return cap === "variable" ? 45 : cap;
+  if (typeof cap === "number") return cap;
+  return NAMED_CAP_MINUTES[cap] ?? 45;
 }
 
 export function selectDeterministicMode(params: {

@@ -10,7 +10,8 @@ import {
 import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
 import { addDaysIso } from "./planner";
-import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanMode, StudyWindow } from "./types";
+import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanIntensity, PlanMode, StudyWindow } from "./types";
+import { parseCapOption } from "./types";
 
 export interface CoreStateStore {
   load(studentKey: string): Promise<CoreState | null>;
@@ -296,6 +297,7 @@ export async function handleCoreHttp(
         idempotencyKey?: string;
         mode?: PlanMode;
         capMin?: CapOption;
+        intensity?: PlanIntensity;
         studyWindow?: StudyWindow;
         navPosition?: NavDockPosition;
         teacherChoice?: { subjectId: string; teacherName: string };
@@ -323,7 +325,11 @@ export async function handleCoreHttp(
         state,
         {
           mode: bodyObj.mode,
-          capMin: bodyObj.capMin,
+          capMin: parseCapOption(bodyObj.capMin) ?? undefined,
+          intensity:
+            typeof bodyObj.intensity === "number" && bodyObj.intensity >= 1 && bodyObj.intensity <= 6
+              ? (bodyObj.intensity as PlanIntensity)
+              : undefined,
           studyWindow: bodyObj.studyWindow,
           navPosition: validNav,
           teacherBySubject: teacherPatch,

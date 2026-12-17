@@ -4,7 +4,22 @@ export type ConfidenceTier = "confirmed" | "probable" | "unconfirmed" | "rejecte
 export type UIConfidence = Exclude<ConfidenceTier, "rejected">;
 
 export type PlanMode = "time" | "task";
-export type CapOption = 30 | 45 | 60 | "variable";
+export const CAP_OPTIONS = [30, 45, 60, "variable", "shifts", "split", "after_school", "weekend"] as const;
+export type CapOption = (typeof CAP_OPTIONS)[number];
+
+export function parseCapOption(raw: unknown): CapOption | null {
+  if (typeof raw === "number") {
+    return (CAP_OPTIONS as readonly (number | string)[]).includes(raw) ? (raw as CapOption) : null;
+  }
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if ((CAP_OPTIONS as readonly (number | string)[]).includes(trimmed)) return trimmed as CapOption;
+  const asNumber = Number(trimmed);
+  return (CAP_OPTIONS as readonly (number | string)[]).includes(asNumber) ? (asNumber as CapOption) : null;
+}
+
+export type PlanIntensity = 1 | 2 | 3 | 4 | 5 | 6;
+export const PLAN_INTENSITY_LEVELS: PlanIntensity[] = [1, 2, 3, 4, 5, 6];
 export type StudyWindow = "morning" | "afternoon" | "night";
 export type PlatformKind = "youtube" | "telegram" | "center" | "book" | "other";
 export type NodeKind = "lesson" | "review" | "practice" | "buffer" | "exam";
@@ -52,6 +67,7 @@ export interface Student extends Provenance {
   finalExamConfirmed: boolean;
   dailyMinuteCap: CapOption;
   effectiveCapMinutes: number; // resolved numeric budget (45 default)
+  planIntensity: PlanIntensity; // 1..6, how hard the plan pushes (3 = balanced)
   planMode: PlanMode;
   studyWindow: StudyWindow;
   timezone: "Africa/Cairo";
@@ -659,7 +675,6 @@ export interface CoreBootstrapSnapshot {
           state: "locked" | "open" | "done";
           after: number | null;
           next: number | null;
-          priority: { level: "high" | "medium" | "low" | "unknown"; label: string; reason: string };
           children: {
             id: string;
             kind: "quiz" | "homework" | "video" | "file";
@@ -667,6 +682,7 @@ export interface CoreBootstrapSnapshot {
             durationSec: number | null;
             grade: number | null;
             done: boolean;
+            priority: { level: "high" | "medium" | "low" | "unknown"; label: string; reason: string };
           }[];
         }[];
       }[];
@@ -681,6 +697,7 @@ export interface CoreBootstrapSnapshot {
   settings: {
     mode: PlanMode;
     capMin: CapOption;
+    intensity: PlanIntensity;
     studyWindow: StudyWindow;
     navPosition: NavDockPosition;
     interviewCompleted: boolean;

@@ -25,15 +25,15 @@ export function morphFromRect(panel: HTMLElement, origin: ScreenRect | null): vo
   const sy = Math.max(0.18, origin.height / target.height);
   gsap.fromTo(
     panel,
-    { x: dx, y: dy, scaleX: sx, scaleY: sy, opacity: 0.6 },
+    { x: dx * 0.6, y: dy * 0.6, scaleX: Math.max(0.72, sx), scaleY: Math.max(0.72, sy), opacity: 0.7 },
     {
       x: 0,
       y: 0,
       scaleX: 1,
       scaleY: 1,
       opacity: 1,
-      duration: 0.5,
-      ease: "power3.out",
+      duration: 0.3,
+      ease: "power2.out",
       clearProps: "transform,opacity",
     },
   );
@@ -45,20 +45,20 @@ export function cascadeIn(root: HTMLElement | null, selector = "[data-stagger]")
   const items = root.querySelectorAll<HTMLElement>(selector);
   if (!items.length) return;
   if (prefersReducedMotion()) {
-    gsap.set(items, { clearProps: "transform,opacity,filter" });
+    gsap.set(items, { clearProps: "transform,opacity" });
     return;
   }
+  // Transform + opacity only: no per-element blur, which forced a repaint per row.
   gsap.fromTo(
     items,
-    { y: 24, opacity: 0, filter: "blur(7px)" },
+    { y: 14, opacity: 0 },
     {
       y: 0,
       opacity: 1,
-      filter: "blur(0px)",
-      duration: 0.55,
-      stagger: 0.055,
-      ease: "power3.out",
-      clearProps: "transform,opacity,filter",
+      duration: 0.32,
+      stagger: 0.03,
+      ease: "power2.out",
+      clearProps: "transform,opacity",
     },
   );
 }

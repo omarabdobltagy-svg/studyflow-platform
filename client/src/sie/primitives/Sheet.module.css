@@ -3,7 +3,6 @@
   inset: 0;
   z-index: 60;
   background-color: var(--scrim);
-  backdrop-filter: blur(var(--s-1));
 }
 
 .content {
@@ -13,7 +12,7 @@
   bottom: 0;
   max-height: 82dvh;
   background-color: var(--glass);
-  backdrop-filter: blur(var(--blur-glass));
+  backdrop-filter: blur(10px);
   border-top: 1px solid var(--line-active);
   border-start-start-radius: var(--r-card);
   border-start-end-radius: var(--r-card);

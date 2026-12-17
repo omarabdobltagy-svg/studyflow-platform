@@ -18,6 +18,7 @@ type ProgramChild = {
   durationSec: number | null;
   grade: number | null;
   done: boolean;
+  priority: { level: PriorityLevel; label: string; reason: string };
 };
 
 type ProgramLecture = {
@@ -27,21 +28,11 @@ type ProgramLecture = {
   state: "locked" | "open" | "done";
   after: number | null;
   next: number | null;
-  priority: { level: PriorityLevel; label: string; reason: string };
   children: ProgramChild[];
 };
 
 /** Latin digits everywhere on this screen — one numbering system, no mixing. */
 const num = (value: number): string => String(Math.round(value));
-
-/** «52%» stays one token so it can never break across lines. */
-function Percent({ value }: { value: number }) {
-  return (
-    <span className={styles.percent} dir="ltr">
-      {num(value)}%
-    </span>
-  );
-}
 
 /** One duration format: 13:44, or 1:02:30 once it passes an hour. */
 function clock(seconds: number | null): string | null {
@@ -66,8 +57,6 @@ const STATE_WORD: Record<ProgramLecture["state"], string> = {
   locked: "مقفول",
   done: "خلصت",
 };
-
-const PRIORITY_RANK: Record<PriorityLevel, number> = { high: 0, medium: 1, low: 2, unknown: 3 };
 
 export function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
@@ -95,13 +84,11 @@ export function ProgressScreen() {
     return { covered, total, pct: total > 0 ? Math.round((covered / total) * 100) : 0 };
   }, [bySubject]);
 
+  // Lectures always follow their own number. Colour never reorders them.
   const orderedLectures = useMemo(() => {
     const unit = programLectures?.units[0];
     if (!unit) return [] as ProgramLecture[];
-    return [...unit.lectures].sort((a, b) => {
-      const rank = PRIORITY_RANK[a.priority.level] - PRIORITY_RANK[b.priority.level];
-      return rank !== 0 ? rank : a.order - b.order;
-    });
+    return [...unit.lectures].sort((a, b) => a.order - b.order);
   }, [programLectures]);
 
   const heroCaption = (
@@ -219,7 +206,6 @@ export function ProgressScreen() {
                   key={lecture.id}
                   type="button"
                   className={styles.lectureCard}
-                  data-priority={lecture.priority.level}
                   onClick={() => setOpenLecture(lecture)}
                 >
                   <span className={styles.lectureTop}>
@@ -236,10 +222,6 @@ export function ProgressScreen() {
                     </span>
                   </span>
                   <span className={styles.lectureMeta}>
-                    <span className={styles.priorityChip} data-priority={lecture.priority.level}>
-                      <span className={styles.priorityDot} aria-hidden="true" />
-                      {lecture.priority.label}
-                    </span>
                     <span className={styles.lectureCount}>
                       {num(lecture.children.length)} عناصر
                     </span>
@@ -313,16 +295,6 @@ export function ProgressScreen() {
                   </dd>
                 </div>
                 <div className={styles.detailRow}>
-                  <dt>الأهمية</dt>
-                  <dd>
-                    <span className={styles.priorityChip} data-priority={openLecture.priority.level}>
-                      <span className={styles.priorityDot} aria-hidden="true" />
-                      {openLecture.priority.label}
-                    </span>
-                    <span className={styles.detailReason}>{openLecture.priority.reason}</span>
-                  </dd>
-                </div>
-                <div className={styles.detailRow}>
                   <dt>بيتفتح بعده</dt>
                   <dd>{openLecture.next !== null ? `المحاضرة ${num(openLecture.next)}` : "مفيش بعدها حاجة"}</dd>
                 </div>
@@ -333,7 +305,13 @@ export function ProgressScreen() {
                 {openLecture.children.map((child) => (
                   <li key={child.id} className={styles.detailChild}>
                     <span className={styles.childKind}>{KIND_WORD[child.kind]}</span>
-                    <span className={styles.childTitle}>{child.title}</span>
+                    <span className={styles.childText}>
+                      <span className={styles.childTitle}>{child.title}</span>
+                      <span className={styles.priorityChip} data-priority={child.priority.level}>
+                        <span className={styles.priorityDot} aria-hidden="true" />
+                        {child.priority.label}
+                      </span>
+                    </span>
                     <span className={styles.childNumbers}>
                       {child.durationSec !== null ? <span dir="ltr">{clock(child.durationSec)}</span> : null}
                       {child.grade !== null ? (

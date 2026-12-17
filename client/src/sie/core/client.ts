@@ -3,6 +3,7 @@ import type {
   Comparison,
   CoreBootstrapSnapshot,
   MissCause,
+  PlanIntensity,
   PlanMode,
   StudyWindow,
 } from "@core/types";
@@ -18,7 +19,7 @@ export interface CoreApiClient {
   getComparison(nodeId: string, scenario?: string): Promise<Comparison>;
   answerQuestion(questionId: string, choiceId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   submitInterview(answers: Record<string, string>, completed: boolean, step: number, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
-  updateSettings(patch: { mode?: PlanMode; capMin?: CapOption; studyWindow?: StudyWindow; teacherChoice?: { subjectId: string; teacherName: string } }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  updateSettings(patch: { mode?: PlanMode; capMin?: CapOption; intensity?: PlanIntensity; studyWindow?: StudyWindow; teacherChoice?: { subjectId: string; teacherName: string } }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   clearMemoryItem(memoryId: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   setDevScenario(scenario: string): Promise<CoreBootstrapSnapshot>;
 }

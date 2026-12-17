@@ -41,13 +41,14 @@ import type {
   Decision,
   NavDockPosition,
   PlanMode,
+  PlanIntensity,
   PlanNode,
   RoadmapExamItem,
   RoadmapSnapshot,
   RoadmapSubjectFolder,
   StudyWindow,
 } from "./types";
-import { CoreEventSchema, confidenceTier } from "./types";
+import { CoreEventSchema, confidenceTier, parseCapOption } from "./types";
 
 export class CoreBoundaryError extends Error {
   readonly status: number;
@@ -716,10 +717,10 @@ export function applyCoreEvent(
       teacherBySubject: { ...state.student.teacherBySubject },
     });
 
-    if (answers.capMin) {
-      const rawCap = answers.capMin === "variable" ? "variable" : (Number(answers.capMin) as CapOption);
-      state.student.dailyMinuteCap = rawCap;
-      state.student.effectiveCapMinutes = resolveNumericCap(rawCap);
+    const parsedCap = parseCapOption(answers.capMin);
+    if (parsedCap !== null) {
+      state.student.dailyMinuteCap = parsedCap;
+      state.student.effectiveCapMinutes = resolveNumericCap(parsedCap);
     }
     if (answers.mode === "time" || answers.mode === "task") {
       state.student.planMode = answers.mode;
@@ -885,6 +886,7 @@ export function switchSettingsAndReplan(
   patch: Partial<{
     mode: PlanMode;
     capMin: CapOption;
+    intensity: PlanIntensity;
     studyWindow: StudyWindow;
     navPosition: NavDockPosition;
     teacherBySubject: Record<string, string>;
@@ -904,6 +906,7 @@ export function switchSettingsAndReplan(
     patch.navPosition !== undefined &&
     patch.mode === undefined &&
     patch.capMin === undefined &&
+    patch.intensity === undefined &&
     patch.studyWindow === undefined &&
     patch.teacherBySubject === undefined;
 
@@ -911,6 +914,9 @@ export function switchSettingsAndReplan(
   if (patch.capMin !== undefined) {
     state.student.dailyMinuteCap = patch.capMin;
     state.student.effectiveCapMinutes = resolveNumericCap(patch.capMin);
+  }
+  if (patch.intensity !== undefined) {
+    state.student.planIntensity = patch.intensity;
   }
   if (patch.studyWindow) state.student.studyWindow = patch.studyWindow;
   if (patch.navPosition === "top" || patch.navPosition === "bottom") {
@@ -1374,23 +1380,6 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               : null;
             const next = OMAR_PROGRAM_LECTURES.find((candidate) => candidate.afterId === lecture.id) ?? null;
             const blocked = prerequisite ? !prerequisite.done : false;
-            const graded = lecture.children.filter((child) => child.grade !== null);
-            const heaviest = graded.reduce<{ title: string; grade: number } | null>((best, child) => {
-              if (child.grade === null) return best;
-              return !best || child.grade > best.grade ? { title: child.title, grade: child.grade } : best;
-            }, null);
-            const level = heaviest
-              ? heaviest.grade >= 80
-                ? ("high" as const)
-                : ("medium" as const)
-              : lecture.children.length > 0
-                ? ("low" as const)
-                : ("unknown" as const);
-            const reason = heaviest
-              ? `${heaviest.title} عليه ${heaviest.grade} درجة`
-              : lecture.children.length > 0
-                ? "مفيش درجات على عناصرها — فيديو وملف بس"
-                : "مفيش بيانات عن وزنها";
             return {
               id: lecture.id,
               order: lecture.order,
@@ -1398,15 +1387,33 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               state: lecture.done ? ("done" as const) : blocked ? ("locked" as const) : ("open" as const),
               after: prerequisite ? prerequisite.order : null,
               next: next ? next.order : null,
-              priority: { level, label: level === "high" ? "عالية" : level === "medium" ? "متوسطة" : level === "low" ? "منخفضة" : "مش معروفة", reason },
-              children: lecture.children.map((child) => ({
-                id: child.id,
-                kind: child.kind,
-                title: child.title,
-                durationSec: child.durationSec,
-                grade: child.grade,
-                done: child.done,
-              })),
+              // Importance sits on the item, not on the lecture: the lecture follows its number.
+              children: lecture.children.map((child) => {
+                const level =
+                  child.grade === null
+                    ? ("low" as const)
+                    : child.grade >= 80
+                      ? ("high" as const)
+                      : ("medium" as const);
+                const reason =
+                  child.grade === null
+                    ? "مفيش درجات عليه — مش داخل في حساب"
+                    : `${child.title} عليه ${child.grade} درجة`;
+                return {
+                  id: child.id,
+                  kind: child.kind,
+                  title: child.title,
+                  durationSec: child.durationSec,
+                  grade: child.grade,
+                  done: child.done,
+                  priority: {
+                    level,
+                    label:
+                      level === "high" ? "عالية" : level === "medium" ? "متوسطة" : level === "low" ? "منخفضة" : "مش معروفة",
+                    reason,
+                  },
+                };
+              }),
             };
           }),
         })),
@@ -1423,6 +1430,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     settings: {
       mode: state.student.planMode,
       capMin: state.student.dailyMinuteCap,
+      intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
       navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,

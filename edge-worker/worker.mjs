@@ -14697,8 +14697,18 @@ function formatLessonsCountAr(n) {
   if (n <= 10) return `${n} \u062F\u0631\u0648\u0633`;
   return `${n} \u062F\u0631\u0633`;
 }
+var NAMED_CAP_MINUTES = {
+  variable: 45,
+  shifts: 60,
+  // project shift / study shift / work shift
+  split: 120,
+  // two separate hours across the day
+  after_school: 45,
+  weekend: 90
+};
 function resolveNumericCap(cap) {
-  return cap === "variable" ? 45 : cap;
+  if (typeof cap === "number") return cap;
+  return NAMED_CAP_MINUTES[cap] ?? 45;
 }
 function selectDeterministicMode(params) {
   const { student, exams, todayIso, adherenceVariancePct, remainingLoadMin } = params;
@@ -15139,6 +15149,7 @@ function makeBaseStudent(overrides = {}) {
     finalExamConfirmed: false,
     dailyMinuteCap: 45,
     effectiveCapMinutes: 45,
+    planIntensity: 3,
     planMode: "time",
     studyWindow: "night",
     timezone: "Africa/Cairo",
@@ -15893,6 +15904,17 @@ function formatMemoryForUI(items, nowIso) {
 }
 
 // core/types.ts
+var CAP_OPTIONS = [30, 45, 60, "variable", "shifts", "split", "after_school", "weekend"];
+function parseCapOption(raw) {
+  if (typeof raw === "number") {
+    return CAP_OPTIONS.includes(raw) ? raw : null;
+  }
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (CAP_OPTIONS.includes(trimmed)) return trimmed;
+  const asNumber = Number(trimmed);
+  return CAP_OPTIONS.includes(asNumber) ? asNumber : null;
+}
 function confidenceTier(score, source) {
   if (!source || !source.trim() || score < 0) return "rejected";
   if (score >= 80) return "confirmed";
@@ -16061,7 +16083,7 @@ var OMAR_PROGRAM_LECTURES = [
   {
     id: "PROG_LEC_05",
     order: 5,
-    title: null,
+    title: "\u062A\u0642\u0646\u064A\u0627\u062A \u0627\u0644\u062A\u0634\u0641\u064A\u0631 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629",
     afterId: null,
     // محاضرات ١–٤ خلصت
     done: false,
@@ -16752,10 +16774,10 @@ function applyCoreEvent(state, rawEvent) {
       selectedSubjectIds: [...state.student.enrolledSubjectIds],
       teacherBySubject: { ...state.student.teacherBySubject }
     });
-    if (answers.capMin) {
-      const rawCap = answers.capMin === "variable" ? "variable" : Number(answers.capMin);
-      state.student.dailyMinuteCap = rawCap;
-      state.student.effectiveCapMinutes = resolveNumericCap(rawCap);
+    const parsedCap = parseCapOption(answers.capMin);
+    if (parsedCap !== null) {
+      state.student.dailyMinuteCap = parsedCap;
+      state.student.effectiveCapMinutes = resolveNumericCap(parsedCap);
     }
     if (answers.mode === "time" || answers.mode === "task") {
       state.student.planMode = answers.mode;
@@ -16906,11 +16928,14 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
   saveUndoCheckpoint(state);
   const prevMode = state.student.planMode;
   const totalTrackedNodes = state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0);
-  const onlyNavChanged = patch.navPosition !== void 0 && patch.mode === void 0 && patch.capMin === void 0 && patch.studyWindow === void 0 && patch.teacherBySubject === void 0;
+  const onlyNavChanged = patch.navPosition !== void 0 && patch.mode === void 0 && patch.capMin === void 0 && patch.intensity === void 0 && patch.studyWindow === void 0 && patch.teacherBySubject === void 0;
   if (patch.mode) state.student.planMode = patch.mode;
   if (patch.capMin !== void 0) {
     state.student.dailyMinuteCap = patch.capMin;
     state.student.effectiveCapMinutes = resolveNumericCap(patch.capMin);
+  }
+  if (patch.intensity !== void 0) {
+    state.student.planIntensity = patch.intensity;
   }
   if (patch.studyWindow) state.student.studyWindow = patch.studyWindow;
   if (patch.navPosition === "top" || patch.navPosition === "bottom") {
@@ -17292,13 +17317,6 @@ function computeBootstrapSnapshot(state, viewer) {
             const prerequisite = lecture.afterId ? OMAR_PROGRAM_LECTURES.find((candidate) => candidate.id === lecture.afterId) ?? null : null;
             const next = OMAR_PROGRAM_LECTURES.find((candidate) => candidate.afterId === lecture.id) ?? null;
             const blocked = prerequisite ? !prerequisite.done : false;
-            const graded = lecture.children.filter((child2) => child2.grade !== null);
-            const heaviest = graded.reduce((best, child2) => {
-              if (child2.grade === null) return best;
-              return !best || child2.grade > best.grade ? { title: child2.title, grade: child2.grade } : best;
-            }, null);
-            const level = heaviest ? heaviest.grade >= 80 ? "high" : "medium" : lecture.children.length > 0 ? "low" : "unknown";
-            const reason = heaviest ? `${heaviest.title} \u0639\u0644\u064A\u0647 ${heaviest.grade} \u062F\u0631\u062C\u0629` : lecture.children.length > 0 ? "\u0645\u0641\u064A\u0634 \u062F\u0631\u062C\u0627\u062A \u0639\u0644\u0649 \u0639\u0646\u0627\u0635\u0631\u0647\u0627 \u2014 \u0641\u064A\u062F\u064A\u0648 \u0648\u0645\u0644\u0641 \u0628\u0633" : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0639\u0646 \u0648\u0632\u0646\u0647\u0627";
             return {
               id: lecture.id,
               order: lecture.order,
@@ -17306,15 +17324,24 @@ function computeBootstrapSnapshot(state, viewer) {
               state: lecture.done ? "done" : blocked ? "locked" : "open",
               after: prerequisite ? prerequisite.order : null,
               next: next ? next.order : null,
-              priority: { level, label: level === "high" ? "\u0639\u0627\u0644\u064A\u0629" : level === "medium" ? "\u0645\u062A\u0648\u0633\u0637\u0629" : level === "low" ? "\u0645\u0646\u062E\u0641\u0636\u0629" : "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641\u0629", reason },
-              children: lecture.children.map((child2) => ({
-                id: child2.id,
-                kind: child2.kind,
-                title: child2.title,
-                durationSec: child2.durationSec,
-                grade: child2.grade,
-                done: child2.done
-              }))
+              // Importance sits on the item, not on the lecture: the lecture follows its number.
+              children: lecture.children.map((child2) => {
+                const level = child2.grade === null ? "low" : child2.grade >= 80 ? "high" : "medium";
+                const reason = child2.grade === null ? "\u0645\u0641\u064A\u0634 \u062F\u0631\u062C\u0627\u062A \u0639\u0644\u064A\u0647 \u2014 \u0645\u0634 \u062F\u0627\u062E\u0644 \u0641\u064A \u062D\u0633\u0627\u0628" : `${child2.title} \u0639\u0644\u064A\u0647 ${child2.grade} \u062F\u0631\u062C\u0629`;
+                return {
+                  id: child2.id,
+                  kind: child2.kind,
+                  title: child2.title,
+                  durationSec: child2.durationSec,
+                  grade: child2.grade,
+                  done: child2.done,
+                  priority: {
+                    level,
+                    label: level === "high" ? "\u0639\u0627\u0644\u064A\u0629" : level === "medium" ? "\u0645\u062A\u0648\u0633\u0637\u0629" : level === "low" ? "\u0645\u0646\u062E\u0641\u0636\u0629" : "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641\u0629",
+                    reason
+                  }
+                };
+              })
             };
           })
         }))
@@ -17329,6 +17356,7 @@ function computeBootstrapSnapshot(state, viewer) {
     settings: {
       mode: state.student.planMode,
       capMin: state.student.dailyMinuteCap,
+      intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
       navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,
@@ -17597,7 +17625,8 @@ async function handleCoreHttp(req, store) {
         state,
         {
           mode: bodyObj.mode,
-          capMin: bodyObj.capMin,
+          capMin: parseCapOption(bodyObj.capMin) ?? void 0,
+          intensity: typeof bodyObj.intensity === "number" && bodyObj.intensity >= 1 && bodyObj.intensity <= 6 ? bodyObj.intensity : void 0,
           studyWindow: bodyObj.studyWindow,
           navPosition: validNav,
           teacherBySubject: teacherPatch

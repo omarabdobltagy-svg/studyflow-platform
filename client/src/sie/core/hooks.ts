@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { CapOption, CoreBootstrapSnapshot, MissCause, PlanMode, StudyWindow } from "@core/types";
+import type { CapOption, CoreBootstrapSnapshot, MissCause, PlanIntensity, PlanMode, StudyWindow } from "@core/types";
 import { fetchPlanBrief, type PlanBriefPayload } from "./aiClient";
 import { fetchViewer, type Viewer } from "./auth";
 import { coreApiClient, readDevQueryParam } from "./client";
@@ -130,6 +130,7 @@ export function useCoreActions() {
     mutationFn: (patch: {
       mode?: PlanMode;
       capMin?: CapOption;
+      intensity?: PlanIntensity;
       studyWindow?: StudyWindow;
       teacherChoice?: { subjectId: string; teacherName: string };
     }) => coreApiClient.updateSettings(patch, makeIdemKey()),

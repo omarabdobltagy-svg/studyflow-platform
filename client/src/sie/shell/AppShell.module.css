@@ -155,7 +155,6 @@
     padding 0.32s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.32s ease,
     box-shadow 0.32s ease,
-    backdrop-filter 0.32s ease,
     border-radius 0.32s ease;
 }
 

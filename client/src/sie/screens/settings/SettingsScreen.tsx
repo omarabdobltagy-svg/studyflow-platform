@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import type { CapOption, CoreBootstrapSnapshot, PlanMode, StudyWindow } from "@core/types";
+import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, PlanMode, StudyWindow } from "@core/types";
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -9,7 +9,10 @@ import { Button, ChangeCard, EmptyState, ErrorState, Sheet, Skeleton } from "../
 import { AppShell } from "../../shell/AppShell";
 import styles from "./SettingsScreen.module.css";
 
-type CapChoice = "30" | "45" | "60" | "variable";
+type CapChoice = "30" | "45" | "60" | "variable" | "shifts" | "split" | "after_school" | "weekend";
+
+const CAP_CHOICES: CapChoice[] = ["30", "45", "60", "variable", "shifts", "split", "after_school", "weekend"];
+const INTENSITY_CHOICES = ["1", "2", "3", "4", "5", "6"] as const;
 
 type Option = { value: string; label: string; note?: string };
 
@@ -89,6 +92,10 @@ function PrefRow({
   );
 }
 
+function intensityLabel(level: PlanIntensity): string {
+  return AR.settings.intensityOptions[`${level}` as keyof typeof AR.settings.intensityOptions];
+}
+
 export function SettingsScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { updateSettings, undo, clearMemoryItem } = useCoreActions();
@@ -110,8 +117,14 @@ export function SettingsScreen() {
   };
 
   const handleCapChange = async (raw: CapChoice) => {
-    const capMin: CapOption = raw === "variable" ? "variable" : (Number(raw) as 30 | 45 | 60);
+    const capMin: CapOption =
+      raw === "30" ? 30 : raw === "45" ? 45 : raw === "60" ? 60 : (raw as CapOption);
     const res = await updateSettings.mutateAsync({ capMin });
+    if (res.change) setLastChange(res.change);
+  };
+
+  const handleIntensityChange = async (intensity: PlanIntensity) => {
+    const res = await updateSettings.mutateAsync({ intensity });
     if (res.change) setLastChange(res.change);
   };
 
@@ -187,11 +200,26 @@ export function SettingsScreen() {
               selected={capVal}
               open={openKey === "cap"}
               onToggle={() => toggle("cap")}
-              options={(["30", "45", "60", "variable"] as CapChoice[]).map((value) => ({
+              options={CAP_CHOICES.map((value) => ({
                 value,
                 label: AR.settings.capOptions[value],
+                note: (AR.settings.capNotes as Record<string, string | undefined>)[value],
               }))}
               onSelect={(v) => void handleCapChange(v as CapChoice)}
+            />
+            <PrefRow
+              label={AR.settings.intensityHeading}
+              hint={AR.settings.intensityNote}
+              display={`${intensityLabel(s.intensity)} · ${arDigits(s.intensity)} من ${arDigits(6)}`}
+              selected={`${s.intensity}`}
+              open={openKey === "intensity"}
+              onToggle={() => toggle("intensity")}
+              options={INTENSITY_CHOICES.map((value) => ({
+                value,
+                label: AR.settings.intensityOptions[value],
+                note: `${arDigits(Number(value))} من ${arDigits(6)}`,
+              }))}
+              onSelect={(v) => void handleIntensityChange(Number(v) as PlanIntensity)}
             />
             <PrefRow
               label={AR.settings.windowHeading}
