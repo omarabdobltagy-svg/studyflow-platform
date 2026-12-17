@@ -3,10 +3,12 @@ import {
   CATALOG_SOURCES,
   CATALOG_SUBJECTS,
   CATALOG_TEACHERS,
+  CURRICULUM_VERSION,
   INITIAL_ANNOUNCEMENTS,
   INITIAL_EXAMS,
 } from "./catalog";
 import { OMAR_COVERED_LESSON_IDS } from "./seed/omar-progress";
+import { QA_LECTURE_SOURCES } from "./seed/qa-lectures";
 import { buildDeterministicPlan } from "./planner";
 import type {
   CoreState,
@@ -152,6 +154,14 @@ function emptyLessonStates(): Record<string, LessonProgressState> {
 }
 
 export function createScenarioState(scenario: ScenarioId = "normal", todayIso: string = cairoTodayIso()): CoreState {
+  // Every state names the lesson list it was built against, so a stored plan can
+  // be recognised as older than the catalog and rebuilt on load.
+  const state = buildScenarioState(scenario, todayIso);
+  state.curriculumVersion = CURRICULUM_VERSION;
+  return state;
+}
+
+function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
   const student = makeBaseStudent();
   const lessonStates = emptyLessonStates();
   let exams: Exam[] = structuredClone(INITIAL_EXAMS);
@@ -211,7 +221,15 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     };
   }
 
+  // Only the source-selection scenarios carry the QA lecture fixtures; every
+  // other scenario shows a board with no invented lecture on it at all.
+  let sources = structuredClone(CATALOG_SOURCES);
+  const withQaLectures = () => {
+    sources = [...structuredClone(CATALOG_SOURCES), ...structuredClone(QA_LECTURE_SOURCES)];
+  };
+
   if (scenario === "review_seen") {
+    withQaLectures();
     // Student saw ARB_U1_L1..L3 once, exam in 9 days (2026-12-24) -> should pick 40m combined review node!
     for (const id of ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"]) {
       lessonStates[id] = {
@@ -224,13 +242,14 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
         confidence: 88,
       };
     }
-    markDone(["PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
   } else if (scenario === "review_unseen") {
+    withQaLectures();
     // Student NEVER saw ARB_U1_L1..L3, even though review exists -> MUST pick 60m lecture!
-    markDone(["PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
   } else if (scenario === "exam10") {
     // Exam in 10 days (2026-12-25) from announcement (probable), load compressed cleanly with 24h buffer
-    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1"]);
     exams = [
       {
         id: "EXAM_ARB_10D",
@@ -251,7 +270,7 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     ];
     thinForWindowDays = 10;
   } else if (scenario === "backlog" || scenario === "week_away") {
-    markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["ARB_U1_L1", "PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
     recentAbsentDates =
       scenario === "week_away"
         ? ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"]
@@ -259,9 +278,10 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     thinForWindowDays = 5;
   } else if (scenario === "mode_switch") {
     student.planMode = "task" as PlanMode;
-    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1"]);
   } else if (scenario === "not_understood") {
-    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    withQaLectures();
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1"]);
     lessonStates["ARB_U1_L1"] = {
       ...lessonStates["ARB_U1_L1"],
       exposures: 1,
@@ -275,7 +295,7 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     student.effectiveCapMinutes = 30;
   } else if (scenario === "year_uncertain") {
     student.finalExamConfirmed = false;
-    markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["ARB_U1_L1", "PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
   } else {
     // normal, dayDone, unconfirmed, unclear_announcement
     markDone(OMAR_COVERED_LESSON_IDS);
@@ -303,7 +323,7 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
   const built = buildDeterministicPlan({
     student,
     lessonStates,
-    sources: CATALOG_SOURCES,
+    sources,
     exams,
     todayIso,
     nextVersion: 1,
@@ -430,13 +450,13 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     todayIso,
     student,
     lessonStates,
-    sources: structuredClone(CATALOG_SOURCES),
+    sources,
     announcements,
     exams,
     evidences: [
       {
         id: "ev_hist_1",
-        lessonId: "PROG_1_1",
+        lessonId: "PROG_U1_L1",
         studentConfirmation: true,
         actualTimeSpentMin: 42,
         quizResultPct: null,

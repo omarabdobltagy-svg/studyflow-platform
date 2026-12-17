@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { isDemoSnapshot } from "./snapshotOrigin";
+import { isDemoSnapshot, isOfficialSnapshot } from "./snapshotOrigin";
 import { Link, useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
@@ -170,7 +170,12 @@ export function AppShell({
                 <span className={styles.homeBrandAr}>مِحور</span>
                 <span className={styles.homeBrandSign}>MEHWAR</span>
               </Link>
-              {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>بيانات تجريبية</span>}
+              {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>{AR.brand.seedTag}</span>}
+              {isOfficialSnapshot(snapshot) && (
+                <span className={styles.seedPill} data-origin="official">
+                  {AR.brand.officialTag}
+                </span>
+              )}
             </div>
           </div>
           {title ? <h1 className="t-h1" data-page-title>{title}</h1> : null}

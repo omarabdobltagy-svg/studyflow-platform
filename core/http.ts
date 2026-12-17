@@ -4,6 +4,7 @@ import {
   applyCoreEvent,
   computeBootstrapSnapshot,
   rollStateToToday,
+  migrateCurriculum,
   switchSettingsAndReplan,
   undoDecisionById,
 } from "./engine";
@@ -65,6 +66,12 @@ export async function loadOrSeed(
   }
   const existing = await store.load(studentKey);
   if (existing) {
+    // A stored plan can predate the lesson list it was built against: the board
+    // moved from the hand-written catalog to the official books, and a plan
+    // built on the old one names lessons that are no longer there. Rebuild it
+    // here, before anything reads it, so an existing student gets the new board
+    // on his next load rather than only a fresh account getting it.
+    const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
       // A new day is the agent's own move: log it so it shows in «التغييرات».
@@ -81,8 +88,8 @@ export async function loadOrSeed(
           why: "بدأ يوم جديد، فرتّبت خطة النهاردة من جديد",
         }),
       };
-      await store.save(studentKey, state);
     }
+    if (rolled || migrated) await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");

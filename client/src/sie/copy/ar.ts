@@ -67,6 +67,7 @@ export const AR = {
   brand: {
     name: "مِحور",
     seedTag: "بيانات تجريبية",
+    officialTag: "منهج الوزارة",
     logoAlt: "شعار مِحور MEHWAR",
   },
   nav: {

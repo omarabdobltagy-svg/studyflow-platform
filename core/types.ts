@@ -105,6 +105,14 @@ export interface SubjectPacing extends Provenance {
   months: SubjectPacingMonth[];
 }
 
+/**
+ * Where the content a screen is showing came from. "official" is the ministry's
+ * own textbook, "student" is a lecture the student captured from his teacher's
+ * platform, and "demo" is anything the app made up. The badge reads this, so it
+ * cannot go quiet while something underneath it is invented.
+ */
+export type ContentOrigin = "official" | "student" | "demo";
+
 export interface Lesson extends Provenance {
   id: string;
   subjectId: string;
@@ -114,6 +122,12 @@ export interface Lesson extends Provenance {
   prerequisites: string[];
   sourceIds: string[];
   optionalDepth?: boolean;
+  origin?: ContentOrigin;
+  /** The ministry book this lesson is printed in, and the page. Never shown to a student. */
+  bookId?: string;
+  bookUrl?: string;
+  page?: number | null;
+  unitNumber?: number;
 }
 
 export interface Lecture extends Provenance {
@@ -131,6 +145,8 @@ export interface Lecture extends Provenance {
   locked: boolean;
   curriculumVersion: string;
   thumbnailUrl?: string;
+  /** Who the lecture record belongs to: the app's own seed, or a lecture the student captured. */
+  origin?: ContentOrigin;
 }
 
 export interface Review extends Provenance {
@@ -150,6 +166,7 @@ export interface Review extends Provenance {
   reviewType: ReviewType;
   compressionLevel: "normal" | "compressed" | "high";
   thumbnailUrl?: string;
+  origin?: ContentOrigin;
 }
 
 export type StudySource = Lecture | Review;
@@ -435,6 +452,8 @@ export interface AgentLogLine {
 
 export interface CoreState {
   schemaVersion: 2;
+  /** The lesson list this plan was built against. A stored plan on an older one is rebuilt on load. */
+  curriculumVersion?: string;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
   agent?: { lastRunAt?: string; log?: AgentLogLine[] };
   isSeed: boolean;
@@ -546,8 +565,8 @@ export interface RoadmapSnapshot {
   exams: RoadmapExamItem[];
 }
 
-/** Where the numbers on screen come from: seeded demo data or verified student data. */
-export type DataOrigin = "demo" | "verified";
+/** Where the numbers on screen come from: the official curriculum, the student's own captured lectures, or demo content. */
+export type DataOrigin = ContentOrigin;
 
 /** Whether an exam date is confirmed by a real source or still unconfirmed. */
 export type ExamDateStatus = "confirmed" | "unconfirmed";

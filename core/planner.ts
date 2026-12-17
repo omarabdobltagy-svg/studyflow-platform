@@ -2,7 +2,7 @@ import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
-import { OMAR_PLAN_EXCLUDED_LESSON_IDS } from "./seed/omar-progress";
+import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from "./seed/omar-progress";
 import type {
   CapOption,
   Comparison,
@@ -139,8 +139,15 @@ export function buildDeterministicPlan(params: {
   // Eligible lessons in curriculum prerequisite order
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
   const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
+  // A whole subject can be paused: it still counts in coverage, it just never
+  // becomes a task.
+  const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
   const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) => enrolledSet.has(l.subjectId) && !excluded.has(l.id) && !lessonStates[l.id]?.confirmedCompletion,
+    (l) =>
+      enrolledSet.has(l.subjectId) &&
+      !excludedSubjects.has(l.subjectId) &&
+      !excluded.has(l.id) &&
+      !lessonStates[l.id]?.confirmedCompletion,
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
@@ -483,7 +490,12 @@ export function buildDeterministicPlan(params: {
     const pinnedDate = existingPinnedDates[lessonId];
     if (pinnedDate) {
       const targetDay = days.find((d) => d.date === pinnedDate);
-      if (targetDay && !targetDay.isBuffer) {
+      // A pin holds a day, not a promise to overload it: an exam block or a day
+      // that is already full is not a valid target, so the node goes back to the
+      // allocator, which places it on the nearest day that actually fits.
+      const roomOnDay = targetDay ? targetDay.loadMin + node.estimatedMinutes <= maxAllowedDailyMin : false;
+      const examOnDay = targetDay ? targetDay.examIds.length > 0 : false;
+      if (targetDay && !targetDay.isBuffer && !examOnDay && roomOnDay) {
         node.dueDate = targetDay.date;
         targetDay.nodes.push(node);
         targetDay.loadMin += node.estimatedMinutes;
@@ -523,17 +535,18 @@ export function buildDeterministicPlan(params: {
       if (sameLessonAlreadyOnDay) continue;
 
       const activeDayNewNodes = day.nodes.filter((n) => n.kind === "lesson" || n.kind === "review").length;
+      // The day's minute budget holds in both modes. Task mode promises one task
+      // a day, not a licence to stack a lesson on top of a 45-minute exam block:
+      // a day that is already carrying an exam is full.
+      const proposedLoad = day.loadMin + node.estimatedMinutes;
+      const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0
+        ? Math.max(maxAllowedDailyMin, cap)
+        : maxAllowedDailyMin;
+      if (proposedLoad > hardCap) continue;
+      if (day.isBuffer) continue;
       if (mode === "task") {
-        if (day.isBuffer || activeDayNewNodes >= 1) continue;
-      } else {
-        if (day.isBuffer) continue;
-        if (activeDayNewNodes >= 3) continue;
-        const proposedLoad = day.loadMin + node.estimatedMinutes;
-        const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0
-          ? Math.max(maxAllowedDailyMin, cap)
-          : maxAllowedDailyMin;
-        if (proposedLoad > hardCap) continue;
-      }
+        if (activeDayNewNodes >= 1) continue;
+      } else if (activeDayNewNodes >= 3) continue;
 
       node.dueDate = day.date;
       day.nodes.push(node);

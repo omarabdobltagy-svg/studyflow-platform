@@ -2,7 +2,7 @@ import { fallbackReason, guardReason } from "./reasonGuard";
 import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
-import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION } from "./catalog";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../shared/sie-catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -38,6 +38,7 @@ import type {
   CoreEvent,
   CoreQuestion,
   CoreState,
+  DataOrigin,
   Decision,
   NavDockPosition,
   PlanMode,
@@ -173,6 +174,61 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
   state.currentPlan = built.plan;
   state.currentPlan.generatedAt = new Date().toISOString();
   return { state, rolled: true };
+}
+
+/**
+ * A stored plan is built against a lesson list, so when that list changes the
+ * stored plan is a shape the lessons no longer have: it names nodes whose
+ * lessons are gone and days that were arranged around them. Rebuild it here, on
+ * load, so a student who already has a plan gets the new board on his next
+ * visit instead of only fresh accounts getting it.
+ */
+export function migrateCurriculum(state: CoreState): { state: CoreState; migrated: boolean } {
+  if (state.curriculumVersion === CURRICULUM_VERSION) return { state, migrated: false };
+  const known = new Set(CATALOG_LESSONS.map((lesson) => lesson.id));
+  const keptStates: CoreState["lessonStates"] = {};
+  for (const [lessonId, value] of Object.entries(state.lessonStates)) {
+    if (known.has(lessonId)) keptStates[lessonId] = value;
+  }
+  state.lessonStates = keptStates;
+  const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+  const nextVersion = state.currentPlan.version + 1;
+  const built = buildDeterministicPlan({
+    student: state.student,
+    lessonStates: state.lessonStates,
+    sources: state.sources,
+    exams: state.exams,
+    todayIso: state.todayIso,
+    nextVersion,
+    existingCompletedToday: completedToday,
+    existingPinnedDates: pinnedDates,
+    thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+  });
+  state.planHistory[nextVersion] = structuredClone(state.currentPlan);
+  state.currentPlan = built.plan;
+  state.currentPlan.generatedAt = new Date().toISOString();
+  state.curriculumVersion = CURRICULUM_VERSION;
+  return { state, migrated: true };
+}
+
+/**
+ * Where the content on screen actually came from, read from the lessons and the
+ * lectures themselves rather than from a flag about the student: a demo
+ * scenario is demo, a lesson the app made up is demo, the official book is
+ * official, and only when every lesson on the board is covered by a lecture the
+ * student captured is it his. This is what the badge reads, so finishing the
+ * interview can no longer make an invented board look verified.
+ */
+function contentOriginOf(state: CoreState): DataOrigin {
+  if (state.isSeed) return "demo";
+  const enrolled = CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId));
+  if (enrolled.length === 0) return "demo";
+  if (enrolled.some((lesson) => (lesson.origin ?? "demo") === "demo")) return "demo";
+  const captured = new Set(
+    state.sources.filter((source) => source.origin === "student").flatMap((source) => source.lessonIds),
+  );
+  if (captured.size > 0 && enrolled.every((lesson) => captured.has(lesson.id))) return "student";
+  return "official";
 }
 
 export function applyCoreEvent(
@@ -1257,7 +1313,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   return {
     isSeed: state.isSeed,
-    dataOrigin: state.isSeed ? "demo" : "verified",
+    dataOrigin: contentOriginOf(state),
     todayIso: state.todayIso,
     viewer: viewerVal,
     backlog,

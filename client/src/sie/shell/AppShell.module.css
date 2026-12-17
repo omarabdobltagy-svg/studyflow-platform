@@ -95,6 +95,13 @@
   background: var(--tone-2);
 }
 
+/* The official curriculum is a fact about the content, not a warning: the same
+   shape as the demo mark, quieter, so it reads as a label rather than a flag. */
+.seedPill[data-origin="official"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent);
+}
+
 @media (min-width: 900px) {
   .main {
     max-width: 1240px;

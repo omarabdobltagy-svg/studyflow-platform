@@ -159,6 +159,20 @@ export function selectBestSourceForLessons(params: {
 
   // If the student marked "مش فاهم" and no alternative explanation remains
   if (survivors.length === 0) {
+    // Nothing has been captured for this lesson yet. That is not a failed
+    // explanation and not a question for the student: the lesson is still the
+    // task, it just carries no source until a real lecture arrives.
+    if (touched.length === 0 && !needsAltExplanation) {
+      return {
+        chosen: null,
+        needsExplanationQuestion: false,
+        reasonText: "الدرس من كتاب الوزارة، ولسه مفيش شرح مسجّل له",
+        reasonRuleId: "RULE_NO_SOURCE_YET",
+        reasonSource: primaryLesson.source,
+        confidence: 80,
+        rejectedIds: [],
+      };
+    }
     return {
       chosen: null,
       needsExplanationQuestion: true,
