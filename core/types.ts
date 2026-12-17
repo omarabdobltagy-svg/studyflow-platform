@@ -647,6 +647,11 @@ export interface CoreBootstrapSnapshot {
       estimatedMin: number;
       reasonId: string;
     }[];
+    programLectures: {
+      total: number;
+      done: number;
+      items: { id: string; order: number; title: string; done: boolean }[];
+    };
   };
   pendingQuestion: {
     id: string;

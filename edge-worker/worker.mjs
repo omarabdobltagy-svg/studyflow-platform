@@ -16047,6 +16047,17 @@ function computeYearMap(state) {
   };
 }
 
+// core/seed/omar-program-lectures.ts
+var OMAR_PROGRAM_LECTURES = [
+  { id: "PROG_LEC_05", order: 5, title: "\u0643\u0648\u064A\u0632 \u0627\u0644\u0640\u0665\u0660 \u0633\u0624\u0627\u0644 \u0648\u0627\u0644\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u0642\u0627\u0644\u064A" },
+  { id: "PROG_LEC_06", order: 6, title: "\u062A\u0635\u0645\u064A\u0645 \u0623\u0645\u0627\u0646 \u0627\u0644\u0634\u0628\u0643\u0627\u062A + \u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A" },
+  { id: "PROG_LEC_07", order: 7, title: "\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0644\u0644\u062D\u0648\u0627\u062F\u062B + \u0641\u064A\u062F\u064A\u0648 \u0628\u0627\u064A\u062B\u0648\u0646" },
+  { id: "PROG_LEC_08", order: 8, title: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629" },
+  { id: "PROG_LEC_09", order: 9, title: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0640\u0668\u0660 \u0633\u0624\u0627\u0644" },
+  { id: "PROG_LEC_10", order: 10, title: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0640\u0668\u0660 \u0633\u0624\u0627\u0644" }
+];
+var OMAR_PROGRAM_LECTURES_DONE = [];
+
 // core/engine.ts
 function branchForLesson(labels, title) {
   const wanted = [...labels ?? [], title].map((value) => value.trim()).filter(Boolean);
@@ -17197,7 +17208,17 @@ function computeBootstrapSnapshot(state, viewer) {
         }
       ],
       daily14,
-      bySubject
+      bySubject,
+      programLectures: {
+        total: OMAR_PROGRAM_LECTURES.length,
+        done: OMAR_PROGRAM_LECTURES.filter((lecture) => OMAR_PROGRAM_LECTURES_DONE.includes(lecture.id)).length,
+        items: OMAR_PROGRAM_LECTURES.map((lecture) => ({
+          id: lecture.id,
+          order: lecture.order,
+          title: lecture.title,
+          done: OMAR_PROGRAM_LECTURES_DONE.includes(lecture.id)
+        }))
+      }
     },
     pendingQuestion: pendingQuestionObj ? {
       id: pendingQuestionObj.id,

@@ -9,6 +9,7 @@ import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } fr
 import { computeYearMap } from "./pacing";
 import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumericCap, selectDeterministicMode } from "./planner";
 import { cleanSourceLabel } from "./rules";
+import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_LECTURES_DONE } from "./seed/omar-program-lectures";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -1362,6 +1363,16 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       ],
       daily14,
       bySubject,
+      programLectures: {
+        total: OMAR_PROGRAM_LECTURES.length,
+        done: OMAR_PROGRAM_LECTURES.filter((lecture) => OMAR_PROGRAM_LECTURES_DONE.includes(lecture.id)).length,
+        items: OMAR_PROGRAM_LECTURES.map((lecture) => ({
+          id: lecture.id,
+          order: lecture.order,
+          title: lecture.title,
+          done: OMAR_PROGRAM_LECTURES_DONE.includes(lecture.id),
+        })),
+      },
     },
     pendingQuestion: pendingQuestionObj
       ? {

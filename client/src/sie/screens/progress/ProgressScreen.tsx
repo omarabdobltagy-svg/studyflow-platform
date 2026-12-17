@@ -22,6 +22,7 @@ export function ProgressScreen() {
   const [full, setFull] = useState(false);
 
   const bySubject = snapshot?.progress.bySubject ?? [];
+  const programLectures = snapshot?.progress.programLectures ?? null;
   const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId === "m_coverage");
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${bySubject.length}`);
@@ -135,6 +136,40 @@ export function ProgressScreen() {
               </button>
             ))}
           </div>
+        )}
+
+        {programLectures && programLectures.total > 0 && (
+          <section className={styles.section}>
+            <h2 className={styles.sectionTitle}>محاضرات البرمجة</h2>
+            <div className={styles.subjectRow} data-static="true">
+              <span className={styles.rowTop}>
+                <span className={styles.subjectName}>محاضرات برمجتهالك</span>
+                <span className={styles.rowSmall}>
+                  {arDigits(programLectures.done)} من {arDigits(programLectures.total)}
+                </span>
+              </span>
+              <span className={styles.rowTrack} aria-hidden="true">
+                <span
+                  className={styles.rowFill}
+                  style={{
+                    width: `${Math.min(100, Math.round((programLectures.done / programLectures.total) * 100))}%`,
+                  }}
+                />
+              </span>
+              <span className={styles.programList}>
+                {programLectures.items.map((lecture) => (
+                  <span key={lecture.id} className={styles.programItem}>
+                    <span>{arDigits(lecture.order)}</span>
+                    <span className={styles.programTitle}>{arDigits(lecture.title)}</span>
+                    <span className={styles.programState}>{lecture.done ? "خلصت" : "لسه"}</span>
+                  </span>
+                ))}
+              </span>
+            </div>
+            <p className={styles.legendNote}>
+              المحاضرات دي عناصر شغل على المنصة مش دروس من فهرس المنهج، عشان كده مش داخلة في نسبة التغطية فوق.
+            </p>
+          </section>
         )}
 
         <h2 className={styles.sectionTitle}>{AR.progress.bySubjectHeading}</h2>
