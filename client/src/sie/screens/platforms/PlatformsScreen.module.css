@@ -547,3 +547,14 @@
 .vaultState[data-on="true"] {
   color: var(--signal);
 }
+
+/* A platform the app does not read on its own: said plainly under the row,
+   not hidden, not greyed out, and its own open-on-device link stays live. */
+.rowNote {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 46ch;
+}

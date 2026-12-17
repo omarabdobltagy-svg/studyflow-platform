@@ -81,6 +81,8 @@ export interface PlatformView {
   credentialLabel: string | null;
   /** Where a read of this platform is allowed to happen. Always the device. */
   readFrom: "device";
+  /** False when the app must not read this platform on its own. */
+  autoRead: boolean;
 }
 
 export interface PlatformsSnapshot {
@@ -183,6 +185,7 @@ export async function buildPlatformsSnapshot(store: PlatformStore, accountId: st
       credentialId: known ? known.credentialId : null,
       credentialLabel: known ? labelById.get(known.credentialId) ?? null : null,
       readFrom: "device",
+      autoRead: platform.autoRead !== false,
     };
   });
 

@@ -19,6 +19,13 @@ export interface StudyPlatform {
   subjectId: string;
   /** The site the credential belongs to. */
   siteUrl: string;
+  /**
+   * Whether the app may read this platform on the student's device without
+   * being asked. A platform whose account needs a code on every sign-in stays
+   * in the list and keeps its own open-on-device link; it just does not get
+   * read automatically. Absent means yes.
+   */
+  autoRead?: boolean;
 }
 
 export const STUDY_PLATFORMS: StudyPlatform[] = [
@@ -37,6 +44,9 @@ export const STUDY_PLATFORMS: StudyPlatform[] = [
     subjectAr: "عربي",
     subjectId: "ARB_G2_BAC",
     siteUrl: "https://bassthalk.com",
+    // His bassthalk account was flagged and asks for an SMS code on every
+    // sign-in, so nothing reads it on its own for now. He opens it himself.
+    autoRead: false,
   },
   {
     key: "qaisar",

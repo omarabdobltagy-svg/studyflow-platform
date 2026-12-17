@@ -394,6 +394,12 @@ export default function PlatformsScreen() {
                   {platform.connected && platform.credentialLabel ? (
                     <span className={styles.rowCred}>بيانات: {platform.credentialLabel}</span>
                   ) : null}
+                  {platform.autoRead ? null : (
+                    <span className={styles.rowNote}>
+                      القراءة التلقائية متوقفة على المنصة دي دلوقتي، لأن حسابك عليها بيطلب كود في كل دخول.
+                      افتحها من جهازك وقت ما تحتاجها.
+                    </span>
+                  )}
                 </span>
                 <span className={styles.rowActions}>
                   <StatusChip connected={platform.connected} />
