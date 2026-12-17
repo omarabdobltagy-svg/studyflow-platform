@@ -61,9 +61,13 @@ export default function TermMap() {
   const slotSpan = along / slots;
   /* A band is a track, not a container: it is as thick as its marks need and no
      thicker, so a big screen gives bigger marks rather than bigger emptiness. */
-  const side = Math.max(10, Math.min(64, Math.floor(Math.min(slotSpan * 0.62, cross / Math.max(bands.length, 1) * 0.55))));
-  const bandSpan = Math.min(cross / Math.max(bands.length, 1), Math.max(side * 2.3, 48));
-  const crossOffset = Math.max(0, (cross - bandSpan * bands.length) / 2);
+  /* Marks fill the band they sit in rather than floating in it: a dated item is
+     a bar whose length is its slot and whose thickness is its band. That is what
+     stops a big screen from being a small map in a large field. */
+  const bandSpan = cross / Math.max(bands.length, 1);
+  const markAlong = Math.max(10, Math.min(96, Math.floor(slotSpan * 0.52)));
+  const markAcross = Math.max(10, Math.min(96, Math.floor(bandSpan * 0.5)));
+  const crossOffset = 0;
 
   const firstAhead = useMemo(() => {
     const map = new Map<string, string>();
@@ -80,6 +84,14 @@ export default function TermMap() {
     if (firstAhead.get(band) === item.id) return "next";
     return "later";
   };
+
+  /* Wide screens have room for the item itself, not just a mark: the lesson's
+     name and its state live inside the chip, and the chip sits in its day's
+     column with the date on its edge. A phone keeps the square, because a phone
+     has no room for the name and a square is honest about that. */
+  const chipMode = !vertical && box.w >= 1200;
+  const chipW = Math.max(60, slotSpan - 4);
+  const chipH = Math.max(44, Math.min(84, bandSpan * 0.56));
 
   const done = days.flatMap((day) => day.items).filter((item) => item.done).length;
   const total = days.flatMap((day) => day.items).length;
@@ -142,14 +154,59 @@ export default function TermMap() {
                   const within = items.length > 1 ? itemIndex / items.length : 0.5;
                   const offset = (dayIndex + (items.length > 1 ? 0.2 + within * 0.6 : 0.5)) * slotSpan;
                   const markStyle: React.CSSProperties = vertical
-                    ? { top: offset - side / 2, insetInlineStart: (bandSpan - side) / 2, width: side, height: side }
-                    : { insetInlineStart: offset - side / 2, top: (bandSpan - side) / 2, width: side, height: side };
+                    ? {
+                        top: offset - markAlong / 2,
+                        insetInlineStart: (bandSpan - markAcross) / 2,
+                        width: markAcross,
+                        height: markAlong,
+                      }
+                    : {
+                        insetInlineStart: offset - markAlong / 2,
+                        top: (bandSpan - markAcross) / 2,
+                        width: markAlong,
+                        height: markAcross,
+                      };
+                  const state = markOf(band, item);
+                  if (chipMode) {
+                    /* A chip may take the empty days after it: a name that does
+                       not fit one day's column is widened into the gap rather
+                       than truncated, and the gap is real so nothing is hidden. */
+                    let span = 1;
+                    while (
+                      span < 4 &&
+                      dayIndex + span < days.length &&
+                      days[dayIndex + span].items.every((other) => subjectOf(other) !== band)
+                    ) {
+                      span += 1;
+                    }
+                    const chipStyle: React.CSSProperties = {
+                      insetInlineStart: dayIndex * slotSpan + 2,
+                      width: Math.min(slotSpan * span - 4, chipW * 3),
+                      top: (bandSpan - chipH) / 2,
+                      height: chipH,
+                    };
+                    return (
+                      <span
+                        key={`${day.date}:${item.id}`}
+                        className="tm-chip"
+                        style={chipStyle}
+                        data-state={state}
+                        data-projected={day.projected ? "1" : undefined}
+                        title={`${day.date} · ${item.title}`}
+                      >
+                        <b className="tm-chip-title">{item.title.replace(/^[^:]+:\s*/, "")}</b>
+                        <i className="tm-chip-state">
+                          {state === "done" ? "خلصان" : state === "next" ? "جاهز" : "بعدين"}
+                        </i>
+                      </span>
+                    );
+                  }
                   return (
                     <i
                       key={`${day.date}:${item.id}`}
                       className="tm-mark"
                       style={markStyle}
-                      data-state={markOf(band, item)}
+                      data-state={state}
                       data-projected={day.projected ? "1" : undefined}
                       title={`${day.date} · ${item.title}`}
                     />
