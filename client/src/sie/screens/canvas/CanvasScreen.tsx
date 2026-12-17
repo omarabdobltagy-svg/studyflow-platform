@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2 } from "lucide-react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { num, pct } from "../../copy/format";
@@ -846,6 +847,41 @@ export function CanvasScreen() {
               <i />
               <span>{num(today?.capMin ?? 0)} د سقف اليوم</span>
             </div>
+            {/* The floating toolbar that used to sit over the dock held one
+                state chip and one working control, which read as a mistake at
+                every width. Both live on the header line now, where the
+                counters already are, and the focus toggle comes with them so
+                nothing that worked is lost. */}
+            <div className="mw-head-actions">
+              <span className="mw-head-state" title="حالة خطة النهاردة">
+                <span className="mw-dot mw-dot-live" />
+                {hero?.status?.label ?? "الخطة"}
+              </span>
+              <button
+                type="button"
+                className={`mw-head-btn${focus ? " mw-is-on" : ""}`}
+                aria-pressed={focus}
+                aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
+                title={focus ? "إظهار الجانبين" : "وضع التركيز"}
+                onClick={() => setFocus((value) => !value)}
+              >
+                <Icon name="focus" />
+                <span>{focus ? "الجانبين" : "تركيز"}</span>
+              </button>
+              <button
+                type="button"
+                className="mw-head-btn"
+                aria-label="ملء الشاشة"
+                onClick={() => {
+                  const doc = document;
+                  if (doc.fullscreenElement) void doc.exitFullscreen?.();
+                  else void doc.documentElement.requestFullscreen?.();
+                }}
+              >
+                <Maximize2 size={13} strokeWidth={1.9} aria-hidden="true" />
+                <span>ملء الشاشة</span>
+              </button>
+            </div>
           </header>
 
           {cards.map((card, index) => (
@@ -1167,29 +1203,7 @@ export function CanvasScreen() {
         <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
         <div className="mw-vignette" aria-hidden="true" />
       </div>
-      {/* The row used to carry nine controls. Eight of them had no handler at
-          all: مؤشر، طبقات، إحصاء، مصادر، صور، نص، قفل and إرسال were decoration
-          from the target design, and a button that does nothing is the defect
-          Omar named by hand. Only the focus toggle and the plan state were
-          real, so only those two are left. The rest come back when they do
-          something. */}
-      <div className="mw-toolbar">
-        <button
-          className={`mw-tb-btn${focus ? " mw-is-on" : ""}`}
-          aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
-          aria-pressed={focus}
-          title={focus ? "إظهار الجانبين" : "وضع التركيز"}
-          onClick={() => setFocus((value) => !value)}
-        >
-          <Icon name="focus" />
-        </button>
-        <span className="mw-tb-div" />
-        <div className="mw-tb-state" title="حالة خطة النهاردة">
-          <span className="mw-dot mw-dot-live" />
-          {hero?.status?.label ?? "الخطة"}
-          <Icon name="chev" className="mw-chev" />
-        </div>
-      </div>
+      
     </div>
   );
 }

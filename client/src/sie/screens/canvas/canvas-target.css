@@ -735,3 +735,30 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-sess-miss{background:rgba(224,209,197,.08);color:rgba(224,209,197,.86)}
 .mw-sess-miss:hover{background:rgba(224,209,197,.14)}
 .mw-sess-done:disabled,.mw-sess-miss:disabled{opacity:.55;cursor:default}
+
+/* ---------------- header actions ----------------
+   The state chip, the focus toggle and fullscreen sit on the header line with
+   the counters. The floating bar they came from is gone: one state chip and one
+   control floating over the dock read as a mistake at every width. */
+.mw-head-actions{
+  display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:9px;
+}
+.mw-head-state,.mw-head-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  height:26px;padding:0 10px;border-radius:999px;
+  font-size:10.5px;line-height:1;color:var(--text-muted);
+  background:var(--surface);border:1px solid var(--line);
+  white-space:nowrap;
+}
+.mw-head-state{color:var(--text)}
+.mw-head-state .mw-dot{width:5px;height:5px;flex:none}
+.mw-head-btn{cursor:pointer;font:inherit;font-size:10.5px}
+.mw-head-btn:hover{color:var(--text);border-color:var(--edge-strong)}
+.mw-head-btn.mw-is-on{color:var(--accent);border-color:var(--accent-line)}
+.mw-head-btn svg{width:13px;height:13px;flex:none}
+
+@media (max-width:640px){
+  /* on a phone the header is the top of the stack, so the actions line up with
+     the chips above them instead of against a field edge */
+  .mw-head-actions{justify-content:flex-start;margin-top:8px}
+}
