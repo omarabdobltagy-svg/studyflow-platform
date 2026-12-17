@@ -638,3 +638,69 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-focus .mw-panel{display:none}
 .mw-tb-btn.mw-is-on{color:#FF8A5B;background:rgba(230,85,24,.14);box-shadow:inset 0 0 0 1px rgba(230,85,24,.35)}
 .mw-tb-btn.mw-is-on:hover{color:#FF9C74;background:rgba(230,85,24,.2)}
+
+/* ---- mobile: one screen at a time, and a display mode he picks ---- */
+.mw-m-tabs{display:none}
+
+@media (max-width:640px){
+  .mw-m-tabs{
+    display:flex;align-items:center;gap:6px;
+    position:fixed;inset-inline:0;top:0;z-index:60;
+    padding:calc(8px + env(safe-area-inset-top)) 15px 10px;
+    background:linear-gradient(180deg,rgba(6,7,8,.97),rgba(6,7,8,.78));
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .mw-m-tab{
+    height:32px;padding:0 15px;border-radius:999px;font-size:12px;font-weight:500;
+    color:rgba(245,243,240,.66);background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.08);transition:background .18s var(--ease),color .18s var(--ease)
+  }
+  .mw-m-tab.mw-is-on{color:#0B0C0D;background:#F2EDE7;border-color:transparent;font-weight:600}
+  .mw-m-density{
+    display:inline-flex;align-items:center;gap:5px;margin-inline-start:auto;
+    height:32px;padding:0 12px;border-radius:999px;font-size:11px;
+    color:rgba(224,209,197,.72);background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.09)
+  }
+  .mw-m-density svg{width:13px;height:13px;stroke-width:1.6}
+
+  /* the schedule view starts under the tab bar */
+  .mw-body .mw-stage{padding-top:calc(62px + env(safe-area-inset-top));padding-bottom:132px}
+
+  /* the canvas view: the real stage, scaled to the phone and pannable */
+  .mw-mcanvas .mw-stage{
+    position:fixed;inset:auto;top:calc(62px + env(safe-area-inset-top));
+    /* centred on the hero card, so the phone opens on the canvas and not on empty space */
+    left:calc(50vw - 748px * var(--mscale));
+    width:1180px;height:820px;min-height:0;
+    padding:0;display:block;overflow:visible;
+    transform:scale(var(--mscale));transform-origin:top left;
+  }
+  .mw-mcanvas .mw-beams{display:block}
+  .mw-mcanvas .mw-card,
+  .mw-mcanvas .mw-doc-node{
+    position:absolute!important;left:var(--x)!important;top:var(--y)!important;
+    width:var(--w)!important;height:auto!important;transform:none!important;order:0;
+  }
+  .mw-mcanvas .mw-c-hero,
+  .mw-mcanvas .mw-c-ar,
+  .mw-mcanvas .mw-c-cs,
+  .mw-mcanvas .mw-doc-node{order:0}
+  .mw-mcanvas .mw-canvas-head{position:absolute;left:600px;top:8px;width:296px;order:0}
+  .mw-mcanvas .mw-canvas-head h1{font-size:25px}
+  .mw-mcanvas .mw-canvas-head .mw-meta-line{font-size:11px;margin-top:9px}
+  .mw-mcanvas .mw-m-chips{display:none}
+  .mw-mcanvas .mw-stack-link{display:none}
+  .mw-mcanvas .mw-add-node{display:block}
+
+  /* compact display mode: same shape, tighter reading */
+  .mw-dense .mw-card{padding:8px 8px 9px}
+  .mw-dense .mw-card--hero .mw-card-media--hero{aspect-ratio:360/150}
+  .mw-dense .mw-card--ar .mw-card-media{aspect-ratio:360/140}
+  .mw-dense .mw-card--cs .mw-card-media{aspect-ratio:360/126}
+  .mw-dense .mw-card-top h2{font-size:15px}
+  .mw-dense .mw-card-desc{-webkit-line-clamp:2;font-size:11.5px;line-height:1.6;padding:8px 10px}
+  .mw-dense .mw-row{padding:7px 0}
+  .mw-dense .mw-stage{gap:8px}
+}

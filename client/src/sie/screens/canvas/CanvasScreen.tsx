@@ -74,7 +74,10 @@ const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; he
   "1": { hero: [436, 130] },
 };
 
-function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardModel[]; doc: DocModel | null } {
+function buildCards(
+  snapshot: CoreBootstrapSnapshot | undefined,
+  metric: "task" | "time",
+): { cards: CardModel[]; doc: DocModel | null } {
   if (!snapshot) return { cards: [], doc: null };
   const days = snapshot.plan.days ?? [];
   const today = days[0];
@@ -171,7 +174,8 @@ function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardM
     ];
     if (node.partTotal && node.partTotal > 1) {
       rows.push({ k: "الحصة", v: `${ar(node.partIndex ?? 1)} من ${ar(node.partTotal)}` });
-    } else if (node.estimateMin > 0) {
+    } else if (metric === "time" && node.estimateMin > 0) {
+      // minutes belong to time mode; task mode counts tasks, not duration
       rows.push({ k: "المدة", v: `${ar(node.estimateMin)} دقيقة` });
     }
     const tags: Array<{ text: string; pri?: boolean }> = [
@@ -365,13 +369,31 @@ export function CanvasScreen() {
   const chartRef = useRef<SVGSVGElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
+  const [mScale, setMScale] = useState(0.85);
   const [isIn, setIsIn] = useState(false);
   const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
   const [openSubject, setOpenSubject] = useState<string | null>(null);
   /* focus mode: hide both side panels so the canvas is seen alone */
   const [focus, setFocus] = useState(false);
+  /* mobile: one screen at a time instead of one long scroll */
+  const [mobileView, setMobileView] = useState<"schedule" | "canvas">("schedule");
+  /* display mode: a wide reading layout or a compact one, kept on the device */
+  const [dense, setDense] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("mw-display-mode") === "compact";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("mw-display-mode", dense ? "compact" : "wide");
+    } catch {
+      /* storage blocked: the choice still holds for this tab */
+    }
+  }, [dense]);
 
-  const { cards, doc } = useMemo(() => buildCards(snapshot), [snapshot]);
+  const { cards, doc } = useMemo(() => buildCards(snapshot, metric), [snapshot, metric]);
   const hero = cards[0] ?? null;
   const today = snapshot?.plan.days[0];
   const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
@@ -404,6 +426,8 @@ export function CanvasScreen() {
     const fit = () => {
       if (window.innerWidth <= 640) {
         setScale(1);
+        // the phone shows the real stage, zoomed enough to read, and pans across it
+        setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
         return;
       }
       const s = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
@@ -536,6 +560,11 @@ export function CanvasScreen() {
     }
 
     const data = week.map((day) => Math.max(day.actualMin, day.estimatedMin));
+    // first paint has no week yet: an empty series must draw nothing, not throw
+    if (data.length === 0) {
+      el.innerHTML = "";
+      return;
+    }
     const max = Math.max(...data, 1) * 1.08;
     const stepX = (W - PAD * 2) / Math.max(1, data.length - 1);
     const pts = data.map((v, i) => ({ x: PAD + i * stepX, y: H - PAD - (v / max) * (H - PAD * 2) }));
@@ -651,8 +680,11 @@ export function CanvasScreen() {
     };
     const move = (e: PointerEvent) => {
       if (!drag) return;
-      const dx = Math.max(-60, Math.min(60, e.clientX - drag.x));
-      const dy = Math.max(-50, Math.min(50, e.clientY - drag.y));
+      const rendered = 1180 * (window.innerWidth <= 640 ? mScale : scale);
+      const limitX = Math.max(60, (rendered - window.innerWidth) / 2 + 30);
+      const limitY = Math.max(50, (820 * (window.innerWidth <= 640 ? mScale : scale) - window.innerHeight) / 2 + 30);
+      const dx = Math.max(-limitX, Math.min(limitX, e.clientX - drag.x));
+      const dy = Math.max(-limitY, Math.min(limitY, e.clientY - drag.y));
       stage.style.transform = `translate(${dx}px,${dy}px)`;
     };
     const up = () => {
@@ -673,7 +705,7 @@ export function CanvasScreen() {
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", up);
     };
-  }, []);
+  }, [mScale, scale]);
 
   const weekMinutes = week.reduce((sum, day) => sum + Math.max(day.actualMin, day.estimatedMin), 0);
   const taskRows = coverage.rows.filter((row) => row.coveredLessons > 0);
@@ -709,7 +741,39 @@ export function CanvasScreen() {
   return (
     <div className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}>
       {SPRITE}
-      <div className={`mw-app${focus ? " mw-focus" : ""}`} ref={appRef} style={{ "--scale": scale } as React.CSSProperties}>
+      <div
+        className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}${mobileView === "canvas" ? " mw-mcanvas" : ""}`}
+        ref={appRef}
+        style={{ "--scale": scale, "--mscale": mScale } as React.CSSProperties}
+      >
+        <div className="mw-m-tabs" role="tablist" aria-label="طريقة العرض">
+          <button
+            role="tab"
+            aria-selected={mobileView === "schedule"}
+            className={`mw-m-tab${mobileView === "schedule" ? " mw-is-on" : ""}`}
+            onClick={() => setMobileView("schedule")}
+          >
+            الجدول
+          </button>
+          <button
+            role="tab"
+            aria-selected={mobileView === "canvas"}
+            className={`mw-m-tab${mobileView === "canvas" ? " mw-is-on" : ""}`}
+            onClick={() => setMobileView("canvas")}
+          >
+            الكانفس
+          </button>
+          <button
+            className="mw-m-density"
+            onClick={() => setDense((value) => !value)}
+            aria-pressed={dense}
+            aria-label={dense ? "العرض المضغوط" : "العرض الواسع"}
+          >
+            <Icon name={dense ? "layers" : "type"} />
+            {dense ? "مضغوط" : "واسع"}
+          </button>
+        </div>
+
         <div className="mw-stage" ref={stageRef}>
           <div className="mw-grid-layer" aria-hidden="true" />
           <svg className="mw-beams" ref={beamsRef} aria-hidden="true" />
