@@ -532,3 +532,13 @@
   line-height: 1.6;
   text-decoration: none;
 }
+
+.retry {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

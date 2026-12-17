@@ -151,7 +151,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
           </a>
         ) : (
           <p className={styles.unavailable}>
-            مقدرتش أقرا القناة دلوقتي{card.feed.error ? ` — ${card.feed.error}` : ""}. مفيش فيديو معروض عشان ما نعرضش حاجة قديمة على إنها جديدة.
+            مقدرتش أقرا القناة دلوقتي. مفيش فيديو معروض عشان ما نعرضش حاجة قديمة على إنها جديدة.
           </p>
         )}
       </section>
@@ -214,7 +214,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
 }
 
 export function TeachersScreen() {
-  const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
+  const { data: snapshot, isLoading, isError, refetch } = useBootstrap();
   const [subjects, setSubjects] = useState<string[]>(() => readStored<string[]>(SUBJECT_KEY, WATCHABLE_SUBJECTS));
   const [seenAt, setSeenAt] = useState<Record<string, string>>(() => readStored<Record<string, string>>(SEEN_KEY, {}));
 
@@ -272,7 +272,7 @@ export function TeachersScreen() {
     if (isError || !snapshot) {
       return (
         <ErrorState
-          message={error instanceof Error ? error.message : AR.states.errorTitle}
+          message="مش قادرين نحمّل شاشتك دلوقتي. جرّب تاني."
           onRetry={() => void refetch()}
         />
       );
@@ -352,7 +352,10 @@ export function TeachersScreen() {
 
           {watch.isError && (
             <p className={styles.unavailable}>
-              {watch.error instanceof Error ? watch.error.message : "مش قادر أجيب قنوات المدرسين دلوقتي."}
+              مش قادرين نحمّل كروت المدرسين دلوقتي.{" "}
+              <button type="button" className={styles.retry} onClick={() => void watch.refetch()}>
+                جرّب تاني
+              </button>
             </p>
           )}
 
