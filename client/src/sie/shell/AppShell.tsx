@@ -52,6 +52,7 @@ export function AppShell({
   activeRoute,
   snapshot,
   useDotGrid = false,
+  wide = false,
   children,
 }: {
   title: string;
@@ -59,6 +60,8 @@ export function AppShell({
   activeRoute: "/" | "/week" | "/year" | "/exams" | "/progress" | "/changes" | "/settings" | "/teachers";
   snapshot: CoreBootstrapSnapshot | undefined;
   useDotGrid?: boolean;
+  /** A dashboard screen asks for the full width on big screens. */
+  wide?: boolean;
   children: React.ReactNode;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -141,7 +144,7 @@ export function AppShell({
 
   const inner = (
     <div className={styles.shell}>
-      <main className={styles.main} key={location.split("?")[0]}>
+      <main className={styles.main} data-wide={wide ? "true" : undefined} key={location.split("?")[0]}>
         <header className={styles.pageHead} data-condensed={condensed ? "true" : "false"} ref={headRef}>
           <div className={styles.bar}>
             <div className={styles.pageHeadTop} data-page-lockup>

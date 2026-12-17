@@ -243,6 +243,11 @@
 /* Wide screens: one centred column with a readable measure, and the nav turns
    into a rail on the right so the content is not a thin strip on the left. */
 @media (min-width: 1024px) and (orientation: landscape) {
+  .main[data-wide="true"] {
+    max-width: 1280px;
+    padding-inline: 32px;
+  }
+
   .main {
     max-width: 880px;
     padding-inline: 40px;

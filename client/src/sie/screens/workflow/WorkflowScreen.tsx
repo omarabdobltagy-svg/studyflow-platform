@@ -1,10 +1,12 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { showsClock } from "../week/planClock";
 import { cardKindLabel, cardKindOf, type CardKind } from "./cardKind";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { gsap } from "../../motion/motion";
+import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { Button, EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./WorkflowScreen.module.css";
@@ -47,12 +49,29 @@ function remainingWord(n: number): string {
   return `${arDigits(n)} درس`;
 }
 
+
+/** Wide screens get a real dashboard, phones keep the one-card screen. */
+function useWideLayout(): boolean {
+  const query = "(min-width: 1024px) and (orientation: landscape)";
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 export function WorkflowScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { completeNode, markMissed, undo } = useCoreActions();
   const [, setLocation] = useLocation();
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const wide = useWideLayout();
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
   const [changeHidden, setChangeHidden] = useState(false);
@@ -80,6 +99,21 @@ export function WorkflowScreen() {
     Boolean(snapshot && today && today.nodes.length > 0 && today.nodes.every((n) => n.status === "done"));
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${activeNode?.id ?? "none"}`);
+
+  // Wide dashboard: the panels arrive in reading order, once per plan version.
+  useEffect(() => {
+    if (!wide || !rootRef.current) return;
+    const items = Array.from(rootRef.current.querySelectorAll("[data-grid-item]"));
+    if (items.length === 0 || prefersReducedMotion()) return;
+    const tween = gsap.fromTo(
+      items,
+      { y: 26, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.5, stagger: 0.07, ease: "power3.out", clearProps: "transform,opacity" },
+    );
+    return () => {
+      tween.kill();
+    };
+  }, [wide, snapshot?.plan.version]);
 
   // The plan's own kind wins, and the branch arrives resolved from the server.
   const kind = cardKindOf(activeNode?.kind) as CardKind;
@@ -170,6 +204,143 @@ export function WorkflowScreen() {
       );
     }
 
+
+    if (wide && activeNode) {
+      const restOfToday = (today?.nodes ?? []).filter((n) => n.status !== "done" && n.id !== activeNode.id);
+      const nearestExam = snapshot.exams[0] ?? null;
+      const doneCount = doneNodes.length;
+      const totalCount = today?.nodes.length ?? 0;
+      return (
+        <div ref={rootRef} className={styles.dash}>
+          <section className={styles.dashMain} data-grid-item>
+            <p className={styles.focusAsk}>تذاكر إيه دلوقتي؟</p>
+            <p className={styles.focusSubject}>{arDigits(activeNode.subjectName)}</p>
+            <h1 className={styles.dashTitle}>{arDigits(activeNode.title)}</h1>
+            <button
+              type="button"
+              className={styles.metaLine}
+              aria-expanded={whyOpen}
+              onClick={() => setWhyOpen((open) => !open)}
+            >
+              {arDigits(metaLine)}
+            </button>
+            {whyOpen && <p className={styles.whyInside} data-why="true">{arDigits(activeNode.reason.text)}</p>}
+
+            <div className={styles.dashActions}>
+              <Button variant="primary" loading={completeNode.isPending} onClick={finishStep}>
+                {AR.nodeOpen.doneBtn}
+              </Button>
+              <button
+                type="button"
+                className={styles.quietAction}
+                disabled={markMissed.isPending}
+                onClick={() => void markMissed.mutateAsync({ nodeId: activeNode.id, cause: "not_understood" })}
+              >
+                {AR.nodeOpen.notUnderstoodBtn}
+              </button>
+            </div>
+
+            {restOfToday.length > 0 && (
+              <div className={styles.dashQueue}>
+                <p className={styles.dashKicker}>بعد كده النهاردة</p>
+                {restOfToday.slice(0, 4).map((node, index) => (
+                  <div key={node.id} className={styles.dashQueueRow}>
+                    <span className={styles.dashQueueIndex}>{arDigits(index + 2)}</span>
+                    <span className={styles.dashQueueText}>
+                      <span className={styles.dashQueueTitle}>{arDigits(node.title)}</span>
+                      <span className={styles.dashQueueMeta}>{arDigits(node.subjectName)}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          <aside className={styles.dashSide}>
+            <section className={styles.dashPanel} data-grid-item>
+              <p className={styles.dashKicker}>تقدّم اليوم</p>
+              <p className={styles.dashNumber}>
+                {arDigits(doneCount)}
+                <span className={styles.dashNumberOf}>/ {arDigits(totalCount)}</span>
+              </p>
+              <p className={styles.dashCaption}>
+                {totalCount === 0
+                  ? "مفيش حاجة متخططة النهاردة"
+                  : doneCount === totalCount
+                    ? "خلصت كل حاجة النهاردة"
+                    : `فاضلك ${remainingWord(totalCount - doneCount)} النهاردة`}
+              </p>
+              <div className={styles.dashTrack} aria-hidden="true">
+                <span
+                  className={styles.dashFill}
+                  style={{ width: totalCount > 0 ? `${Math.round((doneCount / totalCount) * 100)}%` : "0%" }}
+                />
+              </div>
+            </section>
+
+            <section className={styles.dashPanel} data-grid-item>
+              <p className={styles.dashKicker}>الجاي</p>
+              {tomorrow && tomorrow.nodes.length > 0 ? (
+                <>
+                  <p className={styles.dashPanelTitle}>{arDigits(tomorrow.nodes[0].title)}</p>
+                  <p className={styles.dashCaption}>{arDigits(tomorrow.nodes[0].subjectName)} · بكرة</p>
+                </>
+              ) : (
+                <p className={styles.dashCaption}>مفيش حاجة متخططة لبكرة</p>
+              )}
+            </section>
+
+            <section className={styles.dashPanel} data-grid-item>
+              <p className={styles.dashKicker}>أقرب امتحان</p>
+              {nearestExam ? (
+                <>
+                  <p className={styles.dashPanelTitle}>{arDigits(nearestExam.subjectName)}</p>
+                  <p className={styles.dashCaption}>
+                    {arDigits(nearestExam.dateLabel)}
+                    {nearestExam.origin === "expected" ? " · متوقع" : nearestExam.origin === "official" ? " · مؤكد" : ""}
+                  </p>
+                </>
+              ) : (
+                <p className={styles.dashCaption}>مفيش امتحان مسجل</p>
+              )}
+            </section>
+
+            <section className={styles.dashPanel} data-grid-item>
+              <p className={styles.dashKicker}>المتابعة</p>
+              {recentChange ? (
+                <>
+                  <p className={styles.dashPanelTitle}>الخطة اتعدلت لوحدها</p>
+                  <div className={styles.dashRow}>
+                    <button
+                      type="button"
+                      className={styles.changeLineUndo}
+                      disabled={undo.isPending}
+                      onClick={() => void undo.mutateAsync(recentChange.id)}
+                    >
+                      رجّعها زي ما كانت
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.changeLineHide}
+                      aria-label="إخفاء"
+                      onClick={() => setChangeHidden(true)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className={styles.dashCaption}>مفيش تغيير محتاج مراجعة</p>
+              )}
+              <button type="button" className={styles.dashLink} onClick={() => setLocation("/teachers")}>
+                متابعة المدرسين
+              </button>
+            </section>
+          </aside>
+        </div>
+      );
+    }
+
     return (
       <div ref={rootRef} className={styles.focus}>
         {activeNode && (
@@ -245,7 +416,7 @@ export function WorkflowScreen() {
   };
 
   return (
-    <AppShell title="" accent="none" activeRoute="/" snapshot={snapshot} useDotGrid>
+    <AppShell title="" accent="none" activeRoute="/" snapshot={snapshot} useDotGrid wide={wide}>
       {renderBody()}
     </AppShell>
   );

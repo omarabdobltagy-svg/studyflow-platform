@@ -35,6 +35,7 @@ const ProgressScreen = lazyScreen(() => import("../screens/progress/ProgressScre
 const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewScreen"));
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
+const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
@@ -85,6 +86,7 @@ export function SieRoutes() {
         <Route path="/curriculum" component={CurriculumScreen} />
         <Route path="/onboarding" component={OnboardingWizard} />
         <Route path="/start" component={StartFlow} />
+        <Route path="/canvas" component={CanvasScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/settings" component={SettingsScreen} />
         <Route path="/teachers" component={TeachersScreen} />

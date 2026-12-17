@@ -1,0 +1,1079 @@
+/* Spatial canvas: a dark dotted plane, floating cards, wire bundles in three states,
+   a sidebar tree, a rail with an area chart, and a floating dock. */
+.root {
+  --beam-accent: var(--signal);
+  --canvas-bg: #08090a;
+  --canvas-surface: rgba(255, 255, 255, 0.025);
+  --canvas-line: rgba(255, 255, 255, 0.07);
+  --canvas-text: #f5f3f0;
+  --canvas-muted: #8a8a8e;
+  --pearl: #e0d1c5;
+  --side-w: 260px;
+  --rail-w: 300px;
+
+  position: relative;
+  display: grid;
+  /* RTL: the first column is the right edge. The rail sits right, the tree left. */
+  grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--side-w);
+  grid-template-areas: "rail canvas side";
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  color: var(--canvas-text);
+  font-family: -apple-system, "SF Pro Display", "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+}
+
+.loading {
+  display: grid;
+  place-items: center;
+  gap: 14px;
+  min-height: 60dvh;
+  color: var(--canvas-muted);
+  font-size: 14px;
+}
+
+.ghostBtn {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1px solid var(--canvas-line);
+  background: transparent;
+  color: var(--canvas-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  grid-area: side;
+  max-height: clamp(540px, calc(100dvh - 132px), 880px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 14px;
+  border-radius: 20px;
+  background: var(--canvas-surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sidebarHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 6px;
+}
+
+.brandMark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--beam-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--beam-accent) 75%, transparent);
+}
+
+.brandName {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+
+.sidebarClose {
+  margin-inline-start: auto;
+  border: 0;
+  background: transparent;
+  color: var(--canvas-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--canvas-muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.treeRow:hover,
+.treeRow[data-active="true"] {
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--canvas-text);
+}
+
+.treeIcon {
+  flex: none;
+  opacity: 0.75;
+}
+
+.treeName {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.treeCount {
+  flex: none;
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 10.5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.treeChevron {
+  flex: none;
+  opacity: 0.6;
+  transition: transform 180ms ease;
+}
+
+.treeChevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.treeChildren {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 6px;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.treeLeaf {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(245, 243, 240, 0.62);
+}
+
+/* ---------- Sidebar stat panel ---------- */
+.audit {
+  margin-top: auto;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.auditTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.auditBody {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--canvas-muted);
+}
+
+.iso {
+  margin: 10px 0 4px;
+  color: color-mix(in srgb, var(--beam-accent) 62%, #ffffff 38%);
+}
+
+.iso svg {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--beam-accent) 35%, transparent));
+}
+
+.isoNode {
+  filter: drop-shadow(0 0 8px var(--beam-accent));
+}
+
+.auditNumber {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.auditArrow {
+  color: var(--beam-accent);
+}
+
+.sidebarFoot {
+  display: flex;
+  gap: 8px;
+}
+
+.iconBtn {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  color: var(--canvas-muted);
+  cursor: pointer;
+}
+
+.iconBtn:hover {
+  color: var(--canvas-text);
+}
+
+/* ---------- Canvas ---------- */
+.canvas {
+  grid-area: canvas;
+  position: relative;
+  min-width: 0;
+  border-radius: 20px;
+  background: var(--canvas-bg);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  /* One screen tall, so the columns never spill past the viewport. */
+  height: clamp(540px, calc(100dvh - 132px), 880px);
+  min-height: 0;
+}
+
+.canvas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+.canvas[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.plane {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+  /* Dragging the plane must never select the cards' text. */
+  user-select: none;
+}
+
+/* Dots live on the plane, so they pan and zoom with the cards. */
+.dots {
+  position: absolute;
+  inset: -200px;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+/* The designed stage: one fixed coordinate space, centred in whatever width the canvas has. */
+.stage {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  width: 640px;
+  height: 700px;
+  margin-inline-start: -320px;
+  transform-origin: 50% 0;
+}
+
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 640px;
+  height: 700px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wire {
+  fill: none;
+  stroke: var(--beam-accent);
+  stroke-linecap: round;
+}
+
+/* Three states: the current path glows, a normal link is flat, a finished one is pearl. */
+.wire[data-state="active"] {
+  stroke-width: 2;
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(230, 85, 24, 0.8)) drop-shadow(0 0 18px rgba(230, 85, 24, 0.35));
+  animation: beamFlow 7s linear infinite;
+}
+
+.wire[data-state="normal"] {
+  stroke-width: 1.4;
+  opacity: 0.55;
+  animation: beamFlow 9s linear infinite;
+}
+
+.wire[data-state="neutral"] {
+  stroke: var(--pearl);
+  stroke-width: 1;
+  opacity: 0.16;
+}
+
+@keyframes beamFlow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+/* ---------- Card ---------- */
+.card {
+  position: absolute;
+  z-index: 2;
+  /* Fixed rows so a long Arabic title can never be clipped mid-line. */
+  display: grid;
+  grid-template-rows: auto auto minmax(58px, 1fr) auto auto;
+  gap: 8px;
+  padding: 12px 13px 13px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  overflow: hidden;
+}
+
+.card[data-state="active"] {
+  border-color: rgba(230, 85, 24, 0.55);
+  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85), 0 0 26px -6px rgba(230, 85, 24, 0.4);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 30px 70px -14px rgba(0, 0, 0, 0.9);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cardDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.cardDot[data-state="active"] {
+  background: var(--beam-accent);
+  box-shadow: 0 0 10px var(--beam-accent);
+}
+
+.cardDot[data-state="normal"] {
+  background: color-mix(in srgb, var(--beam-accent) 70%, #ffffff 30%);
+}
+
+.cardDot[data-state="neutral"] {
+  background: var(--pearl);
+  opacity: 0.5;
+}
+
+.cardLabel {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--canvas-muted);
+}
+
+.cardMenu {
+  margin-inline-start: auto;
+  color: rgba(245, 243, 240, 0.35);
+  letter-spacing: 0.1em;
+}
+
+.cardTitle {
+  margin: 0;
+  /* Reserve two lines: a long Arabic title must never be cut to half a line. */
+  min-height: 2.8em;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--canvas-text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cardArt {
+  position: relative;
+  min-height: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.07), transparent 62%),
+    linear-gradient(160deg, #16181a, #0b0c0d);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  display: grid;
+  place-items: center;
+  color: rgba(245, 243, 240, 0.5);
+}
+
+.artSvg {
+  width: 100%;
+  height: 100%;
+}
+
+.artNode {
+  filter: drop-shadow(0 0 7px var(--beam-accent));
+}
+
+.docStack {
+  position: relative;
+  width: 84px;
+  height: 62px;
+}
+
+.docSheet {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(170deg, #f4f2ee, #d9d5ce);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.8);
+}
+
+.docSheet[data-back="true"] {
+  transform: rotate(-7deg) translate(-8px, 4px);
+  opacity: 0.65;
+}
+
+.docBadges {
+  position: absolute;
+  inset-block-end: -8px;
+  inset-inline-start: -6px;
+  display: flex;
+}
+
+.docBadge {
+  width: 20px;
+  height: 20px;
+  margin-inline-start: -6px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #16181a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 9px;
+  color: var(--canvas-text);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row dt {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--canvas-muted);
+}
+
+.row dd {
+  margin: 0;
+  font-size: 12px;
+  color: var(--canvas-text);
+  text-align: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardBody {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: rgba(245, 243, 240, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tags {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: auto;
+}
+
+.tag {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 10.5px;
+  color: rgba(245, 243, 240, 0.8);
+}
+
+.cardLabelBelow {
+  display: none;
+}
+
+/* ---------- Dock ---------- */
+.dock {
+  position: absolute;
+  inset-block-end: 16px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 999px;
+  background: rgba(14, 15, 17, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 26px 50px -20px rgba(0, 0, 0, 0.95);
+  z-index: 5;
+}
+
+.dockGroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.dockIcon {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(245, 243, 240, 0.62);
+  cursor: pointer;
+}
+
+.dockIcon:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--canvas-text);
+}
+
+.dockDivider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dockState {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--canvas-text);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.dockDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--beam-accent);
+  box-shadow: 0 0 9px var(--beam-accent);
+}
+
+.dockPrimary {
+  width: 40px;
+  height: 40px;
+  margin-inline-start: 2px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: var(--canvas-text);
+  color: #0b0c0d;
+  cursor: pointer;
+  box-shadow: 0 10px 22px -10px rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Rail ---------- */
+.rail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+  max-height: clamp(540px, calc(100dvh - 132px), 880px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.railPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 14px;
+  border-radius: 20px;
+  background: var(--canvas-surface);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.railTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.railTools {
+  display: flex;
+  gap: 8px;
+  color: var(--canvas-muted);
+}
+
+.railCard {
+  padding: 13px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.railCardTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.railCardLink {
+  margin: 4px 0 6px;
+  font-size: 11px;
+  color: rgba(245, 243, 240, 0.6);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.area {
+  width: 100%;
+  height: auto;
+  color: var(--canvas-text);
+}
+
+.peakDot {
+  filter: drop-shadow(0 0 8px var(--beam-accent));
+}
+
+.peakLabel {
+  fill: var(--canvas-text);
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.railNumbers {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.railBig {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.railDelta {
+  font-size: 11px;
+  color: var(--beam-accent);
+}
+
+.railCaption {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: var(--canvas-muted);
+}
+
+.railFlags {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10.5px;
+  color: var(--canvas-muted);
+}
+
+.flagDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--canvas-text);
+}
+
+.flagDot[data-kind="done"] {
+  background: var(--beam-accent);
+}
+
+.accordion {
+  display: flex;
+  flex-direction: column;
+}
+
+.accRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 2px;
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: transparent;
+  color: var(--canvas-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.accRow:first-child {
+  border-top: 0;
+}
+
+.accText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accTitle {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.accSub {
+  font-size: 10px;
+  color: var(--canvas-muted);
+}
+
+.accChevron {
+  flex: none;
+  opacity: 0.6;
+  transition: transform 180ms ease;
+}
+
+.accChevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.shareBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: var(--canvas-muted);
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.insights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.insight {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 8px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  min-width: 0;
+}
+
+.insightKey {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--canvas-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.insightValue {
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.insightBar {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.insightFill {
+  display: block;
+  height: 100%;
+  background: var(--beam-accent);
+}
+
+.grabber {
+  width: 44px;
+  height: 4px;
+  margin: 2px auto 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* ---------- Narrow desktop ---------- */
+@media (max-width: 1279px) {
+  .root {
+    --side-w: 232px;
+    --rail-w: 268px;
+    gap: 12px;
+  }
+
+  .insights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Tablet and phone ---------- */
+@media (max-width: 1023px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "canvas";
+  }
+
+  .drawerBtn,
+  .railBtn {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    inset-block-start: 72px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(14, 15, 17, 0.9);
+    color: var(--canvas-text);
+    z-index: 40;
+    cursor: pointer;
+  }
+
+  .drawerBtn {
+    inset-inline-start: 12px;
+  }
+
+  .railBtn {
+    inset-inline-end: 12px;
+  }
+
+  .sidebar,
+  .rail {
+    position: fixed;
+    z-index: 41;
+    width: min(320px, 86vw);
+    max-height: 78dvh;
+    overflow-y: auto;
+    background: rgba(10, 11, 13, 0.97);
+    border-radius: 20px;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .sidebar {
+    inset-block: 64px auto;
+    inset-inline-start: 12px;
+    transform: translateX(-115%);
+  }
+
+  .rail {
+    inset-block: auto 16px;
+    inset-inline-end: 12px;
+    transform: translateY(115%);
+  }
+
+  .sidebar:not([data-open="true"]),
+  .rail:not([data-open="true"]) {
+    visibility: hidden;
+  }
+
+  .sidebar[data-open="true"] {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  .rail[data-open="true"] {
+    transform: translateY(0);
+    visibility: visible;
+  }
+
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    border: 0;
+    background: rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+  }
+
+  /* On narrow screens the designed plane becomes a plain column. */
+  .stage {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    transform: none !important;
+  }
+
+  .canvas {
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  .canvas::after {
+    display: none;
+  }
+
+  .plane {
+    position: relative;
+    inset: auto;
+    transform: none !important;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    padding: 74px 14px 110px;
+  }
+
+  .dots,
+  .wires {
+    display: none;
+  }
+
+  .card {
+    position: relative !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+  }
+
+  /* The path becomes one vertical wire between the cards. */
+  .card::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -30px;
+    inset-inline-start: 26px;
+    width: 1px;
+    height: 30px;
+    background: color-mix(in srgb, var(--beam-accent) 55%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--beam-accent) 45%, transparent);
+  }
+
+  .card[data-state="neutral"]::before {
+    background: rgba(224, 209, 197, 0.16);
+    box-shadow: none;
+  }
+
+  .card:first-of-type::before {
+    display: none;
+  }
+
+  .cardLabelBelow {
+    position: static;
+    margin-top: 4px;
+  }
+
+  .dock {
+    position: fixed;
+    inset-block-end: 14px;
+    inset-inline: 12px;
+    width: auto;
+    margin: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .dockIcon[aria-label="ملاحظة"],
+  .dockIcon[aria-label="نص"],
+  .dockIcon[aria-label="ملء الشاشة"] {
+    display: none;
+  }
+}
