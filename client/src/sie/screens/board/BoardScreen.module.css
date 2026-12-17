@@ -660,3 +660,14 @@
   border-radius: 14px;
   background-color: color-mix(in srgb, var(--text) 5%, transparent);
 }
+
+/* Inside the sheet the move toggle sits mid-left, not at the card's top corner:
+   at the top corner it landed on the sheet's close button. */
+.panelCard .moveToggle {
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+}
+
+.panelBody {
+  padding-top: 6px;
+}
