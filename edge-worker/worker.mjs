@@ -18192,8 +18192,20 @@ async function handlePlatformsHttp(req, store) {
 
 // core/reasonGuard.ts
 var FABRICATED_MARKERS = [/%/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
-function hasFabricatedNumber(text) {
-  return FABRICATED_MARKERS.some((marker) => marker.test(text));
+function hasFabricatedNumber(text, allowedNumbers) {
+  if (FABRICATED_MARKERS.some((marker) => marker.test(text))) return true;
+  if (!allowedNumbers) return false;
+  const digits = text.match(/\d+/g) ?? [];
+  return digits.some((group) => !allowedNumbers.has(group) && !allowedNumbers.has(String(Number(group))));
+}
+function numbersInPlan(values) {
+  const allowed = /* @__PURE__ */ new Set();
+  const collect = (value) => {
+    if (typeof value === "number" && Number.isFinite(value)) allowed.add(String(value));
+    else if (typeof value === "string") for (const group of value.match(/\d+/g) ?? []) allowed.add(group);
+  };
+  for (const value of values) collect(value);
+  return allowed;
 }
 function fallbackReason(input) {
   const kindWord = input.kind === "review" ? "\u0645\u0631\u0627\u062C\u0639\u0629" : input.kind === "lecture" ? "\u0634\u0631\u062D" : input.kind === "exam" ? "\u0627\u0645\u062A\u062D\u0627\u0646" : "\u062C\u0644\u0633\u0629";
@@ -20868,6 +20880,13 @@ function acceptBrief(raw, input) {
   const parsed = BriefSchema.safeParse(normalizeBrief(raw));
   if (!parsed.success) return null;
   const dayByDate = new Map(input.days.map((day) => [day.date, day]));
+  const allowedNumbers = numbersInPlan([
+    input.capMin,
+    ...input.days.flatMap((day) => [
+      day.capMin,
+      ...day.nodes.flatMap((node) => [node.title, node.minutes, node.examInDays ?? ""])
+    ])
+  ]);
   const nodeIds = new Set(input.days.flatMap((day) => day.nodes.map((node) => node.id)));
   const days = [];
   let droppedDays = 0;
@@ -20902,7 +20921,7 @@ function acceptBrief(raw, input) {
     }
     try {
       const calm = assertCalmEgyptianCopy(reason.text);
-      if (hasFabricatedNumber(calm)) {
+      if (hasFabricatedNumber(calm, allowedNumbers)) {
         droppedReasons += 1;
         continue;
       }
@@ -20946,9 +20965,10 @@ async function runBrief(runner, input, options = {}) {
     const text = typeof result === "string" ? result : typeof asRecord.response === "string" ? asRecord.response : typeof choiceContent === "string" ? choiceContent : JSON.stringify(result);
     const json4 = extractJson(text);
     if (!json4) {
+      const truncated = text.trim().length > 40 && !text.trim().endsWith("}");
       return {
         ok: false,
-        code: "junk",
+        code: truncated ? "truncated" : "junk",
         messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
         detail: text.slice(0, 240)
       };
@@ -21005,7 +21025,7 @@ function fingerprintOf(value) {
   }
   return `f${hash2.toString(16)}-${canonical.length.toString(16)}`;
 }
-var PENDING_NOTE_AR = "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0644\u0633\u0647 \u0628\u064A\u062A\u062D\u0636\u0631. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.";
+var PENDING_NOTE_AR = "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0628\u064A\u062A\u062D\u0636\u0631\u2026 \u0647\u064A\u0638\u0647\u0631 \u0647\u0646\u0627 \u0644\u0648\u062D\u062F\u0647.";
 
 // edge-worker/ai-cache-d1.ts
 function createD1AnalysisCache(db) {
@@ -22561,7 +22581,7 @@ async function prepareStaleBriefs(env, limit) {
       const produced = await runBrief(runner, input, {
         model: env.AI_MODEL || BRIEF_MODEL,
         timeoutMs: 4e4,
-        maxTokens: 2600
+        maxTokens: 4e3
       });
       if (!produced.ok) {
         await cache.write(row.id, "brief:fail", {
@@ -22648,7 +22668,7 @@ var sie_worker_default = {
                   const produced = await runBrief(runner, input, {
                     model: env.AI_MODEL || BRIEF_MODEL,
                     timeoutMs: 24e3,
-                    maxTokens: 2600
+                    maxTokens: 4e3
                   });
                   if (produced.ok) {
                     await cache.write(row.id, "brief", {
@@ -22826,7 +22846,7 @@ var sie_worker_default = {
             const produced = await runBrief(runner, input, {
               model: env.AI_MODEL || BRIEF_MODEL,
               timeoutMs: 24e3,
-              maxTokens: 2600
+              maxTokens: 4e3
             });
             if (!cache) return;
             if (!produced.ok) {

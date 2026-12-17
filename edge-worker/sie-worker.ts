@@ -186,10 +186,20 @@ async function prepareStaleBriefs(env: WorkerEnv, limit: number): Promise<number
   const cache = createD1AnalysisCache(env.DB);
   const runner = aiRunner(env);
   if (!runner) return 0;
+  // Whose analysis gets written first: the real student before any test
+  // account, so a fixture can never take the slot he is waiting for.
   const rows = await (env.DB as unknown as {
     prepare(sql: string): { bind(v: number): { all(): Promise<{ results?: { id: string }[] }> } };
   })
-    .prepare("SELECT id FROM accounts LIMIT 50")
+    .prepare(
+      `SELECT id FROM accounts
+       ORDER BY CASE
+         WHEN id = 'u_c06f671284584e6a' THEN 0
+         WHEN identifier_normalized LIKE '%fixture%' OR identifier_normalized LIKE '%@example.%' THEN 2
+         ELSE 1
+       END, created_at ASC
+       LIMIT ?1`,
+    )
     .bind(limit)
     .all();
   let prepared = 0;
