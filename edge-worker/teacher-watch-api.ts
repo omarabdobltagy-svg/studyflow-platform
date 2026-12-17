@@ -82,7 +82,8 @@ export async function teacherWatchResponse(
   const termParam = url.searchParams.get("schoolTerm");
   const schoolTerm = termParam === "2" ? 2 : termParam === "1" ? 1 : null;
 
-  if (!env.DB) {
+  const db = env.DB;
+  if (!db) {
     // No database on this deployment: say so instead of inventing a feed.
     const cards = buildTeacherWatchCards({
       teacherIds,
@@ -94,7 +95,7 @@ export async function teacherWatchResponse(
   }
 
   const placeholders = teacherIds.map((_, index) => `?${index + 1}`).join(", ");
-  const result = await env.DB.prepare(
+  const result = await db.prepare(
     `SELECT teacher_id, kind, title, body, url, published_at, source
        FROM teacher_channel_posts
       WHERE teacher_id IN (${placeholders})

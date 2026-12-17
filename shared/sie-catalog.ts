@@ -1095,8 +1095,8 @@ const SIE_CHECKPOINT_CHOICES_RAW: Record<string, RawCheckpointChoice[]> = {
  * below can name the book and the page it was printed on. The teacher-course
  * entries stay as they are: they are the teacher's own sequence, not the book.
  */
-function officialNodesFor(subjectId: string): SIECheckpointChoice[] {
-  const nodes: SIECheckpointChoice[] = [];
+function officialNodesFor(subjectId: string): RawCheckpointChoice[] {
+  const nodes: RawCheckpointChoice[] = [];
   for (const book of OFFICIAL_BOOKS.filter(candidate => candidate.subjectId === subjectId)) {
     const bookLabel = `${book.titleAr}`;
     for (const unit of book.units) {

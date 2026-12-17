@@ -71,21 +71,18 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "العلم بين القانون والضمير",
             "page": 8,
-            "pageRaw": 8,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "الخلق جوهر الفضيلة",
             "page": 26,
-            "pageRaw": 26,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "العلم نور",
             "page": 41,
-            "pageRaw": 41,
             "kind": "reading"
           }
         ],
@@ -100,21 +97,18 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "التقنية وصناعة الرأي العام",
             "page": 56,
-            "pageRaw": 56,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "بين الذوق والعقل",
             "page": 73,
-            "pageRaw": 73,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "أثر الكلمة وحفظ اللسان",
             "page": 90,
-            "pageRaw": 90,
             "kind": "reading"
           }
         ],
@@ -129,21 +123,18 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "حقوق الإنسان بين العالمية والخصوصية",
             "page": 106,
-            "pageRaw": 106,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "الحرية الفكرية",
             "page": 124,
-            "pageRaw": 124,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "يا أخي الإنسان",
             "page": 143,
-            "pageRaw": 143,
             "kind": "reading"
           }
         ],
@@ -168,21 +159,18 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "المرأة وبناء الدولة الحديثة",
             "page": 8,
-            "pageRaw": 8,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "مصر الحقيقة والمرأة المصري�ة",
             "page": 30,
-            "pageRaw": 30,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "أهواك يا وطني",
             "page": 46,
-            "pageRaw": 46,
             "kind": "reading"
           }
         ],
@@ -197,21 +185,18 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "التفاوض إستراتيجية القيادة الواعية",
             "page": 64,
-            "pageRaw": 64,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "القيادة أمانة وعدل",
             "page": 84,
-            "pageRaw": 84,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "دعوة إلى السلام",
             "page": 100,
-            "pageRaw": 100,
             "kind": "reading"
           }
         ],
@@ -226,21 +211,18 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "lessonNumber": "1",
             "title": "المثقف في العصر الرقمي",
             "page": 120,
-            "pageRaw": 120,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
             "title": "الثقافة أداة لا حلية",
             "page": 139,
-            "pageRaw": 139,
             "kind": "reading"
           },
           {
             "lessonNumber": "3",
             "title": "غربة وحنين",
             "page": 157,
-            "pageRaw": 157,
             "kind": "reading"
           }
         ],

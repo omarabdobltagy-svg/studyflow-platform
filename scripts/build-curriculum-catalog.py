@@ -505,6 +505,8 @@ def build() -> dict:
         if got != EXPECTED[book["id"]]:
             sys.exit(f"{book['id']}: parsed {got}, the book has {EXPECTED[book['id']]}")
         for unit in units:
+            for lesson in unit["lessons"]:
+                lesson.pop("pageRaw", None)
             override = UNIT_TITLE_OVERRIDES.get(book["id"], {}).get(unit["unitNumber"])
             if override:
                 unit["title"] = override
