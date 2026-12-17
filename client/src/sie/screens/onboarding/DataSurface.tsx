@@ -82,7 +82,7 @@ export function DataSurface({ draft, patch, age, years, monthOptions, dayOptions
       <div className={`${s.dob} ${focus === "dob" ? s.dobFocus : ""}`}>
         <div className={s.dobHead}>
           <span className={s.label}>تاريخ الميلاد</span>
-          <span className={s.dobValue} dir="ltr">
+          <span className={s.dobValue} dir="rtl" style={{ unicodeBidi: "isolate" }}>
             {draft.birthDay && draft.birthMonth && draft.birthYear
               ? `${draft.birthDay} ${monthOptions.find((m) => m.value === draft.birthMonth)?.label ?? ""} ${draft.birthYear}`
               : "—"}
