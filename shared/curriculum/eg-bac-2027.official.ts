@@ -277,7 +277,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "سياسات الاحتلالبمصر في العصر الحديث",
+            "title": "سياسات الاحتلال بمصر في العصر الحديث",
             "page": 55,
             "kind": "reading"
           },
@@ -309,13 +309,13 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "حركات التحرر الوطني ضد الاحتلالالفرنسي والإيطالي في العالم العربي",
+            "title": "حركات التحرر الوطني ضد الاحتلال الفرنسي والإيطالي في العالم العربي",
             "page": 95,
             "kind": "reading"
           },
           {
             "lessonNumber": "2",
-            "title": "حركات التحرر الوطني ضد الاحتلالالبريطاني والإسباني في العالم العربي",
+            "title": "حركات التحرر الوطني ضد الاحتلال البريطاني والإسباني في العالم العربي",
             "page": 105,
             "kind": "reading"
           },
@@ -521,7 +521,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
           },
           {
             "lessonNumber": "3-2",
-            "title": "طرق الاتصالفي تطبيقات الويب",
+            "title": "طرق الاتصال في تطبيقات الويب",
             "page": 57,
             "kind": "reading"
           },
@@ -609,7 +609,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
         "lessons": [
           {
             "lessonNumber": "6-1",
-            "title": "الاستدلالالإحصائي",
+            "title": "الاستدلال الإحصائي",
             "page": 27,
             "kind": "reading"
           },

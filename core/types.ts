@@ -158,6 +158,8 @@ export interface Lecture extends Provenance {
   watchState?: "opened" | "completed" | "unknown";
   openedAt?: string | null;
   stateNote?: string;
+  /** The book lesson title that proved this lecture's link, kept so the link can be audited. */
+  matchEvidence?: string;
 }
 
 export interface Review extends Provenance {

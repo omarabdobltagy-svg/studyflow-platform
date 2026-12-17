@@ -151,7 +151,7 @@ def emit_source(entry):
         f"    teacherName: {quote(entry['teacherName'])},",
         f"    label: {quote(entry['label'])},",
         f"    lessonIds: {json.dumps(entry['lessonIds'], ensure_ascii=False)},",
-        f"    matchEvidence: {quote(entry['evidence'])}",
+        f"    matchEvidence: {quote(entry['evidence'])},",
         f"    actualDurationMin: {entry['duration']},",
         f"    durationKnown: {'true' if entry['durationKnown'] else 'false'},",
         "    coverageRatio: 1,",

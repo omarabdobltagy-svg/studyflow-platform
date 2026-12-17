@@ -24,7 +24,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Social Media and Self-Image",
     lessonIds: ["ENG_U1_SA_T1"],
-    matchEvidence: "Social Media and Self-Image"
+    matchEvidence: "Social Media and Self-Image",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -49,7 +49,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Writing Skills Unit One Lesson One & JRE",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -74,7 +74,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Exploring Modern Lifestyles",
     lessonIds: ["ENG_U1_SA_T2"],
-    matchEvidence: "Exploring Modern Lifestyles"
+    matchEvidence: "Exploring Modern Lifestyles",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -99,7 +99,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Participle Phrases - Skills - JRE",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -124,7 +124,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Whose Responsibility Is It",
     lessonIds: ["ENG_U1_SB_T1"],
-    matchEvidence: "Whose Responsibility Is It?"
+    matchEvidence: "Whose Responsibility Is It?",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -149,7 +149,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Lesson Three JRE and Critical Thinking Skills",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -174,7 +174,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Lesson Four and Five - Understanding Mental Health",
     lessonIds: ["ENG_U1_SB_T2"],
-    matchEvidence: "Understanding Mental Health"
+    matchEvidence: "Understanding Mental Health",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -199,7 +199,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Lesson Four and Five - Understanding Mental Health",
     lessonIds: ["ENG_U1_SB_T2"],
-    matchEvidence: "Understanding Mental Health"
+    matchEvidence: "Understanding Mental Health",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -224,7 +224,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "ادخل دلوقتي على كويزات المحاضرة وسلم الواجب بتاعك",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -249,7 +249,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "امتحان شامل على الوحدة الأولى بكالوريا",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -274,7 +274,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Novel - The Lost World Chapter One",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -299,7 +299,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح كلمات الدرس الأول نص القراءة وشرح الكلمات والحل عليها + تطبيقات JRE",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -324,7 +324,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Lesson Two Part One",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -349,7 +349,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "حصة JRE - شرح جرامر Unit 2 - سكيلز Opinion Paragraph فقرة الرأي",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -374,7 +374,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "تدريب JRE - قراءة وشرح نص القراءة والاستماع -  شرح الكلمات - حل الكلمات - اسئلة التفكير التحليلي",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -399,7 +399,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "تدريب JRE وقراءة نص القراءة وشرح كلمات الدرس الرابع والخامس",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -424,7 +424,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح مهارات الدرس الرابع والخامس و JRE وتقفيل الوحدة الثانية",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -449,7 +449,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Sites of Memory - تدريب JRE مقالي بخط اليد - شرح نص القراءة - شرح الكلمات والمترادفات وحل الوجب",
     lessonIds: ["ENG_U3_SA_T1"],
-    matchEvidence: "Sites of Memory"
+    matchEvidence: "Sites of Memory",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -474,7 +474,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Prepositional phrases of place and time",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -499,7 +499,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "تدريب JRE مقالي بخط اليد - شرح نص القراءة - شرح الكلمات والمترادفات وحل الوجب",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -524,7 +524,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح جرامر Concession Clauses وسكيلز Discursive Paragraph وحل اسئلة التفكير النقدي",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -549,7 +549,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Novel - The Lost World Chapter Two",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -574,7 +574,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "تدريب JRE مقالي بخط اليد - شرح نص القراءة - شرح الكلمات والمترادفات وحل الوجب",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -599,7 +599,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "احضر المراجعة على اليوتيوب وسلم الواجب بتاعك هنا",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -624,7 +624,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح كلمات الدرس ونص القراءة وشرح الكلمات والحل عليها + تطبيقات JRE + سكيلز الدرس الرابع والخامس",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -649,7 +649,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "Novel - The Lost World Chapter Three",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -674,7 +674,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "تدريب JRE مقالي بخط اليد - شرح نص القراءة - شرح الكلمات والمترادفات وحل الوجب",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -699,7 +699,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح وحل على الجرامر (التقديم) وشرح وحل سكيلز الدرس الأول (التقرير الرسمي)",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -724,7 +724,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "تدريب JRE مقالي بخط اليد - شرح نص القراءة - شرح الكلمات والمترادفات وحل الواجب",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -749,7 +749,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح وتدريب JRE - سكيلز مقال الرأي وتدريب كتابة مقال",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -774,7 +774,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "انجلشاوي (أ. محمود رضوان)",
     label: "شرح وتدريب JRE - قراة نص الريدنج للدرس الثالث - شرح الكلمات - تدريب التفكير النقدي",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -799,7 +799,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "الـتطبيقات الـتفاعلية (مش مطلوب منك تسلّمها مرة تانية)",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -824,7 +824,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المراجعة الشهرية الأولى",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -849,7 +849,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الصفرية",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -874,7 +874,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "الـمحاضرة الـأولى",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -899,7 +899,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "الـمحاضرة الـثانية",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -924,7 +924,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـثالثة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -949,7 +949,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـرابعة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -974,7 +974,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـخامسة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -999,7 +999,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـسادسة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1024,7 +1024,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـسابعة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1049,7 +1049,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـثامنة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1074,7 +1074,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـتاسعة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1099,7 +1099,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الـعاشرة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1124,7 +1124,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الحادية عشرة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1149,7 +1149,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "بسطتهالك (أ. محمد صلاح)",
     label: "المحاضرة الثانية عشرة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -1174,7 +1174,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة الأولى",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 15,
     durationKnown: true,
     coverageRatio: 1,
@@ -1199,7 +1199,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة الثانية",
     lessonIds: ["PROG_U1_L2"],
-    matchEvidence: "كيف يعمل الذكاء الاصطناعي"
+    matchEvidence: "كيف يعمل الذكاء الاصطناعي",
     actualDurationMin: 64,
     durationKnown: true,
     coverageRatio: 1,
@@ -1224,7 +1224,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة الثالثة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 2716,
     durationKnown: true,
     coverageRatio: 1,
@@ -1249,7 +1249,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة الرابعة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 653,
     durationKnown: true,
     coverageRatio: 1,
@@ -1274,7 +1274,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "مراجعة الفصل الأول",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 31500,
     durationKnown: true,
     coverageRatio: 1,
@@ -1299,7 +1299,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "الفصل الأول — تكنولوجيا المعلومات والمجتمع",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 120,
     durationKnown: true,
     coverageRatio: 1,
@@ -1324,7 +1324,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة الخامسة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 10429,
     durationKnown: true,
     coverageRatio: 1,
@@ -1349,7 +1349,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة السادسة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 11523,
     durationKnown: true,
     coverageRatio: 1,
@@ -1374,7 +1374,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة السابعة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 3754,
     durationKnown: true,
     coverageRatio: 1,
@@ -1399,7 +1399,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة الثامنة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 500,
     durationKnown: true,
     coverageRatio: 1,
@@ -1424,7 +1424,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضره التاسعة",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 4021,
     durationKnown: true,
     coverageRatio: 1,
@@ -1449,7 +1449,7 @@ export const OMAR_CAPTURED_SOURCES: StudySource[] = [
     teacherName: "برمجتهالك (Pyramitech)",
     label: "المحاضرة العاشره",
     lessonIds: [],
-    matchEvidence: ""
+    matchEvidence: "",
     actualDurationMin: 3000,
     durationKnown: true,
     coverageRatio: 1,

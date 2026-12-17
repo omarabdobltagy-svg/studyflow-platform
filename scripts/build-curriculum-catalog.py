@@ -149,7 +149,10 @@ def clean(line: str) -> str:
     s = re.sub(r"\.{3,}", " ", s)
     s = re.sub(r"[\u064b-\u0652]", "", s)  # harakat: the printed text carries them inconsistently
     s = re.sub(r"\s+", " ", s).strip()
-    s = re.sub(r"ال\s+(?=[\u0621-\u064a])", "ال", s)
+    # «ال» on its own is the lam-alef ligature torn in two, so it is joined to the
+    # word after it. It has to be its own token: the same pattern applied to any
+    # word ending in «ال» ate the space and produced «الاحتلالالفرنسي».
+    s = re.sub(r"(^|\s)ال\s+(?=[\u0621-\u064a])", r"\1ال", s)
     s = _rejoin(s)
     return re.sub(r"\s+", " ", s).strip()
 
