@@ -3670,6 +3670,7 @@ var ARABIC_BRANCHES = [
     cursor: "\u0627\u0644\u0628\u062F\u0644",
     cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0628\u062F\u0644",
     unsettled: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0627\u0646 \u062E\u0644\u0651\u0635 \u0627\u0644\u0646\u0639\u062A \u0648\u0644\u0627 \u0644\u0623. \u0644\u0648 \u062E\u0644\u0651\u0635\u0647\u060C \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0627\u0644\u0639\u0637\u0641. \u0644\u0648 \u0644\u0623\u060C \u0627\u0644\u0646\u0639\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u062C\u0627\u064A \u0648\u0627\u0644\u0628\u062F\u0644 \u0643\u0627\u0646 \u0628\u0631\u0651\u0627 \u0627\u0644\u062A\u0631\u062A\u064A\u0628. \u0633\u0624\u0627\u0644 \u0648\u0627\u062D\u062F \u0627\u0644\u0635\u0628\u062D.",
+    waiting: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0646\u062A \u062E\u0644\u0651\u0635\u062A \u0627\u0644\u0646\u0639\u062A\u060C \u0641\u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062D\u062F\u062F.",
     items: [
       item("NAHW_01", "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629"),
       item("NAHW_02", "\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641 \u0648\u0639\u0644\u0644 \u0645\u0646\u0639\u0647"),
@@ -18649,6 +18650,19 @@ var GRADED_PROGRESS = [
 ];
 var GRADED_PROGRESS_VERSION = 1;
 var PLAN_INPUTS_VERSION = 2;
+var EXAM_DATES_VERSION = 1;
+function repairExamDates(state) {
+  if (state.scenarioName !== "normal") return false;
+  if (state.examDatesVersion === EXAM_DATES_VERSION) return false;
+  for (const exam of state.exams) {
+    if (exam.confirmed) continue;
+    const source = INITIAL_EXAMS.find((entry) => entry.id === exam.id);
+    if (!source?.date) continue;
+    exam.date = source.date;
+  }
+  state.examDatesVersion = EXAM_DATES_VERSION;
+  return true;
+}
 function stampTodayFocus(state) {
   if (state.scenarioName !== "normal") return false;
   let changed = false;
@@ -20044,10 +20058,11 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   const existing = await store.load(studentKey);
   if (existing) {
     const focusStamped = stampTodayFocus(existing);
+    const examsRepaired = repairExamDates(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
-    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped)
+    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired)
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
@@ -20066,7 +20081,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
         })
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped)
+    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired)
       await store.save(studentKey, state);
     return state;
   }

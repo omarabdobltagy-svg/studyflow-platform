@@ -8,7 +8,7 @@
   flex-direction: column;
   background: var(--bg);
   color: var(--text);
-  padding: var(--s-4) var(--s-4) 96px;
+  padding: var(--s-4) var(--s-4) 132px;
   gap: var(--s-2);
 }
 
@@ -55,6 +55,7 @@
 .tm-field {
   position: relative;
   flex: 1 1 auto;
+  overflow: hidden;
   min-height: 0;
   margin-top: var(--s-2);
 }
@@ -199,4 +200,86 @@
 .tm-field[data-axis="vertical"] .tm-gate b {
   inset-inline-end: 6px;
   top: -14px;
+}
+
+/* The horizon strip: one bar per day, height = how much work sits in it. */
+.tm-strip {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 56px;
+  padding: 0 1px;
+  flex: none;
+  border-bottom: 1px solid var(--edge);
+}
+
+.tm-strip-bar {
+  flex: 1 1 0;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 2px 2px 0 0;
+  min-height: 4px;
+}
+
+.tm-strip-bar[data-projected="1"] {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.tm-strip-bar[data-focus="1"] {
+  background: color-mix(in srgb, var(--text) 55%, transparent);
+}
+
+.tm-strip-window {
+  position: absolute;
+  top: 0;
+  bottom: -1px;
+  border-inline-start: 1px solid var(--now);
+  border-inline-end: 1px solid var(--now);
+  background: color-mix(in srgb, var(--now) 7%, transparent);
+  pointer-events: none;
+}
+
+/* A date tick on the axis, so a position reads as a date. */
+.tm-tick {
+  position: absolute;
+  border-top: 1px dashed var(--edge);
+}
+
+.tm-field[data-axis="vertical"] .tm-tick {
+  height: 0;
+}
+
+.tm-field[data-axis="horizontal"] .tm-tick {
+  width: 0;
+  border-top: none;
+  border-inline-start: 1px dashed var(--edge);
+}
+
+.tm-tick b {
+  position: absolute;
+  font-size: 9px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tm-field[data-axis="horizontal"] .tm-tick b {
+  top: 2px;
+  inset-inline-start: 3px;
+}
+
+.tm-field[data-axis="vertical"] .tm-tick b {
+  inset-inline-end: 3px;
+  top: 1px;
+}
+
+.tm-mark[data-projected="1"] {
+  opacity: 0.65;
+}
+
+.tm-mark[data-state="next"] {
+  border-color: var(--now);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }

@@ -257,7 +257,7 @@ export const GRADED_PROGRESS_VERSION = 1;
 export const PLAN_INPUTS_VERSION = 2;
 
 /* One version per repair, so a stored state gets it exactly once. */
-export const EXAM_DATES_VERSION = 1;
+export const EXAM_DATES_VERSION = 2;
 
 /**
  * A stored exam can carry a date that disagrees with the catalogue it came from
@@ -274,6 +274,12 @@ export const EXAM_DATES_VERSION = 1;
 export function repairExamDates(state: CoreState): boolean {
   if (state.scenarioName !== "normal") return false;
   if (state.examDatesVersion === EXAM_DATES_VERSION) return false;
+  /* An unconfirmed exam the catalogue no longer carries is dropped: the catalogue
+     is the list of exams that have a checkable source. A date he confirmed
+     himself is never touched, and neither is an exam he confirmed. */
+  state.exams = state.exams.filter(
+    (exam) => exam.confirmed || INITIAL_EXAMS.some((entry) => entry.id === exam.id),
+  );
   for (const exam of state.exams) {
     if (exam.confirmed) continue;
     const source = INITIAL_EXAMS.find((entry) => entry.id === exam.id);

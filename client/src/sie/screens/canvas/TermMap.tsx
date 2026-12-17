@@ -1,105 +1,38 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useBootstrap } from "../../core/hooks";
 import { num } from "../../copy/format";
+import { buildDatedHorizon, type HorizonDay, type HorizonItem } from "@core/horizon";
 import "./TermMap.css";
 
 /* ------------------------------------------------------------------ */
-/* The term map.                                                       */
+/* The term map, on real dates.                                        */
 /*                                                                     */
-/* One rule at every size: the term runs along the screen's dominant   */
-/* axis, the subjects are bands on the other axis, and every lesson is  */
-/* one square mark. The only free variable is how many lessons share a  */
-/* row, and it is chosen to make the mark as large as the field allows: */
-/* more room becomes a bigger map, never furniture around a small one.  */
+/* Three weeks of dated work, subjects as bands, one square per item   */
+/* placed at the date it is planned for, so the gaps between them are  */
+/* real gaps. Above it, one strip of the whole horizon whose height is */
+/* how much work sits in each day, with a window on the week in focus. */
+/* The window moving is the sense of progress; it costs no data.       */
+/*                                                                     */
+/* Four marks, and only four: done, stated (the platform told us and   */
+/* he has not confirmed), next (the first thing ahead in that band),   */
+/* and later. A gated mark exists in the code and stays empty until a  */
+/* capture says which lectures the three-exam rule is holding.         */
 /* ------------------------------------------------------------------ */
 
-type Cell = {
-  id: string;
-  title: string;
-  claim: "done" | "stated" | "none";
-  completed: boolean;
-  needsExplanation: boolean;
-};
+const BAND_ORDER = ["اللغة العربية", "اللغة الإنجليزية", "التاريخ", "البرمجة والذكاء الاصطناعي"];
 
-type Gate = {
-  /** How many lessons of this subject the exam covers, in curriculum order. */
-  scopeCount: number;
-  label: string;
-  daysLeft: number | null;
-  confidence: string;
-};
+type Mark = "done" | "stated" | "next" | "later";
 
-type Lane = {
-  subjectId: string;
-  name: string;
-  cells: Cell[];
-  coverageTotal: number;
-  coverageCompleted: number;
-  gate: Gate | null;
-};
-
-function buildLanes(snapshot: ReturnType<typeof useBootstrap>["data"]): Lane[] {
-  if (!snapshot) return [];
-  return snapshot.roadmap.subjects.map((subject) => {
-    const all = subject.units.flatMap((unit) => unit.lessons);
-    /* The Arabic book's eighteen texts sit behind thirteen lectures: the texts
-       are what the lectures cover, the lectures are what he opens. A map of the
-       work he can do shows the lectures and keeps the texts in the lane label. */
-    const lectures = all.filter((lesson) => lesson.id.includes("_LEC_"));
-    const schedulable = lectures.length > 0 ? lectures : all;
-    const exam = snapshot.roadmap.exams.find((item) => item.subjectId === subject.subjectId);
-    return {
-      subjectId: subject.subjectId,
-      name: subject.subjectName,
-      cells: schedulable.map((lesson) => ({
-        id: lesson.id,
-        title: lesson.title,
-        claim: lesson.claim,
-        completed: lesson.completed,
-        needsExplanation: lesson.needsExplanation,
-      })),
-      coverageTotal: subject.coverageTotal ?? 0,
-      coverageCompleted: subject.coverageCompleted ?? 0,
-      gate:
-        exam && exam.scopeCount > 0
-          ? {
-              scopeCount: exam.scopeCount,
-              label: exam.dateLabel,
-              daysLeft: exam.daysLeft,
-              confidence: exam.confidence,
-            }
-          : null,
-    };
-  });
-}
-
-const MARK_CAP = 54;
-const MARK_FLOOR = 8;
-
-/**
- * Choose how many lessons share a row: the count that makes the mark largest
- * while the whole term still fits the field. Bands stack on the cross axis, so
- * a lane with forty lessons may take three rows where a lane with thirteen
- * takes one.
- */
-function chooseSlots(counts: number[], along: number, across: number): { slots: number; side: number; bands: number } {
-  const longest = Math.max(1, ...counts);
-  let best = { slots: longest, side: MARK_FLOOR, bands: counts.length };
-  for (let slots = 4; slots <= longest; slots += 1) {
-    const bands = counts.reduce((sum, n) => sum + Math.ceil(n / slots), 0);
-    const bandSpan = across / Math.max(bands, 1);
-    const slotSpan = along / slots;
-    const side = Math.max(MARK_FLOOR, Math.min(MARK_CAP, Math.floor(Math.min(bandSpan * 0.6, slotSpan * 0.78))));
-    if (side > best.side) best = { slots, side, bands };
-  }
-  return best;
+function subjectOf(item: HorizonItem): string {
+  return item.subjectName;
 }
 
 export default function TermMap() {
   const { data } = useBootstrap();
-  const lanes = useMemo(() => buildLanes(data), [data]);
+  const horizon: HorizonDay[] = useMemo(() => (data ? buildDatedHorizon(data, 21) : []), [data]);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
+  const [focus, setFocus] = useState(0);
 
   useEffect(() => {
     const el = boxRef.current;
@@ -111,119 +44,152 @@ export default function TermMap() {
     return () => ro.disconnect();
   }, []);
 
-  /* Portrait and square-ish screens run the term down the page; wide screens
-     run it across. Same marks, same order, rotated. */
-  const vertical = box.h >= box.w * 1.05;
-  const counts = lanes.map((lane) => lane.cells.length);
+  const days = horizon.slice(0, 21);
+  const bands = useMemo(() => {
+    const names = [...new Set(days.flatMap((day) => day.items.map(subjectOf)))];
+    return BAND_ORDER.filter((name) => names.includes(name)).concat(names.filter((name) => !BAND_ORDER.includes(name)));
+  }, [days]);
+
+  const maxLoad = Math.max(1, ...days.map((day) => day.loadMin));
+  const vertical = box.h > box.w * 1.05;
+
+  /* One square per item, at the item's own date. Where two items share a day in
+     the same band they sit side by side inside that day's slot. */
+  const slots = Math.max(days.length, 1);
+  const cross = vertical ? box.w : box.h;
   const along = vertical ? box.h : box.w;
-  const across = vertical ? box.w : box.h;
-  const { slots, side } = chooseSlots(counts.length > 0 ? counts : [1], along, across);
-
-  const bandsTotal = Math.max(
-    1,
-    lanes.reduce((sum, lane) => sum + Math.ceil(lane.cells.length / slots), 0),
-  );
-  const bandSpan = across / bandsTotal;
   const slotSpan = along / slots;
+  /* A band is a track, not a container: it is as thick as its marks need and no
+     thicker, so a big screen gives bigger marks rather than bigger emptiness. */
+  const side = Math.max(10, Math.min(64, Math.floor(Math.min(slotSpan * 0.62, cross / Math.max(bands.length, 1) * 0.55))));
+  const bandSpan = Math.min(cross / Math.max(bands.length, 1), Math.max(side * 2.3, 48));
+  const crossOffset = Math.max(0, (cross - bandSpan * bands.length) / 2);
 
-  const done = lanes.reduce((sum, lane) => sum + lane.cells.filter((cell) => cell.completed).length, 0);
-  const total = lanes.reduce((sum, lane) => sum + lane.cells.length, 0);
-  const gated = lanes.find((lane) => lane.gate);
+  const firstAhead = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const band of bands) {
+      const flat = days.flatMap((day) => day.items.filter((item) => subjectOf(item) === band));
+      const next = flat.find((item) => !item.done);
+      if (next) map.set(band, next.id);
+    }
+    return map;
+  }, [days, bands]);
 
-  /* One block per subject: its rows are grouped under a single label, so a lane
-     that needs three rows still reads as one subject rather than three. */
-  let bandCursor = 0;
-  const blocks = lanes.map((lane) => {
-    const laneRows = Math.max(1, Math.ceil(lane.cells.length / slots));
-    const block = { lane, laneRows, start: bandCursor };
-    bandCursor += laneRows;
-    return block;
-  });
+  const markOf = (band: string, item: HorizonItem): Mark => {
+    if (item.done) return "done";
+    if (firstAhead.get(band) === item.id) return "next";
+    return "later";
+  };
+
+  const done = days.flatMap((day) => day.items).filter((item) => item.done).length;
+  const total = days.flatMap((day) => day.items).length;
+  const examDay = days.find((day) => day.items.some((item) => /امتحان/.test(item.title)));
 
   return (
     <div className="tm-screen">
       <header className="tm-head">
         <div className="tm-head-main">
-          <h1>خريطة الترم</h1>
+          <h1>الأسبوعين الجايين</h1>
           <p className="tm-head-line">
-            <b>{num(total)}</b> درس · خلصت <b>{num(done)}</b> · قدامك <b>{num(total - done)}</b>
+            <b>{num(total)}</b> بند · خلصت <b>{num(done)}</b> · قدامك <b>{num(total - done)}</b>
           </p>
         </div>
-        {gated && gated.gate ? (
+        {examDay ? (
           <p className="tm-gate-line">
-            أقرب امتحان: {gated.name} · {gated.gate.label}
-            {gated.gate.daysLeft !== null ? ` · فاضل ${num(gated.gate.daysLeft)} يوم` : ""}
-            {gated.gate.confidence !== "confirmed" ? " · الموعد مش مؤكد" : ""}
+            الامتحان: {examDay.items.find((item) => /امتحان/.test(item.title))?.title} · {examDay.date}
           </p>
         ) : null}
       </header>
 
-      <div className="tm-field" ref={boxRef} data-axis={vertical ? "vertical" : "horizontal"} data-side={side}>
-        {blocks.map(({ lane, laneRows, start }) => {
-          const blockStyle: React.CSSProperties = vertical
-            ? { insetInlineStart: start * bandSpan, width: laneRows * bandSpan, top: 0, height: "100%" }
-            : { top: start * bandSpan, height: laneRows * bandSpan, left: 0, right: 0 };
-          const gate = lane.gate;
-          const gateRow = gate ? Math.floor(gate.scopeCount / slots) : -1;
-          const gateOffset = gate ? gate.scopeCount % slots : 0;
+      {/* One strip for the whole horizon: the height of each bar is how much work
+          sits in that day. The window is the week in focus. */}
+      <div className="tm-strip" aria-hidden="true">
+        {days.map((day, index) => (
+          <span
+            key={day.date}
+            className="tm-strip-bar"
+            data-projected={day.projected ? "1" : undefined}
+            data-focus={index >= focus && index < focus + 7 ? "1" : undefined}
+            style={{ height: `${Math.max(6, Math.round((day.loadMin / maxLoad) * 100))}%` }}
+          />
+        ))}
+        <span
+          className="tm-strip-window"
+          style={{
+            insetInlineStart: `${(focus / slots) * 100}%`,
+            width: `${(Math.min(7, slots) / slots) * 100}%`,
+          }}
+        />
+      </div>
+
+      <div className="tm-field" ref={boxRef} data-axis={vertical ? "vertical" : "horizontal"}>
+        {bands.map((band, bandIndex) => {
+          const style: React.CSSProperties = vertical
+            ? { insetInlineStart: crossOffset + bandIndex * bandSpan, width: bandSpan, top: 0, height: "100%" }
+            : { top: crossOffset + bandIndex * bandSpan, height: bandSpan, left: 0, right: 0 };
+          const bandItems = days.map((day, dayIndex) => ({
+            day,
+            dayIndex,
+            items: day.items.filter((item) => subjectOf(item) === band),
+          }));
           return (
-            <div className="tm-lane" key={lane.subjectId} style={blockStyle}>
+            <div className="tm-lane" key={band} style={style}>
               <span className="tm-lane-label">
-                <span className="tm-lane-name">{lane.name}</span>
-                <span className="tm-lane-num">
-                  {num(lane.cells.filter((cell) => cell.completed).length)} من {num(lane.cells.length)}
-                </span>
-                {lane.coverageTotal > 0 ? (
-                  <span className="tm-lane-cov">
-                    +{num(lane.coverageTotal)} نص تغطية · {num(lane.coverageCompleted)} متغطي
-                  </span>
-                ) : null}
+                <span className="tm-lane-name">{band}</span>
               </span>
-              {lane.cells.map((cell, cellIndex) => {
-                const rowIndex = Math.floor(cellIndex / slots);
-                const colIndex = cellIndex % slots;
-                const offset = colIndex * slotSpan + (slotSpan - side) / 2;
-                const style: React.CSSProperties = vertical
-                  ? {
-                      top: offset,
-                      insetInlineStart: rowIndex * bandSpan + (bandSpan - side) / 2,
-                      width: side,
-                      height: side,
-                    }
-                  : {
-                      insetInlineStart: offset,
-                      top: rowIndex * bandSpan + (bandSpan - side) / 2,
-                      width: side,
-                      height: side,
-                    };
-                return (
-                  <i
-                    key={cell.id}
-                    className="tm-mark"
-                    style={style}
-                    data-state={
-                      cell.completed ? (cell.claim === "stated" ? "stated" : "done") : cell.needsExplanation ? "explain" : "ahead"
-                    }
-                    title={cell.title}
-                  />
-                );
-              })}
-              {gate && gateOffset > 0 ? (
-                <span
-                  className="tm-gate"
-                  style={
-                    vertical
-                      ? { top: gateOffset * slotSpan, left: 0, right: 0 }
-                      : { insetInlineStart: gateOffset * slotSpan, top: gateRow * bandSpan, height: bandSpan }
-                  }
-                  aria-hidden="true"
-                >
-                  <b>{gate.label}</b>
-                </span>
-              ) : null}
+              {bandItems.map(({ day, dayIndex, items }) =>
+                items.map((item, itemIndex) => {
+                  const within = items.length > 1 ? itemIndex / items.length : 0.5;
+                  const offset = (dayIndex + (items.length > 1 ? 0.2 + within * 0.6 : 0.5)) * slotSpan;
+                  const markStyle: React.CSSProperties = vertical
+                    ? { top: offset - side / 2, insetInlineStart: (bandSpan - side) / 2, width: side, height: side }
+                    : { insetInlineStart: offset - side / 2, top: (bandSpan - side) / 2, width: side, height: side };
+                  return (
+                    <i
+                      key={`${day.date}:${item.id}`}
+                      className="tm-mark"
+                      style={markStyle}
+                      data-state={markOf(band, item)}
+                      data-projected={day.projected ? "1" : undefined}
+                      title={`${day.date} · ${item.title}`}
+                    />
+                  );
+                }),
+              )}
             </div>
           );
         })}
+
+        {/* The axis: a tick every third day, so a position can be read as a date. */}
+        {days.map((day, dayIndex) =>
+          dayIndex % 3 === 0 ? (
+            <span
+              key={`tick-${day.date}`}
+              className="tm-tick"
+              data-projected={day.projected ? "1" : undefined}
+              style={
+                vertical
+                  ? { top: dayIndex * slotSpan, left: 0, right: 0 }
+                  : { insetInlineStart: dayIndex * slotSpan, top: 0, bottom: 0 }
+              }
+            >
+              <b>{day.date.slice(5)}</b>
+            </span>
+          ) : null,
+        )}
+
+        {examDay ? (
+          <span
+            className="tm-gate"
+            style={
+              vertical
+                ? { top: days.indexOf(examDay) * slotSpan, left: 0, right: 0 }
+                : { insetInlineStart: days.indexOf(examDay) * slotSpan, top: 0, bottom: 0 }
+            }
+          >
+            <b>امتحان</b>
+          </span>
+        ) : null}
       </div>
     </div>
   );

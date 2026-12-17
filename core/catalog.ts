@@ -610,22 +610,11 @@ function buildArabicLectures(): Lesson[] {
 
 export const CATALOG_SOURCES: StudySource[] = [];
 
+/* Only exams with a checkable source live here. A monthly Arabic exam was seeded
+   from a claimed channel announcement; a sweep of every available بسطتهالك
+   channel found no such announcement, so it is gone rather than carried as
+   "probable". If he says it exists, it comes back with his date, not ours. */
 export const INITIAL_EXAMS: Exam[] = [
-  {
-    id: "EXAM_ARB_DEC",
-    type: "monthly",
-    subjectId: "ARB_G2_BAC",
-    subjectName: "اللغة العربية",
-    lessonIds: unitLessonIds("ARB_G2_BAC", [1]),
-    date: "2026-12-24",
-    dateLabel: "الخميس 24 ديسمبر",
-    confirmed: false,
-    dateSource: "إعلان قناة بسطتهالك — لم يتأكد نهائيًا بعد",
-    source: "قناة أ. محمد صلاح — تليجرام",
-    confidence: 72, // probable
-    created_at: "2026-12-14T12:00:00.000Z",
-    version: 1,
-  },
   {
     id: "EXAM_PROG_JAN",
     type: "monthly",

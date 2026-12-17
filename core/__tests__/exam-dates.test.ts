@@ -4,32 +4,57 @@ import { repairExamDates } from "../engine";
 import { INITIAL_EXAMS } from "../catalog";
 
 /**
- * The exam marker lands on the exam's date, so a stored date that drifted from
- * the catalogue puts the marker on the wrong day. 24 December 2026 is a Thursday,
- * which is the weekday the label names; 26 December is a Saturday and cannot be.
+ * The catalogue is the list of exams that have a checkable source. A stored exam
+ * the catalogue no longer carries is dropped unless he confirmed it himself; a
+ * stored date that drifted from its catalogue is put back.
  */
-describe("exam dates", () => {
-  it("puts an unconfirmed exam back on the catalogue's own date", () => {
+describe("exam repair", () => {
+  it("drops an unconfirmed exam the catalogue no longer carries", () => {
     const state = createScenarioState("normal");
-    const exam = state.exams.find((entry) => entry.id === "EXAM_ARB_DEC");
-    expect(exam).toBeTruthy();
-    const catalogue = INITIAL_EXAMS.find((entry) => entry.id === "EXAM_ARB_DEC");
-    exam!.date = "2026-12-26";
-    exam!.confirmed = false;
-    delete (state as { examDatesVersion?: number }).examDatesVersion;
-    expect(repairExamDates(state)).toBe(true);
-    expect(exam!.date).toBe(catalogue!.date);
-    expect(exam!.date).toBe("2026-12-24");
-  });
-
-  it("never touches a date he confirmed himself", () => {
-    const state = createScenarioState("normal");
-    const exam = state.exams.find((entry) => entry.id === "EXAM_ARB_DEC")!;
-    exam.date = "2026-12-26";
-    exam.confirmed = true;
+    state.exams.push({
+      id: "EXAM_GHOST",
+      type: "monthly",
+      subjectId: "ARB_G2_BAC",
+      subjectName: "اللغة العربية",
+      lessonIds: [],
+      date: "2026-12-24",
+      dateLabel: "الخميس 24 ديسمبر",
+      confirmed: false,
+      dateSource: "إعلان غير متحقق",
+      source: "قناة",
+      confidence: 72,
+      created_at: "2026-12-14T12:00:00.000Z",
+      version: 1,
+    } as (typeof state.exams)[number]);
     delete (state as { examDatesVersion?: number }).examDatesVersion;
     repairExamDates(state);
-    expect(exam.date).toBe("2026-12-26");
+    expect(state.exams.some((exam) => exam.id === "EXAM_GHOST")).toBe(false);
+  });
+
+  it("keeps an exam he confirmed even when the catalogue has dropped it", () => {
+    const state = createScenarioState("normal");
+    state.exams.push({
+      id: "EXAM_GHOST2",
+      type: "monthly",
+      subjectId: "ARB_G2_BAC",
+      subjectName: "اللغة العربية",
+      lessonIds: [],
+      date: "2026-12-24",
+      dateLabel: "الخميس 24 ديسمبر",
+      confirmed: true,
+      dateSource: "كلامه",
+      source: "هو",
+      confidence: 95,
+      created_at: "2026-12-14T12:00:00.000Z",
+      version: 1,
+    } as (typeof state.exams)[number]);
+    delete (state as { examDatesVersion?: number }).examDatesVersion;
+    repairExamDates(state);
+    expect(state.exams.some((exam) => exam.id === "EXAM_GHOST2")).toBe(true);
+  });
+
+  it("no longer carries a monthly Arabic exam in the catalogue", () => {
+    expect(INITIAL_EXAMS.some((exam) => exam.id === "EXAM_ARB_DEC")).toBe(false);
   });
 
   it("runs once", () => {
