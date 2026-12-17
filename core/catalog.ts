@@ -3,7 +3,7 @@ import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
 
 const BASE_CREATED = "2026-09-15T08:00:00.000Z";
 /** Bumped when the lesson list changes shape, so a stored plan can be rebuilt. */
-export const CURRICULUM_VERSION = "BAC_2027_OFFICIAL_V1";
+// (assigned below, once the lesson list is built: see CURRICULUM_VERSION)
 
 export const CATALOG_SUBJECTS: Subject[] = [
   {
@@ -505,6 +505,28 @@ function buildOfficialLessons(): Lesson[] {
 }
 
 export const CATALOG_LESSONS: Lesson[] = buildOfficialLessons();
+
+/**
+ * The version of the lesson list, taken from the list itself.
+ *
+ * A constant has to be remembered and bumped by hand, and on 17 Dec 2026 it was
+ * not: a regenerated catalog with a repaired glyph and four repaired years left
+ * every stored plan on the old titles, so a card kept showing a broken
+ * character the data no longer contained. A fingerprint of the lessons cannot
+ * drift from the lessons.
+ */
+function curriculumFingerprint(lessons: Lesson[]): string {
+  let hash = 2166136261;
+  for (const lesson of lessons) {
+    for (const char of `${lesson.id}|${lesson.titleAr}`) {
+      hash ^= char.codePointAt(0) ?? 0;
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+  }
+  return hash.toString(36).toUpperCase();
+}
+
+export const CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 
 // A subject's lesson count is what its books contain, not a number typed next
 // to the subject.

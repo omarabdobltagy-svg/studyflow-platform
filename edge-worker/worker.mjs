@@ -115,7 +115,7 @@ var OFFICIAL_BOOKS = [
           },
           {
             "lessonNumber": "2",
-            "title": "\u0645\u0635\u0631 \u0627\u0644\u062D\u0642\u064A\u0642\u0629 \u0648\u0627\u0644\u0645\u0631\u0623\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\uFFFD\u0629",
+            "title": "\u0645\u0635\u0631 \u0627\u0644\u062D\u0642\u064A\u0642\u0629 \u0648\u0627\u0644\u0645\u0631\u0623\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629",
             "page": 30,
             "kind": "reading"
           },
@@ -241,7 +241,7 @@ var OFFICIAL_BOOKS = [
           },
           {
             "lessonNumber": "3",
-            "title": "\u062B\u0648\u0631\u0629 32 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631",
+            "title": "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631",
             "page": 73,
             "kind": "reading"
           },
@@ -335,7 +335,7 @@ var OFFICIAL_BOOKS = [
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "\u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0641\u0644\u0633\u0637\u064A\u0646\u064A\u0629 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u062F\u0648\u0644\u064A\u0629 \u062D\u062A\u0649 \u0639\u0627\u0645 8491\u0645",
+            "title": "\u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0641\u0644\u0633\u0637\u064A\u0646\u064A\u0629 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u062F\u0648\u0644\u064A\u0629 \u062D\u062A\u0649 \u0639\u0627\u0645 1948\u0645",
             "page": 45,
             "kind": "reading"
           },
@@ -347,13 +347,13 @@ var OFFICIAL_BOOKS = [
           },
           {
             "lessonNumber": "3",
-            "title": "\u062D\u0631\u0628 \u0623\u0643\u062A\u0648\u0628\u0631 3791\u0645 (\u0645\u0644\u062D\u0645\u0629 \u0627\u0644\u0639\u0628\u0648\u0631 \u0648\u0627\u0644\u0646\u0635\u0631)",
+            "title": "\u062D\u0631\u0628 \u0623\u0643\u062A\u0648\u0628\u0631 1973\u0645 (\u0645\u0644\u062D\u0645\u0629 \u0627\u0644\u0639\u0628\u0648\u0631 \u0648\u0627\u0644\u0646\u0635\u0631)",
             "page": 63,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
-            "title": "\u0645\u0635\u0631 \u0648\u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0641\u0644\u0633\u0637\u064A\u0646\u064A\u0629 \u0628\u0639\u062F \u062D\u0631\u0628 \u0623\u0643\u062A\u0648\u0628\u0631 3791\u0645",
+            "title": "\u0645\u0635\u0631 \u0648\u0627\u0644\u0642\u0636\u064A\u0629 \u0627\u0644\u0641\u0644\u0633\u0637\u064A\u0646\u064A\u0629 \u0628\u0639\u062F \u062D\u0631\u0628 \u0623\u0643\u062A\u0648\u0628\u0631 1973\u0645",
             "page": 74,
             "kind": "reading"
           }
@@ -2929,11 +2929,16 @@ var QA_LECTURE_SOURCES = [
     label: "\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0643\u0627\u0645\u0644\u0629 \u2014 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
     lessonIds: [...ARABIC_UNIT_ONE],
     actualDurationMin: 60,
+    durationKnown: true,
     coverageRatio: 1,
     publishDate: "2026-10-12",
     platform: "youtube",
     locked: false,
     curriculumVersion: CURRICULUM_VERSION,
+    // The QA fixture shows the one state that must never read as done: the
+    // platform marked the lecture page opened, and nothing more.
+    watchState: "opened",
+    openedAt: "2026-10-12",
     source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628 (\u0628\u064A\u0627\u0646\u0627\u062A \u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u062A\u062C\u0631\u064A\u0628\u064A)",
     confidence: 94,
     created_at: "2026-10-12T10:00:00.000Z",
@@ -18288,7 +18293,6 @@ function migrateCurriculum(state) {
   return { state, migrated: true };
 }
 function contentOriginOf(state) {
-  if (state.isSeed) return "demo";
   const enrolled = CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId));
   if (enrolled.length === 0) return "demo";
   if (enrolled.some((lesson) => (lesson.origin ?? "demo") === "demo")) return "demo";
