@@ -8,8 +8,8 @@ import type { CoreBootstrapSnapshot } from "@core/types";
  * the same items the progress screen renders, so the ids here are the ids the
  * lectures show.
  *
- * There is no request shape for removing a weight yet: POST takes a level and
- * nothing else, so the control sets and never clears.
+ * POST takes a level or null: null deletes the entry, so the item goes back to
+ * the engine's own rule.
  */
 export type WeightLevel = "low" | "medium" | "high";
 
@@ -42,7 +42,11 @@ export async function fetchPriorityWeights(): Promise<PriorityWeightsPayload> {
   return parsed;
 }
 
-export async function setPriorityWeight(itemId: string, level: WeightLevel): Promise<CoreBootstrapSnapshot> {
+/** `level: null` deletes the entry and puts the item back on the plan's rule. */
+export async function setPriorityWeight(
+  itemId: string,
+  level: WeightLevel | null,
+): Promise<CoreBootstrapSnapshot> {
   const res = await fetch("/api/core/priority-weights", {
     method: "POST",
     credentials: "include",
