@@ -169,6 +169,14 @@
     gap: 8px;
   }
 
+  /* the row is as wide as the screen, and a day that holds one lesson was a
+     full-width box with the lesson in one corner and the rest of the row dead.
+     The list is held to a readable measure instead of stretching to the edge. */
+  .board {
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
   .col {
     display: grid;
     grid-template-columns: 92px minmax(0, 1fr);
