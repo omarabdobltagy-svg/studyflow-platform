@@ -195,3 +195,5 @@
   gap: var(--s-3);
   flex-wrap: wrap;
 }
+
+.buildLine{margin:26px 4px 8px;font-size:10.5px;color:var(--text-3,rgba(224,209,197,.4));text-align:center;letter-spacing:.02em}

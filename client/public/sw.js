@@ -16,6 +16,10 @@
  * and its «آخر خطة متاحة» banner), the service worker itself, and the asset list.
  */
 
+/* Rewritten at build time: a service worker whose bytes never change is a
+   worker the browser never updates, which leaves a phone on an old shell. */
+const SW_BUILD = "__SW_BUILD__";
+
 const CACHE_PREFIX = "mehwar";
 const ASSET_LIST_URL = "/sw-assets.json";
 const SHELL_KEY = "/";

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, StudyWindow } from "@core/types";
 import { useLocation } from "wouter";
@@ -99,7 +99,28 @@ function intensityLabel(level: PlanIntensity): string {
   return AR.settings.intensityOptions[`${level}` as keyof typeof AR.settings.intensityOptions];
 }
 
+type BuildInfo = { commit: string; branch: string; builtAt: string };
+
+/* Which build am I on? Answerable on the screen, without devtools. */
+function useBuildInfo(): BuildInfo | null {
+  const [build, setBuild] = useState<BuildInfo | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("/build.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data && typeof data.commit === "string") setBuild(data as BuildInfo);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return build;
+}
+
 export function SettingsScreen() {
+  const build = useBuildInfo();
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { updateSettings, undo, clearMemoryItem } = useCoreActions();
   const { theme, setTheme } = useSieTheme();
@@ -437,6 +458,9 @@ export function SettingsScreen() {
   return (
     <AppShell title={AR.settings.screenTitle} accent="none" activeRoute="/settings" snapshot={snapshot}>
       {renderBody()}
+      <p className={styles.buildLine} aria-live="polite">
+        {build ? `النسخة ${build.commit.slice(0, 7)} · ${build.branch}` : "النسخة —"}
+      </p>
     </AppShell>
   );
 }
