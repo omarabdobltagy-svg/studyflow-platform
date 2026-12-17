@@ -38,13 +38,22 @@
   -webkit-tap-highlight-color: transparent;
   padding: 9px 12px;
   border-radius: 14px;
-  background-color: color-mix(in srgb, var(--text) 5%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent);
+  /* Liquid glass: you see what is under the lid, but not clearly. A translucent
+     surface plus a blur and a little saturation keeps what passes beneath it
+     alive instead of grey, and the thin light edge on top is what makes it read
+     as glass rather than as a semi-transparent fill. */
+  background-color: color-mix(in srgb, var(--bg) 56%, transparent);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--text) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent);
   transition: background-color 0.2s ease;
+  z-index: 2;
 }
 
 .dayHead[data-folder="true"]:active {
-  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+  background-color: color-mix(in srgb, var(--bg) 44%, transparent);
 }
 
 /* The tab of the folder: a short raised edge on the lid's inline-start. */

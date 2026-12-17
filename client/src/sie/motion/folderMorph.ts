@@ -74,7 +74,8 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
   const start = box.getBoundingClientRect().height;
   const finish = (height: string) => {
     box.style.height = height;
-    box.style.overflow = height ? "hidden" : "";
+    box.style.overflow = "";
+    box.style.clipPath = height ? "inset(0 0 0 0)" : "";
     opts.onDone?.();
   };
   if (prefersReducedMotion()) {
@@ -88,7 +89,7 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
     // Transform only. Fading the card mid-fold composited a tint over the page
     // that read as a selection highlight; the collapsing box does the hiding.
     gsap.to(cards, {
-      y: -12,
+      y: -22,
       scale: 0.96,
       duration: 0.22,
       ease: "power2.in",
@@ -100,7 +101,7 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
   box.style.height = "";
   const target = box.getBoundingClientRect().height;
   box.style.height = `${start}px`;
-  gsap.set(cards, { y: -12, scale: 0.96 });
+  gsap.set(cards, { y: -22, scale: 0.96 });
   gsap.to(box, { height: target, duration: 0.3, ease: "power2.out", onComplete: () => finish("") });
   gsap.to(cards, {
     y: 0,
