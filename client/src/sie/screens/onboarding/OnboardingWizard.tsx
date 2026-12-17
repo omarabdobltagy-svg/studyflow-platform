@@ -151,10 +151,13 @@ type WheelProps = {
 function Wheel({ label, values, selected, onSelect }: WheelProps) {
   const listRef = useRef<HTMLDivElement>(null);
   const settleRef = useRef<number | null>(null);
+  // A wheel that commits whatever sits in the middle on mount tells a first-time
+  // student they already chose a value. Nothing is selected until they touch it.
+  const touchedRef = useRef(false);
 
   function handleScroll() {
     const list = listRef.current;
-    if (!list) return;
+    if (!list || !touchedRef.current) return;
     if (settleRef.current) window.clearTimeout(settleRef.current);
     settleRef.current = window.setTimeout(() => {
       const items = Array.from(list.querySelectorAll<HTMLElement>("[data-value]"));
@@ -191,7 +194,22 @@ function Wheel({ label, values, selected, onSelect }: WheelProps) {
   return (
     <div className={styles.wheel}>
       <span className={styles.wheelLabel}>{label}</span>
-      <div className={styles.wheelList} ref={listRef} role="group" aria-label={label} onScroll={handleScroll}>
+      <div
+        className={styles.wheelList}
+        ref={listRef}
+        role="group"
+        aria-label={label}
+        onScroll={handleScroll}
+        onPointerDown={() => {
+          touchedRef.current = true;
+        }}
+        onKeyDown={() => {
+          touchedRef.current = true;
+        }}
+        onWheel={() => {
+          touchedRef.current = true;
+        }}
+      >
         {values.map((entry) => (
           <button
             key={entry.value}

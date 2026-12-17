@@ -405,6 +405,9 @@
   border: 0;
   background: var(--tone-2);
   box-shadow: inset 0 2px 8px color-mix(in srgb, var(--shadow-tint) 40%, transparent);
+  /* The rows fade at the top and bottom edge so the column reads as a wheel
+     that scrolls, not as a two-row list with nothing below it. */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%);
   padding: 4px;
   display: flex;
   flex-direction: column;
