@@ -63,7 +63,19 @@ export interface AiRunner {
   ): Promise<unknown>;
 }
 
-export const DEFAULT_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+/**
+ * The default model is chosen for Arabic, not for size.
+ *
+ * Meta's own model card for Llama 3.3 lists eight supported languages and Arabic
+ * is not one of them; it also says the model is not recommended for unsupported
+ * languages, so the Arabic it writes sits outside its stated competence. Gemma
+ * documents 140+ pretrained languages, a 256K context, and Cloudflare prices it
+ * at 0.10 in / 0.30 out per million tokens against 0.293 / 2.253 — roughly six
+ * times cheaper, and still inside the free neuron allowance at this volume.
+ * env.AI_MODEL still overrides this, so switching back needs a deploy variable
+ * and no code change.
+ */
+export const DEFAULT_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 /** The prompt is Arabic, terse, and carries the plan as data, never as prose. */
 export function buildBriefMessages(input: BriefInput): { role: "system" | "user"; content: string }[] {
