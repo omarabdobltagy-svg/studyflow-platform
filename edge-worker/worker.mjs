@@ -20735,6 +20735,16 @@ function feedsFromRows(rows) {
   }
   return feeds;
 }
+function resolveTeacherIds(ids) {
+  const out = [];
+  for (const id of ids) {
+    const direct = getTeacherWatchSource(id);
+    const byChannel = direct ?? TEACHER_WATCH_SOURCES.find((source) => source.youtube?.channelId === id) ?? null;
+    const resolved = byChannel?.teacherId ?? id;
+    if (!out.includes(resolved)) out.push(resolved);
+  }
+  return out;
+}
 async function teacherWatchResponse(request, env) {
   const url2 = new URL(request.url);
   const teacherIds = (url2.searchParams.get("teacherIds") ?? "").split(",").map((value) => value.trim()).filter((value) => /^[A-Za-z0-9_-]{3,64}$/.test(value));
@@ -20743,30 +20753,31 @@ async function teacherWatchResponse(request, env) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
   if (!teacherIds.length) return json2({ error: "\u0644\u0627\u0632\u0645 \u062A\u062D\u062F\u062F \u0645\u062F\u0631\u0633 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" }, 400);
+  const resolvedIds = resolveTeacherIds(teacherIds);
   const progress = Math.min(1, Math.max(0, Number(url2.searchParams.get("termOneProgress") ?? 0) || 0));
   const termParam = url2.searchParams.get("schoolTerm");
   const schoolTerm = termParam === "2" ? 2 : termParam === "1" ? 1 : null;
   const db = env.DB;
   if (!db) {
     const cards2 = buildTeacherWatchCards({
-      teacherIds,
+      teacherIds: resolvedIds,
       feeds: {},
       subjectNames: subjectNames(),
       progress: { termOneProgress: progress, schoolTerm }
     });
     return json2({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards: cards2, alerts: [] });
   }
-  const placeholders = teacherIds.map((_, index) => `?${index + 1}`).join(", ");
+  const placeholders = resolvedIds.map((_, index) => `?${index + 1}`).join(", ");
   const result = await db.prepare(
     `SELECT teacher_id, kind, title, body, url, published_at, source
        FROM teacher_channel_posts
       WHERE teacher_id IN (${placeholders})
       ORDER BY published_at DESC
       LIMIT 240`
-  ).bind(...teacherIds).all();
+  ).bind(...resolvedIds).all();
   const feeds = feedsFromRows(result.results ?? []);
   const cards = buildTeacherWatchCards({
-    teacherIds,
+    teacherIds: resolvedIds,
     feeds,
     subjectNames: subjectNames(),
     progress: { termOneProgress: progress, schoolTerm }
