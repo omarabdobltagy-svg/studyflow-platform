@@ -169,7 +169,7 @@
   width: 100%;
   padding: 11px 2px;
   border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  border-top: 1px solid var(--edge);
   background: transparent;
   font: inherit;
   text-align: start;
@@ -223,7 +223,7 @@
   width: 100%;
   padding: 12px 2px;
   border: 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  border-top: 1px solid var(--edge);
   background: transparent;
   font: inherit;
   text-align: start;
@@ -455,7 +455,7 @@
 }
 
 .unitItem + .unitItem {
-  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  border-top: 1px solid var(--edge);
 }
 
 .unitItem[data-state="locked"] {
@@ -741,7 +741,7 @@
   align-items: baseline;
   gap: 8px;
   padding: 9px 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  border-top: 1px solid var(--edge);
 }
 
 .childKind {
@@ -1180,7 +1180,7 @@
   min-width: 0;
   margin-block-start: 6px;
   padding-block-start: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  border-top: 1px solid var(--edge);
 }
 
 .weightRow {
