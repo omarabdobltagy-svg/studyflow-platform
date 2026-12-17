@@ -107,6 +107,14 @@
   pointer-events: none;
 }
 
+/* With nothing chosen the read line is only a position marker: a filled slab
+   there reads as "this value is already picked" while the field above shows a
+   dash. It fills in once the student has chosen something. */
+.band[data-empty="true"] .readLine {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
 .drum {
   position: relative;
   display: flex;
@@ -138,6 +146,12 @@
 }
 .drumList::-webkit-scrollbar {
   display: none;
+}
+
+/* The rows fade at both edges so the column reads as something that scrolls,
+   not as two rows with nothing below them. */
+.drumList {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
 }
 .drumItem {
   display: block;

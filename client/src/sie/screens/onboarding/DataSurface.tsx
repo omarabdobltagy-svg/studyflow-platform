@@ -89,7 +89,11 @@ export function DataSurface({ draft, patch, age, years, monthOptions, dayOptions
           </span>
         </div>
 
-        <div className={s.band} onPointerDown={() => setFocus("dob")}>
+        <div
+          className={s.band}
+          data-empty={draft.birthDay || draft.birthMonth || draft.birthYear ? "false" : "true"}
+          onPointerDown={() => setFocus("dob")}
+        >
           <span className={s.readLine} aria-hidden="true" />
           <Drum
             label="سنة"
