@@ -35,7 +35,10 @@
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  /* auto-fill reserved empty 148px tracks, so a day with one card left it at
+     half width and pushed the count to the far edge of an empty row. auto-fit
+     collapses the unused tracks: one card fills the row, three share it. */
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 8px;
 }
 
