@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
-import { useBootstrap } from "../../core/hooks";
+import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Segmented, Skeleton } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
@@ -33,6 +33,7 @@ const VIEW_OPTIONS = [
 export function WeekScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const sheets = useSheetParams();
+  const actions = useCoreActions();
   const [dayFull, setDayFull] = useState(false);
   const [, setLocation] = useLocation();
   const search = useSearch();
@@ -204,6 +205,7 @@ export function WeekScreen() {
               days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes }))}
               todayIso={todayIso}
               onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
+              onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
             />
           </>
         ) : view === "day" ? (
@@ -232,6 +234,7 @@ export function WeekScreen() {
                   days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes }))}
                   todayIso={todayIso}
                   onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
+                  onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
                 />
               </>
             ) : view === "day" ? (

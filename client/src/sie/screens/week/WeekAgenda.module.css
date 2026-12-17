@@ -133,6 +133,7 @@
 }
 
 .heroTrack {
+  position: relative;
   display: block;
   width: 100%;
   height: 3px;
@@ -142,8 +143,28 @@
 }
 
 .heroFill {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  bottom: 0;
   display: block;
   height: 100%;
   border-radius: 999px;
   background-color: var(--text);
+}
+
+.doneBtn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doneBtn:hover {
+  background-color: color-mix(in srgb, var(--text) 16%, transparent);
 }

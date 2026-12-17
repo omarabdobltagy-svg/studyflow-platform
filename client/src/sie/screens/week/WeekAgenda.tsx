@@ -34,10 +34,12 @@ export function WeekAgenda({
   days,
   todayIso,
   onSelect,
+  onComplete,
 }: {
   days: WeekAgendaDay[];
   todayIso: string;
   onSelect: (iso: string) => void;
+  onComplete: (nodeId: string, actualMin: number) => void;
 }) {
   const loaded = useMemo(() => days.filter((day) => day.nodes.length > 0), [days]);
   const weekTotals = useMemo(() => {
@@ -103,7 +105,21 @@ export function WeekAgenda({
                         {arDigits(node.subjectName)}
                       </span>
                     </span>
-                    <span className={styles.state}>{stateLabel(node.status)}</span>
+                    {node.status === "done" ? (
+                      <span className={styles.state}>{stateLabel(node.status)}</span>
+                    ) : (
+                      <button
+                        type="button"
+                        className={styles.doneBtn}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onComplete(node.id, minutes);
+                        }}
+                        aria-label={`تم: ${node.title}`}
+                      >
+                        تم
+                      </button>
+                    )}
                   </li>
                 );
               })}

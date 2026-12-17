@@ -28,14 +28,23 @@
   overflow: hidden;
 }
 
-.fill {
-  width: 100%;
+.remaining {
+  position: absolute;
+  inset: 0;
   border-radius: 8px;
-  background-color: color-mix(in srgb, var(--text) 30%, transparent);
-  transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
-.col[data-today="true"] .fill {
+.done {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--text) 55%, transparent);
+  transition: height 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.col[data-today="true"] .done {
   background-color: var(--text);
 }
 
