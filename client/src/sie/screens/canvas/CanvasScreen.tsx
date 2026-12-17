@@ -74,6 +74,24 @@ const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; he
   "1": { hero: [436, 130] },
 };
 
+/* Task mode measures tasks, so a card's body must not quote minutes. The reason
+   sentence can carry a duration ("مدتها 30 دقيقة"); strip that clause and keep
+   the rest of the sentence, so the card still says what the session is for. */
+const MINUTES_CLAUSE = /مدتها\s*[٠-٩0-9]+\s*(?:دقيقة|دقائق)|[٠-٩0-9]+\s*(?:دقيقة|دقائق)/g;
+
+function bodyForMetric(text: string | undefined, metric: "task" | "time"): string | null {
+  const raw = (text ?? "").trim();
+  if (!raw) return null;
+  if (metric === "time") return raw;
+  const stripped = raw
+    .replace(MINUTES_CLAUSE, "")
+    .replace(/\s*[،,]\s*[،,]/g, "،")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s*[،,]\s*$/, "")
+    .trim();
+  return stripped || "الدرس ده محسوب في الخطة كمهمة.";
+}
+
 function buildCards(
   snapshot: CoreBootstrapSnapshot | undefined,
   metric: "task" | "time",
@@ -197,7 +215,7 @@ function buildCards(
             : { label: "مفتوح", live: false },
       photo,
       rows,
-      desc: node.reason?.text?.trim() ? node.reason.text.trim() : null,
+      desc: bodyForMetric(node.reason?.text, metric),
       tags,
       x: 0,
       y: 0,
