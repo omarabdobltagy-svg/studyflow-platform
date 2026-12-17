@@ -52,7 +52,7 @@ export async function fetchNotifyState(): Promise<NotifyState> {
   }
 }
 
-function urlBase64ToUint8Array(base64: string): Uint8Array {
+function urlBase64ToUint8Array(base64: string): Uint8Array<ArrayBuffer> {
   const normalized = base64.replace(/-/g, "+").replace(/_/g, "/");
   const padded = normalized.length % 4 === 0 ? normalized : normalized + "=".repeat(4 - (normalized.length % 4));
   const raw = atob(padded);

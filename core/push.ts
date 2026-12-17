@@ -15,6 +15,13 @@
  * and reports what the push service said.
  */
 
+/**
+ * TS 5.9 types a plain Uint8Array as Uint8Array<ArrayBufferLike>, which WebCrypto
+ * and fetch refuse as a BufferSource. Everything in this file is ArrayBuffer
+ * backed, so the alias says so once instead of casting at every call.
+ */
+type Bytes = Uint8Array<ArrayBuffer>;
+
 export interface PushSubscriptionRecord {
   endpoint: string;
   /** The browser's public key, base64url, 65-byte uncompressed P-256 point. */
@@ -42,7 +49,7 @@ export interface PushResult {
 
 const encoder = new TextEncoder();
 
-export function b64urlToBytes(value: string): Uint8Array {
+export function b64urlToBytes(value: string): Bytes {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
   const padded = normalized.length % 4 === 0 ? normalized : normalized + "=".repeat(4 - (normalized.length % 4));
   const raw = atob(padded);
@@ -51,13 +58,13 @@ export function b64urlToBytes(value: string): Uint8Array {
   return out;
 }
 
-export function bytesToB64url(bytes: Uint8Array): string {
+export function bytesToB64url(bytes: Bytes | Uint8Array): string {
   let raw = "";
   for (let i = 0; i < bytes.length; i += 1) raw += String.fromCharCode(bytes[i]);
   return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function concatBytes(...parts: Uint8Array[]): Uint8Array {
+function concatBytes(...parts: Bytes[]): Bytes {
   let total = 0;
   for (const part of parts) total += part.length;
   const out = new Uint8Array(total);
@@ -69,12 +76,12 @@ function concatBytes(...parts: Uint8Array[]): Uint8Array {
   return out;
 }
 
-function uint32(value: number): Uint8Array {
+function uint32(value: number): Bytes {
   return new Uint8Array([(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff]);
 }
 
 /** RFC 5869 with SHA-256. salt and info are the parts that differ per use. */
-async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, length: number): Promise<Uint8Array> {
+async function hkdf(salt: Bytes, ikm: Bytes, info: Bytes, length: number): Promise<Bytes> {
   const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits(
     { name: "HKDF", hash: "SHA-256", salt, info },
@@ -86,33 +93,33 @@ async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, length:
 
 /** The aes128gcm body: header (salt, record size, key id) then one record. */
 export async function encryptPushPayload(
-  payload: Uint8Array,
+  payload: Bytes,
   p256dh: string,
   auth: string,
-): Promise<Uint8Array> {
+): Promise<Bytes> {
   const uaPublic = b64urlToBytes(p256dh);
   const authSecret = b64urlToBytes(auth);
 
   const asKeys = (await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
     "deriveBits",
   ])) as CryptoKeyPair;
-  const asPublicRaw = new Uint8Array(await crypto.subtle.exportKey("raw", asKeys.publicKey));
+  const asPublicRaw: Bytes = new Uint8Array(await crypto.subtle.exportKey("raw", asKeys.publicKey));
   const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
-  const ecdhSecret = new Uint8Array(
+  const ecdhSecret: Bytes = new Uint8Array(
     await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, asKeys.privateKey, 256),
   );
 
   const keyInfo = concatBytes(encoder.encode("WebPush: info\0"), uaPublic, asPublicRaw);
   const ikm = await hkdf(authSecret, ecdhSecret, keyInfo, 32);
 
-  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const salt: Bytes = crypto.getRandomValues(new Uint8Array(16));
   const cek = await hkdf(salt, ikm, encoder.encode("Content-Encoding: aes128gcm\0"), 16);
   const nonce = await hkdf(salt, ikm, encoder.encode("Content-Encoding: nonce\0"), 12);
 
   const aesKey = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
   // 0x02 is the last-record delimiter of RFC 8188.
   const plaintext = concatBytes(payload, new Uint8Array([2]));
-  const ciphertext = new Uint8Array(
+  const ciphertext: Bytes = new Uint8Array(
     await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aesKey, plaintext),
   );
 
