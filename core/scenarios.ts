@@ -105,12 +105,13 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
     enrolledSubjectIds: enrolled,
     finalExamApproxDate: "2027-06-05",
     finalExamConfirmed: false,
-    dailyMinuteCap: 45,
-    effectiveCapMinutes: 45,
+    /* A new student starts on the clock, not on a single step: a plan that fills
+       a real evening is what the product is for, and one task a day was the first
+       impression the app gave. Task mode stays available in Settings. */
+    dailyMinuteCap: 150,
+    effectiveCapMinutes: 150,
     planIntensity: 3,
-    // Progress is measured in steps by default; the clock is the optional
-    // toggle. A new student starts here, and Settings switches to "time".
-    planMode: "task",
+    planMode: "time",
     studyWindow: "night",
     timezone: "Africa/Cairo",
     constraints: [

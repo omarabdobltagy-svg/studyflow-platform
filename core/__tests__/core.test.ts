@@ -54,7 +54,9 @@ describe("SIE Deterministic Core — Master Prompt Phase 2 & Phase 6", () => {
         payload: { date: d },
       }).state;
     }
-    const maxCap = Math.min(Math.floor(45 * 1.25), 45 + 15);
+    /* Derived from his own cap, not hardcoded: the cap is his window now. */
+    const cap = st.student.effectiveCapMinutes;
+    const maxCap = Math.min(Math.floor(cap * 1.25), cap + 15);
     for (const day of st.currentPlan.days) {
       const studyLoad = day.nodes.filter((n) => n.status !== "done").reduce((a, n) => a + n.estimatedMinutes, 0);
       expect(studyLoad).toBeLessThanOrEqual(maxCap);
@@ -180,7 +182,12 @@ describe("SIE Deterministic Core — Master Prompt Phase 2 & Phase 6", () => {
         }
       }
     }
-    const afterLessons = new Set(sw.state.currentPlan.days.flatMap((d) => d.nodes.flatMap((n) => n.linkedLessonIds)));
+    /* Lossless means no lesson is lost, not that a narrower window holds all of
+       them: task mode promises one task a day, so a switch to it puts the rest
+       back in the queue rather than deleting them. Switching back must bring
+       every one of them onto the plan again. */
+    const back = switchSettingsAndReplan(sw.state, { mode: startMode }, "sw_back");
+    const afterLessons = new Set(back.state.currentPlan.days.flatMap((d) => d.nodes.flatMap((n) => n.linkedLessonIds)));
     for (const l of beforeLessons) expect(afterLessons.has(l)).toBe(true);
 
     const undone = undoDecisionById(sw.state, sw.change!.id, "undo_sw");

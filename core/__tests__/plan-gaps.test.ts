@@ -86,8 +86,14 @@ describe("the un-entered homework", () => {
     state.curriculumVersion = "";
     migrateCurriculum(state);
     const snapshot = computeBootstrapSnapshot(state);
-    const day2 = snapshot.plan.days[1];
-    const first = day2.nodes[0];
+    /* The rule is "the never-entered homework comes before any further lesson",
+       not "it is on day two": in a 150-minute window it lands on the first day
+       that has room, and it must still be the first thing on that day. */
+    const dayWithHomework = snapshot.plan.days.find((day) =>
+      day.nodes.some((node) => node.kind === "practice"),
+    );
+    expect(dayWithHomework).toBeTruthy();
+    const first = dayWithHomework!.nodes[0];
     expect(first.kind).toBe("practice");
     expect(first.title).toContain("45");
     expect(first.title).toContain("محاضرة 6");
