@@ -85,7 +85,7 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
   {
     id: "PROG_LEC_08",
     order: 8,
-    title: null,
+    title: "تطبيقات الويب — البنية وطرق الاتصال",
     afterId: "PROG_LEC_07",
     done: false,
     children: [
@@ -110,11 +110,11 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
   {
     id: "PROG_LEC_10",
     order: 10,
-    title: null,
+    title: "أنواع الوسائط وتقييم تجربة المستخدم",
     afterId: "PROG_LEC_09",
     done: false,
     children: [
-      child("PROG_LEC_10_V", "video", "فيديو الشرح", { durationSec: 1800 }),
+      child("PROG_LEC_10_V", "video", "فيديو الشرح", { durationSec: 2453 }),
       child("PROG_LEC_10_F", "file", "ملف الشرح"),
       child("PROG_LEC_10_HW", "homework", "واجب 80 سؤال", { grade: 80 }),
     ],

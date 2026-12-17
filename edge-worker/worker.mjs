@@ -16119,7 +16119,7 @@ var OMAR_PROGRAM_LECTURES = [
   {
     id: "PROG_LEC_08",
     order: 8,
-    title: null,
+    title: "\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628 \u2014 \u0627\u0644\u0628\u0646\u064A\u0629 \u0648\u0637\u0631\u0642 \u0627\u0644\u0627\u062A\u0635\u0627\u0644",
     afterId: "PROG_LEC_07",
     done: false,
     children: [
@@ -16144,11 +16144,11 @@ var OMAR_PROGRAM_LECTURES = [
   {
     id: "PROG_LEC_10",
     order: 10,
-    title: null,
+    title: "\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0648\u0633\u0627\u0626\u0637 \u0648\u062A\u0642\u064A\u064A\u0645 \u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645",
     afterId: "PROG_LEC_09",
     done: false,
     children: [
-      child("PROG_LEC_10_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D", { durationSec: 1800 }),
+      child("PROG_LEC_10_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D", { durationSec: 2453 }),
       child("PROG_LEC_10_F", "file", "\u0645\u0644\u0641 \u0627\u0644\u0634\u0631\u062D"),
       child("PROG_LEC_10_HW", "homework", "\u0648\u0627\u062C\u0628 80 \u0633\u0624\u0627\u0644", { grade: 80 })
     ]
