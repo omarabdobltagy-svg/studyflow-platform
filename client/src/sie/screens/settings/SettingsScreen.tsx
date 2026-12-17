@@ -1,8 +1,10 @@
 import React, { useRef, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, PlanMode, StudyWindow } from "@core/types";
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
-import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { useBootstrap, useCoreActions, useViewer } from "../../core/hooks";
+import { signOut } from "../../core/auth";
 import { useSieTheme, type SieTheme } from "../../design/theme";
 import { useSieMetric, type SieMetric } from "../../design/metric";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -104,6 +106,25 @@ export function SettingsScreen() {
   const { metric, setMetric } = useSieMetric();
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+  const { data: viewer } = useViewer();
+
+  const signOutMutation = useMutation({
+    mutationFn: signOut,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries();
+      setLocation("/account");
+    },
+  });
+
+  const sessionLabel = (() => {
+    if (!viewer) return "جاري التحقق";
+    if (viewer.mode === "server" || viewer.mode === "offline") {
+      return viewer.identifierMasked ? `متصل · ${viewer.identifierMasked}` : "متصل بحسابك";
+    }
+    if (viewer.mode === "device") return "حساب على الجهاز ده";
+    return "زائر — من غير حساب";
+  })();
 
   const [lastChange, setLastChange] = useState<CoreBootstrapSnapshot["changes"][number] | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -330,6 +351,54 @@ export function SettingsScreen() {
               ))}
             </div>
           )}
+        </section>
+
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>الحساب</p>
+          <div className={styles.rows}>
+            <PrefRow label="حالتك" display={sessionLabel} open={false} onToggle={() => undefined} />
+            <button type="button" className={styles.row} onClick={() => setLocation("/platforms")}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>منصاتك</span>
+                <span className={styles.rowHint}>بيانات دخول واحدة لمنصات المدرسين</span>
+              </span>
+              <span className={styles.rowValue}>
+                <span className={styles.caret} aria-hidden="true">
+                  ›
+                </span>
+              </span>
+            </button>
+            {viewer?.authenticated ? (
+              <button
+                type="button"
+                className={styles.row}
+                onClick={() => signOutMutation.mutate()}
+                disabled={signOutMutation.isPending}
+              >
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>تسجيل الخروج</span>
+                  <span className={styles.rowHint}>
+                    {viewer.mode === "device"
+                      ? "هيتشال الحساب من الجهاز ده"
+                      : "هتخرج من حسابك على الجهاز ده"}
+                  </span>
+                </span>
+                <span className={styles.rowValue}>{signOutMutation.isPending ? "..." : ""}</span>
+              </button>
+            ) : (
+              <button type="button" className={styles.row} onClick={() => setLocation("/account")}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>تسجيل الدخول</span>
+                  <span className={styles.rowHint}>عشان ملفك يبقى معاك على أي جهاز</span>
+                </span>
+                <span className={styles.rowValue}>
+                  <span className={styles.caret} aria-hidden="true">
+                    ›
+                  </span>
+                </span>
+              </button>
+            )}
+          </div>
         </section>
 
         <section className={styles.section} data-entrance="true">

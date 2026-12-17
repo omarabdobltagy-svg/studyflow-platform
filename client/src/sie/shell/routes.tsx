@@ -2,6 +2,8 @@ import React, { lazy, Suspense } from "react";
 import { Redirect, Route, Switch, useLocation } from "wouter";
 import { Skeleton } from "../primitives";
 import { useViewer } from "../core/hooks";
+import { isOpenSession } from "../core/auth";
+import { platformsStepDone } from "../core/platforms";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { WorkflowScreen } from "../screens/workflow/WorkflowScreen";
 
@@ -40,6 +42,7 @@ const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
 const SettingsScreen = lazyScreen(() => import("../screens/settings/SettingsScreen"));
+const PlatformsScreen = lazyScreen(() => import("../screens/platforms/PlatformsScreen"));
 const TeachersScreen = lazyScreen(() => import("../screens/teachers/TeachersScreen"));
 const PrimitivesShowcase = import.meta.env.DEV
   ? lazy(() => import("../primitives/PrimitivesShowcase").then((m) => ({ default: m.PrimitivesShowcase })))
@@ -54,9 +57,13 @@ function RouteFallback() {
 }
 
 /**
- * The planner belongs to an account. A visitor who is not signed in gets the
- * account gate, not a demo of someone else's plan. /welcome and /account stay
- * open so there is somewhere to land.
+ * The planner belongs to an account. A visitor who is not signed in and has not
+ * chosen to look around gets the account gate, not a demo of someone else's
+ * plan. /welcome, /start and /account stay open so there is somewhere to land.
+ *
+ * A signed-in student who has not been through the platform step yet lands on it
+ * once: connecting the platforms he studies on is part of entering the app, not
+ * a setting buried three taps deep.
  */
 function RequireAccount({ children }: { children: React.ReactNode }) {
   const { data: viewer, isLoading, isError, refetch } = useViewer();
@@ -66,7 +73,13 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
   if (isError) return <ConnectionError onRetry={() => void refetch()} />;
-  if (!viewer?.authenticated) return <Redirect to="/account" />;
+  if (!isOpenSession(viewer)) return <Redirect to="/account" />;
+  const needsPlatformStep =
+    Boolean(viewer?.authenticated) &&
+    viewer?.accountService !== "unavailable" &&
+    location.split("?")[0] !== "/platforms" &&
+    !platformsStepDone();
+  if (needsPlatformStep) return <Redirect to="/platforms?first=1" />;
   return <>{children}</>;
 }
 
@@ -88,6 +101,7 @@ export function SieRoutes() {
         <Route path="/start" component={StartFlow} />
         <Route path="/canvas" component={CanvasScreen} />
         <Route path="/account" component={AccountGateScreen} />
+        <Route path="/platforms" component={PlatformsScreen} />
         <Route path="/settings" component={SettingsScreen} />
         <Route path="/teachers" component={TeachersScreen} />
         {import.meta.env.DEV && PrimitivesShowcase && (
