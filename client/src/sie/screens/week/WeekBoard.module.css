@@ -195,6 +195,8 @@
      it now sizes to its own content instead of stretching */
   .list {
     align-items: flex-start;
+    /* sit next to the day head instead of floating mid-row */
+    justify-self: start;
   }
 
   .lesson {
