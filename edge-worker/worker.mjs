@@ -21404,10 +21404,14 @@ function readVapidConfig(env) {
 }
 
 // edge-worker/push-api.ts
+var ARABIC_DIGITS = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
+function arNumber(value) {
+  return String(value).split("").map((char) => ARABIC_DIGITS[Number(char)] ?? char).join("");
+}
 var REMINDER_COPY = {
   title: "\u0645\u0650\u062D\u0648\u0631",
   /** ٤ عناصر · أولها: … */
-  body: (count, firstTitle) => `\u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629: ${count} ${count === 1 ? "\u0639\u0646\u0635\u0631" : "\u0639\u0646\u0627\u0635\u0631"}. \u0623\u0648\u0644\u0647\u0627: ${firstTitle}`,
+  body: (count, firstTitle) => `\u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629: ${arNumber(count)} ${count === 1 ? "\u0639\u0646\u0635\u0631" : "\u0639\u0646\u0627\u0635\u0631"}. \u0623\u0648\u0644\u0647\u0627: ${firstTitle}`,
   /** Shown when the app is opened from the notification. */
   url: "/week"
 };
