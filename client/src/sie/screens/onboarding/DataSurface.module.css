@@ -141,7 +141,10 @@
   overflow-y: auto;
   scroll-snap-type: y mandatory;
   scrollbar-width: none;
-  padding: 48px 0;
+  /* Two rows exactly fill the window with no edge showing, which reads as a
+     static list. A smaller inset lets the next row peek so the column says it
+     scrolls. */
+  padding: 26px 0;
   z-index: 1;
 }
 .drumList::-webkit-scrollbar {

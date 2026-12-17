@@ -25,8 +25,9 @@ export function InterviewScreen() {
             <MehwarLockup size="md" showSubline />
           </a>
 
+          <span className={styles.headerLabel}>تهيئة ملفك الدراسي</span>
+
           <div className={styles.headerActions}>
-            <span className={styles.headerLabel}>تهيئة ملفك الدراسي</span>
             <IconButton
               aria-label={
                 theme === "dark" ? AR.nav.themeToLight : AR.nav.themeToDark
