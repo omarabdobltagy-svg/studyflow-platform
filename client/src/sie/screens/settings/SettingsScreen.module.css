@@ -6,76 +6,130 @@
   min-width: 0;
 }
 
-.prefsGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
-  align-items: stretch;
-  min-width: 0;
-}
-
-.prefsGrid > div {
-  display: flex;
-  min-width: 0;
-}
-
-.sectionCard {
+.section {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: var(--s-4);
+  gap: 0;
+  min-width: 0;
+}
+
+.sectionHead {
+  margin: 0 0 var(--s-2);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-inline: var(--card-pad);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+
+.rowWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rowWrap + .rowWrap {
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
   width: 100%;
-  height: 100%;
-  min-width: 0;
-  overflow: hidden;
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--surface-high) 25%, transparent),
-      transparent 62%
-    ),
-    var(--surface);
+  padding: 15px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-.prefControlRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  min-width: 0;
+.row[data-static="true"] {
+  cursor: default;
 }
 
-.prefControlRow h2 {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.teacherRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  min-width: 0;
-  padding-block: var(--s-3);
-  border-bottom: 0;
-}
-
-.teacherRow > span:first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.teacherRow:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
-
-.memoryList {
+.rowText {
   display: flex;
   flex-direction: column;
+  gap: 3px;
   min-width: 0;
+}
+
+.rowLabel {
+  font-size: 14px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.rowHint {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.rowValue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  font-size: 14px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.caret {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--text-faint);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 0 0 10px;
+  min-width: 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  text-align: start;
+  cursor: pointer;
+}
+
+.option[data-on="true"] {
+  color: var(--text);
+}
+
+.optionMark {
+  width: 14px;
+  flex: none;
+  font-size: 11px;
+  line-height: 1;
+  color: transparent;
+}
+
+.option[data-on="true"] .optionMark {
+  color: var(--signal);
 }
 
 .memoryRow {
@@ -83,20 +137,32 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  flex-wrap: wrap;
+  padding: 15px 0;
   min-width: 0;
-  padding-block: var(--s-3);
-  border-bottom: 0;
 }
 
-.memoryRow > div {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.memoryRow + .memoryRow {
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
 }
 
-.memoryRow:last-child {
-  border-bottom: 0;
-  padding-bottom: 0;
+.emptyNote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.quietAction {
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .confirmActions {
@@ -104,28 +170,4 @@
   align-items: center;
   gap: var(--s-3);
   flex-wrap: wrap;
-}
-
-@media (min-width: 760px) {
-  .prefsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--grid-gap);
-  }
-}
-
-@media (min-width: 1280px) {
-  .prefsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 900px) {
-  .prefsGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .memoryList {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-2);
-  }
 }

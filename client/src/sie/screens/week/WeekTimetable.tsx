@@ -167,8 +167,6 @@ export function WeekTimetable({
                     <span className={styles.blockFoot}>
                       <span className={styles.blockSubject}>{node.subjectName}</span>
                       <span className={styles.blockMeta}>
-                        <span className="num">{node.estimateMin}</span>
-                        <span className={styles.blockUnit}>د</span>
                         {isDone && <Check size={12} strokeWidth={2.6} aria-hidden="true" />}
                       </span>
                     </span>

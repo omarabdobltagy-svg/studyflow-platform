@@ -44,17 +44,14 @@ export function WeekAgenda({
   const loaded = useMemo(() => days.filter((day) => day.nodes.length > 0), [days]);
   const weekTotals = useMemo(() => {
     let lessons = 0;
-    let minutes = 0;
-    let doneMinutes = 0;
+    let done = 0;
     for (const day of days) {
       for (const node of day.nodes) {
-        const min = Math.max(15, node.estimateMin);
         lessons += 1;
-        minutes += min;
-        if (node.status === "done") doneMinutes += min;
+        if (node.status === "done") done += 1;
       }
     }
-    return { lessons, minutes, pct: minutes > 0 ? Math.round((doneMinutes / minutes) * 100) : 0 };
+    return { lessons, done, pct: lessons > 0 ? Math.round((done / lessons) * 100) : 0 };
   }, [days]);
 
   const hero = (
@@ -62,7 +59,7 @@ export function WeekAgenda({
       <div className={styles.heroTop}>
         <span className={styles.heroBig}>{arDigits(weekTotals.lessons)}</span>
         <span className={styles.heroSmall}>
-          {weekTotals.lessons === 1 ? "درس" : weekTotals.lessons === 2 ? "درسان" : "دروس"} · {arDigits(weekTotals.minutes)} دقيقة
+          {weekTotals.lessons === 1 ? "درس" : weekTotals.lessons === 2 ? "درسان" : "دروس"} · {weekTotals.done === 0 ? "ولا واحد خلص" : `خلصت ${arDigits(weekTotals.done)}`}
         </span>
       </div>
       <span className={styles.heroTrack} aria-hidden="true">
@@ -84,13 +81,12 @@ export function WeekAgenda({
     <div className={styles.wrap}>
       {hero}
       {loaded.map((day) => {
-        const totalMin = day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
         return (
           <section key={day.date} className={styles.day} data-today={day.date === todayIso ? "true" : "false"}>
             <button type="button" className={styles.head} onClick={() => onSelect(day.date)}>
               <span className={styles.headDay}>{formatArabicDateParts(day.date).full}</span>
               <span className={styles.headSum}>
-                {arCount(day.nodes.length, AR_LESSON)} · {arDigits(totalMin)} دقيقة
+                {arCount(day.nodes.length, AR_LESSON)}
               </span>
             </button>
             <ul className={styles.rows}>
@@ -98,7 +94,6 @@ export function WeekAgenda({
                 const minutes = Math.max(15, node.estimateMin);
                 return (
                   <li key={node.id} className={styles.row} data-status={node.status}>
-                    <span className={styles.time}>{durationLabel(minutes)}</span>
                     <span className={styles.text}>
                       <span className={styles.title}>{arDigits(node.title)}</span>
                       <span className={styles.meta}>

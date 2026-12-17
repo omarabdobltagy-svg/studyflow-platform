@@ -270,7 +270,6 @@ export function PlanCanvas({
                         <span className={styles.nodeTitle}>{arDigits(node.title)}</span>
                         <span className={styles.nodeSub}>
                           {node.subjectName} · {cardKindLabel(kind)}
-                          {clock ? ` · ${arDigits(node.estimateMin)} د` : ""}
                         </span>
                       </span>
                       {isDone && (
@@ -355,7 +354,6 @@ export function PlanCanvas({
                           {facts.provenance && <span className={styles.provenance}>{facts.provenance}</span>}
                         </div>
                         <div className={styles.detailFoot} data-detail-item="true">
-                          <span className={styles.detailChip}>{clock ? `${arDigits(node.estimateMin)} دقيقة` : "بدون وقت"}</span>
                           <span className={styles.detailChip}>
                             {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                           </span>

@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useLocation } from "wouter";
-import { AR, arCount } from "../../copy/ar";
+import { AR, arCount, arDigits } from "../../copy/ar";
 import { describeEntry } from "@core/agent";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -42,8 +42,8 @@ export function ChangesScreen() {
     return (
       <div ref={rootRef} className={styles.stack}>
         {agentLog.length > 0 && (
-          <section className={styles.agentSection} aria-label="سجل الـAgent">
-            <p className={styles.agentHead}>سجل الـAgent</p>
+          <section className={styles.section} aria-label="سجل الـAgent">
+            <p className={styles.sectionHead}>سجل الـAgent</p>
             <ul className={styles.agentList}>
               {agentLog
                 .slice()
@@ -51,7 +51,7 @@ export function ChangesScreen() {
                 .slice(0, 10)
                 .map((entry, index) => (
                   <li key={`${entry.at}_${index}`} className={styles.agentRow}>
-                    <span className={styles.agentWhat}>{describeEntry(entry)}</span>
+                    <span className={styles.agentWhat}>{arDigits(describeEntry(entry))}</span>
                     <span className={styles.agentMove}>
                       {arCount(entry.after.length, { zero: "ولا خطوة", one: "خطوة واحدة", two: "خطوتين", few: "خطوات", many: "خطوة" })} في الخطة
                     </span>
@@ -60,20 +60,20 @@ export function ChangesScreen() {
             </ul>
           </section>
         )}
-        <div className={styles.list}>
-          {changes.map((c) => (
-            <div key={c.id} className={styles.timelineItem} data-entrance="true">
-              <span className={styles.timelineDot} aria-hidden="true" />
-              <div className={styles.cardSlot}>
+        <section className={styles.section}>
+          <p className={styles.sectionHead}>{AR.changes.planSection}</p>
+          <div className={styles.list}>
+            {changes.map((c) => (
+              <div key={c.id} className={styles.cardSlot} data-entrance="true">
                 <ChangeCard
                   change={c}
                   undoLoading={undo.isPending}
                   onUndo={(id) => void undo.mutateAsync(id)}
                 />
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </section>
       </div>
     );
   };

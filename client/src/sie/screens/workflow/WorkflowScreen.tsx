@@ -181,11 +181,6 @@ export function WorkflowScreen() {
             <p className={styles.focusAsk}>تذاكر إيه دلوقتي؟</p>
             <p className={styles.focusSubject}>{arDigits(activeNode.subjectName)}</p>
             <h1 className={styles.focusTitle}>{arDigits(activeNode.title)}</h1>
-            {clock && (
-              <p className={styles.focusTime}>
-                <span className="num">{arDigits(activeNode.estimateMin)}</span> دقيقة
-              </p>
-            )}
 
             <button
               type="button"

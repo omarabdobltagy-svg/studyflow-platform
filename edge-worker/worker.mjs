@@ -15146,61 +15146,6 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
       created_at: "2026-12-15T06:00:00.000Z",
       version: 1
     });
-  } else if (scenario === "normal") {
-    decisions.push(
-      {
-        id: "dec_initial_plan",
-        authority: "autonomous",
-        eventId: "evt_initial_plan",
-        eventType: "content.review.published",
-        inputs: { examId: exams[0]?.id },
-        ruleFired: "RULE_REVIEW_VS_LECTURE",
-        summary: "\u0627\u062E\u062A\u0631\u0646\u0627 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0628\u062F\u0644 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0634\u0631\u062D \u0627\u0644\u0643\u0627\u0645\u0644",
-        reason: built.plan.days[0]?.nodes[0]?.reason ?? "\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647 \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A\u0647\u0627 \u0641\u064A 40 \u062F\u0642\u064A\u0642\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646",
-        nodeId: built.plan.days[0]?.nodes[0]?.id,
-        previousPlanVersion: 1,
-        newPlanVersion: 1,
-        undoUntil: new Date(Date.now() + 15 * 3600 * 1e3).toISOString(),
-        source: "\u0645\u062D\u0631\u0643 \u0627\u0644\u0642\u0631\u0627\u0631",
-        confidence: 92,
-        created_at: "2026-12-15T06:30:00.000Z",
-        version: 1
-      },
-      {
-        id: "dec_exam_buffer",
-        authority: "autonomous",
-        eventId: "evt_exam_buffer",
-        eventType: "exam.scheduled",
-        inputs: { examId: exams[0]?.id },
-        ruleFired: "RULE_EXAM_PROBABILISTIC_FIT",
-        summary: "\u062D\u062C\u0632\u0646\u0627 \u064A\u0648\u0645 \u0627\u062D\u062A\u064A\u0627\u0637\u064A \u0642\u0628\u0644 \u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0639\u0631\u0628\u064A \u0627\u0644\u0645\u062A\u0648\u0642\u0639 \u064A\u0648\u0645 24 \u062F\u064A\u0633\u0645\u0628\u0631",
-        reason: "\u0639\u0634\u0627\u0646 \u0622\u062E\u0631 24 \u0633\u0627\u0639\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u062A\u0641\u0636\u0644 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0647\u0627\u062F\u064A\u0629 \u0645\u0646 \u063A\u064A\u0631 \u062F\u0631\u0648\u0633 \u062C\u062F\u064A\u062F\u0629",
-        previousPlanVersion: 1,
-        newPlanVersion: 1,
-        undoUntil: new Date(Date.now() + 4 * 3600 * 1e3).toISOString(),
-        source: "\u0645\u062D\u0631\u0643 \u0627\u0644\u062A\u062E\u0637\u064A\u0637 \u0627\u0644\u062A\u0644\u0642\u0627\u0626\u064A",
-        confidence: 88,
-        created_at: "2026-12-14T19:15:00.000Z",
-        version: 1
-      },
-      {
-        id: "dec_cap_setup",
-        authority: "ask_one_tap",
-        eventId: "evt_cap_setup",
-        eventType: "interview.answered",
-        inputs: { capMin: student.effectiveCapMinutes, studyWindow: student.studyWindow },
-        ruleFired: "RULE_INTERVIEW_COMPLETED",
-        summary: "\u062B\u0628\u0651\u062A\u0646\u0627 \u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629 \u0639\u0644\u0649 45 \u062F\u0642\u064A\u0642\u0629 \u0628\u0627\u0644\u0644\u064A\u0644",
-        reason: "\u0628\u0646\u0627\u0621\u064B \u0639\u0644\u0649 \u0627\u062E\u062A\u064A\u0627\u0631\u0627\u062A\u0643 \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F \u0627\u0644\u0623\u0648\u0644\u064A \u0645\u0639 \u0631\u0627\u062D\u0629 \u0628\u0639\u062F \u0627\u0644\u0633\u0627\u0639\u0629 11 \u0628\u0627\u0644\u0644\u064A\u0644",
-        previousPlanVersion: 1,
-        newPlanVersion: 1,
-        undoUntil: null,
-        source: "\u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0637\u0627\u0644\u0628",
-        confidence: 95,
-        created_at: "2026-12-13T17:00:00.000Z",
-        version: 1
-      }
-    );
   }
   const memoryItems = [
     {

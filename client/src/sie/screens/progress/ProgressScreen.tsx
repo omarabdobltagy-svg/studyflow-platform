@@ -1,24 +1,18 @@
 import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, Maximize2, X } from "lucide-react";
+import { Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { AR, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
 import styles from "./ProgressScreen.module.css";
 
-type DailyProgress = { date: string; dayShort: string; estimatedMin: number; actualMin: number; isToday: boolean };
-
-function finiteMinutes(value: number): number {
-  return Number.isFinite(value) ? Math.max(0, value) : 0;
-}
-
 /**
- * التقدّم: how much was actually studied against what the plan asked for, the
- * last fourteen days as equal tracks whose fill is the real minutes, and one
- * thin line per subject. A single fill colour throughout.
+ * التقدّم counts lessons, never minutes. The hero is how many lessons are
+ * covered out of the ones the plan enrolled, and each subject repeats the same
+ * fraction. Nothing on this screen is measured in time.
  */
 export function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
@@ -27,46 +21,20 @@ export function ProgressScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
 
-  const metrics = snapshot?.progress.metrics ?? [];
-  const daily14 = (snapshot?.progress.daily14 ?? []) as DailyProgress[];
   const bySubject = snapshot?.progress.bySubject ?? [];
+  const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId === "m_coverage");
 
-  useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${daily14.length}`);
+  useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${bySubject.length}`);
 
   const totals = useMemo(() => {
-    let actual = 0;
-    let estimated = 0;
-    for (const day of daily14) {
-      actual += finiteMinutes(day.actualMin);
-      estimated += finiteMinutes(day.estimatedMin);
+    let covered = 0;
+    let total = 0;
+    for (const subject of bySubject) {
+      covered += Math.max(0, subject.coveredLessons);
+      total += Math.max(0, subject.totalLessons);
     }
-    return { actual, estimated, pct: estimated > 0 ? Math.min(100, Math.round((actual / estimated) * 100)) : 0 };
-  }, [daily14]);
-
-  const chartMax = Math.max(30, ...daily14.map((day) => Math.max(finiteMinutes(day.actualMin), finiteMinutes(day.estimatedMin))));
-  const rangeLabel =
-    daily14.length > 1
-      ? `${formatArabicDateParts(daily14[0].date).dayMonth} — ${formatArabicDateParts(daily14[daily14.length - 1].date).dayMonth}`
-      : "";
-
-  const compare = () => (
-    <div className={styles.compare} role="img" aria-label={AR.progress.chartAria}>
-      <div className={styles.compareRow}>
-        <span className={styles.compareLabel}>الفعلي</span>
-        <span className={styles.compareTrack}>
-          <span className={styles.compareFill} style={{ width: `${totals.pct}%` }} />
-        </span>
-        <span className={styles.compareValue}>{arDigits(totals.actual)}</span>
-      </div>
-      <div className={styles.compareRow}>
-        <span className={styles.compareLabel}>المتوقع</span>
-        <span className={styles.compareTrack}>
-          <span className={styles.comparePlan} style={{ width: "100%" }} />
-        </span>
-        <span className={styles.compareValue}>{arDigits(totals.estimated)}</span>
-      </div>
-    </div>
-  );
+    return { covered, total, pct: total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0 };
+  }, [bySubject]);
 
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="chart" />;
@@ -80,19 +48,52 @@ export function ProgressScreen() {
       );
     }
 
-    if (snapshot.plan.days.length === 0 && bySubject.length === 0 && metrics.length === 0) {
+    if (bySubject.length === 0 && metrics.length === 0) {
       return (
         <EmptyState body={AR.progress.emptyBody} actionLabel={AR.states.emptyAction} onAction={() => setLocation("/welcome")} />
       );
     }
 
+    const subjectRows = (forOverlay: boolean) =>
+      bySubject.map((subject) => {
+        const total = Math.max(0, subject.totalLessons);
+        const covered = Math.max(0, subject.coveredLessons);
+        const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
+        const content = (
+          <>
+            <span className={styles.rowTop}>
+              <span className={styles.subjectName}>{subject.subjectName}</span>
+              <span className={styles.rowSmall}>
+                {arDigits(covered)} من {arDigits(total)}
+              </span>
+            </span>
+            <span className={styles.rowTrack} aria-hidden="true">
+              <span className={styles.rowFill} style={{ width: `${pct}%` }} />
+            </span>
+          </>
+        );
+        if (forOverlay) {
+          return (
+            <div key={`full_${subject.reasonId}`} className={styles.subjectRow}>
+              {content}
+            </div>
+          );
+        }
+        return (
+          <button
+            key={subject.reasonId}
+            type="button"
+            className={styles.subjectRow}
+            onClick={() => sheets.openWhy(subject.reasonId)}
+          >
+            {content}
+          </button>
+        );
+      });
+
     return (
       <div ref={rootRef} className={styles.stack}>
         <header className={styles.head}>
-          <span className={styles.datePill}>
-            <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
-            <span>{rangeLabel}</span>
-          </span>
           <button
             type="button"
             className={styles.expandBtn}
@@ -105,9 +106,9 @@ export function ProgressScreen() {
 
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            <span className={styles.heroBig}>{arDigits(totals.actual)}</span>
+            <span className={styles.heroBig}>{arDigits(totals.covered)}</span>
             <span className={styles.heroSmall}>
-              دقيقة فعلي · {arDigits(totals.estimated)} متوقعة
+              من {arDigits(totals.total)} درس مقرر · {arDigits(totals.pct)}٪
             </span>
           </div>
           <span className={styles.heroTrack} aria-hidden="true">
@@ -115,15 +116,9 @@ export function ProgressScreen() {
           </span>
         </section>
 
-        {daily14.length > 0 && compare()}
-
-        <p className={styles.legendNote}>
-          الدقايق في آخر ١٤ يوم: اللي اتعمل فعلاً مقابل اللي الخطة طلبته.
-        </p>
-
         {metrics.length > 0 && (
           <div className={styles.metrics}>
-            {metrics.slice(0, 3).map((metric) => (
+            {metrics.map((metric) => (
               <button
                 key={metric.metricId}
                 type="button"
@@ -135,13 +130,7 @@ export function ProgressScreen() {
                   <span className={styles.metricCaption}>{arDigits(metric.reasonText)}</span>
                 </span>
                 <span className={styles.metricValue}>
-                  {metric.value.includes("/")
-                    ? metric.value
-                        .split("/")
-                        .map((part) => arDigits(part))
-                        .join(" من ")
-                    : arDigits(metric.value)}{" "}
-                  <span className={styles.metricUnit}>{metric.unit}</span>
+                  {arDigits(metric.value)} <span className={styles.metricUnit}>{metric.unit}</span>
                 </span>
               </button>
             ))}
@@ -151,34 +140,7 @@ export function ProgressScreen() {
         <h2 className={styles.sectionTitle}>{AR.progress.bySubjectHeading}</h2>
 
         {bySubject.length > 0 ? (
-          <div className={styles.rows}>
-            {bySubject.map((subject) => {
-              const total = Math.max(0, subject.totalLessons);
-              const covered = Math.max(0, subject.coveredLessons);
-              const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
-              return (
-                <button
-                  key={subject.reasonId}
-                  type="button"
-                  className={styles.subjectRow}
-                  onClick={() => sheets.openWhy(subject.reasonId)}
-                >
-                  <span className={styles.rowTop}>
-                    <span className={styles.subjectName}>{subject.subjectName}</span>
-                    <span className={styles.rowSmall}>
-                      {arDigits(covered)} من {arDigits(total)}
-                    </span>
-                  </span>
-                  <span className={styles.rowTrack} aria-hidden="true">
-                    <span className={styles.rowFill} style={{ width: `${pct}%` }} />
-                  </span>
-                  <span className={styles.rowNote}>
-                    {arDigits(finiteMinutes(subject.actualMin))} دقيقة فعلي · {arDigits(finiteMinutes(subject.estimatedMin))} متوقعة
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <div className={styles.rows}>{subjectRows(false)}</div>
         ) : (
           <p className={styles.legendNote}>{AR.progress.emptyBody}</p>
         )}
@@ -191,33 +153,15 @@ export function ProgressScreen() {
               </button>
               <div className={styles.overlayBody}>
                 <div className={styles.heroTop}>
-                  <span className={styles.heroBig}>{arDigits(totals.actual)}</span>
-                  <span className={styles.heroSmall}>دقيقة فعلي · {arDigits(totals.estimated)} متوقعة</span>
+                  <span className={styles.heroBig}>{arDigits(totals.covered)}</span>
+                  <span className={styles.heroSmall}>
+                    من {arDigits(totals.total)} درس مقرر · {arDigits(totals.pct)}٪
+                  </span>
                 </div>
                 <span className={styles.heroTrack} aria-hidden="true">
                   <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
                 </span>
-                {daily14.length > 0 && compare()}
-                <div className={styles.rows}>
-                  {bySubject.map((subject) => {
-                    const total = Math.max(0, subject.totalLessons);
-                    const covered = Math.max(0, subject.coveredLessons);
-                    const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
-                    return (
-                      <div key={`full_${subject.reasonId}`} className={styles.subjectRow}>
-                        <span className={styles.rowTop}>
-                          <span className={styles.subjectName}>{subject.subjectName}</span>
-                          <span className={styles.rowSmall}>
-                            {arDigits(covered)} من {arDigits(total)}
-                          </span>
-                        </span>
-                        <span className={styles.rowTrack} aria-hidden="true">
-                          <span className={styles.rowFill} style={{ width: `${pct}%` }} />
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
+                <div className={styles.rows}>{subjectRows(true)}</div>
               </div>
             </div>,
             document.body,

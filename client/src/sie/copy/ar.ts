@@ -261,6 +261,7 @@ export const AR = {
   },
   changes: {
     screenTitle: "التغييرات",
+    planSection: "قرارات الخطة",
     emptyBody: "لسه مفيش تغييرات في الخطة",
     autonomousTag: "الخطة اتعدلت لوحدها",
     manualTag: "إنت عدّلتها",
@@ -283,6 +284,8 @@ export const AR = {
   },
   settings: {
     screenTitle: "الإعدادات",
+    planSection: "الخطة",
+    lookSection: "الشكل",
     modeHeading: "طريقة الخطة",
     modeTime: "بالوقت",
     modeTask: "بالمهمة",
@@ -314,6 +317,7 @@ export const AR = {
     memoryConfirmBtn: "أيوه، امسح",
     memoryCancelBtn: "رجوع",
     restartInterviewBtn: "عيد الأسئلة",
+    restartHint: "ترجع للأسئلة الستة من الأول، وإجاباتك القديمة تتلغى",
   },
   interview: {
     editorialEyebrow: "البكالوريا المصرية · المسار الهندسي وعلوم الحاسب",

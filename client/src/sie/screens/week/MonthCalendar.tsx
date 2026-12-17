@@ -235,7 +235,7 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${arCount(selectedDay.nodes.length, AR_LESSON)}${clock ? ` · ${arDigits(selectedDay.loadMin)} دقيقة` : ""}`}
+              : `${arCount(selectedDay.nodes.length, AR_LESSON)}`}
           </span>
         </div>
 
@@ -258,7 +258,6 @@ export function MonthCalendar({
                       <span className={styles.rowTitle}>{node.title}</span>
                       <span className={styles.rowSub}>
                         {node.subjectName} · {kindLabel(node.kind)}
-                        {clock ? ` · ${arDigits(node.estimateMin)} دقيقة` : ""}
                       </span>
                     </span>
                     <span className={styles.rowState}>{node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}</span>

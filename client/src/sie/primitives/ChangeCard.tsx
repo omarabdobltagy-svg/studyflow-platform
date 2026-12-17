@@ -4,7 +4,6 @@ import { AR, arDigits, formatArabicTimestamp } from "../copy/ar";
 import { DUR, EASE, gsap, TRAVEL } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import { Button } from "./Button";
-import { Pill } from "./Pill";
 import styles from "./ChangeCard.module.css";
 
 export function ChangeCard({
@@ -46,10 +45,10 @@ export function ChangeCard({
   return (
     <div ref={ref} className={styles.card} role="region" aria-label={change.summary}>
       <div className={styles.header}>
-        <Pill>{change.autonomous ? AR.changes.autonomousTag : AR.changes.manualTag}</Pill>
-        <span className="t-meta num" data-meta="true" style={{ color: "var(--text)" }}>
-          {formatArabicTimestamp(change.at)}
+        <span className={styles.tag}>
+          {change.autonomous ? AR.changes.autonomousTag : AR.changes.manualTag}
         </span>
+        <span className={styles.stamp}>{formatArabicTimestamp(change.at)}</span>
       </div>
       <p className={`t-body ${styles.summary}`}>{arDigits(change.summary)}</p>
       {clock && <p className={`t-small ${styles.reason}`}>{arDigits(change.reason)}</p>}

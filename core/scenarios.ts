@@ -372,64 +372,10 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
       created_at: "2026-12-15T06:00:00.000Z",
       version: 1,
     });
-  } else if (scenario === "normal") {
-    decisions.push(
-      {
-        id: "dec_initial_plan",
-        authority: "autonomous",
-        eventId: "evt_initial_plan",
-        eventType: "content.review.published",
-        inputs: { examId: exams[0]?.id },
-        ruleFired: "RULE_REVIEW_VS_LECTURE",
-        summary: "اخترنا مراجعة مضغوطة للوحدة الأولى بدل إعادة الشرح الكامل",
-        reason:
-          built.plan.days[0]?.nodes[0]?.reason ??
-          "شفت الدروس دي قبل كده والمراجعة بتغطيها في 40 دقيقة قبل الامتحان",
-        nodeId: built.plan.days[0]?.nodes[0]?.id,
-        previousPlanVersion: 1,
-        newPlanVersion: 1,
-        undoUntil: new Date(Date.now() + 15 * 3600 * 1000).toISOString(),
-        source: "محرك القرار",
-        confidence: 92,
-        created_at: "2026-12-15T06:30:00.000Z",
-        version: 1,
-      },
-      {
-        id: "dec_exam_buffer",
-        authority: "autonomous",
-        eventId: "evt_exam_buffer",
-        eventType: "exam.scheduled",
-        inputs: { examId: exams[0]?.id },
-        ruleFired: "RULE_EXAM_PROBABILISTIC_FIT",
-        summary: "حجزنا يوم احتياطي قبل امتحان العربي المتوقع يوم 24 ديسمبر",
-        reason: "عشان آخر 24 ساعة قبل الامتحان تفضل للمراجعة الهادية من غير دروس جديدة",
-        previousPlanVersion: 1,
-        newPlanVersion: 1,
-        undoUntil: new Date(Date.now() + 4 * 3600 * 1000).toISOString(),
-        source: "محرك التخطيط التلقائي",
-        confidence: 88,
-        created_at: "2026-12-14T19:15:00.000Z",
-        version: 1,
-      },
-      {
-        id: "dec_cap_setup",
-        authority: "ask_one_tap",
-        eventId: "evt_cap_setup",
-        eventType: "interview.answered",
-        inputs: { capMin: student.effectiveCapMinutes, studyWindow: student.studyWindow },
-        ruleFired: "RULE_INTERVIEW_COMPLETED",
-        summary: "ثبّتنا ميزانية المذاكرة اليومية على 45 دقيقة بالليل",
-        reason: "بناءً على اختياراتك في الإعداد الأولي مع راحة بعد الساعة 11 بالليل",
-        previousPlanVersion: 1,
-        newPlanVersion: 1,
-        undoUntil: null,
-        source: "اختيار الطالب",
-        confidence: 95,
-        created_at: "2026-12-13T17:00:00.000Z",
-        version: 1,
-      },
-    );
   }
+
+  // No seeded history for a real account: the change log only ever shows what
+  // the student or the engine actually did in this account.
 
   const memoryItems: CoreState["memoryItems"] = [
     {

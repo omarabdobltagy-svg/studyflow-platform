@@ -54,7 +54,7 @@ export function DayView({ iso, nodes }: { iso: string; nodes: DayViewNode[] }) {
       )}
 
       <p className={styles.foot}>
-        {arCount(rows.length, AR_LESSON)} · {arDigits(totalMin)} دقيقة
+        {arCount(rows.length, AR_LESSON)}
       </p>
     </section>
   );

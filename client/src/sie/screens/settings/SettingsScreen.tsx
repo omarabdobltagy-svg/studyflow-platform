@@ -1,25 +1,90 @@
 import React, { useRef, useState } from "react";
 import type { CapOption, CoreBootstrapSnapshot, PlanMode, StudyWindow } from "@core/types";
 import { useLocation } from "wouter";
-import { AR } from "../../copy/ar";
+import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useSieTheme, type SieTheme } from "../../design/theme";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import {
-  Button,
-  Card,
-  ChangeCard,
-  EmptyState,
-  ErrorState,
-  Pill,
-  Segmented,
-  Sheet,
-  Skeleton,
-} from "../../primitives";
+import { Button, ChangeCard, EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./SettingsScreen.module.css";
 
 type CapChoice = "30" | "45" | "60" | "variable";
+
+type Option = { value: string; label: string };
+
+/**
+ * One quiet row: what it is on the right, the current answer on the left.
+ * Tapping opens the choices in place, under the row, so the page never jumps
+ * to a sheet for a two-option decision.
+ */
+function PrefRow({
+  label,
+  hint,
+  display,
+  selected,
+  open,
+  onToggle,
+  options,
+  onSelect,
+}: {
+  label: string;
+  hint?: string;
+  display: string;
+  selected?: string;
+  open: boolean;
+  onToggle: () => void;
+  options?: Option[];
+  onSelect?: (value: string) => void;
+}) {
+  const interactive = Boolean(options && options.length > 0);
+  return (
+    <div className={styles.rowWrap}>
+      <button
+        type="button"
+        className={styles.row}
+        onClick={interactive ? onToggle : undefined}
+        aria-expanded={interactive ? open : undefined}
+        data-static={interactive ? "false" : "true"}
+      >
+        <span className={styles.rowText}>
+          <span className={styles.rowLabel}>{label}</span>
+          {hint ? <span className={styles.rowHint}>{hint}</span> : null}
+        </span>
+        <span className={styles.rowValue}>
+          {display}
+          {interactive ? (
+            <span className={styles.caret} aria-hidden="true">
+              {open ? "−" : "+"}
+            </span>
+          ) : null}
+        </span>
+      </button>
+      {interactive && open ? (
+        <div className={styles.options}>
+          {options!.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              className={styles.option}
+              data-on={opt.value === selected ? "true" : "false"}
+              aria-pressed={opt.value === selected}
+              onClick={() => {
+                onSelect?.(opt.value);
+                onToggle();
+              }}
+            >
+              <span className={styles.optionMark} aria-hidden="true">
+                ✓
+              </span>
+              <span>{opt.label}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 export function SettingsScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
@@ -30,8 +95,11 @@ export function SettingsScreen() {
 
   const [lastChange, setLastChange] = useState<CoreBootstrapSnapshot["changes"][number] | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [openKey, setOpenKey] = useState<string | null>(null);
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-settings`);
+
+  const toggle = (key: string) => setOpenKey((current) => (current === key ? null : key));
 
   const handleModeChange = async (mode: PlanMode) => {
     const res = await updateSettings.mutateAsync({ mode });
@@ -73,6 +141,9 @@ export function SettingsScreen() {
 
     const s = snapshot.settings;
     const capVal: CapChoice = s.capMin === "variable" ? "variable" : (`${s.capMin}` as CapChoice);
+    const modeDisplay = s.mode === "time" ? AR.settings.modeTime : AR.settings.modeTask;
+    const modeHint = s.mode === "time" ? AR.settings.modeTimeDesc : AR.settings.modeTaskDesc;
+    const themeDisplay = theme === "dark" ? AR.settings.themeDark : AR.settings.themeLight;
 
     return (
       <div ref={rootRef} className={styles.stack}>
@@ -91,143 +162,135 @@ export function SettingsScreen() {
           </div>
         )}
 
-        <div className={styles.prefsGrid}>
-          <div data-entrance="true">
-            <Card className={styles.sectionCard}>
-              <div className={styles.prefControlRow}>
-                <h2 className="t-h3">{AR.settings.modeHeading}</h2>
-                <Segmented<PlanMode>
-                  value={s.mode}
-                  onValueChange={(v) => void handleModeChange(v)}
-                  ariaLabel={AR.settings.modeHeading}
-                  options={[
-                    { value: "time", label: AR.settings.modeTime },
-                    { value: "task", label: AR.settings.modeTask },
-                  ]}
-                />
-              </div>
-              <p className="t-small" style={{ color: "var(--text-muted)" }}>
-                {s.mode === "time" ? AR.settings.modeTimeDesc : AR.settings.modeTaskDesc}
-              </p>
-            </Card>
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>{AR.settings.planSection}</p>
+          <div className={styles.rows}>
+            <PrefRow
+              label={AR.settings.modeHeading}
+              hint={modeHint}
+              display={modeDisplay}
+              selected={s.mode}
+              open={openKey === "mode"}
+              onToggle={() => toggle("mode")}
+              options={[
+                { value: "time", label: AR.settings.modeTime },
+                { value: "task", label: AR.settings.modeTask },
+              ]}
+              onSelect={(v) => void handleModeChange(v as PlanMode)}
+            />
+            <PrefRow
+              label={AR.settings.capHeading}
+              display={AR.settings.capOptions[capVal]}
+              selected={capVal}
+              open={openKey === "cap"}
+              onToggle={() => toggle("cap")}
+              options={(["30", "45", "60", "variable"] as CapChoice[]).map((value) => ({
+                value,
+                label: AR.settings.capOptions[value],
+              }))}
+              onSelect={(v) => void handleCapChange(v as CapChoice)}
+            />
+            <PrefRow
+              label={AR.settings.windowHeading}
+              display={AR.settings.windowOptions[s.studyWindow]}
+              selected={s.studyWindow}
+              open={openKey === "window"}
+              onToggle={() => toggle("window")}
+              options={(["morning", "afternoon", "night"] as StudyWindow[]).map((value) => ({
+                value,
+                label: AR.settings.windowOptions[value],
+              }))}
+              onSelect={(v) => void handleWindowChange(v as StudyWindow)}
+            />
           </div>
+        </section>
 
-          <div data-entrance="true">
-            <Card className={styles.sectionCard}>
-              <div className={styles.prefControlRow}>
-                <h2 className="t-h3">{AR.settings.capHeading}</h2>
-                <Segmented<CapChoice>
-                  value={capVal}
-                  onValueChange={(v) => void handleCapChange(v)}
-                  ariaLabel={AR.settings.capHeading}
-                  options={[
-                    { value: "30", label: AR.settings.capOptions["30"] },
-                    { value: "45", label: AR.settings.capOptions["45"] },
-                    { value: "60", label: AR.settings.capOptions["60"] },
-                    { value: "variable", label: AR.settings.capOptions.variable },
-                  ]}
-                />
-              </div>
-            </Card>
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>{AR.settings.lookSection}</p>
+          <div className={styles.rows}>
+            <PrefRow
+              label={AR.settings.themeHeading}
+              display={themeDisplay}
+              selected={theme}
+              open={openKey === "theme"}
+              onToggle={() => toggle("theme")}
+              options={[
+                { value: "dark", label: AR.settings.themeDark },
+                { value: "light", label: AR.settings.themeLight },
+              ]}
+              onSelect={(v) => setTheme(v as SieTheme)}
+            />
           </div>
+        </section>
 
-          <div data-entrance="true">
-            <Card className={styles.sectionCard}>
-              <div className={styles.prefControlRow}>
-                <h2 className="t-h3">{AR.settings.windowHeading}</h2>
-                <Segmented<StudyWindow>
-                  value={s.studyWindow}
-                  onValueChange={(v) => void handleWindowChange(v)}
-                  ariaLabel={AR.settings.windowHeading}
-                  options={[
-                    { value: "morning", label: AR.settings.windowOptions.morning },
-                    { value: "afternoon", label: AR.settings.windowOptions.afternoon },
-                    { value: "night", label: AR.settings.windowOptions.night },
-                  ]}
-                />
-              </div>
-            </Card>
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>{AR.settings.teachersHeading}</p>
+          <div className={styles.rows}>
+            {s.teachers.map((t) => (
+              <PrefRow
+                key={t.subjectId}
+                label={t.subjectName}
+                display={t.teacherName}
+                selected={t.teacherName}
+                open={openKey === `teacher:${t.subjectId}`}
+                onToggle={() => toggle(`teacher:${t.subjectId}`)}
+                options={
+                  t.availableTeachers.length > 1
+                    ? t.availableTeachers.map((name) => ({ value: name, label: name }))
+                    : undefined
+                }
+                onSelect={(name) => void handleTeacherChange(t.subjectId, name)}
+              />
+            ))}
           </div>
+        </section>
 
-          <div data-entrance="true">
-            <Card className={styles.sectionCard}>
-              <div className={styles.prefControlRow}>
-                <h2 className="t-h3">{AR.settings.themeHeading}</h2>
-                <Segmented<SieTheme>
-                  value={theme}
-                  onValueChange={setTheme}
-                  ariaLabel={AR.settings.themeHeading}
-                  options={[
-                    { value: "dark", label: AR.settings.themeDark },
-                    { value: "light", label: AR.settings.themeLight },
-                  ]}
-                />
-              </div>
-            </Card>
-          </div>
-        </div>
-
-        <div data-entrance="true">
-          <Card className={styles.sectionCard}>
-            <h2 className="t-h3">{AR.settings.teachersHeading}</h2>
-            <div>
-              {s.teachers.map((t) => (
-                <div key={t.subjectId} className={styles.teacherRow}>
-                  <span className="t-body" style={{ fontWeight: 500 }}>
-                    {t.subjectName}
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>{AR.settings.memoryHeading}</p>
+          {s.memory.length === 0 ? (
+            <p className={styles.emptyNote}>{AR.settings.memoryEmpty}</p>
+          ) : (
+            <div className={styles.rows}>
+              {s.memory.map((mem) => (
+                <div key={mem.id} className={styles.memoryRow}>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowLabel}>
+                      {mem.label}: {arDigits(mem.valueSummary)}
+                    </span>
+                    {mem.expiresIn ? (
+                      <span className={styles.rowHint}>{arDigits(mem.expiresIn)}</span>
+                    ) : null}
                   </span>
-                  {t.availableTeachers.length > 1 ? (
-                    <Segmented<string>
-                      value={t.teacherName}
-                      onValueChange={(name) => void handleTeacherChange(t.subjectId, name)}
-                      ariaLabel={`${AR.settings.teachersHeading}: ${t.subjectName}`}
-                      options={t.availableTeachers.map((name) => ({ value: name, label: name }))}
-                    />
-                  ) : (
-                    <Pill variant="strong">{t.teacherName}</Pill>
-                  )}
+                  {mem.deletable ? (
+                    <button
+                      type="button"
+                      className={styles.quietAction}
+                      onClick={() => setConfirmDeleteId(mem.id)}
+                    >
+                      {AR.settings.memoryDelete}
+                    </button>
+                  ) : null}
                 </div>
               ))}
             </div>
-          </Card>
-        </div>
+          )}
+        </section>
 
-        <div data-entrance="true">
-          <Card className={styles.sectionCard}>
-            <h2 className="t-h3">{AR.settings.memoryHeading}</h2>
-            {s.memory.length === 0 ? (
-              <EmptyState body={AR.settings.memoryEmpty} />
-            ) : (
-              <div className={styles.memoryList}>
-                {s.memory.map((mem) => (
-                  <div key={mem.id} className={styles.memoryRow}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-1)" }}>
-                      <span className="t-body" style={{ fontWeight: 500 }}>
-                        {mem.label}: {mem.valueSummary}
-                      </span>
-                      {mem.expiresIn && (
-                        <span className="t-meta" data-meta="true" style={{ color: "var(--text-muted)" }}>
-                          {mem.expiresIn}
-                        </span>
-                      )}
-                    </div>
-                    {mem.deletable && (
-                      <Button variant="secondary" onClick={() => setConfirmDeleteId(mem.id)}>
-                        {AR.settings.memoryDelete}
-                      </Button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </Card>
-        </div>
-
-        <div data-entrance="true">
-          <Button variant="secondary" fullWidth onClick={() => setLocation("/welcome")}>
-            {AR.settings.restartInterviewBtn}
-          </Button>
-        </div>
+        <section className={styles.section} data-entrance="true">
+          <div className={styles.rows}>
+            <button type="button" className={styles.row} onClick={() => setLocation("/welcome")}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>{AR.settings.restartInterviewBtn}</span>
+                <span className={styles.rowHint}>{AR.settings.restartHint}</span>
+              </span>
+              <span className={styles.rowValue}>
+                <span className={styles.caret} aria-hidden="true">
+                  ›
+                </span>
+              </span>
+            </button>
+          </div>
+        </section>
 
         <Sheet
           open={Boolean(confirmDeleteId)}

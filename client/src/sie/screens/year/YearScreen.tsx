@@ -2,7 +2,6 @@ import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS } from "@shared/sie-catalog";
 import { AR, AR_LESSON, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -24,11 +23,6 @@ const MONTH_NUMBER: Record<string, number> = {
 };
 
 const TRACK_PX = 96;
-
-function subjectIdFor(nameAr: string): string | null {
-  const hit = SIE_SUBJECTS.find((subject) => subject.nameAr === nameAr);
-  return hit ? hit.subjectId : null;
-}
 
 type YearSubject = {
   subjectName: string;
@@ -56,14 +50,17 @@ export function YearScreen() {
   const months = subjects[0]?.months ?? [];
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${subjects.length}`);
 
-  const doneTitles = useMemo(() => {
-    const set = new Set<string>();
-    for (const day of snapshot?.plan.days ?? []) {
-      for (const node of day.nodes) {
-        if (node.status === "done") set.add(node.title.trim());
-      }
+  // Coverage comes from the same source as the progress screen: the lessons the
+  // student's plan enrolled and whether each one is covered. One number, one place.
+  const coveredBySubject = useMemo(() => {
+    const map = new Map<string, { covered: number; total: number }>();
+    for (const row of snapshot?.progress.bySubject ?? []) {
+      map.set(row.subjectName, {
+        covered: Math.max(0, row.coveredLessons),
+        total: Math.max(0, row.totalLessons),
+      });
     }
-    return set;
+    return map;
   }, [snapshot]);
 
   const todayIso = snapshot?.todayIso ?? "";
@@ -89,26 +86,16 @@ export function YearScreen() {
   const monthMax = Math.max(1, ...monthLoads);
 
   const totals = useMemo(() => {
-    let done = 0;
+    let covered = 0;
     let total = 0;
     for (const sub of subjects) {
-      const id = subjectIdFor(sub.subjectName);
-      const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
-      if (lessons.length === 0) continue;
-      total += lessons.length;
-      done += lessons.filter((lesson) => doneTitles.has(lesson.title.trim())).length;
+      const row = coveredBySubject.get(sub.subjectName);
+      if (!row) continue;
+      total += row.total;
+      covered += row.covered;
     }
-    return { done, total, pct: total > 0 ? Math.round((done / total) * 100) : 0 };
-  }, [subjects, doneTitles]);
-
-  const doneThisMonth = useMemo(() => {
-    let count = 0;
-    for (const day of snapshot?.plan.days ?? []) {
-      if (Number(day.date.slice(5, 7)) !== todayMonthNumber) continue;
-      count += day.nodes.filter((node) => node.status === "done").length;
-    }
-    return count;
-  }, [snapshot, todayMonthNumber]);
+    return { covered, total, pct: total > 0 ? Math.round((covered / total) * 100) : 0 };
+  }, [subjects, coveredBySubject]);
 
   const activeSubject = selectedSubject
     ? subjects.find((s) => s.subjectName === selectedSubject) ?? null
@@ -136,11 +123,10 @@ export function YearScreen() {
 
   // The same content renders in the page and in the full-screen view.
   const subjectContent = (sub: YearSubject) => {
-    const id = subjectIdFor(sub.subjectName);
-    const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
-    const indexed = lessons.length > 0;
-    const done = lessons.filter((lesson) => doneTitles.has(lesson.title.trim())).length;
-    const total = lessons.length;
+    const row = coveredBySubject.get(sub.subjectName);
+    const indexed = Boolean(row && row.total > 0);
+    const done = row?.covered ?? 0;
+    const total = row?.total ?? 0;
     const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
     const isAhead = Boolean(sub.expected && sub.studentAt > sub.expected.max);
     return (
@@ -205,17 +191,15 @@ export function YearScreen() {
 
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            <span className={styles.heroBig}>{arDigits(totals.done > 0 ? totals.done : totals.total)}</span>
+            <span className={styles.heroBig}>{arDigits(totals.covered)}</span>
             <span className={styles.heroDelta}>
-              {totals.done > 0
-                ? doneThisMonth > 0
-                  ? `+${arDigits(doneThisMonth)} الشهر ده`
-                  : "من غير جديد الشهر ده"
-                : "درس في فهرس موادك، لسه مبدأتش"}
+              {totals.covered > 0 ? `من ${arDigits(totals.total)} درس مقرر` : "لسه مبدأتش"}
             </span>
           </div>
           <p className={styles.heroNote}>
-            {totals.done > 0 ? `من ${arDigits(totals.total)} درس في الفهرس` : "أول درس تخلصه هيبدأ العد"}
+            {totals.covered > 0
+              ? `${arDigits(totals.pct)}٪ من الدروس المقررة عليك اتغطت`
+              : "أول درس تخلصه هيبدأ العد"}
           </p>
           <span className={styles.heroTrack} aria-hidden="true">
             <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
