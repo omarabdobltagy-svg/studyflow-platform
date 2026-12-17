@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
@@ -198,7 +199,7 @@ export function WeekScreen() {
           />
         )}
 
-        {dayFull && (
+        {dayFull && createPortal(
           <div className={styles.dayFull} role="dialog" aria-modal="true" aria-label="العرض على الشاشة كاملة">
             <button type="button" className={styles.dayFullClose} onClick={() => setDayFull(false)}>
               اقفل
@@ -218,7 +219,8 @@ export function WeekScreen() {
                 hideHead
               />
             )}
-          </div>
+          </div>,
+          document.body,
         )}
       </div>
     );
