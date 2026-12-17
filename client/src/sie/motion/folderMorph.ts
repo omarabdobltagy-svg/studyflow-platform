@@ -62,3 +62,52 @@ export function cascadeIn(root: HTMLElement | null, selector = "[data-stagger]")
     },
   );
 }
+
+/**
+ * A day folder opening or closing. The contents are never unmounted: the box
+ * they sit in grows and shrinks, so the cards travel with the lid instead of
+ * appearing and disappearing, and a tap in the middle of a run can reverse it.
+ */
+export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDone?: () => void }): void {
+  const cards = Array.from(box.querySelectorAll<HTMLElement>("[data-node]"));
+  gsap.killTweensOf([box, ...cards]);
+  const start = box.getBoundingClientRect().height;
+  const finish = (height: string) => {
+    box.style.height = height;
+    box.style.overflow = height ? "hidden" : "";
+    opts.onDone?.();
+  };
+  if (prefersReducedMotion()) {
+    gsap.set(cards, { clearProps: "transform,opacity" });
+    finish(opts.to === "closed" ? "0px" : "");
+    return;
+  }
+  box.style.overflow = "hidden";
+  if (opts.to === "closed") {
+    box.style.height = `${start}px`;
+    gsap.to(cards, {
+      y: -12,
+      scale: 0.96,
+      opacity: 0,
+      duration: 0.22,
+      ease: "power2.in",
+      stagger: { each: 0.012, from: "end" },
+    });
+    gsap.to(box, { height: 0, duration: 0.28, ease: "power2.inOut", onComplete: () => finish("0px") });
+    return;
+  }
+  box.style.height = "";
+  const target = box.getBoundingClientRect().height;
+  box.style.height = `${start}px`;
+  gsap.set(cards, { y: -12, scale: 0.96, opacity: 0 });
+  gsap.to(box, { height: target, duration: 0.3, ease: "power2.out", onComplete: () => finish("") });
+  gsap.to(cards, {
+    y: 0,
+    scale: 1,
+    opacity: 1,
+    duration: 0.3,
+    ease: "power2.out",
+    stagger: { each: 0.02 },
+    clearProps: "transform,opacity",
+  });
+}

@@ -1,10 +1,11 @@
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AR, AR_CARD, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { foldCards } from "../../motion/folderMorph";
 import { Button, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./BoardScreen.module.css";
@@ -23,6 +24,32 @@ function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((to - from) / 86_400_000);
 }
 
+/* Which day folders the student closed. Survives a reload the same way the
+   palette does, and defaults to open so a new student sees their plan. */
+const FOLDER_KEY = "sie-board-folders";
+
+function readClosedDays(): string[] {
+  try {
+    const raw = localStorage.getItem(FOLDER_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/* A closed lid still says what is in it: the subjects inside, not a count. The
+   count labels came off every card on purpose, so "٣ كروت" would put one back. */
+function insideLabel(nodes: { subjectName?: string }[]): string {
+  const names: string[] = [];
+  for (const node of nodes) {
+    const name = (node.subjectName ?? "").trim();
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names.map((name) => arDigits(name)).join(" · ");
+}
+
 type DragState = { nodeId: string; fromDate: string; title: string; x: number; y: number; active: boolean };
 
 export function BoardScreen() {
@@ -34,6 +61,25 @@ export function BoardScreen() {
   /* A touch screen has no hover and no focus, so the move actions need a real
      control of their own. One tap on the card's ⋯ opens them in place. */
   const [openMoveId, setOpenMoveId] = useState<string | null>(null);
+  const [closedDays, setClosedDays] = useState<string[]>(readClosedDays);
+  const cardsRef = useRef(new Map<string, HTMLDivElement>());
+  const folding = useRef<string | null>(null);
+
+  const toggleDay = useCallback((date: string) => {
+    const closing = !closedDays.includes(date);
+    const next = closing ? [...closedDays, date] : closedDays.filter((day) => day !== date);
+    setClosedDays(next);
+    try {
+      localStorage.setItem(FOLDER_KEY, JSON.stringify(next));
+    } catch {
+      /* a private window has no storage; the folder still opens this session */
+    }
+    const box = cardsRef.current.get(date);
+    if (!box) return;
+    folding.current = date;
+    foldCards(box, { to: closing ? "closed" : "open", onDone: () => { folding.current = null; } });
+  }, [closedDays]);
+
   const [hoverDate, setHoverDate] = useState<string | null>(null);
   const [hoverNode, setHoverNode] = useState<{ id: string; date: string } | null>(null);
   const [impact, setImpact] = useState<{
@@ -48,6 +94,20 @@ export function BoardScreen() {
   const clock = showsClock(metric);
   const roadmap = snapshot?.roadmap;
   const days = useMemo(() => snapshot?.plan.days ?? [], [snapshot]);
+
+  /* Re-apply the closed state after a refetch rebuilds the cards, so a folder
+     the student closed never opens itself again. The folder being animated is
+     skipped: its height belongs to the animation until it finishes. */
+  useLayoutEffect(() => {
+    for (const date of closedDays) {
+      if (folding.current === date) continue;
+      const box = cardsRef.current.get(date);
+      if (box && box.style.height !== "0px") {
+        box.style.height = "0px";
+        box.style.overflow = "hidden";
+      }
+    }
+  }, [closedDays, days]);
 
   const examIn = useMemo(() => {
     const today = days[0]?.date;
@@ -141,19 +201,53 @@ export function BoardScreen() {
 
     return (
       <div ref={rootRef} className={styles.board}>
-        {days.map((day, index) => (
+        {days.map((day, index) => {
+          const empty = day.nodes.length === 0;
+          const closed = !empty && closedDays.includes(day.date);
+          return (
           <section
             key={day.date}
             className={styles.day}
             data-day={day.date}
+            data-open={closed ? "false" : "true"}
             data-hover={hoverDate === day.date ? "true" : "false"}
           >
-            <header className={styles.dayHead} data-today={index === 0 ? "true" : "false"}>
+            <header
+              className={styles.dayHead}
+              data-today={index === 0 ? "true" : "false"}
+              data-folder={empty ? undefined : "true"}
+              {...(empty ? {} : {
+                role: "button",
+                tabIndex: 0,
+                "aria-expanded": !closed,
+                "aria-label": `${day.dayLabel} — ${closed ? "افتح اليوم" : "اقفل اليوم"}`,
+                onClick: () => toggleDay(day.date),
+                onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    toggleDay(day.date);
+                  }
+                },
+              })}
+            >
               <span className={styles.dayLabel}>{day.dayLabel}</span>
-              <span className={styles.dayMeta}>{day.nodes.length === 0 ? "مفيش حاجة" : null}</span>
+              <span className={styles.dayMeta}>
+                {empty ? "مفيش حاجة" : closed ? insideLabel(day.nodes) : null}
+              </span>
+              {empty ? null : (
+                <span className={styles.dayCaret} data-closed={closed ? "true" : "false"} aria-hidden="true">
+                  ▾
+                </span>
+              )}
             </header>
 
-            <div className={styles.cards}>
+            <div
+              className={styles.cards}
+              ref={(element) => {
+                if (element) cardsRef.current.set(day.date, element);
+                else cardsRef.current.delete(day.date);
+              }}
+            >
               {day.nodes.map((node) => (
                 <article
                   key={node.id}
@@ -209,7 +303,8 @@ export function BoardScreen() {
               ))}
             </div>
           </section>
-        ))}
+          );
+        })}
 
         {roadmap ? (
           <section className={styles.units} data-units="true">

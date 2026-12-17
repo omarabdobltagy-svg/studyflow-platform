@@ -24,6 +24,27 @@
   color: var(--text);
 }
 
+.dayHead[data-folder="true"] {
+  cursor: pointer;
+}
+
+.dayHead[data-folder="true"]:focus-visible {
+  outline: 2px solid var(--accent-live-line);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.dayCaret {
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-muted);
+  transition: transform 0.22s ease;
+}
+
+.dayCaret[data-closed="true"] {
+  transform: rotate(-90deg);
+}
+
 .dayHead[data-today="true"] .dayLabel {
   color: var(--accent-live-line);
 }
