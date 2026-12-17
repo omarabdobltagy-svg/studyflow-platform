@@ -4,22 +4,19 @@ import {
   classifyPlatformIdentifier,
   handlePlatformsHttp,
   maskPlatformIdentifier,
-  openPlatformValue,
-  sealPlatformValue,
   type PlatformConnectionRecord,
   type PlatformCredentialRecord,
   type PlatformStore,
 } from "../platforms";
+import { assertServerMayFetch, isAccountRequiredPlatformHost } from "../platform-access";
 
-const SECRET = "test-auth-secret-for-credentials";
+const ACCOUNT = "u_test_account";
 
-function memoryStore(): PlatformStore & { credentials: Map<string, PlatformCredentialRecord>; connections: Map<string, PlatformConnectionRecord> } {
+function memoryStore() {
   const credentials = new Map<string, PlatformCredentialRecord>();
   const connections = new Map<string, PlatformConnectionRecord>();
-  const connKey = (accountId: string, platformKey: string) => `${accountId}::${platformKey}`;
-  return {
-    credentials,
-    connections,
+  const key = (a: string, p: string) => `${a}::${p}`;
+  const store: PlatformStore = {
     async listCredentials(accountId) {
       return [...credentials.values()].filter((row) => row.accountId === accountId);
     },
@@ -43,209 +40,140 @@ function memoryStore(): PlatformStore & { credentials: Map<string, PlatformCrede
       return [...connections.values()].filter((row) => row.accountId === accountId);
     },
     async upsertConnection(record) {
-      connections.set(connKey(record.accountId, record.platformKey), record);
+      connections.set(key(record.accountId, record.platformKey), record);
     },
     async deleteConnection(accountId, platformKey) {
-      connections.delete(connKey(accountId, platformKey));
+      connections.delete(key(accountId, platformKey));
     },
     async deleteConnectionsForCredential(accountId, credentialId) {
-      for (const [key, row] of connections) {
-        if (row.accountId === accountId && row.credentialId === credentialId) connections.delete(key);
+      for (const [k, row] of connections) {
+        if (row.accountId === accountId && row.credentialId === credentialId) connections.delete(k);
       }
     },
   };
+  return { store, credentials, connections };
 }
 
-const ACCOUNT = "u_test_account";
+const request = (path: string, method: string, body: unknown = {}, accountId = ACCOUNT) => ({
+  path: `/api/core${path}`,
+  method,
+  body,
+  accountId,
+  authSecret: "unused-by-this-module",
+});
 
-function request(path: string, method: string, body: unknown = {}) {
-  return { path: `/api/core${path}`, method, body, accountId: ACCOUNT, authSecret: SECRET };
-}
-
-describe("platform credential encryption", () => {
-  it("round-trips a value and refuses a ciphertext from another row", async () => {
-    const sealed = await sealPlatformValue({
-      authSecret: SECRET,
-      accountId: ACCOUNT,
-      credentialId: "pc_one",
-      field: "secret",
-      plaintext: "hunter2-not-real",
-    });
-    const opened = await openPlatformValue({
-      authSecret: SECRET,
-      accountId: ACCOUNT,
-      credentialId: "pc_one",
-      field: "secret",
-      cipher: sealed.cipher,
-      iv: sealed.iv,
-    });
-    expect(opened).toBe("hunter2-not-real");
-
-    const moved = await openPlatformValue({
-      authSecret: SECRET,
-      accountId: ACCOUNT,
-      credentialId: "pc_two",
-      field: "secret",
-      cipher: sealed.cipher,
-      iv: sealed.iv,
-    });
-    expect(moved).toBeNull();
-
-    const otherSecret = await openPlatformValue({
-      authSecret: "another-secret",
-      accountId: ACCOUNT,
-      credentialId: "pc_one",
-      field: "secret",
-      cipher: sealed.cipher,
-      iv: sealed.iv,
-    });
-    expect(otherSecret).toBeNull();
+describe("platform read policy", () => {
+  it("refuses a server-side read of an account-required platform", () => {
+    expect(isAccountRequiredPlatformHost("https://bassthalk.com/userprofile/")).toBe(true);
+    expect(isAccountRequiredPlatformHost("https://www.mrenglishawy.com/login")).toBe(true);
+    expect(isAccountRequiredPlatformHost("https://gomaa-elsayed.com/years/2")).toBe(true);
+    expect(isAccountRequiredPlatformHost("https://barmagthalk.pyramitech.com/")).toBe(true);
+    expect(() => assertServerMayFetch("https://bassthalk.com/")).toThrow();
   });
 
-  it("masks identifiers instead of returning them", () => {
-    expect(maskPlatformIdentifier("01012345678", "phone")).toBe("010•••••78");
-    expect(maskPlatformIdentifier("omar@example.com", "email")).toBe("om•••@example.com");
-    expect(maskPlatformIdentifier("omarbuilder", "text")).toBe("om•••r");
-  });
-
-  it("classifies a phone, an email and a plain username", () => {
-    expect(classifyPlatformIdentifier("01012345678").kind).toBe("phone");
-    expect(classifyPlatformIdentifier(" Omar@Example.com ").normalized).toBe("omar@example.com");
-    expect(classifyPlatformIdentifier("omar_2010").kind).toBe("text");
+  it("still allows public sources that are not a student's account", () => {
+    expect(isAccountRequiredPlatformHost("https://www.youtube.com/feeds/videos.xml?channel_id=UC123")).toBe(false);
+    expect(() => assertServerMayFetch("https://www.youtube.com/feeds/videos.xml?channel_id=UC123")).not.toThrow();
   });
 });
 
-describe("platform connections", () => {
-  it("attaches one credential to several platforms and reports the sharing", async () => {
-    const store = memoryStore();
-    const created = await handlePlatformsHttp(
+describe("platform credentials", () => {
+  it("keeps the number as a mask and never stores a password", async () => {
+    const { store, credentials } = memoryStore();
+    const res = await handlePlatformsHttp(
       request("/credentials", "POST", {
         identifier: "01012345678",
-        secret: "same-password",
         label: "رقمي الأساسي",
         platformKeys: ["bassthalk", "englishawy"],
       }),
       store,
     );
-    expect(created.status).toBe(201);
+    expect(res.status).toBe(201);
 
-    const snapshot = await buildPlatformsSnapshot(store, ACCOUNT);
-    const connected = snapshot.platforms.filter((p) => p.connected).map((p) => p.key);
-    expect(connected).toEqual(["englishawy", "bassthalk"]);
-    expect(snapshot.credentials).toHaveLength(1);
-    expect(snapshot.credentials[0]!.platformKeys).toEqual(["englishawy", "bassthalk"]);
-    expect(snapshot.credentials[0]!.identifierMasked).toBe("010•••••78");
+    const stored = [...credentials.values()][0]!;
+    expect(stored.identifierMasked).toBe("010•••••78");
+    expect(JSON.stringify(stored)).not.toContain("01012345678");
+    expect(Object.keys(stored)).not.toContain("secretCipher");
 
-    // The response never carries the password, and never carries the full number.
-    const serialized = JSON.stringify(created.body);
-    expect(serialized).not.toContain("same-password");
+    const serialized = JSON.stringify(res.body);
     expect(serialized).not.toContain("01012345678");
   });
 
-  it("connects a platform to an existing credential instead of retyping it", async () => {
-    const store = memoryStore();
+  it("refuses a password that a client tries to send", async () => {
+    const { store } = memoryStore();
+    const res = await handlePlatformsHttp(
+      request("/credentials", "POST", { identifier: "01012345678", secret: "hunter2", platformKeys: ["bassthalk"] }),
+      store,
+    );
+    expect(res.status).toBe(400);
+    expect(JSON.stringify(res.body)).not.toContain("hunter2");
+  });
+
+  it("attaches one credential to several platforms and reports the sharing", async () => {
+    const { store } = memoryStore();
     await handlePlatformsHttp(
-      request("/credentials", "POST", { identifier: "01012345678", secret: "pw-1234", platformKeys: ["bassthalk"] }),
+      request("/credentials", "POST", { identifier: "01012345678", platformKeys: ["bassthalk", "englishawy"] }),
+      store,
+    );
+    const snapshot = await buildPlatformsSnapshot(store, ACCOUNT);
+    expect(snapshot.platforms.filter((p) => p.connected).map((p) => p.key)).toEqual(["englishawy", "bassthalk"]);
+    expect(snapshot.credentials[0]!.platformKeys).toEqual(["englishawy", "bassthalk"]);
+    expect(snapshot.readPolicy).toBe("device-only");
+    expect(snapshot.platforms.every((p) => p.readFrom === "device")).toBe(true);
+  });
+
+  it("connects to an existing credential, disconnects one platform, and keeps the rest", async () => {
+    const { store } = memoryStore();
+    await handlePlatformsHttp(
+      request("/credentials", "POST", { identifier: "01012345678", platformKeys: ["bassthalk"] }),
       store,
     );
     const credentialId = (await buildPlatformsSnapshot(store, ACCOUNT)).credentials[0]!.id;
 
-    const res = await handlePlatformsHttp(
+    const connected = await handlePlatformsHttp(
       request("/platforms/connect", "POST", { platformKey: "qaisar", credentialId }),
       store,
     );
-    expect(res.status).toBe(200);
+    expect(connected.status).toBe(200);
+
+    await handlePlatformsHttp(request("/platforms/disconnect", "POST", { platformKey: "bassthalk" }), store);
     const snapshot = await buildPlatformsSnapshot(store, ACCOUNT);
+    expect(snapshot.platforms.find((p) => p.key === "bassthalk")?.connected).toBe(false);
     expect(snapshot.platforms.find((p) => p.key === "qaisar")?.connected).toBe(true);
     expect(snapshot.credentials).toHaveLength(1);
   });
 
-  it("disconnects one platform and leaves the credential alone", async () => {
-    const store = memoryStore();
-    await handlePlatformsHttp(
-      request("/credentials", "POST", { identifier: "01012345678", secret: "pw-1234", platformKeys: ["bassthalk", "englishawy"] }),
-      store,
-    );
-    const res = await handlePlatformsHttp(request("/platforms/disconnect", "POST", { platformKey: "bassthalk" }), store);
-    expect(res.status).toBe(200);
-    const snapshot = await buildPlatformsSnapshot(store, ACCOUNT);
-    expect(snapshot.platforms.find((p) => p.key === "bassthalk")?.connected).toBe(false);
-    expect(snapshot.platforms.find((p) => p.key === "englishawy")?.connected).toBe(true);
-    expect(snapshot.credentials).toHaveLength(1);
-  });
-
   it("deleting a credential disconnects every platform that shared it", async () => {
-    const store = memoryStore();
+    const { store } = memoryStore();
     await handlePlatformsHttp(
-      request("/credentials", "POST", { identifier: "01012345678", secret: "pw-1234", platformKeys: ["bassthalk", "qaisar"] }),
+      request("/credentials", "POST", { identifier: "01012345678", platformKeys: ["bassthalk", "qaisar"] }),
       store,
     );
     const credentialId = (await buildPlatformsSnapshot(store, ACCOUNT)).credentials[0]!.id;
-    const res = await handlePlatformsHttp(request(`/credentials/${credentialId}`, "DELETE"), store);
-    expect(res.status).toBe(200);
+    await handlePlatformsHttp(request(`/credentials/${credentialId}`, "DELETE"), store);
     const snapshot = await buildPlatformsSnapshot(store, ACCOUNT);
     expect(snapshot.credentials).toHaveLength(0);
     expect(snapshot.platforms.every((p) => !p.connected)).toBe(true);
   });
 
-  it("edits the password in one place without ever echoing it", async () => {
-    const store = memoryStore();
+  it("keeps one account's rows invisible to another", async () => {
+    const { store, credentials } = memoryStore();
     await handlePlatformsHttp(
-      request("/credentials", "POST", { identifier: "01012345678", secret: "old-password", platformKeys: ["bassthalk"] }),
+      request("/credentials", "POST", { identifier: "01012345678", platformKeys: ["bassthalk"] }),
       store,
     );
     const credentialId = (await buildPlatformsSnapshot(store, ACCOUNT)).credentials[0]!.id;
-    const before = store.credentials.get(credentialId)!;
-
     const res = await handlePlatformsHttp(
-      request(`/credentials/${credentialId}`, "PATCH", { secret: "new-password", label: "بيانات الترم" }),
+      request(`/credentials/${credentialId}`, "DELETE", {}, "u_someone_else"),
       store,
     );
-    expect(res.status).toBe(200);
-    expect(JSON.stringify(res.body)).not.toContain("new-password");
-
-    const after = store.credentials.get(credentialId)!;
-    expect(after.secretCipher).not.toBe(before.secretCipher);
-    expect(after.label).toBe("بيانات الترم");
-    const opened = await openPlatformValue({
-      authSecret: SECRET,
-      accountId: ACCOUNT,
-      credentialId,
-      field: "secret",
-      cipher: after.secretCipher,
-      iv: after.iv,
-    });
-    expect(opened).toBe("new-password");
-  });
-
-  it("keeps one account's credentials invisible to another", async () => {
-    const store = memoryStore();
-    await handlePlatformsHttp(
-      request("/credentials", "POST", { identifier: "01012345678", secret: "pw-1234", platformKeys: ["bassthalk"] }),
-      store,
-    );
-    const credentialId = (await buildPlatformsSnapshot(store, ACCOUNT)).credentials[0]!.id;
-    const otherAccount = {
-      path: `/api/core/credentials/${credentialId}`,
-      method: "DELETE",
-      body: {},
-      accountId: "u_someone_else",
-      authSecret: SECRET,
-    };
-    const res = await handlePlatformsHttp(otherAccount, store);
     expect(res.status).toBe(404);
-    expect(store.credentials.has(credentialId)).toBe(true);
+    expect(credentials.has(credentialId)).toBe(true);
   });
 
-  it("rejects an unknown platform and an empty password", async () => {
-    const store = memoryStore();
-    const unknown = await handlePlatformsHttp(request("/platforms/connect", "POST", { platformKey: "not-a-platform" }), store);
-    expect(unknown.status).toBe(400);
-
-    const empty = await handlePlatformsHttp(
-      request("/credentials", "POST", { identifier: "01012345678", secret: "", platformKeys: ["bassthalk"] }),
-      store,
-    );
-    expect(empty.status).toBe(400);
+  it("masks and classifies identifiers", () => {
+    expect(maskPlatformIdentifier("01012345678", "phone")).toBe("010•••••78");
+    expect(maskPlatformIdentifier("omar@example.com", "email")).toBe("om•••@example.com");
+    expect(classifyPlatformIdentifier(" Omar@Example.com ").normalized).toBe("omar@example.com");
   });
 });

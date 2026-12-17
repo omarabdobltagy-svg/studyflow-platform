@@ -16,8 +16,9 @@
  * - `signed_out`: the server answered and said "not signed in", so the gate.
  */
 
-export type SessionMode = "server" | "device" | "guest" | "signed_out" | "offline";
+import { clearDeviceVault } from "./deviceVault";
 
+export type SessionMode = "server" | "device" | "guest" | "signed_out" | "offline";
 export interface Viewer {
   authenticated: boolean;
   userId: string | null;
@@ -264,6 +265,8 @@ export async function signOut(): Promise<void> {
     clearLastViewer();
     clearLocalAccount();
     exitGuestMode();
+    // A shared phone must not keep the previous student's platform passwords.
+    clearDeviceVault();
   }
 }
 

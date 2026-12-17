@@ -3,11 +3,11 @@ import type { PlatformConnectionRecord, PlatformCredentialRecord, PlatformStore 
 import type { D1Like } from "./d1-store";
 
 /**
- * Platform credentials in D1, encrypted.
+ * Platform connections in D1.
  *
- * This store only ever moves ciphertext and the masked identifier. The plain
- * secret is handled in core/platforms.ts, sealed before it gets here, and is
- * never written to a column, a log line or a response.
+ * There is no secret in this store and no column to put one in: the password
+ * stays on the student's phone. The worker keeps a label, a masked number and
+ * which platforms share it.
  */
 
 interface CredentialRow {
@@ -16,9 +16,6 @@ interface CredentialRow {
   label: string;
   identifier_kind: string;
   identifier_masked: string;
-  identifier_cipher: string;
-  secret_cipher: string;
-  iv: string;
   created_at: string;
   updated_at: string;
 }
@@ -39,9 +36,6 @@ function toCredential(row: CredentialRow): PlatformCredentialRecord {
     identifierKind:
       row.identifier_kind === "phone" ? "phone" : row.identifier_kind === "email" ? "email" : "text",
     identifierMasked: row.identifier_masked,
-    identifierCipher: row.identifier_cipher,
-    secretCipher: row.secret_cipher,
-    iv: row.iv,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -67,9 +61,8 @@ export function createD1PlatformStore(db: D1Like): PlatformStore {
       await db
         .prepare(
           `INSERT INTO platform_credentials
-            (id, account_id, label, identifier_kind, identifier_masked,
-             identifier_cipher, secret_cipher, iv, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
+            (id, account_id, label, identifier_kind, identifier_masked, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`,
         )
         .bind(
           record.id,
@@ -77,9 +70,6 @@ export function createD1PlatformStore(db: D1Like): PlatformStore {
           record.label,
           record.identifierKind,
           record.identifierMasked,
-          record.identifierCipher,
-          record.secretCipher,
-          record.iv,
           record.createdAt,
           record.updatedAt,
         )
@@ -95,9 +85,6 @@ export function createD1PlatformStore(db: D1Like): PlatformStore {
       if (patch.label !== undefined) push("label", patch.label);
       if (patch.identifierKind !== undefined) push("identifier_kind", patch.identifierKind);
       if (patch.identifierMasked !== undefined) push("identifier_masked", patch.identifierMasked);
-      if (patch.identifierCipher !== undefined) push("identifier_cipher", patch.identifierCipher);
-      if (patch.secretCipher !== undefined) push("secret_cipher", patch.secretCipher);
-      if (patch.iv !== undefined) push("iv", patch.iv);
       push("updated_at", patch.updatedAt ?? new Date().toISOString());
       values.push(accountId, credentialId);
       await db
@@ -158,7 +145,8 @@ export function createD1PlatformStore(db: D1Like): PlatformStore {
 
 /**
  * Wrong-password counters in D1, so a lockout is not forgotten when the isolate
- * that counted the failures is recycled.
+ * that counted the failures is recycled. This counts attempts on the MEHWAR
+ * account, never on a teacher platform.
  */
 export function createD1LoginThrottle(db: D1Like): LoginThrottleStore {
   const read = async (key: string): Promise<LoginAttemptRecord> => {

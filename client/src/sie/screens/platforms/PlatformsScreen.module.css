@@ -481,3 +481,69 @@
     padding-inline: var(--s-5);
   }
 }
+
+.rowWrap {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.rowWrap:last-child {
+  border-bottom: 0;
+}
+
+.rowWrap > .row {
+  border-bottom: 0;
+}
+
+.rowLinks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.readNote {
+  margin: 0 var(--card-pad) var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid var(--error-line);
+  background: var(--error-soft);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.readNote[data-outcome="offline"] {
+  border-color: var(--glass-border);
+  background: var(--tone-1);
+  color: var(--text-muted);
+}
+
+.readRetry {
+  display: block;
+  margin-top: var(--s-2);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--signal);
+  font-family: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.policy {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.vaultState {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.vaultState[data-on="true"] {
+  color: var(--signal);
+}

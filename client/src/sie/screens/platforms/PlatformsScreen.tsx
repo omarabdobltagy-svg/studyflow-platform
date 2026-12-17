@@ -1,19 +1,29 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, Check, Eye, EyeOff, KeyRound, LockKeyhole, Pencil, ShieldCheck, Trash2, Unlink } from "lucide-react";
+import { ArrowLeft, Check, Eye, EyeOff, ExternalLink, KeyRound, LockKeyhole, Pencil, ShieldCheck, Trash2, Unlink } from "lucide-react";
 import type { PlatformCredentialView, PlatformView } from "@core/platforms";
 import { useBootstrap, useViewer } from "../../core/hooks";
-import { connectPlatform,
+import {
+  connectPlatform,
   createCredential,
   deleteCredential,
   disconnectPlatform,
   fetchPlatforms,
+  getPlatformReadState,
   markPlatformsStepDone,
+  clearPlatformReadState,
+  openPlatformOnDevice,
   platformsStepDone,
+  reportPlatformBlocked,
   updateCredential,
   type PlatformsSnapshot,
 } from "../../core/platforms";
+import {
+  deleteDeviceCredential,
+  hasDeviceCredential,
+  saveDeviceCredential,
+} from "../../core/deviceVault";
 import { Button, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./PlatformsScreen.module.css";
@@ -67,6 +77,8 @@ export default function PlatformsScreen() {
   const data = platformsQuery.data;
 
   // Shared credential form: one number and one password for several platforms.
+  // The password never leaves this device: it goes to the device vault below,
+  // and only the label and the number (which the worker masks) are sent.
   const [identifier, setIdentifier] = useState("");
   const [secret, setSecret] = useState("");
   const [label, setLabel] = useState("");
@@ -77,6 +89,7 @@ export default function PlatformsScreen() {
   const [connectTarget, setConnectTarget] = useState<PlatformView | null>(null);
   const [editing, setEditing] = useState<PlatformCredentialView | null>(null);
   const [deleting, setDeleting] = useState<PlatformCredentialView | null>(null);
+  const [readTick, setReadTick] = useState(0);
 
   const applySnapshot = (next: PlatformsSnapshot) => {
     queryClient.setQueryData(QUERY_KEY, next);
@@ -84,8 +97,10 @@ export default function PlatformsScreen() {
 
   const createMutation = useMutation({
     mutationFn: createCredential,
-    onSuccess: (next) => {
+    onSuccess: (next, variables) => {
       applySnapshot(next);
+      const credentialId = (next as PlatformsSnapshot & { credentialId?: string }).credentialId;
+      if (credentialId) saveDeviceCredential(credentialId, { identifier: variables.identifier, secret });
       setIdentifier("");
       setSecret("");
       setLabel("");
@@ -97,8 +112,25 @@ export default function PlatformsScreen() {
   });
 
   const connectMutation = useMutation({
-    mutationFn: connectPlatform,
-    onSuccess: (next) => {
+    // The password is part of the local input so the device vault can keep it,
+    // and it is dropped before anything leaves this device: connectPlatform
+    // builds its own payload field by field.
+    mutationFn: (input: {
+      platformKey: string;
+      credentialId?: string;
+      label?: string;
+      identifier?: string;
+      secret?: string;
+    }) => connectPlatform(input),
+    onSuccess: (next, variables) => {
+      // The password stays here: the worker never receives it, so the device
+      // vault is the only place it can go.
+      if (variables.secret && variables.identifier) {
+        const credentialId = next.platforms.find((p) => p.key === variables.platformKey)?.credentialId;
+        if (credentialId) {
+          saveDeviceCredential(credentialId, { identifier: variables.identifier, secret: variables.secret });
+        }
+      }
       applySnapshot(next);
       setConnectTarget(null);
       markPlatformsStepDone();
@@ -111,17 +143,24 @@ export default function PlatformsScreen() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (input: { id: string; patch: { label?: string; identifier?: string; secret?: string } }) =>
+    mutationFn: (input: { id: string; patch: { label?: string; identifier?: string }; secret?: string }) =>
       updateCredential(input.id, input.patch),
-    onSuccess: (next) => {
+    onSuccess: (next, variables) => {
       applySnapshot(next);
+      if (variables.secret) {
+        saveDeviceCredential(variables.id, {
+          identifier: variables.patch.identifier ?? "",
+          secret: variables.secret,
+        });
+      }
       setEditing(null);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteCredential,
-    onSuccess: (next) => {
+    onSuccess: (next, credentialId) => {
+      deleteDeviceCredential(credentialId);
       applySnapshot(next);
       setDeleting(null);
     },
@@ -161,7 +200,6 @@ export default function PlatformsScreen() {
     }
     createMutation.mutate({
       identifier: identifier.trim(),
-      secret,
       label: label.trim() || undefined,
       platformKeys: selected,
     });
@@ -335,7 +373,8 @@ export default function PlatformsScreen() {
             </Button>
             <p className={styles.secureNote}>
               <ShieldCheck size={14} strokeWidth={1.7} aria-hidden="true" />
-              البيانات بتتخزن مشفّرة، ومش بتظهر تاني على الشاشة ولا في أي رد من السيرفر.
+              كلمة المرور بتفضل على جهازك ومش بتتبعت للسيرفر خالص. السيرفر بيعرف بس إن فيه بيانات
+              واسمها إيه والرقم المختصر — مش بيدخل على منصاتك ولا بيقرأها من عنده.
             </p>
           </form>
         )}
@@ -344,7 +383,8 @@ export default function PlatformsScreen() {
           <p className={styles.sectionHead}>منصاتك</p>
           <div className={styles.rows}>
             {data.platforms.map((platform) => (
-              <div key={platform.key} className={styles.row}>
+              <div key={platform.key} className={styles.rowWrap}>
+                <div className={styles.row}>
                 <PlatformMark label={platform.nameAr} />
                 <span className={styles.rowText}>
                   <span className={styles.rowName}>{platform.nameAr}</span>
@@ -357,25 +397,64 @@ export default function PlatformsScreen() {
                 </span>
                 <span className={styles.rowActions}>
                   <StatusChip connected={platform.connected} />
-                  {platform.connected ? (
+                  <span className={styles.rowLinks}>
                     <button
                       type="button"
                       className={styles.quietAction}
-                      onClick={() => disconnectMutation.mutate(platform.key)}
-                      disabled={disconnectMutation.isPending}
+                      onClick={() => {
+                        openPlatformOnDevice(platform);
+                        setReadTick((n) => n + 1);
+                      }}
                     >
-                      <Unlink size={14} strokeWidth={1.8} aria-hidden="true" />
-                      فصل
+                      <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
+                      افتح من جهازي
                     </button>
-                  ) : (
-                    <button type="button" className={styles.linkAction} onClick={() => setConnectTarget(platform)}>
-                      اربط
-                    </button>
-                  )}
+                    {platform.connected ? (
+                      <button
+                        type="button"
+                        className={styles.quietAction}
+                        onClick={() => disconnectMutation.mutate(platform.key)}
+                        disabled={disconnectMutation.isPending}
+                      >
+                        <Unlink size={14} strokeWidth={1.8} aria-hidden="true" />
+                        فصل
+                      </button>
+                    ) : (
+                      <button type="button" className={styles.linkAction} onClick={() => setConnectTarget(platform)}>
+                        اربط
+                      </button>
+                    )}
+                  </span>
                 </span>
+                </div>
+                {(() => {
+                  const read = getPlatformReadState(platform.key);
+                  if (!read || read.outcome === "ok") return null;
+                  return (
+                    <p className={styles.readNote} data-outcome={read.outcome}>
+                      {read.messageAr}
+                      {read.outcome === "blocked" ? (
+                        <button
+                          type="button"
+                          className={styles.readRetry}
+                          onClick={() => {
+                            clearPlatformReadState(platform.key);
+                            setReadTick((n) => n + 1);
+                          }}
+                        >
+                          مسحت التنبيه، هجرّب أنا
+                        </button>
+                      ) : null}
+                    </p>
+                  );
+                })()}
               </div>
             ))}
           </div>
+          <p className={styles.policy}>
+            مِحور مش بيدخل على منصاتك من السيرفر ولا بيحتفظ بجلسة عليها. أي فتح أو قراءة بيحصل من
+            جهازك وشبكتك انت، مرة واحدة، ومن غير أي محاولة تلقائية تانية.
+          </p>
         </section>
 
         {data.credentials.length > 0 && (
@@ -397,6 +476,11 @@ export default function PlatformsScreen() {
                         <Trash2 size={16} strokeWidth={1.7} />
                       </button>
                     </span>
+                  </span>
+                  <span className={styles.vaultState} data-on={hasDeviceCredential(credential.id) ? "true" : "false"}>
+                    {hasDeviceCredential(credential.id)
+                      ? "كلمة المرور محفوظة على الجهاز ده"
+                      : "كلمة المرور مش محفوظة على الجهاز ده — عدّل البيانات واكتبها تاني"}
                   </span>
                   <span className={styles.sharedWith}>
                     {credential.platformKeys.length === 0
@@ -479,7 +563,13 @@ export default function PlatformsScreen() {
               credential={editing}
               pending={updateMutation.isPending}
               error={updateMutation.error instanceof Error ? updateMutation.error.message : null}
-              onSave={(patch) => updateMutation.mutate({ id: editing.id, patch })}
+              onSave={(patch) =>
+                updateMutation.mutate({
+                  id: editing.id,
+                  patch: { label: patch.label, identifier: patch.identifier },
+                  secret: patch.secret,
+                })
+              }
             />
           ) : null}
         </Sheet>

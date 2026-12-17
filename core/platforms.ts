@@ -1,19 +1,24 @@
-import { STUDY_PLATFORMS, getStudyPlatform, isPlatformKey, normalizePlatformKeys, type PlatformKey } from "../shared/platforms";
+import { STUDY_PLATFORMS, getStudyPlatform, normalizePlatformKeys, type PlatformKey } from "../shared/platforms";
+import { ACCOUNT_REQUIRED_PLATFORM_HOSTS, isAccountRequiredPlatformHost } from "./platform-access";
 
 /**
- * Platform credentials: one number and one password, reused across the teacher
- * platforms the student studies on.
+ * Platform connections: which teacher platforms the student connected, and one
+ * shared number he can reuse across several of them.
  *
- * Rules this module keeps, and why:
- * - The secret never leaves the worker. It is encrypted at rest with AES-GCM
- *   under a key derived from the worker's own AUTH_SECRET, and no response ever
- *   carries it back. The client sees a masked identifier and a status, which is
- *   all a screen needs to say "connected" or "not connected".
- * - Nothing here logs a body, a secret or a ciphertext.
- * - A credential belongs to exactly one account. Every query is scoped by
- *   accountId, so one student's row can never be read through another's session.
- * - One credential may be attached to several platforms; that is the whole
- *   point of the shared number and password.
+ * The hard rule this module exists under, after a real account block:
+ *
+ * 1. MEHWAR never reads a teacher platform from our servers. A platform that
+ *    needs the student's own login is only ever opened from his phone, on his
+ *    own network. A datacenter IP looks like a proxy or a VPN to those
+ *    platforms, and the block lands on the student's school account.
+ * 2. The password never leaves his device. Nothing here accepts, stores,
+ *    returns or logs a password, and there is no column for one. What the
+ *    worker keeps is the label, the masked identifier and which platforms share
+ *    it: enough to say "connected" and to show him which number he used.
+ * 3. A blocked read is reported plainly and is never retried automatically.
+ *
+ * Every query is scoped by accountId, so one student's rows are unreachable
+ * through another student's session.
  */
 
 export type PlatformIdentifierKind = "phone" | "email" | "text";
@@ -23,14 +28,8 @@ export interface PlatformCredentialRecord {
   accountId: string;
   label: string;
   identifierKind: PlatformIdentifierKind;
-  /** Safe to display, and the only form of the identifier the API returns. */
+  /** The only form of the identifier that is stored or returned. */
   identifierMasked: string;
-  /** AES-GCM ciphertext, base64. Never returned. */
-  identifierCipher: string;
-  /** AES-GCM ciphertext, base64. Never returned. */
-  secretCipher: string;
-  /** The single IV both ciphertexts were sealed with. */
-  iv: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,7 +49,7 @@ export interface PlatformStore {
   updateCredential(
     accountId: string,
     credentialId: string,
-    patch: Partial<Pick<PlatformCredentialRecord, "label" | "identifierKind" | "identifierMasked" | "identifierCipher" | "secretCipher" | "iv" | "updatedAt">>,
+    patch: Partial<Pick<PlatformCredentialRecord, "label" | "identifierKind" | "identifierMasked" | "updatedAt">>,
   ): Promise<void>;
   deleteCredential(accountId: string, credentialId: string): Promise<void>;
   listConnections(accountId: string): Promise<PlatformConnectionRecord[]>;
@@ -80,11 +79,15 @@ export interface PlatformView {
   connected: boolean;
   credentialId: string | null;
   credentialLabel: string | null;
+  /** Where a read of this platform is allowed to happen. Always the device. */
+  readFrom: "device";
 }
 
 export interface PlatformsSnapshot {
   platforms: PlatformView[];
   credentials: PlatformCredentialView[];
+  /** Stated in every response so a client can never mistake where reads happen. */
+  readPolicy: "device-only";
 }
 
 export interface PlatformsHttpRequest {
@@ -101,94 +104,22 @@ export interface PlatformsHttpResponse {
   body: unknown;
 }
 
-const enc = new TextEncoder();
-const dec = new TextDecoder();
-
-const KEY_SALT = "sie-platform-credential-salt-v1";
-const KEY_INFO = "sie-platform-credential-aes-gcm-v1";
-
 const MAX_LABEL = 60;
 const MAX_IDENTIFIER = 160;
-const MIN_SECRET = 4;
-const MAX_SECRET = 200;
-
-function bytesToBase64(bytes: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
-  return btoa(binary);
-}
-
-function base64ToBytes(value: string): Uint8Array<ArrayBuffer> {
-  const binary = atob(value);
-  const out = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
-  return out;
-}
 
 /**
- * One AES-GCM key per worker secret. HKDF means the raw AUTH_SECRET is never
- * used as an encryption key itself, and rotating AUTH_SECRET retires every
- * stored credential at once instead of leaving them readable.
+ * A field the client must never send here. If one arrives it is ignored, and a
+ * password-looking field is refused loudly rather than silently dropped, so a
+ * future client cannot quietly start shipping passwords to the worker.
  */
-async function deriveCredentialKey(authSecret: string): Promise<CryptoKey> {
-  const base = await globalThis.crypto.subtle.importKey("raw", enc.encode(authSecret), "HKDF", false, ["deriveKey"]);
-  return globalThis.crypto.subtle.deriveKey(
-    { name: "HKDF", hash: "SHA-256", salt: enc.encode(KEY_SALT), info: enc.encode(KEY_INFO) },
-    base,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"],
-  );
-}
+const FORBIDDEN_FIELDS = ["secret", "password", "pass", "token", "cookie", "session"];
 
-function additionalData(accountId: string, credentialId: string, field: "identifier" | "secret"): Uint8Array<ArrayBuffer> {
-  // Binding the ciphertext to the account, the row and the field means a copied
-  // ciphertext cannot be replayed onto another row or swapped between fields.
-  return enc.encode(`${accountId}|${credentialId}|${field}`);
-}
-
-export async function sealPlatformValue(params: {
-  authSecret: string;
-  accountId: string;
-  credentialId: string;
-  field: "identifier" | "secret";
-  plaintext: string;
-  iv?: Uint8Array<ArrayBuffer>;
-}): Promise<{ cipher: string; iv: string }> {
-  const key = await deriveCredentialKey(params.authSecret);
-  const iv = params.iv ?? globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await globalThis.crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData: additionalData(params.accountId, params.credentialId, params.field) },
-    key,
-    enc.encode(params.plaintext),
-  );
-  return { cipher: bytesToBase64(new Uint8Array(cipher)), iv: bytesToBase64(iv) };
-}
-
-export async function openPlatformValue(params: {
-  authSecret: string;
-  accountId: string;
-  credentialId: string;
-  field: "identifier" | "secret";
-  cipher: string;
-  iv: string;
-}): Promise<string | null> {
-  try {
-    const key = await deriveCredentialKey(params.authSecret);
-    const plain = await globalThis.crypto.subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: base64ToBytes(params.iv),
-        additionalData: additionalData(params.accountId, params.credentialId, params.field),
-      },
-      key,
-      base64ToBytes(params.cipher),
-    );
-    return dec.decode(plain);
-  } catch {
-    // A wrong secret, a rotated AUTH_SECRET or a tampered row all land here.
-    return null;
+function findForbiddenField(body: Record<string, unknown>): string | null {
+  for (const field of FORBIDDEN_FIELDS) {
+    const value = body[field];
+    if (typeof value === "string" && value.length > 0) return field;
   }
+  return null;
 }
 
 export function classifyPlatformIdentifier(raw: string): { kind: PlatformIdentifierKind; normalized: string } {
@@ -199,7 +130,7 @@ export function classifyPlatformIdentifier(raw: string): { kind: PlatformIdentif
   return { kind: "text", normalized: trimmed };
 }
 
-/** The only form of the identifier any response carries. Latin digits, never Arabic-Indic. */
+/** The only form of the identifier that is stored or returned. Latin digits, never Arabic-Indic. */
 export function maskPlatformIdentifier(normalized: string, kind: PlatformIdentifierKind): string {
   if (kind === "phone") {
     const digits = normalized.replace(/\D/g, "");
@@ -220,7 +151,7 @@ function generateCredentialId(): string {
   const uuid =
     typeof globalThis.crypto.randomUUID === "function"
       ? globalThis.crypto.randomUUID().replace(/-/g, "")
-      : bytesToBase64(globalThis.crypto.getRandomValues(new Uint8Array(8))).replace(/[^a-zA-Z0-9]/g, "");
+      : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
   return `pc_${uuid.slice(0, 16)}`;
 }
 
@@ -251,6 +182,7 @@ export async function buildPlatformsSnapshot(store: PlatformStore, accountId: st
       connected: Boolean(known),
       credentialId: known ? known.credentialId : null,
       credentialLabel: known ? labelById.get(known.credentialId) ?? null : null,
+      readFrom: "device",
     };
   });
 
@@ -264,52 +196,20 @@ export async function buildPlatformsSnapshot(store: PlatformStore, accountId: st
     updatedAt: credential.updatedAt,
   }));
 
-  return { platforms, credentials: credentialsView };
+  return { platforms, credentials: credentialsView, readPolicy: "device-only" };
 }
 
-interface CredentialInput {
-  label?: unknown;
-  identifier?: unknown;
-  secret?: unknown;
+interface IdentifierInput {
+  kind: PlatformIdentifierKind;
+  masked: string;
 }
 
-function readCredentialInput(body: Record<string, unknown>): { ok: true; label: string | null; identifier: string; secret: string } | { ok: false; errorAr: string } {
-  const identifierRaw = typeof body.identifier === "string" ? body.identifier.trim() : "";
-  const secretRaw = typeof body.secret === "string" ? body.secret : "";
-  if (!identifierRaw) return { ok: false, errorAr: "اكتب الرقم أو البريد اللي بتدخل بيه على المنصة" };
-  if (identifierRaw.length > MAX_IDENTIFIER) return { ok: false, errorAr: "الرقم أو البريد طويل زيادة" };
-  if (secretRaw.length < MIN_SECRET) return { ok: false, errorAr: "كلمة المرور قصيرة — اكتبها كاملة" };
-  if (secretRaw.length > MAX_SECRET) return { ok: false, errorAr: "كلمة المرور طويلة زيادة عن اللازم" };
-  const label = typeof body.label === "string" ? sanitizeLabel(body.label, "") : "";
-  return { ok: true, label: label || null, identifier: identifierRaw, secret: secretRaw };
-}
-
-async function createCredential(
-  store: PlatformStore,
-  authSecret: string,
-  accountId: string,
-  input: { label: string; identifier: string; secret: string },
-): Promise<PlatformCredentialRecord> {
-  const id = generateCredentialId();
-  const now = new Date().toISOString();
-  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const { kind, normalized } = classifyPlatformIdentifier(input.identifier);
-  const identifierSealed = await sealPlatformValue({ authSecret, accountId, credentialId: id, field: "identifier", plaintext: normalized, iv });
-  const secretSealed = await sealPlatformValue({ authSecret, accountId, credentialId: id, field: "secret", plaintext: input.secret, iv });
-  const record: PlatformCredentialRecord = {
-    id,
-    accountId,
-    label: sanitizeLabel(input.label, "بياناتي"),
-    identifierKind: kind,
-    identifierMasked: maskPlatformIdentifier(normalized, kind),
-    identifierCipher: identifierSealed.cipher,
-    secretCipher: secretSealed.cipher,
-    iv: secretSealed.iv,
-    createdAt: now,
-    updatedAt: now,
-  };
-  await store.createCredential(record);
-  return record;
+function readIdentifier(raw: unknown): { ok: true; value: IdentifierInput } | { ok: false; errorAr: string } {
+  const text = typeof raw === "string" ? raw.trim() : "";
+  if (!text) return { ok: false, errorAr: "اكتب الرقم أو البريد اللي بتدخل بيه على المنصة" };
+  if (text.length > MAX_IDENTIFIER) return { ok: false, errorAr: "الرقم أو البريد طويل زيادة" };
+  const { kind, normalized } = classifyPlatformIdentifier(text);
+  return { ok: true, value: { kind, masked: maskPlatformIdentifier(normalized, kind) } };
 }
 
 async function connectPlatform(store: PlatformStore, accountId: string, platformKey: PlatformKey, credentialId: string): Promise<void> {
@@ -325,26 +225,46 @@ export async function handlePlatformsHttp(req: PlatformsHttpRequest, store: Plat
 
   const snapshot = () => buildPlatformsSnapshot(store, accountId);
 
+  const forbidden = findForbiddenField(body);
+  if (forbidden) {
+    // A password or a session token reached the worker. Refuse it, and say why
+    // in terms a client author can act on: the phone keeps the password.
+    return {
+      status: 400,
+      body: {
+        errorAr: "كلمة المرور مش بتتبعت للسيرفر خالص — بتتحفظ على جهازك بس. ابعت الاسم والرقم المختصر فقط.",
+        field: forbidden,
+      },
+    };
+  }
+
   // ---- what the student has, and what is still missing ----
   if (method === "GET" && path === "/platforms") {
     return { status: 200, body: { ...(await snapshot()), configured: true } };
   }
 
-  // ---- one credential, several platforms ----
+  // ---- one shared number, several platforms ----
   if (method === "POST" && path === "/credentials") {
-    const input = readCredentialInput(body);
-    if (!input.ok) return { status: 400, body: { errorAr: input.errorAr } };
+    const identifier = readIdentifier(body.identifier);
+    if (!identifier.ok) return { status: 400, body: { errorAr: identifier.errorAr } };
 
     const platformKeys = normalizePlatformKeys(body.platformKeys);
     const fallbackLabel = platformKeys.length === 1 ? getStudyPlatform(platformKeys[0])?.nameAr ?? "بياناتي" : "بيانات المنصات";
-    const credential = await createCredential(store, req.authSecret, accountId, {
-      label: input.label ?? fallbackLabel,
-      identifier: input.identifier,
-      secret: input.secret,
-    });
-    for (const key of platformKeys) await connectPlatform(store, accountId, key, credential.id);
+    const id = generateCredentialId();
+    const now = new Date().toISOString();
+    const record: PlatformCredentialRecord = {
+      id,
+      accountId,
+      label: sanitizeLabel(body.label, fallbackLabel),
+      identifierKind: identifier.value.kind,
+      identifierMasked: identifier.value.masked,
+      createdAt: now,
+      updatedAt: now,
+    };
+    await store.createCredential(record);
+    for (const key of platformKeys) await connectPlatform(store, accountId, key, record.id);
 
-    return { status: 201, body: { ...(await snapshot()), credentialId: credential.id, configured: true } };
+    return { status: 201, body: { ...(await snapshot()), credentialId: record.id, configured: true } };
   }
 
   if (method === "POST" && path === "/platforms/connect") {
@@ -356,14 +276,20 @@ export async function handlePlatformsHttp(req: PlatformsHttpRequest, store: Plat
       const existing = await store.getCredential(accountId, credentialId);
       if (!existing) return { status: 404, body: { errorAr: "البيانات دي مش موجودة — اعمل واحدة جديدة" } };
     } else {
-      const input = readCredentialInput(body);
-      if (!input.ok) return { status: 400, body: { errorAr: input.errorAr } };
-      const created = await createCredential(store, req.authSecret, accountId, {
-        label: input.label ?? platform.nameAr,
-        identifier: input.identifier,
-        secret: input.secret,
+      const identifier = readIdentifier(body.identifier);
+      if (!identifier.ok) return { status: 400, body: { errorAr: identifier.errorAr } };
+      const id = generateCredentialId();
+      const now = new Date().toISOString();
+      await store.createCredential({
+        id,
+        accountId,
+        label: sanitizeLabel(body.label, platform.nameAr),
+        identifierKind: identifier.value.kind,
+        identifierMasked: identifier.value.masked,
+        createdAt: now,
+        updatedAt: now,
       });
-      credentialId = created.id;
+      credentialId = id;
     }
 
     await connectPlatform(store, accountId, platform.key, credentialId);
@@ -387,52 +313,15 @@ export async function handlePlatformsHttp(req: PlatformsHttpRequest, store: Plat
     if (method === "PATCH" || method === "POST") {
       const patch: Parameters<PlatformStore["updateCredential"]>[2] = {};
       if (typeof body.label === "string" && body.label.trim()) patch.label = sanitizeLabel(body.label, existing.label);
-
-      const identifierRaw = typeof body.identifier === "string" ? body.identifier.trim() : "";
-      const secretRaw = typeof body.secret === "string" ? body.secret : "";
-      if (!identifierRaw && !secretRaw && !patch.label) {
+      if (typeof body.identifier === "string" && body.identifier.trim()) {
+        const identifier = readIdentifier(body.identifier);
+        if (!identifier.ok) return { status: 400, body: { errorAr: identifier.errorAr } };
+        patch.identifierKind = identifier.value.kind;
+        patch.identifierMasked = identifier.value.masked;
+      }
+      if (!patch.label && !patch.identifierMasked) {
         return { status: 400, body: { errorAr: "مفيش حاجة تتعدل" } };
       }
-      if (identifierRaw && identifierRaw.length > MAX_IDENTIFIER) {
-        return { status: 400, body: { errorAr: "الرقم أو البريد طويل زيادة" } };
-      }
-      if (secretRaw && (secretRaw.length < MIN_SECRET || secretRaw.length > MAX_SECRET)) {
-        return { status: 400, body: { errorAr: "كلمة المرور مش مظبوطة — راجع طولها" } };
-      }
-
-      if (identifierRaw || secretRaw) {
-        const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-        if (identifierRaw) {
-          const { kind, normalized } = classifyPlatformIdentifier(identifierRaw);
-          const sealed = await sealPlatformValue({ authSecret: req.authSecret, accountId, credentialId, field: "identifier", plaintext: normalized, iv });
-          patch.identifierCipher = sealed.cipher;
-          patch.identifierKind = kind;
-          patch.identifierMasked = maskPlatformIdentifier(normalized, kind);
-        }
-        if (secretRaw) {
-          const sealed = await sealPlatformValue({ authSecret: req.authSecret, accountId, credentialId, field: "secret", plaintext: secretRaw, iv });
-          patch.secretCipher = sealed.cipher;
-          patch.iv = sealed.iv;
-        }
-        // Both ciphertexts share one IV: re-sealing only the identifier would
-        // leave the two halves under different IVs, so re-seal the secret too.
-        if (identifierRaw && !secretRaw) {
-          const plainSecret = await openPlatformValue({
-            authSecret: req.authSecret,
-            accountId,
-            credentialId,
-            field: "secret",
-            cipher: existing.secretCipher,
-            iv: existing.iv,
-          });
-          if (plainSecret) {
-            const sealed = await sealPlatformValue({ authSecret: req.authSecret, accountId, credentialId, field: "secret", plaintext: plainSecret, iv });
-            patch.secretCipher = sealed.cipher;
-            patch.iv = sealed.iv;
-          }
-        }
-      }
-
       patch.updatedAt = new Date().toISOString();
       await store.updateCredential(accountId, credentialId, patch);
       return { status: 200, body: { ...(await snapshot()), configured: true } };
@@ -448,4 +337,4 @@ export async function handlePlatformsHttp(req: PlatformsHttpRequest, store: Plat
   return { status: 404, body: { errorAr: "مسار المنصات غير موجود" } };
 }
 
-export { isPlatformKey };
+export { ACCOUNT_REQUIRED_PLATFORM_HOSTS, isAccountRequiredPlatformHost };

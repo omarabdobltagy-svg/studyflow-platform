@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, StudyWindow } from "@core/types";
+import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, PlanMode, StudyWindow } from "@core/types";
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions, useViewer } from "../../core/hooks";
