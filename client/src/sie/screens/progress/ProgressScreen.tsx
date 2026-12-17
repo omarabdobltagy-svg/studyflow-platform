@@ -15,6 +15,8 @@ import {
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
+import { useSieMetric } from "../../design/metric";
+import { showsClock } from "../week/planClock";
 import styles from "./ProgressScreen.module.css";
 
 type PriorityLevel = "high" | "medium" | "low" | "unknown";
@@ -86,6 +88,14 @@ const STATE_WORD: Record<ProgramLecture["state"], string> = {
 export function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const [, setLocation] = useLocation();
+  /* The one task/time switch. This screen used to ignore it: the setting changed
+     six other screens and left the screen named التقدم answering in minutes no
+     matter what the student chose. In task mode the numbers are steps and the
+     minutes rows and the minutes band are not shown at all, because a step
+     screen that still prints a clock is the same screen with a different number
+     bolted on. */
+  const { metric } = useSieMetric();
+  const clockMode = showsClock(metric);
   const sheets = useSheetParams();
   const rootRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
@@ -100,6 +110,20 @@ export function ProgressScreen() {
   // same number twice. Only the other measures get a row.
   const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId !== "m_coverage");
   const daily = snapshot?.progress.daily14 ?? [];
+  const stepTotals = useMemo(() => {
+    let done = 0;
+    let all = 0;
+    for (const day of snapshot?.plan.days ?? []) {
+      for (const node of day.nodes) {
+        all += 1;
+        if (node.status === "done") done += 1;
+      }
+    }
+    return { done, all };
+  }, [snapshot]);
+  /* in task mode the minutes rows are not shown, and the minutes band is not
+     drawn: the student chose steps, so the screen answers in steps */
+  const shownMetrics = clockMode ? metrics : metrics.filter((row) => !/دقيقة/.test(row.unit ?? ""));
   const programLectures = snapshot?.progress.programLectures ?? null;
   const programTeacher =
     snapshot?.settings.teachers.find((teacher) => teacher.subjectId === "PROG_AI_G2_BAC")?.teacherName ?? null;
@@ -302,7 +326,7 @@ export function ProgressScreen() {
         );
       });
 
-    const band = (
+    const band = clockMode ? (
       <div className={styles.band} aria-hidden="true">
         {bySubject.map((subject) => {
           const total = Math.max(0, subject.totalLessons);
@@ -320,7 +344,7 @@ export function ProgressScreen() {
           );
         })}
       </div>
-    );
+    ) : null;
 
     return (
       <div ref={rootRef} className={styles.stack}>
@@ -354,9 +378,27 @@ export function ProgressScreen() {
           </div>
         </section>
 
-        {metrics.length > 0 && (
+        {!clockMode && (
           <div className={styles.metrics}>
-            {metrics.map((metric) => (
+            <div className={styles.metricRow}>
+              <span className={styles.metricHead}>
+                <span className={styles.metricLabel}>خطوات خلصتها</span>
+                <span className={styles.metricValue} dir="ltr">
+                  {num(stepTotals.done)} / {num(stepTotals.all)}
+                </span>
+              </span>
+              <span className={styles.metricCaption}>
+                {stepTotals.all > 0
+                  ? `من ${num(stepTotals.all)} خطوة في الخطة، خلصت ${num(stepTotals.done)}`
+                  : "لسه مفيش خطوات في الخطة"}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {shownMetrics.length > 0 && (
+          <div className={styles.metrics}>
+            {shownMetrics.map((metric) => (
               <button
                 key={metric.metricId}
                 type="button"

@@ -11,6 +11,13 @@ import styles from "./WeekBoard.module.css";
  * row per day on a phone, the lessons inside their own day, and a day with
  * nothing drawn as a day with nothing rather than summarised away.
  */
+/*
+ * This board prints no durations and no counts today, so it does not read the
+ * task/time switch. If it ever shows a number of minutes, a cap or a step
+ * count, it must go through showsClock(useSieMetric().metric) like BoardScreen,
+ * CanvasScreen, WeekAgenda, DayView and NodeOpenSheet do, or it becomes the
+ * exception that makes the switch look broken again.
+ */
 export type WeekBoardNode = {
   id: string;
   title: string;
