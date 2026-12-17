@@ -3,11 +3,31 @@ import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./a
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../shared/sie-catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
 import { computeYearMap } from "./pacing";
 import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumericCap, selectDeterministicMode } from "./planner";
 import { cleanSourceLabel } from "./rules";
+/** The lesson's chapter, resolved on the server so the client never ships the catalog. */
+function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
+  const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
+  const matches = (name: string) =>
+    wanted.some((value) => value === name || value.includes(name) || name.includes(value));
+
+  for (const subject of SIE_SUBJECTS) {
+    const subjectId = subject.subjectId;
+    const choices = SIE_CHECKPOINT_CHOICES[subjectId] ?? [];
+    const chosen = choices.find((lesson) => matches(lesson.title.trim()));
+    if (chosen) {
+      return canonicalBranchTitle(subjectId, chosen) ?? chosen.branchTitle ?? chosen.unitTitle ?? null;
+    }
+  }
+
+  const catalogHit = CATALOG_LESSONS.find((lesson) => matches(lesson.titleAr.trim()));
+  return catalogHit?.chapterTitle?.trim() || null;
+}
+
 import type {
   AuthViewerInfo,
   BacklogSummary,
@@ -1245,6 +1265,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             kind: node.kind,
             title: node.title,
             subjectName: node.subjectName,
+            branch: branchForLesson(node.lessonLabels, node.title),
             lessonLabels: node.lessonLabels,
             estimateMin: node.estimatedMinutes,
             partIndex: node.partIndex,

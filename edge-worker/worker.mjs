@@ -1291,6 +1291,29 @@ var SIE_TRACKS = [
     note: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u062F \u0648\u0641\u0642 \u0625\u0639\u0627\u062F\u0629 \u0646\u0634\u0631 \u0627\u0644\u0642\u0631\u0627\u0631 234 \u0644\u0633\u0646\u0629 2025\u061B \u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0639\u0627\u0645 \u0627\u0644\u062F\u0631\u0627\u0633\u064A \u0627\u0644\u062D\u0627\u0644\u064A \u0645\u0637\u0644\u0648\u0628."
   }
 ];
+var CANONICAL_BRANCH_BY_OLD = {
+  ARB_G2_BAC: {
+    ARB_NAHW: "\u0646\u062D\u0648",
+    ARB_BALAGHA: "\u0628\u0644\u0627\u063A\u0629",
+    ARB_TEXTS: "\u0646\u0635\u0648\u0635",
+    ARB_READING: "\u0646\u0635\u0648\u0635",
+    ARB_LITERATURE: "\u0646\u0635\u0648\u0635",
+    ARB_EXPRESSION: "\u062A\u0639\u0628\u064A\u0631",
+    ARB_SPELLING: "\u062A\u0639\u0628\u064A\u0631"
+  },
+  ENG1_G2_BAC: {
+    ENG_STORY: "Story",
+    ENG_VOCABULARY: "Vocabulary",
+    ENG_GRAMMAR: "Grammar"
+  }
+};
+function canonicalBranchTitle(subjectId, choice) {
+  const map2 = CANONICAL_BRANCH_BY_OLD[subjectId];
+  if (!map2) return null;
+  if (choice.branchId && map2[choice.branchId]) return map2[choice.branchId];
+  if (choice.lessonType === "story") return "Story";
+  return null;
+}
 var ENGLISH_SECTION_TITLES = {
   ENG_U1_SEC_A: "Social Reflection",
   ENG_U1_SEC_B: "Shared Responsibility",
@@ -15822,6 +15845,20 @@ function computeYearMap(state) {
 }
 
 // core/engine.ts
+function branchForLesson(labels, title) {
+  const wanted = [...labels ?? [], title].map((value) => value.trim()).filter(Boolean);
+  const matches = (name) => wanted.some((value) => value === name || value.includes(name) || name.includes(value));
+  for (const subject of SIE_SUBJECTS) {
+    const subjectId = subject.subjectId;
+    const choices = SIE_CHECKPOINT_CHOICES[subjectId] ?? [];
+    const chosen = choices.find((lesson) => matches(lesson.title.trim()));
+    if (chosen) {
+      return canonicalBranchTitle(subjectId, chosen) ?? chosen.branchTitle ?? chosen.unitTitle ?? null;
+    }
+  }
+  const catalogHit = CATALOG_LESSONS.find((lesson) => matches(lesson.titleAr.trim()));
+  return catalogHit?.chapterTitle?.trim() || null;
+}
 var CoreBoundaryError = class extends Error {
   status;
   constructor(message, status = 400) {
@@ -16867,6 +16904,7 @@ function computeBootstrapSnapshot(state, viewer) {
             kind: node.kind,
             title: node.title,
             subjectName: node.subjectName,
+            branch: branchForLesson(node.lessonLabels, node.title),
             lessonLabels: node.lessonLabels,
             estimateMin: node.estimatedMinutes,
             partIndex: node.partIndex,

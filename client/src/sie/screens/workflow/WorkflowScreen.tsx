@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { showsClock } from "../week/planClock";
-import { cardFactsFor, cardKindLabel, type CardKind } from "./cardFacts";
+import { cardKindLabel, cardKindOf, type CardKind } from "./cardKind";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
@@ -82,14 +82,12 @@ export function WorkflowScreen() {
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${activeNode?.id ?? "none"}`);
 
-  const facts = activeNode
-    ? cardFactsFor(activeNode.subjectName, [...(activeNode.lessonLabels ?? []), activeNode.title])
-    : null;
-  // The plan's own kind wins: the catalog lookup only fills in the branch.
-  const kind = ((activeNode?.kind as string | undefined) ?? facts?.kind ?? "other") as CardKind;
+  // The plan's own kind wins, and the branch arrives resolved from the server.
+  const kind = cardKindOf(activeNode?.kind) as CardKind;
   const kindLabel = cardKindLabel(kind);
+  const branch = activeNode?.branch ?? null;
   const sourceShort = activeNode?.source?.teacherName || activeNode?.source?.label || "";
-  const metaParts = [activeNode?.subjectName, facts?.branch, kindLabel, sourceShort].filter(
+  const metaParts = [activeNode?.subjectName, branch, kindLabel, sourceShort].filter(
     (part): part is string => Boolean(part),
   );
   let metaLine = metaParts.join(" · ");
