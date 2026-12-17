@@ -140,8 +140,9 @@ export default function StartFlow() {
                 type="button"
                 variant="editorialCta"
                 onClick={goNext}
-                className={styles.nextButton}
-                aria-disabled={issues.length > 0}
+                className={[styles.nextButton, issues.length > 0 ? styles.nextIncomplete : ""]
+                  .filter(Boolean)
+                  .join(" ")}
               >
                 {isLast ? "إنشاء حساب أو دخول" : "التالي"}
                 {isLast ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}

@@ -730,7 +730,7 @@
   min-height: 50px;
 }
 
-.nextButton[aria-disabled="true"] {
+.nextButton.nextIncomplete {
   /* A dark CTA faded to 45% turned into a grey smear with unreadable text. A
      button that is waiting on an answer should read as "not yet", not broken:
      the same treatment Button.module.css gives a disabled editorial CTA. */
