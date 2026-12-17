@@ -12,10 +12,10 @@
   border-radius: 26px;
   /* Opaque enough that nothing reads through the bar: the dock sits over
      content, and content showing through it reads as a printing error. */
-  background: color-mix(in srgb, var(--tone-2) 96%, #000);
+  background: color-mix(in srgb, var(--surface) 96%, var(--shadow-tint));
   backdrop-filter: blur(28px) saturate(1.2);
   -webkit-backdrop-filter: blur(22px) saturate(1.35);
-  box-shadow: var(--elev-3), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow: var(--elev-3), inset 0 1px 0 var(--inset-hi);
   max-width: calc(100vw - 24px);
 }
 
@@ -26,7 +26,7 @@
   height: calc(100% - 16px);
   border-radius: 20px;
   background: var(--tone-4);
-  box-shadow: var(--elev-1), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--elev-1), inset 0 1px 0 var(--inset-hi);
   pointer-events: none;
   will-change: transform, width;
 }
@@ -66,7 +66,7 @@
 }
 
 .indicator {
-  box-shadow: var(--elev-1), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: var(--elev-1), inset 0 1px 0 var(--inset-hi);
 }
 
 .icon {
@@ -151,6 +151,6 @@
   height: calc(var(--dock-h, 76px) + 14px + 56px);
   pointer-events: none;
   background-color: var(--bg);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 62%, transparent 100%);
+  mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 62%, transparent 100%);
 }

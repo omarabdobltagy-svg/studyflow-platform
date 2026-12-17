@@ -196,4 +196,108 @@
   flex-wrap: wrap;
 }
 
-.buildLine{margin:26px 4px 8px;font-size:10.5px;color:var(--text-3,rgba(224,209,197,.4));text-align:center;letter-spacing:.02em}
+/* ---- palette picker -------------------------------------------------------
+   Each card paints its own swatch from the palette it offers: the card carries
+   data-palette + data-theme, so the tokens inside it resolve to that palette in
+   the brightness the app is in now. No colour is written here. */
+.palettes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-block-end: var(--s-2);
+}
+
+.paletteCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: var(--s-2);
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--dur-state) var(--ease-std), background-color var(--dur-state) var(--ease-std);
+}
+
+.paletteCard:hover {
+  border-color: var(--edge-strong);
+}
+
+.paletteCard:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.paletteCard[data-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.paletteSwatch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  border: 1px solid var(--edge-soft);
+}
+
+.swatchCard {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 6px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--edge-soft);
+}
+
+.swatchText {
+  display: block;
+  height: 4px;
+  width: 72%;
+  border-radius: 2px;
+  background: var(--text-muted);
+}
+
+.swatchFill {
+  display: block;
+  height: 5px;
+  width: 46%;
+  border-radius: 3px;
+  background: var(--fill);
+}
+
+.swatchDot {
+  position: absolute;
+  inset-inline-end: 7px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+
+.paletteName {
+  font-size: var(--fs-small);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.paletteNote {
+  font-size: var(--fs-meta);
+  color: var(--text-muted);
+}
+
+.paletteHint {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-meta);
+  color: var(--text-faint);
+}
+
+.buildLine{margin:26px 4px 8px;font-size:10.5px;color:var(--text-faint);text-align:center;letter-spacing:.02em}

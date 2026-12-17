@@ -20,7 +20,7 @@
 }
 
 .track[data-state="checked"] {
-  background-color: var(--accent);
+  background-color: var(--action);
   border-color: transparent;
 }
 

@@ -463,7 +463,7 @@ export function CanvasScreen() {
   useEffect(() => {
     const prev = { overflow: document.body.style.overflow, bg: document.body.style.background };
     document.body.style.overflow = "hidden";
-    document.body.style.background = "#060708";
+    document.body.style.background = "var(--bg)";
     return () => {
       document.body.style.overflow = prev.overflow;
       document.body.style.background = prev.bg;
@@ -564,16 +564,17 @@ export function CanvasScreen() {
       el.innerHTML = `
         <defs>
           <linearGradient id="mw-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FF6A2A" stop-opacity=".9"/>
-            <stop offset="100%" stop-color="#E65518" stop-opacity=".22"/>
+            <stop offset="0%" style="stop-color:var(--accent-hover)" stop-opacity=".9"/>
+            <stop offset="100%" style="stop-color:var(--accent)" stop-opacity=".22"/>
           </linearGradient>
         </defs>
         ${bars
           .map((bar, i) => {
             const h = bar.v > 0 ? Math.max(6, (bar.v / max) * (H - PAD * 2 - 4)) : 2;
             const x = PAD + i * step + (step - bw) / 2;
-            const fill = bar.v > 0 ? "url(#mw-bg)" : "rgba(224,209,197,.14)";
-            return `<rect x="${x.toFixed(1)}" y="${(H - PAD - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${fill}"${bar.isToday ? ' stroke="rgba(255,138,91,.85)" stroke-width=".9"' : ""}/>`;
+            const fill = bar.v > 0 ? "url(#mw-bg)" : "var(--edge)";
+            const stroke = bar.isToday ? "var(--accent-ink)" : "transparent";
+            return `<rect x="${x.toFixed(1)}" y="${(H - PAD - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" style="fill:${fill};stroke:${stroke}" stroke-width=".9"/>`;
           })
           .join("")}
       `;
@@ -601,21 +602,21 @@ export function CanvasScreen() {
     el.innerHTML = `
       <defs>
         <linearGradient id="mw-ag" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#FF6A2A" stop-opacity=".5"/>
-          <stop offset="55%" stop-color="#E65518" stop-opacity=".14"/>
-          <stop offset="100%" stop-color="#E65518" stop-opacity="0"/>
+          <stop offset="0%" style="stop-color:var(--accent-hover)" stop-opacity=".5"/>
+          <stop offset="55%" style="stop-color:var(--accent)" stop-opacity=".14"/>
+          <stop offset="100%" style="stop-color:var(--accent)" stop-opacity="0"/>
         </linearGradient>
         <linearGradient id="mw-lg" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#E65518" stop-opacity=".35"/>
-          <stop offset="70%" stop-color="#E65518" stop-opacity=".9"/>
-          <stop offset="100%" stop-color="#FF8A5B" stop-opacity="1"/>
+          <stop offset="0%" style="stop-color:var(--accent)" stop-opacity=".35"/>
+          <stop offset="70%" style="stop-color:var(--accent)" stop-opacity=".9"/>
+          <stop offset="100%" style="stop-color:var(--accent-ink)" stop-opacity="1"/>
         </linearGradient>
       </defs>
-      ${pts.map((p) => `<line x1="${p.x}" y1="2" x2="${p.x}" y2="${H}" stroke="rgba(255,255,255,.05)" stroke-width="1"/>`).join("")}
+      ${pts.map((p) => `<line x1="${p.x}" y1="2" x2="${p.x}" y2="${H}" style="stroke:var(--edge-soft)" stroke-width="1"/>`).join("")}
       <path d="${area}" fill="url(#mw-ag)" stroke="none" opacity="0"/>
       <path d="${d}" fill="none" stroke="url(#mw-lg)" stroke-width="1.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-      <circle cx="${peak.x}" cy="${peak.y}" r="6.5" fill="rgba(230,85,24,.18)" stroke="none"/>
-      <circle cx="${peak.x}" cy="${peak.y}" r="2.6" fill="#FF7A45" stroke="none"/>
+      <circle cx="${peak.x}" cy="${peak.y}" r="6.5" style="fill:var(--accent-soft)" stroke="none"/>
+      <circle cx="${peak.x}" cy="${peak.y}" r="2.6" style="fill:var(--accent-ink)" stroke="none"/>
     `;
     const paths = el.querySelectorAll("path");
     const line = paths[1];
@@ -646,15 +647,15 @@ export function CanvasScreen() {
     for (let layer = 1; layer <= 4; layer += 1) {
       const z = -layer * 2.2;
       const c = [iso(0, 0, z), iso(N, 0, z), iso(N, N, z), iso(0, N, z)];
-      out += `<path d="M${c.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join(" L")} Z" fill="rgba(255,255,255,.022)" stroke="rgba(255,255,255,${(0.1 - layer * 0.012).toFixed(3)})" stroke-width=".6"/>`;
+      out += `<path d="M${c.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join(" L")} Z" style="fill:var(--wash-2);stroke:color-mix(in srgb, var(--text) ${((0.1 - layer * 0.012) * 100).toFixed(1)}%, transparent)" stroke-width=".6"/>`;
     }
     for (let i = 0; i <= N; i += 1) {
       const a = iso(i, 0, -9.2);
       const b = iso(i, N, -9.2);
       const c = iso(0, i, -9.2);
       const dd = iso(N, i, -9.2);
-      out += `<line x1="${a.X.toFixed(1)}" y1="${a.Y.toFixed(1)}" x2="${b.X.toFixed(1)}" y2="${b.Y.toFixed(1)}" stroke="rgba(255,255,255,.075)" stroke-width=".5"/>`;
-      out += `<line x1="${c.X.toFixed(1)}" y1="${c.Y.toFixed(1)}" x2="${dd.X.toFixed(1)}" y2="${dd.Y.toFixed(1)}" stroke="rgba(255,255,255,.075)" stroke-width=".5"/>`;
+      out += `<line x1="${a.X.toFixed(1)}" y1="${a.Y.toFixed(1)}" x2="${b.X.toFixed(1)}" y2="${b.Y.toFixed(1)}" style="stroke:var(--edge)" stroke-width=".5"/>`;
+      out += `<line x1="${c.X.toFixed(1)}" y1="${c.Y.toFixed(1)}" x2="${dd.X.toFixed(1)}" y2="${dd.Y.toFixed(1)}" style="stroke:var(--edge)" stroke-width=".5"/>`;
     }
     for (let i = 0; i <= N; i += 1) {
       let p1 = "";
@@ -666,8 +667,8 @@ export function CanvasScreen() {
         p2 += `${j ? "L" : "M"}${b.X.toFixed(1)} ${b.Y.toFixed(1)}`;
       }
       const k = 1 - Math.abs(i - N / 2) / N;
-      out += `<path d="${p1}" fill="none" stroke="rgba(224,209,197,${(0.07 + 0.08 * k).toFixed(3)})" stroke-width=".55"/>`;
-      out += `<path d="${p2}" fill="none" stroke="rgba(224,209,197,${(0.07 + 0.08 * k).toFixed(3)})" stroke-width=".55"/>`;
+      out += `<path d="${p1}" fill="none" style="stroke:color-mix(in srgb, var(--text) ${((0.07 + 0.08 * k) * 100).toFixed(1)}%, transparent)" stroke-width=".55"/>`;
+      out += `<path d="${p2}" fill="none" style="stroke:color-mix(in srgb, var(--text) ${((0.07 + 0.08 * k) * 100).toFixed(1)}%, transparent)" stroke-width=".55"/>`;
     }
     /* one pillar per subject: the signal part is what is already covered, the
        faint part is what is still open, so a low number never reads as broken */
@@ -681,10 +682,10 @@ export function CanvasScreen() {
       const base = iso(gx, gy, 0);
       const topAll = iso(gx, gy, hTotal);
       const topDone = iso(gx, gy, Math.max(0.4, hDone));
-      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topAll.X.toFixed(1)}" y2="${topAll.Y.toFixed(1)}" stroke="rgba(224,209,197,.26)" stroke-width="1.2" stroke-linecap="round"/>`;
-      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topDone.X.toFixed(1)}" y2="${topDone.Y.toFixed(1)}" stroke="rgba(230,85,24,.95)" stroke-width="2.3" stroke-linecap="round"/>`;
-      out += `<circle cx="${topDone.X.toFixed(1)}" cy="${topDone.Y.toFixed(1)}" r="2.7" fill="#FF7A45"/>`;
-      out += `<circle cx="${base.X.toFixed(1)}" cy="${base.Y.toFixed(1)}" r="1.6" fill="rgba(255,255,255,.3)"/>`;
+      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topAll.X.toFixed(1)}" y2="${topAll.Y.toFixed(1)}" style="stroke:var(--edge-strong)" stroke-width="1.2" stroke-linecap="round"/>`;
+      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topDone.X.toFixed(1)}" y2="${topDone.Y.toFixed(1)}" style="stroke:var(--fill)" stroke-width="2.3" stroke-linecap="round"/>`;
+      out += `<circle cx="${topDone.X.toFixed(1)}" cy="${topDone.Y.toFixed(1)}" r="2.7" style="fill:var(--accent-ink)"/>`;
+      out += `<circle cx="${base.X.toFixed(1)}" cy="${base.Y.toFixed(1)}" r="1.6" style="fill:var(--edge-strong)"/>`;
     });
     el.innerHTML = out;
   }, [coverage.rows.map((row) => `${row.coveredLessons}/${row.totalLessons}`).join(",")]);

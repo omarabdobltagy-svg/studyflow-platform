@@ -276,7 +276,7 @@
   display: flex;
   flex-direction: column;
   padding: 56px var(--s-4) var(--s-4);
-  background-color: var(--bg, #0b0b0b);
+  background-color: var(--bg);
 }
 
 .overlayBody {
@@ -647,10 +647,10 @@
   white-space: nowrap;
 }
 
-.priorityChip[data-priority="high"] { --prio: #e05a5a; }
-.priorityChip[data-priority="medium"] { --prio: #d9a227; }
-.priorityChip[data-priority="low"] { --prio: #5a93b8; }
-.priorityChip[data-priority="unknown"] { --prio: #6f7681; }
+.priorityChip[data-priority="high"] { --prio: var(--error); }
+.priorityChip[data-priority="medium"] { --prio: var(--amber); }
+.priorityChip[data-priority="low"] { --prio: var(--data-4); }
+.priorityChip[data-priority="unknown"] { --prio: var(--text-faint); }
 
 .priorityDot {
   width: 7px;
@@ -781,7 +781,7 @@
   margin-inline-start: auto;
   font-size: 15px;
   font-weight: 600;
-  color: var(--signal);
+  color: var(--measure);
   font-variant-numeric: tabular-nums;
 }
 
@@ -809,7 +809,7 @@
   inset-block: 0;
   inset-inline-start: 0;
   display: block;
-  background-color: var(--signal);
+  background-color: var(--fill);
   border-radius: 4px;
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -902,12 +902,12 @@
   width: 62%;
   min-height: 1px;
   border-radius: 3px;
-  background-color: var(--signal);
+  background-color: var(--fill);
   transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .chartCol[data-today="1"] .chartBar {
-  background-color: var(--text);
+  background-color: var(--now);
 }
 
 .chartDay {
@@ -938,7 +938,7 @@
 }
 
 .legendSwatch[data-kind="actual"] {
-  background-color: var(--signal);
+  background-color: var(--fill);
 }
 
 .legendSwatch[data-kind="estimated"] {
@@ -980,7 +980,7 @@
 }
 
 .cell[data-on="1"] {
-  background-color: var(--signal);
+  background-color: var(--fill);
 }
 
 .subjectMinutes {
@@ -1021,7 +1021,7 @@
   position: absolute;
   inset-block: 0;
   width: 1px;
-  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  background-color: var(--structure);
 }
 
 .ladderStep:first-child .ladderRail::before {
@@ -1042,7 +1042,7 @@
   height: 22px;
   margin-block-start: 8px;
   border-radius: 50%;
-  background-color: var(--surface, #10141B);
+  background-color: var(--surface);
   border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
   color: var(--text-muted);
   font-size: 10px;
@@ -1050,14 +1050,14 @@
 }
 
 .ladderStep[data-state="open"] .ladderNode {
-  border-color: var(--signal);
-  color: var(--signal);
+  border-color: var(--fill);
+  color: var(--measure);
 }
 
 .ladderStep[data-state="done"] .ladderNode {
-  background-color: var(--signal);
-  border-color: var(--signal);
-  color: #14171A;
+  background-color: var(--fill);
+  border-color: var(--fill);
+  color: var(--action-fg);
 }
 
 .ladderCard {
@@ -1134,7 +1134,7 @@
 }
 
 .ladderTick[data-done="1"] {
-  background-color: var(--signal);
+  background-color: var(--fill);
 }
 
 @media (max-width: 720px) {
@@ -1200,8 +1200,8 @@
 }
 
 .weightChoice[data-on="1"] {
-  background-color: var(--signal);
-  color: #14171A;
+  background-color: var(--fill);
+  color: var(--action-fg);
 }
 
 .weightChoice:disabled {
@@ -1211,7 +1211,7 @@
 
 .weightExplicit {
   font-size: 10px;
-  color: var(--signal);
+  color: var(--measure);
 }
 
 .weightDefault {

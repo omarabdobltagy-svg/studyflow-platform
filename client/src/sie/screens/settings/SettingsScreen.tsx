@@ -6,6 +6,7 @@ import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions, useViewer } from "../../core/hooks";
 import { signOut } from "../../core/auth";
 import { useSieTheme, type SieTheme } from "../../design/theme";
+import { PALETTES, type SiePalette } from "../../design/palettes";
 import { useSieMetric, type SieMetric } from "../../design/metric";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, ChangeCard, EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
@@ -123,7 +124,7 @@ export function SettingsScreen() {
   const build = useBuildInfo();
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { updateSettings, undo, clearMemoryItem } = useCoreActions();
-  const { theme, setTheme } = useSieTheme();
+  const { theme, setTheme, palette, setPalette } = useSieTheme();
   const { metric, setMetric } = useSieMetric();
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -292,6 +293,37 @@ export function SettingsScreen() {
 
         <section className={styles.section} data-entrance="true">
           <p className={styles.sectionHead}>{AR.settings.lookSection}</p>
+          <div className={styles.palettes} data-testid="palette-picker" role="radiogroup" aria-label={AR.settings.paletteHeading}>
+            {PALETTES.map((entry) => {
+              const copy = AR.settings.palettes[entry.id as keyof typeof AR.settings.palettes];
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={palette === entry.id}
+                  className={styles.paletteCard}
+                  data-selected={palette === entry.id ? "true" : "false"}
+                  /* The swatch paints itself from the palette it is offering,
+                     in the brightness the app is in right now. */
+                  data-palette={entry.id}
+                  data-theme={theme === "contrast" ? "dark" : theme}
+                  onClick={() => setPalette(entry.id as SiePalette)}
+                >
+                  <span className={styles.paletteSwatch} aria-hidden="true">
+                    <span className={styles.swatchCard}>
+                      <span className={styles.swatchText} />
+                      <span className={styles.swatchFill} />
+                    </span>
+                    <span className={styles.swatchDot} />
+                  </span>
+                  <span className={styles.paletteName}>{copy.label}</span>
+                  <span className={styles.paletteNote}>{copy.note}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p className={styles.paletteHint}>{AR.settings.paletteHint}</p>
           <div className={styles.rows}>
             <PrefRow
               label={AR.settings.themeHeading}

@@ -1,0 +1,217 @@
+/* =========================================================================
+   SIE palette — Direction C — Editorial (مجلة)
+
+   Warm espresso and cream, printed-planner warmth. The accent is allowed to speak in full sentences: numbers, fills and status all carry it, and wine marks the structure between sections.
+
+   Scoped by data-palette + data-theme, so the same block paints :root (the
+   default) and any element that asks for this palette — the Settings swatch
+   does exactly that. Adding a palette is this file plus one entry in
+   design/palettes.ts.
+   ========================================================================= */
+[data-palette="editorial"][data-theme="dark"] {
+  /* ---- ground ---- */
+  --bg: #17110B;
+  --bg-deep: #110C07;
+  --surface: #1F1710;
+  --surface-high: #2A2017;
+  --surface-top: #35281C;
+
+  /* ---- layered fills: a surface, a cell, a selection, chrome ---- */
+  --wash-1: rgba(248, 238, 226, 0.060);
+  --wash-2: rgba(248, 238, 226, 0.030);
+  --wash-3: rgba(248, 238, 226, 0.080);
+  --wash-4: rgba(23, 17, 11, 0.92);
+
+  /* ---- edges: the one hairline colour, so a boundary reads the same
+     on every surface. Nothing else may draw a border. ---- */
+  --edge: rgba(248, 238, 226, 0.12);
+  --edge-soft: rgba(248, 238, 226, 0.07);
+  --edge-strong: rgba(248, 238, 226, 0.20);
+  --inset-hi: rgba(255, 255, 255, 0.06);
+
+  /* ---- the text ladder. Five steps, each one a job:
+     text      titles, values, the number that matters
+     text-2    body copy and row values
+     text-muted labels, keys, secondary copy
+     text-faint meta, captions, out-of-month days
+     text-ghost the smallest letterspaced labels (never below 8.5px) ---- */
+  --text: #F8EEE2;
+  --text-2: #E4D3BE;
+  --text-muted: #B49D84;
+  --text-faint: #A88F73;
+  --text-ghost: #A68D70;
+
+  /* ---- roles: what the brand accent is allowed to mean ---- */
+  --structure: #D18C97;   /* rules, dividers, kickers */
+  --measure: var(--accent-ink);       /* a number that states progress */
+  --fill: var(--signal);             /* the completed part of a track */
+  --now: var(--signal);               /* today, live, in progress */
+  --status: var(--signal);         /* a status chip */
+  --action: var(--signal);         /* the primary control fill */
+  --action-fg: #0B0908;
+
+  /* ---- accent: hue fixed at Signal orange, usage decided by the roles ---- */
+  --accent: var(--signal);
+  --accent-fg: #0B0908;
+  --accent-hover: #E8632A;
+  --accent-pressed: #DD5217;
+  --accent-ink: #ED8559;         /* accent used as text */
+  --accent-soft: rgba(230, 85, 24, 0.10);
+  --accent-line: rgba(230, 85, 24, 0.30);
+  --accent-glow: rgba(230, 85, 24, 0.35);
+
+  /* ---- data: subject marks, warnings, errors ---- */
+  --wine: #D18C97;
+  --violet: #9A8CE0;
+  --amber: #D9A227;
+  --data-4: #6FA3C8;
+  --error: #D98A94;
+  --error-strong: #E8A0A9;
+  --error-soft: rgba(217, 138, 148, 0.14);
+  --error-line: rgba(217, 138, 148, 0.42);
+
+  /* ---- live marks keep their own tokens for older screens ---- */
+  --accent-live: var(--signal);
+  --accent-live-soft: color-mix(in srgb, var(--now) 12%, transparent);
+  --accent-live-line: color-mix(in srgb, var(--now) 45%, transparent);
+
+  /* ---- separation ---- */
+  --line: color-mix(in srgb, var(--edge) 85%, transparent);
+  --line-hover: var(--edge-strong);
+  --line-active: var(--edge-strong);
+  --glass: rgba(23, 17, 11, 0.92);
+  --glass-1: var(--wash-1);
+  --glass-2: var(--wash-2);
+  --glass-3: var(--wash-3);
+  --glass-border: var(--edge);
+  --glass-highlight: var(--inset-hi);
+  --level-surface: color-mix(in srgb, #1F1710 88%, transparent);
+  --level-cell: var(--wash-1);
+  --level-selected: var(--wash-3);
+  --level-chrome: var(--wash-4);
+  --scrim: rgba(8, 8, 9, 0.74);
+  --dot: rgba(248, 238, 226, 0.12);
+
+  --shadow-tint: #000000;
+  --shadow-1: 0 24px 60px -20px color-mix(in srgb, var(--shadow-tint) 65%, transparent), inset 0 1px 0 var(--inset-hi);
+  --shadow-2: 0 32px 80px -24px color-mix(in srgb, var(--shadow-tint) 75%, transparent), inset 0 1px 0 var(--inset-hi);
+  --shadow-3: 0 44px 110px -32px color-mix(in srgb, var(--shadow-tint) 80%, transparent), inset 0 1px 0 var(--inset-hi);
+  --elev-1: 0 1px 1px color-mix(in srgb, var(--shadow-tint) 30%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--shadow-tint) 60%, transparent);
+  --elev-2: 0 2px 3px color-mix(in srgb, var(--shadow-tint) 32%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--shadow-tint) 70%, transparent);
+  --elev-3: 0 4px 10px color-mix(in srgb, var(--shadow-tint) 36%, transparent), 0 34px 70px -30px color-mix(in srgb, var(--shadow-tint) 75%, transparent);
+  --elev-inset: inset 0 1px 0 var(--inset-hi);
+
+  /* ---- the canvas: one ground, one glow ---- */
+  --canvas-ground: linear-gradient(180deg, #1A130C 0%, #110C07 100%);
+  --canvas-glow: radial-gradient(1100px 620px at 78% -10%, rgba(230, 85, 24, 0.09), transparent 62%), radial-gradient(900px 700px at 8% 108%, rgba(192, 106, 121, 0.10), transparent 60%);
+  --canvas-vignette: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.45) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.22), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.34));
+  /* A highlight laid *over* content, so it must stay transparent enough to
+     read through in every theme. */
+  --sheen: rgba(255, 255, 255, 0.055);
+
+  --editorial-glow: radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.20), transparent 55%), radial-gradient(circle at 20% 78%, rgba(192, 106, 121, 0.16), transparent 50%), linear-gradient(155deg, #241A12 0%, #17110B 65%, #24160F 100%);
+}
+
+[data-palette="editorial"][data-theme="light"] {
+  /* ---- ground ---- */
+  --bg: #FBF5EC;
+  --bg-deep: #F1E6D5;
+  --surface: #FFFBF4;
+  --surface-high: #FFFFFF;
+  --surface-top: #FFFFFF;
+
+  /* ---- layered fills: a surface, a cell, a selection, chrome ---- */
+  --wash-1: rgba(255, 251, 244, 0.94);
+  --wash-2: rgba(251, 245, 236, 0.96);
+  --wash-3: rgba(243, 234, 217, 0.98);
+  --wash-4: rgba(255, 251, 244, 0.95);
+
+  /* ---- edges: the one hairline colour, so a boundary reads the same
+     on every surface. Nothing else may draw a border. ---- */
+  --edge: rgba(36, 26, 18, 0.15);
+  --edge-soft: rgba(36, 26, 18, 0.09);
+  --edge-strong: rgba(36, 26, 18, 0.26);
+  --inset-hi: rgba(255, 255, 255, 0.92);
+
+  /* ---- the text ladder. Five steps, each one a job:
+     text      titles, values, the number that matters
+     text-2    body copy and row values
+     text-muted labels, keys, secondary copy
+     text-faint meta, captions, out-of-month days
+     text-ghost the smallest letterspaced labels (never below 8.5px) ---- */
+  --text: #241A12;
+  --text-2: #3D2F23;
+  --text-muted: #6A5645;
+  --text-faint: #7A6650;
+  --text-ghost: #7E6A54;
+
+  /* ---- roles: what the brand accent is allowed to mean ---- */
+  --structure: var(--wine);   /* rules, dividers, kickers */
+  --measure: var(--accent-ink);       /* a number that states progress */
+  --fill: var(--signal);             /* the completed part of a track */
+  --now: var(--signal);               /* today, live, in progress */
+  --status: var(--accent-ink);         /* a status chip */
+  --action: var(--signal);         /* the primary control fill */
+  --action-fg: #0B0908;
+
+  /* ---- accent: hue fixed at Signal orange, usage decided by the roles ---- */
+  --accent: var(--signal);
+  --accent-fg: #0B0908;
+  --accent-hover: #E8632A;
+  --accent-pressed: #DD5217;
+  --accent-ink: #AF4112;         /* accent used as text */
+  --accent-soft: rgba(230, 85, 24, 0.10);
+  --accent-line: rgba(230, 85, 24, 0.34);
+  --accent-glow: rgba(230, 85, 24, 0.22);
+
+  /* ---- data: subject marks, warnings, errors ---- */
+  --wine: #8E2F3C;
+  --violet: #5B4BA6;
+  --amber: #8A6410;
+  --data-4: #2F6482;
+  --error: #A64350;
+  --error-strong: #8E2F3C;
+  --error-soft: rgba(166, 67, 80, 0.12);
+  --error-line: rgba(166, 67, 80, 0.40);
+
+  /* ---- live marks keep their own tokens for older screens ---- */
+  --accent-live: var(--signal);
+  --accent-live-soft: color-mix(in srgb, var(--now) 12%, transparent);
+  --accent-live-line: color-mix(in srgb, var(--now) 45%, transparent);
+
+  /* ---- separation ---- */
+  --line: var(--edge);
+  --line-hover: var(--edge-strong);
+  --line-active: var(--edge-strong);
+  --glass: rgba(255, 251, 244, 0.95);
+  --glass-1: var(--wash-1);
+  --glass-2: var(--wash-2);
+  --glass-3: var(--wash-3);
+  --glass-border: var(--edge);
+  --glass-highlight: var(--inset-hi);
+  --level-surface: color-mix(in srgb, #FFFBF4 88%, transparent);
+  --level-cell: var(--wash-1);
+  --level-selected: var(--wash-3);
+  --level-chrome: var(--wash-4);
+  --scrim: rgba(32, 26, 20, 0.42);
+  --dot: rgba(36, 26, 18, 0.15);
+
+  --shadow-tint: #4A2C1A;
+  --shadow-1: 0 24px 60px -20px color-mix(in srgb, var(--shadow-tint) 65%, transparent), inset 0 1px 0 var(--inset-hi);
+  --shadow-2: 0 32px 80px -24px color-mix(in srgb, var(--shadow-tint) 75%, transparent), inset 0 1px 0 var(--inset-hi);
+  --shadow-3: 0 44px 110px -32px color-mix(in srgb, var(--shadow-tint) 80%, transparent), inset 0 1px 0 var(--inset-hi);
+  --elev-1: 0 1px 1px color-mix(in srgb, var(--shadow-tint) 30%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--shadow-tint) 60%, transparent);
+  --elev-2: 0 2px 3px color-mix(in srgb, var(--shadow-tint) 32%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--shadow-tint) 70%, transparent);
+  --elev-3: 0 4px 10px color-mix(in srgb, var(--shadow-tint) 36%, transparent), 0 34px 70px -30px color-mix(in srgb, var(--shadow-tint) 75%, transparent);
+  --elev-inset: inset 0 1px 0 var(--inset-hi);
+
+  /* ---- the canvas: one ground, one glow ---- */
+  --canvas-ground: linear-gradient(180deg, #FFF9F0 0%, #F4EADB 100%);
+  --canvas-glow: radial-gradient(1100px 620px at 78% -10%, rgba(230, 85, 24, 0.07), transparent 62%), radial-gradient(900px 700px at 8% 108%, rgba(142, 47, 60, 0.05), transparent 60%);
+  --canvas-vignette: radial-gradient(130% 100% at 50% 45%, transparent 62%, rgba(32, 26, 20, 0.10) 100%), linear-gradient(180deg, rgba(32, 26, 20, 0.05), transparent 12%, transparent 88%, rgba(32, 26, 20, 0.07));
+  /* A highlight laid *over* content, so it must stay transparent enough to
+     read through in every theme. */
+  --sheen: transparent;
+
+  --editorial-glow: radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.14), transparent 55%), radial-gradient(circle at 20% 78%, rgba(142, 47, 60, 0.08), transparent 50%), linear-gradient(155deg, #FFFBF4 0%, #FBF5EC 65%, #F3E7D6 100%);
+}

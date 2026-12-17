@@ -8,6 +8,9 @@
 @import "@fontsource/ibm-plex-sans/600.css";
 @import "@fontsource/ibm-plex-sans/700.css";
 
+@import "./sie/design/palettes/paper.css";
+@import "./sie/design/palettes/instrument.css";
+@import "./sie/design/palettes/editorial.css";
 @import "./sie/design/tokens.css";
 @import "./sie/design/base.css";
 @import "./sie/design/utilities.css";

@@ -62,7 +62,7 @@
 }
 
 .active .iconSlot {
-  color: var(--accent);
+  color: var(--now);
 }
 
 .activeDot {
@@ -72,7 +72,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background-color: var(--accent);
+  background-color: var(--now);
   transform: translateX(50%);
 }
 

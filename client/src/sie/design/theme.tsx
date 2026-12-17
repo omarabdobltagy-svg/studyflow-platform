@@ -2,71 +2,120 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 import { gsap } from "gsap";
 import { DUR, EASE } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
+import { DEFAULT_PALETTE, isSiePalette, type SiePalette } from "./palettes";
 
-export type SieTheme = "dark" | "light" | "contrast";
+/** The mode is how bright the app is; the palette is what colour it is made of. */
+export type SieMode = "dark" | "light" | "contrast";
+/** Kept as the old name so screens that only care about brightness still work. */
+export type SieTheme = SieMode;
 
 interface ThemeCtxValue {
-  theme: SieTheme;
-  setTheme: (next: SieTheme) => void;
+  mode: SieMode;
+  theme: SieMode;
+  palette: SiePalette;
+  setMode: (next: SieMode) => void;
+  setTheme: (next: SieMode) => void;
+  setPalette: (next: SiePalette) => void;
   toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeCtxValue | null>(null);
-const STORAGE_KEY = "sie-theme";
 
-function readStoredTheme(): SieTheme | null {
+const MODE_KEY = "sie-theme";
+const PALETTE_KEY = "sie-palette";
+
+function readStoredMode(): SieMode | null {
   try {
-    const val = localStorage.getItem(STORAGE_KEY);
+    const val = localStorage.getItem(MODE_KEY);
     return val === "light" || val === "dark" || val === "contrast" ? val : null;
   } catch {
     return null;
   }
 }
 
+function readStoredPalette(): SiePalette | null {
+  try {
+    const val = localStorage.getItem(PALETTE_KEY);
+    return isSiePalette(val) ? val : null;
+  } catch {
+    return null;
+  }
+}
+
+function systemMode(): SieMode {
+  try {
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
+
 /**
- * The one place a theme's browser chrome colour is written down. index.html's
- * pre-paint script and manifest.webmanifest carry the same three values: dark is
- * the obsidian ground, light the sand ground, contrast pure black.
+ * The three grounds, for the browser chrome. The live value is read from --bg
+ * after the palette is applied; these are the pre-paint fallbacks that
+ * index.html carries too, so the first frame is never the wrong colour.
  */
-export const THEME_COLOR: Record<SieTheme, string> = {
-  dark: "#0B0E14",
-  light: "#F5F0EA",
+export const THEME_COLOR: Record<SieMode, string> = {
+  dark: "#131210",
+  light: "#F2EDE4",
   contrast: "#000000",
 };
 
-function applyThemeToDom(theme: SieTheme): void {
+function applyToDom(mode: SieMode, palette: SiePalette): void {
   const root = document.documentElement;
-  root.dataset.theme = theme;
-  root.classList.toggle("dark", theme === "dark" || theme === "contrast");
+  root.dataset.theme = mode;
+  root.dataset.palette = palette;
+  root.classList.toggle("dark", mode === "dark" || mode === "contrast");
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", THEME_COLOR[theme]);
-  try {
-    localStorage.setItem(STORAGE_KEY, theme);
-  } catch {
-    /* ignore storage quota */
+  if (meta) {
+    const live = getComputedStyle(root).getPropertyValue("--bg").trim();
+    meta.setAttribute("content", live || THEME_COLOR[mode]);
   }
 }
 
 export function SieThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<SieTheme>(() => {
-    if (typeof document === "undefined") return "dark";
-    // A choice saved on this device wins over the markup default (index.html ships data-theme="dark").
-    const stored = readStoredTheme();
+  // A choice saved on this device wins. With nothing saved the mode follows the
+  // system, and keeps following it until the student picks one.
+  const [modeOverridden, setModeOverridden] = useState<boolean>(() => readStoredMode() !== null);
+  const [mode, setModeState] = useState<SieMode>(() => {
+    const stored = readStoredMode();
     if (stored) return stored;
+    if (typeof document === "undefined") return "dark";
     const ds = document.documentElement.dataset.theme;
     if (ds === "light" || ds === "dark" || ds === "contrast") return ds;
-    return "dark";
+    return systemMode();
+  });
+  const [palette, setPaletteState] = useState<SiePalette>(() => {
+    if (typeof document === "undefined") return DEFAULT_PALETTE;
+    const ds = document.documentElement.dataset.palette;
+    return readStoredPalette() ?? (isSiePalette(ds) ? ds : DEFAULT_PALETTE);
   });
 
   useEffect(() => {
-    applyThemeToDom(theme);
-  }, [theme]);
+    applyToDom(mode, palette);
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+      localStorage.setItem(PALETTE_KEY, palette);
+    } catch {
+      /* storage blocked: the choice still holds for this session */
+    }
+  }, [mode, palette]);
 
-  const setTheme = useCallback(
-    (next: SieTheme) => {
-      if (next === theme) return;
+  /* Dark/light follows the system until the student overrides it. */
+  useEffect(() => {
+    if (modeOverridden || typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => setModeState((current) => (current === "contrast" ? current : systemMode()));
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, [modeOverridden]);
+
+  const setMode = useCallback(
+    (next: SieMode) => {
+      setModeOverridden(true);
+      if (next === mode) return;
       if (prefersReducedMotion()) {
-        setThemeState(next);
+        setModeState(next);
         return;
       }
       // Subtle 180ms surface cross-fade overlay (no harsh flash)
@@ -81,7 +130,7 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
       veil.style.opacity = "0.55";
       document.body.appendChild(veil);
 
-      setThemeState(next);
+      setModeState(next);
       gsap.to(veil, {
         opacity: 0,
         duration: DUR.state,
@@ -91,15 +140,24 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
         },
       });
     },
-    [theme],
+    [mode],
   );
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "light" ? "dark" : "light");
-  }, [setTheme, theme]);
+    setMode(mode === "light" ? "dark" : "light");
+  }, [setMode, mode]);
+
+  const setPalette = useCallback(
+    (next: SiePalette) => {
+      setPaletteState((current) => (next === current ? current : next));
+    },
+    [],
+  );
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider
+      value={{ mode, theme: mode, palette, setMode, setTheme: setMode, setPalette, toggleTheme }}
+    >
       {children}
     </ThemeContext.Provider>
   );

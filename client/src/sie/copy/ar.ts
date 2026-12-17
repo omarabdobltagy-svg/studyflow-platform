@@ -298,6 +298,14 @@ export const AR = {
     screenTitle: "الإعدادات",
     planSection: "الخطة",
     lookSection: "الشكل",
+    paletteHeading: "الألوان",
+    paletteHint:
+      "الافتراضي ورق. الاختيار بيتحفظ على الجهاز، والفاتح والغامق بيمشي مع إعداد الجهاز لحد ما تغيّره من هنا.",
+    palettes: {
+      paper: { label: "ورق", note: "هادئ وخفيف" },
+      instrument: { label: "أدوات", note: "دقيق وواضح" },
+      editorial: { label: "مجلة", note: "دافئ وحيوي" },
+    },
     metricHeading: "طريقة الخطة والتقدم",
     metricTask: "بالمهمة",
     metricTime: "بالوقت",

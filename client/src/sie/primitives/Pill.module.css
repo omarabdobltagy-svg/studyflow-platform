@@ -26,8 +26,8 @@
 }
 
 .accentSolid {
-  background-color: var(--accent);
-  color: var(--accent-fg);
+  background-color: var(--action);
+  color: var(--action-fg);
   border-color: transparent;
 }
 
@@ -43,6 +43,6 @@
   width: var(--s-2);
   height: var(--s-2);
   border-radius: var(--r-pill);
-  background-color: var(--accent);
+  background-color: var(--now);
   flex-shrink: 0;
 }

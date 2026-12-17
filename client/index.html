@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark">
+<html lang="ar" dir="rtl" data-theme="dark" data-palette="paper">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- One theme-color per theme. The value below is the dark ground; the
          pre-paint script and the theme provider set the same three values. -->
-    <meta name="theme-color" content="#0B0E14" />
+    <meta name="theme-color" content="#131210" />
     <meta name="color-scheme" content="dark light" />
     <title>مِحور — نظام تشغيل المذاكرة | MEHWAR</title>
     <meta
@@ -31,18 +31,37 @@
     <link rel="icon" type="image/svg+xml" href="/brand/mehwar-mark.svg" />
     <script>
       (function () {
-        // Runs before the first paint, so the first paint is already the theme
-        // the student chose. Every theme is covered here, contrast included:
-        // a contrast user must not get a dark first frame.
-        var THEME_COLOR = { dark: "#0B0E14", light: "#F5F0EA", contrast: "#000000" };
+        // Runs before the first paint, so the first paint is already the mode
+        // and the palette the student chose. A contrast user must not get a
+        // dark first frame, and a paper user must not get a flash of obsidian.
+        var GROUND = {
+          paper: { dark: "#131210", light: "#F2EDE4" },
+          instrument: { dark: "#08090B", light: "#EEF1F3" },
+          editorial: { dark: "#17110B", light: "#FBF5EC" }
+        };
         try {
-          var saved = localStorage.getItem("sie-theme");
-          var theme = saved === "light" ? "light" : saved === "contrast" ? "contrast" : "dark";
           var root = document.documentElement;
-          root.dataset.theme = theme;
-          root.classList.toggle("dark", theme === "dark" || theme === "contrast");
+          var savedMode = localStorage.getItem("sie-theme");
+          var systemLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          var mode =
+            savedMode === "light" || savedMode === "contrast" || savedMode === "dark"
+              ? savedMode
+              : systemLight
+                ? "light"
+                : "dark";
+          var savedPalette = localStorage.getItem("sie-palette");
+          var palette =
+            savedPalette === "instrument" || savedPalette === "editorial" || savedPalette === "paper"
+              ? savedPalette
+              : "paper";
+          root.dataset.theme = mode;
+          root.dataset.palette = palette;
+          root.classList.toggle("dark", mode === "dark" || mode === "contrast");
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", THEME_COLOR[theme]);
+          if (meta) {
+            var ground = GROUND[palette] && GROUND[palette][mode === "light" ? "light" : "dark"];
+            meta.setAttribute("content", mode === "contrast" ? "#000000" : ground || "#131210");
+          }
         } catch (_) {}
       })();
     </script>

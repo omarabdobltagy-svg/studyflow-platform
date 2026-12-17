@@ -1,70 +1,25 @@
+/* =========================================================================
+   SIE design tokens — structure, brand constants, and the modes that sit on
+   top of any palette.
+
+   The palette files (design/palettes/*.css) carry the colours; this file
+   carries everything that does not change per palette: the non-colour tokens,
+   the fixed brand values, the contrast mode, and the accent variants.
+
+   The palette is a set of roles, not a set of colours. Components may only
+   read the roles: --text…--text-ghost for type, --bg/--surface* and --wash-*
+   for ground and layers, --edge* for every boundary, and the role tokens
+   (--measure, --fill, --now, --status, --action, --structure) for anything
+   that means something. Signal orange keeps its hue everywhere; the palette
+   decides how much work it is asked to do.
+   ========================================================================= */
 :root {
-  /* 15 canonical palette tokens (Master Prompt Phase 4) */
-  --obsidian: #0B0E14;
-  --obsidian-raised: #10141B;
-  --obsidian-high: #171C25;
-  --pearl: #F8F9FA;
-  --pearl-muted: #A7ADB8;
-  --pearl-faint: #6F7681;
-
-  --sand: #F5F0EA;
-  --sand-raised: #FBF8F4;
-  --sand-high: #FFFDFA;
-  --ink: #1A1D20;
-  --ink-muted: #5C5651;
-  --ink-faint: #8C8580;
-
+  /* Brand constants. The accent hue is fixed: Signal orange #E65518. */
   --signal: #E65518;
-
-  /* Tonal surfaces - built from Obsidian (#0B0E14) by lifting lightness a few
-     points per layer. Separation comes from tone and a soft shadow, never a
-     stroke. Ink Grey (#2A2F36) is the brand file's mid surface, top of scale. */
-  --tone-1: #101319;
-  --tone-2: #151920;
-  --tone-3: #1B2029;
-  --tone-4: #2A2F36;
-  --tone-5: #343B45;
-
-  --elev-1: 0 1px 1px rgba(0, 0, 0, 0.3), 0 6px 18px -12px rgba(0, 0, 0, 0.6);
-  --elev-2: 0 2px 3px rgba(0, 0, 0, 0.32), 0 18px 40px -22px rgba(0, 0, 0, 0.7);
-  --elev-3: 0 4px 10px rgba(0, 0, 0, 0.36), 0 34px 70px -30px rgba(0, 0, 0, 0.75);
-  --elev-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  /* Amber is reserved for one meaning only: a warning about money or loss.
-     Everything that used to borrow it now has a token of its own. */
-  --amber: #D9A227;
-  --violet: #8B7BD8;
-  --wine: #A33A4A;
-  --data-4: #5A93B8; /* fourth data colour, so subject marks never read as a warning */
-
-  /* Errors get their own tone: a desaturated rose, never amber. */
-  --error: #C9737F;
-  --error-strong: #D98A94;
-  --error-soft: rgba(201, 115, 127, 0.14);
-  --error-line: rgba(201, 115, 127, 0.42);
-
-  /* Live marks (a running thing, a wire, a data point) use the same brand
-     neutral as everything else. Signal stays the single brand mark per screen. */
-  --accent-live: var(--pearl);
-  --accent-live-soft: rgba(248, 249, 250, 0.10);
-  --accent-live-line: rgba(248, 249, 250, 0.55);
-
-  /* Glass, measured off the reference: dark fill, hairline border, top
-     highlight, and four levels so a surface, a cell, a selection and the
-     chrome never read as the same layer. */
-  --glass-1: rgba(20, 22, 21, 0.72);
-  --glass-2: rgba(28, 31, 29, 0.78);
-  --glass-3: rgba(36, 40, 37, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --glass-highlight: rgba(255, 255, 255, 0.08);
-  --glass-blur: blur(20px) saturate(1.2);
-
-  --level-surface: color-mix(in srgb, #0a0b0a 88%, transparent);
-  --level-cell: var(--glass-1);
-  --level-selected: var(--glass-3);
-  --level-chrome: rgba(14, 16, 15, 0.82);
-
-  --accent: var(--text);
-  --accent-fg: var(--bg);
+  /* The primary control fill defaults to the brand accent; a palette may
+     point --action at its own ink instead. */
+  --action: var(--signal);
+  --action-fg: #0B0908;
 
   /* Radii */
   --r-sm: 12px;
@@ -124,129 +79,171 @@
   /* Typography families */
   --font-ar: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-num: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
-
-  /* Backward-compatible alias: editorial now uses the UI Arabic family. */
+  --font-en: "IBM Plex Sans", system-ui, sans-serif;
   --font-editorial: var(--font-ar);
 
-  /* Arabic-first type scale.
-     Line-height values are unitless ratios, not fixed pixel heights. */
+  /* Arabic-first type scale. Line-height values are unitless ratios. */
   --fs-display: 40px;
   --lh-display: 1.5;
-
   --fs-h1: 28px;
   --lh-h1: 36px;
-
   --fs-h2: 21px;
   --lh-h2: 30px;
-
   --fs-h3: 17px;
   --lh-h3: 1.5;
-
   --fs-body: 16px;
   --lh-body: 24px;
-
   --fs-small: 13px;
   --lh-small: 20px;
-
   --fs-meta: 12px;
   --lh-meta: 18px;
+
+  /* Alpha geometry, not colour: the canvas masks and the scrim laid over
+     photographs. These are the same in every theme and every direction. */
+  --logo-plate: #F8F9FA;
+  --mask-ink: #000;
+  --mask-soft: rgba(0, 0, 0, 0.5);
+  --photo-scrim: linear-gradient(180deg, rgba(0, 0, 0, 0.18), transparent 32%, transparent 62%, rgba(0, 0, 0, 0.55));
+  --photo-chip: rgba(0, 0, 0, 0.45);
+
+  /* An inverse surface: the fill that reads as "the opposite of the page". */
+  --inverse-fill: linear-gradient(180deg, color-mix(in srgb, var(--text) 94%, var(--bg)), var(--text));
+  --inverse-fg: var(--bg);
 }
 
-:root,
-[data-theme="dark"] {
-  --bg: var(--obsidian);
-  --surface: var(--tone-2);
-  --surface-high: var(--tone-3);
-  --text: var(--pearl);
-  --text-muted: var(--pearl-muted);
-  --text-faint: var(--pearl-faint);
-  /* No strokes in the dark system: layers separate by tone. The active value
-     stays visible so keyboard focus remains legible. */
-  --line: transparent;
-  --line-hover: transparent;
-  --line-active: rgba(248, 249, 250, 0.2);
-  --glass: rgba(25, 29, 33, 0.78);
-  --scrim: rgba(14, 16, 19, 0.72);
-  --shadow-1: 0 24px 60px -20px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-2: 0 32px 80px -24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  --dot: rgba(224, 209, 197, 0.11);
-  --editorial-glow:
-    radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.22), transparent 52%),
-    radial-gradient(circle at 20% 78%, rgba(163, 58, 74, 0.18), transparent 48%),
-    linear-gradient(155deg, #191D21 0%, #14171A 65%, #1E1716 100%);
-}
-
-
-/* High contrast: same tokens, harder edges. Pure black ground, white text,
-   and real lines instead of tone-only separation. */
+/* ---- contrast: the same roles, solid layers, real lines. It overrides
+   whichever palette is active, because a palette block only matches
+   data-theme="dark" or "light". ---- */
 [data-theme="contrast"] {
+  /* ---- ground ---- */
   --bg: #000000;
+  --bg-deep: #000000;
   --surface: #0B0C0D;
   --surface-high: #15171A;
-  /* The glass and level layers are part of the same system: on a pure black
-     ground they go solid, and the separation comes from a real line. */
-  --glass-1: #0B0C0D;
-  --glass-2: #121417;
-  --glass-3: #1A1D21;
-  --glass-border: rgba(255, 255, 255, 0.34);
-  --glass-highlight: rgba(255, 255, 255, 0.14);
-  --level-surface: #000000;
-  --level-cell: #0B0C0D;
-  --level-selected: #1A1D21;
-  --level-chrome: #000000;
+  --surface-top: #1A1D21;
+
+  /* ---- layered fills: a surface, a cell, a selection, chrome ---- */
+  --wash-1: #0B0C0D;
+  --wash-2: #121417;
+  --wash-3: #1A1D21;
+  --wash-4: #000000;
+
+  /* ---- edges: the one hairline colour, so a boundary reads the same
+     on every surface. Nothing else may draw a border. ---- */
+  --edge: rgba(255, 255, 255, 0.38);
+  --edge-soft: rgba(255, 255, 255, 0.26);
+  --edge-strong: rgba(255, 255, 255, 0.58);
+  --inset-hi: rgba(255, 255, 255, 0.14);
+
+  /* ---- the text ladder. Five steps, each one a job:
+     text      titles, values, the number that matters
+     text-2    body copy and row values
+     text-muted labels, keys, secondary copy
+     text-faint meta, captions, out-of-month days
+     text-ghost the smallest letterspaced labels (never below 8.5px) ---- */
   --text: #FFFFFF;
-  --text-muted: rgba(255, 255, 255, 0.88);
-  --text-faint: rgba(255, 255, 255, 0.72);
+  --text-2: #F4F4F4;
+  --text-muted: #D8D8D8;
+  --text-faint: #C4C4C4;
+  --text-ghost: #BFBFBF;
+
+  /* ---- roles: what the brand accent is allowed to mean ---- */
+  --structure: rgba(255, 255, 255, 0.58);   /* rules, dividers, kickers */
+  --measure: var(--accent-ink);       /* a number that states progress */
+  --fill: var(--signal);             /* the completed part of a track */
+  --now: var(--signal);               /* today, live, in progress */
+  --status: var(--signal);         /* a status chip */
+  --action: var(--signal);         /* the primary control fill */
+  --action-fg: #0B0908;
+
+  /* ---- accent: hue fixed at Signal orange, usage decided by the roles ---- */
+  --accent: var(--signal);
+  --accent-fg: #0B0908;
+  --accent-hover: #E8632A;
+  --accent-pressed: #DD5217;
+  --accent-ink: #ED8559;         /* accent used as text */
+  --accent-soft: rgba(230, 85, 24, 0.10);
+  --accent-line: rgba(230, 85, 24, 0.30);
+  --accent-glow: rgba(230, 85, 24, 0.35);
+
+  /* ---- data: subject marks, warnings, errors ---- */
+  --wine: #E08A96;
+  --violet: #B9ACF0;
+  --amber: #E9C25C;
+  --data-4: #8FBBD6;
+  --error: #D98A94;
+  --error-strong: #E8A0A9;
+  --error-soft: rgba(217, 138, 148, 0.14);
+  --error-line: rgba(217, 138, 148, 0.42);
+
+  /* ---- live marks keep their own tokens for older screens ---- */
+  --accent-live: var(--signal);
+  --accent-live-soft: color-mix(in srgb, var(--now) 12%, transparent);
+  --accent-live-line: color-mix(in srgb, var(--now) 45%, transparent);
+
+  /* ---- separation ---- */
   --line: rgba(255, 255, 255, 0.34);
   --line-hover: rgba(255, 255, 255, 0.46);
   --line-active: rgba(255, 255, 255, 0.62);
   --glass: #0B0C0D;
+  --glass-1: var(--wash-1);
+  --glass-2: var(--wash-2);
+  --glass-3: var(--wash-3);
+  --glass-border: var(--edge);
+  --glass-highlight: var(--inset-hi);
+  --level-surface: #000000;
+  --level-cell: var(--wash-1);
+  --level-selected: var(--wash-3);
+  --level-chrome: var(--wash-4);
   --scrim: rgba(0, 0, 0, 0.88);
-  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.14);
-  --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.2);
   --dot: rgba(255, 255, 255, 0.22);
+
+  --shadow-tint: #000000;
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.20);
+  --shadow-3: 0 0 0 1px rgba(255, 255, 255, 0.26);
+  --elev-1: 0 1px 1px color-mix(in srgb, var(--shadow-tint) 30%, transparent), 0 6px 18px -12px color-mix(in srgb, var(--shadow-tint) 60%, transparent);
+  --elev-2: 0 2px 3px color-mix(in srgb, var(--shadow-tint) 32%, transparent), 0 18px 40px -22px color-mix(in srgb, var(--shadow-tint) 70%, transparent);
+  --elev-3: 0 4px 10px color-mix(in srgb, var(--shadow-tint) 36%, transparent), 0 34px 70px -30px color-mix(in srgb, var(--shadow-tint) 75%, transparent);
+  --elev-inset: inset 0 1px 0 var(--inset-hi);
+
+  /* ---- the canvas: one ground, one glow ---- */
+  --canvas-ground: #000000;
+  --canvas-glow: none;
+  --canvas-vignette: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.45) 100%), linear-gradient(180deg, rgba(0, 0, 0, 0.22), transparent 12%, transparent 88%, rgba(0, 0, 0, 0.34));
+  /* A highlight laid *over* content, so it must stay transparent enough to
+     read through in every theme. */
+  --sheen: rgba(255, 255, 255, 0.055);
+
   --editorial-glow: none;
 }
 
-[data-theme="light"] {
-  --accent-live: var(--ink);
-  /* Glass and level layers, measured on the sand palette. The dark block above
-     is the dark answer; without these the month grid stayed near-black in the
-     light theme and the day numbers were unreadable. */
-  --glass-1: rgba(255, 253, 250, 0.9);
-  --glass-2: rgba(251, 248, 244, 0.94);
-  --glass-3: rgba(240, 231, 222, 0.96);
-  --glass-border: rgba(26, 29, 32, 0.12);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --level-surface: color-mix(in srgb, #FFFDFA 92%, transparent);
-  --level-cell: rgba(255, 253, 250, 0.92);
-  --level-selected: rgba(238, 228, 218, 0.98);
-  --level-chrome: rgba(251, 248, 244, 0.92);
-  /* A rose error on cream needs to be deeper to stay readable at 11px. */
-  --error: #A64350;
-  --error-strong: #8E2F3C;
-  --error-soft: rgba(166, 67, 80, 0.12);
-  --error-line: rgba(166, 67, 80, 0.4);
-  --accent-live-soft: rgba(26, 29, 32, 0.08);
-  --accent-live-line: rgba(26, 29, 32, 0.45);
-  --bg: var(--sand);
-  --surface: var(--sand-raised);
-  --surface-high: var(--sand-high);
-  --text: var(--ink);
-  --text-muted: var(--ink-muted);
-  --text-faint: var(--ink-faint);
-  --line: rgba(26, 29, 32, 0.10);
-  --line-hover: rgba(26, 29, 32, 0.16);
-  --line-active: rgba(26, 29, 32, 0.24);
-  --glass: rgba(251, 248, 244, 0.84);
-  --scrim: rgba(26, 29, 32, 0.42);
-  --shadow-1: 0 18px 40px -18px rgba(74, 44, 26, 0.16);
-  --shadow-2: 0 28px 60px -22px rgba(74, 44, 26, 0.22);
-  --dot: rgba(26, 29, 32, 0.09);
-  --editorial-glow:
-    radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.18), transparent 55%),
-    radial-gradient(circle at 20% 78%, rgba(163, 58, 74, 0.12), transparent 50%),
-    linear-gradient(155deg, #FBF8F4 0%, #F5F0EA 65%, #EFE5DC 100%);
+/* A screen may ask for the brand accent (the default), for one of the data
+   hues, or for no tint at all. Only the accent hue changes here; which fill a
+   primary control wears is the palette's decision (--action). */
+[data-accent="signal"] {
+  --accent: var(--signal);
+  --accent-fg: #0B0908;
+}
+
+[data-accent="amber"] {
+  --accent: var(--amber);
+  --accent-fg: #0B0908;
+}
+
+[data-accent="violet"] {
+  --accent: var(--violet);
+  --accent-fg: #0B0908;
+}
+
+[data-accent="wine"] {
+  --accent: var(--wine);
+  --accent-fg: #FFF6F2;
+}
+
+[data-accent="none"] {
+  --accent: var(--action);
+  --accent-fg: var(--action-fg);
 }
 
 @media (min-width: 768px) {
@@ -270,31 +267,35 @@
   }
 }
 
-[data-accent="signal"] {
-  --accent: var(--signal);
-  --accent-fg: var(--obsidian);
-}
-
-[data-accent="amber"] {
-  --accent: var(--amber);
-  --accent-fg: var(--obsidian);
-}
-
-[data-accent="violet"] {
-  --accent: var(--violet);
-  --accent-fg: var(--obsidian);
-}
-
-[data-accent="wine"] {
-  --accent: var(--wine);
-  --accent-fg: var(--sand-raised);
-}
-
-[data-accent="none"] {
-  --accent: var(--text);
-  --accent-fg: var(--bg);
-}
-
 .glow {
   box-shadow: 0 0 var(--glow-size) color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* ---- compatibility aliases -------------------------------------------------
+   Older screens still read the material names. They now resolve to the roles,
+   so a direction reaches them too instead of leaving them on a second palette. */
+:root,
+[data-theme="dark"],
+[data-theme="light"],
+[data-theme="contrast"] {
+  --obsidian: var(--bg);
+  --obsidian-raised: var(--surface);
+  --obsidian-high: var(--surface-high);
+  --pearl: var(--text);
+  --pearl-muted: var(--text-muted);
+  --pearl-faint: var(--text-faint);
+  --sand: var(--bg);
+  --sand-raised: var(--surface);
+  --sand-high: var(--surface-high);
+  --ink: var(--text);
+  --ink-muted: var(--text-muted);
+  --ink-faint: var(--text-faint);
+  --tone-1: var(--bg);
+  --tone-2: var(--surface);
+  --tone-3: var(--surface-high);
+  --tone-4: var(--surface-top);
+  --tone-5: color-mix(in srgb, var(--surface-top) 84%, var(--text));
+  --glass-blur: blur(20px) saturate(1.2);
+  --accent-live-soft: color-mix(in srgb, var(--now) 10%, transparent);
+  --accent-live-line: color-mix(in srgb, var(--now) 55%, transparent);
 }

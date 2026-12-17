@@ -9,7 +9,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #f8f9fa;
+  background: var(--logo-plate);
   border-radius: 9px;
   flex: 0 0 auto;
 }
