@@ -206,6 +206,14 @@ function Drum({
   return (
     <div className={s.drum}>
       <span className={s.drumLabel}>{label}</span>
+      {/* Until this column is touched the read position holds a dash, not the
+          first item of the list: a real date sitting in the middle of an
+          untouched control reads as a value the student already chose. */}
+      {!selected && (
+        <span className={s.drumDash} aria-hidden="true">
+          —
+        </span>
+      )}
       <div className={s.drumList} ref={listRef} onScroll={onScroll} role="group" aria-label={label}>
         {values.map((entry) => (
           <button

@@ -135,6 +135,20 @@
   z-index: 2;
   pointer-events: none;
 }
+
+.drumDash {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text-faint);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .drumList {
   flex: 1 1 auto;
   min-height: 0;
