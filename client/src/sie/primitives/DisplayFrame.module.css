@@ -50,18 +50,17 @@
      sits centred, so seven day columns keep their own width instead of being
      stretched into wide empty boxes, and a wider monitor shows empty edges like
      any other app. The height is the screen's, so the columns get the extra. */
-  width: min(var(--display-natural, 1400px), 100vw) !important;
-  max-width: min(var(--display-natural, 1400px), 100vw) !important;
-  min-height: 100vh;
-  height: auto;
-  margin-inline: auto !important;
+  /* A fullscreen element's own width and height belong to the browser, so the
+     display is centred with padding instead: the content keeps the width it was
+     drawn at, and the rest of a wide monitor stays empty on both edges. */
+  padding-inline: max(20px, calc((100vw - var(--display-natural, 1400px)) / 2));
   transform: none !important;
   z-index: 120;
   /* The page's own surface, so the display keeps its colours and contrast. */
   background: #eef1f3;
   overflow: auto;
   /* Room for the control, so the display's own first line is never under it. */
-  padding: 52px 20px 20px;
+  padding-block: 52px 20px;
   border-radius: 0;
 }
 
