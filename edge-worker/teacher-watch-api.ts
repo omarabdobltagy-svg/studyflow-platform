@@ -69,7 +69,9 @@ export async function teacherWatchResponse(
   const teacherIds = (url.searchParams.get("teacherIds") ?? "")
     .split(",")
     .map((value) => value.trim())
-    .filter((value) => /^[A-Z0-9_]{3,64}$/.test(value));
+    /* Teacher ids are uppercase; a YouTube channel id is mixed case, and the
+       screen may ask for either. Both are opaque keys, so accept both. */
+    .filter((value) => /^[A-Za-z0-9_-]{3,64}$/.test(value));
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), {
       status,

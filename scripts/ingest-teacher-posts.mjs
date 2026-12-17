@@ -41,7 +41,7 @@ const statements = [];
 
 for (const [index, row] of rows.entries()) {
   const where = `row ${index}`;
-  if (!row.teacherId || !/^[A-Z0-9_]{3,64}$/.test(row.teacherId)) throw new Error(`${where}: bad teacherId`);
+  if (!row.teacherId || !/^[A-Za-z0-9_-]{3,64}$/.test(row.teacherId)) throw new Error(`${where}: bad teacherId`);
   if (!row.title || typeof row.title !== "string") throw new Error(`${where}: bad title`);
   if (!row.publishedAt || Number.isNaN(Date.parse(row.publishedAt))) throw new Error(`${where}: bad publishedAt`);
   if (!ALLOWED_SOURCES.has(row.source)) throw new Error(`${where}: source must be one of ${[...ALLOWED_SOURCES].join(", ")}`);
