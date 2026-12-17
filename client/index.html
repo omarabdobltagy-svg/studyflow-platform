@@ -49,11 +49,19 @@
               : systemLight
                 ? "light"
                 : "dark";
+          // Values written before the provider stopped persisting the default
+          // were the default of the day, not a choice: clear once, then never
+          // again. A student who picks a palette from here on keeps it.
           var savedPalette = localStorage.getItem("sie-palette");
+          if (savedPalette && localStorage.getItem("sie-palette-cleared-v1") !== "1") {
+            localStorage.removeItem("sie-palette");
+            savedPalette = null;
+          }
+          localStorage.setItem("sie-palette-cleared-v1", "1");
           var palette =
             savedPalette === "instrument" || savedPalette === "editorial" || savedPalette === "paper"
               ? savedPalette
-              : "paper";
+              : "instrument";
           root.dataset.theme = mode;
           root.dataset.palette = palette;
           root.classList.toggle("dark", mode === "dark" || mode === "contrast");

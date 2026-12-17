@@ -6,6 +6,7 @@
  * and not the other ships a fix that silently does not land: that happened on
  * 17 Dec 2026, when the API kept serving a programme string the source no
  * longer contained. This checks, before wrangler runs, that
+ *   - tsc passes,
  *   - build.json carries HEAD,
  *   - sw.js carries HEAD,
  *   - edge-worker/worker.mjs is newer than every source file it is built from.
@@ -20,6 +21,15 @@ const fail = (msg) => {
   console.error(`predeploy: ${msg}`);
   process.exit(1);
 };
+
+// Types first: a bundle that compiles is not a bundle that runs. On 17 Dec 2026
+// a missing `useRef` import built cleanly and threw in the theme provider on the
+// live site for two minutes, because this guard only compared stamps.
+try {
+  execFileSync("npx", ["tsc", "--noEmit", "-p", "tsconfig.json"], { stdio: "inherit" });
+} catch {
+  fail("tsc reported type errors — the bundle would ship, so the deploy stops here");
+}
 
 const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 
