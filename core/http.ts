@@ -107,20 +107,57 @@ export async function handleCoreHttp(
 
     if (path === "/priority-weights") {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
-      if (method === "GET") {
-        const items = state.currentPlan.days.flatMap((day) =>
-          day.nodes.map((node) => ({ nodeId: node.id, title: node.title, subjectName: node.subjectName })),
+      // The items are the ones the progress screen renders and the planner
+      // weights: the children of each lecture, not the plan nodes.
+      const itemsOf = (snapshot: ReturnType<typeof computeBootstrapSnapshot>) =>
+        snapshot.progress.programLectures.units.flatMap((unit) =>
+          unit.lectures.flatMap((lecture) =>
+            lecture.children.map((child) => ({
+              id: child.id,
+              title: child.title,
+              kind: child.kind,
+              lecture: lecture.title ?? `محاضرة ${lecture.order}`,
+              lectureOrder: lecture.order,
+              level: child.priority.level,
+            })),
+          ),
         );
-        return { status: 200, body: { weights: state.priorityWeights ?? {}, items } };
+
+      if (method === "GET") {
+        const current = itemsOf(computeBootstrapSnapshot(state, req.viewer));
+        const defaults = new Map(
+          itemsOf(computeBootstrapSnapshot({ ...state, priorityWeights: {} }, req.viewer)).map((item) => [
+            item.id,
+            item.level,
+          ]),
+        );
+        return {
+          status: 200,
+          body: {
+            weights: state.priorityWeights ?? {},
+            items: current.map((item) => ({
+              ...item,
+              currentLevel: item.level,
+              defaultLevel: defaults.get(item.id) ?? item.level,
+            })),
+          },
+        };
       }
+
       if (method === "POST") {
         const bodyObj = (req.body ?? {}) as { itemId?: string; level?: string };
         const level = bodyObj.level;
         if (level !== "low" && level !== "medium" && level !== "high") {
           return { status: 400, body: { error: "الوزن لازم يكون منخفض أو متوسط أو عالي" } };
         }
-        if (!bodyObj.itemId) return { status: 400, body: { error: "لازم تحدد البند" } };
-        state.priorityWeights = { ...(state.priorityWeights ?? {}), [bodyObj.itemId]: level };
+        const itemId = bodyObj.itemId;
+        const known = Boolean(itemId) && itemsOf(computeBootstrapSnapshot(state, req.viewer)).some(
+          (item) => item.id === itemId,
+        );
+        if (!itemId || !known) {
+          return { status: 400, body: { error: "البند مش موجود في محاضراتك" } };
+        }
+        state.priorityWeights = { ...(state.priorityWeights ?? {}), [itemId]: level };
         await store.save(req.studentKey, state);
         return { status: 200, body: computeBootstrapSnapshot(state, req.viewer) };
       }
