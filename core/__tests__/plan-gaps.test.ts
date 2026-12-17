@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+import { createScenarioState } from "../scenarios";
+import {
+  applyGradedProgress,
+  applyStatedProgress,
+  computeBootstrapSnapshot,
+  migrateCurriculum,
+  pruneUncapturedProgress,
+} from "../engine";
+
+/**
+ * The plan has to start where his real work stopped, not at the top of a book.
+ * These are the gaps captured from his own platforms on 17 December 2026:
+ * English Unit 1 is graded, Programming chapter one is graded, History's first
+ * five are his own account.
+ */
+function plannedStarts() {
+  const state = createScenarioState("normal");
+  applyGradedProgress(state);
+  applyStatedProgress(state);
+  pruneUncapturedProgress(state);
+  // The server rebuilds the plan when a pass changes the states; do the same
+  // here, otherwise the assertions would be reading the plan built before them.
+  state.curriculumVersion = "";
+  migrateCurriculum(state);
+  const snapshot = computeBootstrapSnapshot(state);
+  const firstBySubject = new Map<string, string>();
+  for (const day of snapshot.plan.days) {
+    for (const node of day.nodes) {
+      if (node.kind !== "lesson" && node.kind !== "review") continue;
+      if (!firstBySubject.has(node.subjectName)) {
+        // Snapshot nodes carry their lesson ids in the node id: node_<LESSON>.
+        firstBySubject.set(node.subjectName, node.id.replace(/^node_/, "").split("_").length ? node.id.replace(/^node_/, "") : node.id);
+      }
+    }
+  }
+  return { state, snapshot, firstBySubject };
+}
+
+describe("the plan starts at his gaps", () => {
+  it("starts History where he says he is, not at unit one", () => {
+    const { firstBySubject } = plannedStarts();
+    expect(firstBySubject.get("التاريخ")).toBe("HIS_U2_L2");
+  });
+
+  it("starts Programming after chapter one, which is graded done", () => {
+    const { firstBySubject } = plannedStarts();
+    expect(firstBySubject.get("البرمجة والذكاء الاصطناعي")).toBe("PROG_U2_L1");
+  });
+
+  it("does not plan a graded lesson again", () => {
+    const { snapshot } = plannedStarts();
+    const planned = snapshot.plan.days.flatMap((d) => d.nodes.map((n) => n.id.replace(/^node_/, "")));
+    for (const done of ["ENG_U1_SA_T1", "ENG_U1_SB_T1", "PROG_U1_L1", "PROG_U1_L4", "HIS_U1_L1", "HIS_U2_L1"]) {
+      expect(planned).not.toContain(done);
+    }
+  });
+
+  it("gives every subject in play a place in the first seven days", () => {
+    const { snapshot } = plannedStarts();
+    const present = new Set(snapshot.plan.days.slice(0, 7).flatMap((d) => d.nodes.map((n) => n.subjectName)));
+    expect([...present]).toEqual(expect.arrayContaining(["اللغة العربية", "التاريخ", "البرمجة والذكاء الاصطناعي"]));
+  });
+
+  it("without his graded work the plan restarts Programming at chapter one — the red state these assertions guard", () => {
+    // Deliberately skipping the passes: this is what the board did before the
+    // provenance work, and it is the state the four tests above must catch.
+    const state = createScenarioState("normal");
+    state.curriculumVersion = "";
+    migrateCurriculum(state);
+    const snapshot = computeBootstrapSnapshot(state);
+    const firstProgramming = snapshot.plan.days
+      .flatMap((d) => d.nodes)
+      .find((n) => n.subjectName === "البرمجة والذكاء الاصطناعي");
+    expect(firstProgramming?.id.replace(/^node_/, "")).toBe("PROG_U1_L1");
+  });
+});
