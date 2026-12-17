@@ -15,6 +15,7 @@ import { rollStateToToday } from "../core/engine";
 import { cairoTodayIso } from "../core/scenarios";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
 import { teacherWatchResponse } from "./teacher-watch-api";
+import { handlePushHttp, runReminderPass } from "./push-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 
 interface KvNamespaceLike {
@@ -39,6 +40,10 @@ interface WorkerEnv {
   AUTH_SECRET?: string;
   CF_ACCOUNT_ID?: string;
   AI_MODEL?: string;
+  /** Web Push: the public half ships to the browser, the private half is a secret. */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_JWK?: string;
+  VAPID_SUBJECT?: string;
 }
 
 const isolateCache = new Map<string, CoreState>();
@@ -87,7 +92,17 @@ export default {
    * The nightly pass: one run over every account, in batches, before the day
    * starts. It rolls each plan to the new day and writes one log line.
    */
-  async scheduled(_controller: unknown, env: WorkerEnv, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+  async scheduled(controller: { cron?: string }, env: WorkerEnv, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+    // Two clocks share this handler: the nightly roll of every plan, and the
+    // hourly reminder pass. The cron string says which one fired.
+    if (controller && controller.cron && controller.cron !== "0 1 * * *") {
+      ctx.waitUntil(
+        (async () => {
+          await runReminderPass(env);
+        })(),
+      );
+      return;
+    }
     ctx.waitUntil(
       (async () => {
         if (!env.DB) return;
@@ -241,6 +256,22 @@ export default {
         : query.scenario
           ? `${sid}::sc::${query.scenario}`
           : sid;
+
+      // ---- the reminder the phone receives ----
+      // It belongs to the account, not to the browser: the subscription row is
+      // keyed by endpoint but always carries the signed-in student's id.
+      if (url.pathname.startsWith("/api/core/notify")) {
+        const pushRes = await handlePushHttp({
+          method,
+          path: url.pathname,
+          body,
+          userId: viewer.userId ?? null,
+          env,
+        });
+        const headers = new Headers(pushRes.headers);
+        for (const cookie of setCookies) headers.append("set-cookie", cookie);
+        return new Response(pushRes.body, { status: pushRes.status, headers });
+      }
 
       // ---- the model reads the week and says how to take it ----
       if (method === "POST" && url.pathname === "/api/core/ai/brief") {

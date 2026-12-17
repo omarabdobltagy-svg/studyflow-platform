@@ -260,3 +260,50 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") void self.skipWaiting();
 });
+
+/* ---------------------------------------------------------------------------
+ * The daily reminder.
+ *
+ * The Worker sends a push message: { title, body, url }. Nothing here decides
+ * the words; this only makes the phone show them and open the right screen.
+ * One tag, so a second reminder replaces the first instead of stacking up.
+ * ------------------------------------------------------------------------- */
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (_) {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = typeof data.title === "string" && data.title ? data.title : "مِحور";
+  const options = {
+    body: typeof data.body === "string" ? data.body : "",
+    icon: "/brand/mehwar-192.png",
+    badge: "/brand/mehwar-192.png",
+    dir: "rtl",
+    lang: "ar",
+    tag: "mehwar-reminder",
+    renotify: false,
+    data: { url: typeof data.url === "string" && data.url ? data.url : "/week" },
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+/* A tap focuses the app he already has open, or opens it on the plan. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.focus();
+          if (client.navigate) await client.navigate(target).catch(() => null);
+          return;
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});

@@ -29,6 +29,15 @@ migrations_dir = "migrations"
 [ai]
 binding = "AI"
 
-# Nightly agent pass: 01:00 UTC is 03:00 in Cairo.
+# Two clocks on one handler:
+#   01:00 UTC (03:00 Cairo) — the nightly roll of every plan.
+#   every hour — the reminder pass; each student's row decides which hour rings.
 [triggers]
-crons = ["0 1 * * *"]
+crons = ["0 1 * * *", "0 * * * *"]
+
+# Web Push. The public key is the application's identity to the push service and
+# ships to the browser; the private half is a Worker secret (VAPID_PRIVATE_JWK)
+# and never appears in this file.
+[vars]
+VAPID_PUBLIC_KEY = "BJa_moArxSUp03zER575wm_L4lwpd6AwFJbdK4L4NjQpzbL3sQAQUJPvnOT39xqm7-UGN3qR7As9e5evRmAdDOU"
+VAPID_SUBJECT = "mailto:hello@mehwar.app"

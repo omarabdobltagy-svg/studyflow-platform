@@ -21277,6 +21277,301 @@ async function teacherWatchResponse(request, env) {
   return json2({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards, alerts });
 }
 
+// core/push.ts
+var encoder = new TextEncoder();
+function b64urlToBytes(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized.length % 4 === 0 ? normalized : normalized + "=".repeat(4 - normalized.length % 4);
+  const raw = atob(padded);
+  const out = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i += 1) out[i] = raw.charCodeAt(i);
+  return out;
+}
+function bytesToB64url(bytes) {
+  let raw = "";
+  for (let i = 0; i < bytes.length; i += 1) raw += String.fromCharCode(bytes[i]);
+  return btoa(raw).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function concatBytes(...parts) {
+  let total = 0;
+  for (const part of parts) total += part.length;
+  const out = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+function uint322(value) {
+  return new Uint8Array([value >>> 24 & 255, value >>> 16 & 255, value >>> 8 & 255, value & 255]);
+}
+async function hkdf(salt, ikm, info, length) {
+  const base = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "HKDF", hash: "SHA-256", salt, info },
+    base,
+    length * 8
+  );
+  return new Uint8Array(bits);
+}
+async function encryptPushPayload(payload, p256dh, auth) {
+  const uaPublic = b64urlToBytes(p256dh);
+  const authSecret = b64urlToBytes(auth);
+  const asKeys = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
+    "deriveBits"
+  ]);
+  const asPublicRaw = new Uint8Array(await crypto.subtle.exportKey("raw", asKeys.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", uaPublic, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const ecdhSecret = new Uint8Array(
+    await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, asKeys.privateKey, 256)
+  );
+  const keyInfo = concatBytes(encoder.encode("WebPush: info\0"), uaPublic, asPublicRaw);
+  const ikm = await hkdf(authSecret, ecdhSecret, keyInfo, 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, encoder.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, encoder.encode("Content-Encoding: nonce\0"), 12);
+  const aesKey = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const plaintext = concatBytes(payload, new Uint8Array([2]));
+  const ciphertext = new Uint8Array(
+    await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aesKey, plaintext)
+  );
+  const recordSize = 4096;
+  const header = concatBytes(salt, uint322(recordSize), new Uint8Array([asPublicRaw.length]), asPublicRaw);
+  return concatBytes(header, ciphertext);
+}
+async function vapidAuthorization(endpoint, config2, nowMs = Date.now()) {
+  const audience = new URL(endpoint).origin;
+  const header = bytesToB64url(encoder.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const claims = bytesToB64url(
+    encoder.encode(
+      JSON.stringify({
+        aud: audience,
+        exp: Math.floor(nowMs / 1e3) + 12 * 60 * 60,
+        sub: config2.subject
+      })
+    )
+  );
+  const signingInput = `${header}.${claims}`;
+  const key = await crypto.subtle.importKey(
+    "jwk",
+    { ...config2.privateJwk, kty: "EC", crv: "P-256" },
+    { name: "ECDSA", namedCurve: "P-256" },
+    false,
+    ["sign"]
+  );
+  const signature = new Uint8Array(
+    await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, encoder.encode(signingInput))
+  );
+  return `vapid t=${signingInput}.${bytesToB64url(signature)}, k=${config2.publicKey}`;
+}
+async function sendWebPush(config2, subscription, message) {
+  const payload = encoder.encode(JSON.stringify(message));
+  const body = await encryptPushPayload(payload, subscription.p256dh, subscription.auth);
+  const authorization = await vapidAuthorization(subscription.endpoint, config2);
+  const response = await fetch(subscription.endpoint, {
+    method: "POST",
+    headers: {
+      authorization,
+      "content-encoding": "aes128gcm",
+      "content-type": "application/octet-stream",
+      ttl: "86400",
+      urgency: "normal"
+    },
+    body
+  });
+  let detail;
+  if (response.status >= 400) {
+    detail = (await response.text().catch(() => "")).slice(0, 200);
+  }
+  return {
+    status: response.status,
+    gone: response.status === 404 || response.status === 410,
+    detail
+  };
+}
+function readVapidConfig(env) {
+  const publicKey = (env.VAPID_PUBLIC_KEY || "").trim();
+  const rawPrivate = (env.VAPID_PRIVATE_JWK || "").trim();
+  if (!publicKey || !rawPrivate) return null;
+  try {
+    const privateJwk = JSON.parse(rawPrivate);
+    if (!privateJwk || !privateJwk.d || !privateJwk.x || !privateJwk.y) return null;
+    return { publicKey, privateJwk, subject: (env.VAPID_SUBJECT || "mailto:hello@mehwar.app").trim() };
+  } catch (_) {
+    return null;
+  }
+}
+
+// edge-worker/push-api.ts
+var REMINDER_COPY = {
+  title: "\u0645\u0650\u062D\u0648\u0631",
+  /** ٤ عناصر · أولها: … */
+  body: (count, firstTitle) => `\u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629: ${count} ${count === 1 ? "\u0639\u0646\u0635\u0631" : "\u0639\u0646\u0627\u0635\u0631"}. \u0623\u0648\u0644\u0647\u0627: ${firstTitle}`,
+  /** Shown when the app is opened from the notification. */
+  url: "/week"
+};
+var MAX_HOUR = 23;
+function jsonResponse(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+function cairoHour(nowMs = Date.now()) {
+  const formatted = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    hour: "2-digit",
+    hour12: false
+  }).format(new Date(nowMs));
+  const hour = Number.parseInt(formatted, 10);
+  return Number.isFinite(hour) ? hour % 24 : 0;
+}
+function isValidSubscription(input) {
+  if (!input || typeof input !== "object") return false;
+  const value = input;
+  if (typeof value.endpoint !== "string" || !/^https:\/\//.test(value.endpoint)) return false;
+  const keys = value.keys;
+  if (!keys || typeof keys.p256dh !== "string" || typeof keys.auth !== "string") return false;
+  return keys.p256dh.length > 40 && keys.auth.length >= 8;
+}
+async function ensurePushTable(db) {
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS push_subscriptions (
+         endpoint TEXT PRIMARY KEY,
+         user_id TEXT NOT NULL,
+         p256dh TEXT NOT NULL,
+         auth TEXT NOT NULL,
+         hour INTEGER NOT NULL DEFAULT 7,
+         created_at TEXT NOT NULL,
+         last_sent_on TEXT
+       )`
+  ).run();
+}
+async function handlePushHttp(input) {
+  const { method, path, body, userId, env } = input;
+  const config2 = readVapidConfig(env);
+  if (path === "/api/core/notify" || path === "/api/core/notify/") {
+    if (!config2) return jsonResponse({ supported: false, enabled: false, hour: 7, key: null });
+    if (!env.DB || !userId) return jsonResponse({ supported: true, enabled: false, hour: 7, key: config2.publicKey });
+    const row = await env.DB.prepare("SELECT hour FROM push_subscriptions WHERE user_id = ?1 LIMIT 1").bind(userId).first();
+    return jsonResponse({
+      supported: true,
+      enabled: Boolean(row),
+      hour: row ? row.hour : 7,
+      key: config2.publicKey
+    });
+  }
+  if (!config2) return jsonResponse({ errorAr: "\u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A \u0645\u0634 \u0645\u062A\u0638\u0628\u0637\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631" }, 503);
+  if (!env.DB) return jsonResponse({ errorAr: "\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" }, 503);
+  if (!userId) return jsonResponse({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401);
+  await ensurePushTable(env.DB);
+  if (method === "POST" && path === "/api/core/notify/subscribe") {
+    if (!isValidSubscription(body)) return jsonResponse({ errorAr: "\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0645\u0634 \u0645\u0643\u062A\u0645\u0644" }, 400);
+    const rawHour = body.hour;
+    const hour = typeof rawHour === "number" && rawHour >= 0 && rawHour <= MAX_HOUR ? Math.round(rawHour) : 7;
+    const endpoint = body.endpoint;
+    await env.DB.prepare(
+      `INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, hour, created_at)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+       ON CONFLICT(endpoint) DO UPDATE SET
+         user_id = excluded.user_id,
+         p256dh = excluded.p256dh,
+         auth = excluded.auth,
+         hour = excluded.hour`
+    ).bind(endpoint, userId, body.keys.p256dh, body.keys.auth, hour, (/* @__PURE__ */ new Date()).toISOString()).run();
+    await env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?1 AND endpoint <> ?2").bind(userId, endpoint).run();
+    return jsonResponse({ ok: true, enabled: true, hour });
+  }
+  if (method === "POST" && path === "/api/core/notify/hour") {
+    const rawHour = body.hour;
+    if (typeof rawHour !== "number" || rawHour < 0 || rawHour > MAX_HOUR) {
+      return jsonResponse({ errorAr: "\u0648\u0642\u062A \u063A\u064A\u0631 \u0645\u0639\u0631\u0648\u0641" }, 400);
+    }
+    await env.DB.prepare("UPDATE push_subscriptions SET hour = ?2 WHERE user_id = ?1").bind(userId, Math.round(rawHour)).run();
+    return jsonResponse({ ok: true, hour: Math.round(rawHour) });
+  }
+  if (method === "POST" && path === "/api/core/notify/unsubscribe") {
+    const endpoint = body.endpoint;
+    if (typeof endpoint === "string" && endpoint) {
+      await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?1").bind(endpoint).run();
+    } else {
+      await env.DB.prepare("DELETE FROM push_subscriptions WHERE user_id = ?1").bind(userId).run();
+    }
+    return jsonResponse({ ok: true, enabled: false });
+  }
+  if (method === "POST" && path === "/api/core/notify/test") {
+    const sent = await sendToUser(env, userId, { force: true });
+    return jsonResponse({ ok: sent.sent > 0, sent: sent.sent, status: sent.status });
+  }
+  return jsonResponse({ error: "not found" }, 404);
+}
+async function buildMessage(env, userId) {
+  if (!env.DB) return null;
+  const store = createD1StateStore(env.DB);
+  const state = await store.load(`user:${userId}`);
+  if (!state) return null;
+  const today = state.currentPlan?.days?.[0];
+  const nodes = today?.nodes ?? [];
+  if (nodes.length === 0) return null;
+  const first = nodes[0];
+  return {
+    title: REMINDER_COPY.title,
+    body: REMINDER_COPY.body(nodes.length, first.title),
+    url: REMINDER_COPY.url
+  };
+}
+async function sendToUser(env, userId, options = {}) {
+  const config2 = readVapidConfig(env);
+  if (!config2 || !env.DB) return { sent: 0, status: 0 };
+  const nowMs = options.nowMs ?? Date.now();
+  const rows = await env.DB.prepare(
+    "SELECT endpoint, user_id, p256dh, auth, hour FROM push_subscriptions WHERE user_id = ?1"
+  ).bind(userId).all();
+  const list = rows.results ?? [];
+  if (list.length === 0) return { sent: 0, status: 0 };
+  const message = await buildMessage(env, userId);
+  if (!message) return { sent: 0, status: 0 };
+  let sent = 0;
+  let lastStatus = 0;
+  for (const row of list) {
+    const subscription = { endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth };
+    try {
+      const result = await sendWebPush(config2, subscription, message);
+      lastStatus = result.status;
+      if (result.gone) {
+        await env.DB.prepare("DELETE FROM push_subscriptions WHERE endpoint = ?1").bind(row.endpoint).run();
+      } else if (result.status >= 200 && result.status < 300) {
+        sent += 1;
+        await env.DB.prepare("UPDATE push_subscriptions SET last_sent_on = ?2 WHERE endpoint = ?1").bind(row.endpoint, new Date(nowMs).toISOString().slice(0, 10)).run();
+      }
+    } catch (_) {
+    }
+  }
+  return { sent, status: lastStatus };
+}
+async function runReminderPass(env, nowMs = Date.now()) {
+  const config2 = readVapidConfig(env);
+  if (!config2 || !env.DB) return { considered: 0, sent: 0 };
+  await ensurePushTable(env.DB);
+  const hour = cairoHour(nowMs);
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date(nowMs));
+  const rows = await env.DB.prepare(
+    "SELECT endpoint, user_id, p256dh, auth, hour FROM push_subscriptions WHERE hour = ?1"
+  ).bind(hour).all();
+  const list = rows.results ?? [];
+  let sent = 0;
+  for (const row of list) {
+    const already = await env.DB.prepare(
+      "SELECT last_sent_on FROM push_subscriptions WHERE endpoint = ?1 AND last_sent_on = ?2"
+    ).bind(row.endpoint, today).first();
+    if (already) continue;
+    const result = await sendToUser(env, row.user_id, { nowMs });
+    sent += result.sent;
+  }
+  return { considered: list.length, sent };
+}
+
 // edge-worker/platform-store.ts
 function toCredential(row) {
   return {
@@ -21416,7 +21711,7 @@ function makeUuid() {
   crypto.getRandomValues(bytes);
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
-function jsonResponse(body, status = 200, cookies = []) {
+function jsonResponse2(body, status = 200, cookies = []) {
   const headers = new Headers({
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store"
@@ -21429,7 +21724,15 @@ var sie_worker_default = {
    * The nightly pass: one run over every account, in batches, before the day
    * starts. It rolls each plan to the new day and writes one log line.
    */
-  async scheduled(_controller, env, ctx) {
+  async scheduled(controller, env, ctx) {
+    if (controller && controller.cron && controller.cron !== "0 1 * * *") {
+      ctx.waitUntil(
+        (async () => {
+          await runReminderPass(env);
+        })()
+      );
+      return;
+    }
     ctx.waitUntil(
       (async () => {
         if (!env.DB) return;
@@ -21474,7 +21777,7 @@ var sie_worker_default = {
       return new Response("Not Found", { status: 404 });
     }
     if (url2.pathname === "/api/system/time") {
-      return jsonResponse({
+      return jsonResponse2({
         serverTime: (/* @__PURE__ */ new Date()).toISOString(),
         serverTimeMs: Date.now(),
         timeZone: "Africa/Cairo"
@@ -21490,10 +21793,10 @@ var sie_worker_default = {
         if (origin) {
           try {
             if (new URL(origin).origin !== url2.origin) {
-              return jsonResponse({ error: "cross-origin request rejected" }, 403);
+              return jsonResponse2({ error: "cross-origin request rejected" }, 403);
             }
           } catch {
-            return jsonResponse({ error: "invalid origin" }, 403);
+            return jsonResponse2({ error: "invalid origin" }, 403);
           }
         }
       }
@@ -21527,7 +21830,7 @@ var sie_worker_default = {
       }
       if (url2.pathname.startsWith("/api/core/auth")) {
         if (!accountStore) {
-          return jsonResponse({ errorAr: "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u2014 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" }, 503, setCookies);
+          return jsonResponse2({ errorAr: "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u2014 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" }, 503, setCookies);
         }
         const res2 = await handleAuthHttp(
           {
@@ -21550,18 +21853,30 @@ var sie_worker_default = {
           env.DB ? createD1LoginThrottle(env.DB) : void 0
         );
         if (res2.setCookie) setCookies.push(res2.setCookie);
-        return jsonResponse(res2.body, res2.status, setCookies);
+        return jsonResponse2(res2.body, res2.status, setCookies);
       }
       const viewer = accountStore ? await resolveAuthViewer({ cookies, authSecret, accountStore }) : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
       const storeKey = viewer.userId ? `user:${viewer.userId}` : query.scenario ? `${sid}::sc::${query.scenario}` : sid;
+      if (url2.pathname.startsWith("/api/core/notify")) {
+        const pushRes = await handlePushHttp({
+          method,
+          path: url2.pathname,
+          body,
+          userId: viewer.userId ?? null,
+          env
+        });
+        const headers = new Headers(pushRes.headers);
+        for (const cookie of setCookies) headers.append("set-cookie", cookie);
+        return new Response(pushRes.body, { status: pushRes.status, headers });
+      }
       if (method === "POST" && url2.pathname === "/api/core/ai/brief") {
         if (!viewer.userId) {
-          return jsonResponse({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
+          return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
         }
         const stateStore = userStore;
         const state = await stateStore.load(storeKey);
         if (!state) {
-          return jsonResponse({ errorAr: "\u0645\u0641\u064A\u0634 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647" }, 404);
+          return jsonResponse2({ errorAr: "\u0645\u0641\u064A\u0634 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647" }, 404);
         }
         const snap = computeBootstrapSnapshot(state, viewer);
         const examDateBySubject = /* @__PURE__ */ new Map();
@@ -21618,14 +21933,14 @@ var sie_worker_default = {
         }
         const result = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
         if (result.ok) {
-          return jsonResponse({
+          return jsonResponse2({
             source: "ai",
             model: result.model,
             brief: result.brief,
             noteAr: null
           });
         }
-        return jsonResponse({
+        return jsonResponse2({
           source: "fallback",
           model: null,
           brief: null,
@@ -21675,7 +21990,7 @@ var sie_worker_default = {
           answer: null
         };
         if (!viewer.userId) {
-          return jsonResponse(
+          return jsonResponse2(
             {
               source: "facts",
               model: null,
@@ -21712,13 +22027,13 @@ var sie_worker_default = {
           model: env.AI_MODEL || DEFAULT_AI_MODEL
         });
         if (result.ok) {
-          return jsonResponse(
+          return jsonResponse2(
             { source: "ai", model: result.model, facts, insight: result.insight, noteAr: null },
             200,
             setCookies
           );
         }
-        return jsonResponse(
+        return jsonResponse2(
           { source: "fallback", model: null, facts, insight: factsOnly, code: result.code, noteAr: result.messageAr },
           200,
           setCookies
@@ -21726,13 +22041,13 @@ var sie_worker_default = {
       }
       if (url2.pathname.startsWith("/api/core/platforms") || url2.pathname.startsWith("/api/core/credentials")) {
         if (!viewer.userId) {
-          return jsonResponse({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u0646\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646\u0635\u0627\u062A\u0643" }, 401, setCookies);
+          return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644 \u0639\u0634\u0627\u0646 \u0646\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0646\u0635\u0627\u062A\u0643" }, 401, setCookies);
         }
         if (!env.DB) {
-          return jsonResponse({ errorAr: "\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0645\u062D\u062A\u0627\u062C \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A" }, 503, setCookies);
+          return jsonResponse2({ errorAr: "\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0645\u062D\u062A\u0627\u062C \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0631\u0628\u0648\u0637\u0629 \u0628\u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A" }, 503, setCookies);
         }
         if (!env.AUTH_SECRET) {
-          return jsonResponse(
+          return jsonResponse2(
             { errorAr: "\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0645\u062A\u0648\u0642\u0641 \u0644\u062D\u062F \u0645\u0627 \u0645\u0641\u062A\u0627\u062D \u0627\u0644\u062A\u0634\u0641\u064A\u0631 (AUTH_SECRET) \u064A\u062A\u0636\u0628\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631" },
             503,
             setCookies
@@ -21749,9 +22064,9 @@ var sie_worker_default = {
             },
             createD1PlatformStore(env.DB)
           );
-          return jsonResponse(res2.body, res2.status, setCookies);
+          return jsonResponse2(res2.body, res2.status, setCookies);
         } catch {
-          return jsonResponse(
+          return jsonResponse2(
             { errorAr: "\u0645\u062E\u0632\u0646 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0645\u0634 \u062C\u0627\u0647\u0632 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u2014 \u0645\u062D\u062A\u0627\u062C \u062A\u0634\u063A\u064A\u0644 \u062A\u0631\u062D\u064A\u0644 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A (0002)" },
             503,
             setCookies
@@ -21763,7 +22078,7 @@ var sie_worker_default = {
         viewer.userId ? userStore : guestStore
       );
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;
-      return jsonResponse(bodyOut, res.status, setCookies);
+      return jsonResponse2(bodyOut, res.status, setCookies);
     }
     if (env.ASSETS) {
       const assetRes = await env.ASSETS.fetch(request);

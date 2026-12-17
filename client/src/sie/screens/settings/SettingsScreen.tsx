@@ -4,6 +4,14 @@ import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, PlanMode, StudyWi
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions, useViewer } from "../../core/hooks";
+import {
+  disableNotifications,
+  enableNotifications,
+  fetchNotifyState,
+  sendTestNotification,
+  setNotifyHour,
+  type NotifyState,
+} from "../../core/notify";
 import { signOut } from "../../core/auth";
 import { useSieTheme, type SieTheme } from "../../design/theme";
 import { PALETTES, type SiePalette } from "../../design/palettes";
@@ -17,6 +25,15 @@ type CapChoice = "30" | "45" | "60" | "variable" | "shifts" | "split" | "after_s
 
 const CAP_CHOICES: CapChoice[] = ["30", "45", "60", "variable", "shifts", "split", "after_school", "weekend"];
 const INTENSITY_CHOICES = ["1", "2", "3", "4", "5", "6"] as const;
+
+/** The hours a student would actually want to be reminded at. */
+const REMINDER_HOURS = [6, 7, 8, 9, 13, 15, 17, 19, 21];
+
+function reminderHourLabel(hour: number): string {
+  if (hour < 12) return `${arDigits(hour)} الصبح`;
+  if (hour === 12) return `١٢ الضهر`;
+  return `${arDigits(hour - 12)} بعد الضهر`;
+}
 
 type Option = { value: string; label: string; note?: string };
 
@@ -151,6 +168,22 @@ export function SettingsScreen() {
   const [lastChange, setLastChange] = useState<CoreBootstrapSnapshot["changes"][number] | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [openKey, setOpenKey] = useState<string | null>(null);
+  const [notify, setNotify] = useState<NotifyState | null>(null);
+  const [notifyBusy, setNotifyBusy] = useState(false);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
+  const [notifyTested, setNotifyTested] = useState(false);
+
+  // The reminder belongs to the account, so the switch reads its state from the
+  // server rather than from this browser: the same answer on every device.
+  useEffect(() => {
+    let alive = true;
+    fetchNotifyState().then((state) => {
+      if (alive) setNotify(state);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-settings`);
 
@@ -183,6 +216,46 @@ export function SettingsScreen() {
   const handleWindowChange = async (studyWindow: StudyWindow) => {
     const res = await updateSettings.mutateAsync({ studyWindow });
     if (res.change) setLastChange(res.change);
+  };
+
+  const runNotify = async (action: () => Promise<void>) => {
+    setNotifyBusy(true);
+    setNotifyError(null);
+    try {
+      await action();
+    } catch (error) {
+      setNotifyError(error instanceof Error ? error.message : "حصل خطأ — جرّب تاني");
+    } finally {
+      setNotifyBusy(false);
+    }
+  };
+
+  const handleNotifyToggle = async (value: string) => {
+    if (value === "on") {
+      await runNotify(async () => {
+        const next = await enableNotifications(notify?.hour ?? 7);
+        setNotify(next);
+      });
+    } else {
+      await runNotify(async () => {
+        await disableNotifications();
+        setNotify((current) => (current ? { ...current, enabled: false } : current));
+      });
+    }
+  };
+
+  const handleNotifyHour = async (hour: number) => {
+    await runNotify(async () => {
+      await setNotifyHour(hour);
+      setNotify((current) => (current ? { ...current, hour } : current));
+    });
+  };
+
+  const handleNotifyTest = async () => {
+    await runNotify(async () => {
+      const result = await sendTestNotification();
+      setNotifyTested(result.sent > 0);
+    });
   };
 
   const handleTeacherChange = async (subjectId: string, teacherName: string) => {
@@ -396,6 +469,54 @@ export function SettingsScreen() {
               ))}
             </div>
           )}
+        </section>
+
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>التنبيهات</p>
+          <div className={styles.rows}>
+            <PrefRow
+              label="تذكير خطة اليوم"
+              hint={
+                notify?.supported === false
+                  ? "الإشعارات مش متاحة على المتصفح ده"
+                  : "إشعار واحد في اليوم بخطة النهاردة"
+              }
+              display={notifyBusy ? "..." : notify?.enabled ? "مفعّل" : "مقفول"}
+              selected={notify?.enabled ? "on" : "off"}
+              open={openKey === "notify"}
+              onToggle={() => toggle("notify")}
+              options={[
+                { value: "on", label: "مفعّل", note: "إشعار على الساعة اللي تختارها" },
+                { value: "off", label: "مقفول" },
+              ]}
+              onSelect={(value) => void handleNotifyToggle(value)}
+            />
+            {notify?.enabled ? (
+              <PrefRow
+                label="وقت التذكير"
+                display={reminderHourLabel(notify.hour)}
+                selected={`${notify.hour}`}
+                open={openKey === "notifyHour"}
+                onToggle={() => toggle("notifyHour")}
+                options={REMINDER_HOURS.map((hour) => ({ value: `${hour}`, label: reminderHourLabel(hour) }))}
+                onSelect={(value) => void handleNotifyHour(Number(value))}
+              />
+            ) : null}
+            {notify?.enabled ? (
+              <button type="button" className={styles.row} onClick={() => void handleNotifyTest()} disabled={notifyBusy}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>جرّب التنبيه</span>
+                  <span className={styles.rowHint}>هيوصلك إشعار دلوقتي بنفس شكل التذكير</span>
+                </span>
+                <span className={styles.rowValue}>{notifyTested ? "اتبعت" : ""}</span>
+              </button>
+            ) : null}
+          </div>
+          {notifyError ? (
+            <p className={styles.rowHint} role="alert">
+              {notifyError}
+            </p>
+          ) : null}
         </section>
 
         <section className={styles.section} data-entrance="true">
