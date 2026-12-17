@@ -20,12 +20,21 @@ export interface PlanBriefPayload {
   noteAr: string | null;
 }
 
+function parseJsonOrNull<T>(text: string): T | null {
+  if (!text) return null;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchPlanBrief(overrideKey?: string): Promise<PlanBriefPayload> {
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (overrideKey) headers["x-ai-key"] = overrideKey;
   const res = await fetch("/api/core/ai/brief", { method: "POST", credentials: "include", headers });
   const text = await res.text();
-  const parsed = text ? (JSON.parse(text) as PlanBriefPayload & { errorAr?: string }) : null;
+  const parsed = parseJsonOrNull<PlanBriefPayload & { errorAr?: string }>(text);
   if (!res.ok || !parsed) {
     return {
       source: "fallback",
@@ -92,7 +101,7 @@ export async function fetchProgressInsight(question?: string): Promise<ProgressI
     body: JSON.stringify(question ? { question } : {}),
   });
   const text = await res.text();
-  const parsed = text ? (JSON.parse(text) as ProgressInsightPayload & { errorAr?: string }) : null;
+  const parsed = parseJsonOrNull<ProgressInsightPayload & { errorAr?: string }>(text);
   if (!res.ok || !parsed) {
     throw new Error(parsed?.errorAr ?? "مش قادرين نوصل لقراءة التقدم دلوقتي");
   }
