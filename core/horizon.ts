@@ -142,7 +142,12 @@ export function buildDatedHorizon(
   const arabic = remaining.get(ARABIC);
   if (arabic) remaining.delete(ARABIC);
 
-  const arabicQueue = branchItems(branches, Math.ceil(days / 4));
+  /* What the planner already placed must not come round again: the branches
+     supply the same items the plan took, so the queue is filtered by what is
+     already on a day. */
+  const arabicQueue = branchItems(branches, Math.ceil(days / 4)).filter(
+    (item) => !alreadyPlanned.has(item.id),
+  );
   const subjectOrder = [...remaining.keys()];
   let cursor = 0;
   let lastDate = horizon[horizon.length - 1]?.date ?? new Date().toISOString().slice(0, 10);

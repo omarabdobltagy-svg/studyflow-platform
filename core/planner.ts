@@ -1,5 +1,6 @@
 import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { ARABIC_BRANCHES, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
 import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from "./seed/omar-progress";
@@ -206,15 +207,53 @@ export function buildDeterministicPlan(params: {
   // A whole subject can be paused: it still counts in coverage, it just never
   // becomes a task.
   const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
-  const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) =>
-      enrolledSet.has(l.subjectId) &&
-      !excludedSubjects.has(l.subjectId) &&
-      !excluded.has(l.id) &&
-      // A coverage-only lesson is what a lecture covered, never a task of its own.
-      (params.scheduleCoverageOnly === true || !l.coverageOnly) &&
-      !lessonStates[l.id]?.confirmedCompletion,
-  ).sort((a, b) => {
+  /* Arabic is not planned from the catalogue any more. Its lectures are not a
+     sequence of work: the book's branches are, and his position in each branch
+     decides what comes next. So the catalogue's Arabic lessons are dropped here
+     and the branches supply the items, in their own order, from their cursors.
+     A branch with no known position, or whose next item is in doubt, supplies
+     nothing at all: absence of a position is not position zero. */
+  const arabicBranches: ArabicBranch[] = ARABIC_BRANCHES;
+  const branchLessons = arabicBranches.flatMap((branch) => {
+    if (!branch.cursor || branch.unsettled) return [];
+    const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
+    if (index < 0) return [];
+    return branch.items.slice(index + 1).map((entry, offset) => {
+      const lesson: Lesson = {
+        id: entry.id,
+        subjectId: "ARB_G2_BAC",
+        chapterTitle: branch.name,
+        titleAr: `${branch.name}: ${entry.title}`,
+        order: offset + 1,
+        prerequisites: [],
+        sourceIds: [],
+        /* Provenance travels with the item: a compiled branch list is weaker
+           evidence than the printed index, and the confidence says so. */
+        source: branch.source,
+        confidence: branch.confidence === "printed" ? 90 : 70,
+        created_at: "2026-12-17T00:00:00.000Z",
+        version: 1,
+      };
+      return lesson;
+    });
+  });
+
+  const branchLessonIds = new Set(branchLessons.map((lesson) => lesson.id));
+  const allCandidateLessons = [...CATALOG_LESSONS, ...branchLessons]
+    .filter(
+      (l) =>
+        enrolledSet.has(l.subjectId) &&
+        !excludedSubjects.has(l.subjectId) &&
+        !excluded.has(l.id) &&
+        /* The Arabic catalogue stays out: only the branch items above speak for
+           Arabic, so a lesson that is neither a branch item nor another subject
+           is not a candidate. */
+        (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) &&
+        // A coverage-only lesson is what a lecture covered, never a task of its own.
+        (params.scheduleCoverageOnly === true || !l.coverageOnly) &&
+        !lessonStates[l.id]?.confirmedCompletion,
+    )
+    .sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
     if (aNeeds !== bNeeds) return aNeeds - bNeeds;

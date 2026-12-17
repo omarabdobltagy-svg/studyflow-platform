@@ -24,7 +24,10 @@ describe("dated horizon", () => {
     const snap = snapshot();
     const realDays = snap.plan.days.length;
     const horizon = buildDatedHorizon(snap, 21);
-    expect(horizon.length).toBe(21);
+    /* The horizon stops early rather than filling days with nothing, so it is
+       at most three weeks and never shorter than the plan it started from. */
+    expect(horizon.length).toBeLessThanOrEqual(21);
+    expect(horizon.length).toBeGreaterThanOrEqual(Math.min(realDays, 21));
     expect(horizon.filter((day) => !day.projected)).toHaveLength(Math.min(realDays, 21));
     /* Every projected day comes after the last real one, in date order. */
     const dates = horizon.map((day) => day.date);
@@ -48,13 +51,13 @@ describe("dated horizon", () => {
       .flatMap((day) => day.items.filter((item) => item.subjectName === "اللغة العربية" && !item.done));
     /* A lecture id is the catalogue's Arabic sequence; the horizon never places one. */
     expect(arabic.every((item) => !item.id.includes("_LEC_"))).toBe(true);
-    /* The planner's own days still carry Arabic lecture nodes, because the planner
-       itself has not moved onto branches yet. That divergence is asserted rather
-       than hidden, so it disappears loudly when the planner moves. */
+    /* The planner itself has moved onto the branches, so its own days carry no
+       Arabic lecture node either. This assertion is the proof of that move: it
+       failed before the planner changed, and it must never pass by accident. */
     const fromPlanner = horizon
       .filter((day) => !day.projected)
       .flatMap((day) => day.items.filter((item) => item.id.includes("_LEC_")));
-    expect(fromPlanner.length).toBeGreaterThan(0);
+    expect(fromPlanner).toHaveLength(0);
     /* What the cursors release is what appears, and nothing else. */
     const released = new Set(nextFromBranches(ARABIC_BRANCHES).map((next) => next.item.id));
     const branchItems = arabic.filter((item) => item.kind === "branch");
