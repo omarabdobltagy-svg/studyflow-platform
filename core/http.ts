@@ -105,6 +105,27 @@ export async function handleCoreHttp(
       return { status: 200, body: path === "/plan" ? snap.plan : snap };
     }
 
+    if (path === "/priority-weights") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      if (method === "GET") {
+        const items = state.currentPlan.days.flatMap((day) =>
+          day.nodes.map((node) => ({ nodeId: node.id, title: node.title, subjectName: node.subjectName })),
+        );
+        return { status: 200, body: { weights: state.priorityWeights ?? {}, items } };
+      }
+      if (method === "POST") {
+        const bodyObj = (req.body ?? {}) as { itemId?: string; level?: string };
+        const level = bodyObj.level;
+        if (level !== "low" && level !== "medium" && level !== "high") {
+          return { status: 400, body: { error: "الوزن لازم يكون منخفض أو متوسط أو عالي" } };
+        }
+        if (!bodyObj.itemId) return { status: 400, body: { error: "لازم تحدد البند" } };
+        state.priorityWeights = { ...(state.priorityWeights ?? {}), [bodyObj.itemId]: level };
+        await store.save(req.studentKey, state);
+        return { status: 200, body: computeBootstrapSnapshot(state, req.viewer) };
+      }
+    }
+
     if (method === "GET" && path === "/decisions") {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       return { status: 200, body: computeBootstrapSnapshot(state, req.viewer).changes };

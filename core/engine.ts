@@ -1415,8 +1415,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               // Importance sits on the item, not on the lecture: the lecture follows its number.
               children: lecture.children
                 .map((child) => {
-                // Three inputs only: done, grades, exam focus. The reason is printed beside the colour.
-                const level = child.examFocus && examFactorActive
+                // The student's own weight wins; otherwise three inputs only:
+                // done, grades, exam focus. The reason is printed beside the colour.
+                const explicit = state.priorityWeights?.[child.id];
+                const level = explicit
+                  ? explicit
+                  : child.examFocus && examFactorActive
                   ? ("high" as const)
                   : child.done
                     ? ("low" as const)
@@ -1425,7 +1429,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                         ? ("high" as const)
                         : ("medium" as const)
                       : ("medium" as const);
-                const reason = child.examFocus && examFactorActive
+                const reason = explicit
+                  ? "الوزن اللي انت حددته"
+                  : child.examFocus && examFactorActive
                   ? "الامتحان بيركز عليه"
                   : child.done
                     ? child.kind === "video"

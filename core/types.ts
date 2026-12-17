@@ -459,6 +459,9 @@ export interface CoreState {
   actualSessionDurationsMin: number[];
   weeksTracked: number;
   guestProfile?: GuestProfile | null;
+  /** The student's own priority for a curriculum item, overriding the default
+   *  rule. Keyed by item id (a lecture child), persisted with the plan. */
+  priorityWeights?: Record<string, "low" | "medium" | "high">;
 }
 
 /** What the student typed in onboarding, kept so a guest session can transfer to a real account. */
