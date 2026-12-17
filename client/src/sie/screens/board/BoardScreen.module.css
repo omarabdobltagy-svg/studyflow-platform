@@ -579,6 +579,23 @@
     inset 0 1px 0 color-mix(in srgb, var(--text) 26%, transparent),
     inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.panelInner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  flex: 1;
+  min-height: 0;
+  transition: opacity 0.18s ease;
+}
+
+/* The contents are hidden while the surface travels, so the only thing on
+   screen during the motion is the surface itself. */
+.panel[data-travelling="true"] .panelInner {
+  opacity: 0;
 }
 
 /* No blur while the surface travels: see the note in the open handler. */

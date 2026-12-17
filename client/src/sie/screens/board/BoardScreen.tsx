@@ -55,36 +55,42 @@ export function BoardScreen() {
   /* The panel is the full frame from the first frame; only its clip travels,
      from the card's own rectangle to the frame. Nothing reflows, which is what
      keeps a backdrop blur affordable while the surface moves. */
-  const clipAt = (panel: HTMLElement, rect: OpenDay["rect"], p: number) => {
+  /* Transform, not clip-path. Clipping a full-frame surface repaints the whole
+     frame on every step; scaling it is composited, and the contents stay hidden
+     until the surface has landed, so nothing is seen distorted on the way. */
+  const place = (panel: HTMLElement, rect: OpenDay["rect"], p: number) => {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const l = rect.left * (1 - p);
-    const t = rect.top * (1 - p);
-    const r = (vw - rect.right) * (1 - p);
-    const b = (vh - rect.bottom) * (1 - p);
-    panel.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round ${14 + 6 * p}px)`;
+    const w = rect.right - rect.left;
+    const h = rect.bottom - rect.top;
+    const sx = (w + (vw - w) * p) / vw;
+    const sy = (h + (vh - h) * p) / vh;
+    const tx = rect.left * (1 - p);
+    const ty = rect.top * (1 - p);
+    panel.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sx}, ${sy})`;
   };
 
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel || !openDay) return;
     if (prefersReducedMotion()) {
-      clipAt(panel, openDay.rect, 1);
+      place(panel, openDay.rect, 1);
       return;
     }
-    clipAt(panel, openDay.rect, 0);
+    place(panel, openDay.rect, 0);
     /* A backdrop blur re-filters the whole frame every time the clip moves, so
        the glass is switched off for the 340ms of travel and switched on when
        the surface comes to rest. The board behind is already dimmed by then,
        so the blur arriving is not visible as a change. */
     panel.dataset.animating = "1";
+    panel.dataset.travelling = "1";
     const obj = { p: 0 };
     gsap.to(obj, {
       p: 1,
       duration: 0.34,
       ease: "power3.out",
-      onUpdate: () => clipAt(panel, openDay.rect, obj.p),
-      onComplete: () => { delete panel.dataset.animating; },
+      onUpdate: () => place(panel, openDay.rect, obj.p),
+      onComplete: () => { delete panel.dataset.animating; delete panel.dataset.travelling; },
     });
     if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
   }, [openDay]);
@@ -97,8 +103,9 @@ export function BoardScreen() {
     const done = () => { closing.current = false; setOpenDay(null); };
     if (prefersReducedMotion()) { done(); return; }
     panel.dataset.animating = "1";
+    panel.dataset.travelling = "1";
     const obj = { p: 1 };
-    gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => clipAt(panel, current.rect, obj.p), onComplete: done });
+    gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => place(panel, current.rect, obj.p), onComplete: done });
     if (dimRef.current) gsap.to(dimRef.current, { opacity: 0, duration: 0.24, ease: "power2.in" });
   }, [openDay]);
 
@@ -327,6 +334,7 @@ export function BoardScreen() {
               <>
                 <div ref={dimRef} className={styles.dim} onClick={closeDay} aria-hidden="true" />
                 <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={openDay.label}>
+                  <div className={styles.panelInner}>
                   <div className={styles.panelHead}>
                     <span className={styles.panelTitle}>{openDay.label}</span>
                     <button type="button" className={styles.panelClose} onClick={closeDay}>
@@ -346,6 +354,7 @@ export function BoardScreen() {
                         ) : null}
                       </article>
                     ))}
+                  </div>
                   </div>
                 </div>
               </>,
