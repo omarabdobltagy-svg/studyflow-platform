@@ -17,7 +17,7 @@ import {
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
-import { OMAR_STATED_PROGRESS_LESSON_IDS } from "./seed/omar-progress";
+import { OMAR_STATED_PROGRESS_LESSON_IDS, OMAR_TODAY_FOCUS } from "./seed/omar-progress";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -241,6 +241,15 @@ export const GRADED_PROGRESS: Array<{ lessonId: string; evidence: string }> = [
 export const GRADED_PROGRESS_VERSION = 1;
 
 /** Applies his graded work with its evidence, and never without it. */
+/** Stamps what he is on today onto a stored state that predates the field. */
+export function stampTodayFocus(state: CoreState): boolean {
+  if (state.scenarioName !== "normal") return false;
+  const current = state.todayFocus;
+  if (current && current.lessonId === OMAR_TODAY_FOCUS.lessonId) return false;
+  state.todayFocus = OMAR_TODAY_FOCUS;
+  return true;
+}
+
 export function applyGradedProgress(state: CoreState): { state: CoreState; applied: string[] } {
   if (state.gradedProgressVersion === GRADED_PROGRESS_VERSION) return { state, applied: [] };
   if (state.scenarioName !== "normal") return { state, applied: [] };
