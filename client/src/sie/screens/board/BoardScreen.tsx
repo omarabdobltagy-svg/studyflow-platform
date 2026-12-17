@@ -1,11 +1,12 @@
-import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AR, AR_CARD, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import { foldCards } from "../../motion/folderMorph";
+import { prefersReducedMotion } from "../../motion/reducedMotion";
+import { gsap } from "../../motion/motion";
 import { Button, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./BoardScreen.module.css";
@@ -24,29 +25,16 @@ function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((to - from) / 86_400_000);
 }
 
-/* Which day folders the student closed. Survives a reload the same way the
-   palette does, and defaults to open so a new student sees their plan. */
-const FOLDER_KEY = "sie-board-folders";
-
-function readClosedDays(): string[] {
-  try {
-    const raw = localStorage.getItem(FOLDER_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed.filter((value): value is string => typeof value === "string") : [];
-  } catch {
-    return [];
-  }
-}
-
-/* A closed lid still says what is in it: the first card's title, in the words
-   the student wrote. Not a count (the count labels came off the cards on
-   purpose) and not the subject name, because «التاريخ» alone reads as a date
-   when it sits exactly where a date would go. */
-function insideLabel(nodes: { title?: string }[]): string {
-  const title = (nodes[0]?.title ?? "").trim();
-  return title ? arDigits(title) : "";
-}
+/* A day is a folder card: a tab on its inline-start edge and a miniature of
+   what is inside. Tapping it grows its own surface to the frame, which is what
+   the reference does; a disclosure row cannot do that. */
+type FolderNode = { id: string; title: string; subjectName?: string; estimateMin?: number; status?: string };
+type OpenDay = {
+  date: string;
+  label: string;
+  nodes: FolderNode[];
+  rect: { top: number; left: number; right: number; bottom: number };
+};
 
 type DragState = { nodeId: string; fromDate: string; title: string; x: number; y: number; active: boolean };
 
@@ -59,24 +47,60 @@ export function BoardScreen() {
   /* A touch screen has no hover and no focus, so the move actions need a real
      control of their own. One tap on the card's ⋯ opens them in place. */
   const [openMoveId, setOpenMoveId] = useState<string | null>(null);
-  const [closedDays, setClosedDays] = useState<string[]>(readClosedDays);
-  const cardsRef = useRef(new Map<string, HTMLDivElement>());
-  const folding = useRef<string | null>(null);
+  const [openDay, setOpenDay] = useState<OpenDay | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dimRef = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
 
-  const toggleDay = useCallback((date: string) => {
-    const closing = !closedDays.includes(date);
-    const next = closing ? [...closedDays, date] : closedDays.filter((day) => day !== date);
-    setClosedDays(next);
-    try {
-      localStorage.setItem(FOLDER_KEY, JSON.stringify(next));
-    } catch {
-      /* a private window has no storage; the folder still opens this session */
+  /* The panel is the full frame from the first frame; only its clip travels,
+     from the card's own rectangle to the frame. Nothing reflows, which is what
+     keeps a backdrop blur affordable while the surface moves. */
+  const clipAt = (panel: HTMLElement, rect: OpenDay["rect"], p: number) => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const l = rect.left * (1 - p);
+    const t = rect.top * (1 - p);
+    const r = (vw - rect.right) * (1 - p);
+    const b = (vh - rect.bottom) * (1 - p);
+    panel.style.clipPath = `inset(${t}px ${r}px ${b}px ${l}px round ${14 + 6 * p}px)`;
+  };
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel || !openDay) return;
+    if (prefersReducedMotion()) {
+      clipAt(panel, openDay.rect, 1);
+      return;
     }
-    const box = cardsRef.current.get(date);
-    if (!box) return;
-    folding.current = date;
-    foldCards(box, { to: closing ? "closed" : "open", onDone: () => { folding.current = null; } });
-  }, [closedDays]);
+    clipAt(panel, openDay.rect, 0);
+    const obj = { p: 0 };
+    gsap.to(obj, { p: 1, duration: 0.34, ease: "power3.out", onUpdate: () => clipAt(panel, openDay.rect, obj.p) });
+    if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
+  }, [openDay]);
+
+  const closeDay = useCallback(() => {
+    const panel = panelRef.current;
+    const current = openDay;
+    if (!panel || !current || closing.current) return;
+    closing.current = true;
+    const done = () => { closing.current = false; setOpenDay(null); };
+    if (prefersReducedMotion()) { done(); return; }
+    const obj = { p: 1 };
+    gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => clipAt(panel, current.rect, obj.p), onComplete: done });
+    if (dimRef.current) gsap.to(dimRef.current, { opacity: 0, duration: 0.24, ease: "power2.in" });
+  }, [openDay]);
+
+  const openFolder = useCallback((date: string, label: string, nodes: FolderNode[], element: HTMLElement) => {
+    const r = element.getBoundingClientRect();
+    setOpenDay({ date, label, nodes, rect: { top: r.top, left: r.left, right: r.right, bottom: r.bottom } });
+  }, []);
+
+  useEffect(() => {
+    if (!openDay) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") closeDay(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [openDay, closeDay]);
 
   const [hoverDate, setHoverDate] = useState<string | null>(null);
   const [hoverNode, setHoverNode] = useState<{ id: string; date: string } | null>(null);
@@ -92,20 +116,6 @@ export function BoardScreen() {
   const clock = showsClock(metric);
   const roadmap = snapshot?.roadmap;
   const days = useMemo(() => snapshot?.plan.days ?? [], [snapshot]);
-
-  /* Re-apply the closed state after a refetch rebuilds the cards, so a folder
-     the student closed never opens itself again. The folder being animated is
-     skipped: its height belongs to the animation until it finishes. */
-  useLayoutEffect(() => {
-    for (const date of closedDays) {
-      if (folding.current === date) continue;
-      const box = cardsRef.current.get(date);
-      if (box && box.style.height !== "0px") {
-        box.style.height = "0px";
-        box.style.overflow = "hidden";
-      }
-    }
-  }, [closedDays, days]);
 
   const examIn = useMemo(() => {
     const today = days[0]?.date;
@@ -201,108 +211,33 @@ export function BoardScreen() {
       <div ref={rootRef} className={styles.board}>
         {days.map((day, index) => {
           const empty = day.nodes.length === 0;
-          const closed = !empty && closedDays.includes(day.date);
           return (
-          <section
-            key={day.date}
-            className={styles.day}
-            data-day={day.date}
-            data-open={closed ? "false" : "true"}
-            data-hover={hoverDate === day.date ? "true" : "false"}
-          >
-            <header
-              className={styles.dayHead}
-              data-today={index === 0 ? "true" : "false"}
-              data-folder={empty ? undefined : "true"}
-              {...(empty ? {} : {
-                role: "button",
-                tabIndex: 0,
-                "aria-expanded": !closed,
-                "aria-label": `${day.dayLabel} — ${closed ? "افتح اليوم" : "اقفل اليوم"}`,
-                onClick: () => toggleDay(day.date),
-                onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    toggleDay(day.date);
-                  }
-                },
-              })}
-            >
-              <span className={styles.dayTitle}>
+            <section key={day.date} className={styles.day} data-day={day.date} data-empty={empty ? "true" : "false"}>
+              <button
+                type="button"
+                className={styles.folderCard}
+                data-today={index === 0 ? "true" : "false"}
+                disabled={empty}
+                aria-label={empty ? `${day.dayLabel} — مفيش حاجة` : `${day.dayLabel} — افتح اليوم`}
+                onClick={(event) => openFolder(day.date, day.dayLabel, day.nodes, event.currentTarget)}
+              >
+                <span className={styles.folderTab} aria-hidden="true" />
+                <span className={styles.folderTop}>
+                  <span className={styles.dayLabel}>{day.dayLabel}</span>
+                  {empty ? <span className={styles.dayMeta}>مفيش حاجة</span> : null}
+                </span>
                 {empty ? null : (
-                  <span className={styles.dayCaret} data-closed={closed ? "true" : "false"} aria-hidden="true">
-                    ▾
+                  <span className={styles.preview} aria-hidden="true">
+                    {day.nodes.slice(0, 3).map((node) => (
+                      <span key={node.id} className={styles.previewRow}>
+                        <span className={styles.previewDot} />
+                        <span className={styles.previewText}>{arDigits(node.title)}</span>
+                      </span>
+                    ))}
                   </span>
                 )}
-                <span className={styles.dayLabel}>{day.dayLabel}</span>
-              </span>
-              <span className={styles.dayMeta}>
-                {empty ? "مفيش حاجة" : closed ? insideLabel(day.nodes) : null}
-              </span>
-            </header>
-
-            <div
-              className={styles.cards}
-              ref={(element) => {
-                if (element) cardsRef.current.set(day.date, element);
-                else cardsRef.current.delete(day.date);
-              }}
-            >
-              {day.nodes.map((node) => (
-                <article
-                  key={node.id}
-                  className={styles.card}
-                  data-node={node.id}
-                  data-dragging={drag?.nodeId === node.id && drag.active ? "true" : "false"}
-                  data-target={hoverNode?.id === node.id && drag?.active ? "true" : "false"}
-                  tabIndex={0}
-                  onPointerDown={(event) => onPointerDown(event, { id: node.id, title: node.title }, day.date)}
-                  onPointerMove={onPointerMove}
-                  onPointerUp={onPointerUp}
-                  onPointerCancel={onPointerUp}
-                >
-                  {hoverNode?.id === node.id && drag?.active ? (
-                    <span className={styles.swapHint}>بدّلها</span>
-                  ) : null}
-                  <p className={styles.cardSubject}>{arDigits(node.subjectName)}</p>
-                  <h2 className={styles.cardTitle}>{arDigits(node.title)}</h2>
-                  {clock || node.status === "done" ? (
-                    <p className={styles.cardMeta}>
-                      {clock ? `${arDigits(node.estimateMin)} دقيقة` : ""}
-                      {node.status === "done" ? `${clock ? " · " : ""}خلصت` : ""}
-                    </p>
-                  ) : null}
-                  <button
-                    type="button"
-                    className={styles.moveToggle}
-                    aria-expanded={openMoveId === node.id}
-                    aria-label="خيارات نقل البطاقة"
-                    onClick={() => setOpenMoveId((current) => (current === node.id ? null : node.id))}
-                  >
-                    <span aria-hidden="true">⋯</span>
-                  </button>
-                  <div className={styles.cardMove} data-open={openMoveId === node.id ? "true" : undefined}>
-                    <button
-                      type="button"
-                      className={styles.moveBtn}
-                      disabled={reschedule.isPending}
-                      onClick={() => void reschedule.mutateAsync({ nodeId: node.id, targetDate: shiftDay(day.date, 1) })}
-                    >
-                      انقل لبكرة
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.moveBtn}
-                      disabled={reschedule.isPending}
-                      onClick={() => void reschedule.mutateAsync({ nodeId: node.id, targetDate: shiftDay(day.date, -1) })}
-                    >
-                      انقل لأمبارح
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+              </button>
+            </section>
           );
         })}
 
@@ -375,6 +310,36 @@ export function BoardScreen() {
           </section>
         ) : null}
 
+        {openDay
+          ? createPortal(
+              <>
+                <div ref={dimRef} className={styles.dim} onClick={closeDay} aria-hidden="true" />
+                <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={openDay.label}>
+                  <div className={styles.panelHead}>
+                    <span className={styles.panelTitle}>{openDay.label}</span>
+                    <button type="button" className={styles.panelClose} onClick={closeDay}>
+                      اقفل
+                    </button>
+                  </div>
+                  <div className={styles.panelBody}>
+                    {openDay.nodes.map((node) => (
+                      <article key={node.id} className={styles.panelCard} data-node={node.id}>
+                        <p className={styles.cardSubject}>{arDigits(node.subjectName ?? "")}</p>
+                        <h2 className={styles.cardTitle}>{arDigits(node.title)}</h2>
+                        {clock || node.status === "done" ? (
+                          <p className={styles.cardMeta}>
+                            {clock ? `${arDigits(node.estimateMin ?? 0)} دقيقة` : ""}
+                            {node.status === "done" ? `${clock ? " · " : ""}خلصت` : ""}
+                          </p>
+                        ) : null}
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              </>,
+              document.body,
+            )
+          : null}
         {createPortal(
           <>
             {drag?.active && (
