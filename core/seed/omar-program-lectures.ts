@@ -1,89 +1,110 @@
 /**
- * برمجتهالك lectures ٥–١٠ as a gated chain, exactly as Omar named them
- * (17 Dec 2026). Each item says what has to be finished before it opens, and
- * anything we do not know is recorded as unknown — never as zero.
+ * برمجتهالك lectures ٥–١٠, as the platform actually shows them (Omar, 17 Dec 2026).
  *
- * These are platform work items (lectures, quizzes, homework), not lessons from
- * the curriculum index, so they never enter the 23-lesson coverage fraction.
+ * The lecture is the item: its number and its own title. Videos, files, quizzes
+ * and homework are sub-items inside it — never a replacement for its name. When
+ * the platform shows no title, the lecture says so plainly.
  */
-export type ProgramItemKind = "lecture" | "quiz" | "homework" | "exam";
+export type ProgramChildKind = "quiz" | "homework" | "video" | "file";
 
-export type ProgramItem = {
+export type ProgramChild = {
+  id: string;
+  kind: ProgramChildKind;
+  title: string;
+  /** Grade out of the platform, when the platform states one. */
+  grade: number | null;
+  done: boolean;
+};
+
+export type ProgramLecture = {
   id: string;
   order: number;
-  unit: string;
-  kind: ProgramItemKind;
-  title: string;
-  /** The item that has to be finished before this one opens. */
+  /** null when the platform shows no title for the lecture. */
+  title: string | null;
   afterId: string | null;
   done: boolean;
-  /** Facts we do not have yet. Shown as «مش معروف», never as a zero. */
-  unknown: string[];
+  children: ProgramChild[];
 };
 
 export const OMAR_PROGRAM_UNITS: string[] = ["برمجتهالك — محاضرات ٥ لـ١٠"];
 
-const UNIT = OMAR_PROGRAM_UNITS[0];
+const child = (
+  id: string,
+  kind: ProgramChildKind,
+  title: string,
+  grade: number | null = null,
+): ProgramChild => ({ id, kind, title, grade, done: false });
 
-export const OMAR_PROGRAM_ITEMS: ProgramItem[] = [
+export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
   {
     id: "PROG_LEC_05",
     order: 5,
-    unit: UNIT,
-    kind: "lecture",
-    title: "كويز الـ٥٠ سؤال والواجب المقالي",
-    afterId: null, // محاضرات ١–٤ خلصت، فهي أول عنصر مفتوح
+    title: null,
+    afterId: null, // محاضرات ١–٤ خلصت
     done: false,
-    unknown: ["هل فيه واجب تاني غير المقالي؟"],
+    children: [
+      child("PROG_LEC_05_Q", "quiz", "كويز الـ٥٠ سؤال", 50),
+      child("PROG_LEC_05_HW", "homework", "الواجب المقالي"),
+    ],
   },
   {
     id: "PROG_LEC_06",
     order: 6,
-    unit: UNIT,
-    kind: "lecture",
-    title: "تصميم أمان الشبكات + واجب النظري",
+    title: "تصميم أمان الشبكات",
     afterId: "PROG_LEC_05",
     done: false,
-    unknown: ["فيه كويز على المحاضرة دي؟"],
+    children: [
+      child("PROG_LEC_06_V", "video", "فيديو الشرح"),
+      child("PROG_LEC_06_F", "file", "ملف الشرح"),
+      child("PROG_LEC_06_HW", "homework", "واجب النظري", 45),
+    ],
   },
   {
     id: "PROG_LEC_07",
     order: 7,
-    unit: UNIT,
-    kind: "lecture",
-    title: "الاستجابة للحوادث + فيديو بايثون",
+    title: "الاستجابة للحوادث",
     afterId: "PROG_LEC_06",
     done: false,
-    unknown: ["فيه واجب مكتوب بعد الفيديو؟"],
+    children: [
+      child("PROG_LEC_07_V", "video", "فيديو الشرح ٣٧:٥٤"),
+      child("PROG_LEC_07_V2", "video", "فيديو بايثون ٨:٠٠"),
+    ],
   },
   {
     id: "PROG_LEC_08",
     order: 8,
-    unit: UNIT,
-    kind: "homework",
-    title: "واجب المحاضرة",
+    title: null,
     afterId: "PROG_LEC_07",
     done: false,
-    unknown: ["عنوان المحاضرة ٨ نفسه مش معروف"],
+    children: [
+      child("PROG_LEC_08_A", "video", "فيديو انميشن ٥ دقايق"),
+      child("PROG_LEC_08_V", "video", "فيديو الشرح ١:١١:٠٤"),
+      child("PROG_LEC_08_F", "file", "ملف الشرح"),
+      child("PROG_LEC_08_HW", "homework", "واجب المحاضرة", 100),
+    ],
   },
   {
     id: "PROG_LEC_09",
     order: 9,
-    unit: UNIT,
-    kind: "homework",
-    title: "واجب الـ٨٠ سؤال",
+    title: "أساسيات تقنية الواجهة الأمامية",
     afterId: "PROG_LEC_08",
     done: false,
-    unknown: ["عنوان المحاضرة ٩ نفسه مش معروف"],
+    children: [
+      child("PROG_LEC_09_V", "video", "فيديو الشرح ٤٠:٢١"),
+      child("PROG_LEC_09_F", "file", "ملف الشرح"),
+      child("PROG_LEC_09_HW", "homework", "واجب ٨٠ سؤال", 80),
+    ],
   },
   {
     id: "PROG_LEC_10",
     order: 10,
-    unit: UNIT,
-    kind: "homework",
-    title: "واجب الـ٨٠ سؤال",
+    title: null,
     afterId: "PROG_LEC_09",
     done: false,
-    unknown: ["عنوان المحاضرة ١٠ نفسه مش معروف"],
+    children: [
+      child("PROG_LEC_10_V", "video", "فيديو الشرح ٣٠ دقيقة"),
+      child("PROG_LEC_10_F", "file", "ملف الشرح"),
+      child("PROG_LEC_10_HW", "homework", "واجب ٨٠ سؤال", 80),
+    ],
   },
 ];

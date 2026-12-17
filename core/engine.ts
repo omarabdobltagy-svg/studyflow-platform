@@ -9,7 +9,7 @@ import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } fr
 import { computeYearMap } from "./pacing";
 import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumericCap, selectDeterministicMode } from "./planner";
 import { cleanSourceLabel } from "./rules";
-import { OMAR_PROGRAM_ITEMS, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
+import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -1364,23 +1364,28 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       daily14,
       bySubject,
       programLectures: {
-        total: OMAR_PROGRAM_ITEMS.length,
-        done: OMAR_PROGRAM_ITEMS.filter((item) => item.done).length,
+        total: OMAR_PROGRAM_LECTURES.length,
+        done: OMAR_PROGRAM_LECTURES.filter((lecture) => lecture.done).length,
         units: OMAR_PROGRAM_UNITS.map((unit) => ({
           name: unit,
-          items: OMAR_PROGRAM_ITEMS.filter((item) => item.unit === unit).map((item) => {
-            const prerequisite = item.afterId
-              ? OMAR_PROGRAM_ITEMS.find((candidate) => candidate.id === item.afterId) ?? null
+          lectures: OMAR_PROGRAM_LECTURES.map((lecture) => {
+            const prerequisite = lecture.afterId
+              ? OMAR_PROGRAM_LECTURES.find((candidate) => candidate.id === lecture.afterId) ?? null
               : null;
             const blocked = prerequisite ? !prerequisite.done : false;
             return {
-              id: item.id,
-              order: item.order,
-              kind: item.kind,
-              title: item.title,
-              state: item.done ? ("done" as const) : blocked ? ("locked" as const) : ("open" as const),
-              after: prerequisite ? `المحاضرة ${prerequisite.order}` : null,
-              unknown: item.unknown,
+              id: lecture.id,
+              order: lecture.order,
+              title: lecture.title,
+              state: lecture.done ? ("done" as const) : blocked ? ("locked" as const) : ("open" as const),
+              after: prerequisite ? prerequisite.order : null,
+              children: lecture.children.map((child) => ({
+                id: child.id,
+                kind: child.kind,
+                title: child.title,
+                grade: child.grade,
+                done: child.done,
+              })),
             };
           }),
         })),

@@ -16049,68 +16049,79 @@ function computeYearMap(state) {
 
 // core/seed/omar-program-lectures.ts
 var OMAR_PROGRAM_UNITS = ["\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 \u2014 \u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0665 \u0644\u0640\u0661\u0660"];
-var UNIT = OMAR_PROGRAM_UNITS[0];
-var OMAR_PROGRAM_ITEMS = [
+var child = (id, kind, title, grade = null) => ({ id, kind, title, grade, done: false });
+var OMAR_PROGRAM_LECTURES = [
   {
     id: "PROG_LEC_05",
     order: 5,
-    unit: UNIT,
-    kind: "lecture",
-    title: "\u0643\u0648\u064A\u0632 \u0627\u0644\u0640\u0665\u0660 \u0633\u0624\u0627\u0644 \u0648\u0627\u0644\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u0642\u0627\u0644\u064A",
+    title: null,
     afterId: null,
-    // محاضرات ١–٤ خلصت، فهي أول عنصر مفتوح
+    // محاضرات ١–٤ خلصت
     done: false,
-    unknown: ["\u0647\u0644 \u0641\u064A\u0647 \u0648\u0627\u062C\u0628 \u062A\u0627\u0646\u064A \u063A\u064A\u0631 \u0627\u0644\u0645\u0642\u0627\u0644\u064A\u061F"]
+    children: [
+      child("PROG_LEC_05_Q", "quiz", "\u0643\u0648\u064A\u0632 \u0627\u0644\u0640\u0665\u0660 \u0633\u0624\u0627\u0644", 50),
+      child("PROG_LEC_05_HW", "homework", "\u0627\u0644\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u0642\u0627\u0644\u064A")
+    ]
   },
   {
     id: "PROG_LEC_06",
     order: 6,
-    unit: UNIT,
-    kind: "lecture",
-    title: "\u062A\u0635\u0645\u064A\u0645 \u0623\u0645\u0627\u0646 \u0627\u0644\u0634\u0628\u0643\u0627\u062A + \u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A",
+    title: "\u062A\u0635\u0645\u064A\u0645 \u0623\u0645\u0627\u0646 \u0627\u0644\u0634\u0628\u0643\u0627\u062A",
     afterId: "PROG_LEC_05",
     done: false,
-    unknown: ["\u0641\u064A\u0647 \u0643\u0648\u064A\u0632 \u0639\u0644\u0649 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u062F\u064A\u061F"]
+    children: [
+      child("PROG_LEC_06_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D"),
+      child("PROG_LEC_06_F", "file", "\u0645\u0644\u0641 \u0627\u0644\u0634\u0631\u062D"),
+      child("PROG_LEC_06_HW", "homework", "\u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A", 45)
+    ]
   },
   {
     id: "PROG_LEC_07",
     order: 7,
-    unit: UNIT,
-    kind: "lecture",
-    title: "\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0644\u0644\u062D\u0648\u0627\u062F\u062B + \u0641\u064A\u062F\u064A\u0648 \u0628\u0627\u064A\u062B\u0648\u0646",
+    title: "\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0644\u0644\u062D\u0648\u0627\u062F\u062B",
     afterId: "PROG_LEC_06",
     done: false,
-    unknown: ["\u0641\u064A\u0647 \u0648\u0627\u062C\u0628 \u0645\u0643\u062A\u0648\u0628 \u0628\u0639\u062F \u0627\u0644\u0641\u064A\u062F\u064A\u0648\u061F"]
+    children: [
+      child("PROG_LEC_07_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D \u0663\u0667:\u0665\u0664"),
+      child("PROG_LEC_07_V2", "video", "\u0641\u064A\u062F\u064A\u0648 \u0628\u0627\u064A\u062B\u0648\u0646 \u0668:\u0660\u0660")
+    ]
   },
   {
     id: "PROG_LEC_08",
     order: 8,
-    unit: UNIT,
-    kind: "homework",
-    title: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629",
+    title: null,
     afterId: "PROG_LEC_07",
     done: false,
-    unknown: ["\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0668 \u0646\u0641\u0633\u0647 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641"]
+    children: [
+      child("PROG_LEC_08_A", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0646\u0645\u064A\u0634\u0646 \u0665 \u062F\u0642\u0627\u064A\u0642"),
+      child("PROG_LEC_08_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D \u0661:\u0661\u0661:\u0660\u0664"),
+      child("PROG_LEC_08_F", "file", "\u0645\u0644\u0641 \u0627\u0644\u0634\u0631\u062D"),
+      child("PROG_LEC_08_HW", "homework", "\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629", 100)
+    ]
   },
   {
     id: "PROG_LEC_09",
     order: 9,
-    unit: UNIT,
-    kind: "homework",
-    title: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0640\u0668\u0660 \u0633\u0624\u0627\u0644",
+    title: "\u0623\u0633\u0627\u0633\u064A\u0627\u062A \u062A\u0642\u0646\u064A\u0629 \u0627\u0644\u0648\u0627\u062C\u0647\u0629 \u0627\u0644\u0623\u0645\u0627\u0645\u064A\u0629",
     afterId: "PROG_LEC_08",
     done: false,
-    unknown: ["\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0669 \u0646\u0641\u0633\u0647 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641"]
+    children: [
+      child("PROG_LEC_09_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D \u0664\u0660:\u0662\u0661"),
+      child("PROG_LEC_09_F", "file", "\u0645\u0644\u0641 \u0627\u0644\u0634\u0631\u062D"),
+      child("PROG_LEC_09_HW", "homework", "\u0648\u0627\u062C\u0628 \u0668\u0660 \u0633\u0624\u0627\u0644", 80)
+    ]
   },
   {
     id: "PROG_LEC_10",
     order: 10,
-    unit: UNIT,
-    kind: "homework",
-    title: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0640\u0668\u0660 \u0633\u0624\u0627\u0644",
+    title: null,
     afterId: "PROG_LEC_09",
     done: false,
-    unknown: ["\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0661\u0660 \u0646\u0641\u0633\u0647 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641"]
+    children: [
+      child("PROG_LEC_10_V", "video", "\u0641\u064A\u062F\u064A\u0648 \u0627\u0644\u0634\u0631\u062D \u0663\u0660 \u062F\u0642\u064A\u0642\u0629"),
+      child("PROG_LEC_10_F", "file", "\u0645\u0644\u0641 \u0627\u0644\u0634\u0631\u062D"),
+      child("PROG_LEC_10_HW", "homework", "\u0648\u0627\u062C\u0628 \u0668\u0660 \u0633\u0624\u0627\u0644", 80)
+    ]
   }
 ];
 
@@ -17266,21 +17277,26 @@ function computeBootstrapSnapshot(state, viewer) {
       daily14,
       bySubject,
       programLectures: {
-        total: OMAR_PROGRAM_ITEMS.length,
-        done: OMAR_PROGRAM_ITEMS.filter((item) => item.done).length,
+        total: OMAR_PROGRAM_LECTURES.length,
+        done: OMAR_PROGRAM_LECTURES.filter((lecture) => lecture.done).length,
         units: OMAR_PROGRAM_UNITS.map((unit) => ({
           name: unit,
-          items: OMAR_PROGRAM_ITEMS.filter((item) => item.unit === unit).map((item) => {
-            const prerequisite = item.afterId ? OMAR_PROGRAM_ITEMS.find((candidate) => candidate.id === item.afterId) ?? null : null;
+          lectures: OMAR_PROGRAM_LECTURES.map((lecture) => {
+            const prerequisite = lecture.afterId ? OMAR_PROGRAM_LECTURES.find((candidate) => candidate.id === lecture.afterId) ?? null : null;
             const blocked = prerequisite ? !prerequisite.done : false;
             return {
-              id: item.id,
-              order: item.order,
-              kind: item.kind,
-              title: item.title,
-              state: item.done ? "done" : blocked ? "locked" : "open",
-              after: prerequisite ? `\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 ${prerequisite.order}` : null,
-              unknown: item.unknown
+              id: lecture.id,
+              order: lecture.order,
+              title: lecture.title,
+              state: lecture.done ? "done" : blocked ? "locked" : "open",
+              after: prerequisite ? prerequisite.order : null,
+              children: lecture.children.map((child2) => ({
+                id: child2.id,
+                kind: child2.kind,
+                title: child2.title,
+                grade: child2.grade,
+                done: child2.done
+              }))
             };
           })
         }))

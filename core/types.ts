@@ -652,14 +652,19 @@ export interface CoreBootstrapSnapshot {
       done: number;
       units: {
         name: string;
-        items: {
+        lectures: {
           id: string;
           order: number;
-          kind: "lecture" | "quiz" | "homework" | "exam";
-          title: string;
+          title: string | null;
           state: "locked" | "open" | "done";
-          after: string | null;
-          unknown: string[];
+          after: number | null;
+          children: {
+            id: string;
+            kind: "quiz" | "homework" | "video" | "file";
+            title: string;
+            grade: number | null;
+            done: boolean;
+          }[];
         }[];
       }[];
     };

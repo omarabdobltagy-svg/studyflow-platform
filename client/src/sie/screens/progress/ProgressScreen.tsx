@@ -142,32 +142,46 @@ export function ProgressScreen() {
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>محاضرات البرمجة</h2>
             {programLectures.units.map((unit) => {
-              const doneInUnit = unit.items.filter((item) => item.state === "done").length;
+              const doneInUnit = unit.lectures.filter((lecture) => lecture.state === "done").length;
               return (
                 <div key={unit.name} className={styles.unitBlock}>
                   <div className={styles.unitHead}>
                     <span className={styles.unitName}>{unit.name}</span>
                     <span className={styles.unitCount}>
-                      {arDigits(doneInUnit)} من {arDigits(unit.items.length)}
+                      {arDigits(doneInUnit)} من {arDigits(unit.lectures.length)}
                     </span>
                   </div>
                   <ul className={styles.unitItems}>
-                    {unit.items.map((item) => (
-                      <li key={item.id} className={styles.unitItem} data-state={item.state}>
-                        <span className={styles.itemOrder}>{arDigits(item.order)}</span>
-                        <span className={styles.itemText}>
-                          <span className={styles.itemTitle}>{arDigits(item.title)}</span>
-                          <span className={styles.itemNote}>
-                            {item.state === "locked" && item.after
-                              ? arDigits(`بيتفتح بعد ${item.after}`)
-                              : item.unknown.length > 0
-                                ? `مش معروف: ${arDigits(item.unknown[0])}`
-                                : ""}
+                    {unit.lectures.map((lecture) => (
+                      <li key={lecture.id} className={styles.unitItem} data-state={lecture.state}>
+                        <div className={styles.lectureHead}>
+                          <span className={styles.itemText}>
+                            <span className={styles.itemTitle}>
+                              المحاضرة {arDigits(lecture.order)}
+                              {lecture.title ? ` — ${lecture.title}` : " — العنوان مش مكتوب على المنصة"}
+                            </span>
+                            {lecture.state === "locked" && lecture.after !== null ? (
+                              <span className={styles.itemNote}>
+                                بيتفتح بعد المحاضرة {arDigits(lecture.after)}
+                              </span>
+                            ) : null}
                           </span>
-                        </span>
-                        <span className={styles.itemState}>
-                          {item.state === "done" ? "خلص" : item.state === "open" ? "متاح" : "مقفول"}
-                        </span>
+                          <span className={styles.itemState}>
+                            {lecture.state === "done" ? "خلص" : lecture.state === "open" ? "متاح" : "مقفول"}
+                          </span>
+                        </div>
+                        {lecture.children.length > 0 && (
+                          <ul className={styles.childItems}>
+                            {lecture.children.map((child) => (
+                              <li key={child.id} className={styles.childItem}>
+                                <span className={styles.childTitle}>{arDigits(child.title)}</span>
+                                <span className={styles.childState}>
+                                  {child.grade !== null ? `${arDigits(child.grade)} درجة` : child.done ? "خلص" : "لسه"}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </li>
                     ))}
                   </ul>
