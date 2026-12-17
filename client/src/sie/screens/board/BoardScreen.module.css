@@ -46,6 +46,7 @@
 }
 
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -83,15 +84,23 @@
 
 /* Kept for keyboard and screen readers, not as the interface. */
 .cardMove {
-  display: flex;
-  gap: 6px;
-  margin-top: 2px;
-  opacity: 0.4;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.card:hover .cardMove,
-.card:focus-within .cardMove {
-  opacity: 1;
+.cardMove:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 2px 0 0;
+  overflow: visible;
+  clip-path: none;
 }
 
 .moveBtn {
@@ -115,14 +124,30 @@
 }
 
 .day[data-hover="true"] {
-  outline: 1px solid var(--accent-live-line);
+  outline: 1px solid color-mix(in srgb, var(--text) 28%, transparent);
   outline-offset: 4px;
   border-radius: 18px;
 }
 
 .card[data-dragging="true"] {
-  opacity: 0.35;
+  opacity: 0.22;
   cursor: grabbing;
+}
+
+.card[data-target="true"] {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.swapHint {
+  align-self: flex-start;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background-color: var(--signal);
+  color: var(--obsidian);
+  font-size: 9.5px;
+  font-weight: 700;
 }
 
 .ghost {
@@ -131,13 +156,14 @@
   max-width: 200px;
   padding: 8px 10px;
   border-radius: 12px;
-  background-color: color-mix(in srgb, var(--text) 12%, #000);
+  background-color: var(--surface-high);
   color: var(--text);
   font-size: 12.5px;
+  font-weight: 600;
   line-height: 1.3;
   pointer-events: none;
-  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
-  transform: rotate(-1.5deg);
+  box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.95), 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+  transform: rotate(-1.5deg) scale(1.02);
 }
 
 .impact {
@@ -164,4 +190,83 @@
 .impactActions {
   display: flex;
   gap: 8px;
+}
+
+.units {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--text) 3.5%, transparent), transparent 28%);
+}
+
+.unitsHead,
+.unitSubjectHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.unitsTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.unitsMeta,
+.unitSubjectMeta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.unitSubject {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.unitSubjectName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.unitGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 4px 10px;
+}
+
+.unit {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 0;
+}
+
+.unitName {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.unit[data-complete="false"] .unitName {
+  color: var(--text-muted);
+}
+
+.unitCount {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  flex: 0 0 auto;
+}
+
+.unit[data-complete="true"] .unitCount {
+  color: var(--text);
 }

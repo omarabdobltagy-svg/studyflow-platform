@@ -30,10 +30,17 @@ export function BoardScreen() {
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
-  const [impact, setImpact] = useState<{ changeId: string | null; moved: number; examIn: number | null } | null>(null);
+  const [hoverNode, setHoverNode] = useState<{ id: string; date: string } | null>(null);
+  const [impact, setImpact] = useState<{
+    changeId: string | null;
+    moved: number;
+    examIn: number | null;
+    kind: "move" | "swap";
+  } | null>(null);
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}`);
 
   const clock = snapshot?.plan.mode === "time";
+  const roadmap = snapshot?.roadmap;
   const days = useMemo(() => snapshot?.plan.days ?? [], [snapshot]);
 
   const examIn = useMemo(() => {
@@ -43,23 +50,44 @@ export function BoardScreen() {
     return examDay ? daysBetween(today, examDay) : null;
   }, [days]);
 
+  const countMoved = (beforeDays: { date: string; nodes: { id: string }[] }[], afterDays: { date: string; nodes: { id: string }[] }[]) => {
+    let moved = 0;
+    beforeDays.forEach((day) => {
+      day.nodes.forEach((node) => {
+        const now = afterDays.find((d) => d.nodes.some((n) => n.id === node.id));
+        if (now && now.date !== day.date) moved += 1;
+      });
+    });
+    return moved;
+  };
+
   const finishDrag = useCallback(
-    async (state: DragState, targetDate: string | null) => {
+    async (state: DragState, targetDate: string | null, swapWith: { id: string; date: string } | null) => {
       setDrag(null);
       setHoverDate(null);
+      setHoverNode(null);
+      if (swapWith && swapWith.date !== state.fromDate) {
+        const beforeDays = snapshot?.plan.days ?? [];
+        const first = await reschedule.mutateAsync({ nodeId: state.nodeId, targetDate: swapWith.date });
+        const second = await reschedule.mutateAsync({ nodeId: swapWith.id, targetDate: state.fromDate });
+        const afterDays = second.snapshot.plan.days;
+        setImpact({
+          changeId: second.snapshot.changes[0]?.id ?? first.snapshot.changes[0]?.id ?? null,
+          moved: Math.max(2, countMoved(beforeDays, afterDays)),
+          examIn,
+          kind: "swap",
+        });
+        return;
+      }
       if (!targetDate || targetDate === state.fromDate) return;
       const beforeDays = snapshot?.plan.days ?? [];
       const res = await reschedule.mutateAsync({ nodeId: state.nodeId, targetDate });
-      const afterDays = res.snapshot.plan.days;
-      // Measured, not written: how many cards actually changed day.
-      let moved = 0;
-      beforeDays.forEach((day) => {
-        day.nodes.forEach((node) => {
-          const now = afterDays.find((d) => d.nodes.some((n) => n.id === node.id));
-          if (now && now.date !== day.date) moved += 1;
-        });
+      setImpact({
+        changeId: res.snapshot.changes[0]?.id ?? null,
+        moved: Math.max(1, countMoved(beforeDays, res.snapshot.plan.days)),
+        examIn,
+        kind: "move",
       });
-      setImpact({ changeId: res.snapshot.changes[0]?.id ?? null, moved: Math.max(1, moved), examIn });
     },
     [examIn, reschedule, snapshot],
   );
@@ -78,7 +106,11 @@ export function BoardScreen() {
     if (!active) return;
     const under = document.elementFromPoint(event.clientX, event.clientY);
     const dayEl = under?.closest("[data-day]");
-    setHoverDate(dayEl ? dayEl.getAttribute("data-day") : null);
+    const cardEl = under?.closest("[data-node]");
+    const cardId = cardEl?.getAttribute("data-node") ?? null;
+    const cardDate = dayEl?.getAttribute("data-day") ?? null;
+    setHoverDate(cardDate);
+    setHoverNode(cardId && cardId !== drag.nodeId && cardDate ? { id: cardId, date: cardDate } : null);
     setDrag({ ...drag, active, x: event.clientX, y: event.clientY });
   };
 
@@ -86,7 +118,7 @@ export function BoardScreen() {
     if (!drag) return;
     const state = drag;
     const target = drag.active ? hoverDate : null;
-    void finishDrag(state, target);
+    void finishDrag(state, target, drag.active ? hoverNode : null);
     dragStart.current = null;
   };
 
@@ -122,12 +154,16 @@ export function BoardScreen() {
                   className={styles.card}
                   data-node={node.id}
                   data-dragging={drag?.nodeId === node.id && drag.active ? "true" : "false"}
+                  data-target={hoverNode?.id === node.id && drag?.active ? "true" : "false"}
                   tabIndex={0}
                   onPointerDown={(event) => onPointerDown(event, { id: node.id, title: node.title }, day.date)}
                   onPointerMove={onPointerMove}
                   onPointerUp={onPointerUp}
                   onPointerCancel={onPointerUp}
                 >
+                  {hoverNode?.id === node.id && drag?.active ? (
+                    <span className={styles.swapHint}>بدّلها</span>
+                  ) : null}
                   <p className={styles.cardSubject}>{arDigits(node.subjectName)}</p>
                   <h2 className={styles.cardTitle}>{arDigits(node.title)}</h2>
                   <p className={styles.cardMeta}>
@@ -158,6 +194,51 @@ export function BoardScreen() {
           </section>
         ))}
 
+        {roadmap ? (
+          <section className={styles.units} data-units="true">
+            <header className={styles.unitsHead}>
+              <span className={styles.unitsTitle}>المنهج</span>
+              <span className={styles.unitsMeta}>
+                {arCount(roadmap.overallCompleted, {
+                  zero: "ولا درس",
+                  one: "درس واحد",
+                  two: "درسين",
+                  few: "دروس",
+                  many: "درس",
+                })}{" "}
+                من {arDigits(roadmap.overallTotal)}
+              </span>
+            </header>
+            {roadmap.subjects.map((subject) => (
+              <div key={subject.subjectId} className={styles.unitSubject}>
+                <div className={styles.unitSubjectHead}>
+                  <span className={styles.unitSubjectName}>{arDigits(subject.subjectName)}</span>
+                  <span className={styles.unitSubjectMeta}>
+                    {arDigits(subject.completedCount)} من {arDigits(subject.totalCount)} · ناقص{" "}
+                    {arDigits(Math.max(0, subject.totalCount - subject.completedCount))}
+                  </span>
+                </div>
+                <div className={styles.unitGrid}>
+                  {subject.units.map((unit) => (
+                    <div
+                      key={unit.title}
+                      className={styles.unit}
+                      data-complete={unit.completedCount >= unit.totalCount && unit.totalCount > 0 ? "true" : "false"}
+                    >
+                      <span className={styles.unitName}>{arDigits(unit.title)}</span>
+                      <span className={styles.unitCount}>
+                        {unit.totalCount > 0 && unit.completedCount >= unit.totalCount
+                          ? "خلصت"
+                          : `ناقص ${arDigits(Math.max(0, unit.totalCount - unit.completedCount))}`}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        ) : null}
+
         {createPortal(
           <>
             {drag?.active && (
@@ -169,15 +250,20 @@ export function BoardScreen() {
             {impact && (
               <div className={styles.impact} role="status">
                 <p className={styles.impactLine}>
-                  {impact.moved <= 1
-                    ? "الكارت اتنقل لوحده"
-                    : `الكارت اتنقل، واتحرك معاه ${arCount(impact.moved - 1, {
+                  {impact.kind === "swap"
+                    ? "الكارتين اتبدلوا"
+                    : impact.moved <= 1
+                      ? "الكارت اتنقل لوحده"
+                      : "الكارت اتنقل"}
+                  {impact.moved > 1
+                    ? `، واتحرك معاه ${arCount(impact.moved - 1, {
                         zero: "ولا كارت",
                         one: "كارت واحد",
                         two: "كارتين",
                         few: "كروت",
                         many: "كارت",
-                      })} في الخطة`}
+                      })} في الخطة`
+                    : ""}
                   {impact.examIn !== null
                     ? `، وأقرب امتحان بعد ${arCount(impact.examIn, {
                         zero: "النهاردة",
