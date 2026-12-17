@@ -1181,6 +1181,26 @@ var SUBJECT_PACING_BASELINES = CATALOG_SUBJECTS.map((sub) => ({
 }));
 var BANNED_GUILT_TOKENS = ["\u0645\u062A\u0623\u062E\u0631", "\u0641\u0627\u062A\u0643", "\u0645\u0634 \u0645\u0644\u062A\u0632\u0645", "!"];
 
+// core/seed/omar-progress.ts
+var OMAR_COVERED_LESSON_IDS = [
+  // اللغة العربية — كل الفهرس ما عدا ARB_U2_L2 (الإيجاز والإطناب في البلاغة)
+  "ARB_U1_L1",
+  "ARB_U1_L2",
+  "ARB_U1_L3",
+  "ARB_U2_L1",
+  "ARB_U2_L3",
+  "ARB_U3_L1",
+  "ARB_U3_L2",
+  "ARB_U3_L3",
+  // اللغة الإنجليزية — الوحدة الأولى والثانية
+  "ENG_U1_L1",
+  "ENG_U2_L1",
+  // البرمجة والذكاء الاصطناعي — الفصل الأول كامل (محاضرة ١، ٢ + مراجعة + امتحان)
+  "PROG_1_1",
+  "PROG_1_2"
+  // التاريخ — لسه ما بدأش، فمفيش أي id هنا
+];
+
 // shared/date-time.ts
 function parseDateKey(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
@@ -15045,7 +15065,7 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
     student.finalExamConfirmed = false;
     markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
   } else {
-    markDone(["PROG_1_1", "PROG_1_2", "ENG_U1_L1", "HIS_U1_L1", "ARB_U1_L1"]);
+    markDone(OMAR_COVERED_LESSON_IDS);
     lessonStates["ARB_U1_L2"].exposures = 1;
     lessonStates["ARB_U1_L3"].exposures = 1;
   }
@@ -16970,11 +16990,11 @@ function computeBootstrapSnapshot(state, viewer) {
       metrics: [
         {
           metricId: "m_actual_est",
-          label: "\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0641\u0639\u0644\u064A \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u062A\u0648\u0642\u0639 (14 \u064A\u0648\u0645)",
+          label: "\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0641\u0639\u0644\u064A \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u062A\u0648\u0642\u0639 (\u0661\u0664 \u064A\u0648\u0645)",
           value: state.scenarioName === "empty" ? "0" : `${actual14Min}/${estimated14Min}`,
           unit: "\u062F\u0642\u064A\u0642\u0629",
           reasonId: "why_actual_est",
-          reasonText: `\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062F\u0642\u0627\u0626\u0642 \u0627\u0644\u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 14 \u064A\u0648\u0645 (${actual14Min} \u062F\u0642\u064A\u0642\u0629) \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0627\u0644\u0645\u062A\u0648\u0642\u0639\u0629 (${estimated14Min} \u062F\u0642\u064A\u0642\u0629)`
+          reasonText: `\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062F\u0642\u0627\u0626\u0642 \u0627\u0644\u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 \u0661\u0664 \u064A\u0648\u0645 (${actual14Min} \u062F\u0642\u064A\u0642\u0629) \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0627\u0644\u0645\u062A\u0648\u0642\u0639\u0629 (${estimated14Min} \u062F\u0642\u064A\u0642\u0629)`
         },
         {
           metricId: "m_coverage",

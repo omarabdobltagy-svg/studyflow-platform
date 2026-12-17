@@ -6,6 +6,7 @@ import {
   INITIAL_ANNOUNCEMENTS,
   INITIAL_EXAMS,
 } from "./catalog";
+import { OMAR_COVERED_LESSON_IDS } from "./seed/omar-progress";
 import { buildDeterministicPlan } from "./planner";
 import type {
   CoreState,
@@ -274,7 +275,7 @@ export function createScenarioState(scenario: ScenarioId = "normal", todayIso: s
     markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
   } else {
     // normal, dayDone, unconfirmed, unclear_announcement
-    markDone(["PROG_1_1", "PROG_1_2", "ENG_U1_L1", "HIS_U1_L1", "ARB_U1_L1"]);
+    markDone(OMAR_COVERED_LESSON_IDS);
     // Mark ARB_U1_L2 seen once so combined review vs next lesson surfaces naturally
     lessonStates["ARB_U1_L2"].exposures = 1;
     lessonStates["ARB_U1_L3"].exposures = 1;

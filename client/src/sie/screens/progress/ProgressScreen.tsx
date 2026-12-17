@@ -49,23 +49,22 @@ export function ProgressScreen() {
       ? `${formatArabicDateParts(daily14[0].date).dayMonth} — ${formatArabicDateParts(daily14[daily14.length - 1].date).dayMonth}`
       : "";
 
-  const daysChart = () => (
-    <div className={styles.chart} role="img" aria-label={AR.progress.chartAria}>
-      {daily14.map((day) => {
-        const actual = finiteMinutes(day.actualMin);
-        const estimated = finiteMinutes(day.estimatedMin);
-        const fillPct = Math.min(100, Math.round((actual / chartMax) * 100));
-        const markPct = Math.min(100, Math.round((estimated / chartMax) * 100));
-        return (
-          <div key={day.date} className={styles.chartDay} data-today={day.isToday ? "true" : "false"}>
-            <span className={styles.chartTrack}>
-              {fillPct > 0 && <span className={styles.chartFill} style={{ height: `${fillPct}%` }} />}
-              {markPct > 0 && <span className={styles.chartMark} style={{ bottom: `${markPct}%` }} />}
-            </span>
-            <span className={styles.chartLabel}>{arDigits(day.dayShort)}</span>
-          </div>
-        );
-      })}
+  const compare = () => (
+    <div className={styles.compare} role="img" aria-label={AR.progress.chartAria}>
+      <div className={styles.compareRow}>
+        <span className={styles.compareLabel}>الفعلي</span>
+        <span className={styles.compareTrack}>
+          <span className={styles.compareFill} style={{ width: `${totals.pct}%` }} />
+        </span>
+        <span className={styles.compareValue}>{arDigits(totals.actual)}</span>
+      </div>
+      <div className={styles.compareRow}>
+        <span className={styles.compareLabel}>المتوقع</span>
+        <span className={styles.compareTrack}>
+          <span className={styles.comparePlan} style={{ width: "100%" }} />
+        </span>
+        <span className={styles.compareValue}>{arDigits(totals.estimated)}</span>
+      </div>
     </div>
   );
 
@@ -116,10 +115,10 @@ export function ProgressScreen() {
           </span>
         </section>
 
-        {daily14.length > 0 && daysChart()}
+        {daily14.length > 0 && compare()}
 
         <p className={styles.legendNote}>
-          التعبئة = اللي اتعمل فعلاً، والخط الرفيع = اللي الخطة طلبته.
+          الدقايق في آخر ١٤ يوم: اللي اتعمل فعلاً مقابل اللي الخطة طلبته.
         </p>
 
         {metrics.length > 0 && (
@@ -131,7 +130,10 @@ export function ProgressScreen() {
                 className={styles.metricRow}
                 onClick={() => sheets.openWhy(metric.reasonId)}
               >
-                <span className={styles.metricLabel}>{metric.label}</span>
+                <span className={styles.metricText}>
+                  <span className={styles.metricLabel}>{metric.label}</span>
+                  <span className={styles.metricCaption}>{arDigits(metric.reasonText)}</span>
+                </span>
                 <span className={styles.metricValue}>
                   {metric.value.includes("/")
                     ? metric.value
@@ -195,7 +197,7 @@ export function ProgressScreen() {
                 <span className={styles.heroTrack} aria-hidden="true">
                   <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
                 </span>
-                {daily14.length > 0 && daysChart()}
+                {daily14.length > 0 && compare()}
                 <div className={styles.rows}>
                   {bySubject.map((subject) => {
                     const total = Math.max(0, subject.totalLessons);

@@ -292,3 +292,69 @@
   color: var(--text);
   cursor: pointer;
 }
+
+.compare {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-block: var(--s-2);
+}
+
+.compareRow {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+
+.compareLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.compareTrack {
+  position: relative;
+  display: block;
+  height: 10px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+  overflow: hidden;
+}
+
+.compareFill {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background-color: var(--text);
+}
+
+.comparePlan {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+.compareValue {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metricCaption {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}

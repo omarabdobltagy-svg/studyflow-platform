@@ -1337,11 +1337,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       metrics: [
         {
           metricId: "m_actual_est",
-          label: "الوقت الفعلي مقابل المتوقع (14 يوم)",
+          label: "الوقت الفعلي مقابل المتوقع (١٤ يوم)",
           value: state.scenarioName === "empty" ? "0" : `${actual14Min}/${estimated14Min}`,
           unit: "دقيقة",
           reasonId: "why_actual_est",
-          reasonText: `مجموع الدقائق المسجلة في آخر 14 يوم (${actual14Min} دقيقة) مقارنة بالميزانية المتوقعة (${estimated14Min} دقيقة)`,
+          reasonText: `مجموع الدقائق المسجلة في آخر ١٤ يوم (${actual14Min} دقيقة) مقارنة بالميزانية المتوقعة (${estimated14Min} دقيقة)`,
         },
         {
           metricId: "m_coverage",
