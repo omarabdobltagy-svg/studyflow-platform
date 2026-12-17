@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 const MARGIN = 48;
 const DRAG_THRESHOLD = 8;
 const MIN_ZOOM = 0.5;
-const MAX_ZOOM = 2.5;
+const MAX_ZOOM = 2.5;   // absolute scale, not a multiple of fit
 const HINT_KEY = "mw-canvas-hint-seen";
 
 type Options = {
@@ -60,7 +60,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
   const momentum = useRef<number | null>(null);
   const pinch = useRef<{ dist: number; zoom: number } | null>(null);
 
-  const eff = (zoomRef.current ?? 1) * fitScale;
+  const eff = zoomRef.current ?? fitScale;
 
   const viewportSize = () => {
     const el = viewportRef.current;
@@ -109,7 +109,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
   const applyZoom = useCallback(
     (next: number | null, anchor?: { x: number; y: number }) => {
       const clamped = next === null ? null : Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next));
-      const scale = (clamped ?? 1) * fitScale;
+      const scale = clamped ?? fitScale;
       const el = viewportRef.current;
       const box = el?.getBoundingClientRect();
       if (clamped === null || !anchor || !box) {
@@ -134,14 +134,14 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
 
   const fit = useCallback(() => applyZoom(null), [applyZoom]);
   const zoomBy = useCallback((factor: number, anchor?: { x: number; y: number }) => {
-    applyZoom((zoomRef.current ?? 1) * factor, anchor);
+    applyZoom((zoomRef.current ?? fitScale) * factor, anchor);
   }, [applyZoom]);
 
   /* Fit is recomputed on resize, not left at the old scale. */
   useEffect(() => {
     if (!enabled) return;
     const onResize = () => {
-      const scale = (zoomRef.current ?? 1) * fitScale;
+      const scale = zoomRef.current ?? fitScale;
       if (zoomRef.current === null) commit(centre(scale), scale);
       else commit(posRef.current, scale);
     };
@@ -168,10 +168,10 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
         event.preventDefault();
         hideHint();
         const factor = Math.exp(-event.deltaY * 0.0022);
-        applyZoom((zoomRef.current ?? 1) * factor, { x: event.clientX, y: event.clientY });
+        applyZoom((zoomRef.current ?? fitScale) * factor, { x: event.clientX, y: event.clientY });
         return;
       }
-      const scale = (zoomRef.current ?? 1) * fitScale;
+      const scale = zoomRef.current ?? fitScale;
       const canPanX = artW * scale > el.clientWidth - 2 * MARGIN;
       const canPanY = artH * scale > el.clientHeight - 2 * MARGIN;
       event.preventDefault();
@@ -180,7 +180,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
         // Nothing to pan at fit, and a wheel that does nothing reads as broken:
         // so the wheel zooms instead, which is the convention everywhere else.
         const factor = Math.exp(-event.deltaY * 0.0015);
-        applyZoom((zoomRef.current ?? 1) * factor, { x: event.clientX, y: event.clientY });
+        applyZoom((zoomRef.current ?? fitScale) * factor, { x: event.clientX, y: event.clientY });
         return;
       }
       commit({ x: posRef.current.x - event.deltaX, y: posRef.current.y - event.deltaY }, scale);
@@ -194,7 +194,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
     const el = viewportRef.current;
     if (!el || !enabled) return;
     const onKey = (event: KeyboardEvent) => {
-      const scale = (zoomRef.current ?? 1) * fitScale;
+      const scale = zoomRef.current ?? fitScale;
       const step = 60;
       switch (event.key) {
         case "+":
@@ -251,7 +251,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
     stopMomentum();
     if (pointers.current.size === 2) {
       const [a, b] = Array.from(pointers.current.values());
-      pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: zoomRef.current ?? 1 };
+      pinch.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), zoom: zoomRef.current ?? fitScale };
       drag.current.active = false;
       return;
     }
@@ -291,7 +291,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
     drag.current.y = event.clientY;
     drag.current.samples.push({ t: performance.now(), x: event.clientX, y: event.clientY });
     if (drag.current.samples.length > 6) drag.current.samples.shift();
-    commit({ x: posRef.current.x + stepX, y: posRef.current.y + stepY }, (zoomRef.current ?? 1) * fitScale);
+    commit({ x: posRef.current.x + stepX, y: posRef.current.y + stepY }, zoomRef.current ?? fitScale);
   };
 
   const endPointer = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -315,7 +315,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
     const tick = () => {
       vx *= 0.9;
       vy *= 0.9;
-      const scale = (zoomRef.current ?? 1) * fitScale;
+      const scale = zoomRef.current ?? fitScale;
       const before = posRef.current;
       commit({ x: before.x + vx, y: before.y + vy }, scale);
       const after = posRef.current;
@@ -340,7 +340,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
     }
   };
 
-  const scale = (zoom ?? 1) * fitScale;
+  const scale = zoom ?? fitScale;
   const style = useMemo<React.CSSProperties>(() => {
     if (!enabled) return {};
     return {
@@ -356,7 +356,7 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
 
   return {
     style,
-    zoomPct: Math.round((zoom ?? 1) * 100),
+    zoomPct: Math.round(scale * 100),
     atFit: zoom === null,
     hintVisible,
     zoomBy,

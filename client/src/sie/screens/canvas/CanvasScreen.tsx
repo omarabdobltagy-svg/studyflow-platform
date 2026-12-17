@@ -775,7 +775,7 @@ export function CanvasScreen() {
                 <span aria-hidden="true">−</span>
               </button>
               <span className="mw-zoom-pct" aria-live="polite">
-                {`${Math.round((pz.atFit ? scale : pz.zoomPct / 100) * 100)}%`}
+                {`${pz.zoomPct}%`}
               </span>
               <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
                 <span aria-hidden="true">+</span>
