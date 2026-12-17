@@ -31,6 +31,9 @@ export function BoardScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
+  /* A touch screen has no hover and no focus, so the move actions need a real
+     control of their own. One tap on the card's ⋯ opens them in place. */
+  const [openMoveId, setOpenMoveId] = useState<string | null>(null);
   const [hoverDate, setHoverDate] = useState<string | null>(null);
   const [hoverNode, setHoverNode] = useState<{ id: string; date: string } | null>(null);
   const [impact, setImpact] = useState<{
@@ -173,7 +176,16 @@ export function BoardScreen() {
                     {clock ? `${arDigits(node.estimateMin)} دقيقة` : "بدون وقت"}
                     {node.status === "done" ? " · خلصت" : ""}
                   </p>
-                  <div className={styles.cardMove}>
+                  <button
+                    type="button"
+                    className={styles.moveToggle}
+                    aria-expanded={openMoveId === node.id}
+                    aria-label="خيارات نقل البطاقة"
+                    onClick={() => setOpenMoveId((current) => (current === node.id ? null : node.id))}
+                  >
+                    <span aria-hidden="true">⋯</span>
+                  </button>
+                  <div className={styles.cardMove} data-open={openMoveId === node.id ? "true" : undefined}>
                     <button
                       type="button"
                       className={styles.moveBtn}
