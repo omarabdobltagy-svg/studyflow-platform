@@ -233,6 +233,9 @@ export function OnboardingWizard() {
   const stepBodyRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const directionRef = useRef(1);
+  // One key per save attempt: a retry after a lost response must dedupe on the
+  // server instead of replanning and writing a second change-log entry.
+  const saveKeyRef = useRef<string | null>(null);
   const doneRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<OnboardingDraft>(() => readDraft());
@@ -345,6 +348,8 @@ export function OnboardingWizard() {
   const age = computeAge(Number(draft.birthYear), Number(draft.birthMonth), Number(draft.birthDay));
 
   function patch(next: Partial<OnboardingDraft>) {
+    // A real edit is a new attempt; a retry of the same attempt keeps its key.
+    saveKeyRef.current = null;
     setDraft((current) => ({ ...current, ...next }));
     setError(null);
   }
@@ -525,7 +530,9 @@ export function OnboardingWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           profile,
-          idempotencyKey: `onb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          idempotencyKey:
+            saveKeyRef.current ??
+            (saveKeyRef.current = `onb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`),
         }),
       });
       if (!res.ok) {
