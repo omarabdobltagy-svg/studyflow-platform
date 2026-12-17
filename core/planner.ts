@@ -114,6 +114,38 @@ export function selectDeterministicMode(params: {
  * reordered, so each day still takes what it took before. That is what stops
  * the plan being a single queue sorted by urgency.
  */
+/**
+ * One node, one place in the plan.
+ *
+ * A node id names a lesson (or one part of it), so a second copy of the same id
+ * on a later day is always the same work offered twice: his board showed the same
+ * History lesson finished on the 17th and waiting again on the 18th. The first
+ * copy wins, except that a finished copy wins over an unfinished one, so the
+ * record of what he did is never the copy that gets dropped.
+ */
+export function dedupeDays(days: PlanDay[]): PlanDay[] {
+  const finished = new Set<string>();
+  for (const day of days) {
+    for (const node of day.nodes) {
+      if (node.status === "done") finished.add(node.id);
+    }
+  }
+  const seen = new Set<string>();
+  return days.map((day) => ({
+    ...day,
+    nodes: day.nodes.filter((node) => {
+      if (node.kind === "exam" || node.kind === "buffer") return true;
+      const isDone = node.status === "done";
+      /* A finished copy elsewhere in the plan means this unfinished copy is the
+         same work offered twice: drop it. */
+      if (!isDone && finished.has(node.id)) return false;
+      if (seen.has(node.id)) return false;
+      seen.add(node.id);
+      return true;
+    }),
+  }));
+}
+
 export function interleaveBySubject<T extends { subjectId: string }>(
   items: T[],
   weightOf: (subjectId: string) => number,
@@ -758,16 +790,7 @@ export function buildDeterministicPlan(params: {
       /* One lesson, one place. A node whose lessons are all already recorded as
          finished is dropped from the plan: a lesson that is done must never come
          back tomorrow as fresh work, whatever route put it in the queue. */
-      days: days.map((day) => ({
-        ...day,
-        nodes: day.nodes.filter((node) => {
-          if (node.kind === "exam" || node.kind === "buffer") return true;
-          if (node.status === "done") return true;
-          const ids = node.linkedLessonIds ?? [];
-          if (ids.length === 0) return true;
-          return !ids.every((id) => lessonStates[id]?.confirmedCompletion);
-        }),
-      })),
+      days: dedupeDays(days),
       droppedNodeTitles,
     },
     comparisons,

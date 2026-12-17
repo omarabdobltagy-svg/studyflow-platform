@@ -16620,6 +16620,26 @@ function selectDeterministicMode(params) {
     reason: student.planMode === "time" ? "\u0645\u0627\u0634\u064A\u064A\u0646 \u0639\u0644\u0649 \u0648\u0636\u0639 \u0627\u0644\u0648\u0642\u062A \u062D\u0633\u0628 \u0627\u062E\u062A\u064A\u0627\u0631\u0643" : "\u0645\u0627\u0634\u064A\u064A\u0646 \u0639\u0644\u0649 \u0648\u0636\u0639 \u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0648\u0627\u062D\u062F\u0629 \u062D\u0633\u0628 \u0627\u062E\u062A\u064A\u0627\u0631\u0643"
   };
 }
+function dedupeDays(days) {
+  const finished = /* @__PURE__ */ new Set();
+  for (const day of days) {
+    for (const node of day.nodes) {
+      if (node.status === "done") finished.add(node.id);
+    }
+  }
+  const seen = /* @__PURE__ */ new Set();
+  return days.map((day) => ({
+    ...day,
+    nodes: day.nodes.filter((node) => {
+      if (node.kind === "exam" || node.kind === "buffer") return true;
+      const isDone = node.status === "done";
+      if (!isDone && finished.has(node.id)) return false;
+      if (seen.has(node.id)) return false;
+      seen.add(node.id);
+      return true;
+    })
+  }));
+}
 function interleaveBySubject(items, weightOf, firstSubjectId) {
   const bySubject = /* @__PURE__ */ new Map();
   for (const item2 of items) {
@@ -17086,7 +17106,10 @@ function buildDeterministicPlan(params) {
       version: nextVersion,
       mode,
       generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      days,
+      /* One lesson, one place. A node whose lessons are all already recorded as
+         finished is dropped from the plan: a lesson that is done must never come
+         back tomorrow as fresh work, whatever route put it in the queue. */
+      days: dedupeDays(days),
       droppedNodeTitles
     },
     comparisons,
@@ -18633,7 +18656,7 @@ var GRADED_PROGRESS = [
   { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
 ];
 var GRADED_PROGRESS_VERSION = 1;
-var PLAN_INPUTS_VERSION = 2;
+var PLAN_INPUTS_VERSION = 4;
 var EXAM_DATES_VERSION = 2;
 function repairExamDates(state) {
   if (state.scenarioName !== "normal") return false;

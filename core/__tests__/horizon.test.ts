@@ -81,3 +81,17 @@ describe("dated horizon", () => {
     }
   });
 });
+
+describe("one node, one place", () => {
+  it("never leaves the same node id on two days, and keeps the finished copy", async () => {
+    const { dedupeDays } = await import("../planner");
+    const day = (date: string, nodes: Array<{ id: string; kind: string; status: string }>) =>
+      ({ date, dayLabel: date, capMin: 45, loadMin: 30, isBuffer: false, examIds: [], nodes }) as never;
+    const out = dedupeDays([
+      day("2026-12-17", [{ id: "node_HIS_U2_L2", kind: "lesson", status: "done" }]),
+      day("2026-12-18", [{ id: "node_HIS_U2_L2", kind: "lesson", status: "needs_explanation" }]),
+    ]);
+    expect(out[1].nodes).toHaveLength(0);
+    expect(out[0].nodes[0].status).toBe("done");
+  });
+});
