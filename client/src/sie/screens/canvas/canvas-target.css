@@ -9,7 +9,9 @@
 *{box-sizing:border-box;margin:0;padding:0}
 .mw-body{min-height:100dvh}
 .mw-body{
-  background:var(--ink);
+  /* The page behind carries the app's ground; the body must not paint a second
+     colour under the artboard, or a tablet shows a black slab between them. */
+  background:transparent;
   color:var(--text);
   font-family:var(--font-ar);
   font-weight:400;
