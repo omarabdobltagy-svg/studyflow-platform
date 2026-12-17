@@ -98,7 +98,8 @@ export function BoardScreen() {
     const obj = { p: 0 };
     gsap.to(obj, {
       p: 1,
-      duration: 0.34,
+      // Long enough that the eye follows the surface rather than seeing a cut.
+      duration: 0.52,
       ease: "power3.out",
       onUpdate: () => place(panel, base, obj.p),
       onComplete: () => {
@@ -110,7 +111,7 @@ export function BoardScreen() {
         panel.style.transform = "";
       },
     });
-    if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
+    if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.42, ease: "power2.out" });
   }, [openDay]);
 
   const closeDay = useCallback(() => {
@@ -125,7 +126,7 @@ export function BoardScreen() {
     panel.dataset.animating = "1";
     panel.dataset.travelling = "1";
     const obj = { p: 1 };
-    gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => place(panel, base, obj.p), onComplete: done });
+    gsap.to(obj, { p: 0, duration: 0.42, ease: "power3.in", onUpdate: () => place(panel, base, obj.p), onComplete: done });
     if (dimRef.current) gsap.to(dimRef.current, { opacity: 0, duration: 0.24, ease: "power2.in" });
   }, [openDay]);
 
@@ -370,7 +371,14 @@ export function BoardScreen() {
               <>
                 <div ref={dimRef} className={styles.dim} onClick={closeDay} aria-hidden="true" />
                 <div className={styles.panelLayer}>
-                <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={openDay.label}>
+                <div
+                  ref={panelRef}
+                  className={styles.panel}
+                  data-size={openDay.nodes.length === 1 ? "compact" : "full"}
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={openDay.label}
+                >
                   <span className={styles.panelTab} aria-hidden="true" />
                   <div className={styles.panelInner}>
                   <div className={styles.panelHead}>

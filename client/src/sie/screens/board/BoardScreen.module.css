@@ -584,7 +584,10 @@
     calc(16px + env(safe-area-inset-bottom, 0px));
   border-radius: 16px;
   pointer-events: auto;
-  background-color: color-mix(in srgb, var(--bg) 52%, transparent);
+  /* Nearly opaque: at 52% the app's own header and the day card underneath
+     showed through the top and bottom edges, which read as two headers stacked
+     and as a card cut mid-row. The glass is the shadow and the hairline now. */
+  background-color: color-mix(in srgb, var(--bg) 94%, transparent);
   -webkit-backdrop-filter: blur(10px) saturate(1.35);
   backdrop-filter: blur(10px) saturate(1.35);
   box-shadow:
@@ -628,6 +631,24 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   will-change: transform;
+}
+
+/* Every glass surface inside the sheet loses its filter for the duration of the
+   move: a backdrop filter inside a transformed ancestor samples the wrong
+   backdrop, which is what turned the card's text into a grey smear mid-flight. */
+.panel[data-animating="true"] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* A day with one lesson is one card, so it opens a sheet the size of its
+   content instead of a full frame with an empty room under a single card. */
+.panel[data-size="compact"] {
+  bottom: auto;
+  height: auto;
+  max-height: min(64dvh, 560px);
+  border-end-start-radius: 22px;
+  border-end-end-radius: 22px;
 }
 
 .panelHead {

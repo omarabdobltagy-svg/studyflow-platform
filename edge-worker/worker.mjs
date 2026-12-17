@@ -870,6 +870,70 @@ var OFFICIAL_BOOKS = [
   }
 ];
 
+// core/seed/omar-progress.ts
+var OMAR_COVERED_LESSON_IDS = [
+  /*
+   * Empty on purpose, and it used to hold all 18 Arabic texts.
+   *
+   * Those 18 were never a capture. The Arabic platform refused the login, so
+   * no attendance or completion ever came back from it; the list came from a
+   * remembered sentence about the scope he studies, and that sentence is about
+   * what belongs in the plan, not about what he has finished. Turning it into
+   * confirmedCompletion told him he had done unit three when nobody had seen
+   * him do it.
+   *
+   * A lesson goes in here only when a real capture from the platform says so.
+   */
+];
+var OMAR_HISTORY_REACHED_LESSON_IDS = [
+  "HIS_U1_L1",
+  "HIS_U1_L2",
+  "HIS_U1_L3",
+  "HIS_U1_L4",
+  "HIS_U2_L1"
+];
+var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_HISTORY_REACHED_LESSON_IDS;
+var OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
+var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
+  // إنجليزي — موقوف بالكامل
+  "ENG1_G2_BAC"
+];
+var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
+  // مفيش درس واحد مستثنى: العربي كله نصوص في الكتاب الرسمي.
+];
+var OMAR_TODAY_FOCUS = {
+  lessonId: "HIS_U2_L2",
+  sourceLabel: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u0639\u0644\u0649 \u064A\u0648\u062A\u064A\u0648\u0628",
+  note: "\u0642\u0627\u0644 \u0625\u0646\u0647 \u0628\u064A\u0643\u0645\u0651\u0644 \u0648\u062D\u062F\u0629 2 \u0645\u0639 \u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u0642\u0628\u0644 \u0645\u0627 \u064A\u0634\u062A\u0631\u0643 \u0641\u064A \u0627\u0644\u0645\u0646\u0635\u0629"
+};
+var OMAR_OUTSTANDING_HOMEWORK = [
+  { id: "PROG_HW_L6_THEORY", label: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A \u2014 \u0645\u062D\u0627\u0636\u0631\u0629 6", marks: 45, entered: false },
+  { id: "PROG_HW_L5_QUIZ", label: "\u0643\u0648\u064A\u0632 \u0645\u062D\u0627\u0636\u0631\u0629 5", marks: 50, entered: true },
+  { id: "PROG_HW_L8", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 8", marks: 100, entered: true },
+  { id: "PROG_HW_L9", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 9", marks: 80, entered: true },
+  { id: "PROG_HW_L10", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 10", marks: 80, entered: true }
+];
+var OMAR_ARB_LECTURES = [
+  { index: 0, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0635\u0641\u0631\u064A\u0629", topics: [], textIds: [] },
+  { index: 1, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649", topics: [], textIds: [] },
+  { index: 2, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629", topics: [], textIds: [] },
+  { index: 3, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629", topics: [], textIds: [] },
+  { index: 4, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629", topics: [], textIds: [] },
+  { index: 5, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629", topics: [], textIds: [] },
+  { index: 6, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u062F\u0633\u0629", topics: [], textIds: [] },
+  {
+    index: 7,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0639\u0629",
+    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628", "\u0646\u0635: \u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644"],
+    textIds: ["ARB_U2_L2"]
+  },
+  { index: 8, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0645\u0646\u0629", topics: [], textIds: [] },
+  { index: 9, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062A\u0627\u0633\u0639\u0629", topics: [], textIds: [] },
+  { index: 10, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0639\u0627\u0634\u0631\u0629", topics: [], textIds: [] },
+  { index: 11, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062D\u0627\u062F\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] },
+  { index: 12, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] }
+];
+
 // core/catalog.ts
 var BASE_CREATED = "2026-09-15T08:00:00.000Z";
 var CATALOG_SUBJECTS = [
@@ -1371,12 +1435,39 @@ function curriculumFingerprint(lessons) {
   }
   return hash2.toString(36).toUpperCase();
 }
+for (const lesson of CATALOG_LESSONS) {
+  if (lesson.subjectId === "ARB_G2_BAC") lesson.coverageOnly = true;
+}
+CATALOG_LESSONS.push(...buildArabicLectures());
 var CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 for (const subject of CATALOG_SUBJECTS) {
   subject.lessonCount = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id).length;
 }
 function unitLessonIds(subjectId, units) {
   return CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subjectId && units.includes(lesson.unitNumber ?? -1)).map((lesson) => lesson.id);
+}
+var ARB_LECTURE_COUNT = OMAR_ARB_LECTURES.length;
+function buildArabicLectures() {
+  const texts = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === "ARB_G2_BAC");
+  const base = texts.length ? Math.max(...texts.map((lesson) => lesson.order)) : 0;
+  return OMAR_ARB_LECTURES.map((lecture, index) => ({
+    id: `ARB_LEC_${lecture.index}`,
+    subjectId: "ARB_G2_BAC",
+    chapterTitle: "\u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643",
+    // The topics we actually know ride with the name, because a lecture he
+    // cannot identify is a lecture he will not open. Empty for the twelve whose
+    // contents are not captured, rather than filled with a guess.
+    titleAr: lecture.topics.length ? `${lecture.label} \xB7 ${lecture.topics.join(" \xB7 ")}` : lecture.label,
+    order: base + index + 1,
+    prerequisites: index === 0 ? [] : [`ARB_LEC_${lecture.index - 1}`],
+    sourceIds: [],
+    source: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
+    confidence: 95,
+    created_at: BASE_CREATED,
+    version: 1,
+    origin: "official",
+    topics: lecture.topics
+  }));
 }
 var CATALOG_SOURCES = [];
 var INITIAL_EXAMS = [
@@ -1509,50 +1600,6 @@ var SUBJECT_PACING_BASELINES = CATALOG_SUBJECTS.map((sub) => ({
   version: 1
 }));
 var BANNED_GUILT_TOKENS = ["\u0645\u062A\u0623\u062E\u0631", "\u0641\u0627\u062A\u0643", "\u0645\u0634 \u0645\u0644\u062A\u0632\u0645", "!"];
-
-// core/seed/omar-progress.ts
-var OMAR_COVERED_LESSON_IDS = [
-  /*
-   * Empty on purpose, and it used to hold all 18 Arabic texts.
-   *
-   * Those 18 were never a capture. The Arabic platform refused the login, so
-   * no attendance or completion ever came back from it; the list came from a
-   * remembered sentence about the scope he studies, and that sentence is about
-   * what belongs in the plan, not about what he has finished. Turning it into
-   * confirmedCompletion told him he had done unit three when nobody had seen
-   * him do it.
-   *
-   * A lesson goes in here only when a real capture from the platform says so.
-   */
-];
-var OMAR_HISTORY_REACHED_LESSON_IDS = [
-  "HIS_U1_L1",
-  "HIS_U1_L2",
-  "HIS_U1_L3",
-  "HIS_U1_L4",
-  "HIS_U2_L1"
-];
-var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_HISTORY_REACHED_LESSON_IDS;
-var OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
-var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
-  // إنجليزي — موقوف بالكامل
-  "ENG1_G2_BAC"
-];
-var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
-  // مفيش درس واحد مستثنى: العربي كله نصوص في الكتاب الرسمي.
-];
-var OMAR_TODAY_FOCUS = {
-  lessonId: "HIS_U2_L2",
-  sourceLabel: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u0639\u0644\u0649 \u064A\u0648\u062A\u064A\u0648\u0628",
-  note: "\u0642\u0627\u0644 \u0625\u0646\u0647 \u0628\u064A\u0643\u0645\u0651\u0644 \u0648\u062D\u062F\u0629 2 \u0645\u0639 \u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u0642\u0628\u0644 \u0645\u0627 \u064A\u0634\u062A\u0631\u0643 \u0641\u064A \u0627\u0644\u0645\u0646\u0635\u0629"
-};
-var OMAR_OUTSTANDING_HOMEWORK = [
-  { id: "PROG_HW_L6_THEORY", label: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A \u2014 \u0645\u062D\u0627\u0636\u0631\u0629 6", marks: 45, entered: false },
-  { id: "PROG_HW_L5_QUIZ", label: "\u0643\u0648\u064A\u0632 \u0645\u062D\u0627\u0636\u0631\u0629 5", marks: 50, entered: true },
-  { id: "PROG_HW_L8", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 8", marks: 100, entered: true },
-  { id: "PROG_HW_L9", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 9", marks: 80, entered: true },
-  { id: "PROG_HW_L10", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 10", marks: 80, entered: true }
-];
 
 // core/seed/omar-lectures.ts
 var OMAR_CAPTURED_SOURCES = [
@@ -16562,7 +16609,8 @@ function buildDeterministicPlan(params) {
   const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
   const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
   const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && !lessonStates[l.id]?.confirmedCompletion
+    (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && // A coverage-only lesson is what a lecture covered, never a task of its own.
+    (params.scheduleCoverageOnly === true || !l.coverageOnly) && !lessonStates[l.id]?.confirmedCompletion
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
@@ -17221,7 +17269,8 @@ function buildScenarioState(scenario, todayIso) {
     nextVersion: 1,
     thinForWindowDays,
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0,
-    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0,
+    scheduleCoverageOnly: scenario === "review_seen" || scenario === "review_unseen" || scenario === "not_understood"
   });
   if (scenario === "dayDone" && built.plan.days[0]) {
     for (const node of built.plan.days[0].nodes) {
@@ -17366,7 +17415,8 @@ function buildScenarioState(scenario, todayIso) {
     existingPinnedDates: {},
     thinForWindowDays: scenario === "exam10" ? 10 : void 0,
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0,
-    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0,
+    scheduleCoverageOnly: scenario === "review_seen" || scenario === "review_unseen" || scenario === "not_understood"
   });
   shifted.currentPlan = rebuilt.plan;
   shifted.planHistory = { [rebuilt.plan.version]: structuredClone(rebuilt.plan) };
@@ -18460,6 +18510,7 @@ function rollStateToToday(state, todayIso) {
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
@@ -18612,6 +18663,7 @@ function migrateCurriculum(state) {
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
@@ -18710,6 +18762,7 @@ function applyCoreEvent(state, rawEvent) {
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
           todayFocusLessonId: state.todayFocus?.lessonId,
+          scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
           homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
         });
         state.currentPlan = built.plan;
@@ -18822,6 +18875,7 @@ function applyCoreEvent(state, rawEvent) {
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
+      scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
@@ -18882,6 +18936,7 @@ function applyCoreEvent(state, rawEvent) {
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
+      scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
@@ -18989,6 +19044,7 @@ function applyCoreEvent(state, rawEvent) {
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
         todayFocusLessonId: state.todayFocus?.lessonId,
+        scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
         homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
@@ -19047,6 +19103,7 @@ function applyCoreEvent(state, rawEvent) {
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
         todayFocusLessonId: state.todayFocus?.lessonId,
+        scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
         homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
@@ -19230,6 +19287,7 @@ function applyCoreEvent(state, rawEvent) {
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
+      scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
@@ -19283,6 +19341,7 @@ function applyCoreEvent(state, rawEvent) {
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
+      scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
@@ -19362,6 +19421,7 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
+      scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
@@ -19570,7 +19630,13 @@ function computeBootstrapSnapshot(state, viewer) {
         sourceLabel: matchedSrc ? cleanSourceLabel(matchedSrc.label) : null
       });
     }
-    const totalCount = lessons.length;
+    const schedulable = lessons.filter((l) => !l.coverageOnly);
+    const coverageOnly = lessons.filter((l) => l.coverageOnly);
+    const coverageCompleted = coverageOnly.filter((l) => {
+      const st = state.lessonStates[l.id];
+      return st?.confirmedCompletion || st?.covered;
+    }).length;
+    const totalCount = schedulable.length;
     return {
       subjectId: subId,
       subjectName: sub?.nameAr ?? subId,
@@ -19578,6 +19644,8 @@ function computeBootstrapSnapshot(state, viewer) {
       totalCount,
       pct: totalCount > 0 ? Math.round(subCompleted / totalCount * 100) : 0,
       statedCount: subStated,
+      coverageTotal: coverageOnly.length,
+      coverageCompleted,
       units: Array.from(unitsMap.values())
     };
   });
