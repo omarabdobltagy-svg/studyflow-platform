@@ -169,13 +169,19 @@
     gap: 8px;
   }
 
-  /* same bug /board had: the row was a full-width box with a 1fr track, so a
-     day holding one lesson left the whole other half of the row dead. The row
-     is now as wide as what it holds, which is what auto-fit does for the board. */
+  /* The row was a full-width box with a 1fr track, so a day holding one lesson
+     left the other half of the row dead: the track was wider than anything in
+     it, the same thing /board did with auto-fill. The week is now a column held
+     to a readable measure, and inside a row the lesson fills the track it sits
+     in instead of hugging one edge of it. */
+  .board {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
   .col {
     display: grid;
-    grid-template-columns: 92px minmax(0, max-content);
-    justify-self: start;
+    grid-template-columns: 92px minmax(0, 1fr);
     gap: 10px;
     align-items: start;
     min-height: 0;
@@ -198,12 +204,10 @@
   /* in a row the lesson sat in a 700px box with its text pinned to one end, so
      it now sizes to its own content instead of stretching */
   .list {
-    align-items: flex-start;
-    justify-self: start;
+    align-items: stretch;
   }
 
   .lesson {
-    max-width: 560px;
-    padding-inline-end: 18px;
+    width: 100%;
   }
 }
