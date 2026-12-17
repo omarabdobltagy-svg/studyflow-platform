@@ -753,7 +753,9 @@ export function OnboardingWizard() {
                             </span>
                             <span className={styles.choiceBody}>
                               <span className={styles.choiceTitle}>{teacher.nameAr}</span>
-                              <span className={styles.choiceMeta}>{teacher.brandName}</span>
+                              {teacher.brandName && teacher.brandName !== teacher.nameAr ? (
+                                <span className={styles.choiceMeta}>{teacher.brandName}</span>
+                              ) : null}
                             </span>
                           </button>
                         );
