@@ -1472,22 +1472,6 @@ function buildArabicLectures() {
 var CATALOG_SOURCES = [];
 var INITIAL_EXAMS = [
   {
-    id: "EXAM_ARB_DEC",
-    type: "monthly",
-    subjectId: "ARB_G2_BAC",
-    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
-    lessonIds: unitLessonIds("ARB_G2_BAC", [1]),
-    date: "2026-12-24",
-    dateLabel: "\u0627\u0644\u062E\u0645\u064A\u0633 24 \u062F\u064A\u0633\u0645\u0628\u0631",
-    confirmed: false,
-    dateSource: "\u0625\u0639\u0644\u0627\u0646 \u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0644\u0645 \u064A\u062A\u0623\u0643\u062F \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F",
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u2014 \u062A\u0644\u064A\u062C\u0631\u0627\u0645",
-    confidence: 72,
-    // probable
-    created_at: "2026-12-14T12:00:00.000Z",
-    version: 1
-  },
-  {
     id: "EXAM_PROG_JAN",
     type: "monthly",
     subjectId: "PROG_AI_G2_BAC",
@@ -18650,10 +18634,13 @@ var GRADED_PROGRESS = [
 ];
 var GRADED_PROGRESS_VERSION = 1;
 var PLAN_INPUTS_VERSION = 2;
-var EXAM_DATES_VERSION = 1;
+var EXAM_DATES_VERSION = 2;
 function repairExamDates(state) {
   if (state.scenarioName !== "normal") return false;
   if (state.examDatesVersion === EXAM_DATES_VERSION) return false;
+  state.exams = state.exams.filter(
+    (exam) => exam.confirmed || INITIAL_EXAMS.some((entry) => entry.id === exam.id)
+  );
   for (const exam of state.exams) {
     if (exam.confirmed) continue;
     const source = INITIAL_EXAMS.find((entry) => entry.id === exam.id);
