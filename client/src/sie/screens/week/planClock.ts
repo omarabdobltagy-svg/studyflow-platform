@@ -22,7 +22,7 @@ export function clockMinutes(metric: ProgressMetric | string | undefined | null,
   return showsClock(metric) ? minutes : null;
 }
 
-/** A duration in the student's words ("٣٠ د"), or null when there is no clock. */
+/** A duration in the student's words ("30 د"), or null when there is no clock. */
 export function durationLabel(
   metric: ProgressMetric | string | undefined | null,
   minutes: number,

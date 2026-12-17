@@ -366,7 +366,7 @@ export function ProgressScreen() {
           {daily.length > 0 && (
             <section className={styles.panel}>
               <div className={styles.panelHead}>
-                <h2 className={styles.panelTitle}>آخر ١٤ يوم</h2>
+                <h2 className={styles.panelTitle}>آخر 14 يوم</h2>
                 <span className={styles.panelNote}>
                   <span dir="ltr">{num(daysWithWork)}</span> يوم فيهم شغل مسجّل
                 </span>

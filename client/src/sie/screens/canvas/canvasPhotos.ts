@@ -29,8 +29,8 @@ export const CANVAS_PHOTOS: PhotoRule[] = [
     match: /تاريخ|حضارة|جغراف|اجتماع|فلسفة|احتلال|ثورة|معاهدة/,
     photo: {
       src: "/img/opt/hero-1919.jpg",
-      alt: "صورة أرشيفية لمظاهرة شعبية في مصر سنة ١٩١٩",
-      caption: "أرشيف · ١٩١٩",
+      alt: "صورة أرشيفية لمظاهرة شعبية في مصر سنة 1919",
+      caption: "أرشيف · 1919",
     },
   },
   {
@@ -38,8 +38,8 @@ export const CANVAS_PHOTOS: PhotoRule[] = [
     match: /إنجليز|انجليز|english|literature|poetry|novel|شكسبير|ميلتون/i,
     photo: {
       src: "/img/opt/en-milton.jpg",
-      alt: "صفحة عنوان كتاب Paradise Lost طبعة ١٦٦٧",
-      caption: "كتاب مطبوع · ١٦٦٧",
+      alt: "صفحة عنوان كتاب Paradise Lost طبعة 1667",
+      caption: "كتاب مطبوع · 1667",
     },
   },
   {

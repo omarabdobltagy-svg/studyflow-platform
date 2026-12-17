@@ -1,27 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap } from "../../core/hooks";
+import { num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
 
 /* ------------------------------------------------------------------ */
-/* Numbers: the approved target uses Arabic-Indic digits               */
+/* Numbers: Latin digits, through the one formatter the app owns       */
 /* ------------------------------------------------------------------ */
-const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-function ar(value: number | string): string {
-  return String(value).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
-}
-/** Arabic counter: ١ قسم واحد / ٢ قسمين / ٣ أقسام / ١١ قسم. */
+/** Arabic counter: 1 قسم واحد / 2 قسمين / 3 أقسام / 11 قسم. */
 function arParts(n: number): string {
   if (n === 1) return "قسم واحد";
   if (n === 2) return "قسمين";
-  if (n >= 3 && n <= 10) return `${ar(n)} أقسام`;
-  return `${ar(n)} قسم`;
+  if (n >= 3 && n <= 10) return `${num(n)} أقسام`;
+  return `${num(n)} قسم`;
 }
 
 function arPct(value: number): string {
-  return `${ar(value)}٪`;
+  return pct(value);
 }
 
 const WEEKDAYS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
@@ -77,7 +74,7 @@ const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; he
 /* Task mode measures tasks, so a card's body must not quote minutes. The reason
    sentence can carry a duration ("مدتها 30 دقيقة"); strip that clause and keep
    the rest of the sentence, so the card still says what the session is for. */
-const MINUTES_CLAUSE = /مدتها\s*[٠-٩0-9]+\s*(?:دقيقة|دقائق)|[٠-٩0-9]+\s*(?:دقيقة|دقائق)/g;
+const MINUTES_CLAUSE = /مدتها\s*[\u0660-\u06690-9]+\s*(?:دقيقة|دقائق)|[\u0660-\u06690-9]+\s*(?:دقيقة|دقائق)/g;
 
 function bodyForMetric(text: string | undefined, metric: "task" | "time", fallback: string): string | null {
   const raw = (text ?? "").trim();
@@ -117,7 +114,7 @@ function buildCards(
     doc = {
       photo,
       title: firstOpen.title,
-      sub: `برمجة · ${ar(programme?.done ?? 0)} من ${ar(programme?.total ?? 0)}`,
+      sub: `برمجة · ${num(programme?.done ?? 0)} من ${num(programme?.total ?? 0)}`,
       x: 0,
       y: 0,
     };
@@ -193,10 +190,10 @@ function buildCards(
       { k: "النوع", v: KIND_LABEL[node.kind] ?? "خطوة" },
     ];
     if (node.partTotal && node.partTotal > 1) {
-      rows.push({ k: "الحصة", v: `${ar(node.partIndex ?? 1)} من ${ar(node.partTotal)}` });
+      rows.push({ k: "الحصة", v: `${num(node.partIndex ?? 1)} من ${num(node.partTotal)}` });
     } else if (metric === "time" && node.estimateMin > 0) {
       // minutes belong to time mode; task mode counts tasks, not duration
-      rows.push({ k: "المدة", v: `${ar(node.estimateMin)} دقيقة` });
+      rows.push({ k: "المدة", v: `${num(node.estimateMin)} دقيقة` });
     }
     const tags: Array<{ text: string; pri?: boolean }> = [
       { text: node.subjectName },
@@ -744,13 +741,13 @@ export function CanvasScreen() {
   }, [activeSubject, openSubject]);
 
   const accordion: Array<{ title: string; sub: string }> = [
-    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${ar(nearestExam.lessonsInScope.length)} دروس` } : null,
+    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${num(nearestExam.lessonsInScope.length)} دروس` } : null,
     snapshot?.progress.programLectures && snapshot.progress.programLectures.total > 0
-      ? { title: "محاضرات المنصة", sub: `${ar(snapshot.progress.programLectures.done)} من ${ar(snapshot.progress.programLectures.total)} · برمجة` }
+      ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة` }
       : null,
-    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${ar(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}` } : null,
-    { title: "خطة النهاردة", sub: `${ar(doneNodes.length)} خلصت من ${ar(today?.nodes.length ?? 0)}` },
-    snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${ar(snapshot.yearEnd.papers.length)} مواد` } : null,
+    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}` } : null,
+    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلصت من ${num(today?.nodes.length ?? 0)}` },
+    snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد` } : null,
   ].filter(Boolean) as Array<{ title: string; sub: string }>;
 
   const thumbs = [hero, ...cards.slice(1)]
@@ -800,7 +797,7 @@ export function CanvasScreen() {
 
           <header className="mw-canvas-head">
             <div className="mw-eyebrow">
-              {today?.dayLabel ?? "النهاردة"} <span className="mw-sep">·</span> {ar(rows.length)} مواد
+              {today?.dayLabel ?? "النهاردة"} <span className="mw-sep">·</span> {num(rows.length)} مواد
             </div>
             <h1>خطة المنهج</h1>
             <div className="mw-m-chips">
@@ -814,15 +811,15 @@ export function CanvasScreen() {
               </button>
               <button className="mw-m-chip">
                 <Icon name="dot" />
-                {ar(remainingMin)} د
+                {num(remainingMin)} د
               </button>
             </div>
             <div className="mw-meta-line">
-              <span>{ar(openNodes.length)} خطوة مفتوحة</span>
+              <span>{num(openNodes.length)} خطوة مفتوحة</span>
               <i />
               <span>تغطية {arPct(coverage.pct)}</span>
               <i />
-              <span>{ar(today?.capMin ?? 0)} د سقف اليوم</span>
+              <span>{num(today?.capMin ?? 0)} د سقف اليوم</span>
             </div>
           </header>
 
@@ -938,7 +935,7 @@ export function CanvasScreen() {
                   >
                     <Icon name="folder" className="mw-tr-ico" />
                     <span>{row.subjectName}</span>
-                    <em>{ar(row.coveredLessons)}</em>
+                    <em>{num(row.coveredLessons)}</em>
                   </div>
                   {open ? (
                     <div className="mw-tree-sub">
@@ -966,7 +963,7 @@ export function CanvasScreen() {
           <div className="mw-session">
             <div className="mw-sess-top">
               <span className="mw-sess-lbl">خطة النهاردة</span>
-              <span className="mw-sess-time">{metric === "task" ? arParts(openNodes.length) : `${ar(remainingMin)} د`}</span>
+              <span className="mw-sess-time">{metric === "task" ? arParts(openNodes.length) : `${num(remainingMin)} د`}</span>
             </div>
             <div className="mw-sess-title">{hero?.title ?? "مفيش خطوات مفتوحة"}</div>
             <div className="mw-sess-bar">
@@ -978,9 +975,9 @@ export function CanvasScreen() {
             </div>
             <div className="mw-sess-foot">
               <span>
-                {ar(doneNodes.length)} من {ar(today?.nodes.length ?? 0)} خلصت
+                {num(doneNodes.length)} من {num(today?.nodes.length ?? 0)} خلصت
               </span>
-              <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${ar(remainingMin)} د`}</span>
+              <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${num(remainingMin)} د`}</span>
             </div>
           </div>
 
@@ -992,7 +989,7 @@ export function CanvasScreen() {
             </div>
             <div className="mw-coverage-num">
               <span className="mw-big mw-big-frac">
-                {ar(coverage.covered)} <em>من</em> {ar(coverage.total)}
+                {num(coverage.covered)} <em>من</em> {num(coverage.total)}
               </span>
               <span className="mw-pct-ico">
                 <Icon name="arrow" />
@@ -1041,7 +1038,7 @@ export function CanvasScreen() {
             <div className="mw-chart-wrap">
               <svg className="mw-chart" ref={chartRef} viewBox="0 0 240 96" preserveAspectRatio="none" />
               <div className="mw-chart-peak">
-                <span className="mw-peak-num">{ar(metric === "task" ? peakDay.v : peakMinutes)}</span>
+                <span className="mw-peak-num">{num(metric === "task" ? peakDay.v : peakMinutes)}</span>
                 <span className="mw-peak-lbl">{metric === "task" ? `${peakDay.label} · دروس` : "أعلى يوم"}</span>
               </div>
             </div>
@@ -1057,19 +1054,19 @@ export function CanvasScreen() {
 
             <div className="mw-numrow">
               <div className="mw-numrow-main">
-                <span className="mw-n">{ar(metric === "task" ? coverage.covered : weekMinutes)}</span>
+                <span className="mw-n">{num(metric === "task" ? coverage.covered : weekMinutes)}</span>
                 <span className="mw-n-lbl">{metric === "task" ? "درس مكتمل" : "دقيقة"}</span>
               </div>
               <div className="mw-indics">
                 <div className="mw-indic">
                   <span className="mw-pip mw-pip-w" />
                   <span className="mw-i-lbl">مفتوح</span>
-                  <span className="mw-i-val">{ar(openNodes.length)}</span>
+                  <span className="mw-i-val">{num(openNodes.length)}</span>
                 </div>
                 <div className="mw-indic">
                   <span className="mw-pip mw-pip-a" />
                   <span className="mw-i-lbl">خلص</span>
-                  <span className="mw-i-val">{ar(doneNodes.length)}</span>
+                  <span className="mw-i-val">{num(doneNodes.length)}</span>
                 </div>
               </div>
             </div>
@@ -1097,9 +1094,9 @@ export function CanvasScreen() {
             </div>
             <p>
               {metric === "task"
-                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${ar(topTaskRow.coveredLessons)} درس، وإجمالي ${ar(coverage.covered)} درس من ${ar(coverage.total)}.`
+                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${num(topTaskRow.coveredLessons)} درس، وإجمالي ${num(coverage.covered)} درس من ${num(coverage.total)}.`
                 : week.length > 0
-                  ? `أعلى يوم في مذاكرتك كان ${ar(peakMinutes)} دقيقة، وإجمالي الأسبوع ${ar(weekMinutes)} دقيقة على ${ar(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
+                  ? `أعلى يوم في مذاكرتك كان ${num(peakMinutes)} دقيقة، وإجمالي الأسبوع ${num(weekMinutes)} دقيقة على ${num(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
                   : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
             </p>
             {thumbs.length > 0 ? (

@@ -45,7 +45,7 @@ export interface ProgressFactsInput {
   lectures: { done: number; total: number };
 }
 
-/** «فاضل درس» / «درسين» / «٣ دروس» — the count and the word agree. */
+/** «فاضل درس» / «درسين» / «3 دروس» — the count and the word agree. */
 function lessonsWord(count: number): string {
   if (count === 1) return "درس";
   if (count === 2) return "درسين";
@@ -53,7 +53,7 @@ function lessonsWord(count: number): string {
   return "درس";
 }
 
-/** «بعد يوم» / «بعد يومين» / «بعد ٤ أيام». */
+/** «بعد يوم» / «بعد يومين» / «بعد 4 أيام». */
 function daysWord(count: number): string {
   if (count === 1) return "يوم";
   if (count === 2) return "يومين";
