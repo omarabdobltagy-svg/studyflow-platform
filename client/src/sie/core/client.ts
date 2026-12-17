@@ -63,6 +63,17 @@ function buildUrl(path: string, scenario?: string): string {
   return `/api/core${path}${join}scenario=${encodeURIComponent(sc)}`;
 }
 
+/**
+ * Did the request never reach the server, as opposed to the server answering
+ * with a refusal? Only the first case is allowed to fall back to the plan saved on
+ * this device: a 401 or a 500 is the server's own answer and must be shown.
+ */
+function isUnreachableServer(err: unknown): boolean {
+  if (err instanceof TypeError) return true;
+  const message = err instanceof Error ? err.message : "";
+  return /failed to fetch|networkerror|load failed|fetch failed|نوصل للسيرفر/i.test(message);
+}
+
 async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): Promise<T> {
   const res = await fetch(buildUrl(path, scenario), {
     credentials: "include",
@@ -105,7 +116,11 @@ export const coreApiClient: CoreApiClient = {
       saveLastKnownSnapshot(snap);
       return snap;
     } catch (err) {
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
+      // The app opens from the home screen with no network, so an unreachable
+      // server is the normal case there, not an error to show. navigator.onLine
+      // is not enough on its own: it stays true on a captive portal or a dead
+      // connection, which is exactly when the saved plan is all there is.
+      if (isUnreachableServer(err) || (typeof navigator !== "undefined" && !navigator.onLine)) {
         const cached = loadLastKnownSnapshot();
         if (cached) return { ...cached, plan: { ...cached.plan, lastKnown: true } };
       }

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
+import { registerMehwarServiceWorker } from "./lib/pwa";
 import { SieThemeProvider } from "./sie/design/theme";
 
 const queryClient = new QueryClient({
@@ -30,3 +31,7 @@ if (rootEl) {
     </QueryClientProvider>,
   );
 }
+
+// Offline support: the app is installed on the phone and must open without a
+// network. Registration runs after the first paint and never blocks it.
+registerMehwarServiceWorker();

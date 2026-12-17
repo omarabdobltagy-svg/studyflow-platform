@@ -1,0 +1,248 @@
+/* مِحور — service worker.
+ *
+ * Two jobs only:
+ *   1. Open the app when the phone has no network. The shell (index.html) and
+ *      every hashed file the build produced are copied into a cache on install,
+ *      so a cold launch in airplane mode boots the real app instead of the
+ *      browser's dinosaur page.
+ *   2. Keep that cache honest across deploys. The cache name is a fingerprint of
+ *      this build's asset list, so a new build lands in a new cache and the old
+ *      one is deleted on activate. Nothing here decides what the screens show:
+ *      the last saved plan comes from the app's own snapshot in localStorage,
+ *      and /api/* is never served from a cache, so a stale plan can never be
+ *      presented as a fresh one.
+ *
+ * Deliberately not cached: anything under /api/ (the app owns its offline data
+ * and its «آخر خطة متاحة» banner), the service worker itself, and the asset list.
+ */
+
+const CACHE_PREFIX = "mehwar";
+const ASSET_LIST_URL = "/sw-assets.json";
+const SHELL_KEY = "/";
+
+/* Files in the public folder that the build does not fingerprint. They change
+   only when the brand changes, and the install step refreshes them. */
+const STATIC_FILES = [
+  "/manifest.webmanifest",
+  "/favicon.svg",
+  "/brand/mehwar-mark.svg",
+  "/brand/mehwar-192.png",
+  "/brand/mehwar-512.png",
+  "/brand/icon-192.png",
+  "/brand/icon-512.png",
+  "/brand/icon-maskable-192.png",
+  "/brand/icon-maskable-512.png",
+  "/brand/apple-touch-icon.png",
+];
+
+/* Last-resort page: only shown if the cache is empty (first visit while
+   offline, or storage cleared). It carries no data and no brand claims. */
+const OFFLINE_HTML = `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مِحور</title>
+<style>html,body{margin:0;height:100%;background:#0B0E14;color:#F8F9FA;
+font-family:system-ui,"Segoe UI",Tahoma,sans-serif;display:grid;place-items:center;text-align:center}
+p{margin:0;font-size:15px;line-height:1.9;color:#A7ADB8;max-width:18em}
+strong{display:block;font-size:22px;color:#F8F9FA;margin-bottom:10px;letter-spacing:.02em}</style>
+</head><body><div><strong>مِحور</strong>
+<p>مفيش نت ومفيش نسخة محفوظة على الجهاز ده. افتح التطبيق مرة واحدة والنت شغال، وبعدها هيفتح عادي.</p>
+</div></body></html>`;
+
+async function fingerprint(text) {
+  const bytes = new TextEncoder().encode(text);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest))
+    .slice(0, 6)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/* The build writes /sw-assets.json next to index.html: every hashed file in the
+   bundle, including the screens that are loaded lazily. If that file is missing
+   (an older deploy), fall back to the shell's own script and stylesheet tags. */
+async function readAssetList(shellResponse) {
+  try {
+    const res = await fetch(ASSET_LIST_URL, { cache: "reload" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data && data.assets) && data.assets.length > 0) {
+        return data.assets.filter((p) => typeof p === "string" && p.startsWith("/"));
+      }
+    }
+  } catch (_) {
+    /* fall through to the shell */
+  }
+  const found = new Set();
+  if (shellResponse && shellResponse.ok) {
+    const html = await shellResponse.clone().text();
+    const pattern = /(?:href|src)="(\/assets\/[^"]+)"/g;
+    let match = pattern.exec(html);
+    while (match) {
+      found.add(match[1]);
+      match = pattern.exec(html);
+    }
+  }
+  return Array.from(found);
+}
+
+async function putTolerant(cache, url) {
+  try {
+    const res = await fetch(url, { cache: "reload" });
+    if (res && res.ok) await cache.put(url, res);
+  } catch (_) {
+    /* One missing file must not fail the whole install. The runtime strategies
+       below still cache it on first use. */
+  }
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      let shell = null;
+      try {
+        shell = await fetch(SHELL_KEY, { cache: "reload" });
+      } catch (_) {
+        shell = null;
+      }
+      const assets = await readAssetList(shell);
+      const version = await fingerprint([...assets, ...STATIC_FILES].sort().join("\n"));
+      const cacheName = `${CACHE_PREFIX}-${version}`;
+      self.__mehwarBuildCache = cacheName;
+      const cache = await caches.open(cacheName);
+
+      if (shell && shell.ok) {
+        await cache.put(SHELL_KEY, shell.clone());
+        await cache.put("/index.html", shell.clone());
+      }
+      await Promise.all([
+        ...assets.map((url) => putTolerant(cache, url)),
+        ...STATIC_FILES.map((url) => putTolerant(cache, url)),
+      ]);
+      // A new build should take over on the next navigation instead of waiting
+      // for every tab to close. No client is reloaded from here: the app already
+      // reloads itself once when it meets a chunk from a build that is gone.
+      await self.skipWaiting();
+    })(),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const current = self.__mehwarBuildCache;
+      if (current) {
+        const keys = await caches.keys();
+        await Promise.all(
+          keys
+            .filter((key) => key.startsWith(`${CACHE_PREFIX}-`) && key !== current)
+            .map((key) => caches.delete(key)),
+        );
+      }
+      // If the worker was stopped between install and activate the name is gone;
+      // deleting nothing is the safe half of this. The next build cleans up.
+      await self.clients.claim();
+    })(),
+  );
+});
+
+/* After activate there is exactly one build cache; find it rather than trusting
+   a module-level variable, which does not survive the worker being stopped. */
+async function activeCache() {
+  const keys = await caches.keys();
+  const buildCaches = keys.filter((key) => key.startsWith(`${CACHE_PREFIX}-`));
+  if (buildCaches.length === 0) return null;
+  if (self.__mehwarBuildCache && buildCaches.includes(self.__mehwarBuildCache)) {
+    return caches.open(self.__mehwarBuildCache);
+  }
+  if (buildCaches.length === 1) return caches.open(buildCaches[0]);
+  // More than one means an activate has not finished yet. The cache with the most
+  // entries is the one this build filled.
+  const opened = await Promise.all(buildCaches.map((name) => caches.open(name)));
+  let best = opened[0];
+  let bestSize = (await best.keys()).length;
+  for (const candidate of opened.slice(1)) {
+    const size = (await candidate.keys()).length;
+    if (size >= bestSize) {
+      best = candidate;
+      bestSize = size;
+    }
+  }
+  return best;
+}
+
+async function networkFirstShell(request) {
+  const cache = await activeCache();
+  try {
+    const res = await fetch(request);
+    const isHtml = (res.headers.get("content-type") || "").includes("text/html");
+    if (res && res.ok && isHtml && cache) {
+      await cache.put(SHELL_KEY, res.clone());
+      await cache.put("/index.html", res.clone());
+    }
+    return res;
+  } catch (error) {
+    const cached = cache ? (await cache.match(SHELL_KEY)) || (await cache.match("/index.html")) : null;
+    if (cached) return cached;
+    return new Response(OFFLINE_HTML, {
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await activeCache();
+  if (cache) {
+    const hit = await cache.match(request, { ignoreSearch: false });
+    if (hit) return hit;
+  }
+  const res = await fetch(request);
+  // Hashed build files never change under the same name, so they are safe to
+  // keep. Anything else (an asset from a deploy this worker does not know) is
+  // left to the network.
+  if (cache && res && res.ok && new URL(request.url).pathname.startsWith("/assets/")) {
+    await cache.put(request, res.clone());
+  }
+  return res;
+}
+
+async function staleWhileRevalidate(request) {
+  const cache = await activeCache();
+  const cached = cache ? await cache.match(request) : null;
+  const network = fetch(request)
+    .then(async (res) => {
+      if (cache && res && res.ok) await cache.put(request, res.clone());
+      return res;
+    })
+    .catch(() => null);
+  return cached || (await network) || Response.error();
+}
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname === "/sw.js" || url.pathname === ASSET_LIST_URL) return;
+  // The app decides what to show when a call fails; a cached answer here would
+  // dress old numbers up as today's.
+  if (url.pathname.startsWith("/api/")) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirstShell(request));
+    return;
+  }
+  if (url.pathname.startsWith("/assets/")) {
+    event.respondWith(cacheFirst(request));
+    return;
+  }
+  if (url.pathname.startsWith("/brand/") || url.pathname === "/manifest.webmanifest" || url.pathname === "/favicon.svg") {
+    event.respondWith(staleWhileRevalidate(request));
+  }
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") void self.skipWaiting();
+});

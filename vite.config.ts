@@ -150,6 +150,30 @@ function vitePluginManusDebugCollector(): Plugin {
   };
 }
 
+/**
+ * Writes /sw-assets.json next to index.html: every hashed file the build made,
+ * including the screens that are loaded lazily. The service worker reads it at
+ * install time and copies the whole app into its cache, which is what lets a
+ * screen open in airplane mode that the student has never visited.
+ */
+function pwaAssetListPlugin(): Plugin {
+  return {
+    name: "mehwar-pwa-asset-list",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      const assets = Object.keys(bundle)
+        .filter((fileName) => fileName.startsWith("assets/"))
+        .map((fileName) => `/${fileName}`)
+        .sort();
+      this.emitFile({
+        type: "asset",
+        fileName: "sw-assets.json",
+        source: JSON.stringify({ assets }),
+      });
+    },
+  };
+}
+
 const enableManusPlugins = Boolean(
   process.env.OAUTH_SERVER_URL?.trim() && process.env.VITE_APP_ID?.trim(),
 );
@@ -158,6 +182,7 @@ const plugins = [
   react(),
   tailwindcss(),
   jsxLocPlugin(),
+  pwaAssetListPlugin(),
   ...(enableManusPlugins ? [vitePluginManusRuntime(), vitePluginManusDebugCollector()] : []),
 ];
 

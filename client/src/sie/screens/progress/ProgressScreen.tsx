@@ -288,6 +288,9 @@ export function ProgressScreen() {
               </dl>
 
               <p className={styles.detailHeading}>اللي جواها</p>
+              <p className={styles.legendNote}>
+                الأولوية دلوقتي = اتعمل ولا لأ + عليه درجات ولا لأ. عامل الامتحان مقفول لحد ما يبقى في ميعاد امتحان معروف للترم التاني.
+              </p>
               <ul className={styles.detailChildren}>
                 {openLecture.children.map((child) => (
                   <li key={child.id} className={styles.detailChild}>

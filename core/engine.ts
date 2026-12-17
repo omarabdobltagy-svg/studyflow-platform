@@ -1085,6 +1085,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       ? 0
       : Math.min(100, Math.round((actual14Min / Math.max(1, estimated14Min)) * 100));
 
+  // The exam factor is off unless a real exam date is close: no date, no weight.
+  const daysToNextExam = daysUntilExam(state.todayIso, state.exams);
+  const examFactorActive = typeof daysToNextExam === "number" && daysToNextExam <= 14;
   const bySubject = state.student.enrolledSubjectIds.map((subId) => {
     const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
     const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
@@ -1391,7 +1394,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               children: lecture.children
                 .map((child) => {
                 // Three inputs only: done, grades, exam focus. The reason is printed beside the colour.
-                const level = child.examFocus
+                const level = child.examFocus && examFactorActive
                   ? ("high" as const)
                   : child.done
                     ? ("low" as const)
@@ -1400,7 +1403,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                         ? ("high" as const)
                         : ("medium" as const)
                       : ("medium" as const);
-                const reason = child.examFocus
+                const reason = child.examFocus && examFactorActive
                   ? "الامتحان بيركز عليه"
                   : child.done
                     ? child.kind === "video"

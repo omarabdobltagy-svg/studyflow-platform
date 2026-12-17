@@ -26,6 +26,46 @@ export class AuthError extends Error {
 
 const ANON: Viewer = { authenticated: false, userId: null, identifierMasked: null, displayName: null };
 
+/**
+ * The last account this device was signed in with.
+ *
+ * An installed app opens without a network, and the shell refuses to show the
+ * planner until it knows who is signed in. A network failure says nothing about
+ * the session (the cookie may still be valid), so the last answer the server gave
+ * is kept here and used only when the call itself never reached the server. It
+ * never grants anything: every write still goes to the server, which checks the
+ * cookie on its own.
+ */
+const LAST_VIEWER_KEY = "sie-last-viewer";
+
+function saveLastViewer(viewer: Viewer): void {
+  try {
+    if (viewer.authenticated) localStorage.setItem(LAST_VIEWER_KEY, JSON.stringify(viewer));
+    else localStorage.removeItem(LAST_VIEWER_KEY);
+  } catch {
+    /* ignore storage error */
+  }
+}
+
+function loadLastViewer(): Viewer | null {
+  try {
+    const raw = localStorage.getItem(LAST_VIEWER_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Viewer;
+    return parsed && parsed.authenticated ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function clearLastViewer(): void {
+  try {
+    localStorage.removeItem(LAST_VIEWER_KEY);
+  } catch {
+    /* ignore storage error */
+  }
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -57,11 +97,17 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export async function fetchViewer(): Promise<Viewer> {
   try {
     const out = await call<{ viewer?: Viewer }>("/auth/me");
-    return out.viewer ?? ANON;
+    const viewer = out.viewer ?? ANON;
+    saveLastViewer(viewer);
+    return viewer;
   } catch (err) {
     // A network failure or a broken response says nothing about the session.
     // Only the server's own "not signed in" answer may send someone to the gate.
-    if (err instanceof AuthError && (err.status === 0 || err.status >= 500)) throw err;
+    if (err instanceof AuthError && (err.status === 0 || err.status >= 500)) {
+      const remembered = loadLastViewer();
+      if (remembered) return remembered;
+      throw err;
+    }
     return ANON;
   }
 }
@@ -84,4 +130,5 @@ export async function signUp(identifier: string, password: string, displayName: 
 
 export async function signOut(): Promise<void> {
   await call("/auth/logout", { method: "POST" });
+  clearLastViewer();
 }

@@ -17067,6 +17067,8 @@ function computeBootstrapSnapshot(state, viewer) {
   const actual14Min = daily14.reduce((s, d) => s + d.actualMin, 0);
   const estimated14Min = daily14.reduce((s, d) => s + d.estimatedMin, 0);
   const adherencePct = state.scenarioName === "empty" ? 0 : Math.min(100, Math.round(actual14Min / Math.max(1, estimated14Min) * 100));
+  const daysToNextExam = daysUntilExam(state.todayIso, state.exams);
+  const examFactorActive = typeof daysToNextExam === "number" && daysToNextExam <= 14;
   const bySubject = state.student.enrolledSubjectIds.map((subId) => {
     const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
     const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
@@ -17327,8 +17329,8 @@ function computeBootstrapSnapshot(state, viewer) {
               next: next ? next.order : null,
               // Importance sits on the item, not on the lecture: the lecture follows its number.
               children: lecture.children.map((child2) => {
-                const level = child2.examFocus ? "high" : child2.done ? "low" : child2.grade !== null ? child2.grade >= 80 ? "high" : "medium" : "medium";
-                const reason = child2.examFocus ? "\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u064A\u0631\u0643\u0632 \u0639\u0644\u064A\u0647" : child2.done ? child2.kind === "video" ? "\u0627\u062A\u0641\u0631\u062C\u062A \u0639\u0644\u064A\u0647" : "\u062E\u0644\u0635\u062A\u0647" : child2.grade !== null ? `\u0639\u0644\u064A\u0647 ${child2.grade} \u062F\u0631\u062C\u0629 \u0648\u0644\u0633\u0647` : child2.kind === "video" ? "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0641\u0631\u062C\u062A\u0634 \u0639\u0644\u064A\u0647" : "\u0644\u0633\u0647 \u0645\u0627 \u0641\u062A\u062D\u062A\u0648\u0634";
+                const level = child2.examFocus && examFactorActive ? "high" : child2.done ? "low" : child2.grade !== null ? child2.grade >= 80 ? "high" : "medium" : "medium";
+                const reason = child2.examFocus && examFactorActive ? "\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u064A\u0631\u0643\u0632 \u0639\u0644\u064A\u0647" : child2.done ? child2.kind === "video" ? "\u0627\u062A\u0641\u0631\u062C\u062A \u0639\u0644\u064A\u0647" : "\u062E\u0644\u0635\u062A\u0647" : child2.grade !== null ? `\u0639\u0644\u064A\u0647 ${child2.grade} \u062F\u0631\u062C\u0629 \u0648\u0644\u0633\u0647` : child2.kind === "video" ? "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0641\u0631\u062C\u062A\u0634 \u0639\u0644\u064A\u0647" : "\u0644\u0633\u0647 \u0645\u0627 \u0641\u062A\u062D\u062A\u0648\u0634";
                 return {
                   id: child2.id,
                   kind: child2.kind,
