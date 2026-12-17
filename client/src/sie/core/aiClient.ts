@@ -1,3 +1,5 @@
+import { readDevQueryParam } from "./client";
+
 /**
  * The model's reading of the week, as the worker returns it.
  *
@@ -32,6 +34,67 @@ export async function fetchPlanBrief(overrideKey?: string): Promise<PlanBriefPay
       code: `http_${res.status}`,
       noteAr: parsed?.errorAr ?? "خطتك جاهزة وكاملة، ومبنية على مواعيدك والساعات اللي عندك.",
     };
+  }
+  return parsed;
+}
+
+/**
+ * Where he is in the curriculum, what is tight before a dated exam, and an
+ * answer to a question about his own progress.
+ *
+ * The numbers (`facts`) are computed by the engine and always come back, model
+ * or no model. `insight` is the reading: the model's sentences when they passed
+ * the checks, the facts' own sentences when they did not, and `noteAr` says
+ * which in plain words. The screen never has to invent a fallback.
+ */
+export interface ProgressFactsPayload {
+  todayIso: string;
+  coverage: { covered: number; total: number; pct: number };
+  minutes: { actual: number; planned: number; activeDays: number };
+  subjects: {
+    name: string;
+    covered: number;
+    total: number;
+    pct: number;
+    lessonsLeft: number;
+    examIso: string | null;
+    daysToExam: number | null;
+    behind: boolean;
+    lineAr: string;
+  }[];
+  behind: { subjectName: string; lessonsLeft: number; daysToExam: number; lineAr: string }[];
+  lectures: { done: number; total: number };
+  positionAr: string;
+}
+
+export interface ProgressInsightPayload {
+  source: "ai" | "fallback" | "facts";
+  model: string | null;
+  facts: ProgressFactsPayload;
+  insight: {
+    position: string;
+    behind: { subjectName: string; text: string }[];
+    answer: string | null;
+  };
+  noteAr: string | null;
+  code?: string;
+}
+
+export async function fetchProgressInsight(question?: string): Promise<ProgressInsightPayload> {
+  // Keep the dev scenario hook in step with the rest of the core client: the
+  // screen must read the same scenario the URL asked for.
+  const scenario = readDevQueryParam("scenario");
+  const url = scenario ? `/api/core/ai/progress?scenario=${encodeURIComponent(scenario)}` : "/api/core/ai/progress";
+  const res = await fetch(url, {
+    method: "POST",
+    credentials: "include",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(question ? { question } : {}),
+  });
+  const text = await res.text();
+  const parsed = text ? (JSON.parse(text) as ProgressInsightPayload & { errorAr?: string }) : null;
+  if (!res.ok || !parsed) {
+    throw new Error(parsed?.errorAr ?? "مش قادرين نوصل لقراءة التقدم دلوقتي");
   }
   return parsed;
 }

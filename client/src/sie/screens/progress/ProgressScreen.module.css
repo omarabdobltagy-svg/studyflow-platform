@@ -774,3 +774,459 @@
 .metricUnit {
   color: var(--text);
 }
+
+/* ---- the shape of progress: one band, one track per subject, a ladder ---- */
+
+.heroPct {
+  margin-inline-start: auto;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--signal);
+  font-variant-numeric: tabular-nums;
+}
+
+.band {
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 26px;
+  margin-top: 10px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bandGroup {
+  position: relative;
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+  overflow: hidden;
+}
+
+.bandFill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: block;
+  background-color: var(--signal);
+  border-radius: 4px;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.heroFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.panelHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.panelNote {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: end;
+  gap: 3px;
+  height: 108px;
+}
+
+.chartCol {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  height: 100%;
+}
+
+.chartBars {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 84px;
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.chartGhost {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  width: 100%;
+  border-radius: 3px;
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.chartBar {
+  position: relative;
+  width: 62%;
+  min-height: 1px;
+  border-radius: 3px;
+  background-color: var(--signal);
+  transition: height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chartCol[data-today="1"] .chartBar {
+  background-color: var(--text);
+}
+
+.chartDay {
+  font-size: 8.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.chartLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendSwatch {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.legendSwatch[data-kind="actual"] {
+  background-color: var(--signal);
+}
+
+.legendSwatch[data-kind="estimated"] {
+  background-color: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.subjectHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.subjectNumbers {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.subjectPct {
+  margin-inline-start: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 9px;
+}
+
+.cell {
+  flex: 1 1 0;
+  min-width: 3px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+.cell[data-on="1"] {
+  background-color: var(--signal);
+}
+
+.subjectMinutes {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.subjectMinutesEmpty {
+  font-size: 10px;
+  color: color-mix(in srgb, var(--text-muted) 70%, transparent);
+}
+
+.ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ladderStep {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 5px;
+}
+
+.ladderRail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.ladderRail::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+}
+
+.ladderStep:first-child .ladderRail::before {
+  inset-block-start: 50%;
+}
+
+.ladderStep:last-child .ladderRail::before {
+  inset-block-end: 50%;
+}
+
+.ladderNode {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-block-start: 8px;
+  border-radius: 50%;
+  background-color: var(--surface, #10141B);
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  color: var(--text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ladderStep[data-state="open"] .ladderNode {
+  border-color: var(--signal);
+  color: var(--signal);
+}
+
+.ladderStep[data-state="done"] .ladderNode {
+  background-color: var(--signal);
+  border-color: var(--signal);
+  color: #14171A;
+}
+
+.ladderCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ladderStep[data-state="locked"] .ladderCard {
+  opacity: 0.72;
+}
+
+.ladderTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ladderText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ladderTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ladderName {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ladderNoTitle {
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--text-muted) 75%, transparent);
+}
+
+.ladderMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.ladderCount {
+  font-variant-numeric: tabular-nums;
+}
+
+.ladderTicks {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ladderTick {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background-color: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.ladderTick[data-done="1"] {
+  background-color: var(--signal);
+}
+
+@media (max-width: 720px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .band {
+    height: 20px;
+  }
+
+  .chart {
+    height: 96px;
+  }
+
+  .ladderStep {
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+/* ---- the weight control on a lecture item ---- */
+
+.weightBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-block-start: 6px;
+  padding-block-start: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.weightRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.weightLabel {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.weightChoices {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+}
+
+.weightChoice {
+  padding: 5px 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.weightChoice[data-on="1"] {
+  background-color: var(--signal);
+  color: #14171A;
+}
+
+.weightChoice:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.weightExplicit {
+  font-size: 10px;
+  color: var(--signal);
+}
+
+.weightDefault {
+  font-size: 10px;
+  color: color-mix(in srgb, var(--text-muted) 85%, transparent);
+}
+
+.weightUnavailable {
+  display: block;
+  margin-block-start: 6px;
+  font-size: 10px;
+  color: color-mix(in srgb, var(--text-muted) 85%, transparent);
+}
+
+.weightError {
+  font-size: 10px;
+  color: var(--error);
+}
