@@ -159,7 +159,12 @@ export function AppShell({
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
-      <button type="button" className={styles.moreCorner} onClick={() => setMoreOpen(true)}>
+      <button
+        type="button"
+        className={styles.moreCorner}
+        data-scrolled={condensed ? "true" : "false"}
+        onClick={() => setMoreOpen(true)}
+      >
         المزيد
       </button>
       <MoreSheet

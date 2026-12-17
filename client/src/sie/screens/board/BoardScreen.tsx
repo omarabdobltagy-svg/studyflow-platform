@@ -196,53 +196,81 @@ export function BoardScreen() {
 
         {roadmap ? (
           <section className={styles.units} data-units="true">
-            <header className={styles.unitsHead}>
-              <span className={styles.unitsTitle}>المنهج</span>
-              <span className={styles.unitsMeta}>
-                {arCount(roadmap.overallCompleted, {
-                  zero: "ولا درس",
-                  one: "درس واحد",
-                  two: "درسين",
-                  few: "دروس",
-                  many: "درس",
-                })}{" "}
-                من {arDigits(roadmap.overallTotal)}
-              </span>
-            </header>
-            {roadmap.subjects.map((subject) => (
-              <div key={subject.subjectId} className={styles.unitSubject}>
-                <div className={styles.unitSubjectHead}>
-                  <span className={styles.unitSubjectName}>{arDigits(subject.subjectName)}</span>
-                  <span className={styles.unitSubjectMeta}>
-                    {arDigits(subject.completedCount)} من {arDigits(subject.totalCount)} · ناقص{" "}
-                    {arDigits(Math.max(0, subject.totalCount - subject.completedCount))}
+            <div className={styles.unitsHero}>
+              <div className={styles.heroRing}>
+                <svg viewBox="0 0 104 104" className={styles.heroSvg} aria-hidden="true">
+                  <circle cx="52" cy="52" r="46" className={styles.heroTrack} />
+                  <circle
+                    cx="52"
+                    cy="52"
+                    r="46"
+                    className={styles.heroArc}
+                    strokeDasharray={`${2 * Math.PI * 46}`}
+                    strokeDashoffset={`${2 * Math.PI * 46 * (1 - (roadmap.overallTotal > 0 ? roadmap.overallCompleted / roadmap.overallTotal : 0))}`}
+                  />
+                </svg>
+                <div className={styles.heroInside}>
+                  <span className={styles.heroNum}>
+                    {arDigits(
+                      Math.round(
+                        (roadmap.overallTotal > 0 ? roadmap.overallCompleted / roadmap.overallTotal : 0) * 100,
+                      ),
+                    )}
+                    ٪
                   </span>
                 </div>
-                <div className={styles.unitGrid}>
-                  {subject.units.map((unit) => (
-                    <div
-                      key={unit.title}
-                      className={styles.unit}
-                      data-complete={unit.completedCount >= unit.totalCount && unit.totalCount > 0 ? "true" : "false"}
-                    >
-                      <span className={styles.unitName}>{arDigits(unit.title)}</span>
-                      <span className={styles.unitCount}>
-                        {unit.totalCount > 0 && unit.completedCount >= unit.totalCount
-                          ? "خلصت"
-                          : `ناقص ${arDigits(Math.max(0, unit.totalCount - unit.completedCount))}`}
-                      </span>
-                    </div>
-                  ))}
-                </div>
               </div>
-            ))}
+              <p className={styles.heroTotal}>
+                {arDigits(roadmap.overallCompleted)} من {arDigits(roadmap.overallTotal)}
+              </p>
+              <p className={styles.heroLabel}>درس اتغطى من المنهج</p>
+            </div>
+
+            <div className={styles.unitsRings}>
+              {roadmap.subjects.map((subject) => {
+                const total = Math.max(0, subject.totalCount);
+                const done = Math.max(0, Math.min(subject.completedCount, total || subject.completedCount));
+                const pct = total > 0 ? done / total : 0;
+                const r = 22;
+                const c = 2 * Math.PI * r;
+                return (
+                  <div key={subject.subjectId} className={styles.unitRing}>
+                    <svg viewBox="0 0 56 56" className={styles.ringSvg} aria-hidden="true">
+                      <circle cx="28" cy="28" r={r} className={styles.ringTrack} />
+                      <circle
+                        cx="28"
+                        cy="28"
+                        r={r}
+                        className={styles.ringArc}
+                        strokeDasharray={`${c}`}
+                        strokeDashoffset={`${c * (1 - pct)}`}
+                      />
+                    </svg>
+                    <span className={styles.ringPct}>{arDigits(Math.round(pct * 100))}٪</span>
+                    <span className={styles.ringName}>{arDigits(subject.subjectName)}</span>
+                    <div className={styles.unitMarks} aria-hidden="true">
+                      {subject.units.map((unit) => (
+                        <span
+                          key={unit.title}
+                          className={styles.unitMark}
+                          data-done={unit.totalCount > 0 && unit.completedCount >= unit.totalCount ? "true" : "false"}
+                        />
+                      ))}
+                    </div>
+                    <span className={styles.ringMissing}>
+                      ناقص {arDigits(Math.max(0, subject.totalCount - subject.completedCount))}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </section>
         ) : null}
 
         {createPortal(
           <>
             {drag?.active && (
-              <div className={styles.ghost} style={{ left: drag.x - 60, top: drag.y - 30 }} aria-hidden="true">
+              <div className={styles.ghost} style={{ left: Math.max(8, drag.x - 52), top: Math.max(8, drag.y - 104) }} aria-hidden="true">
                 {arDigits(drag.title)}
               </div>
             )}

@@ -205,6 +205,15 @@
   font: inherit;
   font-size: 12px;
   cursor: pointer;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+/* It is a corner control, not a header: once the page moves under it, it gets
+   out of the way instead of sitting on top of a day header. */
+.moreCorner[data-scrolled="true"] {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
 }
 
 
