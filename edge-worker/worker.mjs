@@ -3636,9 +3636,90 @@ function daysUntilExamDate(examDateIso, todayIso) {
   return getCalendarDaysBetween(todayIso, examDateIso);
 }
 function nextExamCountdown(examDates, todayIso) {
-  const upcoming = examDates.filter((date5) => typeof date5 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date5)).map((date5) => ({ date: date5, days: daysUntilExamDate(date5, todayIso) })).filter((item) => item.days >= 0).sort((left, right) => left.days - right.days);
+  const upcoming = examDates.filter((date5) => typeof date5 === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date5)).map((date5) => ({ date: date5, days: daysUntilExamDate(date5, todayIso) })).filter((item2) => item2.days >= 0).sort((left, right) => left.days - right.days);
   return upcoming[0] ?? null;
 }
+
+// core/arabic-branches.ts
+var item = (id, title, unit) => ({ id, title, unit });
+var ARABIC_BRANCHES = [
+  {
+    id: "nusus",
+    name: "\u0646\u0635\u0648\u0635",
+    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u062B\u0644\u0627\u062B",
+    confidence: "printed",
+    cursor: null,
+    cursorSource: null,
+    items: [
+      item("NUS_01", "\u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
+      item("NUS_02", "\u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
+      item("NUS_03", "\u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
+      item("NUS_04", "\u0627\u0644\u062A\u0642\u0646\u064A\u0629 \u0648\u0635\u0646\u0627\u0639\u0629 \u0627\u0644\u0631\u0623\u064A \u0627\u0644\u0639\u0627\u0645", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
+      item("NUS_05", "\u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
+      item("NUS_06", "\u0623\u062B\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u0648\u062D\u0641\u0638 \u0627\u0644\u0644\u0633\u0627\u0646", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
+      item("NUS_07", "\u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0628\u064A\u0646 \u0627\u0644\u0639\u0627\u0644\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647"),
+      item("NUS_08", "\u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647"),
+      item("NUS_09", "\u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647")
+    ]
+  },
+  {
+    id: "nahw",
+    name: "\u0646\u062D\u0648",
+    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0623\u0631\u0628\u0639\u0629 \u0627\u0644\u0645\u0624\u0643\u062F\u0629",
+    confidence: "printed",
+    cursor: "\u0627\u0644\u0628\u062F\u0644",
+    cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0628\u062F\u0644",
+    unsettled: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0627\u0646 \u062E\u0644\u0651\u0635 \u0627\u0644\u0646\u0639\u062A \u0648\u0644\u0627 \u0644\u0623. \u0644\u0648 \u062E\u0644\u0651\u0635\u0647\u060C \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0627\u0644\u0639\u0637\u0641. \u0644\u0648 \u0644\u0623\u060C \u0627\u0644\u0646\u0639\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u062C\u0627\u064A \u0648\u0627\u0644\u0628\u062F\u0644 \u0643\u0627\u0646 \u0628\u0631\u0651\u0627 \u0627\u0644\u062A\u0631\u062A\u064A\u0628. \u0633\u0624\u0627\u0644 \u0648\u0627\u062D\u062F \u0627\u0644\u0635\u0628\u062D.",
+    items: [
+      item("NAHW_01", "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629"),
+      item("NAHW_02", "\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641 \u0648\u0639\u0644\u0644 \u0645\u0646\u0639\u0647"),
+      /* النعت and البدل are two separate lessons in his index, never one heading. */
+      item("NAHW_03", "\u0627\u0644\u0646\u0639\u062A"),
+      item("NAHW_04", "\u0627\u0644\u0628\u062F\u0644"),
+      item("NAHW_05", "\u0627\u0644\u0639\u0637\u0641")
+    ]
+  },
+  {
+    id: "balagha",
+    name: "\u0628\u0644\u0627\u063A\u0629",
+    source: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u0636\u064A\u0639 \u0645\u0646 \u0643\u0644\u0627\u0645\u0647 \u2014 \u0645\u0634 \u0639\u0646\u0627\u0648\u064A\u0646 \u062F\u0631\u0648\u0633 \u0645\u0637\u0628\u0648\u0639\u0629",
+    confidence: "compiled",
+    cursor: "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628",
+    cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628",
+    /* The book puts الإيجاز والإطناب before التشبيه, so the next item is التشبيه
+       and not الاستعارة, which is what the platform's lecture order would give. */
+    items: [item("BAL_01", "\u0627\u0644\u0623\u0633\u0644\u0648\u0628 \u0627\u0644\u062E\u0628\u0631\u064A \u0648\u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A"), item("BAL_02", "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628"), item("BAL_03", "\u0627\u0644\u062A\u0634\u0628\u064A\u0647")]
+  },
+  {
+    id: "imla",
+    name: "\u0625\u0645\u0644\u0627\u0621",
+    source: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u0636\u064A\u0639 \u0645\u0646 \u0643\u0644\u0627\u0645\u0647 \u2014 \u0645\u0634 \u0639\u0646\u0627\u0648\u064A\u0646 \u062F\u0631\u0648\u0633 \u0645\u0637\u0628\u0648\u0639\u0629",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [item("IML_01", "\u0627\u0644\u062A\u0627\u0621 \u0627\u0644\u0645\u0631\u0628\u0648\u0637\u0629 \u0648\u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629"), item("IML_02", "\u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u0629")]
+  },
+  {
+    id: "reading",
+    name: "\u0645\u0647\u0627\u0631\u0627\u062A \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u062A\u062D\u0644\u064A\u0644",
+    source: "\u0642\u0633\u0645 \u0633\u0645\u0651\u0627\u0647 \u0647\u0648\u060C \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0646\u0641\u0633\u0647\u0627 \u0645\u0627\u062C\u0627\u062A\u0634",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [],
+    itemsNotGiven: 8
+  },
+  {
+    id: "writing",
+    name: "\u0627\u0644\u062A\u0639\u0628\u064A\u0631 \u0648\u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0648\u0627\u0644\u062A\u0648\u0627\u0635\u0644",
+    source: "\u0642\u0633\u0645 \u0633\u0645\u0651\u0627\u0647 \u0647\u0648\u060C \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0646\u0641\u0633\u0647\u0627 \u0645\u0627\u062C\u0627\u062A\u0634",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [],
+    itemsNotGiven: 6
+  }
+];
 
 // ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/external.js
 var external_exports = {};
@@ -6425,9 +6506,9 @@ var $ZodArray = /* @__PURE__ */ $constructor("$ZodArray", (inst, def) => {
     payload.value = Array(input.length);
     const proms = [];
     for (let i = 0; i < input.length; i++) {
-      const item = input[i];
+      const item2 = input[i];
       const result = def.element._zod.run({
-        value: item,
+        value: item2,
         issues: []
       }, ctx);
       if (result instanceof Promise) {
@@ -6850,7 +6931,7 @@ function handleIntersectionResults(result, left, right) {
 var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
   $ZodType.init(inst, def);
   const items = def.items;
-  const optStart = items.length - [...items].reverse().findIndex((item) => item._zod.optin !== "optional");
+  const optStart = items.length - [...items].reverse().findIndex((item2) => item2._zod.optin !== "optional");
   inst._zod.parse = (payload, ctx) => {
     const input = payload.value;
     if (!Array.isArray(input)) {
@@ -6878,13 +6959,13 @@ var $ZodTuple = /* @__PURE__ */ $constructor("$ZodTuple", (inst, def) => {
       }
     }
     let i = -1;
-    for (const item of items) {
+    for (const item2 of items) {
       i++;
       if (i >= input.length) {
         if (i >= optStart)
           continue;
       }
-      const result = item._zod.run({
+      const result = item2._zod.run({
         value: input[i],
         issues: []
       }, ctx);
@@ -7089,8 +7170,8 @@ var $ZodSet = /* @__PURE__ */ $constructor("$ZodSet", (inst, def) => {
     }
     const proms = [];
     payload.value = /* @__PURE__ */ new Set();
-    for (const item of input) {
-      const result = def.valueType._zod.run({ value: item, issues: [] }, ctx);
+    for (const item2 of input) {
+      const result = def.valueType._zod.run({ value: item2, issues: [] }, ctx);
       if (result instanceof Promise) {
         proms.push(result.then((result2) => handleSetResult(result2, payload)));
       } else
@@ -15004,8 +15085,8 @@ function isTransforming(_schema, _ctx) {
       return isTransforming(def.left, ctx) || isTransforming(def.right, ctx);
     }
     case "tuple": {
-      for (const item of def.items) {
-        if (isTransforming(item, ctx))
+      for (const item2 of def.items) {
+        if (isTransforming(item2, ctx))
           return true;
       }
       if (def.rest && isTransforming(def.rest, ctx))
@@ -16556,10 +16637,10 @@ function selectDeterministicMode(params) {
 }
 function interleaveBySubject(items, weightOf, firstSubjectId) {
   const bySubject = /* @__PURE__ */ new Map();
-  for (const item of items) {
-    const list = bySubject.get(item.subjectId) ?? [];
-    list.push(item);
-    bySubject.set(item.subjectId, list);
+  for (const item2 of items) {
+    const list = bySubject.get(item2.subjectId) ?? [];
+    list.push(item2);
+    bySubject.set(item2.subjectId, list);
   }
   const subjects = [...bySubject.keys()];
   if (subjects.length <= 1) return items;
@@ -16608,8 +16689,36 @@ function buildDeterministicPlan(params) {
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
   const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
   const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
-  const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && // A coverage-only lesson is what a lecture covered, never a task of its own.
+  const arabicBranches = ARABIC_BRANCHES;
+  const branchLessons = arabicBranches.flatMap((branch) => {
+    if (!branch.cursor || branch.unsettled) return [];
+    const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
+    if (index < 0) return [];
+    return branch.items.slice(index + 1).map((entry, offset) => {
+      const lesson = {
+        id: entry.id,
+        subjectId: "ARB_G2_BAC",
+        chapterTitle: branch.name,
+        titleAr: `${branch.name}: ${entry.title}`,
+        order: offset + 1,
+        prerequisites: [],
+        sourceIds: [],
+        /* Provenance travels with the item: a compiled branch list is weaker
+           evidence than the printed index, and the confidence says so. */
+        source: branch.source,
+        confidence: branch.confidence === "printed" ? 90 : 70,
+        created_at: "2026-12-17T00:00:00.000Z",
+        version: 1
+      };
+      return lesson;
+    });
+  });
+  const branchLessonIds = new Set(branchLessons.map((lesson) => lesson.id));
+  const allCandidateLessons = [...CATALOG_LESSONS, ...branchLessons].filter(
+    (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && /* The Arabic catalogue stays out: only the branch items above speak for
+       Arabic, so a lesson that is neither a branch item nor another subject
+       is not a candidate. */
+    (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) && // A coverage-only lesson is what a lecture covered, never a task of its own.
     (params.scheduleCoverageOnly === true || !l.coverageOnly) && !lessonStates[l.id]?.confirmedCompletion
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
@@ -16718,99 +16827,99 @@ function buildDeterministicPlan(params) {
     }
   }
   const finalNodesQueue = [];
-  for (const item of keptItems) {
-    const baseId = `node_${item.group.map((l) => l.id).join("_")}`;
-    const lessonsLabels = item.group.map((l) => l.titleAr);
-    const chosenSource = item.sourceId ? sources.find((s) => s.id === item.sourceId) ?? null : null;
-    if (mode === "time" && item.minutes > cap) {
+  for (const item2 of keptItems) {
+    const baseId = `node_${item2.group.map((l) => l.id).join("_")}`;
+    const lessonsLabels = item2.group.map((l) => l.titleAr);
+    const chosenSource = item2.sourceId ? sources.find((s) => s.id === item2.sourceId) ?? null : null;
+    if (mode === "time" && item2.minutes > cap) {
       const part1Min = cap;
-      const part2Min = Math.max(10, item.minutes - cap);
+      const part2Min = Math.max(10, item2.minutes - cap);
       const id1 = `${baseId}_p1`;
       const id2 = `${baseId}_p2`;
-      if (item.comparison) {
-        comparisons[id1] = { ...item.comparison, nodeId: id1 };
-        comparisons[id2] = { ...item.comparison, nodeId: id2 };
+      if (item2.comparison) {
+        comparisons[id1] = { ...item2.comparison, nodeId: id1 };
+        comparisons[id2] = { ...item2.comparison, nodeId: id2 };
       }
       finalNodesQueue.push({
         id: id1,
-        kind: item.kind,
-        title: `${item.title} \u2014 \u0627\u0644\u062C\u0632\u0621\xA01`,
-        subjectId: item.subjectId,
-        subjectName: item.subjectName,
-        linkedLessonIds: item.group.map((l) => l.id),
+        kind: item2.kind,
+        title: `${item2.title} \u2014 \u0627\u0644\u062C\u0632\u0621\xA01`,
+        subjectId: item2.subjectId,
+        subjectName: item2.subjectName,
+        linkedLessonIds: item2.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
         estimatedMinutes: part1Min,
         partIndex: 1,
         partTotal: 2,
-        dueDate: item.pinnedDate ?? todayIso,
-        status: item.status,
-        reason: item.reasonText,
-        reasonRuleId: item.reasonRuleId,
-        reasonSource: item.reasonSource,
-        selectedSourceId: item.sourceId,
-        comparison: item.comparison ? { ...item.comparison, nodeId: id1 } : void 0,
-        source: chosenSource?.source ?? item.reasonSource,
-        confidence: item.confidence,
+        dueDate: item2.pinnedDate ?? todayIso,
+        status: item2.status,
+        reason: item2.reasonText,
+        reasonRuleId: item2.reasonRuleId,
+        reasonSource: item2.reasonSource,
+        selectedSourceId: item2.sourceId,
+        comparison: item2.comparison ? { ...item2.comparison, nodeId: id1 } : void 0,
+        source: chosenSource?.source ?? item2.reasonSource,
+        confidence: item2.confidence,
         created_at: (/* @__PURE__ */ new Date()).toISOString(),
         version: nextVersion,
-        optionalDepth: item.optionalDepth
+        optionalDepth: item2.optionalDepth
       });
       finalNodesQueue.push({
         id: id2,
-        kind: item.kind,
-        title: `${item.title} \u2014 \u0627\u0644\u062C\u0632\u0621\xA02`,
-        subjectId: item.subjectId,
-        subjectName: item.subjectName,
-        linkedLessonIds: item.group.map((l) => l.id),
+        kind: item2.kind,
+        title: `${item2.title} \u2014 \u0627\u0644\u062C\u0632\u0621\xA02`,
+        subjectId: item2.subjectId,
+        subjectName: item2.subjectName,
+        linkedLessonIds: item2.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
         estimatedMinutes: Math.min(maxAllowedDailyMin, part2Min),
         partIndex: 2,
         partTotal: 2,
-        dueDate: item.pinnedDate ?? addDaysIso(todayIso, 1),
-        status: item.status,
-        reason: `${item.reasonText} (\u062A\u0643\u0645\u064A\u0644 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062A\u0627\u0646\u064A \u0641\u064A \u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u064A\u0648\u0645\u0643)`,
-        reasonRuleId: item.reasonRuleId,
-        reasonSource: item.reasonSource,
-        selectedSourceId: item.sourceId,
-        comparison: item.comparison ? { ...item.comparison, nodeId: id2 } : void 0,
-        source: chosenSource?.source ?? item.reasonSource,
-        confidence: item.confidence,
+        dueDate: item2.pinnedDate ?? addDaysIso(todayIso, 1),
+        status: item2.status,
+        reason: `${item2.reasonText} (\u062A\u0643\u0645\u064A\u0644 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062A\u0627\u0646\u064A \u0641\u064A \u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u064A\u0648\u0645\u0643)`,
+        reasonRuleId: item2.reasonRuleId,
+        reasonSource: item2.reasonSource,
+        selectedSourceId: item2.sourceId,
+        comparison: item2.comparison ? { ...item2.comparison, nodeId: id2 } : void 0,
+        source: chosenSource?.source ?? item2.reasonSource,
+        confidence: item2.confidence,
         created_at: (/* @__PURE__ */ new Date()).toISOString(),
         version: nextVersion,
-        optionalDepth: item.optionalDepth
+        optionalDepth: item2.optionalDepth
       });
     } else {
-      if (item.comparison) {
-        comparisons[baseId] = { ...item.comparison, nodeId: baseId };
+      if (item2.comparison) {
+        comparisons[baseId] = { ...item2.comparison, nodeId: baseId };
       }
-      if (item.status === "needs_explanation") {
+      if (item2.status === "needs_explanation") {
         questionsNeeded.push({
           nodeId: baseId,
-          lessonId: item.group[0].id,
-          subjectName: item.subjectName
+          lessonId: item2.group[0].id,
+          subjectName: item2.subjectName
         });
       }
       finalNodesQueue.push({
         id: baseId,
-        kind: item.kind,
-        title: item.title,
-        subjectId: item.subjectId,
-        subjectName: item.subjectName,
-        linkedLessonIds: item.group.map((l) => l.id),
+        kind: item2.kind,
+        title: item2.title,
+        subjectId: item2.subjectId,
+        subjectName: item2.subjectName,
+        linkedLessonIds: item2.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
-        estimatedMinutes: item.minutes,
-        dueDate: item.pinnedDate ?? todayIso,
-        status: item.status,
-        reason: item.reasonText,
-        reasonRuleId: item.reasonRuleId,
-        reasonSource: item.reasonSource,
-        selectedSourceId: item.sourceId,
-        comparison: item.comparison ? { ...item.comparison, nodeId: baseId } : void 0,
-        source: chosenSource?.source ?? item.reasonSource,
-        confidence: item.confidence,
+        estimatedMinutes: item2.minutes,
+        dueDate: item2.pinnedDate ?? todayIso,
+        status: item2.status,
+        reason: item2.reasonText,
+        reasonRuleId: item2.reasonRuleId,
+        reasonSource: item2.reasonSource,
+        selectedSourceId: item2.sourceId,
+        comparison: item2.comparison ? { ...item2.comparison, nodeId: baseId } : void 0,
+        source: chosenSource?.source ?? item2.reasonSource,
+        confidence: item2.confidence,
         created_at: (/* @__PURE__ */ new Date()).toISOString(),
         version: nextVersion,
-        optionalDepth: item.optionalDepth
+        optionalDepth: item2.optionalDepth
       });
     }
   }
@@ -18082,10 +18191,10 @@ function catalogLessonCount(subjectId) {
 // core/memory.ts
 function applyMemoryDecay(state, nowIso) {
   const nowMs = Date.parse(nowIso);
-  state.memoryItems = state.memoryItems.filter((item) => {
-    if (item.expiresAt && Date.parse(item.expiresAt) <= nowMs) return false;
-    if (item.category === "announcement_text" && item.confidence < 50) {
-      const ageDays = (nowMs - Date.parse(item.recordedAt)) / 864e5;
+  state.memoryItems = state.memoryItems.filter((item2) => {
+    if (item2.expiresAt && Date.parse(item2.expiresAt) <= nowMs) return false;
+    if (item2.category === "announcement_text" && item2.confidence < 50) {
+      const ageDays = (nowMs - Date.parse(item2.recordedAt)) / 864e5;
       if (ageDays > 30) return false;
     }
     return true;
@@ -19992,19 +20101,19 @@ async function handleCoreHttp(req, store) {
       if (method === "GET") {
         const current = itemsOf(computeBootstrapSnapshot(state, req.viewer));
         const defaults = new Map(
-          itemsOf(computeBootstrapSnapshot({ ...state, priorityWeights: {} }, req.viewer)).map((item) => [
-            item.id,
-            item.level
+          itemsOf(computeBootstrapSnapshot({ ...state, priorityWeights: {} }, req.viewer)).map((item2) => [
+            item2.id,
+            item2.level
           ])
         );
         return {
           status: 200,
           body: {
             weights: state.priorityWeights ?? {},
-            items: current.map((item) => ({
-              ...item,
-              currentLevel: item.level,
-              defaultLevel: defaults.get(item.id) ?? item.level
+            items: current.map((item2) => ({
+              ...item2,
+              currentLevel: item2.level,
+              defaultLevel: defaults.get(item2.id) ?? item2.level
             }))
           }
         };
@@ -20013,7 +20122,7 @@ async function handleCoreHttp(req, store) {
         const bodyObj = req.body ?? {};
         const itemId = bodyObj.itemId;
         const known = Boolean(itemId) && itemsOf(computeBootstrapSnapshot(state, req.viewer)).some(
-          (item) => item.id === itemId
+          (item2) => item2.id === itemId
         );
         if (!itemId || !known) {
           return { status: 400, body: { error: "\u0627\u0644\u0628\u0646\u062F \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0645\u062D\u0627\u0636\u0631\u0627\u062A\u0643" } };

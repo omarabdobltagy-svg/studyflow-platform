@@ -251,7 +251,10 @@ export const GRADED_PROGRESS_VERSION = 1;
  * homework) onto a stored state that predates them, and asks for one rebuild so
  * the stored plan is rebuilt from the same inputs a fresh one would be.
  */
-export const PLAN_INPUTS_VERSION = 1;
+/* Bumped whenever the inputs to the plan change, so a stored plan cannot keep
+   an old model. 2: Arabic moved from the catalogue's lectures to the book's
+   branch cursors. */
+export const PLAN_INPUTS_VERSION = 2;
 
 export function stampTodayFocus(state: CoreState): boolean {
   if (state.scenarioName !== "normal") return false;
