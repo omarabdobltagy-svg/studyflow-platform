@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import styles from "./DayView.module.css";
 
 export type DayViewNode = {
@@ -64,7 +64,7 @@ export function DayView({ iso, nodes }: { iso: string; nodes: DayViewNode[] }) {
       )}
 
       <p className={styles.foot}>
-        {arDigits(rows.length)} {rows.length === 1 ? "درس" : "دروس"} · {arDigits(totalMin)} دقيقة
+        {arCount(rows.length, AR_LESSON)} · {arDigits(totalMin)} دقيقة
       </p>
     </section>
   );

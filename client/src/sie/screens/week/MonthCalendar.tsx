@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AR, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR, AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
@@ -35,7 +35,7 @@ function kindLabel(kind: string | undefined): string {
   if (kind === "review") return "مراجعة";
   if (kind === "exam") return "امتحان";
   if (kind === "lecture") return "محاضرة";
-  return "خطوة";
+  return "درس";
 }
 
 export function MonthCalendar({
@@ -163,35 +163,6 @@ export function MonthCalendar({
 
       )}
 
-      {view === "week" && (
-      <div className={styles.strip} role="group" aria-label="أسبوع اليوم المختار" data-entrance="true">
-        {week.map((iso) => {
-          const day = byDate.get(iso);
-          const parts = formatArabicDateParts(iso);
-          const isSelected = iso === selectedIso;
-          const isToday = iso === todayIso;
-          return (
-            <button
-              key={`strip_${iso}`}
-              type="button"
-              className={[styles.stripDay, isSelected ? styles.stripDayOn : "", isToday ? styles.stripDayToday : ""].filter(Boolean).join(" ")}
-              onClick={() => onSelect(iso)}
-              aria-pressed={isSelected}
-            >
-              <span className={styles.stripWeekday}>{parts.weekday}</span>
-              <span className={styles.stripNum}>{arDigits(Number(iso.slice(8, 10)))}</span>
-              <span className={styles.stripDots} aria-hidden="true">
-                {(day?.nodes ?? []).slice(0, 3).map((node) => (
-                  <span key={node.id} className={styles.dot} />
-                ))}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      )}
-
       {view === "month" && (
         <button
           type="button"
@@ -225,7 +196,8 @@ export function MonthCalendar({
                   type="button"
                   role="gridcell"
                   aria-selected={isSelected}
-                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${arDigits(nodes.length)} ${nodes.length === 1 ? "خطوة" : "خطوات"}` : ""}`}
+                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${arCount(nodes.length, AR_LESSON)}` : ""}`}
+                  data-density={nodes.length === 0 ? "0" : nodes.length === 1 ? "1" : nodes.length <= 3 ? "2" : "3"}
                   className={[
                     styles.cell,
                     cell.inMonth ? "" : styles.cellOutside,
@@ -238,6 +210,7 @@ export function MonthCalendar({
                   onClick={() => onSelect(cell.iso)}
                 >
                   <span className={styles.cellNum}>{arDigits(cell.day)}</span>
+                  {nodes.length > 0 && <span className={styles.cellDensity}>{arDigits(nodes.length)}</span>}
                   <span className={styles.cellMarks} aria-hidden="true">
                     {Array.from(new Set(nodes.map((n) => n.subjectName)))
                       .slice(0, 3)
@@ -262,7 +235,7 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${arDigits(selectedDay.nodes.length)} ${selectedDay.nodes.length === 1 ? "خطوة" : "خطوات"}${clock ? ` · ${arDigits(selectedDay.loadMin)} من ${arDigits(selectedDay.capMin)} دقيقة` : ""}`}
+              : `${arCount(selectedDay.nodes.length, AR_LESSON)}${clock ? ` · ${arDigits(selectedDay.loadMin)} دقيقة` : ""}`}
           </span>
         </div>
 

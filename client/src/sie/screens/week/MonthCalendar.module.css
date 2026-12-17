@@ -603,3 +603,11 @@
     cursor: pointer;
   }
 }
+
+/* A day carries its lesson count as a small number. Nothing tints but today. */
+
+.cellDensity {
+  font-size: 8.5px;
+  line-height: 1;
+  color: var(--text-muted);
+}

@@ -1,5 +1,5 @@
 import React from "react";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import styles from "./WeekColumns.module.css";
 
 export type WeekColumnDay = {
@@ -37,14 +37,14 @@ export function WeekColumns({
             className={styles.col}
             data-today={day.date === todayIso ? "true" : "false"}
             onClick={() => onSelect(day.date)}
-            aria-label={`${formatArabicDateParts(day.date).full} — ${arDigits(day.nodes.length)} دروس`}
+            aria-label={`${formatArabicDateParts(day.date).full} — ${arCount(day.nodes.length, AR_LESSON)}`}
           >
-            <span className={styles.track}>
-              <span className={styles.fill} style={{ height: `${pct}%` }} />
+            <span className={styles.track} style={{ height: `${8 + Math.round(pct * 1.24)}px` }}>
+              <span className={styles.fill} style={{ height: `${loads[index] === 0 ? 0 : 100}%` }} />
             </span>
             {day.examIds.length > 0 ? <span className={styles.exam} aria-hidden="true" /> : <span className={styles.examGap} />}
             <span className={styles.dayNum}>{arDigits(dayNum)}</span>
-            <span className={styles.count}>{arDigits(day.nodes.length)}</span>
+            <span className={styles.count}>{day.nodes.length > 0 ? arDigits(day.nodes.length) : "\u00A0"}</span>
           </button>
         );
       })}

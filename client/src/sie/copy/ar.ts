@@ -38,7 +38,7 @@ export function formatArabicDateParts(dateIso: string): { weekday: string; dayMo
   if (!m) return { weekday: "", dayMonth: dateIso, full: dateIso };
   const d = new Date(`${m[1]}-${m[2]}-${m[3]}T00:00:00Z`);
   const weekday = AR_WEEKDAYS[d.getUTCDay()] ?? "";
-  const dayNum = d.getUTCDate();
+  const dayNum = arDigits(d.getUTCDate());
   const month = AR_MONTHS[d.getUTCMonth()] ?? "";
   return { weekday, dayMonth: `${dayNum} ${month}`, full: `${weekday} ${dayNum} ${month}` };
 }
@@ -387,5 +387,13 @@ export function arCount(n: number, forms: { zero?: string; one: string; two: str
   if (n <= 10) return `${arDigits(n)} ${forms.few}`;
   return `${arDigits(n)} ${forms.many}`;
 }
+
+export const AR_LESSON = {
+  zero: "ولا درس",
+  one: "درس واحد",
+  two: "درسان",
+  few: "دروس",
+  many: "درس",
+} as const;
 
 export const AR_CARD = { zero: "ولا كارت", one: "كارت واحد", two: "كارتين", few: "كروت", many: "كارت" };

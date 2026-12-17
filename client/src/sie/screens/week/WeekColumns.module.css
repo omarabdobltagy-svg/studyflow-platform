@@ -23,7 +23,6 @@
   display: flex;
   align-items: flex-end;
   width: 100%;
-  height: 132px;
   border-radius: 8px;
   background-color: color-mix(in srgb, var(--text) 7%, transparent);
   overflow: hidden;
@@ -32,7 +31,7 @@
 .fill {
   width: 100%;
   border-radius: 8px;
-  background-color: color-mix(in srgb, var(--text) 78%, transparent);
+  background-color: color-mix(in srgb, var(--text) 30%, transparent);
   transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -62,6 +61,7 @@
 }
 
 .count {
+  min-height: 12px;
   font-size: 9.5px;
   color: var(--text-muted);
 }

@@ -138,7 +138,7 @@ export function WeekScreen() {
       view === "month"
         ? `${formatArabicDateParts(`${selectedIso.slice(0, 7)}-01`).dayMonth} ${selectedIso.slice(0, 4)}`
         : view === "week"
-          ? `${formatArabicDateParts(selectedIso).dayMonth} — ${formatArabicDateParts(addDays(selectedIso, 6)).dayMonth}`
+          ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
           : formatArabicDateParts(selectedIso).full;
 
     return (
@@ -184,7 +184,7 @@ export function WeekScreen() {
         />
 
         {view === "week" ? (
-          <WeekColumns days={weekDays} todayIso={todayIso} onSelect={select} />
+          <WeekColumns days={weekDays} todayIso={todayIso} onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)} />
         ) : view === "day" ? (
           <DayView iso={selectedIso} nodes={dayNodes} />
         ) : (
@@ -205,7 +205,7 @@ export function WeekScreen() {
               اقفل
             </button>
             {view === "week" ? (
-              <WeekColumns days={weekDays} todayIso={todayIso} onSelect={select} />
+              <WeekColumns days={weekDays} todayIso={todayIso} onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)} />
             ) : view === "day" ? (
               <DayView iso={selectedIso} nodes={dayNodes} />
             ) : (
@@ -227,7 +227,12 @@ export function WeekScreen() {
   };
 
   return (
-    <AppShell title={AR.week.screenTitle} accent="none" activeRoute="/week" snapshot={snapshot}>
+    <AppShell
+      title={view === "day" ? "اليوم" : view === "week" ? "الأسبوع" : "الشهر"}
+      accent="none"
+      activeRoute="/week"
+      snapshot={snapshot}
+    >
       {renderBody()}
     </AppShell>
   );
