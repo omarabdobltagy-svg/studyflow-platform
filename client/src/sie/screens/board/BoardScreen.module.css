@@ -29,6 +29,9 @@
 .dayHead[data-folder="true"] {
   position: relative;
   cursor: pointer;
+  /* The tinted strip mid-fold was Chrome's own tap highlight, not a palette
+     colour: it is painted over the tapped row for the length of the gesture. */
+  -webkit-tap-highlight-color: transparent;
   padding: 9px 12px;
   border-radius: 14px;
   background-color: color-mix(in srgb, var(--text) 5%, transparent);
