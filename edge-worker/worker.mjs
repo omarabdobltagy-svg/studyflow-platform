@@ -18329,6 +18329,29 @@ function rollStateToToday(state, todayIso) {
   return { state, rolled: true };
 }
 var PROGRESS_PROVENANCE_VERSION = 1;
+var STATED_PROGRESS_VERSION = 1;
+function applyStatedProgress(state) {
+  if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
+  const applied = [];
+  for (const lessonId of OMAR_STATED_PROGRESS_LESSON_IDS) {
+    const current = state.lessonStates[lessonId];
+    state.lessonStates[lessonId] = {
+      lessonId,
+      exposures: Math.max(1, current?.exposures ?? 0),
+      covered: true,
+      confirmedCompletion: true,
+      lastExposureAt: current?.lastExposureAt ?? null,
+      lastSourceId: current?.lastSourceId ?? null,
+      confidence: 60,
+      needsExplanation: false,
+      failedSourceIds: current?.failedSourceIds ?? [],
+      statedByStudent: true
+    };
+    applied.push(lessonId);
+  }
+  state.statedProgressVersion = STATED_PROGRESS_VERSION;
+  return { state, applied };
+}
 function pruneUncapturedProgress(state) {
   if (state.progressProvenanceVersion === PROGRESS_PROVENANCE_VERSION) return { state, pruned: [] };
   const evidenced = new Set(OMAR_STATED_PROGRESS_LESSON_IDS);
@@ -19294,11 +19317,13 @@ function computeBootstrapSnapshot(state, viewer) {
     const preferredTeacherId = state.student.teacherBySubject[subId];
     const unitsMap = /* @__PURE__ */ new Map();
     let subCompleted = 0;
+    let subStated = 0;
     for (const l of lessons) {
       const st = state.lessonStates[l.id];
       const completed = Boolean(st?.confirmedCompletion || st?.covered);
       const covered = Boolean(st?.covered);
       if (completed) subCompleted += 1;
+      if (completed && st?.statedByStudent) subStated += 1;
       const matchedSrc = state.sources.find(
         (s) => l.sourceIds.includes(s.id) && (!preferredTeacherId || s.teacherId === preferredTeacherId)
       ) ?? state.sources.find((s) => l.sourceIds.includes(s.id));
@@ -19329,6 +19354,7 @@ function computeBootstrapSnapshot(state, viewer) {
       completedCount: subCompleted,
       totalCount,
       pct: totalCount > 0 ? Math.round(subCompleted / totalCount * 100) : 0,
+      statedCount: subStated,
       units: Array.from(unitsMap.values())
     };
   });
@@ -19617,8 +19643,9 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   }
   const existing = await store.load(studentKey);
   if (existing) {
+    const { applied } = applyStatedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
-    if (pruned.length > 0) existing.curriculumVersion = "";
+    if (pruned.length > 0 || applied.length > 0) existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
@@ -19636,7 +19663,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
         })
       };
     }
-    if (rolled || migrated || pruned.length > 0) await store.save(studentKey, state);
+    if (rolled || migrated || pruned.length > 0 || applied.length > 0) await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");

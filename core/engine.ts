@@ -207,6 +207,9 @@ export const STATED_PROGRESS_VERSION = 1;
  */
 export function applyStatedProgress(state: CoreState): { state: CoreState; applied: string[] } {
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
+  // Only his own scenario carries a first-person account. An empty first-run
+  // state is a new account with no history, and must stay empty.
+  if (state.scenarioName !== "normal") return { state, applied: [] };
   const applied: string[] = [];
   for (const lessonId of OMAR_STATED_PROGRESS_LESSON_IDS) {
     const current = state.lessonStates[lessonId];
