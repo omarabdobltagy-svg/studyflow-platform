@@ -725,3 +725,14 @@
   color: var(--text-muted);
   text-align: center;
 }
+
+/* One line under the day's cards when an Arabic branch is waiting on him. */
+.branchWait {
+  margin: 0 0 var(--s-2);
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  border: 1px dashed var(--edge-strong, var(--edge));
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}

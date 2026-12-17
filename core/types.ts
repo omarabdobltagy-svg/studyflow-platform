@@ -508,6 +508,8 @@ export interface CoreState {
   gradedProgressVersion?: number;
   /** Bumped when the inputs the plan is built from change shape (focus, homework). */
   planInputsVersion?: number;
+  /** Set once the stored exam dates have been reconciled with the catalogue. */
+  examDatesVersion?: number;
   /** What he is on today, in his own words. The plan starts here, not at catalog order. */
   todayFocus?: { lessonId: string; sourceLabel: string; note: string } | null;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */

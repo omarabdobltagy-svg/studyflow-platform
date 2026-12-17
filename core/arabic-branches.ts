@@ -58,6 +58,12 @@ export interface ArabicBranch {
    */
   unsettled?: string;
   /**
+   * One line for the screen when this branch contributes nothing, in the words a
+   * student can act on. The full reasoning stays in `unsettled` for whoever works
+   * on the plan; this is the single line the day sheet shows.
+   */
+  waiting?: string;
+  /**
    * A section whose items were named as a section but not listed. The count is
    * known and the titles are not, so nothing is invented to fill them.
    */
@@ -95,6 +101,7 @@ export const ARABIC_BRANCHES: ArabicBranch[] = [
     cursorSource: "كلامه: أنا في البدل",
     unsettled:
       "مش معروف إذا كان خلّص النعت ولا لأ. لو خلّصه، اللي بعده العطف. لو لأ، النعت هو اللي جاي والبدل كان برّا الترتيب. سؤال واحد الصبح.",
+    waiting: "مش معروف إذا كنت خلّصت النعت، فاللي بعده لسه مش محدد.",
     items: [
       item("NAHW_01", "الأسماء الخمسة"),
       item("NAHW_02", "الممنوع من الصرف وعلل منعه"),

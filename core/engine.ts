@@ -2,7 +2,7 @@ import { fallbackReason, guardReason } from "./reasonGuard";
 import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
-import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION } from "./catalog";
+import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION, INITIAL_EXAMS } from "./catalog";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../shared/sie-catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -255,6 +255,34 @@ export const GRADED_PROGRESS_VERSION = 1;
    an old model. 2: Arabic moved from the catalogue's lectures to the book's
    branch cursors. */
 export const PLAN_INPUTS_VERSION = 2;
+
+/* One version per repair, so a stored state gets it exactly once. */
+export const EXAM_DATES_VERSION = 1;
+
+/**
+ * A stored exam can carry a date that disagrees with the catalogue it came from
+ * and with its own label: the Arabic monthly exam was stored on 2026-12-26 while
+ * its label says «الخميس 24 ديسمبر» and the catalogue says 2026-12-24, and 24
+ * December 2026 is the Thursday the label names. A plan built on the drifted date
+ * puts the exam marker two days late, which is a wrong instruction in the place
+ * he trusts most.
+ *
+ * A date he confirmed himself is never touched. Only an unconfirmed one is
+ * brought back to the catalogue's own date, and the label stays as it was
+ * written, because the label is what he reads.
+ */
+export function repairExamDates(state: CoreState): boolean {
+  if (state.scenarioName !== "normal") return false;
+  if (state.examDatesVersion === EXAM_DATES_VERSION) return false;
+  for (const exam of state.exams) {
+    if (exam.confirmed) continue;
+    const source = INITIAL_EXAMS.find((entry) => entry.id === exam.id);
+    if (!source?.date) continue;
+    exam.date = source.date;
+  }
+  state.examDatesVersion = EXAM_DATES_VERSION;
+  return true;
+}
 
 export function stampTodayFocus(state: CoreState): boolean {
   if (state.scenarioName !== "normal") return false;

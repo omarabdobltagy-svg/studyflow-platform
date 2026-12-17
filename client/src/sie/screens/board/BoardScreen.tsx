@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { AR, AR_CARD, arCount, arDigits } from "../../copy/ar";
 import { CapturedLectures } from "./CapturedLectures";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { ARABIC_BRANCHES } from "@core/arabic-branches";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -38,6 +39,9 @@ type OpenDay = {
 };
 
 type DragState = { nodeId: string; fromDate: string; title: string; x: number; y: number; active: boolean };
+
+/* Branches that are known to be waiting on him, with the one line each. */
+const arabicWaiting = ARABIC_BRANCHES.filter((branch) => branch.waiting);
 
 export function BoardScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
@@ -388,6 +392,14 @@ export function BoardScreen() {
                     </button>
                   </div>
                   <div className={styles.panelBody}>
+                    {/* One line, and only when this day carries Arabic: a branch
+                        that contributes nothing says which one and why, so a
+                        missing branch is not mistaken for a finished one. */}
+                    {openDay.nodes.some((node) => node.subjectName === "اللغة العربية") ? (
+                      <p className={styles.branchWait}>
+                        {arabicWaiting.map((branch) => `${branch.name} مستني: ${branch.waiting}`).join(" · ")}
+                      </p>
+                    ) : null}
                     {openDay.nodes.map((node) => (
                       <article key={node.id} className={styles.panelCard} data-node={node.id}>
                         <p className={styles.cardSubject}>{arDigits(node.subjectName ?? "")}</p>
