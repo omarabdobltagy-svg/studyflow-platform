@@ -150,7 +150,7 @@ export function BoardScreen() {
           >
             <header className={styles.dayHead} data-today={index === 0 ? "true" : "false"}>
               <span className={styles.dayLabel}>{day.dayLabel}</span>
-              <span className={styles.dayMeta}>{arCount(day.nodes.length, AR_CARD)}</span>
+              <span className={styles.dayMeta}>{day.nodes.length === 0 ? "مفيش حاجة" : null}</span>
             </header>
 
             <div className={styles.cards}>
@@ -172,10 +172,12 @@ export function BoardScreen() {
                   ) : null}
                   <p className={styles.cardSubject}>{arDigits(node.subjectName)}</p>
                   <h2 className={styles.cardTitle}>{arDigits(node.title)}</h2>
-                  <p className={styles.cardMeta}>
-                    {clock ? `${arDigits(node.estimateMin)} دقيقة` : "بدون وقت"}
-                    {node.status === "done" ? " · خلصت" : ""}
-                  </p>
+                  {clock || node.status === "done" ? (
+                    <p className={styles.cardMeta}>
+                      {clock ? `${arDigits(node.estimateMin)} دقيقة` : ""}
+                      {node.status === "done" ? `${clock ? " · " : ""}خلصت` : ""}
+                    </p>
+                  ) : null}
                   <button
                     type="button"
                     className={styles.moveToggle}
