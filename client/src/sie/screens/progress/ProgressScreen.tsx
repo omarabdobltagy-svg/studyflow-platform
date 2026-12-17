@@ -2,28 +2,86 @@ import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { AR, arDigits } from "../../copy/ar";
+import { AR } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import { EmptyState, ErrorState, Skeleton } from "../../primitives";
+import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
 import styles from "./ProgressScreen.module.css";
 
-/**
- * التقدّم counts lessons, never minutes. The hero is how many lessons are
- * covered out of the ones the plan enrolled, and each subject repeats the same
- * fraction. Nothing on this screen is measured in time.
- */
+type PriorityLevel = "high" | "medium" | "low" | "unknown";
+
+type ProgramChild = {
+  id: string;
+  kind: "quiz" | "homework" | "video" | "file";
+  title: string;
+  durationSec: number | null;
+  grade: number | null;
+  done: boolean;
+};
+
+type ProgramLecture = {
+  id: string;
+  order: number;
+  title: string | null;
+  state: "locked" | "open" | "done";
+  after: number | null;
+  next: number | null;
+  priority: { level: PriorityLevel; label: string; reason: string };
+  children: ProgramChild[];
+};
+
+/** Latin digits everywhere on this screen — one numbering system, no mixing. */
+const num = (value: number): string => String(Math.round(value));
+
+/** «52%» stays one token so it can never break across lines. */
+function Percent({ value }: { value: number }) {
+  return (
+    <span className={styles.percent} dir="ltr">
+      {num(value)}%
+    </span>
+  );
+}
+
+/** One duration format: 13:44, or 1:02:30 once it passes an hour. */
+function clock(seconds: number | null): string | null {
+  if (seconds === null || !Number.isFinite(seconds) || seconds <= 0) return null;
+  const total = Math.round(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  const two = (n: number) => String(n).padStart(2, "0");
+  return hours > 0 ? `${hours}:${two(minutes)}:${two(secs)}` : `${minutes}:${two(secs)}`;
+}
+
+const KIND_WORD: Record<ProgramChild["kind"], string> = {
+  quiz: "كويز",
+  homework: "واجب",
+  video: "فيديو",
+  file: "ملف",
+};
+
+const STATE_WORD: Record<ProgramLecture["state"], string> = {
+  open: "متاح",
+  locked: "مقفول",
+  done: "خلصت",
+};
+
+const PRIORITY_RANK: Record<PriorityLevel, number> = { high: 0, medium: 1, low: 2, unknown: 3 };
+
 export function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const [, setLocation] = useLocation();
   const sheets = useSheetParams();
   const rootRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
+  const [openLecture, setOpenLecture] = useState<ProgramLecture | null>(null);
 
   const bySubject = snapshot?.progress.bySubject ?? [];
-  const programLectures = snapshot?.progress.programLectures ?? null;
   const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId === "m_coverage");
+  const programLectures = snapshot?.progress.programLectures ?? null;
+  const programTeacher =
+    snapshot?.settings.teachers.find((teacher) => teacher.subjectId === "PROG_AI_G2_BAC")?.teacherName ?? null;
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${bySubject.length}`);
 
@@ -34,8 +92,24 @@ export function ProgressScreen() {
       covered += Math.max(0, subject.coveredLessons);
       total += Math.max(0, subject.totalLessons);
     }
-    return { covered, total, pct: total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0 };
+    return { covered, total, pct: total > 0 ? Math.round((covered / total) * 100) : 0 };
   }, [bySubject]);
+
+  const orderedLectures = useMemo(() => {
+    const unit = programLectures?.units[0];
+    if (!unit) return [] as ProgramLecture[];
+    return [...unit.lectures].sort((a, b) => {
+      const rank = PRIORITY_RANK[a.priority.level] - PRIORITY_RANK[b.priority.level];
+      return rank !== 0 ? rank : a.order - b.order;
+    });
+  }, [programLectures]);
+
+  const heroCaption = (
+    <span className={styles.heroCaption}>
+      <span>من {num(totals.total)} درس مقرر</span>
+      <Percent value={totals.pct} />
+    </span>
+  );
 
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="chart" />;
@@ -65,7 +139,7 @@ export function ProgressScreen() {
             <span className={styles.rowTop}>
               <span className={styles.subjectName}>{subject.subjectName}</span>
               <span className={styles.rowSmall}>
-                {arDigits(covered)} من {arDigits(total)}
+                {num(covered)} من {num(total)}
               </span>
             </span>
             <span className={styles.rowTrack} aria-hidden="true">
@@ -107,10 +181,8 @@ export function ProgressScreen() {
 
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            <span className={styles.heroBig}>{arDigits(totals.covered)}</span>
-            <span className={styles.heroSmall}>
-              من {arDigits(totals.total)} درس مقرر · {arDigits(totals.pct)}٪
-            </span>
+            <span className={styles.heroBig}>{num(totals.covered)}</span>
+            {heroCaption}
           </div>
           <span className={styles.heroTrack} aria-hidden="true">
             <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
@@ -128,10 +200,11 @@ export function ProgressScreen() {
               >
                 <span className={styles.metricText}>
                   <span className={styles.metricLabel}>{metric.label}</span>
-                  <span className={styles.metricCaption}>{arDigits(metric.reasonText)}</span>
+                  <span className={styles.metricCaption}>{metric.reasonText.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))}</span>
                 </span>
-                <span className={styles.metricValue}>
-                  {arDigits(metric.value)} <span className={styles.metricUnit}>{metric.unit}</span>
+                <span className={styles.metricValue} dir="ltr">
+                  {num(Number(metric.value) || 0)}
+                  {metric.unit === "%" ? "%" : ` ${metric.unit}`}
                 </span>
               </button>
             ))}
@@ -141,53 +214,43 @@ export function ProgressScreen() {
         {programLectures && programLectures.total > 0 && (
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>محاضرات البرمجة</h2>
-            {programLectures.units.map((unit) => {
-              const doneInUnit = unit.lectures.filter((lecture) => lecture.state === "done").length;
-              return (
-                <div key={unit.name} className={styles.unitBlock}>
-                  <div className={styles.unitHead}>
-                    <span className={styles.unitName}>{unit.name}</span>
-                    <span className={styles.unitCount}>
-                      {arDigits(doneInUnit)} من {arDigits(unit.lectures.length)}
+            <div className={styles.lectureList}>
+              {orderedLectures.map((lecture) => (
+                <button
+                  key={lecture.id}
+                  type="button"
+                  className={styles.lectureCard}
+                  data-priority={lecture.priority.level}
+                  onClick={() => setOpenLecture(lecture)}
+                >
+                  <span className={styles.lectureTop}>
+                    <span className={styles.lectureText}>
+                      <span className={styles.lectureTitle}>المحاضرة {num(lecture.order)}</span>
+                      {lecture.title ? (
+                        <span className={styles.lectureName}>{lecture.title}</span>
+                      ) : (
+                        <span className={styles.lectureNoTitle}>مفيش عنوان على المنصة</span>
+                      )}
                     </span>
-                  </div>
-                  <ul className={styles.unitItems}>
-                    {unit.lectures.map((lecture) => (
-                      <li key={lecture.id} className={styles.unitItem} data-state={lecture.state}>
-                        <div className={styles.lectureHead}>
-                          <span className={styles.itemText}>
-                            <span className={styles.itemTitle}>
-                              المحاضرة {arDigits(lecture.order)}
-                              {lecture.title ? ` — ${lecture.title}` : " — العنوان مش مكتوب على المنصة"}
-                            </span>
-                            {lecture.state === "locked" && lecture.after !== null ? (
-                              <span className={styles.itemNote}>
-                                بيتفتح بعد المحاضرة {arDigits(lecture.after)}
-                              </span>
-                            ) : null}
-                          </span>
-                          <span className={styles.itemState}>
-                            {lecture.state === "done" ? "خلص" : lecture.state === "open" ? "متاح" : "مقفول"}
-                          </span>
-                        </div>
-                        {lecture.children.length > 0 && (
-                          <ul className={styles.childItems}>
-                            {lecture.children.map((child) => (
-                              <li key={child.id} className={styles.childItem}>
-                                <span className={styles.childTitle}>{arDigits(child.title)}</span>
-                                <span className={styles.childState}>
-                                  {child.grade !== null ? `${arDigits(child.grade)} درجة` : child.done ? "خلص" : "لسه"}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
+                    <span className={styles.stateBadge} data-state={lecture.state}>
+                      {STATE_WORD[lecture.state]}
+                    </span>
+                  </span>
+                  <span className={styles.lectureMeta}>
+                    <span className={styles.priorityChip} data-priority={lecture.priority.level}>
+                      <span className={styles.priorityDot} aria-hidden="true" />
+                      {lecture.priority.label}
+                    </span>
+                    <span className={styles.lectureCount}>
+                      {num(lecture.children.length)} عناصر
+                    </span>
+                    {lecture.state === "locked" && lecture.after !== null ? (
+                      <span className={styles.lockNote}>بيتفتح بعد المحاضرة {num(lecture.after)}</span>
+                    ) : null}
+                  </span>
+                </button>
+              ))}
+            </div>
             <p className={styles.legendNote}>
               المحاضرات دي عناصر شغل على المنصة مش دروس من فهرس المنهج، عشان كده مش داخلة في نسبة التغطية فوق.
             </p>
@@ -210,10 +273,8 @@ export function ProgressScreen() {
               </button>
               <div className={styles.overlayBody}>
                 <div className={styles.heroTop}>
-                  <span className={styles.heroBig}>{arDigits(totals.covered)}</span>
-                  <span className={styles.heroSmall}>
-                    من {arDigits(totals.total)} درس مقرر · {arDigits(totals.pct)}٪
-                  </span>
+                  <span className={styles.heroBig}>{num(totals.covered)}</span>
+                  {heroCaption}
                 </div>
                 <span className={styles.heroTrack} aria-hidden="true">
                   <span className={styles.heroFill} style={{ width: `${totals.pct}%` }} />
@@ -223,6 +284,71 @@ export function ProgressScreen() {
             </div>,
             document.body,
           )}
+
+        <Sheet
+          open={Boolean(openLecture)}
+          onOpenChange={(open) => {
+            if (!open) setOpenLecture(null);
+          }}
+          title={openLecture ? `المحاضرة ${num(openLecture.order)}` : ""}
+          description={openLecture?.title ?? "مفيش عنوان على المنصة"}
+          accent="none"
+        >
+          {openLecture && (
+            <div className={styles.detailBody}>
+              <dl className={styles.detailList}>
+                <div className={styles.detailRow}>
+                  <dt>الحالة</dt>
+                  <dd>{STATE_WORD[openLecture.state]}</dd>
+                </div>
+                <div className={styles.detailRow}>
+                  <dt>المدرس</dt>
+                  <dd>{programTeacher ?? "مش معروف"}</dd>
+                </div>
+                <div className={styles.detailRow}>
+                  <dt>شرط الفتح</dt>
+                  <dd>
+                    {openLecture.after !== null
+                      ? `لازم تخلص المحاضرة ${num(openLecture.after)}`
+                      : "مفتوحة — مفيش شرط قبلها"}
+                  </dd>
+                </div>
+                <div className={styles.detailRow}>
+                  <dt>الأهمية</dt>
+                  <dd>
+                    <span className={styles.priorityChip} data-priority={openLecture.priority.level}>
+                      <span className={styles.priorityDot} aria-hidden="true" />
+                      {openLecture.priority.label}
+                    </span>
+                    <span className={styles.detailReason}>{openLecture.priority.reason}</span>
+                  </dd>
+                </div>
+                <div className={styles.detailRow}>
+                  <dt>بيتفتح بعده</dt>
+                  <dd>{openLecture.next !== null ? `المحاضرة ${num(openLecture.next)}` : "مفيش بعدها حاجة"}</dd>
+                </div>
+              </dl>
+
+              <p className={styles.detailHeading}>اللي جواها</p>
+              <ul className={styles.detailChildren}>
+                {openLecture.children.map((child) => (
+                  <li key={child.id} className={styles.detailChild}>
+                    <span className={styles.childKind}>{KIND_WORD[child.kind]}</span>
+                    <span className={styles.childTitle}>{child.title}</span>
+                    <span className={styles.childNumbers}>
+                      {child.durationSec !== null ? <span dir="ltr">{clock(child.durationSec)}</span> : null}
+                      {child.grade !== null ? (
+                        <span dir="ltr" className={styles.childGrade}>
+                          {num(child.grade)} درجة
+                        </span>
+                      ) : null}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Sheet>
       </div>
     );
   };

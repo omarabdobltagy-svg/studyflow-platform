@@ -512,3 +512,244 @@
   flex: none;
   color: var(--text-faint);
 }
+
+/* ---- Hero: the number on the right, its caption in its own column ---- */
+.heroTop {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  justify-content: flex-start;
+}
+
+.heroBig {
+  font-size: 56px;
+  line-height: 0.9;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.heroCaption {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 4px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.percent {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Programme lectures: one card each, colour = priority ---- */
+.lectureList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: var(--s-2);
+}
+
+.lectureCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 14px var(--card-pad);
+  border: 0;
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: inset -3px 0 0 0 var(--prio);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lectureCard[data-priority="high"] { --prio: #e05a5a; }
+.lectureCard[data-priority="medium"] { --prio: #d9a227; }
+.lectureCard[data-priority="low"] { --prio: #5a93b8; }
+.lectureCard[data-priority="unknown"] { --prio: #6f7681; }
+
+.lectureTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.lectureText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lectureTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.lectureName {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.lectureNoTitle {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-faint);
+}
+
+.stateBadge {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.stateBadge[data-state="open"] { color: var(--text); }
+
+.lectureMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.priorityChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.priorityChip[data-priority="high"] { --prio: #e05a5a; }
+.priorityChip[data-priority="medium"] { --prio: #d9a227; }
+.priorityChip[data-priority="low"] { --prio: #5a93b8; }
+.priorityChip[data-priority="unknown"] { --prio: #6f7681; }
+
+.priorityDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--prio);
+}
+
+.lectureCount,
+.lockNote {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* ---- Details sheet ---- */
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.detailList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.detailRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.detailRow dt {
+  flex: none;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.detailRow dd {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--text);
+  text-align: end;
+}
+
+.detailReason {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.detailHeading {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.detailChildren {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detailChild {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.childKind {
+  flex: none;
+  font-size: 10.5px;
+  color: var(--text-faint);
+}
+
+.childTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.childNumbers {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.childGrade {
+  color: var(--text);
+}
+
+.metricValue {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.metricUnit {
+  color: var(--text);
+}

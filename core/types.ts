@@ -658,10 +658,13 @@ export interface CoreBootstrapSnapshot {
           title: string | null;
           state: "locked" | "open" | "done";
           after: number | null;
+          next: number | null;
+          priority: { level: "high" | "medium" | "low" | "unknown"; label: string; reason: string };
           children: {
             id: string;
             kind: "quiz" | "homework" | "video" | "file";
             title: string;
+            durationSec: number | null;
             grade: number | null;
             done: boolean;
           }[];

@@ -1372,17 +1372,38 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             const prerequisite = lecture.afterId
               ? OMAR_PROGRAM_LECTURES.find((candidate) => candidate.id === lecture.afterId) ?? null
               : null;
+            const next = OMAR_PROGRAM_LECTURES.find((candidate) => candidate.afterId === lecture.id) ?? null;
             const blocked = prerequisite ? !prerequisite.done : false;
+            const graded = lecture.children.filter((child) => child.grade !== null);
+            const heaviest = graded.reduce<{ title: string; grade: number } | null>((best, child) => {
+              if (child.grade === null) return best;
+              return !best || child.grade > best.grade ? { title: child.title, grade: child.grade } : best;
+            }, null);
+            const level = heaviest
+              ? heaviest.grade >= 80
+                ? ("high" as const)
+                : ("medium" as const)
+              : lecture.children.length > 0
+                ? ("low" as const)
+                : ("unknown" as const);
+            const reason = heaviest
+              ? `${heaviest.title} عليه ${heaviest.grade} درجة`
+              : lecture.children.length > 0
+                ? "مفيش درجات على عناصرها — فيديو وملف بس"
+                : "مفيش بيانات عن وزنها";
             return {
               id: lecture.id,
               order: lecture.order,
               title: lecture.title,
               state: lecture.done ? ("done" as const) : blocked ? ("locked" as const) : ("open" as const),
               after: prerequisite ? prerequisite.order : null,
+              next: next ? next.order : null,
+              priority: { level, label: level === "high" ? "عالية" : level === "medium" ? "متوسطة" : level === "low" ? "منخفضة" : "مش معروفة", reason },
               children: lecture.children.map((child) => ({
                 id: child.id,
                 kind: child.kind,
                 title: child.title,
+                durationSec: child.durationSec,
                 grade: child.grade,
                 done: child.done,
               })),

@@ -1,9 +1,9 @@
 /**
- * برمجتهالك lectures ٥–١٠, as the platform actually shows them (Omar, 17 Dec 2026).
+ * برمجتهالك lectures ٥–١٠, as the platform shows them (Omar, 17 Dec 2026).
  *
  * The lecture is the item: its number and its own title. Videos, files, quizzes
- * and homework are sub-items inside it — never a replacement for its name. When
- * the platform shows no title, the lecture says so plainly.
+ * and homework are sub-items inside it. Durations and grades are numbers here,
+ * never baked into a title string, so the screen can format them one way.
  */
 export type ProgramChildKind = "quiz" | "homework" | "video" | "file";
 
@@ -11,6 +11,8 @@ export type ProgramChild = {
   id: string;
   kind: ProgramChildKind;
   title: string;
+  /** Length in seconds for videos, null when the platform does not say. */
+  durationSec: number | null;
   /** Grade out of the platform, when the platform states one. */
   grade: number | null;
   done: boolean;
@@ -26,14 +28,21 @@ export type ProgramLecture = {
   children: ProgramChild[];
 };
 
-export const OMAR_PROGRAM_UNITS: string[] = ["برمجتهالك — محاضرات ٥ لـ١٠"];
+export const OMAR_PROGRAM_UNITS: string[] = ["برمجتهالك — محاضرات 5 لـ10"];
 
 const child = (
   id: string,
   kind: ProgramChildKind,
   title: string,
-  grade: number | null = null,
-): ProgramChild => ({ id, kind, title, grade, done: false });
+  extra: { durationSec?: number; grade?: number } = {},
+): ProgramChild => ({
+  id,
+  kind,
+  title,
+  durationSec: extra.durationSec ?? null,
+  grade: extra.grade ?? null,
+  done: false,
+});
 
 export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
   {
@@ -43,7 +52,7 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     afterId: null, // محاضرات ١–٤ خلصت
     done: false,
     children: [
-      child("PROG_LEC_05_Q", "quiz", "كويز الـ٥٠ سؤال", 50),
+      child("PROG_LEC_05_Q", "quiz", "كويز الـ50 سؤال", { grade: 50 }),
       child("PROG_LEC_05_HW", "homework", "الواجب المقالي"),
     ],
   },
@@ -56,7 +65,7 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     children: [
       child("PROG_LEC_06_V", "video", "فيديو الشرح"),
       child("PROG_LEC_06_F", "file", "ملف الشرح"),
-      child("PROG_LEC_06_HW", "homework", "واجب النظري", 45),
+      child("PROG_LEC_06_HW", "homework", "واجب النظري", { grade: 45 }),
     ],
   },
   {
@@ -66,8 +75,8 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     afterId: "PROG_LEC_06",
     done: false,
     children: [
-      child("PROG_LEC_07_V", "video", "فيديو الشرح ٣٧:٥٤"),
-      child("PROG_LEC_07_V2", "video", "فيديو بايثون ٨:٠٠"),
+      child("PROG_LEC_07_V", "video", "فيديو الشرح", { durationSec: 2274 }),
+      child("PROG_LEC_07_V2", "video", "فيديو بايثون", { durationSec: 480 }),
     ],
   },
   {
@@ -77,10 +86,10 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     afterId: "PROG_LEC_07",
     done: false,
     children: [
-      child("PROG_LEC_08_A", "video", "فيديو انميشن ٥ دقايق"),
-      child("PROG_LEC_08_V", "video", "فيديو الشرح ١:١١:٠٤"),
+      child("PROG_LEC_08_A", "video", "فيديو انميشن", { durationSec: 300 }),
+      child("PROG_LEC_08_V", "video", "فيديو الشرح", { durationSec: 4264 }),
       child("PROG_LEC_08_F", "file", "ملف الشرح"),
-      child("PROG_LEC_08_HW", "homework", "واجب المحاضرة", 100),
+      child("PROG_LEC_08_HW", "homework", "واجب المحاضرة", { grade: 100 }),
     ],
   },
   {
@@ -90,9 +99,9 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     afterId: "PROG_LEC_08",
     done: false,
     children: [
-      child("PROG_LEC_09_V", "video", "فيديو الشرح ٤٠:٢١"),
+      child("PROG_LEC_09_V", "video", "فيديو الشرح", { durationSec: 2421 }),
       child("PROG_LEC_09_F", "file", "ملف الشرح"),
-      child("PROG_LEC_09_HW", "homework", "واجب ٨٠ سؤال", 80),
+      child("PROG_LEC_09_HW", "homework", "واجب 80 سؤال", { grade: 80 }),
     ],
   },
   {
@@ -102,9 +111,9 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     afterId: "PROG_LEC_09",
     done: false,
     children: [
-      child("PROG_LEC_10_V", "video", "فيديو الشرح ٣٠ دقيقة"),
+      child("PROG_LEC_10_V", "video", "فيديو الشرح", { durationSec: 1800 }),
       child("PROG_LEC_10_F", "file", "ملف الشرح"),
-      child("PROG_LEC_10_HW", "homework", "واجب ٨٠ سؤال", 80),
+      child("PROG_LEC_10_HW", "homework", "واجب 80 سؤال", { grade: 80 }),
     ],
   },
 ];
