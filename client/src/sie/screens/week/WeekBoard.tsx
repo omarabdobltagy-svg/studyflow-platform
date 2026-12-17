@@ -24,6 +24,10 @@ export type WeekBoardNode = {
   subjectName: string;
   estimateMin: number;
   status: string;
+  /** He began this lesson and has not finished it. */
+  started?: boolean;
+  /** How far in, only when a source said a number. */
+  startedPercent?: number | null;
 };
 
 export type WeekBoardDay = {
@@ -76,6 +80,12 @@ export function WeekBoard({
                     <div className={styles.lesson} data-done={node.status === "done" || undefined}>
                       <span className={styles.subject}>{node.subjectName}</span>
                       <span className={styles.title}>{node.title}</span>
+                      {node.started && node.status !== "done" ? (
+                        <span className={styles.started}>
+                          بدأت
+                          {typeof node.startedPercent === "number" ? ` · ${arDigits(node.startedPercent)}%` : ""}
+                        </span>
+                      ) : null}
                       {node.status === "done" ? (
                         <span className={styles.doneFlag}>تم</span>
                       ) : (

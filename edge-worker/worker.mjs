@@ -19938,6 +19938,8 @@ function computeBootstrapSnapshot(state, viewer) {
             partTotal: node.partTotal,
             dueDate: node.dueDate,
             status: node.status,
+            started: node.status !== "done" && node.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
+            startedPercent: node.status === "done" ? null : node.linkedLessonIds.map((id) => state.lessonStates[id]?.startedPercent).find((value) => typeof value === "number") ?? null,
             reason: {
               text: guardReason(
                 node.reason,
