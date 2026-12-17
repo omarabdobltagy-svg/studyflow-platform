@@ -105,25 +105,56 @@ export function selectDeterministicMode(params: {
 
 
 /**
- * Puts the lesson he is on today at the head of today's list, wherever the
- * scheduler happened to place it. Ordering the candidates is not enough: the
- * day builder stacks by capacity and by pinned dates, so the focus has to be
- * lifted to the front after the plan exists.
+ * Spreads the queue across the subjects that are actually in play instead of
+ * letting one subject consume every day.
+ *
+ * The near exam carries the larger share, every subject gets at least one turn
+ * inside the first cycle, and the day budget is untouched: the items are only
+ * reordered, so each day still takes what it took before. That is what stops
+ * the plan being a single queue sorted by urgency.
  */
-export function pinTodayFocus(plan: PlanVersion, lessonId: string | undefined): boolean {
-  if (!lessonId) return false;
-  const day = plan.days[0];
-  if (!day) return false;
-  if (day.nodes[0] && (day.nodes[0].linkedLessonIds.includes(lessonId) || day.nodes[0].id.includes(lessonId))) return false;
-  for (let d = 0; d < plan.days.length; d += 1) {
-    const nodes = plan.days[d].nodes;
-    const at = nodes.findIndex((n) => n.linkedLessonIds.includes(lessonId) || n.id.includes(lessonId));
-    if (at === -1) continue;
-    const [node] = nodes.splice(at, 1);
-    day.nodes.unshift(node);
-    return true;
+export function interleaveBySubject<T extends { subjectId: string }>(
+  items: T[],
+  weightOf: (subjectId: string) => number,
+  firstSubjectId?: string,
+): T[] {
+  const bySubject = new Map<string, T[]>();
+  for (const item of items) {
+    const list = bySubject.get(item.subjectId) ?? [];
+    list.push(item);
+    bySubject.set(item.subjectId, list);
   }
-  return false;
+  const subjects = [...bySubject.keys()];
+  if (subjects.length <= 1) return items;
+
+  // A cycle lists each subject as many times as its weight, so the urgent
+  // subject comes round more often without ever starving the others.
+  const cycle: string[] = [];
+  const maxWeight = Math.max(...subjects.map((s) => Math.max(1, weightOf(s))));
+  for (let round = 0; round < maxWeight; round += 1) {
+    for (const subjectId of subjects) {
+      if (Math.max(1, weightOf(subjectId)) > round) cycle.push(subjectId);
+    }
+  }
+  if (firstSubjectId && cycle.includes(firstSubjectId)) {
+    const at = cycle.indexOf(firstSubjectId);
+    cycle.push(...cycle.splice(0, at));
+  }
+
+  const out: T[] = [];
+  let progressed = true;
+  while (progressed) {
+    progressed = false;
+    for (const subjectId of cycle) {
+      const list = bySubject.get(subjectId);
+      const next = list?.shift();
+      if (next) {
+        out.push(next);
+        progressed = true;
+      }
+    }
+  }
+  return out;
 }
 
 export function buildDeterministicPlan(params: {
@@ -203,17 +234,13 @@ export function buildDeterministicPlan(params: {
     return a.order - b.order;
   });
 
-  // Group lessons that share a single high-coverage compressed review (never create 3 nodes when 1 review covers all 3)
-  // The lesson he is on today comes first, before any ordering rule can move it.
-  if (params.todayFocusLessonId) {
-    const focusId = params.todayFocusLessonId;
-    const at = allCandidateLessons.findIndex((l) => l.id === focusId);
-    if (at > 0) {
-      const [focus] = allCandidateLessons.splice(at, 1);
-      allCandidateLessons.unshift(focus);
-    }
+  if (process.env.PLAN_DEBUG) {
+    const counts: Record<string, number> = {};
+    for (const l of allCandidateLessons) counts[l.subjectId] = (counts[l.subjectId] ?? 0) + 1;
+    console.log("candidates per subject:", JSON.stringify(counts));
   }
 
+  // Group lessons that share a single high-coverage compressed review (never create 3 nodes when 1 review covers all 3)
   const scheduledGroups: Lesson[][] = [];
   const consumedLessonIds = new Set<string>();
 
@@ -314,6 +341,12 @@ export function buildDeterministicPlan(params: {
       pinnedDate: existingPinnedDates[primary.id],
       comparison: res.comparison,
     });
+  }
+
+  if (process.env.PLAN_DEBUG) {
+    const counts: Record<string, number> = {};
+    for (const it of rawItems) counts[it.subjectId] = (counts[it.subjectId] ?? 0) + 1;
+    console.log("rawItems per subject:", JSON.stringify(counts), "windowCap", (thinForWindowDays ?? 7) * cap);
   }
 
   // Thin out optional depth BEFORE stacking when exam/window capacity requires it
@@ -539,6 +572,21 @@ export function buildDeterministicPlan(params: {
       }
     }
     unpinned.push(node);
+  }
+
+  // The queue is interleaved by subject before it is placed, so consecutive days
+  // rotate through the subjects in play instead of one subject taking the week.
+  const orderedQueue = interleaveBySubject(
+    unpinned,
+    (subjectId) => (urgentSubjects.has(subjectId) ? 3 : 1),
+    params.todayFocusLessonId
+      ? CATALOG_LESSONS.find((l) => l.id === params.todayFocusLessonId)?.subjectId
+      : undefined,
+  );
+  unpinned.length = 0;
+  unpinned.push(...orderedQueue);
+  if (process.env.PLAN_DEBUG) {
+    console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
   }
 
   // Allocate unpinned nodes respecting:

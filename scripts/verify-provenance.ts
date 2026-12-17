@@ -63,7 +63,20 @@ for (const n of day1.nodes) {
   console.log(`${n.id} | ${n.subjectName} | ${n.title} | source: ${n.source?.label ?? "none"}`);
 }
 const first = day1.nodes[0];
-console.log(`first node is the focus lesson: ${first?.id === "HIS_U2_L2"}`);
+const firstIsFocus = Boolean(first && (first.id.includes("HIS_U2_L2") || (first.linkedLessonIds ?? []).includes("HIS_U2_L2")));
+console.log(`first node is the focus lesson: ${firstIsFocus}`);
+
+// Task 2 proof: the first seven days, per subject, and every subject in play present.
+const week = snapshot.plan.days.slice(0, 7);
+console.log("\n=== first seven days ===");
+for (const d of week) {
+  console.log(`${d.date} ${d.nodes.map((n) => n.subjectName).join(" / ") || "-"} (${d.loadMin}m of ${d.capMin})`);
+}
+const inPlay = ["اللغة العربية", "التاريخ", "البرمجة والذكاء الاصطناعي"];
+const present = new Set(week.flatMap((d) => d.nodes.map((n) => n.subjectName)));
+const missing = inPlay.filter((s) => !present.has(s));
+console.log(`every subject in play appears in the first seven days: ${missing.length === 0}${missing.length ? " (missing " + missing.join(",") + ")" : ""}`);
+if (!firstIsFocus || missing.length) violations += 1;
 
 
 // Diagnostics: is the focus lesson even a candidate?
@@ -73,9 +86,4 @@ console.log("todayFocus on state: " + JSON.stringify(state.todayFocus));
 
 process.exit(violations === 0 ? 0 : 1);
 
-// Diagnostics: is the focus lesson even a candidate?
-const focusState = state.lessonStates["HIS_U2_L2"];
-console.log(`\nfocus state: ${JSON.stringify(focusState)}`);
-console.log(`focus confirmedCompletion: ${focusState?.confirmedCompletion}`);
-console.log(`enrolled subjects: ${state.student.enrolledSubjectIds?.join(",") ?? "n/a"}`);
-console.log(`todayFocus on state: ${JSON.stringify(state.todayFocus)}`);
+

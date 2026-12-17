@@ -11,7 +11,6 @@ import {
   addDaysIso,
   buildDeterministicPlan,
   formatLessonsCountAr,
-  pinTodayFocus,
   resolveNumericCap,
   selectDeterministicMode,
 } from "./planner";
@@ -178,8 +177,8 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
     existingCompletedToday: [],
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
   });
-  pinTodayFocus(built.plan, state.todayFocus?.lessonId);
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.todayIso = todayIso;
   state.currentPlan = built.plan;
@@ -493,6 +492,7 @@ export function applyCoreEvent(
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -609,6 +609,7 @@ export function applyCoreEvent(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -667,6 +668,7 @@ export function applyCoreEvent(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -780,6 +782,7 @@ export function applyCoreEvent(
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
+    todayFocusLessonId: state.todayFocus?.lessonId,
       });
       state.currentPlan = built.plan;
       const dropped = built.plan.droppedNodeTitles;
@@ -841,6 +844,7 @@ export function applyCoreEvent(
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
       });
       state.currentPlan = built.plan;
 
@@ -1032,6 +1036,7 @@ export function applyCoreEvent(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
     });
     state.currentPlan = built.plan;
 
@@ -1089,6 +1094,7 @@ export function applyCoreEvent(
       existingCompletedToday: filteredCompleted,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
     });
     state.currentPlan = built.plan;
 
@@ -1197,6 +1203,7 @@ export function switchSettingsAndReplan(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
     });
     state.currentPlan = built.plan;
   } else {

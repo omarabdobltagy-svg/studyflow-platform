@@ -15,7 +15,7 @@ import {
 } from "./seed/omar-progress";
 import { OMAR_CAPTURED_SOURCES } from "./seed/omar-lectures";
 import { QA_LECTURE_SOURCES } from "./seed/qa-lectures";
-import { buildDeterministicPlan, pinTodayFocus } from "./planner";
+import { buildDeterministicPlan } from "./planner";
 import type {
   CoreState,
   Exam,
@@ -349,8 +349,6 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : undefined,
   });
 
-  if (scenario === "normal") pinTodayFocus(built.plan, OMAR_TODAY_FOCUS.lessonId);
-
   // For dayDone scenario: mark today's scheduled nodes completed so Workflow renders "خلصت اللي عليك النهارده"
   if (scenario === "dayDone" && built.plan.days[0]) {
     for (const node of built.plan.days[0].nodes) {
@@ -520,6 +518,7 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     existingCompletedToday: [],
     existingPinnedDates: {},
     thinForWindowDays: scenario === "exam10" ? 10 : undefined,
+    todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : undefined,
   });
   shifted.currentPlan = rebuilt.plan;
   shifted.planHistory = { [rebuilt.plan.version]: structuredClone(rebuilt.plan) };
