@@ -174,39 +174,6 @@ function pwaAssetListPlugin(): Plugin {
   };
 }
 
-/**
- * The Arabic faces the first screen paints with start downloading as soon as the
- * HTML is parsed, instead of waiting for the stylesheet to be parsed and the
- * first text node to be laid out. The file names carry a content hash that only
- * exists during the build, so the links are injected here rather than written by
- * hand in index.html. Two faces only: preloading every weight would compete
- * with the app's own script for the same bytes.
- */
-function fontPreloadPlugin(): Plugin {
-  const WANTED = [
-    /ibm-plex-sans-arabic-arabic-600-normal-.*\.woff2$/,
-    /ibm-plex-sans-arabic-arabic-500-normal-.*\.woff2$/,
-  ];
-  return {
-    name: "mehwar-font-preload",
-    apply: "build",
-    enforce: "post",
-    generateBundle(_options, bundle) {
-      const fonts = Object.keys(bundle).filter((name) => WANTED.some((re) => re.test(name)));
-      if (fonts.length === 0) return;
-      const links = fonts
-        .map((name) => `<link rel="preload" href="/${name}" as="font" type="font/woff2" crossorigin />`)
-        .join("\n    ");
-      for (const [fileName, output] of Object.entries(bundle)) {
-        if (!fileName.endsWith(".html") || output.type !== "asset") continue;
-        const source = typeof output.source === "string" ? output.source : Buffer.from(output.source).toString();
-        if (!source.includes("</head>")) continue;
-        output.source = source.replace("</head>", `  ${links}\n  </head>`);
-      }
-    },
-  };
-}
-
 const enableManusPlugins = Boolean(
   process.env.OAUTH_SERVER_URL?.trim() && process.env.VITE_APP_ID?.trim(),
 );
@@ -216,7 +183,6 @@ const plugins = [
   tailwindcss(),
   jsxLocPlugin(),
   pwaAssetListPlugin(),
-  fontPreloadPlugin(),
   ...(enableManusPlugins ? [vitePluginManusRuntime(), vitePluginManusDebugCollector()] : []),
 ];
 
