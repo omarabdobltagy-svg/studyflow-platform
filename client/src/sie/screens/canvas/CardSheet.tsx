@@ -29,17 +29,28 @@ export function CardSheet({
   card,
   from,
   onClose,
+  node,
+  onComplete,
+  onMiss,
+  pending,
 }: {
   card: OpenCard;
   /** The card's rect at the moment it was tapped: where the shape comes from. */
   from: { x: number; y: number; w: number; h: number };
   onClose: () => void;
+  /** The plan node behind the card, when the card is one. Its two actions are the
+      ones he already has on the board, wired to the same state. */
+  node: { id: string; estimateMin: number } | null;
+  onComplete?: (nodeId: string, actualMin: number) => Promise<unknown> | void;
+  onMiss?: (nodeId: string) => Promise<unknown> | void;
+  pending?: boolean;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
   const dimRef = useRef<HTMLDivElement | null>(null);
   const closing = useRef(false);
   const [ready, setReady] = useState(false);
+  const [acting, setActing] = useState<"" | "done" | "miss">("");
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -143,6 +154,43 @@ export function CardSheet({
             ))}
           </dl>
           {card.desc ? <p className="cs-desc">{card.desc}</p> : null}
+          {node ? (
+            <div className="cs-actions">
+              <button
+                type="button"
+                className="cs-act cs-act--primary"
+                disabled={pending || acting !== ""}
+                onClick={async () => {
+                  setActing("done");
+                  try {
+                    await onComplete?.(node.id, node.estimateMin);
+                  } finally {
+                    /* The sheet closes on the landing: the card behind it already
+                       carries the new state, so nothing has to be announced. */
+                    close();
+                  }
+                }}
+              >
+                خلصت
+              </button>
+              <button
+                type="button"
+                className="cs-act"
+                disabled={pending || acting !== ""}
+                onClick={async () => {
+                  setActing("miss");
+                  try {
+                    await onMiss?.(node.id);
+                  } finally {
+                    close();
+                  }
+                }}
+              >
+                مش فاهم
+              </button>
+            </div>
+          ) : null}
+
           {card.tags.length > 0 ? (
             <div className="cs-tags">
               {card.tags.map((tag) => (

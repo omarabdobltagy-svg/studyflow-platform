@@ -1270,7 +1270,18 @@ export function CanvasScreen() {
 
 
         {openCard ? (
-          <CardSheet card={openCard.card} from={openCard.from} onClose={() => setOpenCard(null)} />
+          <CardSheet
+            card={openCard.card}
+            from={openCard.from}
+            onClose={() => setOpenCard(null)}
+            node={(() => {
+              const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
+              return found ? { id: found.id, estimateMin: found.estimateMin } : null;
+            })()}
+            pending={actions.completeNode.isPending || actions.markMissed.isPending}
+            onComplete={(nodeId, actualMin) => actions.completeNode.mutateAsync({ nodeId, actualMin })}
+            onMiss={(nodeId) => actions.markMissed.mutateAsync({ nodeId, cause: "not_understood" })}
+          />
         ) : null}
 
         <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
