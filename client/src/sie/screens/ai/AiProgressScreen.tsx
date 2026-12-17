@@ -24,11 +24,15 @@ export function AiProgressScreen() {
   const [question, setQuestion] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
 
+  // The analysis is stored, not computed on open. While it is being prepared
+  // the screen says so and shows the plan's own numbers, then picks the reading
+  // up on its own a few seconds later instead of making the student reload.
   const insightQuery = useQuery({
     queryKey: ["sie", "ai-progress", snapshot?.plan.version ?? 0],
     queryFn: () => fetchProgressInsight(),
     staleTime: 60_000,
     retry: 0,
+    refetchInterval: (query) => (query.state.data?.source === "pending" ? 6_000 : false),
   });
 
   const answerQuery = useQuery({
@@ -37,6 +41,7 @@ export function AiProgressScreen() {
     enabled: Boolean(asked),
     staleTime: 60_000,
     retry: 0,
+    refetchInterval: (query) => (query.state.data?.source === "pending" ? 6_000 : false),
   });
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${insightQuery.dataUpdatedAt}`);
@@ -46,7 +51,8 @@ export function AiProgressScreen() {
 
   const sourceLine = useMemo(() => {
     if (!payload) return null;
-    if (payload.source === "ai") return "القراءة دي من المساعد، وكل رقم فيها من خطتك.";
+    if (payload.source === "ai" || payload.source === "stored") return "القراءة دي من المساعد، وكل رقم فيها من خطتك.";
+    if (payload.source === "pending") return payload.noteAr ?? "التحليل لسه بيتحضر. اللي قدامك خطتك نفسها.";
     if (payload.source === "facts") return payload.noteAr ?? "الأرقام دي من خطتك.";
     return payload.noteAr ?? "الأرقام دي من خطتك، والقراءة الإضافية مش متاحة دلوقتي.";
   }, [payload]);

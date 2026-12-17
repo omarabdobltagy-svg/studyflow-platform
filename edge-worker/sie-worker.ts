@@ -8,6 +8,8 @@ import { handlePlatformsHttp } from "../core/platforms";
 import { handleCoreHttp, loadOrSeed, type CoreStateStore } from "../core/http";
 import { computeBootstrapSnapshot } from "../core/engine";
 import { DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
+import { PENDING_NOTE_AR, fingerprintOf, planFingerprint, type AnalysisCache } from "../core/aiCache";
+import { createD1AnalysisCache } from "./ai-cache-d1";
 import { computeProgressFacts, runProgressInsight, type ProgressFacts } from "../core/aiProgress";
 import type { CoreState } from "../core/types";
 import { appendLog, movedSteps } from "../core/agent";
@@ -92,6 +94,83 @@ function jsonResponse(body: unknown, status = 200, cookies: string[] = []): Resp
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+
+/**
+ * The week, as the model is asked about it: one shape, built in one place, so
+ * the request path and the nightly preparation can never disagree about what a
+ * plan version is.
+ */
+/**
+ * Where the model answers from: the account's own Cloudflare credentials when a
+ * caller supplies them, otherwise the Worker's AI binding. One function so the
+ * endpoints and the nightly pass cannot drift apart.
+ */
+function runnerFor(request: Request, env: WorkerEnv): AiRunner | null {
+  const overrideKey = request.headers.get("x-ai-key") || "";
+  const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
+  if (overrideKey && overrideAccount) {
+    return {
+      async run(model, options) {
+        const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
+          body: JSON.stringify(options),
+        });
+        return (await res.json()) as unknown;
+      },
+    };
+  }
+  return aiRunner(env);
+}
+
+/** The model binding, for work that runs without a request (the nightly pass). */
+function aiRunner(env: WorkerEnv): AiRunner | null {
+  if (!env.AI) return null;
+  return {
+    async run(model, options) {
+      return env.AI!.run(model, options);
+    },
+  };
+}
+
+function briefInputFor(
+  state: CoreState,
+  viewer: { authenticated: boolean; userId: string | null; identifierMasked: string | null; displayName: string | null },
+): BriefInput {
+  const snap = computeBootstrapSnapshot(state, viewer);
+  const examDateBySubject = new Map<string, string>();
+  for (const shown of snap.exams ?? []) {
+    const record = state.exams.find((exam) => exam.id === shown.id);
+    if (record?.date) examDateBySubject.set(shown.subjectName, record.date);
+  }
+  const daysTo = (iso: string | null | undefined): number | null => {
+    if (!iso) return null;
+    const from = Date.parse(`${snap.todayIso}T00:00:00Z`);
+    const to = Date.parse(`${iso}T00:00:00Z`);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+    return Math.round((to - from) / 86_400_000);
+  };
+  return {
+    todayIso: snap.todayIso,
+    mode: String(snap.plan.mode),
+    capMin: snap.plan.days[0]?.capMin ?? 45,
+    examDates: [...examDateBySubject].map(([subject, dateIso]) => ({ subject, dateIso })),
+    days: snap.plan.days.map((day) => ({
+      date: day.date,
+      label: day.dayLabel,
+      capMin: day.capMin,
+      nodes: day.nodes.map((node) => ({
+        id: node.id,
+        title: node.title,
+        subject: node.subjectName,
+        minutes: node.estimateMin,
+        kind: String(node.kind),
+        examInDays: daysTo(examDateBySubject.get(node.subjectName)),
+      })),
+    })),
+  };
+}
+
 export default {
   /**
    * The nightly pass: one run over every account, in batches, before the day
@@ -113,6 +192,7 @@ export default {
         if (!env.DB) return;
         const store = createD1StateStore(env.DB);
         const today = cairoTodayIso();
+        let prepared = 0;
         let offset = 0;
         for (;;) {
           const rows = await (env.DB as unknown as {
@@ -144,6 +224,39 @@ export default {
               };
             }
             await store.save(key, next);
+
+            // The plan just changed, so the stored analysis no longer matches it.
+            // Prepare the new one now, while nobody is waiting, so the morning
+            // open reads it straight from storage. A few accounts per run keeps
+            // the model work inside the cron's budget.
+            if (env.DB && prepared < 3) {
+              try {
+                const input = briefInputFor(next, {
+                  authenticated: true,
+                  userId: row.id,
+                  identifierMasked: null,
+                  displayName: null,
+                });
+                const fingerprint = planFingerprint(input);
+                const cache = createD1AnalysisCache(env.DB);
+                const stored = await cache.read<unknown>(row.id, "brief", fingerprint);
+                if (!stored) {
+                  prepared += 1;
+                  const runner = aiRunner(env);
+                  const produced = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
+                  if (produced.ok) {
+                    await cache.write(row.id, "brief", {
+                      fingerprint,
+                      model: produced.model,
+                      generatedAt: new Date().toISOString(),
+                      value: produced.brief,
+                    });
+                  }
+                }
+              } catch {
+                // The plan is already saved; a missing analysis is a normal state.
+              }
+            }
           }
           offset += list.length;
           if (list.length < 100) break;
@@ -152,7 +265,11 @@ export default {
     );
   },
 
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: WorkerEnv,
+    ctx?: { waitUntil(work: Promise<unknown>): void },
+  ): Promise<Response> {
     const url = new URL(request.url);
 
     // The read-only API for ChatGPT: /api/openapi.json and /api/v1/*. It answers
@@ -328,90 +445,54 @@ export default {
         if (!state) {
           return jsonResponse({ errorAr: "مفيش خطة محفوظة للحساب ده لسه" }, 404);
         }
-        const snap = computeBootstrapSnapshot(state, viewer);
-        // The snapshot says an exam has a real date and carries its label, but
-        // the date itself lives on the state's exam record. Reading dateIso off
-        // the snapshot always produced null, so the model was never told an exam
-        // was close and every node went in with examInDays: null.
-        const examDateBySubject = new Map<string, string>();
-        for (const shown of snap.exams ?? []) {
-          const record = state.exams.find((exam) => exam.id === shown.id);
-          if (record?.date) examDateBySubject.set(shown.subjectName, record.date);
-        }
-        const daysTo = (iso: string | null | undefined): number | null => {
-          if (!iso) return null;
-          const from = Date.parse(`${snap.todayIso}T00:00:00Z`);
-          const to = Date.parse(`${iso}T00:00:00Z`);
-          if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
-          return Math.round((to - from) / 86_400_000);
-        };
+        const input: BriefInput = briefInputFor(state, viewer);
 
-        const input: BriefInput = {
-          todayIso: snap.todayIso,
-          mode: String(snap.plan.mode),
-          capMin: snap.plan.days[0]?.capMin ?? 45,
-          examDates: [...examDateBySubject].map(([subject, dateIso]) => ({ subject, dateIso })),
-          days: snap.plan.days.map((day) => ({
-            date: day.date,
-            label: day.dayLabel,
-            capMin: day.capMin,
-            nodes: day.nodes.map((node) => ({
-              id: node.id,
-              title: node.title,
-              subject: node.subjectName,
-              minutes: node.estimatedMinutes,
-              kind: String(node.kind),
-              examInDays: daysTo(examDateBySubject.get(node.subjectName)),
-            })),
-          })),
-        };
+        const runner = runnerFor(request, env);
 
-        // A person's own Cloudflare token, if they pasted one, runs the same
-        // prompt on the same models. The binding is the default because it needs
-        // nothing from them.
-        const overrideKey = request.headers.get("x-ai-key") || "";
-        const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
-        let runner: AiRunner | null = null;
-        if (overrideKey && overrideAccount) {
-          runner = {
-            async run(model, options) {
-              const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
-                method: "POST",
-                headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
-                body: JSON.stringify(options),
-              });
-              return (await res.json()) as unknown;
-            },
-          };
-        } else if (env.AI) {
-          runner = {
-            async run(model, options) {
-              return env.AI!.run(model, options);
-            },
-          };
-        }
-
-        const result = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
-        if (result.ok) {
+        // The student never waits for the model. A stored analysis for this exact
+        // plan is answered immediately; otherwise the screen says it is being
+        // prepared and the work happens after this response has gone out.
+        const fingerprint = planFingerprint(input);
+        const cache: AnalysisCache | null = env.DB ? createD1AnalysisCache(env.DB) : null;
+        const stored = cache ? await cache.read<{
+          summary: string;
+          days: { date: string; order: string[]; focus: string }[];
+          reasons: { nodeId: string; text: string }[];
+          dropped: { days: number; reasons: number };
+        }>(viewer.userId as string, "brief", fingerprint) : null;
+        if (stored) {
           return jsonResponse({
-            source: "ai",
-            model: result.model,
-            brief: result.brief,
+            source: "stored",
+            model: stored.model,
+            brief: stored.value,
+            generatedAt: stored.generatedAt,
             noteAr: null,
           });
         }
+        const generateInBackground = (work: Promise<unknown>) => {
+          if (ctx?.waitUntil) ctx.waitUntil(work);
+          else void work;
+        };
+        generateInBackground(
+          (async () => {
+            const produced = await runBrief(runner, input, { model: env.AI_MODEL || DEFAULT_AI_MODEL });
+            if (!produced.ok || !cache) return;
+            await cache.write(viewer.userId as string, "brief", {
+              fingerprint,
+              model: produced.model,
+              generatedAt: new Date().toISOString(),
+              value: produced.brief,
+            });
+          })().catch(() => undefined),
+        );
         return jsonResponse({
-          source: "fallback",
+          source: "pending",
           model: null,
           brief: null,
-          code: result.code,
-          noteAr: result.messageAr,
-          // Never shown to the student: this is what an operator reads when the
-          // model misbehaves.
-          debug: result.detail ?? null,
+          noteAr: PENDING_NOTE_AR,
         });
-      }
 
+      }
 
       if (method === "POST" && url.pathname === "/api/core/ai/progress") {
         // Same seeding path as GET /bootstrap, so this screen can be the first
@@ -474,43 +555,63 @@ export default {
           );
         }
 
-        const overrideKey = request.headers.get("x-ai-key") || "";
-        const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
-        let runner: AiRunner | null = null;
-        if (overrideKey && overrideAccount) {
-          runner = {
-            async run(model, options) {
-              const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
-                method: "POST",
-                headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
-                body: JSON.stringify(options),
-              });
-              return (await res.json()) as unknown;
-            },
-          };
-        } else if (env.AI) {
-          runner = {
-            async run(model, options) {
-              return env.AI!.run(model, options);
-            },
-          };
-        }
+        const runner = runnerFor(request, env);
 
-        const result = await runProgressInsight(runner, facts, question || null, {
-          model: env.AI_MODEL || DEFAULT_AI_MODEL,
-        });
-        if (result.ok) {
+        // Same rule as the brief: a stored reading for this exact set of facts
+        // and this question answers at once, and a missing one is prepared
+        // after the response instead of making the student watch a spinner.
+        const insightKind = question ? `progress:q:${question}` : "progress";
+        const insightFingerprint = fingerprintOf({ facts, question });
+        const insightCache: AnalysisCache | null = env.DB ? createD1AnalysisCache(env.DB) : null;
+        const storedInsight = insightCache
+          ? await insightCache.read<{ position: string; behind: { subjectName: string; text: string }[]; answer: string | null }>(
+              viewer.userId as string,
+              insightKind,
+              insightFingerprint,
+            )
+          : null;
+        if (storedInsight) {
           return jsonResponse(
-            { source: "ai", model: result.model, facts, insight: result.insight, noteAr: null },
+            {
+              source: "stored",
+              model: storedInsight.model,
+              facts,
+              insight: storedInsight.value,
+              generatedAt: storedInsight.generatedAt,
+              noteAr: null,
+            },
             200,
             setCookies,
           );
         }
+        if (ctx?.waitUntil) {
+          ctx.waitUntil(
+            (async () => {
+              const produced = await runProgressInsight(runner, facts, question || null, {
+                model: env.AI_MODEL || DEFAULT_AI_MODEL,
+              });
+              if (!produced.ok || !insightCache) return;
+              await insightCache.write(viewer.userId as string, insightKind, {
+                fingerprint: insightFingerprint,
+                model: produced.model,
+                generatedAt: new Date().toISOString(),
+                value: produced.insight,
+              });
+            })().catch(() => undefined),
+          );
+        }
         return jsonResponse(
-          { source: "fallback", model: null, facts, insight: factsOnly, code: result.code, noteAr: result.messageAr },
+          {
+            source: "pending",
+            model: null,
+            facts,
+            insight: factsOnly,
+            noteAr: PENDING_NOTE_AR,
+          },
           200,
           setCookies,
         );
+
       }
 
       // ---- the platforms the student studies on, and the credential that opens them ----

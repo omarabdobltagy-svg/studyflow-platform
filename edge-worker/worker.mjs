@@ -20911,7 +20911,7 @@ async function runBrief(runner, input, options = {}) {
     const result = await Promise.race([
       // A weekly brief is a short, structured read of data we already computed,
       // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 2600 }),
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 4e3 }),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       })

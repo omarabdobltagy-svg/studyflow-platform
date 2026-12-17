@@ -8,7 +8,7 @@ import { readDevQueryParam } from "./client";
  * plain words: the plan is still there, the screen is never blank.
  */
 export interface PlanBriefPayload {
-  source: "ai" | "fallback";
+  source: "ai" | "stored" | "pending" | "fallback";
   model: string | null;
   brief: {
     summary: string;
@@ -18,6 +18,8 @@ export interface PlanBriefPayload {
   } | null;
   code?: string;
   noteAr: string | null;
+  /** When the analysis was generated, for a stored one. */
+  generatedAt?: string;
 }
 
 function parseJsonOrNull<T>(text: string): T | null {
@@ -41,7 +43,7 @@ export async function fetchPlanBrief(overrideKey?: string): Promise<PlanBriefPay
       model: null,
       brief: null,
       code: `http_${res.status}`,
-      noteAr: parsed?.errorAr ?? "خطتك جاهزة وكاملة، ومبنية على مواعيدك والساعات اللي عندك.",
+      noteAr: parsed?.errorAr ?? "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها.",
     };
   }
   return parsed;
@@ -77,7 +79,7 @@ export interface ProgressFactsPayload {
 }
 
 export interface ProgressInsightPayload {
-  source: "ai" | "fallback" | "facts";
+  source: "ai" | "stored" | "pending" | "fallback" | "facts";
   model: string | null;
   facts: ProgressFactsPayload;
   insight: {
@@ -87,6 +89,7 @@ export interface ProgressInsightPayload {
   };
   noteAr: string | null;
   code?: string;
+  generatedAt?: string;
 }
 
 export async function fetchProgressInsight(question?: string): Promise<ProgressInsightPayload> {
