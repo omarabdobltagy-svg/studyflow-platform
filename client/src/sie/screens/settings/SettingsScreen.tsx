@@ -75,7 +75,7 @@ function PrefRow({
               }}
             >
               <span className={styles.optionMark} aria-hidden="true">
-                ✓
+                {opt.value === selected ? "✓" : ""}
               </span>
               <span className={styles.optionText}>
                 <span>{opt.label}</span>
