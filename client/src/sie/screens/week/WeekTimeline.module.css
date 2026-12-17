@@ -1,0 +1,264 @@
+/* The week as the work it holds: rows you can act on, one quiet line for the
+   days that are empty. Tokens only, so all three themes carry it. */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: var(--s-4) var(--s-4) var(--s-3);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.headTop {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.headBig {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.headOf {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.headUnit {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-inline-start: 2px;
+}
+
+.track {
+  display: block;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  overflow: hidden;
+}
+
+.trackDone {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--signal, #e65518);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.headNote {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--s-3) var(--s-3) var(--s-3);
+  border-radius: var(--r-card);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+  border: 1px solid transparent;
+}
+
+.day[data-today="true"] {
+  border-color: color-mix(in srgb, var(--signal, #e65518) 38%, transparent);
+  background: color-mix(in srgb, var(--signal, #e65518) 6%, transparent);
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dayName {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.todayDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--signal, #e65518);
+}
+
+.dayDate {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.daySum {
+  margin-inline-start: auto;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.examLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--signal, #e65518);
+}
+
+.examDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--signal, #e65518);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.row[data-status="done"] {
+  background: color-mix(in srgb, var(--text) 2%, transparent);
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.rowTitle {
+  font-size: 13.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.row[data-status="done"] .rowTitle {
+  color: var(--text-muted);
+}
+
+.rowMeta {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rowDur {
+  font-variant-numeric: tabular-nums;
+}
+
+.rowDone {
+  flex: none;
+  min-height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.rowDone:hover {
+  background: var(--signal, #e65518);
+  color: #fff;
+}
+
+.rowState {
+  flex: none;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.emptyLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 2px 0;
+  font-size: 11.5px;
+  color: var(--text-faint, var(--text-muted));
+}
+
+.emptyDash {
+  width: 14px;
+  height: 1px;
+  background: color-mix(in srgb, var(--text) 22%, transparent);
+}
+
+@media (min-width: 1024px) {
+  .head {
+    padding: var(--s-5);
+  }
+
+  .headBig {
+    font-size: 46px;
+  }
+
+  .day {
+    padding: var(--s-4);
+  }
+
+  .row {
+    min-height: 58px;
+    padding: 14px 16px;
+  }
+
+  .rowTitle {
+    font-size: 14.5px;
+  }
+}
