@@ -85,6 +85,7 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
     if (ds === "light" || ds === "dark" || ds === "contrast") return ds;
     return systemMode();
   });
+  const paletteChosen = useRef(false);
   const [palette, setPaletteState] = useState<SiePalette>(() => {
     if (typeof document === "undefined") return DEFAULT_PALETTE;
     const ds = document.documentElement.dataset.palette;
@@ -95,7 +96,12 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
     applyToDom(mode, palette);
     try {
       localStorage.setItem(MODE_KEY, mode);
-      localStorage.setItem(PALETTE_KEY, palette);
+      // Only a choice is stored. Writing the default here froze whatever the
+      // default happened to be on first load into every student's storage, so
+      // changing the default later reached nobody.
+      if (paletteChosen.current || readStoredPalette()) {
+        localStorage.setItem(PALETTE_KEY, palette);
+      }
     } catch {
       /* storage blocked: the choice still holds for this session */
     }
@@ -149,6 +155,7 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setPalette = useCallback(
     (next: SiePalette) => {
+      paletteChosen.current = true;
       setPaletteState((current) => (next === current ? current : next));
     },
     [],
