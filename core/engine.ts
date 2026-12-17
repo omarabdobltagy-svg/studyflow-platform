@@ -254,7 +254,7 @@ export const GRADED_PROGRESS_VERSION = 1;
 /* Bumped whenever the inputs to the plan change, so a stored plan cannot keep
    an old model. 2: Arabic moved from the catalogue's lectures to the book's
    branch cursors. */
-export const PLAN_INPUTS_VERSION = 5;
+export const PLAN_INPUTS_VERSION = 6;
 
 /* One version per repair, so a stored state gets it exactly once. */
 export const EXAM_DATES_VERSION = 2;

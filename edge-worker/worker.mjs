@@ -16929,9 +16929,10 @@ function buildDeterministicPlan(params) {
     }
   }
   const maxExamOffset = exams.filter((e) => e.date && e.confidence >= 60).map((e) => daysUntilExamDate(e.date, todayIso)).filter((diff) => diff >= 0 && diff <= 14).reduce((mx, diff) => Math.max(mx, diff), 0);
+  const MIN_HORIZON_DAYS = 14;
   const horizonDays = Math.max(
-    7,
-    Math.min(15, Math.max(thinForWindowDays ? thinForWindowDays + 1 : 7, maxExamOffset + 1))
+    MIN_HORIZON_DAYS,
+    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1))
   );
   const days = [];
   for (let d = 0; d < horizonDays; d++) {
@@ -17021,6 +17022,7 @@ function buildDeterministicPlan(params) {
   unpinned.push(...orderedQueue);
   if (process.env.PLAN_DEBUG) {
     console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
+    console.log("dropped:", droppedNodeTitles.length, JSON.stringify(droppedNodeTitles.slice(0, 8)));
   }
   if (params.homework && params.homework.length > 0) {
     const ordered = [...params.homework].sort((a, b) => Number(a.entered) - Number(b.entered));
@@ -18656,7 +18658,7 @@ var GRADED_PROGRESS = [
   { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
 ];
 var GRADED_PROGRESS_VERSION = 1;
-var PLAN_INPUTS_VERSION = 4;
+var PLAN_INPUTS_VERSION = 5;
 var EXAM_DATES_VERSION = 2;
 function repairExamDates(state) {
   if (state.scenarioName !== "normal") return false;
