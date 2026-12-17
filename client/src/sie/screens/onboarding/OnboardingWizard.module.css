@@ -358,7 +358,9 @@
   width: 18px;
   height: 18px;
   border-radius: 5px;
-  border: 0;
+  /* An empty box has to be visible: with no border it was an invisible 18px
+     square that only appeared once ticked, on a required acknowledgement. */
+  border: 1.5px solid var(--edge);
   background: transparent;
   display: inline-grid;
   place-content: center;
