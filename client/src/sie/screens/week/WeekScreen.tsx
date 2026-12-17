@@ -151,7 +151,7 @@ export function WeekScreen() {
           : formatArabicDateParts(selectedIso).full;
 
     return (
-      <div className={[styles.weekWrap, display.className].filter(Boolean).join(" ")} ref={rootRef}>
+      <div className={[styles.weekWrap, display.className].filter(Boolean).join(" ")} ref={(element) => { rootRef.current = element; display.ref.current = element; }}>
       {display.button}
         <header className={styles.calHead}>
           <button type="button" className={styles.navBtn} aria-label="السابق" onClick={() => shift(-1)}>

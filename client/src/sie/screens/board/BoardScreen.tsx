@@ -253,7 +253,7 @@ export function BoardScreen() {
     }
 
     return (
-      <div ref={rootRef} className={[styles.board, display.className].filter(Boolean).join(" ")}>
+      <div ref={(element) => { rootRef.current = element; display.ref.current = element; }} className={[styles.board, display.className].filter(Boolean).join(" ")}>
       {display.button}
         {days.map((day, index) => {
           const empty = day.nodes.length === 0;
