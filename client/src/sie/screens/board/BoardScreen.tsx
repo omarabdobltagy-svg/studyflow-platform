@@ -352,6 +352,34 @@ export function BoardScreen() {
                             {node.status === "done" ? `${clock ? " · " : ""}خلصت` : ""}
                           </p>
                         ) : null}
+                        {/* The cards live in here now, so the move actions come with them. */}
+                        <button
+                          type="button"
+                          className={styles.moveToggle}
+                          aria-expanded={openMoveId === node.id}
+                          aria-label="خيارات نقل البطاقة"
+                          onClick={() => setOpenMoveId((current) => (current === node.id ? null : node.id))}
+                        >
+                          <span aria-hidden="true">⋯</span>
+                        </button>
+                        <div className={styles.cardMove} data-open={openMoveId === node.id ? "true" : undefined}>
+                          <button
+                            type="button"
+                            className={styles.moveBtn}
+                            disabled={reschedule.isPending}
+                            onClick={() => void reschedule.mutateAsync({ nodeId: node.id, targetDate: shiftDay(openDay.date, 1) })}
+                          >
+                            انقل لبكرة
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.moveBtn}
+                            disabled={reschedule.isPending}
+                            onClick={() => void reschedule.mutateAsync({ nodeId: node.id, targetDate: shiftDay(openDay.date, -1) })}
+                          >
+                            انقل لأمبارح
+                          </button>
+                        </div>
                       </article>
                     ))}
                   </div>
