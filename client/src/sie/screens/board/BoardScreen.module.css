@@ -24,8 +24,50 @@
   color: var(--text);
 }
 
+/* The lid is a surface, not a text row: a student has to see that there is
+   something inside before they tap it, not learn it from the animation. */
 .dayHead[data-folder="true"] {
+  position: relative;
   cursor: pointer;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 9%, transparent);
+  transition: background-color 0.2s ease;
+}
+
+.dayHead[data-folder="true"]:active {
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+}
+
+/* The tab of the folder: a short raised edge on the lid's inline-start. */
+.dayHead[data-folder="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-start: 16px;
+  width: 58px;
+  height: 6px;
+  border-radius: 6px 6px 0 0;
+  background-color: color-mix(in srgb, var(--text) 13%, transparent);
+}
+
+/* Closed: one more edge under the lid, so the folder still reads as holding
+   something rather than as a finished row. */
+.day[data-open="false"] .dayHead[data-folder="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 12px;
+  inset-block-end: -5px;
+  height: 6px;
+  border-radius: 0 0 9px 9px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.dayTitle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
 }
 
 .dayHead[data-folder="true"]:focus-visible {
@@ -56,6 +98,7 @@
 
 .cards {
   display: grid;
+  background-color: transparent;
   /* auto-fill reserved empty 148px tracks, so a day with one card left it at
      half width and pushed the count to the far edge of an empty row. auto-fit
      collapses the unused tracks: one card fills the row, three share it. */

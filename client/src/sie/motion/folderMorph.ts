@@ -34,7 +34,7 @@ export function morphFromRect(panel: HTMLElement, origin: ScreenRect | null): vo
       opacity: 1,
       duration: 0.3,
       ease: "power2.out",
-      clearProps: "transform,opacity",
+      clearProps: "transform",
     },
   );
 }
@@ -58,7 +58,7 @@ export function cascadeIn(root: HTMLElement | null, selector = "[data-stagger]")
       duration: 0.32,
       stagger: 0.03,
       ease: "power2.out",
-      clearProps: "transform,opacity",
+      clearProps: "transform",
     },
   );
 }
@@ -78,17 +78,18 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
     opts.onDone?.();
   };
   if (prefersReducedMotion()) {
-    gsap.set(cards, { clearProps: "transform,opacity" });
+    gsap.set(cards, { clearProps: "transform" });
     finish(opts.to === "closed" ? "0px" : "");
     return;
   }
   box.style.overflow = "hidden";
   if (opts.to === "closed") {
     box.style.height = `${start}px`;
+    // Transform only. Fading the card mid-fold composited a tint over the page
+    // that read as a selection highlight; the collapsing box does the hiding.
     gsap.to(cards, {
       y: -12,
       scale: 0.96,
-      opacity: 0,
       duration: 0.22,
       ease: "power2.in",
       stagger: { each: 0.012, from: "end" },
@@ -99,15 +100,14 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
   box.style.height = "";
   const target = box.getBoundingClientRect().height;
   box.style.height = `${start}px`;
-  gsap.set(cards, { y: -12, scale: 0.96, opacity: 0 });
+  gsap.set(cards, { y: -12, scale: 0.96 });
   gsap.to(box, { height: target, duration: 0.3, ease: "power2.out", onComplete: () => finish("") });
   gsap.to(cards, {
     y: 0,
     scale: 1,
-    opacity: 1,
     duration: 0.3,
     ease: "power2.out",
     stagger: { each: 0.02 },
-    clearProps: "transform,opacity",
+    clearProps: "transform",
   });
 }

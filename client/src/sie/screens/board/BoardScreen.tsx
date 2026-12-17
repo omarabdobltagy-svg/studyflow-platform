@@ -39,15 +39,13 @@ function readClosedDays(): string[] {
   }
 }
 
-/* A closed lid still says what is in it: the subjects inside, not a count. The
-   count labels came off every card on purpose, so "٣ كروت" would put one back. */
-function insideLabel(nodes: { subjectName?: string }[]): string {
-  const names: string[] = [];
-  for (const node of nodes) {
-    const name = (node.subjectName ?? "").trim();
-    if (name && !names.includes(name)) names.push(name);
-  }
-  return names.map((name) => arDigits(name)).join(" · ");
+/* A closed lid still says what is in it: the first card's title, in the words
+   the student wrote. Not a count (the count labels came off the cards on
+   purpose) and not the subject name, because «التاريخ» alone reads as a date
+   when it sits exactly where a date would go. */
+function insideLabel(nodes: { title?: string }[]): string {
+  const title = (nodes[0]?.title ?? "").trim();
+  return title ? arDigits(title) : "";
 }
 
 type DragState = { nodeId: string; fromDate: string; title: string; x: number; y: number; active: boolean };
@@ -230,15 +228,17 @@ export function BoardScreen() {
                 },
               })}
             >
-              <span className={styles.dayLabel}>{day.dayLabel}</span>
+              <span className={styles.dayTitle}>
+                {empty ? null : (
+                  <span className={styles.dayCaret} data-closed={closed ? "true" : "false"} aria-hidden="true">
+                    ▾
+                  </span>
+                )}
+                <span className={styles.dayLabel}>{day.dayLabel}</span>
+              </span>
               <span className={styles.dayMeta}>
                 {empty ? "مفيش حاجة" : closed ? insideLabel(day.nodes) : null}
               </span>
-              {empty ? null : (
-                <span className={styles.dayCaret} data-closed={closed ? "true" : "false"} aria-hidden="true">
-                  ▾
-                </span>
-              )}
             </header>
 
             <div
