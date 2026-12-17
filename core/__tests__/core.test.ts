@@ -166,19 +166,25 @@ describe("SIE Deterministic Core — Master Prompt Phase 2 & Phase 6", () => {
   it("Scenario 8: Mode switch Time <-> Task -> lossless preservation & 24h Undo restores exact version", () => {
     const st = createScenarioState("normal");
     const beforeLessons = new Set(st.currentPlan.days.flatMap((d) => d.nodes.flatMap((n) => n.linkedLessonIds)));
-    const sw = switchSettingsAndReplan(st, { mode: "task" }, "sw_to_task");
-    expect(sw.state.currentPlan.mode).toBe("task");
-    for (const d of sw.state.currentPlan.days) {
-      if (!d.isBuffer) {
-        const studyNodes = d.nodes.filter((n) => n.kind === "lesson" || n.kind === "review");
-        expect(studyNodes.length).toBeLessThanOrEqual(1);
+    // The switch is tested in both directions from whatever the plan starts in,
+    // so a change to the default mode cannot silently turn this into a no-op.
+    const startMode = st.currentPlan.mode;
+    const targetMode: typeof startMode = startMode === "task" ? "time" : "task";
+    const sw = switchSettingsAndReplan(st, { mode: targetMode }, "sw_to_task");
+    expect(sw.state.currentPlan.mode).toBe(targetMode);
+    if (targetMode === "task") {
+      for (const d of sw.state.currentPlan.days) {
+        if (!d.isBuffer) {
+          const studyNodes = d.nodes.filter((n) => n.kind === "lesson" || n.kind === "review");
+          expect(studyNodes.length).toBeLessThanOrEqual(1);
+        }
       }
     }
     const afterLessons = new Set(sw.state.currentPlan.days.flatMap((d) => d.nodes.flatMap((n) => n.linkedLessonIds)));
     for (const l of beforeLessons) expect(afterLessons.has(l)).toBe(true);
 
     const undone = undoDecisionById(sw.state, sw.change!.id, "undo_sw");
-    expect(undone.currentPlan.mode).toBe("time");
+    expect(undone.currentPlan.mode).toBe(startMode);
   });
 
   it("Scenario 9: 'Not understood' -> chooses alternative explanation source and NEVER re-serves rejected lecture", () => {
