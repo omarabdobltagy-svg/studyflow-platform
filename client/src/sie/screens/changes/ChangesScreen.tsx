@@ -14,7 +14,8 @@ export function ChangesScreen() {
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const changes = snapshot?.changes ?? [];
+  // Newest first by the real instant, never by the printed text.
+  const changes = [...(snapshot?.changes ?? [])].sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   const agentLog = snapshot?.agentLog ?? [];
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${changes.length}`);
 

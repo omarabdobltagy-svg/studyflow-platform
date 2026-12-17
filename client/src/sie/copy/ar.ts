@@ -43,14 +43,24 @@ export function formatArabicDateParts(dateIso: string): { weekday: string; dayMo
   return { weekday, dayMonth: `${dayNum} ${month}`, full: `${weekday} ${dayNum} ${month}` };
 }
 
+/**
+ * One stamp for the whole product: Cairo wall-clock, 24 hours, Arabic-Indic
+ * digits. A change made at 03:17 must read 03:17, not 01:17 UTC.
+ */
 export function formatArabicTimestamp(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  const dayNum = d.getUTCDate();
-  const month = AR_MONTHS[d.getUTCMonth()] ?? "";
-  const hh = String(d.getUTCHours()).padStart(2, "0");
-  const mm = String(d.getUTCMinutes()).padStart(2, "0");
-  return `${arDigits(dayNum)} ${month} · ${arDigits(hh)}:${arDigits(mm)}`;
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    day: "numeric",
+    month: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  const month = AR_MONTHS[Number(get("month")) - 1] ?? "";
+  return `${arDigits(get("day"))} ${month} · ${arDigits(get("hour").padStart(2, "0"))}:${arDigits(get("minute").padStart(2, "0"))}`;
 }
 
 export const AR = {

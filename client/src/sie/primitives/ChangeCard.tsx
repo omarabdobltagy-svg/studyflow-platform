@@ -47,7 +47,7 @@ export function ChangeCard({
     <div ref={ref} className={styles.card} role="region" aria-label={change.summary}>
       <div className={styles.header}>
         <Pill>{change.autonomous ? AR.changes.autonomousTag : AR.changes.manualTag}</Pill>
-        <span className="t-meta num" data-meta="true" style={{ color: "var(--text-muted)" }}>
+        <span className="t-meta num" data-meta="true" style={{ color: "var(--text)" }}>
           {formatArabicTimestamp(change.at)}
         </span>
       </div>

@@ -47,6 +47,7 @@ export function HomeSkeleton() {
         <span className={styles.skLine} data-sk="ask" />
         <span className={styles.skLine} data-sk="subject" />
         <span className={styles.skLine} data-sk="title" />
+        <span className={styles.skLine} data-sk="time" />
         <span className={styles.skLine} data-sk="meta" />
         <span className={styles.skBlock} data-sk="folder" />
         <span className={styles.skBlock} data-sk="action" />
