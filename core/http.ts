@@ -19,6 +19,7 @@ import {
 import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
 import { addDaysIso } from "./planner";
+import { weekStartOf } from "./followthrough";
 import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanIntensity, PlanMode, StudyWindow } from "./types";
 import { parseCapOption } from "./types";
 
@@ -172,6 +173,19 @@ export async function handleCoreHttp(
           subjects,
         },
       };
+    }
+
+    // His own words for the week. Written by him, never generated, and kept with
+    // the week it belongs to so next Monday starts clean.
+    if (method === "POST" && path === "/commitment") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const raw = (req.body as { text?: unknown } | undefined)?.text;
+      const text = typeof raw === "string" ? raw.trim().slice(0, 280) : "";
+      state.weeklyCommitment = text
+        ? { text, weekStart: weekStartOf(state.todayIso), at: new Date().toISOString() }
+        : null;
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { ok: true, commitment: state.weeklyCommitment } };
     }
 
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {

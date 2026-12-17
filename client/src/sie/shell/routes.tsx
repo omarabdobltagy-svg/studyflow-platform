@@ -40,6 +40,7 @@ const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGat
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 const TermMap = lazyScreen(() => import("../screens/canvas/TermMap"));
+const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
@@ -131,6 +132,7 @@ export function SieRoutes() {
         {/* The term map: the plan laid on real dates. Reached from the week
             screen by a link, not from the dock, because the dock is his. */}
         <Route path="/horizon" component={TermMap} />
+        <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/platforms" component={PlatformsScreen} />
         <Route path="/settings" component={SettingsScreen} />

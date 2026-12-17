@@ -516,6 +516,14 @@ export interface CoreState {
   statedProgressVersion?: number;
   /** Bumped when a "he began it but did not finish" statement has been applied. */
   startedProgressVersion?: number;
+  /**
+   * What each finished day looked like, written when the day rolls over. The
+   * live plan only holds today and forward, so this is the only place a streak
+   * or a week's record can be read from.
+   */
+  dailyLog?: Record<string, { planned: number; completed: number }>;
+  /** His own words for this week, written by him, never generated. */
+  weeklyCommitment?: { text: string; weekStart: string; at: string } | null;
   /** Bumped when his graded platform work has been applied with its evidence. */
   gradedProgressVersion?: number;
   /** Bumped when the inputs the plan is built from change shape (focus, homework). */
@@ -682,6 +690,8 @@ export interface CapturedLectureGroup {
 
 export interface CoreBootstrapSnapshot {
   isSeed: boolean;
+  /** Following through: streak, misses, the week, and what was prepared and not sent. */
+  followThrough: import("./followthrough").FollowThrough;
   agentLog: AgentLogLine[];
   dataOrigin: DataOrigin;
   todayIso: string;

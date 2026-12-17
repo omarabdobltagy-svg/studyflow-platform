@@ -652,6 +652,9 @@ export function ProgressScreen() {
   return (
     <AppShell title={AR.progress.screenTitle} accent="none" activeRoute="/progress" snapshot={snapshot}>
       {renderBody()}
+      <button type="button" className="sie-follow-link" onClick={() => setLocation("/follow")}>
+        المتابعة والسلسلة ›
+      </button>
     </AppShell>
   );
 }

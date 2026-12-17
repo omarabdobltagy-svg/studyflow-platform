@@ -1,5 +1,6 @@
 import { fallbackReason, guardReason } from "./reasonGuard";
 import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
+import { computeFollowThrough } from "./followthrough";
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION, INITIAL_EXAMS } from "./catalog";
@@ -172,6 +173,16 @@ function recordDecision(
  */
 export function rollStateToToday(state: CoreState, todayIso: string): { state: CoreState; rolled: boolean } {
   if (state.todayIso === todayIso) return { state, rolled: false };
+  // Write yesterday down before the plan forgets it: a streak and a week's
+  // record can only be read from days that were kept.
+  const leaving = state.currentPlan.days.find((day) => day.date === state.todayIso);
+  if (leaving) {
+    const log = (state.dailyLog ||= {});
+    log[leaving.date] = {
+      planned: leaving.nodes.length,
+      completed: leaving.nodes.filter((node) => node.status === "done").length,
+    };
+  }
   const { pinnedDates } = collectPinnedAndCompleted(state);
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
@@ -1705,6 +1716,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   return {
     isSeed: state.isSeed,
+    followThrough: computeFollowThrough(state),
     dataOrigin: contentOriginOf(state),
     todayIso: state.todayIso,
     viewer: viewerVal,
