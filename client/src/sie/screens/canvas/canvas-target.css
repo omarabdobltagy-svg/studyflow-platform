@@ -363,6 +363,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-iso-wrap svg{width:100%;height:100%;stroke:none}
 .mw-coverage-num{display:flex;align-items:flex-end;gap:5px;padding:0 2px;position:relative;z-index:2;text-shadow:0 1px 6px rgba(6,7,8,.9)}
 .mw-coverage-num .mw-big{font-size:27px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.mw-coverage-num .mw-big-frac{font-size:19px;letter-spacing:-.01em;display:inline-flex;align-items:baseline;gap:4px}
+.mw-coverage-num .mw-big-frac em{font-style:normal;font-size:11px;font-weight:500;color:rgba(224,209,197,.55)}
+.mw-coverage-sub{font-size:10px;color:rgba(224,209,197,.42);margin:5px 2px 0;letter-spacing:.01em}
 .mw-pct-ico{width:13px;height:13px;color:var(--accent);margin-bottom:4px}
 .mw-pct-ico svg{stroke-width:2.2;transform:rotate(135deg)}
 
@@ -406,6 +409,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-peak-lbl{display:block;font-size:8.5px;color:rgba(224,209,197,.4);letter-spacing:.06em;margin-top:1px}
 .mw-chart-axis{display:flex;justify-content:space-between;margin-top:5px;padding:0 1px}
 .mw-chart-axis span{font-size:8px;color:rgba(224,209,197,.32);letter-spacing:.02em}
+.mw-chart-axis span[data-today]{color:rgba(255,138,91,.9);font-weight:600}
 
 .mw-numrow{
   display:flex;align-items:flex-end;justify-content:space-between;
@@ -533,7 +537,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-stack-link,.mw-m-chips,.mw-m-scrim{display:none}
 
 @media (max-width:640px){
-  .mw-body{height:auto;overflow-x:hidden;overflow-y:auto}
+  .mw-body{height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
   .mw-app{width:100%;height:auto;min-height:100vh;transform:none!important;border-radius:0;overflow:visible}
   .mw-stage{position:relative;width:100%;height:auto;display:flex;flex-direction:column;padding:20px 15px 108px}
   .mw-grid-layer{inset:0;background-size:26px 26px}
@@ -618,7 +622,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-doc-node .mw-doc-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:132px;display:block}
 .mw-tree-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mw-tree-sub .mw-tree-row{height:auto;min-height:26px;padding-block:3px}
-.mw-tree-sub .mw-tree-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mw-tree-sub .mw-tree-row span{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.45;text-overflow:clip}
 .mw-acc-row{padding:7px 5px}
 .mw-insights p{-webkit-line-clamp:2}
 .mw-doc-label{max-width:132px}

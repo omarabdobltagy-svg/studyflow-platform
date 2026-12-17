@@ -68,7 +68,7 @@ type DocModel = {
 
 /** Slot sets per element count, so 1–4 elements never leave dead space. */
 const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; hero: [number, number]; doc?: [number, number] }> = {
-  "4": { ar: [304, 30], cs: [304, 452], hero: [600, 104], doc: [700, 588] },
+  "4": { ar: [304, 30], cs: [304, 452], hero: [600, 120], doc: [700, 614] },
   "3": { ar: [304, 60], cs: [304, 452], hero: [600, 120] },
   "2": { hero: [426, 92], doc: [700, 566] },
   "1": { hero: [436, 130] },
@@ -76,12 +76,90 @@ const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; he
 
 function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardModel[]; doc: DocModel | null } {
   if (!snapshot) return { cards: [], doc: null };
-  const today = snapshot.plan.days[0];
-  const nodes: Node[] = (today?.nodes ?? []).slice(0, 3);
-  const nearestExam = snapshot.exams[0] ?? null;
-
+  const days = snapshot.plan.days ?? [];
+  const today = days[0];
   const used = new Set<string>();
-  const cards: CardModel[] = nodes.map((node, index) => {
+
+  // the document node comes first: the open platform lecture, else the nearest exam
+  let doc: DocModel | null = null;
+  const programme = snapshot.progress.programLectures;
+  const firstOpen =
+    programme && programme.total > 0
+      ? programme.units.flatMap((unit) => unit.lectures).find((lecture) => lecture.state !== "done" && lecture.title)
+      : undefined;
+  if (firstOpen && firstOpen.title) {
+    const match = photoForLesson("برمجة", firstOpen.title);
+    const photo = match && !used.has(match.src) ? match : null;
+    if (photo) used.add(photo.src);
+    doc = {
+      photo,
+      title: firstOpen.title,
+      sub: `برمجة · ${ar(programme?.done ?? 0)} من ${ar(programme?.total ?? 0)}`,
+      x: 0,
+      y: 0,
+    };
+  } else if (snapshot.exams[0]) {
+    const exam = snapshot.exams[0];
+    const match = photoForLesson(exam.subjectName, "");
+    const photo = match && !used.has(match.src) ? match : null;
+    if (photo) used.add(photo.src);
+    doc = { photo, title: `امتحان ${exam.subjectName}`, sub: exam.dateLabel, x: 0, y: 0 };
+  }
+
+  /* The canvas needs four real elements, not one: today's lesson, the next
+     lesson in the same subject, an open lesson from another subject, and the
+     document node. Priority: the subject with the nearest exam first, then
+     what is already started, then the soonest date. */
+  type Pooled = { node: Node; date: string };
+  const pool: Pooled[] = days.flatMap((day) => (day.nodes ?? []).map((node) => ({ node, date: day.date })));
+  const openPool = pool.filter((item) => item.node.status !== "done");
+  const docTitle = doc?.title ?? null;
+  const clashesWithDoc = (title: string) => !!docTitle && (title.includes(docTitle) || docTitle.includes(title));
+  const picked: Node[] = [];
+  const take = (node: Node | undefined): boolean => {
+    if (!node) return false;
+    if (picked.some((item) => item.id === node.id)) return false;
+    picked.push(node);
+    return true;
+  };
+
+  const hero = today?.nodes?.[0] ?? openPool[0]?.node ?? pool[0]?.node;
+  take(hero);
+
+  if (hero) {
+    const nextSame = openPool.find(
+      (item) =>
+        item.node.subjectName === hero.subjectName &&
+        item.node.id !== hero.id &&
+        item.date >= (today?.date ?? ""),
+    );
+    take(nextSame?.node);
+  }
+
+  const examOrder = new Map<string, number>();
+  (snapshot.exams ?? []).forEach((exam, index) => {
+    if (!examOrder.has(exam.subjectName)) examOrder.set(exam.subjectName, index);
+  });
+  if (picked.length < 3) {
+    const takenSubjects = new Set(picked.map((item) => item.subjectName));
+    const others = openPool
+      .filter((item) => !takenSubjects.has(item.node.subjectName) && !clashesWithDoc(item.node.title))
+      .sort((a, b) => {
+        const ea = examOrder.get(a.node.subjectName) ?? 99;
+        const eb = examOrder.get(b.node.subjectName) ?? 99;
+        if (ea !== eb) return ea - eb;
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+      });
+    take(others[0]?.node);
+  }
+  if (picked.length < 3) {
+    const rest = openPool.filter(
+      (item) => !picked.some((item2) => item2.id === item.node.id) && !clashesWithDoc(item.node.title),
+    );
+    take(rest[0]?.node);
+  }
+
+  const cards: CardModel[] = picked.map((node, index) => {
     const variant: CardModel["variant"] = index === 0 ? "hero" : index === 1 ? "ar" : "cs";
     const match = photoForLesson(node.subjectName, node.title);
     // never show the same photo on two cards
@@ -96,10 +174,12 @@ function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardM
     } else if (node.estimateMin > 0) {
       rows.push({ k: "المدة", v: `${ar(node.estimateMin)} دقيقة` });
     }
-    const tags: Array<{ text: string; pri?: boolean }> = [{ text: node.subjectName }, { text: KIND_LABEL[node.kind] ?? "خطوة" }];
-    if (variant === "hero" && nearestExam && nearestExam.subjectName === node.subjectName) {
-      tags.push({ text: `امتحان ${nearestExam.dateLabel}`, pri: true });
-    }
+    const tags: Array<{ text: string; pri?: boolean }> = [
+      { text: node.subjectName },
+      { text: KIND_LABEL[node.kind] ?? "خطوة" },
+    ];
+    const exam = (snapshot.exams ?? []).find((item) => item.subjectName === node.subjectName);
+    if (variant === "hero" && exam) tags.push({ text: `امتحان ${exam.dateLabel}`, pri: true });
     return {
       id: node.id,
       variant,
@@ -121,36 +201,6 @@ function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardM
     };
   });
 
-  // document node: platform lectures, else the nearest exam
-  let doc: DocModel | null = null;
-  const programme = snapshot.progress.programLectures;
-  if (programme && programme.total > 0) {
-    const firstOpen = programme.units
-      .flatMap((unit) => unit.lectures)
-      .find((lecture) => lecture.state !== "done" && lecture.title);
-    doc = {
-      photo: (() => {
-        const match = photoForLesson("برمجة", firstOpen?.title ?? "");
-        return match && !used.has(match.src) ? match : null;
-      })(),
-      title: firstOpen?.title ?? "محاضرات المنصة",
-      sub: `برمجة · ${ar(programme.done)} من ${ar(programme.total)}`,
-      x: 0,
-      y: 0,
-    };
-  } else if (nearestExam) {
-    doc = {
-      photo: (() => {
-        const match = photoForLesson(nearestExam.subjectName, "");
-        return match && !used.has(match.src) ? match : null;
-      })(),
-      title: `امتحان ${nearestExam.subjectName}`,
-      sub: nearestExam.dateLabel,
-      x: 0,
-      y: 0,
-    };
-  }
-
   const count = String(cards.length + (doc ? 1 : 0));
   const layout = LAYOUTS[count] ?? LAYOUTS["1"];
   cards.forEach((card) => {
@@ -162,7 +212,6 @@ function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardM
       card.x = layout.hero[0];
       card.y = layout.hero[1];
     }
-    // with only one or two elements the hero grows, so the canvas has no dead space
     const sparse = cards.length + (doc ? 1 : 0) <= 2;
     card.w = card.variant === "hero" ? (sparse ? 360 : 296) : card.variant === "ar" ? 212 : 208;
   });
@@ -332,6 +381,19 @@ export function CanvasScreen() {
     return { pct: total > 0 ? Math.round((covered / total) * 100) : 0, rows, covered, total };
   }, [snapshot?.progress.bySubject]);
   const week = (snapshot?.progress.daily14 ?? []).slice(-7);
+  /* Seven day slots for the activity chart: a day with no lesson keeps its
+     slot instead of stretching three bars across the panel. */
+  const planDays = snapshot?.plan.days ?? [];
+  const taskBars = planDays.slice(0, 7).map((day) => ({
+    date: day.date,
+    label: weekdayShort(day.date),
+    v: (day.nodes ?? []).filter((node) => node.status !== "done").length,
+    isToday: day.date === planDays[0]?.date,
+  }));
+  const peakDay = taskBars.reduce(
+    (best, bar) => (bar.v > best.v ? bar : best),
+    taskBars[0] ?? { date: "", label: "—", v: 0, isToday: false },
+  );
   const subjectOfHero = hero?.rows[0]?.v ?? null;
 
   /* scale the fixed 1180 x 820 stage to the viewport, like the target */
@@ -445,23 +507,25 @@ export function CanvasScreen() {
     const PAD = 4;
 
     if (metric === "task") {
-      // Task mode: real completed lessons per subject. No invented per-day series.
-      const bars = coverage.rows.filter((row) => row.coveredLessons > 0).slice(0, 7);
-      const max = Math.max(1, ...bars.map((row) => row.coveredLessons));
+      // Task mode: the week's open lessons, one bar per day. An empty day keeps
+      // its slot and shows a 2px stub, so the axis is always seven days.
+      const bars = taskBars;
+      const max = Math.max(1, ...bars.map((bar) => bar.v));
       const step = (W - PAD * 2) / Math.max(1, bars.length);
-      const bw = Math.min(26, step * 0.52);
+      const bw = Math.min(19, step * 0.44);
       el.innerHTML = `
         <defs>
           <linearGradient id="mw-bg" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#FF6A2A" stop-opacity=".85"/>
-            <stop offset="100%" stop-color="#E65518" stop-opacity=".18"/>
+            <stop offset="0%" stop-color="#FF6A2A" stop-opacity=".9"/>
+            <stop offset="100%" stop-color="#E65518" stop-opacity=".22"/>
           </linearGradient>
         </defs>
         ${bars
-          .map((row, i) => {
-            const h = Math.max(2, (row.coveredLessons / max) * (H - PAD * 2));
+          .map((bar, i) => {
+            const h = bar.v > 0 ? Math.max(6, (bar.v / max) * (H - PAD * 2 - 4)) : 2;
             const x = PAD + i * step + (step - bw) / 2;
-            return `<rect x="${x.toFixed(1)}" y="${(H - PAD - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="url(#mw-bg)"/>`;
+            const fill = bar.v > 0 ? "url(#mw-bg)" : "rgba(224,209,197,.14)";
+            return `<rect x="${x.toFixed(1)}" y="${(H - PAD - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${fill}"${bar.isToday ? ' stroke="rgba(255,138,91,.85)" stroke-width=".9"' : ""}/>`;
           })
           .join("")}
       `;
@@ -509,7 +573,7 @@ export function CanvasScreen() {
       fill.style.transition = "opacity .9s ease .45s";
       fill.style.opacity = "1";
     }, 560);
-  }, [metric, week.map((day) => day.actualMin).join(","), coverage.rows.map((row) => row.coveredLessons).join(",")]);
+  }, [metric, week.map((day) => day.actualMin).join(","), taskBars.map((bar) => bar.v).join(",")]);
 
   /* ---- isometric coverage wireframe ---- */
   useEffect(() => {
@@ -523,7 +587,7 @@ export function CanvasScreen() {
     const F = (x: number, y: number) => {
       const dx = (x - 4.8) / 2.6;
       const dy = (y - 4.2) / 2.4;
-      return Math.exp(-(dx * dx + dy * dy)) * 7.4;
+      return Math.exp(-(dx * dx + dy * dy)) * 3.2;
     };
     let out = "";
     for (let layer = 1; layer <= 4; layer += 1) {
@@ -549,16 +613,28 @@ export function CanvasScreen() {
         p2 += `${j ? "L" : "M"}${b.X.toFixed(1)} ${b.Y.toFixed(1)}`;
       }
       const k = 1 - Math.abs(i - N / 2) / N;
-      out += `<path d="${p1}" fill="none" stroke="rgba(224,209,197,${(0.14 + 0.14 * k).toFixed(3)})" stroke-width=".55"/>`;
-      out += `<path d="${p2}" fill="none" stroke="rgba(224,209,197,${(0.14 + 0.14 * k).toFixed(3)})" stroke-width=".55"/>`;
+      out += `<path d="${p1}" fill="none" stroke="rgba(224,209,197,${(0.07 + 0.08 * k).toFixed(3)})" stroke-width=".55"/>`;
+      out += `<path d="${p2}" fill="none" stroke="rgba(224,209,197,${(0.07 + 0.08 * k).toFixed(3)})" stroke-width=".55"/>`;
     }
-    const pk = iso(4.8, 4.2, F(4.8, 4.2) + 0.35);
-    out += `<line x1="${pk.X}" y1="${pk.Y}" x2="${pk.X}" y2="${(pk.Y + 30).toFixed(1)}" stroke="rgba(230,85,24,.3)" stroke-width=".7" stroke-dasharray="2 3"/>`;
-    out += `<circle cx="${pk.X}" cy="${pk.Y}" r="8" fill="rgba(230,85,24,.12)"/>`;
-    out += `<circle cx="${pk.X}" cy="${pk.Y}" r="4.4" fill="none" stroke="rgba(255,122,69,.55)" stroke-width=".7"/>`;
-    out += `<circle cx="${pk.X}" cy="${pk.Y}" r="2.3" fill="#FF7A45"/>`;
+    /* one pillar per subject: the signal part is what is already covered, the
+       faint part is what is still open, so a low number never reads as broken */
+    const isoRows = coverage.rows.slice(0, 4);
+    const maxTotal = Math.max(1, ...isoRows.map((row) => row.totalLessons));
+    isoRows.forEach((row, index) => {
+      const gx = 1.2 + index * 2.6;
+      const gy = 1.6 + (index % 2) * 1.1;
+      const hTotal = 1.2 + (row.totalLessons / maxTotal) * 8.4;
+      const hDone = 1.2 + (row.coveredLessons / maxTotal) * 8.4;
+      const base = iso(gx, gy, 0);
+      const topAll = iso(gx, gy, hTotal);
+      const topDone = iso(gx, gy, Math.max(0.4, hDone));
+      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topAll.X.toFixed(1)}" y2="${topAll.Y.toFixed(1)}" stroke="rgba(224,209,197,.26)" stroke-width="1.2" stroke-linecap="round"/>`;
+      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topDone.X.toFixed(1)}" y2="${topDone.Y.toFixed(1)}" stroke="rgba(230,85,24,.95)" stroke-width="2.3" stroke-linecap="round"/>`;
+      out += `<circle cx="${topDone.X.toFixed(1)}" cy="${topDone.Y.toFixed(1)}" r="2.7" fill="#FF7A45"/>`;
+      out += `<circle cx="${base.X.toFixed(1)}" cy="${base.Y.toFixed(1)}" r="1.6" fill="rgba(255,255,255,.3)"/>`;
+    });
     el.innerHTML = out;
-  }, []);
+  }, [coverage.rows.map((row) => `${row.coveredLessons}/${row.totalLessons}`).join(",")]);
 
   /* ---- subtle drag pan, like the target ---- */
   useEffect(() => {
@@ -828,11 +904,14 @@ export function CanvasScreen() {
               <svg className="mw-iso" ref={isoRef} viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" />
             </div>
             <div className="mw-coverage-num">
-              <span className="mw-big">{arPct(coverage.pct)}</span>
+              <span className="mw-big mw-big-frac">
+                {ar(coverage.covered)} <em>من</em> {ar(coverage.total)}
+              </span>
               <span className="mw-pct-ico">
                 <Icon name="arrow" />
               </span>
             </div>
+            <p className="mw-coverage-sub">درس متغطي · تغطية {arPct(coverage.pct)}</p>
           </div>
 
           <div className="mw-nav-foot">
@@ -867,7 +946,7 @@ export function CanvasScreen() {
 
           <div className="mw-raised">
             <div className="mw-raised-head">
-              <h4>{metric === "task" ? "دروس مكتملة" : "دقائق الدراسة"}</h4>
+              <h4>{metric === "task" ? "دروس الأسبوع" : "دقائق الدراسة"}</h4>
               <a href="#/progress" className="mw-link-sm">
                 عرض السجل الكامل
               </a>
@@ -875,13 +954,17 @@ export function CanvasScreen() {
             <div className="mw-chart-wrap">
               <svg className="mw-chart" ref={chartRef} viewBox="0 0 240 96" preserveAspectRatio="none" />
               <div className="mw-chart-peak">
-                <span className="mw-peak-num">{ar(metric === "task" ? topTaskRow.coveredLessons : peakMinutes)}</span>
-                <span className="mw-peak-lbl">{metric === "task" ? topTaskRow.subjectName : "أعلى يوم"}</span>
+                <span className="mw-peak-num">{ar(metric === "task" ? peakDay.v : peakMinutes)}</span>
+                <span className="mw-peak-lbl">{metric === "task" ? `${peakDay.label} · دروس` : "أعلى يوم"}</span>
               </div>
             </div>
             <div className="mw-chart-axis">
               {metric === "task"
-                ? taskRows.slice(0, 7).map((row) => <span key={row.subjectName}>{row.subjectName.split(" ")[0]}</span>)
+                ? taskBars.map((bar) => (
+                    <span key={bar.date} data-today={bar.isToday ? "1" : undefined}>
+                      {bar.label}
+                    </span>
+                  ))
                 : week.map((day) => <span key={day.date}>{weekdayShort(day.date)}</span>)}
             </div>
 
