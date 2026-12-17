@@ -53,6 +53,9 @@ function metricValueText(value: string, unit: string): string {
   return unit === "%" ? `${pretty}%` : `${pretty} ${unit}`;
 }
 
+/** Metric rows measured in minutes. In task mode none of them is rendered. */
+const TIME_METRIC_IDS = new Set(["m_actual_est"]);
+
 const KIND_WORD: Record<ProgramChild["kind"], string> = {
   quiz: "كويز",
   homework: "واجب",
@@ -123,7 +126,7 @@ export function ProgressScreen() {
   }, [snapshot]);
   /* in task mode the minutes rows are not shown, and the minutes band is not
      drawn: the student chose steps, so the screen answers in steps */
-  const shownMetrics = clockMode ? metrics : metrics.filter((row) => !/دقيقة/.test(row.unit ?? ""));
+  const shownMetrics = clockMode ? metrics : metrics.filter((row) => !TIME_METRIC_IDS.has(row.metricId));
   const programLectures = snapshot?.progress.programLectures ?? null;
   const programTeacher =
     snapshot?.settings.teachers.find((teacher) => teacher.subjectId === "PROG_AI_G2_BAC")?.teacherName ?? null;
@@ -302,7 +305,10 @@ export function ProgressScreen() {
               <span className={styles.subjectPct}>{num(pct)}%</span>
             </span>
             <SubjectTrack covered={covered} total={total} />
-            {subject.actualMin > 0 ? (
+            {/* task mode answers in steps, so the per-subject minutes line is
+                not printed at all: it used to leak through because the metric
+                filter works on ids and this line is not a metric row */}
+            {clockMode && subject.actualMin > 0 ? (
               <span className={styles.subjectMinutes}>{durationAr(subject.actualMin)} وقت فعلي</span>
             ) : null}
           </>
