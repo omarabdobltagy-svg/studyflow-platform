@@ -145,11 +145,9 @@ export async function handleCoreHttp(
       }
 
       if (method === "POST") {
-        const bodyObj = (req.body ?? {}) as { itemId?: string; level?: string };
-        const level = bodyObj.level;
-        if (level !== "low" && level !== "medium" && level !== "high") {
-          return { status: 400, body: { error: "الوزن لازم يكون منخفض أو متوسط أو عالي" } };
-        }
+        // level: null removes the student's own weight, so the item goes back
+        // to the plan's rule. He can always undo his own choice.
+        const bodyObj = (req.body ?? {}) as { itemId?: string; level?: string | null };
         const itemId = bodyObj.itemId;
         const known = Boolean(itemId) && itemsOf(computeBootstrapSnapshot(state, req.viewer)).some(
           (item) => item.id === itemId,
@@ -157,7 +155,16 @@ export async function handleCoreHttp(
         if (!itemId || !known) {
           return { status: 400, body: { error: "البند مش موجود في محاضراتك" } };
         }
-        state.priorityWeights = { ...(state.priorityWeights ?? {}), [itemId]: level };
+        const level = bodyObj.level;
+        const nextWeights = { ...(state.priorityWeights ?? {}) };
+        if (level === null) {
+          delete nextWeights[itemId];
+        } else if (level === "low" || level === "medium" || level === "high") {
+          nextWeights[itemId] = level;
+        } else {
+          return { status: 400, body: { error: "الوزن لازم يكون منخفض أو متوسط أو عالي، أو null للمسح" } };
+        }
+        state.priorityWeights = nextWeights;
         await store.save(req.studentKey, state);
         return { status: 200, body: computeBootstrapSnapshot(state, req.viewer) };
       }
