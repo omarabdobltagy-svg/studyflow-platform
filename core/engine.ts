@@ -50,6 +50,7 @@ import type {
   RoadmapSnapshot,
   RoadmapSubjectFolder,
   StudyWindow,
+  LessonProgressState,
 } from "./types";
 import { CoreEventSchema, confidenceTier, parseCapOption } from "./types";
 
@@ -205,6 +206,59 @@ export const STATED_PROGRESS_VERSION = 1;
  * with a mark of its own: done, and labelled as his account rather than as
  * something the platform confirmed.
  */
+/**
+ * What a stored lesson is allowed to claim, from how its completion is known.
+ * This is the only place that answers "is this done", so a renderer cannot
+ * upgrade a stated completion into a plain tick by reading a boolean.
+ */
+export function completionClaim(st: LessonProgressState | undefined): "done" | "stated" | "none" {
+  if (!st?.confirmedCompletion) return "none";
+  const evidenced = Boolean(st.progressEvidence);
+  if (st.progressKind === "graded" || st.progressKind === "captured") return evidenced ? "done" : "none";
+  if (st.progressKind === "stated") return evidenced ? "stated" : "none";
+  return "none";
+}
+
+/** His graded platform work, as captured on 17 December 2026. */
+export const GRADED_PROGRESS: Array<{ lessonId: string; evidence: string }> = [
+  { lessonId: "ENG_U1_SA_T1", evidence: "انجلشاوي: الوحدة 1 متقيّمة — 16 محاولة، متوسط 81%" },
+  { lessonId: "ENG_U1_SA_T2", evidence: "انجلشاوي: الوحدة 1 متقيّمة — 16 محاولة، متوسط 81%" },
+  { lessonId: "ENG_U1_SB_T1", evidence: "انجلشاوي: الوحدة 1 متقيّمة — 16 محاولة، متوسط 81%" },
+  { lessonId: "ENG_U1_SB_T2", evidence: "انجلشاوي: الوحدة 1 متقيّمة — 16 محاولة، متوسط 81%" },
+  { lessonId: "PROG_U1_L1", evidence: "برمجتهالك: الفصل الأول + الامتحان الشامل 100" },
+  { lessonId: "PROG_U1_L2", evidence: "برمجتهالك: الفصل الأول + الامتحان الشامل 100" },
+  { lessonId: "PROG_U1_L3", evidence: "برمجتهالك: الفصل الأول + الامتحان الشامل 100" },
+  { lessonId: "PROG_U1_L4", evidence: "برمجتهالك: الفصل الأول + الامتحان الشامل 100" },
+];
+
+export const GRADED_PROGRESS_VERSION = 1;
+
+/** Applies his graded work with its evidence, and never without it. */
+export function applyGradedProgress(state: CoreState): { state: CoreState; applied: string[] } {
+  if (state.gradedProgressVersion === GRADED_PROGRESS_VERSION) return { state, applied: [] };
+  if (state.scenarioName !== "normal") return { state, applied: [] };
+  const applied: string[] = [];
+  for (const row of GRADED_PROGRESS) {
+    const current = state.lessonStates[row.lessonId];
+    state.lessonStates[row.lessonId] = {
+      lessonId: row.lessonId,
+      exposures: Math.max(2, current?.exposures ?? 0),
+      covered: true,
+      confirmedCompletion: true,
+      lastExposureAt: current?.lastExposureAt ?? null,
+      lastSourceId: current?.lastSourceId ?? null,
+      confidence: 90,
+      needsExplanation: false,
+      failedSourceIds: current?.failedSourceIds ?? [],
+      progressKind: "graded",
+      progressEvidence: row.evidence,
+    };
+    applied.push(row.lessonId);
+  }
+  state.gradedProgressVersion = GRADED_PROGRESS_VERSION;
+  return { state, applied };
+}
+
 export function applyStatedProgress(state: CoreState): { state: CoreState; applied: string[] } {
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
   // Only his own scenario carries a first-person account. An empty first-run
@@ -224,6 +278,8 @@ export function applyStatedProgress(state: CoreState): { state: CoreState; appli
       needsExplanation: false,
       failedSourceIds: current?.failedSourceIds ?? [],
       statedByStudent: true,
+      progressKind: "stated",
+      progressEvidence: "قال بنفسه 17 ديسمبر 2026: خلّص وحدة 1 ودرس 1 من وحدة 2 التاريخ مع مراجعات أحمد عادل",
     };
     applied.push(lessonId);
   }
@@ -245,6 +301,9 @@ export function pruneUncapturedProgress(state: CoreState): { state: CoreState; p
   for (const [lessonId, value] of Object.entries(state.lessonStates)) {
     if (!value.confirmedCompletion) continue;
     if (evidenced.has(lessonId)) continue;
+    // A graded or captured completion carries its own evidence and survives on
+    // that, whether or not a lecture row happens to be attached to the lesson.
+    if (completionClaim(value) === "done") continue;
     state.lessonStates[lessonId] = {
       ...value,
       covered: false,
@@ -1366,10 +1425,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
     for (const l of lessons) {
       const st = state.lessonStates[l.id];
-      const completed = Boolean(st?.confirmedCompletion || st?.covered);
+      const claim = completionClaim(st);
+      const completed = claim === "done";
       const covered = Boolean(st?.covered);
       if (completed) subCompleted += 1;
-      if (completed && st?.statedByStudent) subStated += 1;
+      if (claim === "stated") subStated += 1;
 
       const matchedSrc =
         state.sources.find(
@@ -1390,6 +1450,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         chapterTitle: unitTitle,
         order: l.order,
         completed,
+        claim,
         covered,
         needsExplanation: Boolean(st?.needsExplanation),
         estimatedMinutes: matchedSrc?.actualDurationMin ?? 40,

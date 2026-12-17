@@ -4,6 +4,7 @@ import {
   applyCoreEvent,
   computeBootstrapSnapshot,
   rollStateToToday,
+  applyGradedProgress,
   applyStatedProgress,
   migrateCurriculum,
   pruneUncapturedProgress,
@@ -75,12 +76,13 @@ export async function loadOrSeed(
     // on his next load rather than only a fresh account getting it.
     // Progress that nothing can be shown for is dropped before the plan reads
     // it, so the plan resumes where he actually is and not where a seed said.
+    const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
     // A dropped completion changes which lessons are still ahead, so the stored
     // plan has to be rebuilt against the corrected states rather than left to
     // resume from a lesson that was never done.
-    if (pruned.length > 0 || applied.length > 0) existing.curriculumVersion = "";
+    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0) existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
@@ -99,7 +101,8 @@ export async function loadOrSeed(
         }),
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0) await store.save(studentKey, state);
+    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0)
+      await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");

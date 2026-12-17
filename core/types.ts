@@ -324,6 +324,13 @@ export interface Decision extends Provenance {
   undoneAt?: string | null;
 }
 
+/**
+ * How a completion is known. The kind is a rule about what may be claimed, not
+ * a label for display: graded and captured may show as done, stated may show as
+ * done only next to «قال إنه خلصه», and provisional claims nothing at all.
+ */
+export type ProgressKind = "graded" | "captured" | "stated" | "provisional";
+
 export interface LessonProgressState {
   lessonId: string;
   exposures: number;
@@ -336,6 +343,10 @@ export interface LessonProgressState {
   failedSourceIds: string[];
   /** Done by his own account in his own words, not by a capture. Shown as such. */
   statedByStudent?: boolean;
+  /** How this completion is known. No kind means no claim. */
+  progressKind?: ProgressKind;
+  /** The thing that proves it: an exam, a captured source, or the statement itself. */
+  progressEvidence?: string | null;
 }
 
 export interface MemoryItem {
@@ -485,6 +496,8 @@ export interface CoreState {
   progressProvenanceVersion?: number;
   /** Bumped when his own first-person account of where he is has been applied. */
   statedProgressVersion?: number;
+  /** Bumped when his graded platform work has been applied with its evidence. */
+  gradedProgressVersion?: number;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
   agent?: { lastRunAt?: string; log?: AgentLogLine[] };
   isSeed: boolean;
@@ -552,6 +565,8 @@ export interface RoadmapLessonItem {
   chapterTitle: string;
   order: number;
   completed: boolean;
+  /** What this lesson may claim. A renderer switches on this, not on `completed`. */
+  claim: "done" | "stated" | "none";
   covered: boolean;
   needsExplanation: boolean;
   estimatedMinutes: number;
