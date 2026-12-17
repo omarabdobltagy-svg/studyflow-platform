@@ -152,9 +152,9 @@
 
 .metricRow {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   width: 100%;
   padding: 11px 2px;
   border: 0;
@@ -163,6 +163,12 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.metricHead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
 .metricLabel {
@@ -608,12 +614,26 @@
 
 .stateBadge {
   flex: none;
-  font-size: 11px;
+  padding: 2px 9px 3px;
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: 10.5px;
+  line-height: 1.6;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
-.stateBadge[data-state="open"] { color: var(--text); }
+.stateBadge[data-state="open"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 26%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.stateBadge[data-state="done"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 20%, transparent);
+}
 
 .lectureMeta {
   display: flex;

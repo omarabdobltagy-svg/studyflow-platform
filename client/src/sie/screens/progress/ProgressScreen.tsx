@@ -107,7 +107,6 @@ export function ProgressScreen() {
   const heroCaption = (
     <span className={styles.heroCaption}>
       <span>من {num(totals.total)} درس مقرر</span>
-      <Percent value={totals.pct} />
     </span>
   );
 
@@ -198,14 +197,14 @@ export function ProgressScreen() {
                 className={styles.metricRow}
                 onClick={() => sheets.openWhy(metric.reasonId)}
               >
-                <span className={styles.metricText}>
+                <span className={styles.metricHead}>
                   <span className={styles.metricLabel}>{metric.label}</span>
-                  <span className={styles.metricCaption}>{metric.reasonText.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))}</span>
+                  <span className={styles.metricValue} dir="ltr">
+                    {num(Number(metric.value) || 0)}
+                    {metric.unit === "%" ? "%" : ` ${metric.unit}`}
+                  </span>
                 </span>
-                <span className={styles.metricValue} dir="ltr">
-                  {num(Number(metric.value) || 0)}
-                  {metric.unit === "%" ? "%" : ` ${metric.unit}`}
-                </span>
+                <span className={styles.metricCaption}>{metric.reasonText.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))}</span>
               </button>
             ))}
           </div>
