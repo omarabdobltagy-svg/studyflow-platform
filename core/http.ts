@@ -8,6 +8,7 @@ import {
   stampTodayFocus,
   repairExamDates,
   stampStudyWindow,
+  applyStartedProgress,
   applyStatedProgress,
   migrateCurriculum,
   pruneUncapturedProgress,
@@ -86,6 +87,7 @@ export async function loadOrSeed(
     const windowStamped = stampStudyWindow(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
+    const started = applyStartedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
     // A dropped completion changes which lessons are still ahead, so the stored
     // plan has to be rebuilt against the corrected states rather than left to
@@ -93,6 +95,7 @@ export async function loadOrSeed(
     if (
       pruned.length > 0 ||
       applied.length > 0 ||
+      started.applied.length > 0 ||
       graded.applied.length > 0 ||
       focusStamped ||
       examsRepaired ||

@@ -18,6 +18,8 @@ import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
 import {
+  OMAR_STARTED_EVIDENCE,
+  OMAR_STARTED_LESSONS,
   OMAR_OUTSTANDING_HOMEWORK,
   OMAR_STATED_PROGRESS,
   OMAR_STATED_PROGRESS_LESSON_IDS,
@@ -215,6 +217,41 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
  */
 export const PROGRESS_PROVENANCE_VERSION = 1;
 export const STATED_PROGRESS_VERSION = 3;
+
+/** Bumped when a "he began it" statement is applied. */
+export const STARTED_PROGRESS_VERSION = 1;
+
+/**
+ * A started lesson is not a completion, so it is applied apart from the stated
+ * list and never sets confirmedCompletion. What it does is change the plan: the
+ * planner resumes it before it opens a new lesson in the same subject.
+ */
+export function applyStartedProgress(state: CoreState): { state: CoreState; applied: string[] } {
+  if (state.startedProgressVersion === STARTED_PROGRESS_VERSION) return { state, applied: [] };
+  if (state.scenarioName !== "normal") return { state, applied: [] };
+  const applied: string[] = [];
+  for (const [lessonId, percent] of Object.entries(OMAR_STARTED_LESSONS)) {
+    const current = state.lessonStates[lessonId];
+    state.lessonStates[lessonId] = {
+      lessonId,
+      exposures: Math.max(1, current?.exposures ?? 0),
+      covered: current?.covered ?? false,
+      confirmedCompletion: false,
+      lastExposureAt: current?.lastExposureAt ?? null,
+      lastSourceId: current?.lastSourceId ?? null,
+      confidence: 60,
+      needsExplanation: false,
+      failedSourceIds: current?.failedSourceIds ?? [],
+      started: true,
+      startedPercent: percent === null || percent === undefined ? null : Math.max(0, Math.min(100, Math.round(percent))),
+      progressKind: "started",
+      progressEvidence: OMAR_STARTED_EVIDENCE,
+    };
+    applied.push(lessonId);
+  }
+  state.startedProgressVersion = STARTED_PROGRESS_VERSION;
+  return { state, applied };
+}
 
 /**
  * He told us where he had got to, first person, on 17 December: unit one of
@@ -1599,6 +1636,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         order: l.order,
         completed,
         claim,
+        started: Boolean(st?.started) && claim === "none",
+        startedPercent: st?.startedPercent ?? null,
         covered,
         needsExplanation: Boolean(st?.needsExplanation),
         estimatedMinutes: matchedSrc?.actualDurationMin ?? 40,

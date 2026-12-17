@@ -307,6 +307,11 @@ export function buildDeterministicPlan(params: {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
     if (aNeeds !== bNeeds) return aNeeds - bNeeds;
+    // A lesson he already began comes before one he has not touched: starting
+    // the next chapter while half of this one is open is how work gets lost.
+    const aStarted = lessonStates[a.id]?.started ? 0 : 1;
+    const bStarted = lessonStates[b.id]?.started ? 0 : 1;
+    if (aStarted !== bStarted) return aStarted - bStarted;
     // Prerequisite gaps / earlier order outrank optional depth
     const aOpt = a.optionalDepth ? 1 : 0;
     const bOpt = b.optionalDepth ? 1 : 0;

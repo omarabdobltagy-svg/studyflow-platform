@@ -337,7 +337,7 @@ export interface Decision extends Provenance {
  * a label for display: graded and captured may show as done, stated may show as
  * done only next to «قال إنه خلصه», and provisional claims nothing at all.
  */
-export type ProgressKind = "graded" | "captured" | "stated" | "provisional";
+export type ProgressKind = "graded" | "captured" | "stated" | "started" | "provisional";
 
 export interface LessonProgressState {
   lessonId: string;
@@ -351,6 +351,16 @@ export interface LessonProgressState {
   failedSourceIds: string[];
   /** Done by his own account in his own words, not by a capture. Shown as such. */
   statedByStudent?: boolean;
+  /**
+   * He began it and did not finish. A started lesson is neither done nor
+   * untouched: the plan resumes it before it opens anything new in that subject.
+   */
+  started?: boolean;
+  /**
+   * How far in, 0-100. Only set when a source actually said a number; null means
+   * "began, amount unknown", which is a different thing from zero.
+   */
+  startedPercent?: number | null;
   /** How this completion is known. No kind means no claim. */
   progressKind?: ProgressKind;
   /** The thing that proves it: an exam, a captured source, or the statement itself. */
@@ -504,6 +514,8 @@ export interface CoreState {
   progressProvenanceVersion?: number;
   /** Bumped when his own first-person account of where he is has been applied. */
   statedProgressVersion?: number;
+  /** Bumped when a "he began it but did not finish" statement has been applied. */
+  startedProgressVersion?: number;
   /** Bumped when his graded platform work has been applied with its evidence. */
   gradedProgressVersion?: number;
   /** Bumped when the inputs the plan is built from change shape (focus, homework). */
@@ -583,6 +595,9 @@ export interface RoadmapLessonItem {
   completed: boolean;
   /** What this lesson may claim. A renderer switches on this, not on `completed`. */
   claim: "done" | "stated" | "none";
+  /** Began, not finished. Shown as «بدأت», with a percent only when one was said. */
+  started: boolean;
+  startedPercent: number | null;
   covered: boolean;
   needsExplanation: boolean;
   estimatedMinutes: number;

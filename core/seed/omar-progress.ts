@@ -40,8 +40,20 @@ export const OMAR_COVERED_LESSON_IDS: string[] = [
    */
 ];
 
-/** Lessons he started but did not finish, with how far he got (0–1). */
-export const OMAR_PARTIAL_LESSONS: Record<string, number> = {};
+/**
+ * Lessons he started but did not finish: lesson id → percent, or null when he
+ * said he began it without saying how far.
+ *
+ * برمجتهالك lecture 5 is the first lesson of the book's second chapter (chapter
+ * one is the four graded lectures), and he said he is 20% into it. The number is
+ * his; nothing here estimates one.
+ */
+export const OMAR_STARTED_LESSONS: Record<string, number | null> = {
+  PROG_U2_L1: 20,
+};
+
+export const OMAR_STARTED_EVIDENCE =
+  "قال بنفسه 17 ديسمبر 2026: المحاضرة 5 من برمجتهالك عند 20%";
 
 /**
  * History, from what he told his assistant on 17 Dec 2026: he is at unit 2
