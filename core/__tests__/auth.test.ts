@@ -147,7 +147,7 @@ describe("account routes", () => {
     expect(body.errorAr).toContain("استنى");
   });
 
-  it("starts a new account on demo data and says so, until the student enters their own profile", async () => {
+  it("starts a new account on starter data whose content is the ministry's own books", async () => {
     const accounts = memoryAccounts();
     const states = memoryState();
 
@@ -167,6 +167,6 @@ describe("account routes", () => {
       identifierMasked: null,
       displayName: null,
     });
-    expect(snapshot.dataOrigin).toBe("demo");
+    expect(snapshot.dataOrigin).toBe("official");
   });
 });

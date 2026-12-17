@@ -23,11 +23,16 @@ export const QA_LECTURE_SOURCES: StudySource[] = [
     label: "محاضرة الوحدة الأولى كاملة — أ. محمد صلاح",
     lessonIds: [...ARABIC_UNIT_ONE],
     actualDurationMin: 60,
+    durationKnown: true,
     coverageRatio: 1.0,
     publishDate: "2026-10-12",
     platform: "youtube",
     locked: false,
     curriculumVersion: CURRICULUM_VERSION,
+    // The QA fixture shows the one state that must never read as done: the
+    // platform marked the lecture page opened, and nothing more.
+    watchState: "opened",
+    openedAt: "2026-10-12",
     source: "قناة بسطتهالك — يوتيوب (بيانات سيناريو تجريبي)",
     confidence: 94,
     created_at: "2026-10-12T10:00:00.000Z",

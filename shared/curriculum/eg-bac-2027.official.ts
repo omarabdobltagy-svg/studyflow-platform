@@ -163,7 +163,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
           },
           {
             "lessonNumber": "2",
-            "title": "مصر الحقيقة والمرأة المصري�ة",
+            "title": "مصر الحقيقة والمرأة المصرية",
             "page": 30,
             "kind": "reading"
           },
@@ -289,7 +289,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
           },
           {
             "lessonNumber": "3",
-            "title": "ثورة 32 يوليو والتحولات الكبرى في مصر",
+            "title": "ثورة 23 يوليو والتحولات الكبرى في مصر",
             "page": 73,
             "kind": "reading"
           },
@@ -383,7 +383,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
         "lessons": [
           {
             "lessonNumber": "1",
-            "title": "القضية الفلسطينية والتحولات الدولية حتى عام 8491م",
+            "title": "القضية الفلسطينية والتحولات الدولية حتى عام 1948م",
             "page": 45,
             "kind": "reading"
           },
@@ -395,13 +395,13 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
           },
           {
             "lessonNumber": "3",
-            "title": "حرب أكتوبر 3791م (ملحمة العبور والنصر)",
+            "title": "حرب أكتوبر 1973م (ملحمة العبور والنصر)",
             "page": 63,
             "kind": "reading"
           },
           {
             "lessonNumber": "4",
-            "title": "مصر والقضية الفلسطينية بعد حرب أكتوبر 3791م",
+            "title": "مصر والقضية الفلسطينية بعد حرب أكتوبر 1973م",
             "page": 74,
             "kind": "reading"
           }

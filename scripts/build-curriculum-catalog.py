@@ -128,6 +128,18 @@ def _rejoin(s: str) -> str:
     return " ".join(out)
 
 
+def unmirror_digits(value: str) -> str:
+    """Repair a digit run the text layer printed in visual order.
+
+    These books are set right to left, and their text layer stores a run of
+    digits in the order it is drawn, so a year arrives backwards: 1948 as 8491,
+    1973 as 3791, and 23 as 32. A run of two or more digits is therefore
+    reversed once, here, for Arabic-script titles. Page numbers are read from
+    their own column and are not affected.
+    """
+    return re.sub(r"\d{2,}", lambda match: match.group(0)[::-1], value)
+
+
 def clean(line: str) -> str:
     s = unicodedata.normalize("NFKC", line.translate(BIDI)).translate(AR_DIGITS)
     for _ in range(2):
@@ -279,6 +291,7 @@ def parse_arabic(text: str, reverse_pages: bool = False) -> list[dict]:
 
     def add_lesson(title: str, page: str) -> None:
         title = re.sub(r"\(\s*نص شعري\s*\)\s*:?", "", title.strip(" :")).strip()
+        title = unmirror_digits(title)
         kind = "poetry" if "نص شعري" in title or "(نص شعري)" in title else "reading"
         lessons.append({"lessonNumber": "", "title": title, "page": int(page), "pageRaw": page, "kind": kind})
 
@@ -492,6 +505,16 @@ def build() -> dict:
             sys.exit(f"missing {dump}: run --extract first")
         with open(dump, encoding="utf-8") as fh:
             text = fh.read()
+        # A dump is the book's text layer. If a character did not survive the
+        # extraction it arrives as U+FFFD, and it used to be copied straight into
+        # the catalog and onto a student's card. Refuse the dump here, where the
+        # extraction can be re-run, instead of shipping the glyph.
+        broken = [(index, char) for index, char in enumerate(text)
+                  if char == "\ufffd" or (ord(char) < 32 and char not in "\n\t\f\r")]
+        if broken:
+            where = ", ".join(f"offset {index} U+{ord(char):04X}" for index, char in broken[:5])
+            sys.exit(f"{book['id']}: the dump carries {len(broken)} broken character(s) ({where}). "
+                     f"Re-run --extract for this book; do not patch the catalog.")
         units = PARSERS[book["parser"]](text, reverse_pages=book.get("reverse_pages", False))
         if book["parser"] == "english":
             for unit in units:

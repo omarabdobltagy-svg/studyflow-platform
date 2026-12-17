@@ -21,12 +21,12 @@ describe("the origin mark", () => {
   it("reads the origin the engine actually emits", () => {
     const seeded = createScenarioState("normal");
     const demoSnapshot = computeBootstrapSnapshot(seeded);
-    expect(demoSnapshot.dataOrigin).toBe("demo");
-    expect(isDemoSnapshot(demoSnapshot)).toBe(true);
+    // The mark describes the lessons, not the flag about the student: a starter
+    // plan is built on the ministry's books, so it says so. The invented thing
+    // in a starter plan is the progress, and that is a separate mark.
+    expect(demoSnapshot.dataOrigin).toBe("official");
+    expect(isOfficialSnapshot(demoSnapshot)).toBe(true);
 
-    // Finishing the interview no longer turns the mark off on its own: the
-    // content underneath decides. These lessons come from the ministry books,
-    // so the mark changes to the official curriculum, not to a bare "verified".
     const real = createScenarioState("normal");
     real.isSeed = false;
     const realSnapshot = computeBootstrapSnapshot(real);

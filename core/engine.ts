@@ -239,7 +239,10 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
  * interview can no longer make an invented board look verified.
  */
 function contentOriginOf(state: CoreState): DataOrigin {
-  if (state.isSeed) return "demo";
+  // The mark is about the content, not about the student. A stored state built
+  // before the board moved to the ministry books still carries the old flag,
+  // and a demo pill over real lessons is the same lie in the other direction.
+  // What decides is whether a lesson on the board was made up.
   const enrolled = CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId));
   if (enrolled.length === 0) return "demo";
   if (enrolled.some((lesson) => (lesson.origin ?? "demo") === "demo")) return "demo";
