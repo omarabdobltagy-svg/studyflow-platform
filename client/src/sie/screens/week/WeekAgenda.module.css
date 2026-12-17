@@ -190,3 +190,52 @@
 .doneBtn:hover {
   background-color: color-mix(in srgb, var(--text) 16%, transparent);
 }
+
+/* Wide screens: a day with lessons becomes a card of its own and the rows get
+   real height, so a two-lesson week fills the page instead of leaving a column
+   of thin lines floating in the middle of the window. No invented content. */
+@media (min-width: 1024px) {
+  .wrap {
+    gap: var(--s-3);
+  }
+
+  .day {
+    gap: 8px;
+    padding: var(--s-4) var(--s-5);
+    border-radius: var(--r-md);
+    background-color: color-mix(in srgb, var(--text) 3%, transparent);
+  }
+
+  .head {
+    padding-bottom: 10px;
+  }
+
+  .headDay {
+    font-size: 13px;
+  }
+
+  .headSum {
+    font-size: 11px;
+  }
+
+  .rows {
+    gap: 8px;
+  }
+
+  .row {
+    padding: 15px 16px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+
+  .meta,
+  .time {
+    font-size: 11.5px;
+  }
+
+  .heroBig {
+    font-size: 46px;
+  }
+}

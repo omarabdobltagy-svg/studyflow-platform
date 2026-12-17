@@ -18,14 +18,23 @@
   cursor: pointer;
 }
 
+/* The bar is the day's own measure, so its width is fixed and its height is the
+   data. A full-width track on a wide screen turned one lesson into a low slab
+   that read as a placeholder that never finished loading. */
 .track {
   position: relative;
   display: flex;
   align-items: flex-end;
-  width: 100%;
-  border-radius: 8px;
+  width: 30px;
+  border-radius: 6px;
   background-color: color-mix(in srgb, var(--text) 7%, transparent);
   overflow: hidden;
+}
+
+/* A day with nothing planned is a short tick, not a thin loading line. */
+.track[data-empty="true"] {
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 14%, transparent);
 }
 
 .remaining {
@@ -73,4 +82,25 @@
   min-height: 12px;
   font-size: 9.5px;
   color: var(--text-muted);
+}
+
+/* Wide screens: the strip has room to breathe, so the bars get a little wider
+   and the labels a step up, and the whole band sits on one baseline. */
+@media (min-width: 1024px) {
+  .cols {
+    gap: var(--s-3);
+    padding-block: var(--s-4) var(--s-3);
+  }
+
+  .track {
+    width: 34px;
+  }
+
+  .dayNum {
+    font-size: 12px;
+  }
+
+  .count {
+    font-size: 10.5px;
+  }
 }

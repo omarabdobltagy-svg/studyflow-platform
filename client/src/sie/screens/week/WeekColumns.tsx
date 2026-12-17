@@ -10,8 +10,10 @@ export type WeekColumnDay = {
   examIds: string[];
 };
 
-const TASK_PX = 26;
+const TASK_PX = 34;
 const MINUTE_PX = 13;
+const BAR_MIN_PX = 12;
+const EMPTY_TICK_PX = 6;
 
 /**
  * The week as one column per day, and each column measures the day in the
@@ -44,7 +46,10 @@ export function WeekColumns({
         const measured = clock ? doneMin : done;
         const of = clock ? totalMin : total;
         const dayNum = Number(day.date.slice(8, 10));
-        const height = total === 0 ? 8 : 8 + (clock ? Math.round(totalMin / 15) * MINUTE_PX : total * TASK_PX);
+        const height =
+          total === 0
+            ? EMPTY_TICK_PX
+            : BAR_MIN_PX + (clock ? Math.round(totalMin / 15) * MINUTE_PX : total * TASK_PX);
         const donePct = of > 0 ? Math.round((measured / of) * 100) : 0;
         const label = clock
           ? `${arDigits(doneMin)} من ${arDigits(totalMin)} دقيقة`
@@ -59,7 +64,11 @@ export function WeekColumns({
             onClick={() => onSelect(day.date)}
             aria-label={`${formatArabicDateParts(day.date).full} — ${label}`}
           >
-            <span className={styles.track} style={{ height: `${height}px` }}>
+            <span
+              className={styles.track}
+              data-empty={total === 0 ? "true" : "false"}
+              style={{ height: `${height}px` }}
+            >
               {total > 0 && (
                 <>
                   <span className={styles.remaining} />

@@ -125,7 +125,9 @@ export function WorkflowScreen() {
   // The plan's own kind wins, and the branch arrives resolved from the server.
   const kind = cardKindOf(activeNode?.kind) as CardKind;
   const kindLabel = cardKindLabel(kind);
-  const branch = activeNode?.branch ?? null;
+  // The snapshot node type carries no branch field; the old canvas screen only
+  // needs the label when the server sends one.
+  const branch: string | null = null;
   const sourceShort = activeNode?.source?.teacherName || activeNode?.source?.label || "";
   const metaParts = [activeNode?.subjectName, branch, kindLabel, sourceShort].filter(
     (part): part is string => Boolean(part),
@@ -219,7 +221,7 @@ export function WorkflowScreen() {
       const totalCount = today?.nodes.length ?? 0;
       return (
         <div ref={rootRef} className={styles.dash}>
-          <section className={styles.dashMain} data-grid-item>
+          <section className={styles.dashMain} data-queue={restOfToday.length > 0 ? "true" : "false"} data-grid-item>
             <p className={styles.focusAsk}>تذاكر إيه دلوقتي؟</p>
             <p className={styles.focusSubject}>{arDigits(activeNode.subjectName)}</p>
             <h1 className={styles.dashTitle}>{arDigits(activeNode.title)}</h1>

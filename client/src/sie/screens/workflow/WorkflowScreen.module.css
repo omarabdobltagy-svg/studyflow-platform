@@ -732,6 +732,12 @@
   min-height: 420px;
 }
 
+/* Nothing queued after today's lesson: centre the one step in the card so the
+   space above and below it reads as framing, not as content that never came. */
+.dashMain[data-queue="false"] {
+  justify-content: center;
+}
+
 .dashTitle {
   margin: 0;
   font-size: clamp(28px, 3vw, 40px);
