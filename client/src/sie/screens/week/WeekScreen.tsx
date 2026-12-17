@@ -45,7 +45,7 @@ export function WeekScreen() {
   const selectedIso = fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayIso;
 
   const rawView = new URLSearchParams(search).get("view");
-  const view: CalendarView = rawView === "day" || rawView === "week" || rawView === "month" ? rawView : "month";
+  const view: CalendarView = rawView === "day" || rawView === "week" || rawView === "month" ? rawView : "week";
   const select = (iso: string) => setLocation(`/week?date=${iso}&view=${view}`);
   const setView = (next: CalendarView) => setLocation(`/week?date=${selectedIso}&view=${next}`);
 
@@ -123,6 +123,33 @@ export function WeekScreen() {
       })),
     }));
 
+    let weekLessons = 0;
+    let weekMinutes = 0;
+    let weekDoneMinutes = 0;
+    for (const day of weekDays) {
+      for (const node of day.nodes) {
+        const min = Math.max(15, node.estimateMin);
+        weekLessons += 1;
+        weekMinutes += min;
+        if (node.status === "done") weekDoneMinutes += min;
+      }
+    }
+    const weekPct = weekMinutes > 0 ? Math.round((weekDoneMinutes / weekMinutes) * 100) : 0;
+
+    const weekHero = (
+      <section className={styles.wkHero} aria-label="مجموع الأسبوع">
+        <div className={styles.wkTop}>
+          <span className={styles.wkBig}>{arDigits(weekLessons)}</span>
+          <span className={styles.wkSmall}>
+            {weekLessons === 1 ? "درس" : weekLessons === 2 ? "درسان" : "دروس"} · {arDigits(weekMinutes)} دقيقة
+          </span>
+        </div>
+        <span className={styles.wkTrack} aria-hidden="true">
+          <span className={styles.wkFill} style={{ width: `${weekPct}%` }} />
+        </span>
+      </section>
+    );
+
     const shift = (delta: number) => {
       if (view === "month") {
         const [y, m] = selectedIso.split("-").map(Number);
@@ -186,6 +213,7 @@ export function WeekScreen() {
 
         {view === "week" ? (
           <>
+            {weekHero}
             <WeekColumns days={weekDays} todayIso={todayIso} onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)} />
             <WeekAgenda
               days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes }))}
@@ -214,6 +242,7 @@ export function WeekScreen() {
             </button>
             {view === "week" ? (
               <>
+                {weekHero}
                 <WeekColumns days={weekDays} todayIso={todayIso} onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)} />
                 <WeekAgenda
                   days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes }))}

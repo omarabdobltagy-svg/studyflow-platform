@@ -229,33 +229,9 @@
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.yearLine {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 1px;
-  margin-block-start: 4px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 9%, transparent);
-}
-
-.yearBand {
-  position: absolute;
-  inset-block: -1px;
-  opacity: 0.75;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 26%, transparent);
-}
-
-.yearDot {
-  position: absolute;
-  inset-block-start: 50%;
-  width: 7px;
-  height: 7px;
-  margin-inline-start: -3.5px;
-  border-radius: 999px;
-  background-color: var(--text);
-  transform: translateY(-50%);
+.rowNote {
+  font-size: 10px;
+  color: var(--text-muted);
 }
 
 .rowMeta {

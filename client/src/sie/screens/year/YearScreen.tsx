@@ -149,14 +149,9 @@ export function YearScreen() {
           <span className={styles.subjectName}>{sub.subjectName}</span>
           <span className={styles.rowFigure}>
             {indexed ? (
-              done > 0 ? (
-                <>
-                  <span className={styles.rowBig}>{arDigits(done)}</span>
-                  <span className={styles.rowSmall}>من {arDigits(total)}</span>
-                </>
-              ) : (
-                <span className={styles.rowSmall}>{arDigits(total)} درس في الفهرس · لسه</span>
-              )
+              <span className={styles.rowSmall}>
+                {arDigits(done)} من {arDigits(total)}
+              </span>
             ) : (
               <span className={styles.rowSmall}>الفهرس مش محمّل</span>
             )}
@@ -165,35 +160,12 @@ export function YearScreen() {
         <span className={styles.rowTrack} aria-hidden="true">
           <span className={styles.rowFill} style={{ width: `${indexed ? pct : 0}%` }} />
         </span>
-        <span
-          className={styles.yearLine}
-          aria-label={`${AR.year.planPositionLabel}: ${months[sub.studentAt] ?? "—"}${
-            sub.expected
-              ? ` — ${AR.year.expectedRangeLabel}: ${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}`
-              : ` — ${AR.year.unknownExpected}`
-          }`}
-        >
-          {sub.expected && (
-            <span
-              className={styles.yearBand}
-              style={{
-                insetInlineStart: `${(Math.min(sub.expected.min, sub.expected.max) / Math.max(1, months.length - 1)) * 100}%`,
-                width: `${(Math.abs(sub.expected.max - sub.expected.min) / Math.max(1, months.length - 1)) * 100}%`,
-              }}
-            />
-          )}
-          <span
-            className={styles.yearDot}
-            style={{ insetInlineStart: `${(Math.max(0, sub.studentAt) / Math.max(1, months.length - 1)) * 100}%` }}
-          />
-        </span>
-        <span className={styles.rowMeta}>
-          <span>إنت: {months[sub.studentAt] ?? "—"}</span>
-          <span>
-            المتوقع: {sub.expected ? `${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}` : AR.year.unknownExpected}
+        {sub.expected && (
+          <span className={styles.rowNote}>
+            خطة المدرسة: {months[sub.expected.min] ?? "—"} – {months[sub.expected.max] ?? "—"}
+            {isAhead ? ` · ${AR.year.aheadNote}` : ""}
           </span>
-          {isAhead && <span className={styles.ahead}>{AR.year.aheadNote}</span>}
-        </span>
+        )}
       </>
     );
   };
