@@ -128,7 +128,7 @@ export function createGuestStateStore(
     async load(studentKey: string): Promise<CoreState | null> {
       if (kv) {
         try {
-          const raw = await kv.get(`sie:v3:${studentKey}`);
+          const raw = await kv.get(`sie:v4:${studentKey}`);
           if (raw) {
             const parsed = JSON.parse(raw) as CoreState;
             isolateCache.set(studentKey, parsed);
@@ -145,7 +145,7 @@ export function createGuestStateStore(
       isolateCache.set(studentKey, structuredClone(state));
       if (kv) {
         try {
-          await kv.put(`sie:v3:${studentKey}`, JSON.stringify(state));
+          await kv.put(`sie:v4:${studentKey}`, JSON.stringify(state));
         } catch {
           /* a transient KV error must not lose the in-isolate copy */
         }
