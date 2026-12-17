@@ -6,7 +6,7 @@ import { AR, AR_LESSON, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { DUR, EASE, gsap } from "../../motion/motion";
-import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
+import { EmptyState, ErrorState, Sheet, Skeleton, useDisplayFrame } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./YearScreen.module.css";
 
@@ -60,6 +60,7 @@ export function YearScreen() {
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
   const [full, setFull] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const display = useDisplayFrame({ label: "خريطة السنة" });
 
   const subjects = (snapshot?.yearMap.subjects ?? []) as YearSubject[];
   const months = subjects[0]?.months ?? [];
@@ -227,7 +228,8 @@ export function YearScreen() {
     }
 
     return (
-      <div ref={rootRef} className={styles.stack}>
+      <div ref={rootRef} className={[styles.stack, display.className].filter(Boolean).join(" ")}>
+      {display.button}
         <header className={styles.head}>
           <label className={styles.datePill}>
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />

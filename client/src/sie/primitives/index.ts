@@ -2,6 +2,7 @@ export { Button } from "./Button";
 export { IconButton } from "./IconButton";
 export { Pill } from "./Pill";
 export { Card, FolderCard } from "./Card";
+export { DisplayFrame, useDisplayFrame } from "./DisplayFrame";
 export { Sheet } from "./Sheet";
 export { TopBar } from "./TopBar";
 export { BottomBar, type BottomNavKey } from "./BottomBar";

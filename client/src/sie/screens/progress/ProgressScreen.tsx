@@ -13,7 +13,7 @@ import {
   type WeightLevel,
 } from "../../core/priorityWeights";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
+import { EmptyState, ErrorState, Sheet, Skeleton, useDisplayFrame } from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
@@ -116,6 +116,7 @@ export function ProgressScreen() {
   })();
   const sheets = useSheetParams();
   const rootRef = useRef<HTMLDivElement>(null);
+  const display = useDisplayFrame({ label: "شاشة التقدم" });
   const [full, setFull] = useState(false);
   const [openLecture, setOpenLecture] = useState<ProgramLecture | null>(null);
   const [weights, setWeights] = useState<Record<string, WeightItem>>({});
@@ -368,7 +369,8 @@ export function ProgressScreen() {
     ) : null;
 
     return (
-      <div ref={rootRef} className={styles.stack}>
+      <div ref={rootRef} className={[styles.stack, display.className].filter(Boolean).join(" ")}>
+      {display.button}
         <header className={styles.head}>
           <button
             type="button"

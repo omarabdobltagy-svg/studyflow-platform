@@ -9,7 +9,7 @@ import { showsClock } from "../week/planClock";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { gsap } from "../../motion/motion";
-import { Button, ErrorState, Skeleton } from "../../primitives";
+import { Button, ErrorState, Skeleton, useDisplayFrame } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./BoardScreen.module.css";
 
@@ -47,6 +47,7 @@ export function BoardScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { reschedule, undo } = useCoreActions();
   const rootRef = useRef<HTMLDivElement>(null);
+  const display = useDisplayFrame({ label: "كارت الفرع" });
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const [drag, setDrag] = useState<DragState | null>(null);
   /* A touch screen has no hover and no focus, so the move actions need a real
@@ -252,7 +253,8 @@ export function BoardScreen() {
     }
 
     return (
-      <div ref={rootRef} className={styles.board}>
+      <div ref={rootRef} className={[styles.board, display.className].filter(Boolean).join(" ")}>
+      {display.button}
         {days.map((day, index) => {
           const empty = day.nodes.length === 0;
           return (

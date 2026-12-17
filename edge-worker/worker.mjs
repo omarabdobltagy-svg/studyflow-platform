@@ -22562,7 +22562,15 @@ async function prepareStaleBriefs(env, limit) {
   const cache = createD1AnalysisCache(env.DB);
   const runner = aiRunner(env);
   if (!runner) return 0;
-  const rows = await env.DB.prepare("SELECT id FROM accounts LIMIT 50").bind(limit).all();
+  const rows = await env.DB.prepare(
+    `SELECT id FROM accounts
+       ORDER BY CASE
+         WHEN id = 'u_c06f671284584e6a' THEN 0
+         WHEN identifier_normalized LIKE '%fixture%' OR identifier_normalized LIKE '%@example.%' THEN 2
+         ELSE 1
+       END, created_at ASC
+       LIMIT ?1`
+  ).bind(limit).all();
   let prepared = 0;
   for (const row of rows.results ?? []) {
     if (prepared >= limit) break;
