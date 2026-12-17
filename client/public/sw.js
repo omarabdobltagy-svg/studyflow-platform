@@ -144,6 +144,18 @@ self.addEventListener("activate", (event) => {
       // If the worker was stopped between install and activate the name is gone;
       // deleting nothing is the safe half of this. The next build cleans up.
       await self.clients.claim();
+      // A page that is still running the previous build is holding the old
+      // shell in memory. Navigate it once onto this build instead of leaving
+      // the student on yesterday's screen until he closes the app. activate
+      // runs once per worker version, so this cannot loop.
+      try {
+        const clients = await self.clients.matchAll({ type: "window" });
+        await Promise.all(
+          clients.map((client) => (client.navigate ? client.navigate(client.url).catch(() => null) : null)),
+        );
+      } catch (_) {
+        /* a client that refuses to navigate keeps its page; the next launch is new */
+      }
     })(),
   );
 });
