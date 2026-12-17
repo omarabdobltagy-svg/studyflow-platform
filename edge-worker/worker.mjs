@@ -20181,6 +20181,37 @@ async function handleCoreHttp(req, store) {
     const path = req.path.replace(/^\/api\/core/, "") || "/";
     const method = req.method.toUpperCase();
     const scenarioQuery = req.query.scenario;
+    if (method === "GET" && path === "/position") {
+      if (!req.viewer?.authenticated || !req.viewer.userId) {
+        return { status: 200, body: { authenticated: false } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const enrolled = new Set(state.student.enrolledSubjectIds);
+      let covered = 0;
+      let total = 0;
+      const subjects = [];
+      for (const subject of CATALOG_SUBJECTS) {
+        if (!enrolled.has(subject.id)) continue;
+        const lessons = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id);
+        let subCovered = 0;
+        for (const lesson of lessons) {
+          if (completionClaim(state.lessonStates[lesson.id]) !== "none") subCovered += 1;
+        }
+        covered += subCovered;
+        total += lessons.length;
+        subjects.push({ subjectId: subject.id, nameAr: subject.nameAr, covered: subCovered, total: lessons.length });
+      }
+      return {
+        status: 200,
+        body: {
+          authenticated: true,
+          displayName: req.viewer.displayName ?? null,
+          covered,
+          total,
+          subjects
+        }
+      };
+    }
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       const snap = computeBootstrapSnapshot(state, req.viewer);
