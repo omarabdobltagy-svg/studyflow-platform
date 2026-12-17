@@ -22,7 +22,26 @@ const fail = (msg) => {
   process.exit(1);
 };
 
-// Types first: a bundle that compiles is not a bundle that runs. On 17 Dec 2026
+const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+
+// A stamp is only worth having if it cannot describe code that is not in the
+// commit it names. On 17 Dec 2026 a deploy shipped a new stylesheet while
+// build.json still said 37c60198: the stamp proves which commit was checked
+// out, and the tree was dirty, so the two disagreed. Refuse that state instead
+// of trusting the next reader to notice. edge-worker/worker.mjs is excluded
+// because it is generated here, from sources that are covered.
+const dirty = execFileSync(
+  "git",
+  ["status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)edge-worker/worker.mjs"],
+  { encoding: "utf8" },
+).trim();
+if (dirty) {
+  fail(
+    `the tree has uncommitted changes, so a build stamped ${head.slice(0, 12)} would ship code that is not in ${head.slice(0, 12)} — commit first:\n${dirty.split("\n").slice(0, 8).join("\n")}`,
+  );
+}
+
+// Types next: a bundle that compiles is not a bundle that runs. On 17 Dec 2026
 // a missing `useRef` import built cleanly and threw in the theme provider on the
 // live site for two minutes, because this guard only compared stamps.
 try {
@@ -30,8 +49,6 @@ try {
 } catch {
   fail("tsc reported type errors — the bundle would ship, so the deploy stops here");
 }
-
-const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 
 let build;
 try {
