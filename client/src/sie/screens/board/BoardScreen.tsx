@@ -73,8 +73,19 @@ export function BoardScreen() {
       return;
     }
     clipAt(panel, openDay.rect, 0);
+    /* A backdrop blur re-filters the whole frame every time the clip moves, so
+       the glass is switched off for the 340ms of travel and switched on when
+       the surface comes to rest. The board behind is already dimmed by then,
+       so the blur arriving is not visible as a change. */
+    panel.dataset.animating = "1";
     const obj = { p: 0 };
-    gsap.to(obj, { p: 1, duration: 0.34, ease: "power3.out", onUpdate: () => clipAt(panel, openDay.rect, obj.p) });
+    gsap.to(obj, {
+      p: 1,
+      duration: 0.34,
+      ease: "power3.out",
+      onUpdate: () => clipAt(panel, openDay.rect, obj.p),
+      onComplete: () => { delete panel.dataset.animating; },
+    });
     if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
   }, [openDay]);
 
@@ -85,6 +96,7 @@ export function BoardScreen() {
     closing.current = true;
     const done = () => { closing.current = false; setOpenDay(null); };
     if (prefersReducedMotion()) { done(); return; }
+    panel.dataset.animating = "1";
     const obj = { p: 1 };
     gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => clipAt(panel, current.rect, obj.p), onComplete: done });
     if (dimRef.current) gsap.to(dimRef.current, { opacity: 0, duration: 0.24, ease: "power2.in" });

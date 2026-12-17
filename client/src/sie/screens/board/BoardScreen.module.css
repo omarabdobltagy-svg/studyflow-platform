@@ -581,6 +581,12 @@
   overflow: hidden;
 }
 
+/* No blur while the surface travels: see the note in the open handler. */
+.panel[data-animating="true"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .panelHead {
   display: flex;
   align-items: center;
