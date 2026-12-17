@@ -334,6 +334,8 @@ export interface LessonProgressState {
   confidence: number;
   needsExplanation: boolean;
   failedSourceIds: string[];
+  /** Done by his own account in his own words, not by a capture. Shown as such. */
+  statedByStudent?: boolean;
 }
 
 export interface MemoryItem {
@@ -481,6 +483,8 @@ export interface CoreState {
   capturedRevision?: string;
   /** Bumped when stored progress is re-checked against what was actually captured. */
   progressProvenanceVersion?: number;
+  /** Bumped when his own first-person account of where he is has been applied. */
+  statedProgressVersion?: number;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
   agent?: { lastRunAt?: string; log?: AgentLogLine[] };
   isSeed: boolean;
@@ -567,6 +571,8 @@ export interface RoadmapSubjectFolder {
   completedCount: number;
   totalCount: number;
   pct: number;
+  /** How many of the completed lessons rest on his own account rather than a capture. */
+  statedCount?: number;
   units: RoadmapUnitGroup[];
 }
 

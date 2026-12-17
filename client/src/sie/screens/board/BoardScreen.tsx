@@ -342,6 +342,11 @@ export function BoardScreen() {
                     <span className={styles.ringMissing}>
                       ناقص {arDigits(Math.max(0, subject.totalCount - subject.completedCount))}
                     </span>
+                    {/* Some of those completions are his own account, not a capture.
+                        Saying so is the difference between a fact and a badge. */}
+                    {subject.statedCount ? (
+                      <span className={styles.ringStated}>قال إنه خلصه: {arDigits(subject.statedCount)}</span>
+                    ) : null}
                   </div>
                 );
               })}

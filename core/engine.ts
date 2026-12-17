@@ -196,6 +196,37 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
  * the same way, so it cannot come back in through a different list.
  */
 export const PROGRESS_PROVENANCE_VERSION = 1;
+export const STATED_PROGRESS_VERSION = 1;
+
+/**
+ * He told us where he had got to, first person, on 17 December: unit one of
+ * History and the first lesson of unit two, finished from Mr Ahmed Adel's
+ * reviews. That is evidence of a different kind from a capture, so it is applied
+ * with a mark of its own: done, and labelled as his account rather than as
+ * something the platform confirmed.
+ */
+export function applyStatedProgress(state: CoreState): { state: CoreState; applied: string[] } {
+  if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
+  const applied: string[] = [];
+  for (const lessonId of OMAR_STATED_PROGRESS_LESSON_IDS) {
+    const current = state.lessonStates[lessonId];
+    state.lessonStates[lessonId] = {
+      lessonId,
+      exposures: Math.max(1, current?.exposures ?? 0),
+      covered: true,
+      confirmedCompletion: true,
+      lastExposureAt: current?.lastExposureAt ?? null,
+      lastSourceId: current?.lastSourceId ?? null,
+      confidence: 60,
+      needsExplanation: false,
+      failedSourceIds: current?.failedSourceIds ?? [],
+      statedByStudent: true,
+    };
+    applied.push(lessonId);
+  }
+  state.statedProgressVersion = STATED_PROGRESS_VERSION;
+  return { state, applied };
+}
 
 export function pruneUncapturedProgress(state: CoreState): { state: CoreState; pruned: string[] } {
   if (state.progressProvenanceVersion === PROGRESS_PROVENANCE_VERSION) return { state, pruned: [] };
@@ -1328,12 +1359,14 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const preferredTeacherId = state.student.teacherBySubject[subId];
     const unitsMap = new Map<string, RoadmapSubjectFolder["units"][number]>();
     let subCompleted = 0;
+    let subStated = 0;
 
     for (const l of lessons) {
       const st = state.lessonStates[l.id];
       const completed = Boolean(st?.confirmedCompletion || st?.covered);
       const covered = Boolean(st?.covered);
       if (completed) subCompleted += 1;
+      if (completed && st?.statedByStudent) subStated += 1;
 
       const matchedSrc =
         state.sources.find(
@@ -1368,6 +1401,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       completedCount: subCompleted,
       totalCount,
       pct: totalCount > 0 ? Math.round((subCompleted / totalCount) * 100) : 0,
+      statedCount: subStated,
       units: Array.from(unitsMap.values()),
     };
   });
