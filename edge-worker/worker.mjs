@@ -18329,7 +18329,49 @@ function rollStateToToday(state, todayIso) {
   return { state, rolled: true };
 }
 var PROGRESS_PROVENANCE_VERSION = 1;
-var STATED_PROGRESS_VERSION = 1;
+var STATED_PROGRESS_VERSION = 2;
+function completionClaim(st) {
+  if (!st?.confirmedCompletion) return "none";
+  const evidenced = Boolean(st.progressEvidence);
+  if (st.progressKind === "graded" || st.progressKind === "captured") return evidenced ? "done" : "none";
+  if (st.progressKind === "stated") return evidenced ? "stated" : "none";
+  return "none";
+}
+var GRADED_PROGRESS = [
+  { lessonId: "ENG_U1_SA_T1", evidence: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A: \u0627\u0644\u0648\u062D\u062F\u0629 1 \u0645\u062A\u0642\u064A\u0651\u0645\u0629 \u2014 16 \u0645\u062D\u0627\u0648\u0644\u0629\u060C \u0645\u062A\u0648\u0633\u0637 81%" },
+  { lessonId: "ENG_U1_SA_T2", evidence: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A: \u0627\u0644\u0648\u062D\u062F\u0629 1 \u0645\u062A\u0642\u064A\u0651\u0645\u0629 \u2014 16 \u0645\u062D\u0627\u0648\u0644\u0629\u060C \u0645\u062A\u0648\u0633\u0637 81%" },
+  { lessonId: "ENG_U1_SB_T1", evidence: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A: \u0627\u0644\u0648\u062D\u062F\u0629 1 \u0645\u062A\u0642\u064A\u0651\u0645\u0629 \u2014 16 \u0645\u062D\u0627\u0648\u0644\u0629\u060C \u0645\u062A\u0648\u0633\u0637 81%" },
+  { lessonId: "ENG_U1_SB_T2", evidence: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A: \u0627\u0644\u0648\u062D\u062F\u0629 1 \u0645\u062A\u0642\u064A\u0651\u0645\u0629 \u2014 16 \u0645\u062D\u0627\u0648\u0644\u0629\u060C \u0645\u062A\u0648\u0633\u0637 81%" },
+  { lessonId: "PROG_U1_L1", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" },
+  { lessonId: "PROG_U1_L2", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" },
+  { lessonId: "PROG_U1_L3", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" },
+  { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
+];
+var GRADED_PROGRESS_VERSION = 1;
+function applyGradedProgress(state) {
+  if (state.gradedProgressVersion === GRADED_PROGRESS_VERSION) return { state, applied: [] };
+  if (state.scenarioName !== "normal") return { state, applied: [] };
+  const applied = [];
+  for (const row of GRADED_PROGRESS) {
+    const current = state.lessonStates[row.lessonId];
+    state.lessonStates[row.lessonId] = {
+      lessonId: row.lessonId,
+      exposures: Math.max(2, current?.exposures ?? 0),
+      covered: true,
+      confirmedCompletion: true,
+      lastExposureAt: current?.lastExposureAt ?? null,
+      lastSourceId: current?.lastSourceId ?? null,
+      confidence: 90,
+      needsExplanation: false,
+      failedSourceIds: current?.failedSourceIds ?? [],
+      progressKind: "graded",
+      progressEvidence: row.evidence
+    };
+    applied.push(row.lessonId);
+  }
+  state.gradedProgressVersion = GRADED_PROGRESS_VERSION;
+  return { state, applied };
+}
 function applyStatedProgress(state) {
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
   if (state.scenarioName !== "normal") return { state, applied: [] };
@@ -18346,7 +18388,9 @@ function applyStatedProgress(state) {
       confidence: 60,
       needsExplanation: false,
       failedSourceIds: current?.failedSourceIds ?? [],
-      statedByStudent: true
+      statedByStudent: true,
+      progressKind: "stated",
+      progressEvidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u062E\u0644\u0651\u0635 \u0648\u062D\u062F\u0629 1 \u0648\u062F\u0631\u0633 1 \u0645\u0646 \u0648\u062D\u062F\u0629 2 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0645\u0639 \u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644"
     };
     applied.push(lessonId);
   }
@@ -18365,6 +18409,7 @@ function pruneUncapturedProgress(state) {
   for (const [lessonId, value] of Object.entries(state.lessonStates)) {
     if (!value.confirmedCompletion) continue;
     if (evidenced.has(lessonId)) continue;
+    if (completionClaim(value) === "done") continue;
     state.lessonStates[lessonId] = {
       ...value,
       covered: false,
@@ -19321,10 +19366,11 @@ function computeBootstrapSnapshot(state, viewer) {
     let subStated = 0;
     for (const l of lessons) {
       const st = state.lessonStates[l.id];
-      const completed = Boolean(st?.confirmedCompletion || st?.covered);
+      const claim = completionClaim(st);
+      const completed = claim === "done";
       const covered = Boolean(st?.covered);
       if (completed) subCompleted += 1;
-      if (completed && st?.statedByStudent) subStated += 1;
+      if (claim === "stated") subStated += 1;
       const matchedSrc = state.sources.find(
         (s) => l.sourceIds.includes(s.id) && (!preferredTeacherId || s.teacherId === preferredTeacherId)
       ) ?? state.sources.find((s) => l.sourceIds.includes(s.id));
@@ -19342,6 +19388,7 @@ function computeBootstrapSnapshot(state, viewer) {
         chapterTitle: unitTitle,
         order: l.order,
         completed,
+        claim,
         covered,
         needsExplanation: Boolean(st?.needsExplanation),
         estimatedMinutes: matchedSrc?.actualDurationMin ?? 40,
@@ -19644,9 +19691,10 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   }
   const existing = await store.load(studentKey);
   if (existing) {
+    const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
-    if (pruned.length > 0 || applied.length > 0) existing.curriculumVersion = "";
+    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0) existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
@@ -19664,7 +19712,8 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
         })
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0) await store.save(studentKey, state);
+    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0)
+      await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");

@@ -197,7 +197,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
  * the same way, so it cannot come back in through a different list.
  */
 export const PROGRESS_PROVENANCE_VERSION = 1;
-export const STATED_PROGRESS_VERSION = 1;
+export const STATED_PROGRESS_VERSION = 2;
 
 /**
  * He told us where he had got to, first person, on 17 December: unit one of
