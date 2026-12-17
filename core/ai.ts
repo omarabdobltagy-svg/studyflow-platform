@@ -56,10 +56,24 @@ export const BriefSchema = z.object({
 
 export type PlanBrief = z.infer<typeof BriefSchema>;
 
+/**
+ * Reasoning effort, as the model defines it.
+ *
+ * @cf/qwen/qwen3.8-27b accepts exactly three levels — low, medium, xhigh — with
+ * xhigh as its default. We never send `low`: a wrong answer costs the student
+ * more than a slower one. The product's four-step ladder maps onto what the
+ * model actually offers, which is why high and extra high both land on xhigh.
+ */
+export type ReasoningEffort = "low" | "medium" | "xhigh";
+
 export interface AiRunner {
   run(
     model: string,
-    options: { messages: { role: "system" | "user" | "assistant"; content: string }[]; max_tokens?: number },
+    options: {
+      messages: { role: "system" | "user" | "assistant"; content: string }[];
+      max_tokens?: number;
+      reasoning_effort?: ReasoningEffort;
+    },
   ): Promise<unknown>;
 }
 
@@ -68,14 +82,11 @@ export interface AiRunner {
  *
  * Meta's own model card for Llama 3.3 lists eight supported languages and Arabic
  * is not one of them; it also says the model is not recommended for unsupported
- * languages, so the Arabic it writes sits outside its stated competence. Gemma
- * documents 140+ pretrained languages, a 256K context, and Cloudflare prices it
- * at 0.10 in / 0.30 out per million tokens against 0.293 / 2.253 — roughly six
- * times cheaper, and still inside the free neuron allowance at this volume.
- * env.AI_MODEL still overrides this, so switching back needs a deploy variable
- * and no code change.
+ * languages, so the Arabic it writes sits outside its stated competence. Qwen
+ * is the model the owner picked for Arabic. env.AI_MODEL still overrides this,
+ * so switching needs a deploy variable and no code change.
  */
-export const DEFAULT_AI_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+export const DEFAULT_AI_MODEL = "@cf/qwen/qwen3.8-27b";
 
 /** The prompt is Arabic, terse, and carries the plan as data, never as prose. */
 export function buildBriefMessages(input: BriefInput): { role: "system" | "user"; content: string }[] {
@@ -250,7 +261,9 @@ export async function runBrief(
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const result = await Promise.race([
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 900 }),
+      // A weekly brief is a short, structured read of data we already computed,
+      // so the middle level is enough. See ReasoningEffort for the mapping.
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 900, reasoning_effort: "medium" }),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       }),

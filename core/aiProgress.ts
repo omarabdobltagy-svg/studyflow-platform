@@ -225,7 +225,10 @@ export async function runProgressInsight(
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const result = await Promise.race([
-      runner.run(model, { messages: buildProgressMessages(facts, question), max_tokens: 700 }),
+      // A question about his own progress has to reason across subjects and
+      // exam dates, which is the hardest thing this product asks of the model:
+      // the top level the model offers (xhigh is its highest).
+      runner.run(model, { messages: buildProgressMessages(facts, question), max_tokens: 700, reasoning_effort: "xhigh" }),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       }),
