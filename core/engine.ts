@@ -242,13 +242,26 @@ export const GRADED_PROGRESS: Array<{ lessonId: string; evidence: string }> = [
 export const GRADED_PROGRESS_VERSION = 1;
 
 /** Applies his graded work with its evidence, and never without it. */
-/** Stamps what he is on today onto a stored state that predates the field. */
+/**
+ * Stamps the inputs the plan is built from (today's focus, the outstanding
+ * homework) onto a stored state that predates them, and asks for one rebuild so
+ * the stored plan is rebuilt from the same inputs a fresh one would be.
+ */
+export const PLAN_INPUTS_VERSION = 1;
+
 export function stampTodayFocus(state: CoreState): boolean {
   if (state.scenarioName !== "normal") return false;
+  let changed = false;
   const current = state.todayFocus;
-  if (current && current.lessonId === OMAR_TODAY_FOCUS.lessonId) return false;
-  state.todayFocus = OMAR_TODAY_FOCUS;
-  return true;
+  if (!current || current.lessonId !== OMAR_TODAY_FOCUS.lessonId) {
+    state.todayFocus = OMAR_TODAY_FOCUS;
+    changed = true;
+  }
+  if (state.planInputsVersion !== PLAN_INPUTS_VERSION) {
+    state.planInputsVersion = PLAN_INPUTS_VERSION;
+    changed = true;
+  }
+  return changed;
 }
 
 export function applyGradedProgress(state: CoreState): { state: CoreState; applied: string[] } {

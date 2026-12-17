@@ -1533,6 +1533,13 @@ var OMAR_TODAY_FOCUS = {
   sourceLabel: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u0639\u0644\u0649 \u064A\u0648\u062A\u064A\u0648\u0628",
   note: "\u0642\u0627\u0644 \u0625\u0646\u0647 \u0628\u064A\u0643\u0645\u0651\u0644 \u0648\u062D\u062F\u0629 2 \u0645\u0639 \u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u0642\u0628\u0644 \u0645\u0627 \u064A\u0634\u062A\u0631\u0643 \u0641\u064A \u0627\u0644\u0645\u0646\u0635\u0629"
 };
+var OMAR_OUTSTANDING_HOMEWORK = [
+  { id: "PROG_HW_L6_THEORY", label: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A \u2014 \u0645\u062D\u0627\u0636\u0631\u0629 6", marks: 45, entered: false },
+  { id: "PROG_HW_L5_QUIZ", label: "\u0643\u0648\u064A\u0632 \u0645\u062D\u0627\u0636\u0631\u0629 5", marks: 50, entered: true },
+  { id: "PROG_HW_L8", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 8", marks: 100, entered: true },
+  { id: "PROG_HW_L9", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 9", marks: 80, entered: true },
+  { id: "PROG_HW_L10", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 10", marks: 80, entered: true }
+];
 
 // core/seed/omar-lectures.ts
 var OMAR_CAPTURED_SOURCES = [
@@ -16840,6 +16847,32 @@ function buildDeterministicPlan(params) {
   if (process.env.PLAN_DEBUG) {
     console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
   }
+  if (params.homework && params.homework.length > 0) {
+    const ordered = [...params.homework].sort((a, b) => Number(a.entered) - Number(b.entered));
+    const homeworkNodes = ordered.map((hw) => ({
+      id: `node_hw_${hw.id}`,
+      kind: "practice",
+      title: `${hw.label} \xB7 ${hw.marks} \u062F\u0631\u062C\u0629`,
+      subjectId: "PROG_AI_G2_BAC",
+      subjectName: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+      linkedLessonIds: [],
+      lessonLabels: [hw.label],
+      estimatedMinutes: 30,
+      dueDate: "",
+      status: "upcoming",
+      reason: hw.entered ? `\u0648\u0627\u062C\u0628 \u0645\u0641\u062A\u0648\u062D \u0645\u0646 \u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (${hw.marks} \u062F\u0631\u062C\u0629) \u2014 \u0645\u0641\u064A\u0634 \u0644\u0647 \u0645\u0648\u0639\u062F \u062A\u0633\u0644\u064A\u0645` : `\u0648\u0627\u062C\u0628 \u0645\u0646 \u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (${hw.marks} \u062F\u0631\u062C\u0629) \u2014 \u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0639\u0645\u0644\u0634\u060C \u0648\u062F\u0647 \u0623\u0648\u0644 \u0648\u0627\u062D\u062F \u0646\u0628\u062F\u0623 \u0628\u064A\u0647`,
+      reasonRuleId: "RULE_HOMEWORK_OUTSTANDING",
+      reasonSource: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
+      selectedSourceId: null,
+      source: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
+      confidence: 90,
+      created_at: (/* @__PURE__ */ new Date()).toISOString(),
+      version: nextVersion
+    }));
+    const [first, ...rest] = homeworkNodes;
+    if (first) unpinned.splice(Math.min(1, unpinned.length), 0, first);
+    unpinned.push(...rest);
+  }
   let cursor = 0;
   for (const node of unpinned) {
     let placed = false;
@@ -17174,7 +17207,8 @@ function buildScenarioState(scenario, todayIso) {
     todayIso,
     nextVersion: 1,
     thinForWindowDays,
-    todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0
+    todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0,
+    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   if (scenario === "dayDone" && built.plan.days[0]) {
     for (const node of built.plan.days[0].nodes) {
@@ -17318,7 +17352,8 @@ function buildScenarioState(scenario, todayIso) {
     existingCompletedToday: [],
     existingPinnedDates: {},
     thinForWindowDays: scenario === "exam10" ? 10 : void 0,
-    todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0
+    todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0,
+    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   shifted.currentPlan = rebuilt.plan;
   shifted.planHistory = { [rebuilt.plan.version]: structuredClone(rebuilt.plan) };
@@ -18411,7 +18446,8 @@ function rollStateToToday(state, todayIso) {
     existingCompletedToday: [],
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
-    todayFocusLessonId: state.todayFocus?.lessonId
+    todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.todayIso = todayIso;
@@ -18439,12 +18475,20 @@ var GRADED_PROGRESS = [
   { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
 ];
 var GRADED_PROGRESS_VERSION = 1;
+var PLAN_INPUTS_VERSION = 1;
 function stampTodayFocus(state) {
   if (state.scenarioName !== "normal") return false;
+  let changed = false;
   const current = state.todayFocus;
-  if (current && current.lessonId === OMAR_TODAY_FOCUS.lessonId) return false;
-  state.todayFocus = OMAR_TODAY_FOCUS;
-  return true;
+  if (!current || current.lessonId !== OMAR_TODAY_FOCUS.lessonId) {
+    state.todayFocus = OMAR_TODAY_FOCUS;
+    changed = true;
+  }
+  if (state.planInputsVersion !== PLAN_INPUTS_VERSION) {
+    state.planInputsVersion = PLAN_INPUTS_VERSION;
+    changed = true;
+  }
+  return changed;
 }
 function applyGradedProgress(state) {
   if (state.gradedProgressVersion === GRADED_PROGRESS_VERSION) return { state, applied: [] };
@@ -18554,7 +18598,8 @@ function migrateCurriculum(state) {
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-    todayFocusLessonId: state.todayFocus?.lessonId
+    todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;
@@ -18651,7 +18696,8 @@ function applyCoreEvent(state, rawEvent) {
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-          todayFocusLessonId: state.todayFocus?.lessonId
+          todayFocusLessonId: state.todayFocus?.lessonId,
+          homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -18762,7 +18808,8 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-      todayFocusLessonId: state.todayFocus?.lessonId
+      todayFocusLessonId: state.todayFocus?.lessonId,
+      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -18821,7 +18868,8 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-      todayFocusLessonId: state.todayFocus?.lessonId
+      todayFocusLessonId: state.todayFocus?.lessonId,
+      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -18927,7 +18975,8 @@ function applyCoreEvent(state, rawEvent) {
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
-        todayFocusLessonId: state.todayFocus?.lessonId
+        todayFocusLessonId: state.todayFocus?.lessonId,
+        homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
       const dropped = built.plan.droppedNodeTitles;
@@ -18984,7 +19033,8 @@ function applyCoreEvent(state, rawEvent) {
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-        todayFocusLessonId: state.todayFocus?.lessonId
+        todayFocusLessonId: state.todayFocus?.lessonId,
+        homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
       const qNeed = built.questionsNeeded[0];
@@ -19166,7 +19216,8 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-      todayFocusLessonId: state.todayFocus?.lessonId
+      todayFocusLessonId: state.todayFocus?.lessonId,
+      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -19218,7 +19269,8 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: filteredCompleted,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-      todayFocusLessonId: state.todayFocus?.lessonId
+      todayFocusLessonId: state.todayFocus?.lessonId,
+      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     const subName = CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? "\u0627\u0644\u0645\u0627\u062F\u0629";
@@ -19296,7 +19348,8 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
-      todayFocusLessonId: state.todayFocus?.lessonId
+      todayFocusLessonId: state.todayFocus?.lessonId,
+      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
   } else {

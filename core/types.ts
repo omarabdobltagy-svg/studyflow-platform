@@ -498,6 +498,8 @@ export interface CoreState {
   statedProgressVersion?: number;
   /** Bumped when his graded platform work has been applied with its evidence. */
   gradedProgressVersion?: number;
+  /** Bumped when the inputs the plan is built from change shape (focus, homework). */
+  planInputsVersion?: number;
   /** What he is on today, in his own words. The plan starts here, not at catalog order. */
   todayFocus?: { lessonId: string; sourceLabel: string; note: string } | null;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
