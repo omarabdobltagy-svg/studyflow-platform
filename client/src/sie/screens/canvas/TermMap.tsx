@@ -50,8 +50,17 @@ export default function TermMap() {
     return BAND_ORDER.filter((name) => names.includes(name)).concat(names.filter((name) => !BAND_ORDER.includes(name)));
   }, [days]);
 
-  const maxLoad = Math.max(1, ...days.map((day) => day.loadMin));
-  const vertical = box.h > box.w * 1.05;
+  /* The strip measures weight, not minutes: how many items sit in a day times how
+     heavy each one is, where weight is the item's minutes over a half hour. If
+     that is flat too, it stays flat and the legend says what is being measured
+     rather than the drawing inventing a shape. */
+  const weightOf = (item: HorizonItem) => Math.max(0.5, item.minutes / 30);
+  const dayWeight = (day: HorizonDay) => day.items.reduce((sum, item) => sum + weightOf(item), 0);
+  const maxLoad = Math.max(1, ...days.map(dayWeight));
+  /* The shape follows the screen's own width, not the measured box: a layout
+     chosen from a measurement of itself can flip back and forth. */
+  const narrow = (typeof window === "undefined" ? 1280 : window.innerWidth) < 700;
+  const vertical = narrow;
 
   /* One square per item, at the item's own date. Where two items share a day in
      the same band they sit side by side inside that day's slot. */
@@ -65,8 +74,11 @@ export default function TermMap() {
      a bar whose length is its slot and whose thickness is its band. That is what
      stops a big screen from being a small map in a large field. */
   const bandSpan = cross / Math.max(bands.length, 1);
-  const markAlong = Math.max(10, Math.min(96, Math.floor(slotSpan * 0.52)));
-  const markAcross = Math.max(10, Math.min(96, Math.floor(bandSpan * 0.5)));
+  /* On a phone the term runs down the page, so an item's length is its height
+     and its thickness is its column. The mark is square-ish there, because a
+     phone has no room for the name. */
+  const markAlong = Math.max(10, Math.min(96, Math.floor(slotSpan * (vertical ? 0.72 : 0.52))));
+  const markAcross = Math.max(10, Math.min(96, Math.floor(bandSpan * (vertical ? 0.42 : 0.5))));
   const crossOffset = 0;
 
   const firstAhead = useMemo(() => {
@@ -97,6 +109,47 @@ export default function TermMap() {
   const total = days.flatMap((day) => day.items).length;
   const examDay = days.find((day) => day.items.some((item) => /امتحان/.test(item.title)));
 
+  if (vertical) {
+    /* A phone gets a list of days, not a timeline squeezed into a narrow column:
+       one row per day, its items stacked under it, the subject on the chip edge
+       and the date on the side. Same data, a shape that fits the screen. */
+    return (
+      <div className="tm-screen tm-screen--list">
+        <header className="tm-head">
+          <div className="tm-head-main">
+            <h1>الأسبوعين الجايين</h1>
+            <p className="tm-head-line">
+              <b>{num(total)}</b> بند · خلصت <b>{num(done)}</b> · قدامك <b>{num(total - done)}</b>
+            </p>
+          </div>
+        </header>
+        <div className="tm-days" ref={boxRef}>
+          {days.map((day) => (
+            <section className="tm-day" key={day.date} data-projected={day.projected ? "1" : undefined}>
+              <div className="tm-day-head">
+                <span className="tm-day-date">{day.date.slice(5)}</span>
+                {day.projected ? <span className="tm-day-tag">متوقع</span> : null}
+              </div>
+              <div className="tm-day-items">
+                {day.items.map((item) => (
+                  <span
+                    key={item.id}
+                    className="tm-chip"
+                    data-state={markOf(subjectOf(item), item)}
+                    data-subject={subjectOf(item)}
+                  >
+                    <b className="tm-chip-title">{item.title.replace(/^[^:]+:\s*/, "")}</b>
+                    <i className="tm-chip-state">{item.subjectName}</i>
+                  </span>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="tm-screen">
       <header className="tm-head">
@@ -122,7 +175,7 @@ export default function TermMap() {
             className="tm-strip-bar"
             data-projected={day.projected ? "1" : undefined}
             data-focus={index >= focus && index < focus + 7 ? "1" : undefined}
-            style={{ height: `${Math.max(6, Math.round((day.loadMin / maxLoad) * 100))}%` }}
+            style={{ height: `${Math.max(8, Math.round((dayWeight(day) / maxLoad) * 100))}%` }}
           />
         ))}
         <span
@@ -133,6 +186,8 @@ export default function TermMap() {
           }}
         />
       </div>
+
+      <p className="tm-strip-legend">الشريط: وزن الشغل في اليوم = عدد العناصر × وزنها · الإطار: الأسبوع الجاري</p>
 
       <div className="tm-field" ref={boxRef} data-axis={vertical ? "vertical" : "horizontal"}>
         {bands.map((band, bandIndex) => {

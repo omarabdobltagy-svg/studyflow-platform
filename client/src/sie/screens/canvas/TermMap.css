@@ -96,12 +96,19 @@
 }
 
 .tm-field[data-axis="vertical"] .tm-lane-label {
-  top: 0;
-  inset-inline-start: 4px;
-  writing-mode: vertical-rl;
-  flex-direction: row;
-  gap: 3px;
-  max-height: 46%;
+  top: 2px;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  writing-mode: horizontal-tb;
+  gap: 2px;
+  max-width: 92%;
+  overflow: hidden;
+}
+
+.tm-field[data-axis="vertical"] .tm-lane-name {
+  font-size: 9px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   overflow: hidden;
 }
 
@@ -208,7 +215,7 @@
   display: flex;
   align-items: flex-end;
   gap: 2px;
-  height: 132px;
+  height: 52px;
   padding: 0 1px;
   flex: none;
   border-bottom: 1px solid var(--edge);
@@ -340,3 +347,72 @@
 .tm-chip[data-state="next"] .tm-chip-state {
   color: var(--now);
 }
+
+.tm-strip-legend {
+  margin: 4px 0 0;
+  font-size: 10px;
+  color: var(--text-muted);
+  flex: none;
+}
+
+/* The phone layout: one row per day, items stacked under the date. */
+.tm-screen--list {
+  overflow-y: auto;
+  padding-bottom: 96px;
+}
+
+.tm-days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-bottom: 24px;
+}
+
+.tm-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 8px;
+  border-top: 1px solid var(--edge);
+}
+
+.tm-day-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.tm-day-date {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-day-tag {
+  font-size: 9px;
+  color: var(--text-ghost, var(--text-muted));
+}
+
+.tm-day-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tm-day .tm-chip {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 10px;
+}
+
+/* The subject is on the chip's edge, so a row of chips can be read by colour. */
+.tm-chip[data-subject="اللغة العربية"] { border-inline-start-color: var(--now); }
+.tm-chip[data-subject="اللغة الإنجليزية"] { border-inline-start-color: #6B7A8F; }
+.tm-chip[data-subject="التاريخ"] { border-inline-start-color: #8A6A4B; }
+.tm-chip[data-subject="البرمجة والذكاء الاصطناعي"] { border-inline-start-color: #4F6B5A; }
+
+.tm-day .tm-chip-state { font-size: 10px; }
