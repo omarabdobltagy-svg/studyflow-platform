@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+import { createScenarioState } from "../scenarios";
+import { applyGradedProgress, applyStatedProgress, computeBootstrapSnapshot, migrateCurriculum, pruneUncapturedProgress } from "../engine";
+import { buildDatedHorizon } from "../horizon";
+import { ARABIC_BRANCHES, nextFromBranches } from "../arabic-branches";
+
+/**
+ * The horizon is what the map is built on, so its rules are asserted here rather
+ * than trusted: the dates past the plan are marked as projected, Arabic comes
+ * only from the branch cursors, and no lesson is placed twice.
+ */
+function snapshot() {
+  const state = createScenarioState("normal");
+  applyGradedProgress(state);
+  applyStatedProgress(state);
+  pruneUncapturedProgress(state);
+  state.curriculumVersion = "";
+  migrateCurriculum(state);
+  return computeBootstrapSnapshot(state);
+}
+
+describe("dated horizon", () => {
+  it("dates three weeks, keeping the planner's own days apart from the projected ones", () => {
+    const snap = snapshot();
+    const realDays = snap.plan.days.length;
+    const horizon = buildDatedHorizon(snap, 21);
+    expect(horizon.length).toBe(21);
+    expect(horizon.filter((day) => !day.projected)).toHaveLength(Math.min(realDays, 21));
+    /* Every projected day comes after the last real one, in date order. */
+    const dates = horizon.map((day) => day.date);
+    expect([...dates].sort()).toEqual(dates);
+    const firstProjected = horizon.findIndex((day) => day.projected);
+    if (firstProjected > 0) {
+      expect(horizon[firstProjected - 1].projected).toBe(false);
+    }
+  });
+
+  it("never places the same lesson twice, and never a node and its lesson apart", () => {
+    const horizon = buildDatedHorizon(snapshot(), 21);
+    const ids = horizon.flatMap((day) => day.items.map((item) => item.id.replace(/^node_/, "")));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("takes Arabic from the branch cursors only on the days it projects", () => {
+    const horizon = buildDatedHorizon(snapshot(), 21);
+    const arabic = horizon
+      .filter((day) => day.projected)
+      .flatMap((day) => day.items.filter((item) => item.subjectName === "اللغة العربية" && !item.done));
+    /* A lecture id is the catalogue's Arabic sequence; the horizon never places one. */
+    expect(arabic.every((item) => !item.id.includes("_LEC_"))).toBe(true);
+    /* The planner's own days still carry Arabic lecture nodes, because the planner
+       itself has not moved onto branches yet. That divergence is asserted rather
+       than hidden, so it disappears loudly when the planner moves. */
+    const fromPlanner = horizon
+      .filter((day) => !day.projected)
+      .flatMap((day) => day.items.filter((item) => item.id.includes("_LEC_")));
+    expect(fromPlanner.length).toBeGreaterThan(0);
+    /* What the cursors release is what appears, and nothing else. */
+    const released = new Set(nextFromBranches(ARABIC_BRANCHES).map((next) => next.item.id));
+    const branchItems = arabic.filter((item) => item.kind === "branch");
+    for (const item of branchItems.slice(0, released.size)) {
+      expect(released.has(item.id)).toBe(true);
+    }
+  });
+
+  it("gives nothing to a branch whose next item is in doubt", () => {
+    const nahw = ARABIC_BRANCHES.find((branch) => branch.id === "nahw");
+    expect(nahw?.unsettled).toBeTruthy();
+    const horizon = buildDatedHorizon(snapshot(), 21);
+    const fromNahw = horizon.flatMap((day) => day.items.filter((item) => item.id.startsWith("NAHW_")));
+    expect(fromNahw).toHaveLength(0);
+  });
+
+  it("does not load a day past its cap", () => {
+    const horizon = buildDatedHorizon(snapshot(), 21);
+    for (const day of horizon) {
+      if (day.projected) expect(day.loadMin).toBeLessThanOrEqual(day.capMin);
+    }
+  });
+});
