@@ -46,7 +46,14 @@ export default function StartFlow() {
 
   function goNext() {
     if (issues.length > 0) {
+      /* A focusable button that looks disabled and silently refuses is a dead
+         button. The refusal says what is missing and brings it into view. */
       setShowIssues(true);
+      requestAnimationFrame(() => {
+        const alert = document.querySelector('[role="alert"]');
+        alert?.scrollIntoView({ block: "center", behavior: "smooth" });
+        (alert as HTMLElement | null)?.focus({ preventScroll: true });
+      });
       return;
     }
     if (isLast) {
@@ -124,7 +131,7 @@ export default function StartFlow() {
 
             <div className={styles.nextWrap}>
               {showIssues && issues.length > 0 && (
-                <p className={styles.issueLine} role="alert">
+                <p className={styles.issueLine} role="alert" tabIndex={-1}>
                   <span className={styles.issueDot} aria-hidden="true" />
                   {issues[0]}
                 </p>

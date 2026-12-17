@@ -211,9 +211,15 @@
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 40px;
   padding: 8px 16px;
-  border: 1px solid var(--rule);
+  /* The base rule was 10% ink: an unselected chip had an outline on paper and
+     read as bare text next to a filled neighbour. Same token the hover state
+     uses, so the three levels of selection look like one system. */
+  border: 1px solid var(--rule-strong);
   border-radius: var(--r-pill);
   color: var(--text-muted);
   background-color: transparent;
@@ -953,4 +959,24 @@
   .input {
     transition: none;
   }
+}
+
+/* The year chip carries the same check badge as the system and branch cards, so
+   all three levels of selection read as one system. */
+.chipCheck {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--signal);
+  color: var(--pearl);
+  flex: none;
+}
+
+/* Contrast mode's job is legibility, so an unselected card's edge is not the
+   same 10% rule it is in dark. This theme only; dark and light are untouched. */
+:global([data-theme="contrast"]) .optionCard {
+  border-color: var(--rule-strong);
+  border-width: 1.5px;
 }

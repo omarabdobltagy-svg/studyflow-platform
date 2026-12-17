@@ -59,6 +59,13 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
                 className={[styles.chip, active ? styles.chipActive : ""].filter(Boolean).join(" ")}
                 onClick={() => patch({ gradeYear: year.id })}
               >
+                {active && (
+                  <span className={styles.chipCheck} aria-hidden="true">
+                    <svg viewBox="0 0 12 12" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2.5 6.4 5 8.9 9.5 3.6" />
+                    </svg>
+                  </span>
+                )}
                 {year.label}
               </button>
             );
