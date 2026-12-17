@@ -171,6 +171,70 @@ function briefInputFor(
   };
 }
 
+
+/**
+ * Prepare the stored analysis for accounts whose plan has none.
+ *
+ * This runs from a cron invocation, not from a request: the model needs twenty
+ * seconds or more on a real week, and a Worker only keeps background work alive
+ * for about thirty seconds after it answers. A cron has its own time, so the
+ * analysis is written here, ahead of the student opening the app.
+ */
+async function prepareStaleBriefs(env: WorkerEnv, limit: number): Promise<number> {
+  if (!env.DB) return 0;
+  const store = createD1StateStore(env.DB);
+  const cache = createD1AnalysisCache(env.DB);
+  const runner = aiRunner(env);
+  if (!runner) return 0;
+  const rows = await (env.DB as unknown as {
+    prepare(sql: string): { bind(v: number): { all(): Promise<{ results?: { id: string }[] }> } };
+  })
+    .prepare("SELECT id FROM accounts LIMIT 50")
+    .bind(limit)
+    .all();
+  let prepared = 0;
+  for (const row of rows.results ?? []) {
+    if (prepared >= limit) break;
+    try {
+      const state = await store.load(`user:${row.id}`);
+      if (!state) continue;
+      const input = briefInputFor(state, {
+        authenticated: true,
+        userId: row.id,
+        identifierMasked: null,
+        displayName: null,
+      });
+      const fingerprint = planFingerprint(input);
+      const stored = await cache.read<unknown>(row.id, "brief", fingerprint);
+      if (stored) continue;
+      const produced = await runBrief(runner, input, {
+        model: env.AI_MODEL || BRIEF_MODEL,
+        timeoutMs: 40_000,
+        maxTokens: 2600,
+      });
+      if (!produced.ok) {
+        await cache.write(row.id, "brief:fail", {
+          fingerprint,
+          model: "",
+          generatedAt: new Date().toISOString(),
+          value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) },
+        });
+        continue;
+      }
+      await cache.write(row.id, "brief", {
+        fingerprint,
+        model: produced.model,
+        generatedAt: new Date().toISOString(),
+        value: produced.brief,
+      });
+      prepared += 1;
+    } catch {
+      // One account's failure never stops the pass.
+    }
+  }
+  return prepared;
+}
+
 export default {
   /**
    * The nightly pass: one run over every account, in batches, before the day
@@ -183,6 +247,9 @@ export default {
       ctx.waitUntil(
         (async () => {
           await runReminderPass(env);
+          // The hour is also when a plan that changed gets its analysis written,
+          // so the student opens to a stored reading instead of waiting.
+          await prepareStaleBriefs(env, 2).catch(() => 0);
         })(),
       );
       return;

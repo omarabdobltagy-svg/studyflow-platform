@@ -20840,8 +20840,32 @@ function unwrapAnswer(raw) {
   }
   return current;
 }
+function normalizeBrief(raw) {
+  const record2 = raw ?? {};
+  const clip = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+  const days = Array.isArray(record2.days) ? record2.days : [];
+  const reasons = Array.isArray(record2.reasons) ? record2.reasons : [];
+  return {
+    summary: clip(record2.summary, 320),
+    days: days.filter((day) => day && typeof day === "object").map((day) => {
+      const entry = day;
+      return {
+        date: typeof entry.date === "string" ? entry.date.trim() : "",
+        order: Array.isArray(entry.order) ? entry.order.filter((id) => typeof id === "string") : [],
+        focus: clip(entry.focus, 160)
+      };
+    }).filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date)),
+    reasons: reasons.filter((reason) => reason && typeof reason === "object").map((reason) => {
+      const entry = reason;
+      return {
+        nodeId: typeof entry.nodeId === "string" ? entry.nodeId : "",
+        text: clip(entry.text, 220)
+      };
+    }).filter((reason) => reason.nodeId.length > 0 && reason.text.length > 0)
+  };
+}
 function acceptBrief(raw, input) {
-  const parsed = BriefSchema.safeParse(raw);
+  const parsed = BriefSchema.safeParse(normalizeBrief(raw));
   if (!parsed.success) return null;
   const dayByDate = new Map(input.days.map((day) => [day.date, day]));
   const nodeIds = new Set(input.days.flatMap((day) => day.nodes.map((node) => node.id)));
