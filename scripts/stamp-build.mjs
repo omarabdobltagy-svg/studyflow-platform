@@ -26,7 +26,11 @@ writeFileSync("dist/public/build.json", `${JSON.stringify(payload, null, 2)}\n`)
 // and the browser actually installs the new one.
 const swPath = "dist/public/sw.js";
 if (existsSync(swPath)) {
-  const sw = readFileSync(swPath, "utf8").replace("__SW_BUILD__", payload.commit.slice(0, 12));
+  // Re-runnable: replace whatever stamp is there, not only the placeholder.
+  const sw = readFileSync(swPath, "utf8").replace(
+    /const SW_BUILD = "[^"]*";/,
+    `const SW_BUILD = "${payload.commit.slice(0, 12)}";`,
+  );
   writeFileSync(swPath, sw);
 }
 console.log("build.json:", payload.commit.slice(0, 8), payload.branch);
