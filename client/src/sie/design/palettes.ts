@@ -13,7 +13,7 @@ export const PALETTES: readonly { id: SiePalette; labelKey: string }[] = [
   { id: "editorial", labelKey: "editorial" },
 ] as const;
 
-export const DEFAULT_PALETTE: SiePalette = "paper";
+export const DEFAULT_PALETTE: SiePalette = "instrument";
 
 export function isSiePalette(value: unknown): value is SiePalette {
   return value === "paper" || value === "instrument" || value === "editorial";
