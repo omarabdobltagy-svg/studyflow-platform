@@ -112,7 +112,14 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
   };
 }
 
-/** KV remains the guest scratchpad, with the in-isolate cache as a last resort. */
+/**
+ * KV remains the guest scratchpad, with the in-isolate cache as a last resort.
+ *
+ * The key carries a schema version. Bumping it orphans every entry written by
+ * an older build instead of deleting anything: the stale snapshot is simply
+ * never looked up again and ages out on its own TTL. v2 -> v3 because the
+ * stored programme titles baked a count into the string.
+ */
 export function createGuestStateStore(
   kv: { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> } | undefined,
   isolateCache: Map<string, CoreState>,
@@ -121,7 +128,7 @@ export function createGuestStateStore(
     async load(studentKey: string): Promise<CoreState | null> {
       if (kv) {
         try {
-          const raw = await kv.get(`sie:v2:${studentKey}`);
+          const raw = await kv.get(`sie:v3:${studentKey}`);
           if (raw) {
             const parsed = JSON.parse(raw) as CoreState;
             isolateCache.set(studentKey, parsed);
@@ -138,7 +145,7 @@ export function createGuestStateStore(
       isolateCache.set(studentKey, structuredClone(state));
       if (kv) {
         try {
-          await kv.put(`sie:v2:${studentKey}`, JSON.stringify(state));
+          await kv.put(`sie:v3:${studentKey}`, JSON.stringify(state));
         } catch {
           /* a transient KV error must not lose the in-isolate copy */
         }

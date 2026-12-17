@@ -58,6 +58,19 @@ const KIND_WORD: Record<ProgramChild["kind"], string> = {
   file: "ملف",
 };
 
+/**
+ * The count is a number in the data, so the sentence is built here rather than
+ * stored as a title. The programme's own docstring says durations and grades
+ * are numbers and are never baked into a title string; the stored title still
+ * carries the count for other screens, so the kind word is stripped before it
+ * is shown next to the kind chip.
+ */
+function childTitleText(child: ProgramChild): string {
+  const stored = child.title.replace(/^كويز\s+/, "").trim();
+  if (child.kind === "quiz" && child.grade !== null) return `من ${num(child.grade)} سؤال`;
+  return stored || KIND_WORD[child.kind];
+}
+
 const STATE_WORD: Record<ProgramLecture["state"], string> = {
   open: "متاح",
   locked: "مقفول",
@@ -528,7 +541,7 @@ export function ProgressScreen() {
                   <li key={child.id} className={styles.detailChild}>
                     <span className={styles.childKind}>{KIND_WORD[child.kind]}</span>
                     <span className={styles.childText}>
-                      <span className={styles.childTitle}>{child.title}</span>
+                      <span className={styles.childTitle}>{childTitleText(child)}</span>
                       <span className={styles.priorityChip} data-priority={child.priority.level}>
                         <span className={styles.priorityDot} aria-hidden="true" />
                         {child.priority.label}
