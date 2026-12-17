@@ -1,0 +1,104 @@
+import React from "react";
+import { GRADE_YEARS, SYSTEM_OPTIONS, catalogTracks, type StartDraft } from "./flow";
+import styles from "./StartFlow.module.css";
+
+export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: Partial<StartDraft>) => void }) {
+  const tracks = catalogTracks(draft.systemId);
+
+  function chooseSystem(systemId: StartDraft["systemId"]) {
+    if (draft.systemId === systemId) return;
+    patch({ systemId, trackId: "", trackText: "", electiveChoice: {}, progress: {} });
+  }
+
+  return (
+    <section className={styles.step} data-entrance="true">
+      <p className={styles.kicker}>الخطوة الأولى</p>
+      <h1 className={styles.title}>إنت في نظام إيه؟</h1>
+      <p className={styles.sub}>من هنا نعرف المواد والسنة والشعبة اللي هتبني عليها خطتك.</p>
+
+      <div className={styles.section}>
+        <span className={styles.label}>النظام الدراسي</span>
+        <div className={styles.optionGrid} role="radiogroup" aria-label="النظام الدراسي">
+          {SYSTEM_OPTIONS.map((system) => {
+            const active = draft.systemId === system.id;
+            return (
+              <button
+                key={system.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={[styles.optionCard, active ? styles.optionCardActive : ""].filter(Boolean).join(" ")}
+                onClick={() => chooseSystem(system.id)}
+              >
+                <span className={styles.optionTitle}>{system.label}</span>
+                <span className={styles.optionNote}>{system.note}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className={styles.section}>
+        <span className={styles.label}>السنة الدراسية</span>
+        <div className={styles.chipRow} role="radiogroup" aria-label="السنة الدراسية">
+          {GRADE_YEARS.map((year) => {
+            const active = draft.gradeYear === year.id;
+            return (
+              <button
+                key={year.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                className={[styles.chip, active ? styles.chipActive : ""].filter(Boolean).join(" ")}
+                onClick={() => patch({ gradeYear: year.id })}
+              >
+                {year.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {draft.systemId === "OTHER" ? (
+        <div className={styles.section}>
+          <label className={styles.label} htmlFor="start-track-text">
+            الشعبة أو المسار
+          </label>
+          <input
+            id="start-track-text"
+            className={styles.input}
+            type="text"
+            value={draft.trackText}
+            placeholder="مثال: علمي علوم"
+            onChange={(event) => patch({ trackText: event.target.value })}
+          />
+          <p className={styles.hint}>في الخطوة الجاية هتكتب موادك بنفسك.</p>
+        </div>
+      ) : draft.systemId ? (
+        <div className={styles.section}>
+          <span className={styles.label}>الشعبة</span>
+          <div className={styles.optionGrid} role="radiogroup" aria-label="الشعبة">
+            {tracks.map((track) => {
+              const active = draft.trackId === track.trackId;
+              return (
+                <button
+                  key={track.trackId}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={[styles.optionCard, active ? styles.optionCardActive : ""].filter(Boolean).join(" ")}
+                  onClick={() => patch({ trackId: track.trackId, electiveChoice: {}, progress: {} })}
+                >
+                  <span className={styles.optionTitle}>{track.nameAr}</span>
+                  {track.note && <span className={styles.optionNote}>{track.note}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <p className={styles.hint}>اختار نظامك الأول عشان نعرض الشعب المتاحة.</p>
+      )}
+    </section>
+  );
+}

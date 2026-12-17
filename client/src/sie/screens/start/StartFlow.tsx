@@ -1,0 +1,148 @@
+import React, { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ScreenFrame } from "../../design/accent";
+import { MehwarLockup } from "../../design/MehwarLockup";
+import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { Button } from "../../primitives";
+import { StepIdentity } from "./StepIdentity";
+import { StepPlan } from "./StepPlan";
+import { StepProgress } from "./StepProgress";
+import { StepSystem } from "./StepSystem";
+import {
+  FLOW_STEP_COUNT,
+  clearDraft,
+  emptyDraft,
+  readDraft,
+  saveDraft,
+  stepIssues,
+  type StartDraft,
+} from "./flow";
+import styles from "./StartFlow.module.css";
+
+export default function StartFlow() {
+  const [, navigate] = useLocation();
+  const [draft, setDraft] = useState<StartDraft>(() => (typeof window === "undefined" ? emptyDraft : readDraft()));
+  const [resumed, setResumed] = useState(() => draft.step > 1);
+  const [showIssues, setShowIssues] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  useScreenEntrance(bodyRef, `start-${draft.step}`);
+
+  useEffect(() => {
+    saveDraft(draft);
+  }, [draft]);
+
+  useEffect(() => {
+    setShowIssues(false);
+  }, [draft.step]);
+
+  const issues = stepIssues(draft, draft.step);
+  const isLast = draft.step === 4;
+
+  function patch(next: Partial<StartDraft>) {
+    setDraft((current) => ({ ...current, ...next }));
+  }
+
+  function goNext() {
+    if (issues.length > 0) {
+      setShowIssues(true);
+      return;
+    }
+    if (isLast) {
+      navigate("/account");
+      return;
+    }
+    patch({ step: draft.step + 1 });
+    bodyRef.current?.scrollTo({ top: 0 });
+  }
+
+  function goBack() {
+    if (draft.step === 1) {
+      navigate("/welcome");
+      return;
+    }
+    patch({ step: draft.step - 1 });
+    bodyRef.current?.scrollTo({ top: 0 });
+  }
+
+  function startOver() {
+    clearDraft();
+    setDraft({ ...emptyDraft });
+    setResumed(false);
+  }
+
+  return (
+    <ScreenFrame accent="none">
+      <div className={styles.shell}>
+        <header className={styles.topBar}>
+          <MehwarLockup size="sm" compactMobile />
+          <div className={styles.stepMeta}>
+            <span className={styles.stepCount}>
+              الخطوة <span className="num">{draft.step}</span> من <span className="num">{FLOW_STEP_COUNT}</span>
+            </span>
+            {resumed && (
+              <button type="button" className={styles.resetLink} onClick={startOver}>
+                ابدأ من جديد
+              </button>
+            )}
+          </div>
+        </header>
+
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-valuemin={1}
+          aria-valuemax={FLOW_STEP_COUNT}
+          aria-valuenow={draft.step}
+          aria-label="تقدم إعداد الملف"
+        >
+          {Array.from({ length: FLOW_STEP_COUNT }, (_, index) => (
+            <span
+              key={index}
+              className={[styles.progressSeg, index < draft.step ? styles.progressDone : ""].join(" ")}
+              aria-hidden="true"
+            />
+          ))}
+        </div>
+
+        <main ref={bodyRef} className={styles.body}>
+          <div className={styles.stepBody}>
+            {draft.step === 1 && <StepSystem draft={draft} patch={patch} />}
+            {draft.step === 2 && <StepProgress draft={draft} patch={patch} />}
+            {draft.step === 3 && <StepIdentity draft={draft} patch={patch} />}
+            {draft.step === 4 && <StepPlan draft={draft} onEdit={() => patch({ step: 2 })} />}
+          </div>
+        </main>
+
+        <footer className={styles.footer}>
+          <div className={styles.footerInner}>
+            <button type="button" className={styles.backButton} onClick={goBack}>
+              <ArrowRight size={16} strokeWidth={1.8} />
+              رجوع
+            </button>
+
+            <div className={styles.nextWrap}>
+              {showIssues && issues.length > 0 && (
+                <p className={styles.issueLine} role="alert">
+                  <span className={styles.issueDot} aria-hidden="true" />
+                  {issues[0]}
+                </p>
+              )}
+              <Button
+                type="button"
+                variant="editorialCta"
+                onClick={goNext}
+                className={styles.nextButton}
+                aria-disabled={issues.length > 0}
+              >
+                {isLast ? "إنشاء حساب أو دخول" : "التالي"}
+                {isLast ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}
+              </Button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </ScreenFrame>
+  );
+}

@@ -63,9 +63,9 @@ export function InterviewScreen() {
               <div className={styles.actionGroup}>
                 <Button
                   variant="editorialCta"
-                  onClick={() => navigate("/onboarding")}
+                  onClick={() => navigate("/start")}
                 >
-                  ابدأ تهيئة ملفك
+                  يلا نبدأ
                   <ArrowUpLeft size={18} strokeWidth={1.8} />
                 </Button>
 

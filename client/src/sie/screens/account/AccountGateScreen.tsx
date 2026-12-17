@@ -249,6 +249,7 @@ export default function AccountGateScreen() {
                   type="text"
                   name="identifier"
                   autoComplete="username"
+                  inputMode="text"
                   dir="auto"
                   placeholder="01XXXXXXXXX أو name@example.com"
                   value={identifier}
