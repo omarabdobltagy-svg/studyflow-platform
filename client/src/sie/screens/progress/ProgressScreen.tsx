@@ -143,7 +143,7 @@ export function ProgressScreen() {
       .catch(() => setWeightsState("unavailable"));
   }, [openLecture, weightsState]);
 
-  const chooseWeight = async (itemId: string, level: WeightLevel) => {
+  const chooseWeight = async (itemId: string, level: WeightLevel | null) => {
     setSavingItem(itemId);
     setWeightError(null);
     try {
@@ -151,7 +151,11 @@ export function ProgressScreen() {
       setWeights((current) => {
         const existing = current[itemId];
         if (!existing) return current;
-        return { ...current, [itemId]: { ...existing, currentLevel: level } };
+        // null means the entry is gone, so the item is back on its default.
+        return {
+          ...current,
+          [itemId]: { ...existing, currentLevel: level ?? existing.defaultLevel },
+        };
       });
     } catch (error) {
       setWeightError(error instanceof Error ? error.message : "الوزن ماتحفظش");
@@ -177,14 +181,26 @@ export function ProgressScreen() {
                 key={level}
                 type="button"
                 className={styles.weightChoice}
-                data-on={current === level ? "1" : "0"}
+                data-on={isExplicit && current === level ? "1" : "0"}
                 disabled={savingItem === childId || weightsState !== "ready"}
                 onClick={() => void chooseWeight(childId, level)}
-                aria-pressed={current === level}
+                aria-pressed={isExplicit && current === level}
               >
                 {WEIGHT_WORD[level]}
               </button>
             ))}
+            {/* The fourth state: back to the plan's own rule. It is the one
+                that is on when he has not set a weight. */}
+            <button
+              type="button"
+              className={styles.weightChoice}
+              data-on={isExplicit ? "0" : "1"}
+              disabled={savingItem === childId || weightsState !== "ready"}
+              onClick={() => void chooseWeight(childId, null)}
+              aria-pressed={!isExplicit}
+            >
+              افتراضي
+            </button>
           </span>
         </span>
         {isExplicit ? (
