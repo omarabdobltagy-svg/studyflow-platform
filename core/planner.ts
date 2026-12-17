@@ -755,7 +755,19 @@ export function buildDeterministicPlan(params: {
       version: nextVersion,
       mode,
       generatedAt: new Date().toISOString(),
-      days,
+      /* One lesson, one place. A node whose lessons are all already recorded as
+         finished is dropped from the plan: a lesson that is done must never come
+         back tomorrow as fresh work, whatever route put it in the queue. */
+      days: days.map((day) => ({
+        ...day,
+        nodes: day.nodes.filter((node) => {
+          if (node.kind === "exam" || node.kind === "buffer") return true;
+          if (node.status === "done") return true;
+          const ids = node.linkedLessonIds ?? [];
+          if (ids.length === 0) return true;
+          return !ids.every((id) => lessonStates[id]?.confirmedCompletion);
+        }),
+      })),
       droppedNodeTitles,
     },
     comparisons,
