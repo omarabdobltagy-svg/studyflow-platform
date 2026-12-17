@@ -19269,7 +19269,12 @@ function computeProgressFacts(input) {
     subjects,
     behind,
     lectures: input.lectures,
-    positionAr: total > 0 ? `\u0627\u0646\u062A \u062E\u0644\u0635\u062A ${covered} ${lessonsWord(covered)} \u0645\u0646 ${total} \u0641\u064A \u0627\u0644\u0645\u0642\u0631\u0631\u060C \u0648\u0641\u0627\u0636\u0644 ${total - covered}.` : "\u0645\u0641\u064A\u0634 \u062F\u0631\u0648\u0633 \u0645\u0633\u062C\u0651\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0642\u0631\u0631 \u0644\u0633\u0647."
+    positionAr: total > 0 ? (
+      // A sentence that ends on a Latin-digit number puts its full stop on
+      // the wrong side in RTL (it renders as ".11"). Ending on the counted
+      // noun keeps the punctuation where the reader expects it.
+      `\u0627\u0646\u062A \u062E\u0644\u0635\u062A ${covered} ${lessonsWord(covered)} \u0645\u0646 ${total} \u0641\u064A \u0627\u0644\u0645\u0642\u0631\u0631\u060C \u0648\u0641\u0627\u0636\u0644 ${total - covered} ${lessonsWord(total - covered)}.`
+    ) : "\u0645\u0641\u064A\u0634 \u062F\u0631\u0648\u0633 \u0645\u0633\u062C\u0651\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0642\u0631\u0631 \u0644\u0633\u0647."
   };
 }
 var AnswerSchema = external_exports.object({
