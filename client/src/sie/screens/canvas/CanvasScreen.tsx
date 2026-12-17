@@ -805,6 +805,28 @@ export function CanvasScreen() {
           اسحب للتحرك · اقرص للتكبير
         </p>
       )}
+      {!isPhone && (
+        <span className="mw-zoom mw-zoom-dock" role="group" aria-label="تكبير الكانفس">
+              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تصغير" onClick={() => pz.zoomBy(1 / 1.15)}>
+                <span aria-hidden="true">−</span>
+              </button>
+              <span className="mw-zoom-pct" aria-live="polite">
+                {pz.atFit ? "ملاءمة" : `${pz.zoomPct}%`}
+              </span>
+              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
+                <span aria-hidden="true">+</span>
+              </button>
+              <button
+                type="button"
+                className={`mw-head-btn${pz.atFit ? " mw-is-on" : ""}`}
+                aria-label="ملاءمة العرض"
+                aria-pressed={pz.atFit}
+                onClick={() => pz.fit()}
+              >
+                <span>ملاءمة</span>
+              </button>
+            </span>
+      )}
       <div
         className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}${mobileView === "canvas" ? " mw-mcanvas" : ""}`}
         ref={appRef}
@@ -906,28 +928,6 @@ export function CanvasScreen() {
               <Maximize2 size={13} strokeWidth={1.9} aria-hidden="true" />
               <span>ملء الشاشة</span>
           </button>
-          {!isPhone && (
-            <span className="mw-zoom" role="group" aria-label="تكبير الكانفس">
-              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تصغير" onClick={() => pz.zoomBy(1 / 1.15)}>
-                <span aria-hidden="true">−</span>
-              </button>
-              <span className="mw-zoom-pct" aria-live="polite">
-                {pz.atFit ? "ملاءمة" : `${pz.zoomPct}%`}
-              </span>
-              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
-                <span aria-hidden="true">+</span>
-              </button>
-              <button
-                type="button"
-                className={`mw-head-btn${pz.atFit ? " mw-is-on" : ""}`}
-                aria-label="ملاءمة العرض"
-                aria-pressed={pz.atFit}
-                onClick={() => pz.fit()}
-              >
-                <span>ملاءمة</span>
-              </button>
-            </span>
-          )}
           </div>
 
           {cards.map((card, index) => (
