@@ -86,7 +86,10 @@ describe("day canvas geometry", () => {
 
   it("uses one column on a phone, two on a tablet and three on a wide board", () => {
     expect(layoutCanvas([{ id: "a" }], {}, 350).cols).toBe(1);
-    expect(layoutCanvas([{ id: "a" }], {}, 672).cols).toBe(2);
+    // Two columns start where two cards actually fit (canvasColumns), so a 672px
+    // board still gets one.
+    expect(layoutCanvas([{ id: "a" }], {}, 672).cols).toBe(1);
+    expect(layoutCanvas([{ id: "a" }], {}, 820).cols).toBe(2);
     expect(layoutCanvas([{ id: "a" }], {}, 1180).cols).toBe(3);
   });
 });

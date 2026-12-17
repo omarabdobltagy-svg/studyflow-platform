@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { arDigits } from "../../copy/ar";
 import { clockMinutes, durationLabel, nodeStateLabel, showsClock } from "./planClock";
 
 describe("progress metric clock", () => {
   it("prints minutes in time mode", () => {
     expect(showsClock("time")).toBe(true);
     expect(clockMinutes("time", 45)).toBe(45);
-    expect(durationLabel("time", 30)).toBe("٣٠ د");
+    // The label follows arDigits, so a change of numeral system cannot leave
+    // this test asserting a string the app no longer prints.
+    expect(durationLabel("time", 30)).toBe(`${arDigits(30)} د`);
   });
 
   it("prints no minutes in task mode", () => {

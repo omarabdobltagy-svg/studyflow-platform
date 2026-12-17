@@ -5,6 +5,7 @@ import {
   canonicalBranchTitle,
   getSubjectsAwaitingSource,
   LESSON_SOURCE_TAGS,
+  lessonSourceTagFor,
   subjectBranchCount,
 } from "./sie-catalog";
 
@@ -49,9 +50,15 @@ describe("lesson source tags", () => {
   });
 
   it("never guesses: a lesson with no source field is tagged unavailable", () => {
-    const untagged = SIE_CHECKPOINT_CHOICES.ENG1_G2_BAC.filter(l => !l.sourceLabel);
-    expect(untagged.length).toBeGreaterThan(0);
-    for (const lesson of untagged) expect(lesson.sourceTag).toBe("المصدر غير متاح");
+    // The rule is the tag function's, so it is checked on the input the rule is
+    // about: every indexed lesson now carries the book that printed it.
+    expect(lessonSourceTagFor({ nodeId: "ENG_UNSOURCED", title: "Unsourced", unitTitle: "Unit 1" }))
+      .toBe("المصدر غير متاح");
+    for (const lessons of Object.values(SIE_CHECKPOINT_CHOICES)) {
+      for (const lesson of lessons) {
+        expect(lesson.sourceTag).toBe(lessonSourceTagFor(lesson));
+      }
+    }
   });
 });
 

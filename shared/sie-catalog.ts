@@ -858,6 +858,19 @@ function getOfficialBranch(subjectId: string, choice: SIECheckpointChoice) {
     }
   }
 
+  // An Arabic lesson the teacher's index does not list still has a kind in the
+  // book, and its branch comes from that kind. The unit is not a branch: letting
+  // a unit id through here turned ARB_U4 and ARB_U5 into two extra branches and
+  // split the agreed four into seven.
+  if (subjectId === "ARB_G2_BAC") {
+    const texts = choice.lessonType === "poetry" || choice.lessonType === "prose";
+    return {
+      branchId: texts ? "ARB_TEXTS" : "ARB_READING",
+      branchTitle: texts ? "النصوص" : "القراءة",
+      branchType: "course_track" as const,
+    };
+  }
+
   const prefixPattern = subjectId === "PROG_AI_G2_BAC"
     ? /^(PROG_\d+)_/
     : subjectId === "ARB_G2_BAC"
@@ -1155,13 +1168,20 @@ function normaliseTitle(value: string): string {
  * Give every hand-entered node the official page it is printed on, and add the
  * official lessons the hand-entered list never had (the whole second term).
  * A node keeps its own id and sequence; it only gains the book reference.
+ *
+ * A node id names exactly one lesson, so the book record carrying an id the
+ * index already lists is that same lesson: it enriches the entry instead of
+ * being appended as a second copy. Titles are only the fallback for an older
+ * id, compared without spaces, because the PDF text drops the odd space.
  */
 function mergeOfficialNodes(subjectId: string, choices: RawCheckpointChoice[]): RawCheckpointChoice[] {
   const official = officialNodesFor(subjectId);
-  const byTitle = new Map(official.map(node => [normaliseTitle(node.title), node]));
+  const titleKey = (value: string) => normaliseTitle(value).replace(/\s+/g, "");
+  const byNodeId = new Map(official.map(node => [node.nodeId, node]));
+  const byTitle = new Map(official.map(node => [titleKey(node.title), node]));
   const used = new Set<string>();
   const merged = choices.map(choice => {
-    const match = byTitle.get(normaliseTitle(choice.title));
+    const match = byNodeId.get(choice.nodeId) ?? byTitle.get(titleKey(choice.title));
     if (!match) return choice;
     used.add(match.nodeId);
     return {
@@ -1174,7 +1194,8 @@ function mergeOfficialNodes(subjectId: string, choices: RawCheckpointChoice[]): 
   });
   for (const node of official) {
     if (used.has(node.nodeId)) continue;
-    if (merged.some(choice => normaliseTitle(choice.title) === normaliseTitle(node.title))) continue;
+    if (merged.some(choice => choice.nodeId === node.nodeId)) continue;
+    if (merged.some(choice => titleKey(choice.title) === titleKey(node.title))) continue;
     merged.push(node);
   }
   return merged;
