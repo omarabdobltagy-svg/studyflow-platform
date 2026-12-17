@@ -558,3 +558,32 @@
   color: var(--text-muted);
   max-width: 46ch;
 }
+
+/* At 360 the row's text had no measure: the two actions took the line and the
+   body collapsed to a one-character column. Below the tablet breakpoint the
+   text takes the full line and the actions move under it. */
+@media (max-width: 430px) {
+  .row {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .rowText {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .rowActions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .rowName,
+  .rowMeta {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+}

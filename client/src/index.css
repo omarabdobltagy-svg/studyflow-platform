@@ -14,3 +14,16 @@
 @import "./sie/design/tokens.css";
 @import "./sie/design/base.css";
 @import "./sie/design/utilities.css";
+/* A control inside a row or a card must sit above its container's decorative
+   overlay. Several rows paint a layer over their own content, and a button with
+   no stacking position lost to it: the control rendered and could not be
+   pressed. One rule, so the next row added inherits the fix. */
+button,
+a[href],
+input,
+select,
+textarea,
+[role="button"] {
+  position: relative;
+  z-index: 1;
+}
