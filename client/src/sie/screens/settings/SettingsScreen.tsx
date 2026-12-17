@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useSieTheme, type SieTheme } from "../../design/theme";
+import { useSieMetric, type SieMetric } from "../../design/metric";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, ChangeCard, EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
@@ -100,6 +101,7 @@ export function SettingsScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { updateSettings, undo, clearMemoryItem } = useCoreActions();
   const { theme, setTheme } = useSieTheme();
+  const { metric, setMetric } = useSieMetric();
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -198,6 +200,19 @@ export function SettingsScreen() {
                 { value: "task", label: AR.settings.modeTask },
               ]}
               onSelect={(v) => void handleModeChange(v as PlanMode)}
+            />
+            <PrefRow
+              label={AR.settings.metricHeading}
+              hint={AR.settings.metricHint}
+              display={metric === "task" ? AR.settings.metricTask : AR.settings.metricTime}
+              selected={metric}
+              open={openKey === "metric"}
+              onToggle={() => toggle("metric")}
+              options={[
+                { value: "task", label: AR.settings.metricTask },
+                { value: "time", label: AR.settings.metricTime },
+              ]}
+              onSelect={(v) => setMetric(v as SieMetric)}
             />
             <PrefRow
               label={AR.settings.capHeading}

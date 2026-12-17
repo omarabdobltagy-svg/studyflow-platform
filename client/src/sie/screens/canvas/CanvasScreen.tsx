@@ -1,415 +1,795 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowUpRight,
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  FileText,
-  Layers,
-  Maximize2,
-  Minus,
-  PenLine,
-  Plus,
-  Send,
-  Share2,
-  Sparkles,
-  StickyNote,
-  Type,
-  ZoomIn,
-} from "lucide-react";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { useLocation } from "wouter";
-import { num } from "../../copy/format";
 import { useBootstrap } from "../../core/hooks";
-import { gsap } from "../../motion/motion";
-import { prefersReducedMotion } from "../../motion/reducedMotion";
-import { AppShell } from "../../shell/AppShell";
-import styles from "./CanvasScreen.module.css";
+import { useSieMetric } from "../../design/metric";
+import "./canvas-target.css";
+import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
 
-type Node = CoreBootstrapSnapshot["plan"]["days"][number]["nodes"][number];
+/* ------------------------------------------------------------------ */
+/* Numbers: the approved target uses Arabic-Indic digits               */
+/* ------------------------------------------------------------------ */
+const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+function ar(value: number | string): string {
+  return String(value).replace(/\d/g, (d) => AR_DIGITS[Number(d)]);
+}
+/** Arabic counter: ١ قسم واحد / ٢ قسمين / ٣ أقسام / ١١ قسم. */
+function arParts(n: number): string {
+  if (n === 1) return "قسم واحد";
+  if (n === 2) return "قسمين";
+  if (n >= 3 && n <= 10) return `${ar(n)} أقسام`;
+  return `${ar(n)} قسم`;
+}
 
-type BeamState = "active" | "normal" | "neutral";
-type Side = "t" | "b" | "l" | "r";
+function arPct(value: number): string {
+  return `${ar(value)}٪`;
+}
 
-type Card = {
-  id: string;
-  label: string;
-  title: string;
-  rows: Array<{ key: string; value: string }>;
-  body: string;
-  tags: string[];
-  hero?: boolean;
-  state: BeamState;
-  art: "plan" | "doc" | "chart" | "camera";
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  labelBelow?: string;
-};
-
-/** Designed coordinates in a 640 x 700 plane: one hero card, the rest smaller, staggered. */
-const SLOTS = [
-  { x: 344, y: 6, w: 290, h: 342 },
-  { x: 4, y: 22, w: 326, h: 248 },
-  { x: 6, y: 292, w: 318, h: 280 },
-  { x: 344, y: 366, w: 290, h: 258 },
-];
-
-/** The route the user should read first: today, then the next lesson, then the nearest exam. */
-const LINKS: Array<{ a: number; b: number; sa: Side; sb: Side; state: BeamState }> = [
-  { a: 0, b: 1, sa: "l", sb: "r", state: "active" },
-  { a: 1, b: 3, sa: "b", sb: "l", state: "active" },
-  { a: 0, b: 2, sa: "b", sb: "r", state: "normal" },
-  { a: 0, b: 3, sa: "b", sb: "t", state: "neutral" },
-];
+const WEEKDAYS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+function weekdayShort(dateIso: string): string {
+  const date = new Date(dateIso);
+  return Number.isNaN(date.getTime()) ? "" : WEEKDAYS[date.getDay()];
+}
 
 const KIND_LABEL: Record<string, string> = {
   lesson: "درس",
   review: "مراجعة",
-  practice: "تدريب",
+  practice: "تمرين",
   buffer: "احتياطي",
   exam: "امتحان",
 };
 
-function useMedia(query: string): boolean {
-  const [matches, setMatches] = useState(() => typeof window !== "undefined" && window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatches(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [query]);
-  return matches;
-}
+/* ------------------------------------------------------------------ */
+/* Model                                                              */
+/* ------------------------------------------------------------------ */
+type Node = CoreBootstrapSnapshot["plan"]["days"][number]["nodes"][number];
 
-/** A point on a card edge, so a beam leaves one card and enters the next. */
-function anchor(card: { x: number; y: number; w: number; h: number }, side: Side, t = 0.5) {
-  if (side === "l") return { x: card.x, y: card.y + card.h * t, axis: "h" as const };
-  if (side === "r") return { x: card.x + card.w, y: card.y + card.h * t, axis: "h" as const };
-  if (side === "t") return { x: card.x + card.w * t, y: card.y, axis: "v" as const };
-  return { x: card.x + card.w * t, y: card.y + card.h, axis: "v" as const };
-}
+type CardModel = {
+  id: string;
+  variant: "hero" | "ar" | "cs";
+  title: string;
+  mark: string;
+  status: { label: string; live: boolean } | null;
+  photo: Photo | null;
+  rows: Array<{ k: string; v: string }>;
+  desc: string | null;
+  tags: Array<{ text: string; pri?: boolean }>;
+  x: number;
+  y: number;
+  w: number;
+};
 
-/** A bundle of three parallel wires that move together. */
-function bundle(from: { x: number; y: number; axis: "h" | "v" }, to: { x: number; y: number; axis: "h" | "v" }): string[] {
-  const horizontal = from.axis === "h";
-  return [-3, 0, 3].map((offset) => {
-    if (horizontal) {
-      const mid = (from.x + to.x) / 2;
-      return `M ${from.x} ${from.y} C ${mid} ${from.y + offset}, ${mid} ${to.y + offset}, ${to.x} ${to.y}`;
+type DocModel = {
+  photo: Photo | null;
+  title: string;
+  sub: string;
+  x: number;
+  y: number;
+};
+
+/** Slot sets per element count, so 1–4 elements never leave dead space. */
+const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; hero: [number, number]; doc?: [number, number] }> = {
+  "4": { ar: [304, 30], cs: [304, 452], hero: [600, 104], doc: [700, 588] },
+  "3": { ar: [304, 60], cs: [304, 452], hero: [600, 120] },
+  "2": { hero: [426, 92], doc: [700, 566] },
+  "1": { hero: [436, 130] },
+};
+
+function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardModel[]; doc: DocModel | null } {
+  if (!snapshot) return { cards: [], doc: null };
+  const today = snapshot.plan.days[0];
+  const nodes: Node[] = (today?.nodes ?? []).slice(0, 3);
+  const nearestExam = snapshot.exams[0] ?? null;
+
+  const used = new Set<string>();
+  const cards: CardModel[] = nodes.map((node, index) => {
+    const variant: CardModel["variant"] = index === 0 ? "hero" : index === 1 ? "ar" : "cs";
+    const match = photoForLesson(node.subjectName, node.title);
+    // never show the same photo on two cards
+    const photo = match && !used.has(match.src) ? match : null;
+    if (photo) used.add(photo.src);
+    const rows: Array<{ k: string; v: string }> = [
+      { k: "المادة", v: node.subjectName },
+      { k: "النوع", v: KIND_LABEL[node.kind] ?? "خطوة" },
+    ];
+    if (node.partTotal && node.partTotal > 1) {
+      rows.push({ k: "الحصة", v: `${ar(node.partIndex ?? 1)} من ${ar(node.partTotal)}` });
+    } else if (node.estimateMin > 0) {
+      rows.push({ k: "المدة", v: `${ar(node.estimateMin)} دقيقة` });
     }
-    const mid = (from.y + to.y) / 2;
-    return `M ${from.x} ${from.y} C ${from.x + offset} ${mid}, ${to.x + offset} ${mid}, ${to.x} ${to.y}`;
+    const tags: Array<{ text: string; pri?: boolean }> = [{ text: node.subjectName }, { text: KIND_LABEL[node.kind] ?? "خطوة" }];
+    if (variant === "hero" && nearestExam && nearestExam.subjectName === node.subjectName) {
+      tags.push({ text: `امتحان ${nearestExam.dateLabel}`, pri: true });
+    }
+    return {
+      id: node.id,
+      variant,
+      title: node.title,
+      mark: variant === "hero" ? "flame" : variant === "ar" ? "book" : "layers",
+      status:
+        node.status === "done"
+          ? { label: "خلصت", live: false }
+          : variant === "hero"
+            ? { label: "قيد التنفيذ", live: true }
+            : { label: "مفتوح", live: false },
+      photo,
+      rows,
+      desc: node.reason?.text ?? null,
+      tags,
+      x: 0,
+      y: 0,
+      w: 0,
+    };
   });
+
+  // document node: platform lectures, else the nearest exam
+  let doc: DocModel | null = null;
+  const programme = snapshot.progress.programLectures;
+  if (programme && programme.total > 0) {
+    const firstOpen = programme.units
+      .flatMap((unit) => unit.lectures)
+      .find((lecture) => lecture.state !== "done" && lecture.title);
+    doc = {
+      photo: (() => {
+        const match = photoForLesson("برمجة", firstOpen?.title ?? "");
+        return match && !used.has(match.src) ? match : null;
+      })(),
+      title: firstOpen?.title ?? "محاضرات المنصة",
+      sub: `برمجة · ${ar(programme.done)} من ${ar(programme.total)}`,
+      x: 0,
+      y: 0,
+    };
+  } else if (nearestExam) {
+    doc = {
+      photo: (() => {
+        const match = photoForLesson(nearestExam.subjectName, "");
+        return match && !used.has(match.src) ? match : null;
+      })(),
+      title: `امتحان ${nearestExam.subjectName}`,
+      sub: nearestExam.dateLabel,
+      x: 0,
+      y: 0,
+    };
+  }
+
+  const count = String(cards.length + (doc ? 1 : 0));
+  const layout = LAYOUTS[count] ?? LAYOUTS["1"];
+  cards.forEach((card) => {
+    const slot = layout[card.variant as "ar" | "cs" | "hero"];
+    if (slot) {
+      card.x = slot[0];
+      card.y = slot[1];
+    } else {
+      card.x = layout.hero[0];
+      card.y = layout.hero[1];
+    }
+    // with only one or two elements the hero grows, so the canvas has no dead space
+    const sparse = cards.length + (doc ? 1 : 0) <= 2;
+    card.w = card.variant === "hero" ? (sparse ? 360 : 296) : card.variant === "ar" ? 212 : 208;
+  });
+  if (doc) {
+    const slot = layout.doc ?? [700, 588];
+    doc.x = slot[0];
+    doc.y = slot[1];
+  }
+  return { cards, doc };
 }
 
-function hash(text: string): number {
-  let value = 0;
-  for (let i = 0; i < text.length; i += 1) value = (value * 31 + text.charCodeAt(i)) % 100000;
-  return value;
+/* ------------------------------------------------------------------ */
+/* Beams: same topology, geometry and states as the target            */
+/* ------------------------------------------------------------------ */
+type Side = "left" | "right" | "top" | "bottom";
+type BeamState = "active" | "normal" | "neutral";
+
+type BeamDef = { from: string; fs: Side; ft: number; to: string; ts: Side; tt: number; state: BeamState };
+
+const BEAMS: BeamDef[] = [
+  { from: "#mw-c-ar", fs: "right", ft: 0.58, to: "#mw-c-hero", ts: "left", tt: 0.38, state: "active" },
+  { from: "#mw-c-cs", fs: "right", ft: 0.3, to: "#mw-c-hero", ts: "left", tt: 0.8, state: "normal" },
+  { from: "#mw-c-ar", fs: "bottom", ft: 0.8, to: "#mw-c-cs", ts: "top", tt: 0.26, state: "neutral" },
+  { from: "#mw-c-hero", fs: "bottom", ft: 0.68, to: "#mw-c-en", ts: "top", tt: 0.42, state: "normal" },
+  { from: "#mw-c-en", fs: "left", ft: 0.36, to: "#mw-c-cs", ts: "right", tt: 0.8, state: "neutral" },
+];
+
+function anchor(el: Element, side: Side, t: number, host: DOMRect) {
+  const r = el.getBoundingClientRect();
+  const k = host.width / 1180;
+  const x0 = (r.left - host.left) / k;
+  const y0 = (r.top - host.top) / k;
+  const w = r.width / k;
+  const h = r.height / k;
+  switch (side) {
+    case "left":
+      return { x: x0, y: y0 + h * t, dx: -1, dy: 0 };
+    case "right":
+      return { x: x0 + w, y: y0 + h * t, dx: 1, dy: 0 };
+    case "top":
+      return { x: x0 + w * t, y: y0, dx: 0, dy: -1 };
+    default:
+      return { x: x0 + w * t, y: y0 + h, dx: 0, dy: 1 };
+  }
 }
 
-/**
- * A generated editorial poster: every card gets its own dark gradient, contour lines
- * and accent bloom, so a card never shows an empty box or a clipped placeholder.
- */
-function CardPoster({ seed, label, hero }: { seed: string; label: string; hero: boolean }) {
-  const h = hash(seed);
-  const glowX = 22 + (h % 46);
-  const glowY = 18 + (h % 40);
-  const rings = hero ? 5 : 4;
-  return (
-    <svg className={styles.poster} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id={`p-base-${h}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#20150f" />
-          <stop offset="55%" stopColor="#12100f" />
-          <stop offset="100%" stopColor="#0a0b0c" />
-        </linearGradient>
-        <radialGradient id={`p-glow-${h}`} cx={`${glowX}%`} cy={`${glowY}%`} r="62%">
-          <stop offset="0%" stopColor="var(--beam-accent)" stopOpacity="0.55" />
-          <stop offset="100%" stopColor="var(--beam-accent)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="240" height="120" fill={`url(#p-base-${h})`} />
-      <rect width="240" height="120" fill={`url(#p-glow-${h})`} />
-      <g fill="none" stroke="rgba(245,243,240,0.16)" strokeWidth="0.6">
-        {Array.from({ length: rings }).map((_, i) => {
-          const inset = 10 + i * 13;
-          return (
-            <path
-              key={i}
-              d={`M ${inset} ${96 - i * 4} C ${inset + 34} ${58 - i * 6}, ${120 - i * 3} ${30 + i * 5}, ${232 - inset} ${72 - i * 9}`}
-            />
-          );
-        })}
-      </g>
-      <path d={`M ${28 + (h % 20)} 104 C ${70 + (h % 30)} 78, ${120 - (h % 20)} 66, ${196 - (h % 24)} 40`} stroke="var(--beam-accent)" strokeWidth="1.3" fill="none" opacity="0.85" />
-      <circle cx={196 - (h % 24)} cy={40} r="2.6" fill="var(--beam-accent)" />
-      <text x="228" y="112" textAnchor="end" className={styles.posterMark}>
-        {label}
-      </text>
-    </svg>
-  );
+type BuiltBeam = { strands: string[]; arrow: string; state: BeamState; p0: { x: number; y: number }; p1: { x: number; y: number } };
+
+function buildBeam(def: BeamDef, host: DOMRect): BuiltBeam | null {
+  const a = document.querySelector(def.from);
+  const b = document.querySelector(def.to);
+  if (!a || !b) return null;
+  const p0 = anchor(a, def.fs, def.ft, host);
+  const p1 = anchor(b, def.ts, def.tt, host);
+  const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+  const k = Math.min(Math.max(dist * 0.5, 40), 170);
+  const c1 = { x: p0.x + p0.dx * k, y: p0.y + p0.dy * k };
+  const c2 = { x: p1.x + p1.dx * k, y: p1.y + p1.dy * k };
+  const N = 64;
+  const pts: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i <= N; i += 1) {
+    const t = i / N;
+    const mt = 1 - t;
+    pts.push({
+      x: mt * mt * mt * p0.x + 3 * mt * mt * t * c1.x + 3 * mt * t * t * c2.x + t * t * t * p1.x,
+      y: mt * mt * mt * p0.y + 3 * mt * mt * t * c1.y + 3 * mt * t * t * c2.y + t * t * t * p1.y,
+    });
+  }
+  const amp = def.state === "active" ? 4.6 : def.state === "normal" ? 3.6 : 2.2;
+  // a neutral link is a single strand; active and normal are a bundle of three
+  const offsets = def.state === "neutral" ? [0] : [-1, 0, 1];
+  const strands = offsets.map((o) => {
+    let d = "";
+    for (let i = 0; i <= N; i += 1) {
+      const t = i / N;
+      const p = pts[i];
+      const q = pts[Math.min(i + 1, N)];
+      const r = pts[Math.max(i - 1, 0)];
+      let tx = q.x - r.x;
+      let ty = q.y - r.y;
+      const len = Math.hypot(tx, ty) || 1;
+      tx /= len;
+      ty /= len;
+      const off = o * amp * Math.sin(Math.PI * t);
+      d += `${i === 0 ? "M" : "L"}${(p.x + -ty * off).toFixed(2)} ${(p.y + tx * off).toFixed(2)}`;
+    }
+    return d;
+  });
+  const pA = pts[N - 1];
+  const pB = pts[N];
+  let tx = pB.x - pA.x;
+  let ty = pB.y - pA.y;
+  const tl = Math.hypot(tx, ty) || 1;
+  tx /= tl;
+  ty /= tl;
+  const len = def.state === "active" ? 16 : def.state === "normal" ? 11.5 : 6.5;
+  const hw = def.state === "active" ? 7.2 : def.state === "normal" ? 5.4 : 3;
+  const bx = p1.x - tx * len;
+  const by = p1.y - ty * len;
+  const nx = -ty;
+  const ny = tx;
+  const arrow = `M${(bx + nx * hw).toFixed(2)} ${(by + ny * hw).toFixed(2)} L${(bx - nx * hw).toFixed(2)} ${(by - ny * hw).toFixed(2)} L${p1.x.toFixed(2)} ${p1.y.toFixed(2)} Z`;
+  return { strands, arrow, state: def.state, p0: { x: p0.x, y: p0.y }, p1: { x: p1.x, y: p1.y } };
 }
 
+/* ------------------------------------------------------------------ */
+/* Sprite icons (same set as the target)                              */
+/* ------------------------------------------------------------------ */
+const SPRITE = (
+  <svg className="mw-sprite" aria-hidden="true">
+    <symbol id="mw-i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2a2 2 0 0 1 2-2h3.1c.5 0 1 .2 1.4.6l1 1c.4.4.9.6 1.4.6h6.1a2 2 0 0 1 2 2v7.4a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2z" /></symbol>
+    <symbol id="mw-i-doc" viewBox="0 0 24 24"><path d="M7 3.8h6.4L18 8.4v11.8H7z" /><path d="M13.2 3.9v4.6H18" /></symbol>
+    <symbol id="mw-i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /></symbol>
+    <symbol id="mw-i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3.4v2.2M12 18.4v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1" /></symbol>
+    <symbol id="mw-i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" /><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4" /><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none" /></symbol>
+    <symbol id="mw-i-sliders" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14" /><circle cx="10" cy="8" r="1.9" /><circle cx="15" cy="16" r="1.9" /></symbol>
+    <symbol id="mw-i-bell" viewBox="0 0 24 24"><path d="M8 10a4 4 0 0 1 8 0c0 3 .8 4.4 1.5 5.2H6.5C7.2 14.4 8 13 8 10z" /><path d="M10.6 18a1.6 1.6 0 0 0 2.8 0" /></symbol>
+    <symbol id="mw-i-chev" viewBox="0 0 24 24"><path d="M14.5 7.5 10 12l4.5 4.5" /></symbol>
+    <symbol id="mw-i-share" viewBox="0 0 24 24"><path d="M8.6 12.6 15.4 8.4M8.6 11.4l6.8 4.2" /><circle cx="6.6" cy="12" r="2.1" /><circle cx="17.4" cy="6.9" r="2.1" /><circle cx="17.4" cy="17.1" r="2.1" /></symbol>
+    <symbol id="mw-i-arrow" viewBox="0 0 24 24"><path d="M19 12H6" /><path d="m11 7-5 5 5 5" /></symbol>
+    <symbol id="mw-i-send" viewBox="0 0 24 24"><path d="M20 4 9.6 14.4M20 4l-6.2 16-4.2-5.6L4 10.2z" /></symbol>
+    <symbol id="mw-i-pointer" viewBox="0 0 24 24"><path d="M7.5 4.6 17 12.2l-4.4.5 2.2 5-2.1.9-2.2-5-2.9 3.3z" /></symbol>
+    <symbol id="mw-i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4.2-8 4.2-8-4.2z" /><path d="m4 12.4 8 4.2 8-4.2M4 16.6l8 4.2 8-4.2" /></symbol>
+    <symbol id="mw-i-chart" viewBox="0 0 24 24"><path d="M4.5 19.5v-6M9.5 19.5V8M14.5 19.5v-4M19.5 19.5V6" /></symbol>
+    <symbol id="mw-i-book" viewBox="0 0 24 24"><path d="M5 5.2h5.4c.9 0 1.6.7 1.6 1.6v12c0-.9-.7-1.6-1.6-1.6H5z" /><path d="M19 5.2h-5.4c-.9 0-1.6.7-1.6 1.6v12c0-.9.7-1.6 1.6-1.6H19z" /></symbol>
+    <symbol id="mw-i-image" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2.4" /><circle cx="9" cy="10" r="1.4" /><path d="m5.5 16.5 4.2-4 3.3 3 2.6-2.3 3 3" /></symbol>
+    <symbol id="mw-i-type" viewBox="0 0 24 24"><path d="M5 7.5V5.4h14v2.1M12 5.6v13M9 18.6h6" /></symbol>
+    <symbol id="mw-i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.4" width="13.2" height="9.2" rx="2.2" /><path d="M8.4 10.2V8a3.6 3.6 0 0 1 7.2 0v2.2" /></symbol>
+    <symbol id="mw-i-plus" viewBox="0 0 24 24"><path d="M12 6.5v11M6.5 12h11" /></symbol>
+    <symbol id="mw-i-flame" viewBox="0 0 24 24"><path d="M12 3.6c3.4 3.2 5.2 6 5.2 8.7a5.2 5.2 0 0 1-10.4 0c0-1.3.4-2.5 1.2-3.6.5 1 1.2 1.6 2 1.9-.2-2.6.6-4.9 2-7z" /></symbol>
+    <symbol id="mw-i-grip" viewBox="0 0 24 24"><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" /></symbol>
+  </svg>
+);
+
+const Icon: React.FC<{ name: string; className?: string }> = ({ name, className }) => (
+  <svg className={className}>
+    <use href={`#mw-i-${name}`} />
+  </svg>
+);
+
+/* ------------------------------------------------------------------ */
+/* Screen                                                             */
+/* ------------------------------------------------------------------ */
 export function CanvasScreen() {
-  const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
-  const [, setLocation] = useLocation();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const phone = useMedia("(max-width: 600px)");
-
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const [stageScale, setStageScale] = useState(1);
-  const [zoom, setZoom] = useState(1);
-  const [drag, setDrag] = useState<{ x: number; y: number; px: number; py: number } | null>(null);
+  const { data: snapshot } = useBootstrap();
+  const { metric } = useSieMetric();
+  const appRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const beamsRef = useRef<SVGSVGElement>(null);
+  const chartRef = useRef<SVGSVGElement>(null);
+  const isoRef = useRef<SVGSVGElement>(null);
+  const [scale, setScale] = useState(1);
+  const [isIn, setIsIn] = useState(false);
+  const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
   const [openSubject, setOpenSubject] = useState<string | null>(null);
-  const [drawer, setDrawer] = useState(false);
-  const [sheet, setSheet] = useState(false);
-  const [openRow, setOpenRow] = useState<string | null>("progress");
 
+  const { cards, doc } = useMemo(() => buildCards(snapshot), [snapshot]);
+  const hero = cards[0] ?? null;
   const today = snapshot?.plan.days[0];
-  const tomorrow = snapshot?.plan.days[1];
+  const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
+  const doneNodes = (today?.nodes ?? []).filter((node) => node.status === "done");
+  const remainingMin = openNodes.reduce((sum, node) => sum + node.estimateMin, 0);
   const coverage = useMemo(() => {
     const rows = snapshot?.progress.bySubject ?? [];
     const covered = rows.reduce((sum, row) => sum + row.coveredLessons, 0);
     const total = rows.reduce((sum, row) => sum + row.totalLessons, 0);
-    return { covered, total, pct: total > 0 ? Math.round((covered / total) * 100) : 0, rows };
+    return { pct: total > 0 ? Math.round((covered / total) * 100) : 0, rows, covered, total };
   }, [snapshot?.progress.bySubject]);
-
-  const cards: Card[] = useMemo(() => {
-    const out: Card[] = [];
-    const todayNodes: Node[] = today?.nodes ?? [];
-    const tomorrowNodes: Node[] = tomorrow?.nodes ?? [];
-    const programme = snapshot?.progress.programLectures ?? null;
-    const nearestExam = snapshot?.exams[0] ?? null;
-
-    const push = (card: Omit<Card, "x" | "y" | "w" | "h">) => {
-      const slot = SLOTS[out.length];
-      if (!slot) return;
-      out.push({ ...card, ...slot });
-    };
-
-    todayNodes.forEach((node, index) => {
-      push({
-        id: node.id,
-        label: node.status === "done" ? "خلصت" : index === 0 ? "قيد التنفيذ" : "الجاي",
-        title: node.title,
-        rows: [
-          { key: "Info", value: node.subjectName },
-          { key: "Type", value: KIND_LABEL[node.kind] ?? "خطوة" },
-          { key: "Status", value: node.status === "done" ? "خلصت" : "مفتوح" },
-        ],
-        body: node.reason?.text ?? "خطوة من خطة النهاردة، مرتبة على اللي فاضل من المنهج.",
-        tags: [node.subjectName, KIND_LABEL[node.kind] ?? "خطوة"],
-        state: index === 0 && node.status !== "done" ? "active" : "normal",
-        hero: out.length === 0,
-        art: node.kind === "review" ? "chart" : "plan",
-      });
-    });
-
-    tomorrowNodes.slice(0, 2).forEach((node) => {
-      push({
-        id: node.id,
-        label: "بكرة",
-        title: node.title,
-        rows: [
-          { key: "Info", value: node.subjectName },
-          { key: "Type", value: KIND_LABEL[node.kind] ?? "خطوة" },
-          { key: "Status", value: "مجدول" },
-        ],
-        body: "الخطوة اللي بعد النهاردة، جاهزة لو خلصت بدري.",
-        tags: [node.subjectName, "بكرة"],
-        state: "normal",
-        art: "doc",
-        labelBelow: node.subjectName,
-      });
-    });
-
-    if (programme && programme.total > 0) {
-      push({
-        id: "programme",
-        label: "المنصة",
-        title: "محاضرات البرمجة",
-        rows: [
-          { key: "Info", value: "برمجتهالك" },
-          { key: "Type", value: "محاضرات 5 لـ10" },
-          { key: "Status", value: `${num(programme.done)} من ${num(programme.total)}` },
-        ],
-        body: "عناصر على المنصة، مش دروس من فهرس المنهج، عشان كده مش داخلة في نسبة التغطية.",
-        tags: ["برمجة", "منصة"],
-        state: programme.done === 0 ? "normal" : "neutral",
-        art: "camera",
-        labelBelow: "برمجتهالك",
-      });
-    }
-
-    if (nearestExam) {
-      push({
-        id: nearestExam.id,
-        label: nearestExam.origin === "expected" ? "متوقع" : "مؤكد",
-        title: `امتحان ${nearestExam.subjectName}`,
-        rows: [
-          { key: "Info", value: nearestExam.dateLabel },
-          { key: "Type", value: nearestExam.origin === "expected" ? "توقع" : "مؤكد" },
-          { key: "Status", value: `${num(nearestExam.lessonsInScope.length)} دروس` },
-        ],
-        body: nearestExam.hasExactDate
-          ? "الميعاد ده جاي من مصدره، والدروس اللي جواه ظاهرة على الكارت."
-          : "الميعاد تقريبي، ومش داخل في أوزان الأولويات لحد ما يتأكد.",
-        tags: ["امتحان", nearestExam.origin === "expected" ? "متوقع" : "مؤكد"],
-        state: "neutral",
-        art: "chart",
-      });
-    }
-
-    return out;
-  }, [today?.nodes, tomorrow?.nodes, snapshot?.progress.programLectures, snapshot?.exams]);
-
   const week = (snapshot?.progress.daily14 ?? []).slice(-7);
-  const weekMax = Math.max(1, ...week.map((day) => Math.max(day.estimatedMin, day.actualMin)));
-  const points = week.map((day, index) => ({
-    x: 16 + (index * 208) / Math.max(1, week.length - 1),
-    y: 84 - (Math.max(day.estimatedMin, day.actualMin) / weekMax) * 66,
-    label: day.dayShort,
-  }));
-  const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
-  const areaPath = `${linePath} L ${points[points.length - 1]?.x ?? 0} 92 L ${points[0]?.x ?? 0} 92 Z`;
-  const last = points[points.length - 1] ?? { x: 0, y: 84, label: "" };
+  const subjectOfHero = hero?.rows[0]?.v ?? null;
 
-
-  const doneCount = (today?.nodes ?? []).filter((node) => node.status === "done").length;
-  const totalCount = today?.nodes.length ?? 0;
-
-  // The plane is a fixed 640 x 700 design. Scale it to the box it lives in, leaving room for the dock.
+  /* scale the fixed 1180 x 820 stage to the viewport, like the target */
   useEffect(() => {
-    const el = canvasRef.current;
-    if (!el || phone) return;
     const fit = () => {
-      const box = el.getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      const scale = Math.min(box.width / 640, (box.height - 74) / 700, 1.08);
-      setStageScale(Number(scale.toFixed(3)));
+      if (window.innerWidth <= 640) {
+        setScale(1);
+        return;
+      }
+      const s = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+      setScale(Number(Math.min(s, 1.06).toFixed(4)));
     };
     fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [phone, snapshot]);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
-  // Entrance: cards rise in sequence, then each bundle draws itself.
+  /* the canvas route owns the viewport: no shell chrome, no page scroll */
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || prefersReducedMotion()) return;
-    const cardEls = Array.from(root.querySelectorAll("[data-beam-card]"));
-    const wires = Array.from(root.querySelectorAll<SVGPathElement>("[data-beam-wire]"));
-    const tl = gsap.timeline();
-    tl.fromTo(
-      cardEls,
-      { y: 14, scale: 0.97, opacity: 0 },
-      {
-        y: 0,
-        scale: 1,
-        opacity: 1,
-        duration: 0.52,
-        stagger: 0.06,
-        ease: "cubic-bezier(0.22,1,0.36,1)",
-        clearProps: "transform,opacity",
-      },
-    );
-    wires.forEach((wire, index) => {
-      const length = wire.getTotalLength();
-      wire.style.strokeDasharray = `${length}`;
-      wire.style.strokeDashoffset = `${length}`;
-      tl.to(wire, { strokeDashoffset: 0, duration: 0.7, ease: "power2.out" }, 0.22 + index * 0.04);
-    });
+    const prev = { overflow: document.body.style.overflow, bg: document.body.style.background };
+    document.body.style.overflow = "hidden";
+    document.body.style.background = "#060708";
     return () => {
-      tl.kill();
+      document.body.style.overflow = prev.overflow;
+      document.body.style.background = prev.bg;
     };
-  }, [snapshot?.plan.version, phone]);
+  }, []);
 
-  const onWheel = (event: React.WheelEvent) => {
-    if (phone) return;
-    event.preventDefault();
-    const next = Math.min(1.6, Math.max(0.6, zoom - event.deltaY * 0.001));
-    setZoom(Number(next.toFixed(3)));
-  };
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsIn(true), 60);
+    return () => window.clearTimeout(timer);
+  }, []);
 
-  const onPointerDown = (event: React.PointerEvent) => {
-    if (phone) return;
-    if ((event.target as HTMLElement).closest("[data-no-drag]")) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    setDrag({ x: event.clientX, y: event.clientY, px: pan.x, py: pan.y });
-  };
 
-  const onPointerMove = (event: React.PointerEvent) => {
-    if (!drag) return;
-    setPan({ x: drag.px + (event.clientX - drag.x), y: drag.py + (event.clientY - drag.y) });
-  };
+  /* ---- beams ---- */
+  useEffect(() => {
+    const svg = beamsRef.current;
+    const host = appRef.current;
+    if (!svg || !host) return;
+    const draw = () => {
+      const rect = host.getBoundingClientRect();
+      svg.innerHTML = "";
+      BEAMS.forEach((def, index) => {
+        const beam = buildBeam(def, rect);
+        if (!beam) return;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", `mw-beam mw-beam-${beam.state}`);
+        beam.strands.forEach((d) => {
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", d);
+          p.setAttribute("class", "mw-strand");
+          g.appendChild(p);
+        });
+        const arrow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        arrow.setAttribute("d", beam.arrow);
+        arrow.setAttribute("class", "mw-arrow");
+        g.appendChild(arrow);
+        if (beam.state === "active" && beam.strands[1]) {
+          const flow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          flow.setAttribute("d", beam.strands[1]);
+          flow.setAttribute("class", "mw-flow");
+          g.appendChild(flow);
+        }
+        if (beam.state !== "neutral") {
+          [beam.p0, beam.p1].forEach((pt) => {
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", String(pt.x));
+            c.setAttribute("cy", String(pt.y));
+            c.setAttribute("r", beam.state === "active" ? "2.1" : "1.7");
+            c.setAttribute("class", "mw-anchor");
+            g.appendChild(c);
+          });
+        }
+        svg.appendChild(g);
+        g.querySelectorAll<SVGPathElement>(".mw-strand").forEach((path) => {
+          const length = path.getTotalLength();
+          path.style.strokeDasharray = String(length);
+          path.style.strokeDashoffset = String(length);
+          path.style.transition = "stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)";
+          window.setTimeout(() => {
+            path.style.strokeDashoffset = "0";
+          }, 620 + index * 70);
+        });
+        arrow.style.opacity = "0";
+        arrow.style.transition = "opacity .35s ease";
+        window.setTimeout(() => {
+          arrow.style.opacity = "1";
+        }, 620 + index * 70 + 620);
+      });
+    };
+    draw();
+    if (document.fonts?.ready) document.fonts.ready.then(draw).catch(() => {});
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(draw, 180);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(timer);
+    };
+  }, [cards.length, doc ? 1 : 0]);
 
-  const renderBody = () => {
-    if (isLoading) return <div className={styles.loading}>بنجهّز الكانفس…</div>;
-    if (isError || !snapshot) {
-      return (
-        <div className={styles.loading}>
-          <span>{error instanceof Error ? error.message : "حصلت مشكلة في التحميل"}</span>
-          <button type="button" className={styles.ghostBtn} onClick={() => void refetch()}>
-            جرّب تاني
-          </button>
-        </div>
-      );
+  /* ---- the activity chart: tasks by default, minutes in time mode ---- */
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+    const W = 240;
+    const H = 96;
+    const PAD = 4;
+
+    if (metric === "task") {
+      // Task mode: real completed lessons per subject. No invented per-day series.
+      const bars = coverage.rows.filter((row) => row.coveredLessons > 0).slice(0, 7);
+      const max = Math.max(1, ...bars.map((row) => row.coveredLessons));
+      const step = (W - PAD * 2) / Math.max(1, bars.length);
+      const bw = Math.min(26, step * 0.52);
+      el.innerHTML = `
+        <defs>
+          <linearGradient id="mw-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FF6A2A" stop-opacity=".85"/>
+            <stop offset="100%" stop-color="#E65518" stop-opacity=".18"/>
+          </linearGradient>
+        </defs>
+        ${bars
+          .map((row, i) => {
+            const h = Math.max(2, (row.coveredLessons / max) * (H - PAD * 2));
+            const x = PAD + i * step + (step - bw) / 2;
+            return `<rect x="${x.toFixed(1)}" y="${(H - PAD - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="url(#mw-bg)"/>`;
+          })
+          .join("")}
+      `;
+      return;
     }
 
-    return (
-      <div ref={rootRef} className={styles.root} data-phone={phone ? "true" : "false"}>
-        <button type="button" className={styles.drawerBtn} aria-label="المواد" onClick={() => setDrawer(true)}>
-          <Layers size={18} strokeWidth={1.6} />
-        </button>
-        <button type="button" className={styles.railBtn} aria-label="نشاط الأسبوع" onClick={() => setSheet(true)}>
-          <ChevronLeft size={18} strokeWidth={1.6} />
-        </button>
+    const data = week.map((day) => Math.max(day.actualMin, day.estimatedMin));
+    const max = Math.max(...data, 1) * 1.08;
+    const stepX = (W - PAD * 2) / Math.max(1, data.length - 1);
+    const pts = data.map((v, i) => ({ x: PAD + i * stepX, y: H - PAD - (v / max) * (H - PAD * 2) }));
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const p = pts[i];
+      const q = pts[i + 1];
+      const mx = (p.x + q.x) / 2;
+      d += ` C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}`;
+    }
+    const area = `${d} L${pts[pts.length - 1].x} ${H} L${pts[0].x} ${H} Z`;
+    const peak = pts.reduce((a, b) => (b.y < a.y ? b : a), pts[0]);
+    el.innerHTML = `
+      <defs>
+        <linearGradient id="mw-ag" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FF6A2A" stop-opacity=".5"/>
+          <stop offset="55%" stop-color="#E65518" stop-opacity=".14"/>
+          <stop offset="100%" stop-color="#E65518" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mw-lg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#E65518" stop-opacity=".35"/>
+          <stop offset="70%" stop-color="#E65518" stop-opacity=".9"/>
+          <stop offset="100%" stop-color="#FF8A5B" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      ${pts.map((p) => `<line x1="${p.x}" y1="2" x2="${p.x}" y2="${H}" stroke="rgba(255,255,255,.05)" stroke-width="1"/>`).join("")}
+      <path d="${area}" fill="url(#mw-ag)" stroke="none" opacity="0"/>
+      <path d="${d}" fill="none" stroke="url(#mw-lg)" stroke-width="1.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <circle cx="${peak.x}" cy="${peak.y}" r="6.5" fill="rgba(230,85,24,.18)" stroke="none"/>
+      <circle cx="${peak.x}" cy="${peak.y}" r="2.6" fill="#FF7A45" stroke="none"/>
+    `;
+    const paths = el.querySelectorAll("path");
+    const line = paths[1];
+    const fill = paths[0];
+    window.setTimeout(() => {
+      line.style.transition = "stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)";
+      line.style.strokeDashoffset = "0";
+      fill.style.transition = "opacity .9s ease .45s";
+      fill.style.opacity = "1";
+    }, 560);
+  }, [metric, week.map((day) => day.actualMin).join(","), coverage.rows.map((row) => row.coveredLessons).join(",")]);
 
-        <aside className={styles.sidebar} data-open={drawer ? "true" : "false"}>
-          {drawer ? (
-            <div className={styles.sidebarHead}>
-              <button type="button" className={styles.sidebarClose} aria-label="إغلاق" onClick={() => setDrawer(false)}>
-                ×
+  /* ---- isometric coverage wireframe ---- */
+  useEffect(() => {
+    const el = isoRef.current;
+    if (!el) return;
+    const cx = 100;
+    const cy = 82;
+    const S = 6.6;
+    const iso = (x: number, y: number, z: number) => ({ X: cx + (x - y) * S * 0.866, Y: cy + (x + y) * S * 0.5 - z * S });
+    const N = 10;
+    const F = (x: number, y: number) => {
+      const dx = (x - 4.8) / 2.6;
+      const dy = (y - 4.2) / 2.4;
+      return Math.exp(-(dx * dx + dy * dy)) * 7.4;
+    };
+    let out = "";
+    for (let layer = 1; layer <= 4; layer += 1) {
+      const z = -layer * 2.2;
+      const c = [iso(0, 0, z), iso(N, 0, z), iso(N, N, z), iso(0, N, z)];
+      out += `<path d="M${c.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join(" L")} Z" fill="rgba(255,255,255,.022)" stroke="rgba(255,255,255,${(0.1 - layer * 0.012).toFixed(3)})" stroke-width=".6"/>`;
+    }
+    for (let i = 0; i <= N; i += 1) {
+      const a = iso(i, 0, -9.2);
+      const b = iso(i, N, -9.2);
+      const c = iso(0, i, -9.2);
+      const dd = iso(N, i, -9.2);
+      out += `<line x1="${a.X.toFixed(1)}" y1="${a.Y.toFixed(1)}" x2="${b.X.toFixed(1)}" y2="${b.Y.toFixed(1)}" stroke="rgba(255,255,255,.075)" stroke-width=".5"/>`;
+      out += `<line x1="${c.X.toFixed(1)}" y1="${c.Y.toFixed(1)}" x2="${dd.X.toFixed(1)}" y2="${dd.Y.toFixed(1)}" stroke="rgba(255,255,255,.075)" stroke-width=".5"/>`;
+    }
+    for (let i = 0; i <= N; i += 1) {
+      let p1 = "";
+      let p2 = "";
+      for (let j = 0; j <= N; j += 1) {
+        const a = iso(i, j, F(i, j));
+        const b = iso(j, i, F(j, i));
+        p1 += `${j ? "L" : "M"}${a.X.toFixed(1)} ${a.Y.toFixed(1)}`;
+        p2 += `${j ? "L" : "M"}${b.X.toFixed(1)} ${b.Y.toFixed(1)}`;
+      }
+      const k = 1 - Math.abs(i - N / 2) / N;
+      out += `<path d="${p1}" fill="none" stroke="rgba(224,209,197,${(0.14 + 0.14 * k).toFixed(3)})" stroke-width=".55"/>`;
+      out += `<path d="${p2}" fill="none" stroke="rgba(224,209,197,${(0.14 + 0.14 * k).toFixed(3)})" stroke-width=".55"/>`;
+    }
+    const pk = iso(4.8, 4.2, F(4.8, 4.2) + 0.35);
+    out += `<line x1="${pk.X}" y1="${pk.Y}" x2="${pk.X}" y2="${(pk.Y + 30).toFixed(1)}" stroke="rgba(230,85,24,.3)" stroke-width=".7" stroke-dasharray="2 3"/>`;
+    out += `<circle cx="${pk.X}" cy="${pk.Y}" r="8" fill="rgba(230,85,24,.12)"/>`;
+    out += `<circle cx="${pk.X}" cy="${pk.Y}" r="4.4" fill="none" stroke="rgba(255,122,69,.55)" stroke-width=".7"/>`;
+    out += `<circle cx="${pk.X}" cy="${pk.Y}" r="2.3" fill="#FF7A45"/>`;
+    el.innerHTML = out;
+  }, []);
+
+  /* ---- subtle drag pan, like the target ---- */
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    let drag: { x: number; y: number } | null = null;
+    const down = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest(".mw-card,.mw-doc-node,button,a")) return;
+      drag = { x: e.clientX, y: e.clientY };
+      stage.style.cursor = "grabbing";
+    };
+    const move = (e: PointerEvent) => {
+      if (!drag) return;
+      const dx = Math.max(-60, Math.min(60, e.clientX - drag.x));
+      const dy = Math.max(-50, Math.min(50, e.clientY - drag.y));
+      stage.style.transform = `translate(${dx}px,${dy}px)`;
+    };
+    const up = () => {
+      if (!drag) return;
+      drag = null;
+      stage.style.cursor = "";
+      stage.style.transition = "transform .5s cubic-bezier(.22,1,.36,1)";
+      stage.style.transform = "";
+      window.setTimeout(() => {
+        stage.style.transition = "";
+      }, 520);
+    };
+    stage.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    return () => {
+      stage.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+    };
+  }, []);
+
+  const weekMinutes = week.reduce((sum, day) => sum + Math.max(day.actualMin, day.estimatedMin), 0);
+  const taskRows = coverage.rows.filter((row) => row.coveredLessons > 0);
+  const topTaskRow = taskRows.reduce(
+    (best, row) => (row.coveredLessons > best.coveredLessons ? row : best),
+    taskRows[0] ?? { subjectName: "—", coveredLessons: 0 },
+  );
+  const peakMinutes = week.reduce((best, day) => Math.max(best, Math.max(day.actualMin, day.estimatedMin)), 0);
+  const rows = coverage.rows;
+  const activeSubject = subjectOfHero ?? rows[0]?.subjectName ?? null;
+  const nearestExam = snapshot?.exams[0] ?? null;
+  const tomorrow = snapshot?.plan.days[1];
+
+  useEffect(() => {
+    if (!openSubject && activeSubject) setOpenSubject(activeSubject);
+  }, [activeSubject, openSubject]);
+
+  const accordion: Array<{ title: string; sub: string }> = [
+    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${ar(nearestExam.lessonsInScope.length)} دروس` } : null,
+    snapshot?.progress.programLectures && snapshot.progress.programLectures.total > 0
+      ? { title: "محاضرات المنصة", sub: `${ar(snapshot.progress.programLectures.done)} من ${ar(snapshot.progress.programLectures.total)} · برمجة` }
+      : null,
+    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${ar(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}` } : null,
+    { title: "خطة النهاردة", sub: `${ar(doneNodes.length)} خلصت من ${ar(today?.nodes.length ?? 0)}` },
+    snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${ar(snapshot.yearEnd.papers.length)} مواد` } : null,
+  ].filter(Boolean) as Array<{ title: string; sub: string }>;
+
+  const thumbs = [hero, ...cards.slice(1)]
+    .map((card) => card?.photo)
+    .filter(Boolean)
+    .slice(0, 3) as Photo[];
+
+  return (
+    <div className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}>
+      {SPRITE}
+      <div className="mw-app" ref={appRef} style={{ "--scale": scale } as React.CSSProperties}>
+        <div className="mw-stage" ref={stageRef}>
+          <div className="mw-grid-layer" aria-hidden="true" />
+          <svg className="mw-beams" ref={beamsRef} aria-hidden="true" />
+
+          <header className="mw-canvas-head">
+            <div className="mw-eyebrow">
+              {today?.dayLabel ?? "النهاردة"} <span className="mw-sep">·</span> {ar(rows.length)} مواد
+            </div>
+            <h1>خطة المنهج</h1>
+            <div className="mw-m-chips">
+              <button className="mw-m-chip" data-sheet="nav" onClick={() => setSheet("nav")}>
+                <Icon name="folder" />
+                <b>المسار</b>
               </button>
+              <button className="mw-m-chip" data-sheet="rail" onClick={() => setSheet("rail")}>
+                <Icon name="chart" />
+                <b>النشاط</b>
+              </button>
+              <button className="mw-m-chip">
+                <Icon name="dot" />
+                {ar(remainingMin)} د
+              </button>
+            </div>
+            <div className="mw-meta-line">
+              <span>{ar(openNodes.length)} خطوة مفتوحة</span>
+              <i />
+              <span>تغطية {arPct(coverage.pct)}</span>
+              <i />
+              <span>{ar(today?.capMin ?? 0)} د سقف اليوم</span>
+            </div>
+          </header>
+
+          {cards.map((card, index) => (
+            <article
+              key={card.id}
+              className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}`}
+              id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
+              style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px` } as React.CSSProperties}
+            >
+              <div className="mw-card-top">
+                <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
+                  <Icon name={card.mark} />
+                </span>
+                <h2>{card.title}</h2>
+                {card.status ? (
+                  card.status.live ? (
+                    <span className="mw-status">
+                      <span className="mw-dot mw-dot-live" />
+                      {card.status.label}
+                    </span>
+                  ) : (
+                    <span className="mw-dot mw-dot-idle" />
+                  )
+                ) : null}
+              </div>
+
+              {card.photo ? (
+                <figure className={`mw-card-media${card.variant === "hero" ? " mw-card-media--hero" : ""}`}>
+                  <img src={card.photo.src} alt={card.photo.alt} loading={index === 0 ? "eager" : "lazy"} />
+                  <figcaption>
+                    <span>{card.photo.caption}</span>
+                  </figcaption>
+                </figure>
+              ) : null}
+
+              <div className="mw-rows">
+                {card.rows.map((row) => (
+                  <div className="mw-row" key={row.k}>
+                    <span className="mw-k">{row.k}</span>
+                    <span className="mw-v">{row.v}</span>
+                  </div>
+                ))}
+              </div>
+
+              {card.desc ? <p className="mw-card-desc">{card.desc}</p> : null}
+
+              <div className="mw-tags">
+                {card.tags.map((tag) => (
+                  <span key={tag.text} className={`mw-tag${tag.pri ? " mw-tag-pri" : ""}`}>
+                    {tag.text}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
+
+          {doc ? (
+            <div className="mw-doc-node" id="mw-c-en" style={{ "--x": `${doc.x}px`, "--y": `${doc.y}px` } as React.CSSProperties}>
+              <div className="mw-doc-stack">
+                {doc.photo ? (
+                  <>
+                    <img src={doc.photo.src} alt="" className="mw-leaf mw-leaf-2" />
+                    <img src={doc.photo.src} alt={doc.photo.alt} className="mw-leaf mw-leaf-1" />
+                  </>
+                ) : (
+                  <span className="mw-leaf mw-leaf-1" />
+                )}
+                <div className="mw-node-icons">
+                  <span className="mw-ni mw-ni-1">
+                    <Icon name="doc" />
+                  </span>
+                  <span className="mw-ni mw-ni-2">
+                    <Icon name="type" />
+                  </span>
+                  <span className="mw-ni mw-ni-3">
+                    <Icon name="plus" />
+                  </span>
+                </div>
+              </div>
+              <div className="mw-doc-label">
+                <span className="mw-doc-title">{doc.title}</span>
+                <span className="mw-doc-sub">{doc.sub}</span>
+              </div>
             </div>
           ) : null}
 
-          <nav className={styles.tree} aria-label="المواد والوحدات">
-            {coverage.rows.map((row) => {
+          <div className="mw-add-node" style={{ "--x": "564px", "--y": "252px" } as React.CSSProperties}>
+            <Icon name="plus" />
+          </div>
+        </div>
+
+        {/* ------------------------------- nav (right) ------------------------------- */}
+        <aside className="mw-panel mw-nav">
+          <div className="mw-brand">
+            <span className="mw-brand-mark" />
+            <div className="mw-brand-txt">
+              <span className="mw-brand-ar">محور</span>
+              <span className="mw-brand-en">MEHWAR</span>
+            </div>
+          </div>
+
+          <div className="mw-nav-label">المسار</div>
+          <nav className="mw-tree">
+            {rows.map((row) => {
               const open = openSubject === row.subjectName;
               const lessons = (today?.nodes ?? []).filter((node) => node.subjectName === row.subjectName);
               return (
                 <div key={row.subjectName}>
-                  <button
-                    type="button"
-                    className={styles.treeRow}
-                    data-active={open ? "true" : "false"}
-                    aria-expanded={open}
+                  <div
+                    className={`mw-tree-row${open ? " mw-is-open" : ""}${row.subjectName === activeSubject ? " mw-is-active" : ""}`}
                     onClick={() => setOpenSubject(open ? null : row.subjectName)}
                   >
-                    <BookOpen size={14} strokeWidth={1.5} className={styles.treeIcon} />
-                    <span className={styles.treeName}>{row.subjectName}</span>
-                    <span className={styles.treeCount}>{num(row.coveredLessons)}</span>
-                    <ChevronDown size={13} strokeWidth={1.6} className={styles.treeChevron} data-open={open ? "true" : "false"} />
-                  </button>
+                    <Icon name="folder" className="mw-tr-ico" />
+                    <span>{row.subjectName}</span>
+                    <em>{ar(row.coveredLessons)}</em>
+                  </div>
                   {open ? (
-                    <div className={styles.treeChildren}>
+                    <div className="mw-tree-sub">
                       {lessons.length > 0 ? (
                         lessons.map((lesson) => (
-                          <div key={lesson.id} className={styles.treeLeaf}>
-                            <FileText size={12} strokeWidth={1.4} />
+                          <div className="mw-tree-row" key={lesson.id}>
+                            <span className="mw-elbow" />
+                            <Icon name="doc" className="mw-tr-ico" />
                             <span>{lesson.title}</span>
                           </div>
                         ))
                       ) : (
-                        <div className={styles.treeLeaf}>
+                        <div className="mw-tree-row">
+                          <span className="mw-elbow" />
                           <span>مفيش دروس متخططة النهاردة</span>
                         </div>
                       )}
@@ -420,329 +800,189 @@ export function CanvasScreen() {
             })}
           </nav>
 
-          <section className={styles.audit}>
-            <h2 className={styles.auditTitle}>تغطية المنهج</h2>
-            <p className={styles.auditBody}>
-              بنعدّ الدروس اللي اتغطت بأدلة مسجلة، من غير أي حساب بالدقايق.
-            </p>
-            <div className={styles.iso} aria-hidden="true">
-              <svg viewBox="0 0 160 120" role="presentation">
-                {/* One isometric plane, four by four cells, with a few bars standing on it. */}
-                <g fill="none" stroke="currentColor" strokeWidth="0.7">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <path key={`i${i}`} d={`M ${80 + (i - 2) * 30 - 60} ${60 + (i - 2) * 15 + 30} L ${80 + (i - 2) * 30 + 60} ${60 + (i - 2) * 15 - 30}`} opacity="0.28" />
-                  ))}
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <path key={`j${i}`} d={`M ${80 + (i - 2) * 30 - 60} ${60 - (i - 2) * 15 + 30} L ${80 + (i - 2) * 30 + 60} ${60 - (i - 2) * 15 - 30}`} opacity="0.28" />
-                  ))}
-                </g>
-                <g stroke="var(--beam-accent)" strokeWidth="1.1" fill="none" opacity="0.85">
-                  {[[-1, -1, 26], [0, -1, 34], [1, -1, 20], [-1, 0, 30], [0, 0, 44], [1, 0, 24], [-1, 1, 16], [0, 1, 28]].map(([i, j, h], k) => {
-                    const x = 80 + i * 30 - j * 30;
-                    const y = 60 + i * 15 + j * 15;
-                    return <path key={`bar${k}`} d={`M ${x} ${y} L ${x} ${y - h}`} />;
-                  })}
-                </g>
-                <g fill="var(--beam-accent)">
-                  {[[-1, -1, 26], [0, -1, 34], [1, -1, 20], [-1, 0, 30], [0, 0, 44], [1, 0, 24], [-1, 1, 16], [0, 1, 28]].map(([i, j, h], k) => {
-                    const x = 80 + i * 30 - j * 30;
-                    const y = 60 + i * 15 + j * 15;
-                    return <circle key={`top${k}`} cx={x} cy={y - h} r={1.7} />;
-                  })}
-                </g>
-              </svg>
+          <div className="mw-session">
+            <div className="mw-sess-top">
+              <span className="mw-sess-lbl">خطة النهاردة</span>
+              <span className="mw-sess-time">{metric === "task" ? arParts(openNodes.length) : `${ar(remainingMin)} د`}</span>
             </div>
-            <p className={styles.auditNumber}>
-              {num(coverage.pct)}%
-              <ArrowUpRight size={14} strokeWidth={1.8} className={styles.auditArrow} />
-            </p>
-          </section>
+            <div className="mw-sess-title">{hero?.title ?? "مفيش خطوات مفتوحة"}</div>
+            <div className="mw-sess-bar">
+              <i
+                style={{
+                  width: `${today && today.nodes.length > 0 ? Math.round((doneNodes.length / today.nodes.length) * 100) : 0}%`,
+                }}
+              />
+            </div>
+            <div className="mw-sess-foot">
+              <span>
+                {ar(doneNodes.length)} من {ar(today?.nodes.length ?? 0)} خلصت
+              </span>
+              <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${ar(remainingMin)} د`}</span>
+            </div>
+          </div>
 
-          <div className={styles.sidebarFoot}>
-            <button type="button" className={styles.iconBtn} aria-label="الإعدادات" onClick={() => setLocation("/settings")}>
-              <PenLine size={15} strokeWidth={1.6} />
+          <div className="mw-coverage">
+            <h3>تغطية المنهج</h3>
+            <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
+            <div className="mw-iso-wrap">
+              <svg className="mw-iso" ref={isoRef} viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" />
+            </div>
+            <div className="mw-coverage-num">
+              <span className="mw-big">{arPct(coverage.pct)}</span>
+              <span className="mw-pct-ico">
+                <Icon name="arrow" />
+              </span>
+            </div>
+          </div>
+
+          <div className="mw-nav-foot">
+            <button className="mw-ico-btn" aria-label="الإعدادات">
+              <Icon name="gear" />
             </button>
-            <button type="button" className={styles.iconBtn} aria-label="التقدّم" onClick={() => setLocation("/progress")}>
-              <Sparkles size={15} strokeWidth={1.6} />
+            <button className="mw-ico-btn" aria-label="مساعدة">
+              <Icon name="help" />
             </button>
+            <div className="mw-grip">
+              <Icon name="grip" />
+            </div>
           </div>
         </aside>
 
-        <main
-          className={styles.canvas}
-          onWheel={onWheel}
-          ref={canvasRef}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={() => setDrag(null)}
-          onPointerCancel={() => setDrag(null)}
-          data-dragging={drag ? "true" : "false"}
-        >
-          <div
-            className={styles.plane}
-            style={phone ? undefined : { transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})` }}
-          >
-            <div className={styles.dots} aria-hidden="true" />
+        {/* ------------------------------- rail (left) ------------------------------- */}
+        <aside className="mw-panel mw-rail">
+          <div className="mw-rail-head">
+            <h3>نشاط الأسبوع</h3>
+            <div className="mw-rail-tools">
+              <button className="mw-ico-btn mw-sm" aria-label="تصفية">
+                <Icon name="sliders" />
+              </button>
+              <button className="mw-ico-btn mw-sm" aria-label="تنبيهات">
+                <Icon name="bell" />
+              </button>
+              <button className="mw-ico-btn mw-sm" aria-label="مشاركة">
+                <Icon name="share" />
+              </button>
+            </div>
+          </div>
 
-            <div className={styles.stage} style={phone ? undefined : { transform: `scale(${stageScale})` }}>
-            <svg className={styles.wires} viewBox="0 0 640 700" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
-              <defs>
-                <marker id="arrow-active" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="15" markerHeight="15" orient="auto">
-                  <path d="M1 1 L13 7 L1 13 Z" fill="var(--beam-accent)" />
-                </marker>
-                <marker id="arrow-normal" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="11" markerHeight="11" orient="auto">
-                  <path d="M1 1 L13 7 L1 13 Z" fill="var(--beam-accent)" fillOpacity="0.55" />
-                </marker>
-                <marker id="arrow-neutral" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="8" markerHeight="8" orient="auto">
-                  <path d="M1 1 L13 7 L1 13 Z" fill="var(--pearl)" fillOpacity="0.2" />
-                </marker>
-              </defs>
-              {LINKS.map((link) => {
-                const fromCard = cards[link.a];
-                const toCard = cards[link.b];
-                if (!fromCard || !toCard) return null;
-                const state: BeamState =
-                  fromCard.state === "active" ? "active" : toCard.state === "neutral" ? "neutral" : "normal";
-                const from = anchor(fromCard, link.sa, 0.58);
-                const to = anchor(toCard, link.sb, 0.42);
-                return (
-                  <g key={`${fromCard.id}-${toCard.id}`} data-beam-state={state}>
-                    {bundle(from, to).map((d, wireIndex) => (
-                      <path
-                        key={wireIndex}
-                        className={styles.wire}
-                        data-beam-wire
-                        data-state={state}
-                        d={d}
-                        markerEnd={`url(#arrow-${state})`}
-                      />
-                    ))}
-                  </g>
-                );
-              })}
-            </svg>
+          <div className="mw-raised">
+            <div className="mw-raised-head">
+              <h4>{metric === "task" ? "دروس مكتملة" : "دقائق الدراسة"}</h4>
+              <a href="#/progress" className="mw-link-sm">
+                عرض السجل الكامل
+              </a>
+            </div>
+            <div className="mw-chart-wrap">
+              <svg className="mw-chart" ref={chartRef} viewBox="0 0 240 96" preserveAspectRatio="none" />
+              <div className="mw-chart-peak">
+                <span className="mw-peak-num">{ar(metric === "task" ? topTaskRow.coveredLessons : peakMinutes)}</span>
+                <span className="mw-peak-lbl">{metric === "task" ? topTaskRow.subjectName : "أعلى يوم"}</span>
+              </div>
+            </div>
+            <div className="mw-chart-axis">
+              {metric === "task"
+                ? taskRows.slice(0, 7).map((row) => <span key={row.subjectName}>{row.subjectName.split(" ")[0]}</span>)
+                : week.map((day) => <span key={day.date}>{weekdayShort(day.date)}</span>)}
+            </div>
 
-            {cards.map((card) => (
-              <article
-                key={card.id}
-                className={styles.card}
-                data-beam-card
-                data-state={card.state}
-                data-hero={card.hero ? "true" : "false"}
-                data-no-drag="true"
-                style={phone ? undefined : { left: card.x, top: card.y, width: card.w, height: card.h }}
-              >
-                <header className={styles.cardHead}>
-                  <span className={styles.cardDot} data-state={card.state} aria-hidden="true" />
-                  <span className={styles.cardLabel}>{card.label}</span>
-                  <span className={styles.cardMenu} aria-hidden="true">···</span>
-                </header>
-
-                <h2 className={styles.cardTitle}>{card.title}</h2>
-
-                <div className={styles.cardArt} aria-hidden="true">
-                  <CardPoster seed={`${card.id}-${card.title}`} label={card.tags[0] ?? ""} hero={Boolean(card.hero)} />
+            <div className="mw-numrow">
+              <div className="mw-numrow-main">
+                <span className="mw-n">{ar(metric === "task" ? coverage.covered : weekMinutes)}</span>
+                <span className="mw-n-lbl">{metric === "task" ? "درس مكتمل" : "دقيقة"}</span>
+              </div>
+              <div className="mw-indics">
+                <div className="mw-indic">
+                  <span className="mw-pip mw-pip-w" />
+                  <span className="mw-i-lbl">مفتوح</span>
+                  <span className="mw-i-val">{ar(openNodes.length)}</span>
                 </div>
-
-                <dl className={styles.rows}>
-                  {card.rows.slice(0, 2).map((row) => (
-                    <div key={row.key} className={styles.row}>
-                      <dt>{row.key}</dt>
-                      <dd>{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <div className={styles.tags}>
-                  {card.tags.map((tag) => (
-                    <span key={tag} className={styles.tag}>
-                      {tag}
-                    </span>
-                  ))}
+                <div className="mw-indic">
+                  <span className="mw-pip mw-pip-a" />
+                  <span className="mw-i-lbl">خلص</span>
+                  <span className="mw-i-val">{ar(doneNodes.length)}</span>
                 </div>
+              </div>
+            </div>
+          </div>
 
-                {card.labelBelow ? <span className={styles.cardLabelBelow}>{card.labelBelow}</span> : null}
-              </article>
+          <div className="mw-acc">
+            {accordion.slice(0, 4).map((row) => (
+              <button className="mw-acc-row" key={row.title}>
+                <span className="mw-acc-txt">
+                  <b>{row.title}</b>
+                  <i>{row.sub}</i>
+                </span>
+                <Icon name="chev" className="mw-chev" />
+              </button>
             ))}
-            </div>
           </div>
 
-          <div className={styles.dock} data-no-drag="true">
-            <div className={styles.dockGroup}>
-              <button type="button" className={styles.dockIcon} aria-label="زوّم للداخل" onClick={() => setZoom((z) => Math.max(0.6, Number((z - 0.1).toFixed(2))))}>
-                <Minus size={16} strokeWidth={1.6} />
-              </button>
-              <button type="button" className={styles.dockIcon} aria-label="زوّم للخارج" onClick={() => setZoom((z) => Math.min(1.6, Number((z + 0.1).toFixed(2))))}>
-                <Plus size={16} strokeWidth={1.6} />
-              </button>
-              <button type="button" className={styles.dockIcon} aria-label="ملاحظة">
-                <StickyNote size={16} strokeWidth={1.6} />
-              </button>
-              <button type="button" className={styles.dockIcon} aria-label="نص">
-                <Type size={16} strokeWidth={1.6} />
-              </button>
-              <button type="button" className={styles.dockIcon} aria-label="ملء الشاشة">
-                <Maximize2 size={16} strokeWidth={1.6} />
-              </button>
-              <button type="button" className={styles.dockIcon} aria-label="تكبير">
-                <ZoomIn size={16} strokeWidth={1.6} />
-              </button>
-            </div>
-            <span className={styles.dockDivider} aria-hidden="true" />
-            <button type="button" className={styles.dockState} onClick={() => setLocation("/")}>
-              <span className={styles.dockDot} aria-hidden="true" />
-              قيد التنفيذ
-              <ChevronDown size={13} strokeWidth={1.8} />
-            </button>
-            <button type="button" className={styles.dockPrimary} aria-label="روح للخطة" onClick={() => setLocation("/")}>
-              <Send size={17} strokeWidth={1.7} />
-            </button>
-          </div>
-        </main>
-
-        <aside className={styles.rail} data-open={sheet ? "true" : "false"}>
-          <section className={styles.railPanel}>
-            <header className={styles.railHead}>
-              <h2 className={styles.railTitle}>نشاط الأسبوع</h2>
-              <div className={styles.railTools} aria-hidden="true">
-                <PenLine size={14} strokeWidth={1.5} />
-                <Sparkles size={14} strokeWidth={1.5} />
-                <Share2 size={14} strokeWidth={1.5} />
-              </div>
-            </header>
-
-            <div className={styles.railCard}>
-              <p className={styles.railCardTitle}>تغطية المنهج</p>
-              <p className={styles.railCardLink}>آخر ٧ أيام</p>
-
-              <svg viewBox="0 0 240 112" className={styles.area} aria-hidden="true" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--beam-accent)" stopOpacity="0.5" />
-                    <stop offset="70%" stopColor="var(--beam-accent)" stopOpacity="0.12" />
-                    <stop offset="100%" stopColor="var(--beam-accent)" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                <g stroke="currentColor" opacity="0.1">
-                  {Array.from({ length: 8 }).map((_, i) => (
-                    <path key={i} d={`M ${10 + i * 31} 8 L ${10 + i * 31} 92`} />
-                  ))}
-                </g>
-                <path d={areaPath} fill="url(#area-fill)" />
-                <path d={linePath} fill="none" stroke="var(--beam-accent)" strokeWidth="1.8" />
-                <circle cx={last.x} cy={last.y} r="4.4" fill="var(--beam-accent)" className={styles.peakDot} />
-                <text x={last.x - 10} y={last.y - 10} textAnchor="end" className={styles.peakLabel}>
-                  {num(weekMax)}
-                </text>
-              </svg>
-              <div className={styles.areaDays} aria-hidden="true">
-                {week.map((day) => (
-                  <span key={day.dayShort}>{day.dayShort}</span>
-                ))}
-              </div>
-
-              <div className={styles.railNumbers}>
-                <div>
-                  <p className={styles.railBig}>
-                    {num(coverage.covered)}
-                    <span className={styles.railDelta}>+{num(Math.max(0, doneCount))}</span>
-                  </p>
-                  <p className={styles.railCaption}>درس اتغطى</p>
-                </div>
-                <div className={styles.railFlags}>
-                  <span className={styles.flag}>
-                    <span className={styles.flagDot} data-kind="open" aria-hidden="true" />
-                    {num(totalCount - doneCount)} مفتوح
-                  </span>
-                  <span className={styles.flag}>
-                    <span className={styles.flagDot} data-kind="done" aria-hidden="true" />
-                    {num(doneCount)} خلص
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.accordion}>
-              <button
-                type="button"
-                className={styles.accRow}
-                aria-expanded={openRow === "done"}
-                onClick={() => setOpenRow(openRow === "done" ? null : "done")}
-              >
-                <span className={styles.accText}>
-                  <span className={styles.accTitle}>خلصت</span>
-                  <span className={styles.accSub}>{num(doneCount)} خطوة خلصت النهاردة</span>
-                </span>
-                <ChevronDown size={13} strokeWidth={1.7} data-open={openRow === "done" ? "true" : "false"} className={styles.accChevron} />
-              </button>
-              <button
-                type="button"
-                className={styles.accRow}
-                aria-expanded={openRow === "progress"}
-                onClick={() => setOpenRow(openRow === "progress" ? null : "progress")}
-              >
-                <span className={styles.accText}>
-                  <span className={styles.accTitle}>قيد التنفيذ</span>
-                  <span className={styles.accSub}>{num(totalCount - doneCount)} فاضل النهاردة</span>
-                </span>
-                <ChevronDown size={13} strokeWidth={1.7} data-open={openRow === "progress" ? "true" : "false"} className={styles.accChevron} />
-              </button>
-              <button
-                type="button"
-                className={styles.accRow}
-                aria-expanded={openRow === "next"}
-                onClick={() => setOpenRow(openRow === "next" ? null : "next")}
-              >
-                <span className={styles.accText}>
-                  <span className={styles.accTitle}>الجاي</span>
-                  <span className={styles.accSub}>
-                    {tomorrow?.nodes.length ? `${num(tomorrow.nodes.length)} خطوة بكرة` : "مفيش حاجة متخططة لبكرة"}
-                  </span>
-                </span>
-                <ChevronDown size={13} strokeWidth={1.7} data-open={openRow === "next" ? "true" : "false"} className={styles.accChevron} />
-              </button>
-            </div>
-          </section>
-
-          <section className={styles.railPanel}>
-            <header className={styles.railHead}>
-              <h2 className={styles.railTitle}>رؤى سريعة</h2>
-              <button type="button" className={styles.shareBtn}>
-                <Share2 size={13} strokeWidth={1.6} />
+          <div className="mw-insights">
+            <div className="mw-ins-head">
+              <h4>رؤى</h4>
+              <button className="mw-share-btn">
+                <Icon name="share" />
                 مشاركة
               </button>
-            </header>
-            <div className={styles.insights}>
-              {coverage.rows.slice(0, 3).map((row) => (
-                <div key={row.subjectName} className={styles.insight}>
-                  <span className={styles.insightKey}>{row.subjectName}</span>
-                  <span className={styles.insightValue}>
-                    {num(row.coveredLessons)}/{num(row.totalLessons)}
-                  </span>
-                  <span className={styles.insightBar} aria-hidden="true">
-                    <span
-                      className={styles.insightFill}
-                      style={{ width: `${row.totalLessons > 0 ? Math.round((row.coveredLessons / row.totalLessons) * 100) : 0}%` }}
-                    />
-                  </span>
-                </div>
-              ))}
             </div>
-          </section>
-
-          <span className={styles.grabber} aria-hidden="true" />
+            <p>
+              {metric === "task"
+                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${ar(topTaskRow.coveredLessons)} درس، وإجمالي ${ar(coverage.covered)} درس من ${ar(coverage.total)}.`
+                : week.length > 0
+                  ? `أعلى يوم في مذاكرتك كان ${ar(peakMinutes)} دقيقة، وإجمالي الأسبوع ${ar(weekMinutes)} دقيقة على ${ar(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
+                  : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
+            </p>
+            {thumbs.length > 0 ? (
+              <div className="mw-thumbs">
+                {thumbs.map((photo) => (
+                  <img key={photo.src + photo.caption} src={photo.src} alt="" />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="mw-rail-grip" />
         </aside>
 
-        {drawer ? <button type="button" className={styles.scrim} aria-label="إغلاق" onClick={() => setDrawer(false)} /> : null}
-        {sheet ? <button type="button" className={styles.scrim} aria-label="إغلاق" onClick={() => setSheet(false)} /> : null}
-      </div>
-    );
-  };
+        {/* ------------------------------- toolbar ------------------------------- */}
+        <div className="mw-toolbar">
+          <button className="mw-tb-btn mw-tb-main" aria-label="مؤشر">
+            <Icon name="pointer" />
+          </button>
+          <span className="mw-tb-div" />
+          <button className="mw-tb-btn" aria-label="طبقات">
+            <Icon name="layers" />
+          </button>
+          <button className="mw-tb-btn" aria-label="إحصاء">
+            <Icon name="chart" />
+          </button>
+          <button className="mw-tb-btn" aria-label="مصادر">
+            <Icon name="book" />
+          </button>
+          <button className="mw-tb-btn" aria-label="صور">
+            <Icon name="image" />
+          </button>
+          <span className="mw-tb-div" />
+          <button className="mw-tb-btn" aria-label="نص">
+            <Icon name="type" />
+          </button>
+          <button className="mw-tb-btn" aria-label="قفل">
+            <Icon name="lock" />
+          </button>
+          <span className="mw-tb-div" />
+          <button className="mw-tb-state">
+            <span className="mw-dot mw-dot-live" />
+            {hero?.status?.label ?? "الخطة"}
+            <Icon name="chev" className="mw-chev" />
+          </button>
+          <button className="mw-tb-send" aria-label="إرسال">
+            <Icon name="send" />
+          </button>
+        </div>
 
-  return (
-    <AppShell title="" accent="none" activeRoute="/" snapshot={snapshot} wide useDotGrid>
-      {renderBody()}
-    </AppShell>
+        <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
+        <div className="mw-vignette" aria-hidden="true" />
+      </div>
+    </div>
   );
 }
 

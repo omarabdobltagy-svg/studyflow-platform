@@ -5,6 +5,7 @@ import "./index.css";
 import App from "./App";
 import { registerMehwarServiceWorker } from "./lib/pwa";
 import { SieThemeProvider } from "./sie/design/theme";
+import { SieMetricProvider } from "./sie/design/metric";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,7 +27,9 @@ if (rootEl) {
   createRoot(rootEl).render(
     <QueryClientProvider client={queryClient}>
       <SieThemeProvider>
+        <SieMetricProvider>
         <App />
+        </SieMetricProvider>
       </SieThemeProvider>
     </QueryClientProvider>,
   );
