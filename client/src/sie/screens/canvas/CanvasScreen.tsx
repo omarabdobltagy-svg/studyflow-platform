@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { useBootstrap } from "../../core/hooks";
+import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
@@ -412,7 +412,11 @@ export function CanvasScreen() {
 
   const { cards, doc } = useMemo(() => buildCards(snapshot, metric), [snapshot, metric]);
   const hero = cards[0] ?? null;
+  const actions = useCoreActions();
   const today = snapshot?.plan.days[0];
+  // The hero card's own plan node: the completion signal needs the real node,
+  // with the minutes the plan gave it.
+  const heroNode = hero ? today?.nodes.find((node) => node.id === hero.id) ?? null : null;
   const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
   const doneNodes = (today?.nodes ?? []).filter((node) => node.status === "done");
   const remainingMin = openNodes.reduce((sum, node) => sum + node.estimateMin, 0);
@@ -979,6 +983,33 @@ export function CanvasScreen() {
               </span>
               <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${num(remainingMin)} د`}</span>
             </div>
+            {heroNode ? (
+              <div className="mw-sess-actions">
+                <button
+                  type="button"
+                  className="mw-sess-done"
+                  disabled={actions.completeNode.isPending}
+                  onClick={() =>
+                    void actions.completeNode.mutateAsync({
+                      nodeId: heroNode.id,
+                      actualMin: heroNode.estimateMin,
+                    })
+                  }
+                >
+                  خلصت
+                </button>
+                <button
+                  type="button"
+                  className="mw-sess-miss"
+                  disabled={actions.markMissed.isPending}
+                  onClick={() =>
+                    void actions.markMissed.mutateAsync({ nodeId: heroNode.id, cause: "not_understood" })
+                  }
+                >
+                  مش فاهم
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <div className="mw-coverage">

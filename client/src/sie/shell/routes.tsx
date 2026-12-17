@@ -5,7 +5,6 @@ import { useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { platformsStepDone } from "../core/platforms";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
-import { WorkflowScreen } from "../screens/workflow/WorkflowScreen";
 
 /**
  * Lazy route loader that survives a stale cached index.html after a deploy.
@@ -89,7 +88,7 @@ export function SieRoutes() {
     <RequireAccount>
       <Suspense fallback={<RouteFallback />}>
         <Switch>
-        <Route path="/" component={WorkflowScreen} />
+        <Route path="/" component={CanvasScreen} />
         <Route path="/week" component={WeekScreen} />
         <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />
@@ -109,7 +108,7 @@ export function SieRoutes() {
         {import.meta.env.DEV && PrimitivesShowcase && (
           <Route path="/__primitives" component={PrimitivesShowcase} />
         )}
-          <Route component={WorkflowScreen} />
+          <Route component={CanvasScreen} />
         </Switch>
       </Suspense>
     </RequireAccount>

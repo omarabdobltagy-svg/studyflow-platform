@@ -147,14 +147,16 @@ export function AppShell({
 
   const dockActive: DockNavKey =
     activeRoute === "/"
-      ? "workflow"
+      ? "canvas"
       : activeRoute === "/week"
         ? "week"
-        : activeRoute === "/year"
-          ? "year"
-          : activeRoute === "/progress"
-            ? "progress"
-            : "more";
+        : activeRoute === "/progress"
+          ? "progress"
+          : activeRoute === "/teachers"
+            ? "teachers"
+            : activeRoute === "/settings"
+              ? "settings"
+              : "more";
 
   const inner = (
     <div className={styles.shell}>
@@ -184,6 +186,7 @@ export function AppShell({
       >
         المزيد
       </button>
+      <CommandDock active={dockActive} />
       <MoreSheet
         open={moreOpen}
         onOpenChange={setMoreOpen}
