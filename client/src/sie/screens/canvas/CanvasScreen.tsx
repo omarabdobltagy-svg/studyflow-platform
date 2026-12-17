@@ -386,6 +386,11 @@ export function CanvasScreen() {
   const chartRef = useRef<SVGSVGElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
+  /* the field is a 1180x820 composition, so at a portrait tablet width it is
+     short for the screen and centring it left a band of dead space above and
+     below. The side panels are pinned top:20 bottom:20, so a taller field
+     stretches them and the composition itself stays where it was placed. */
+  const [fieldH, setFieldH] = useState(820);
   const [mScale, setMScale] = useState(0.85);
   const [isIn, setIsIn] = useState(false);
   const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
@@ -460,7 +465,14 @@ export function CanvasScreen() {
         window.innerWidth / 1180,
         (window.innerHeight - bottomStrip) / 820,
       );
-      setScale(Number(Math.min(s, 1.06).toFixed(4)));
+      const next = Number(Math.min(s, 1.06).toFixed(4));
+      setScale(next);
+      /* measured and rejected: stretching the field to the portrait tablet's
+         height only stretches the two side panels, and they end up hollow, with
+         a long empty run under the rail list and under the nav rows. The
+         composition cannot fill that height without reflowing the cards, which
+         is the model change that lost the plan. Left at 820 on purpose. */
+      setFieldH(820);
     };
     fit();
     window.addEventListener("resize", fit);
@@ -774,7 +786,7 @@ export function CanvasScreen() {
       <div
         className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}${mobileView === "canvas" ? " mw-mcanvas" : ""}`}
         ref={appRef}
-        style={{ "--scale": scale, "--mscale": mScale } as React.CSSProperties}
+        style={{ "--scale": scale, "--mscale": mScale, "--field-h": `${fieldH}px` } as React.CSSProperties}
       >
         <div className="mw-m-tabs" role="tablist" aria-label="طريقة العرض">
           <button
