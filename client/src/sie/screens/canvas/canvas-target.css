@@ -519,6 +519,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
      to the top it left a black slab under itself and the dock far below it. */
   .mw-body{display:flex;align-items:center;justify-content:center;min-height:100dvh;
     padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
+  /* scale() shrinks what you see, not the box it occupies, so the centred box
+     left the artboard floating at the top of its own empty space. */
+  .mw-app{margin-bottom:calc(-820px * (1 - var(--scale, 1)))}
 }
 
 /* still mode: no motion, final states */
@@ -603,7 +606,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   /* The canvas keeps its controls, but they share the bottom strip with the
      app's dock instead of fighting it for the same pixels: one row above the
      other, same radius, same safe-area offset, 10px apart. */
-  .mw-toolbar{position:fixed;bottom:calc(14px + 67px + 10px + env(safe-area-inset-bottom, 0px));height:44px;z-index:45;padding:0 8px;gap:2px;width:max-content}
+  .mw-toolbar{position:fixed;bottom:calc(14px + 67px + 10px + env(safe-area-inset-bottom, 0px));height:44px;z-index:45;padding:0 8px;gap:2px;width:314px;justify-content:center;overflow:hidden}
   .mw-tb-div,.mw-tb-state{display:none}
   .mw-tb-btn:nth-of-type(n+6){display:none}
   .mw-tb-btn{width:34px}
