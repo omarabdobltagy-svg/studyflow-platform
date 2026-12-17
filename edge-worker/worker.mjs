@@ -19390,10 +19390,12 @@ function applyCoreEvent(state, rawEvent) {
     if (!targetNode) throw new CoreBoundaryError("\u0627\u0644\u062E\u0637\u0648\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u062E\u0637\u0629", 404);
     const subId = targetNode.subjectId;
     if (cause === "not_understood") {
+      let flagged = 0;
       for (const lid of targetNode.linkedLessonIds) {
         const ls = state.lessonStates[lid];
         if (ls) {
           ls.needsExplanation = true;
+          flagged += 1;
           if (targetNode.selectedSourceId && !ls.failedSourceIds.includes(targetNode.selectedSourceId)) {
             ls.failedSourceIds.push(targetNode.selectedSourceId);
           }
@@ -19415,6 +19417,16 @@ function applyCoreEvent(state, rawEvent) {
         homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
+      if (flagged === 0) {
+        for (const day of state.currentPlan.days) {
+          const again = day.nodes.find((n) => n.id === nodeId);
+          if (!again) continue;
+          again.status = "needs_explanation";
+          again.reason = "\u0627\u0644\u0637\u0627\u0644\u0628 \u0642\u0627\u0644 \u0625\u0646\u0647 \u0645\u0634 \u0641\u0627\u0647\u0645 \u2014 \u0645\u062D\u062A\u0627\u062C \u0634\u0631\u062D \u0642\u0628\u0644 \u0645\u0627 \u064A\u062A\u0646\u0641\u0630";
+          again.reasonRuleId = "student_not_understood";
+          break;
+        }
+      }
       const qNeed = built.questionsNeeded[0];
       if (qNeed) {
         emittedQuestion = {
