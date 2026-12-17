@@ -240,7 +240,16 @@ export type BriefResult =
   | { ok: true; model: string; brief: AcceptedBrief; rawChars: number }
   | { ok: false; code: "no_runner" | "timeout" | "error" | "junk"; messageAr: string; detail?: string };
 
-const TIMEOUT_MS = 12_000;
+/**
+ * How long the model gets before the app falls back to its own reading.
+ *
+ * Twelve seconds was too short for the real brief: the prompt carries the week,
+ * the gaps and the exams, and the model answered after the timer had already
+ * given up, so every student got the fallback sentence and never the model's
+ * reading. A Worker may wait up to thirty seconds on a subrequest; twenty-five
+ * leaves room for the plan work around it.
+ */
+const TIMEOUT_MS = 25_000;
 
 /** Run the model, then keep only what the plan can stand behind. */
 export async function runBrief(
@@ -252,7 +261,7 @@ export async function runBrief(
     return {
       ok: false,
       code: "no_runner",
-      messageAr: "خطتك جاهزة وكاملة، ومبنية على مواعيدك والساعات اللي عندك. التحليل الإضافي للأسبوع مش متاح دلوقتي.",
+      messageAr: "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها، محسوبة من مواعيدك والساعات اللي عندك.",
     };
   }
   const model = options.model || DEFAULT_AI_MODEL;
@@ -291,7 +300,7 @@ export async function runBrief(
       return {
         ok: false,
         code: "junk",
-        messageAr: "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش واضح دلوقتي، فسايبينك على الخطة اللي مبنية على مواعيدك.",
+        messageAr: "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها، محسوبة من مواعيدك.",
         detail: text.slice(0, 240),
       };
     }
@@ -300,7 +309,7 @@ export async function runBrief(
       return {
         ok: false,
         code: "junk",
-        messageAr: "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش متوافق مع خطتك، فسايبينك على الخطة اللي مبنية على مواعيدك.",
+        messageAr: "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها، محسوبة من مواعيدك.",
         detail: text.slice(0, 240),
       };
     }
@@ -311,8 +320,8 @@ export async function runBrief(
       ok: false,
       code: isTimeout ? "timeout" : "error",
       messageAr: isTimeout
-        ? "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع اتأخر شوية، والخطة اللي قدامك مبنية على مواعيدك."
-        : "خطتك جاهزة وكاملة. التحليل الإضافي للأسبوع مش متاح دلوقتي، والخطة اللي قدامك مبنية على مواعيدك.",
+        ? "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها، محسوبة من مواعيدك."
+        : "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها، محسوبة من مواعيدك.",
       detail: err instanceof Error ? err.message : String(err),
     };
   } finally {
