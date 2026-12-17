@@ -4,7 +4,7 @@ import { Link, useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
 import { ScreenFrame, type ScreenAccent } from "../design/accent";
-import { CommandDock, type DockNavKey, DotGrid, OfflineBanner } from "../primitives";
+import { type DockNavKey, DotGrid, OfflineBanner } from "../primitives";
 import { gsap } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import { MehwarLockup } from "../design/MehwarLockup";
@@ -186,7 +186,6 @@ export function AppShell({
       >
         المزيد
       </button>
-      <CommandDock active={dockActive} />
       <MoreSheet
         open={moreOpen}
         onOpenChange={setMoreOpen}

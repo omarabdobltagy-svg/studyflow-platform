@@ -5,6 +5,7 @@ import { useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { platformsStepDone } from "../core/platforms";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
+import { CommandDock, type DockNavKey } from "../primitives";
 
 /**
  * Lazy route loader that survives a stale cached index.html after a deploy.
@@ -83,6 +84,31 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+/**
+ * The dock is mounted here, not inside a shell: the canvas screen is its own
+ * full-bleed page with no AppShell, and it is the home destination. One dock for
+ * every screen, whichever shell that screen brings with it.
+ */
+function DockLayer() {
+  const [location] = useLocation();
+  const path = location.split("?")[0];
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum"];
+  if (hidden.includes(path)) return null;
+  const active: DockNavKey =
+    path === "/week"
+      ? "week"
+      : path === "/progress"
+        ? "progress"
+        : path === "/teachers"
+          ? "teachers"
+          : path === "/settings"
+            ? "settings"
+            : path === "/"
+              ? "canvas"
+              : "more";
+  return <CommandDock active={active} />;
+}
+
 export function SieRoutes() {
   return (
     <RequireAccount>
@@ -110,6 +136,7 @@ export function SieRoutes() {
         )}
           <Route component={CanvasScreen} />
         </Switch>
+        <DockLayer />
       </Suspense>
     </RequireAccount>
   );

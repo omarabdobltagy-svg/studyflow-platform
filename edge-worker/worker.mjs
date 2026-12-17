@@ -16825,7 +16825,10 @@ var STUDY_PLATFORMS = [
     teacherAr: "\u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
     subjectAr: "\u0639\u0631\u0628\u064A",
     subjectId: "ARB_G2_BAC",
-    siteUrl: "https://bassthalk.com"
+    siteUrl: "https://bassthalk.com",
+    // His bassthalk account was flagged and asks for an SMS code on every
+    // sign-in, so nothing reads it on its own for now. He opens it himself.
+    autoRead: false
   },
   {
     key: "qaisar",
@@ -16922,7 +16925,8 @@ async function buildPlatformsSnapshot(store, accountId) {
       connected: Boolean(known),
       credentialId: known ? known.credentialId : null,
       credentialLabel: known ? labelById.get(known.credentialId) ?? null : null,
-      readFrom: "device"
+      readFrom: "device",
+      autoRead: platform.autoRead !== false
     };
   });
   const credentialsView = credentials.map((credential) => ({
