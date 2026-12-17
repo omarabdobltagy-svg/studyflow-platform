@@ -892,7 +892,21 @@ var OMAR_HISTORY_REACHED_LESSON_IDS = [
   "HIS_U1_L4",
   "HIS_U2_L1"
 ];
-var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_HISTORY_REACHED_LESSON_IDS;
+var OMAR_STATED_PROGRESS = [
+  ...OMAR_HISTORY_REACHED_LESSON_IDS.map((lessonId) => ({
+    lessonId,
+    evidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u062E\u0644\u0651\u0635 \u0648\u062D\u062F\u0629 1 \u0648\u062F\u0631\u0633 1 \u0645\u0646 \u0648\u062D\u062F\u0629 2 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0645\u0639 \u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644"
+  })),
+  ...["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3", "ARB_U2_L1", "ARB_U2_L2", "ARB_U2_L3", "ARB_U3_L1", "ARB_U3_L2", "ARB_U3_L3", "ARB_U4_L1", "ARB_U4_L2", "ARB_U4_L3", "ARB_U5_L1", "ARB_U5_L2", "ARB_U5_L3", "ARB_U6_L1", "ARB_U6_L2", "ARB_U6_L3"].map((lessonId) => ({
+    lessonId,
+    evidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u0627\u0644\u0639\u0631\u0628\u064A \u0643\u0644\u0647 \u062E\u0644\u0635 \u0645\u0627 \u0639\u062F\u0627 \u0627\u0644\u0628\u0644\u0627\u063A\u0629"
+  })),
+  ...["ENG_U2_SA_T1", "ENG_U2_SA_T2", "ENG_U2_SB_T1", "ENG_U2_SB_T2"].map((lessonId) => ({
+    lessonId,
+    evidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0648\u062D\u062F\u062A\u064A\u0646 1 \u06482 \u062E\u0644\u0635\u0648\u0627"
+  }))
+];
+var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_STATED_PROGRESS.map((row) => row.lessonId);
 var OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
 var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
   // إنجليزي — موقوف بالكامل
@@ -18650,7 +18664,7 @@ function rollStateToToday(state, todayIso) {
   return { state, rolled: true };
 }
 var PROGRESS_PROVENANCE_VERSION = 1;
-var STATED_PROGRESS_VERSION = 2;
+var STATED_PROGRESS_VERSION = 3;
 function completionClaim(st) {
   if (!st?.confirmedCompletion) return "none";
   const evidenced = Boolean(st.progressEvidence);
@@ -18738,7 +18752,7 @@ function applyStatedProgress(state) {
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
   if (state.scenarioName !== "normal") return { state, applied: [] };
   const applied = [];
-  for (const lessonId of OMAR_STATED_PROGRESS_LESSON_IDS) {
+  for (const { lessonId, evidence } of OMAR_STATED_PROGRESS) {
     const current = state.lessonStates[lessonId];
     state.lessonStates[lessonId] = {
       lessonId,
@@ -18752,7 +18766,7 @@ function applyStatedProgress(state) {
       failedSourceIds: current?.failedSourceIds ?? [],
       statedByStudent: true,
       progressKind: "stated",
-      progressEvidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u062E\u0644\u0651\u0635 \u0648\u062D\u062F\u0629 1 \u0648\u062F\u0631\u0633 1 \u0645\u0646 \u0648\u062D\u062F\u0629 2 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0645\u0639 \u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644"
+      progressEvidence: evidence
     };
     applied.push(lessonId);
   }
