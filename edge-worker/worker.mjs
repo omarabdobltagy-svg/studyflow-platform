@@ -21442,7 +21442,7 @@ async function ensurePushTable(db) {
          user_id TEXT NOT NULL,
          p256dh TEXT NOT NULL,
          auth TEXT NOT NULL,
-         hour INTEGER NOT NULL DEFAULT 7,
+         hour INTEGER NOT NULL DEFAULT 17,
          created_at TEXT NOT NULL,
          last_sent_on TEXT
        )`
@@ -21453,12 +21453,12 @@ async function handlePushHttp(input) {
   const config2 = readVapidConfig(env);
   if (path === "/api/core/notify" || path === "/api/core/notify/") {
     if (!config2) return jsonResponse({ supported: false, enabled: false, hour: 7, key: null });
-    if (!env.DB || !userId) return jsonResponse({ supported: true, enabled: false, hour: 7, key: config2.publicKey });
+    if (!env.DB || !userId) return jsonResponse({ supported: true, enabled: false, hour: 17, key: config2.publicKey });
     const row = await env.DB.prepare("SELECT hour FROM push_subscriptions WHERE user_id = ?1 LIMIT 1").bind(userId).first();
     return jsonResponse({
       supported: true,
       enabled: Boolean(row),
-      hour: row ? row.hour : 7,
+      hour: row ? row.hour : 17,
       key: config2.publicKey
     });
   }
@@ -21469,7 +21469,7 @@ async function handlePushHttp(input) {
   if (method === "POST" && path === "/api/core/notify/subscribe") {
     if (!isValidSubscription(body)) return jsonResponse({ errorAr: "\u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643 \u0645\u0634 \u0645\u0643\u062A\u0645\u0644" }, 400);
     const rawHour = body.hour;
-    const hour = typeof rawHour === "number" && rawHour >= 0 && rawHour <= MAX_HOUR ? Math.round(rawHour) : 7;
+    const hour = typeof rawHour === "number" && rawHour >= 0 && rawHour <= MAX_HOUR ? Math.round(rawHour) : 17;
     const endpoint = body.endpoint;
     await env.DB.prepare(
       `INSERT INTO push_subscriptions (endpoint, user_id, p256dh, auth, hour, created_at)
