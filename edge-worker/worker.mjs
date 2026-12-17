@@ -18332,6 +18332,7 @@ var PROGRESS_PROVENANCE_VERSION = 1;
 var STATED_PROGRESS_VERSION = 1;
 function applyStatedProgress(state) {
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
+  if (state.scenarioName !== "normal") return { state, applied: [] };
   const applied = [];
   for (const lessonId of OMAR_STATED_PROGRESS_LESSON_IDS) {
     const current = state.lessonStates[lessonId];
