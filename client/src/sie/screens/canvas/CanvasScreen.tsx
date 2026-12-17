@@ -833,7 +833,20 @@ export function CanvasScreen() {
               key={card.id}
               className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}`}
               id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
-              style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px` } as React.CSSProperties}
+              style={
+                {
+                  // px for the phone's stacked layout, percent of the field for a
+                  // wide screen: the field then lays out at the available width
+                  // with the type at its designed size, instead of shrinking a
+                  // 1180x820 poster. The inset keeps every card off the edge.
+                  "--x": `${card.x}px`,
+                  "--y": `${card.y}px`,
+                  "--w": `${card.w}px`,
+                  "--xp": `${2.4 + (card.x / 1180) * (100 - 4.8)}%`,
+                  "--yp": `${2.2 + (card.y / 820) * (100 - 4.4)}%`,
+                  "--wp": `${(card.w / 1180) * (100 - 4.8)}%`,
+                } as React.CSSProperties
+              }
             >
               <div className="mw-card-top">
                 <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
