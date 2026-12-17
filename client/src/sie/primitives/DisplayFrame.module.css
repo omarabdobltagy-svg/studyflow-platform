@@ -50,8 +50,8 @@
      sits centred, so seven day columns keep their own width instead of being
      stretched into wide empty boxes, and a wider monitor shows empty edges like
      any other app. The height is the screen's, so the columns get the extra. */
-  width: min(1400px, 100vw) !important;
-  max-width: 1400px !important;
+  width: min(var(--display-natural, 1400px), 100vw) !important;
+  max-width: min(var(--display-natural, 1400px), 100vw) !important;
   min-height: 100vh;
   height: auto;
   margin-inline: auto !important;

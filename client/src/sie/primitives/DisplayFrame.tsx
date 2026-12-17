@@ -46,7 +46,13 @@ function useWholeScreen(label: string) {
     const element = ref.current;
     // A display that was scrolled keeps that scroll when it takes the screen,
     // which reads as a cut-off first line. Full screen starts at the top.
-    if (element) element.scrollTop = 0;
+    if (element) {
+      element.scrollTop = 0;
+      // Full screen gives the display room, not width: it keeps the width it
+      // was drawn at, centred, and the extra space is height. Stretching the
+      // seven days across a wide monitor turned each day into a wide empty box.
+      element.style.setProperty("--display-natural", `${Math.round(element.getBoundingClientRect().width)}px`);
+    }
     if (open) {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
       setOpen(false);
