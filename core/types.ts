@@ -716,6 +716,10 @@ export interface CoreBootstrapSnapshot {
         partTotal?: number;
         dueDate: string;
         status: NodeStatus;
+        /** A lesson he began, shown on the row as «بدأت» — not a new place, a state. */
+        started: boolean;
+        /** Only when a source said how far. Null means "began, amount unknown". */
+        startedPercent: number | null;
         reason: {
           text: string;
           ruleId: string;

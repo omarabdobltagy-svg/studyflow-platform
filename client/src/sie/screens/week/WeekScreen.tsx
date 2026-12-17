@@ -58,6 +58,8 @@ export function WeekScreen() {
         subjectName: node.subjectName,
         estimateMin: node.estimateMin,
         status: node.status,
+        started: node.started,
+        startedPercent: node.startedPercent,
       })),
     [byDate, selectedIso],
   );
@@ -75,6 +77,8 @@ export function WeekScreen() {
             subjectName: node.subjectName,
             estimateMin: node.estimateMin,
             status: node.status,
+            started: node.started,
+            startedPercent: node.startedPercent,
           })),
         };
       }),

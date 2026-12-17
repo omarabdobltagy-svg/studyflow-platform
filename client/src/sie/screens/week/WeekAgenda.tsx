@@ -10,6 +10,10 @@ export type WeekAgendaNode = {
   subjectName: string;
   estimateMin: number;
   status: string;
+  /** He began this lesson and has not finished it. */
+  started?: boolean;
+  /** How far in, only when a source said a number. */
+  startedPercent?: number | null;
 };
 
 export type WeekAgendaDay = {
@@ -111,6 +115,12 @@ export function WeekAgenda({
                         <span className={styles.state} data-state={node.status}>
                           {nodeStateLabel(node.status)}
                         </span>
+                        {node.started && node.status !== "done" ? (
+                          <span className={styles.started} data-state="started">
+                            بدأت
+                            {typeof node.startedPercent === "number" ? ` · ${arDigits(node.startedPercent)}%` : ""}
+                          </span>
+                        ) : null}
                       </span>
                     </span>
                     <span className={styles.trail}>
