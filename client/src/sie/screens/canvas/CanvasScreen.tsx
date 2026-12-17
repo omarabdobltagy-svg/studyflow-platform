@@ -39,6 +39,7 @@ type Card = {
   rows: Array<{ key: string; value: string }>;
   body: string;
   tags: string[];
+  hero?: boolean;
   state: BeamState;
   art: "plan" | "doc" | "chart" | "camera";
   x: number;
@@ -48,19 +49,20 @@ type Card = {
   labelBelow?: string;
 };
 
-/** Designed coordinates in a 640 x 700 plane: two columns, staggered, not an even grid. */
+/** Designed coordinates in a 640 x 700 plane: one hero card, the rest smaller, staggered. */
 const SLOTS = [
-  { x: 348, y: 8, w: 288, h: 306 },
-  { x: 2, y: 40, w: 276, h: 286 },
-  { x: 344, y: 364, w: 292, h: 328 },
-  { x: 6, y: 390, w: 282, h: 302 },
+  { x: 344, y: 6, w: 290, h: 342 },
+  { x: 4, y: 22, w: 326, h: 248 },
+  { x: 6, y: 292, w: 318, h: 280 },
+  { x: 344, y: 366, w: 290, h: 258 },
 ];
 
-/** Which card feeds which, and from which edge, so the beams read as a tree. */
-const LINKS: Array<{ a: number; b: number; sa: Side; sb: Side }> = [
-  { a: 0, b: 1, sa: "l", sb: "r" },
-  { a: 0, b: 2, sa: "b", sb: "t" },
-  { a: 1, b: 3, sa: "b", sb: "t" },
+/** The route the user should read first: today, then the next lesson, then the nearest exam. */
+const LINKS: Array<{ a: number; b: number; sa: Side; sb: Side; state: BeamState }> = [
+  { a: 0, b: 1, sa: "l", sb: "r", state: "active" },
+  { a: 1, b: 3, sa: "b", sb: "l", state: "active" },
+  { a: 0, b: 2, sa: "b", sb: "r", state: "normal" },
+  { a: 0, b: 3, sa: "b", sb: "t", state: "neutral" },
 ];
 
 const KIND_LABEL: Record<string, string> = {
@@ -93,7 +95,7 @@ function anchor(card: { x: number; y: number; w: number; h: number }, side: Side
 /** A bundle of three parallel wires that move together. */
 function bundle(from: { x: number; y: number; axis: "h" | "v" }, to: { x: number; y: number; axis: "h" | "v" }): string[] {
   const horizontal = from.axis === "h";
-  return [-2.6, 0, 2.6].map((offset) => {
+  return [-3, 0, 3].map((offset) => {
     if (horizontal) {
       const mid = (from.x + to.x) / 2;
       return `M ${from.x} ${from.y} C ${mid} ${from.y + offset}, ${mid} ${to.y + offset}, ${to.x} ${to.y}`;
@@ -101,6 +103,56 @@ function bundle(from: { x: number; y: number; axis: "h" | "v" }, to: { x: number
     const mid = (from.y + to.y) / 2;
     return `M ${from.x} ${from.y} C ${from.x + offset} ${mid}, ${to.x + offset} ${mid}, ${to.x} ${to.y}`;
   });
+}
+
+function hash(text: string): number {
+  let value = 0;
+  for (let i = 0; i < text.length; i += 1) value = (value * 31 + text.charCodeAt(i)) % 100000;
+  return value;
+}
+
+/**
+ * A generated editorial poster: every card gets its own dark gradient, contour lines
+ * and accent bloom, so a card never shows an empty box or a clipped placeholder.
+ */
+function CardPoster({ seed, label, hero }: { seed: string; label: string; hero: boolean }) {
+  const h = hash(seed);
+  const glowX = 22 + (h % 46);
+  const glowY = 18 + (h % 40);
+  const rings = hero ? 5 : 4;
+  return (
+    <svg className={styles.poster} viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id={`p-base-${h}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#20150f" />
+          <stop offset="55%" stopColor="#12100f" />
+          <stop offset="100%" stopColor="#0a0b0c" />
+        </linearGradient>
+        <radialGradient id={`p-glow-${h}`} cx={`${glowX}%`} cy={`${glowY}%`} r="62%">
+          <stop offset="0%" stopColor="var(--beam-accent)" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="var(--beam-accent)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect width="240" height="120" fill={`url(#p-base-${h})`} />
+      <rect width="240" height="120" fill={`url(#p-glow-${h})`} />
+      <g fill="none" stroke="rgba(245,243,240,0.16)" strokeWidth="0.6">
+        {Array.from({ length: rings }).map((_, i) => {
+          const inset = 10 + i * 13;
+          return (
+            <path
+              key={i}
+              d={`M ${inset} ${96 - i * 4} C ${inset + 34} ${58 - i * 6}, ${120 - i * 3} ${30 + i * 5}, ${232 - inset} ${72 - i * 9}`}
+            />
+          );
+        })}
+      </g>
+      <path d={`M ${28 + (h % 20)} 104 C ${70 + (h % 30)} 78, ${120 - (h % 20)} 66, ${196 - (h % 24)} 40`} stroke="var(--beam-accent)" strokeWidth="1.3" fill="none" opacity="0.85" />
+      <circle cx={196 - (h % 24)} cy={40} r="2.6" fill="var(--beam-accent)" />
+      <text x="228" y="112" textAnchor="end" className={styles.posterMark}>
+        {label}
+      </text>
+    </svg>
+  );
 }
 
 export function CanvasScreen() {
@@ -154,6 +206,7 @@ export function CanvasScreen() {
         body: node.reason?.text ?? "خطوة من خطة النهاردة، مرتبة على اللي فاضل من المنهج.",
         tags: [node.subjectName, KIND_LABEL[node.kind] ?? "خطوة"],
         state: index === 0 && node.status !== "done" ? "active" : "normal",
+        hero: out.length === 0,
         art: node.kind === "review" ? "chart" : "plan",
       });
     });
@@ -219,13 +272,14 @@ export function CanvasScreen() {
   const week = (snapshot?.progress.daily14 ?? []).slice(-7);
   const weekMax = Math.max(1, ...week.map((day) => Math.max(day.estimatedMin, day.actualMin)));
   const points = week.map((day, index) => ({
-    x: 6 + (index * 200) / Math.max(1, week.length - 1),
-    y: 74 - (Math.max(day.estimatedMin, day.actualMin) / weekMax) * 58,
+    x: 16 + (index * 208) / Math.max(1, week.length - 1),
+    y: 84 - (Math.max(day.estimatedMin, day.actualMin) / weekMax) * 66,
     label: day.dayShort,
   }));
   const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
-  const areaPath = `${linePath} L ${points[points.length - 1]?.x ?? 0} 80 L ${points[0]?.x ?? 0} 80 Z`;
-  const peak = points.reduce((best, point) => (point.y < best.y ? point : best), points[0] ?? { x: 0, y: 80, label: "" });
+  const areaPath = `${linePath} L ${points[points.length - 1]?.x ?? 0} 92 L ${points[0]?.x ?? 0} 92 Z`;
+  const last = points[points.length - 1] ?? { x: 0, y: 84, label: "" };
+
 
   const doneCount = (today?.nodes ?? []).filter((node) => node.status === "done").length;
   const totalCount = today?.nodes.length ?? 0;
@@ -319,15 +373,13 @@ export function CanvasScreen() {
         </button>
 
         <aside className={styles.sidebar} data-open={drawer ? "true" : "false"}>
-          <div className={styles.sidebarHead}>
-            <span className={styles.brandMark} aria-hidden="true" />
-            <span className={styles.brandName}>مِحور</span>
-            {drawer ? (
+          {drawer ? (
+            <div className={styles.sidebarHead}>
               <button type="button" className={styles.sidebarClose} aria-label="إغلاق" onClick={() => setDrawer(false)}>
                 ×
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
 
           <nav className={styles.tree} aria-label="المواد والوحدات">
             {coverage.rows.map((row) => {
@@ -476,6 +528,7 @@ export function CanvasScreen() {
                 className={styles.card}
                 data-beam-card
                 data-state={card.state}
+                data-hero={card.hero ? "true" : "false"}
                 data-no-drag="true"
                 style={phone ? undefined : { left: card.x, top: card.y, width: card.w, height: card.h }}
               >
@@ -487,51 +540,12 @@ export function CanvasScreen() {
 
                 <h2 className={styles.cardTitle}>{card.title}</h2>
 
-                <div className={styles.cardArt} data-art={card.art} aria-hidden="true">
-                  {card.art === "plan" ? (
-                    <svg viewBox="0 0 240 110" className={styles.artSvg}>
-                      <g stroke="currentColor" fill="none" strokeWidth="0.8">
-                        <path d="M10 90 L230 90" opacity="0.25" />
-                        <path d="M18 82 L18 30 L74 30 L74 82" opacity="0.4" />
-                        <path d="M92 82 L92 48 L140 48 L140 82" opacity="0.4" />
-                        <path d="M158 82 L158 62 L206 62 L206 82" opacity="0.4" />
-                      </g>
-                      <path d="M18 66 L74 66 L92 74 L140 74 L158 78 L206 78" stroke="var(--beam-accent)" strokeWidth="1.2" fill="none" opacity="0.75" />
-                    </svg>
-                  ) : null}
-                  {card.art === "doc" ? (
-                    <div className={styles.docStack}>
-                      <span className={styles.docSheet} />
-                      <span className={styles.docSheet} data-back="true" />
-                      <div className={styles.docBadges}>
-                        <span className={styles.docBadge}>N</span>
-                        <span className={styles.docBadge}>W</span>
-                        <span className={styles.docBadge}>★</span>
-                      </div>
-                    </div>
-                  ) : null}
-                  {card.art === "chart" ? (
-                    <svg viewBox="0 0 240 110" className={styles.artSvg}>
-                      <g stroke="currentColor" opacity="0.18">
-                        {Array.from({ length: 7 }).map((_, i) => (
-                          <path key={i} d={`M ${20 + i * 32} 14 L ${20 + i * 32} 96`} />
-                        ))}
-                      </g>
-                      <path d="M20 80 L52 64 L84 72 L116 40 L148 52 L180 34 L212 44" stroke="var(--beam-accent)" strokeWidth="1.4" fill="none" />
-                      <circle cx="180" cy="34" r="3.4" fill="var(--beam-accent)" className={styles.artNode} />
-                    </svg>
-                  ) : null}
-                  {card.art === "camera" ? (
-                    <svg viewBox="0 0 240 110" className={styles.artSvg}>
-                      <rect x="24" y="20" width="192" height="70" rx="8" fill="none" stroke="currentColor" opacity="0.28" />
-                      <path d="M24 74 L84 52 L140 66 L216 40" stroke="currentColor" opacity="0.35" fill="none" />
-                      <circle cx="52" cy="44" r="7" fill="none" stroke="var(--beam-accent)" strokeWidth="1.2" />
-                    </svg>
-                  ) : null}
+                <div className={styles.cardArt} aria-hidden="true">
+                  <CardPoster seed={`${card.id}-${card.title}`} label={card.tags[0] ?? ""} hero={Boolean(card.hero)} />
                 </div>
 
                 <dl className={styles.rows}>
-                  {card.rows.map((row) => (
+                  {card.rows.slice(0, 2).map((row) => (
                     <div key={row.key} className={styles.row}>
                       <dt>{row.key}</dt>
                       <dd>{row.value}</dd>
@@ -601,25 +615,31 @@ export function CanvasScreen() {
               <p className={styles.railCardTitle}>تغطية المنهج</p>
               <p className={styles.railCardLink}>آخر ٧ أيام</p>
 
-              <svg viewBox="0 0 212 92" className={styles.area} aria-hidden="true">
+              <svg viewBox="0 0 240 112" className={styles.area} aria-hidden="true" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="area-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--beam-accent)" stopOpacity="0.42" />
+                    <stop offset="0%" stopColor="var(--beam-accent)" stopOpacity="0.5" />
+                    <stop offset="70%" stopColor="var(--beam-accent)" stopOpacity="0.12" />
                     <stop offset="100%" stopColor="var(--beam-accent)" stopOpacity="0" />
                   </linearGradient>
                 </defs>
-                <g stroke="currentColor" opacity="0.12">
-                  {Array.from({ length: 7 }).map((_, i) => (
-                    <path key={i} d={`M ${6 + i * 33} 6 L ${6 + i * 33} 80`} />
+                <g stroke="currentColor" opacity="0.1">
+                  {Array.from({ length: 8 }).map((_, i) => (
+                    <path key={i} d={`M ${10 + i * 31} 8 L ${10 + i * 31} 92`} />
                   ))}
                 </g>
                 <path d={areaPath} fill="url(#area-fill)" />
-                <path d={linePath} fill="none" stroke="var(--beam-accent)" strokeWidth="1.6" />
-                <circle cx={peak.x} cy={peak.y} r="4" fill="var(--beam-accent)" className={styles.peakDot} />
-                <text x={peak.x + 8} y={peak.y + 2} className={styles.peakLabel}>
-                  {num(coverage.pct)}%
+                <path d={linePath} fill="none" stroke="var(--beam-accent)" strokeWidth="1.8" />
+                <circle cx={last.x} cy={last.y} r="4.4" fill="var(--beam-accent)" className={styles.peakDot} />
+                <text x={last.x - 10} y={last.y - 10} textAnchor="end" className={styles.peakLabel}>
+                  {num(weekMax)}
                 </text>
               </svg>
+              <div className={styles.areaDays} aria-hidden="true">
+                {week.map((day) => (
+                  <span key={day.dayShort}>{day.dayShort}</span>
+                ))}
+              </div>
 
               <div className={styles.railNumbers}>
                 <div>

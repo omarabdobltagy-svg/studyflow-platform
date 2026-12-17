@@ -15,7 +15,8 @@
   display: grid;
   /* RTL: the first column is the right edge. The rail sits right, the tree left. */
   grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--side-w);
-  grid-template-areas: "rail canvas side";
+  /* RTL: the first column is the right edge, so navigation sits right and the stats rail left. */
+  grid-template-areas: "side canvas rail";
   align-items: stretch;
   gap: 16px;
   width: 100%;
@@ -129,9 +130,9 @@
 .treeName {
   flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Two lines instead of an ellipsis: no subject name gets cut. */
+  white-space: normal;
+  line-height: 1.35;
 }
 
 .treeCount {
@@ -176,7 +177,7 @@
 
 /* ---------- Sidebar stat panel ---------- */
 .audit {
-  margin-top: auto;
+  margin-top: 6px;
   padding: 14px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.025);
@@ -353,9 +354,11 @@
   z-index: 2;
   /* Fixed rows so a long Arabic title can never be clipped mid-line. */
   display: grid;
-  grid-template-rows: auto auto minmax(58px, 1fr) auto auto;
+  /* Every row is content-sized: nothing can squeeze a title or a tag row. */
+  grid-template-rows: none;
+  align-content: start;
   gap: 8px;
-  padding: 12px 13px 13px;
+  padding: 12px 13px 15px;
   border-radius: 18px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
   border: 1px solid rgba(255, 255, 255, 0.07);
@@ -363,6 +366,40 @@
   box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
   overflow: hidden;
+}
+
+/* One hero card carries the screen; the rest are deliberately smaller. */
+.card[data-hero="true"] {
+  padding: 13px 14px 15px;
+}
+
+.card[data-hero="true"] .cardArt {
+  height: 116px;
+}
+
+.card[data-hero="true"] .cardTitle {
+  font-size: 16px;
+  line-height: 1.34;
+  min-height: 44px;
+  max-height: 44px;
+  -webkit-line-clamp: 2;
+}
+
+.card[data-hero="false"] .cardTitle {
+  font-size: 13.5px;
+  -webkit-line-clamp: 1;
+  min-height: 20px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card[data-hero="false"] .row {
+  padding: 4px 0;
+}
+
+.card[data-hero="false"] .tag {
+  font-size: 10px;
+  padding: 2px 8px;
 }
 
 .card[data-state="active"] {
@@ -433,7 +470,7 @@
 
 .cardArt {
   position: relative;
-  min-height: 0;
+  height: 62px;
   border-radius: 12px;
   overflow: hidden;
   background:
@@ -443,6 +480,18 @@
   display: grid;
   place-items: center;
   color: rgba(245, 243, 240, 0.5);
+}
+
+.poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.posterMark {
+  fill: rgba(245, 243, 240, 0.42);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
 }
 
 .artSvg {
@@ -638,10 +687,11 @@
   place-items: center;
   border-radius: 50%;
   border: 0;
-  background: var(--canvas-text);
+  border: 1px solid color-mix(in srgb, var(--beam-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--beam-accent) 88%, #0b0c0d 12%);
   color: #0b0c0d;
   cursor: pointer;
-  box-shadow: 0 10px 22px -10px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 10px 24px -12px rgba(230, 85, 24, 0.9), 0 0 18px -6px rgba(230, 85, 24, 0.55);
 }
 
 /* ---------- Rail ---------- */
@@ -655,6 +705,7 @@
   max-height: clamp(540px, calc(100dvh - 132px), 880px);
   overflow-y: auto;
   scrollbar-width: thin;
+  mask-image: linear-gradient(to bottom, #000 92%, transparent);
 }
 
 .railPanel {
@@ -709,6 +760,7 @@
 }
 
 .area {
+  display: block;
   width: 100%;
   height: auto;
   color: var(--canvas-text);
@@ -716,6 +768,14 @@
 
 .peakDot {
   filter: drop-shadow(0 0 8px var(--beam-accent));
+}
+
+.areaDays {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 6px 0;
+  font-size: 9.5px;
+  color: var(--canvas-muted);
 }
 
 .peakLabel {
