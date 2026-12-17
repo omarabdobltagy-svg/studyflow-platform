@@ -249,12 +249,8 @@ export function BoardScreen() {
                     <span className={styles.ringPct}>{arDigits(Math.round(pct * 100))}٪</span>
                     <span className={styles.ringName}>{arDigits(subject.subjectName)}</span>
                     <div className={styles.unitMarks} aria-hidden="true">
-                      {subject.units.map((unit) => (
-                        <span
-                          key={unit.title}
-                          className={styles.unitMark}
-                          data-done={unit.totalCount > 0 && unit.completedCount >= unit.totalCount ? "true" : "false"}
-                        />
+                      {Array.from({ length: total }).map((_, i) => (
+                        <span key={`mark_${i}`} className={styles.unitMark} data-done={i < done ? "true" : "false"} />
                       ))}
                     </div>
                     <span className={styles.ringMissing}>
