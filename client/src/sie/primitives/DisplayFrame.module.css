@@ -56,7 +56,8 @@
   /* The page's own surface, so the display keeps its colours and contrast. */
   background: #eef1f3;
   overflow: auto;
-  padding: 20px;
+  /* Room for the control, so the display's own first line is never under it. */
+  padding: 52px 20px 20px;
   border-radius: 0;
 }
 
@@ -69,7 +70,7 @@
 
 @media (max-width: 640px) {
   .frameOpen {
-    padding: 12px;
+    padding: 48px 12px 12px;
   }
 }
 
