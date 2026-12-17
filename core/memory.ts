@@ -76,8 +76,17 @@ export function formatMemoryForUI(items: MemoryItem[], nowIso: string): {
   return items.map((m) => {
     let expiresIn: string | null = null;
     if (m.expiresAt) {
-      const remDays = Math.max(1, Math.ceil((Date.parse(m.expiresAt) - nowMs) / 86400000));
-      expiresIn = `بتتمسح تلقائيًا بعد ${remDays} يوم`;
+      // A date, not a duration: the row's own value already states the
+      // retention in days, and two "90 يوم" on one line read as a mistake.
+      const when = new Date(m.expiresAt);
+      if (!Number.isNaN(when.getTime())) {
+        expiresIn = `بيتمسح ${new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "Africa/Cairo",
+        }).format(when)}`;
+      }
     }
     return {
       id: m.id,

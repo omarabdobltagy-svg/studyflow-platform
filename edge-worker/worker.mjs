@@ -19453,7 +19453,7 @@ function createGuestStateStore(kv, isolateCache2) {
     async load(studentKey) {
       if (kv) {
         try {
-          const raw = await kv.get(`sie:v3:${studentKey}`);
+          const raw = await kv.get(`sie:v4:${studentKey}`);
           if (raw) {
             const parsed = JSON.parse(raw);
             isolateCache2.set(studentKey, parsed);
@@ -19469,7 +19469,7 @@ function createGuestStateStore(kv, isolateCache2) {
       isolateCache2.set(studentKey, structuredClone(state));
       if (kv) {
         try {
-          await kv.put(`sie:v3:${studentKey}`, JSON.stringify(state));
+          await kv.put(`sie:v4:${studentKey}`, JSON.stringify(state));
         } catch {
         }
       }
