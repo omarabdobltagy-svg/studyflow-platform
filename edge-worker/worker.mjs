@@ -18658,7 +18658,7 @@ var GRADED_PROGRESS = [
   { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
 ];
 var GRADED_PROGRESS_VERSION = 1;
-var PLAN_INPUTS_VERSION = 5;
+var PLAN_INPUTS_VERSION = 6;
 var EXAM_DATES_VERSION = 2;
 function repairExamDates(state) {
   if (state.scenarioName !== "normal") return false;
