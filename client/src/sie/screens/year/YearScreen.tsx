@@ -198,7 +198,7 @@ export function YearScreen() {
           </div>
           <p className={styles.heroNote}>
             {totals.covered > 0
-              ? `${arDigits(totals.pct)}٪ من الدروس المقررة عليك اتغطت`
+              ? `${arDigits(totals.pct)}% من الدروس المقررة عليك اتغطت`
               : "أول درس تخلصه هيبدأ العد"}
           </p>
           <span className={styles.heroTrack} aria-hidden="true">

@@ -216,7 +216,7 @@ export function BoardScreen() {
                         (roadmap.overallTotal > 0 ? roadmap.overallCompleted / roadmap.overallTotal : 0) * 100,
                       ),
                     )}
-                    ٪
+                    %
                   </span>
                 </div>
               </div>
@@ -246,7 +246,7 @@ export function BoardScreen() {
                         strokeDashoffset={`${c * (1 - pct)}`}
                       />
                     </svg>
-                    <span className={styles.ringPct}>{arDigits(Math.round(pct * 100))}٪</span>
+                    <span className={styles.ringPct}>{arDigits(Math.round(pct * 100))}%</span>
                     <span className={styles.ringName}>{arDigits(subject.subjectName)}</span>
                     <div className={styles.unitMarks} aria-hidden="true">
                       {Array.from({ length: total }).map((_, i) => (

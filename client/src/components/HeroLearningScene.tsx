@@ -350,7 +350,7 @@ export default function HeroLearningScene({
               خريطة تفاعلية ثلاثية الأبعاد
             </span>
             <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 tabular-nums">
-              الإنجاز {completionPct.toLocaleString("ar-EG")}٪
+              الإنجاز {completionPct.toLocaleString("ar-EG")}%
             </span>
           </div>
 

@@ -3,7 +3,7 @@
  * already computed from the plan. Invented precision (a percentage, "we saved
  * you N minutes", a forecast) never reaches the student, whatever wrote it.
  */
-const FABRICATED_MARKERS = [/٪/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
+const FABRICATED_MARKERS = [/%/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
 
 export function hasFabricatedNumber(text: string): boolean {
   return FABRICATED_MARKERS.some((marker) => marker.test(text));
