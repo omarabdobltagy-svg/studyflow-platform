@@ -61,8 +61,8 @@ function PrefRow({
         <span className={styles.rowValue}>
           {display}
           {interactive ? (
-            <span className={styles.caret} aria-hidden="true">
-              {open ? "−" : "+"}
+            <span className={styles.caret} data-open={open ? "true" : "false"} aria-hidden="true">
+              ›
             </span>
           ) : null}
         </span>
@@ -490,9 +490,11 @@ export function SettingsScreen() {
   return (
     <AppShell title={AR.settings.screenTitle} accent="none" activeRoute="/settings" snapshot={snapshot}>
       {renderBody()}
-      <p className={styles.buildLine} aria-live="polite">
-        {build ? `النسخة ${build.commit.slice(0, 7)} · ${build.branch}` : "النسخة —"}
-      </p>
+      {build ? (
+        <p className={styles.buildLine} aria-live="polite">
+          النسخة {build.commit.slice(0, 7)} · {build.branch}
+        </p>
+      ) : null}
     </AppShell>
   );
 }

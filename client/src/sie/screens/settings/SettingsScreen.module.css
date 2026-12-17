@@ -88,9 +88,17 @@
 }
 
 .caret {
+  display: inline-block;
   font-size: 15px;
   line-height: 1;
   color: var(--text-faint);
+  transition: transform 160ms ease;
+}
+
+/* The whole screen opens its rows with the same chevron the account rows use.
+   The old + / − pair read as "add" on rows that only disclose options. */
+.caret[data-open="true"] {
+  transform: rotate(90deg);
 }
 
 .options {

@@ -342,7 +342,7 @@ export const AR = {
       weekend: "الويك إند فيه وقت أكتر",
     },
     intensityHeading: "كثافة الخطة",
-    intensityNote: "مقياس من 6 — 3 معناها متوازنة",
+    intensityNote: "المقياس من 1 لـ 6، و3 معناها متوازنة",
     intensityOptions: {
       "1": "خفيفة جدًا",
       "2": "خفيفة",
