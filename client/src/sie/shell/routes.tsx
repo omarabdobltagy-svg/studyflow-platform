@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from "react";
 import { Redirect, Route, Switch, useLocation } from "wouter";
 import { Skeleton } from "../primitives";
 import { useViewer } from "../core/hooks";
+import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { WorkflowScreen } from "../screens/workflow/WorkflowScreen";
 
 /**
@@ -42,8 +43,8 @@ const PrimitivesShowcase = import.meta.env.DEV
 
 function RouteFallback() {
   return (
-    <div className="container-sie" style={{ paddingBlock: "var(--s-6)" }}>
-      <Skeleton variant="workflow" />
+    <div className="container-sie">
+      <HomeSkeleton />
     </div>
   );
 }
@@ -54,11 +55,12 @@ function RouteFallback() {
  * open so there is somewhere to land.
  */
 function RequireAccount({ children }: { children: React.ReactNode }) {
-  const { data: viewer, isLoading } = useViewer();
+  const { data: viewer, isLoading, isError, refetch } = useViewer();
   const [location] = useLocation();
   const isOpen = location === "/account" || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
+  if (isError) return <ConnectionError onRetry={() => void refetch()} />;
   if (!viewer?.authenticated) return <Redirect to="/account" />;
   return <>{children}</>;
 }

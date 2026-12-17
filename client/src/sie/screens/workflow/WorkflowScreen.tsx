@@ -121,7 +121,22 @@ export function WorkflowScreen() {
   };
 
   const renderBody = () => {
-    if (isLoading) return <Skeleton variant="workflow" />;
+    if (isLoading) {
+      // The loading shape is the card that is coming, so nothing jumps when it lands.
+      return (
+        <div className={styles.focus} aria-busy="true">
+          <section className={styles.focusCard}>
+            <span className={styles.skLine} data-sk="ask" />
+            <span className={styles.skLine} data-sk="subject" />
+            <span className={styles.skLine} data-sk="title" />
+            <span className={styles.skLine} data-sk="meta" />
+            <span className={styles.skBlock} data-sk="folder" />
+            <span className={styles.skBlock} data-sk="action" />
+          </section>
+          <span className={styles.skLine} data-sk="status" />
+        </div>
+      );
+    }
     if (isError || !snapshot) {
       return <ErrorState message={error instanceof Error ? error.message : AR.states.errorTitle} onRetry={() => void refetch()} />;
     }

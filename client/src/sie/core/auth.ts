@@ -58,7 +58,10 @@ export async function fetchViewer(): Promise<Viewer> {
   try {
     const out = await call<{ viewer?: Viewer }>("/auth/me");
     return out.viewer ?? ANON;
-  } catch {
+  } catch (err) {
+    // A network failure or a broken response says nothing about the session.
+    // Only the server's own "not signed in" answer may send someone to the gate.
+    if (err instanceof AuthError && (err.status === 0 || err.status >= 500)) throw err;
     return ANON;
   }
 }
