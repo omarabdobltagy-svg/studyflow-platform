@@ -342,6 +342,7 @@ const SPRITE = (
     <symbol id="mw-i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.4" width="13.2" height="9.2" rx="2.2" /><path d="M8.4 10.2V8a3.6 3.6 0 0 1 7.2 0v2.2" /></symbol>
     <symbol id="mw-i-plus" viewBox="0 0 24 24"><path d="M12 6.5v11M6.5 12h11" /></symbol>
     <symbol id="mw-i-flame" viewBox="0 0 24 24"><path d="M12 3.6c3.4 3.2 5.2 6 5.2 8.7a5.2 5.2 0 0 1-10.4 0c0-1.3.4-2.5 1.2-3.6.5 1 1.2 1.6 2 1.9-.2-2.6.6-4.9 2-7z" /></symbol>
+    <symbol id="mw-i-focus" viewBox="0 0 24 24"><path d="M9 4H5.6A1.6 1.6 0 0 0 4 5.6V9M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9M9 20H5.6A1.6 1.6 0 0 1 4 18.4V15M15 20h3.4a1.6 1.6 0 0 0 1.6-1.6V15" /></symbol>
     <symbol id="mw-i-grip" viewBox="0 0 24 24"><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" /></symbol>
   </svg>
 );
@@ -367,6 +368,8 @@ export function CanvasScreen() {
   const [isIn, setIsIn] = useState(false);
   const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
   const [openSubject, setOpenSubject] = useState<string | null>(null);
+  /* focus mode: hide both side panels so the canvas is seen alone */
+  const [focus, setFocus] = useState(false);
 
   const { cards, doc } = useMemo(() => buildCards(snapshot), [snapshot]);
   const hero = cards[0] ?? null;
@@ -706,7 +709,7 @@ export function CanvasScreen() {
   return (
     <div className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}>
       {SPRITE}
-      <div className="mw-app" ref={appRef} style={{ "--scale": scale } as React.CSSProperties}>
+      <div className={`mw-app${focus ? " mw-focus" : ""}`} ref={appRef} style={{ "--scale": scale } as React.CSSProperties}>
         <div className="mw-stage" ref={stageRef}>
           <div className="mw-grid-layer" aria-hidden="true" />
           <svg className="mw-beams" ref={beamsRef} aria-hidden="true" />
@@ -1030,6 +1033,15 @@ export function CanvasScreen() {
         <div className="mw-toolbar">
           <button className="mw-tb-btn mw-tb-main" aria-label="مؤشر">
             <Icon name="pointer" />
+          </button>
+          <button
+            className={`mw-tb-btn${focus ? " mw-is-on" : ""}`}
+            aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
+            aria-pressed={focus}
+            title={focus ? "إظهار الجانبين" : "وضع التركيز"}
+            onClick={() => setFocus((value) => !value)}
+          >
+            <Icon name="focus" />
           </button>
           <span className="mw-tb-div" />
           <button className="mw-tb-btn" aria-label="طبقات">

@@ -10,7 +10,8 @@
     "check": "tsc --noEmit",
     "format": "prettier --write .",
     "test": "vitest run",
-    "db:push": "drizzle-kit generate && drizzle-kit migrate"
+    "db:push": "drizzle-kit generate && drizzle-kit migrate",
+    "build:worker": "vite build && esbuild edge-worker/sie-worker.ts --bundle --format=esm --platform=neutral --target=es2022 --outfile=edge-worker/worker.mjs && node scripts/stamp-build.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",

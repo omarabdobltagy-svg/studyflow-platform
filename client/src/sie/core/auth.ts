@@ -167,6 +167,10 @@ export async function fetchViewer(): Promise<Viewer> {
     if (err instanceof AuthError && (err.status === 0 || err.status >= 500)) {
       const remembered = loadLastViewer();
       if (remembered) return remembered;
+      // 503 from the account route means no account store is bound (a preview
+      // build without a database), not that the app is offline: open as a guest
+      // instead of a dead screen. A real outage still surfaces as an error.
+      if (err.status === 503) return ANON;
       throw err;
     }
     return ANON;

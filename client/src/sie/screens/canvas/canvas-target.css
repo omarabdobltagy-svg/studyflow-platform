@@ -626,3 +626,15 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-acc-row{padding:7px 5px}
 .mw-insights p{-webkit-line-clamp:2}
 .mw-doc-label{max-width:132px}
+
+/* --- the left rail is one column: the activity card keeps its own slot and
+   the whole rail scrolls, so nothing sits on top of the list --- */
+.mw-rail{overflow-x:hidden;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+.mw-rail::-webkit-scrollbar{width:0;height:0}
+.mw-raised{box-shadow:0 12px 24px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05)}
+.mw-insights{margin-top:0}
+
+/* --- focus mode: the canvas alone, panels hidden, header and toolbar kept --- */
+.mw-focus .mw-panel{display:none}
+.mw-tb-btn.mw-is-on{color:#FF8A5B;background:rgba(230,85,24,.14);box-shadow:inset 0 0 0 1px rgba(230,85,24,.35)}
+.mw-tb-btn.mw-is-on:hover{color:#FF9C74;background:rgba(230,85,24,.2)}

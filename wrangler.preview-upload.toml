@@ -1,0 +1,16 @@
+# Throwaway config used only to prove the upload path on a temporary account.
+# It carries no D1 and no AI binding: the worker falls back to its guest store,
+# so the screens render without touching the real database.
+name = "mehwar-preview"
+main = "./edge-worker/worker.mjs"
+compatibility_date = "2026-12-08"
+
+[assets]
+directory = "dist/public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+serve_directly = true
+run_worker_first = ["/api/*"]
+
+[vars]
+AUTH_SECRET = "preview-only"
