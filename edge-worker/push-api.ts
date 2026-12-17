@@ -24,12 +24,21 @@ export interface PushEnv {
   VAPID_SUBJECT?: string;
 }
 
+/** Arabic-Indic digits, the same ones every screen prints. */
+const ARABIC_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+function arNumber(value: number): string {
+  return String(value)
+    .split("")
+    .map((char) => (ARABIC_DIGITS[Number(char)] ?? char))
+    .join("");
+}
+
 /** The words a student reads on his lock screen. One place, so they stay one sentence. */
 export const REMINDER_COPY = {
   title: "مِحور",
   /** ٤ عناصر · أولها: … */
   body: (count: number, firstTitle: string) =>
-    `خطة النهاردة: ${count} ${count === 1 ? "عنصر" : "عناصر"}. أولها: ${firstTitle}`,
+    `خطة النهاردة: ${arNumber(count)} ${count === 1 ? "عنصر" : "عناصر"}. أولها: ${firstTitle}`,
   /** Shown when the app is opened from the notification. */
   url: "/week",
 };
