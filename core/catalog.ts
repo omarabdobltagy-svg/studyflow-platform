@@ -439,9 +439,30 @@ function lessonOrdinal(lessonNumber: string): string {
   return parts[parts.length - 1] ?? lessonNumber;
 }
 
-function officialLessonId(subjectId: string, unitNumber: number, lessonNumber: string): string {
+/**
+ * A subject whose books restart their unit numbering (the programming book does,
+ * part two begins again at unit one) needs the part in the id, or part two's
+ * lessons collide with part one's and nine of them become unreachable.
+ */
+function partsRepeatUnits(subjectId: string): boolean {
+  const books = OFFICIAL_BOOKS.filter((book) => book.subjectId === subjectId);
+  if (books.length < 2) return false;
+  const seen = new Set<number>();
+  for (const book of books) {
+    for (const unit of book.units) {
+      if (seen.has(unit.unitNumber)) return true;
+      seen.add(unit.unitNumber);
+    }
+  }
+  return false;
+}
+
+function officialLessonId(subjectId: string, unitNumber: number, lessonNumber: string, part?: number): string {
   const prefix = SUBJECT_PREFIX[subjectId] ?? subjectId.split("_")[0];
-  return `${prefix}_U${unitNumber}_L${lessonOrdinal(lessonNumber)}`;
+  // Part one keeps the ids it has always had, so anything pointing at a part-one
+  // lesson survives; only a later part whose units repeat gets the part segment.
+  const partSegment = part !== undefined && part > 1 && partsRepeatUnits(subjectId) ? `_P${part}` : "";
+  return `${prefix}${partSegment}_U${unitNumber}_L${lessonOrdinal(lessonNumber)}`;
 }
 
 function englishTopicId(unitNumber: number, letter: string, index: number): string {
@@ -467,7 +488,7 @@ function buildOfficialLessons(): Lesson[] {
               })),
             )
           : unit.lessons.map((lesson) => ({
-              id: officialLessonId(subject.id, unit.unitNumber, lesson.lessonNumber),
+              id: officialLessonId(subject.id, unit.unitNumber, lesson.lessonNumber, book.part),
               title: lesson.title,
               page: lesson.page,
             }));
