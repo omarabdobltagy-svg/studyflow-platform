@@ -112,15 +112,16 @@ export function WeekAgenda({
                       <span className={styles.title}>{arDigits(node.title)}</span>
                       <span className={styles.meta}>
                         {arDigits(node.subjectName)} ·{" "}
-                        <span className={styles.state} data-state={node.status}>
-                          {nodeStateLabel(node.status)}
-                        </span>
-                        {node.started && node.status !== "done" ? (
+{node.started && node.status !== "done" ? (
                           <span className={styles.started} data-state="started">
                             بدأت
                             {typeof node.startedPercent === "number" ? ` · ${arDigits(node.startedPercent)}%` : ""}
                           </span>
-                        ) : null}
+                        ) : (
+                          <span className={styles.state} data-state={node.status}>
+                            {nodeStateLabel(node.status)}
+                          </span>
+                        )}
                       </span>
                     </span>
                     <span className={styles.trail}>
