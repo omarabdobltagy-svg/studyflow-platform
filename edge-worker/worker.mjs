@@ -1419,7 +1419,7 @@ var OMAR_COVERED_LESSON_IDS = [
   // اللغة الإنجليزية — الوحدة الأولى والثانية
   "ENG_U1_L1",
   "ENG_U2_L1",
-  // البرمجة والذكاء الاصطناعي — الفصل الأول كامل (محاضرة ١، ٢ + مراجعة + امتحان)
+  // البرمجة والذكاء الاصطناعي — الفصل الأول كامل (محاضرة 1، 2 + مراجعة + امتحان)
   "PROG_1_1",
   "PROG_1_2"
   // التاريخ — لسه ما بدأش، فمفيش أي id هنا
@@ -16077,7 +16077,8 @@ var child = (id, kind, title, extra = {}) => ({
   title,
   durationSec: extra.durationSec ?? null,
   grade: extra.grade ?? null,
-  done: false
+  done: extra.done ?? false,
+  examFocus: extra.examFocus ?? false
 });
 var OMAR_PROGRAM_LECTURES = [
   {
@@ -16085,7 +16086,7 @@ var OMAR_PROGRAM_LECTURES = [
     order: 5,
     title: "\u062A\u0642\u0646\u064A\u0627\u062A \u0627\u0644\u062A\u0634\u0641\u064A\u0631 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629",
     afterId: null,
-    // محاضرات ١–٤ خلصت
+    // محاضرات 1–4 خلصت
     done: false,
     children: [
       child("PROG_LEC_05_Q", "quiz", "\u0643\u0648\u064A\u0632 \u0627\u0644\u064050 \u0633\u0624\u0627\u0644", { grade: 50 }),
@@ -17283,11 +17284,11 @@ function computeBootstrapSnapshot(state, viewer) {
       metrics: [
         {
           metricId: "m_actual_est",
-          label: "\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0641\u0639\u0644\u064A \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u062A\u0648\u0642\u0639 (\u0661\u0664 \u064A\u0648\u0645)",
+          label: "\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0641\u0639\u0644\u064A \u0645\u0642\u0627\u0628\u0644 \u0627\u0644\u0645\u062A\u0648\u0642\u0639 (14 \u064A\u0648\u0645)",
           value: state.scenarioName === "empty" ? "0" : `${actual14Min}/${estimated14Min}`,
           unit: "\u062F\u0642\u064A\u0642\u0629",
           reasonId: "why_actual_est",
-          reasonText: `\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062F\u0642\u0627\u0626\u0642 \u0627\u0644\u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 \u0661\u0664 \u064A\u0648\u0645 (${actual14Min} \u062F\u0642\u064A\u0642\u0629) \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0627\u0644\u0645\u062A\u0648\u0642\u0639\u0629 (${estimated14Min} \u062F\u0642\u064A\u0642\u0629)`
+          reasonText: `\u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062F\u0642\u0627\u0626\u0642 \u0627\u0644\u0645\u0633\u062C\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 14 \u064A\u0648\u0645 (${actual14Min} \u062F\u0642\u064A\u0642\u0629) \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u064A\u0632\u0627\u0646\u064A\u0629 \u0627\u0644\u0645\u062A\u0648\u0642\u0639\u0629 (${estimated14Min} \u062F\u0642\u064A\u0642\u0629)`
         },
         {
           metricId: "m_coverage",
@@ -17326,8 +17327,8 @@ function computeBootstrapSnapshot(state, viewer) {
               next: next ? next.order : null,
               // Importance sits on the item, not on the lecture: the lecture follows its number.
               children: lecture.children.map((child2) => {
-                const level = child2.grade === null ? "low" : child2.grade >= 80 ? "high" : "medium";
-                const reason = child2.grade === null ? "\u0645\u0641\u064A\u0634 \u062F\u0631\u062C\u0627\u062A \u0639\u0644\u064A\u0647 \u2014 \u0645\u0634 \u062F\u0627\u062E\u0644 \u0641\u064A \u062D\u0633\u0627\u0628" : `${child2.title} \u0639\u0644\u064A\u0647 ${child2.grade} \u062F\u0631\u062C\u0629`;
+                const level = child2.examFocus ? "high" : child2.done ? "low" : child2.grade !== null ? child2.grade >= 80 ? "high" : "medium" : "medium";
+                const reason = child2.examFocus ? "\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u064A\u0631\u0643\u0632 \u0639\u0644\u064A\u0647" : child2.done ? child2.kind === "video" ? "\u0627\u062A\u0641\u0631\u062C\u062A \u0639\u0644\u064A\u0647" : "\u062E\u0644\u0635\u062A\u0647" : child2.grade !== null ? `\u0639\u0644\u064A\u0647 ${child2.grade} \u062F\u0631\u062C\u0629 \u0648\u0644\u0633\u0647` : child2.kind === "video" ? "\u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0641\u0631\u062C\u062A\u0634 \u0639\u0644\u064A\u0647" : "\u0644\u0633\u0647 \u0645\u0627 \u0641\u062A\u062D\u062A\u0648\u0634";
                 return {
                   id: child2.id,
                   kind: child2.kind,
@@ -17341,6 +17342,9 @@ function computeBootstrapSnapshot(state, viewer) {
                     reason
                   }
                 };
+              }).sort((a, b) => {
+                const rank = { high: 0, medium: 1, low: 2, unknown: 3 };
+                return rank[a.priority.level] - rank[b.priority.level];
               })
             };
           })
@@ -17709,8 +17713,8 @@ function buildBriefMessages(input) {
     "3) \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u0644\u0648\u0645 \u0623\u0648 \u062A\u0623\u0646\u064A\u0628 \u0623\u0648 \u0643\u0644\u0627\u0645 \u0639\u0646 \u0627\u0644\u0641\u0634\u0644. \u062C\u0645\u0644 \u0642\u0635\u064A\u0631\u0629\u060C \u0639\u0645\u0644\u064A\u0629\u060C \u0648\u0647\u0627\u062F\u064A\u0629.",
     "4) \u0644\u0648 \u0645\u0634 \u0645\u062A\u0623\u0643\u062F\u060C \u0633\u064A\u0628 \u0627\u0644\u062D\u0642\u0644 \u0641\u0627\u0636\u064A \u0628\u062F\u0644 \u0645\u0627 \u062A\u062E\u062A\u0631\u0639.",
     "5) \u0646\u0635 \u0627\u0644\u0633\u0628\u0628 (reasons) \u062C\u0645\u0644\u0629 \u062D\u0642\u0627\u0626\u0642 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629 \u0628\u0633: \u0646\u0648\u0639 \u0627\u0644\u062C\u0644\u0633\u0629\u060C \u0648\u0645\u062F\u062A\u0647\u0627 \u0644\u0648 \u0645\u0648\u062C\u0648\u062F\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u062F\u0631\u060C \u0648\u0642\u0631\u0628 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0644\u0648 \u0645\u0648\u062C\u0648\u062F. \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064A\u0629 \u0623\u0648 \u0631\u0642\u0645 \u0645\u062A\u0648\u0642\u0639 \u0623\u0648 \u0643\u0644\u0627\u0645 \u0639\u0646 \u0648\u0642\u062A \u0645\u0648\u0641\u064E\u0651\u0631.",
-    "\u0645\u062B\u0627\u0644 \u0645\u0645\u0646\u0648\u0639: \xAB\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A \u0669\u0662% \u0645\u0646\u0647\u0627 \u0648\u0628\u062A\u0648\u0641\u0631\u0644\u0643 \u0662\u0660 \u062F\u0642\u064A\u0642\u0629\xBB.",
-    "\u0645\u062B\u0627\u0644 \u0645\u0633\u0645\u0648\u062D: \xAB\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u062C\u0628\u062A\u0644\u0643 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0639 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u0645\u062F\u062A\u0647\u0627 \u0664\u0660 \u062F\u0642\u064A\u0642\u0629\xBB.",
+    "\u0645\u062B\u0627\u0644 \u0645\u0645\u0646\u0648\u0639: \xAB\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A 92% \u0645\u0646\u0647\u0627 \u0648\u0628\u062A\u0648\u0641\u0631\u0644\u0643 20 \u062F\u0642\u064A\u0642\u0629\xBB.",
+    "\u0645\u062B\u0627\u0644 \u0645\u0633\u0645\u0648\u062D: \xAB\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u062C\u0628\u062A\u0644\u0643 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0639 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u0645\u062F\u062A\u0647\u0627 40 \u062F\u0642\u064A\u0642\u0629\xBB.",
     '\u0631\u062C\u0651\u0639 JSON \u0628\u0633 \u0628\u0627\u0644\u0634\u0643\u0644 \u062F\u0647: {"summary": string, "days": [{"date": string, "order": [nodeId], "focus": string}], "reasons": [{"nodeId": string, "text": string}]}'
   ].join("\n");
   const user = JSON.stringify({

@@ -1546,7 +1546,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
 
       {plan.quality && (
         <section className={"sf-sp-quality sf-sp-quality-" + plan.quality.status}>
-          <div><strong>{plan.quality.status === "ready" ? "الخطة جاهزة للاعتماد" : plan.quality.status === "partial" ? "الخطة تحتاج مراجعة" : "هناك عائق يمنع الاعتماد"}</strong><p>تقييم التوزيع: {formatArabicNumber(plan.quality.score)} من ١٠٠.</p></div>
+          <div><strong>{plan.quality.status === "ready" ? "الخطة جاهزة للاعتماد" : plan.quality.status === "partial" ? "الخطة تحتاج مراجعة" : "هناك عائق يمنع الاعتماد"}</strong><p>تقييم التوزيع: {formatArabicNumber(plan.quality.score)} من 100.</p></div>
           <div>{plan.quality.blockers.map((item,index)=><small key={"b"+index}>{displayArabicText(item,"يوجد عائق يحتاج مراجعة.")}</small>)}{plan.quality.warnings.map((item,index)=><small key={"w"+index}>{displayArabicText(item,"هناك ملاحظة على توزيع الخطة.")}</small>)}</div>
         </section>
       )}

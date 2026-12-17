@@ -5,14 +5,14 @@
  * stays at zero on purpose — the app must never invent progress.
  *
  * Source of truth (Omar, 17 Dec 2026):
- *  • برمجتهالك: المحاضرات ١–٤ + مراجعة الفصل الأول + امتحان الفصل الأول الشامل مكتملين،
- *    المحاضرة ٥ عند ٢٠٪، ٦–١٠ لسه.
+ *  • برمجتهالك: المحاضرات 1–4 + مراجعة الفصل الأول + امتحان الفصل الأول الشامل مكتملين،
+ *    المحاضرة 5 عند 20٪، 6–10 لسه.
  *  • عربي: كله مكتمل ما عدا البلاغة — الإيجاز والإطناب.
- *  • إنجليزي: الوحدتان ١ و٢ مكتملتان، ٣ و٤ لسه.
+ *  • إنجليزي: الوحدتان 1 و2 مكتملتان، 3 و4 لسه.
  *  • تاريخ: لسه ما بدأش.
  *
  * Mapping note: the catalog index is coarser than Omar's platform. برمجتهالك
- * has lectures ١–١٠ while the catalog has one lesson per chapter, so only
+ * has lectures 1–10 while the catalog has one lesson per chapter, so only
  * chapter 1 (which he confirmed complete with its review and exam) is mapped
  * here. The rest of برمجتهالك stays at zero until the lecture→chapter mapping
  * is confirmed.
@@ -30,7 +30,7 @@ export const OMAR_COVERED_LESSON_IDS: string[] = [
   // اللغة الإنجليزية — الوحدة الأولى والثانية
   "ENG_U1_L1",
   "ENG_U2_L1",
-  // البرمجة والذكاء الاصطناعي — الفصل الأول كامل (محاضرة ١، ٢ + مراجعة + امتحان)
+  // البرمجة والذكاء الاصطناعي — الفصل الأول كامل (محاضرة 1، 2 + مراجعة + امتحان)
   "PROG_1_1",
   "PROG_1_2",
   // التاريخ — لسه ما بدأش، فمفيش أي id هنا

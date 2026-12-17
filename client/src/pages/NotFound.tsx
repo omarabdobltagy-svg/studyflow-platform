@@ -16,7 +16,7 @@ export default function NotFound() {
           <BrandMark className="size-7" />
         </div>
 
-        <p className="text-xs font-bold tracking-wide text-[#E5BA6B]">صفحة غير موجودة · ٤٠٤</p>
+        <p className="text-xs font-bold tracking-wide text-[#E5BA6B]">صفحة غير موجودة · 404</p>
         <h1 className="mt-2 text-2xl font-extrabold text-[#EEF4F6] sm:text-3xl">
           الصفحة دي مش موجودة
         </h1>

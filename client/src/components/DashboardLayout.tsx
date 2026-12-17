@@ -605,7 +605,7 @@ export default function DashboardLayout({ title, description, children, action }
                 <span className="sf-ai-inbox-trigger-label">رسائل المساعد</span>
                 {unreadAIInboxCount > 0 && (
                   <span className="sf-ai-inbox-count" aria-label={formatArabicNumber(unreadAIInboxCount) + " رسالة غير مقروءة"}>
-                    {unreadAIInboxCount > 99 ? "٩٩+" : formatArabicNumber(unreadAIInboxCount)}
+                    {unreadAIInboxCount > 99 ? "99+" : formatArabicNumber(unreadAIInboxCount)}
                   </span>
                 )}
               </Button>

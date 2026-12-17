@@ -1,5 +1,7 @@
+import { num } from "./format";
+
 export function formatLessonsCount(n: number): string {
-  if (n <= 0) return "٠ دروس";
+  if (n <= 0) return "0 دروس";
   if (n === 1) return "درس واحد";
   if (n === 2) return "درسين";
   if (n <= 10) return `${arDigits(n)} دروس`;
@@ -22,15 +24,13 @@ const AR_MONTHS = [
   "ديسمبر",
 ] as const;
 
-const AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
-
 /**
- * Arabic screens print Arabic-Indic digits, everywhere, from one function.
- * A Western digit on an Arabic screen is a bug, and it used to happen one
- * screen at a time because each screen formatted its own numbers.
+ * The name every screen already imports, but the rule changed: the whole app
+ * prints Latin digits (0-9). Formatting lives in one place now (./format), so a
+ * single screen can never drift back to another numeral system on its own.
  */
 export function arDigits(input: string | number): string {
-  return String(input).replace(/[0-9]/g, (digit) => AR_DIGITS[Number(digit)]!);
+  return num(input);
 }
 
 export function formatArabicDateParts(dateIso: string): { weekday: string; dayMonth: string; full: string } {
@@ -108,7 +108,7 @@ export const AR = {
   },
   workflow: {
     screenTitle: "النهارده",
-    emptyBody: "جاوب على ٦ أسئلة قصيرة في أقل من دقيقة ونرتّبلك خطة هادية على مقاس وقتك",
+    emptyBody: "جاوب على 6 أسئلة قصيرة في أقل من دقيقة ونرتّبلك خطة هادية على مقاس وقتك",
     dayDoneTitle: "خلصت اللي عليك النهارده",
     dayDoneSub: "ارتاح، ودي أول خطوة لبكرة لو حابب تشوفها بدري",
     dayDoneNextBtn: "شوف بكرة",
@@ -161,7 +161,7 @@ export const AR = {
   },
   whySheet: {
     title: "ليه المصدر ده؟",
-    scoreOutOf: "من ١٠٠",
+    scoreOutOf: "من 100",
     vsText: "مقابل",
     criteriaHeading: "معايير الاختيار",
     alternativesHeading: "المصادر البديلة ولماذا استُبعدت",
@@ -267,12 +267,12 @@ export const AR = {
     manualTag: "إنت عدّلتها",
     ackBtn: "تمام",
     undoBtn: "تراجع",
-    undoWindowHint: "متاح التراجع خلال ٢٤ ساعة",
+    undoWindowHint: "متاح التراجع خلال 24 ساعة",
   },
   progress: {
     screenTitle: "التقدّم",
-    chartTitle: "الدقائق الفعلية مقابل المتوقعة — آخر ١٤ يوم",
-    chartAria: "مخطط الدقائق الفعلية مقابل المتوقعة لآخر ١٤ يوم",
+    chartTitle: "الدقائق الفعلية مقابل المتوقعة — آخر 14 يوم",
+    chartAria: "مخطط الدقائق الفعلية مقابل المتوقعة لآخر 14 يوم",
     dayBarAria: (date: string, act: number, est: number) =>
       `يوم ${arDigits(date)}: الفعلي ${arDigits(act)} دقيقة والمتوقع ${arDigits(est)} دقيقة`,
     dayDetailsHeading: "تفاصيل الأيام الأخيرة",
@@ -293,9 +293,9 @@ export const AR = {
     modeTaskDesc: "خطوة واحدة واضحة كل يوم من غير ضغط عدّاد",
     capHeading: "الوقت المتاح كل يوم",
     capOptions: {
-      "30": "٣٠ دقيقة",
-      "45": "٤٥ دقيقة",
-      "60": "٦٠ دقيقة",
+      "30": "30 دقيقة",
+      "45": "45 دقيقة",
+      "60": "60 دقيقة",
       variable: "مش ثابت",
       shifts: "نظام الشفتات",
       split: "ساعتين متقطعين",
@@ -309,7 +309,7 @@ export const AR = {
       weekend: "الويك إند فيه وقت أكتر",
     },
     intensityHeading: "كثافة الخطة",
-    intensityNote: "مقياس من ٦ — ٣ معناها متوازنة",
+    intensityNote: "مقياس من 6 — 3 معناها متوازنة",
     intensityOptions: {
       "1": "خفيفة جدًا",
       "2": "خفيفة",
@@ -344,13 +344,13 @@ export const AR = {
     editorialHeadline: "خطوة واحدة واضحة كل يوم.",
     editorialCardTitle: "فكرة SIE بسيطة",
     editorialCardBody: "بترتّب خطتك حوالين حصص مدرسينك وامتحاناتك الحقيقية، وتشيل عنك حيرة تبدأ بإيه النهارده.",
-    editorialStat1Value: "٤٥ د",
+    editorialStat1Value: "45 د",
     editorialStat1Label: "ميزانية بداية هادية",
     editorialStat2Value: "4",
     editorialStat2Label: "مواد مترابطة في المسار",
     previewBadge: "معاينة خطوة النهارده",
     previewFallbackTitle: "مراجعة البلاغة والتشبيه",
-    previewFallbackSource: "محمد صلاح · ٤٠ دقيقة",
+    previewFallbackSource: "محمد صلاح · 40 دقيقة",
     editorialCta: "يلا نبدأ",
     resumeCta: "كمّل الأسئلة",
     sheetTitle: "إعداد خطتك السريع",
@@ -363,15 +363,15 @@ export const AR = {
     steps: {
       s1Title: "أقرب امتحان إمتى؟",
       s1Choices: [
-        { id: "2026-12-24", label: "خلال أسبوعين (الخميس ٢٤ ديسمبر)" },
+        { id: "2026-12-24", label: "خلال أسبوعين (الخميس 24 ديسمبر)" },
         { id: "2027-01-10", label: "الشهر الجاي (أوائل يناير)" },
         { id: "none", label: "مفيش امتحان محدد دلوقتي" },
       ],
       s2Title: "كام دقيقة تقدر تديها للمذاكرة بجد في اليوم؟",
       s2Choices: [
-        { id: "30", label: "٣٠ دقيقة — بداية خفيفة وثابتة" },
-        { id: "45", label: "٤٥ دقيقة — التوازن الافتراضي" },
-        { id: "60", label: "٦٠ دقيقة — جلسة كاملة كل يوم" },
+        { id: "30", label: "30 دقيقة — بداية خفيفة وثابتة" },
+        { id: "45", label: "45 دقيقة — التوازن الافتراضي" },
+        { id: "60", label: "60 دقيقة — جلسة كاملة كل يوم" },
         { id: "variable", label: "وقتي مش ثابت حسب اليوم" },
       ],
       s3Title: "تحب الخطة تمشي بالوقت ولا بالمهمة؟",
@@ -392,7 +392,7 @@ export const AR = {
       ],
       s6Title: "إيه أكتر حاجة ممكن توقفك في يوم عادي؟ (اختياري)",
       s6Choices: [
-        { id: "after_11pm", label: "التركيز بيقل بعد الساعة ١١ بالليل" },
+        { id: "after_11pm", label: "التركيز بيقل بعد الساعة 11 بالليل" },
         { id: "school_load", label: "زحمة مواعيد المدرسة والدروس في نص الأسبوع" },
         { id: "none_blocker", label: "مفيش عائق ثابت دلوقتي" },
       ],

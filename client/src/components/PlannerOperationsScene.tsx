@@ -219,7 +219,7 @@ export default function PlannerOperationsScene() {
         <section className="sf-ops-scene-card">
           <div className="sf-ops-card-heading">
             <div><p>خريطة الوظائف</p><h3>خريطة الوظائف</h3></div>
-            <span><Layers3 className="size-4" /> ٦ طبقات مترابطة</span>
+            <span><Layers3 className="size-4" /> 6 طبقات مترابطة</span>
           </div>
           <FunctionScene nodes={nodes} selectedId={layer} onSelect={onSceneSelect} />
           <div className="sf-ops-node-list" aria-label="اختيار طبقة مساحة العمل">
@@ -263,7 +263,7 @@ export default function PlannerOperationsScene() {
             <div className="sf-ops-layer-body">
               <form className="sf-ops-capture" onSubmit={submitTask}>
                 <div className="sf-ops-capture-title"><Plus className="size-4" /><b>التقاط سريع لمهمة</b><span>إضافة سريعة</span></div>
-                <input value={draftTitle} onChange={event => setDraftTitle(event.target.value)} maxLength={220} placeholder="اكتب المهمة… مثل: حل ٢٠ سؤالًا على الدرس" aria-label="عنوان المهمة الجديدة" />
+                <input value={draftTitle} onChange={event => setDraftTitle(event.target.value)} maxLength={220} placeholder="اكتب المهمة… مثل: حل 20 سؤالًا على الدرس" aria-label="عنوان المهمة الجديدة" />
                 <div className="sf-ops-capture-fields">
                   <select value={draftCategory} onChange={event => setDraftCategory(event.target.value)} aria-label="تصنيف المهمة">
                     <option value="مذاكرة">مذاكرة</option><option value="مراجعة">مراجعة</option><option value="حل">حل وتدريب</option><option value="شخصي">شخصي</option>

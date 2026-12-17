@@ -608,7 +608,7 @@ export default function Home() {
                   {activePriority.priorityReason && (
                     <p className="mt-2 rounded-xl border border-primary/15 bg-primary/[0.04] px-3 py-2 text-xs leading-6 text-muted-foreground">
                       سبب ترتيبها: {activePriority.priorityReason}
-                      {activePriority.priorityScore !== undefined ? " · " + formatArabicNumber(activePriority.priorityScore) + "/١٠٠" : ""}
+                      {activePriority.priorityScore !== undefined ? " · " + formatArabicNumber(activePriority.priorityScore) + "/100" : ""}
                     </p>
                   )}
                   {activePriority.taskTitle && <p className="mt-2 text-xs text-muted-foreground">المهمة المسجلة: {activePriority.taskTitle}</p>}
@@ -700,7 +700,7 @@ export default function Home() {
                         ? "الوحدة " + formatArabicNumber(curriculum.unitNumber)
                         : unitTitle || "";
                     const lessonLabel = curriculum?.subjectId === "ENG1_G2_BAC"
-                      ? curriculum.branchId === "ENG_VOCABULARY" ? "الدرس ١ — المفردات"
+                      ? curriculum.branchId === "ENG_VOCABULARY" ? "الدرس 1 — المفردات"
                         : curriculum.branchId === "ENG_GRAMMAR" ? "الدرس " + formatArabicNumber(curriculum.lessonNumber || "2") + " — القواعد"
                           : curriculum.lessonNumber ? "الدرس " + formatArabicNumber(curriculum.lessonNumber) : ""
                       : curriculum?.lessonNumber ? "الدرس " + formatArabicNumber(curriculum.lessonNumber) : "";
@@ -911,7 +911,7 @@ export default function Home() {
                   <div>
                     <p className="text-[10px] font-bold tracking-[.2em] text-primary">ابدأ هنا</p>
                     <h2 id="welcome-guide-title" className="mt-2 text-xl font-bold sm:text-2xl">أهلًا بك في ستادي فلو</h2>
-                    <p className="mt-1 text-xs leading-6 text-muted-foreground">٤ خطوات تضبط بيها المنصة وتبدأ مذاكرتك.</p>
+                    <p className="mt-1 text-xs leading-6 text-muted-foreground">4 خطوات تضبط بيها المنصة وتبدأ مذاكرتك.</p>
                   </div>
                   <button type="button" onClick={() => finishWelcomeGuide()} className="rounded-lg px-2 py-1 text-xs text-muted-foreground transition hover:bg-white/10 hover:text-white">تخطي</button>
                 </header>

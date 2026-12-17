@@ -1344,11 +1344,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       metrics: [
         {
           metricId: "m_actual_est",
-          label: "الوقت الفعلي مقابل المتوقع (١٤ يوم)",
+          label: "الوقت الفعلي مقابل المتوقع (14 يوم)",
           value: state.scenarioName === "empty" ? "0" : `${actual14Min}/${estimated14Min}`,
           unit: "دقيقة",
           reasonId: "why_actual_est",
-          reasonText: `مجموع الدقائق المسجلة في آخر ١٤ يوم (${actual14Min} دقيقة) مقارنة بالميزانية المتوقعة (${estimated14Min} دقيقة)`,
+          reasonText: `مجموع الدقائق المسجلة في آخر 14 يوم (${actual14Min} دقيقة) مقارنة بالميزانية المتوقعة (${estimated14Min} دقيقة)`,
         },
         {
           metricId: "m_coverage",
@@ -1388,17 +1388,29 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               after: prerequisite ? prerequisite.order : null,
               next: next ? next.order : null,
               // Importance sits on the item, not on the lecture: the lecture follows its number.
-              children: lecture.children.map((child) => {
-                const level =
-                  child.grade === null
+              children: lecture.children
+                .map((child) => {
+                // Three inputs only: done, grades, exam focus. The reason is printed beside the colour.
+                const level = child.examFocus
+                  ? ("high" as const)
+                  : child.done
                     ? ("low" as const)
-                    : child.grade >= 80
-                      ? ("high" as const)
+                    : child.grade !== null
+                      ? child.grade >= 80
+                        ? ("high" as const)
+                        : ("medium" as const)
                       : ("medium" as const);
-                const reason =
-                  child.grade === null
-                    ? "مفيش درجات عليه — مش داخل في حساب"
-                    : `${child.title} عليه ${child.grade} درجة`;
+                const reason = child.examFocus
+                  ? "الامتحان بيركز عليه"
+                  : child.done
+                    ? child.kind === "video"
+                      ? "اتفرجت عليه"
+                      : "خلصته"
+                    : child.grade !== null
+                      ? `عليه ${child.grade} درجة ولسه`
+                      : child.kind === "video"
+                        ? "لسه ما اتفرجتش عليه"
+                        : "لسه ما فتحتوش";
                 return {
                   id: child.id,
                   kind: child.kind,
@@ -1413,7 +1425,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                     reason,
                   },
                 };
-              }),
+                })
+                .sort((a, b) => {
+                  const rank = { high: 0, medium: 1, low: 2, unknown: 3 } as const;
+                  return rank[a.priority.level] - rank[b.priority.level];
+                }),
             };
           }),
         })),

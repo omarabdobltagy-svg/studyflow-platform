@@ -738,9 +738,9 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                         transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 25 }}
                       >
                         <span className="sf-setup-coach-step">
-                          {setupCoachStage === "teacher" ? "١ / ٤"
-                            : setupCoachStage === "method" ? "٢ / ٤"
-                              : setupCoachStage === "schedule" ? "٣ / ٤" : "٤ / ٤"}
+                          {setupCoachStage === "teacher" ? "1 / 4"
+                            : setupCoachStage === "method" ? "2 / 4"
+                              : setupCoachStage === "schedule" ? "3 / 4" : "4 / 4"}
                           <span>دليل الإعداد</span>
                         </span>
                         <div className="sf-setup-coach-copy">

@@ -1,5 +1,5 @@
 /**
- * برمجتهالك lectures ٥–١٠, as the platform shows them (Omar, 17 Dec 2026).
+ * برمجتهالك lectures 5–10, as the platform shows them (Omar, 17 Dec 2026).
  *
  * The lecture is the item: its number and its own title. Videos, files, quizzes
  * and homework are sub-items inside it. Durations and grades are numbers here,
@@ -16,6 +16,8 @@ export type ProgramChild = {
   /** Grade out of the platform, when the platform states one. */
   grade: number | null;
   done: boolean;
+  /** Set by hand when a monthly exam is known to focus on this item. */
+  examFocus?: boolean;
 };
 
 export type ProgramLecture = {
@@ -34,14 +36,15 @@ const child = (
   id: string,
   kind: ProgramChildKind,
   title: string,
-  extra: { durationSec?: number; grade?: number } = {},
+  extra: { durationSec?: number; grade?: number; done?: boolean; examFocus?: boolean } = {},
 ): ProgramChild => ({
   id,
   kind,
   title,
   durationSec: extra.durationSec ?? null,
   grade: extra.grade ?? null,
-  done: false,
+  done: extra.done ?? false,
+  examFocus: extra.examFocus ?? false,
 });
 
 export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
@@ -49,7 +52,7 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     id: "PROG_LEC_05",
     order: 5,
     title: "تقنيات التشفير والمصادقة",
-    afterId: null, // محاضرات ١–٤ خلصت
+    afterId: null, // محاضرات 1–4 خلصت
     done: false,
     children: [
       child("PROG_LEC_05_Q", "quiz", "كويز الـ50 سؤال", { grade: 50 }),

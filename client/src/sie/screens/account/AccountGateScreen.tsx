@@ -1,199 +1,354 @@
-import React, { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Eye, EyeOff, Moon, Sun } from "lucide-react";
-import { useLocation } from "wouter";
+import React, { useId, useRef, useState } from "react";
+import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { ScreenFrame } from "../../design/accent";
+import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import { AuthError, signIn, signUp } from "../../core/auth";
 import { Button, IconButton } from "../../primitives";
 import styles from "./AccountGateScreen.module.css";
 
 type AccountMode = "login" | "register";
+type FieldKey = "displayName" | "identifier" | "password";
+type FieldErrors = Partial<Record<FieldKey, string>>;
 
+const PHONE_RE = /^01[0125]\d{8}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+/**
+ * Account gate. The screen only presents the account entry point: it validates
+ * what the student typed and says plainly what happened. It is not wired to the
+ * account service yet, so it never pretends a sign-in succeeded.
+ */
 export default function AccountGateScreen() {
   const { theme, toggleTheme } = useSieTheme();
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
+  const idBase = useId();
 
   const [mode, setMode] = useState<AccountMode>("login");
   const [identifier, setIdentifier] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [pending, setPending] = useState(false);
-  const [errorAr, setErrorAr] = useState<string | null>(null);
-  const qc = useQueryClient();
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [checked, setChecked] = useState(false);
+
+  const displayNameRef = useRef<HTMLInputElement>(null);
+  const identifierRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const fieldRefs = {
+    displayName: displayNameRef,
+    identifier: identifierRef,
+    password: passwordRef,
+  } as const;
 
   useScreenEntrance(rootRef, "account-gate");
 
   const isRegister = mode === "register";
 
-  // One place that decides what the person sees when a real thing goes wrong:
-  // a wrong password, an account that already exists, an unknown identifier, or
-  // a server that is not reachable. The worker writes the sentence.
-  const submit = async (event: React.FormEvent) => {
+  function switchMode(next: AccountMode) {
+    if (next === mode) return;
+    setMode(next);
+    setErrors({});
+    setChecked(false);
+  }
+
+  function clearError(key: FieldKey) {
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+    setChecked(false);
+  }
+
+  function validate(): FieldErrors {
+    const next: FieldErrors = {};
+
+    if (isRegister && displayName.trim().length < 2) {
+      next.displayName = "اكتب الاسم اللي هيظهر في حسابك.";
+    }
+
+    const id = identifier.trim();
+    if (!id) {
+      next.identifier = "اكتب رقم الموبايل أو البريد الإلكتروني.";
+    } else if (id.includes("@")) {
+      if (!EMAIL_RE.test(id)) next.identifier = "البريد الإلكتروني شكله مش مكتمل.";
+    } else if (!PHONE_RE.test(id)) {
+      next.identifier = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.";
+    }
+
+    if (!password) {
+      next.password = "اكتب كلمة المرور.";
+    } else if (isRegister && password.length < 8) {
+      next.password = "كلمة المرور لازم تكون 8 أحرف على الأقل.";
+    }
+
+    return next;
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
-    setErrorAr(null);
-    if (!identifier.trim()) {
-      setErrorAr("اكتب رقم الموبايل أو البريد الإلكتروني الأول");
+    const next = validate();
+    setErrors(next);
+    const firstKey = (Object.keys(next) as FieldKey[])[0];
+    if (firstKey) {
+      setChecked(false);
+      fieldRefs[firstKey].current?.focus();
       return;
     }
-    if (password.length < (isRegister ? 8 : 1)) {
-      setErrorAr(isRegister ? "كلمة المرور لازم تكون ٨ حروف أو أرقام على الأقل" : "اكتب كلمة المرور الأول");
-      return;
-    }
-    setPending(true);
-    try {
-      if (isRegister) await signUp(identifier.trim(), password, displayName.trim());
-      else await signIn(identifier.trim(), password);
-      await qc.invalidateQueries({ queryKey: ["sie"] });
-      setLocation("/");
-    } catch (err) {
-      setErrorAr(err instanceof AuthError ? err.message : "حصل خطأ مش متوقع — جرّب تاني");
-    } finally {
-      setPending(false);
-    }
-  };
+    setChecked(true);
+  }
+
+  const identifierErrorId = `${idBase}-identifier-error`;
+  const passwordErrorId = `${idBase}-password-error`;
+  const nameErrorId = `${idBase}-name-error`;
+  const noticeId = `${idBase}-notice`;
 
   return (
-    <ScreenFrame accent="signal">
+    <ScreenFrame accent="none">
       <div className={styles.page}>
-        <header className={styles.header}>
-          <button
-            type="button"
-            className={styles.brand}
-            onClick={() => setLocation("/welcome")}
-            aria-label="العودة إلى الترحيب"
-          >
-            <span className={styles.brandMark}>مِحور</span>
-            <span className={styles.brandDivider} />
-            <span className={styles.brandName}>MEHWAR · نظام تشغيل المذاكرة</span>
-          </button>
-
+        <header className={styles.topBar}>
+          <MehwarLockup size="md" showSubline />
           <IconButton
             aria-label={theme === "dark" ? "تفعيل الوضع الفاتح" : "تفعيل الوضع الداكن"}
             onClick={toggleTheme}
           >
-            {theme === "dark" ? (
-              <Sun size={19} strokeWidth={1.6} />
-            ) : (
-              <Moon size={19} strokeWidth={1.6} />
-            )}
+            {theme === "dark" ? <Sun size={19} strokeWidth={1.6} /> : <Moon size={19} strokeWidth={1.6} />}
           </IconButton>
         </header>
 
         <main ref={rootRef} className={styles.main}>
           <section className={styles.intro} data-entrance="true">
-            <h1 className={styles.headline}>حسابك، ومساحتك الدراسية.</h1>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowDot} aria-hidden="true" />
+              مِحور · بوابة الحساب
+            </p>
+
+            <h1 className={styles.headline}>
+              <span className={styles.headlineLine}>حسابك هو</span>{" "}
+              <span className={styles.headlineMuted}>مساحتك الدراسية.</span>
+            </h1>
 
             <p className={styles.description}>
-              سجّل دخولك تكمل من المكان اللي وقفت فيه، أو اعمل حساب جديد.
+              سجّل دخولك تكمل من نفس المكان اللي وقفت فيه، أو اعمل حساب جديد
+              يخلي ملفك الدراسي معاك على أي جهاز.
             </p>
+
+            <div className={styles.facts}>
+              <p className={styles.fact}>
+                <ShieldCheck size={17} strokeWidth={1.6} aria-hidden="true" />
+                <span>ملفك الدراسي منفصل عن بيانات الدخول.</span>
+              </p>
+              <p className={styles.fact}>
+                <UserRound size={17} strokeWidth={1.6} aria-hidden="true" />
+                <span>تقدر تبدأ كزائر من غير حساب.</span>
+              </p>
+            </div>
           </section>
 
-          <section className={styles.accountPanel} data-entrance="true">
-            <div className={styles.panelTop}>
-              <div>
-                <h2>{isRegister ? "إنشاء حساب جديد" : "أهلًا بعودتك"}</h2>
-              </div>
-
+          <section className={styles.panel} data-entrance="true" aria-labelledby={`${idBase}-title`}>
+            <div className={styles.panelHead}>
+              <span className={styles.panelIndex}>MEHWAR / ACCOUNT</span>
+              <h2 id={`${idBase}-title`} className={styles.panelTitle}>
+                {isRegister ? "إنشاء حساب" : "تسجيل الدخول"}
+              </h2>
+              <p className={styles.panelSub}>
+                {isRegister
+                  ? "خطوة واحدة، وملفك الدراسي يبقى معاك على أي جهاز."
+                  : "ادخل على ملفك الدراسي من أي جهاز."}
+              </p>
             </div>
 
             <div className={styles.modeSwitch} role="tablist" aria-label="نوع الحساب">
               <button
                 type="button"
                 role="tab"
-                aria-selected={mode === "login"}
-                className={mode === "login" ? styles.activeMode : ""}
-                onClick={() => setMode("login")}
+                id={`${idBase}-tab-login`}
+                aria-selected={!isRegister}
+                aria-controls={`${idBase}-panel`}
+                tabIndex={isRegister ? -1 : 0}
+                className={[styles.modeButton, !isRegister ? styles.modeActive : ""].filter(Boolean).join(" ")}
+                onClick={() => switchMode("login")}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                    event.preventDefault();
+                    switchMode(isRegister ? "login" : "register");
+                  }
+                }}
               >
                 تسجيل الدخول
               </button>
               <button
                 type="button"
                 role="tab"
-                aria-selected={mode === "register"}
-                className={mode === "register" ? styles.activeMode : ""}
-                onClick={() => setMode("register")}
+                id={`${idBase}-tab-register`}
+                aria-selected={isRegister}
+                aria-controls={`${idBase}-panel`}
+                tabIndex={isRegister ? 0 : -1}
+                className={[styles.modeButton, isRegister ? styles.modeActive : ""].filter(Boolean).join(" ")}
+                onClick={() => switchMode("register")}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                    event.preventDefault();
+                    switchMode(isRegister ? "login" : "register");
+                  }
+                }}
               >
                 إنشاء حساب
               </button>
             </div>
 
-            <form className={styles.form} onSubmit={submit} noValidate>
+            <form
+              id={`${idBase}-panel`}
+              className={styles.form}
+              role="tabpanel"
+              aria-labelledby={`${idBase}-tab-${isRegister ? "register" : "login"}`}
+              noValidate
+              onSubmit={handleSubmit}
+            >
               {isRegister && (
-                <label className={styles.field}>
-                  <span>الاسم</span>
+                <div className={styles.field}>
+                  <label className={styles.fieldLabel} htmlFor={`${idBase}-name`}>
+                    الاسم
+                  </label>
                   <input
+                    ref={displayNameRef}
+                    id={`${idBase}-name`}
+                    className={styles.fieldInput}
                     type="text"
                     name="displayName"
                     autoComplete="name"
-                    placeholder="الاسم اللي تحب يظهر في حسابك"
+                    placeholder="الاسم اللي يظهر في حسابك"
                     value={displayName}
-                    onChange={(event) => setDisplayName(event.target.value)}
+                    aria-invalid={errors.displayName ? true : undefined}
+                    aria-describedby={errors.displayName ? nameErrorId : undefined}
+                    onChange={(event) => {
+                      setDisplayName(event.target.value);
+                      clearError("displayName");
+                    }}
                   />
-                </label>
+                  {errors.displayName && (
+                    <p className={styles.fieldError} id={nameErrorId} role="alert">
+                      {errors.displayName}
+                    </p>
+                  )}
+                </div>
               )}
 
-              <label className={styles.field}>
-                <span>رقم الموبايل أو البريد الإلكتروني</span>
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor={`${idBase}-identifier`}>
+                  رقم الموبايل أو البريد الإلكتروني
+                </label>
                 <input
+                  ref={identifierRef}
+                  id={`${idBase}-identifier`}
+                  className={styles.fieldInput}
                   type="text"
                   name="identifier"
                   autoComplete="username"
-                  inputMode="text"
                   dir="auto"
                   placeholder="01XXXXXXXXX أو name@example.com"
                   value={identifier}
-                  onChange={(event) => setIdentifier(event.target.value)}
+                  aria-invalid={errors.identifier ? true : undefined}
+                  aria-describedby={errors.identifier ? identifierErrorId : undefined}
+                  onChange={(event) => {
+                    setIdentifier(event.target.value);
+                    clearError("identifier");
+                  }}
                 />
-              </label>
+                {errors.identifier && (
+                  <p className={styles.fieldError} id={identifierErrorId} role="alert">
+                    {errors.identifier}
+                  </p>
+                )}
+              </div>
 
-              <label className={styles.field}>
-                <span>كلمة المرور</span>
+              <div className={styles.field}>
+                <label className={styles.fieldLabel} htmlFor={`${idBase}-password`}>
+                  كلمة المرور
+                </label>
                 <div className={styles.passwordWrap}>
                   <input
+                    ref={passwordRef}
+                    id={`${idBase}-password`}
+                    className={styles.fieldInput}
                     type={showPassword ? "text" : "password"}
                     name="password"
                     autoComplete={isRegister ? "new-password" : "current-password"}
-                    placeholder={isRegister ? "٨ أحرف أو أرقام على الأقل" : "اكتب كلمة المرور"}
+                    placeholder={isRegister ? "8 أحرف على الأقل" : "كلمة المرور"}
                     value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    aria-invalid={errors.password ? true : undefined}
+                    aria-describedby={errors.password ? passwordErrorId : undefined}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      clearError("password");
+                    }}
                   />
                   <button
                     type="button"
                     className={styles.passwordToggle}
                     aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
+                    aria-pressed={showPassword}
                     onClick={() => setShowPassword((value) => !value)}
                   >
-                    {showPassword ? (
-                      <EyeOff size={18} strokeWidth={1.6} />
-                    ) : (
-                      <Eye size={18} strokeWidth={1.6} />
-                    )}
+                    {showPassword ? <EyeOff size={18} strokeWidth={1.6} /> : <Eye size={18} strokeWidth={1.6} />}
                   </button>
                 </div>
-              </label>
+                {errors.password && (
+                  <p className={styles.fieldError} id={passwordErrorId} role="alert">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
 
-              {errorAr && (
-                <p className={styles.error} role="alert">
-                  {errorAr}
+              {checked && (
+                <p className={styles.notice} id={noticeId} role="status">
+                  <Info size={17} strokeWidth={1.6} aria-hidden="true" />
+                  <span>
+                    البيانات مكتملة. خدمة الحساب لسه مش متوصلة في النسخة الحالية،
+                    فمفيش حاجة اتبعتت.
+                  </span>
                 </p>
               )}
 
-              <Button type="submit" variant="editorialCta" fullWidth disabled={pending}>
-                {pending ? "لحظة…" : isRegister ? "إنشاء الحساب" : "تسجيل الدخول"}
-                <ArrowRight size={17} />
+              <Button type="submit" variant="editorialCta" fullWidth className={styles.submit}>
+                {isRegister ? "إنشاء الحساب" : "تسجيل الدخول"}
+                <ArrowLeft size={18} strokeWidth={1.8} />
               </Button>
-
             </form>
 
+            <div className={styles.divider}>
+              <span />
+              <small>أو</small>
+              <span />
+            </div>
+
+            <Button
+              type="button"
+              variant="quiet"
+              fullWidth
+              className={styles.guestButton}
+              onClick={() => setLocation("/welcome")}
+            >
+              المتابعة كزائر
+              <ArrowLeft size={17} strokeWidth={1.8} />
+            </Button>
+            <p className={styles.guestHint}>تقدر تجهّز ملفك الدراسي من غير حساب.</p>
           </section>
         </main>
 
-
+        <footer className={styles.footer}>
+          <span className={styles.footerBrand}>
+            <LockKeyhole size={13} strokeWidth={1.6} aria-hidden="true" />
+            مِحور — نظام تشغيل المذاكرة
+          </span>
+          <Link href="/welcome" className={styles.footerLink}>
+            الرجوع للترحيب
+          </Link>
+        </footer>
       </div>
     </ScreenFrame>
   );

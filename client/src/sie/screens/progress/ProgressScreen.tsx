@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR } from "../../copy/ar";
+import { clock, num } from "../../copy/format";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
@@ -30,20 +31,6 @@ type ProgramLecture = {
   next: number | null;
   children: ProgramChild[];
 };
-
-/** Latin digits everywhere on this screen — one numbering system, no mixing. */
-const num = (value: number): string => String(Math.round(value));
-
-/** One duration format: 13:44, or 1:02:30 once it passes an hour. */
-function clock(seconds: number | null): string | null {
-  if (seconds === null || !Number.isFinite(seconds) || seconds <= 0) return null;
-  const total = Math.round(seconds);
-  const hours = Math.floor(total / 3600);
-  const minutes = Math.floor((total % 3600) / 60);
-  const secs = total % 60;
-  const two = (n: number) => String(n).padStart(2, "0");
-  return hours > 0 ? `${hours}:${two(minutes)}:${two(secs)}` : `${minutes}:${two(secs)}`;
-}
 
 const KIND_WORD: Record<ProgramChild["kind"], string> = {
   quiz: "كويز",
@@ -191,7 +178,7 @@ export function ProgressScreen() {
                     {metric.unit === "%" ? "%" : ` ${metric.unit}`}
                   </span>
                 </span>
-                <span className={styles.metricCaption}>{metric.reasonText.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))}</span>
+                <span className={styles.metricCaption}>{num(metric.reasonText)}</span>
               </button>
             ))}
           </div>

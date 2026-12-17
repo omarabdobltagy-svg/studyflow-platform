@@ -394,9 +394,9 @@ export function OnboardingWizard() {
   function stepError(target: number): string | null {
     if (target === 0) {
       if (!draft.studentName.trim()) return "اكتب اسم الطالب.";
-      if (!PHONE_RE.test(draft.phone.trim())) return "رقم الموبايل لازم يكون رقم مصري صحيح (١١ رقم يبدأ بـ ٠١).";
+      if (!PHONE_RE.test(draft.phone.trim())) return "رقم الموبايل لازم يكون رقم مصري صحيح (11 رقم يبدأ بـ 01).";
       if (!PHONE_RE.test(draft.guardianPhone.trim())) {
-        return "رقم ولي الأمر لازم يكون رقم مصري صحيح (١١ رقم يبدأ بـ ٠١).";
+        return "رقم ولي الأمر لازم يكون رقم مصري صحيح (11 رقم يبدأ بـ 01).";
       }
       if (!draft.birthYear || !draft.birthMonth || !draft.birthDay) return "اختار تاريخ الميلاد.";
       if (age === null) return "تاريخ الميلاد غير صحيح.";

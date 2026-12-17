@@ -546,7 +546,7 @@ function normalizePlannerLessonText(value: string): string {
     .replace(/[أإآٱ]/g, "ا")
     .replace(/ى/g, "ي")
     .replace(/ة/g, "ه")
-    .replace(/[^A-Za-z0-9ء-ي٠-٩]+/g, " ")
+    .replace(/[^A-Za-z0-9ء-ي0-9]+/g, " ")
     .replace(/  +/g, " ")
     .trim()
     .split(" ")
