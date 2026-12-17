@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { createLocalAccount } from "../../core/auth";
+import { AuthError, createLocalAccount, enterGuestMode, signIn, signUp } from "../../core/auth";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
@@ -17,9 +17,14 @@ const PHONE_RE = /^01[0125]\d{8}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
- * Account gate. The screen only presents the account entry point: it validates
- * what the student typed and says plainly what happened. It is not wired to the
- * account service yet, so it never pretends a sign-in succeeded.
+ * Account gate.
+ *
+ * Signing in means the server said yes: this screen calls /api/core/auth and
+ * shows the worker's own sentence when it refuses (wrong password, unknown
+ * account, duplicate signup, locked after repeated failures). It used to create
+ * a local account and navigate, which let any phone number with any password
+ * through; that path now exists only for a build whose server has no account
+ * store at all (503), and the screen says so out loud when it happens.
  */
 export default function AccountGateScreen() {
   const { theme, toggleTheme } = useSieTheme();
@@ -33,7 +38,9 @@ export default function AccountGateScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [checked, setChecked] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [deviceNote, setDeviceNote] = useState<string | null>(null);
 
   const displayNameRef = useRef<HTMLInputElement>(null);
   const identifierRef = useRef<HTMLInputElement>(null);
@@ -52,7 +59,8 @@ export default function AccountGateScreen() {
     if (next === mode) return;
     setMode(next);
     setErrors({});
-    setChecked(false);
+    setFormError(null);
+    setDeviceNote(null);
   }
 
   function clearError(key: FieldKey) {
@@ -62,7 +70,7 @@ export default function AccountGateScreen() {
       delete next[key];
       return next;
     });
-    setChecked(false);
+    setFormError(null);
   }
 
   function validate(): FieldErrors {
@@ -90,19 +98,47 @@ export default function AccountGateScreen() {
     return next;
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = validate();
     setErrors(next);
+    setFormError(null);
     const firstKey = (Object.keys(next) as FieldKey[])[0];
     if (firstKey) {
-      setChecked(false);
       fieldRefs[firstKey].current?.focus();
       return;
     }
-    setChecked(true);
-    createLocalAccount(String(isRegister ? name : identifier), String(identifier));
-    window.location.assign("/");
+
+    setSubmitting(true);
+    try {
+      if (isRegister) {
+        await signUp(identifier.trim(), password, displayName.trim());
+      } else {
+        await signIn(identifier.trim(), password);
+      }
+      // Only the server can say a sign-in succeeded. Getting here means it did.
+      window.location.assign("/platforms?first=1");
+    } catch (error) {
+      if (error instanceof AuthError && error.status === 503) {
+        // A build with no account store behind it: there is nothing to sign in
+        // to. Keep the app usable with an account on this device, and say so
+        // instead of pretending the account lives on a server.
+        createLocalAccount(displayName.trim() || identifier.trim(), identifier.trim());
+        setDeviceNote(
+          "النسخة دي مش مربوطة بقاعدة بيانات، فالحساب بيتحفظ على الجهاز ده لوحده. أول ما الحساب يتوصل بالسيرفر هتسجل من جديد.",
+        );
+        window.setTimeout(() => window.location.assign("/"), 1600);
+        return;
+      }
+      if (error instanceof AuthError) {
+        setFormError(error.message);
+        if (error.status === 401) passwordRef.current?.focus();
+        return;
+      }
+      setFormError("حصل خطأ غير متوقع — جرّب تاني");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const identifierErrorId = `${idBase}-identifier-error`;
@@ -136,8 +172,8 @@ export default function AccountGateScreen() {
             </h1>
 
             <p className={styles.description}>
-              سجّل دخولك تكمل من نفس المكان اللي وقفت فيه، أو اعمل حساب جديد
-              يخلي ملفك الدراسي معاك على أي جهاز.
+              سجّل دخولك تكمل من نفس المكان اللي وقفت فيه، وتربط منصات المدرسين اللي بتذاكر
+              عليها. أو اعمل حساب جديد يخلي ملفك الدراسي معاك على أي جهاز.
             </p>
 
             <div className={styles.facts}>
@@ -308,16 +344,27 @@ export default function AccountGateScreen() {
                 )}
               </div>
 
-              {checked && (
-                <p className={styles.notice} id={noticeId} role="status">
-                  <Info size={17} strokeWidth={1.6} aria-hidden="true" />
-                  <span>
-                    الحساب بيتحفظ على الجهاز ده، ومحتاج نت وصله لأول مرة بس.
-                  </span>
+              {formError && (
+                <p className={styles.fieldError} role="alert">
+                  {formError}
                 </p>
               )}
 
-              <Button type="submit" variant="editorialCta" fullWidth className={styles.submit}>
+              {deviceNote && (
+                <p className={styles.notice} id={noticeId} role="status">
+                  <Info size={17} strokeWidth={1.6} aria-hidden="true" />
+                  <span>{deviceNote}</span>
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                variant="editorialCta"
+                fullWidth
+                className={styles.submit}
+                loading={submitting}
+                disabled={submitting}
+              >
                 {isRegister ? "إنشاء الحساب" : "تسجيل الدخول"}
                 <ArrowLeft size={18} strokeWidth={1.8} />
               </Button>
@@ -334,7 +381,10 @@ export default function AccountGateScreen() {
               variant="quiet"
               fullWidth
               className={styles.guestButton}
-              onClick={() => setLocation("/welcome")}
+              onClick={() => {
+                enterGuestMode();
+                setLocation("/welcome");
+              }}
             >
               المتابعة كزائر
               <ArrowLeft size={17} strokeWidth={1.8} />

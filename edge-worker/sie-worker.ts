@@ -4,6 +4,7 @@ import {
   resolveAuthViewer,
   type AuthAccountStore,
 } from "../core/auth";
+import { handlePlatformsHttp } from "../core/platforms";
 import { handleCoreHttp, type CoreStateStore } from "../core/http";
 import { computeBootstrapSnapshot } from "../core/engine";
 import { DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
@@ -12,6 +13,7 @@ import { appendLog, movedSteps } from "../core/agent";
 import { rollStateToToday } from "../core/engine";
 import { cairoTodayIso } from "../core/scenarios";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
+import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -213,6 +215,8 @@ export default {
             get: (key: string) => userStore.load(key),
             set: (key: string, state: CoreState) => userStore.save(key, state),
           },
+          // Wrong-password counters survive an isolate restart by living in D1.
+          env.DB ? createD1LoginThrottle(env.DB) : undefined,
         );
         if (res.setCookie) setCookies.push(res.setCookie);
         return jsonResponse(res.body, res.status, setCookies);
@@ -307,6 +311,47 @@ export default {
         });
       }
 
+
+      // ---- the platforms the student studies on, and the credential that opens them ----
+      if (url.pathname.startsWith("/api/core/platforms") || url.pathname.startsWith("/api/core/credentials")) {
+        if (!viewer.userId) {
+          return jsonResponse({ errorAr: "لازم تسجل دخول الأول عشان نحفظ بيانات منصاتك" }, 401, setCookies);
+        }
+        if (!env.DB) {
+          return jsonResponse({ errorAr: "حفظ بيانات المنصات محتاج قاعدة بيانات مربوطة بالنسخة دي" }, 503, setCookies);
+        }
+        // The credential key comes from AUTH_SECRET. Without it there is no key
+        // worth encrypting under, and the dev fallback is public: refuse rather
+        // than store a secret that anyone reading this repository can open.
+        if (!env.AUTH_SECRET) {
+          return jsonResponse(
+            { errorAr: "حفظ بيانات المنصات متوقف لحد ما مفتاح التشفير (AUTH_SECRET) يتضبط على السيرفر" },
+            503,
+            setCookies,
+          );
+        }
+        try {
+          const res = await handlePlatformsHttp(
+            {
+              method,
+              path: url.pathname,
+              body,
+              accountId: viewer.userId,
+              authSecret: env.AUTH_SECRET,
+            },
+            createD1PlatformStore(env.DB),
+          );
+          return jsonResponse(res.body, res.status, setCookies);
+        } catch {
+          // A D1 that has not had migrations/0002 applied answers with an error
+          // about a missing table. Say that plainly instead of a 500.
+          return jsonResponse(
+            { errorAr: "مخزن بيانات المنصات مش جاهز على السيرفر — محتاج تشغيل ترحيل قاعدة البيانات (0002)" },
+            503,
+            setCookies,
+          );
+        }
+      }
 
       const res = await handleCoreHttp(
         { method, path: url.pathname, query, body, studentKey: storeKey, viewer },

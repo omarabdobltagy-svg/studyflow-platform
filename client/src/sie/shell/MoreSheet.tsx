@@ -5,6 +5,7 @@ import {
   CalendarDays,
   ChevronLeft,
   History,
+  KeyRound,
   Layers,
   MessageCircleQuestion,
   SlidersHorizontal,
@@ -15,7 +16,7 @@ import { AR } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
-type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings" | "/teachers";
+type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings" | "/teachers" | "/platforms";
 
 export type MoreAction = {
   key: string;
@@ -85,6 +86,12 @@ export function MoreSheet({
       title: "متابعة المدرسين",
       desc: "قنوات المدرسين، آخر اللي نزل، وتنبيه أول ما ينزل جديد",
       icon: <BellRing size={21} strokeWidth={1.7} />,
+    },
+    {
+      href: "/platforms",
+      title: "منصاتك",
+      desc: "بيانات دخول واحدة لمنصات المدرسين، وتشوف كل منصة متصلة ولا لأ",
+      icon: <KeyRound size={21} strokeWidth={1.7} />,
     },
     {
       href: "/settings",
