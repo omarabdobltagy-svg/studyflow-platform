@@ -395,7 +395,11 @@ export default function AccountGateScreen() {
         <footer className={styles.footer}>
           <span className={styles.footerBrand}>
             <LockKeyhole size={13} strokeWidth={1.6} aria-hidden="true" />
-            بياناتك محفوظة على حسابك
+            {/* The old label claimed the plan lives on an account. On this
+                screen a guest has no account and the session model is
+                device-first, so it says what is actually true: the sign-in is
+                kept on this device. */}
+            دخولك محفوظ على الجهاز ده
           </span>
           <Link href="/welcome" className={styles.footerLink}>
             الرجوع للترحيب
