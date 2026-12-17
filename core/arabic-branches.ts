@@ -2,151 +2,147 @@
  * Arabic moves along the book's branches, not along lecture numbers.
  *
  * Omar's own description: the plan advances each branch on its own. نحو is one
- * sequence, بلاغة another, نصوص, تعبير, قصة, نطق وإملاء. His position in a branch
- * decides the next item in that branch, so a day can be «بلاغة: الاستعارة» without
+ * sequence, بلاغة another, نصوص, تعبير, قصة, إملاء. His position in a branch
+ * decides the next item in that branch, so a day can be «بلاغة: التشبيه» without
  * being «المحاضرة الثامنة». A lecture is where he finds the item, not what the
  * item is called.
  *
- * Source of the sequences: the platform's own course page for the Arabic course
- * (بسطتهالك, course/1731), read logged out, in its order and its wording. The
- * lecture number each item sits in is kept as `lecture` for tracing, never
- * printed as if it were a topic.
+ * Source of the sequences: the printed part-one index of his own book, which he
+ * sent himself. It outranks the platform's course page on ORDER, because the
+ * platform is where he watches, not what the sequence is. The one difference
+ * that changes a decision: in the book الإيجاز والإطناب comes before التشبيه,
+ * where the platform has التشبيه first. The book wins, so his next بلاغة item is
+ * التشبيه.
+ *
+ * Confidence travels with the data. The nine text titles and the four نحو
+ * headings are confirmed from the printed index. The بلاغة, الإملاء and skills
+ * sections are a compilation of topics he listed, not printed lesson titles, and
+ * must never be presented as printed lessons.
  *
  * Two rules the data has to carry:
  *  - A branch with no known position is not scheduled at all. Absence of a
  *    position is not position zero.
- *  - A branch whose stated position contradicts the platform's order is marked
- *    unsettled and not scheduled past what he has confirmed. نحو is unsettled:
- *    he says he is at البدل with النعت next, while the platform puts النعت before
- *    البدل.
+ *  - A branch whose next item is in doubt contributes nothing beyond its cursor.
  */
 
-export type ArabicBranchId = "nahw" | "balagha" | "nusus" | "ta3bir" | "qissa" | "imla";
+export type ArabicBranchId = "nahw" | "balagha" | "nusus" | "ta3bir" | "qissa" | "imla" | "reading" | "writing";
+
+/** How well the sequence is known. `printed` means his book's own index; `compiled` means a topic list he gave. */
+export type ArabicSourceConfidence = "printed" | "compiled";
 
 export interface ArabicBranchItem {
-  /** Stable id for the item, independent of the lecture it sits in. */
+  /** Stable id for the item, independent of any lecture it may sit in. */
   id: string;
-  /** The topic, in the platform's own words. */
+  /** The topic in the book's own words. */
   title: string;
-  /** The lecture the item sits in, for tracing only. */
-  lecture: number;
+  /** The unit heading it sits under, when the index gives one. */
+  unit?: string;
 }
 
 export interface ArabicBranch {
   id: ArabicBranchId;
   name: string;
   items: ArabicBranchItem[];
+  /** Where the sequence came from, and how well it is known. */
+  source: string;
+  confidence: ArabicSourceConfidence;
   /**
-   * The item he is on, when that is known from his own words or a capture.
-   * `null` means the position is unknown, and the branch is not scheduled.
+   * The item he is on, when that is known from his own words. `null` means the
+   * position is unknown, and the branch is not scheduled.
    */
   cursor: string | null;
-  /** Where the position came from, so a cursor is never a silent assumption. */
   cursorSource: string | null;
   /**
-   * True when his stated position and the platform's order disagree, so the
-   * next item is not certain. An unsettled branch stops at the cursor.
+   * Set when the next item cannot be decided from what we know. A branch with
+   * this set contributes nothing beyond its cursor.
    */
   unsettled?: string;
+  /**
+   * A section whose items were named as a section but not listed. The count is
+   * known and the titles are not, so nothing is invented to fill them.
+   */
+  itemsNotGiven?: number;
 }
 
-const item = (id: string, title: string, lecture: number): ArabicBranchItem => ({ id, title, lecture });
+const item = (id: string, title: string, unit?: string): ArabicBranchItem => ({ id, title, unit });
 
 export const ARABIC_BRANCHES: ArabicBranch[] = [
   {
+    id: "nusus",
+    name: "نصوص",
+    source: "فهرس الكتاب الجزء الأول — الوحدات الثلاث",
+    confidence: "printed",
+    cursor: null,
+    cursorSource: null,
+    items: [
+      item("NUS_01", "العلم بين القانون والضمير", "الوحدة الأولى: العلم والضمير"),
+      item("NUS_02", "الخلق جوهر الفضيلة", "الوحدة الأولى: العلم والضمير"),
+      item("NUS_03", "العلم نور", "الوحدة الأولى: العلم والضمير"),
+      item("NUS_04", "التقنية وصناعة الرأي العام", "الوحدة الثانية: سلطان الكلمة الرقمية"),
+      item("NUS_05", "بين الذوق والعقل", "الوحدة الثانية: سلطان الكلمة الرقمية"),
+      item("NUS_06", "أثر الكلمة وحفظ اللسان", "الوحدة الثانية: سلطان الكلمة الرقمية"),
+      item("NUS_07", "حقوق الإنسان بين العالمية والخصوصية", "الوحدة الثالثة: الإنسان وكرامته"),
+      item("NUS_08", "الحرية الفكرية", "الوحدة الثالثة: الإنسان وكرامته"),
+      item("NUS_09", "يا أخي الإنسان", "الوحدة الثالثة: الإنسان وكرامته"),
+    ],
+  },
+  {
     id: "nahw",
     name: "نحو",
+    source: "فهرس الكتاب الجزء الأول — العناوين الأربعة المؤكدة",
+    confidence: "printed",
     cursor: "البدل",
-    cursorSource: "كلامه: أنا في البدل، واللي بعده النعت",
+    cursorSource: "كلامه: أنا في البدل",
     unsettled:
-      "قال إن النعت بعده، لكن ترتيب المنصة النعت (٨) قبل البدل (٩). متوقف لحد ما يتأكد هو عمل النعت ولا لأ.",
+      "مش معروف إذا كان خلّص النعت ولا لأ. لو خلّصه، اللي بعده العطف. لو لأ، النعت هو اللي جاي والبدل كان برّا الترتيب. سؤال واحد الصبح.",
     items: [
-      item("NAHW_01", "الأسماء الخمسة", 1),
-      item("NAHW_02", "الجملة الفعلية", 2),
-      item("NAHW_03", "الجملة الاسمية", 3),
-      item("NAHW_04", "كان وكاد", 4),
-      item("NAHW_05", "الممنوع من الصرف", 5),
-      item("NAHW_06", "إنَّ وأخواتها", 7),
-      item("NAHW_07", "النعت", 8),
-      item("NAHW_08", "البدل", 9),
-      item("NAHW_09", "الحال والمفعول لأجله وبناء الفعل للمجهول", 12),
-      item("NAHW_10", "العطف", 13),
+      item("NAHW_01", "الأسماء الخمسة"),
+      item("NAHW_02", "الممنوع من الصرف وعلل منعه"),
+      /* النعت and البدل are two separate lessons in his index, never one heading. */
+      item("NAHW_03", "النعت"),
+      item("NAHW_04", "البدل"),
+      item("NAHW_05", "العطف"),
     ],
   },
   {
     id: "balagha",
     name: "بلاغة",
+    source: "قائمة مواضيع من كلامه — مش عناوين دروس مطبوعة",
+    confidence: "compiled",
     cursor: "الإيجاز والإطناب",
     cursorSource: "كلامه: أنا في الإيجاز والإطناب",
-    items: [
-      item("BAL_01", "الأساليب", 1),
-      item("BAL_02", "التشبيه", 4),
-      item("BAL_03", "تابع التشبيه المركب", 6),
-      item("BAL_04", "الإيجاز والإطناب", 7),
-      item("BAL_05", "الاستعارة", 8),
-      item("BAL_06", "مراجعة الكناية", 9),
-      item("BAL_07", "مراجعة المجاز المرسل", 10),
-      item("BAL_08", "مراجعة المحسنات اللفظية", 11),
-      item("BAL_09", "المحسنات المعنوية", 12),
-      item("BAL_10", "الموسيقى والصورة الممتدة", 13),
-    ],
-  },
-  {
-    id: "nusus",
-    name: "نصوص",
-    cursor: null,
-    cursorSource: null,
-    items: [
-      item("NUS_01", "العلم بين القانون والضمير ج١", 2),
-      item("NUS_02", "تابعه ج٢", 3),
-      item("NUS_03", "الأخلاق", 4),
-      item("NUS_04", "العلم نور", 5),
-      item("NUS_05", "التقنية وصناعة الرأي العام", 6),
-      item("NUS_06", "بين الذوق والعقل", 7),
-      item("NUS_07", "أثر الكلمة وحفظ اللسان", 9),
-      item("NUS_08", "حقوق الإنسان بين العالمية والخصوصية", 11),
-      item("NUS_09", "الحرية الفكرية", 12),
-      item("NUS_10", "يا أخي الإنسان", 13),
-    ],
-  },
-  {
-    id: "ta3bir",
-    name: "تعبير",
-    cursor: null,
-    cursorSource: null,
-    items: [
-      item("TA3_01", "الفقرة الحجاجية", 3),
-      item("TA3_02", "الفقرة النقدية", 4),
-      item("TA3_03", "حوار قصير أو مقابلة", 5),
-      item("TA3_04", "فقرة تعبّر عن رأي", 6),
-      item("TA3_05", "الفقرة الموجَّهة", 7),
-      item("TA3_06", "مشهد سردي موجز", 9),
-      item("TA3_07", "موقف حياتي ولوحة إرشادية", 10),
-      item("TA3_08", "فقرة استهلالية", 13),
-    ],
-  },
-  {
-    id: "qissa",
-    name: "قصة",
-    cursor: null,
-    cursorSource: null,
-    items: [
-      item("QIS_01", "حكايات الغريب", 4),
-      item("QIS_02", "عودة الروح", 6),
-      item("QIS_03", "كفاح طيبة", 8),
-      item("QIS_04", "الأرض", 10),
-    ],
+    /* The book puts الإيجاز والإطناب before التشبيه, so the next item is التشبيه
+       and not الاستعارة, which is what the platform's lecture order would give. */
+    items: [item("BAL_01", "الأسلوب الخبري والإنشائي"), item("BAL_02", "الإيجاز والإطناب"), item("BAL_03", "التشبيه")],
   },
   {
     id: "imla",
-    name: "نطق وإملاء",
+    name: "إملاء",
+    source: "قائمة مواضيع من كلامه — مش عناوين دروس مطبوعة",
+    confidence: "compiled",
     cursor: null,
     cursorSource: null,
-    items: [
-      item("IML_01", "همزة القطع وألف الوصل", 6),
-      item("IML_02", "الهمزة المتوسطة", 7),
-      item("IML_03", "الهمزة المتطرفة والتاء وأل", 10),
-    ],
+    items: [item("IML_01", "التاء المربوطة والمفتوحة"), item("IML_02", "الهمزة المتوسطة")],
+  },
+  {
+    id: "reading",
+    name: "مهارات القراءة والتحليل",
+    source: "قسم سمّاه هو، والبنود نفسها ماجاتش",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [],
+    itemsNotGiven: 8,
+  },
+  {
+    id: "writing",
+    name: "التعبير والكتابة والتواصل",
+    source: "قسم سمّاه هو، والبنود نفسها ماجاتش",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [],
+    itemsNotGiven: 6,
   },
 ];
 
@@ -156,13 +152,14 @@ export interface ArabicNextItem {
   item: ArabicBranchItem;
   /** How many items of the branch are behind the cursor. */
   index: number;
+  confidence: ArabicSourceConfidence;
 }
 
 /**
  * What the plan may take from each branch next.
  *
- * A branch with no cursor contributes nothing. An unsettled branch contributes
- * nothing beyond the cursor, because its next item is exactly what is in doubt.
+ * A branch with no cursor contributes nothing. A branch with an unsettled next
+ * item contributes nothing, because its next item is exactly what is in doubt.
  */
 export function nextFromBranches(branches: ArabicBranch[] = ARABIC_BRANCHES): ArabicNextItem[] {
   const out: ArabicNextItem[] = [];
@@ -172,20 +169,22 @@ export function nextFromBranches(branches: ArabicBranch[] = ARABIC_BRANCHES): Ar
     if (index < 0) continue;
     const next = branch.items[index + 1];
     if (!next) continue;
-    out.push({ branchId: branch.id, branchName: branch.name, item: next, index: index + 1 });
+    out.push({
+      branchId: branch.id,
+      branchName: branch.name,
+      item: next,
+      index: index + 1,
+      confidence: branch.confidence,
+    });
   }
   return out;
 }
 
-/**
- * The branch's sequence from the cursor forward, for a horizon. Never past the
- * end, never starting before the cursor.
- */
+/** The branch's sequence from the cursor forward, for a horizon. */
 export function branchAhead(branch: ArabicBranch, take: number): ArabicBranchItem[] {
-  if (!branch.cursor) return [];
+  if (!branch.cursor || branch.unsettled) return [];
   const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
   if (index < 0) return [];
-  if (branch.unsettled) return [];
   return branch.items.slice(index + 1, index + 1 + take);
 }
 
