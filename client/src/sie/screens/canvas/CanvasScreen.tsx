@@ -197,7 +197,7 @@ function buildCards(
             : { label: "مفتوح", live: false },
       photo,
       rows,
-      desc: node.reason?.text ?? null,
+      desc: node.reason?.text?.trim() ? node.reason.text.trim() : null,
       tags,
       x: 0,
       y: 0,

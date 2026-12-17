@@ -164,7 +164,7 @@ export function selectBestSourceForLessons(params: {
       needsExplanationQuestion: true,
       reasonText: needsAltExplanation
         ? "جربنا المصادر المتاحة للدرس ده، ومحتاجين نعرف أنهي جزء محتاج توضيح قبل ما نكمل"
-        : "مفيش مصدر مفتوح ومناسب للدرس ده دلوقتي — قولي تحب نعمل إيه",
+        : "",
       reasonRuleId: "RULE_EXPLAIN_4_EXHAUSTED",
       reasonSource: "قواعد اختيار المصدر",
       confidence: 70,
