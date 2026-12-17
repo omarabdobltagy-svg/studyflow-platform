@@ -55,7 +55,7 @@ export const OMAR_PROGRAM_LECTURES: ProgramLecture[] = [
     afterId: null, // محاضرات 1–4 خلصت
     done: false,
     children: [
-      child("PROG_LEC_05_Q", "quiz", "كويز الـ50 سؤال", { grade: 50 }),
+      child("PROG_LEC_05_Q", "quiz", "كويز من 50 سؤال", { grade: 50 }),
       child("PROG_LEC_05_HW", "homework", "الواجب المقالي"),
     ],
   },

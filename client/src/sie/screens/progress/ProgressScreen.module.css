@@ -737,6 +737,7 @@
 
 .detailChild {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 8px;
   padding: 9px 0;
@@ -1173,6 +1174,10 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
+  /* The priority control is four choices wide. Sharing one baseline row with
+     the item's title, duration and grade pushed it off the sheet on a phone. */
+  flex: 1 0 100%;
+  min-width: 0;
   margin-block-start: 6px;
   padding-block-start: 8px;
   border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
@@ -1180,6 +1185,7 @@
 
 .weightRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;

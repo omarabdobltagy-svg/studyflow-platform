@@ -105,13 +105,16 @@ export function CommandDock({
         data-dock-item
         data-active={isActive ? "true" : "false"}
         aria-current={isActive ? "page" : undefined}
+        /* The visible label and the tooltip carry the same word, so the link's
+           accessible name was «المحور المحور». One explicit name fixes it. */
+        aria-label={item.label}
         className={[styles.item, isActive ? styles.itemActive : ""].filter(Boolean).join(" ")}
       >
         <span className={styles.icon} aria-hidden="true">
           {item.icon}
         </span>
         <span className={styles.label}>{item.label}</span>
-        <span className={styles.tip} role="tooltip">
+        <span className={styles.tip} aria-hidden="true">
           {item.label}
         </span>
       </Link>
@@ -134,13 +137,14 @@ export function CommandDock({
         data-active={active === "more" ? "true" : "false"}
         aria-haspopup="dialog"
         aria-current={active === "more" ? "page" : undefined}
+        aria-label={AR.nav.more}
         className={[styles.item, active === "more" ? styles.itemActive : ""].filter(Boolean).join(" ")}
       >
         <span className={styles.icon} aria-hidden="true">
           <Menu size={21} strokeWidth={1.7} />
         </span>
         <span className={styles.label}>{AR.nav.more}</span>
-        <span className={styles.tip} role="tooltip">
+        <span className={styles.tip} aria-hidden="true">
           {AR.nav.more}
         </span>
       </button>
