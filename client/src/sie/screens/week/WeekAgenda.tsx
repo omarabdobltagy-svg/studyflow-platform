@@ -40,13 +40,47 @@ export function WeekAgenda({
   onSelect: (iso: string) => void;
 }) {
   const loaded = useMemo(() => days.filter((day) => day.nodes.length > 0), [days]);
+  const weekTotals = useMemo(() => {
+    let lessons = 0;
+    let minutes = 0;
+    let doneMinutes = 0;
+    for (const day of days) {
+      for (const node of day.nodes) {
+        const min = Math.max(15, node.estimateMin);
+        lessons += 1;
+        minutes += min;
+        if (node.status === "done") doneMinutes += min;
+      }
+    }
+    return { lessons, minutes, pct: minutes > 0 ? Math.round((doneMinutes / minutes) * 100) : 0 };
+  }, [days]);
+
+  const hero = (
+    <section className={styles.hero} aria-label="مجموع الأسبوع">
+      <div className={styles.heroTop}>
+        <span className={styles.heroBig}>{arDigits(weekTotals.lessons)}</span>
+        <span className={styles.heroSmall}>
+          {weekTotals.lessons === 1 ? "درس" : weekTotals.lessons === 2 ? "درسان" : "دروس"} · {arDigits(weekTotals.minutes)} دقيقة
+        </span>
+      </div>
+      <span className={styles.heroTrack} aria-hidden="true">
+        <span className={styles.heroFill} style={{ width: `${weekTotals.pct}%` }} />
+      </span>
+    </section>
+  );
 
   if (loaded.length === 0) {
-    return <p className={styles.empty}>مفيش دروس متخططة في الأسبوع ده.</p>;
+    return (
+      <div className={styles.wrap}>
+        {hero}
+        <p className={styles.empty}>مفيش دروس متخططة في الأسبوع ده.</p>
+      </div>
+    );
   }
 
   return (
     <div className={styles.wrap}>
+      {hero}
       {loaded.map((day) => {
         const totalMin = day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
         return (

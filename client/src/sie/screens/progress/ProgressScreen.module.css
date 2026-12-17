@@ -1,376 +1,277 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--block-gap);
-  min-width: 0;
-  width: 100%;
-}
-
-.metricsRow {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-4);
-  min-width: 0;
-}
-
-.metricCell,
-.metricCard {
-  min-width: 0;
-  width: 100%;
-}
-
-.metricCard {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-2);
-  height: 100%;
-  overflow: hidden;
-}
-
-.metricLabelRow {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.metricLabelRow p {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.metricTick {
-  width: 3px;
-  height: 14px;
-  border-radius: var(--r-pill);
-  background-color: var(--accent);
-  flex-shrink: 0;
-}
-
-.mainGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(260px, 0.9fr);
-  gap: var(--grid-gap);
-  align-items: start;
-  min-width: 0;
-}
-
-.chartCol,
-.subjectsCol {
-  min-width: 0;
-}
-
-.chartCard,
-.subjectsCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  min-width: 0;
-  height: 100%;
-}
-
-.chartHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-}
-
-.legend {
-  display: inline-flex;
-  align-items: center;
-  flex-wrap: wrap;
   gap: var(--s-3);
 }
 
-.legendItem {
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.datePill {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-1);
-  white-space: nowrap;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heroTop {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.heroBig {
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.heroSmall {
+  font-size: 11px;
   color: var(--text-muted);
 }
 
-.swatchActual,
-.swatchEst {
-  width: 8px;
-  height: 8px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-
-.swatchActual {
-  background: var(--accent);
-}
-
-.swatchEst {
-  background: var(--text-faint);
-  opacity: 0.7;
-}
-
-.chartArea {
-  display: grid;
-  grid-template-columns: 30px minmax(0, 1fr);
-  gap: var(--s-2);
-  min-width: 0;
-  direction: ltr;
-}
-
-.axis {
-  height: 238px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding-block: 1px 22px;
-  color: var(--text-muted);
-  font-size: 10px;
-}
-
-.chartPlot {
-  position: relative;
-  height: 238px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.gridLines {
-  position: absolute;
-  inset: 0 0 22px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.gridLines span {
+.heroTrack {
   display: block;
   width: 100%;
-  height: 1px;
-  background: var(--line);
+  height: 3px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+  overflow: hidden;
 }
 
-.chartBars {
-  position: absolute;
-  inset: 0;
+.heroFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--text);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.chart {
   display: grid;
   grid-template-columns: repeat(14, minmax(0, 1fr));
-  gap: clamp(2px, 0.65vw, 8px);
-  min-width: 0;
+  gap: 5px;
+  align-items: end;
+  height: 130px;
+  padding-top: var(--s-2);
 }
 
-.dayGroup {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) 22px;
-  min-width: 0;
+.chartDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
   height: 100%;
 }
 
-.barPair {
+.chartTrack {
   display: flex;
   align-items: flex-end;
-  justify-content: center;
-  gap: clamp(2px, 0.25vw, 4px);
-  min-height: 0;
-  padding-inline: 1px;
-}
-
-.barEstimated,
-.barActual {
-  display: block;
-  width: min(42%, 13px);
-  min-width: 2px;
-  max-height: 100%;
-  border-radius: 4px 4px 2px 2px;
-  transform-origin: center bottom;
-  will-change: transform;
-}
-
-.barEstimated {
-  background: var(--text-faint);
-  opacity: 0.55;
-}
-
-.barActual {
-  background: var(--accent);
-}
-
-.chartDayLabel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: 100%;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
   overflow: hidden;
+}
+
+.chartFill {
+  width: 100%;
+  border-radius: 5px;
+  background-color: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.chartDay[data-today="true"] .chartFill {
+  background-color: var(--text);
+}
+
+.chartLabel {
+  font-size: 8.5px;
   color: var(--text-muted);
   white-space: nowrap;
-  font-size: 10px;
 }
 
-.chartEmpty {
-  min-height: 180px;
-  display: grid;
-  place-items: center;
-  border: 1px dashed var(--line-active);
-  border-radius: var(--r-card);
-  padding: var(--s-4);
-  text-align: center;
+.legendNote {
+  margin: 0;
+  font-size: 10.5px;
+  color: var(--text-muted);
 }
 
-.dayButtonsRow {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--s-2);
-}
-
-.dayBtn {
+.metrics {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 2px;
-  min-width: 0;
-  min-height: 48px;
-  padding: var(--s-2) 2px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-  color: var(--text);
-  transition: border-color 0.18s ease, background-color 0.18s ease;
+  margin-top: var(--s-2);
 }
 
-.subjectList {
+.metricRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 2px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.metricLabel {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.metricValue {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.metricUnit {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.sectionTitle {
+  margin: var(--s-3) 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.rows {
   display: flex;
   flex-direction: column;
-  gap: var(--s-4);
+  gap: 4px;
 }
 
 .subjectRow {
   display: flex;
   flex-direction: column;
-  gap: var(--s-2);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--line);
+  gap: 7px;
+  width: 100%;
+  padding: 12px 2px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-.subjectRow:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
+.subjectRow:first-child {
+  border-top: 0;
 }
 
-.subjectRowTop {
+.rowTop {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: var(--s-2);
-  min-width: 0;
+  gap: 10px;
 }
 
-.subjectRowTop > span:first-child {
-  min-width: 0;
-  overflow-wrap: anywhere;
+.subjectName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
 }
 
-.subjectActionWrap {
+.rowSmall {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rowTrack {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+  overflow: hidden;
+}
+
+.rowFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--text);
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rowNote {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  padding: 56px var(--s-4) var(--s-4);
+  background-color: var(--bg, #0b0b0b);
+}
+
+.overlayBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  overflow: auto;
+}
+
+.closeBtn {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-start: 14px;
   display: inline-flex;
   align-items: center;
-  gap: var(--s-1);
-  flex-shrink: 0;
-}
-
-.subjectTicks {
-  display: grid;
-  grid-template-columns: repeat(16, minmax(0, 1fr));
-  gap: 3px;
-  height: 7px;
-}
-
-.subjectTick {
-  border-radius: var(--r-pill);
-  background: var(--line-active);
-}
-
-.subjectTickActive {
-  background: var(--accent);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dayBtn:hover {
-    border-color: var(--line-hover);
-    background: var(--surface-high);
-  }
-}
-
-@media (max-width: 900px) {
-  .mainGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 640px) {
-  .metricsRow {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-3);
-  }
-
-  .metricCell:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
-  }
-
-  .chartCard,
-  .subjectsCard {
-    padding: var(--s-4);
-  }
-
-  .chartArea {
-    grid-template-columns: 25px minmax(0, 1fr);
-    gap: var(--s-1);
-  }
-
-  .axis,
-  .chartPlot {
-    height: 220px;
-  }
-
-  .axis {
-    padding-bottom: 22px;
-  }
-
-  .chartBars {
-    gap: 2px;
-  }
-
-  .barPair {
-    gap: 2px;
-  }
-
-  .barEstimated,
-  .barActual {
-    width: 42%;
-  }
-
-  .dayButtonsRow {
-    gap: 5px;
-  }
-
-  .dayBtn {
-    min-height: 46px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dayBtn {
-    transition: none;
-  }
-
-  .barEstimated,
-  .barActual {
-    will-change: auto;
-  }
-}
-@media (min-width: 900px) {
-  .metricsRow {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  cursor: pointer;
 }
