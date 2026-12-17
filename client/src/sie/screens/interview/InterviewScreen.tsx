@@ -1,7 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { Moon, Sun, ArrowUpLeft, Check, LockKeyhole, UserRound } from "lucide-react";
-import { AR } from "../../copy/ar";
+import { AR, arDigits } from "../../copy/ar";
+import { useViewer } from "../../core/hooks";
 import { ScreenFrame } from "../../design/accent";
 import { useSieTheme } from "../../design/theme";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -14,6 +15,33 @@ export function InterviewScreen() {
   const { theme, toggleTheme } = useSieTheme();
   const rootRef = useRef<HTMLDivElement>(null);
   const [guestReady, setGuestReady] = useState(false);
+  const { data: viewer } = useViewer();
+  const [position, setPosition] = useState<{ covered: number; total: number } | null>(null);
+
+  /**
+   * Where this student actually is, for the student himself. A visitor sees no
+   * number at all: the welcome screen is the first page anyone opens, and
+   * someone else's position is not ours to show. The number is read from his own
+   * state each time, so it can never be a constant that goes stale.
+   */
+  useEffect(() => {
+    if (!viewer?.authenticated) {
+      setPosition(null);
+      return;
+    }
+    let alive = true;
+    fetch("/api/core/position", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data && data.authenticated) {
+          setPosition({ covered: Number(data.covered) || 0, total: Number(data.total) || 0 });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [viewer?.authenticated]);
 
   useScreenEntrance(rootRef, "welcome");
 
@@ -106,6 +134,12 @@ export function InterviewScreen() {
                 <span className={styles.trustDot} />
                 <span>إعداد تدريجي، وبياناتك تظل مرتبطة بملفك الدراسي</span>
               </div>
+
+              {position && position.total > 0 ? (
+                <p className={styles.positionLine}>
+                  مكانك: {arDigits(position.covered)} من {arDigits(position.total)} درس
+                </p>
+              ) : null}
             </div>
 
             <aside className={styles.sideCol} data-entrance="true">

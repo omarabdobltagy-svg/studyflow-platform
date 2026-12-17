@@ -618,3 +618,10 @@
     animation: none;
   }
 }
+/* One line, his own number, and nothing when he is not signed in. */
+.positionLine {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}

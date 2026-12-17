@@ -1,4 +1,4 @@
-import { CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import {
   CoreBoundaryError,
   applyCoreEvent,
@@ -14,6 +14,7 @@ import {
   pruneUncapturedProgress,
   switchSettingsAndReplan,
   undoDecisionById,
+  completionClaim,
 } from "./engine";
 import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
@@ -137,6 +138,41 @@ export async function handleCoreHttp(
     const path = req.path.replace(/^\/api\/core/, "") || "/";
     const method = req.method.toUpperCase();
     const scenarioQuery = req.query.scenario;
+
+    // A single honest number about where this student is: how many of the
+    // lessons in his own subjects he has actually finished. It is computed from
+    // his state every time, never stored, so it can never drift from the plan.
+    if (method === "GET" && path === "/position") {
+      if (!req.viewer?.authenticated || !req.viewer.userId) {
+        return { status: 200, body: { authenticated: false } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const enrolled = new Set(state.student.enrolledSubjectIds);
+      let covered = 0;
+      let total = 0;
+      const subjects: Array<{ subjectId: string; nameAr: string; covered: number; total: number }> = [];
+      for (const subject of CATALOG_SUBJECTS) {
+        if (!enrolled.has(subject.id)) continue;
+        const lessons = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id);
+        let subCovered = 0;
+        for (const lesson of lessons) {
+          if (completionClaim(state.lessonStates[lesson.id]) !== "none") subCovered += 1;
+        }
+        covered += subCovered;
+        total += lessons.length;
+        subjects.push({ subjectId: subject.id, nameAr: subject.nameAr, covered: subCovered, total: lessons.length });
+      }
+      return {
+        status: 200,
+        body: {
+          authenticated: true,
+          displayName: req.viewer.displayName ?? null,
+          covered,
+          total,
+          subjects,
+        },
+      };
+    }
 
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
