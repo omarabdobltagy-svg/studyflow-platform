@@ -162,3 +162,27 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* Source tag on every exam card: the section already says it, the card repeats it quietly. */
+.originTag {
+  font-size: 11px;
+  color: var(--text-muted);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.originTag[data-origin="official"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--text) 26%, transparent);
+}
+
+.paperRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  font-size: 12.5px;
+}

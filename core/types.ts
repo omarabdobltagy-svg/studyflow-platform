@@ -631,6 +631,7 @@ export interface CoreBootstrapSnapshot {
   exams: {
     id: string;
     type: ExamType;
+    origin: "official" | "platform" | "expected";
     subjectName: string;
     dateLabel: string;
     confirmed: boolean;
@@ -639,6 +640,11 @@ export interface CoreBootstrapSnapshot {
     dateSourceLabel: string;
     lessonsInScope: string[];
   }[];
+  yearEnd: {
+    dateIso: string | null;
+    confirmed: boolean;
+    papers: { subjectName: string; dateLabel: string | null }[];
+  };
   progress: {
     metrics: {
       metricId: string;

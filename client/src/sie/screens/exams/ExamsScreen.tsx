@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useLocation } from "wouter";
-import { AR } from "../../copy/ar";
+import { AR, formatArabicDateParts } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import {
@@ -26,9 +26,16 @@ function ExamCardItem({
       className={styles.examCard}
     >
       <div className={styles.examTopline}>
-        <Pill variant={exam.confirmed ? "strong" : "dashed"}>
+        <Pill variant={exam.origin === "official" ? "strong" : "dashed"}>
           {AR.exams.typeLabels[exam.type]}
         </Pill>
+        <span className={styles.originTag} data-origin={exam.origin}>
+          {exam.origin === "official"
+            ? AR.exams.originOfficial
+            : exam.origin === "platform"
+              ? AR.exams.originPlatform
+              : AR.exams.originExpected}
+        </span>
         <ConfidenceLabel confidence={exam.confidence} />
       </div>
 
@@ -54,6 +61,12 @@ function ExamCardItem({
           </div>
         </div>
       </div>
+
+      {exam.origin === "expected" ? (
+        <p className="t-small" style={{ color: "var(--text-muted)" }}>
+          {AR.exams.expectedNoWeight}
+        </p>
+      ) : null}
 
       <div className={styles.scopeBlock}>
         <div className={styles.scopeHeading}>
@@ -98,12 +111,48 @@ export function ExamsScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const exams = snapshot?.exams ?? [];
-  const confirmedExams = exams.filter((exam) => exam.confirmed);
-  const expectedExams = exams.filter((exam) => !exam.confirmed);
+  const officialExams = exams.filter((exam) => exam.origin === "official");
+  const platformExams = exams.filter((exam) => exam.origin === "platform");
+  const expectedExams = exams.filter((exam) => exam.origin === "expected");
+  const yearEnd = snapshot?.yearEnd ?? null;
 
   useScreenEntrance(
     rootRef,
     `${snapshot?.plan.version ?? 0}-${exams.length}`,
+  );
+
+  const renderGroup = (
+    key: string,
+    label: string,
+    list: CoreBootstrapSnapshot["exams"],
+    emptyText: string,
+    muted: boolean,
+  ) => (
+    <section className={styles.groupSection} data-entrance="true" aria-label={label} key={key}>
+      <div className={styles.groupHeading}>
+        <div className={styles.groupTitleBlock}>
+          <span className={`${styles.groupSignal}${muted ? ` ${styles.groupSignalMuted}` : ""}`} aria-hidden="true" />
+          <h2 className="t-h2">{label}</h2>
+        </div>
+        <Pill variant={muted ? "dashed" : "strong"}>
+          <span className="num">{list.length}</span>
+        </Pill>
+      </div>
+
+      {list.length === 0 ? (
+        <Card className={styles.emptyGroup}>
+          <p className="t-small" style={{ color: "var(--text-muted)" }}>
+            {emptyText}
+          </p>
+        </Card>
+      ) : (
+        <div className={styles.grid}>
+          {list.map((exam) => (
+            <ExamCardItem key={exam.id} exam={exam} />
+          ))}
+        </div>
+      )}
+    </section>
   );
 
   const renderBody = () => {
@@ -132,90 +181,42 @@ export function ExamsScreen() {
 
     return (
       <div ref={rootRef} className={styles.stack}>
-        <section
-          className={styles.groupSection}
-          data-entrance="true"
-          aria-label={AR.exams.confirmedGroup}
-        >
-          <div className={styles.groupHeading}>
-            <div className={styles.groupTitleBlock}>
-              <span className={styles.groupSignal} aria-hidden="true" />
-              <h2 className="t-h2">
-                {AR.exams.confirmedGroup}
-              </h2>
+        {renderGroup("official", AR.exams.originOfficial, officialExams, AR.exams.emptyOriginOfficial, false)}
+        {renderGroup("platform", AR.exams.originPlatform, platformExams, AR.exams.emptyOriginPlatform, false)}
+        {renderGroup("expected", AR.exams.originExpected, expectedExams, AR.exams.emptyOriginExpected, true)}
+
+        {yearEnd ? (
+          <section className={styles.groupSection} data-entrance="true" aria-label={AR.exams.yearEndGroup}>
+            <div className={styles.groupHeading}>
+              <div className={styles.groupTitleBlock}>
+                <span className={`${styles.groupSignal} ${styles.groupSignalMuted}`} aria-hidden="true" />
+                <h2 className="t-h2">{AR.exams.yearEndGroup}</h2>
+              </div>
+              <Pill variant="dashed">{yearEnd.dateIso ? formatArabicDateParts(yearEnd.dateIso).dayMonth : "—"}</Pill>
             </div>
 
-            <Pill variant="strong">
-              <span className="num">
-                {confirmedExams.length}
-              </span>
-            </Pill>
-          </div>
-
-          {confirmedExams.length === 0 ? (
-            <Card className={styles.emptyGroup}>
-              <p
-                className="t-small"
-                style={{ color: "var(--text-muted)" }}
-              >
-                {AR.exams.emptyGroupConfirmed}
+            <Card className={styles.examCard}>
+              <p className="t-small" style={{ color: "var(--text-muted)" }}>
+                {AR.exams.yearEndNote}
               </p>
-            </Card>
-          ) : (
-            <div className={styles.grid}>
-              {confirmedExams.map((exam) => (
-                <ExamCardItem
-                  key={exam.id}
-                  exam={exam}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section
-          className={styles.groupSection}
-          data-entrance="true"
-          aria-label={AR.exams.expectedGroup}
-        >
-          <div className={styles.groupHeading}>
-            <div className={styles.groupTitleBlock}>
-              <span
-                className={`${styles.groupSignal} ${styles.groupSignalMuted}`}
-                aria-hidden="true"
-              />
-              <h2 className="t-h2">
-                {AR.exams.expectedGroup}
-              </h2>
-            </div>
-
-            <Pill variant="dashed">
-              <span className="num">
-                {expectedExams.length}
-              </span>
-            </Pill>
-          </div>
-
-          {expectedExams.length === 0 ? (
-            <Card className={styles.emptyGroup}>
-              <p
-                className="t-small"
-                style={{ color: "var(--text-muted)" }}
-              >
-                {AR.exams.emptyGroupExpected}
+              <p className="t-body" style={{ marginTop: 8 }}>
+                <span style={{ color: "var(--text-muted)" }}>{AR.exams.yearEndWindow}: </span>
+                {yearEnd.dateIso ? formatArabicDateParts(yearEnd.dateIso).full : "—"}
+                {!yearEnd.confirmed ? ` · ${AR.exams.yearEndNotConfirmed}` : ""}
               </p>
+              <div className={styles.scopeList} style={{ marginTop: 12 }}>
+                {yearEnd.papers.map((paper) => (
+                  <div key={paper.subjectName} className={styles.paperRow}>
+                    <span>{paper.subjectName}</span>
+                    <span className="num" style={{ color: "var(--text-muted)" }}>
+                      {paper.dateLabel ?? AR.exams.paperDateUnknown}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </Card>
-          ) : (
-            <div className={styles.grid}>
-              {expectedExams.map((exam) => (
-                <ExamCardItem
-                  key={exam.id}
-                  exam={exam}
-                />
-              ))}
-            </div>
-          )}
-        </section>
+          </section>
+        ) : null}
       </div>
     );
   };

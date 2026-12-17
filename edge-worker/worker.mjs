@@ -15802,7 +15802,7 @@ async function handleAuthHttp(req, accountStore, stateStore) {
 }
 
 // core/reasonGuard.ts
-var FABRICATED_MARKERS = [/٪/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
+var FABRICATED_MARKERS = [/%/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
 function hasFabricatedNumber(text) {
   return FABRICATED_MARKERS.some((marker) => marker.test(text));
 }
@@ -17067,8 +17067,9 @@ function computeBootstrapSnapshot(state, viewer) {
   const actual14Min = daily14.reduce((s, d) => s + d.actualMin, 0);
   const estimated14Min = daily14.reduce((s, d) => s + d.estimatedMin, 0);
   const adherencePct = state.scenarioName === "empty" ? 0 : Math.min(100, Math.round(actual14Min / Math.max(1, estimated14Min) * 100));
-  const daysToNextExam = daysUntilExam(state.todayIso, state.exams);
-  const examFactorActive = typeof daysToNextExam === "number" && daysToNextExam <= 14;
+  const confirmedExams = state.exams.filter((exam) => exam.confidence >= 80);
+  const daysToConfirmedExam = daysUntilExam(state.todayIso, confirmedExams);
+  const examFactorActive = typeof daysToConfirmedExam === "number" && daysToConfirmedExam <= 14;
   const bySubject = state.student.enrolledSubjectIds.map((subId) => {
     const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
     const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
@@ -17269,9 +17270,12 @@ function computeBootstrapSnapshot(state, viewer) {
       questionId: a.questionId,
       at: a.created_at
     })),
-    exams: state.exams.filter((e) => confidenceTier(e.confidence, e.source) !== "rejected").map((e) => ({
+    exams: state.exams.filter((e) => confidenceTier(e.confidence, e.source) !== "rejected").filter((e) => e.type !== "final").map((e) => ({
       id: e.id,
       type: e.type,
+      // Three sources, three sections: a confirmed dated exam is official,
+      // a platform exam carries a date from the platform, everything else is expected.
+      origin: e.confirmed && e.confidence >= 60 && Boolean(e.date) ? "official" : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`) ? "platform" : "expected",
       subjectName: e.subjectName,
       dateLabel: e.dateLabel,
       dateStatus: e.confirmed && e.confidence >= 60 ? "confirmed" : "unconfirmed",
@@ -17282,6 +17286,16 @@ function computeBootstrapSnapshot(state, viewer) {
         (lid) => CATALOG_LESSONS.find((l) => l.id === lid)?.titleAr ?? lid
       )
     })),
+    // The year-end exam belongs to every subject at once, never to one subject card.
+    yearEnd: {
+      dateIso: state.student.finalExamApproxDate ?? null,
+      confirmed: Boolean(state.student.finalExamConfirmed),
+      papers: state.student.enrolledSubjectIds.map((subId) => {
+        const subjectName = CATALOG_SUBJECTS.find((sub) => sub.id === subId)?.nameAr ?? subId;
+        const paper = state.exams.find((e) => e.type === "final" && e.subjectId === subId);
+        return { subjectName, dateLabel: paper?.dateLabel ?? null };
+      })
+    },
     progress: {
       metrics: [
         {
