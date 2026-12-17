@@ -11,7 +11,7 @@ import { AR_CARD, arCount, arDigits, formatArabicDateParts } from "../../copy/ar
 import { weekOf } from "./calendarGrid";
 import { DayView } from "./DayView";
 import { WeekAgenda } from "./WeekAgenda";
-import { WeekTimeline } from "./WeekTimeline";
+import { WeekBoard } from "./WeekBoard";
 import { WeekColumns } from "./WeekColumns";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "./calendarGrid";
@@ -179,9 +179,10 @@ export function WeekScreen() {
         />
 
         {view === "week" ? (
-          <WeekTimeline
+          <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
             todayIso={todayIso}
+            onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
           />
         ) : view === "day" ? (
