@@ -7,6 +7,7 @@ import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
 import { useCanvasPanZoom } from "./useCanvasPanZoom";
+import { CardSheet, type OpenCard } from "./CardSheet";
 
 /* ------------------------------------------------------------------ */
 /* Numbers: Latin digits, through the one formatter the app owns       */
@@ -398,6 +399,9 @@ export function CanvasScreen() {
   const [isIn, setIsIn] = useState(false);
   const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
   const [openSubject, setOpenSubject] = useState<string | null>(null);
+  /* A card opens on tap, from the card's own rect. Before this the artboard's
+     cards were static markup and a tap did nothing on any device. */
+  const [openCard, setOpenCard] = useState<{ card: OpenCard; from: { x: number; y: number; w: number; h: number } } | null>(null);
   /* focus mode: hide both side panels so the canvas is seen alone */
   const [focus, setFocus] = useState(false);
   /* mobile: one screen at a time instead of one long scroll */
@@ -917,6 +921,43 @@ export function CanvasScreen() {
               key={card.id}
               className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}`}
               id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`افتح ${card.title}`}
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOpenCard({
+                  card: {
+                    id: card.id,
+                    title: card.title,
+                    mark: card.mark,
+                    status: card.status,
+                    photo: card.photo,
+                    rows: card.rows,
+                    desc: card.desc,
+                    tags: card.tags,
+                  },
+                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+                });
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOpenCard({
+                  card: {
+                    id: card.id,
+                    title: card.title,
+                    mark: card.mark,
+                    status: card.status,
+                    photo: card.photo,
+                    rows: card.rows,
+                    desc: card.desc,
+                    tags: card.tags,
+                  },
+                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+                });
+              }}
               style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px` } as React.CSSProperties}
             >
               <div className="mw-card-top">
@@ -1227,6 +1268,10 @@ export function CanvasScreen() {
         </aside>
 
 
+
+        {openCard ? (
+          <CardSheet card={openCard.card} from={openCard.from} onClose={() => setOpenCard(null)} />
+        ) : null}
 
         <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
         <div className="mw-vignette" aria-hidden="true" />
