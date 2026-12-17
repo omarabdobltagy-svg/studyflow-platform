@@ -75,6 +75,7 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
   const finish = (height: string) => {
     box.style.height = height;
     box.style.overflow = height ? "hidden" : "";
+    delete box.dataset.folding;
     opts.onDone?.();
   };
   if (prefersReducedMotion()) {
@@ -83,6 +84,10 @@ export function foldCards(box: HTMLElement, opts: { to: "closed" | "open"; onDon
     return;
   }
   box.style.overflow = "hidden";
+  /* Only while it folds: the cards get their own compositor layers so the
+     per-frame repaint of a wide box does not have to redraw every card, and
+     the flag comes off again so a resting board keeps no extra layers. */
+  box.dataset.folding = "1";
   if (opts.to === "closed") {
     box.style.height = `${start}px`;
     // Transform only. Fading the card mid-fold composited a tint over the page
