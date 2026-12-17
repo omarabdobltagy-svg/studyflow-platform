@@ -6,6 +6,7 @@ import { num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
+import { useCanvasPanZoom } from "./useCanvasPanZoom";
 
 /* ------------------------------------------------------------------ */
 /* Numbers: Latin digits, through the one formatter the app owns       */
@@ -387,6 +388,7 @@ export function CanvasScreen() {
   const chartRef = useRef<SVGSVGElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth <= 640);
   /* the field is a 1180x820 composition, so at a portrait tablet width it is
      short for the screen and centring it left a band of dead space above and
      below. The side panels are pinned top:20 bottom:20, so a taller field
@@ -451,6 +453,7 @@ export function CanvasScreen() {
   /* scale the fixed 1180 x 820 stage to the viewport, like the target */
   useEffect(() => {
     const fit = () => {
+      setIsPhone(window.innerWidth <= 640);
       if (window.innerWidth <= 640) {
         setScale(1);
         // the phone shows the real stage, zoomed enough to read, and pans across it
@@ -479,6 +482,9 @@ export function CanvasScreen() {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
+
+  /* The artboard stays fixed; the viewport around it pans and zooms. */
+  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: 820 });
 
   /* the canvas route owns the viewport: no shell chrome, no page scroll */
   useEffect(() => {
@@ -782,12 +788,34 @@ export function CanvasScreen() {
     .slice(0, 3) as Photo[];
 
   return (
-    <div className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}>
+    <div
+      className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}
+      ref={pz.viewportProps.ref}
+      tabIndex={pz.viewportProps.tabIndex}
+      onPointerDown={pz.viewportProps.onPointerDown}
+      onPointerMove={pz.viewportProps.onPointerMove}
+      onPointerUp={pz.viewportProps.onPointerUp}
+      onPointerCancel={pz.viewportProps.onPointerCancel}
+      onClickCapture={pz.viewportProps.onClickCapture}
+      style={!isPhone ? { position: "relative", overflow: "hidden", touchAction: "none" } : undefined}
+    >
       {SPRITE}
+      {!isPhone && pz.hintVisible && (
+        <p className="mw-pz-hint" aria-hidden="true">
+          اسحب للتحرك · اقرص للتكبير
+        </p>
+      )}
       <div
         className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}${mobileView === "canvas" ? " mw-mcanvas" : ""}`}
         ref={appRef}
-        style={{ "--scale": scale, "--mscale": mScale, "--field-h": `${fieldH}px` } as React.CSSProperties}
+        style={
+          {
+            "--scale": scale,
+            "--mscale": mScale,
+            "--field-h": `${fieldH}px`,
+            ...pz.style,
+          } as React.CSSProperties
+        }
       >
         <div className="mw-m-tabs" role="tablist" aria-label="طريقة العرض">
           <button
@@ -878,6 +906,28 @@ export function CanvasScreen() {
               <Maximize2 size={13} strokeWidth={1.9} aria-hidden="true" />
               <span>ملء الشاشة</span>
           </button>
+          {!isPhone && (
+            <span className="mw-zoom" role="group" aria-label="تكبير الكانفس">
+              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تصغير" onClick={() => pz.zoomBy(1 / 1.15)}>
+                <span aria-hidden="true">−</span>
+              </button>
+              <span className="mw-zoom-pct" aria-live="polite">
+                {pz.atFit ? "ملاءمة" : `${pz.zoomPct}%`}
+              </span>
+              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
+                <span aria-hidden="true">+</span>
+              </button>
+              <button
+                type="button"
+                className={`mw-head-btn${pz.atFit ? " mw-is-on" : ""}`}
+                aria-label="ملاءمة العرض"
+                aria-pressed={pz.atFit}
+                onClick={() => pz.fit()}
+              >
+                <span>ملاءمة</span>
+              </button>
+            </span>
+          )}
           </div>
 
           {cards.map((card, index) => (
