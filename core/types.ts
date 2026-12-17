@@ -661,7 +661,12 @@ export interface CoreBootstrapSnapshot {
     navPosition: NavDockPosition;
     interviewCompleted: boolean;
     interviewStep: number;
-    teachers: { subjectId: string; subjectName: string; teacherName: string; availableTeachers: string[] }[];
+    teachers: {
+      subjectId: string;
+      subjectName: string;
+      teacherName: string;
+      availableTeachers: { name: string; brand: string | null }[];
+    }[];
     memory: { id: string; label: string; valueSummary: string; expiresIn: string | null; deletable: boolean }[];
   };
   comparisons: Record<string, Comparison>;

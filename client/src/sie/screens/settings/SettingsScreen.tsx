@@ -11,7 +11,7 @@ import styles from "./SettingsScreen.module.css";
 
 type CapChoice = "30" | "45" | "60" | "variable";
 
-type Option = { value: string; label: string };
+type Option = { value: string; label: string; note?: string };
 
 /**
  * One quiet row: what it is on the right, the current answer on the left.
@@ -77,7 +77,10 @@ function PrefRow({
               <span className={styles.optionMark} aria-hidden="true">
                 ✓
               </span>
-              <span>{opt.label}</span>
+              <span className={styles.optionText}>
+                <span>{opt.label}</span>
+                {opt.note ? <span className={styles.optionNote}>{opt.note}</span> : null}
+              </span>
             </button>
           ))}
         </div>
@@ -236,7 +239,11 @@ export function SettingsScreen() {
                 onToggle={() => toggle(`teacher:${t.subjectId}`)}
                 options={
                   t.availableTeachers.length > 1
-                    ? t.availableTeachers.map((name) => ({ value: name, label: name }))
+                    ? t.availableTeachers.map((teacher) => ({
+                        value: teacher.name,
+                        label: teacher.name,
+                        note: teacher.brand ?? undefined,
+                      }))
                     : undefined
                 }
                 onSelect={(name) => void handleTeacherChange(t.subjectId, name)}

@@ -115,9 +115,9 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
     ],
     teacherBySubject: {
       ARB_G2_BAC: "T_AR_MOHAMED_SALAH",
-      ENG1_G2_BAC: "T_EN_AHMED_SOBHY",
-      HIS_G2_BAC: "T_HIS_AHMED_GHONIEM",
-      PROG_AI_G2_BAC: "T_PROG_KHALED_ASHRAF",
+      ENG1_G2_BAC: "T_EN_MAHMOUD_RADWAN",
+      HIS_G2_BAC: "T_HIS_AHMED_ADEL",
+      PROG_AI_G2_BAC: "T_PROG_MAZEN",
     },
     interviewCompleted: true,
     interviewStep: 6,

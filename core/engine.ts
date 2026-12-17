@@ -1382,12 +1382,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
         const currentTid = state.student.teacherBySubject[subId];
         const currentTeacher = CATALOG_TEACHERS.find((t) => t.id === currentTid);
-        const allForSub = CATALOG_TEACHERS.filter((t) => t.subjectId === subId).map((t) => t.nameAr);
+        const allForSub = CATALOG_TEACHERS.filter((t) => t.subjectId === subId && t.approved);
         return {
           subjectId: subId,
           subjectName: sub?.nameAr ?? subId,
-          teacherName: currentTeacher?.nameAr ?? allForSub[0] ?? "مدرس المادة",
-          availableTeachers: allForSub,
+          teacherName: currentTeacher?.nameAr ?? allForSub[0]?.nameAr ?? "مدرس المادة",
+          availableTeachers: allForSub.map((t) => ({ name: t.nameAr, brand: t.brandName || null })),
         };
       }),
       memory: formatMemoryForUI(state.memoryItems, new Date().toISOString()),

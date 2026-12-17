@@ -120,6 +120,18 @@
   color: var(--text);
 }
 
+.optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionNote {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
 .optionMark {
   width: 14px;
   flex: none;
@@ -128,7 +140,19 @@
   color: transparent;
 }
 
-.option[data-on="true"] .optionMark {
+.option[data-on="true"] .optionText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionNote {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.optionMark {
   color: var(--signal);
 }
 

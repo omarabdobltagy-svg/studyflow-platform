@@ -13,7 +13,7 @@ const KIND_LABEL: Record<CardKind, string> = {
   lecture: "محاضرة",
   review: "مراجعة",
   exam: "امتحان",
-  other: "خطوة",
+  other: "درس",
 };
 
 export function cardKindLabel(kind: CardKind): string {

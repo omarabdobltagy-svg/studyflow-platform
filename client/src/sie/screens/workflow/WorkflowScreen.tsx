@@ -75,7 +75,6 @@ export function WorkflowScreen() {
   // Task mode carries no clock: no cap and no per-step minutes anywhere.
   const clock = showsClock(snapshot?.plan.mode);
   const folderOpen = Boolean(activeNode && openFolderId === activeNode.id);
-  const lessons = activeNode?.lessonLabels ?? [];
 
   const todayAllDone =
     Boolean(snapshot && today && today.nodes.length > 0 && today.nodes.every((n) => n.status === "done"));
@@ -194,40 +193,6 @@ export function WorkflowScreen() {
               <p className={styles.whyInside} data-why="true">
                 {arDigits(activeNode.reason.text)}
               </p>
-            )}
-
-            {lessons.length > 0 && (
-              <div className={styles.folderZone} data-folder="true">
-                <button
-                  type="button"
-                  className={`${styles.folderBtn} ${folderOpen ? styles.folderBtnOpen : ""}`}
-                  aria-expanded={folderOpen}
-                  onClick={() => setOpenFolderId(folderOpen ? null : activeNode.id)}
-                >
-                  <span className={styles.folderIcon} aria-hidden="true">
-                    <span className={styles.folderLid} />
-                    <span className={styles.folderBody} />
-                  </span>
-                  <span>{folderOpen ? "اقفل المجلد" : `افتح المجلد · ${lessonsWord(lessons.length)}`}</span>
-                </button>
-
-                {folderOpen && (
-                  <div className={styles.folderPanel} data-folder-panel="true">
-                    {lessons.map((label, index) => (
-                      <div
-                        key={`${label}_${index}`}
-                        className={styles.folderRow}
-                        style={{ ["--i" as string]: String(index) } as React.CSSProperties}
-                      >
-                        <span className={styles.folderRowName}>{label}</span>
-                        <span className={styles.folderRowState}>
-                          {activeNode.status === "done" ? "خلصت" : "لسه"}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
             )}
 
             {recentChange && (
