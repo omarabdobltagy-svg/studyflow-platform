@@ -18224,6 +18224,102 @@ function appendLog(log, entry, cap = AGENT_LOG_CAP) {
   return next.length > cap ? next.slice(next.length - cap) : next;
 }
 
+// core/followthrough.ts
+var DAY_MS = 24 * 60 * 60 * 1e3;
+function isoDaysBetween(fromIso, toIso) {
+  const from = (/* @__PURE__ */ new Date(`${fromIso}T00:00:00Z`)).getTime();
+  const to = (/* @__PURE__ */ new Date(`${toIso}T00:00:00Z`)).getTime();
+  return Math.round((to - from) / DAY_MS);
+}
+function addDays(iso, days) {
+  const d = /* @__PURE__ */ new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function weekStartOf(iso) {
+  const d = /* @__PURE__ */ new Date(`${iso}T00:00:00Z`);
+  const day = d.getUTCDay();
+  const back = day === 0 ? 6 : day - 1;
+  return addDays(iso, -back);
+}
+function dayCounts(nodes) {
+  let completed = 0;
+  for (const node of nodes) if (node.status === "done") completed += 1;
+  return { planned: nodes.length, completed };
+}
+function computeFollowThrough(state) {
+  const todayIso = state.todayIso;
+  const log = state.dailyLog ?? {};
+  const today = dayCounts(state.currentPlan.days[0]?.nodes ?? []);
+  const todayEntry = { date: todayIso, ...today };
+  let streak = 0;
+  let cursor = today.completed > 0 ? todayIso : addDays(todayIso, -1);
+  for (let guard = 0; guard < 400; guard += 1) {
+    const entry = log[cursor];
+    if (!entry) break;
+    if (entry.completed <= 0) break;
+    streak += 1;
+    cursor = addDays(cursor, -1);
+  }
+  let missedStreak = 0;
+  let missedCursor = todayIso;
+  for (let guard = 0; guard < 400; guard += 1) {
+    const entry = missedCursor === todayIso ? { planned: today.planned, completed: today.completed } : log[missedCursor];
+    if (!entry) break;
+    if (entry.planned === 0) break;
+    if (entry.completed > 0) break;
+    missedStreak += 1;
+    missedCursor = addDays(missedCursor, -1);
+  }
+  const weekStart = weekStartOf(todayIso);
+  const weekDays = [];
+  for (let iso = weekStart; iso <= todayIso; iso = addDays(iso, 1)) {
+    if (iso === todayIso) {
+      weekDays.push(todayEntry);
+      continue;
+    }
+    const entry = log[iso];
+    if (entry) weekDays.push({ date: iso, ...entry });
+  }
+  const week = {
+    planned: weekDays.reduce((sum, day) => sum + day.planned, 0),
+    completed: weekDays.reduce((sum, day) => sum + day.completed, 0),
+    days: weekDays
+  };
+  const movedToTomorrow = [];
+  for (const day of state.currentPlan.days) {
+    if (isoDaysBetween(todayIso, day.date) > 1) break;
+    for (const node of day.nodes) {
+      if (node.status === "done") continue;
+      if (isoDaysBetween(node.dueDate, todayIso) > 0) {
+        movedToTomorrow.push({ title: node.title, subject: node.subjectName });
+      }
+    }
+  }
+  const escalation = missedStreak >= 3 ? 2 : missedStreak === 2 ? 1 : 0;
+  const studentMessage = escalation === 0 ? null : escalation === 1 ? "\u064A\u0648\u0645\u064A\u0646 \u0645\u0646 \u063A\u064A\u0631 \u062D\u0627\u062C\u0629 \u062A\u062E\u0644\u0635. \u0645\u0641\u064A\u0634 \u0644\u0648\u0645\u060C \u0628\u0633 \u062E\u0644\u0651\u064A\u0646\u0627 \u0646\u0628\u062F\u0623 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0628\u062D\u0627\u062C\u0629 \u0648\u0627\u062D\u062F\u0629 \u0635\u063A\u064A\u0631\u0629." : "\u062A\u0644\u0627\u062A \u0623\u064A\u0627\u0645 \u0645\u0646 \u063A\u064A\u0631 \u062D\u0627\u062C\u0629 \u062A\u062E\u0644\u0635. \u0641\u064A\u0647 \u062A\u0642\u0631\u064A\u0631 \u062C\u0627\u0647\u0632 \u0644\u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631 \u2014 \u0645\u0634 \u0647\u064A\u062A\u0628\u0639\u062A \u063A\u064A\u0631 \u0644\u0645\u0627 \u064A\u062A\u0634\u0627\u0641 \u0648\u064A\u062A\u0648\u0627\u0641\u0642 \u0639\u0644\u064A\u0647.";
+  const guardianReport = escalation === 2 ? {
+    title: "\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u2014 \u0644\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0644\u064A \u0627\u0644\u0637\u0627\u0644\u0628 \u0634\u0627\u064A\u0641\u0647\u0627 \u0628\u0646\u0641\u0633\u0647",
+    lines: [
+      `\u062E\u0644\u0635 ${week.completed} \u0645\u0646 ${week.planned} \u0628\u0646\u062F \u0641\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u062F\u0647.`,
+      `\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629: ${today.completed} \u0645\u0646 ${today.planned}.`,
+      movedToTomorrow.length > 0 ? `\u0641\u064A\u0647 ${movedToTomorrow.length} \u0628\u0646\u062F \u0644\u0633\u0647 \u0645\u0641\u062A\u0648\u062D \u0648\u0627\u062A\u0646\u0642\u0644 \u0644\u0628\u0643\u0631\u0629.` : "\u0645\u0641\u064A\u0634 \u0628\u0646\u0648\u062F \u0645\u062A\u0623\u062E\u0631\u0629."
+    ]
+  } : null;
+  const commitment = state.weeklyCommitment && state.weeklyCommitment.weekStart === weekStart ? state.weeklyCommitment : null;
+  return {
+    streak,
+    missedStreak,
+    today: todayEntry,
+    week,
+    movedToTomorrow,
+    escalation,
+    studentMessage,
+    guardianReport,
+    commitment
+  };
+}
+
 // shared/sie-learning-progress.ts
 function catalogLessonCount(subjectId) {
   const lessons = SIE_CHECKPOINT_CHOICES[subjectId];
@@ -18648,6 +18744,14 @@ function recordDecision(state, partial2, prevVersion, newVersion) {
 }
 function rollStateToToday(state, todayIso) {
   if (state.todayIso === todayIso) return { state, rolled: false };
+  const leaving = state.currentPlan.days.find((day) => day.date === state.todayIso);
+  if (leaving) {
+    const log = state.dailyLog ||= {};
+    log[leaving.date] = {
+      planned: leaving.nodes.length,
+      completed: leaving.nodes.filter((node) => node.status === "done").length
+    };
+  }
   const { pinnedDates } = collectPinnedAndCompleted(state);
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
@@ -19887,6 +19991,7 @@ function computeBootstrapSnapshot(state, viewer) {
   const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
   return {
     isSeed: state.isSeed,
+    followThrough: computeFollowThrough(state),
     dataOrigin: contentOriginOf(state),
     todayIso: state.todayIso,
     viewer: viewerVal,
@@ -20211,6 +20316,14 @@ async function handleCoreHttp(req, store) {
           subjects
         }
       };
+    }
+    if (method === "POST" && path === "/commitment") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const raw = req.body?.text;
+      const text = typeof raw === "string" ? raw.trim().slice(0, 280) : "";
+      state.weeklyCommitment = text ? { text, weekStart: weekStartOf(state.todayIso), at: (/* @__PURE__ */ new Date()).toISOString() } : null;
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { ok: true, commitment: state.weeklyCommitment } };
     }
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
@@ -21222,11 +21335,11 @@ var TEACHER_WATCH_COPY = {
   lesson: "\u062F\u0631\u0633/\u0634\u0631\u062D \u062C\u062F\u064A\u062F \u0646\u0632\u0644 \u0639\u0644\u0649 \u0627\u0644\u0642\u0646\u0627\u0629.",
   announcement: "\u0641\u064A\u062F\u064A\u0648 \u062C\u062F\u064A\u062F \u0646\u0632\u0644 \u0639\u0644\u0649 \u0627\u0644\u0642\u0646\u0627\u0629."
 };
-var DAY_MS = 24 * 60 * 60 * 1e3;
+var DAY_MS2 = 24 * 60 * 60 * 1e3;
 function rankTeacherWatchEvents(events, context, nowIso = (/* @__PURE__ */ new Date()).toISOString()) {
   const now = Date.parse(nowIso);
   const ranked = events.map((event) => {
-    const ageDays = Number.isFinite(now) ? Math.max(0, (now - Date.parse(event.publishedAt)) / DAY_MS) : 0;
+    const ageDays = Number.isFinite(now) ? Math.max(0, (now - Date.parse(event.publishedAt)) / DAY_MS2) : 0;
     if (event.kind === "course_published") {
       const behind = context.termOneProgress < 0.85;
       const termTwoRunning = context.schoolTerm === 2 || event.secondTerm;
