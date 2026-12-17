@@ -14306,7 +14306,7 @@ function selectBestSourceForLessons(params) {
   const scored = pool.map((src) => ({ src, ...scoreCandidate(src) })).sort((a, b) => b.total - a.total);
   let winner = scored[0];
   let ruleId = "RULE_SCORE_BEST";
-  let reasonText = `\u0627\u062E\u062A\u0631\u0646\u0627 ${winner.src.label} \u0644\u0623\u0646 \u062A\u063A\u0637\u064A\u062A\u0647 ${Math.round(winner.src.coverageRatio * 100)}% \u0648\u0645\u0646\u0627\u0633\u0628 \u0644\u0648\u0642\u062A\u0643`;
+  let reasonText = `\u0627\u062E\u062A\u0631\u0646\u0627 ${winner.src.label} \u0644\u0623\u0646\u0647 \u0645\u0646\u0627\u0633\u0628 \u0644\u0648\u0642\u062A\u0643 \u0641\u064A \u0627\u0644\u062E\u0637\u0629\u060C \u0648\u0645\u062F\u062A\u0647 ${winner.src.actualDurationMin} \u062F\u0642\u064A\u0642\u0629`;
   const hasSeenOnce = minExposure === 1;
   const fullReview = scored.find((s) => s.src.kind === "review" && s.src.coverageRatio >= 0.8);
   const fullLecture = scored.find((s) => s.src.kind === "lecture");
@@ -14324,9 +14324,8 @@ function selectBestSourceForLessons(params) {
   } else if (hasSeenOnce && fullReview) {
     winner = fullReview;
     ruleId = "RULE_SEEN_ONCE_REVIEW_2";
-    const saved = Math.max(10, 60 - winner.src.actualDurationMin);
-    const covPct = Math.round(winner.src.coverageRatio * 100);
-    reasonText = daysToExam <= 14 ? `\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0645\u0631\u0629\u060C \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A ${covPct}% \u0645\u0646\u0647\u0627 \u0641\u064A ${winner.src.actualDurationMin} \u062F\u0642\u064A\u0642\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u0640 ${daysToExam} \u0623\u064A\u0627\u0645\u060C \u0641\u0648\u0641\u0651\u0631\u0646\u0627 ${saved} \u062F\u0642\u064A\u0642\u0629 \u0644\u0628\u0627\u0642\u064A \u062E\u0637\u062A\u0643` : `\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0645\u0631\u0629 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0648\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A ${covPct}% \u0645\u0646\u0647\u0627 \u0648\u0628\u062A\u0648\u0641\u0631\u0644\u0643 ${saved} \u062F\u0642\u064A\u0642\u0629 \u0639\u0646 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0634\u0631\u062D`;
+    const teacher = winner.src.teacherName ? ` \u0645\u0639 ${winner.src.teacherName}` : "";
+    reasonText = daysToExam <= 14 ? `\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u062C\u0628\u062A\u0644\u0643 \u0645\u0631\u0627\u062C\u0639\u0629${teacher} \u0645\u062F\u062A\u0647\u0627 ${winner.src.actualDurationMin} \u062F\u0642\u064A\u0642\u0629\u060C \u0648\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u0639\u062F ${daysToExam} \u0623\u064A\u0627\u0645` : `\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u062C\u0628\u062A\u0644\u0643 \u0645\u0631\u0627\u062C\u0639\u0629${teacher} \u0645\u062F\u062A\u0647\u0627 ${winner.src.actualDurationMin} \u062F\u0642\u064A\u0642\u0629 \u0628\u062F\u0644 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0634\u0631\u062D`;
   } else if (minExposure >= 2 && daysToExam <= 7 && fullReview) {
     winner = fullReview;
     ruleId = "RULE_PRE_EXAM_REVIEW_3";
@@ -15563,6 +15562,23 @@ async function handleAuthHttp(req, accountStore, stateStore) {
     };
   }
   return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
+}
+
+// core/reasonGuard.ts
+var FABRICATED_MARKERS = [/٪/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
+function hasFabricatedNumber(text) {
+  return FABRICATED_MARKERS.some((marker) => marker.test(text));
+}
+function fallbackReason(input) {
+  const kindWord = input.kind === "review" ? "\u0645\u0631\u0627\u062C\u0639\u0629" : input.kind === "lecture" ? "\u0634\u0631\u062D" : input.kind === "exam" ? "\u0627\u0645\u062A\u062D\u0627\u0646" : "\u062C\u0644\u0633\u0629";
+  const teacher = input.teacherName ? ` \u0645\u0639 ${input.teacherName}` : "";
+  const minutes = input.actualDurationMin ? ` \u0645\u062F\u062A\u0647\u0627 ${input.actualDurationMin} \u062F\u0642\u064A\u0642\u0629` : "";
+  const exam = input.daysToExam !== null && input.daysToExam !== void 0 && input.daysToExam >= 0 ? `\u060C \u0648\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u0639\u062F ${input.daysToExam} \u0623\u064A\u0627\u0645` : "";
+  return `\u062C\u0628\u062A\u0644\u0643 ${kindWord}${teacher}${minutes}${exam}`;
+}
+function guardReason(text, fallback) {
+  if (!text || hasFabricatedNumber(text)) return fallback;
+  return text;
 }
 
 // shared/sie-learning-progress.ts
@@ -16828,7 +16844,14 @@ function computeBootstrapSnapshot(state, viewer) {
             dueDate: node.dueDate,
             status: node.status,
             reason: {
-              text: node.reason,
+              text: guardReason(
+                node.reason,
+                fallbackReason({
+                  kind: node.kind ?? "other",
+                  teacherName: sourceObj?.teacherName ?? null,
+                  actualDurationMin: node.estimatedMinutes ?? null
+                })
+              ),
               ruleId: node.reasonRuleId,
               source: sourceObj,
               confidence: toUIConfidence(node.confidence, node.source)
@@ -17323,7 +17346,12 @@ function acceptBrief(raw, input) {
       continue;
     }
     try {
-      reasons.push({ nodeId: reason.nodeId, text: assertCalmEgyptianCopy(reason.text) });
+      const calm = assertCalmEgyptianCopy(reason.text);
+      if (hasFabricatedNumber(calm)) {
+        droppedReasons += 1;
+        continue;
+      }
+      reasons.push({ nodeId: reason.nodeId, text: calm });
     } catch {
       droppedReasons += 1;
     }

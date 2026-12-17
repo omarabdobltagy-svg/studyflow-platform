@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hasFabricatedNumber } from "./reasonGuard";
 import { assertCalmEgyptianCopy } from "./llm";
 
 /**
@@ -185,7 +186,14 @@ export function acceptBrief(raw: unknown, input: BriefInput): AcceptedBrief | nu
       continue;
     }
     try {
-      reasons.push({ nodeId: reason.nodeId, text: assertCalmEgyptianCopy(reason.text) });
+      const calm = assertCalmEgyptianCopy(reason.text);
+      // A reason is a sentence of facts. Any invented precision is dropped here,
+      // once, before it can reach any screen.
+      if (hasFabricatedNumber(calm)) {
+        droppedReasons += 1;
+        continue;
+      }
+      reasons.push({ nodeId: reason.nodeId, text: calm });
     } catch {
       droppedReasons += 1;
     }

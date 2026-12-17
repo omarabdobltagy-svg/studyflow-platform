@@ -234,7 +234,7 @@ export function selectBestSourceForLessons(params: {
   // Enforce explicit rule precedence for #1,#2,#3,#4,#5 when matching survivors exist
   let winner = scored[0];
   let ruleId = "RULE_SCORE_BEST";
-  let reasonText = `اخترنا ${winner.src.label} لأن تغطيته ${Math.round(winner.src.coverageRatio * 100)}% ومناسب لوقتك`;
+  let reasonText = `اخترنا ${winner.src.label} لأنه مناسب لوقتك في الخطة، ومدته ${winner.src.actualDurationMin} دقيقة`;
 
   const hasSeenOnce = minExposure === 1;
   const fullReview = scored.find((s) => s.src.kind === "review" && s.src.coverageRatio >= 0.8);

@@ -1,3 +1,4 @@
+import { fallbackReason, guardReason } from "./reasonGuard";
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
@@ -1234,7 +1235,14 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             dueDate: node.dueDate,
             status: node.status,
             reason: {
-              text: node.reason,
+              text: guardReason(
+                node.reason,
+                fallbackReason({
+                  kind: (node.kind as "lecture" | "review" | "exam" | "other") ?? "other",
+                  teacherName: sourceObj?.teacherName ?? null,
+                  actualDurationMin: node.estimatedMinutes ?? null,
+                }),
+              ),
               ruleId: node.reasonRuleId,
               source: sourceObj,
               confidence: toUIConfidence(node.confidence, node.source),
