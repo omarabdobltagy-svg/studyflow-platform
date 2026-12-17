@@ -11,7 +11,8 @@ import { MehwarLockup } from "../design/MehwarLockup";
 import { NodeOpenSheet } from "../screens/node/NodeOpenSheet";
 import { CoreQuestionSheet } from "../screens/question/CoreQuestionSheet";
 import { WhySheet } from "../screens/why/WhySheet";
-import { MoreSheet } from "./MoreSheet";
+import { MessageCircleQuestion } from "lucide-react";
+import { MoreSheet, type MoreAction } from "./MoreSheet";
 import styles from "./AppShell.module.css";
 
 export function useSheetParams() {
@@ -110,6 +111,20 @@ export function AppShell({
     };
   }, [title, activeRoute]);
 
+  // The card carries one action; the rest of the plan lives one tap deeper.
+  const pendingQ = snapshot?.pendingQuestion;
+  const moreActions: MoreAction[] = pendingQ
+    ? [
+        {
+          key: "ai_question",
+          title: "سؤال محتاج إجابة",
+          desc: pendingQ.text,
+          icon: <MessageCircleQuestion size={21} strokeWidth={1.7} />,
+          onSelect: () => sheets.openQuestion(pendingQ.id),
+        },
+      ]
+    : [];
+
   const moreRoutes = ["/exams", "/changes", "/settings"];
   const moreIsActive = moreRoutes.includes(activeRoute);
 
@@ -157,7 +172,12 @@ export function AppShell({
       ) : (
         <CommandDock active={dockActive} onMoreClick={() => setMoreOpen(true)} />
       )}
-      <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} activeRoute={activeRoute} />
+      <MoreSheet
+        open={moreOpen}
+        onOpenChange={setMoreOpen}
+        activeRoute={activeRoute}
+        actions={moreActions}
+      />
 
       <NodeOpenSheet
         nodeId={sheets.nodeId}

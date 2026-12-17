@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { showsClock } from "../week/planClock";
+import { cardFactsFor, cardKindLabel, type CardKind } from "./cardFacts";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
@@ -40,11 +41,13 @@ function remainingWord(n: number): string {
 
 export function WorkflowScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
-  const { completeNode, markMissed } = useCoreActions();
+  const { completeNode, markMissed, undo } = useCoreActions();
   const [, setLocation] = useLocation();
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
+  const [whyOpen, setWhyOpen] = useState(false);
+  const [changeHidden, setChangeHidden] = useState(false);
 
   const today = snapshot?.plan.days[0];
   const tomorrow = snapshot?.plan.days[1];
@@ -69,6 +72,33 @@ export function WorkflowScreen() {
     Boolean(snapshot && today && today.nodes.length > 0 && today.nodes.every((n) => n.status === "done"));
 
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${activeNode?.id ?? "none"}`);
+
+  const facts = activeNode
+    ? cardFactsFor(activeNode.subjectName, [...(activeNode.lessonLabels ?? []), activeNode.title])
+    : null;
+  // The plan's own kind wins: the catalog lookup only fills in the branch.
+  const kind = ((activeNode?.kind as string | undefined) ?? facts?.kind ?? "other") as CardKind;
+  const kindLabel = cardKindLabel(kind);
+  const sourceShort = activeNode?.source?.teacherName || activeNode?.source?.label || "";
+  const metaParts = [activeNode?.subjectName, facts?.branch, kindLabel, sourceShort].filter(
+    (part): part is string => Boolean(part),
+  );
+  let metaLine = metaParts.join(" · ");
+  if (metaLine.length > 52 && metaParts.length > 2) {
+    metaLine = [metaParts[0], kindLabel, sourceShort].filter(Boolean).join(" · ");
+  }
+  if (metaLine.length > 52 && sourceShort.length > 16) {
+    metaLine = [metaParts[0], kindLabel, sourceShort.slice(0, 16).trim()].filter(Boolean).join(" · ");
+  }
+
+  const recentChange = changeHidden
+    ? undefined
+    : snapshot?.changes.find(
+        (c) =>
+          c.autonomous &&
+          Boolean(c.undoUntil && Date.parse(c.undoUntil) > Date.now()) &&
+          (snapshot.plan.version > 1 || c.id.startsWith("dec_init_")),
+      );
 
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="workflow" />;
@@ -121,6 +151,20 @@ export function WorkflowScreen() {
               </p>
             )}
 
+            <button
+              type="button"
+              className={styles.metaLine}
+              aria-expanded={whyOpen}
+              onClick={() => setWhyOpen((open) => !open)}
+            >
+              {arDigits(metaLine)}
+            </button>
+            {whyOpen && (
+              <p className={styles.whyInside} data-why="true">
+                {arDigits(activeNode.reason.text)}
+              </p>
+            )}
+
             {lessons.length > 0 && (
               <div className={styles.folderZone} data-folder="true">
                 <button
@@ -155,6 +199,28 @@ export function WorkflowScreen() {
               </div>
             )}
 
+            {recentChange && (
+              <div className={styles.changeLine}>
+                <span className={styles.changeLineText}>الخطة اتعدلت لوحدها</span>
+                <button
+                  type="button"
+                  className={styles.changeLineUndo}
+                  disabled={undo.isPending}
+                  onClick={() => void undo.mutateAsync(recentChange.id)}
+                >
+                  رجّعها زي ما كانت
+                </button>
+                <button
+                  type="button"
+                  className={styles.changeLineHide}
+                  aria-label="إخفاء"
+                  onClick={() => setChangeHidden(true)}
+                >
+                  ×
+                </button>
+              </div>
+            )}
+
             <div className={styles.focusActions}>
               <Button
                 variant="primary"
@@ -163,13 +229,14 @@ export function WorkflowScreen() {
               >
                 {AR.nodeOpen.doneBtn}
               </Button>
-              <Button
-                variant="quiet"
-                loading={markMissed.isPending}
+              <button
+                type="button"
+                className={styles.quietAction}
+                disabled={markMissed.isPending}
                 onClick={() => void markMissed.mutateAsync({ nodeId: activeNode.id, cause: "not_understood" })}
               >
                 {AR.nodeOpen.notUnderstoodBtn}
-              </Button>
+              </button>
             </div>
           </section>
         )}

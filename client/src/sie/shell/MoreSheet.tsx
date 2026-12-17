@@ -1,26 +1,39 @@
 import React from "react";
 import {
   CalendarCheck,
-  FolderOpen,
+  CalendarDays,
   ChevronLeft,
   History,
+  Layers,
+  MessageCircleQuestion,
   SlidersHorizontal,
+  TrendingUp,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
-type MoreRoute = "/curriculum" | "/exams" | "/changes" | "/settings";
+type MoreRoute = "/curriculum" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings";
+
+export type MoreAction = {
+  key: string;
+  title: string;
+  desc: string;
+  icon: React.ReactNode;
+  onSelect: () => void;
+};
 
 export function MoreSheet({
   open,
   onOpenChange,
   activeRoute,
+  actions = [],
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   activeRoute: string;
+  actions?: MoreAction[];
 }) {
   const [, setLocation] = useLocation();
 
@@ -30,6 +43,24 @@ export function MoreSheet({
     desc: string;
     icon: React.ReactNode;
   }[] = [
+    {
+      href: "/week",
+      title: AR.nav.week,
+      desc: "خطة الأسبوع كامل، يوم بيوم",
+      icon: <CalendarDays size={21} strokeWidth={1.7} />,
+    },
+    {
+      href: "/year",
+      title: AR.nav.year,
+      desc: "خطة السنة الدراسية",
+      icon: <Layers size={21} strokeWidth={1.7} />,
+    },
+    {
+      href: "/progress",
+      title: AR.nav.progress,
+      desc: AR.nav.navItems.progressDesc,
+      icon: <TrendingUp size={21} strokeWidth={1.7} />,
+    },
     {
       href: "/exams",
       title: AR.nav.exams,
@@ -59,6 +90,30 @@ export function MoreSheet({
       accent="none"
     >
       <nav className={styles.list} aria-label={AR.nav.moreTitle}>
+        {actions.map((action) => (
+          <button
+            key={action.key}
+            type="button"
+            className={styles.rowBtn}
+            onClick={() => {
+              onOpenChange(false);
+              action.onSelect();
+            }}
+          >
+            <span className={styles.rowMain}>
+              <span className={styles.iconBox} aria-hidden="true">
+                {action.icon}
+              </span>
+              <span className={styles.copy}>
+                <span className="t-body">{action.title}</span>
+                <span className="t-small">{action.desc}</span>
+              </span>
+            </span>
+            <span className={styles.chevronBox} aria-hidden="true">
+              <ChevronLeft size={19} strokeWidth={1.7} />
+            </span>
+          </button>
+        ))}
         {items.map((item) => {
           const isActive = activeRoute === item.href;
 
