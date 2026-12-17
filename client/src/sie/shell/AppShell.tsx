@@ -57,7 +57,7 @@ export function AppShell({
 }: {
   title: string;
   accent: ScreenAccent;
-  activeRoute: "/" | "/week" | "/year" | "/exams" | "/progress" | "/changes" | "/settings" | "/teachers";
+  activeRoute: "/" | "/week" | "/year" | "/exams" | "/progress" | "/changes" | "/settings" | "/teachers" | "/platforms" | "/board";
   snapshot: CoreBootstrapSnapshot | undefined;
   useDotGrid?: boolean;
   /** A dashboard screen asks for the full width on big screens. */

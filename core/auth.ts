@@ -5,6 +5,92 @@ export const AUTH_COOKIE_NAME = "sie_auth";
 export const SID_COOKIE_NAME = "sie_sid";
 export const AUTH_TOKEN_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 
+/**
+ * Sign-in throttling. Five wrong passwords for the same identifier inside
+ * fifteen minutes closes that identifier for the rest of the window: a phone
+ * number is short enough to guess, and the account behind it holds a student's
+ * whole plan. The counter is keyed by the normalized identifier, so an attacker
+ * cannot dodge it by trying a different case or spacing.
+ */
+export const LOGIN_MAX_FAILURES = 5;
+export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+export interface LoginAttemptRecord {
+  failures: number;
+  windowStartMs: number;
+}
+
+export interface LoginThrottleStore {
+  status(key: string): Promise<LoginAttemptRecord>;
+  fail(key: string): Promise<LoginAttemptRecord>;
+  reset(key: string): Promise<void>;
+}
+
+const EMPTY_ATTEMPT: LoginAttemptRecord = { failures: 0, windowStartMs: 0 };
+
+/** The fallback when a caller passes no store: one counter per running isolate. */
+export function createMemoryLoginThrottle(): LoginThrottleStore {
+  const map = new Map<string, LoginAttemptRecord>();
+  return {
+    async status(key: string) {
+      return map.get(key) ?? EMPTY_ATTEMPT;
+    },
+    async fail(key: string) {
+      const now = Date.now();
+      const previous = map.get(key);
+      const withinWindow = previous ? now - previous.windowStartMs < LOGIN_WINDOW_MS : false;
+      const next: LoginAttemptRecord = withinWindow
+        ? { failures: previous!.failures + 1, windowStartMs: previous!.windowStartMs }
+        : { failures: 1, windowStartMs: now };
+      map.set(key, next);
+      return next;
+    },
+    async reset(key: string) {
+      map.delete(key);
+    },
+  };
+}
+
+const defaultLoginThrottle = createMemoryLoginThrottle();
+
+/**
+ * A counter that cannot be read is not a reason to lock the door: before the
+ * migration that creates the counter table runs, or during a D1 hiccup, the
+ * sign-in still works and only the lockout is missing. A counter that fails to
+ * record is equally harmless, because the next attempt re-reads it.
+ */
+async function readAttempts(throttle: LoginThrottleStore, key: string): Promise<LoginAttemptRecord> {
+  try {
+    return await throttle.status(key);
+  } catch {
+    return EMPTY_ATTEMPT;
+  }
+}
+
+async function noteFailure(throttle: LoginThrottleStore, key: string): Promise<void> {
+  try {
+    await throttle.fail(key);
+  } catch {
+    /* the lockout is best-effort; the refusal itself already happened */
+  }
+}
+
+async function clearFailures(throttle: LoginThrottleStore, key: string): Promise<void> {
+  try {
+    await throttle.reset(key);
+  } catch {
+    /* ignore: a stale counter expires with its own window */
+  }
+}
+
+/** Seconds the identifier stays closed, or 0 when it is open. */
+export function loginLockRemainingSec(record: LoginAttemptRecord, nowMs: number): number {
+  if (record.failures < LOGIN_MAX_FAILURES) return 0;
+  const elapsed = nowMs - record.windowStartMs;
+  if (elapsed >= LOGIN_WINDOW_MS) return 0;
+  return Math.ceil((LOGIN_WINDOW_MS - elapsed) / 1000);
+}
+
 export interface AuthViewer {
   authenticated: boolean;
   userId: string | null;
@@ -288,6 +374,7 @@ export async function handleAuthHttp(
   req: AuthHttpRequest,
   accountStore: AuthAccountStore,
   stateStore: AuthStateStoreLike,
+  throttle: LoginThrottleStore = defaultLoginThrottle,
 ): Promise<AuthHttpResponse> {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
@@ -299,7 +386,10 @@ export async function handleAuthHttp(
       authSecret: req.authSecret,
       accountStore,
     });
-    return { status: 200, body: { viewer } };
+    // accountService tells the client that this build really has an account
+    // store behind it, so "signed out" and "no account service at all" stop
+    // looking the same.
+    return { status: 200, body: { viewer, accountService: "available" } };
   }
 
   if (method === "POST" && path === "/auth/register") {
@@ -344,11 +434,14 @@ export async function handleAuthHttp(
       migrated.student.id = record.id;
       migrated.student.displayName = record.displayName;
       migrated.student.navPosition = guestState.student.navPosition ?? "top";
-      migrated.isSeed = false;
       await stateStore.set(userStateKey, migrated);
     } else {
+      // A brand-new account starts on the seeded starter plan, and it says so:
+      // isSeed stays true, so the screen keeps the "بيانات تجريبية" mark and the
+      // snapshot reports dataOrigin "demo" until the student enters their own
+      // profile. Labelling seed content as verified was a lie on the first screen
+      // a new student sees.
       const fresh = createScenarioState("normal");
-      fresh.isSeed = false;
       fresh.student.id = record.id;
       fresh.student.displayName = record.displayName;
       fresh.student.navPosition = "top";
@@ -374,20 +467,37 @@ export async function handleAuthHttp(
       return { status: 400, body: { errorAr: "اكتب كلمة المرور الأول" } };
     }
 
+    const throttleKey = `login:${idRes.normalized}`;
+    const lockedSec = loginLockRemainingSec(await readAttempts(throttle, throttleKey), Date.now());
+    if (lockedSec > 0) {
+      const minutes = Math.max(1, Math.ceil(lockedSec / 60));
+      return {
+        status: 429,
+        body: {
+          errorAr: `كلمة المرور اتكتبت غلط كذا مرة. استنى ${minutes} دقيقة وجرّب تاني.`,
+          retryAfterSec: lockedSec,
+        },
+      };
+    }
+
     const account = await accountStore.findByIdentifier(idRes.normalized);
     if (!account) {
+      await noteFailure(throttle, throttleKey);
       return { status: 401, body: { errorAr: "بيانات الدخول مش مظبوطة — راجع الموبايل أو البريد وكلمة المرور" } };
     }
     const valid = await verifyPasswordPbkdf2(password, account.passwordSaltHex, account.passwordHashHex);
     if (!valid) {
+      await noteFailure(throttle, throttleKey);
       return { status: 401, body: { errorAr: "بيانات الدخول مش مظبوطة — راجع الموبايل أو البريد وكلمة المرور" } };
     }
+    await clearFailures(throttle, throttleKey);
 
     const userStateKey = `user:${account.id}`;
     const existingState = await stateStore.get(userStateKey);
     if (!existingState) {
+      // Same rule as registration: starter content is demo content until the
+      // student replaces it with their own profile.
       const fresh = createScenarioState("normal");
-      fresh.isSeed = false;
       fresh.student.id = account.id;
       fresh.student.displayName = account.displayName;
       fresh.student.navPosition = "top";

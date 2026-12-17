@@ -213,6 +213,9 @@ export async function handleCoreHttp(
       state.student.enrolledSubjectIds = subjectIds;
       state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
       state.student.interviewCompleted = true;
+      // From here the plan is built from the student's own subjects and teachers,
+      // so it is no longer demo content: the "بيانات تجريبية" mark comes off.
+      state.isSeed = false;
       state.guestProfile = {
         studentName: typeof profile.studentName === "string" ? profile.studentName : null,
         phone: typeof profile.phone === "string" ? profile.phone : null,
