@@ -31,7 +31,7 @@ export const FOCUS_SYSTEMS: FocusSystem[] = [
   {
     id: "pomodoro",
     nameAr: "بومودورو",
-    summaryAr: "٢٥ دقيقة شغل، ٥ راحة، وكل ٤ جلسات راحة أطول.",
+    summaryAr: "25 دقيقة شغل، 5 راحة، وكل 4 جلسات راحة أطول.",
     workMin: 25,
     breakMin: 5,
     roundsBeforeLongBreak: 4,
@@ -40,8 +40,8 @@ export const FOCUS_SYSTEMS: FocusSystem[] = [
   },
   {
     id: "fifty_two",
-    nameAr: "٥٢ / ١٧",
-    summaryAr: "٥٢ دقيقة شغل و١٧ راحة — أطول من بومودورو وأهدى في الدخول.",
+    nameAr: "52 / 17",
+    summaryAr: "52 دقيقة شغل و17 راحة — أطول من بومودورو وأهدى في الدخول.",
     workMin: 52,
     breakMin: 17,
     roundsBeforeLongBreak: 3,
@@ -50,7 +50,7 @@ export const FOCUS_SYSTEMS: FocusSystem[] = [
   },
   {
     id: "ninety",
-    nameAr: "بلوكات ٩٠ دقيقة",
+    nameAr: "بلوكات 90 دقيقة",
     summaryAr: "بلوك واحد طويل، وبعده راحة طويلة. للمحاضرات والمواد اللي بتحتاج غرق.",
     workMin: 90,
     breakMin: 20,
@@ -131,7 +131,7 @@ export function recommendFocus(input: FocusInput): FocusRecommendation {
   if (input.missedStreak >= 2) {
     return {
       system: system("pomodoro"),
-      whyAr: "آخر يومين مفيش حاجة خلصت، فأصغر بداية هي اللي هترجع السلسلة: ٢٥ دقيقة واحدة.",
+      whyAr: "آخر يومين مفيش حاجة خلصت، فأصغر بداية هي اللي هترجع السلسلة: 25 دقيقة واحدة.",
       breakAr: "في الراحة: قوم من مكانك واشرب مية. متفتحش تليفون ولا يوتيوب — الراحة القصيرة بتضيع فيهم.",
       firstMoveAr: "افتح أول حاجة في الدرس واقرا صفحة واحدة بس.",
     };
@@ -140,8 +140,8 @@ export function recommendFocus(input: FocusInput): FocusRecommendation {
   if (input.kind === "lecture" && input.estimateMinutes >= 45) {
     return {
       system: system("fifty_two"),
-      whyAr: "محاضرة طويلة، فـ٥٢ دقيقة بتخليك تدخل في الموضوع بدل ما تقطعه كل ٢٥.",
-      breakAr: "في الـ١٧: اتحرك، اشرب حاجة، وبصّ بعيد عن الشاشة. متبدأش حاجة جديدة في الراحة.",
+      whyAr: "محاضرة طويلة، فـ52 دقيقة بتخليك تدخل في الموضوع بدل ما تقطعه كل 25.",
+      breakAr: "في الـ17: اتحرك، اشرب حاجة، وبصّ بعيد عن الشاشة. متبدأش حاجة جديدة في الراحة.",
       firstMoveAr: "شغّل المحاضرة من الدقيقة اللي وقفت عندها.",
     };
   }
@@ -159,7 +159,7 @@ export function recommendFocus(input: FocusInput): FocusRecommendation {
     return {
       system: system("ninety"),
       whyAr: "وقتك المتاح بيسمح ببلوك طويل، والدرس ده محتاج غرق مش تقسيم.",
-      breakAr: "بعد الـ٩٠: راحة ٢٠ دقيقة بعيد عن الشاشة خالص، وبعدها بلوك تاني لو لسه فيه طاقة.",
+      breakAr: "بعد الـ90: راحة 20 دقيقة بعيد عن الشاشة خالص، وبعدها بلوك تاني لو لسه فيه طاقة.",
       firstMoveAr: "حدّد الجزء اللي هتخلصه في البلوك ده واكتبه في سطر.",
     };
   }
