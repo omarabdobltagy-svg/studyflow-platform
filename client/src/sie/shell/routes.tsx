@@ -59,7 +59,8 @@ function RouteFallback() {
 function RequireAccount({ children }: { children: React.ReactNode }) {
   const { data: viewer, isLoading, isError, refetch } = useViewer();
   const [location] = useLocation();
-  const isOpen = location === "/account" || location.startsWith("/welcome");
+  const isOpen =
+    location === "/account" || location === "/start" || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
   if (isError) return <ConnectionError onRetry={() => void refetch()} />;
