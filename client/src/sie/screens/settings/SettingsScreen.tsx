@@ -189,6 +189,7 @@ export function SettingsScreen() {
   const [readToken, setReadToken] = useState<{ active: number; expiresAt: string | null } | null>(null);
   const [freshToken, setFreshToken] = useState<string | null>(null);
   const [tokenBusy, setTokenBusy] = useState(false);
+  const [linkCode, setLinkCode] = useState<string | null>(null);
 
   // The read-only token is a fact on the server, not a local flag: the row shows
   // what the server says, and the token itself is shown once and then forgotten.
@@ -218,6 +219,21 @@ export function SettingsScreen() {
         setFreshToken(String(data.token));
         setReadToken({ active: 1, expiresAt: data.expiresAt ?? null });
       }
+    } finally {
+      setTokenBusy(false);
+    }
+  };
+
+  /**
+   * A short code he sends to the bot once. The account is linked only when he
+   * sends it himself from his own Telegram; nothing links on its own.
+   */
+  const createTelegramCode = async () => {
+    setTokenBusy(true);
+    try {
+      const res = await fetch("/api/core/telegram/code", { method: "POST", credentials: "include" });
+      const data = await res.json();
+      if (res.ok && data.code) setLinkCode(String(data.code));
     } finally {
       setTokenBusy(false);
     }
@@ -592,6 +608,17 @@ export function SettingsScreen() {
                   <span className={styles.rowHint}>قراءة بس — خطتك وتقدمك، ومفيش أي تعديل من برّه</span>
                 </span>
                 <span className={styles.rowValue}>{readToken?.active ? "مفعّل" : "مش موجود"}</span>
+              </button>
+              <button type="button" className={styles.row} onClick={() => void createTelegramCode()} disabled={tokenBusy}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>ربط تليجرام</span>
+                  <span className={styles.rowHint}>
+                    {linkCode ? `ابعت للبوت: /start ${linkCode}` : "كود قصير تبعته للبوت مرة واحدة، وبعدها تقدر تسأله عن خطتك"}
+                  </span>
+                </span>
+                <span className={styles.rowValue} dir="ltr">
+                  {linkCode ?? ""}
+                </span>
               </button>
               {readToken?.active ? (
                 <button type="button" className={styles.row} onClick={() => void revokeReadToken()} disabled={tokenBusy}>

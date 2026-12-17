@@ -17,6 +17,7 @@ import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D
 import { teacherWatchResponse } from "./teacher-watch-api";
 import { handlePushHttp, runReminderPass } from "./push-api";
 import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-api";
+import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 
 interface KvNamespaceLike {
@@ -45,6 +46,9 @@ interface WorkerEnv {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_JWK?: string;
   VAPID_SUBJECT?: string;
+  /** The bot's token from BotFather, and the secret Telegram signs each call with. */
+  TELEGRAM_BOT_TOKEN?: string;
+  TELEGRAM_WEBHOOK_SECRET?: string;
 }
 
 const isolateCache = new Map<string, CoreState>();
@@ -157,6 +161,13 @@ export default {
     const readApi = await handleReadApi(request, env, url);
     if (readApi) return readApi;
 
+    // Telegram calls this one directly; the path carries the same secret the
+    // header does, so a guessed URL alone is not enough.
+    if (url.pathname.startsWith("/api/telegram/webhook/")) {
+      const secret = url.pathname.slice("/api/telegram/webhook/".length);
+      return handleTelegramWebhook(request, env, secret);
+    }
+
     if (url.pathname === "/__preview_seed.json") {
       return new Response("Not Found", { status: 404 });
     }
@@ -263,6 +274,13 @@ export default {
         : query.scenario
           ? `${sid}::sc::${query.scenario}`
           : sid;
+
+      // ---- linking a Telegram chat to this account ----
+      if (url.pathname === "/api/core/telegram/code" && method === "POST") {
+        if (!viewer.userId) return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        const created = await createLinkCode(env, viewer.userId);
+        return jsonResponse(created, 200, setCookies);
+      }
 
       // ---- the read-only token ChatGPT uses ----
       // Minted and revoked here, where the session already proves who is asking.
