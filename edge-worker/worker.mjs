@@ -885,6 +885,10 @@ var OMAR_COVERED_LESSON_IDS = [
    * A lesson goes in here only when a real capture from the platform says so.
    */
 ];
+var OMAR_STARTED_LESSONS = {
+  PROG_U2_L1: 20
+};
+var OMAR_STARTED_EVIDENCE = "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 5 \u0645\u0646 \u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 \u0639\u0646\u062F 20%";
 var OMAR_HISTORY_REACHED_LESSON_IDS = [
   "HIS_U1_L1",
   "HIS_U1_L2",
@@ -16753,6 +16757,9 @@ function buildDeterministicPlan(params) {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
     if (aNeeds !== bNeeds) return aNeeds - bNeeds;
+    const aStarted = lessonStates[a.id]?.started ? 0 : 1;
+    const bStarted = lessonStates[b.id]?.started ? 0 : 1;
+    if (aStarted !== bStarted) return aStarted - bStarted;
     const aOpt = a.optionalDepth ? 1 : 0;
     const bOpt = b.optionalDepth ? 1 : 0;
     if (aOpt !== bOpt) return aOpt - bOpt;
@@ -18665,6 +18672,33 @@ function rollStateToToday(state, todayIso) {
 }
 var PROGRESS_PROVENANCE_VERSION = 1;
 var STATED_PROGRESS_VERSION = 3;
+var STARTED_PROGRESS_VERSION = 1;
+function applyStartedProgress(state) {
+  if (state.startedProgressVersion === STARTED_PROGRESS_VERSION) return { state, applied: [] };
+  if (state.scenarioName !== "normal") return { state, applied: [] };
+  const applied = [];
+  for (const [lessonId, percent] of Object.entries(OMAR_STARTED_LESSONS)) {
+    const current = state.lessonStates[lessonId];
+    state.lessonStates[lessonId] = {
+      lessonId,
+      exposures: Math.max(1, current?.exposures ?? 0),
+      covered: current?.covered ?? false,
+      confirmedCompletion: false,
+      lastExposureAt: current?.lastExposureAt ?? null,
+      lastSourceId: current?.lastSourceId ?? null,
+      confidence: 60,
+      needsExplanation: false,
+      failedSourceIds: current?.failedSourceIds ?? [],
+      started: true,
+      startedPercent: percent === null || percent === void 0 ? null : Math.max(0, Math.min(100, Math.round(percent))),
+      progressKind: "started",
+      progressEvidence: OMAR_STARTED_EVIDENCE
+    };
+    applied.push(lessonId);
+  }
+  state.startedProgressVersion = STARTED_PROGRESS_VERSION;
+  return { state, applied };
+}
 function completionClaim(st) {
   if (!st?.confirmedCompletion) return "none";
   const evidenced = Boolean(st.progressEvidence);
@@ -19794,6 +19828,8 @@ function computeBootstrapSnapshot(state, viewer) {
         order: l.order,
         completed,
         claim,
+        started: Boolean(st?.started) && claim === "none",
+        startedPercent: st?.startedPercent ?? null,
         covered,
         needsExplanation: Boolean(st?.needsExplanation),
         estimatedMinutes: matchedSrc?.actualDurationMin ?? 40,
@@ -20109,8 +20145,9 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
     const windowStamped = stampStudyWindow(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
+    const started = applyStartedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
-    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    if (pruned.length > 0 || applied.length > 0 || started.applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
