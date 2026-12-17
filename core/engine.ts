@@ -982,15 +982,22 @@ export function applyCoreEvent(
     // Rate limit 1 replan per subject per day unless student explicitly clicked "مش فاهم"
     const subId = targetNode.subjectId;
     if (cause === "not_understood") {
+      let flagged = 0;
       for (const lid of targetNode.linkedLessonIds) {
         const ls = state.lessonStates[lid];
         if (ls) {
           ls.needsExplanation = true;
+          flagged += 1;
           if (targetNode.selectedSourceId && !ls.failedSourceIds.includes(targetNode.selectedSourceId)) {
             ls.failedSourceIds.push(targetNode.selectedSourceId);
           }
         }
       }
+      /* A homework or review item has no lesson behind it, so flagging its
+         lessons flags nothing and «مش فاهم» would be a button that does
+         nothing. The item itself says it needs explaining instead, and stays
+         where it is: not understood is not an exit from the task. */
+
       const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
       const built = buildDeterministicPlan({
         student: state.student,
@@ -1010,6 +1017,20 @@ export function applyCoreEvent(
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
+
+      /* The plan was just rebuilt, so the flag is applied to the node in the new
+         plan, not to the copy the rebuild threw away. A homework item with no
+         lesson behind it would otherwise get a «مش فاهم» that does nothing. */
+      if (flagged === 0) {
+        for (const day of state.currentPlan.days) {
+          const again = day.nodes.find((n) => n.id === nodeId);
+          if (!again) continue;
+          again.status = "needs_explanation";
+          again.reason = "الطالب قال إنه مش فاهم — محتاج شرح قبل ما يتنفذ";
+          again.reasonRuleId = "student_not_understood";
+          break;
+        }
+      }
 
       const qNeed = built.questionsNeeded[0];
       if (qNeed) {
