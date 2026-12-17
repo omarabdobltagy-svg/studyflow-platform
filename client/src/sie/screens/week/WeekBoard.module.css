@@ -175,6 +175,7 @@
      to a readable measure, and inside a row the lesson fills the track it sits
      in instead of hugging one edge of it. */
   .board {
+    width: 100%;
     max-width: 640px;
     margin-inline: auto;
   }
