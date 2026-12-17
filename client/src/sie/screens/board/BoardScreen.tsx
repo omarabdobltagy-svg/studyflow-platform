@@ -93,7 +93,9 @@ export function BoardScreen() {
     panel.dataset.animating = "1";
     panel.dataset.travelling = "1";
     const obj = { p: 0 };
-    gsap.to(obj, {
+    /* One frame of grace: the sheet's first layout and paint are paid before the
+       move starts, so the mount cost does not land on the first animated frame. */
+    gsap.to(obj, { delay: 0.03,
       p: 1,
       duration: 0.34,
       ease: "power3.out",
