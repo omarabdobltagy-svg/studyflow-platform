@@ -1,0 +1,92 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+  padding-block: var(--s-4) calc(var(--s-8) + 32px);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.dayLabel {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dayMeta {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--s-3);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--s-4);
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  animation: _mhCardIn_ 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cardSubject {
+  margin: 0;
+  font-size: 12px;
+  color: var(--accent-live-line);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cardMeta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.cardMove {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}
+
+.moveBtn {
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.moveBtn:disabled {
+  opacity: 0.5;
+}
+
+@keyframes _mhCardIn_ {
+  0% { opacity: 0; transform: translateY(14px) rotate(-1.5deg) scale(0.96); }
+  100% { opacity: 1; transform: none; }
+}

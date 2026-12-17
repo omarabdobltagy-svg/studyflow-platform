@@ -14,7 +14,7 @@ import { AR } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
-type MoreRoute = "/curriculum" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings";
+type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings";
 
 export type MoreAction = {
   key: string;
@@ -43,6 +43,12 @@ export function MoreSheet({
     desc: string;
     icon: React.ReactNode;
   }[] = [
+    {
+      href: "/board",
+      title: "الخطة كلها",
+      desc: "كل الدروس كروت، وتنقلها بين الأيام",
+      icon: <Layers size={21} strokeWidth={1.7} />,
+    },
     {
       href: "/week",
       title: AR.nav.week,
