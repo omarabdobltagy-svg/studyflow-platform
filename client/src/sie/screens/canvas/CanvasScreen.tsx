@@ -79,7 +79,7 @@ const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; he
    the rest of the sentence, so the card still says what the session is for. */
 const MINUTES_CLAUSE = /مدتها\s*[٠-٩0-9]+\s*(?:دقيقة|دقائق)|[٠-٩0-9]+\s*(?:دقيقة|دقائق)/g;
 
-function bodyForMetric(text: string | undefined, metric: "task" | "time"): string | null {
+function bodyForMetric(text: string | undefined, metric: "task" | "time", fallback: string): string | null {
   const raw = (text ?? "").trim();
   if (!raw) return null;
   if (metric === "time") return raw;
@@ -89,7 +89,9 @@ function bodyForMetric(text: string | undefined, metric: "task" | "time"): strin
     .replace(/\s{2,}/g, " ")
     .replace(/\s*[،,]\s*$/, "")
     .trim();
-  return stripped || "الدرس ده محسوب في الخطة كمهمة.";
+  // A sentence that was only about the duration ("جبتلك جلسة مدتها 30 دقيقة")
+  // loses its point once the minutes go, so say what the session is instead.
+  return stripped.length >= 12 ? stripped : fallback;
 }
 
 function buildCards(
@@ -215,7 +217,7 @@ function buildCards(
             : { label: "مفتوح", live: false },
       photo,
       rows,
-      desc: bodyForMetric(node.reason?.text, metric),
+      desc: bodyForMetric(node.reason?.text, metric, `جلسة على درس في مادة ${node.subjectName}.`),
       tags,
       x: 0,
       y: 0,
