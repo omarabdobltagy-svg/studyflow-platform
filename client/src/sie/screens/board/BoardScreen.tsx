@@ -55,29 +55,37 @@ export function BoardScreen() {
   /* The panel is the full frame from the first frame; only its clip travels,
      from the card's own rectangle to the frame. Nothing reflows, which is what
      keeps a backdrop blur affordable while the surface moves. */
-  /* Transform, not clip-path. Clipping a full-frame surface repaints the whole
-     frame on every step; scaling it is composited, and the contents stay hidden
-     until the surface has landed, so nothing is seen distorted on the way. */
-  const place = (panel: HTMLElement, rect: OpenDay["rect"], p: number) => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const w = rect.right - rect.left;
-    const h = rect.bottom - rect.top;
-    const sx = (w + (vw - w) * p) / vw;
-    const sy = (h + (vh - h) * p) / vh;
-    const tx = rect.left * (1 - p);
-    const ty = rect.top * (1 - p);
-    panel.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${sx}, ${sy})`;
+  /* The sheet is laid out once at the size it wants, then an inverse transform
+     puts it exactly over the folder card and animates to identity. Layout never
+     changes during the move, so nothing re-rasterises per frame; the text is
+     soft for the length of the move and sharp when it lands. */
+  const baseOf = (panel: HTMLElement, rect: OpenDay["rect"]) => {
+    const pr = panel.getBoundingClientRect();
+    return {
+      sx: (rect.right - rect.left) / Math.max(1, pr.width),
+      sy: (rect.bottom - rect.top) / Math.max(1, pr.height),
+      dx: rect.left - pr.left,
+      dy: rect.top - pr.top,
+    };
+  };
+
+  const place = (panel: HTMLElement, base: { sx: number; sy: number; dx: number; dy: number }, p: number) => {
+    const sx = base.sx + (1 - base.sx) * p;
+    const sy = base.sy + (1 - base.sy) * p;
+    const dx = base.dx * (1 - p);
+    const dy = base.dy * (1 - p);
+    panel.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`;
   };
 
   useEffect(() => {
     const panel = panelRef.current;
     if (!panel || !openDay) return;
+    const base = baseOf(panel, openDay.rect);
     if (prefersReducedMotion()) {
-      place(panel, openDay.rect, 1);
+      place(panel, base, 1);
       return;
     }
-    place(panel, openDay.rect, 0);
+    place(panel, base, 0);
     /* A backdrop blur re-filters the whole frame every time the clip moves, so
        the glass is switched off for the 340ms of travel and switched on when
        the surface comes to rest. The board behind is already dimmed by then,
@@ -89,7 +97,7 @@ export function BoardScreen() {
       p: 1,
       duration: 0.34,
       ease: "power3.out",
-      onUpdate: () => place(panel, openDay.rect, obj.p),
+      onUpdate: () => place(panel, base, obj.p),
       onComplete: () => { delete panel.dataset.animating; delete panel.dataset.travelling; },
     });
     if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
@@ -102,10 +110,11 @@ export function BoardScreen() {
     closing.current = true;
     const done = () => { closing.current = false; setOpenDay(null); };
     if (prefersReducedMotion()) { done(); return; }
+    const base = baseOf(panel, current.rect);
     panel.dataset.animating = "1";
     panel.dataset.travelling = "1";
     const obj = { p: 1 };
-    gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => place(panel, current.rect, obj.p), onComplete: done });
+    gsap.to(obj, { p: 0, duration: 0.28, ease: "power3.in", onUpdate: () => place(panel, base, obj.p), onComplete: done });
     if (dimRef.current) gsap.to(dimRef.current, { opacity: 0, duration: 0.24, ease: "power2.in" });
   }, [openDay]);
 
@@ -333,6 +342,7 @@ export function BoardScreen() {
           ? createPortal(
               <>
                 <div ref={dimRef} className={styles.dim} onClick={closeDay} aria-hidden="true" />
+                <div className={styles.panelLayer}>
                 <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={openDay.label}>
                   <div className={styles.panelInner}>
                   <div className={styles.panelHead}>
@@ -384,6 +394,7 @@ export function BoardScreen() {
                     ))}
                   </div>
                   </div>
+                </div>
                 </div>
               </>,
               document.body,
