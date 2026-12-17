@@ -168,13 +168,13 @@
   color: var(--text-muted);
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+  border: 1px solid var(--edge);
   background: color-mix(in srgb, var(--text) 5%, transparent);
 }
 
 .originTag[data-origin="official"] {
   color: var(--text);
-  border-color: color-mix(in srgb, var(--text) 26%, transparent);
+  border-color: var(--edge-strong);
 }
 
 .paperRow {
@@ -183,6 +183,6 @@
   justify-content: space-between;
   gap: 10px;
   padding: 7px 0;
-  border-top: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+  border-top: 1px solid var(--edge);
   font-size: 12.5px;
 }
