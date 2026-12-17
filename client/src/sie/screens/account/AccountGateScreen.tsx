@@ -1,6 +1,7 @@
 import React, { useId, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { createLocalAccount } from "../../core/auth";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
@@ -100,6 +101,8 @@ export default function AccountGateScreen() {
       return;
     }
     setChecked(true);
+    createLocalAccount(String(isRegister ? name : identifier), String(identifier));
+    window.location.assign("/");
   }
 
   const identifierErrorId = `${idBase}-identifier-error`;
@@ -309,8 +312,7 @@ export default function AccountGateScreen() {
                 <p className={styles.notice} id={noticeId} role="status">
                   <Info size={17} strokeWidth={1.6} aria-hidden="true" />
                   <span>
-                    البيانات مكتملة. خدمة الحساب لسه مش متوصلة في النسخة الحالية،
-                    فمفيش حاجة اتبعتت.
+                    الحساب بيتحفظ على الجهاز ده، ومحتاج نت وصله لأول مرة بس.
                   </span>
                 </p>
               )}

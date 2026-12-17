@@ -94,7 +94,68 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return parsed as T;
 }
 
+
+/**
+ * The account lives on this device.
+ *
+ * There is no account server in this build, so signing up stores the profile in
+ * localStorage and the app runs from it end to end. The same record is what
+ * `fetchViewer` answers with, so a reload keeps you signed in.
+ */
+const LOCAL_ACCOUNT_KEY = "sie-local-account";
+
+function readLocalAccount(): Viewer | null {
+  try {
+    const raw = localStorage.getItem(LOCAL_ACCOUNT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { displayName?: string; identifier?: string };
+    if (!parsed || (!parsed.identifier && !parsed.displayName)) return null;
+    const identifier = parsed.identifier ?? "";
+    return {
+      authenticated: true,
+      userId: "local",
+      identifierMasked: identifier.length > 3 ? `${identifier.slice(0, 3)}***` : identifier || null,
+      displayName: parsed.displayName ?? null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function hasLocalAccount(): boolean {
+  return readLocalAccount() !== null;
+}
+
+/** Creates the on-device account and returns the viewer it stands for. */
+export function createLocalAccount(displayName: string, identifier: string): Viewer {
+  try {
+    localStorage.setItem(
+      LOCAL_ACCOUNT_KEY,
+      JSON.stringify({ displayName: displayName.trim(), identifier: identifier.trim(), at: new Date().toISOString() }),
+    );
+  } catch {
+    /* storage blocked: the session still works for this tab */
+  }
+  return {
+    authenticated: true,
+    userId: "local",
+    identifierMasked: identifier.length > 3 ? `${identifier.slice(0, 3)}***` : identifier || null,
+    displayName: displayName.trim() || null,
+  };
+}
+
+export function clearLocalAccount(): void {
+  try {
+    localStorage.removeItem(LOCAL_ACCOUNT_KEY);
+  } catch {
+    /* ignore storage error */
+  }
+}
+
 export async function fetchViewer(): Promise<Viewer> {
+  // An account on this device answers first: no network needed to open the app.
+  const local = readLocalAccount();
+  if (local) return local;
   try {
     const out = await call<{ viewer?: Viewer }>("/auth/me");
     const viewer = out.viewer ?? ANON;
