@@ -11,11 +11,11 @@ import styles from "./WorkflowScreen.module.css";
 
 /** Arabic count words so the one line under the card reads like a sentence. */
 function stepsWord(n: number): string {
-  if (n === 0) return "ولا خطوة";
-  if (n === 1) return "خطوة واحدة";
-  if (n === 2) return "خطوتين";
-  if (n <= 10) return `${arDigits(n)} خطوات`;
-  return `${arDigits(n)} خطوة`;
+  if (n === 0) return "ولا درس";
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسين";
+  if (n <= 10) return `${arDigits(n)} دروس`;
+  return `${arDigits(n)} درس`;
 }
 
 function doneWord(n: number): string {
@@ -41,10 +41,10 @@ function lessonsWord(n: number): string {
 
 function remainingWord(n: number): string {
   if (n === 0) return "مفيش حاجة";
-  if (n === 1) return "خطوة واحدة";
-  if (n === 2) return "خطوتين";
-  if (n <= 10) return `${arDigits(n)} خطوات`;
-  return `${arDigits(n)} خطوة`;
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسين";
+  if (n <= 10) return `${arDigits(n)} دروس`;
+  return `${arDigits(n)} درس`;
 }
 
 export function WorkflowScreen() {
