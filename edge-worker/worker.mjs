@@ -18397,6 +18397,36 @@ function contentOriginOf(state) {
   if (captured.size > 0 && enrolled.every((lesson) => captured.has(lesson.id))) return "student";
   return "official";
 }
+function capturedLectureGroups(state) {
+  const groups = /* @__PURE__ */ new Map();
+  for (const source of state.sources) {
+    if (source.origin !== "student") continue;
+    const lesson = source.lessonIds.length ? CATALOG_LESSONS.find((l) => l.id === source.lessonIds[0]) : void 0;
+    let group = groups.get(source.subjectId);
+    if (!group) {
+      group = {
+        subjectId: source.subjectId,
+        subjectName: CATALOG_SUBJECTS.find((s) => s.id === source.subjectId)?.nameAr ?? source.subjectId,
+        teacherNames: [],
+        lectures: []
+      };
+      groups.set(source.subjectId, group);
+    }
+    if (!group.teacherNames.includes(source.teacherName)) group.teacherNames.push(source.teacherName);
+    group.lectures.push({
+      id: source.id,
+      label: cleanSourceLabel(source.label),
+      teacherName: source.teacherName,
+      platform: source.platform,
+      watchState: source.watchState ?? "unknown",
+      openedAt: source.openedAt ?? null,
+      lessonId: lesson?.id ?? null,
+      lessonTitle: lesson?.titleAr ?? null,
+      matchEvidence: source.matchEvidence ?? null
+    });
+  }
+  return [...groups.values()];
+}
 function applyCoreEvent(state, rawEvent) {
   const parsed = CoreEventSchema.safeParse(rawEvent);
   if (!parsed.success) {
@@ -19333,6 +19363,7 @@ function computeBootstrapSnapshot(state, viewer) {
     viewer: viewerVal,
     backlog,
     roadmap,
+    capturedLectures: capturedLectureGroups(state),
     plan: {
       version: state.currentPlan.version,
       mode: state.currentPlan.mode,

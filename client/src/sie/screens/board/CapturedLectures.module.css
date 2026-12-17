@@ -82,15 +82,16 @@
   background: var(--bg);
 }
 
-.rowMain {
+.rowMeta {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-2);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
 }
 
 .label {
   font-size: 13px;
+  display: block;
   font-weight: 600;
   color: var(--text);
   line-height: 1.45;

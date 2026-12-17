@@ -2,6 +2,22 @@ import type { CapturedLectureGroup } from "@core/types";
 import { arDigits } from "../../copy/ar";
 import styles from "./CapturedLectures.module.css";
 
+/* The export carries ISO dates. Printed raw inside an Arabic line they flip, so
+   the day and month are spelled out and the digits go through arDigits. */
+const MONTHS_AR = [
+  "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+  "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+];
+
+function openedLabel(iso: string | null): string {
+  if (!iso) return "اتفتحت";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return "اتفتحت";
+  const month = MONTHS_AR[Number(m[2]) - 1];
+  if (!month) return "اتفتحت";
+  return `اتفتحت ${arDigits(Number(m[3]))} ${month}`;
+}
+
 /**
  * The lectures he actually has, per subject, in the order his own platform
  * lists them. Kept on the board but visibly apart from the ministry plan: the
@@ -38,23 +54,23 @@ export function CapturedLectures({ groups }: { groups: CapturedLectureGroup[] })
           <ul className={styles.list}>
             {group.lectures.map((lecture) => (
               <li key={lecture.id} className={styles.row} data-proven={lecture.lessonId ? "true" : "false"}>
-                <div className={styles.rowMain}>
-                  <span className={styles.label}>{arDigits(lecture.label)}</span>
+                <span className={styles.label}>{arDigits(lecture.label)}</span>
+                <div className={styles.rowMeta}>
                   <span className={styles.state} data-state={lecture.watchState}>
                     {lecture.watchState === "completed"
                       ? "خلصتها"
                       : lecture.watchState === "opened"
-                        ? lecture.openedAt
-                          ? `اتفتحت ${arDigits(lecture.openedAt)}`
-                          : "اتفتحت"
+                        ? openedLabel(lecture.openedAt)
                         : "مش معروف اتفتحت ولا لأ"}
                   </span>
+                  {lecture.lessonId && lecture.lessonTitle ? (
+                    <span className={styles.proof}>
+                      الدليل: <span dir="auto">{arDigits(lecture.lessonTitle)}</span>
+                    </span>
+                  ) : (
+                    <span className={styles.noProof}>مش موصولة بدرس</span>
+                  )}
                 </div>
-                {lecture.lessonId && lecture.lessonTitle ? (
-                  <p className={styles.proof}>الدليل اللي وصّلها: {arDigits(lecture.lessonTitle)}</p>
-                ) : (
-                  <p className={styles.noProof}>مش موصولة بدرس من المنهج</p>
-                )}
               </li>
             ))}
           </ul>
