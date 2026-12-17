@@ -459,16 +459,6 @@
   overflow: hidden;
 }
 
-.focusCard::before {
-  content: "";
-  position: absolute;
-  inset-inline: 22%;
-  inset-block-start: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-live-line), transparent);
-  opacity: 0.6;
-}
-
 .focusSubject {
   margin: 0;
   font-size: 13px;
