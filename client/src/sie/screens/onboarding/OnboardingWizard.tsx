@@ -359,6 +359,15 @@ export function OnboardingWizard() {
     patch({ gradeYear, trackId: "", electiveSubjectIds: [], subjectIds: [], subjects: {} });
   }
 
+  // A step that offers exactly one option is not a choice: select it so the
+  // student is not blocked until they tap the only card on the screen.
+  useEffect(() => {
+    if (step !== 3 || draft.trackId) return;
+    const options = tracks.filter((item) => item.gradeYear === draft.gradeYear);
+    if (options.length === 1) chooseTrack(options[0].trackId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, draft.gradeYear, draft.trackId, tracks]);
+
   function chooseTrack(trackId: string) {
     if (draft.trackId === trackId) return;
     const nextTrack = getSIETracks(draft.systemId as SIESystemId).find((item) => item.trackId === trackId) ?? null;
@@ -616,7 +625,6 @@ export function OnboardingWizard() {
                 aria-pressed={draft.systemId === system.systemId}
               >
                 <span className={styles.optionTitle}>{system.nameAr}</span>
-                <span className={styles.optionNote}>{system.description}</span>
               </button>
             ))}
           </section>
@@ -661,7 +669,7 @@ export function OnboardingWizard() {
               electiveGroups.map((group, groupIndex) =>
                 group.length > 1 ? (
                   <div key={`group-${groupIndex}`} className={styles.electiveGroup}>
-                    <span className={styles.fieldLabel}>مادة اختيارية</span>
+                    <span className={styles.fieldLabel}>المادة الاختيارية</span>
                     <div className={styles.chipRow}>
                       {group.map((subject) => {
                         const active = draft.electiveSubjectIds.includes(subject.subjectId);

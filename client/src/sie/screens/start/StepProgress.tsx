@@ -81,8 +81,8 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
       {groups.map((group, index) =>
         group.length > 1 ? (
           <div className={styles.section} key={`group-${index}`}>
-            <span className={styles.label}>مادة اختيارية</span>
-            <div className={styles.chipRow} role="radiogroup" aria-label="مادة اختيارية">
+            <span className={styles.label}>المادة الاختيارية</span>
+            <div className={styles.chipRow} role="radiogroup" aria-label="المادة الاختيارية">
               {group.map((subject) => {
                 const active = draft.electiveChoice[String(index)] === subject.subjectId;
                 return (
