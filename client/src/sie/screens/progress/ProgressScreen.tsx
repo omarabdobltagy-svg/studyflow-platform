@@ -54,12 +54,13 @@ export function ProgressScreen() {
       {daily14.map((day) => {
         const actual = finiteMinutes(day.actualMin);
         const estimated = finiteMinutes(day.estimatedMin);
-        const trackPct = estimated > 0 ? Math.max(4, Math.round((estimated / chartMax) * 100)) : 6;
-        const fillPct = actual > 0 ? Math.max(2, Math.round((actual / chartMax) * 100)) : 0;
+        const fillPct = Math.min(100, Math.round((actual / chartMax) * 100));
+        const markPct = Math.min(100, Math.round((estimated / chartMax) * 100));
         return (
           <div key={day.date} className={styles.chartDay} data-today={day.isToday ? "true" : "false"}>
-            <span className={styles.chartTrack} style={{ height: `${trackPct}%` }}>
-              {fillPct > 0 && <span className={styles.chartFill} style={{ height: `${Math.min(100, Math.round((actual / Math.max(1, estimated)) * 100))}%` }} />}
+            <span className={styles.chartTrack}>
+              {fillPct > 0 && <span className={styles.chartFill} style={{ height: `${fillPct}%` }} />}
+              {markPct > 0 && <span className={styles.chartMark} style={{ bottom: `${markPct}%` }} />}
             </span>
             <span className={styles.chartLabel}>{arDigits(day.dayShort)}</span>
           </div>
@@ -118,7 +119,7 @@ export function ProgressScreen() {
         {daily14.length > 0 && daysChart()}
 
         <p className={styles.legendNote}>
-          العمود الفاضي = اللي الخطة طلبته، والتعبئة = اللي اتعمل فعلاً.
+          التعبئة = اللي اتعمل فعلاً، والخط الرفيع = اللي الخطة طلبته.
         </p>
 
         {metrics.length > 0 && (
@@ -132,7 +133,13 @@ export function ProgressScreen() {
               >
                 <span className={styles.metricLabel}>{metric.label}</span>
                 <span className={styles.metricValue}>
-                  {arDigits(metric.value)} <span className={styles.metricUnit}>{metric.unit}</span>
+                  {metric.value.includes("/")
+                    ? metric.value
+                        .split("/")
+                        .map((part) => arDigits(part))
+                        .join(" من ")
+                    : arDigits(metric.value)}{" "}
+                  <span className={styles.metricUnit}>{metric.unit}</span>
                 </span>
               </button>
             ))}
