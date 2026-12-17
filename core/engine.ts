@@ -17,7 +17,12 @@ import {
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
-import { OMAR_OUTSTANDING_HOMEWORK, OMAR_STATED_PROGRESS_LESSON_IDS, OMAR_TODAY_FOCUS } from "./seed/omar-progress";
+import {
+  OMAR_OUTSTANDING_HOMEWORK,
+  OMAR_STATED_PROGRESS,
+  OMAR_STATED_PROGRESS_LESSON_IDS,
+  OMAR_TODAY_FOCUS,
+} from "./seed/omar-progress";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -209,7 +214,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
  * the same way, so it cannot come back in through a different list.
  */
 export const PROGRESS_PROVENANCE_VERSION = 1;
-export const STATED_PROGRESS_VERSION = 2;
+export const STATED_PROGRESS_VERSION = 3;
 
 /**
  * He told us where he had got to, first person, on 17 December: unit one of
@@ -352,7 +357,7 @@ export function applyStatedProgress(state: CoreState): { state: CoreState; appli
   // state is a new account with no history, and must stay empty.
   if (state.scenarioName !== "normal") return { state, applied: [] };
   const applied: string[] = [];
-  for (const lessonId of OMAR_STATED_PROGRESS_LESSON_IDS) {
+  for (const { lessonId, evidence } of OMAR_STATED_PROGRESS) {
     const current = state.lessonStates[lessonId];
     state.lessonStates[lessonId] = {
       lessonId,
@@ -366,7 +371,7 @@ export function applyStatedProgress(state: CoreState): { state: CoreState; appli
       failedSourceIds: current?.failedSourceIds ?? [],
       statedByStudent: true,
       progressKind: "stated",
-      progressEvidence: "قال بنفسه 17 ديسمبر 2026: خلّص وحدة 1 ودرس 1 من وحدة 2 التاريخ مع مراجعات أحمد عادل",
+      progressEvidence: evidence,
     };
     applied.push(lessonId);
   }

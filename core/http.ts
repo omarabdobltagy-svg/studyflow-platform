@@ -90,7 +90,14 @@ export async function loadOrSeed(
     // A dropped completion changes which lessons are still ahead, so the stored
     // plan has to be rebuilt against the corrected states rather than left to
     // resume from a lesson that was never done.
-    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    if (
+      pruned.length > 0 ||
+      applied.length > 0 ||
+      graded.applied.length > 0 ||
+      focusStamped ||
+      examsRepaired ||
+      windowStamped
+    )
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());

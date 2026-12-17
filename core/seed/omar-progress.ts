@@ -60,7 +60,33 @@ export const OMAR_HISTORY_REACHED_LESSON_IDS: string[] = [
 ];
 
 /** The only completions that survive the provenance pass: he said these himself. */
-export const OMAR_STATED_PROGRESS_LESSON_IDS: string[] = OMAR_HISTORY_REACHED_LESSON_IDS;
+/**
+ * Everything he told us about himself, in his own words, with the sentence it
+ * came from. A stated completion is not a capture: it is shown as done only
+ * next to the words that claimed it, and it carries no confidence beyond that.
+ *
+ * Arabic: he said the whole subject is done except rhetoric. The official book's
+ * Arabic lessons are texts only — the rhetoric branch is a separate track in the
+ * app, so "everything except rhetoric" is every text lesson.
+ * English: he said units 1 and 2. Unit 1 already has graded work from the
+ * platform, so only unit 2 is stated here; a graded claim outranks a statement.
+ */
+export const OMAR_STATED_PROGRESS: Array<{ lessonId: string; evidence: string }> = [
+  ...OMAR_HISTORY_REACHED_LESSON_IDS.map((lessonId) => ({
+    lessonId,
+    evidence: "قال بنفسه 17 ديسمبر 2026: خلّص وحدة 1 ودرس 1 من وحدة 2 التاريخ مع مراجعات أحمد عادل",
+  })),
+  ...["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3", "ARB_U2_L1", "ARB_U2_L2", "ARB_U2_L3", "ARB_U3_L1", "ARB_U3_L2", "ARB_U3_L3", "ARB_U4_L1", "ARB_U4_L2", "ARB_U4_L3", "ARB_U5_L1", "ARB_U5_L2", "ARB_U5_L3", "ARB_U6_L1", "ARB_U6_L2", "ARB_U6_L3"].map((lessonId) => ({
+    lessonId,
+    evidence: "قال بنفسه 17 ديسمبر 2026: العربي كله خلص ما عدا البلاغة",
+  })),
+  ...["ENG_U2_SA_T1", "ENG_U2_SA_T2", "ENG_U2_SB_T1", "ENG_U2_SB_T2"].map((lessonId) => ({
+    lessonId,
+    evidence: "قال بنفسه 17 ديسمبر 2026: إنجليزي الوحدتين 1 و2 خلصوا",
+  })),
+];
+
+export const OMAR_STATED_PROGRESS_LESSON_IDS: string[] = OMAR_STATED_PROGRESS.map((row) => row.lessonId);
 
 /** The lesson he is on now, kept out of the covered list on purpose. */
 export const OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
