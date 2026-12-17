@@ -26,18 +26,18 @@
  *    confirmation, so the rest of the subject stays at zero.
  */
 export const OMAR_COVERED_LESSON_IDS: string[] = [
-  // اللغة العربية — كل النصوص (الكتاب الرسمي نصوص بس، مفيش نحو ولا بلاغة)
-  "ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3", "ARB_U2_L1",
-  "ARB_U2_L2", "ARB_U2_L3", "ARB_U3_L1", "ARB_U3_L2",
-  "ARB_U3_L3", "ARB_U4_L1", "ARB_U4_L2", "ARB_U4_L3",
-  "ARB_U5_L1", "ARB_U5_L2", "ARB_U5_L3", "ARB_U6_L1",
-  "ARB_U6_L2", "ARB_U6_L3",
-  // اللغة الإنجليزية — الوحدة الأولى والتانية (8 موضوعات)
-  "ENG_U1_SA_T1", "ENG_U1_SA_T2", "ENG_U1_SB_T1", "ENG_U1_SB_T2",
-  "ENG_U2_SA_T1", "ENG_U2_SA_T2", "ENG_U2_SB_T1", "ENG_U2_SB_T2",
-  // البرمجة والذكاء الاصطناعي — الفصل الأول، محاضرة 1 و2
-  "PROG_U1_L1", "PROG_U1_L2",
-  // التاريخ — لسه ما بدأش، فمفيش أي id هنا
+  /*
+   * Empty on purpose, and it used to hold all 18 Arabic texts.
+   *
+   * Those 18 were never a capture. The Arabic platform refused the login, so
+   * no attendance or completion ever came back from it; the list came from a
+   * remembered sentence about the scope he studies, and that sentence is about
+   * what belongs in the plan, not about what he has finished. Turning it into
+   * confirmedCompletion told him he had done unit three when nobody had seen
+   * him do it.
+   *
+   * A lesson goes in here only when a real capture from the platform says so.
+   */
 ];
 
 /** Lessons he started but did not finish, with how far he got (0–1). */
