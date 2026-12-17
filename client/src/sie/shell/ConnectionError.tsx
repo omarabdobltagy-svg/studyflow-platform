@@ -22,13 +22,15 @@ export function ConnectionError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className={styles.wrap}>
       <BrandRow />
-      <section className={styles.card}>
-        <p className={styles.line}>مش قادر أوصل دلوقتي</p>
-        <Button variant="primary" onClick={onRetry}>
-          جرّب تاني
-        </Button>
-        <p className={styles.note}>الشغل بتاعك محفوظ</p>
-      </section>
+      <div className={styles.center}>
+        <section className={styles.card}>
+          <p className={styles.line}>مش قادر أوصل دلوقتي</p>
+          <Button variant="primary" onClick={onRetry}>
+            جرّب تاني
+          </Button>
+          <p className={styles.note}>الشغل بتاعك محفوظ</p>
+        </section>
+      </div>
     </div>
   );
 }

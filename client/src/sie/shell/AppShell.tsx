@@ -147,16 +147,10 @@ export function AppShell({
             <div className={styles.pageHeadTop} data-page-lockup>
               {/* The lockup is the way home. It used to float on the header with
                   nothing to do, which read as a stray icon. */}
-              {activeRoute === "/" ? (
-                <Link to="/" className={styles.homeBrand} aria-label="مِحور — الصفحة الرئيسية">
-                  <span className={styles.homeBrandAr}>مِحور</span>
-                  <span className={styles.homeBrandSign}>MEHWAR</span>
-                </Link>
-              ) : (
-                <Link to="/" className={styles.lockupLink} aria-label="مِحور — الصفحة الرئيسية">
-                  <MehwarLockup size="sm" />
-                </Link>
-              )}
+              <Link to="/" className={styles.homeBrand} aria-label="مِحور — الصفحة الرئيسية">
+                <span className={styles.homeBrandAr}>مِحور</span>
+                <span className={styles.homeBrandSign}>MEHWAR</span>
+              </Link>
               {isDemoSnapshot(snapshot) && <span className={styles.seedPill}>بيانات تجريبية</span>}
             </div>
           </div>
@@ -165,13 +159,9 @@ export function AppShell({
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
-      {activeRoute === "/" ? (
-        <button type="button" className={styles.moreCorner} onClick={() => setMoreOpen(true)}>
-          المزيد
-        </button>
-      ) : (
-        <CommandDock active={dockActive} onMoreClick={() => setMoreOpen(true)} />
-      )}
+      <button type="button" className={styles.moreCorner} onClick={() => setMoreOpen(true)}>
+        المزيد
+      </button>
       <MoreSheet
         open={moreOpen}
         onOpenChange={setMoreOpen}
