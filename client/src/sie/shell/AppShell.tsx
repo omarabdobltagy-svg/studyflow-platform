@@ -59,7 +59,7 @@ export function AppShell({
 }: {
   title: string;
   accent: ScreenAccent;
-  activeRoute: "/" | "/lectures" | "/board" | "/week" | "/year" | "/exams" | "/progress" | "/ai" | "/changes" | "/settings" | "/teachers" | "/platforms";
+  activeRoute: "/" | "/board" | "/week" | "/year" | "/exams" | "/progress" | "/ai" | "/changes" | "/settings" | "/teachers" | "/platforms";
   snapshot: CoreBootstrapSnapshot | undefined;
   useDotGrid?: boolean;
   /** A dashboard screen asks for the full width on big screens. */
@@ -146,8 +146,8 @@ export function AppShell({
   const moreIsActive = moreRoutes.includes(activeRoute);
 
   const dockActive: DockNavKey =
-    activeRoute === "/lectures"
-      ? "lectures"
+    activeRoute === "/"
+      ? "canvas"
       : activeRoute === "/week"
         ? "week"
         : activeRoute === "/progress"
