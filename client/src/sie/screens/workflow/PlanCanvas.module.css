@@ -632,3 +632,182 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* ---- MEHWAR interaction motion: folder open + item reveal + head sweep ---- */
+
+@keyframes _mhFolderOpen_ {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.35) translateY(-10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scaleY(1.04) translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+  }
+}
+
+@keyframes _mhLidOpen_ {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(-26deg);
+  }
+}
+
+@keyframes _mhItemOut_ {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.86);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes _mhBarSweep_ {
+  0% {
+    opacity: 0;
+    transform: translateX(-30%);
+  }
+  18% {
+    opacity: 0.7;
+  }
+  55% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(130%);
+  }
+}
+
+.head {
+  position: relative;
+  isolation: isolate;
+}
+
+.head::before {
+  content: "";
+  position: absolute;
+  inset: -10px -6px;
+  z-index: -1;
+  border-radius: 18px;
+  background: radial-gradient(
+    55% 120% at 0% 50%,
+    color-mix(in srgb, var(--accent-live) 16%, transparent),
+    transparent 72%
+  );
+  animation: _mhBarSweep_ 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+.folderBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-1);
+}
+
+.folderBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.22s ease,
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folderBtn:hover {
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+.folderBtn:active {
+  transform: scale(0.97);
+}
+
+.folderBtnOpen {
+  background-color: var(--accent-live-soft);
+  color: var(--accent-live-line);
+}
+
+.folderIcon {
+  position: relative;
+  width: 18px;
+  height: 14px;
+  display: inline-block;
+  transform-style: preserve-3d;
+}
+
+.folderBody {
+  position: absolute;
+  inset: 3px 0 0 0;
+  border-radius: 3px;
+  background-color: currentColor;
+  opacity: 0.55;
+}
+
+.folderLid {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 7px;
+  border-radius: 3px 3px 1px 1px;
+  background-color: currentColor;
+  transform-origin: left center;
+  transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.folderBtnOpen .folderLid {
+  animation: _mhLidOpen_ 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.folderPanel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  transform-origin: top center;
+  animation: _mhFolderOpen_ 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.folderItem {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+  animation: _mhItemOut_ 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head::before,
+  .folderPanel,
+  .folderItem,
+  .folderBtnOpen .folderLid {
+    animation: none;
+  }
+}

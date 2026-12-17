@@ -1,7 +1,7 @@
 /* Floating Command Dock — glass over the dark canvas, no strokes. */
 .dock {
   position: fixed;
-  z-index: 40;
+  z-index: 46;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
@@ -137,25 +137,20 @@
   }
 }
 
-/* The fade under the floating dock. Not a bar: no edge, no border, just the
-   page colour rising out of transparency with a light blur, so whatever slides
-   under the pill is unreadable rather than sliced in half. */
+/* The fade under the floating dock. Not a bar: no edge, no border. A solid
+   page-coloured layer whose own alpha mask makes it fade out upward, so the
+   bottom of the screen is fully opaque (nothing shows through or below the
+   pill) and the transition above it has no visible seam. */
 .mask {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 39;
-  height: calc(var(--dock-h, 76px) + 14px + 34px);
+  /* above the page content (a card sliding under must fade), below the pill */
+  z-index: 45;
+  height: calc(var(--dock-h, 76px) + 14px + 56px);
   pointer-events: none;
-  background: linear-gradient(
-    to top,
-    var(--bg) 0%,
-    color-mix(in srgb, var(--bg) 88%, transparent) 46%,
-    transparent 100%
-  );
-  -webkit-backdrop-filter: blur(7px);
-  backdrop-filter: blur(7px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 52%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 52%, transparent 100%);
+  background-color: var(--bg);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 62%, transparent 100%);
 }

@@ -67,6 +67,7 @@ export function PlanCanvas({
   const boardRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [folderId, setFolderId] = useState<string | null>(null);
 
   const [boardW, setBoardW] = useState(0);
   const [heights, setHeights] = useState<Record<string, number>>({});
@@ -177,7 +178,7 @@ export function PlanCanvas({
 
   return (
     <section className={styles.canvas} aria-label={ariaLabel}>
-      <header className={styles.head}>
+      <header className={styles.head} data-sweep="true">
         <div className={styles.headLeft}>
           <span className={styles.headTitle}>مسار النهاردة</span>
           <span className={styles.headMeta}>
@@ -359,6 +360,38 @@ export function PlanCanvas({
                             {node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}
                           </span>
                         </div>
+                        {node.lessonLabels && node.lessonLabels.length > 0 && (
+                          <div className={styles.folderBox} data-folder="true">
+                            <button
+                              type="button"
+                              className={`${styles.folderBtn} ${folderId === node.id ? styles.folderBtnOpen : ""}`}
+                              aria-expanded={folderId === node.id}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setFolderId(folderId === node.id ? null : node.id);
+                              }}
+                            >
+                              <span className={styles.folderIcon} aria-hidden="true">
+                                <span className={styles.folderLid} />
+                                <span className={styles.folderBody} />
+                              </span>
+                              <span>{folderId === node.id ? "اقفل المجلد" : "افتح مجلد الدروس"}</span>
+                            </button>
+                            {folderId === node.id && (
+                              <div className={styles.folderPanel} data-folder-panel="true">
+                                {node.lessonLabels.slice(0, 8).map((label, itemIndex) => (
+                                  <span
+                                    key={`${label}_${itemIndex}`}
+                                    className={styles.folderItem}
+                                    style={{ ["--i" as string]: String(itemIndex) } as React.CSSProperties}
+                                  >
+                                    {arDigits(label)}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        )}
                         {node.reasonText && clock && <p className={styles.detailReason}>{arDigits(node.reasonText)}</p>}
                         <span className={styles.detailClose} aria-hidden="true">اضغط تاني عشان تقفل</span>
                       </div>
