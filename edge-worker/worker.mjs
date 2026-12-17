@@ -14376,24 +14376,24 @@ var JSONSchemaGenerator = class {
         const _json = result.schema;
         switch (def.type) {
           case "string": {
-            const json3 = _json;
-            json3.type = "string";
+            const json4 = _json;
+            json4.type = "string";
             const { minimum, maximum, format, patterns, contentEncoding } = schema._zod.bag;
             if (typeof minimum === "number")
-              json3.minLength = minimum;
+              json4.minLength = minimum;
             if (typeof maximum === "number")
-              json3.maxLength = maximum;
+              json4.maxLength = maximum;
             if (format) {
-              json3.format = formatMap[format] ?? format;
-              if (json3.format === "")
-                delete json3.format;
+              json4.format = formatMap[format] ?? format;
+              if (json4.format === "")
+                delete json4.format;
             }
             if (contentEncoding)
-              json3.contentEncoding = contentEncoding;
+              json4.contentEncoding = contentEncoding;
             if (patterns && patterns.size > 0) {
               const regexes = [...patterns];
               if (regexes.length === 1)
-                json3.pattern = regexes[0].source;
+                json4.pattern = regexes[0].source;
               else if (regexes.length > 1) {
                 result.schema.allOf = [
                   ...regexes.map((regex) => ({
@@ -14406,53 +14406,53 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "number": {
-            const json3 = _json;
+            const json4 = _json;
             const { minimum, maximum, format, multipleOf, exclusiveMaximum, exclusiveMinimum } = schema._zod.bag;
             if (typeof format === "string" && format.includes("int"))
-              json3.type = "integer";
+              json4.type = "integer";
             else
-              json3.type = "number";
+              json4.type = "number";
             if (typeof exclusiveMinimum === "number") {
               if (this.target === "draft-4" || this.target === "openapi-3.0") {
-                json3.minimum = exclusiveMinimum;
-                json3.exclusiveMinimum = true;
+                json4.minimum = exclusiveMinimum;
+                json4.exclusiveMinimum = true;
               } else {
-                json3.exclusiveMinimum = exclusiveMinimum;
+                json4.exclusiveMinimum = exclusiveMinimum;
               }
             }
             if (typeof minimum === "number") {
-              json3.minimum = minimum;
+              json4.minimum = minimum;
               if (typeof exclusiveMinimum === "number" && this.target !== "draft-4") {
                 if (exclusiveMinimum >= minimum)
-                  delete json3.minimum;
+                  delete json4.minimum;
                 else
-                  delete json3.exclusiveMinimum;
+                  delete json4.exclusiveMinimum;
               }
             }
             if (typeof exclusiveMaximum === "number") {
               if (this.target === "draft-4" || this.target === "openapi-3.0") {
-                json3.maximum = exclusiveMaximum;
-                json3.exclusiveMaximum = true;
+                json4.maximum = exclusiveMaximum;
+                json4.exclusiveMaximum = true;
               } else {
-                json3.exclusiveMaximum = exclusiveMaximum;
+                json4.exclusiveMaximum = exclusiveMaximum;
               }
             }
             if (typeof maximum === "number") {
-              json3.maximum = maximum;
+              json4.maximum = maximum;
               if (typeof exclusiveMaximum === "number" && this.target !== "draft-4") {
                 if (exclusiveMaximum <= maximum)
-                  delete json3.maximum;
+                  delete json4.maximum;
                 else
-                  delete json3.exclusiveMaximum;
+                  delete json4.exclusiveMaximum;
               }
             }
             if (typeof multipleOf === "number")
-              json3.multipleOf = multipleOf;
+              json4.multipleOf = multipleOf;
             break;
           }
           case "boolean": {
-            const json3 = _json;
-            json3.type = "boolean";
+            const json4 = _json;
+            json4.type = "boolean";
             break;
           }
           case "bigint": {
@@ -14505,23 +14505,23 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "array": {
-            const json3 = _json;
+            const json4 = _json;
             const { minimum, maximum } = schema._zod.bag;
             if (typeof minimum === "number")
-              json3.minItems = minimum;
+              json4.minItems = minimum;
             if (typeof maximum === "number")
-              json3.maxItems = maximum;
-            json3.type = "array";
-            json3.items = this.process(def.element, { ...params, path: [...params.path, "items"] });
+              json4.maxItems = maximum;
+            json4.type = "array";
+            json4.items = this.process(def.element, { ...params, path: [...params.path, "items"] });
             break;
           }
           case "object": {
-            const json3 = _json;
-            json3.type = "object";
-            json3.properties = {};
+            const json4 = _json;
+            json4.type = "object";
+            json4.properties = {};
             const shape = def.shape;
             for (const key in shape) {
-              json3.properties[key] = this.process(shape[key], {
+              json4.properties[key] = this.process(shape[key], {
                 ...params,
                 path: [...params.path, "properties", key]
               });
@@ -14536,15 +14536,15 @@ var JSONSchemaGenerator = class {
               }
             }));
             if (requiredKeys.size > 0) {
-              json3.required = Array.from(requiredKeys);
+              json4.required = Array.from(requiredKeys);
             }
             if (def.catchall?._zod.def.type === "never") {
-              json3.additionalProperties = false;
+              json4.additionalProperties = false;
             } else if (!def.catchall) {
               if (this.io === "output")
-                json3.additionalProperties = false;
+                json4.additionalProperties = false;
             } else if (def.catchall) {
-              json3.additionalProperties = this.process(def.catchall, {
+              json4.additionalProperties = this.process(def.catchall, {
                 ...params,
                 path: [...params.path, "additionalProperties"]
               });
@@ -14552,16 +14552,16 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "union": {
-            const json3 = _json;
+            const json4 = _json;
             const options = def.options.map((x, i) => this.process(x, {
               ...params,
               path: [...params.path, "anyOf", i]
             }));
-            json3.anyOf = options;
+            json4.anyOf = options;
             break;
           }
           case "intersection": {
-            const json3 = _json;
+            const json4 = _json;
             const a = this.process(def.left, {
               ...params,
               path: [...params.path, "allOf", 0]
@@ -14575,12 +14575,12 @@ var JSONSchemaGenerator = class {
               ...isSimpleIntersection(a) ? a.allOf : [a],
               ...isSimpleIntersection(b) ? b.allOf : [b]
             ];
-            json3.allOf = allOf;
+            json4.allOf = allOf;
             break;
           }
           case "tuple": {
-            const json3 = _json;
-            json3.type = "array";
+            const json4 = _json;
+            json4.type = "array";
             const prefixPath = this.target === "draft-2020-12" ? "prefixItems" : "items";
             const restPath = this.target === "draft-2020-12" ? "items" : this.target === "openapi-3.0" ? "items" : "additionalItems";
             const prefixItems = def.items.map((x, i) => this.process(x, {
@@ -14592,44 +14592,44 @@ var JSONSchemaGenerator = class {
               path: [...params.path, restPath, ...this.target === "openapi-3.0" ? [def.items.length] : []]
             }) : null;
             if (this.target === "draft-2020-12") {
-              json3.prefixItems = prefixItems;
+              json4.prefixItems = prefixItems;
               if (rest) {
-                json3.items = rest;
+                json4.items = rest;
               }
             } else if (this.target === "openapi-3.0") {
-              json3.items = {
+              json4.items = {
                 anyOf: prefixItems
               };
               if (rest) {
-                json3.items.anyOf.push(rest);
+                json4.items.anyOf.push(rest);
               }
-              json3.minItems = prefixItems.length;
+              json4.minItems = prefixItems.length;
               if (!rest) {
-                json3.maxItems = prefixItems.length;
+                json4.maxItems = prefixItems.length;
               }
             } else {
-              json3.items = prefixItems;
+              json4.items = prefixItems;
               if (rest) {
-                json3.additionalItems = rest;
+                json4.additionalItems = rest;
               }
             }
             const { minimum, maximum } = schema._zod.bag;
             if (typeof minimum === "number")
-              json3.minItems = minimum;
+              json4.minItems = minimum;
             if (typeof maximum === "number")
-              json3.maxItems = maximum;
+              json4.maxItems = maximum;
             break;
           }
           case "record": {
-            const json3 = _json;
-            json3.type = "object";
+            const json4 = _json;
+            json4.type = "object";
             if (this.target === "draft-7" || this.target === "draft-2020-12") {
-              json3.propertyNames = this.process(def.keyType, {
+              json4.propertyNames = this.process(def.keyType, {
                 ...params,
                 path: [...params.path, "propertyNames"]
               });
             }
-            json3.additionalProperties = this.process(def.valueType, {
+            json4.additionalProperties = this.process(def.valueType, {
               ...params,
               path: [...params.path, "additionalProperties"]
             });
@@ -14648,17 +14648,17 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "enum": {
-            const json3 = _json;
+            const json4 = _json;
             const values = getEnumValues(def.entries);
             if (values.every((v) => typeof v === "number"))
-              json3.type = "number";
+              json4.type = "number";
             if (values.every((v) => typeof v === "string"))
-              json3.type = "string";
-            json3.enum = values;
+              json4.type = "string";
+            json4.enum = values;
             break;
           }
           case "literal": {
-            const json3 = _json;
+            const json4 = _json;
             const vals = [];
             for (const val of def.values) {
               if (val === void 0) {
@@ -14679,27 +14679,27 @@ var JSONSchemaGenerator = class {
             if (vals.length === 0) {
             } else if (vals.length === 1) {
               const val = vals[0];
-              json3.type = val === null ? "null" : typeof val;
+              json4.type = val === null ? "null" : typeof val;
               if (this.target === "draft-4" || this.target === "openapi-3.0") {
-                json3.enum = [val];
+                json4.enum = [val];
               } else {
-                json3.const = val;
+                json4.const = val;
               }
             } else {
               if (vals.every((v) => typeof v === "number"))
-                json3.type = "number";
+                json4.type = "number";
               if (vals.every((v) => typeof v === "string"))
-                json3.type = "string";
+                json4.type = "string";
               if (vals.every((v) => typeof v === "boolean"))
-                json3.type = "string";
+                json4.type = "string";
               if (vals.every((v) => v === null))
-                json3.type = "null";
-              json3.enum = vals;
+                json4.type = "null";
+              json4.enum = vals;
             }
             break;
           }
           case "file": {
-            const json3 = _json;
+            const json4 = _json;
             const file2 = {
               type: "string",
               format: "binary",
@@ -14713,15 +14713,15 @@ var JSONSchemaGenerator = class {
             if (mime) {
               if (mime.length === 1) {
                 file2.contentMediaType = mime[0];
-                Object.assign(json3, file2);
+                Object.assign(json4, file2);
               } else {
-                json3.anyOf = mime.map((m) => {
+                json4.anyOf = mime.map((m) => {
                   const mFile = { ...file2, contentMediaType: m };
                   return mFile;
                 });
               }
             } else {
-              Object.assign(json3, file2);
+              Object.assign(json4, file2);
             }
             break;
           }
@@ -14747,8 +14747,8 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "success": {
-            const json3 = _json;
-            json3.type = "boolean";
+            const json4 = _json;
+            json4.type = "boolean";
             break;
           }
           case "default": {
@@ -14783,12 +14783,12 @@ var JSONSchemaGenerator = class {
             break;
           }
           case "template_literal": {
-            const json3 = _json;
+            const json4 = _json;
             const pattern = schema._zod.pattern;
             if (!pattern)
               throw new Error("Pattern not found in template literal");
-            json3.type = "string";
-            json3.pattern = pattern.source;
+            json4.type = "string";
+            json4.pattern = pattern.source;
             break;
           }
           case "pipe": {
@@ -20663,8 +20663,8 @@ async function runBrief(runner, input, options = {}) {
     const asRecord = result ?? {};
     const choiceContent = asRecord.choices?.[0]?.message?.content;
     const text = typeof result === "string" ? result : typeof asRecord.response === "string" ? asRecord.response : typeof choiceContent === "string" ? choiceContent : JSON.stringify(result);
-    const json3 = extractJson(text);
-    if (!json3) {
+    const json4 = extractJson(text);
+    if (!json4) {
       return {
         ok: false,
         code: "junk",
@@ -20672,7 +20672,7 @@ async function runBrief(runner, input, options = {}) {
         detail: text.slice(0, 240)
       };
     }
-    const brief = acceptBrief(unwrapAnswer(json3), input);
+    const brief = acceptBrief(unwrapAnswer(json4), input);
     if (!brief) {
       return {
         ok: false,
@@ -20847,11 +20847,11 @@ async function runProgressInsight(runner, facts, question, options = {}) {
     const text = typeof result === "string" ? result : typeof asRecord.response === "string" ? asRecord.response : typeof choiceContent === "string" ? choiceContent : JSON.stringify(result);
     const start = text.indexOf("{");
     const end = text.lastIndexOf("}");
-    const json3 = start !== -1 && end > start ? JSON.parse(text.slice(start, end + 1)) : null;
-    if (!json3) {
+    const json4 = start !== -1 && end > start ? JSON.parse(text.slice(start, end + 1)) : null;
+    if (!json4) {
       return { ok: false, code: "junk", messageAr: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0645\u0646 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627. \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0645\u0634 \u0648\u0627\u0636\u062D\u0629 \u062F\u0644\u0648\u0642\u062A\u064A.", detail: text.slice(0, 200) };
     }
-    const insight = acceptProgress(json3, facts, Boolean(question));
+    const insight = acceptProgress(json4, facts, Boolean(question));
     if (!insight) {
       return { ok: false, code: "junk", messageAr: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0645\u0646 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627. \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0645\u0634 \u0645\u062A\u0648\u0627\u0641\u0642\u0629 \u0645\u0639 \u0628\u064A\u0627\u0646\u0627\u062A\u0643.", detail: text.slice(0, 200) };
     }
@@ -21320,11 +21320,11 @@ function resolveTeacherIds(ids) {
 async function teacherWatchResponse(request, env) {
   const url2 = new URL(request.url);
   const teacherIds = (url2.searchParams.get("teacherIds") ?? "").split(",").map((value) => value.trim()).filter((value) => /^[A-Za-z0-9_-]{3,64}$/.test(value));
-  const json3 = (body, status = 200) => new Response(JSON.stringify(body), {
+  const json4 = (body, status = 200) => new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
-  if (!teacherIds.length) return json3({ error: "\u0644\u0627\u0632\u0645 \u062A\u062D\u062F\u062F \u0645\u062F\u0631\u0633 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" }, 400);
+  if (!teacherIds.length) return json4({ error: "\u0644\u0627\u0632\u0645 \u062A\u062D\u062F\u062F \u0645\u062F\u0631\u0633 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" }, 400);
   const resolvedIds = resolveTeacherIds(teacherIds);
   const progress = Math.min(1, Math.max(0, Number(url2.searchParams.get("termOneProgress") ?? 0) || 0));
   const termParam = url2.searchParams.get("schoolTerm");
@@ -21337,7 +21337,7 @@ async function teacherWatchResponse(request, env) {
       subjectNames: subjectNames(),
       progress: { termOneProgress: progress, schoolTerm }
     });
-    return json3({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards: cards2, alerts: [] });
+    return json4({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards: cards2, alerts: [] });
   }
   const placeholders = resolvedIds.map((_, index) => `?${index + 1}`).join(", ");
   const result = await db.prepare(
@@ -21358,7 +21358,7 @@ async function teacherWatchResponse(request, env) {
     cards.flatMap((card) => card.events),
     { termOneProgress: progress, schoolTerm }
   );
-  return json3({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards, alerts });
+  return json4({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards, alerts });
 }
 
 // core/push.ts
@@ -21857,6 +21857,136 @@ async function handleReadApi(request, env, url2) {
   return json2({ error: "not found" }, 404);
 }
 
+// edge-worker/telegram-api.ts
+function json3(body, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+async function ensureTelegramTables(db) {
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS telegram_links (
+         code TEXT PRIMARY KEY,
+         user_id TEXT NOT NULL,
+         created_at TEXT NOT NULL,
+         expires_at TEXT NOT NULL,
+         chat_id TEXT,
+         linked_at TEXT
+       )`
+  ).run();
+  await db.prepare(
+    `CREATE TABLE IF NOT EXISTS telegram_chats (
+         chat_id TEXT PRIMARY KEY,
+         user_id TEXT NOT NULL,
+         linked_at TEXT NOT NULL
+       )`
+  ).run();
+}
+function makeCode() {
+  const alphabet = "23456789BCDFGHJKMNPQRTVWXY";
+  const bytes = new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes).map((b) => alphabet[b % alphabet.length]).join("");
+}
+async function createLinkCode(env, userId) {
+  if (!env.DB) throw new Error("no database");
+  await ensureTelegramTables(env.DB);
+  const code = makeCode();
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
+  await env.DB.prepare("INSERT INTO telegram_links (code, user_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)").bind(code, userId, (/* @__PURE__ */ new Date()).toISOString(), expiresAt).run();
+  return { code, expiresAt };
+}
+async function linkedUser(env, chatId) {
+  if (!env.DB) return null;
+  const row = await env.DB.prepare("SELECT user_id FROM telegram_chats WHERE chat_id = ?1").bind(chatId).first();
+  return row?.user_id ?? null;
+}
+async function send(env, chatId, text) {
+  if (!env.TELEGRAM_BOT_TOKEN) return;
+  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true })
+  }).catch(() => void 0);
+}
+function arNumber(value) {
+  return String(value);
+}
+function todayLines(state) {
+  if (!state) return "\u0645\u0641\u064A\u0634 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.";
+  const day = state.currentPlan.days[0];
+  const nodes = day?.nodes ?? [];
+  if (nodes.length === 0) return "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u0641\u064A\u0647\u0648\u0634 \u062D\u0627\u062C\u0629 \u0645\u062E\u0637\u0637\u0629.";
+  const lines = nodes.map((node, index) => {
+    const started = node.linkedLessonIds.some((id) => state.lessonStates[id]?.started);
+    const percent = node.linkedLessonIds.map((id) => state.lessonStates[id]?.startedPercent).find((value) => typeof value === "number");
+    const mark = node.status === "done" ? "\u2713" : started ? `\u0628\u062F\u0623\u062A${percent ? ` ${arNumber(percent)}%` : ""}` : "\u2014";
+    return `${index + 1}. ${node.title} \xB7 ${node.subjectName} \xB7 ${mark}`;
+  });
+  return `\u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 (${nodes.length}):
+${lines.join("\n")}`;
+}
+function positionLine(state) {
+  const enrolled = new Set(state.student.enrolledSubjectIds);
+  let covered = 0;
+  let total = 0;
+  for (const subject of CATALOG_SUBJECTS) {
+    if (!enrolled.has(subject.id)) continue;
+    const lessons = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id);
+    total += lessons.length;
+    for (const lesson of lessons) {
+      if (completionClaim(state.lessonStates[lesson.id]) !== "none") covered += 1;
+    }
+  }
+  return `\u0645\u0643\u0627\u0646\u0643: ${arNumber(covered)} \u0645\u0646 ${arNumber(total)} \u062F\u0631\u0633.`;
+}
+async function handleTelegramWebhook(request, env, secretFromPath) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
+    return json3({ ok: false, error: "telegram is not configured yet" }, 503);
+  }
+  const header = request.headers.get("x-telegram-bot-api-secret-token") || "";
+  if (header !== env.TELEGRAM_WEBHOOK_SECRET || secretFromPath !== env.TELEGRAM_WEBHOOK_SECRET) {
+    return json3({ ok: false }, 401);
+  }
+  const update = await request.json().catch(() => null);
+  const chatId = update?.message?.chat?.id ? String(update.message.chat.id) : null;
+  const text = (update?.message?.text || "").trim();
+  if (!chatId || !text) return json3({ ok: true });
+  const start = /^\/start(?:@\w+)?\s+([A-Z0-9]{6})$/i.exec(text);
+  if (start) {
+    const code = start[1].toUpperCase();
+    const row = env.DB ? await env.DB.prepare("SELECT user_id, expires_at FROM telegram_links WHERE code = ?1 AND chat_id IS NULL").bind(code).first() : null;
+    if (!row || row.expires_at < (/* @__PURE__ */ new Date()).toISOString()) {
+      await send(env, chatId, "\u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0645\u0634 \u0635\u0627\u0644\u062D \u0623\u0648 \u0627\u0646\u062A\u0647\u062A \u0645\u062F\u062A\u0647. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u062C\u062F\u064A\u062F \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0645\u0650\u062D\u0648\u0631.");
+      return json3({ ok: true });
+    }
+    await env.DB.prepare("UPDATE telegram_links SET chat_id = ?2, linked_at = ?3 WHERE code = ?1").bind(code, chatId, (/* @__PURE__ */ new Date()).toISOString()).run();
+    await env.DB.prepare(
+      "INSERT INTO telegram_chats (chat_id, user_id, linked_at) VALUES (?1, ?2, ?3) ON CONFLICT(chat_id) DO UPDATE SET user_id = excluded.user_id, linked_at = excluded.linked_at"
+    ).bind(chatId, row.user_id, (/* @__PURE__ */ new Date()).toISOString()).run();
+    await send(env, chatId, "\u0627\u062A\u0631\u0628\u0637\u062A \u0628\u062D\u0633\u0627\u0628\u0643. \u0627\u0643\u062A\u0628 /today \u062A\u0634\u0648\u0641 \u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C \u0648/progress \u062A\u0639\u0631\u0641 \u0645\u0643\u0627\u0646\u0643.");
+    return json3({ ok: true });
+  }
+  const userId = await linkedUser(env, chatId);
+  if (!userId) {
+    await send(env, chatId, "\u0627\u0644\u0634\u0627\u062A \u062F\u0647 \u0645\u0634 \u0645\u0631\u0628\u0648\u0637 \u0628\u062D\u0633\u0627\u0628. \u0627\u0641\u062A\u062D \u0645\u0650\u062D\u0648\u0631 \u2190 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u2190 \u0631\u0628\u0637 \u062A\u0644\u064A\u062C\u0631\u0627\u0645\u060C \u0648\u0627\u0628\u0639\u062A\u0644\u064A \u0627\u0644\u0643\u0648\u062F \u0647\u0646\u0627 \u0628\u0635\u064A\u063A\u0629 /start CODE");
+    return json3({ ok: true });
+  }
+  if (!env.DB) return json3({ ok: true });
+  const state = await createD1StateStore(env.DB).load(`user:${userId}`);
+  if (/^\/(today|plan)/.test(text)) {
+    await send(env, chatId, todayLines(state));
+    return json3({ ok: true });
+  }
+  if (/^\/progress/.test(text)) {
+    await send(env, chatId, state ? positionLine(state) : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.");
+    return json3({ ok: true });
+  }
+  await send(env, chatId, "\u0627\u0644\u0644\u064A \u0623\u0642\u062F\u0631 \u0623\u0639\u0645\u0644\u0647 \u062F\u0644\u0648\u0642\u062A\u064A: /today \u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C /progress \u0645\u0643\u0627\u0646\u0643 \u0641\u064A \u0627\u0644\u0645\u0646\u0647\u062C.");
+  return json3({ ok: true });
+}
+
 // edge-worker/platform-store.ts
 function toCredential(row) {
   return {
@@ -22060,6 +22190,10 @@ var sie_worker_default = {
     const url2 = new URL(request.url);
     const readApi = await handleReadApi(request, env, url2);
     if (readApi) return readApi;
+    if (url2.pathname.startsWith("/api/telegram/webhook/")) {
+      const secret = url2.pathname.slice("/api/telegram/webhook/".length);
+      return handleTelegramWebhook(request, env, secret);
+    }
     if (url2.pathname === "/__preview_seed.json") {
       return new Response("Not Found", { status: 404 });
     }
@@ -22144,6 +22278,11 @@ var sie_worker_default = {
       }
       const viewer = accountStore ? await resolveAuthViewer({ cookies, authSecret, accountStore }) : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
       const storeKey = viewer.userId ? `user:${viewer.userId}` : query.scenario ? `${sid}::sc::${query.scenario}` : sid;
+      if (url2.pathname === "/api/core/telegram/code" && method === "POST") {
+        if (!viewer.userId) return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
+        const created = await createLinkCode(env, viewer.userId);
+        return jsonResponse2(created, 200, setCookies);
+      }
       if (url2.pathname.startsWith("/api/core/read-token")) {
         if (!viewer.userId) return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
         if (url2.pathname === "/api/core/read-token" && method === "GET") {
