@@ -42,11 +42,11 @@
   --error-soft: rgba(201, 115, 127, 0.14);
   --error-line: rgba(201, 115, 127, 0.42);
 
-  /* Live accent, taken from the reference: green carries live state, wires,
-     edges and data marks. Signal stays the single brand mark per screen. */
-  --accent-live: #38C463;
-  --accent-live-soft: rgba(56, 196, 99, 0.16);
-  --accent-live-line: rgba(56, 196, 99, 0.55);
+  /* Live marks (a running thing, a wire, a data point) use the same brand
+     neutral as everything else. Signal stays the single brand mark per screen. */
+  --accent-live: var(--pearl);
+  --accent-live-soft: rgba(248, 249, 250, 0.10);
+  --accent-live-line: rgba(248, 249, 250, 0.55);
 
   /* Glass, measured off the reference: dark fill, hairline border, top
      highlight, and four levels so a surface, a cell, a selection and the
@@ -198,6 +198,9 @@
 }
 
 [data-theme="light"] {
+  --accent-live: var(--ink);
+  --accent-live-soft: rgba(26, 29, 32, 0.08);
+  --accent-live-line: rgba(26, 29, 32, 0.45);
   --bg: var(--sand);
   --surface: var(--sand-raised);
   --surface-high: var(--sand-high);

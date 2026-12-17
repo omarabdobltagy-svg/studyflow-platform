@@ -19,6 +19,7 @@ import { processScheduledReminder } from "../reminders";
 import { getSecurityHeaders, isAllowedSameOrigin } from "./security";
 import { getNetworkTimeSnapshot, startNetworkTimeSync } from "../network-time";
 import { registerSieCoreRoutes } from "../sieCoreAdapter";
+import { registerTeacherWatchRoutes } from "../teacherWatchRoutes";
 import { getImageAssetBinary } from "../services/imageWorkspaceService";
 import { buildIcsCalendarForUser, verifyCalendarFeedSignature } from "../services/integrationsService";
 
@@ -234,6 +235,7 @@ async function startServer() {
 
   // SIE Deterministic Core API
   registerSieCoreRoutes(app);
+  registerTeacherWatchRoutes(app);
 
   // tRPC API
   app.use(

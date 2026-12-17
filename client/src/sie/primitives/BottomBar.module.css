@@ -2,6 +2,9 @@
   position: sticky;
   bottom: 0;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: clip;
   margin-top: auto;
   flex-shrink: 0;
   z-index: 45;
@@ -95,5 +98,29 @@
 @media (prefers-reduced-motion: reduce) {
   .item {
     transition: none;
+  }
+}
+/* Wide landscape: the bar becomes a rail on the right edge of the screen,
+   full height, so the content column keeps the centre. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .bar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
+    width: 96px;
+    height: 100dvh;
+    margin: 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 18px) 8px calc(env(safe-area-inset-bottom, 0px) + 18px);
+    border-top: 0;
+    border-inline-start: 1px solid var(--line);
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: min-content;
+    align-content: center;
+    gap: 6px;
+  }
+
+  .item {
+    min-height: 62px;
   }
 }

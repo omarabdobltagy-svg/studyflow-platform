@@ -39,6 +39,7 @@ const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
 const SettingsScreen = lazyScreen(() => import("../screens/settings/SettingsScreen"));
+const TeachersScreen = lazyScreen(() => import("../screens/teachers/TeachersScreen"));
 const PrimitivesShowcase = import.meta.env.DEV
   ? lazy(() => import("../primitives/PrimitivesShowcase").then((m) => ({ default: m.PrimitivesShowcase })))
   : null;
@@ -86,6 +87,7 @@ export function SieRoutes() {
         <Route path="/start" component={StartFlow} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/settings" component={SettingsScreen} />
+        <Route path="/teachers" component={TeachersScreen} />
         {import.meta.env.DEV && PrimitivesShowcase && (
           <Route path="/__primitives" component={PrimitivesShowcase} />
         )}

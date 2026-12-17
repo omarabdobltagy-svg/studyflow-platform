@@ -2,6 +2,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  /* Nothing may scroll sideways: a row wraps or shrinks instead. */
+  overflow-x: clip;
 }
 
 .main {
@@ -11,7 +13,7 @@
   box-sizing: border-box;
   margin-inline: auto;
   padding-inline: var(--page-x);
-  padding-top: var(--s-6);
+  padding-top: calc(var(--s-6) + env(safe-area-inset-top, 0px));
   /* The dock floats over the page on every screen, so the scroll area carries
      the dock's own height plus a real gap: the last card and the change panel
      can always be scrolled clear of the bar. */
@@ -236,4 +238,14 @@
   font-size: 9px;
   letter-spacing: 0.32em;
   color: var(--text-muted);
+}
+
+/* Wide screens: one centred column with a readable measure, and the nav turns
+   into a rail on the right so the content is not a thin strip on the left. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .main {
+    max-width: 880px;
+    padding-inline: 40px;
+    padding-bottom: calc(var(--s-8) + env(safe-area-inset-bottom, 0px));
+  }
 }

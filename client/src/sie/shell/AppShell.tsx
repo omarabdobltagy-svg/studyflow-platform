@@ -56,7 +56,7 @@ export function AppShell({
 }: {
   title: string;
   accent: ScreenAccent;
-  activeRoute: "/" | "/week" | "/year" | "/exams" | "/progress" | "/changes" | "/settings";
+  activeRoute: "/" | "/week" | "/year" | "/exams" | "/progress" | "/changes" | "/settings" | "/teachers";
   snapshot: CoreBootstrapSnapshot | undefined;
   useDotGrid?: boolean;
   children: React.ReactNode;
@@ -125,7 +125,7 @@ export function AppShell({
       ]
     : [];
 
-  const moreRoutes = ["/exams", "/changes", "/settings"];
+  const moreRoutes = ["/exams", "/changes", "/settings", "/teachers"];
   const moreIsActive = moreRoutes.includes(activeRoute);
 
   const dockActive: DockNavKey =

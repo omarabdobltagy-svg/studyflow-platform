@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  BellRing,
   CalendarCheck,
   CalendarDays,
   ChevronLeft,
@@ -14,7 +15,7 @@ import { AR } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
-type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings";
+type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings" | "/teachers";
 
 export type MoreAction = {
   key: string;
@@ -78,6 +79,12 @@ export function MoreSheet({
       title: AR.nav.changes,
       desc: AR.nav.navItems.changesDesc,
       icon: <History size={21} strokeWidth={1.7} />,
+    },
+    {
+      href: "/teachers",
+      title: "متابعة المدرسين",
+      desc: "قنوات المدرسين، آخر اللي نزل، وتنبيه أول ما ينزل جديد",
+      icon: <BellRing size={21} strokeWidth={1.7} />,
     },
     {
       href: "/settings",
