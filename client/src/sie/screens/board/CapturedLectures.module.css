@@ -1,0 +1,127 @@
+/* The captured-lectures layer. Its own surface, deliberately quieter than the
+   plan: a hairline card, no accent fill, so it reads as a second register and
+   never as another set of plan cards. */
+.layer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card, 14px);
+  background: var(--surface-high, var(--bg));
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.sub {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.counts {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.subjectName {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.groupMeta {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: end;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: var(--r-sm, 10px);
+  background: var(--bg);
+}
+
+.rowMain {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+}
+
+.state {
+  flex: none;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.state[data-state="opened"],
+.state[data-state="completed"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.proof {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.noProof {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}

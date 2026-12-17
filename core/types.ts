@@ -181,6 +181,7 @@ export interface Review extends Provenance {
   compressionLevel: "normal" | "compressed" | "high";
   thumbnailUrl?: string;
   origin?: ContentOrigin;
+  matchEvidence?: string;
   watchState?: "opened" | "completed" | "unknown";
   openedAt?: string | null;
   stateNote?: string;
@@ -598,6 +599,26 @@ export type ExamDateStatus = "confirmed" | "unconfirmed";
 /** Whether a timetable block is a plan estimate or a real class time. */
 export type TimetableBlockSource = "plan_estimate" | "class_time";
 
+export interface CapturedLecture {
+  id: string;
+  label: string;
+  teacherName: string;
+  platform: PlatformKind;
+  watchState: "opened" | "completed" | "unknown";
+  openedAt: string | null;
+  /** The book lesson this lecture proves it covers, when its own title proves one. */
+  lessonId: string | null;
+  lessonTitle: string | null;
+  matchEvidence: string | null;
+}
+
+export interface CapturedLectureGroup {
+  subjectId: string;
+  subjectName: string;
+  teacherNames: string[];
+  lectures: CapturedLecture[];
+}
+
 export interface CoreBootstrapSnapshot {
   isSeed: boolean;
   agentLog: AgentLogLine[];
@@ -606,6 +627,12 @@ export interface CoreBootstrapSnapshot {
   viewer: AuthViewerInfo;
   backlog: BacklogSummary;
   roadmap: RoadmapSnapshot;
+  /**
+   * The lectures he actually has, in the order his own platform lists them.
+   * Kept apart from the plan on purpose: these are his, the plan is the book's,
+   * and a lecture is only tied to a lesson where its own title proved the link.
+   */
+  capturedLectures: CapturedLectureGroup[];
   plan: {
     version: number;
     mode: PlanMode;
