@@ -51,13 +51,15 @@ function ExamCardItem({
                 ? ` (${AR.exams.approxDate})`
                 : ""}
             </p>
-            <p
-              className="t-meta"
-              data-meta="true"
-              style={{ color: "var(--text-muted)" }}
-            >
-              {AR.exams.sourceLabel}: {exam.dateSourceLabel}
-            </p>
+            {exam.hasExactDate || exam.origin !== "expected" ? (
+              <p
+                className="t-meta"
+                data-meta="true"
+                style={{ color: "var(--text-muted)" }}
+              >
+                {AR.exams.sourceLabel}: {exam.dateSourceLabel}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

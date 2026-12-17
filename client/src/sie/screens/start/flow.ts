@@ -249,6 +249,68 @@ export function countNounForm(count: number, one: string, two: string, few: stri
   return many;
 }
 
+/** Where the student stands in a subject, read from the marks we inferred. */
+export function frontierLecture(subject: FlowSubject, value: SubjectProgress) {
+  const lectures = subjectLectures(subject);
+  let found: { lecture: CatalogLecture; index: number } | null = null;
+  // A plain loop, so the compiler can see that `found` is really assigned.
+  for (let index = 0; index < lectures.length; index += 1) {
+    const lecture = lectures[index];
+    if (isLectureMarked(lectureStateOf(value, lecture.nodeId))) found = { lecture, index };
+  }
+  return found;
+}
+
+/**
+ * One tap replaces the questionnaire: everything before the lecture is taken,
+ * the lecture itself is taken without its homework, and anything after is
+ * untouched. Corrections the student already made further ahead are kept.
+ */
+export function inferFromPosition(
+  subject: FlowSubject,
+  nodeId: string,
+  previous: SubjectProgress,
+): SubjectProgress {
+  const lectures = subjectLectures(subject);
+  const at = lectures.findIndex((lecture) => lecture.nodeId === nodeId);
+  if (at < 0) return previous;
+  const next: Record<string, LectureState> = {};
+  lectures.forEach((lecture, index) => {
+    if (index < at) next[lecture.nodeId] = { video: true, file: true, homework: true, external: false };
+    else if (index === at) next[lecture.nodeId] = { video: true, file: true, homework: false, external: false };
+    else if (previous.lectures[lecture.nodeId]?.external) next[lecture.nodeId] = { ...emptyLecture, external: true };
+  });
+  return { ...previous, unknown: false, lectures: next };
+}
+
+/** "خدت الدرس ده": covered outside the platform, homework still his. */
+export function markTakenOutside(value: SubjectProgress, nodeId: string): SubjectProgress {
+  const current = value.lectures[nodeId] ?? emptyLecture;
+  const next: LectureState = current.external
+    ? { ...emptyLecture }
+    : { video: false, file: false, homework: false, external: true };
+  const lectures = { ...value.lectures };
+  if (next.external) lectures[nodeId] = next;
+  else delete lectures[nodeId];
+  return { ...value, unknown: false, lectures };
+}
+
+/** The one sentence the screen leads with. */
+export function positionSentence(subject: FlowSubject, value: SubjectProgress): { headline: string; meta: string } | null {
+  const branches = subjectBranches(subject);
+  if (branches.length === 0) return null;
+  const frontier = frontierLecture(subject, value);
+  if (!frontier) return null;
+  const branch = branches.find((item) => item.lectures.some((lecture) => lecture.nodeId === frontier.lecture.nodeId));
+  const inBranch = branch ? branch.lectures.findIndex((lecture) => lecture.nodeId === frontier.lecture.nodeId) : 0;
+  const remaining = branch ? branch.lectures.length - inBranch - 1 : 0;
+  const headline = `إنت واقف عند ${frontier.lecture.lectureLabel} — «${frontier.lecture.title}»`;
+  const meta = remaining > 0
+    ? `فاضل ${countPhrase(remaining, "محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة")} في ${branch?.branchTitle ?? subject.name}`
+    : `دي آخر محاضرة في ${branch?.branchTitle ?? subject.name}`;
+  return { headline, meta };
+}
+
 export type PlanItem = {
   id: string;
   dayKey: string;
@@ -390,7 +452,10 @@ export function lecturesStatus(lectures: CatalogLecture[], value: SubjectProgres
   if (behindCount > 0) {
     return {
       kind: "behind",
-      label: `متأخر ${countPhrase(behindCount, "محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة")}`,
+      label:
+        behindCount === 1
+          ? missingPhrase(missing)
+          : `متأخر ${countPhrase(behindCount, "محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة")}`,
       aheadCount,
       behindCount,
       missing,
@@ -430,7 +495,11 @@ export function subjectStatus(subject: FlowSubject, value: SubjectProgress): Lec
     };
   }
   if (behind) {
-    return { ...behind.status, label: `متأخر ${countPhrase(behind.status.behindCount, "محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة")}` };
+    const label =
+      behind.status.behindCount === 1
+        ? behind.status.label
+        : `${behind.status.label} في ${behind.branchTitle}`;
+    return { ...behind.status, label };
   }
   return on ? on.status : readings[0].status;
 }
@@ -564,4 +633,29 @@ export function buildWeekPlan(draft: StartDraft): WeekPlan {
     aheadSubjects,
     behindSubjects,
   };
+}
+
+/**
+ * Where the teacher has reached, always with its source.
+ *
+ * Source order: (a) the teacher's own announcement read from following, then
+ * (b) the highest lecture the platform has open. When neither exists the screen
+ * says so; a number is never invented.
+ */
+export function teacherFrontierSentence(subject: FlowSubject): string {
+  const announced = teacherAnnouncedFrontier(subject);
+  if (announced) return `المستر نزّل لحد ${announced}`;
+  const open = platformOpenFrontier(subject);
+  if (open) return `المنصة فاتحة لحد ${open}`;
+  return "مفيش مصدر بيقول المستر وقف عند فين";
+}
+
+/** (a) A teacher announcement. No announcement feed is wired into this flow yet. */
+function teacherAnnouncedFrontier(_subject: FlowSubject): string | null {
+  return null;
+}
+
+/** (b) The highest lecture open on the platform. The catalog does not carry it yet. */
+function platformOpenFrontier(_subject: FlowSubject): string | null {
+  return null;
 }

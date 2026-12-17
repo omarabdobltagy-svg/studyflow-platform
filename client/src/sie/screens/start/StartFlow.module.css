@@ -294,6 +294,102 @@
   line-height: 1.8;
 }
 
+.collectCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-card);
+  color: var(--text-muted);
+  font-size: var(--fs-small);
+  line-height: 1.8;
+}
+
+.collectDot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  margin-top: 8px;
+  border-radius: 50%;
+  background-color: var(--text-faint);
+}
+
+.collectDotLive {
+  background-color: var(--pearl);
+  animation: collect-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes collect-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.conclusion {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.conclusionText {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.7;
+  font-weight: 600;
+}
+
+.conclusionMeta {
+  margin: 0;
+  color: var(--text-faint);
+  font-size: var(--fs-meta);
+  line-height: 1.7;
+}
+
+.conclusionRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.fixButton {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-pill);
+  color: var(--text);
+  background-color: transparent;
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.positionButton {
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: var(--r-pill);
+  color: var(--text-muted);
+  background-color: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.positionHere {
+  border-style: solid;
+  border-color: transparent;
+  color: var(--obsidian);
+  background-color: var(--pearl);
+}
+
 .subjectCard {
   display: flex;
   flex-direction: column;
@@ -818,6 +914,8 @@
   .chip,
   .unknownButton,
   .part,
+  .positionButton,
+  .collectDotLive,
   .branchChevron,
   .progressSeg,
   .input {

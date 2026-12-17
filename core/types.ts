@@ -634,6 +634,7 @@ export interface CoreBootstrapSnapshot {
     origin: "official" | "platform" | "expected";
     subjectName: string;
     dateLabel: string;
+    hasExactDate: boolean;
     confirmed: boolean;
     dateStatus: ExamDateStatus;
     confidence: UIConfidence;

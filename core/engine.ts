@@ -1346,6 +1346,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             : "expected") as "official" | "platform" | "expected",
         subjectName: e.subjectName,
         dateLabel: e.dateLabel,
+        hasExactDate: Boolean(e.date),
         dateStatus: e.confirmed && e.confidence >= 60 ? ("confirmed" as const) : ("unconfirmed" as const),
         confirmed: e.confirmed && e.confidence >= 60,
         confidence: toUIConfidence(e.confidence, e.source),

@@ -1304,8 +1304,8 @@ export const INITIAL_EXAMS: Exam[] = [
     date: null,
     dateLabel: "تقريبًا الأسبوع الأول من يناير",
     confirmed: false,
-    dateSource: "تقدير وتيرة الفصل الأول للمادة",
-    source: "خريطة وتيرة برمجة بكالوريا",
+    dateSource: "تقدير من جدول الفصل الأول للمادة",
+    source: "خريطة مقرر برمجة بكالوريا",
     confidence: 48, // unconfirmed (<60)
     created_at: "2026-12-10T10:00:00.000Z",
     version: 1,
@@ -1409,7 +1409,7 @@ export const SUBJECT_PACING_BASELINES: SubjectPacing[] = CATALOG_SUBJECTS.map((s
       monthRole: m.role,
     };
   }),
-  source: "رصد وتيرة المدرسين للموسم 2026/2027",
+  source: "رصد تقدم المدرسين للموسم 2026/2027",
   confidence: 74,
   created_at: BASE_CREATED,
   version: 1,

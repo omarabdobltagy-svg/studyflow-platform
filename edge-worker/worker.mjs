@@ -1300,8 +1300,8 @@ var INITIAL_EXAMS = [
     date: null,
     dateLabel: "\u062A\u0642\u0631\u064A\u0628\u064B\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u064A\u0646\u0627\u064A\u0631",
     confirmed: false,
-    dateSource: "\u062A\u0642\u062F\u064A\u0631 \u0648\u062A\u064A\u0631\u0629 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0645\u0627\u062F\u0629",
-    source: "\u062E\u0631\u064A\u0637\u0629 \u0648\u062A\u064A\u0631\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
+    dateSource: "\u062A\u0642\u062F\u064A\u0631 \u0645\u0646 \u062C\u062F\u0648\u0644 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0645\u0627\u062F\u0629",
+    source: "\u062E\u0631\u064A\u0637\u0629 \u0645\u0642\u0631\u0631 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
     confidence: 48,
     // unconfirmed (<60)
     created_at: "2026-12-10T10:00:00.000Z",
@@ -1398,7 +1398,7 @@ var SUBJECT_PACING_BASELINES = CATALOG_SUBJECTS.map((sub) => ({
       monthRole: m.role
     };
   }),
-  source: "\u0631\u0635\u062F \u0648\u062A\u064A\u0631\u0629 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0644\u0644\u0645\u0648\u0633\u0645 2026/2027",
+  source: "\u0631\u0635\u062F \u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0644\u0644\u0645\u0648\u0633\u0645 2026/2027",
   confidence: 74,
   created_at: BASE_CREATED,
   version: 1
@@ -17278,6 +17278,7 @@ function computeBootstrapSnapshot(state, viewer) {
       origin: e.confirmed && e.confidence >= 60 && Boolean(e.date) ? "official" : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`) ? "platform" : "expected",
       subjectName: e.subjectName,
       dateLabel: e.dateLabel,
+      hasExactDate: Boolean(e.date),
       dateStatus: e.confirmed && e.confidence >= 60 ? "confirmed" : "unconfirmed",
       confirmed: e.confirmed && e.confidence >= 60,
       confidence: toUIConfidence(e.confidence, e.source),

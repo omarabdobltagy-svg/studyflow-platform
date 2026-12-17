@@ -1,12 +1,15 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
 import {
   EXTERNAL_LABEL,
   PART_LABELS,
   countPhrase,
   electiveGroupsFor,
-  lecturesStatus,
+  frontierLecture,
+  inferFromPosition,
   lectureStateOf,
+  markTakenOutside,
+  positionSentence,
   progressFor,
   resolveSubjects,
   subjectBranches,
@@ -14,9 +17,9 @@ import {
   type CatalogLecture,
   type FlowSubject,
   type LecturePart,
-  type LectureState,
   type StartDraft,
   type SubjectProgress,
+  teacherFrontierSentence,
 } from "./flow";
 import styles from "./StartFlow.module.css";
 
@@ -31,11 +34,18 @@ const PART_TEXT: Record<LecturePart, string> = {
 
 export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next: Partial<StartDraft>) => void }) {
   const [newSubject, setNewSubject] = useState("");
+  const [collecting, setCollecting] = useState(true);
+  const [fixing, setFixing] = useState<Record<string, boolean>>({});
   const subjects = resolveSubjects(draft);
   const groups = draft.systemId !== "OTHER" && draft.trackId ? electiveGroupsFor(draft.trackId) : [];
 
-  function setProgress(key: string, next: Partial<SubjectProgress>) {
-    patch({ progress: { ...draft.progress, [key]: { ...progressFor(draft, key), ...next } } });
+  useEffect(() => {
+    const timer = window.setTimeout(() => setCollecting(false), 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function setProgress(key: string, next: SubjectProgress) {
+    patch({ progress: { ...draft.progress, [key]: next } });
   }
 
   function addSubject() {
@@ -56,8 +66,17 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
       <p className={styles.kicker}>الخطوة التانية</p>
       <h1 className={styles.title}>إنت واقف فين دلوقتي؟</h1>
       <p className={styles.sub}>
-        علّم على كل محاضرة: فيديو الشرح، ملف الشرح، الواجب، أو إنك خدتها من بره. اللي ناقص هو أول حاجة في خطتك.
+        بنقرا نشاطك من المنصة ونقولك إنت واقف فين. لو الاستنتاج غلط، صحّحه بضغطة واحدة والباقي بنستنتجه.
       </p>
+
+      <div className={styles.collectCard} role="status" aria-live="polite">
+        <span className={[styles.collectDot, collecting ? styles.collectDotLive : ""].filter(Boolean).join(" ")} aria-hidden="true" />
+        <span>
+          {collecting
+            ? "بنجمع نشاطك من المنصة…"
+            : "ملقيناش نشاط مسجّل على المنصة للحساب ده. حدد وقوفك بضغطة، والباقي بنستنتجه — بما فيه اللي خدته من بره والواجبات."}
+        </span>
+      </div>
 
       {groups.map((group, index) =>
         group.length > 1 ? (
@@ -136,6 +155,8 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
               key={subject.key}
               subject={subject}
               value={progressFor(draft, subject.key)}
+              open={Boolean(fixing[subject.key])}
+              onToggleOpen={() => setFixing((current) => ({ ...current, [subject.key]: !current[subject.key] }))}
               onChange={(next) => setProgress(subject.key, next)}
             />
           ))
@@ -143,12 +164,6 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
       </div>
     </section>
   );
-}
-
-function statusSubjectTone(kind: "empty" | "on" | "ahead" | "behind"): string {
-  if (kind === "ahead") return styles.subjectStatusAhead;
-  if (kind === "behind") return styles.subjectStatusBehind;
-  return "";
 }
 
 function statusTone(kind: "empty" | "on" | "ahead" | "behind"): string {
@@ -161,26 +176,33 @@ function statusTone(kind: "empty" | "on" | "ahead" | "behind"): string {
 function SubjectCard({
   subject,
   value,
+  open,
+  onToggleOpen,
   onChange,
 }: {
   subject: FlowSubject;
   value: SubjectProgress;
-  onChange: (next: Partial<SubjectProgress>) => void;
+  open: boolean;
+  onToggleOpen: () => void;
+  onChange: (next: SubjectProgress) => void;
 }) {
   const branches = subjectBranches(subject);
-  const [open, setOpen] = useState<Record<string, boolean>>(() =>
-    branches.length > 0 ? { [branches[0].branchId]: true } : {},
-  );
-
-  const touchedCount = Object.values(value.lectures).filter(
-    (state) => state.video || state.file || state.homework || state.external,
-  ).length;
+  const sentence = positionSentence(subject, value);
   const status = subjectStatus(subject, value);
+  const frontier = frontierLecture(subject, value);
+  const [openBranches, setOpenBranches] = useState<Record<string, boolean>>({});
+  const frontierBranch = frontier
+    ? branches.find((branch) => branch.lectures.some((lecture) => lecture.nodeId === frontier.lecture.nodeId))?.branchId
+    : branches[0]?.branchId;
+
+  function isBranchOpen(branchId: string) {
+    if (branchId in openBranches) return openBranches[branchId];
+    return branchId === frontierBranch;
+  }
 
   function togglePart(lecture: CatalogLecture, part: LecturePart) {
     const current = lectureStateOf(value, lecture.nodeId);
-    const nextState: LectureState = { ...current, [part]: !current[part] };
-    onChange({ unknown: false, lectures: { ...value.lectures, [lecture.nodeId]: nextState } });
+    onChange({ ...value, unknown: false, lectures: { ...value.lectures, [lecture.nodeId]: { ...current, [part]: !current[part] } } });
   }
 
   return (
@@ -190,77 +212,83 @@ function SubjectCard({
         <span className={styles.subjectTag}>{subject.core ? "أساسية" : "اختيارية"}</span>
       </header>
 
-      {status && (
-        <p className={[styles.subjectStatus, statusSubjectTone(status.kind)].filter(Boolean).join(" ")}>{status.label}</p>
-      )}
-
       {branches.length > 0 ? (
         <>
-          <div className={styles.subjectMetaRow}>
-            <span className={styles.hint}>
-              {touchedCount > 0
-                ? countPhrase(
-                    touchedCount,
-                    "محاضرة واحدة اتعلّم عليها",
-                    "محاضرتين اتعلّم عليهم",
-                    "محاضرات اتعلّم عليها",
-                    "محاضرة اتعلّم عليها",
-                  )
-                : "لسه مفيش محاضرة متعلمة"}
-            </span>
+          {sentence && !value.unknown ? (
+            <div className={styles.conclusion}>
+              <p className={styles.conclusionText}>{sentence.headline}</p>
+              <p className={styles.conclusionMeta}>
+                {sentence.meta} · {teacherFrontierSentence(subject)}
+              </p>
+            </div>
+          ) : (
+            <p className={styles.conclusionText}>لسه محددتش وقوفك في {subject.name}.</p>
+          )}
+
+          <div className={styles.conclusionRow}>
+            {status && !value.unknown && (
+              <span className={[styles.statusPill, statusTone(status.kind)].filter(Boolean).join(" ")}>{status.label}</span>
+            )}
             <button
               type="button"
               className={[styles.unknownButton, value.unknown ? styles.unknownActive : ""].filter(Boolean).join(" ")}
               aria-pressed={value.unknown}
-              onClick={() => onChange({ unknown: !value.unknown, lectures: value.unknown ? value.lectures : {} })}
+              onClick={() => onChange({ ...value, unknown: !value.unknown, lectures: value.unknown ? value.lectures : {} })}
             >
               مش عارف
             </button>
+            <span className={styles.spacer} />
+            <button
+              type="button"
+              className={styles.fixButton}
+              aria-expanded={open}
+              onClick={() => {
+                onToggleOpen();
+                if (value.unknown) onChange({ ...value, unknown: false });
+              }}
+            >
+              {open ? "خلصت التصحيح" : !sentence || value.unknown ? "حدد وقوفك" : "تصحيح"}
+            </button>
           </div>
 
-          {!value.unknown && (
+          {open && (
             <div className={styles.branchList}>
               {branches.map((branch) => {
-                const isOpen = Boolean(open[branch.branchId]);
-                const doneInBranch = branch.lectures.filter((lecture) => {
-                  const state = lectureStateOf(value, lecture.nodeId);
-                  return state.video || state.file || state.homework || state.external;
-                }).length;
-                const branchStatus = lecturesStatus(branch.lectures, value);
+                const expanded = isBranchOpen(branch.branchId);
                 return (
                   <div key={branch.branchId} className={styles.branch}>
                     <button
                       type="button"
                       className={styles.branchHead}
-                      aria-expanded={isOpen}
-                      onClick={() => setOpen((current) => ({ ...current, [branch.branchId]: !isOpen }))}
+                      aria-expanded={expanded}
+                      onClick={() => setOpenBranches((current) => ({ ...current, [branch.branchId]: !expanded }))}
                     >
                       <span className={styles.branchTitle}>{branch.branchTitle}</span>
-                      <span
-                        className={[styles.statusPill, statusTone(branchStatus.kind)].filter(Boolean).join(" ")}
-                        title={branchStatus.label}
-                      >
-                        {branchStatus.label}
-                      </span>
-                      <span className={styles.branchCount}>
-                        <span className="num">{doneInBranch}</span>/<span className="num">{branch.lectures.length}</span>
-                      </span>
                       <ChevronDown
                         size={16}
                         strokeWidth={1.8}
-                        className={[styles.branchChevron, isOpen ? styles.branchChevronOpen : ""].filter(Boolean).join(" ")}
+                        className={[styles.branchChevron, expanded ? styles.branchChevronOpen : ""].filter(Boolean).join(" ")}
                       />
                     </button>
 
-                    {isOpen && (
+                    {expanded && (
                       <ul className={styles.lectureList}>
                         {branch.lectures.map((lecture) => {
                           const state = lectureStateOf(value, lecture.nodeId);
+                          const here = frontier?.lecture.nodeId === lecture.nodeId;
                           return (
                             <li key={lecture.nodeId} className={styles.lectureRow}>
                               <span className={styles.lectureLabel}>{lecture.lectureLabel}</span>
                               <span className={styles.lectureTitle}>{lecture.title}</span>
                               <span className={styles.parts}>
+                                <button
+                                  type="button"
+                                  className={[styles.positionButton, here ? styles.positionHere : ""].filter(Boolean).join(" ")}
+                                  aria-pressed={here}
+                                  onClick={() => onChange(inferFromPosition(subject, lecture.nodeId, value))}
+                                >
+                                  {here ? "أنا واقف هنا" : "أنا واقف هنا"}
+                                </button>
                                 {PARTS.map((part) => {
                                   const done = state[part];
                                   return (
@@ -270,7 +298,11 @@ function SubjectCard({
                                       aria-pressed={done}
                                       aria-label={`${PART_TEXT[part]} — ${lecture.title}`}
                                       className={[styles.part, done ? styles.partDone : styles.partMissing].join(" ")}
-                                      onClick={() => togglePart(lecture, part)}
+                                      onClick={() =>
+                                        part === "external"
+                                          ? onChange(markTakenOutside(value, lecture.nodeId))
+                                          : togglePart(lecture, part)
+                                      }
                                     >
                                       {PART_TEXT[part]}
                                     </button>
@@ -301,13 +333,13 @@ function SubjectCard({
               value={value.unknown ? "" : value.customTitle}
               disabled={value.unknown}
               placeholder="اكتب اسم آخر درس أو موضوع"
-              onChange={(event) => onChange({ customTitle: event.target.value, unknown: false })}
+              onChange={(event) => onChange({ ...value, customTitle: event.target.value, unknown: false })}
             />
             <button
               type="button"
               className={[styles.unknownButton, value.unknown ? styles.unknownActive : ""].filter(Boolean).join(" ")}
               aria-pressed={value.unknown}
-              onClick={() => onChange({ unknown: !value.unknown, customTitle: "" })}
+              onClick={() => onChange({ ...value, unknown: !value.unknown, customTitle: "" })}
             >
               مش عارف
             </button>
