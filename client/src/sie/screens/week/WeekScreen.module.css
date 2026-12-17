@@ -315,3 +315,172 @@
     display: grid;
   }
 }
+
+/* Week view: seven days, read top to bottom, each with its own cards. */
+.weekList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  padding-bottom: var(--s-6);
+}
+
+.weekDay {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weekDayHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.weekDayLabel {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.weekDay[data-today="true"] .weekDayLabel {
+  color: var(--accent-live-line);
+}
+
+.weekDayCount {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.weekNodes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekNode {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.weekNodeTitle {
+  font-size: 12.5px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.weekNodeMeta {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.weekEmpty {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dayFull {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-5) var(--s-4);
+  background-color: var(--bg);
+}
+
+.dayFullClose {
+  position: absolute;
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 14px);
+  inset-inline-start: 16px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.calHead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.datePill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dateText {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.dateInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.headSpacer {
+  width: 32px;
+}
+
+.expandBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text-muted);
+  cursor: pointer;
+}

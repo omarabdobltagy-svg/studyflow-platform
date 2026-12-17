@@ -1,0 +1,67 @@
+.cols {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding-block: var(--s-3) var(--s-2);
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 132px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+  overflow: hidden;
+}
+
+.fill {
+  width: 100%;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--text) 78%, transparent);
+  transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.col[data-today="true"] .fill {
+  background-color: var(--text);
+}
+
+.exam,
+.examGap {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+}
+
+.exam {
+  background-color: var(--text);
+}
+
+.dayNum {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.col[data-today="true"] .dayNum {
+  color: var(--accent-live-line);
+}
+
+.count {
+  font-size: 9.5px;
+  color: var(--text-muted);
+}

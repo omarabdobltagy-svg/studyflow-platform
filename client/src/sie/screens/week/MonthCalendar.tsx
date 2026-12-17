@@ -44,12 +44,18 @@ export function MonthCalendar({
   mode,
   selectedIso,
   onSelect,
+  view = "month",
+  hideHead = false,
 }: {
   days: CalendarDay[];
   todayIso: string;
   mode?: string;
   selectedIso: string;
   onSelect: (iso: string) => void;
+  /** Which calendar view owns the screen: a single day, the week, or the month. */
+  view?: "day" | "week" | "month";
+  /** The day view draws its own date header, so the calendar one stays off. */
+  hideHead?: boolean;
 }) {
   const clock = showsClock(mode as never);
   // the month on screen is always the month of the selected date, so the URL
@@ -111,6 +117,14 @@ export function MonthCalendar({
   const monthName = formatArabicDateParts(isoOf(cursor.year, cursor.month, 1)).dayMonth.split(" ").slice(1).join(" ");
 
   const move = (delta: number) => {
+    if (view === "day") {
+      onSelect(addDays(selectedIso, delta));
+      return;
+    }
+    if (view === "week") {
+      onSelect(addDays(selectedIso, delta * 7));
+      return;
+    }
     const next = addMonths(cursor.year, cursor.month, delta);
     // keep the same day of the month where it exists, so the agenda follows you
     const wanted = Number(selectedIso.slice(8, 10)) || 1;
@@ -120,10 +134,19 @@ export function MonthCalendar({
 
   return (
     <div className={styles.wrap}>
+      {!hideHead && (
       <header className={styles.head} data-entrance="true">
         <div className={styles.headTitle}>
-          <h2 className={styles.month}>{monthName}</h2>
-          <span className={styles.year}>{arDigits(cursor.year)}</span>
+          <h2 className={styles.month}>
+            {view === "month"
+              ? monthName
+              : view === "week"
+                ? formatArabicDateParts(selectedIso).dayMonth
+                : formatArabicDateParts(selectedIso).full}
+          </h2>
+          <span className={styles.year}>
+            {view === "month" ? arDigits(cursor.year) : view === "week" ? "أسبوع" : "يوم"}
+          </span>
         </div>
         <div className={styles.headActions}>
           <button type="button" className={styles.todayBtn} onClick={() => onSelect(todayIso)}>
@@ -138,6 +161,9 @@ export function MonthCalendar({
         </div>
       </header>
 
+      )}
+
+      {view === "week" && (
       <div className={styles.strip} role="group" aria-label="أسبوع اليوم المختار" data-entrance="true">
         {week.map((iso) => {
           const day = byDate.get(iso);
@@ -156,7 +182,7 @@ export function MonthCalendar({
               <span className={styles.stripNum}>{arDigits(Number(iso.slice(8, 10)))}</span>
               <span className={styles.stripDots} aria-hidden="true">
                 {(day?.nodes ?? []).slice(0, 3).map((node) => (
-                  <span key={node.id} className={styles.dot} style={{ background: subjectToken(node.subjectName) }} />
+                  <span key={node.id} className={styles.dot} />
                 ))}
               </span>
             </button>
@@ -164,15 +190,20 @@ export function MonthCalendar({
         })}
       </div>
 
-      <button
-        type="button"
-        className={styles.monthToggle}
-        aria-expanded={monthOpen}
-        onClick={() => setMonthOpen((open) => !open)}
-      >
-        {monthOpen ? "اقفل الشهر" : "الشهر كامل"}
-      </button>
+      )}
 
+      {view === "month" && (
+        <button
+          type="button"
+          className={styles.monthToggle}
+          aria-expanded={monthOpen}
+          onClick={() => setMonthOpen((open) => !open)}
+        >
+          {monthOpen ? "اقفل الشهر" : "الشهر كامل"}
+        </button>
+      )}
+
+      {view === "month" && (
       <div className={[styles.grid, monthOpen ? styles.gridOpen : ""].filter(Boolean).join(" ")} role="grid" aria-label={`تقويم ${monthName} ${cursor.year}`} ref={gridRef} data-entrance="true">
         <div className={styles.gridHead} role="row">
           {AR_WEEKDAY_SHORT.map((name) => (
@@ -211,7 +242,7 @@ export function MonthCalendar({
                     {Array.from(new Set(nodes.map((n) => n.subjectName)))
                       .slice(0, 3)
                       .map((subject) => (
-                        <span key={subject} className={styles.cellDot} style={{ background: subjectToken(subject) }} />
+                        <span key={subject} className={styles.cellDot} />
                       ))}
                     {nodes.length > 3 && <span className={styles.cellCount}>{arDigits(nodes.length)}</span>}
                   </span>
@@ -222,6 +253,8 @@ export function MonthCalendar({
           </div>
         ))}
       </div>
+
+      )}
 
       <section className={styles.agenda} aria-label="خطة اليوم المختار" ref={agendaRef} data-entrance="true">
         <div className={styles.agendaHead}>
@@ -247,7 +280,7 @@ export function MonthCalendar({
                     aria-expanded={isOpen}
                     onClick={() => setOpenNodeId(isOpen ? null : node.id)}
                   >
-                    <span className={styles.rowDot} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true" />
+                    <span className={styles.rowDot} aria-hidden="true" />
                     <span className={styles.rowText}>
                       <span className={styles.rowTitle}>{node.title}</span>
                       <span className={styles.rowSub}>

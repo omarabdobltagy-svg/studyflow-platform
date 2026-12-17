@@ -324,6 +324,7 @@
 
 .unitMarks {
   direction: rtl;
+  flex-direction: row;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
