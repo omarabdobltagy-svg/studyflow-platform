@@ -103,6 +103,29 @@ export function selectDeterministicMode(params: {
   };
 }
 
+
+/**
+ * Puts the lesson he is on today at the head of today's list, wherever the
+ * scheduler happened to place it. Ordering the candidates is not enough: the
+ * day builder stacks by capacity and by pinned dates, so the focus has to be
+ * lifted to the front after the plan exists.
+ */
+export function pinTodayFocus(plan: PlanVersion, lessonId: string | undefined): boolean {
+  if (!lessonId) return false;
+  const day = plan.days[0];
+  if (!day) return false;
+  if (day.nodes[0] && (day.nodes[0].linkedLessonIds.includes(lessonId) || day.nodes[0].id.includes(lessonId))) return false;
+  for (let d = 0; d < plan.days.length; d += 1) {
+    const nodes = plan.days[d].nodes;
+    const at = nodes.findIndex((n) => n.linkedLessonIds.includes(lessonId) || n.id.includes(lessonId));
+    if (at === -1) continue;
+    const [node] = nodes.splice(at, 1);
+    day.nodes.unshift(node);
+    return true;
+  }
+  return false;
+}
+
 export function buildDeterministicPlan(params: {
   student: Student;
   lessonStates: Record<string, LessonProgressState>;
@@ -114,6 +137,8 @@ export function buildDeterministicPlan(params: {
   existingPinnedDates?: Record<string, string>; // lessonId -> preserved manual dueDate
   thinForWindowDays?: number; // when backlog / tight exam forces dropping optional depth
   pinnedFirstNodeSubjectId?: string;
+  /** The lesson he is on today. It is planned first, whatever catalog order says. */
+  todayFocusLessonId?: string;
 }): {
   plan: PlanVersion;
   comparisons: Record<string, Comparison>;
@@ -179,6 +204,16 @@ export function buildDeterministicPlan(params: {
   });
 
   // Group lessons that share a single high-coverage compressed review (never create 3 nodes when 1 review covers all 3)
+  // The lesson he is on today comes first, before any ordering rule can move it.
+  if (params.todayFocusLessonId) {
+    const focusId = params.todayFocusLessonId;
+    const at = allCandidateLessons.findIndex((l) => l.id === focusId);
+    if (at > 0) {
+      const [focus] = allCandidateLessons.splice(at, 1);
+      allCandidateLessons.unshift(focus);
+    }
+  }
+
   const scheduledGroups: Lesson[][] = [];
   const consumedLessonIds = new Set<string>();
 

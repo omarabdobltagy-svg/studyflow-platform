@@ -46,7 +46,6 @@ for (const s of snapshot.roadmap.subjects) {
   console.log(`${s.subjectName}: ${s.completedCount}/${s.totalCount} done, ${s.statedCount ?? 0} stated`);
 }
 console.log(`\nviolations: ${violations}`);
-process.exit(violations === 0 ? 0 : 1);
 
 // Diagnostics: what the Programming roadmap actually holds.
 const prog = snapshot.roadmap.subjects.find((s) => s.subjectId === "PROG_AI_G2_BAC");
@@ -56,3 +55,27 @@ if (prog) {
     for (const l of unit.lessons) console.log(`${l.id} claim=${l.claim} completed=${l.completed} unit=${unit.title.slice(0, 24)}`);
   }
 }
+
+// Task 2 proof: day one starts where he actually is.
+const day1 = snapshot.plan.days[0];
+console.log("\n=== day one ===");
+for (const n of day1.nodes) {
+  console.log(`${n.id} | ${n.subjectName} | ${n.title} | source: ${n.source?.label ?? "none"}`);
+}
+const first = day1.nodes[0];
+console.log(`first node is the focus lesson: ${first?.id === "HIS_U2_L2"}`);
+
+
+// Diagnostics: is the focus lesson even a candidate?
+const focusState = state.lessonStates["HIS_U2_L2"];
+console.log("\nfocus state: " + JSON.stringify(focusState));
+console.log("todayFocus on state: " + JSON.stringify(state.todayFocus));
+
+process.exit(violations === 0 ? 0 : 1);
+
+// Diagnostics: is the focus lesson even a candidate?
+const focusState = state.lessonStates["HIS_U2_L2"];
+console.log(`\nfocus state: ${JSON.stringify(focusState)}`);
+console.log(`focus confirmedCompletion: ${focusState?.confirmedCompletion}`);
+console.log(`enrolled subjects: ${state.student.enrolledSubjectIds?.join(",") ?? "n/a"}`);
+console.log(`todayFocus on state: ${JSON.stringify(state.todayFocus)}`);

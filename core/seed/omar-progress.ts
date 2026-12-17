@@ -81,3 +81,16 @@ export const OMAR_PLAN_EXCLUDED_SUBJECT_IDS: string[] = [
 export const OMAR_PLAN_EXCLUDED_LESSON_IDS: string[] = [
   // مفيش درس واحد مستثنى: العربي كله نصوص في الكتاب الرسمي.
 ];
+
+/**
+ * What he is actually sitting in today, in his own words on 17 December 2026:
+ * he is finishing History unit two with Ahmed Adel's YouTube reviews and will
+ * subscribe to the platform after. The plan starts from this rather than from
+ * the next lesson in catalog order, because a plan whose first line is Arabic
+ * unit one on the day he is in a History review does not know him.
+ */
+export const OMAR_TODAY_FOCUS: { lessonId: string; sourceLabel: string; note: string } = {
+  lessonId: "HIS_U2_L2",
+  sourceLabel: "مراجعات أحمد عادل على يوتيوب",
+  note: "قال إنه بيكمّل وحدة 2 مع مراجعات أحمد عادل قبل ما يشترك في المنصة",
+};

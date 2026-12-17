@@ -7,7 +7,14 @@ import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../s
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
 import { computeYearMap } from "./pacing";
-import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumericCap, selectDeterministicMode } from "./planner";
+import {
+  addDaysIso,
+  buildDeterministicPlan,
+  formatLessonsCountAr,
+  pinTodayFocus,
+  resolveNumericCap,
+  selectDeterministicMode,
+} from "./planner";
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
@@ -172,6 +179,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
   });
+  pinTodayFocus(built.plan, state.todayFocus?.lessonId);
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.todayIso = todayIso;
   state.currentPlan = built.plan;
@@ -318,7 +326,9 @@ export function pruneUncapturedProgress(state: CoreState): { state: CoreState; p
 }
 
 export function migrateCurriculum(state: CoreState): { state: CoreState; migrated: boolean } {
-  const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt;
+  const knownSourceIdsNow = new Set(state.sources.map((source) => source.id));
+  const missingSeedSource = OMAR_CAPTURED_SOURCES.some((source) => !knownSourceIdsNow.has(source.id));
+  const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt || missingSeedSource;
   if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale) {
     return { state, migrated: false };
   }
@@ -354,6 +364,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    todayFocusLessonId: state.todayFocus?.lessonId,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;

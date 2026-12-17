@@ -7,10 +7,15 @@ import {
   INITIAL_ANNOUNCEMENTS,
   INITIAL_EXAMS,
 } from "./catalog";
-import { OMAR_COVERED_LESSON_IDS, OMAR_HISTORY_CURRENT_LESSON_ID, OMAR_HISTORY_REACHED_LESSON_IDS } from "./seed/omar-progress";
+import {
+  OMAR_COVERED_LESSON_IDS,
+  OMAR_HISTORY_CURRENT_LESSON_ID,
+  OMAR_HISTORY_REACHED_LESSON_IDS,
+  OMAR_TODAY_FOCUS,
+} from "./seed/omar-progress";
 import { OMAR_CAPTURED_SOURCES } from "./seed/omar-lectures";
 import { QA_LECTURE_SOURCES } from "./seed/qa-lectures";
-import { buildDeterministicPlan } from "./planner";
+import { buildDeterministicPlan, pinTodayFocus } from "./planner";
 import type {
   CoreState,
   Exam,
@@ -341,7 +346,10 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     todayIso,
     nextVersion: 1,
     thinForWindowDays,
+    todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : undefined,
   });
+
+  if (scenario === "normal") pinTodayFocus(built.plan, OMAR_TODAY_FOCUS.lessonId);
 
   // For dayDone scenario: mark today's scheduled nodes completed so Workflow renders "خلصت اللي عليك النهارده"
   if (scenario === "dayDone" && built.plan.days[0]) {
@@ -460,6 +468,8 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     schemaVersion: 2,
     isSeed: true,
     scenarioName: scenario,
+    // He is in a History review this afternoon, not at the top of the Arabic book.
+    todayFocus: scenario === "normal" ? OMAR_TODAY_FOCUS : null,
     todayIso,
     student,
     lessonStates,

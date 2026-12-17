@@ -17,6 +17,32 @@ import { CURRICULUM_VERSION } from "../catalog";
 
 export const OMAR_CAPTURED_SOURCES: StudySource[] = [
   {
+    /* His own words on 17 December: he is finishing History unit two with Ahmed
+       Adel's YouTube reviews. The channel is real and verified; no single video
+       title or length is claimed here, because none was captured. */
+    id: "OMAR_HIS_ADEL_REVIEWS",
+    kind: "lecture",
+    subjectId: "HIS_G2_BAC",
+    teacherId: "T_HIS_AHMED_ADEL",
+    teacherName: "أ. أحمد عادل",
+    label: "مراجعات أحمد عادل على يوتيوب",
+    lessonIds: ["HIS_U2_L2", "HIS_U2_L3", "HIS_U2_L4"],
+    matchEvidence: undefined,
+    actualDurationMin: 0,
+    durationKnown: false,
+    coverageRatio: 1,
+    publishDate: "",
+    platform: "youtube",
+    locked: false,
+    curriculumVersion: CURRICULUM_VERSION,
+    watchState: "unknown",
+    openedAt: null,
+    source: "قال بنفسه 17 ديسمبر 2026 إنه بيكمّل وحدة 2 مع مراجعات أحمد عادل",
+    confidence: 70,
+    created_at: "2026-12-17T00:00:00.000Z",
+    version: 1,
+  },
+  {
     id: "OMAR_ENG_720484",
     kind: "lecture",
     subjectId: "ENG1_G2_BAC",
