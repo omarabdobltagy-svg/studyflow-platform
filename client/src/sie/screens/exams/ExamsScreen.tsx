@@ -29,13 +29,14 @@ function ExamCardItem({
         <Pill variant={exam.origin === "official" ? "strong" : "dashed"}>
           {AR.exams.typeLabels[exam.type]}
         </Pill>
-        <span className={styles.originTag} data-origin={exam.origin}>
-          {exam.origin === "official"
-            ? AR.exams.originOfficial
-            : exam.origin === "platform"
-              ? AR.exams.originPlatform
-              : AR.exams.originExpected}
-        </span>
+        {/* An expected exam already sits under the «متوقع» heading: repeating
+            it here printed the same word twice on one card, beside a confidence
+            pill that says the same thing a third time. */}
+        {exam.origin !== "expected" ? (
+          <span className={styles.originTag} data-origin={exam.origin}>
+            {exam.origin === "official" ? AR.exams.originOfficial : AR.exams.originPlatform}
+          </span>
+        ) : null}
         <ConfidenceLabel confidence={exam.confidence} />
       </div>
 
@@ -88,11 +89,8 @@ function ExamCardItem({
             ))}
           </div>
           ) : (
-          <p
-            className="t-small"
-            style={{ color: "var(--text-muted)" }}
-          >
-            —
+          <p className="t-small" style={{ color: "var(--text-muted)" }}>
+            {AR.exams.scopeEmpty}
           </p>
         )}
       </div>
@@ -139,9 +137,7 @@ export function ExamsScreen() {
           <span className={`${styles.groupSignal}${muted ? ` ${styles.groupSignalMuted}` : ""}`} aria-hidden="true" />
           <h2 className="t-h2">{label}</h2>
         </div>
-        <Pill variant={muted ? "dashed" : "strong"}>
-          <span className="num">{list.length}</span>
-        </Pill>
+        <Pill variant={muted ? "dashed" : "strong"}>{AR.exams.groupCount(list.length)}</Pill>
       </div>
 
       <div className={styles.grid}>
@@ -172,6 +168,7 @@ export function ExamsScreen() {
     if (exams.length === 0) {
       return (
         <EmptyState
+          title={AR.exams.emptyTitle}
           body={AR.exams.emptyBody}
         />
       );

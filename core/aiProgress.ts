@@ -118,7 +118,10 @@ export function computeProgressFacts(input: ProgressFactsInput): ProgressFacts {
     lectures: input.lectures,
     positionAr:
       total > 0
-        ? `انت خلصت ${covered} ${lessonsWord(covered)} من ${total} في المقرر، وفاضل ${total - covered}.`
+        ? // A sentence that ends on a Latin-digit number puts its full stop on
+          // the wrong side in RTL (it renders as ".11"). Ending on the counted
+          // noun keeps the punctuation where the reader expects it.
+          `انت خلصت ${covered} ${lessonsWord(covered)} من ${total} في المقرر، وفاضل ${total - covered} ${lessonsWord(total - covered)}.`
         : "مفيش دروس مسجّلة على المقرر لسه.",
   };
 }

@@ -66,6 +66,14 @@
   border-color: var(--line);
 }
 
+/* A dark CTA at 55% opacity over a warm page turned into a grey smear with
+   unreadable text. Disabled should read as "not yet", not as "broken". */
+.editorialCta:disabled {
+  opacity: 1;
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text-muted);
+}
+
 .dots {
   display: inline-flex;
   align-items: center;

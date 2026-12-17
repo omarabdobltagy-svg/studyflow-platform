@@ -32,6 +32,7 @@ export function ChangesScreen() {
     if (changes.length === 0) {
       return (
         <EmptyState
+          title={AR.changes.emptyTitle}
           body={AR.changes.emptyBody}
           actionLabel={AR.nav.workflow}
           onAction={() => setLocation("/")}
