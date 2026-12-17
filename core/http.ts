@@ -19,7 +19,8 @@ import {
 import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
 import { addDaysIso } from "./planner";
-import { weekStartOf } from "./followthrough";
+import { computeFollowThrough, weekStartOf } from "./followthrough";
+import { FOCUS_SYSTEMS, recommendFocus } from "./focus";
 import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanIntensity, PlanMode, StudyWindow } from "./types";
 import { parseCapOption } from "./types";
 
@@ -186,6 +187,26 @@ export async function handleCoreHttp(
         : null;
       await store.save(req.studentKey, state);
       return { status: 200, body: { ok: true, commitment: state.weeklyCommitment } };
+    }
+
+    // What focus system fits the item he is on right now, and why. Read only:
+    // it answers with a rule and a sentence, and starts nothing.
+    if (method === "GET" && path === "/focus") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const nodes = state.currentPlan.days[0]?.nodes ?? [];
+      const requestedId = req.query.nodeId;
+      const node = (requestedId ? nodes.find((n) => n.id === requestedId) : undefined) ?? nodes.find((n) => n.status !== "done");
+      if (!node) return { status: 200, body: { recommendation: null } };
+      const follow = computeFollowThrough(state);
+      const recommendation = recommendFocus({
+        title: node.title,
+        kind: node.kind,
+        estimateMinutes: node.estimatedMinutes,
+        subjectName: node.subjectName,
+        missedStreak: follow.missedStreak,
+        capMinutes: state.student.effectiveCapMinutes ?? null,
+      });
+      return { status: 200, body: { nodeId: node.id, title: node.title, recommendation, systems: FOCUS_SYSTEMS } };
     }
 
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {
