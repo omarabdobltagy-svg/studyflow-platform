@@ -409,8 +409,18 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
 
 export type CoreEvent = z.infer<typeof CoreEventSchema>;
 
+export interface AgentLogLine {
+  at: string;
+  action: "read_state" | "replan" | "complete_step" | "propose_change" | "ask_one_question";
+  before: string[];
+  after: string[];
+  why: string;
+}
+
 export interface CoreState {
   schemaVersion: 2;
+  /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
+  agent?: { lastRunAt?: string; log?: AgentLogLine[] };
   isSeed: boolean;
   scenarioName: string;
   todayIso: string; // e.g. 2026-12-15 in Africa/Cairo
@@ -528,6 +538,7 @@ export type TimetableBlockSource = "plan_estimate" | "class_time";
 
 export interface CoreBootstrapSnapshot {
   isSeed: boolean;
+  agentLog: AgentLogLine[];
   dataOrigin: DataOrigin;
   todayIso: string;
   viewer: AuthViewerInfo;

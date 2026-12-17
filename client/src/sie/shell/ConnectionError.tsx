@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "wouter";
 import { Button } from "../primitives";
 import styles from "./ConnectionError.module.css";
 
@@ -6,9 +7,21 @@ import styles from "./ConnectionError.module.css";
  * A failed request is not a signed-out visitor. The session stays valid and the
  * screen says only what happened, with one way forward.
  */
+function BrandRow() {
+  return (
+    <header className={styles.brandRow}>
+      <Link to="/" className={styles.brand} aria-label="مِحور — الصفحة الرئيسية">
+        <span className={styles.brandAr}>مِحور</span>
+        <span className={styles.brandSign}>MEHWAR</span>
+      </Link>
+    </header>
+  );
+}
+
 export function ConnectionError({ onRetry }: { onRetry: () => void }) {
   return (
     <div className={styles.wrap}>
+      <BrandRow />
       <section className={styles.card}>
         <p className={styles.line}>مش قادر أوصل دلوقتي</p>
         <Button variant="primary" onClick={onRetry}>
@@ -27,6 +40,7 @@ export function ConnectionError({ onRetry }: { onRetry: () => void }) {
 export function HomeSkeleton() {
   return (
     <div className={styles.skWrap} aria-busy="true">
+      <BrandRow />
       <div className={styles.skCard}>
         <span className={styles.skLine} data-sk="ask" />
         <span className={styles.skLine} data-sk="subject" />

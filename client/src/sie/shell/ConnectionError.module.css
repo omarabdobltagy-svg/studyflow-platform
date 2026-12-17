@@ -74,3 +74,34 @@
   0%, 100% { opacity: 0.55; }
   50% { opacity: 1; }
 }
+
+/* The brand is part of the shell, so it is on screen before any user data. */
+.brandRow {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding-block-end: var(--s-4);
+}
+
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin-inline-start: auto;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brandAr {
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brandSign {
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  color: var(--text-muted);
+}

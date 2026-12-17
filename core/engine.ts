@@ -1,4 +1,5 @@
 import { fallbackReason, guardReason } from "./reasonGuard";
+import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
@@ -106,6 +107,22 @@ function recordDecision(
     version: newVersion,
   };
   state.decisions.unshift(d);
+
+  // Every autonomous change leaves a line in the agent log, with the order it
+  // replaced and the order it wrote, so the changes screen shows real movement.
+  const beforeOrder = (state.planHistory[prevVersion]?.days[0]?.nodes ?? []).map((n) => n.id);
+  const afterOrder = (state.currentPlan?.days[0]?.nodes ?? []).map((n) => n.id);
+  if (beforeOrder.length > 0 && afterOrder.length > 0) {
+    const action = movedSteps(beforeOrder, afterOrder) > MAX_SILENT_STEPS ? "propose_change" : "replan";
+    const entry: AgentLogEntry = {
+      at: d.created_at,
+      action,
+      before: beforeOrder,
+      after: afterOrder,
+      why: d.summary,
+    };
+    state.agent = { ...(state.agent ?? {}), log: appendLog(state.agent?.log ?? [], entry) };
+  }
   return d;
 }
 
@@ -1252,6 +1269,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         }),
       })),
     },
+    agentLog: state.agent?.log ?? [],
     changes: state.decisions
       .filter((d) => !d.undoneAt)
       .map((d) => ({

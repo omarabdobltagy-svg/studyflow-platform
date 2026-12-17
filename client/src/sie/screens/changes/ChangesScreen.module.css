@@ -83,3 +83,45 @@
     box-shadow: none;
   }
 }
+.agentSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+.agentHead {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.agentList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.agentRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+  font-size: 13px;
+  color: var(--text);
+}
+
+.agentWhat {
+  line-height: 1.5;
+}
+
+.agentMove {
+  flex: none;
+  font-size: 11px;
+  color: var(--text-muted);
+}

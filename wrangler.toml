@@ -28,3 +28,7 @@ migrations_dir = "migrations"
 # student. The planner's reading of the week comes from here.
 [ai]
 binding = "AI"
+
+# Nightly agent pass: 01:00 UTC is 03:00 in Cairo.
+[triggers]
+crons = ["0 1 * * *"]

@@ -1,6 +1,7 @@
 import React, { useRef } from "react";
 import { useLocation } from "wouter";
-import { AR } from "../../copy/ar";
+import { AR, arDigits } from "../../copy/ar";
+import { describeEntry } from "@core/agent";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { ChangeCard, EmptyState, ErrorState, Skeleton } from "../../primitives";
@@ -14,6 +15,7 @@ export function ChangesScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const changes = snapshot?.changes ?? [];
+  const agentLog = snapshot?.agentLog ?? [];
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${changes.length}`);
 
   const renderBody = () => {
@@ -38,6 +40,25 @@ export function ChangesScreen() {
 
     return (
       <div ref={rootRef} className={styles.stack}>
+        {agentLog.length > 0 && (
+          <section className={styles.agentSection} aria-label="سجل الـAgent">
+            <p className={styles.agentHead}>سجل الـAgent</p>
+            <ul className={styles.agentList}>
+              {agentLog
+                .slice()
+                .reverse()
+                .slice(0, 10)
+                .map((entry, index) => (
+                  <li key={`${entry.at}_${index}`} className={styles.agentRow}>
+                    <span className={styles.agentWhat}>{describeEntry(entry)}</span>
+                    <span className={styles.agentMove}>
+                      {arDigits(String(entry.after.length))} خطوة في الخطة
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        )}
         <div className={styles.list}>
           {changes.map((c) => (
             <div key={c.id} className={styles.timelineItem} data-entrance="true">

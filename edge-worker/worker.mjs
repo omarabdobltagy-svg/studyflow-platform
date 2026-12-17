@@ -15581,6 +15581,23 @@ function guardReason(text, fallback) {
   return text;
 }
 
+// core/agent.ts
+var MAX_SILENT_STEPS = 3;
+var AGENT_MIN_GAP_MS = 12 * 60 * 60 * 1e3;
+var AGENT_LOG_CAP = 50;
+function movedSteps(before, after) {
+  const shared = before.filter((id) => after.includes(id));
+  let moved = 0;
+  shared.forEach((id, index) => {
+    if (after.indexOf(id) !== index) moved += 1;
+  });
+  return moved;
+}
+function appendLog(log, entry, cap = AGENT_LOG_CAP) {
+  const next = [...log, entry];
+  return next.length > cap ? next.slice(next.length - cap) : next;
+}
+
 // shared/sie-learning-progress.ts
 function catalogLessonCount(subjectId) {
   const lessons = SIE_CHECKPOINT_CHOICES[subjectId];
@@ -15870,6 +15887,19 @@ function recordDecision(state, partial2, prevVersion, newVersion) {
     version: newVersion
   };
   state.decisions.unshift(d);
+  const beforeOrder = (state.planHistory[prevVersion]?.days[0]?.nodes ?? []).map((n) => n.id);
+  const afterOrder = (state.currentPlan?.days[0]?.nodes ?? []).map((n) => n.id);
+  if (beforeOrder.length > 0 && afterOrder.length > 0) {
+    const action = movedSteps(beforeOrder, afterOrder) > MAX_SILENT_STEPS ? "propose_change" : "replan";
+    const entry = {
+      at: d.created_at,
+      action,
+      before: beforeOrder,
+      after: afterOrder,
+      why: d.summary
+    };
+    state.agent = { ...state.agent ?? {}, log: appendLog(state.agent?.log ?? [], entry) };
+  }
   return d;
 }
 function rollStateToToday(state, todayIso) {
@@ -16861,6 +16891,7 @@ function computeBootstrapSnapshot(state, viewer) {
         })
       }))
     },
+    agentLog: state.agent?.log ?? [],
     changes: state.decisions.filter((d) => !d.undoneAt).map((d) => ({
       id: d.id,
       at: d.created_at,
@@ -16988,7 +17019,22 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   const existing = await store.load(studentKey);
   if (existing) {
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
-    if (rolled) await store.save(studentKey, state);
+    if (rolled) {
+      const before = (existing.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+      const after = (state.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+      const at = (/* @__PURE__ */ new Date()).toISOString();
+      state.agent = {
+        lastRunAt: at,
+        log: appendLog(state.agent?.log ?? [], {
+          at,
+          action: movedSteps(before, after) > MAX_SILENT_STEPS ? "propose_change" : "replan",
+          before,
+          after,
+          why: "\u0628\u062F\u0623 \u064A\u0648\u0645 \u062C\u062F\u064A\u062F\u060C \u0641\u0631\u062A\u0651\u0628\u062A \u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u0646 \u062C\u062F\u064A\u062F"
+        })
+      };
+      await store.save(studentKey, state);
+    }
     return state;
   }
   const fresh = createScenarioState("normal");
@@ -17546,6 +17592,49 @@ function jsonResponse(body, status = 200, cookies = []) {
   return new Response(JSON.stringify(body), { status, headers });
 }
 var sie_worker_default = {
+  /**
+   * The nightly pass: one run over every account, in batches, before the day
+   * starts. It rolls each plan to the new day and writes one log line.
+   */
+  async scheduled(_controller, env, ctx) {
+    ctx.waitUntil(
+      (async () => {
+        if (!env.DB) return;
+        const store = createD1StateStore(env.DB);
+        const today = cairoTodayIso();
+        let offset = 0;
+        for (; ; ) {
+          const rows = await env.DB.prepare("SELECT id FROM accounts LIMIT 100 OFFSET ?1").bind(offset).all();
+          const list = rows.results ?? [];
+          if (list.length === 0) break;
+          for (const row of list) {
+            const key = `user:${row.id}`;
+            const state = await store.load(key);
+            if (!state) continue;
+            const { state: next, rolled } = rollStateToToday(state, today);
+            if (rolled) {
+              const before = (state.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+              const after = (next.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+              const at = (/* @__PURE__ */ new Date()).toISOString();
+              next.agent = {
+                lastRunAt: at,
+                log: appendLog(next.agent?.log ?? [], {
+                  at,
+                  action: movedSteps(before, after) > 3 ? "propose_change" : "replan",
+                  before,
+                  after,
+                  why: "\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0644\u064A\u0644: \u0631\u062A\u0651\u0628\u062A \u062E\u0637\u0629 \u0628\u0643\u0631\u0629"
+                })
+              };
+            }
+            await store.save(key, next);
+          }
+          offset += list.length;
+          if (list.length < 100) break;
+        }
+      })()
+    );
+  },
   async fetch(request, env) {
     const url2 = new URL(request.url);
     if (url2.pathname === "/__preview_seed.json") {

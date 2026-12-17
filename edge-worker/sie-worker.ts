@@ -8,6 +8,9 @@ import { handleCoreHttp, type CoreStateStore } from "../core/http";
 import { computeBootstrapSnapshot } from "../core/engine";
 import { DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
 import type { CoreState } from "../core/types";
+import { appendLog, movedSteps } from "../core/agent";
+import { rollStateToToday } from "../core/engine";
+import { cairoTodayIso } from "../core/scenarios";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
 
 interface KvNamespaceLike {
@@ -76,6 +79,55 @@ function jsonResponse(body: unknown, status = 200, cookies: string[] = []): Resp
 }
 
 export default {
+  /**
+   * The nightly pass: one run over every account, in batches, before the day
+   * starts. It rolls each plan to the new day and writes one log line.
+   */
+  async scheduled(_controller: unknown, env: WorkerEnv, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
+    ctx.waitUntil(
+      (async () => {
+        if (!env.DB) return;
+        const store = createD1StateStore(env.DB);
+        const today = cairoTodayIso();
+        let offset = 0;
+        for (;;) {
+          const rows = await (env.DB as unknown as {
+            prepare(sql: string): { bind(v: number): { all(): Promise<{ results?: { id: string }[] }> } };
+          })
+            .prepare("SELECT id FROM accounts LIMIT 100 OFFSET ?1")
+            .bind(offset)
+            .all();
+          const list = rows.results ?? [];
+          if (list.length === 0) break;
+          for (const row of list) {
+            const key = `user:${row.id}`;
+            const state = await store.load(key);
+            if (!state) continue;
+            const { state: next, rolled } = rollStateToToday(state, today);
+            if (rolled) {
+              const before = (state.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+              const after = (next.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+              const at = new Date().toISOString();
+              next.agent = {
+                lastRunAt: at,
+                log: appendLog(next.agent?.log ?? [], {
+                  at,
+                  action: movedSteps(before, after) > 3 ? "propose_change" : "replan",
+                  before,
+                  after,
+                  why: "تشغيل الليل: رتّبت خطة بكرة",
+                }),
+              };
+            }
+            await store.save(key, next);
+          }
+          offset += list.length;
+          if (list.length < 100) break;
+        }
+      })(),
+    );
+  },
+
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
 

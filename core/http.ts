@@ -7,6 +7,7 @@ import {
   switchSettingsAndReplan,
   undoDecisionById,
 } from "./engine";
+import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
 import { addDaysIso } from "./planner";
 import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanMode, StudyWindow } from "./types";
@@ -64,7 +65,23 @@ async function loadOrSeed(
   const existing = await store.load(studentKey);
   if (existing) {
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
-    if (rolled) await store.save(studentKey, state);
+    if (rolled) {
+      // A new day is the agent's own move: log it so it shows in «التغييرات».
+      const before = (existing.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+      const after = (state.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
+      const at = new Date().toISOString();
+      state.agent = {
+        lastRunAt: at,
+        log: appendLog(state.agent?.log ?? [], {
+          at,
+          action: movedSteps(before, after) > MAX_SILENT_STEPS ? "propose_change" : "replan",
+          before,
+          after,
+          why: "بدأ يوم جديد، فرتّبت خطة النهاردة من جديد",
+        }),
+      };
+      await store.save(studentKey, state);
+    }
     return state;
   }
   const fresh = createScenarioState("normal");
