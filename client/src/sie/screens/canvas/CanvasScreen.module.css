@@ -2,12 +2,12 @@
    a sidebar tree, a rail with an area chart, and a floating dock. */
 .root {
   --beam-accent: var(--signal);
-  --canvas-bg: #08090a;
-  --canvas-surface: rgba(255, 255, 255, 0.025);
-  --canvas-line: rgba(255, 255, 255, 0.07);
-  --canvas-text: #f5f3f0;
-  --canvas-muted: #8a8a8e;
-  --pearl: #e0d1c5;
+  --canvas-bg: var(--bg);
+  --canvas-surface: color-mix(in srgb, var(--text) 2.5%, transparent);
+  --canvas-line: color-mix(in srgb, var(--text) 7%, transparent);
+  --canvas-text: var(--text);
+  --canvas-muted: var(--text-muted);
+  --pearl: var(--text-2);
   --side-w: 260px;
   --rail-w: 300px;
 
@@ -55,7 +55,7 @@
   padding: 16px 14px;
   border-radius: 20px;
   background: var(--canvas-surface);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -118,7 +118,7 @@
 
 .treeRow:hover,
 .treeRow[data-active="true"] {
-  background: rgba(255, 255, 255, 0.05);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--canvas-text);
 }
 
@@ -140,7 +140,7 @@
   min-width: 20px;
   padding: 1px 6px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
   font-size: 10.5px;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -162,7 +162,7 @@
   gap: 1px;
   margin: 2px 0 6px;
   padding-inline-start: 16px;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.07);
+  border-inline-start: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
 }
 
 .treeLeaf {
@@ -172,7 +172,7 @@
   padding: 5px 6px;
   font-size: 11.5px;
   line-height: 1.5;
-  color: rgba(245, 243, 240, 0.62);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
 }
 
 /* ---------- Sidebar stat panel ---------- */
@@ -180,8 +180,8 @@
   margin-top: 6px;
   padding: 14px;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--text) 2.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .auditTitle {
@@ -200,7 +200,7 @@
 
 .iso {
   margin: 10px 0 4px;
-  color: color-mix(in srgb, var(--beam-accent) 62%, #ffffff 38%);
+  color: color-mix(in srgb, var(--beam-accent) 62%, var(--text) 38%);
 }
 
 .iso svg {
@@ -239,7 +239,7 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
   background: transparent;
   color: var(--canvas-muted);
   cursor: pointer;
@@ -256,7 +256,7 @@
   min-width: 0;
   border-radius: 20px;
   background: var(--canvas-bg);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   overflow: hidden;
   cursor: grab;
   touch-action: none;
@@ -270,7 +270,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, 0.55) 100%);
+  background: radial-gradient(120% 90% at 50% 40%, transparent 45%, color-mix(in srgb, var(--shadow-tint) 55%, transparent) 100%);
 }
 
 .canvas[data-dragging="true"] {
@@ -290,7 +290,7 @@
 .dots {
   position: absolute;
   inset: -200px;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px);
   background-size: 24px 24px;
   pointer-events: none;
 }
@@ -326,7 +326,7 @@
 .wire[data-state="active"] {
   stroke-width: 2;
   opacity: 1;
-  filter: drop-shadow(0 0 6px rgba(230, 85, 24, 0.8)) drop-shadow(0 0 18px rgba(230, 85, 24, 0.35));
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 80%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--accent) 35%, transparent));
   animation: beamFlow 7s linear infinite;
 }
 
@@ -360,10 +360,10 @@
   gap: 8px;
   padding: 12px 13px 15px;
   border-radius: 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--text) 4.5%, transparent), color-mix(in srgb, var(--text) 2%, transparent));
+  border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
   backdrop-filter: blur(18px);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 24px 60px -12px color-mix(in srgb, var(--shadow-tint) 85%, transparent);
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
   overflow: hidden;
 }
@@ -403,14 +403,14 @@
 }
 
 .card[data-state="active"] {
-  border-color: rgba(230, 85, 24, 0.55);
-  box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.85), 0 0 26px -6px rgba(230, 85, 24, 0.4);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: 0 24px 60px -12px color-mix(in srgb, var(--shadow-tint) 85%, transparent), 0 0 26px -6px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 
 .card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 30px 70px -14px rgba(0, 0, 0, 0.9);
+  border-color: color-mix(in srgb, var(--text) 18%, transparent);
+  box-shadow: 0 30px 70px -14px color-mix(in srgb, var(--shadow-tint) 90%, transparent);
 }
 
 .cardHead {
@@ -423,7 +423,7 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.3);
+  background: color-mix(in srgb, var(--text) 30%, transparent);
 }
 
 .cardDot[data-state="active"] {
@@ -432,7 +432,7 @@
 }
 
 .cardDot[data-state="normal"] {
-  background: color-mix(in srgb, var(--beam-accent) 70%, #ffffff 30%);
+  background: color-mix(in srgb, var(--beam-accent) 70%, var(--text) 30%);
 }
 
 .cardDot[data-state="neutral"] {
@@ -449,7 +449,7 @@
 
 .cardMenu {
   margin-inline-start: auto;
-  color: rgba(245, 243, 240, 0.35);
+  color: color-mix(in srgb, var(--text) 35%, transparent);
   letter-spacing: 0.1em;
 }
 
@@ -474,12 +474,12 @@
   border-radius: 12px;
   overflow: hidden;
   background:
-    radial-gradient(120% 90% at 18% 0%, rgba(255, 255, 255, 0.07), transparent 62%),
-    linear-gradient(160deg, #16181a, #0b0c0d);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+    radial-gradient(120% 90% at 18% 0%, color-mix(in srgb, var(--text) 7%, transparent), transparent 62%),
+    linear-gradient(160deg, var(--surface-high), var(--bg-deep));
+  border: 1px solid color-mix(in srgb, var(--text) 5%, transparent);
   display: grid;
   place-items: center;
-  color: rgba(245, 243, 240, 0.5);
+  color: color-mix(in srgb, var(--text) 50%, transparent);
 }
 
 .poster {
@@ -489,7 +489,7 @@
 }
 
 .posterMark {
-  fill: rgba(245, 243, 240, 0.42);
+  fill: color-mix(in srgb, var(--text) 42%, transparent);
   font-size: 8.5px;
   letter-spacing: 0.16em;
 }
@@ -513,8 +513,8 @@
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  background: linear-gradient(170deg, #f4f2ee, #d9d5ce);
-  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.8);
+  background: linear-gradient(170deg, var(--surface-top), var(--surface-high));
+  box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--shadow-tint) 80%, transparent);
 }
 
 .docSheet[data-back="true"] {
@@ -536,8 +536,8 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #16181a;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--surface-high);
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
   font-size: 9px;
   color: var(--canvas-text);
 }
@@ -554,7 +554,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 5px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .row:first-child {
@@ -582,7 +582,7 @@
   margin: 0;
   font-size: 11.5px;
   line-height: 1.5;
-  color: rgba(245, 243, 240, 0.72);
+  color: color-mix(in srgb, var(--text) 72%, transparent);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -599,9 +599,9 @@
 .tag {
   padding: 3px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   font-size: 10.5px;
-  color: rgba(245, 243, 240, 0.8);
+  color: color-mix(in srgb, var(--text) 80%, transparent);
 }
 
 .cardLabelBelow {
@@ -621,10 +621,10 @@
   gap: 6px;
   padding: 7px 8px;
   border-radius: 999px;
-  background: rgba(14, 15, 17, 0.86);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 8%, transparent);
   backdrop-filter: blur(20px);
-  box-shadow: 0 26px 50px -20px rgba(0, 0, 0, 0.95);
+  box-shadow: 0 26px 50px -20px color-mix(in srgb, var(--shadow-tint) 95%, transparent);
   z-index: 5;
 }
 
@@ -642,19 +642,19 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: rgba(245, 243, 240, 0.62);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
   cursor: pointer;
 }
 
 .dockIcon:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
   color: var(--canvas-text);
 }
 
 .dockDivider {
   width: 1px;
   height: 20px;
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 .dockState {
@@ -663,8 +663,8 @@
   gap: 7px;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  background: color-mix(in srgb, var(--text) 5%, transparent);
   color: var(--canvas-text);
   font: inherit;
   font-size: 11.5px;
@@ -688,10 +688,10 @@
   border-radius: 50%;
   border: 0;
   border: 1px solid color-mix(in srgb, var(--beam-accent) 55%, transparent);
-  background: color-mix(in srgb, var(--beam-accent) 88%, #0b0c0d 12%);
-  color: #0b0c0d;
+  background: color-mix(in srgb, var(--beam-accent) 88%, var(--bg-deep) 12%);
+  color: var(--bg-deep);
   cursor: pointer;
-  box-shadow: 0 10px 24px -12px rgba(230, 85, 24, 0.9), 0 0 18px -6px rgba(230, 85, 24, 0.55);
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--accent) 90%, transparent), 0 0 18px -6px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 
 /* ---------- Rail ---------- */
@@ -705,7 +705,7 @@
   max-height: clamp(540px, calc(100dvh - 132px), 880px);
   overflow-y: auto;
   scrollbar-width: thin;
-  mask-image: linear-gradient(to bottom, #000 92%, transparent);
+  mask-image: linear-gradient(to bottom, var(--shadow-tint) 92%, transparent);
 }
 
 .railPanel {
@@ -715,7 +715,7 @@
   padding: 15px 14px;
   border-radius: 20px;
   background: var(--canvas-surface);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .railHead {
@@ -740,8 +740,8 @@
 .railCard {
   padding: 13px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: color-mix(in srgb, var(--text) 3.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
 }
 
 .railCardTitle {
@@ -754,7 +754,7 @@
 .railCardLink {
   margin: 4px 0 6px;
   font-size: 11px;
-  color: rgba(245, 243, 240, 0.6);
+  color: color-mix(in srgb, var(--text) 60%, transparent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -851,7 +851,7 @@
   gap: 10px;
   padding: 9px 2px;
   border: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   background: transparent;
   color: var(--canvas-text);
   font: inherit;
@@ -896,7 +896,7 @@
   gap: 5px;
   padding: 4px 9px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
   background: transparent;
   color: var(--canvas-muted);
   font: inherit;
@@ -916,8 +916,8 @@
   gap: 4px;
   padding: 9px 8px;
   border-radius: 12px;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--text) 6%, transparent), color-mix(in srgb, var(--text) 2%, transparent));
+  border: 1px solid color-mix(in srgb, var(--text) 6%, transparent);
   min-width: 0;
 }
 
@@ -939,7 +939,7 @@
 .insightBar {
   height: 2px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
 }
 
@@ -954,7 +954,7 @@
   height: 4px;
   margin: 2px auto 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--text) 14%, transparent);
 }
 
 /* ---------- Narrow desktop ---------- */
@@ -986,8 +986,8 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(14, 15, 17, 0.9);
+    border: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
     color: var(--canvas-text);
     z-index: 40;
     cursor: pointer;
@@ -1008,7 +1008,7 @@
     width: min(320px, 86vw);
     max-height: 78dvh;
     overflow-y: auto;
-    background: rgba(10, 11, 13, 0.97);
+    background: color-mix(in srgb, var(--bg) 97%, transparent);
     border-radius: 20px;
     transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -1045,7 +1045,7 @@
     inset: 0;
     z-index: 39;
     border: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: color-mix(in srgb, var(--shadow-tint) 60%, transparent);
     cursor: pointer;
   }
 
@@ -1062,7 +1062,7 @@
     min-height: 0;
     padding: 0;
     overflow: visible;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-image: radial-gradient(color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 1px);
     background-size: 24px 24px;
   }
 
@@ -1106,7 +1106,7 @@
   }
 
   .card[data-state="neutral"]::before {
-    background: rgba(224, 209, 197, 0.16);
+    background: color-mix(in srgb, var(--text-2) 16%, transparent);
     box-shadow: none;
   }
 

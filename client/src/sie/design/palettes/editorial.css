@@ -39,7 +39,7 @@
   --text-2: #E4D3BE;
   --text-muted: #B49D84;
   --text-faint: #A88F73;
-  --text-ghost: #A68D70;
+  --text-ghost: #A88F73;
 
   /* ---- roles: what the brand accent is allowed to mean ---- */
   --structure: #D18C97;   /* rules, dividers, kickers */
@@ -142,8 +142,8 @@
   --text: #241A12;
   --text-2: #3D2F23;
   --text-muted: #6A5645;
-  --text-faint: #7A6650;
-  --text-ghost: #7E6A54;
+  --text-faint: #75624D;
+  --text-ghost: #76644F;
 
   /* ---- roles: what the brand accent is allowed to mean ---- */
   --structure: var(--wine);   /* rules, dividers, kickers */
@@ -167,7 +167,7 @@
   /* ---- data: subject marks, warnings, errors ---- */
   --wine: #8E2F3C;
   --violet: #5B4BA6;
-  --amber: #8A6410;
+  --amber: #84600F;
   --data-4: #2F6482;
   --error: #A64350;
   --error-strong: #8E2F3C;

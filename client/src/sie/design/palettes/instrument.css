@@ -61,7 +61,7 @@
   --accent-glow: rgba(230, 85, 24, 0.35);
 
   /* ---- data: subject marks, warnings, errors ---- */
-  --wine: #C4677A;
+  --wine: #CB7183;
   --violet: #9A8CE0;
   --amber: #D9A227;
   --data-4: #6FA3C8;
@@ -143,10 +143,10 @@
   --text-2: #2A3138;
   --text-muted: #4C555D;
   --text-faint: #5C656D;
-  --text-ghost: #616A72;
+  --text-ghost: #5A636B;
 
   /* ---- roles: what the brand accent is allowed to mean ---- */
-  --structure: #616B74;   /* rules, dividers, kickers */
+  --structure: #566068;   /* rules, dividers, kickers */
   --measure: var(--accent-ink);       /* a number that states progress */
   --fill: var(--signal);             /* the completed part of a track */
   --now: var(--signal);               /* today, live, in progress */
@@ -167,7 +167,7 @@
   /* ---- data: subject marks, warnings, errors ---- */
   --wine: #8E2F3C;
   --violet: #5B4BA6;
-  --amber: #8A6410;
+  --amber: #7E5B0E;
   --data-4: #2F6482;
   --error: #A64350;
   --error-strong: #8E2F3C;

@@ -17141,8 +17141,15 @@ function formatMemoryForUI(items, nowIso) {
   return items.map((m) => {
     let expiresIn = null;
     if (m.expiresAt) {
-      const remDays = Math.max(1, Math.ceil((Date.parse(m.expiresAt) - nowMs) / 864e5));
-      expiresIn = `\u0628\u062A\u062A\u0645\u0633\u062D \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F ${remDays} \u064A\u0648\u0645`;
+      const when = new Date(m.expiresAt);
+      if (!Number.isNaN(when.getTime())) {
+        expiresIn = `\u0628\u064A\u062A\u0645\u0633\u062D ${new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          timeZone: "Africa/Cairo"
+        }).format(when)}`;
+      }
     }
     return {
       id: m.id,
