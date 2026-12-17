@@ -17,7 +17,7 @@ import {
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
-import { OMAR_STATED_PROGRESS_LESSON_IDS, OMAR_TODAY_FOCUS } from "./seed/omar-progress";
+import { OMAR_OUTSTANDING_HOMEWORK, OMAR_STATED_PROGRESS_LESSON_IDS, OMAR_TODAY_FOCUS } from "./seed/omar-progress";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -178,6 +178,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.todayIso = todayIso;
@@ -373,6 +374,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;
@@ -502,6 +504,7 @@ export function applyCoreEvent(
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -619,6 +622,7 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -678,6 +682,7 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -792,6 +797,7 @@ export function applyCoreEvent(
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
       const dropped = built.plan.droppedNodeTitles;
@@ -854,6 +860,7 @@ export function applyCoreEvent(
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
 
@@ -1046,6 +1053,7 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
 
@@ -1104,6 +1112,7 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
 
@@ -1213,6 +1222,7 @@ export function switchSettingsAndReplan(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
   } else {

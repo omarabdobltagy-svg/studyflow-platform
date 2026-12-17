@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createScenarioState } from "../scenarios";
+import { OMAR_OUTSTANDING_HOMEWORK } from "../seed/omar-progress";
 import {
   applyGradedProgress,
   applyStatedProgress,
@@ -71,7 +72,30 @@ describe("the plan starts at his gaps", () => {
     const snapshot = computeBootstrapSnapshot(state);
     const firstProgramming = snapshot.plan.days
       .flatMap((d) => d.nodes)
-      .find((n) => n.subjectName === "البرمجة والذكاء الاصطناعي");
+      .find((n) => n.subjectName === "البرمجة والذكاء الاصطناعي" && n.kind === "lesson");
     expect(firstProgramming?.id.replace(/^node_/, "")).toBe("PROG_U1_L1");
+  });
+});
+
+describe("the un-entered homework", () => {
+  it("is on day two, before any further lesson, with its marks on the face of it", () => {
+    const state = createScenarioState("normal");
+    applyGradedProgress(state);
+    applyStatedProgress(state);
+    pruneUncapturedProgress(state);
+    state.curriculumVersion = "";
+    migrateCurriculum(state);
+    const snapshot = computeBootstrapSnapshot(state);
+    const day2 = snapshot.plan.days[1];
+    const first = day2.nodes[0];
+    expect(first.kind).toBe("practice");
+    expect(first.title).toContain("45");
+    expect(first.title).toContain("محاضرة 6");
+  });
+
+  it("outranks the entered ones when nothing has a due date", () => {
+    const ordered = [...OMAR_OUTSTANDING_HOMEWORK].sort((a, b) => Number(a.entered) - Number(b.entered));
+    expect(ordered[0].entered).toBe(false);
+    expect(ordered[0].marks).toBe(45);
   });
 });

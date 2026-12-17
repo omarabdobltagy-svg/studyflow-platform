@@ -12,6 +12,7 @@ import {
   OMAR_HISTORY_CURRENT_LESSON_ID,
   OMAR_HISTORY_REACHED_LESSON_IDS,
   OMAR_TODAY_FOCUS,
+  OMAR_OUTSTANDING_HOMEWORK,
 } from "./seed/omar-progress";
 import { OMAR_CAPTURED_SOURCES } from "./seed/omar-lectures";
 import { QA_LECTURE_SOURCES } from "./seed/qa-lectures";
@@ -347,6 +348,7 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     nextVersion: 1,
     thinForWindowDays,
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : undefined,
+    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
 
   // For dayDone scenario: mark today's scheduled nodes completed so Workflow renders "خلصت اللي عليك النهارده"
@@ -519,6 +521,7 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     existingPinnedDates: {},
     thinForWindowDays: scenario === "exam10" ? 10 : undefined,
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : undefined,
+    homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   shifted.currentPlan = rebuilt.plan;
   shifted.planHistory = { [rebuilt.plan.version]: structuredClone(rebuilt.plan) };

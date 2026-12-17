@@ -170,6 +170,8 @@ export function buildDeterministicPlan(params: {
   pinnedFirstNodeSubjectId?: string;
   /** The lesson he is on today. It is planned first, whatever catalog order says. */
   todayFocusLessonId?: string;
+  /** Outstanding graded work with no due date. The never-entered one goes first. */
+  homework?: Array<{ id: string; label: string; marks: number; entered: boolean }>;
 }): {
   plan: PlanVersion;
   comparisons: Record<string, Comparison>;
@@ -587,6 +589,40 @@ export function buildDeterministicPlan(params: {
   unpinned.push(...orderedQueue);
   if (process.env.PLAN_DEBUG) {
     console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
+  }
+
+  // Homework goes on the day after today, before any further lesson: it has no
+  // due date of its own, so nothing else would ever bring it forward.
+  if (params.homework && params.homework.length > 0) {
+    const ordered = [...params.homework].sort((a, b) => Number(a.entered) - Number(b.entered));
+    const homeworkNodes: PlanNode[] = ordered.map((hw) => ({
+      id: `node_hw_${hw.id}`,
+      kind: "practice",
+      title: `${hw.label} · ${hw.marks} درجة`,
+      subjectId: "PROG_AI_G2_BAC",
+      subjectName: "البرمجة والذكاء الاصطناعي",
+      linkedLessonIds: [],
+      lessonLabels: [hw.label],
+      estimatedMinutes: 30,
+      dueDate: "",
+      status: "upcoming",
+      reason: hw.entered
+        ? `واجب مفتوح من برمجتهالك (${hw.marks} درجة) — مفيش له موعد تسليم`
+        : `واجب من برمجتهالك (${hw.marks} درجة) — لسه ما اتعملش، وده أول واحد نبدأ بيه`,
+      reasonRuleId: "RULE_HOMEWORK_OUTSTANDING",
+      reasonSource: "برمجتهالك",
+      selectedSourceId: null,
+      source: "برمجتهالك",
+      confidence: 90,
+      created_at: new Date().toISOString(),
+      version: nextVersion,
+    } as PlanNode));
+    // Only the never-entered one jumps the queue: it goes on the day after
+    // today. The rest wait their turn behind the lessons rather than taking the
+    // week, because a homework list is not the plan.
+    const [first, ...rest] = homeworkNodes;
+    if (first) unpinned.splice(Math.min(1, unpinned.length), 0, first);
+    unpinned.push(...rest);
   }
 
   // Allocate unpinned nodes respecting:

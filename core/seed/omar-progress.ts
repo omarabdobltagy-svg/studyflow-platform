@@ -94,3 +94,22 @@ export const OMAR_TODAY_FOCUS: { lessonId: string; sourceLabel: string; note: st
   sourceLabel: "مراجعات أحمد عادل على يوتيوب",
   note: "قال إنه بيكمّل وحدة 2 مع مراجعات أحمد عادل قبل ما يشترك في المنصة",
 };
+
+/**
+ * Programming homework still outstanding, captured 17 December 2026 from
+ * برمجتهالك. None of them carries a due date, and one has never been entered —
+ * which is the one that goes first, because the barrier he describes is
+ * starting rather than the work.
+ */
+export const OMAR_OUTSTANDING_HOMEWORK: Array<{
+  id: string;
+  label: string;
+  marks: number;
+  entered: boolean;
+}> = [
+  { id: "PROG_HW_L6_THEORY", label: "واجب النظري — محاضرة 6", marks: 45, entered: false },
+  { id: "PROG_HW_L5_QUIZ", label: "كويز محاضرة 5", marks: 50, entered: true },
+  { id: "PROG_HW_L8", label: "واجب محاضرة 8", marks: 100, entered: true },
+  { id: "PROG_HW_L9", label: "واجب محاضرة 9", marks: 80, entered: true },
+  { id: "PROG_HW_L10", label: "واجب محاضرة 10", marks: 80, entered: true },
+];
