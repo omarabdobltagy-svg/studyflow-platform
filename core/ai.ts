@@ -86,7 +86,13 @@ export interface AiRunner {
  * is the model the owner picked for Arabic. env.AI_MODEL still overrides this,
  * so switching needs a deploy variable and no code change.
  */
-export const DEFAULT_AI_MODEL = "@cf/qwen/qwen3.8-27b";
+/**
+ * qwen3.8-27b is a reasoning model: on the real week payload it spends the whole
+ * token budget thinking and returns empty content, or takes 35s. Measured on the
+ * same 7.8KB payload: gpt-oss-120b 17.5s and 17.8s with valid JSON, llama-3.1-8b
+ * 8.9s. This one keeps the Arabic and answers in under twenty seconds.
+ */
+export const DEFAULT_AI_MODEL = "@cf/openai/gpt-oss-120b";
 
 /** The prompt is Arabic, terse, and carries the plan as data, never as prose. */
 export function buildBriefMessages(input: BriefInput): { role: "system" | "user"; content: string }[] {
@@ -249,7 +255,7 @@ export type BriefResult =
  * reading. A Worker may wait up to thirty seconds on a subrequest; twenty-five
  * leaves room for the plan work around it.
  */
-const TIMEOUT_MS = 25_000;
+const TIMEOUT_MS = 28_000;
 
 /** Run the model, then keep only what the plan can stand behind. */
 export async function runBrief(
@@ -272,7 +278,7 @@ export async function runBrief(
     const result = await Promise.race([
       // A weekly brief is a short, structured read of data we already computed,
       // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 1600, reasoning_effort: "low" }),
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 1600 }),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       }),
