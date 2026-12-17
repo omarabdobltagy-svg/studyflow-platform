@@ -36,6 +36,8 @@ export type CanvasPanZoom = {
   zoomBy: (factor: number, anchor?: { x: number; y: number }) => void;
   setZoom: (zoom: number | null, anchor?: { x: number; y: number }) => void;
   fit: () => void;
+  /** True when the artboard is bigger than the frame, so a drag has room to move. */
+  canPan: boolean;
   viewportProps: {
     ref: React.RefObject<HTMLDivElement | null>;
     tabIndex: number;
@@ -172,8 +174,12 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
         return;
       }
       const scale = zoomRef.current ?? fitScale;
-      const canPanX = artW * scale > el.clientWidth - 2 * MARGIN;
-      const canPanY = artH * scale > el.clientHeight - 2 * MARGIN;
+      /* Overflow is measured against the frame itself, not against the frame
+         minus the margin: at fit the artboard is exactly as wide as the frame,
+         and treating that as "can pan" sent the wheel into a clamp that could
+         not move, so the surface answered with nothing. */
+      const canPanX = artW * scale > el.clientWidth + 1;
+      const canPanY = artH * scale > el.clientHeight + 1;
       event.preventDefault();
       hideHint();
       if (!canPanX && !canPanY) {
@@ -354,7 +360,11 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
     };
   }, [enabled, pos.x, pos.y, scale]);
 
+  const frameNow = viewportRef.current;
+  const canPan = frameNow ? artW * eff > frameNow.clientWidth + 1 || artH * eff > frameNow.clientHeight + 1 : false;
+
   return {
+    canPan,
     style,
     zoomPct: Math.round(scale * 100),
     atFit: zoom === null,

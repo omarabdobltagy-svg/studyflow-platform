@@ -484,7 +484,10 @@ export function CanvasScreen() {
   }, []);
 
   /* The artboard stays fixed; the viewport around it pans and zooms. */
-  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: 820 });
+  /* The gesture layer is on at every width. It used to be off on phones, which
+     left the canvas with no touch handling at all: the browser took every drag
+     and the surface never answered. */
+  const pz = useCanvasPanZoom({ enabled: true, fitScale: scale, artW: 1180, artH: 820 });
 
   /* the canvas route owns the viewport: no shell chrome, no page scroll */
   useEffect(() => {
@@ -761,7 +764,13 @@ export function CanvasScreen() {
       onPointerUp={pz.viewportProps.onPointerUp}
       onPointerCancel={pz.viewportProps.onPointerCancel}
       onClickCapture={pz.viewportProps.onClickCapture}
-      style={!isPhone ? { position: "relative", overflow: "hidden", touchAction: "none" } : undefined}
+      style={{
+        position: "relative",
+        overflow: "hidden",
+        /* Take the gesture only when there is something to pan: at fit the page
+           keeps its own scroll instead of the canvas swallowing it. */
+        touchAction: pz.canPan ? "none" : "pan-y",
+      }}
     >
       {SPRITE}
       {!isPhone && pz.hintVisible && (
