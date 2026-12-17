@@ -134,7 +134,11 @@
   .pageHead > .bar {
     order: 2;
     position: static;
+    /* The «المزيد» chip is fixed in this corner at every width. On tablet the
+       lockup is the last thing in this row and used to land underneath it, so
+       the seed pill was half covered on every screen. Reserve the chip's lane. */
     margin-inline: 0;
+    margin-inline-end: 52px;
     padding: 0;
     background: transparent;
     box-shadow: none;
