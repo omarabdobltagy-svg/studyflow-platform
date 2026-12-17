@@ -44,6 +44,9 @@ function useWholeScreen(label: string) {
 
   const toggle = useCallback(async () => {
     const element = ref.current;
+    // A display that was scrolled keeps that scroll when it takes the screen,
+    // which reads as a cut-off first line. Full screen starts at the top.
+    if (element) element.scrollTop = 0;
     if (open) {
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => undefined);
       setOpen(false);
