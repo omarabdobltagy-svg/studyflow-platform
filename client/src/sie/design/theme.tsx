@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { DUR, EASE } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
