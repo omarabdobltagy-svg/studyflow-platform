@@ -70,6 +70,15 @@
   background-color: var(--text);
 }
 
+/* Contrast mode's job is legibility, and a 10% white edge on black is a
+   smudge rather than a line: the unselected cards and chips had no readable
+   outline there. The palette's own contrast block cannot reach these local
+   roles, so they are raised here. */
+:global([data-theme="contrast"]) .shell {
+  --rule: color-mix(in srgb, var(--text) 34%, transparent);
+  --rule-strong: color-mix(in srgb, var(--text) 58%, transparent);
+}
+
 .body {
   flex: 1 1 auto;
   overflow-y: auto;
@@ -235,6 +244,11 @@
   box-shadow: inset 0 0 0 1px var(--signal);
   color: var(--pearl);
   background-color: var(--tone-4);
+}
+
+.chipCheck {
+  display: inline-flex;
+  color: var(--signal);
 }
 
 .removableChip {
