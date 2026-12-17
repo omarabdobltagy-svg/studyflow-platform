@@ -15,14 +15,8 @@ export type WeekAgendaDay = {
   nodes: WeekAgendaNode[];
 };
 
-const START_HOUR = 15;
-
-function timeLabel(minutesFromMidnight: number): string {
-  const hour = Math.floor(minutesFromMidnight / 60);
-  const minutes = minutesFromMidnight % 60;
-  const suffix = hour >= 12 ? "م" : "ص";
-  const display = hour > 12 ? hour - 12 : hour === 0 ? 12 : hour;
-  return `${arDigits(display)}:${arDigits(String(minutes).padStart(2, "0"))} ${suffix}`;
+function durationLabel(minutes: number): string {
+  return `${arDigits(minutes)} د`;
 }
 
 function stateLabel(status: string): string {
@@ -55,7 +49,6 @@ export function WeekAgenda({
     <div className={styles.wrap}>
       {loaded.map((day) => {
         const totalMin = day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
-        let cursor = START_HOUR * 60;
         return (
           <section key={day.date} className={styles.day} data-today={day.date === todayIso ? "true" : "false"}>
             <button type="button" className={styles.head} onClick={() => onSelect(day.date)}>
@@ -66,15 +59,14 @@ export function WeekAgenda({
             </button>
             <ul className={styles.rows}>
               {day.nodes.map((node) => {
-                const at = cursor;
-                cursor += Math.max(15, node.estimateMin);
+                const minutes = Math.max(15, node.estimateMin);
                 return (
                   <li key={node.id} className={styles.row} data-status={node.status}>
-                    <span className={styles.time}>{timeLabel(at)}</span>
+                    <span className={styles.time}>{durationLabel(minutes)}</span>
                     <span className={styles.text}>
                       <span className={styles.title}>{arDigits(node.title)}</span>
                       <span className={styles.meta}>
-                        {arDigits(node.subjectName)} · {arDigits(Math.max(15, node.estimateMin))} دقيقة
+                        {arDigits(node.subjectName)}
                       </span>
                     </span>
                     <span className={styles.state}>{stateLabel(node.status)}</span>
