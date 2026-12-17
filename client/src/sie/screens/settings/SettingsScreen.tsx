@@ -186,6 +186,55 @@ export function SettingsScreen() {
   const [notifyBusy, setNotifyBusy] = useState(false);
   const [notifyError, setNotifyError] = useState<string | null>(null);
   const [notifyTested, setNotifyTested] = useState(false);
+  const [readToken, setReadToken] = useState<{ active: number; expiresAt: string | null } | null>(null);
+  const [freshToken, setFreshToken] = useState<string | null>(null);
+  const [tokenBusy, setTokenBusy] = useState(false);
+
+  // The read-only token is a fact on the server, not a local flag: the row shows
+  // what the server says, and the token itself is shown once and then forgotten.
+  useEffect(() => {
+    if (!viewer?.authenticated) {
+      setReadToken(null);
+      return;
+    }
+    let alive = true;
+    fetch("/api/core/read-token", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data) setReadToken({ active: Number(data.active) || 0, expiresAt: data.expiresAt ?? null });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [viewer?.authenticated]);
+
+  const createReadToken = async () => {
+    setTokenBusy(true);
+    try {
+      const res = await fetch("/api/core/read-token", { method: "POST", credentials: "include" });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        setFreshToken(String(data.token));
+        setReadToken({ active: 1, expiresAt: data.expiresAt ?? null });
+      }
+    } finally {
+      setTokenBusy(false);
+    }
+  };
+
+  const revokeReadToken = async () => {
+    setTokenBusy(true);
+    try {
+      const res = await fetch("/api/core/read-token/revoke", { method: "POST", credentials: "include" });
+      if (res.ok) {
+        setFreshToken(null);
+        setReadToken({ active: 0, expiresAt: null });
+      }
+    } finally {
+      setTokenBusy(false);
+    }
+  };
 
   // The reminder belongs to the account, so the switch reads its state from the
   // server rather than from this browser: the same answer on every device.
@@ -532,6 +581,42 @@ export function SettingsScreen() {
             </p>
           ) : null}
         </section>
+
+        {viewer?.authenticated ? (
+          <section className={styles.section} data-entrance="true">
+            <p className={styles.sectionHead}>قراءة من برّه</p>
+            <div className={styles.rows}>
+              <button type="button" className={styles.row} onClick={() => void createReadToken()} disabled={tokenBusy}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>توكن قراءة لـChatGPT</span>
+                  <span className={styles.rowHint}>قراءة بس — خطتك وتقدمك، ومفيش أي تعديل من برّه</span>
+                </span>
+                <span className={styles.rowValue}>{readToken?.active ? "مفعّل" : "مش موجود"}</span>
+              </button>
+              {readToken?.active ? (
+                <button type="button" className={styles.row} onClick={() => void revokeReadToken()} disabled={tokenBusy}>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowLabel}>إلغاء التوكن</span>
+                    <span className={styles.rowHint}>أي حد معاه التوكن هيبطّل يقرأ فورًا</span>
+                  </span>
+                  <span className={styles.rowValue} />
+                </button>
+              ) : null}
+            </div>
+            {freshToken ? (
+              <div className={styles.rows}>
+                <div className={styles.row}>
+                  <span className={styles.rowText}>
+                    <span className={styles.rowLabel}>التوكن — هيظهر مرة واحدة بس</span>
+                    <span className={styles.rowHint} dir="ltr" style={{ wordBreak: "break-all" }}>
+                      {freshToken}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
 
         <section className={styles.section} data-entrance="true">
           <p className={styles.sectionHead}>الحساب</p>

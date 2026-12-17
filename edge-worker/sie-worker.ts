@@ -16,6 +16,7 @@ import { cairoTodayIso } from "../core/scenarios";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
 import { teacherWatchResponse } from "./teacher-watch-api";
 import { handlePushHttp, runReminderPass } from "./push-api";
+import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 
 interface KvNamespaceLike {
@@ -150,6 +151,12 @@ export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
 
+    // The read-only API for ChatGPT: /api/openapi.json and /api/v1/*. It answers
+    // before the app routes so a token request can never fall into the session
+    // code, and it returns null for anything that is not its own path.
+    const readApi = await handleReadApi(request, env, url);
+    if (readApi) return readApi;
+
     if (url.pathname === "/__preview_seed.json") {
       return new Response("Not Found", { status: 404 });
     }
@@ -256,6 +263,26 @@ export default {
         : query.scenario
           ? `${sid}::sc::${query.scenario}`
           : sid;
+
+      // ---- the read-only token ChatGPT uses ----
+      // Minted and revoked here, where the session already proves who is asking.
+      // The token itself is returned once and never stored in clear.
+      if (url.pathname.startsWith("/api/core/read-token")) {
+        if (!viewer.userId) return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        if (url.pathname === "/api/core/read-token" && method === "GET") {
+          const status = await tokenStatus(env, viewer.userId);
+          return jsonResponse({ ...status }, 200, setCookies);
+        }
+        if (url.pathname === "/api/core/read-token" && method === "POST") {
+          const created = await createToken(env, viewer.userId);
+          return jsonResponse(created, 200, setCookies);
+        }
+        if (url.pathname === "/api/core/read-token/revoke" && method === "POST") {
+          const revoked = await revokeTokens(env, viewer.userId);
+          return jsonResponse({ revoked }, 200, setCookies);
+        }
+        return jsonResponse({ error: "not found" }, 404, setCookies);
+      }
 
       // ---- the reminder the phone receives ----
       // It belongs to the account, not to the browser: the subscription row is
