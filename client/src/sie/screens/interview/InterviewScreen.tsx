@@ -168,7 +168,7 @@ export function InterviewScreen() {
           </section>
 
           <footer className={styles.pageFooter}>
-            <span>SIE — STUDENT INTELLIGENCE ECOSYSTEM</span>
+            <span>MEHWAR — STUDENT OPERATING SYSTEM</span>
             <span className={styles.footerDivider} />
             <span>تهيئة ملفك الدراسي</span>
           </footer>
