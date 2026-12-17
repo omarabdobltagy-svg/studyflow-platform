@@ -174,9 +174,15 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
       const scale = (zoomRef.current ?? 1) * fitScale;
       const canPanX = artW * scale > el.clientWidth - 2 * MARGIN;
       const canPanY = artH * scale > el.clientHeight - 2 * MARGIN;
-      if (!canPanX && !canPanY) return;
       event.preventDefault();
       hideHint();
+      if (!canPanX && !canPanY) {
+        // Nothing to pan at fit, and a wheel that does nothing reads as broken:
+        // so the wheel zooms instead, which is the convention everywhere else.
+        const factor = Math.exp(-event.deltaY * 0.0015);
+        applyZoom((zoomRef.current ?? 1) * factor, { x: event.clientX, y: event.clientY });
+        return;
+      }
       commit({ x: posRef.current.x - event.deltaX, y: posRef.current.y - event.deltaY }, scale);
     };
     el.addEventListener("wheel", onWheel, { passive: false });

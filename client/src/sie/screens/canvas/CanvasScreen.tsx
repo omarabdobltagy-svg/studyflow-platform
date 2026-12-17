@@ -717,44 +717,8 @@ export function CanvasScreen() {
     el.innerHTML = out;
   }, [coverage.rows.map((row) => `${row.coveredLessons}/${row.totalLessons}`).join(",")]);
 
-  /* ---- subtle drag pan, like the target ---- */
-  useEffect(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    let drag: { x: number; y: number } | null = null;
-    const down = (e: PointerEvent) => {
-      if ((e.target as HTMLElement).closest(".mw-card,.mw-doc-node,button,a")) return;
-      drag = { x: e.clientX, y: e.clientY };
-      stage.style.cursor = "grabbing";
-    };
-    const move = (e: PointerEvent) => {
-      if (!drag) return;
-      const rendered = 1180 * (window.innerWidth <= 640 ? mScale : scale);
-      const limitX = Math.max(60, (rendered - window.innerWidth) / 2 + 30);
-      const limitY = Math.max(50, (820 * (window.innerWidth <= 640 ? mScale : scale) - window.innerHeight) / 2 + 30);
-      const dx = Math.max(-limitX, Math.min(limitX, e.clientX - drag.x));
-      const dy = Math.max(-limitY, Math.min(limitY, e.clientY - drag.y));
-      stage.style.transform = `translate(${dx}px,${dy}px)`;
-    };
-    const up = () => {
-      if (!drag) return;
-      drag = null;
-      stage.style.cursor = "";
-      stage.style.transition = "transform .5s cubic-bezier(.22,1,.36,1)";
-      stage.style.transform = "";
-      window.setTimeout(() => {
-        stage.style.transition = "";
-      }, 520);
-    };
-    stage.addEventListener("pointerdown", down);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
-    return () => {
-      stage.removeEventListener("pointerdown", down);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
-    };
-  }, [mScale, scale]);
+  /* The old rubber-band drag that snapped back on release is gone: the
+     viewport in useCanvasPanZoom pans with real bounds and momentum. */
 
   const weekMinutes = week.reduce((sum, day) => sum + Math.max(day.actualMin, day.estimatedMin), 0);
   const taskRows = coverage.rows.filter((row) => row.coveredLessons > 0);
@@ -811,7 +775,7 @@ export function CanvasScreen() {
                 <span aria-hidden="true">−</span>
               </button>
               <span className="mw-zoom-pct" aria-live="polite">
-                {pz.atFit ? "ملاءمة" : `${pz.zoomPct}%`}
+                {`${Math.round((pz.atFit ? scale : pz.zoomPct / 100) * 100)}%`}
               </span>
               <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
                 <span aria-hidden="true">+</span>
@@ -824,6 +788,15 @@ export function CanvasScreen() {
                 onClick={() => pz.fit()}
               >
                 <span>ملاءمة</span>
+              </button>
+              <button
+                type="button"
+                className={`mw-head-btn${!pz.atFit && pz.zoomPct === 100 ? " mw-is-on" : ""}`}
+                aria-label="الحجم الطبيعي 100 بالمية"
+                aria-pressed={!pz.atFit && pz.zoomPct === 100}
+                onClick={() => pz.setZoom(1)}
+              >
+                <span>100%</span>
               </button>
             </span>
       )}
