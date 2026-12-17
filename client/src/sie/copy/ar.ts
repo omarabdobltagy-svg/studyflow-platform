@@ -375,3 +375,17 @@ export const AR = {
     },
   },
 } as const;
+
+/**
+ * Arabic counts are not "number + word". Two is a dual form, 3-10 take the
+ * plural, 11 and up go back to the singular. Every counter uses this.
+ */
+export function arCount(n: number, forms: { zero?: string; one: string; two: string; few: string; many: string }): string {
+  if (n === 0) return forms.zero ?? forms.many;
+  if (n === 1) return forms.one;
+  if (n === 2) return forms.two;
+  if (n <= 10) return `${arDigits(n)} ${forms.few}`;
+  return `${arDigits(n)} ${forms.many}`;
+}
+
+export const AR_CARD = { zero: "ولا كارت", one: "كارت واحد", two: "كارتين", few: "كروت", many: "كارت" };

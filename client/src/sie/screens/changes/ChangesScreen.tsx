@@ -1,6 +1,6 @@
 import React, { useRef } from "react";
 import { useLocation } from "wouter";
-import { AR, arDigits } from "../../copy/ar";
+import { AR, arCount } from "../../copy/ar";
 import { describeEntry } from "@core/agent";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -53,7 +53,7 @@ export function ChangesScreen() {
                   <li key={`${entry.at}_${index}`} className={styles.agentRow}>
                     <span className={styles.agentWhat}>{describeEntry(entry)}</span>
                     <span className={styles.agentMove}>
-                      {arDigits(String(entry.after.length))} خطوة في الخطة
+                      {arCount(entry.after.length, { zero: "ولا خطوة", one: "خطوة واحدة", two: "خطوتين", few: "خطوات", many: "خطوة" })} في الخطة
                     </span>
                   </li>
                 ))}
