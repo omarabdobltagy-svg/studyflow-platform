@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "../../motion/motion";
-import { num } from "../../copy/format";
 import type { CanvasPhoto as Photo } from "./canvasPhotos";
 import "./CardSheet.css";
 
@@ -153,7 +152,6 @@ export function CardSheet({
               ))}
             </div>
           ) : null}
-          <p className="cs-foot">{num(card.rows.length)} حقول من الكارت</p>
         </div>
       </div>
     </div>,
