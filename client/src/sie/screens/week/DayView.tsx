@@ -27,10 +27,12 @@ export function DayView({
   iso,
   nodes,
   onComplete,
+  onNotUnderstood,
 }: {
   iso: string;
   nodes: DayViewNode[];
   onComplete?: (nodeId: string, actualMin: number) => void;
+  onNotUnderstood?: (nodeId: string) => void;
 }) {
   const { metric } = useSieMetric();
   const clock = showsClock(metric);
@@ -39,6 +41,14 @@ export function DayView({
     () => nodes.map((node) => ({ node, minutes: Math.max(15, node.estimateMin) })),
     [nodes],
   );
+
+  /**
+   * The plan is read in order, so only the first unfinished item of the day is
+   * the one he is on now: that one carries the big «خلصت» and the quiet «مش
+   * فاهم». Everything after it stays a small «تم», so the day never looks like
+   * a list of equally urgent buttons.
+   */
+  const activeId = rows.find((row) => row.node.status !== "done")?.node.id ?? null;
 
   const totalMin = rows.reduce((sum, row) => sum + row.minutes, 0);
   const doneMin = rows.reduce((sum, row) => (row.node.status === "done" ? sum + row.minutes : sum), 0);
@@ -72,7 +82,7 @@ export function DayView({
                   </span>
                 </span>
                 <span className={styles.trail}>
-                  {!done && onComplete && (
+                  {!done && onComplete && node.id !== activeId && (
                     <button
                       type="button"
                       className={styles.doneBtn}
@@ -83,6 +93,26 @@ export function DayView({
                     </button>
                   )}
                 </span>
+                {!done && node.id === activeId && onComplete ? (
+                  <span className={styles.activeBlock}>
+                    <button
+                      type="button"
+                      className={styles.primaryDone}
+                      onClick={() => onComplete(node.id, minutes)}
+                    >
+                      خلصت
+                    </button>
+                    {onNotUnderstood ? (
+                      <button
+                        type="button"
+                        className={styles.quietNotUnderstood}
+                        onClick={() => onNotUnderstood(node.id)}
+                      >
+                        مش فاهم
+                      </button>
+                    ) : null}
+                  </span>
+                ) : null}
               </li>
             );
           })}

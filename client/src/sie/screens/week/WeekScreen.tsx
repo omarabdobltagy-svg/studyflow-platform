@@ -198,6 +198,7 @@ export function WeekScreen() {
         ) : view === "day" ? (
           <DayView
             iso={selectedIso}
+            onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
             nodes={dayNodes}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
           />

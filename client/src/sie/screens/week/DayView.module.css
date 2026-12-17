@@ -133,3 +133,36 @@
   border-radius: 999px;
   white-space: nowrap;
 }
+
+/* The one item he is on now: a wide, quiet button that says the whole action,
+   and under it «مش فاهم» as words, not a second button competing with it. */
+.activeBlock {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.primaryDone {
+  width: 100%;
+  padding: 13px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--text);
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.quietNotUnderstood {
+  justify-self: center;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
