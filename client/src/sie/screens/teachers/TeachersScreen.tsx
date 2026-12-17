@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowUpLeft, BellRing, Check, Copy, ExternalLink, Link2, Loader2, RefreshCw, Video } from "lucide-react";
+import { ArrowUpLeft, BellRing, ExternalLink, Link2, Loader2, Video } from "lucide-react";
 import { SIE_SUBJECTS } from "@shared/sie-catalog";
 import {
   TEACHER_WATCH_LIMITS,
@@ -14,7 +14,7 @@ import {
 import { AR, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { num } from "../../copy/format";
 import { useBootstrap } from "../../core/hooks";
-import { useTeacherWatch, useWhatsAppLink, useWhatsAppLinkActions } from "../../core/teacherWatch";
+import { useTeacherWatch } from "../../core/teacherWatch";
 import { Card, EmptyState, ErrorState, Pill, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./TeachersScreen.module.css";
@@ -88,116 +88,25 @@ function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
   );
 }
 
-function WhatsAppCard({ session }: { session: ReturnType<typeof useWhatsAppLink>["data"] }) {
-  const actions = useWhatsAppLinkActions();
-  const state = session?.state ?? "idle";
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (state !== "awaiting_scan") return;
-    const timer = window.setInterval(() => actions.poll.mutate(), 4000);
-    return () => window.clearInterval(timer);
-  }, [state, actions.poll]);
-
-  const copyCode = async (value: string) => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  };
-
+/**
+ * WhatsApp linking is not shipped: the worker has no /api/whatsapp/link route,
+ * so the old card's button posted into nothing, failed, and printed the
+ * provider's internal "unavailable" line. A control that breaks when pressed is
+ * worse than no control, so the section now says plainly what works and what
+ * does not. The teacher cards still link to a channel when one is published.
+ */
+function WhatsAppNotice() {
   return (
     <Card className={styles.linkCard}>
       <div className={styles.linkHead}>
-        <span className={styles.stepNumber}>2</span>
         <div className={styles.linkTitleWrap}>
-          <h2 className="t-h3">اربط واتساب</h2>
-          <p className={styles.muted}>الربط اختياري. يوتيوب شغال من غير ما تربط حاجة.</p>
+          <h2 className="t-h3">قنوات واتساب</h2>
+          <p className={styles.muted}>الربط المباشر بحساب واتساب لسه مش متاح في النسخة دي.</p>
         </div>
       </div>
-
-      <p className={styles.scopeLine}>{TEACHER_WATCH_LIMITS.whatsappScopeLine}</p>
-
-      {state === "provider_unavailable" && (
-        <div className={styles.stateBox} data-tone="muted">
-          <p>{session?.message ?? "ربط واتساب مش متاح دلوقتي."}</p>
-          <p className={styles.muted}>{TEACHER_WATCH_LIMITS.youtubeNoLinkLine}</p>
-        </div>
-      )}
-
-      {state === "idle" && (
-        <button
-          type="button"
-          className={styles.primaryBtn}
-          onClick={() => actions.start.mutate()}
-          disabled={actions.start.isPending}
-        >
-          {actions.start.isPending ? <Loader2 size={18} className={styles.spin} /> : <Link2 size={18} />}
-          اربط واتساب
-        </button>
-      )}
-
-      {state === "awaiting_scan" && (
-        <div className={styles.qrBox}>
-          <div className={styles.qrFrame} aria-label="كود ربط واتساب">
-            <span className={styles.qrHint}>كود الربط</span>
-            <code className={styles.qrValue}>{session?.qr?.value?.slice(0, 120) ?? "—"}</code>
-          </div>
-          <button type="button" className={styles.secondaryBtn} onClick={() => session?.qr?.value && copyCode(session.qr.value)}>
-            {copied ? <Check size={16} /> : <Copy size={16} />}
-            {copied ? "اتنسخ" : "انسخ الكود"}
-          </button>
-          <p className={styles.muted}>افتح واتساب ← الأجهزة المرتبطة ← ربط جهاز، وبعدها اختار القنوات.</p>
-        </div>
-      )}
-
-      {state === "disconnected" && (
-        <div className={styles.stateBox} data-tone="warn">
-          <p>{session?.message ?? "الربط اتقفل — صوّر QR تاني."}</p>
-          <button type="button" className={styles.primaryBtn} onClick={() => actions.start.mutate()}>
-            <RefreshCw size={18} /> صوّر QR تاني
-          </button>
-        </div>
-      )}
-
-      {state === "linked" && (
-        <div className={styles.channelList}>
-          <p className={styles.muted}>
-            {session?.channels.length ? "اختار القنوات اللي المنصة تقراها:" : "مفيش قنوات ظاهرة في الحساب."}
-          </p>
-          {(session?.channels ?? []).map((channel) => {
-            const checked = (session?.selectedChannelIds ?? []).includes(channel.id);
-            return (
-              <label key={channel.id} className={styles.channelRow}>
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => {
-                    const current = new Set(session?.selectedChannelIds ?? []);
-                    if (checked) current.delete(channel.id);
-                    else current.add(channel.id);
-                    actions.selectChannels.mutate(Array.from(current));
-                  }}
-                />
-                <span>{channel.name}</span>
-                {channel.subscribersLabel && <span className={styles.muted}>{channel.subscribersLabel}</span>}
-              </label>
-            );
-          })}
-          <button type="button" className={styles.textBtn} onClick={() => actions.unlink.mutate()}>
-            افصل واتساب
-          </button>
-        </div>
-      )}
-
-      {session?.freshness && state !== "provider_unavailable" && (
-        <p className={styles.freshness} data-live={session.freshness.live ? "true" : "false"}>
-          {session.freshness.line}
-        </p>
-      )}
+      <p className={styles.scopeLine}>
+        يوتيوب شغال من غير أي ربط. ولما المدرس ينشر قناة واتساب، هتلاقي لينك الانضمام على كارت المدرس تحت.
+      </p>
     </Card>
   );
 }
@@ -306,7 +215,6 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
 
 export function TeachersScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
-  const whatsapp = useWhatsAppLink();
   const [subjects, setSubjects] = useState<string[]>(() => readStored<string[]>(SUBJECT_KEY, WATCHABLE_SUBJECTS));
   const [seenAt, setSeenAt] = useState<Record<string, string>>(() => readStored<Record<string, string>>(SEEN_KEY, {}));
 
@@ -372,12 +280,11 @@ export function TeachersScreen() {
     return (
       <div className={styles.stack}>
         <p className={styles.intro}>
-          كل مدرس في مادة: قنواته، آخر اللي نزل، وتنبيه أول ما ينزل جديد. يوتيوب من غير ربط، وواتساب لو حبيت.
+          كل مدرس في مادة: قنواته، آخر اللي نزل، وتنبيه أول ما ينزل جديد. يوتيوب شغال من غير أي ربط.
         </p>
 
         <section className={styles.section}>
           <div className={styles.sectionHead}>
-            <span className={styles.stepNumber}>1</span>
             <h2 className="t-h3">المواد اللي بتتابعها</h2>
           </div>
           <div className={styles.chips}>
@@ -403,7 +310,7 @@ export function TeachersScreen() {
           </div>
         </section>
 
-        <WhatsAppCard session={whatsapp.data} />
+        <WhatsAppNotice />
 
         {alerts.length > 0 && (
           <section className={styles.section}>
@@ -439,7 +346,6 @@ export function TeachersScreen() {
 
         <section className={styles.section}>
           <div className={styles.sectionHead}>
-            <span className={styles.stepNumber}>3</span>
             <h2 className="t-h3">كروت المدرسين</h2>
             {watch.isFetching && <Loader2 size={16} className={styles.spin} />}
           </div>

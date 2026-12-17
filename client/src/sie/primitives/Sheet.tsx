@@ -1,8 +1,8 @@
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { AR } from "../copy/ar";
-import { DUR, EASE, gsap } from "../motion/motion";
+import { DUR, EASE, gsap, TRAVEL } from "../motion/motion";
 import { cascadeIn, morphFromRect, type ScreenRect } from "../motion/folderMorph";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import { IconButton } from "./IconButton";
@@ -31,37 +31,66 @@ export function Sheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open || !panelRef.current || !overlayRef.current) return;
-    const panel = panelRef.current;
-    const ov = overlayRef.current;
-    const ctx = gsap.context(() => {
+  /**
+   * The panel animates from a ref callback, not from an effect.
+   *
+   * Radix mounts the portal's contents on its own layout effect, one render
+   * after `open` flips. An effect keyed on `open` therefore runs while the
+   * panel is still unmounted, finds no node, and returns: every sheet in the
+   * app appeared with no motion at all. The callback ref fires exactly when the
+   * node exists, which is when the tween can be built.
+   */
+  const introFor = useRef<HTMLElement | null>(null);
+
+  const playIntro = useCallback(
+    (panel: HTMLElement | null) => {
+      if (!panel || introFor.current === panel) return;
+      introFor.current = panel;
+      const ov = overlayRef.current;
+
       if (prefersReducedMotion()) {
-        gsap.fromTo([ov, panel], { opacity: 0 }, { opacity: 1, duration: DUR.state, ease: EASE.std });
+        // Reduced motion still gets an answer to "something opened": the
+        // surface fades in over the app's state duration instead of jumping.
+        gsap.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: DUR.state, ease: EASE.std });
         return;
       }
-      gsap.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: DUR.state, ease: EASE.std });
+
+      if (ov) gsap.fromTo(ov, { opacity: 0 }, { opacity: 1, duration: DUR.state, ease: EASE.std });
+
       if (originRect) {
         morphFromRect(panel, originRect);
-      } else {
-        const isDesktop = window.innerWidth >= 1024;
+      } else if (window.innerWidth >= 1024) {
+        // A side sheet on the inline-end edge travels in from that edge. In RTL
+        // inline-end is the left of the window, so the panel starts further
+        // left; in LTR it starts further right. One direction per writing mode.
+        const rtl = getComputedStyle(panel).direction === "rtl";
         gsap.fromTo(
           panel,
-          isDesktop ? { x: -24, opacity: 0 } : { y: "100%", opacity: 0.9 },
-          { x: 0, y: 0, opacity: 1, duration: DUR.panel, ease: EASE.enter, clearProps: "transform" },
+          { x: rtl ? -TRAVEL.panel : TRAVEL.panel, opacity: 0 },
+          { x: 0, opacity: 1, duration: DUR.panel, ease: EASE.enter, clearProps: "transform" },
+        );
+      } else {
+        gsap.fromTo(
+          panel,
+          { y: TRAVEL.screen * 2, opacity: 0.9 },
+          { y: 0, opacity: 1, duration: DUR.panel, ease: EASE.enter, clearProps: "transform" },
         );
       }
+
       cascadeIn(panel);
-    });
-    return () => ctx.revert();
-  }, [open, originRect]);
+    },
+    [originRect],
+  );
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay ref={overlayRef} className={styles.overlay} />
         <Dialog.Content
-          ref={panelRef}
+          ref={(node) => {
+            panelRef.current = node;
+            playIntro(node);
+          }}
           tabIndex={-1}
           onOpenAutoFocus={(e) => {
             e.preventDefault();

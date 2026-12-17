@@ -318,7 +318,8 @@ export function ProgressScreen() {
             aria-label="افتح العرض على الشاشة كاملة"
             onClick={() => setFull(true)}
           >
-            <Maximize2 size={14} strokeWidth={1.9} />
+            <Maximize2 size={14} strokeWidth={1.9} aria-hidden="true" />
+            <span>ملء الشاشة</span>
           </button>
         </header>
 
@@ -326,13 +327,12 @@ export function ProgressScreen() {
           <div className={styles.heroTop}>
             <span className={styles.heroBig}>{num(totals.covered)}</span>
             {heroCaption}
-            <span className={styles.heroPct}>{num(totals.pct)}%</span>
           </div>
           {band}
           <div className={styles.heroFoot}>
             <span>
-              التغطية من المقرر: <span dir="ltr">{num(totals.covered)}</span> من{" "}
-              <span dir="ltr">{num(totals.total)}</span> درس مسجّل
+              التغطية <span className={styles.heroPctValue} dir="ltr">{num(totals.pct)}%</span> —{" "}
+              <span dir="ltr">{num(totals.covered)}</span> من <span dir="ltr">{num(totals.total)}</span> درس مسجّل
             </span>
             {/* The time measure lives in its own row above, from daily14. The
                 per-subject minutes do not add up to it (sessions are recorded
@@ -477,8 +477,7 @@ export function ProgressScreen() {
                 <div className={styles.heroTop}>
                   <span className={styles.heroBig}>{num(totals.covered)}</span>
                   {heroCaption}
-                  <span className={styles.heroPct}>{num(totals.pct)}%</span>
-                </div>
+                      </div>
                 {band}
                 <div className={styles.rows}>{subjectRow(true)}</div>
               </div>

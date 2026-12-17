@@ -70,10 +70,33 @@ export function WeekTimeline({
   return (
     <div className={styles.wrap}>
       <section className={styles.head} aria-label="مجموع الأسبوع">
+        {totals.planned > 0 && totals.measured === 0 ? (
+          <p className={styles.headNote} data-empty="true">
+            لسه مبدأتش الأسبوع ده. عندك{" "}
+            {totals.planned === 1
+              ? "درس واحد"
+              : totals.planned === 2
+                ? "درسين"
+                : totals.planned <= 10
+                  ? `${num(totals.planned)} دروس`
+                  : `${num(totals.planned)} درس`}{" "}
+            مستنيينك، وأول ما تخلص واحد هتلاقي التقدّم هنا.
+          </p>
+        ) : (
+        <>
         <div className={styles.headTop}>
           <span className={styles.headBig}>{num(totals.measured)}</span>
-          <span className={styles.headOf}>من {num(totals.of)}</span>
-          <span className={styles.headUnit}>{clock ? "دقيقة خلصت" : totals.planned === 1 ? "درس" : "دروس"}</span>
+          <span className={styles.headOf}>
+            {clock
+              ? `من أصل ${num(totals.of)} دقيقة`
+              : totals.of === 1
+                ? "من أصل درس واحد"
+                : totals.of === 2
+                  ? "من أصل درسين"
+                  : totals.of <= 10
+                    ? `من أصل ${num(totals.of)} دروس`
+                    : `من أصل ${num(totals.of)} درس`}
+          </span>
         </div>
         <span className={styles.track} aria-hidden="true">
           <span className={styles.trackDone} style={{ width: `${totals.pct}%` }} />
@@ -85,6 +108,8 @@ export function WeekTimeline({
               ? "خلّصت كل اللي في الأسبوع."
               : `${pct(totals.pct)} خلصت · فاضل ${clock ? `${num(totals.minutes - totals.doneMinutes)} دقيقة` : arCount(totals.planned - totals.done, AR_LESSON)}`}
         </p>
+        </>
+        )}
       </section>
 
       <div className={styles.list}>

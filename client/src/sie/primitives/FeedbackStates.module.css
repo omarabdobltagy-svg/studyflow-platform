@@ -16,12 +16,33 @@
 
 .offlineBanner {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
+  justify-content: flex-start;
   gap: var(--s-3);
   padding: var(--s-3) var(--s-4);
   border: 1px dashed var(--line-active);
   border-radius: var(--r-card);
   background-color: var(--surface);
   color: var(--text);
+}
+
+/* The offline line carries two facts: the connection is gone, and how old the
+   plan being read is. The icon is decorative; the words say everything. */
+.offlineText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.offlineTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.offlineDetail {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
 }

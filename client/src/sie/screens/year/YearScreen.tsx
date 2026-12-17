@@ -167,7 +167,7 @@ export function YearScreen() {
                 <span className={styles.monthFill} style={{ height: `${Math.round((count / monthMax) * 100)}%` }} />
               )}
             </span>
-            <span className={styles.monthNum}>{count > 0 ? arDigits(count) : "—"}</span>
+            <span className={styles.monthNum}>{count > 0 ? arDigits(count) : ""}</span>
             <span className={styles.monthName}>{month}</span>
           </div>
         );
@@ -193,7 +193,7 @@ export function YearScreen() {
                 {arDigits(done)} من {arDigits(total)}
               </span>
             ) : (
-              <span className={styles.rowSmall}>الفهرس مش محمّل</span>
+              <span className={styles.rowSmall}>مش متاح دلوقتي</span>
             )}
           </span>
         </span>
@@ -239,7 +239,8 @@ export function YearScreen() {
             aria-label="افتح العرض على الشاشة كاملة"
             onClick={() => setFull(true)}
           >
-            <Maximize2 size={14} strokeWidth={1.9} />
+            <Maximize2 size={14} strokeWidth={1.9} aria-hidden="true" />
+            <span>ملء الشاشة</span>
           </button>
         </header>
 

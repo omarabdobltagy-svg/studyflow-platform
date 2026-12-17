@@ -1,6 +1,6 @@
 import React from "react";
 import { WifiOff } from "lucide-react";
-import { AR } from "../copy/ar";
+import { AR, formatArabicTimestamp } from "../copy/ar";
 import { Button } from "./Button";
 import styles from "./FeedbackStates.module.css";
 
@@ -46,25 +46,20 @@ export function ErrorState({
 }
 
 export function OfflineBanner({ generatedAt }: { generatedAt: string }) {
-  const timeText = (() => {
-    try {
-      return new Intl.DateTimeFormat("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        hour12: false,
-        timeZone: "Africa/Cairo",
-      }).format(new Date(generatedAt));
-    } catch {
-      return "14:00";
-    }
-  })();
+  // The line answers two questions: is the app connected, and how old is the
+  // plan being read. A stamp that does not parse is dropped rather than
+  // replaced with an invented one, and the icon never carries meaning alone.
+  const stamp = formatArabicTimestamp(generatedAt);
 
   return (
-    <div className={styles.offlineBanner} role="status">
-      <span className="t-meta" data-meta="true">
-        {AR.states.offlinePrefix} <span className="num">{timeText}</span>
+    <div className={styles.offlineBanner} role="status" aria-live="polite">
+      <WifiOff size={16} strokeWidth={1.6} aria-hidden="true" />
+      <span className={styles.offlineText}>
+        <span className={styles.offlineTitle}>{AR.states.offlineTitle}</span>
+        <span className={styles.offlineDetail}>
+          {stamp ? AR.states.offlineDetail(stamp) : AR.states.offlineDetailNoStamp}
+        </span>
       </span>
-      <WifiOff size={16} strokeWidth={1.5} aria-hidden="true" />
     </div>
   );
 }

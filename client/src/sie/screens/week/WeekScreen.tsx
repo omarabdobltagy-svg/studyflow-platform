@@ -1,5 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useMemo, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -14,7 +13,7 @@ import { DayView } from "./DayView";
 import { WeekAgenda } from "./WeekAgenda";
 import { WeekTimeline } from "./WeekTimeline";
 import { WeekColumns } from "./WeekColumns";
-import { CalendarDays, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "./calendarGrid";
 import styles from "./WeekScreen.module.css";
 
@@ -35,7 +34,6 @@ export function WeekScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const sheets = useSheetParams();
   const actions = useCoreActions();
-  const [dayFull, setDayFull] = useState(false);
   const [, setLocation] = useLocation();
   const search = useSearch();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -171,15 +169,6 @@ export function WeekScreen() {
           <button type="button" className={styles.navBtn} aria-label="التالي" onClick={() => shift(1)}>
             <ChevronLeft size={18} strokeWidth={1.8} />
           </button>
-
-          <button
-            type="button"
-            className={styles.expandBtn}
-            aria-label="افتح العرض على الشاشة كاملة"
-            onClick={() => setDayFull(true)}
-          >
-            <Maximize2 size={14} strokeWidth={1.9} />
-          </button>
         </header>
 
         <Segmented<CalendarView>
@@ -212,40 +201,6 @@ export function WeekScreen() {
           />
         )}
 
-        {dayFull && createPortal(
-          <div className={styles.dayFull} role="dialog" aria-modal="true" aria-label="العرض على الشاشة كاملة">
-            <button type="button" className={styles.dayFullClose} onClick={() => setDayFull(false)}>
-              اقفل
-            </button>
-            {view === "week" ? (
-              <>
-                    <WeekColumns days={weekDays} todayIso={todayIso} onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)} />
-                <WeekAgenda
-                  days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes }))}
-                  todayIso={todayIso}
-                  onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
-                  onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
-                />
-              </>
-            ) : view === "day" ? (
-              <DayView
-                iso={selectedIso}
-                nodes={dayNodes}
-                onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
-              />
-            ) : (
-              <MonthCalendar
-                days={calendarDays}
-                todayIso={todayIso}
-                selectedIso={selectedIso}
-                onSelect={select}
-                view="month"
-                hideHead
-              />
-            )}
-          </div>,
-          document.body,
-        )}
       </div>
     );
   };

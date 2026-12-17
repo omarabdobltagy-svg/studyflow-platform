@@ -201,7 +201,7 @@
 /* Single quiet entry instead of a five-item dock on the focus home. */
 .moreCorner {
   position: fixed;
-  inset-block-start: calc(env(safe-area-inset-top, 0px) + 10px);
+  inset-block-start: calc(env(safe-area-inset-top, 0px) + 24px);
   inset-inline-end: 12px;
   z-index: 44;
   padding: 7px 12px;

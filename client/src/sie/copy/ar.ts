@@ -98,7 +98,9 @@ export const AR = {
     emptyAction: "يلا نبدأ",
     errorTitle: "ما قدرناش نحمّل البيانات دلوقتي",
     errorRetry: "جرّب تاني",
-    offlinePrefix: "آخر خطة متاحة — اتحدثت الساعة",
+    offlineTitle: "مفيش اتصال بالنت",
+    offlineDetail: (stamp: string) => `بتشوف نسخة محفوظة من خطتك — آخر تحديث ${stamp}`,
+    offlineDetailNoStamp: "بتشوف نسخة محفوظة من خطتك على الجهاز",
     loadingLabel: "بنجهّز خطتك",
   },
   confidence: {
