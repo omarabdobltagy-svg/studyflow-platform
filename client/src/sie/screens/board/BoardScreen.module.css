@@ -83,11 +83,6 @@
   border-radius: 10px;
 }
 
-.cards[data-folding="1"] > * {
-  will-change: transform;
-  transform: translateZ(0);
-}
-
 .dayCaret {
   font-size: 11px;
   line-height: 1;
@@ -111,7 +106,6 @@
 .cards {
   display: grid;
   background-color: transparent;
-  contain: layout paint;
   /* auto-fill reserved empty 148px tracks, so a day with one card left it at
      half width and pushed the count to the far edge of an empty row. auto-fit
      collapses the unused tracks: one card fills the row, three share it. */
