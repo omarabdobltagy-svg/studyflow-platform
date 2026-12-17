@@ -54,15 +54,18 @@ export function AppShell({
   snapshot,
   useDotGrid = false,
   wide = false,
+  align,
   children,
 }: {
   title: string;
   accent: ScreenAccent;
-  activeRoute: "/" | "/week" | "/year" | "/exams" | "/progress" | "/changes" | "/settings" | "/teachers" | "/platforms" | "/board";
+  activeRoute: "/" | "/board" | "/week" | "/year" | "/exams" | "/progress" | "/ai" | "/changes" | "/settings" | "/teachers" | "/platforms";
   snapshot: CoreBootstrapSnapshot | undefined;
   useDotGrid?: boolean;
   /** A dashboard screen asks for the full width on big screens. */
   wide?: boolean;
+  /** Where a short screen sits in the window: top keeps the header in place. */
+  align?: "top" | "center";
   children: React.ReactNode;
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -155,7 +158,7 @@ export function AppShell({
 
   const inner = (
     <div className={styles.shell}>
-      <main className={styles.main} data-wide={wide ? "true" : undefined} key={location.split("?")[0]}>
+      <main className={styles.main} data-wide={wide ? "true" : undefined} data-align={align} key={location.split("?")[0]}>
         <header className={styles.pageHead} data-condensed={condensed ? "true" : "false"} ref={headRef}>
           <div className={styles.bar}>
             <div className={styles.pageHeadTop} data-page-lockup>

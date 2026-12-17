@@ -1,10 +1,11 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CalendarDays, Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR, AR_LESSON, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
+import { DUR, EASE, gsap } from "../../motion/motion";
 import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./YearScreen.module.css";
@@ -23,6 +24,20 @@ const MONTH_NUMBER: Record<string, number> = {
 };
 
 const TRACK_PX = 96;
+
+/** «2027-06-07» is a machine date. A person reads «7 يونيو 2027». */
+const MONTH_NAME: Record<number, string> = {
+  1: "يناير", 2: "فبراير", 3: "مارس", 4: "أبريل", 5: "مايو", 6: "يونيو",
+  7: "يوليو", 8: "أغسطس", 9: "سبتمبر", 10: "أكتوبر", 11: "نوفمبر", 12: "ديسمبر",
+};
+
+function dateInWords(iso: string): string {
+  const [year, month, day] = iso.split("-");
+  const monthNumber = Number(month);
+  const dayNumber = Number(day);
+  if (!year || !monthNumber || !dayNumber) return iso;
+  return `${arDigits(dayNumber)} ${MONTH_NAME[monthNumber] ?? month} ${arDigits(Number(year))}`;
+}
 
 type YearSubject = {
   subjectName: string;
@@ -100,6 +115,45 @@ export function YearScreen() {
   const activeSubject = selectedSubject
     ? subjects.find((s) => s.subjectName === selectedSubject) ?? null
     : null;
+
+  /**
+   * The folders lift into place the way the approved reference moves: they come
+   * up out of the page with a slight tilt and settle flat, one after another.
+   * Transform only, and nothing at all under reduced motion, so the content is
+   * always painted.
+   */
+  const foldersRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = foldersRef.current;
+    if (!el) return;
+    const cards = Array.from(el.querySelectorAll<HTMLElement>("[data-folder]"));
+    if (cards.length === 0) return;
+    const mm = gsap.matchMedia();
+    mm.add(
+      {
+        reduce: "(prefers-reduced-motion: reduce)",
+        motion: "(prefers-reduced-motion: no-preference)",
+      },
+      (context) => {
+        if (context.conditions?.reduce) return;
+        gsap.fromTo(
+          cards,
+          { y: 26, rotateX: 9, transformPerspective: 900, transformOrigin: "50% 100%" },
+          {
+            y: 0,
+            rotateX: 0,
+            duration: DUR.node + 0.14,
+            ease: EASE.enter,
+            stagger: 0.06,
+            clearProps: "transform",
+          },
+        );
+      },
+    );
+    return () => mm.revert();
+  }, [subjects.length, snapshot?.plan.version]);
+
+  const yearEnd = snapshot?.yearEnd ?? null;
 
   const monthStrip = (size: "normal" | "full") => (
     <div className={styles.months} role="list" data-size={size}>
@@ -210,6 +264,59 @@ export function YearScreen() {
 
         <p className={styles.note}>{AR.year.planMonthsNote}</p>
 
+        <div className={styles.folders} ref={foldersRef}>
+          {subjects.map((sub, index) => {
+            const row = coveredBySubject.get(sub.subjectName);
+            const done = row?.covered ?? 0;
+            const total = row?.total ?? 0;
+            const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+            const units = sub.chaptersSummary.length;
+            return (
+              <button
+                key={`folder_${sub.subjectName}`}
+                type="button"
+                className={styles.folder}
+                data-folder="1"
+                data-lift={index % 2 === 0 ? "a" : "b"}
+                onClick={() => setSelectedSubject(sub.subjectName)}
+                aria-label={AR.year.subjectTapAria(sub.subjectName)}
+              >
+                <span className={styles.folderTab} aria-hidden="true" />
+                <span className={styles.folderPapers} aria-hidden="true">
+                  <span />
+                  <span />
+                </span>
+                <span className={styles.folderBody}>
+                  <span className={styles.folderName}>{sub.subjectName}</span>
+                  <span className={styles.folderFigure}>
+                    <span dir="ltr">
+                      {arDigits(done)}/{arDigits(total)}
+                    </span>
+                    <span className={styles.folderPct}>{arDigits(pct)}%</span>
+                  </span>
+                  <span className={styles.folderTrack} aria-hidden="true">
+                    <span className={styles.folderFill} style={{ width: `${pct}%` }} />
+                  </span>
+                  <span className={styles.folderMeta}>
+                    {units > 0 ? `${arDigits(units)} ${units === 1 ? "وحدة" : "وحدات"}` : "مفيش تفصيل وحدات"}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {yearEnd?.dateIso && (
+          <div className={styles.examBand}>
+            <span className={styles.examLabel}>امتحان آخر السنة</span>
+            <span className={styles.examDate}>{dateInWords(yearEnd.dateIso)}</span>
+            <span className={styles.examNote}>
+              {yearEnd.confirmed ? "الميعاد متأكد" : "الميعاد تقديري، وبيتأكد قبل آخر السنة"}
+              {yearEnd.papers.length > 0 ? ` · ${arDigits(yearEnd.papers.length)} مواد` : ""}
+            </span>
+          </div>
+        )}
+
         <div className={styles.rows}>
           {subjects.map((sub) => (
             <button
@@ -261,9 +368,9 @@ export function YearScreen() {
               </button>
               <div className={styles.overlayBody}>
                 <div className={styles.heroTop}>
-                  <span className={styles.heroBig}>{arDigits(totals.done > 0 ? totals.done : totals.total)}</span>
+                  <span className={styles.heroBig}>{arDigits(totals.covered > 0 ? totals.covered : totals.total)}</span>
                   <span className={styles.heroDelta}>
-                    {totals.done > 0 ? `من ${arDigits(totals.total)} درس` : "درس في فهرس موادك"}
+                    {totals.covered > 0 ? `من ${arDigits(totals.total)} درس` : "درس في فهرس موادك"}
                   </span>
                 </div>
                 {monthStrip("full")}

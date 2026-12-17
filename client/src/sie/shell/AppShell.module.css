@@ -64,6 +64,12 @@
     transform: none;
   }
 }
+
+/* A screen whose content is shorter than the window still starts where every
+   other screen starts, so the lockup does not jump between routes. */
+.main[data-align="top"] {
+  justify-content: flex-start;
+}
 .pageHead {
   display: flex;
   flex-direction: column;

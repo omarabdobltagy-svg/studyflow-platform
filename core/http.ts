@@ -49,7 +49,7 @@ const VALID_SCENARIOS = new Set<string>([
   "year_uncertain",
 ]);
 
-async function loadOrSeed(
+export async function loadOrSeed(
   store: CoreStateStore,
   studentKey: string,
   scenarioParam?: string,

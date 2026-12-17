@@ -9,6 +9,7 @@ import {
   Layers,
   MessageCircleQuestion,
   SlidersHorizontal,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { useLocation } from "wouter";
@@ -16,7 +17,7 @@ import { AR } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
-type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/exams" | "/changes" | "/settings" | "/teachers" | "/platforms";
+type MoreRoute = "/curriculum" | "/board" | "/week" | "/year" | "/progress" | "/ai" | "/exams" | "/changes" | "/settings" | "/teachers" | "/platforms";
 
 export type MoreAction = {
   key: string;
@@ -68,6 +69,12 @@ export function MoreSheet({
       title: AR.nav.progress,
       desc: AR.nav.navItems.progressDesc,
       icon: <TrendingUp size={21} strokeWidth={1.7} />,
+    },
+    {
+      href: "/ai",
+      title: "قراءة التقدم",
+      desc: "فين انت في المنهج، وإيه اللي مزنوق قبل الامتحان",
+      icon: <Sparkles size={21} strokeWidth={1.7} />,
     },
     {
       href: "/exams",

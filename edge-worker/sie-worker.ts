@@ -5,9 +5,10 @@ import {
   type AuthAccountStore,
 } from "../core/auth";
 import { handlePlatformsHttp } from "../core/platforms";
-import { handleCoreHttp, type CoreStateStore } from "../core/http";
+import { handleCoreHttp, loadOrSeed, type CoreStateStore } from "../core/http";
 import { computeBootstrapSnapshot } from "../core/engine";
 import { DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
+import { computeProgressFacts, runProgressInsight, type ProgressFacts } from "../core/aiProgress";
 import type { CoreState } from "../core/types";
 import { appendLog, movedSteps } from "../core/agent";
 import { rollStateToToday } from "../core/engine";
@@ -252,11 +253,28 @@ export default {
           return jsonResponse({ errorAr: "مفيش خطة محفوظة للحساب ده لسه" }, 404);
         }
         const snap = computeBootstrapSnapshot(state, viewer);
+        // The snapshot says an exam has a real date and carries its label, but
+        // the date itself lives on the state's exam record. Reading dateIso off
+        // the snapshot always produced null, so the model was never told an exam
+        // was close and every node went in with examInDays: null.
+        const examDateBySubject = new Map<string, string>();
+        for (const shown of snap.exams ?? []) {
+          const record = state.exams.find((exam) => exam.id === shown.id);
+          if (record?.date) examDateBySubject.set(shown.subjectName, record.date);
+        }
+        const daysTo = (iso: string | null | undefined): number | null => {
+          if (!iso) return null;
+          const from = Date.parse(`${snap.todayIso}T00:00:00Z`);
+          const to = Date.parse(`${iso}T00:00:00Z`);
+          if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+          return Math.round((to - from) / 86_400_000);
+        };
+
         const input: BriefInput = {
           todayIso: snap.todayIso,
           mode: String(snap.plan.mode),
           capMin: snap.plan.days[0]?.capMin ?? 45,
-          examDates: (snap.exams ?? []).map((exam) => ({ subject: exam.subjectName, dateIso: exam.dateIso ?? null })),
+          examDates: [...examDateBySubject].map(([subject, dateIso]) => ({ subject, dateIso })),
           days: snap.plan.days.map((day) => ({
             date: day.date,
             label: day.dayLabel,
@@ -267,7 +285,7 @@ export default {
               subject: node.subjectName,
               minutes: node.estimatedMinutes,
               kind: String(node.kind),
-              examInDays: null,
+              examInDays: daysTo(examDateBySubject.get(node.subjectName)),
             })),
           })),
         };
@@ -318,6 +336,106 @@ export default {
         });
       }
 
+
+      if (method === "POST" && url.pathname === "/api/core/ai/progress") {
+        // Same seeding path as GET /bootstrap, so this screen can be the first
+        // request of a visit without inventing an empty plan.
+        const state = await loadOrSeed(userStore, storeKey, query.scenario);
+        const snap = computeBootstrapSnapshot(state, viewer);
+        const daily = snap.progress.daily14 ?? [];
+        // The snapshot says an exam has a real date; the date itself lives on
+        // the state's exam record, so read it there rather than trusting a
+        // field the snapshot does not carry.
+        const examDateFor = (subjectName: string): string | null => {
+          for (const shown of snap.exams ?? []) {
+            if (shown.subjectName !== subjectName || !shown.hasExactDate) continue;
+            const record = state.exams.find((exam) => exam.id === shown.id);
+            if (record?.date) return record.date;
+          }
+          return null;
+        };
+
+        const facts: ProgressFacts = computeProgressFacts({
+          todayIso: snap.todayIso,
+          subjects: snap.progress.bySubject.map((subject) => ({
+            name: subject.subjectName,
+            covered: subject.coveredLessons,
+            total: subject.totalLessons,
+            actualMin: subject.actualMin,
+            examIso: examDateFor(subject.subjectName),
+          })),
+          minutes: {
+            actual: daily.reduce((sum, day) => sum + Math.max(0, day.actualMin), 0),
+            planned: daily.reduce((sum, day) => sum + Math.max(0, day.estimatedMin), 0),
+            activeDays: daily.filter((day) => day.actualMin > 0).length,
+          },
+          lectures: {
+            done: snap.progress.programLectures?.done ?? 0,
+            total: snap.progress.programLectures?.total ?? 0,
+          },
+        });
+
+        const askBody = (body ?? {}) as { question?: unknown };
+        const question = typeof askBody.question === "string" ? askBody.question.trim().slice(0, 400) : "";
+
+        const factsOnly = {
+          position: facts.positionAr,
+          behind: facts.behind.map((entry) => ({ subjectName: entry.subjectName, text: entry.lineAr })),
+          answer: null,
+        };
+
+        if (!viewer.userId) {
+          return jsonResponse(
+            {
+              source: "facts",
+              model: null,
+              facts,
+              insight: factsOnly,
+              noteAr: "الأرقام دي من خطتك. سجّل دخولك عشان تسمع القراءة الكاملة.",
+            },
+            200,
+            setCookies,
+          );
+        }
+
+        const overrideKey = request.headers.get("x-ai-key") || "";
+        const overrideAccount = request.headers.get("x-ai-account") || env.CF_ACCOUNT_ID || "";
+        let runner: AiRunner | null = null;
+        if (overrideKey && overrideAccount) {
+          runner = {
+            async run(model, options) {
+              const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${overrideAccount}/ai/run/${model}`, {
+                method: "POST",
+                headers: { authorization: `Bearer ${overrideKey}`, "content-type": "application/json" },
+                body: JSON.stringify(options),
+              });
+              return (await res.json()) as unknown;
+            },
+          };
+        } else if (env.AI) {
+          runner = {
+            async run(model, options) {
+              return env.AI!.run(model, options);
+            },
+          };
+        }
+
+        const result = await runProgressInsight(runner, facts, question || null, {
+          model: env.AI_MODEL || DEFAULT_AI_MODEL,
+        });
+        if (result.ok) {
+          return jsonResponse(
+            { source: "ai", model: result.model, facts, insight: result.insight, noteAr: null },
+            200,
+            setCookies,
+          );
+        }
+        return jsonResponse(
+          { source: "fallback", model: null, facts, insight: factsOnly, code: result.code, noteAr: result.messageAr },
+          200,
+          setCookies,
+        );
+      }
 
       // ---- the platforms the student studies on, and the credential that opens them ----
       if (url.pathname.startsWith("/api/core/platforms") || url.pathname.startsWith("/api/core/credentials")) {
