@@ -84,7 +84,7 @@ export function DataSurface({ draft, patch, age, years, monthOptions, dayOptions
           <span className={s.label}>تاريخ الميلاد</span>
           <span className={s.dobValue} dir="ltr">
             {draft.birthDay && draft.birthMonth && draft.birthYear
-              ? `${draft.birthDay} / ${draft.birthMonth} / ${draft.birthYear}`
+              ? `${draft.birthDay} ${monthOptions.find((m) => m.value === draft.birthMonth)?.label ?? ""} ${draft.birthYear}`
               : "—"}
           </span>
         </div>
