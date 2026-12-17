@@ -96,7 +96,16 @@
 }
 
 @media (max-width: 480px) {
-  .compactMobile .text {
+  /* The lockup carries no mark element, only the wordmark, so hiding .text left
+     a 0 by 0 box: on the first screen of onboarding the header was empty, with
+     the step counter hanging alone at the far left. Keep the wordmark and drop
+     the subline instead. */
+  .compactMobile .subline {
     display: none;
+  }
+
+  .compactMobile .wordmark {
+    font-size: 12px;
+    letter-spacing: 0.12em;
   }
 }

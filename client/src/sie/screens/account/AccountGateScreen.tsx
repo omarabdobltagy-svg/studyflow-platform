@@ -366,7 +366,6 @@ export default function AccountGateScreen() {
                 disabled={submitting}
               >
                 {isRegister ? "إنشاء الحساب" : "تسجيل الدخول"}
-                <ArrowLeft size={18} strokeWidth={1.8} />
               </Button>
             </form>
 
@@ -396,7 +395,7 @@ export default function AccountGateScreen() {
         <footer className={styles.footer}>
           <span className={styles.footerBrand}>
             <LockKeyhole size={13} strokeWidth={1.6} aria-hidden="true" />
-            مِحور — نظام تشغيل المذاكرة
+            بياناتك محفوظة على حسابك
           </span>
           <Link href="/welcome" className={styles.footerLink}>
             الرجوع للترحيب

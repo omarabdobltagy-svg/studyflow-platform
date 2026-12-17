@@ -32,6 +32,13 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
               >
                 <span className={styles.optionTitle}>{system.label}</span>
                 <span className={styles.optionNote}>{system.note}</span>
+                {active && (
+                  <span className={styles.optionCheck} aria-hidden="true">
+                    <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2.5 6.4 5 8.9 9.5 3.6" />
+                    </svg>
+                  </span>
+                )}
               </button>
             );
           })}
@@ -91,6 +98,13 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
                 >
                   <span className={styles.optionTitle}>{track.nameAr}</span>
                   {track.note && <span className={styles.optionNote}>{track.note}</span>}
+                  {active && (
+                    <span className={styles.optionCheck} aria-hidden="true">
+                      <svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M2.5 6.4 5 8.9 9.5 3.6" />
+                      </svg>
+                    </span>
+                  )}
                 </button>
               );
             })}

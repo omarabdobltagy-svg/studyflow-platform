@@ -149,11 +149,13 @@
 }
 
 .optionCard {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
   padding: 14px 16px;
+  padding-inline-end: 44px;
   border: 1px solid var(--rule);
   border-radius: var(--r-card);
   color: var(--text);
@@ -161,12 +163,33 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
 }
 
+/* The chosen option has to be obvious at a glance: a card that differed from
+   its neighbours by five percent of surface was not a selected state. Accent
+   edge, a filled check and a heavier title, all three. */
 .optionCardActive {
-  border-color: var(--rule-strong);
+  border-color: var(--signal);
+  box-shadow: inset 0 0 0 1px var(--signal);
   background-color: var(--tone-3);
+}
+
+.optionCardActive .optionTitle {
+  font-weight: 700;
+}
+
+.optionCheck {
+  position: absolute;
+  inset-block-start: 13px;
+  inset-inline-end: 14px;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--signal);
+  color: var(--pearl);
 }
 
 .optionTitle {
@@ -202,7 +225,8 @@
 }
 
 .chipActive {
-  border-color: transparent;
+  border-color: var(--signal);
+  box-shadow: inset 0 0 0 1px var(--signal);
   color: var(--pearl);
   background-color: var(--tone-4);
 }
@@ -687,8 +711,13 @@
 }
 
 .nextButton[aria-disabled="true"] {
-  opacity: 0.45;
-  filter: saturate(0.5);
+  /* A dark CTA faded to 45% turned into a grey smear with unreadable text. A
+     button that is waiting on an answer should read as "not yet", not broken:
+     the same treatment Button.module.css gives a disabled editorial CTA. */
+  opacity: 1;
+  filter: none;
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text-muted);
 }
 
 .fieldError {
@@ -877,8 +906,11 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .optionCard:hover,
-  .chip:hover,
+  /* Hover used to repaint the border of the chosen option grey, because
+     .chip:hover outranks .chipActive. The selected state has to survive the
+     pointer resting on it. */
+  .optionCard:not(.optionCardActive):hover,
+  .chip:not(.chipActive):hover,
   .unknownButton:hover,
   .addButton:hover {
     border-color: var(--rule-strong);
