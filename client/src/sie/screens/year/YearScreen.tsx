@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CalendarDays, ChevronLeft, Maximize2, X } from "lucide-react";
+import { CalendarDays, Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, subjectBranchCount } from "@shared/sie-catalog";
-import { AR, AR_LESSON, arCount, arDigits, formatLessonsCount } from "../../copy/ar";
+import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS } from "@shared/sie-catalog";
+import { AR, AR_LESSON, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Sheet, Skeleton } from "../../primitives";
@@ -23,16 +23,27 @@ const MONTH_NUMBER: Record<string, number> = {
   يونيو: 6,
 };
 
+const TRACK_PX = 96;
+
 function subjectIdFor(nameAr: string): string | null {
   const hit = SIE_SUBJECTS.find((subject) => subject.nameAr === nameAr);
   return hit ? hit.subjectId : null;
 }
 
+type YearSubject = {
+  subjectName: string;
+  months: string[];
+  studentAt: number;
+  expected: { min: number; max: number } | null;
+  teachersAt: { value: number; sourceLabel: string } | null;
+  lessonTotal: number;
+  chaptersSummary: { title: string; covered: number; total: number }[];
+};
+
 /**
- * The year in one look: how much of it is done, where the student stands in the
- * teacher's monthly plan, and the ten months as thin columns whose height is
- * the lessons that month actually carries. Nothing here is a new number: every
- * figure comes from the catalog index or from the plan's own days.
+ * The year in one look: how much of the index is done, the ten months as
+ * equal tracks whose fill is the lessons the plan actually schedules, and one
+ * line per subject with its progress and where it stands in the school year.
  */
 export function YearScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
@@ -41,7 +52,7 @@ export function YearScreen() {
   const [full, setFull] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const subjects = snapshot?.yearMap.subjects ?? [];
+  const subjects = (snapshot?.yearMap.subjects ?? []) as YearSubject[];
   const months = subjects[0]?.months ?? [];
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${subjects.length}`);
 
@@ -65,7 +76,6 @@ export function YearScreen() {
     return `${arDigits(start)} / ${arDigits(start + 1)}`;
   }, [todayIso, todayMonthNumber]);
 
-  // Lessons the plan actually schedules in each month of the school year.
   const monthLoads = useMemo(() => {
     const counts = new Map<string, number>();
     for (const day of snapshot?.plan.days ?? []) {
@@ -109,13 +119,14 @@ export function YearScreen() {
       {months.map((month, index) => {
         const count = monthLoads[index] ?? 0;
         const isNow = index === todayMonthIndex;
-        const height = 8 + Math.round((count / monthMax) * 96);
         return (
           <div key={month} className={styles.monthCol} role="listitem" data-today={isNow ? "true" : "false"}>
-            <span className={styles.monthTrack} style={{ height: `${height}px` }}>
-              {count > 0 && <span className={styles.monthFill} />}
+            <span className={styles.monthTrack} style={{ height: `${TRACK_PX}px` }}>
+              {count > 0 && (
+                <span className={styles.monthFill} style={{ height: `${Math.round((count / monthMax) * 100)}%` }} />
+              )}
             </span>
-            <span className={styles.monthNum}>{count > 0 ? arDigits(count) : "\u00A0"}</span>
+            <span className={styles.monthNum}>{count > 0 ? arDigits(count) : "—"}</span>
             <span className={styles.monthName}>{month}</span>
           </div>
         );
@@ -123,75 +134,69 @@ export function YearScreen() {
     </div>
   );
 
-  const subjectRows = () =>
-    subjects.map((sub) => {
-      const id = subjectIdFor(sub.subjectName);
-      const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
-      const indexed = lessons.length > 0;
-      const done = lessons.filter((lesson) => doneTitles.has(lesson.title.trim())).length;
-      const total = lessons.length;
-      const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
-      const isAhead = Boolean(sub.expected && sub.studentAt > sub.expected.max);
-      return (
-        <button
-          key={sub.subjectName}
-          type="button"
-          className={styles.subjectRow}
-          onClick={() => setSelectedSubject(sub.subjectName)}
-          aria-label={AR.year.subjectTapAria(sub.subjectName)}
-        >
-          <span className={styles.rowTop}>
-            <span className={styles.subjectName}>{sub.subjectName}</span>
-            <span className={styles.rowFigure}>
-              {indexed ? (
-                done > 0 ? (
-                  <>
-                    <span className={styles.rowBig}>{arDigits(done)}</span>
-                    <span className={styles.rowSmall}>من {arDigits(total)}</span>
-                  </>
-                ) : (
-                  <span className={styles.rowSmall}>{arDigits(total)} درس في الفهرس · لسه</span>
-                )
+  // The same content renders in the page and in the full-screen view.
+  const subjectContent = (sub: YearSubject) => {
+    const id = subjectIdFor(sub.subjectName);
+    const lessons = id ? SIE_CHECKPOINT_CHOICES[id] ?? [] : [];
+    const indexed = lessons.length > 0;
+    const done = lessons.filter((lesson) => doneTitles.has(lesson.title.trim())).length;
+    const total = lessons.length;
+    const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    const isAhead = Boolean(sub.expected && sub.studentAt > sub.expected.max);
+    return (
+      <>
+        <span className={styles.rowTop}>
+          <span className={styles.subjectName}>{sub.subjectName}</span>
+          <span className={styles.rowFigure}>
+            {indexed ? (
+              done > 0 ? (
+                <>
+                  <span className={styles.rowBig}>{arDigits(done)}</span>
+                  <span className={styles.rowSmall}>من {arDigits(total)}</span>
+                </>
               ) : (
-                <span className={styles.rowSmall}>الفهرس مش محمّل</span>
-              )}
-            </span>
-          </span>
-          <span className={styles.rowTrack} aria-hidden="true">
-            <span className={styles.rowFill} style={{ width: `${indexed ? pct : 0}%` }} />
-          </span>
-          <span
-            className={styles.yearLine}
-            aria-label={`${AR.year.planPositionLabel}: ${months[sub.studentAt] ?? "—"}${
-              sub.expected ? ` — ${AR.year.expectedRangeLabel}: ${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}` : ` — ${AR.year.unknownExpected}`
-            }`}
-          >
-            {sub.expected && (
-              <span
-                className={styles.yearBand}
-                style={{
-                  insetInlineStart: `${(Math.min(sub.expected.min, sub.expected.max) / Math.max(1, months.length - 1)) * 100}%`,
-                  width: `${(Math.abs(sub.expected.max - sub.expected.min) / Math.max(1, months.length - 1)) * 100}%`,
-                }}
-              />
-            )}
-            <span
-              className={styles.yearDot}
-              style={{ insetInlineStart: `${(Math.max(0, sub.studentAt) / Math.max(1, months.length - 1)) * 100}%` }}
-            />
-          </span>
-          <span className={styles.rowMeta}>
-            <span>{months[sub.studentAt] ?? "—"}</span>
-            {sub.expected ? (
-              <span>{months[sub.expected.min] ?? "—"} – {months[sub.expected.max] ?? "—"}</span>
+                <span className={styles.rowSmall}>{arDigits(total)} درس في الفهرس · لسه</span>
+              )
             ) : (
-              <span>{AR.year.unknownExpected}</span>
+              <span className={styles.rowSmall}>الفهرس مش محمّل</span>
             )}
-            {isAhead && <span className={styles.ahead}>{AR.year.aheadNote}</span>}
           </span>
-        </button>
-      );
-    });
+        </span>
+        <span className={styles.rowTrack} aria-hidden="true">
+          <span className={styles.rowFill} style={{ width: `${indexed ? pct : 0}%` }} />
+        </span>
+        <span
+          className={styles.yearLine}
+          aria-label={`${AR.year.planPositionLabel}: ${months[sub.studentAt] ?? "—"}${
+            sub.expected
+              ? ` — ${AR.year.expectedRangeLabel}: ${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}`
+              : ` — ${AR.year.unknownExpected}`
+          }`}
+        >
+          {sub.expected && (
+            <span
+              className={styles.yearBand}
+              style={{
+                insetInlineStart: `${(Math.min(sub.expected.min, sub.expected.max) / Math.max(1, months.length - 1)) * 100}%`,
+                width: `${(Math.abs(sub.expected.max - sub.expected.min) / Math.max(1, months.length - 1)) * 100}%`,
+              }}
+            />
+          )}
+          <span
+            className={styles.yearDot}
+            style={{ insetInlineStart: `${(Math.max(0, sub.studentAt) / Math.max(1, months.length - 1)) * 100}%` }}
+          />
+        </span>
+        <span className={styles.rowMeta}>
+          <span>إنت: {months[sub.studentAt] ?? "—"}</span>
+          <span>
+            المتوقع: {sub.expected ? `${months[sub.expected.min] ?? "—"} – ${months[sub.expected.max] ?? "—"}` : AR.year.unknownExpected}
+          </span>
+          {isAhead && <span className={styles.ahead}>{AR.year.aheadNote}</span>}
+        </span>
+      </>
+    );
+  };
 
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="list" />;
@@ -249,7 +254,19 @@ export function YearScreen() {
 
         <p className={styles.note}>{AR.year.planMonthsNote}</p>
 
-        <div className={styles.rows}>{subjectRows()}</div>
+        <div className={styles.rows}>
+          {subjects.map((sub) => (
+            <button
+              key={sub.subjectName}
+              type="button"
+              className={styles.subjectRow}
+              onClick={() => setSelectedSubject(sub.subjectName)}
+              aria-label={AR.year.subjectTapAria(sub.subjectName)}
+            >
+              {subjectContent(sub)}
+            </button>
+          ))}
+        </div>
 
         <Sheet
           open={Boolean(activeSubject)}
@@ -294,11 +311,10 @@ export function YearScreen() {
                   </span>
                 </div>
                 {monthStrip("full")}
-                <div className={styles.overlayRows}>
+                <div className={styles.rows}>
                   {subjects.map((sub) => (
-                    <div key={`full_${sub.subjectName}`} className={styles.overlayRow}>
-                      <span className={styles.overlayRowName}>{sub.subjectName}</span>
-                      <span className={styles.overlayRowPos}>{months[sub.studentAt] ?? "—"}</span>
+                    <div key={`full_${sub.subjectName}`} className={styles.subjectRow}>
+                      {subjectContent(sub)}
                     </div>
                   ))}
                 </div>
