@@ -608,7 +608,7 @@ var CATALOG_LESSONS = [
     id: "HIS_U1_L1",
     subjectId: "HIS_G2_BAC",
     chapterTitle: "\u0645\u0635\u0631 \u0628\u064A\u0646 \u0627\u0644\u0645\u0627\u0636\u064A \u0648\u0627\u0644\u062D\u0627\u0636\u0631",
-    titleAr: "\u0628\u0646\u0627\u0621 \u0627\u0644\u062F\u0648\u0644\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0648\u0627\u0633\u062A\u0645\u0631\u0627\u0631\u0647\u0627 \u0639\u0628\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E",
+    titleAr: "\u0633\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u0627\u062D\u062A\u0644\u0627\u0644 \u0628\u0645\u0635\u0631 \u0641\u064A \u0627\u0644\u0639\u0635\u0631 \u0627\u0644\u062D\u062F\u064A\u062B",
     order: 1,
     prerequisites: [],
     sourceIds: ["SRC_HIS_U1_LEC45"],
@@ -621,7 +621,7 @@ var CATALOG_LESSONS = [
     id: "HIS_U1_L2",
     subjectId: "HIS_G2_BAC",
     chapterTitle: "\u0645\u0635\u0631 \u0628\u064A\u0646 \u0627\u0644\u0645\u0627\u0636\u064A \u0648\u0627\u0644\u062D\u0627\u0636\u0631",
-    titleAr: "\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631 \u2014 \u0627\u0644\u0639\u0635\u0631 \u0627\u0644\u0648\u0633\u064A\u0637 \u0648\u0627\u0644\u062D\u062F\u064A\u062B",
+    titleAr: "\u0635\u0645\u0648\u062F \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u0635\u0631\u064A \u0648\u0645\u0642\u0627\u0648\u0645\u0629 \u0627\u0644\u0627\u062D\u062A\u0644\u0627\u0644",
     order: 2,
     prerequisites: ["HIS_U1_L1"],
     sourceIds: ["SRC_HIS_U1_LEC45", "SRC_HIS_U1_REV35"],
@@ -634,7 +634,7 @@ var CATALOG_LESSONS = [
     id: "HIS_U2_L1",
     subjectId: "HIS_G2_BAC",
     chapterTitle: "\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0642\u0648\u0629 \u0648\u0628\u0646\u0627\u0621 \u0627\u0644\u0648\u0639\u064A",
-    titleAr: "\u0633\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u0627\u062D\u062A\u0644\u0627\u0644 \u0648\u0635\u0645\u0648\u062F \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u0635\u0631\u064A",
+    titleAr: "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631",
     order: 3,
     prerequisites: ["HIS_U1_L2"],
     sourceIds: ["SRC_HIS_U2_LEC45", "SRC_HIS_U2_ALT40"],
@@ -647,7 +647,7 @@ var CATALOG_LESSONS = [
     id: "HIS_U2_L3",
     subjectId: "HIS_G2_BAC",
     chapterTitle: "\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0642\u0648\u0629 \u0648\u0628\u0646\u0627\u0621 \u0627\u0644\u0648\u0639\u064A",
-    titleAr: "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u0647\u0648\u064A\u0629 \u0627\u0644\u0648\u0637\u0646\u064A\u0629",
+    titleAr: "\u0627\u0644\u0647\u0648\u064A\u0629 \u0627\u0644\u0648\u0637\u0646\u064A\u0629 \u0641\u064A \u0645\u0648\u0627\u062C\u0647\u0629 \u0627\u0644\u0627\u0633\u062A\u0639\u0645\u0627\u0631 \u0627\u0644\u062C\u062F\u064A\u062F",
     order: 4,
     prerequisites: ["HIS_U2_L1"],
     sourceIds: ["SRC_HIS_U2_LEC45"],
@@ -1423,6 +1423,19 @@ var OMAR_COVERED_LESSON_IDS = [
   "PROG_1_1",
   "PROG_1_2"
   // التاريخ — لسه ما بدأش، فمفيش أي id هنا
+];
+var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
+  // عربي — نحو وبلاغة
+  "ARB_U2_L1",
+  "ARB_U2_L2",
+  "ARB_U3_L2",
+  "ARB_U3_L3",
+  // إنجليزي — موقوف
+  "ENG_U1_L1",
+  "ENG_U2_L1",
+  "ENG_U3_L1",
+  "ENG_U4_L1",
+  "ENG_STORY_1"
 ];
 
 // shared/date-time.ts
@@ -14728,8 +14741,9 @@ function buildDeterministicPlan(params) {
   const mode = student.planMode;
   const enrolledSet = new Set(student.enrolledSubjectIds);
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
+  const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
   const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) => enrolledSet.has(l.subjectId) && !lessonStates[l.id]?.confirmedCompletion
+    (l) => enrolledSet.has(l.subjectId) && !excluded.has(l.id) && !lessonStates[l.id]?.confirmedCompletion
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;

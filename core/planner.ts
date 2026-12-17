@@ -2,6 +2,7 @@ import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
+import { OMAR_PLAN_EXCLUDED_LESSON_IDS } from "./seed/omar-progress";
 import type {
   CapOption,
   Comparison,
@@ -127,8 +128,9 @@ export function buildDeterministicPlan(params: {
 
   // Eligible lessons in curriculum prerequisite order
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
+  const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
   const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) => enrolledSet.has(l.subjectId) && !lessonStates[l.id]?.confirmedCompletion,
+    (l) => enrolledSet.has(l.subjectId) && !excluded.has(l.id) && !lessonStates[l.id]?.confirmedCompletion,
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;

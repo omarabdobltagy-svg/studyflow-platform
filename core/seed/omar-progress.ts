@@ -38,3 +38,24 @@ export const OMAR_COVERED_LESSON_IDS: string[] = [
 
 /** Lessons he started but did not finish, with how far he got (0–1). */
 export const OMAR_PARTIAL_LESSONS: Record<string, number> = {};
+
+/**
+ * What the plan may schedule. Omar's agreed scope (17 Dec 2026):
+ *  • عربي: النصوص وروائع الأدب بس — النحو والبلاغة بره الخطة.
+ *  • إنجليزي: موقوف لحد ما مراجعة الوحدة التالتة تنزل.
+ * Everything else in the catalog stays counted in coverage; it just never
+ * appears as a task.
+ */
+export const OMAR_PLAN_EXCLUDED_LESSON_IDS: string[] = [
+  // عربي — نحو وبلاغة
+  "ARB_U2_L1",
+  "ARB_U2_L2",
+  "ARB_U3_L2",
+  "ARB_U3_L3",
+  // إنجليزي — موقوف
+  "ENG_U1_L1",
+  "ENG_U2_L1",
+  "ENG_U3_L1",
+  "ENG_U4_L1",
+  "ENG_STORY_1",
+];
