@@ -555,9 +555,16 @@ export function buildDeterministicPlan(params: {
     .map((e) => daysUntilExamDate(e.date as string, todayIso))
     .filter((diff) => diff >= 0 && diff <= 14)
     .reduce((mx, diff) => Math.max(mx, diff), 0);
+  /* The plan shows two weeks ahead on its own account, not only because an exam
+     is coming. Task mode promises one task a day, so the horizon's length is the
+     number of tasks he can see: with a seven-day floor, deleting a single exam
+     silently shortened his plan from ten days to seven and his week lost three
+     tasks. An exam can still stretch the horizon; it can no longer be the only
+     reason the horizon has a length. */
+  const MIN_HORIZON_DAYS = 14;
   const horizonDays = Math.max(
-    7,
-    Math.min(15, Math.max(thinForWindowDays ? thinForWindowDays + 1 : 7, maxExamOffset + 1)),
+    MIN_HORIZON_DAYS,
+    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1)),
   );
   const days: PlanDay[] = [];
   for (let d = 0; d < horizonDays; d++) {
@@ -668,6 +675,7 @@ export function buildDeterministicPlan(params: {
   unpinned.push(...orderedQueue);
   if (process.env.PLAN_DEBUG) {
     console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
+    console.log("dropped:", droppedNodeTitles.length, JSON.stringify(droppedNodeTitles.slice(0, 8)));
   }
 
   // Homework goes on the day after today, before any further lesson: it has no

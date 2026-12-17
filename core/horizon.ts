@@ -1,5 +1,6 @@
 import type { CoreBootstrapSnapshot } from "./types";
 import { ARABIC_BRANCHES, nextFromBranches, type ArabicBranch } from "./arabic-branches";
+import { OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from "./seed/omar-progress";
 
 /**
  * A dated horizon: the next three weeks, day by day, with the date attached to
@@ -58,7 +59,11 @@ function remainingBySubject(
   skipIds: Set<string>,
 ): Map<string, { subjectId: string; subjectName: string; lessons: HorizonItem[] }> {
   const out = new Map<string, { subjectId: string; subjectName: string; lessons: HorizonItem[] }>();
+  /* A subject he paused is paused everywhere: the plan does not schedule it, so a
+     projection that dates its lessons would be inventing work he has excluded. */
+  const paused = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
   for (const subject of snapshot.roadmap.subjects) {
+    if (paused.has(subject.subjectId)) continue;
     const all = subject.units.flatMap((unit) => unit.lessons);
     const lectures = all.filter((lesson) => lesson.id.includes("_LEC_"));
     const schedulable = lectures.length > 0 ? lectures : all;
