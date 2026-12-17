@@ -1167,49 +1167,29 @@ export function CanvasScreen() {
         <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
         <div className="mw-vignette" aria-hidden="true" />
       </div>
+      {/* The row used to carry nine controls. Eight of them had no handler at
+          all: مؤشر، طبقات، إحصاء، مصادر، صور، نص، قفل and إرسال were decoration
+          from the target design, and a button that does nothing is the defect
+          Omar named by hand. Only the focus toggle and the plan state were
+          real, so only those two are left. The rest come back when they do
+          something. */}
       <div className="mw-toolbar">
-          <button className="mw-tb-btn mw-tb-main" aria-label="مؤشر">
-            <Icon name="pointer" />
-          </button>
-          <button
-            className={`mw-tb-btn${focus ? " mw-is-on" : ""}`}
-            aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
-            aria-pressed={focus}
-            title={focus ? "إظهار الجانبين" : "وضع التركيز"}
-            onClick={() => setFocus((value) => !value)}
-          >
-            <Icon name="focus" />
-          </button>
-          <span className="mw-tb-div" />
-          <button className="mw-tb-btn" aria-label="طبقات">
-            <Icon name="layers" />
-          </button>
-          <button className="mw-tb-btn" aria-label="إحصاء">
-            <Icon name="chart" />
-          </button>
-          <button className="mw-tb-btn" aria-label="مصادر">
-            <Icon name="book" />
-          </button>
-          <button className="mw-tb-btn" aria-label="صور">
-            <Icon name="image" />
-          </button>
-          <span className="mw-tb-div" />
-          <button className="mw-tb-btn" aria-label="نص">
-            <Icon name="type" />
-          </button>
-          <button className="mw-tb-btn" aria-label="قفل">
-            <Icon name="lock" />
-          </button>
-          <span className="mw-tb-div" />
-          <button className="mw-tb-state">
-            <span className="mw-dot mw-dot-live" />
-            {hero?.status?.label ?? "الخطة"}
-            <Icon name="chev" className="mw-chev" />
-          </button>
-          <button className="mw-tb-send" aria-label="إرسال">
-            <Icon name="send" />
-          </button>
+        <button
+          className={`mw-tb-btn${focus ? " mw-is-on" : ""}`}
+          aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
+          aria-pressed={focus}
+          title={focus ? "إظهار الجانبين" : "وضع التركيز"}
+          onClick={() => setFocus((value) => !value)}
+        >
+          <Icon name="focus" />
+        </button>
+        <span className="mw-tb-div" />
+        <div className="mw-tb-state" title="حالة خطة النهاردة">
+          <span className="mw-dot mw-dot-live" />
+          {hero?.status?.label ?? "الخطة"}
+          <Icon name="chev" className="mw-chev" />
         </div>
+      </div>
     </div>
   );
 }
