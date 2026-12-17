@@ -5,6 +5,7 @@ import {
   computeBootstrapSnapshot,
   rollStateToToday,
   migrateCurriculum,
+  pruneUncapturedProgress,
   switchSettingsAndReplan,
   undoDecisionById,
 } from "./engine";
@@ -71,6 +72,13 @@ export async function loadOrSeed(
     // built on the old one names lessons that are no longer there. Rebuild it
     // here, before anything reads it, so an existing student gets the new board
     // on his next load rather than only a fresh account getting it.
+    // Progress that nothing can be shown for is dropped before the plan reads
+    // it, so the plan resumes where he actually is and not where a seed said.
+    const { pruned } = pruneUncapturedProgress(existing);
+    // A dropped completion changes which lessons are still ahead, so the stored
+    // plan has to be rebuilt against the corrected states rather than left to
+    // resume from a lesson that was never done.
+    if (pruned.length > 0) existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
@@ -89,7 +97,7 @@ export async function loadOrSeed(
         }),
       };
     }
-    if (rolled || migrated) await store.save(studentKey, state);
+    if (rolled || migrated || pruned.length > 0) await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");

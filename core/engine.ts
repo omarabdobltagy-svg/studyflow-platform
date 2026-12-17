@@ -11,6 +11,7 @@ import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumeri
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
+import { OMAR_STATED_PROGRESS_LESSON_IDS } from "./seed/omar-progress";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -184,6 +185,45 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
  * load, so a student who already has a plan gets the new board on his next
  * visit instead of only fresh accounts getting it.
  */
+/**
+ * A completion survives only if something can be shown for it.
+ *
+ * Two things can: a captured lecture for that lesson which the platform says
+ * was opened or finished, or the student's own first-person account of where he
+ * has got to. Anything else is a remembered sentence about what he studies, and
+ * a scope sentence is not a record of work. This is the general rule, not a
+ * one-off cleanup: a seed that invents a completion is dropped on the next load
+ * the same way, so it cannot come back in through a different list.
+ */
+export const PROGRESS_PROVENANCE_VERSION = 1;
+
+export function pruneUncapturedProgress(state: CoreState): { state: CoreState; pruned: string[] } {
+  if (state.progressProvenanceVersion === PROGRESS_PROVENANCE_VERSION) return { state, pruned: [] };
+
+  const evidenced = new Set<string>(OMAR_STATED_PROGRESS_LESSON_IDS);
+  for (const source of state.sources) {
+    if (source.origin !== "student") continue;
+    if (source.watchState !== "opened" && source.watchState !== "completed") continue;
+    for (const lessonId of source.lessonIds) evidenced.add(lessonId);
+  }
+
+  const pruned: string[] = [];
+  for (const [lessonId, value] of Object.entries(state.lessonStates)) {
+    if (!value.confirmedCompletion) continue;
+    if (evidenced.has(lessonId)) continue;
+    state.lessonStates[lessonId] = {
+      ...value,
+      covered: false,
+      confirmedCompletion: false,
+      exposures: 0,
+      confidence: 0,
+    };
+    pruned.push(lessonId);
+  }
+  state.progressProvenanceVersion = PROGRESS_PROVENANCE_VERSION;
+  return { state, pruned };
+}
+
 export function migrateCurriculum(state: CoreState): { state: CoreState; migrated: boolean } {
   const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt;
   if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale) {

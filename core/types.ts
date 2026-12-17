@@ -479,6 +479,8 @@ export interface CoreState {
   curriculumVersion?: string;
   /** Which capture of his own platform lectures this state already holds. */
   capturedRevision?: string;
+  /** Bumped when stored progress is re-checked against what was actually captured. */
+  progressProvenanceVersion?: number;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
   agent?: { lastRunAt?: string; log?: AgentLogLine[] };
   isSeed: boolean;

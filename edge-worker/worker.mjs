@@ -1499,38 +1499,18 @@ var BANNED_GUILT_TOKENS = ["\u0645\u062A\u0623\u062E\u0631", "\u0641\u0627\u062A
 
 // core/seed/omar-progress.ts
 var OMAR_COVERED_LESSON_IDS = [
-  // اللغة العربية — كل النصوص (الكتاب الرسمي نصوص بس، مفيش نحو ولا بلاغة)
-  "ARB_U1_L1",
-  "ARB_U1_L2",
-  "ARB_U1_L3",
-  "ARB_U2_L1",
-  "ARB_U2_L2",
-  "ARB_U2_L3",
-  "ARB_U3_L1",
-  "ARB_U3_L2",
-  "ARB_U3_L3",
-  "ARB_U4_L1",
-  "ARB_U4_L2",
-  "ARB_U4_L3",
-  "ARB_U5_L1",
-  "ARB_U5_L2",
-  "ARB_U5_L3",
-  "ARB_U6_L1",
-  "ARB_U6_L2",
-  "ARB_U6_L3",
-  // اللغة الإنجليزية — الوحدة الأولى والتانية (8 موضوعات)
-  "ENG_U1_SA_T1",
-  "ENG_U1_SA_T2",
-  "ENG_U1_SB_T1",
-  "ENG_U1_SB_T2",
-  "ENG_U2_SA_T1",
-  "ENG_U2_SA_T2",
-  "ENG_U2_SB_T1",
-  "ENG_U2_SB_T2",
-  // البرمجة والذكاء الاصطناعي — الفصل الأول، محاضرة 1 و2
-  "PROG_U1_L1",
-  "PROG_U1_L2"
-  // التاريخ — لسه ما بدأش، فمفيش أي id هنا
+  /*
+   * Empty on purpose, and it used to hold all 18 Arabic texts.
+   *
+   * Those 18 were never a capture. The Arabic platform refused the login, so
+   * no attendance or completion ever came back from it; the list came from a
+   * remembered sentence about the scope he studies, and that sentence is about
+   * what belongs in the plan, not about what he has finished. Turning it into
+   * confirmedCompletion told him he had done unit three when nobody had seen
+   * him do it.
+   *
+   * A lesson goes in here only when a real capture from the platform says so.
+   */
 ];
 var OMAR_HISTORY_REACHED_LESSON_IDS = [
   "HIS_U1_L1",
@@ -1539,6 +1519,7 @@ var OMAR_HISTORY_REACHED_LESSON_IDS = [
   "HIS_U1_L4",
   "HIS_U2_L1"
 ];
+var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_HISTORY_REACHED_LESSON_IDS;
 var OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
 var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
   // إنجليزي — موقوف بالكامل
@@ -18347,6 +18328,31 @@ function rollStateToToday(state, todayIso) {
   state.currentPlan.generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   return { state, rolled: true };
 }
+var PROGRESS_PROVENANCE_VERSION = 1;
+function pruneUncapturedProgress(state) {
+  if (state.progressProvenanceVersion === PROGRESS_PROVENANCE_VERSION) return { state, pruned: [] };
+  const evidenced = new Set(OMAR_STATED_PROGRESS_LESSON_IDS);
+  for (const source of state.sources) {
+    if (source.origin !== "student") continue;
+    if (source.watchState !== "opened" && source.watchState !== "completed") continue;
+    for (const lessonId of source.lessonIds) evidenced.add(lessonId);
+  }
+  const pruned = [];
+  for (const [lessonId, value] of Object.entries(state.lessonStates)) {
+    if (!value.confirmedCompletion) continue;
+    if (evidenced.has(lessonId)) continue;
+    state.lessonStates[lessonId] = {
+      ...value,
+      covered: false,
+      confirmedCompletion: false,
+      exposures: 0,
+      confidence: 0
+    };
+    pruned.push(lessonId);
+  }
+  state.progressProvenanceVersion = PROGRESS_PROVENANCE_VERSION;
+  return { state, pruned };
+}
 function migrateCurriculum(state) {
   const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt;
   if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale) {
@@ -19611,6 +19617,8 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   }
   const existing = await store.load(studentKey);
   if (existing) {
+    const { pruned } = pruneUncapturedProgress(existing);
+    if (pruned.length > 0) existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
@@ -19628,7 +19636,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
         })
       };
     }
-    if (rolled || migrated) await store.save(studentKey, state);
+    if (rolled || migrated || pruned.length > 0) await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");

@@ -59,6 +59,9 @@ export const OMAR_HISTORY_REACHED_LESSON_IDS: string[] = [
   "HIS_U2_L1",
 ];
 
+/** The only completions that survive the provenance pass: he said these himself. */
+export const OMAR_STATED_PROGRESS_LESSON_IDS: string[] = OMAR_HISTORY_REACHED_LESSON_IDS;
+
 /** The lesson he is on now, kept out of the covered list on purpose. */
 export const OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
 
