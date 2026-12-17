@@ -1,5 +1,5 @@
 import React, { useRef, useState } from "react";
-import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, PlanMode, StudyWindow } from "@core/types";
+import type { CapOption, CoreBootstrapSnapshot, PlanIntensity, StudyWindow } from "@core/types";
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -113,8 +113,15 @@ export function SettingsScreen() {
 
   const toggle = (key: string) => setOpenKey((current) => (current === key ? null : key));
 
-  const handleModeChange = async (mode: PlanMode) => {
-    const res = await updateSettings.mutateAsync({ mode });
+  /**
+   * One switch, two halves. The student's choice sets how progress is measured
+   * on every screen, and it is sent to the plan so the plan is built in the
+   * same unit: one step a day for task, a minute budget for time.
+   */
+  const handleMetricChange = async (next: SieMetric) => {
+    setMetric(next);
+    if (snapshot?.plan.mode === next) return;
+    const res = await updateSettings.mutateAsync({ mode: next });
     if (res.change) setLastChange(res.change);
   };
 
@@ -159,8 +166,6 @@ export function SettingsScreen() {
 
     const s = snapshot.settings;
     const capVal: CapChoice = s.capMin === "variable" ? "variable" : (`${s.capMin}` as CapChoice);
-    const modeDisplay = s.mode === "time" ? AR.settings.modeTime : AR.settings.modeTask;
-    const modeHint = s.mode === "time" ? AR.settings.modeTimeDesc : AR.settings.modeTaskDesc;
     const themeDisplay =
       theme === "dark"
         ? AR.settings.themeDark
@@ -174,7 +179,7 @@ export function SettingsScreen() {
           <div data-entrance="true">
             <ChangeCard
               change={lastChange}
-              clock={s.mode !== "task"}
+              clock={metric === "time"}
               undoLoading={undo.isPending}
               onAcknowledge={() => setLastChange(null)}
               onUndo={async (id) => {
@@ -189,19 +194,6 @@ export function SettingsScreen() {
           <p className={styles.sectionHead}>{AR.settings.planSection}</p>
           <div className={styles.rows}>
             <PrefRow
-              label={AR.settings.modeHeading}
-              hint={modeHint}
-              display={modeDisplay}
-              selected={s.mode}
-              open={openKey === "mode"}
-              onToggle={() => toggle("mode")}
-              options={[
-                { value: "time", label: AR.settings.modeTime },
-                { value: "task", label: AR.settings.modeTask },
-              ]}
-              onSelect={(v) => void handleModeChange(v as PlanMode)}
-            />
-            <PrefRow
               label={AR.settings.metricHeading}
               hint={AR.settings.metricHint}
               display={metric === "task" ? AR.settings.metricTask : AR.settings.metricTime}
@@ -209,10 +201,10 @@ export function SettingsScreen() {
               open={openKey === "metric"}
               onToggle={() => toggle("metric")}
               options={[
-                { value: "task", label: AR.settings.metricTask },
-                { value: "time", label: AR.settings.metricTime },
+                { value: "task", label: AR.settings.metricTask, note: AR.settings.metricTaskNote },
+                { value: "time", label: AR.settings.metricTime, note: AR.settings.metricTimeNote },
               ]}
-              onSelect={(v) => setMetric(v as SieMetric)}
+              onSelect={(v) => void handleMetricChange(v as SieMetric)}
             />
             <PrefRow
               label={AR.settings.capHeading}

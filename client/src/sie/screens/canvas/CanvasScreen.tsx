@@ -171,7 +171,8 @@ function buildCards(snapshot: CoreBootstrapSnapshot | undefined): { cards: CardM
     ];
     if (node.partTotal && node.partTotal > 1) {
       rows.push({ k: "الحصة", v: `${ar(node.partIndex ?? 1)} من ${ar(node.partTotal)}` });
-    } else if (node.estimateMin > 0) {
+    } else if (node.estimateMin > 0 && snapshot?.plan.mode !== "task") {
+      // The clock belongs to time mode only; task mode measures steps, not minutes.
       rows.push({ k: "المدة", v: `${ar(node.estimateMin)} دقيقة` });
     }
     const tags: Array<{ text: string; pri?: boolean }> = [

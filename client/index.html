@@ -3,6 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- One theme-color per theme. The value below is the dark ground; the
+         pre-paint script and the theme provider set the same three values. -->
     <meta name="theme-color" content="#0B0E14" />
     <meta name="color-scheme" content="dark light" />
     <title>مِحور — نظام تشغيل المذاكرة | MEHWAR</title>
@@ -29,14 +31,18 @@
     <link rel="icon" type="image/svg+xml" href="/brand/mehwar-mark.svg" />
     <script>
       (function () {
+        // Runs before the first paint, so the first paint is already the theme
+        // the student chose. Every theme is covered here, contrast included:
+        // a contrast user must not get a dark first frame.
+        var THEME_COLOR = { dark: "#0B0E14", light: "#F5F0EA", contrast: "#000000" };
         try {
           var saved = localStorage.getItem("sie-theme");
-          var theme = saved === "light" ? "light" : "dark";
+          var theme = saved === "light" ? "light" : saved === "contrast" ? "contrast" : "dark";
           var root = document.documentElement;
           root.dataset.theme = theme;
-          root.classList.toggle("dark", theme === "dark");
+          root.classList.toggle("dark", theme === "dark" || theme === "contrast");
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute("content", theme === "light" ? "#F5F0EA" : "#14171A");
+          if (meta) meta.setAttribute("content", THEME_COLOR[theme]);
         } catch (_) {}
       })();
     </script>
@@ -46,7 +52,7 @@
     <div id="root">
       <!-- First paint: shown until React mounts, so a slow or failed boot never
            leaves the student on a white screen. React replaces this node. -->
-      <div id="boot-shell" dir="rtl" style="min-height:100dvh;display:grid;place-items:center;background:#0B0E14;color:#E8EAED;font-family:system-ui,'Segoe UI',Tahoma,sans-serif">
+      <div id="boot-shell" dir="rtl" style="min-height:100dvh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:system-ui,'Segoe UI',Tahoma,sans-serif">
         <div style="text-align:center;display:grid;gap:14px;justify-items:center">
           <span style="font-size:13px;letter-spacing:.34em;color:#9AA0A6">MEHWAR</span>
           <span style="font-size:26px;font-weight:600">مِحور</span>

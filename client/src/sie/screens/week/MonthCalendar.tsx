@@ -5,7 +5,8 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
 import { subjectToken } from "../../design/subjectTone";
-import { showsClock } from "./planClock";
+import { useSieMetric } from "../../design/metric";
+import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
 import styles from "./MonthCalendar.module.css";
 
@@ -41,7 +42,6 @@ function kindLabel(kind: string | undefined): string {
 export function MonthCalendar({
   days,
   todayIso,
-  mode,
   selectedIso,
   onSelect,
   view = "month",
@@ -49,7 +49,6 @@ export function MonthCalendar({
 }: {
   days: CalendarDay[];
   todayIso: string;
-  mode?: string;
   selectedIso: string;
   onSelect: (iso: string) => void;
   /** Which calendar view owns the screen: a single day, the week, or the month. */
@@ -57,7 +56,10 @@ export function MonthCalendar({
   /** The day view draws its own date header, so the calendar one stays off. */
   hideHead?: boolean;
 }) {
-  const clock = showsClock(mode as never);
+  // The measure comes from the one switch the student set, not from a prop a
+  // caller may forget to pass.
+  const { metric } = useSieMetric();
+  const clock = showsClock(metric);
   // the month on screen is always the month of the selected date, so the URL
   // is the only state and a reload lands exactly where you were
   const cursor = useMemo(
@@ -245,6 +247,7 @@ export function MonthCalendar({
           <ul className={styles.agendaList}>
             {selectedDay.nodes.map((node) => {
               const isOpen = openNodeId === node.id;
+              const duration = durationLabel(metric, Math.max(15, node.estimateMin));
               return (
                 <li key={node.id} data-row="true">
                   <button
@@ -258,9 +261,10 @@ export function MonthCalendar({
                       <span className={styles.rowTitle}>{node.title}</span>
                       <span className={styles.rowSub}>
                         {node.subjectName} · {kindLabel(node.kind)}
+                        {duration ? ` · ${duration}` : ""}
                       </span>
                     </span>
-                    <span className={styles.rowState}>{node.status === "done" ? "خلصت" : node.status === "active" ? "متاح دلوقتي" : "لسه"}</span>
+                    <span className={styles.rowState} data-state={node.status}>{nodeStateLabel(node.status)}</span>
                   </button>
                   {isOpen && (
                     <div className={styles.rowDetail}>

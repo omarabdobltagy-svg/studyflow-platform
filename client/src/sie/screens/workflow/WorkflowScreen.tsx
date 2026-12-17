@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import { cardKindLabel, cardKindOf, type CardKind } from "./cardKind";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -91,8 +92,14 @@ export function WorkflowScreen() {
   }, [today, tomorrow]);
 
   const activeNode = selectableNodes[0] ?? null;
-  // Task mode carries no clock: no cap and no per-step minutes anywhere.
-  const clock = showsClock(snapshot?.plan.mode);
+  // The one switch decides the unit: steps in task mode, minutes in time mode.
+  const { metric } = useSieMetric();
+  const clock = showsClock(metric);
+  const todayMinutes = (today?.nodes ?? []).reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const todayDoneMinutes = (today?.nodes ?? []).reduce(
+    (sum, node) => (node.status === "done" ? sum + Math.max(15, node.estimateMin) : sum),
+    0,
+  );
   const folderOpen = Boolean(activeNode && openFolderId === activeNode.id);
 
   const todayAllDone =
@@ -260,20 +267,34 @@ export function WorkflowScreen() {
             <section className={styles.dashPanel} data-grid-item>
               <p className={styles.dashKicker}>تقدّم اليوم</p>
               <p className={styles.dashNumber}>
-                {arDigits(doneCount)}
-                <span className={styles.dashNumberOf}>/ {arDigits(totalCount)}</span>
+                {arDigits(clock ? todayDoneMinutes : doneCount)}
+                <span className={styles.dashNumberOf}>
+                  / {arDigits(clock ? todayMinutes : totalCount)}
+                </span>
               </p>
               <p className={styles.dashCaption}>
                 {totalCount === 0
                   ? "مفيش حاجة متخططة النهاردة"
-                  : doneCount === totalCount
-                    ? "خلصت كل حاجة النهاردة"
-                    : `فاضلك ${remainingWord(totalCount - doneCount)} النهاردة`}
+                  : clock
+                    ? todayDoneMinutes >= todayMinutes
+                      ? "خلصت كل دقايق النهاردة"
+                      : `فاضلك ${arDigits(todayMinutes - todayDoneMinutes)} دقيقة النهاردة`
+                    : doneCount === totalCount
+                      ? "خلصت كل حاجة النهاردة"
+                      : `فاضلك ${remainingWord(totalCount - doneCount)} النهاردة`}
               </p>
               <div className={styles.dashTrack} aria-hidden="true">
                 <span
                   className={styles.dashFill}
-                  style={{ width: totalCount > 0 ? `${Math.round((doneCount / totalCount) * 100)}%` : "0%" }}
+                  style={{
+                    width: clock
+                      ? todayMinutes > 0
+                        ? `${Math.round((todayDoneMinutes / todayMinutes) * 100)}%`
+                        : "0%"
+                      : totalCount > 0
+                        ? `${Math.round((doneCount / totalCount) * 100)}%`
+                        : "0%",
+                  }}
                 />
               </div>
             </section>

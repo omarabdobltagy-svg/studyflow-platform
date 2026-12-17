@@ -1,19 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { clockMinutes, showsClock } from "./planClock";
+import { clockMinutes, durationLabel, nodeStateLabel, showsClock } from "./planClock";
 
-describe("plan clock", () => {
+describe("progress metric clock", () => {
   it("prints minutes in time mode", () => {
     expect(showsClock("time")).toBe(true);
     expect(clockMinutes("time", 45)).toBe(45);
+    expect(durationLabel("time", 30)).toBe("٣٠ د");
   });
 
   it("prints no minutes in task mode", () => {
     expect(showsClock("task")).toBe(false);
     expect(clockMinutes("task", 45)).toBeNull();
+    expect(durationLabel("task", 30)).toBeNull();
   });
 
-  it("treats a missing mode as a clock, because the engine default is time", () => {
-    expect(showsClock(undefined)).toBe(true);
-    expect(clockMinutes(null, 50)).toBe(50);
+  it("defaults to task, the default metric, when nothing is set", () => {
+    expect(showsClock(undefined)).toBe(false);
+    expect(clockMinutes(null, 50)).toBeNull();
+  });
+});
+
+describe("node state words", () => {
+  it("keeps the five statuses apart", () => {
+    const words = ["done", "active", "needs_explanation", "overdue", "upcoming"].map(nodeStateLabel);
+    expect(new Set(words).size).toBe(5);
+    expect(nodeStateLabel("needs_explanation")).toBe("محتاج توضيح");
+    expect(nodeStateLabel("overdue")).toBe("فات ميعاده");
+    expect(nodeStateLabel("upcoming")).toBe("لسه");
   });
 });

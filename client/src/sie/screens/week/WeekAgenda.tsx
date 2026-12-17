@@ -1,5 +1,7 @@
 import React, { useMemo } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { useSieMetric } from "../../design/metric";
+import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import styles from "./WeekAgenda.module.css";
 
 export type WeekAgendaNode = {
@@ -15,20 +17,13 @@ export type WeekAgendaDay = {
   nodes: WeekAgendaNode[];
 };
 
-function durationLabel(minutes: number): string {
-  return `${arDigits(minutes)} د`;
-}
-
-function stateLabel(status: string): string {
-  if (status === "done") return "خلصت";
-  if (status === "active") return "متاح دلوقتي";
-  return "لسه";
-}
-
 /**
  * The week underneath its columns: every day that carries lessons, as thin
  * rows, with the day's own total beside its date. Days with nothing are left
  * out on purpose — the columns already show they are empty.
+ *
+ * The week total reads in whichever measure the student picked: lessons done
+ * in task mode, minutes done in time mode.
  */
 export function WeekAgenda({
   days,
@@ -41,25 +36,38 @@ export function WeekAgenda({
   onSelect: (iso: string) => void;
   onComplete: (nodeId: string, actualMin: number) => void;
 }) {
+  const { metric } = useSieMetric();
+  const clock = showsClock(metric);
   const loaded = useMemo(() => days.filter((day) => day.nodes.length > 0), [days]);
   const weekTotals = useMemo(() => {
     let lessons = 0;
     let done = 0;
+    let minutes = 0;
+    let doneMinutes = 0;
     for (const day of days) {
       for (const node of day.nodes) {
+        const min = Math.max(15, node.estimateMin);
         lessons += 1;
-        if (node.status === "done") done += 1;
+        minutes += min;
+        if (node.status === "done") {
+          done += 1;
+          doneMinutes += min;
+        }
       }
     }
-    return { lessons, done, pct: lessons > 0 ? Math.round((done / lessons) * 100) : 0 };
-  }, [days]);
+    const measured = clock ? doneMinutes : done;
+    const of = clock ? minutes : lessons;
+    return { lessons, done, minutes, doneMinutes, measured, of, pct: of > 0 ? Math.round((measured / of) * 100) : 0 };
+  }, [days, clock]);
 
   const hero = (
     <section className={styles.hero} aria-label="مجموع الأسبوع">
       <div className={styles.heroTop}>
-        <span className={styles.heroBig}>{arDigits(weekTotals.lessons)}</span>
+        <span className={styles.heroBig}>{arDigits(weekTotals.measured)}</span>
         <span className={styles.heroSmall}>
-          {weekTotals.lessons === 1 ? "درس" : weekTotals.lessons === 2 ? "درسان" : "دروس"} · {weekTotals.done === 0 ? "ولا واحد خلص" : `خلصت ${arDigits(weekTotals.done)}`}
+          {clock
+            ? `دقيقة من ${arDigits(weekTotals.of)}`
+            : `${weekTotals.lessons === 1 ? "درس" : weekTotals.lessons === 2 ? "درسان" : "دروس"} · ${weekTotals.done === 0 ? "ولا واحد خلص" : `خلصت ${arDigits(weekTotals.done)}`}`}
         </span>
       </div>
       <span className={styles.heroTrack} aria-hidden="true">
@@ -92,29 +100,34 @@ export function WeekAgenda({
             <ul className={styles.rows}>
               {day.nodes.map((node) => {
                 const minutes = Math.max(15, node.estimateMin);
+                const duration = durationLabel(metric, minutes);
                 return (
-                  <li key={node.id} className={styles.row} data-status={node.status}>
+                  <li key={node.id} className={styles.row} data-status={node.status} data-clock={clock ? "true" : "false"}>
+                    {duration && <span className={styles.time}>{duration}</span>}
                     <span className={styles.text}>
                       <span className={styles.title}>{arDigits(node.title)}</span>
                       <span className={styles.meta}>
-                        {arDigits(node.subjectName)}
+                        {arDigits(node.subjectName)} ·{" "}
+                        <span className={styles.state} data-state={node.status}>
+                          {nodeStateLabel(node.status)}
+                        </span>
                       </span>
                     </span>
-                    {node.status === "done" ? (
-                      <span className={styles.state}>{stateLabel(node.status)}</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.doneBtn}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onComplete(node.id, minutes);
-                        }}
-                        aria-label={`تم: ${node.title}`}
-                      >
-                        تم
-                      </button>
-                    )}
+                    <span className={styles.trail}>
+                      {node.status !== "done" && (
+                        <button
+                          type="button"
+                          className={styles.doneBtn}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onComplete(node.id, minutes);
+                          }}
+                          aria-label={`تم: ${node.title}`}
+                        >
+                          تم
+                        </button>
+                      )}
+                    </span>
                   </li>
                 );
               })}

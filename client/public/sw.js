@@ -28,8 +28,6 @@ const STATIC_FILES = [
   "/brand/mehwar-mark.svg",
   "/brand/mehwar-192.png",
   "/brand/mehwar-512.png",
-  "/brand/icon-192.png",
-  "/brand/icon-512.png",
   "/brand/icon-maskable-192.png",
   "/brand/icon-maskable-512.png",
   "/brand/apple-touch-icon.png",

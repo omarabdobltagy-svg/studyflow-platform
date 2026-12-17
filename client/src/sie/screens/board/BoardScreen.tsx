@@ -2,6 +2,8 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AR, AR_CARD, arCount, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { useSieMetric } from "../../design/metric";
+import { showsClock } from "../week/planClock";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
@@ -39,7 +41,8 @@ export function BoardScreen() {
   } | null>(null);
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}`);
 
-  const clock = snapshot?.plan.mode === "time";
+  const { metric } = useSieMetric();
+  const clock = showsClock(metric);
   const roadmap = snapshot?.roadmap;
   const days = useMemo(() => snapshot?.plan.days ?? [], [snapshot]);
 
