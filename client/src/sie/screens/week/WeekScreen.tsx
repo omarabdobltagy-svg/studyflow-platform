@@ -171,6 +171,12 @@ export function WeekScreen() {
           </button>
         </header>
 
+        {/* One clear way to the whole plan. The dock stays as it is: this is a
+            link on the week, not a new tab. */}
+        <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
+          شوف الخطة كلها
+        </button>
+
         <Segmented<CalendarView>
           value={view}
           onValueChange={setView}

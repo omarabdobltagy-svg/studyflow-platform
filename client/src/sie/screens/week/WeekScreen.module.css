@@ -532,3 +532,22 @@
   background-color: var(--text);
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* The one link from the week to the whole plan on real dates. */
+.horizonLink {
+  align-self: flex-start;
+  margin: 6px 0 2px;
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--edge-strong, var(--edge));
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.horizonLink:hover {
+  border-color: var(--now);
+  color: var(--now);
+}
