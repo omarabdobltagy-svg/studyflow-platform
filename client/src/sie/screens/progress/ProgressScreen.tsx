@@ -99,6 +99,21 @@ export function ProgressScreen() {
      bolted on. */
   const { metric } = useSieMetric();
   const clockMode = showsClock(metric);
+  const planMode = snapshot?.plan.mode;
+  /* Minutes in the plan: what is done and what the whole plan holds. */
+  const minuteTotals = (() => {
+    let all = 0;
+    let done = 0;
+    for (const day of snapshot?.plan.days ?? []) {
+      for (const node of day.nodes) {
+        if (node.kind === "exam" || node.kind === "buffer") continue;
+        const minutes = node.estimateMin ?? 0;
+        all += minutes;
+        if (node.status === "done") done += minutes;
+      }
+    }
+    return { all, done };
+  })();
   const sheets = useSheetParams();
   const rootRef = useRef<HTMLDivElement>(null);
   const [full, setFull] = useState(false);
@@ -384,7 +399,27 @@ export function ProgressScreen() {
           </div>
         </section>
 
-        {!clockMode && (
+        {/* The row follows the plan, not the device: a plan built in minutes
+            prints minutes, a plan built in steps prints steps. A device that
+            still holds an old display choice cannot make a minute plan look
+            like a step plan. */}
+        {planMode === "time" ? (
+          <div className={styles.metrics}>
+            <div className={styles.metricRow}>
+              <span className={styles.metricHead}>
+                <span className={styles.metricLabel}>دقايق في الخطة</span>
+                <span className={styles.metricValue} dir="ltr">
+                  {num(minuteTotals.done)} / {num(minuteTotals.all)}
+                </span>
+              </span>
+              <span className={styles.metricCaption}>
+                {minuteTotals.all > 0
+                  ? `من ${num(minuteTotals.all)} دقيقة في الخطة، خلصت ${num(minuteTotals.done)}`
+                  : "لسه مفيش دقايق في الخطة"}
+              </span>
+            </div>
+          </div>
+        ) : !clockMode ? (
           <div className={styles.metrics}>
             <div className={styles.metricRow}>
               <span className={styles.metricHead}>
@@ -400,7 +435,7 @@ export function ProgressScreen() {
               </span>
             </div>
           </div>
-        )}
+        ) : null}
 
         {shownMetrics.length > 0 && (
           <div className={styles.metrics}>
