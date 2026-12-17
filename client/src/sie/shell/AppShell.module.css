@@ -207,38 +207,6 @@
   cursor: pointer;
 }
 
-@keyframes _mhBarSweep_ {
-  0% {
-    opacity: 0;
-    transform: translateX(-40%);
-  }
-  20% {
-    opacity: 0.75;
-  }
-  60% {
-    opacity: 0.4;
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(140%);
-  }
-}
-
-.pageHead {
-  position: relative;
-  overflow: hidden;
-}
-
-.pageHead::after {
-  content: "";
-  position: absolute;
-  inset-block-end: 0;
-  inset-inline: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-live-line), transparent);
-  animation: _mhBarSweep_ 3.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  pointer-events: none;
-}
 
 .homeBrand {
   display: inline-flex;

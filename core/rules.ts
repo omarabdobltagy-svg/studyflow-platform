@@ -254,12 +254,13 @@ export function selectBestSourceForLessons(params: {
   } else if (hasSeenOnce && fullReview) {
     winner = fullReview;
     ruleId = "RULE_SEEN_ONCE_REVIEW_2";
-    const saved = Math.max(10, 60 - winner.src.actualDurationMin);
-    const covPct = Math.round(winner.src.coverageRatio * 100);
+    // Facts from the plan only: what kind of session, how long, with whom, and
+    // why it comes first. No coverage percentages, no invented minutes saved.
+    const teacher = winner.src.teacherName ? ` مع ${winner.src.teacherName}` : "";
     reasonText =
       daysToExam <= 14
-        ? `شفت الدروس دي مرة، والمراجعة بتغطي ${covPct}% منها في ${winner.src.actualDurationMin} دقيقة قبل الامتحان بـ ${daysToExam} أيام، فوفّرنا ${saved} دقيقة لباقي خطتك`
-        : `شفت الدروس دي مرة قبل كده، والمراجعة بتغطي ${covPct}% منها وبتوفرلك ${saved} دقيقة عن إعادة الشرح`;
+        ? `شفت الدروس دي قبل كده، فجبتلك مراجعة${teacher} مدتها ${winner.src.actualDurationMin} دقيقة، والامتحان بعد ${daysToExam} أيام`
+        : `شفت الدروس دي قبل كده، فجبتلك مراجعة${teacher} مدتها ${winner.src.actualDurationMin} دقيقة بدل إعادة الشرح`;
   } else if (minExposure >= 2 && daysToExam <= 7 && fullReview) {
     winner = fullReview;
     ruleId = "RULE_PRE_EXAM_REVIEW_3";

@@ -31,6 +31,14 @@ function ordinal(index: number): string {
   return ORDINALS[index - 1] ?? `${arDigits(index)}`;
 }
 
+function lessonsWord(n: number): string {
+  if (n === 0) return "مفيش دروس";
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسين";
+  if (n <= 10) return `${arDigits(n)} دروس`;
+  return `${arDigits(n)} درس`;
+}
+
 function remainingWord(n: number): string {
   if (n === 0) return "مفيش حاجة";
   if (n === 1) return "خطوة واحدة";
@@ -48,6 +56,7 @@ export function WorkflowScreen() {
   const [openFolderId, setOpenFolderId] = useState<string | null>(null);
   const [whyOpen, setWhyOpen] = useState(false);
   const [changeHidden, setChangeHidden] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   const today = snapshot?.plan.days[0];
   const tomorrow = snapshot?.plan.days[1];
@@ -100,6 +109,17 @@ export function WorkflowScreen() {
           (snapshot.plan.version > 1 || c.id.startsWith("dec_init_")),
       );
 
+  // The card leaves first, then the plan moves: 280ms, then the next step arrives.
+  const optimisticDone = doneNodes.length + (leaving ? 1 : 0);
+  const finishStep = () => {
+    if (!activeNode || leaving) return;
+    setLeaving(true);
+    window.setTimeout(() => {
+      void completeNode.mutateAsync({ nodeId: activeNode.id, actualMin: activeNode.estimateMin });
+      setLeaving(false);
+    }, 280);
+  };
+
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="workflow" />;
     if (isError || !snapshot) {
@@ -141,7 +161,10 @@ export function WorkflowScreen() {
     return (
       <div ref={rootRef} className={styles.focus}>
         {activeNode && (
-          <section className={styles.focusCard} data-entrance="true">
+          <section
+            className={`${styles.focusCard} ${leaving ? styles.cardLeaving : ""}`}
+            data-entrance="true"
+          >
             <p className={styles.focusAsk}>تذاكر إيه دلوقتي؟</p>
             <p className={styles.focusSubject}>{activeNode.subjectName}</p>
             <h1 className={styles.focusTitle}>{activeNode.title}</h1>
@@ -177,7 +200,7 @@ export function WorkflowScreen() {
                     <span className={styles.folderLid} />
                     <span className={styles.folderBody} />
                   </span>
-                  <span>{folderOpen ? "اقفل المجلد" : `افتح المجلد · ${arDigits(lessons.length)} دروس`}</span>
+                  <span>{folderOpen ? "اقفل المجلد" : `افتح المجلد · ${lessonsWord(lessons.length)}`}</span>
                 </button>
 
                 {folderOpen && (
@@ -222,11 +245,7 @@ export function WorkflowScreen() {
             )}
 
             <div className={styles.focusActions}>
-              <Button
-                variant="primary"
-                loading={completeNode.isPending}
-                onClick={() => void completeNode.mutateAsync({ nodeId: activeNode.id, actualMin: activeNode.estimateMin })}
-              >
+              <Button variant="primary" loading={completeNode.isPending} onClick={finishStep}>
                 {AR.nodeOpen.doneBtn}
               </Button>
               <button
@@ -243,9 +262,9 @@ export function WorkflowScreen() {
 
         {today && (
           <p className={styles.statusLine}>
-            {today.nodes.length === doneNodes.length
+            {today.nodes.length === optimisticDone
               ? "خلصت كل حاجة النهاردة"
-              : `فاضلك ${remainingWord(today.nodes.length - doneNodes.length)} النهاردة، ودي ${ordinal(doneNodes.length + 1)}`}
+              : `فاضلك ${remainingWord(today.nodes.length - optimisticDone)} النهاردة، ودي ${ordinal(optimisticDone + 1)}`}
           </p>
         )}
       </div>
