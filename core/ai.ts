@@ -107,6 +107,7 @@ export function buildBriefMessages(input: BriefInput): { role: "system" | "user"
     "5) نص السبب (reasons) جملة حقائق من الخطة بس: نوع الجلسة، ومدتها لو موجودة، والمصدر، وقرب الامتحان لو موجود. ممنوع أي نسبة مئوية أو رقم متوقع أو كلام عن وقت موفَّر.",
     "مثال ممنوع: «المراجعة بتغطي 92% منها وبتوفرلك 20 دقيقة».",
     "مثال مسموح: «شفت الدروس دي قبل كده، فجبتلك مراجعة مع أ. محمد صلاح مدتها 40 دقيقة».",
+    "6) حقول reasons لأهم عنصرين أو ثلاثة في اليوم بس. ممنوع تكتب سبب لكل عنصر، الرد بيبقى طويل وبيتقطع.",
     'رجّع JSON بس بالشكل ده: {"summary": string, "days": [{"date": string, "order": [nodeId], "focus": string}], "reasons": [{"nodeId": string, "text": string}]}',
   ].join("\n");
 
@@ -278,7 +279,7 @@ export async function runBrief(
     const result = await Promise.race([
       // A weekly brief is a short, structured read of data we already computed,
       // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 1600 }),
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 2600 }),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       }),

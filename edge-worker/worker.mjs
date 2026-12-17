@@ -20787,7 +20787,7 @@ var BriefSchema = external_exports.object({
   days: external_exports.array(DaySchema).default([]),
   reasons: external_exports.array(ReasonSchema).default([])
 });
-var DEFAULT_AI_MODEL = "@cf/qwen/qwen3.8-27b";
+var DEFAULT_AI_MODEL = "@cf/openai/gpt-oss-120b";
 function buildBriefMessages(input) {
   const system = [
     "\u0625\u0646\u062A \u0645\u0633\u0627\u0639\u062F \u062A\u062E\u0637\u064A\u0637 \u062F\u0631\u0627\u0633\u064A \u0644\u0637\u0627\u0644\u0628 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0645\u0635\u0631\u064A.",
@@ -20894,7 +20894,7 @@ function acceptBrief(raw, input) {
   if (!summary && days.length === 0 && reasons.length === 0) return null;
   return { summary, days, reasons, dropped: { days: droppedDays, reasons: droppedReasons } };
 }
-var TIMEOUT_MS = 25e3;
+var TIMEOUT_MS = 28e3;
 async function runBrief(runner, input, options = {}) {
   if (!runner) {
     return {
@@ -20910,7 +20910,7 @@ async function runBrief(runner, input, options = {}) {
     const result = await Promise.race([
       // A weekly brief is a short, structured read of data we already computed,
       // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 1600, reasoning_effort: "low" }),
+      runner.run(model, { messages: buildBriefMessages(input), max_tokens: 1600 }),
       new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
       })
