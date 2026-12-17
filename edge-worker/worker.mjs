@@ -16620,6 +16620,16 @@ function selectDeterministicMode(params) {
     reason: student.planMode === "time" ? "\u0645\u0627\u0634\u064A\u064A\u0646 \u0639\u0644\u0649 \u0648\u0636\u0639 \u0627\u0644\u0648\u0642\u062A \u062D\u0633\u0628 \u0627\u062E\u062A\u064A\u0627\u0631\u0643" : "\u0645\u0627\u0634\u064A\u064A\u0646 \u0639\u0644\u0649 \u0648\u0636\u0639 \u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0648\u0627\u062D\u062F\u0629 \u062D\u0633\u0628 \u0627\u062E\u062A\u064A\u0627\u0631\u0643"
   };
 }
+function orderDaysHardestFirst(days) {
+  return days.map((day) => ({
+    ...day,
+    nodes: [...day.nodes].sort((a, b) => {
+      const rank = (node) => node.kind === "exam" ? -1 : node.kind === "practice" ? -1 : 0;
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      return (b.estimatedMinutes ?? 0) - (a.estimatedMinutes ?? 0);
+    })
+  }));
+}
 function dedupeDays(days) {
   const finished = /* @__PURE__ */ new Set();
   for (const day of days) {
@@ -17111,7 +17121,7 @@ function buildDeterministicPlan(params) {
       /* One lesson, one place. A node whose lessons are all already recorded as
          finished is dropped from the plan: a lesson that is done must never come
          back tomorrow as fresh work, whatever route put it in the queue. */
-      days: dedupeDays(days),
+      days: orderDaysHardestFirst(dedupeDays(days)),
       droppedNodeTitles
     },
     comparisons,
@@ -18268,7 +18278,7 @@ function formatMemoryForUI(items, nowIso) {
 }
 
 // core/types.ts
-var CAP_OPTIONS = [30, 45, 60, "variable", "shifts", "split", "after_school", "weekend"];
+var CAP_OPTIONS = [30, 45, 60, 90, 120, 150, "variable", "shifts", "split", "after_school", "weekend"];
 function parseCapOption(raw) {
   if (typeof raw === "number") {
     return CAP_OPTIONS.includes(raw) ? raw : null;
@@ -18660,6 +18670,16 @@ var GRADED_PROGRESS = [
 var GRADED_PROGRESS_VERSION = 1;
 var PLAN_INPUTS_VERSION = 6;
 var EXAM_DATES_VERSION = 2;
+var STUDY_WINDOW_VERSION = 1;
+function stampStudyWindow(state) {
+  if (state.scenarioName !== "normal") return false;
+  if (state.studyWindowVersion === STUDY_WINDOW_VERSION) return false;
+  state.student.planMode = "time";
+  state.student.dailyMinuteCap = 150;
+  state.student.effectiveCapMinutes = 150;
+  state.studyWindowVersion = STUDY_WINDOW_VERSION;
+  return true;
+}
 function repairExamDates(state) {
   if (state.scenarioName !== "normal") return false;
   if (state.examDatesVersion === EXAM_DATES_VERSION) return false;
@@ -20071,10 +20091,11 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   if (existing) {
     const focusStamped = stampTodayFocus(existing);
     const examsRepaired = repairExamDates(existing);
+    const windowStamped = stampStudyWindow(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
-    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired)
+    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
@@ -20093,7 +20114,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
         })
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired)
+    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       await store.save(studentKey, state);
     return state;
   }
