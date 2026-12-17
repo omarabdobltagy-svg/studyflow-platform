@@ -166,8 +166,8 @@ export function WorkflowScreen() {
             data-entrance="true"
           >
             <p className={styles.focusAsk}>تذاكر إيه دلوقتي؟</p>
-            <p className={styles.focusSubject}>{activeNode.subjectName}</p>
-            <h1 className={styles.focusTitle}>{activeNode.title}</h1>
+            <p className={styles.focusSubject}>{arDigits(activeNode.subjectName)}</p>
+            <h1 className={styles.focusTitle}>{arDigits(activeNode.title)}</h1>
             {clock && (
               <p className={styles.focusTime}>
                 <span className="num">{arDigits(activeNode.estimateMin)}</span> دقيقة
