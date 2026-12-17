@@ -1,5 +1,6 @@
 import type { Announcement, Exam, Lesson, StudySource, Subject, SubjectPacing, Teacher } from "./types";
 import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
+import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
 
 const BASE_CREATED = "2026-09-15T08:00:00.000Z";
 /** Bumped when the lesson list changes shape, so a stored plan can be rebuilt. */
@@ -547,6 +548,14 @@ function curriculumFingerprint(lessons: Lesson[]): string {
   return hash.toString(36).toUpperCase();
 }
 
+// The Arabic texts stop being schedulable and become coverage; the thirteen
+// lectures become the Arabic lessons. This runs before the fingerprint so the
+// version follows the change and every stored plan is rebuilt against it.
+for (const lesson of CATALOG_LESSONS) {
+  if (lesson.subjectId === "ARB_G2_BAC") lesson.coverageOnly = true;
+}
+CATALOG_LESSONS.push(...buildArabicLectures());
+
 export const CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 
 // A subject's lesson count is what its books contain, not a number typed next
@@ -568,6 +577,37 @@ function unitLessonIds(subjectId: string, units: number[]): string[] {
  * lecture shows on the board with no source, which is the truth. A real lecture
  * is added here as data in the same shape and the board picks it up.
  */
+/**
+ * The Arabic subject is scheduled by lecture, not by book text: بسطتهالك's
+ * thirteen lectures are what he opens, and the eighteen texts are what those
+ * lectures cover. So the texts become coverage-only and the lectures become the
+ * schedulable lessons. Both are kept, and they are never added together.
+ */
+export const ARB_LECTURE_COUNT = OMAR_ARB_LECTURES.length;
+
+function buildArabicLectures(): Lesson[] {
+  const texts = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === "ARB_G2_BAC");
+  const base = texts.length ? Math.max(...texts.map((lesson) => lesson.order)) : 0;
+  return OMAR_ARB_LECTURES.map((lecture, index) => ({
+    id: `ARB_LEC_${lecture.index}`,
+    subjectId: "ARB_G2_BAC",
+    chapterTitle: "محاضرات بسطتهالك",
+    // The topics we actually know ride with the name, because a lecture he
+    // cannot identify is a lecture he will not open. Empty for the twelve whose
+    // contents are not captured, rather than filled with a guess.
+    titleAr: lecture.topics.length ? `${lecture.label} · ${lecture.topics.join(" · ")}` : lecture.label,
+    order: base + index + 1,
+    prerequisites: index === 0 ? [] : [`ARB_LEC_${lecture.index - 1}`],
+    sourceIds: [],
+    source: "بسطتهالك — محاضرات أ. محمد صلاح",
+    confidence: 95,
+    created_at: BASE_CREATED,
+    version: 1,
+    origin: "official",
+    topics: lecture.topics,
+  }));
+}
+
 export const CATALOG_SOURCES: StudySource[] = [];
 
 export const INITIAL_EXAMS: Exam[] = [

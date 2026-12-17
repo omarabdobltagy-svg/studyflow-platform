@@ -128,6 +128,14 @@ export interface Lesson extends Provenance {
   bookUrl?: string;
   page?: number | null;
   unitNumber?: number;
+  /**
+   * Counted as coverage, never scheduled. The Arabic book's eighteen texts sit
+   * behind thirteen platform lectures: the texts are what has been covered, the
+   * lectures are what he opens.
+   */
+  coverageOnly?: boolean;
+  /** The topics a lecture names, in the platform's own words. Empty until captured. */
+  topics?: string[];
 }
 
 export interface Lecture extends Provenance {
@@ -592,6 +600,13 @@ export interface RoadmapSubjectFolder {
   pct: number;
   /** How many of the completed lessons rest on his own account rather than a capture. */
   statedCount?: number;
+  /**
+   * What the subject's lectures cover, counted separately and never added to the
+   * schedulable total: thirteen lectures carry eighteen Arabic texts, and one
+   * number over both would be a lie in either direction.
+   */
+  coverageTotal?: number;
+  coverageCompleted?: number;
   units: RoadmapUnitGroup[];
 }
 

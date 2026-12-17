@@ -170,6 +170,12 @@ export function buildDeterministicPlan(params: {
   pinnedFirstNodeSubjectId?: string;
   /** The lesson he is on today. It is planned first, whatever catalog order says. */
   todayFocusLessonId?: string;
+  /**
+   * Scenario-only: keep the Arabic book texts schedulable. Arabic now schedules
+   * its thirteen lectures, and the texts are coverage; the two review-selection
+   * scenarios predate that and exist to test review bundling over book lessons.
+   */
+  scheduleCoverageOnly?: boolean;
   /** Outstanding graded work with no due date. The never-entered one goes first. */
   homework?: Array<{ id: string; label: string; marks: number; entered: boolean }>;
 }): {
@@ -205,6 +211,8 @@ export function buildDeterministicPlan(params: {
       enrolledSet.has(l.subjectId) &&
       !excludedSubjects.has(l.subjectId) &&
       !excluded.has(l.id) &&
+      // A coverage-only lesson is what a lecture covered, never a task of its own.
+      (params.scheduleCoverageOnly === true || !l.coverageOnly) &&
       !lessonStates[l.id]?.confirmedCompletion,
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;

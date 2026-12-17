@@ -178,6 +178,10 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
@@ -387,6 +391,10 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
@@ -517,6 +525,10 @@ export function applyCoreEvent(
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
         });
         state.currentPlan = built.plan;
@@ -635,6 +647,10 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
@@ -695,6 +711,10 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
@@ -810,6 +830,10 @@ export function applyCoreEvent(
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
@@ -873,6 +897,10 @@ export function applyCoreEvent(
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
@@ -1066,6 +1094,10 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
@@ -1125,6 +1157,10 @@ export function applyCoreEvent(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
@@ -1235,6 +1271,10 @@ export function switchSettingsAndReplan(
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly:
+      state.scenarioName === "review_seen" ||
+      state.scenarioName === "review_unseen" ||
+      state.scenarioName === "not_understood",
     homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
@@ -1508,7 +1548,13 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       });
     }
 
-    const totalCount = lessons.length;
+    const schedulable = lessons.filter((l) => !l.coverageOnly);
+    const coverageOnly = lessons.filter((l) => l.coverageOnly);
+    const coverageCompleted = coverageOnly.filter((l) => {
+      const st = state.lessonStates[l.id];
+      return st?.confirmedCompletion || st?.covered;
+    }).length;
+    const totalCount = schedulable.length;
     return {
       subjectId: subId,
       subjectName: sub?.nameAr ?? subId,
@@ -1516,6 +1562,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       totalCount,
       pct: totalCount > 0 ? Math.round((subCompleted / totalCount) * 100) : 0,
       statedCount: subStated,
+      coverageTotal: coverageOnly.length,
+      coverageCompleted,
       units: Array.from(unitsMap.values()),
     };
   });

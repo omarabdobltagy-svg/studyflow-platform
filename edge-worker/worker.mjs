@@ -1290,9 +1290,22 @@ function lessonOrdinal(lessonNumber) {
   const parts = lessonNumber.split(/[-.]/).filter(Boolean);
   return parts[parts.length - 1] ?? lessonNumber;
 }
-function officialLessonId(subjectId, unitNumber, lessonNumber) {
+function partsRepeatUnits(subjectId) {
+  const books = OFFICIAL_BOOKS.filter((book) => book.subjectId === subjectId);
+  if (books.length < 2) return false;
+  const seen = /* @__PURE__ */ new Set();
+  for (const book of books) {
+    for (const unit of book.units) {
+      if (seen.has(unit.unitNumber)) return true;
+      seen.add(unit.unitNumber);
+    }
+  }
+  return false;
+}
+function officialLessonId(subjectId, unitNumber, lessonNumber, part) {
   const prefix = SUBJECT_PREFIX[subjectId] ?? subjectId.split("_")[0];
-  return `${prefix}_U${unitNumber}_L${lessonOrdinal(lessonNumber)}`;
+  const partSegment = part !== void 0 && part > 1 && partsRepeatUnits(subjectId) ? `_P${part}` : "";
+  return `${prefix}${partSegment}_U${unitNumber}_L${lessonOrdinal(lessonNumber)}`;
 }
 function englishTopicId(unitNumber, letter, index) {
   return `ENG_U${unitNumber}_S${letter}_T${index}`;
@@ -1311,7 +1324,7 @@ function buildOfficialLessons() {
             page: unit.page
           }))
         ) : unit.lessons.map((lesson) => ({
-          id: officialLessonId(subject.id, unit.unitNumber, lesson.lessonNumber),
+          id: officialLessonId(subject.id, unit.unitNumber, lesson.lessonNumber, book.part),
           title: lesson.title,
           page: lesson.page
         }));

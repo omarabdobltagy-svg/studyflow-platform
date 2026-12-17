@@ -344,6 +344,11 @@ export function BoardScreen() {
                     </span>
                     {/* Some of those completions are his own account, not a capture.
                         Saying so is the difference between a fact and a badge. */}
+                    {subject.coverageTotal ? (
+                      <span className={styles.ringStated}>
+                        النصوص: {arDigits(subject.coverageCompleted ?? 0)} من {arDigits(subject.coverageTotal)}
+                      </span>
+                    ) : null}
                     {subject.statedCount ? (
                       <span className={styles.ringStated}>
                         قال إنه خلصه: <bdi>{arDigits(subject.statedCount)}</bdi>

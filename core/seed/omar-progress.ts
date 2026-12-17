@@ -113,3 +113,33 @@ export const OMAR_OUTSTANDING_HOMEWORK: Array<{
   { id: "PROG_HW_L9", label: "واجب محاضرة 9", marks: 80, entered: true },
   { id: "PROG_HW_L10", label: "واجب محاضرة 10", marks: 80, entered: true },
 ];
+
+/**
+ * بسطتهالك's thirteen lectures, in the platform's own naming. They are the unit
+ * he actually opens; the book's eighteen texts are what those lectures cover.
+ *
+ * Only lecture seven's contents are known, from what he told us on 17 December:
+ * «البلاغة: الإيجاز والإطناب» alongside نص «بين الذوق والعقل». Every other
+ * lecture carries an empty topic list on purpose — the mapping is a working
+ * document with twelve unproven cells, and none of them goes on his board.
+ */
+export const OMAR_ARB_LECTURES: Array<{ index: number; label: string; topics: string[]; textIds: string[] }> = [
+  { index: 0, label: "المحاضرة الصفرية", topics: [], textIds: [] },
+  { index: 1, label: "المحاضرة الأولى", topics: [], textIds: [] },
+  { index: 2, label: "المحاضرة الثانية", topics: [], textIds: [] },
+  { index: 3, label: "المحاضرة الثالثة", topics: [], textIds: [] },
+  { index: 4, label: "المحاضرة الرابعة", topics: [], textIds: [] },
+  { index: 5, label: "المحاضرة الخامسة", topics: [], textIds: [] },
+  { index: 6, label: "المحاضرة السادسة", topics: [], textIds: [] },
+  {
+    index: 7,
+    label: "المحاضرة السابعة",
+    topics: ["بلاغة: الإيجاز والإطناب", "نص: بين الذوق والعقل"],
+    textIds: ["ARB_U2_L2"],
+  },
+  { index: 8, label: "المحاضرة الثامنة", topics: [], textIds: [] },
+  { index: 9, label: "المحاضرة التاسعة", topics: [], textIds: [] },
+  { index: 10, label: "المحاضرة العاشرة", topics: [], textIds: [] },
+  { index: 11, label: "المحاضرة الحادية عشرة", topics: [], textIds: [] },
+  { index: 12, label: "المحاضرة الثانية عشرة", topics: [], textIds: [] },
+];
