@@ -72,6 +72,7 @@ export const AR = {
   },
   nav: {
     workflow: "المحور",
+    lectures: "محاضراتي",
     week: "الأسبوع",
     year: "السنة",
     teachers: "المدرسين",

@@ -38,7 +38,7 @@ const AiProgressScreen = lazyScreen(() => import("../screens/ai/AiProgressScreen
 const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewScreen"));
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
-const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
+const LecturesScreen = lazyScreen(() => import("../screens/lectures/LecturesScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
@@ -85,9 +85,8 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The dock is mounted here, not inside a shell: the canvas screen is its own
- * full-bleed page with no AppShell, and it is the home destination. One dock for
- * every screen, whichever shell that screen brings with it.
+ * One dock for every screen, whichever shell that screen brings with it. Home
+ * is the plan, so no dock item is lit there; the first slot is محاضراتي.
  */
 function DockLayer() {
   const [location] = useLocation();
@@ -103,8 +102,8 @@ function DockLayer() {
           ? "teachers"
           : path === "/settings"
             ? "settings"
-            : path === "/"
-              ? "canvas"
+            : path === "/lectures"
+              ? "lectures"
               : "more";
   return <CommandDock active={active} />;
 }
@@ -114,7 +113,7 @@ export function SieRoutes() {
     <RequireAccount>
       <Suspense fallback={<RouteFallback />}>
         <Switch>
-        <Route path="/" component={CanvasScreen} />
+        <Route path="/" component={BoardScreen} />
         <Route path="/week" component={WeekScreen} />
         <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />
@@ -126,7 +125,7 @@ export function SieRoutes() {
         <Route path="/curriculum" component={CurriculumScreen} />
         <Route path="/onboarding" component={OnboardingWizard} />
         <Route path="/start" component={StartFlow} />
-        <Route path="/canvas" component={CanvasScreen} />
+        <Route path="/lectures" component={LecturesScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/platforms" component={PlatformsScreen} />
         <Route path="/settings" component={SettingsScreen} />
@@ -134,7 +133,7 @@ export function SieRoutes() {
         {import.meta.env.DEV && PrimitivesShowcase && (
           <Route path="/__primitives" component={PrimitivesShowcase} />
         )}
-          <Route component={CanvasScreen} />
+          <Route component={BoardScreen} />
         </Switch>
         <DockLayer />
       </Suspense>

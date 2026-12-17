@@ -1,12 +1,12 @@
 import React, { useEffect, useRef } from "react";
-import { BarChart3, CalendarDays, Compass, GraduationCap, Menu, Settings } from "lucide-react";
+import { BarChart3, CalendarDays, GraduationCap, Menu, MonitorPlay, Settings } from "lucide-react";
 import { Link } from "wouter";
 import { AR } from "../copy/ar";
 import { gsap } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import styles from "./CommandDock.module.css";
 
-export type DockNavKey = "canvas" | "week" | "progress" | "teachers" | "settings" | "more";
+export type DockNavKey = "lectures" | "week" | "progress" | "teachers" | "settings" | "more";
 
 const ITEMS: Array<{
   key: Exclude<DockNavKey, "more">;
@@ -14,7 +14,7 @@ const ITEMS: Array<{
   label: string;
   icon: React.ReactNode;
 }> = [
-  { key: "canvas", href: "/", label: AR.nav.workflow, icon: <Compass size={21} strokeWidth={1.7} /> },
+  { key: "lectures", href: "/lectures", label: AR.nav.lectures, icon: <MonitorPlay size={21} strokeWidth={1.7} /> },
   { key: "week", href: "/week", label: AR.nav.week, icon: <CalendarDays size={21} strokeWidth={1.7} /> },
   { key: "progress", href: "/progress", label: AR.nav.progress, icon: <BarChart3 size={21} strokeWidth={1.7} /> },
   { key: "teachers", href: "/teachers", label: AR.nav.teachers, icon: <GraduationCap size={21} strokeWidth={1.7} /> },

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AR, AR_CARD, arCount, arDigits } from "../../copy/ar";
-import { CapturedLectures } from "./CapturedLectures";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
@@ -347,10 +346,6 @@ export function BoardScreen() {
               })}
             </div>
           </section>
-        ) : null}
-
-        {snapshot?.capturedLectures?.length ? (
-          <CapturedLectures groups={snapshot.capturedLectures} />
         ) : null}
 
         {openDay
