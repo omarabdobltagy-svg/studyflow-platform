@@ -299,3 +299,14 @@
   --accent-live-soft: color-mix(in srgb, var(--now) 10%, transparent);
   --accent-live-line: color-mix(in srgb, var(--now) 55%, transparent);
 }
+
+
+/* The page behind the app is the app's own ground, never the browser's white.
+   The canvas artboard is a fixed 1180x820 box scaled to fit, so on a wide
+   screen there is always a margin around it; that margin must read as the same
+   surface, not as a white band down both edges. */
+html, body {
+  background-color: var(--canvas-ground, var(--bg));
+  margin: 0;
+  overflow-x: clip;
+}
