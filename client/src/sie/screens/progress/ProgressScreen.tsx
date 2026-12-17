@@ -141,31 +141,39 @@ export function ProgressScreen() {
         {programLectures && programLectures.total > 0 && (
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>محاضرات البرمجة</h2>
-            <div className={styles.subjectRow} data-static="true">
-              <span className={styles.rowTop}>
-                <span className={styles.subjectName}>محاضرات برمجتهالك</span>
-                <span className={styles.rowSmall}>
-                  {arDigits(programLectures.done)} من {arDigits(programLectures.total)}
-                </span>
-              </span>
-              <span className={styles.rowTrack} aria-hidden="true">
-                <span
-                  className={styles.rowFill}
-                  style={{
-                    width: `${Math.min(100, Math.round((programLectures.done / programLectures.total) * 100))}%`,
-                  }}
-                />
-              </span>
-              <span className={styles.programList}>
-                {programLectures.items.map((lecture) => (
-                  <span key={lecture.id} className={styles.programItem}>
-                    <span>{arDigits(lecture.order)}</span>
-                    <span className={styles.programTitle}>{arDigits(lecture.title)}</span>
-                    <span className={styles.programState}>{lecture.done ? "خلصت" : "لسه"}</span>
-                  </span>
-                ))}
-              </span>
-            </div>
+            {programLectures.units.map((unit) => {
+              const doneInUnit = unit.items.filter((item) => item.state === "done").length;
+              return (
+                <div key={unit.name} className={styles.unitBlock}>
+                  <div className={styles.unitHead}>
+                    <span className={styles.unitName}>{unit.name}</span>
+                    <span className={styles.unitCount}>
+                      {arDigits(doneInUnit)} من {arDigits(unit.items.length)}
+                    </span>
+                  </div>
+                  <ul className={styles.unitItems}>
+                    {unit.items.map((item) => (
+                      <li key={item.id} className={styles.unitItem} data-state={item.state}>
+                        <span className={styles.itemOrder}>{arDigits(item.order)}</span>
+                        <span className={styles.itemText}>
+                          <span className={styles.itemTitle}>{arDigits(item.title)}</span>
+                          <span className={styles.itemNote}>
+                            {item.state === "locked" && item.after
+                              ? arDigits(`بيتفتح بعد ${item.after}`)
+                              : item.unknown.length > 0
+                                ? `مش معروف: ${arDigits(item.unknown[0])}`
+                                : ""}
+                          </span>
+                        </span>
+                        <span className={styles.itemState}>
+                          {item.state === "done" ? "خلص" : item.state === "open" ? "متاح" : "مقفول"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
             <p className={styles.legendNote}>
               المحاضرات دي عناصر شغل على المنصة مش دروس من فهرس المنهج، عشان كده مش داخلة في نسبة التغطية فوق.
             </p>

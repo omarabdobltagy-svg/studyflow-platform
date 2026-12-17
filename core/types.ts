@@ -650,7 +650,18 @@ export interface CoreBootstrapSnapshot {
     programLectures: {
       total: number;
       done: number;
-      items: { id: string; order: number; title: string; done: boolean }[];
+      units: {
+        name: string;
+        items: {
+          id: string;
+          order: number;
+          kind: "lecture" | "quiz" | "homework" | "exam";
+          title: string;
+          state: "locked" | "open" | "done";
+          after: string | null;
+          unknown: string[];
+        }[];
+      }[];
     };
   };
   pendingQuestion: {
