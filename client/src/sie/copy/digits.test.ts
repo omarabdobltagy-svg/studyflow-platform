@@ -54,6 +54,23 @@ describe("digits", () => {
     expect(offenders, `Arabic-Indic digits belong nowhere in rendered output:\n${offenders.join("\n")}`).toEqual([]);
   });
 
+  it("has no screen of its own that formats digits", () => {
+    const root = process.cwd();
+    // A local converter is how the drift started: the canvas screen carried a
+    // digit table of its own and printed Arabic-Indic for months.
+    const LOCAL_CONVERTER = /(AR_DIGITS|ARABIC_DIGITS|function\s+ar\s*\(|const\s+ar\s*=|toLocaleString\(\s*["'`]ar|Intl\.NumberFormat\(\s*["'`]ar|Intl\.DateTimeFormat\(\s*["'`]ar)/;
+    const offenders: string[] = [];
+
+    for (const file of walk(join(root, "client/src/sie"))) {
+      const lines = readFileSync(file, "utf8").split("\n");
+      lines.forEach((line, index) => {
+        if (LOCAL_CONVERTER.test(line)) offenders.push(`${relative(root, file)}:${index + 1}: ${line.trim().slice(0, 120)}`);
+      });
+    }
+
+    expect(offenders, `format numbers with copy/format, not with a converter of your own:\n${offenders.join("\n")}`).toEqual([]);
+  });
+
   it("turns Arabic-Indic input into Latin digits instead of passing it through", () => {
     expect(num("\u0663\u0660")).toBe("30");
     expect(num(30)).toBe("30");

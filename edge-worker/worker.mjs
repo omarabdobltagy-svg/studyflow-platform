@@ -14594,8 +14594,8 @@ function hex2(_params) {
   return _stringFormat(ZodCustomStringFormat, "hex", regexes_exports.hex, _params);
 }
 function hash(alg, params) {
-  const enc3 = params?.enc ?? "hex";
-  const format = `${alg}_${enc3}`;
+  const enc2 = params?.enc ?? "hex";
+  const format = `${alg}_${enc2}`;
   const regex = regexes_exports[format];
   if (!regex)
     throw new Error(`Unrecognized hash format: ${format}`);
@@ -16862,64 +16862,15 @@ function normalizePlatformKeys(values) {
 }
 
 // core/platforms.ts
-var enc2 = new TextEncoder();
-var dec2 = new TextDecoder();
-var KEY_SALT = "sie-platform-credential-salt-v1";
-var KEY_INFO = "sie-platform-credential-aes-gcm-v1";
 var MAX_LABEL = 60;
 var MAX_IDENTIFIER = 160;
-var MIN_SECRET = 4;
-var MAX_SECRET = 200;
-function bytesToBase64(bytes) {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary);
-}
-function base64ToBytes(value) {
-  const binary = atob(value);
-  const out = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
-  return out;
-}
-async function deriveCredentialKey(authSecret) {
-  const base = await globalThis.crypto.subtle.importKey("raw", enc2.encode(authSecret), "HKDF", false, ["deriveKey"]);
-  return globalThis.crypto.subtle.deriveKey(
-    { name: "HKDF", hash: "SHA-256", salt: enc2.encode(KEY_SALT), info: enc2.encode(KEY_INFO) },
-    base,
-    { name: "AES-GCM", length: 256 },
-    false,
-    ["encrypt", "decrypt"]
-  );
-}
-function additionalData(accountId, credentialId, field) {
-  return enc2.encode(`${accountId}|${credentialId}|${field}`);
-}
-async function sealPlatformValue(params) {
-  const key = await deriveCredentialKey(params.authSecret);
-  const iv = params.iv ?? globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const cipher = await globalThis.crypto.subtle.encrypt(
-    { name: "AES-GCM", iv, additionalData: additionalData(params.accountId, params.credentialId, params.field) },
-    key,
-    enc2.encode(params.plaintext)
-  );
-  return { cipher: bytesToBase64(new Uint8Array(cipher)), iv: bytesToBase64(iv) };
-}
-async function openPlatformValue(params) {
-  try {
-    const key = await deriveCredentialKey(params.authSecret);
-    const plain = await globalThis.crypto.subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: base64ToBytes(params.iv),
-        additionalData: additionalData(params.accountId, params.credentialId, params.field)
-      },
-      key,
-      base64ToBytes(params.cipher)
-    );
-    return dec2.decode(plain);
-  } catch {
-    return null;
+var FORBIDDEN_FIELDS = ["secret", "password", "pass", "token", "cookie", "session"];
+function findForbiddenField(body) {
+  for (const field of FORBIDDEN_FIELDS) {
+    const value = body[field];
+    if (typeof value === "string" && value.length > 0) return field;
   }
+  return null;
 }
 function classifyPlatformIdentifier(raw) {
   const trimmed = raw.trim();
@@ -16944,7 +16895,7 @@ function maskPlatformIdentifier(normalized, kind) {
   return `${normalized.slice(0, 2)}\u2022\u2022\u2022${normalized.slice(-1)}`;
 }
 function generateCredentialId() {
-  const uuid3 = typeof globalThis.crypto.randomUUID === "function" ? globalThis.crypto.randomUUID().replace(/-/g, "") : bytesToBase64(globalThis.crypto.getRandomValues(new Uint8Array(8))).replace(/[^a-zA-Z0-9]/g, "");
+  const uuid3 = typeof globalThis.crypto.randomUUID === "function" ? globalThis.crypto.randomUUID().replace(/-/g, "") : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
   return `pc_${uuid3.slice(0, 16)}`;
 }
 function sanitizeLabel(raw, fallback) {
@@ -16970,7 +16921,8 @@ async function buildPlatformsSnapshot(store, accountId) {
       siteUrl: platform.siteUrl,
       connected: Boolean(known),
       credentialId: known ? known.credentialId : null,
-      credentialLabel: known ? labelById.get(known.credentialId) ?? null : null
+      credentialLabel: known ? labelById.get(known.credentialId) ?? null : null,
+      readFrom: "device"
     };
   });
   const credentialsView = credentials.map((credential) => ({
@@ -16982,39 +16934,14 @@ async function buildPlatformsSnapshot(store, accountId) {
     createdAt: credential.createdAt,
     updatedAt: credential.updatedAt
   }));
-  return { platforms, credentials: credentialsView };
+  return { platforms, credentials: credentialsView, readPolicy: "device-only" };
 }
-function readCredentialInput(body) {
-  const identifierRaw = typeof body.identifier === "string" ? body.identifier.trim() : "";
-  const secretRaw = typeof body.secret === "string" ? body.secret : "";
-  if (!identifierRaw) return { ok: false, errorAr: "\u0627\u0643\u062A\u0628 \u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0644\u064A \u0628\u062A\u062F\u062E\u0644 \u0628\u064A\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629" };
-  if (identifierRaw.length > MAX_IDENTIFIER) return { ok: false, errorAr: "\u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0627\u0644\u0628\u0631\u064A\u062F \u0637\u0648\u064A\u0644 \u0632\u064A\u0627\u062F\u0629" };
-  if (secretRaw.length < MIN_SECRET) return { ok: false, errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0642\u0635\u064A\u0631\u0629 \u2014 \u0627\u0643\u062A\u0628\u0647\u0627 \u0643\u0627\u0645\u0644\u0629" };
-  if (secretRaw.length > MAX_SECRET) return { ok: false, errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0637\u0648\u064A\u0644\u0629 \u0632\u064A\u0627\u062F\u0629 \u0639\u0646 \u0627\u0644\u0644\u0627\u0632\u0645" };
-  const label = typeof body.label === "string" ? sanitizeLabel(body.label, "") : "";
-  return { ok: true, label: label || null, identifier: identifierRaw, secret: secretRaw };
-}
-async function createCredential(store, authSecret, accountId, input) {
-  const id = generateCredentialId();
-  const now = (/* @__PURE__ */ new Date()).toISOString();
-  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const { kind, normalized } = classifyPlatformIdentifier(input.identifier);
-  const identifierSealed = await sealPlatformValue({ authSecret, accountId, credentialId: id, field: "identifier", plaintext: normalized, iv });
-  const secretSealed = await sealPlatformValue({ authSecret, accountId, credentialId: id, field: "secret", plaintext: input.secret, iv });
-  const record2 = {
-    id,
-    accountId,
-    label: sanitizeLabel(input.label, "\u0628\u064A\u0627\u0646\u0627\u062A\u064A"),
-    identifierKind: kind,
-    identifierMasked: maskPlatformIdentifier(normalized, kind),
-    identifierCipher: identifierSealed.cipher,
-    secretCipher: secretSealed.cipher,
-    iv: secretSealed.iv,
-    createdAt: now,
-    updatedAt: now
-  };
-  await store.createCredential(record2);
-  return record2;
+function readIdentifier(raw) {
+  const text = typeof raw === "string" ? raw.trim() : "";
+  if (!text) return { ok: false, errorAr: "\u0627\u0643\u062A\u0628 \u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0644\u064A \u0628\u062A\u062F\u062E\u0644 \u0628\u064A\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629" };
+  if (text.length > MAX_IDENTIFIER) return { ok: false, errorAr: "\u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0627\u0644\u0628\u0631\u064A\u062F \u0637\u0648\u064A\u0644 \u0632\u064A\u0627\u062F\u0629" };
+  const { kind, normalized } = classifyPlatformIdentifier(text);
+  return { ok: true, value: { kind, masked: maskPlatformIdentifier(normalized, kind) } };
 }
 async function connectPlatform(store, accountId, platformKey, credentialId) {
   const now = (/* @__PURE__ */ new Date()).toISOString();
@@ -17026,21 +16953,38 @@ async function handlePlatformsHttp(req, store) {
   const accountId = req.accountId;
   const body = typeof req.body === "object" && req.body !== null ? req.body : {};
   const snapshot = () => buildPlatformsSnapshot(store, accountId);
+  const forbidden = findForbiddenField(body);
+  if (forbidden) {
+    return {
+      status: 400,
+      body: {
+        errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0645\u0634 \u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0644\u0633\u064A\u0631\u0641\u0631 \u062E\u0627\u0644\u0635 \u2014 \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0628\u0633. \u0627\u0628\u0639\u062A \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0631\u0642\u0645 \u0627\u0644\u0645\u062E\u062A\u0635\u0631 \u0641\u0642\u0637.",
+        field: forbidden
+      }
+    };
+  }
   if (method === "GET" && path === "/platforms") {
     return { status: 200, body: { ...await snapshot(), configured: true } };
   }
   if (method === "POST" && path === "/credentials") {
-    const input = readCredentialInput(body);
-    if (!input.ok) return { status: 400, body: { errorAr: input.errorAr } };
+    const identifier = readIdentifier(body.identifier);
+    if (!identifier.ok) return { status: 400, body: { errorAr: identifier.errorAr } };
     const platformKeys = normalizePlatformKeys(body.platformKeys);
     const fallbackLabel = platformKeys.length === 1 ? getStudyPlatform(platformKeys[0])?.nameAr ?? "\u0628\u064A\u0627\u0646\u0627\u062A\u064A" : "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A";
-    const credential = await createCredential(store, req.authSecret, accountId, {
-      label: input.label ?? fallbackLabel,
-      identifier: input.identifier,
-      secret: input.secret
-    });
-    for (const key of platformKeys) await connectPlatform(store, accountId, key, credential.id);
-    return { status: 201, body: { ...await snapshot(), credentialId: credential.id, configured: true } };
+    const id = generateCredentialId();
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const record2 = {
+      id,
+      accountId,
+      label: sanitizeLabel(body.label, fallbackLabel),
+      identifierKind: identifier.value.kind,
+      identifierMasked: identifier.value.masked,
+      createdAt: now,
+      updatedAt: now
+    };
+    await store.createCredential(record2);
+    for (const key of platformKeys) await connectPlatform(store, accountId, key, record2.id);
+    return { status: 201, body: { ...await snapshot(), credentialId: record2.id, configured: true } };
   }
   if (method === "POST" && path === "/platforms/connect") {
     const platform = getStudyPlatform(body.platformKey);
@@ -17050,14 +16994,20 @@ async function handlePlatformsHttp(req, store) {
       const existing = await store.getCredential(accountId, credentialId);
       if (!existing) return { status: 404, body: { errorAr: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u062F\u064A \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u2014 \u0627\u0639\u0645\u0644 \u0648\u0627\u062D\u062F\u0629 \u062C\u062F\u064A\u062F\u0629" } };
     } else {
-      const input = readCredentialInput(body);
-      if (!input.ok) return { status: 400, body: { errorAr: input.errorAr } };
-      const created = await createCredential(store, req.authSecret, accountId, {
-        label: input.label ?? platform.nameAr,
-        identifier: input.identifier,
-        secret: input.secret
+      const identifier = readIdentifier(body.identifier);
+      if (!identifier.ok) return { status: 400, body: { errorAr: identifier.errorAr } };
+      const id = generateCredentialId();
+      const now = (/* @__PURE__ */ new Date()).toISOString();
+      await store.createCredential({
+        id,
+        accountId,
+        label: sanitizeLabel(body.label, platform.nameAr),
+        identifierKind: identifier.value.kind,
+        identifierMasked: identifier.value.masked,
+        createdAt: now,
+        updatedAt: now
       });
-      credentialId = created.id;
+      credentialId = id;
     }
     await connectPlatform(store, accountId, platform.key, credentialId);
     return { status: 200, body: { ...await snapshot(), configured: true } };
@@ -17076,46 +17026,14 @@ async function handlePlatformsHttp(req, store) {
     if (method === "PATCH" || method === "POST") {
       const patch = {};
       if (typeof body.label === "string" && body.label.trim()) patch.label = sanitizeLabel(body.label, existing.label);
-      const identifierRaw = typeof body.identifier === "string" ? body.identifier.trim() : "";
-      const secretRaw = typeof body.secret === "string" ? body.secret : "";
-      if (!identifierRaw && !secretRaw && !patch.label) {
+      if (typeof body.identifier === "string" && body.identifier.trim()) {
+        const identifier = readIdentifier(body.identifier);
+        if (!identifier.ok) return { status: 400, body: { errorAr: identifier.errorAr } };
+        patch.identifierKind = identifier.value.kind;
+        patch.identifierMasked = identifier.value.masked;
+      }
+      if (!patch.label && !patch.identifierMasked) {
         return { status: 400, body: { errorAr: "\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u062A\u062A\u0639\u062F\u0644" } };
-      }
-      if (identifierRaw && identifierRaw.length > MAX_IDENTIFIER) {
-        return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0642\u0645 \u0623\u0648 \u0627\u0644\u0628\u0631\u064A\u062F \u0637\u0648\u064A\u0644 \u0632\u064A\u0627\u062F\u0629" } };
-      }
-      if (secretRaw && (secretRaw.length < MIN_SECRET || secretRaw.length > MAX_SECRET)) {
-        return { status: 400, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629 \u2014 \u0631\u0627\u062C\u0639 \u0637\u0648\u0644\u0647\u0627" } };
-      }
-      if (identifierRaw || secretRaw) {
-        const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-        if (identifierRaw) {
-          const { kind, normalized } = classifyPlatformIdentifier(identifierRaw);
-          const sealed = await sealPlatformValue({ authSecret: req.authSecret, accountId, credentialId, field: "identifier", plaintext: normalized, iv });
-          patch.identifierCipher = sealed.cipher;
-          patch.identifierKind = kind;
-          patch.identifierMasked = maskPlatformIdentifier(normalized, kind);
-        }
-        if (secretRaw) {
-          const sealed = await sealPlatformValue({ authSecret: req.authSecret, accountId, credentialId, field: "secret", plaintext: secretRaw, iv });
-          patch.secretCipher = sealed.cipher;
-          patch.iv = sealed.iv;
-        }
-        if (identifierRaw && !secretRaw) {
-          const plainSecret = await openPlatformValue({
-            authSecret: req.authSecret,
-            accountId,
-            credentialId,
-            field: "secret",
-            cipher: existing.secretCipher,
-            iv: existing.iv
-          });
-          if (plainSecret) {
-            const sealed = await sealPlatformValue({ authSecret: req.authSecret, accountId, credentialId, field: "secret", plaintext: plainSecret, iv });
-            patch.secretCipher = sealed.cipher;
-            patch.iv = sealed.iv;
-          }
-        }
       }
       patch.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
       await store.updateCredential(accountId, credentialId, patch);
@@ -18293,7 +18211,7 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
   }
   const isModeSwitch = patch.mode && patch.mode !== prevMode;
   const summary = onlyNavChanged ? `\u0646\u0642\u0644\u0646\u0627 \u0634\u0631\u064A\u0637 \u0627\u0644\u062A\u0646\u0642\u0644 \u0627\u0644\u0639\u0627\u0626\u0645 \u0625\u0644\u0649 ${state.student.navPosition === "bottom" ? "\u0623\u0633\u0641\u0644 \u0627\u0644\u0634\u0627\u0634\u0629" : "\u0623\u0639\u0644\u0649 \u0627\u0644\u0634\u0627\u0634\u0629"}` : isModeSwitch ? patch.mode === "time" ? `\u062D\u0648\u0651\u0644\u0646\u0627 ${Math.max(1, totalTrackedNodes)} \u062E\u0637\u0648\u0629 \u0644\u062E\u0637\u0629 \u0628\u0627\u0644\u0648\u0642\u062A\u060C \u0648\u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0627\u062A\u0645\u0633\u062D\u062A` : `\u062D\u0648\u0651\u0644\u0646\u0627 ${Math.max(1, totalTrackedNodes)} \u062E\u0637\u0648\u0629 \u0644\u0648\u0636\u0639 \u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u0644\u0648\u0627\u062D\u062F\u0629\u060C \u0648\u0643\u0644 \u0627\u0644\u062A\u0642\u062F\u0645 \u0645\u062D\u0641\u0648\u0638` : "\u062D\u062F\u0651\u062B\u0646\u0627 \u0625\u0639\u062F\u0627\u062F\u0627\u062A\u0643 \u0648\u0623\u0639\u062F\u0646\u0627 \u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u062E\u0637\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0641\u0642\u062F\u0627\u0646 \u0623\u064A \u0625\u0646\u062C\u0627\u0632";
-  const dec3 = recordDecision(
+  const dec2 = recordDecision(
     state,
     {
       authority: "ask_one_tap",
@@ -18311,17 +18229,17 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
   state.processedIdempotencyKeys[idempotencyKey] = {
     at: (/* @__PURE__ */ new Date()).toISOString(),
     status: 200,
-    summary: dec3.ruleFired
+    summary: dec2.ruleFired
   };
   return {
     state,
     change: {
-      id: dec3.id,
-      at: dec3.created_at,
-      summary: dec3.summary,
-      reason: dec3.reason,
+      id: dec2.id,
+      at: dec2.created_at,
+      summary: dec2.summary,
+      reason: dec2.reason,
       autonomous: false,
-      undoUntil: dec3.undoUntil
+      undoUntil: dec2.undoUntil
     }
   };
 }
@@ -19949,9 +19867,6 @@ function toCredential(row) {
     label: row.label,
     identifierKind: row.identifier_kind === "phone" ? "phone" : row.identifier_kind === "email" ? "email" : "text",
     identifierMasked: row.identifier_masked,
-    identifierCipher: row.identifier_cipher,
-    secretCipher: row.secret_cipher,
-    iv: row.iv,
     createdAt: row.created_at,
     updatedAt: row.updated_at
   };
@@ -19969,18 +19884,14 @@ function createD1PlatformStore(db) {
     async createCredential(record2) {
       await db.prepare(
         `INSERT INTO platform_credentials
-            (id, account_id, label, identifier_kind, identifier_masked,
-             identifier_cipher, secret_cipher, iv, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`
+            (id, account_id, label, identifier_kind, identifier_masked, created_at, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)`
       ).bind(
         record2.id,
         record2.accountId,
         record2.label,
         record2.identifierKind,
         record2.identifierMasked,
-        record2.identifierCipher,
-        record2.secretCipher,
-        record2.iv,
         record2.createdAt,
         record2.updatedAt
       ).run();
@@ -19995,9 +19906,6 @@ function createD1PlatformStore(db) {
       if (patch.label !== void 0) push("label", patch.label);
       if (patch.identifierKind !== void 0) push("identifier_kind", patch.identifierKind);
       if (patch.identifierMasked !== void 0) push("identifier_masked", patch.identifierMasked);
-      if (patch.identifierCipher !== void 0) push("identifier_cipher", patch.identifierCipher);
-      if (patch.secretCipher !== void 0) push("secret_cipher", patch.secretCipher);
-      if (patch.iv !== void 0) push("iv", patch.iv);
       push("updated_at", patch.updatedAt ?? (/* @__PURE__ */ new Date()).toISOString());
       values.push(accountId, credentialId);
       await db.prepare(

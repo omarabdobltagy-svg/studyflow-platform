@@ -20,9 +20,26 @@ CONFIG="${CONFIG:-wrangler.toml}"
 WRANGLER="npx --yes wrangler@4"
 
 echo "== 1/5 build the client and the worker bundle"
-npm run build
+# The worker is a separate bundle from the Node server: `npm run build` builds
+# the server and leaves edge-worker/worker.mjs stale, which is how a deploy
+# once shipped the previous worker with an old build.json.
+npx vite build
 npx esbuild edge-worker/sie-worker.ts --bundle --format=esm --platform=neutral --target=es2022 \
   --outfile=edge-worker/worker.mjs
+node scripts/stamp-build.mjs
+
+# Refuse to deploy a bundle that does not carry this commit.
+HEAD_SHA="$(git rev-parse HEAD)"
+STAMPED_SHA="$(node -e 'process.stdout.write(require("./dist/public/build.json").commit)')"
+if [ "$HEAD_SHA" != "$STAMPED_SHA" ]; then
+  echo "build.json says $STAMPED_SHA but HEAD is $HEAD_SHA — refusing to deploy a stale build" >&2
+  exit 1
+fi
+if ! grep -q "$(printf '%s' "$HEAD_SHA" | cut -c1-12)" dist/public/sw.js; then
+  echo "sw.js does not carry this commit — the browser would never install it" >&2
+  exit 1
+fi
+echo "   build.json and sw.js both carry $HEAD_SHA"
 
 echo "== 2/5 database $DB_NAME"
 DB_ID="$($WRANGLER d1 list --json 2>/dev/null | node -e '
