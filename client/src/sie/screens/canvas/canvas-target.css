@@ -743,6 +743,19 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-head-actions{
   display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:9px;
 }
+
+/* The controls were inside the artboard, so they inherited its scale: at 820
+   the labels rendered at about seven pixels. They are a sibling of the artboard
+   now and divide the artboard scale back out, so they draw at native size in
+   the same place on the header row, at every width. */
+@media (min-width:641px){
+  .mw-head-actions{
+    position:absolute;top:10px;inset-inline-end:284px;z-index:6;
+    margin:0;justify-content:flex-start;
+    transform:scale(calc(1 / var(--scale,1)));
+    transform-origin:top right;
+  }
+}
 .mw-head-state,.mw-head-btn{
   display:inline-flex;align-items:center;gap:5px;
   height:26px;padding:0 10px;border-radius:999px;

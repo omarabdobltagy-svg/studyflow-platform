@@ -847,42 +847,38 @@ export function CanvasScreen() {
               <i />
               <span>{num(today?.capMin ?? 0)} د سقف اليوم</span>
             </div>
-            {/* The floating toolbar that used to sit over the dock held one
-                state chip and one working control, which read as a mistake at
-                every width. Both live on the header line now, where the
-                counters already are, and the focus toggle comes with them so
-                nothing that worked is lost. */}
-            <div className="mw-head-actions">
-              <span className="mw-head-state" title="حالة خطة النهاردة">
-                <span className="mw-dot mw-dot-live" />
-                {hero?.status?.label ?? "الخطة"}
-              </span>
-              <button
-                type="button"
-                className={`mw-head-btn${focus ? " mw-is-on" : ""}`}
-                aria-pressed={focus}
-                aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
-                title={focus ? "إظهار الجانبين" : "وضع التركيز"}
-                onClick={() => setFocus((value) => !value)}
-              >
-                <Icon name="focus" />
-                <span>{focus ? "الجانبين" : "تركيز"}</span>
-              </button>
-              <button
-                type="button"
-                className="mw-head-btn"
-                aria-label="ملء الشاشة"
-                onClick={() => {
-                  const doc = document;
-                  if (doc.fullscreenElement) void doc.exitFullscreen?.();
-                  else void doc.documentElement.requestFullscreen?.();
-                }}
-              >
-                <Maximize2 size={13} strokeWidth={1.9} aria-hidden="true" />
-                <span>ملء الشاشة</span>
-              </button>
-            </div>
+
           </header>
+          <div className="mw-head-actions">
+          <span className="mw-head-state" title="حالة خطة النهاردة">
+              <span className="mw-dot mw-dot-live" />
+              {hero?.status?.label ?? "الخطة"}
+          </span>
+          <button
+              type="button"
+              className={`mw-head-btn${focus ? " mw-is-on" : ""}`}
+              aria-pressed={focus}
+              aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
+              title={focus ? "إظهار الجانبين" : "وضع التركيز"}
+              onClick={() => setFocus((value) => !value)}
+            >
+              <Icon name="focus" />
+              <span>{focus ? "الجانبين" : "تركيز"}</span>
+          </button>
+          <button
+              type="button"
+              className="mw-head-btn"
+              aria-label="ملء الشاشة"
+              onClick={() => {
+                const doc = document;
+                if (doc.fullscreenElement) void doc.exitFullscreen?.();
+                else void doc.documentElement.requestFullscreen?.();
+              }}
+            >
+              <Maximize2 size={13} strokeWidth={1.9} aria-hidden="true" />
+              <span>ملء الشاشة</span>
+          </button>
+          </div>
 
           {cards.map((card, index) => (
             <article
