@@ -36,8 +36,11 @@ export function toSourceRef(src: StudySource): SourceRef {
     teacherName: src.teacherName,
     platform: src.platform,
     minutes: src.actualDurationMin,
+    minutesKnown: src.durationKnown !== false,
     locked: src.locked,
     thumbnailUrl: src.thumbnailUrl,
+    watchState: src.watchState,
+    openedAt: src.openedAt ?? null,
   };
 }
 
@@ -114,7 +117,7 @@ export function selectBestSourceForLessons(params: {
     // Filter 3: Duration vs daily cap (in Time mode we allow split up to 2x cap, reject extreme bloat)
     const maxAllowed =
       student.planMode === "task" ? 180 : Math.max(student.effectiveCapMinutes * 2, 90);
-    if (src.actualDurationMin > maxAllowed) {
+    if (src.durationKnown !== false && src.actualDurationMin > maxAllowed) {
       rejectedDetails.push({
         source: src,
         reason: `اترفض لأن مدته ${src.actualDurationMin} دقيقة أطول من وقتك اليومي`,
@@ -221,9 +224,9 @@ export function selectBestSourceForLessons(params: {
     else if (minExposure >= 2 && src.kind === "review") priorExposure = 20;
     else if (needsAltExplanation && src.teacherId !== preferredTeacherId) priorExposure = 18;
 
-    const fitsDailyCap = src.actualDurationMin <= student.effectiveCapMinutes;
+    const fitsDailyCap = src.durationKnown === false || src.actualDurationMin <= student.effectiveCapMinutes;
     const availableTime = fitsDailyCap ? 15 : 8;
-    if (minExposure === 1 && src.kind === "review" && src.actualDurationMin <= 45) {
+    if (minExposure === 1 && src.kind === "review" && (src.durationKnown === false || src.actualDurationMin <= 45)) {
       // Bonus alignment reflected inside availableTime cap
     }
 
@@ -248,7 +251,8 @@ export function selectBestSourceForLessons(params: {
   // Enforce explicit rule precedence for #1,#2,#3,#4,#5 when matching survivors exist
   let winner = scored[0];
   let ruleId = "RULE_SCORE_BEST";
-  let reasonText = `اخترنا ${winner.src.label} لأنه مناسب لوقتك في الخطة، ومدته ${winner.src.actualDurationMin} دقيقة`;
+  const lengthPhrase = winner.src.durationKnown === false ? "" : `، ومدته ${winner.src.actualDurationMin} دقيقة`;
+  let reasonText = `اخترنا ${winner.src.label} لأنه مناسب لوقتك في الخطة${lengthPhrase}`;
 
   const hasSeenOnce = minExposure === 1;
   const fullReview = scored.find((s) => s.src.kind === "review" && s.src.coverageRatio >= 0.8);
@@ -259,7 +263,7 @@ export function selectBestSourceForLessons(params: {
     if (alt) {
       winner = alt;
       ruleId = "RULE_EXPLAIN_4_ALT_TEACHER";
-      reasonText = `جبتلك شرح بديل مع ${winner.src.teacherName} بدل الشرح اللي ما كانش واضح، ومدته ${winner.src.actualDurationMin} دقيقة`;
+      reasonText = `جبتلك شرح بديل مع ${winner.src.teacherName} بدل الشرح اللي ما كانش واضح${lengthPhrase}`;
     }
   } else if (minExposure === 0 && fullLecture) {
     winner = fullLecture;

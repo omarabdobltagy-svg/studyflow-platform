@@ -138,15 +138,26 @@ export interface Lecture extends Provenance {
   teacherName: string;
   label: string;
   lessonIds: string[];
+  /** 0 when the platform did not give a duration; `durationKnown` says which. */
   actualDurationMin: number;
+  /** False when the duration was never reported, so nothing may treat 0 as a real length. */
+  durationKnown?: boolean;
   coverageRatio: number; // 0..1
-  publishDate: string;
+  publishDate: string | null;
   platform: PlatformKind;
   locked: boolean;
   curriculumVersion: string;
   thumbnailUrl?: string;
   /** Who the lecture record belongs to: the app's own seed, or a lecture the student captured. */
   origin?: ContentOrigin;
+  /**
+   * What the platform actually said about this lecture. An opened page is not a
+   * watched lecture, so the interface says "opened" with its date and never
+   * renders it as done.
+   */
+  watchState?: "opened" | "completed" | "unknown";
+  openedAt?: string | null;
+  stateNote?: string;
 }
 
 export interface Review extends Provenance {
@@ -158,8 +169,9 @@ export interface Review extends Provenance {
   label: string;
   lessonIds: string[];
   actualDurationMin: number;
+  durationKnown?: boolean;
   coverageRatio: number; // 0..1
-  publishDate: string;
+  publishDate: string | null;
   platform: PlatformKind;
   locked: boolean;
   curriculumVersion: string;
@@ -167,6 +179,9 @@ export interface Review extends Provenance {
   compressionLevel: "normal" | "compressed" | "high";
   thumbnailUrl?: string;
   origin?: ContentOrigin;
+  watchState?: "opened" | "completed" | "unknown";
+  openedAt?: string | null;
+  stateNote?: string;
 }
 
 export type StudySource = Lecture | Review;
@@ -268,8 +283,13 @@ export interface SourceRef {
   teacherName: string;
   platform: PlatformKind;
   minutes: number;
+  /** False when the platform never reported a duration, so the interface does not show 0. */
+  minutesKnown?: boolean;
   locked: boolean;
   thumbnailUrl?: string;
+  /** What the platform said: an opened page is not a finished lecture. */
+  watchState?: "opened" | "completed" | "unknown";
+  openedAt?: string | null;
 }
 
 export interface Comparison {
@@ -454,6 +474,8 @@ export interface CoreState {
   schemaVersion: 2;
   /** The lesson list this plan was built against. A stored plan on an older one is rebuilt on load. */
   curriculumVersion?: string;
+  /** Which capture of his own platform lectures this state already holds. */
+  capturedRevision?: string;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
   agent?: { lastRunAt?: string; log?: AgentLogLine[] };
   isSeed: boolean;

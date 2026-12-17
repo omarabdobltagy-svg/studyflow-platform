@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { AR } from "../../copy/ar";
+import { AR, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import { useCoreActions } from "../../core/hooks";
@@ -119,6 +119,30 @@ export function NodeOpenSheet({
                 <p className="t-small" style={{ color: "var(--text-muted)" }}>
                   {AR.nodeOpen.teacherLabel}: {node.source.teacherName} · {AR.nodeOpen.platformLabels[node.source.platform]}
                 </p>
+                {/* What the platform actually said. An opened page is not a
+                    watched lecture, so it says opened and shows the date; an
+                    unknown state says unknown rather than looking fine. */}
+                {node.source.watchState === "completed" && (
+                  <p className="t-small" style={{ color: "var(--text-muted)" }}>
+                    {AR.nodeOpen.watchLabels.completed}
+                  </p>
+                )}
+                {node.source.watchState === "opened" && (
+                  <p className="t-small" style={{ color: "var(--text-muted)" }}>
+                    {AR.nodeOpen.watchLabels.opened}
+                    {node.source.openedAt ? ` ${formatArabicDateParts(node.source.openedAt).dayMonth}` : ""}
+                  </p>
+                )}
+                {node.source.watchState === "unknown" && (
+                  <p className="t-small" style={{ color: "var(--text-muted)" }}>
+                    {AR.nodeOpen.watchLabels.unknown}
+                  </p>
+                )}
+                {node.source.minutesKnown === false ? null : (
+                  <p className="t-small" style={{ color: "var(--text-muted)" }}>
+                    {arDigits(node.source.minutes)} {AR.workflow.minutesFull}
+                  </p>
+                )}
               </div>
             )}
 

@@ -7,7 +7,8 @@ import {
   INITIAL_ANNOUNCEMENTS,
   INITIAL_EXAMS,
 } from "./catalog";
-import { OMAR_COVERED_LESSON_IDS } from "./seed/omar-progress";
+import { OMAR_COVERED_LESSON_IDS, OMAR_HISTORY_CURRENT_LESSON_ID, OMAR_HISTORY_REACHED_LESSON_IDS } from "./seed/omar-progress";
+import { OMAR_CAPTURED_SOURCES } from "./seed/omar-lectures";
 import { QA_LECTURE_SOURCES } from "./seed/qa-lectures";
 import { buildDeterministicPlan } from "./planner";
 import type {
@@ -223,9 +224,12 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
 
   // Only the source-selection scenarios carry the QA lecture fixtures; every
   // other scenario shows a board with no invented lecture on it at all.
-  let sources = structuredClone(CATALOG_SOURCES);
+  // His captured platform lectures travel with his state: the catalog itself
+  // holds no lecture of its own any more.
+  const baseSources = () => [...structuredClone(CATALOG_SOURCES), ...structuredClone(OMAR_CAPTURED_SOURCES)];
+  let sources = baseSources();
   const withQaLectures = () => {
-    sources = [...structuredClone(CATALOG_SOURCES), ...structuredClone(QA_LECTURE_SOURCES)];
+    sources = [...baseSources(), ...structuredClone(QA_LECTURE_SOURCES)];
   };
 
   if (scenario === "review_seen") {
@@ -299,6 +303,15 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
   } else {
     // normal, dayDone, unconfirmed, unclear_announcement
     markDone(OMAR_COVERED_LESSON_IDS);
+    markDone(OMAR_HISTORY_REACHED_LESSON_IDS);
+    // The lesson he is on now is started, not finished: it stays on the board.
+    lessonStates[OMAR_HISTORY_CURRENT_LESSON_ID] = {
+      ...lessonStates[OMAR_HISTORY_CURRENT_LESSON_ID],
+      exposures: 1,
+      covered: false,
+      confirmedCompletion: false,
+      confidence: 60,
+    };
     // Mark ARB_U1_L2 seen once so combined review vs next lesson surfaces naturally
     lessonStates["ARB_U1_L2"].exposures = 1;
     lessonStates["ARB_U1_L3"].exposures = 1;

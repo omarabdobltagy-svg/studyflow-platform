@@ -146,6 +146,11 @@ export const AR = {
   nodeOpen: {
     title: "تفاصيل الخطوة",
     teacherLabel: "المدرس",
+    watchLabels: {
+      opened: "اتفتحت يوم",
+      completed: "المحاضرة اتخلصت",
+      unknown: "حالة المحاضرة على المنصة مش معروفة",
+    },
     platformLabels: {
       youtube: "يوتيوب",
       telegram: "تليجرام",

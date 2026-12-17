@@ -10,6 +10,7 @@ import { computeYearMap } from "./pacing";
 import { addDaysIso, buildDeterministicPlan, formatLessonsCountAr, resolveNumericCap, selectDeterministicMode } from "./planner";
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
+import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
 /** The lesson's chapter, resolved on the server so the client never ships the catalog. */
 function branchForLesson(labels: readonly string[] | undefined, title: string): string | null {
   const wanted = [...(labels ?? []), title].map((value) => value.trim()).filter(Boolean);
@@ -184,13 +185,23 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
  * visit instead of only fresh accounts getting it.
  */
 export function migrateCurriculum(state: CoreState): { state: CoreState; migrated: boolean } {
-  if (state.curriculumVersion === CURRICULUM_VERSION) return { state, migrated: false };
+  const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt;
+  if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale) {
+    return { state, migrated: false };
+  }
   const known = new Set(CATALOG_LESSONS.map((lesson) => lesson.id));
   const keptStates: CoreState["lessonStates"] = {};
   for (const [lessonId, value] of Object.entries(state.lessonStates)) {
     if (known.has(lessonId)) keptStates[lessonId] = value;
   }
   state.lessonStates = keptStates;
+  // The captured platform lectures arrived after some stored states were made,
+  // so they are merged in by id: a lecture already in the state is kept as it
+  // is, a missing one is added. Nothing is overwritten with a guess.
+  const knownSourceIds = new Set(state.sources.map((source) => source.id));
+  for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
+    if (!knownSourceIds.has(source.id)) state.sources.push(source);
+  }
   const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
@@ -208,6 +219,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   state.currentPlan = built.plan;
   state.currentPlan.generatedAt = new Date().toISOString();
   state.curriculumVersion = CURRICULUM_VERSION;
+  state.capturedRevision = OMAR_CAPTURE_NOTES.capturedAt;
   return { state, migrated: true };
 }
 
@@ -1341,8 +1353,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                 teacherName: matchedSource.teacherName,
                 platform: matchedSource.platform,
                 minutes: matchedSource.actualDurationMin,
+                minutesKnown: matchedSource.durationKnown !== false,
                 locked: matchedSource.locked,
                 thumbnailUrl: matchedSource.thumbnailUrl,
+                watchState: matchedSource.watchState,
+                openedAt: matchedSource.openedAt ?? null,
               }
             : node.kind === "buffer" || node.kind === "exam"
               ? {

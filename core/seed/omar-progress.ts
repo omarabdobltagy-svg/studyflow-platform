@@ -44,6 +44,25 @@ export const OMAR_COVERED_LESSON_IDS: string[] = [
 export const OMAR_PARTIAL_LESSONS: Record<string, number> = {};
 
 /**
+ * History, from what he told his assistant on 17 Dec 2026: he is at unit 2
+ * lesson 2, finishing unit 2 from Mr Ahmed Adel's YouTube reviews before he
+ * subscribes to the platform. So unit 1 and the first lesson of unit 2 are
+ * behind him, and HIS_U2_L2 is the one he is on. No review row is created for
+ * it here: a review source needs its real title, date and length, and those
+ * have not been captured yet.
+ */
+export const OMAR_HISTORY_REACHED_LESSON_IDS: string[] = [
+  "HIS_U1_L1",
+  "HIS_U1_L2",
+  "HIS_U1_L3",
+  "HIS_U1_L4",
+  "HIS_U2_L1",
+];
+
+/** The lesson he is on now, kept out of the covered list on purpose. */
+export const OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
+
+/**
  * What the plan may schedule. Omar's agreed scope (17 Dec 2026):
  *  - عربي: النصوص وروائع الأدب بس — النحو والبلاغة بره الخطة. الكتاب الرسمي
  *    نصوص بس، فمفيش درس محتاج استثناء.

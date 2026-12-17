@@ -267,7 +267,8 @@ export function buildDeterministicPlan(params: {
       subjectName: subName,
       kind: nodeKind,
       title: assertCalmEgyptianCopy(title),
-      minutes: res.chosen?.actualDurationMin ?? 30,
+      // A captured lecture with no reported duration is not a zero-minute task.
+      minutes: res.chosen && res.chosen.durationKnown !== false ? res.chosen.actualDurationMin : 30,
       reasonText: assertCalmEgyptianCopy(res.reasonText),
       reasonRuleId: res.reasonRuleId,
       reasonSource: res.reasonSource,

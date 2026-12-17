@@ -4,1458 +4,6 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// core/catalog.ts
-var BASE_CREATED = "2026-09-15T08:00:00.000Z";
-var CURRICULUM_VERSION = "BAC_2027_P1_V2";
-var CATALOG_SUBJECTS = [
-  {
-    id: "ARB_G2_BAC",
-    nameAr: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
-    responsibleTeacherIds: ["T_AR_MOHAMED_SALAH", "T_AR_REDA_FAROUK", "T_AR_MOHAMED_TAREK"],
-    lessonCount: 9,
-    examWeight: null,
-    // never guessed
-    source: "\u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0631\u0633\u0645\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ENG1_G2_BAC",
-    nameAr: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629",
-    responsibleTeacherIds: ["T_EN_AHMED_SOBHY", "T_EN_MAHMOUD_RADWAN", "T_EN_SHERIF"],
-    lessonCount: 10,
-    examWeight: null,
-    source: "\u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0631\u0633\u0645\u064A \u2014 \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u0645\u0642\u0631\u0631\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "HIS_G2_BAC",
-    nameAr: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E",
-    responsibleTeacherIds: ["T_HIS_AHMED_GHONIEM", "T_HIS_AHMED_ADEL", "T_HIS_ABDELHADY"],
-    lessonCount: 12,
-    examWeight: null,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0648\u0637\u0646\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "PROG_AI_G2_BAC",
-    nameAr: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
-    responsibleTeacherIds: ["T_PROG_KHALED_ASHRAF", "T_PROG_ANAS_AHMED", "T_PROG_IMAD_SHARAF"],
-    lessonCount: 14,
-    examWeight: null,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  }
-];
-var CATALOG_TEACHERS = [
-  {
-    id: "T_AR_MOHAMED_SALAH",
-    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    brandName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643",
-    subjectId: "ARB_G2_BAC",
-    channels: [
-      { platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628" },
-      { platform: "telegram", label: "\u0645\u062C\u0645\u0648\u0639\u0629 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0627\u0644\u0639\u0631\u0628\u064A" }
-    ],
-    publishingRhythm: "\u0645\u062D\u0627\u0636\u0631\u0629 \u0643\u0644 \u0633\u0628\u062A \u0648\u0645\u0631\u0627\u062C\u0639\u0629 \u0634\u0647\u0631\u064A\u0629",
-    reliabilityLevel: 92,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 92,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_AR_REDA_FAROUK",
-    nameAr: "\u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    brandName: "\u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    subjectId: "ARB_G2_BAC",
-    channels: [{ platform: "youtube", label: "\u0645\u0646\u0635\u0629 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642" }],
-    publishingRhythm: "\u062D\u0635\u0635 \u0623\u0633\u0628\u0648\u0639\u064A\u0629 \u0648\u0634\u0631\u0648\u062D\u0627\u062A \u0646\u062D\u0648\u064A\u0629 \u0628\u062F\u064A\u0644\u0629",
-    reliabilityLevel: 88,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 88,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_AR_MOHAMED_TAREK",
-    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
-    brandName: "\u062A\u0628\u0633\u064A\u0637 \u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u0648\u0627\u0644\u0646\u062D\u0648",
-    subjectId: "ARB_G2_BAC",
-    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642" }],
-    publishingRhythm: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0648\u062D\u0635\u0635 \u062A\u0623\u0633\u064A\u0633 \u0623\u0633\u0628\u0648\u0639\u064A\u0629",
-    reliabilityLevel: 84,
-    approved: false,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 84,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_EN_AHMED_SOBHY",
-    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    brandName: "\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    subjectId: "ENG1_G2_BAC",
-    channels: [
-      { platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A" },
-      { platform: "telegram", label: "\u0642\u0646\u0627\u0629 \u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0648\u062D\u062F\u0627\u062A" }
-    ],
-    publishingRhythm: "\u0634\u0631\u062D \u0648\u062D\u062F\u0627\u062A \u0623\u0633\u0628\u0648\u0639\u064A + \u0645\u0631\u0627\u062C\u0639\u0629 \u0642\u0648\u0627\u0639\u062F",
-    reliabilityLevel: 90,
-    approved: false,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_EN_MAHMOUD_RADWAN",
-    nameAr: "\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646",
-    brandName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A",
-    subjectId: "ENG1_G2_BAC",
-    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646" }],
-    publishingRhythm: "\u0634\u0631\u0648\u062D\u0627\u062A \u0628\u062F\u064A\u0644\u0629 \u0644\u0644\u0642\u0648\u0627\u0639\u062F \u0648\u0627\u0644\u0645\u0641\u0631\u062F\u0627\u062A",
-    reliabilityLevel: 85,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 85,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_HIS_AHMED_GHONIEM",
-    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    brandName: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0644\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    subjectId: "HIS_G2_BAC",
-    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645" }],
-    publishingRhythm: "\u062F\u0631\u0633 \u0643\u0644 \u0623\u0633\u0628\u0648\u0639 \u0648\u0645\u0631\u0627\u062C\u0639\u0629 \u0648\u062D\u062F\u0629",
-    reliabilityLevel: 89,
-    approved: false,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 89,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_HIS_AHMED_ADEL",
-    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
-    brandName: "\u0643\u0644\u0627\u0645 \u0645\u0624\u0631\u062E\u064A\u0646",
-    subjectId: "HIS_G2_BAC",
-    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644" }],
-    publishingRhythm: "\u062E\u0631\u0627\u0626\u0637 \u0630\u0647\u0646\u064A\u0629 \u0648\u0634\u0631\u062D \u0628\u062F\u064A\u0644",
-    reliabilityLevel: 84,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 84,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_KHALED_ASHRAF",
-    nameAr: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    brandName: "\u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [
-      { platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628" },
-      { platform: "telegram", label: "\u062C\u0631\u0648\u0628 \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0628\u0631\u0645\u062C\u0629" }
-    ],
-    publishingRhythm: "\u062F\u0631\u0633 \u0623\u0633\u0628\u0648\u0639\u064A + \u0645\u0631\u0627\u062C\u0639\u0629 \u0641\u0635\u0644",
-    reliabilityLevel: 93,
-    approved: false,
-    source: "\u0641\u0647\u0631\u0633 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 93,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_ANAS_AHMED",
-    nameAr: "\u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    brandName: "\u0645\u0646\u0635\u0629 \u0623\u0633\u0627\u0633\u064A\u0627\u062A \u0627\u0644\u0628\u0631\u0645\u062C\u0629",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [{ platform: "youtube", label: "\u0634\u0631\u0648\u062D\u0627\u062A \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F" }],
-    publishingRhythm: "\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0639\u0645\u0644\u064A\u0629 \u0648\u0634\u0631\u062D \u0628\u062F\u064A\u0644",
-    reliabilityLevel: 88,
-    approved: false,
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0627\u0644\u0645\u0648\u062B\u0642",
-    confidence: 88,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_AR_WALID_MOHSEN",
-    nameAr: "\u0623. \u0648\u0644\u064A\u062F \u0645\u062D\u0633\u0646",
-    brandName: "",
-    subjectId: "ARB_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_AR_MOHAMED_EFAT",
-    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0639\u0641\u062A",
-    brandName: "\u0627\u0644\u0639\u0631\u0627\u0628",
-    subjectId: "ARB_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_AR_KARIM_ELSADEK",
-    nameAr: "\u0623. \u0643\u0631\u064A\u0645 \u0627\u0644\u0635\u0627\u062F\u0642",
-    brandName: "\u0647\u0646\u0630\u0627\u0643\u0631 \u0623\u0648\u0646\u0644\u0627\u064A\u0646",
-    subjectId: "ARB_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_EN_AHMED_TAREK",
-    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
-    brandName: "\u0639\u0628\u0642\u0631\u064A \u0644\u063A\u0629",
-    subjectId: "ENG1_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_EN_ABDELHAMID_HAMED",
-    nameAr: "\u0623. \u0639\u0628\u062F \u0627\u0644\u062D\u0645\u064A\u062F \u062D\u0627\u0645\u062F",
-    brandName: "Fullmark",
-    subjectId: "ENG1_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_EN_WAEL_MILAD",
-    nameAr: "\u0623. \u0648\u0627\u0626\u0644 \u0645\u064A\u0644\u0627\u062F",
-    brandName: "The First English",
-    subjectId: "ENG1_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_EN_MOHAMED_ELMADAAWY",
-    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0627\u0644\u0645\u0639\u062F\u0627\u0648\u064A",
-    brandName: "",
-    subjectId: "ENG1_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_HIS_GOMAA_ELSAYED",
-    nameAr: "\u0623. \u062C\u0645\u0639\u0629 \u0627\u0644\u0633\u064A\u062F",
-    brandName: "\u0627\u0644\u0642\u064A\u0635\u0631",
-    subjectId: "HIS_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_HIS_MOHAMED_SAAD_ELBASHA",
-    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0633\u0639\u062F \u0627\u0644\u0628\u0627\u0634\u0627",
-    brandName: "\u0627\u0644\u0628\u0627\u0634\u0627",
-    subjectId: "HIS_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_HIS_IBRAHIM_ELBEHEIRY",
-    nameAr: "\u0623. \u0625\u0628\u0631\u0627\u0647\u064A\u0645 \u0627\u0644\u0628\u062D\u064A\u0631\u064A",
-    brandName: "\u0627\u0644\u062E\u062F\u064A\u0648\u064A",
-    subjectId: "HIS_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_HIS_MOHAMED_TALBA",
-    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0637\u0644\u0628\u0629",
-    brandName: "",
-    subjectId: "HIS_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_AHMED_TAREK",
-    nameAr: "\u0645. \u0623\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
-    brandName: "",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_MAZEN",
-    nameAr: "\u0645. \u0645\u0627\u0632\u0646",
-    brandName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_AYMAN_ABOELA",
-    nameAr: "\u0645. \u0623\u064A\u0645\u0646 \u0623\u0628\u0648 \u0627\u0644\u0639\u0644\u0627",
-    brandName: "",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_MOHAMED_ELBAZ",
-    nameAr: "\u0645. \u0645\u062D\u0645\u062F \u0627\u0644\u0628\u0627\u0632",
-    brandName: "",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "T_PROG_EMAD_SHARAF",
-    nameAr: "\u0645. \u0639\u0645\u0627\u062F \u0634\u0631\u0641",
-    brandName: "WE4CODE",
-    subjectId: "PROG_AI_G2_BAC",
-    channels: [],
-    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
-    reliabilityLevel: 90,
-    approved: true,
-    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
-    confidence: 90,
-    created_at: BASE_CREATED,
-    version: 1
-  }
-];
-var CATALOG_LESSONS = [
-  // اللغة العربية — 9 دروس موثقة (الجزء الأول)
-  {
-    id: "ARB_U1_L1",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
-    titleAr: "\u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
-    order: 1,
-    prerequisites: [],
-    sourceIds: ["SRC_ARB_U1_LEC60", "SRC_ARB_U1_ALT60", "SRC_ARB_U1_REV40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U1_L2",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
-    titleAr: "\u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629",
-    order: 2,
-    prerequisites: ["ARB_U1_L1"],
-    sourceIds: ["SRC_ARB_U1_LEC60", "SRC_ARB_U1_ALT60", "SRC_ARB_U1_REV40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U1_L3",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
-    titleAr: "\u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631 \u2014 \u0646\u0635 \u0634\u0639\u0631\u064A",
-    order: 3,
-    prerequisites: ["ARB_U1_L2"],
-    sourceIds: ["SRC_ARB_U1_LEC60", "SRC_ARB_U1_ALT60", "SRC_ARB_U1_REV40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U2_L1",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
-    titleAr: "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629 \u0648\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641",
-    order: 4,
-    prerequisites: ["ARB_U1_L1"],
-    sourceIds: ["SRC_ARB_U2_LEC60", "SRC_ARB_U2_ALT45", "SRC_ARB_U2_REV40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U2_L2",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
-    titleAr: "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628 \u0641\u064A \u0627\u0644\u0628\u0644\u0627\u063A\u0629",
-    order: 5,
-    prerequisites: ["ARB_U2_L1"],
-    sourceIds: ["SRC_ARB_U2_LEC60", "SRC_ARB_U2_ALT45", "SRC_ARB_U2_REV40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U2_L3",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
-    titleAr: "\u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644 \u2014 \u0646\u0635\u0648\u0635",
-    order: 6,
-    prerequisites: ["ARB_U2_L2"],
-    sourceIds: ["SRC_ARB_U2_LEC60", "SRC_ARB_U2_REV40"],
-    optionalDepth: true,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U3_L1",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
-    titleAr: "\u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629",
-    order: 7,
-    prerequisites: ["ARB_U2_L1"],
-    sourceIds: ["SRC_ARB_U3_LEC50"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U3_L2",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
-    titleAr: "\u0627\u0644\u0646\u0639\u062A \u0648\u0627\u0644\u0628\u062F\u0644 \u0648\u0627\u0644\u0639\u0637\u0641 \u2014 \u0646\u062D\u0648",
-    order: 8,
-    prerequisites: ["ARB_U2_L1"],
-    sourceIds: ["SRC_ARB_U3_LEC50"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ARB_U3_L3",
-    subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
-    titleAr: "\u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u2014 \u0645\u0631\u0627\u062C\u0639\u0629 \u0623\u062F\u0628 \u0648\u0628\u0644\u0627\u063A\u0629",
-    order: 9,
-    prerequisites: ["ARB_U3_L1", "ARB_U3_L2"],
-    sourceIds: ["SRC_ARB_U3_LEC50"],
-    optionalDepth: true,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  // اللغة الإنجليزية — فهرس معرّب واضح للطالب بدون نصوص إنجليزية مخالفة
-  {
-    id: "ENG_U1_L1",
-    subjectId: "ENG1_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649",
-    titleAr: "\u0627\u0644\u0648\u062D\u062F\u0629 1: \u0645\u0641\u0631\u062F\u0627\u062A \u0648\u0633\u0627\u0626\u0644 \u0627\u0644\u062A\u0648\u0627\u0635\u0644 \u0648\u0627\u0644\u062D\u064A\u0627\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629",
-    order: 1,
-    prerequisites: [],
-    sourceIds: ["SRC_ENG_U1_LEC45", "SRC_ENG_U1_REV35"],
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0627\u0644\u0645\u0642\u0631\u0631",
-    confidence: 92,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ENG_U2_L1",
-    subjectId: "ENG1_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    titleAr: "\u0627\u0644\u0648\u062D\u062F\u0629 2: \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0648\u0642\u062A \u0648\u0627\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u064A\u0648\u0645\u064A",
-    order: 2,
-    prerequisites: ["ENG_U1_L1"],
-    sourceIds: ["SRC_ENG_U2_LEC40"],
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0627\u0644\u0645\u0642\u0631\u0631",
-    confidence: 92,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ENG_U3_L1",
-    subjectId: "ENG1_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
-    titleAr: "\u0627\u0644\u0648\u062D\u062F\u0629 3: \u0635\u064A\u0627\u063A\u0629 \u0627\u0644\u0645\u0627\u0636\u064A \u0648\u0627\u0644\u062A\u0639\u0628\u064A\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E\u064A",
-    order: 3,
-    prerequisites: ["ENG_U2_L1"],
-    sourceIds: ["SRC_ENG_U3_LEC45", "SRC_ENG_U3_ALT40"],
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0627\u0644\u0645\u0642\u0631\u0631",
-    confidence: 92,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ENG_U4_L1",
-    subjectId: "ENG1_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629",
-    titleAr: "\u0627\u0644\u0648\u062D\u062F\u0629 4: \u0627\u062E\u062A\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0647\u0644\u0627\u0643 \u0648\u0627\u0644\u0648\u0639\u064A \u0627\u0644\u0631\u0642\u0645\u064A",
-    order: 4,
-    prerequisites: ["ENG_U3_L1"],
-    sourceIds: ["SRC_ENG_U4_LEC45", "SRC_ENG_U4_ALT40"],
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629 \u0627\u0644\u0645\u0642\u0631\u0631",
-    confidence: 92,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "ENG_STORY_1",
-    subjectId: "ENG1_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0642\u0635\u0629 \u0627\u0644\u0645\u0642\u0631\u0631\u0629",
-    titleAr: "\u0627\u0644\u0642\u0635\u0629 \u0627\u0644\u0645\u0642\u0631\u0631\u0629: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0648\u0627\u0644\u062B\u0627\u0646\u064A",
-    order: 5,
-    prerequisites: [],
-    sourceIds: ["SRC_ENG_STORY_LEC35"],
-    optionalDepth: true,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0642\u0635\u0629 \u0627\u0644\u0645\u0642\u0631\u0631",
-    confidence: 92,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  // التاريخ — 6 دروس أساسية من الوحدات 1 إلى 3
-  {
-    id: "HIS_U1_L1",
-    subjectId: "HIS_G2_BAC",
-    chapterTitle: "\u0645\u0635\u0631 \u0628\u064A\u0646 \u0627\u0644\u0645\u0627\u0636\u064A \u0648\u0627\u0644\u062D\u0627\u0636\u0631",
-    titleAr: "\u0633\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u0627\u062D\u062A\u0644\u0627\u0644 \u0628\u0645\u0635\u0631 \u0641\u064A \u0627\u0644\u0639\u0635\u0631 \u0627\u0644\u062D\u062F\u064A\u062B",
-    order: 1,
-    prerequisites: [],
-    sourceIds: ["SRC_HIS_U1_LEC45"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "HIS_U1_L2",
-    subjectId: "HIS_G2_BAC",
-    chapterTitle: "\u0645\u0635\u0631 \u0628\u064A\u0646 \u0627\u0644\u0645\u0627\u0636\u064A \u0648\u0627\u0644\u062D\u0627\u0636\u0631",
-    titleAr: "\u0635\u0645\u0648\u062F \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u0635\u0631\u064A \u0648\u0645\u0642\u0627\u0648\u0645\u0629 \u0627\u0644\u0627\u062D\u062A\u0644\u0627\u0644",
-    order: 2,
-    prerequisites: ["HIS_U1_L1"],
-    sourceIds: ["SRC_HIS_U1_LEC45", "SRC_HIS_U1_REV35"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "HIS_U2_L1",
-    subjectId: "HIS_G2_BAC",
-    chapterTitle: "\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0642\u0648\u0629 \u0648\u0628\u0646\u0627\u0621 \u0627\u0644\u0648\u0639\u064A",
-    titleAr: "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631",
-    order: 3,
-    prerequisites: ["HIS_U1_L2"],
-    sourceIds: ["SRC_HIS_U2_LEC45", "SRC_HIS_U2_ALT40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "HIS_U2_L3",
-    subjectId: "HIS_G2_BAC",
-    chapterTitle: "\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0642\u0648\u0629 \u0648\u0628\u0646\u0627\u0621 \u0627\u0644\u0648\u0639\u064A",
-    titleAr: "\u0627\u0644\u0647\u0648\u064A\u0629 \u0627\u0644\u0648\u0637\u0646\u064A\u0629 \u0641\u064A \u0645\u0648\u0627\u062C\u0647\u0629 \u0627\u0644\u0627\u0633\u062A\u0639\u0645\u0627\u0631 \u0627\u0644\u062C\u062F\u064A\u062F",
-    order: 4,
-    prerequisites: ["HIS_U2_L1"],
-    sourceIds: ["SRC_HIS_U2_LEC45"],
-    optionalDepth: true,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  // البرمجة والذكاء الاصطناعي — مسار الهندسة وعلوم الحاسب
-  {
-    id: "PROG_1_1",
-    subjectId: "PROG_AI_G2_BAC",
-    chapterTitle: "\u062A\u0643\u0646\u0648\u0644\u0648\u062C\u064A\u0627 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062C\u062A\u0645\u0639",
-    titleAr: "\u062A\u0637\u0648\u0631 \u062A\u0643\u0646\u0648\u0644\u0648\u062C\u064A\u0627 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0627\u0644\u062A\u062D\u0648\u0644 \u0627\u0644\u0627\u062C\u062A\u0645\u0627\u0639\u064A",
-    order: 1,
-    prerequisites: [],
-    sourceIds: ["SRC_PROG_1_LEC45", "SRC_PROG_1_REV30"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u2014 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "PROG_1_2",
-    subjectId: "PROG_AI_G2_BAC",
-    chapterTitle: "\u062A\u0643\u0646\u0648\u0644\u0648\u062C\u064A\u0627 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062C\u062A\u0645\u0639",
-    titleAr: "\u0643\u064A\u0641 \u064A\u0639\u0645\u0644 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0648\u0627\u0644\u062A\u0639\u0644\u0645 \u0627\u0644\u0622\u0644\u064A",
-    order: 2,
-    prerequisites: ["PROG_1_1"],
-    sourceIds: ["SRC_PROG_1_LEC45", "SRC_PROG_1_ALT40", "SRC_PROG_1_REV30"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u2014 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "PROG_2_1",
-    subjectId: "PROG_AI_G2_BAC",
-    chapterTitle: "\u0627\u0644\u0623\u0645\u0646 \u0627\u0644\u0633\u064A\u0628\u0631\u0627\u0646\u064A",
-    titleAr: "\u062A\u0642\u0646\u064A\u0627\u062A \u0627\u0644\u062A\u0634\u0641\u064A\u0631 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629 \u0648\u0623\u0645\u0646 \u0627\u0644\u0634\u0628\u0643\u0627\u062A",
-    order: 3,
-    prerequisites: ["PROG_1_2"],
-    sourceIds: ["SRC_PROG_2_LEC45", "SRC_PROG_2_ALT40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u2014 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062B\u0627\u0646\u064A",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "PROG_3_1",
-    subjectId: "PROG_AI_G2_BAC",
-    chapterTitle: "\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628",
-    titleAr: "\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 \u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628 \u0648\u0637\u0631\u0642 \u0627\u0644\u0627\u062A\u0635\u0627\u0644",
-    order: 4,
-    prerequisites: ["PROG_2_1"],
-    sourceIds: ["SRC_PROG_3_LEC45", "SRC_PROG_3_ALT40"],
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u2014 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062B\u0627\u0644\u062B",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  },
-  {
-    id: "PROG_4_1",
-    subjectId: "PROG_AI_G2_BAC",
-    chapterTitle: "\u062A\u0635\u0645\u064A\u0645 \u0627\u0644\u0648\u064A\u0628 \u0648\u0627\u0644\u0648\u0633\u0627\u0626\u0637",
-    titleAr: "\u062A\u0635\u0645\u064A\u0645 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645 \u0644\u0644\u0645\u0648\u0627\u0642\u0639",
-    order: 5,
-    prerequisites: ["PROG_3_1"],
-    sourceIds: ["SRC_PROG_4_LEC40"],
-    optionalDepth: true,
-    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u2014 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0631\u0627\u0628\u0639",
-    confidence: 95,
-    created_at: BASE_CREATED,
-    version: 1
-  }
-];
-var CATALOG_SOURCES = [
-  // اللغة العربية — شرح 60د، شرح بديل 60د، ومراجعة 40د مضغوطة لثلاثة دروس
-  {
-    id: "SRC_ARB_U1_LEC60",
-    kind: "lecture",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_MOHAMED_SALAH",
-    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    label: "\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0643\u0627\u0645\u0644\u0629 \u2014 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
-    actualDurationMin: 60,
-    coverageRatio: 1,
-    publishDate: "2026-10-12",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628",
-    confidence: 94,
-    created_at: "2026-10-12T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ARB_U1_ALT60",
-    kind: "lecture",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_REDA_FAROUK",
-    teacherName: "\u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    label: "\u0634\u0631\u062D \u0628\u062F\u064A\u0644 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u2014 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
-    actualDurationMin: 55,
-    coverageRatio: 0.95,
-    publishDate: "2026-11-02",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0645\u0646\u0635\u0629 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    confidence: 88,
-    created_at: "2026-11-02T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ARB_U1_REV40",
-    kind: "review",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_MOHAMED_SALAH",
-    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 (40 \u062F\u0642\u064A\u0642\u0629)",
-    lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
-    actualDurationMin: 40,
-    coverageRatio: 0.92,
-    publishDate: "2026-12-10",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    reviewType: "monthly",
-    compressionLevel: "compressed",
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0645\u0631\u0627\u062C\u0639\u0629 \u0634\u0647\u0631 \u062F\u064A\u0633\u0645\u0628\u0631",
-    confidence: 93,
-    created_at: "2026-12-10T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ARB_U2_LEC60",
-    kind: "lecture",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_MOHAMED_SALAH",
-    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    label: "\u0634\u0631\u062D \u0627\u0644\u0646\u062D\u0648 \u0648\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u2014 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    lessonIds: ["ARB_U2_L1", "ARB_U2_L2", "ARB_U2_L3"],
-    actualDurationMin: 60,
-    coverageRatio: 0.95,
-    publishDate: "2026-11-20",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628",
-    confidence: 94,
-    created_at: "2026-11-20T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ARB_U2_ALT45",
-    kind: "lecture",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_MOHAMED_TAREK",
-    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
-    label: "\u062A\u0628\u0633\u064A\u0637 \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629 \u0648\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u2014 \u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
-    lessonIds: ["ARB_U2_L1", "ARB_U2_L2"],
-    actualDurationMin: 45,
-    coverageRatio: 0.9,
-    publishDate: "2026-11-25",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
-    confidence: 86,
-    created_at: "2026-11-25T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ARB_U2_REV40",
-    kind: "review",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_MOHAMED_SALAH",
-    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0641\u064A \u0627\u0644\u0646\u062D\u0648 \u0648\u0627\u0644\u0628\u0644\u0627\u063A\u0629",
-    lessonIds: ["ARB_U2_L1", "ARB_U2_L2", "ARB_U2_L3"],
-    actualDurationMin: 40,
-    coverageRatio: 0.9,
-    publishDate: "2026-12-12",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    reviewType: "monthly",
-    compressionLevel: "compressed",
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0645\u0631\u0627\u062C\u0639\u0629",
-    confidence: 92,
-    created_at: "2026-12-12T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ARB_U3_LEC50",
-    kind: "lecture",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_REDA_FAROUK",
-    teacherName: "\u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    label: "\u0634\u0631\u062D \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0646\u0639\u062A \u0648\u0627\u0644\u0628\u062F\u0644 \u0648\u0627\u0644\u0646\u0635\u0648\u0635",
-    lessonIds: ["ARB_U3_L1", "ARB_U3_L2", "ARB_U3_L3"],
-    actualDurationMin: 50,
-    coverageRatio: 0.92,
-    publishDate: "2026-12-08",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0645\u0646\u0635\u0629 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    confidence: 88,
-    created_at: "2026-12-08T10:00:00.000Z",
-    version: 1
-  },
-  // الإنجليزية
-  {
-    id: "SRC_ENG_U1_LEC45",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_AHMED_SOBHY",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    label: "\u0634\u0631\u062D \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0643\u0627\u0645\u0644\u0629 \u2014 \u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    lessonIds: ["ENG_U1_L1"],
-    actualDurationMin: 45,
-    coverageRatio: 1,
-    publishDate: "2026-10-08",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 90,
-    created_at: "2026-10-08T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_U1_REV35",
-    kind: "review",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_AHMED_SOBHY",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0643\u062B\u0641\u0629 \u0639\u0644\u0649 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649",
-    lessonIds: ["ENG_U1_L1"],
-    actualDurationMin: 35,
-    coverageRatio: 0.9,
-    publishDate: "2026-12-05",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    reviewType: "monthly",
-    compressionLevel: "compressed",
-    source: "\u0642\u0646\u0627\u0629 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 90,
-    created_at: "2026-12-05T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_U2_LEC40",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_AHMED_SOBHY",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    label: "\u0634\u0631\u062D \u0642\u0648\u0627\u0639\u062F \u0648\u0645\u0641\u0631\u062F\u0627\u062A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    lessonIds: ["ENG_U2_L1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.95,
-    publishDate: "2026-10-28",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 90,
-    created_at: "2026-10-28T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_U3_LEC45",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_AHMED_SOBHY",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    label: "\u0634\u0631\u062D \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 \u2014 \u0623\u0632\u0645\u0646\u0629 \u0627\u0644\u0645\u0627\u0636\u064A \u0648\u0627\u0644\u0645\u0628\u0646\u064A \u0644\u0644\u0645\u062C\u0647\u0648\u0644",
-    lessonIds: ["ENG_U3_L1"],
-    actualDurationMin: 45,
-    coverageRatio: 0.95,
-    publishDate: "2026-11-18",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 90,
-    created_at: "2026-11-18T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_U3_ALT40",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_MAHMOUD_RADWAN",
-    teacherName: "\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646",
-    label: "\u0634\u0631\u062D \u0628\u062F\u064A\u0644 \u0644\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
-    lessonIds: ["ENG_U3_L1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.9,
-    publishDate: "2026-11-22",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646",
-    confidence: 85,
-    created_at: "2026-11-22T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_U4_LEC45",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_AHMED_SOBHY",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    label: "\u0634\u0631\u062D \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629 \u2014 \u0627\u062E\u062A\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0627\u0633\u062A\u0647\u0644\u0627\u0643",
-    lessonIds: ["ENG_U4_L1"],
-    actualDurationMin: 45,
-    coverageRatio: 0.96,
-    publishDate: "2026-12-09",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 91,
-    created_at: "2026-12-09T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_U4_ALT40",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_MAHMOUD_RADWAN",
-    teacherName: "\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646",
-    label: "\u0634\u0631\u062D \u0645\u0628\u0633\u0637 \u0628\u062F\u064A\u0644 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629",
-    lessonIds: ["ENG_U4_L1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.9,
-    publishDate: "2026-12-10",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646",
-    confidence: 85,
-    created_at: "2026-12-10T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_ENG_STORY_LEC35",
-    kind: "lecture",
-    subjectId: "ENG1_G2_BAC",
-    teacherId: "T_EN_AHMED_SOBHY",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
-    label: "\u0623\u062D\u062F\u0627\u062B \u0627\u0644\u0642\u0635\u0629 \u0627\u0644\u0645\u0642\u0631\u0631\u0629 \u2014 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0648\u0627\u0644\u062B\u0627\u0646\u064A",
-    lessonIds: ["ENG_STORY_1"],
-    actualDurationMin: 35,
-    coverageRatio: 0.92,
-    publishDate: "2026-12-07",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 89,
-    created_at: "2026-12-07T10:00:00.000Z",
-    version: 1
-  },
-  // التاريخ
-  {
-    id: "SRC_HIS_U1_LEC45",
-    kind: "lecture",
-    subjectId: "HIS_G2_BAC",
-    teacherId: "T_HIS_AHMED_GHONIEM",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    label: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u062F\u0648\u0644\u0629 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0648\u062A\u062D\u0648\u0644\u0627\u062A\u0647\u0627",
-    lessonIds: ["HIS_U1_L1", "HIS_U1_L2"],
-    actualDurationMin: 45,
-    coverageRatio: 0.95,
-    publishDate: "2026-10-20",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    confidence: 89,
-    created_at: "2026-10-20T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_HIS_U1_REV35",
-    kind: "review",
-    subjectId: "HIS_G2_BAC",
-    teacherId: "T_HIS_AHMED_GHONIEM",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0641\u064A \u0627\u0644\u062A\u0627\u0631\u064A\u062E",
-    lessonIds: ["HIS_U1_L2"],
-    actualDurationMin: 35,
-    coverageRatio: 0.9,
-    publishDate: "2026-12-04",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    reviewType: "monthly",
-    compressionLevel: "compressed",
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    confidence: 88,
-    created_at: "2026-12-04T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_HIS_U2_LEC45",
-    kind: "lecture",
-    subjectId: "HIS_G2_BAC",
-    teacherId: "T_HIS_AHMED_GHONIEM",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    label: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0635\u0645\u0648\u062F \u0627\u0644\u0634\u0639\u0628 \u0627\u0644\u0645\u0635\u0631\u064A \u0648\u062B\u0648\u0631\u0629 \u064A\u0648\u0644\u064A\u0648",
-    lessonIds: ["HIS_U2_L1", "HIS_U2_L3"],
-    actualDurationMin: 45,
-    coverageRatio: 0.94,
-    publishDate: "2026-11-29",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
-    confidence: 89,
-    created_at: "2026-11-29T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_HIS_U2_ALT40",
-    kind: "lecture",
-    subjectId: "HIS_G2_BAC",
-    teacherId: "T_HIS_AHMED_ADEL",
-    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
-    label: "\u062E\u0631\u0627\u0626\u0637 \u0630\u0647\u0646\u064A\u0629: \u0633\u064A\u0627\u0633\u0627\u062A \u0627\u0644\u0627\u062D\u062A\u0644\u0627\u0644 \u2014 \u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
-    lessonIds: ["HIS_U2_L1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.9,
-    publishDate: "2026-12-02",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
-    confidence: 84,
-    created_at: "2026-12-02T10:00:00.000Z",
-    version: 1
-  },
-  // البرمجة والذكاء الاصطناعي
-  {
-    id: "SRC_PROG_1_LEC45",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_KHALED_ASHRAF",
-    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    label: "\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u0648\u0627\u0644\u062A\u0639\u0644\u0645 \u0627\u0644\u0622\u0644\u064A \u2014 \u0634\u0631\u062D \u0643\u0627\u0645\u0644",
-    lessonIds: ["PROG_1_1", "PROG_1_2"],
-    actualDurationMin: 45,
-    coverageRatio: 1,
-    publishDate: "2026-10-15",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 93,
-    created_at: "2026-10-15T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_1_ALT40",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_ANAS_AHMED",
-    teacherName: "\u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    label: "\u062A\u0637\u0628\u064A\u0642 \u0639\u0645\u0644\u064A \u0628\u062F\u064A\u0644 \u0639\u0644\u0649 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u2014 \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    lessonIds: ["PROG_1_2"],
-    actualDurationMin: 40,
-    coverageRatio: 0.94,
-    publishDate: "2026-11-10",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0645\u0646\u0635\u0629 \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    confidence: 89,
-    created_at: "2026-11-10T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_1_REV30",
-    kind: "review",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_KHALED_ASHRAF",
-    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0633\u0631\u064A\u0639\u0629: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0628\u0631\u0645\u062C\u0629 \u0648\u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A",
-    lessonIds: ["PROG_1_1", "PROG_1_2"],
-    actualDurationMin: 30,
-    coverageRatio: 0.91,
-    publishDate: "2026-12-11",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    reviewType: "monthly",
-    compressionLevel: "compressed",
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 93,
-    created_at: "2026-12-11T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_2_LEC45",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_KHALED_ASHRAF",
-    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    label: "\u0627\u0644\u0623\u0645\u0646 \u0627\u0644\u0633\u064A\u0628\u0631\u0627\u0646\u064A \u0648\u0627\u0644\u062A\u0634\u0641\u064A\u0631 \u2014 \u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    lessonIds: ["PROG_2_1"],
-    actualDurationMin: 45,
-    coverageRatio: 0.96,
-    publishDate: "2026-11-28",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 93,
-    created_at: "2026-11-28T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_2_ALT40",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_ANAS_AHMED",
-    teacherName: "\u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    label: "\u0634\u0631\u062D \u0628\u062F\u064A\u0644: \u0627\u0644\u062A\u0634\u0641\u064A\u0631 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629 \u2014 \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    lessonIds: ["PROG_2_1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.92,
-    publishDate: "2026-12-01",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0645\u0646\u0635\u0629 \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    confidence: 88,
-    created_at: "2026-12-01T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_3_LEC45",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_KHALED_ASHRAF",
-    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    label: "\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628 \u0648\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644\u0627\u062A \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u2014 \u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    lessonIds: ["PROG_3_1"],
-    actualDurationMin: 45,
-    coverageRatio: 0.95,
-    publishDate: "2026-12-09",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 93,
-    created_at: "2026-12-09T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_3_ALT40",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_ANAS_AHMED",
-    teacherName: "\u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    label: "\u0645\u062B\u0627\u0644 \u062A\u0637\u0628\u064A\u0642\u064A \u0628\u062F\u064A\u0644 \u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0648\u064A\u0628 \u2014 \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    lessonIds: ["PROG_3_1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.9,
-    publishDate: "2026-12-10",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0645\u0646\u0635\u0629 \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
-    confidence: 88,
-    created_at: "2026-12-10T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "SRC_PROG_4_LEC40",
-    kind: "lecture",
-    subjectId: "PROG_AI_G2_BAC",
-    teacherId: "T_PROG_KHALED_ASHRAF",
-    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    label: "\u062A\u0635\u0645\u064A\u0645 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645",
-    lessonIds: ["PROG_4_1"],
-    actualDurationMin: 40,
-    coverageRatio: 0.92,
-    publishDate: "2026-12-13",
-    platform: "youtube",
-    locked: false,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 91,
-    created_at: "2026-12-13T10:00:00.000Z",
-    version: 1
-  },
-  // مثال مصدر مقفول لاختبار الفلتر الصارم رقم 5 (لا يُجدول أبدًا)
-  {
-    id: "SRC_ARB_PAID_LOCKED",
-    kind: "lecture",
-    subjectId: "ARB_G2_BAC",
-    teacherId: "T_AR_REDA_FAROUK",
-    teacherName: "\u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    label: "\u0648\u0631\u0634\u0629 \u062E\u0627\u0635\u0629 \u0645\u062F\u0641\u0648\u0639\u0629 (\u063A\u064A\u0631 \u0645\u0641\u062A\u0648\u062D\u0629 \u0644\u0644\u0637\u0627\u0644\u0628)",
-    lessonIds: ["ARB_U1_L1"],
-    actualDurationMin: 35,
-    coverageRatio: 1,
-    publishDate: "2026-12-11",
-    platform: "center",
-    locked: true,
-    curriculumVersion: CURRICULUM_VERSION,
-    source: "\u0633\u0646\u062A\u0631 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
-    confidence: 90,
-    created_at: "2026-12-11T10:00:00.000Z",
-    version: 1
-  }
-];
-var INITIAL_EXAMS = [
-  {
-    id: "EXAM_ARB_DEC",
-    type: "monthly",
-    subjectId: "ARB_G2_BAC",
-    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
-    lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
-    date: "2026-12-24",
-    dateLabel: "\u0627\u0644\u062E\u0645\u064A\u0633 24 \u062F\u064A\u0633\u0645\u0628\u0631",
-    confirmed: false,
-    dateSource: "\u0625\u0639\u0644\u0627\u0646 \u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0644\u0645 \u064A\u062A\u0623\u0643\u062F \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F",
-    source: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u2014 \u062A\u0644\u064A\u062C\u0631\u0627\u0645",
-    confidence: 72,
-    // probable
-    created_at: "2026-12-14T12:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "EXAM_PROG_JAN",
-    type: "monthly",
-    subjectId: "PROG_AI_G2_BAC",
-    subjectName: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
-    lessonIds: ["PROG_1_1", "PROG_1_2", "PROG_2_1"],
-    date: null,
-    dateLabel: "\u062A\u0642\u0631\u064A\u0628\u064B\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u064A\u0646\u0627\u064A\u0631",
-    confirmed: false,
-    dateSource: "\u062A\u0642\u062F\u064A\u0631 \u0645\u0646 \u062C\u062F\u0648\u0644 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0645\u0627\u062F\u0629",
-    source: "\u062E\u0631\u064A\u0637\u0629 \u0645\u0642\u0631\u0631 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 48,
-    // unconfirmed (<60)
-    created_at: "2026-12-10T10:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "EXAM_ENG_FINAL",
-    type: "final",
-    subjectId: "ENG1_G2_BAC",
-    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629",
-    lessonIds: ["ENG_U1_L1", "ENG_U2_L1", "ENG_U3_L1", "ENG_U4_L1"],
-    date: "2027-06-05",
-    dateLabel: "\u062A\u0642\u0631\u064A\u0628\u064B\u0627 \u0623\u0648\u0627\u0626\u0644 \u064A\u0648\u0646\u064A\u0648",
-    confirmed: false,
-    dateSource: "\u0627\u0644\u062C\u062F\u0648\u0644 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A \u0644\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 2027",
-    source: "\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A",
-    confidence: 55,
-    // unconfirmed until Ministry decree
-    created_at: BASE_CREATED,
-    version: 1
-  }
-];
-var INITIAL_ANNOUNCEMENTS = [
-  {
-    id: "ANN_ARB_REV_DEC",
-    teacherId: "T_AR_MOHAMED_SALAH",
-    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
-    subjectId: "ARB_G2_BAC",
-    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
-    kind: "review_published",
-    originalText: "\u0646\u0632\u0644\u062A \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0643\u0627\u0645\u0644\u0629 \u0641\u064A 40 \u062F\u0642\u064A\u0642\u0629 \u0642\u0628\u0644 \u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0647\u0631.",
-    effectiveDate: "2026-12-24",
-    effectiveDateLabel: "\u0627\u0644\u062E\u0645\u064A\u0633 24 \u062F\u064A\u0633\u0645\u0628\u0631",
-    lessonIds: ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"],
-    enteredPlan: true,
-    decisionId: null,
-    questionId: null,
-    expiresAt: "2027-03-14T10:00:00.000Z",
-    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u062A\u0644\u064A\u062C\u0631\u0627\u0645",
-    confidence: 88,
-    created_at: "2026-12-14T11:00:00.000Z",
-    version: 1
-  },
-  {
-    id: "ANN_PROG_UNCLEAR_DATE",
-    teacherId: "T_PROG_KHALED_ASHRAF",
-    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
-    subjectId: "PROG_AI_G2_BAC",
-    subjectName: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
-    kind: "postponement",
-    originalText: "\u0647\u0646\u0623\u062C\u0644 \u062D\u0635\u0629 \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628 \u0644\u064A\u0648\u0645 \u062A\u0627\u0646\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u062C\u0627\u064A \u0639\u0634\u0627\u0646 \u0636\u063A\u0637 \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629.",
-    effectiveDate: null,
-    effectiveDateLabel: null,
-    lessonIds: ["PROG_3_1"],
-    enteredPlan: false,
-    decisionId: null,
-    questionId: "Q_ANN_PROG_DATE",
-    expiresAt: "2027-03-14T12:00:00.000Z",
-    source: "\u062C\u0631\u0648\u0628 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
-    confidence: 42,
-    // unconfirmed date (<60) -> triggers single CoreQuestion
-    created_at: "2026-12-14T15:00:00.000Z",
-    version: 1
-  }
-];
-var MONTHS_TEMPLATE = [
-  { key: "2026-09", label: "\u0633\u0628\u062A\u0645\u0628\u0631", role: "\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u062A\u0623\u0633\u064A\u0633 \u0648\u0641\u0647\u0645 \u0642\u0648\u0627\u0639\u062F \u0643\u0644 \u0645\u0627\u062F\u0629", factor: 0.1 },
-  { key: "2026-10", label: "\u0623\u0643\u062A\u0648\u0628\u0631", role: "\u0628\u0646\u0627\u0621 \u0635\u064F\u0644\u0628 \u0627\u0644\u0645\u0646\u0647\u062C \u0648\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0627\u062A", factor: 0.28 },
-  { key: "2026-11", label: "\u0646\u0648\u0641\u0645\u0628\u0631", role: "\u0627\u0644\u062A\u0648\u0633\u0639 \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u0648\u0633\u0637\u0649", factor: 0.48 },
-  { key: "2026-12", label: "\u062F\u064A\u0633\u0645\u0628\u0631", role: "\u062A\u0642\u0641\u064A\u0644 \u0627\u0644\u0645\u0646\u0647\u062C \u0648\u0628\u062F\u0627\u064A\u0629 \u0623\u0648\u0644 \u0645\u0631\u0627\u062C\u0639\u0629", factor: 0.68 },
-  { key: "2027-01", label: "\u064A\u0646\u0627\u064A\u0631", role: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0634\u0627\u0645\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644", factor: 0.82 },
-  { key: "2027-02", label: "\u0641\u0628\u0631\u0627\u064A\u0631", role: "\u062A\u0642\u0641\u064A\u0644 \u0628\u0627\u0642\u064A \u0627\u0644\u0645\u0646\u0647\u062C \u0648\u0631\u0628\u0637 \u0627\u0644\u0648\u062D\u062F\u0627\u062A", factor: 0.94 },
-  { key: "2027-03", label: "\u0645\u0627\u0631\u0633", role: "\u062F\u0648\u0631\u0629 \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0648\u062D\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062C", factor: 1 },
-  { key: "2027-04", label: "\u0623\u0628\u0631\u064A\u0644", role: "\u062D\u0644 \u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0634\u0627\u0645\u0644\u0629 \u0648\u062A\u063A\u0637\u064A\u0629 \u0627\u0644\u062B\u063A\u0631\u0627\u062A", factor: 1 },
-  { key: "2027-05", label: "\u0645\u0627\u064A\u0648", role: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0643\u062B\u0641\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629", factor: 1 },
-  { key: "2027-06", label: "\u064A\u0648\u0646\u064A\u0648", role: "\u062A\u062B\u0628\u064A\u062A \u0646\u0647\u0627\u0626\u064A \u0648\u0647\u062F\u0648\u0621 \u0642\u0628\u0644 \u0627\u0644\u0644\u062C\u0627\u0646", factor: 1 }
-];
-var SUBJECT_PACING_BASELINES = CATALOG_SUBJECTS.map((sub) => ({
-  subjectId: sub.id,
-  subjectName: sub.nameAr,
-  teacherFinishMonthLabel: "\u0646\u0647\u0627\u064A\u0629 \u0641\u0628\u0631\u0627\u064A\u0631 \u062A\u0642\u0631\u064A\u0628\u0627\u064B (\u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0628\u0640 3 \u0634\u0647\u0648\u0631)",
-  revisionStartMonthLabel: "\u0645\u0627\u0631\u0633 \u062D\u062A\u0649 \u064A\u0648\u0646\u064A\u0648",
-  months: MONTHS_TEMPLATE.map((m) => {
-    const center = Math.round(sub.lessonCount * m.factor);
-    const spread = sub.lessonCount <= 6 ? 1 : Math.max(1, Math.round(sub.lessonCount * 0.12));
-    return {
-      monthKey: m.key,
-      monthLabel: m.label,
-      expectedMin: Math.max(0, center - spread),
-      expectedMax: Math.min(sub.lessonCount, center + spread),
-      confidence: 74,
-      teacherReached: Math.min(sub.lessonCount, center + 1),
-      teacherSourceLabel: sub.id === "ARB_G2_BAC" ? "\u062E\u0637\u0629 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u0627\u0644\u0634\u0647\u0631\u064A\u0629" : sub.id === "PROG_AI_G2_BAC" ? "\u062E\u0637\u0629 \u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641 \u2014 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627" : sub.id === "ENG1_G2_BAC" ? "\u062C\u062F\u0648\u0644 \u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A \u0627\u0644\u0645\u0639\u0644\u0646" : "\u062C\u062F\u0648\u0644 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645 \u0627\u0644\u0645\u0639\u0644\u0646",
-      monthRole: m.role
-    };
-  }),
-  source: "\u0631\u0635\u062F \u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0644\u0644\u0645\u0648\u0633\u0645 2026/2027",
-  confidence: 74,
-  created_at: BASE_CREATED,
-  version: 1
-}));
-var BANNED_GUILT_TOKENS = ["\u0645\u062A\u0623\u062E\u0631", "\u0641\u0627\u062A\u0643", "\u0645\u0634 \u0645\u0644\u062A\u0632\u0645", "!"];
-
-// core/seed/omar-progress.ts
-var OMAR_COVERED_LESSON_IDS = [
-  // اللغة العربية — كل الفهرس ما عدا ARB_U2_L2 (الإيجاز والإطناب في البلاغة)
-  "ARB_U1_L1",
-  "ARB_U1_L2",
-  "ARB_U1_L3",
-  "ARB_U2_L1",
-  "ARB_U2_L3",
-  "ARB_U3_L1",
-  "ARB_U3_L2",
-  "ARB_U3_L3",
-  // اللغة الإنجليزية — الوحدة الأولى والثانية
-  "ENG_U1_L1",
-  "ENG_U2_L1",
-  // البرمجة والذكاء الاصطناعي — الفصل الأول كامل (محاضرة 1، 2 + مراجعة + امتحان)
-  "PROG_1_1",
-  "PROG_1_2"
-  // التاريخ — لسه ما بدأش، فمفيش أي id هنا
-];
-var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
-  // عربي — نحو وبلاغة
-  "ARB_U2_L1",
-  "ARB_U2_L2",
-  "ARB_U3_L2",
-  "ARB_U3_L3",
-  // إنجليزي — موقوف
-  "ENG_U1_L1",
-  "ENG_U2_L1",
-  "ENG_U3_L1",
-  "ENG_U4_L1",
-  "ENG_STORY_1"
-];
-
-// shared/date-time.ts
-function parseDateKey(value) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) throw new Error("Expected a calendar date in YYYY-MM-DD format.");
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const date5 = Number(match[3]);
-  const timestamp = Date.UTC(year, month - 1, date5);
-  const parsed = new Date(timestamp);
-  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== date5) {
-    throw new Error("Invalid calendar date.");
-  }
-  return timestamp;
-}
-function getCalendarDaysBetween(startDate, endDate) {
-  return Math.round((parseDateKey(endDate) - parseDateKey(startDate)) / 864e5);
-}
-
 // shared/curriculum/eg-bac-2027.official.ts
 var OFFICIAL_BOOKS = [
   {
@@ -2321,6 +869,752 @@ var OFFICIAL_BOOKS = [
     ]
   }
 ];
+
+// core/catalog.ts
+var BASE_CREATED = "2026-09-15T08:00:00.000Z";
+var CURRICULUM_VERSION = "BAC_2027_OFFICIAL_V1";
+var CATALOG_SUBJECTS = [
+  {
+    id: "ARB_G2_BAC",
+    nameAr: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
+    responsibleTeacherIds: ["T_AR_MOHAMED_SALAH", "T_AR_REDA_FAROUK", "T_AR_MOHAMED_TAREK"],
+    lessonCount: 9,
+    examWeight: null,
+    // never guessed
+    source: "\u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0631\u0633\u0645\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
+    confidence: 95,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "ENG1_G2_BAC",
+    nameAr: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629",
+    responsibleTeacherIds: ["T_EN_AHMED_SOBHY", "T_EN_MAHMOUD_RADWAN", "T_EN_SHERIF"],
+    lessonCount: 10,
+    examWeight: null,
+    source: "\u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u0627\u0644\u0631\u0633\u0645\u064A \u2014 \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u0645\u0642\u0631\u0631\u0629",
+    confidence: 95,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "HIS_G2_BAC",
+    nameAr: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E",
+    responsibleTeacherIds: ["T_HIS_AHMED_GHONIEM", "T_HIS_AHMED_ADEL", "T_HIS_ABDELHADY"],
+    lessonCount: 12,
+    examWeight: null,
+    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0648\u0637\u0646\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
+    confidence: 95,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "PROG_AI_G2_BAC",
+    nameAr: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    responsibleTeacherIds: ["T_PROG_KHALED_ASHRAF", "T_PROG_ANAS_AHMED", "T_PROG_IMAD_SHARAF"],
+    lessonCount: 14,
+    examWeight: null,
+    source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A \u2014 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644",
+    confidence: 95,
+    created_at: BASE_CREATED,
+    version: 1
+  }
+];
+var CATALOG_TEACHERS = [
+  {
+    id: "T_AR_MOHAMED_SALAH",
+    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
+    brandName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643",
+    subjectId: "ARB_G2_BAC",
+    channels: [
+      { platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628" },
+      { platform: "telegram", label: "\u0645\u062C\u0645\u0648\u0639\u0629 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0627\u0644\u0639\u0631\u0628\u064A" }
+    ],
+    publishingRhythm: "\u0645\u062D\u0627\u0636\u0631\u0629 \u0643\u0644 \u0633\u0628\u062A \u0648\u0645\u0631\u0627\u062C\u0639\u0629 \u0634\u0647\u0631\u064A\u0629",
+    reliabilityLevel: 92,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 92,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_AR_REDA_FAROUK",
+    nameAr: "\u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
+    brandName: "\u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
+    subjectId: "ARB_G2_BAC",
+    channels: [{ platform: "youtube", label: "\u0645\u0646\u0635\u0629 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642" }],
+    publishingRhythm: "\u062D\u0635\u0635 \u0623\u0633\u0628\u0648\u0639\u064A\u0629 \u0648\u0634\u0631\u0648\u062D\u0627\u062A \u0646\u062D\u0648\u064A\u0629 \u0628\u062F\u064A\u0644\u0629",
+    reliabilityLevel: 88,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 88,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_AR_MOHAMED_TAREK",
+    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
+    brandName: "\u062A\u0628\u0633\u064A\u0637 \u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u0648\u0627\u0644\u0646\u062D\u0648",
+    subjectId: "ARB_G2_BAC",
+    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u062F \u0637\u0627\u0631\u0642" }],
+    publishingRhythm: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0648\u062D\u0635\u0635 \u062A\u0623\u0633\u064A\u0633 \u0623\u0633\u0628\u0648\u0639\u064A\u0629",
+    reliabilityLevel: 84,
+    approved: false,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 84,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_EN_AHMED_SOBHY",
+    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A",
+    brandName: "\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
+    subjectId: "ENG1_G2_BAC",
+    channels: [
+      { platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A" },
+      { platform: "telegram", label: "\u0642\u0646\u0627\u0629 \u0645\u062A\u0627\u0628\u0639\u0629 \u0627\u0644\u0648\u062D\u062F\u0627\u062A" }
+    ],
+    publishingRhythm: "\u0634\u0631\u062D \u0648\u062D\u062F\u0627\u062A \u0623\u0633\u0628\u0648\u0639\u064A + \u0645\u0631\u0627\u062C\u0639\u0629 \u0642\u0648\u0627\u0639\u062F",
+    reliabilityLevel: 90,
+    approved: false,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_EN_MAHMOUD_RADWAN",
+    nameAr: "\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646",
+    brandName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A",
+    subjectId: "ENG1_G2_BAC",
+    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646" }],
+    publishingRhythm: "\u0634\u0631\u0648\u062D\u0627\u062A \u0628\u062F\u064A\u0644\u0629 \u0644\u0644\u0642\u0648\u0627\u0639\u062F \u0648\u0627\u0644\u0645\u0641\u0631\u062F\u0627\u062A",
+    reliabilityLevel: 85,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 85,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_HIS_AHMED_GHONIEM",
+    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645",
+    brandName: "\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0644\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
+    subjectId: "HIS_G2_BAC",
+    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645" }],
+    publishingRhythm: "\u062F\u0631\u0633 \u0643\u0644 \u0623\u0633\u0628\u0648\u0639 \u0648\u0645\u0631\u0627\u062C\u0639\u0629 \u0648\u062D\u062F\u0629",
+    reliabilityLevel: 89,
+    approved: false,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 89,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_HIS_AHMED_ADEL",
+    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
+    brandName: "\u0643\u0644\u0627\u0645 \u0645\u0624\u0631\u062E\u064A\u0646",
+    subjectId: "HIS_G2_BAC",
+    channels: [{ platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644" }],
+    publishingRhythm: "\u062E\u0631\u0627\u0626\u0637 \u0630\u0647\u0646\u064A\u0629 \u0648\u0634\u0631\u062D \u0628\u062F\u064A\u0644",
+    reliabilityLevel: 84,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 84,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_KHALED_ASHRAF",
+    nameAr: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
+    brandName: "\u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [
+      { platform: "youtube", label: "\u0642\u0646\u0627\u0629 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628" },
+      { platform: "telegram", label: "\u062C\u0631\u0648\u0628 \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0628\u0631\u0645\u062C\u0629" }
+    ],
+    publishingRhythm: "\u062F\u0631\u0633 \u0623\u0633\u0628\u0648\u0639\u064A + \u0645\u0631\u0627\u062C\u0639\u0629 \u0641\u0635\u0644",
+    reliabilityLevel: 93,
+    approved: false,
+    source: "\u0641\u0647\u0631\u0633 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 93,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_ANAS_AHMED",
+    nameAr: "\u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F",
+    brandName: "\u0645\u0646\u0635\u0629 \u0623\u0633\u0627\u0633\u064A\u0627\u062A \u0627\u0644\u0628\u0631\u0645\u062C\u0629",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [{ platform: "youtube", label: "\u0634\u0631\u0648\u062D\u0627\u062A \u062F. \u0623\u0646\u0633 \u0623\u062D\u0645\u062F" }],
+    publishingRhythm: "\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0639\u0645\u0644\u064A\u0629 \u0648\u0634\u0631\u062D \u0628\u062F\u064A\u0644",
+    reliabilityLevel: 88,
+    approved: false,
+    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0627\u0644\u0645\u0648\u062B\u0642",
+    confidence: 88,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_AR_WALID_MOHSEN",
+    nameAr: "\u0623. \u0648\u0644\u064A\u062F \u0645\u062D\u0633\u0646",
+    brandName: "",
+    subjectId: "ARB_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_AR_MOHAMED_EFAT",
+    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0639\u0641\u062A",
+    brandName: "\u0627\u0644\u0639\u0631\u0627\u0628",
+    subjectId: "ARB_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_AR_KARIM_ELSADEK",
+    nameAr: "\u0623. \u0643\u0631\u064A\u0645 \u0627\u0644\u0635\u0627\u062F\u0642",
+    brandName: "\u0647\u0646\u0630\u0627\u0643\u0631 \u0623\u0648\u0646\u0644\u0627\u064A\u0646",
+    subjectId: "ARB_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_EN_AHMED_TAREK",
+    nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
+    brandName: "\u0639\u0628\u0642\u0631\u064A \u0644\u063A\u0629",
+    subjectId: "ENG1_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_EN_ABDELHAMID_HAMED",
+    nameAr: "\u0623. \u0639\u0628\u062F \u0627\u0644\u062D\u0645\u064A\u062F \u062D\u0627\u0645\u062F",
+    brandName: "Fullmark",
+    subjectId: "ENG1_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_EN_WAEL_MILAD",
+    nameAr: "\u0623. \u0648\u0627\u0626\u0644 \u0645\u064A\u0644\u0627\u062F",
+    brandName: "The First English",
+    subjectId: "ENG1_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_EN_MOHAMED_ELMADAAWY",
+    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0627\u0644\u0645\u0639\u062F\u0627\u0648\u064A",
+    brandName: "",
+    subjectId: "ENG1_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_HIS_GOMAA_ELSAYED",
+    nameAr: "\u0623. \u062C\u0645\u0639\u0629 \u0627\u0644\u0633\u064A\u062F",
+    brandName: "\u0627\u0644\u0642\u064A\u0635\u0631",
+    subjectId: "HIS_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_HIS_MOHAMED_SAAD_ELBASHA",
+    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0633\u0639\u062F \u0627\u0644\u0628\u0627\u0634\u0627",
+    brandName: "\u0627\u0644\u0628\u0627\u0634\u0627",
+    subjectId: "HIS_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_HIS_IBRAHIM_ELBEHEIRY",
+    nameAr: "\u0623. \u0625\u0628\u0631\u0627\u0647\u064A\u0645 \u0627\u0644\u0628\u062D\u064A\u0631\u064A",
+    brandName: "\u0627\u0644\u062E\u062F\u064A\u0648\u064A",
+    subjectId: "HIS_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_HIS_MOHAMED_TALBA",
+    nameAr: "\u0623. \u0645\u062D\u0645\u062F \u0637\u0644\u0628\u0629",
+    brandName: "",
+    subjectId: "HIS_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_AHMED_TAREK",
+    nameAr: "\u0645. \u0623\u062D\u0645\u062F \u0637\u0627\u0631\u0642",
+    brandName: "",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_MAZEN",
+    nameAr: "\u0645. \u0645\u0627\u0632\u0646",
+    brandName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_AYMAN_ABOELA",
+    nameAr: "\u0645. \u0623\u064A\u0645\u0646 \u0623\u0628\u0648 \u0627\u0644\u0639\u0644\u0627",
+    brandName: "",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_MOHAMED_ELBAZ",
+    nameAr: "\u0645. \u0645\u062D\u0645\u062F \u0627\u0644\u0628\u0627\u0632",
+    brandName: "",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  },
+  {
+    id: "T_PROG_EMAD_SHARAF",
+    nameAr: "\u0645. \u0639\u0645\u0627\u062F \u0634\u0631\u0641",
+    brandName: "WE4CODE",
+    subjectId: "PROG_AI_G2_BAC",
+    channels: [],
+    publishingRhythm: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0639\u0645\u0631 \u0627\u062E\u062A\u0627\u0631\u0647\u0645",
+    reliabilityLevel: 90,
+    approved: true,
+    source: "\u062F\u0644\u064A\u0644 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u2014 \u0642\u0627\u064A\u0645\u0629 \u0639\u0645\u0631",
+    confidence: 90,
+    created_at: BASE_CREATED,
+    version: 1
+  }
+];
+var SUBJECT_PREFIX = {
+  ARB_G2_BAC: "ARB",
+  ENG1_G2_BAC: "ENG",
+  HIS_G2_BAC: "HIS",
+  PROG_AI_G2_BAC: "PROG"
+};
+function lessonOrdinal(lessonNumber) {
+  const parts = lessonNumber.split(/[-.]/).filter(Boolean);
+  return parts[parts.length - 1] ?? lessonNumber;
+}
+function officialLessonId(subjectId, unitNumber, lessonNumber) {
+  const prefix = SUBJECT_PREFIX[subjectId] ?? subjectId.split("_")[0];
+  return `${prefix}_U${unitNumber}_L${lessonOrdinal(lessonNumber)}`;
+}
+function englishTopicId(unitNumber, letter, index) {
+  return `ENG_U${unitNumber}_S${letter}_T${index}`;
+}
+function buildOfficialLessons() {
+  const built = [];
+  const lastOfSubject = /* @__PURE__ */ new Map();
+  for (const subject of CATALOG_SUBJECTS) {
+    const books = OFFICIAL_BOOKS.filter((book) => book.subjectId === subject.id).slice().sort((left, right) => left.part - right.part);
+    for (const book of books) {
+      for (const unit of book.units) {
+        const entries = unit.sections.length ? unit.sections.flatMap(
+          (section) => section.topics.map((topic, index) => ({
+            id: englishTopicId(unit.unitNumber, section.letter, index + 1),
+            title: topic,
+            page: unit.page
+          }))
+        ) : unit.lessons.map((lesson) => ({
+          id: officialLessonId(subject.id, unit.unitNumber, lesson.lessonNumber),
+          title: lesson.title,
+          page: lesson.page
+        }));
+        for (const entry of entries) {
+          const previous = lastOfSubject.get(subject.id);
+          built.push({
+            id: entry.id,
+            subjectId: subject.id,
+            chapterTitle: unit.title,
+            titleAr: entry.title,
+            order: built.length + 1,
+            // The book's own order is the prerequisite order: nothing in it is
+            // reachable before the page that comes before it.
+            prerequisites: previous ? [previous] : [],
+            sourceIds: [],
+            // The book names where the lesson comes from; the page lives in
+            // `page` for the AI and for traceability, and is never shown to a
+            // student.
+            source: book.titleAr,
+            confidence: 95,
+            created_at: BASE_CREATED,
+            version: 1,
+            bookId: book.id,
+            bookUrl: book.url,
+            page: entry.page,
+            unitNumber: unit.unitNumber,
+            origin: "official"
+          });
+          lastOfSubject.set(subject.id, entry.id);
+        }
+      }
+    }
+  }
+  return built;
+}
+var CATALOG_LESSONS = buildOfficialLessons();
+for (const subject of CATALOG_SUBJECTS) {
+  subject.lessonCount = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id).length;
+}
+function unitLessonIds(subjectId, units) {
+  return CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subjectId && units.includes(lesson.unitNumber ?? -1)).map((lesson) => lesson.id);
+}
+var CATALOG_SOURCES = [];
+var INITIAL_EXAMS = [
+  {
+    id: "EXAM_ARB_DEC",
+    type: "monthly",
+    subjectId: "ARB_G2_BAC",
+    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
+    lessonIds: unitLessonIds("ARB_G2_BAC", [1]),
+    date: "2026-12-24",
+    dateLabel: "\u0627\u0644\u062E\u0645\u064A\u0633 24 \u062F\u064A\u0633\u0645\u0628\u0631",
+    confirmed: false,
+    dateSource: "\u0625\u0639\u0644\u0627\u0646 \u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0644\u0645 \u064A\u062A\u0623\u0643\u062F \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F",
+    source: "\u0642\u0646\u0627\u0629 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u2014 \u062A\u0644\u064A\u062C\u0631\u0627\u0645",
+    confidence: 72,
+    // probable
+    created_at: "2026-12-14T12:00:00.000Z",
+    version: 1
+  },
+  {
+    id: "EXAM_PROG_JAN",
+    type: "monthly",
+    subjectId: "PROG_AI_G2_BAC",
+    subjectName: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    lessonIds: unitLessonIds("PROG_AI_G2_BAC", [1]),
+    date: null,
+    dateLabel: "\u062A\u0642\u0631\u064A\u0628\u064B\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u064A\u0646\u0627\u064A\u0631",
+    confirmed: false,
+    dateSource: "\u062A\u0642\u062F\u064A\u0631 \u0645\u0646 \u062C\u062F\u0648\u0644 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0644\u0644\u0645\u0627\u062F\u0629",
+    source: "\u062E\u0631\u064A\u0637\u0629 \u0645\u0642\u0631\u0631 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
+    confidence: 48,
+    // unconfirmed (<60)
+    created_at: "2026-12-10T10:00:00.000Z",
+    version: 1
+  },
+  {
+    id: "EXAM_ENG_FINAL",
+    type: "final",
+    subjectId: "ENG1_G2_BAC",
+    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629",
+    lessonIds: unitLessonIds("ENG1_G2_BAC", [1, 2, 3, 4]),
+    date: "2027-06-05",
+    dateLabel: "\u062A\u0642\u0631\u064A\u0628\u064B\u0627 \u0623\u0648\u0627\u0626\u0644 \u064A\u0648\u0646\u064A\u0648",
+    confirmed: false,
+    dateSource: "\u0627\u0644\u062C\u062F\u0648\u0644 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A \u0644\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 2027",
+    source: "\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A",
+    confidence: 55,
+    // unconfirmed until Ministry decree
+    created_at: BASE_CREATED,
+    version: 1
+  }
+];
+var INITIAL_ANNOUNCEMENTS = [
+  {
+    id: "ANN_ARB_REV_DEC",
+    teacherId: "T_AR_MOHAMED_SALAH",
+    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
+    subjectId: "ARB_G2_BAC",
+    subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629",
+    kind: "review_published",
+    originalText: "\u0646\u0632\u0644\u062A \u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0643\u0627\u0645\u0644\u0629 \u0641\u064A 40 \u062F\u0642\u064A\u0642\u0629 \u0642\u0628\u0644 \u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0647\u0631.",
+    effectiveDate: "2026-12-24",
+    effectiveDateLabel: "\u0627\u0644\u062E\u0645\u064A\u0633 24 \u062F\u064A\u0633\u0645\u0628\u0631",
+    lessonIds: unitLessonIds("ARB_G2_BAC", [1]),
+    enteredPlan: true,
+    decisionId: null,
+    questionId: null,
+    expiresAt: "2027-03-14T10:00:00.000Z",
+    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u062A\u0644\u064A\u062C\u0631\u0627\u0645",
+    confidence: 88,
+    created_at: "2026-12-14T11:00:00.000Z",
+    version: 1
+  },
+  {
+    id: "ANN_PROG_UNCLEAR_DATE",
+    teacherId: "T_PROG_KHALED_ASHRAF",
+    teacherName: "\u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641",
+    subjectId: "PROG_AI_G2_BAC",
+    subjectName: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    kind: "postponement",
+    originalText: "\u0647\u0646\u0623\u062C\u0644 \u062D\u0635\u0629 \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628 \u0644\u064A\u0648\u0645 \u062A\u0627\u0646\u064A \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u062C\u0627\u064A \u0639\u0634\u0627\u0646 \u0636\u063A\u0637 \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629.",
+    effectiveDate: null,
+    effectiveDateLabel: null,
+    lessonIds: ["PROG_3_1"],
+    enteredPlan: false,
+    decisionId: null,
+    questionId: "Q_ANN_PROG_DATE",
+    expiresAt: "2027-03-14T12:00:00.000Z",
+    source: "\u062C\u0631\u0648\u0628 \u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627",
+    confidence: 42,
+    // unconfirmed date (<60) -> triggers single CoreQuestion
+    created_at: "2026-12-14T15:00:00.000Z",
+    version: 1
+  }
+];
+var MONTHS_TEMPLATE = [
+  { key: "2026-09", label: "\u0633\u0628\u062A\u0645\u0628\u0631", role: "\u0628\u062F\u0627\u064A\u0629 \u0627\u0644\u062A\u0623\u0633\u064A\u0633 \u0648\u0641\u0647\u0645 \u0642\u0648\u0627\u0639\u062F \u0643\u0644 \u0645\u0627\u062F\u0629", factor: 0.1 },
+  { key: "2026-10", label: "\u0623\u0643\u062A\u0648\u0628\u0631", role: "\u0628\u0646\u0627\u0621 \u0635\u064F\u0644\u0628 \u0627\u0644\u0645\u0646\u0647\u062C \u0648\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u0627\u062A", factor: 0.28 },
+  { key: "2026-11", label: "\u0646\u0648\u0641\u0645\u0628\u0631", role: "\u0627\u0644\u062A\u0648\u0633\u0639 \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u0648\u0633\u0637\u0649", factor: 0.48 },
+  { key: "2026-12", label: "\u062F\u064A\u0633\u0645\u0628\u0631", role: "\u062A\u0642\u0641\u064A\u0644 \u0627\u0644\u0645\u0646\u0647\u062C \u0648\u0628\u062F\u0627\u064A\u0629 \u0623\u0648\u0644 \u0645\u0631\u0627\u062C\u0639\u0629", factor: 0.68 },
+  { key: "2027-01", label: "\u064A\u0646\u0627\u064A\u0631", role: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0634\u0627\u0645\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644", factor: 0.82 },
+  { key: "2027-02", label: "\u0641\u0628\u0631\u0627\u064A\u0631", role: "\u062A\u0642\u0641\u064A\u0644 \u0628\u0627\u0642\u064A \u0627\u0644\u0645\u0646\u0647\u062C \u0648\u0631\u0628\u0637 \u0627\u0644\u0648\u062D\u062F\u0627\u062A", factor: 0.94 },
+  { key: "2027-03", label: "\u0645\u0627\u0631\u0633", role: "\u062F\u0648\u0631\u0629 \u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0648\u062D\u0644 \u0627\u0644\u0646\u0645\u0627\u0630\u062C", factor: 1 },
+  { key: "2027-04", label: "\u0623\u0628\u0631\u064A\u0644", role: "\u062D\u0644 \u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0634\u0627\u0645\u0644\u0629 \u0648\u062A\u063A\u0637\u064A\u0629 \u0627\u0644\u062B\u063A\u0631\u0627\u062A", factor: 1 },
+  { key: "2027-05", label: "\u0645\u0627\u064A\u0648", role: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0643\u062B\u0641\u0629 \u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0627\u0644\u0646\u0647\u0627\u0626\u064A\u0629", factor: 1 },
+  { key: "2027-06", label: "\u064A\u0648\u0646\u064A\u0648", role: "\u062A\u062B\u0628\u064A\u062A \u0646\u0647\u0627\u0626\u064A \u0648\u0647\u062F\u0648\u0621 \u0642\u0628\u0644 \u0627\u0644\u0644\u062C\u0627\u0646", factor: 1 }
+];
+var SUBJECT_PACING_BASELINES = CATALOG_SUBJECTS.map((sub) => ({
+  subjectId: sub.id,
+  subjectName: sub.nameAr,
+  teacherFinishMonthLabel: "\u0646\u0647\u0627\u064A\u0629 \u0641\u0628\u0631\u0627\u064A\u0631 \u062A\u0642\u0631\u064A\u0628\u0627\u064B (\u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0628\u0640 3 \u0634\u0647\u0648\u0631)",
+  revisionStartMonthLabel: "\u0645\u0627\u0631\u0633 \u062D\u062A\u0649 \u064A\u0648\u0646\u064A\u0648",
+  months: MONTHS_TEMPLATE.map((m) => {
+    const center = Math.round(sub.lessonCount * m.factor);
+    const spread = sub.lessonCount <= 6 ? 1 : Math.max(1, Math.round(sub.lessonCount * 0.12));
+    return {
+      monthKey: m.key,
+      monthLabel: m.label,
+      expectedMin: Math.max(0, center - spread),
+      expectedMax: Math.min(sub.lessonCount, center + spread),
+      confidence: 74,
+      teacherReached: Math.min(sub.lessonCount, center + 1),
+      teacherSourceLabel: sub.id === "ARB_G2_BAC" ? "\u062E\u0637\u0629 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u0627\u0644\u0634\u0647\u0631\u064A\u0629" : sub.id === "PROG_AI_G2_BAC" ? "\u062E\u0637\u0629 \u0645. \u062E\u0627\u0644\u062F \u0623\u0634\u0631\u0641 \u2014 \u0628\u0631\u0645\u062C\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627" : sub.id === "ENG1_G2_BAC" ? "\u062C\u062F\u0648\u0644 \u0623. \u0623\u062D\u0645\u062F \u0635\u0628\u062D\u064A \u0627\u0644\u0645\u0639\u0644\u0646" : "\u062C\u062F\u0648\u0644 \u0623. \u0623\u062D\u0645\u062F \u063A\u0646\u064A\u0645 \u0627\u0644\u0645\u0639\u0644\u0646",
+      monthRole: m.role
+    };
+  }),
+  source: "\u0631\u0635\u062F \u062A\u0642\u062F\u0645 \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0644\u0644\u0645\u0648\u0633\u0645 2026/2027",
+  confidence: 74,
+  created_at: BASE_CREATED,
+  version: 1
+}));
+var BANNED_GUILT_TOKENS = ["\u0645\u062A\u0623\u062E\u0631", "\u0641\u0627\u062A\u0643", "\u0645\u0634 \u0645\u0644\u062A\u0632\u0645", "!"];
+
+// core/seed/omar-progress.ts
+var OMAR_COVERED_LESSON_IDS = [
+  // اللغة العربية — كل النصوص (الكتاب الرسمي نصوص بس، مفيش نحو ولا بلاغة)
+  "ARB_U1_L1",
+  "ARB_U1_L2",
+  "ARB_U1_L3",
+  "ARB_U2_L1",
+  "ARB_U2_L2",
+  "ARB_U2_L3",
+  "ARB_U3_L1",
+  "ARB_U3_L2",
+  "ARB_U3_L3",
+  "ARB_U4_L1",
+  "ARB_U4_L2",
+  "ARB_U4_L3",
+  "ARB_U5_L1",
+  "ARB_U5_L2",
+  "ARB_U5_L3",
+  "ARB_U6_L1",
+  "ARB_U6_L2",
+  "ARB_U6_L3",
+  // اللغة الإنجليزية — الوحدة الأولى والتانية (8 موضوعات)
+  "ENG_U1_SA_T1",
+  "ENG_U1_SA_T2",
+  "ENG_U1_SB_T1",
+  "ENG_U1_SB_T2",
+  "ENG_U2_SA_T1",
+  "ENG_U2_SA_T2",
+  "ENG_U2_SB_T1",
+  "ENG_U2_SB_T2",
+  // البرمجة والذكاء الاصطناعي — الفصل الأول، محاضرة 1 و2
+  "PROG_U1_L1",
+  "PROG_U1_L2"
+  // التاريخ — لسه ما بدأش، فمفيش أي id هنا
+];
+var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
+  // إنجليزي — موقوف بالكامل
+  "ENG1_G2_BAC"
+];
+var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
+  // مفيش درس واحد مستثنى: العربي كله نصوص في الكتاب الرسمي.
+];
+
+// core/seed/qa-lectures.ts
+var FIXTURE_CREATED = "2026-12-10T10:00:00.000Z";
+var ARABIC_UNIT_ONE = ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"];
+var QA_LECTURE_SOURCES = [
+  {
+    id: "SRC_ARB_U1_LEC60",
+    kind: "lecture",
+    subjectId: "ARB_G2_BAC",
+    teacherId: "T_AR_MOHAMED_SALAH",
+    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
+    label: "\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0643\u0627\u0645\u0644\u0629 \u2014 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
+    lessonIds: [...ARABIC_UNIT_ONE],
+    actualDurationMin: 60,
+    coverageRatio: 1,
+    publishDate: "2026-10-12",
+    platform: "youtube",
+    locked: false,
+    curriculumVersion: CURRICULUM_VERSION,
+    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u064A\u0648\u062A\u064A\u0648\u0628 (\u0628\u064A\u0627\u0646\u0627\u062A \u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u062A\u062C\u0631\u064A\u0628\u064A)",
+    confidence: 94,
+    created_at: "2026-10-12T10:00:00.000Z",
+    version: 1,
+    origin: "demo"
+  },
+  {
+    id: "SRC_ARB_U1_ALT60",
+    kind: "lecture",
+    subjectId: "ARB_G2_BAC",
+    teacherId: "T_AR_REDA_FAROUK",
+    teacherName: "\u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
+    label: "\u0634\u0631\u062D \u0628\u062F\u064A\u0644 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u2014 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642",
+    lessonIds: [...ARABIC_UNIT_ONE],
+    actualDurationMin: 55,
+    coverageRatio: 0.95,
+    publishDate: "2026-11-02",
+    platform: "youtube",
+    locked: false,
+    curriculumVersion: CURRICULUM_VERSION,
+    source: "\u0645\u0646\u0635\u0629 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642 (\u0628\u064A\u0627\u0646\u0627\u062A \u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u062A\u062C\u0631\u064A\u0628\u064A)",
+    confidence: 88,
+    created_at: "2026-11-02T10:00:00.000Z",
+    version: 1,
+    origin: "demo"
+  },
+  {
+    id: "SRC_ARB_U1_REV40",
+    kind: "review",
+    subjectId: "ARB_G2_BAC",
+    teacherId: "T_AR_MOHAMED_SALAH",
+    teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D",
+    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 (40 \u062F\u0642\u064A\u0642\u0629)",
+    lessonIds: [...ARABIC_UNIT_ONE],
+    actualDurationMin: 40,
+    coverageRatio: 0.92,
+    publishDate: "2026-12-10",
+    platform: "youtube",
+    locked: false,
+    curriculumVersion: CURRICULUM_VERSION,
+    reviewType: "monthly",
+    compressionLevel: "compressed",
+    source: "\u0642\u0646\u0627\u0629 \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 \u0645\u0631\u0627\u062C\u0639\u0629 \u0634\u0647\u0631 \u062F\u064A\u0633\u0645\u0628\u0631 (\u0628\u064A\u0627\u0646\u0627\u062A \u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u062A\u062C\u0631\u064A\u0628\u064A)",
+    confidence: 93,
+    created_at: FIXTURE_CREATED,
+    version: 1,
+    origin: "demo"
+  }
+];
+
+// shared/date-time.ts
+function parseDateKey(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) throw new Error("Expected a calendar date in YYYY-MM-DD format.");
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const date5 = Number(match[3]);
+  const timestamp = Date.UTC(year, month - 1, date5);
+  const parsed = new Date(timestamp);
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== date5) {
+    throw new Error("Invalid calendar date.");
+  }
+  return timestamp;
+}
+function getCalendarDaysBetween(startDate, endDate) {
+  return Math.round((parseDateKey(endDate) - parseDateKey(startDate)) / 864e5);
+}
 
 // shared/sie-catalog.ts
 var BAC_SYSTEM = "EG_BACCALAUREATE";
@@ -15477,6 +14771,17 @@ function selectBestSourceForLessons(params) {
     survivors.push(src);
   }
   if (survivors.length === 0) {
+    if (touched.length === 0 && !needsAltExplanation) {
+      return {
+        chosen: null,
+        needsExplanationQuestion: false,
+        reasonText: "\u0627\u0644\u062F\u0631\u0633 \u0645\u0646 \u0643\u062A\u0627\u0628 \u0627\u0644\u0648\u0632\u0627\u0631\u0629\u060C \u0648\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0634\u0631\u062D \u0645\u0633\u062C\u0651\u0644 \u0644\u0647",
+        reasonRuleId: "RULE_NO_SOURCE_YET",
+        reasonSource: primaryLesson.source,
+        confidence: 80,
+        rejectedIds: []
+      };
+    }
     return {
       chosen: null,
       needsExplanationQuestion: true,
@@ -15698,8 +15003,9 @@ function buildDeterministicPlan(params) {
   const enrolledSet = new Set(student.enrolledSubjectIds);
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
   const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
+  const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
   const allCandidateLessons = CATALOG_LESSONS.filter(
-    (l) => enrolledSet.has(l.subjectId) && !excluded.has(l.id) && !lessonStates[l.id]?.confirmedCompletion
+    (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && !lessonStates[l.id]?.confirmedCompletion
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
@@ -15965,7 +15271,9 @@ function buildDeterministicPlan(params) {
     const pinnedDate = existingPinnedDates[lessonId];
     if (pinnedDate) {
       const targetDay = days.find((d) => d.date === pinnedDate);
-      if (targetDay && !targetDay.isBuffer) {
+      const roomOnDay = targetDay ? targetDay.loadMin + node.estimatedMinutes <= maxAllowedDailyMin : false;
+      const examOnDay = targetDay ? targetDay.examIds.length > 0 : false;
+      if (targetDay && !targetDay.isBuffer && !examOnDay && roomOnDay) {
         node.dueDate = targetDay.date;
         targetDay.nodes.push(node);
         targetDay.loadMin += node.estimatedMinutes;
@@ -15990,15 +15298,13 @@ function buildDeterministicPlan(params) {
       );
       if (sameLessonAlreadyOnDay) continue;
       const activeDayNewNodes = day.nodes.filter((n) => n.kind === "lesson" || n.kind === "review").length;
+      const proposedLoad = day.loadMin + node.estimatedMinutes;
+      const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(maxAllowedDailyMin, cap) : maxAllowedDailyMin;
+      if (proposedLoad > hardCap) continue;
+      if (day.isBuffer) continue;
       if (mode === "task") {
-        if (day.isBuffer || activeDayNewNodes >= 1) continue;
-      } else {
-        if (day.isBuffer) continue;
-        if (activeDayNewNodes >= 3) continue;
-        const proposedLoad = day.loadMin + node.estimatedMinutes;
-        const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(maxAllowedDailyMin, cap) : maxAllowedDailyMin;
-        if (proposedLoad > hardCap) continue;
-      }
+        if (activeDayNewNodes >= 1) continue;
+      } else if (activeDayNewNodes >= 3) continue;
       node.dueDate = day.date;
       day.nodes.push(node);
       day.loadMin += node.estimatedMinutes;
@@ -16147,6 +15453,11 @@ function emptyLessonStates() {
   return rec;
 }
 function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
+  const state = buildScenarioState(scenario, todayIso);
+  state.curriculumVersion = CURRICULUM_VERSION;
+  return state;
+}
+function buildScenarioState(scenario, todayIso) {
   const student = makeBaseStudent();
   const lessonStates = emptyLessonStates();
   let exams = structuredClone(INITIAL_EXAMS);
@@ -16202,7 +15513,12 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
       weeksTracked: 1
     };
   }
+  let sources = structuredClone(CATALOG_SOURCES);
+  const withQaLectures = () => {
+    sources = [...structuredClone(CATALOG_SOURCES), ...structuredClone(QA_LECTURE_SOURCES)];
+  };
   if (scenario === "review_seen") {
+    withQaLectures();
     for (const id of ["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3"]) {
       lessonStates[id] = {
         ...lessonStates[id],
@@ -16214,11 +15530,12 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
         confidence: 88
       };
     }
-    markDone(["PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
   } else if (scenario === "review_unseen") {
-    markDone(["PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    withQaLectures();
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
   } else if (scenario === "exam10") {
-    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1"]);
     exams = [
       {
         id: "EXAM_ARB_10D",
@@ -16239,14 +15556,15 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
     ];
     thinForWindowDays = 10;
   } else if (scenario === "backlog" || scenario === "week_away") {
-    markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["ARB_U1_L1", "PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
     recentAbsentDates = scenario === "week_away" ? ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14"] : ["2026-12-12", "2026-12-13", "2026-12-14"];
     thinForWindowDays = 5;
   } else if (scenario === "mode_switch") {
     student.planMode = "task";
-    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1"]);
   } else if (scenario === "not_understood") {
-    markDone(["PROG_1_1", "ENG_U1_L1"]);
+    withQaLectures();
+    markDone(["PROG_U1_L1", "ENG_U1_SA_T1"]);
     lessonStates["ARB_U1_L1"] = {
       ...lessonStates["ARB_U1_L1"],
       exposures: 1,
@@ -16260,7 +15578,7 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
     student.effectiveCapMinutes = 30;
   } else if (scenario === "year_uncertain") {
     student.finalExamConfirmed = false;
-    markDone(["ARB_U1_L1", "PROG_1_1", "ENG_U1_L1", "HIS_U1_L1"]);
+    markDone(["ARB_U1_L1", "PROG_U1_L1", "ENG_U1_SA_T1", "HIS_U1_L1"]);
   } else {
     markDone(OMAR_COVERED_LESSON_IDS);
     lessonStates["ARB_U1_L2"].exposures = 1;
@@ -16284,7 +15602,7 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
   const built = buildDeterministicPlan({
     student,
     lessonStates,
-    sources: CATALOG_SOURCES,
+    sources,
     exams,
     todayIso,
     nextVersion: 1,
@@ -16386,13 +15704,13 @@ function createScenarioState(scenario = "normal", todayIso = cairoTodayIso()) {
     todayIso,
     student,
     lessonStates,
-    sources: structuredClone(CATALOG_SOURCES),
+    sources,
     announcements,
     exams,
     evidences: [
       {
         id: "ev_hist_1",
-        lessonId: "PROG_1_1",
+        lessonId: "PROG_U1_L1",
         studentConfirmation: true,
         actualTimeSpentMin: 42,
         quizResultPct: null,
@@ -17529,6 +16847,44 @@ function rollStateToToday(state, todayIso) {
   state.currentPlan.generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   return { state, rolled: true };
 }
+function migrateCurriculum(state) {
+  if (state.curriculumVersion === CURRICULUM_VERSION) return { state, migrated: false };
+  const known = new Set(CATALOG_LESSONS.map((lesson) => lesson.id));
+  const keptStates = {};
+  for (const [lessonId, value] of Object.entries(state.lessonStates)) {
+    if (known.has(lessonId)) keptStates[lessonId] = value;
+  }
+  state.lessonStates = keptStates;
+  const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+  const nextVersion = state.currentPlan.version + 1;
+  const built = buildDeterministicPlan({
+    student: state.student,
+    lessonStates: state.lessonStates,
+    sources: state.sources,
+    exams: state.exams,
+    todayIso: state.todayIso,
+    nextVersion,
+    existingCompletedToday: completedToday,
+    existingPinnedDates: pinnedDates,
+    thinForWindowDays: daysUntilExam(state.todayIso, state.exams)
+  });
+  state.planHistory[nextVersion] = structuredClone(state.currentPlan);
+  state.currentPlan = built.plan;
+  state.currentPlan.generatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  state.curriculumVersion = CURRICULUM_VERSION;
+  return { state, migrated: true };
+}
+function contentOriginOf(state) {
+  if (state.isSeed) return "demo";
+  const enrolled = CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId));
+  if (enrolled.length === 0) return "demo";
+  if (enrolled.some((lesson) => (lesson.origin ?? "demo") === "demo")) return "demo";
+  const captured = new Set(
+    state.sources.filter((source) => source.origin === "student").flatMap((source) => source.lessonIds)
+  );
+  if (captured.size > 0 && enrolled.every((lesson) => captured.has(lesson.id))) return "student";
+  return "official";
+}
 function applyCoreEvent(state, rawEvent) {
   const parsed = CoreEventSchema.safeParse(rawEvent);
   if (!parsed.success) {
@@ -18460,7 +17816,7 @@ function computeBootstrapSnapshot(state, viewer) {
   const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
   return {
     isSeed: state.isSeed,
-    dataOrigin: state.isSeed ? "demo" : "verified",
+    dataOrigin: contentOriginOf(state),
     todayIso: state.todayIso,
     viewer: viewerVal,
     backlog,
@@ -18709,6 +18065,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
   }
   const existing = await store.load(studentKey);
   if (existing) {
+    const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
     if (rolled) {
       const before = (existing.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
@@ -18724,8 +18081,8 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
           why: "\u0628\u062F\u0623 \u064A\u0648\u0645 \u062C\u062F\u064A\u062F\u060C \u0641\u0631\u062A\u0651\u0628\u062A \u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u0646 \u062C\u062F\u064A\u062F"
         })
       };
-      await store.save(studentKey, state);
     }
+    if (rolled || migrated) await store.save(studentKey, state);
     return state;
   }
   const fresh = createScenarioState("normal");
