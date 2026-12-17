@@ -10,7 +10,9 @@
  */
 import { SIE_SUBJECTS } from "../shared/sie-catalog";
 import {
+  TEACHER_WATCH_SOURCES,
   buildTeacherWatchCards,
+  getTeacherWatchSource,
   rankTeacherWatchEvents,
   type TeacherFeedState,
   type TeacherWatchVideo,
@@ -61,6 +63,23 @@ export function feedsFromRows(rows: PostRow[]): Record<string, TeacherFeedState>
   return feeds;
 }
 
+/**
+ * A YouTube channel id and a teacher id are two names for the same source, and
+ * both reach this endpoint: the screen knows the teacher, the ingest knows the
+ * channel. Resolve either to the teacher row the card is built from.
+ */
+export function resolveTeacherIds(ids: string[]): string[] {
+  const out: string[] = [];
+  for (const id of ids) {
+    const direct = getTeacherWatchSource(id);
+    const byChannel =
+      direct ?? TEACHER_WATCH_SOURCES.find((source) => source.youtube?.channelId === id) ?? null;
+    const resolved = byChannel?.teacherId ?? id;
+    if (!out.includes(resolved)) out.push(resolved);
+  }
+  return out;
+}
+
 export async function teacherWatchResponse(
   request: Request,
   env: { DB?: D1Like },
@@ -80,6 +99,8 @@ export async function teacherWatchResponse(
 
   if (!teacherIds.length) return json({ error: "لازم تحدد مدرس واحد على الأقل" }, 400);
 
+  const resolvedIds = resolveTeacherIds(teacherIds);
+
   const progress = Math.min(1, Math.max(0, Number(url.searchParams.get("termOneProgress") ?? 0) || 0));
   const termParam = url.searchParams.get("schoolTerm");
   const schoolTerm = termParam === "2" ? 2 : termParam === "1" ? 1 : null;
@@ -88,7 +109,7 @@ export async function teacherWatchResponse(
   if (!db) {
     // No database on this deployment: say so instead of inventing a feed.
     const cards = buildTeacherWatchCards({
-      teacherIds,
+      teacherIds: resolvedIds,
       feeds: {},
       subjectNames: subjectNames(),
       progress: { termOneProgress: progress, schoolTerm },
@@ -96,7 +117,7 @@ export async function teacherWatchResponse(
     return json({ generatedAt: new Date().toISOString(), cards, alerts: [] });
   }
 
-  const placeholders = teacherIds.map((_, index) => `?${index + 1}`).join(", ");
+  const placeholders = resolvedIds.map((_, index) => `?${index + 1}`).join(", ");
   const result = await db.prepare(
     `SELECT teacher_id, kind, title, body, url, published_at, source
        FROM teacher_channel_posts
@@ -104,12 +125,12 @@ export async function teacherWatchResponse(
       ORDER BY published_at DESC
       LIMIT 240`,
   )
-    .bind(...teacherIds)
+    .bind(...resolvedIds)
     .all<PostRow>();
 
   const feeds = feedsFromRows(result.results ?? []);
   const cards = buildTeacherWatchCards({
-    teacherIds,
+    teacherIds: resolvedIds,
     feeds,
     subjectNames: subjectNames(),
     progress: { termOneProgress: progress, schoolTerm },

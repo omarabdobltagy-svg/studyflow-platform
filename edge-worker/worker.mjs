@@ -20737,7 +20737,7 @@ function feedsFromRows(rows) {
 }
 async function teacherWatchResponse(request, env) {
   const url2 = new URL(request.url);
-  const teacherIds = (url2.searchParams.get("teacherIds") ?? "").split(",").map((value) => value.trim()).filter((value) => /^[A-Z0-9_]{3,64}$/.test(value));
+  const teacherIds = (url2.searchParams.get("teacherIds") ?? "").split(",").map((value) => value.trim()).filter((value) => /^[A-Za-z0-9_-]{3,64}$/.test(value));
   const json2 = (body, status = 200) => new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
