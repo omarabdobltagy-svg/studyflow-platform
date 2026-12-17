@@ -17340,7 +17340,7 @@ var OMAR_PROGRAM_LECTURES = [
     // محاضرات 1–4 خلصت
     done: false,
     children: [
-      child("PROG_LEC_05_Q", "quiz", "\u0643\u0648\u064A\u0632 \u0627\u0644\u064050 \u0633\u0624\u0627\u0644", { grade: 50 }),
+      child("PROG_LEC_05_Q", "quiz", "\u0643\u0648\u064A\u0632 \u0645\u0646 50 \u0633\u0624\u0627\u0644", { grade: 50 }),
       child("PROG_LEC_05_HW", "homework", "\u0627\u0644\u0648\u0627\u062C\u0628 \u0627\u0644\u0645\u0642\u0627\u0644\u064A")
     ]
   },
