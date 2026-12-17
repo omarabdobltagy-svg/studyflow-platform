@@ -123,6 +123,24 @@ export function selectDeterministicMode(params: {
  * copy wins, except that a finished copy wins over an unfinished one, so the
  * record of what he did is never the copy that gets dropped.
  */
+/**
+ * Inside a day, the longest thing comes first. A two-hour evening starts at its
+ * sharpest, and the short items land when he is tired; the order inside a day
+ * carries that intent, and nothing else about the day changes.
+ */
+export function orderDaysHardestFirst(days: PlanDay[]): PlanDay[] {
+  return days.map((day) => ({
+    ...day,
+    nodes: [...day.nodes].sort((a, b) => {
+      /* An exam block and an outstanding homework keep their place: the homework
+         rule is that it comes before any further lesson on its day. */
+      const rank = (node: PlanNode) => (node.kind === "exam" ? -1 : node.kind === "practice" ? -1 : 0);
+      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      return (b.estimatedMinutes ?? 0) - (a.estimatedMinutes ?? 0);
+    }),
+  }));
+}
+
 export function dedupeDays(days: PlanDay[]): PlanDay[] {
   const finished = new Set<string>();
   for (const day of days) {
@@ -798,7 +816,7 @@ export function buildDeterministicPlan(params: {
       /* One lesson, one place. A node whose lessons are all already recorded as
          finished is dropped from the plan: a lesson that is done must never come
          back tomorrow as fresh work, whatever route put it in the queue. */
-      days: dedupeDays(days),
+      days: orderDaysHardestFirst(dedupeDays(days)),
       droppedNodeTitles,
     },
     comparisons,

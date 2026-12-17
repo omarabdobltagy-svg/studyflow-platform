@@ -7,6 +7,7 @@ import {
   applyGradedProgress,
   stampTodayFocus,
   repairExamDates,
+  stampStudyWindow,
   applyStatedProgress,
   migrateCurriculum,
   pruneUncapturedProgress,
@@ -82,13 +83,14 @@ export async function loadOrSeed(
     /* An unconfirmed exam date that drifted from its own catalogue is put back
        before the plan is rebuilt, so the exam marker lands on the right day. */
     const examsRepaired = repairExamDates(existing);
+    const windowStamped = stampStudyWindow(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
     // A dropped completion changes which lessons are still ahead, so the stored
     // plan has to be rebuilt against the corrected states rather than left to
     // resume from a lesson that was never done.
-    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired)
+    if (pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
@@ -108,7 +110,7 @@ export async function loadOrSeed(
         }),
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired)
+    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       await store.save(studentKey, state);
     return state;
   }

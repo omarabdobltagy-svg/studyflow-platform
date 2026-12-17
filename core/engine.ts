@@ -259,6 +259,22 @@ export const PLAN_INPUTS_VERSION = 6;
 /* One version per repair, so a stored state gets it exactly once. */
 export const EXAM_DATES_VERSION = 2;
 
+/* His study window, in his own words: he studies in the evening, roughly 4pm to
+   1am, and two to three hours of that are real. The plan fills that time rather
+   than one task a day. Applied as a migration so his stored account changes once
+   and the default for a new student stays task mode. */
+export const STUDY_WINDOW_VERSION = 1;
+
+export function stampStudyWindow(state: CoreState): boolean {
+  if (state.scenarioName !== "normal") return false;
+  if (state.studyWindowVersion === STUDY_WINDOW_VERSION) return false;
+  state.student.planMode = "time";
+  state.student.dailyMinuteCap = 150;
+  state.student.effectiveCapMinutes = 150;
+  state.studyWindowVersion = STUDY_WINDOW_VERSION;
+  return true;
+}
+
 /**
  * A stored exam can carry a date that disagrees with the catalogue it came from
  * and with its own label: the Arabic monthly exam was stored on 2026-12-26 while

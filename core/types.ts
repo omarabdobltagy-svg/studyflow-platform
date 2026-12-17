@@ -4,7 +4,7 @@ export type ConfidenceTier = "confirmed" | "probable" | "unconfirmed" | "rejecte
 export type UIConfidence = Exclude<ConfidenceTier, "rejected">;
 
 export type PlanMode = "time" | "task";
-export const CAP_OPTIONS = [30, 45, 60, "variable", "shifts", "split", "after_school", "weekend"] as const;
+export const CAP_OPTIONS = [30, 45, 60, 90, 120, 150, "variable", "shifts", "split", "after_school", "weekend"] as const;
 export type CapOption = (typeof CAP_OPTIONS)[number];
 
 export function parseCapOption(raw: unknown): CapOption | null {
@@ -510,6 +510,8 @@ export interface CoreState {
   planInputsVersion?: number;
   /** Set once the stored exam dates have been reconciled with the catalogue. */
   examDatesVersion?: number;
+  /** Set once his study window has been applied to the stored account. */
+  studyWindowVersion?: number;
   /** What he is on today, in his own words. The plan starts here, not at catalog order. */
   todayFocus?: { lessonId: string; sourceLabel: string; note: string } | null;
   /** What the agent did, newest last. Bounded by AGENT_LOG_CAP. */
