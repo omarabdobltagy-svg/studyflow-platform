@@ -26,13 +26,27 @@ type CapChoice = "30" | "45" | "60" | "variable" | "shifts" | "split" | "after_s
 const CAP_CHOICES: CapChoice[] = ["30", "45", "60", "variable", "shifts", "split", "after_school", "weekend"];
 const INTENSITY_CHOICES = ["1", "2", "3", "4", "5", "6"] as const;
 
-/** The hours a student would actually want to be reminded at. */
-const REMINDER_HOURS = [6, 7, 8, 9, 13, 15, 16, 17, 18, 19, 20, 21, 22];
+/**
+ * The hours a student would actually want to be reminded at, said the way he
+ * says them: 5 العصر, 7 المغرب, 1 بعد نص الليل. Latin digits, like the app.
+ */
+const REMINDER_HOURS = [16, 17, 18, 19, 20, 21, 22, 23, 0, 1];
+
+const REMINDER_HOUR_LABELS: Record<number, string> = {
+  0: "12 بالليل",
+  1: "1 بعد نص الليل",
+  16: "4 العصر",
+  17: "5 العصر",
+  18: "6 المغرب",
+  19: "7 المغرب",
+  20: "8 بالليل",
+  21: "9 بالليل",
+  22: "10 بالليل",
+  23: "11 بالليل",
+};
 
 function reminderHourLabel(hour: number): string {
-  if (hour < 12) return `${arDigits(hour)} الصبح`;
-  if (hour === 12) return `١٢ الضهر`;
-  return `${arDigits(hour - 12)} بعد الضهر`;
+  return REMINDER_HOUR_LABELS[hour] ?? `${arDigits(hour)}`;
 }
 
 type Option = { value: string; label: string; note?: string };

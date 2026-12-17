@@ -73,7 +73,10 @@
         } catch (_) {}
       })();
     </script>
-    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <!-- The faces come from the bundled @fontsource imports in index.css. The
+         old /fonts/fonts.css declared the same families a second time, so the
+         phone could fetch the same glyphs twice and pay for a blocking request
+         before the first paint. One source, one download. -->
   </head>
   <body>
     <div id="root">
