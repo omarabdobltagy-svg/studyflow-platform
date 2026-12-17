@@ -55,6 +55,9 @@
 .tm-field {
   position: relative;
   flex: 1 1 auto;
+  /* A second, explicit stop: the field never reaches under the dock even if a
+     padding rule is overridden somewhere above it. */
+  margin-block-end: 8px;
   overflow: hidden;
   min-height: 0;
   margin-top: var(--s-2);
@@ -178,7 +181,9 @@
 
 @media (min-width: 1024px) {
   .tm-screen {
-    padding: var(--s-6) var(--s-8) 0;
+    /* The dock is fixed to the bottom of the viewport; the field stops above it
+       so the last band's chips are readable and tappable. */
+    padding: var(--s-6) var(--s-8) 168px;
   }
   .tm-head h1 {
     font-size: 17px;
@@ -350,7 +355,7 @@
 
 .tm-strip-legend {
   margin: 4px 0 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-muted);
   flex: none;
 }
