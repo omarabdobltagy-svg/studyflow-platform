@@ -5,8 +5,29 @@
  */
 const FABRICATED_MARKERS = [/%/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
 
-export function hasFabricatedNumber(text: string): boolean {
-  return FABRICATED_MARKERS.some((marker) => marker.test(text));
+/**
+ * Digits are allowed only when the plan itself says them: a lecture number from
+ * a lesson title, a session's minutes, the day cap, the days to an exam. Anything
+ * else is invented precision and is refused. Without the allowlist this check
+ * threw away real sentences like "واجب محاضرة 8" and, with them, the whole
+ * analysis.
+ */
+export function hasFabricatedNumber(text: string, allowedNumbers?: ReadonlySet<string>): boolean {
+  if (FABRICATED_MARKERS.some((marker) => marker.test(text))) return true;
+  if (!allowedNumbers) return false;
+  const digits = text.match(/\d+/g) ?? [];
+  return digits.some((group) => !allowedNumbers.has(group) && !allowedNumbers.has(String(Number(group))));
+}
+
+/** Every number the plan itself contains, as written. */
+export function numbersInPlan(values: readonly unknown[]): Set<string> {
+  const allowed = new Set<string>();
+  const collect = (value: unknown): void => {
+    if (typeof value === "number" && Number.isFinite(value)) allowed.add(String(value));
+    else if (typeof value === "string") for (const group of value.match(/\d+/g) ?? []) allowed.add(group);
+  };
+  for (const value of values) collect(value);
+  return allowed;
 }
 
 /** Facts-only sentence built from the plan, used when a reason is rejected. */

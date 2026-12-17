@@ -42,7 +42,7 @@ describe("the stored analysis is tied to the plan it was written for", () => {
   });
 
   it("never tells the student an analysis happened while it is still being prepared", () => {
-    expect(PENDING_NOTE_AR).toContain("لسه بيتحضر");
+    expect(PENDING_NOTE_AR).toContain("بيتحضر");
     expect(PENDING_NOTE_AR).not.toContain("جاهزة وكاملة");
   });
 });
@@ -90,5 +90,20 @@ describe("a long sentence in a good answer does not throw the answer away", () =
     // the reading as a whole still reaches the student.
     expect(accepted!.days).toHaveLength(0);
     expect(accepted!.summary).toBe("خلاص");
+  });
+});
+
+describe("a reason may use the plan's own numbers and nothing else", () => {
+  it("keeps a lecture number that the lesson title carries", async () => {
+    const { hasFabricatedNumber, numbersInPlan } = await import("../reasonGuard");
+    const allowed = numbersInPlan(["واجب النظري — محاضرة 6", 45, 150]);
+    expect(hasFabricatedNumber("واجب محاضرة 6 مدته 45 دقيقة", allowed)).toBe(false);
+  });
+
+  it("still refuses a percentage and a number the plan never said", async () => {
+    const { hasFabricatedNumber, numbersInPlan } = await import("../reasonGuard");
+    const allowed = numbersInPlan(["واجب النظري — محاضرة 6", 45]);
+    expect(hasFabricatedNumber("المراجعة بتغطي 92% من الدرس", allowed)).toBe(true);
+    expect(hasFabricatedNumber("هتوفرلك 20 دقيقة", allowed)).toBe(true);
   });
 });

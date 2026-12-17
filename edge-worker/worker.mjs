@@ -22536,6 +22536,54 @@ function briefInputFor(state, viewer) {
     }))
   };
 }
+async function prepareStaleBriefs(env, limit) {
+  if (!env.DB) return 0;
+  const store = createD1StateStore(env.DB);
+  const cache = createD1AnalysisCache(env.DB);
+  const runner = aiRunner(env);
+  if (!runner) return 0;
+  const rows = await env.DB.prepare("SELECT id FROM accounts LIMIT 50").bind(limit).all();
+  let prepared = 0;
+  for (const row of rows.results ?? []) {
+    if (prepared >= limit) break;
+    try {
+      const state = await store.load(`user:${row.id}`);
+      if (!state) continue;
+      const input = briefInputFor(state, {
+        authenticated: true,
+        userId: row.id,
+        identifierMasked: null,
+        displayName: null
+      });
+      const fingerprint = planFingerprint(input);
+      const stored = await cache.read(row.id, "brief", fingerprint);
+      if (stored) continue;
+      const produced = await runBrief(runner, input, {
+        model: env.AI_MODEL || BRIEF_MODEL,
+        timeoutMs: 4e4,
+        maxTokens: 2600
+      });
+      if (!produced.ok) {
+        await cache.write(row.id, "brief:fail", {
+          fingerprint,
+          model: "",
+          generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+          value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) }
+        });
+        continue;
+      }
+      await cache.write(row.id, "brief", {
+        fingerprint,
+        model: produced.model,
+        generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+        value: produced.brief
+      });
+      prepared += 1;
+    } catch {
+    }
+  }
+  return prepared;
+}
 var sie_worker_default = {
   /**
    * The nightly pass: one run over every account, in batches, before the day
@@ -22546,6 +22594,7 @@ var sie_worker_default = {
       ctx.waitUntil(
         (async () => {
           await runReminderPass(env);
+          await prepareStaleBriefs(env, 2).catch(() => 0);
         })()
       );
       return;

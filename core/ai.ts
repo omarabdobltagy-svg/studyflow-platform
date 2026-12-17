@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hasFabricatedNumber } from "./reasonGuard";
+import { hasFabricatedNumber, numbersInPlan } from "./reasonGuard";
 import { assertCalmEgyptianCopy } from "./llm";
 
 /**
@@ -228,6 +228,14 @@ export function acceptBrief(raw: unknown, input: BriefInput): AcceptedBrief | nu
   if (!parsed.success) return null;
 
   const dayByDate = new Map(input.days.map((day) => [day.date, day]));
+  // The numbers a sentence may use: what the plan already says.
+  const allowedNumbers = numbersInPlan([
+    input.capMin,
+    ...input.days.flatMap((day) => [
+      day.capMin,
+      ...day.nodes.flatMap((node) => [node.title, node.minutes, node.examInDays ?? ""]),
+    ]),
+  ]);
   const nodeIds = new Set(input.days.flatMap((day) => day.nodes.map((node) => node.id)));
 
   const days: AcceptedBrief["days"] = [];
@@ -266,7 +274,7 @@ export function acceptBrief(raw: unknown, input: BriefInput): AcceptedBrief | nu
       const calm = assertCalmEgyptianCopy(reason.text);
       // A reason is a sentence of facts. Any invented precision is dropped here,
       // once, before it can reach any screen.
-      if (hasFabricatedNumber(calm)) {
+      if (hasFabricatedNumber(calm, allowedNumbers)) {
         droppedReasons += 1;
         continue;
       }
@@ -289,7 +297,7 @@ export function acceptBrief(raw: unknown, input: BriefInput): AcceptedBrief | nu
 
 export type BriefResult =
   | { ok: true; model: string; brief: AcceptedBrief; rawChars: number }
-  | { ok: false; code: "no_runner" | "timeout" | "error" | "junk"; messageAr: string; detail?: string };
+  | { ok: false; code: "no_runner" | "timeout" | "error" | "junk" | "truncated"; messageAr: string; detail?: string };
 
 /**
  * How long the model gets before the app falls back to its own reading.
@@ -348,9 +356,12 @@ export async function runBrief(
 
     const json = extractJson(text);
     if (!json) {
+      // An answer that stops mid-sentence was cut off by the token budget, not
+      // written badly: the difference is what tells the next attempt what to fix.
+      const truncated = text.trim().length > 40 && !text.trim().endsWith("}");
       return {
         ok: false,
-        code: "junk",
+        code: truncated ? "truncated" : "junk",
         messageAr: "التحليل مش متاح دلوقتي. اللي قدامك هو خطتك نفسها، محسوبة من مواعيدك.",
         detail: text.slice(0, 240),
       };

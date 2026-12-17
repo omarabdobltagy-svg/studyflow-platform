@@ -66,4 +66,4 @@ export interface AnalysisCache {
 }
 
 /** What the screen says while the analysis for this plan does not exist yet. */
-export const PENDING_NOTE_AR = "التحليل لسه بيتحضر. اللي قدامك خطتك نفسها، محسوبة من مواعيدك.";
+export const PENDING_NOTE_AR = "التحليل بيتحضر… هيظهر هنا لوحده.";

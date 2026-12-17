@@ -210,7 +210,7 @@ async function prepareStaleBriefs(env: WorkerEnv, limit: number): Promise<number
       const produced = await runBrief(runner, input, {
         model: env.AI_MODEL || BRIEF_MODEL,
         timeoutMs: 40_000,
-        maxTokens: 2600,
+        maxTokens: 4000,
       });
       if (!produced.ok) {
         await cache.write(row.id, "brief:fail", {
@@ -315,7 +315,7 @@ export default {
             const produced = await runBrief(runner, input, {
               model: env.AI_MODEL || BRIEF_MODEL,
               timeoutMs: 24_000,
-              maxTokens: 2600,
+              maxTokens: 4000,
             });
                   if (produced.ok) {
                     await cache.write(row.id, "brief", {
@@ -553,7 +553,7 @@ export default {
             const produced = await runBrief(runner, input, {
               model: env.AI_MODEL || BRIEF_MODEL,
               timeoutMs: 24_000,
-              maxTokens: 2600,
+              maxTokens: 4000,
             });
             if (!cache) return;
             if (!produced.ok) {
