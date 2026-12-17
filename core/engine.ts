@@ -202,6 +202,13 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
     if (!knownSourceIds.has(source.id)) state.sources.push(source);
   }
+  // A state with no plan at all is a first-run or demo state, not a stale plan:
+  // stamp it and leave its empty plan empty.
+  if (state.currentPlan.days.length === 0) {
+    state.curriculumVersion = CURRICULUM_VERSION;
+    state.capturedRevision = OMAR_CAPTURE_NOTES.capturedAt;
+    return { state, migrated: true };
+  }
   const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
