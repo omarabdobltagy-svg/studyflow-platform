@@ -451,7 +451,15 @@ export function CanvasScreen() {
         setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
         return;
       }
-      const s = Math.min(window.innerWidth / 1180, window.innerHeight / 820);
+      /* the control row and the dock are pinned to the bottom of the viewport
+         and were sitting on top of the field's lower edge, covering the rail's
+         progress figures. The field is scaled against the height that is left
+         after that strip instead of the whole window. */
+      const bottomStrip = 150;
+      const s = Math.min(
+        window.innerWidth / 1180,
+        (window.innerHeight - bottomStrip) / 820,
+      );
       setScale(Number(Math.min(s, 1.06).toFixed(4)));
     };
     fit();

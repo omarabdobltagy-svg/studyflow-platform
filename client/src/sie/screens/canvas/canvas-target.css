@@ -141,7 +141,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   background:var(--photo-scrim);
   box-shadow:inset 0 0 30px color-mix(in srgb, var(--shadow-tint) 50%, transparent);
 }
-.mw-card--hero .mw-card-media--hero{aspect-ratio:296/188}
+.mw-card--hero .mw-card-media--hero{aspect-ratio:296/188;max-height:212px;overflow:hidden}
+/* the hero's height came from its image ratio, so a wider card grew the card
+   and pushed it past its slot in the field; the media is capped so the card
+   can never outgrow the space it was placed in */
+.mw-card--hero .mw-card-media--hero img{height:100%;object-fit:cover}
 .mw-card--ar .mw-card-media{aspect-ratio:210/150}
 .mw-card--cs .mw-card-media{aspect-ratio:208/132}
 
@@ -521,7 +525,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
   /* scale() shrinks what you see, not the box it occupies, so the centred box
      left the artboard floating at the top of its own empty space. */
-  .mw-app{margin-bottom:calc(-820px * (1 - var(--scale, 1)))}
+  .mw-app{margin-bottom:calc(-820px * (1 - var(--scale, 1)));
+    /* the body is a flex row, so the 1180px artboard was being shrunk to the
+       window width first and then scaled down again: at 820 the layout was
+       820 wide inside a 570 box, so the hero card's right edge sat 53px past
+       the field edge and the overflow was clipped. Holding the layout at its
+       designed width leaves the transform as the only thing that scales. */
+    flex:0 0 auto}
 }
 
 /* still mode: no motion, final states */
@@ -536,6 +546,10 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 @media (max-width:640px){
   .mw-body{height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
   .mw-app{width:100%;height:auto;min-height:100vh;transform:none!important;border-radius:0;overflow:visible}
+  /* the stacked phone canvas is taller than the screen, and the flex centring
+     inherited from the tablet block pushed its top 302px above the scroll
+     origin, so the head of the plan was cut off; it starts at the top */
+  .mw-body{align-items:flex-start;justify-content:flex-start;padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))}
   .mw-stage{position:relative;width:100%;height:auto;display:flex;flex-direction:column;padding:20px 15px 108px}
   .mw-grid-layer{inset:0;background-size:26px 26px}
   .mw-beams,.mw-vignette,.mw-add-node{display:none}
