@@ -113,22 +113,28 @@ def words(value):
 
 
 def attach(text, subject, lessons):
-    """The lesson this lecture's own title proves it covers, or None."""
+    """The lesson this lecture's own title proves it covers, and the evidence.
+
+    Only two kinds of evidence count, and both are read from the title itself:
+
+      - the book's lesson title appears in the lecture title as written;
+      - every word of the book's title appears in the lecture title (which is
+        how a title with a typo, «الأصطناعي» for «الاصطناعي», still matches).
+
+    Anything looser than that is a guess about what a lecture might cover, and a
+    wrong guess marks a lesson done that he never opened.
+    """
     flat = normalise(text)
     candidates = [(lid, title) for lid, subj, title in lessons if subj == subject]
-    for lid, title in candidates:
+    for lid, title in sorted(candidates, key=lambda pair: -len(normalise(pair[1]))):
         if normalise(title) and normalise(title) in flat:
-            return lid
+            return lid, title
     wanted = set(words(text))
-    best, best_ratio = None, 0.0
-    for lid, title in candidates:
+    for lid, title in sorted(candidates, key=lambda pair: -len(words(pair[1]))):
         title_words = set(words(title))
-        if not title_words:
-            continue
-        ratio = len(title_words & wanted) / len(title_words)
-        if ratio > best_ratio:
-            best, best_ratio = lid, ratio
-    return best if best_ratio >= 0.8 else None
+        if len(title_words) >= 2 and title_words <= wanted:
+            return lid, title
+    return None, None
 
 
 def quote(value):
@@ -145,6 +151,7 @@ def emit_source(entry):
         f"    teacherName: {quote(entry['teacherName'])},",
         f"    label: {quote(entry['label'])},",
         f"    lessonIds: {json.dumps(entry['lessonIds'], ensure_ascii=False)},",
+        f"    matchEvidence: {quote(entry['evidence'])}",
         f"    actualDurationMin: {entry['duration']},",
         f"    durationKnown: {'true' if entry['durationKnown'] else 'false'},",
         "    coverageRatio: 1,",
@@ -171,18 +178,20 @@ def main():
     lessons = official_lessons()
 
     sources = []
+    seen_modules = set()
     for row in rows:
         platform_subject = row["subject"].split(" - ")[0]
         subject_id = SUBJECT_OF_PLATFORM.get(platform_subject)
         if subject_id is None:
             continue
-        if row.get("kind") not in (None, "lesson", "Video"):
+        if platform_subject == "English" and row.get("kind") != "lesson":
             continue  # an exam or question-bank row is not a lecture
         teacher = row["subject"].split(" - ", 1)[1] if " - " in row["subject"] else row["subject"]
 
         if platform_subject == "English":
             label = row.get("subtitle") or row["title"]
-            lesson_ids = [attach(f"{row.get('subtitle') or ''} {row['title']}", subject_id, lessons)]
+            matched, evidence = attach(f"{row.get('subtitle') or ''} {row['title']}", subject_id, lessons)
+            lesson_ids = [matched]
             lecture_id = f"OMAR_ENG_{row['lecture_id']}"
             opened_at = row.get("opened_at")
             if row.get("completed") is True:
@@ -193,18 +202,23 @@ def main():
                 watch = "unknown"
             note = row.get("completed_note") or ""
         elif platform_subject == "Programming":
+            if row.get("unit_no") in seen_modules:
+                continue
+            seen_modules.add(row.get("unit_no"))
             label = row.get("unit") or row["title"]
             module_text = " ".join(
                 (item.get("title") or "") for item in rows if item.get("unit_no") == row.get("unit_no")
             )
-            lesson_ids = [attach(f"{module_text} {row.get('unit') or ''}", subject_id, lessons)]
+            matched, evidence = attach(f"{module_text} {row.get('unit') or ''}", subject_id, lessons)
+            lesson_ids = [matched]
             lecture_id = f"OMAR_PROG_M{row['unit_no']}"
             opened_at = None
             watch = "completed" if row.get("completed") is True else "opened"
             note = row.get("opened_note") or ""
         else:
             label = row["title"]
-            lesson_ids = [None]
+            matched, evidence = attach(row["title"], subject_id, lessons)
+            lesson_ids = [matched]
             lecture_id = f"OMAR_ARB_{row.get('display_order')}"
             opened_at = None
             watch = "unknown"
@@ -224,6 +238,7 @@ def main():
             "teacherName": teacher,
             "label": label,
             "lessonIds": [lesson_id for lesson_id in lesson_ids if lesson_id],
+            "evidence": evidence or "",
             "duration": duration,
             "durationKnown": duration_known,
             "publishDate": row.get("published_at") or "",

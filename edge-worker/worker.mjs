@@ -872,7 +872,6 @@ var OFFICIAL_BOOKS = [
 
 // core/catalog.ts
 var BASE_CREATED = "2026-09-15T08:00:00.000Z";
-var CURRICULUM_VERSION = "BAC_2027_OFFICIAL_V1";
 var CATALOG_SUBJECTS = [
   {
     id: "ARB_G2_BAC",
@@ -1349,6 +1348,17 @@ function buildOfficialLessons() {
   return built;
 }
 var CATALOG_LESSONS = buildOfficialLessons();
+function curriculumFingerprint(lessons) {
+  let hash2 = 2166136261;
+  for (const lesson of lessons) {
+    for (const char of `${lesson.id}|${lesson.titleAr}`) {
+      hash2 ^= char.codePointAt(0) ?? 0;
+      hash2 = Math.imul(hash2, 16777619) >>> 0;
+    }
+  }
+  return hash2.toString(36).toUpperCase();
+}
+var CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 for (const subject of CATALOG_SUBJECTS) {
   subject.lessonCount = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id).length;
 }
