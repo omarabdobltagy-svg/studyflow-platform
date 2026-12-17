@@ -99,7 +99,9 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
     dailyMinuteCap: 45,
     effectiveCapMinutes: 45,
     planIntensity: 3,
-    planMode: "time",
+    // Progress is measured in steps by default; the clock is the optional
+    // toggle. A new student starts here, and Settings switches to "time".
+    planMode: "task",
     studyWindow: "night",
     timezone: "Africa/Cairo",
     constraints: [

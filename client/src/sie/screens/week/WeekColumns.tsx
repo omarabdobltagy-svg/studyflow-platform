@@ -1,19 +1,23 @@
 import React from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { useSieMetric } from "../../design/metric";
+import { showsClock } from "./planClock";
 import styles from "./WeekColumns.module.css";
 
 export type WeekColumnDay = {
   date: string;
-  nodes: { id: string; status: string }[];
+  nodes: { id: string; status: string; estimateMin: number }[];
   examIds: string[];
 };
 
 const TASK_PX = 26;
+const MINUTE_PX = 13;
 
 /**
- * The week as one column per day, and each column measures the day's tasks:
- * its full height is how many tasks the day carries, the solid part is what is
- * done, the faint part is what is left. An empty day is a thin line.
+ * The week as one column per day, and each column measures the day in the
+ * student's own unit: in task mode its full height is how many steps the day
+ * carries, in time mode how many minutes. The solid part is what is done, the
+ * faint part is what is left. An empty day is a thin line.
  */
 export function WeekColumns({
   days,
@@ -24,14 +28,27 @@ export function WeekColumns({
   todayIso: string;
   onSelect: (iso: string) => void;
 }) {
+  const { metric } = useSieMetric();
+  const clock = showsClock(metric);
+
   return (
     <div className={styles.cols} role="list">
       {days.map((day) => {
         const total = day.nodes.length;
         const done = day.nodes.filter((node) => node.status === "done").length;
+        const totalMin = day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+        const doneMin = day.nodes.reduce(
+          (sum, node) => (node.status === "done" ? sum + Math.max(15, node.estimateMin) : sum),
+          0,
+        );
+        const measured = clock ? doneMin : done;
+        const of = clock ? totalMin : total;
         const dayNum = Number(day.date.slice(8, 10));
-        const height = total === 0 ? 8 : 8 + total * TASK_PX;
-        const donePct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const height = total === 0 ? 8 : 8 + (clock ? Math.round(totalMin / 15) * MINUTE_PX : total * TASK_PX);
+        const donePct = of > 0 ? Math.round((measured / of) * 100) : 0;
+        const label = clock
+          ? `${arDigits(doneMin)} من ${arDigits(totalMin)} دقيقة`
+          : `${arCount(done, AR_LESSON)} من ${arCount(total, AR_LESSON)}`;
         return (
           <button
             key={day.date}
@@ -40,20 +57,20 @@ export function WeekColumns({
             className={styles.col}
             data-today={day.date === todayIso ? "true" : "false"}
             onClick={() => onSelect(day.date)}
-            aria-label={`${formatArabicDateParts(day.date).full} — ${arCount(done, AR_LESSON)} من ${arCount(total, AR_LESSON)}`}
+            aria-label={`${formatArabicDateParts(day.date).full} — ${label}`}
           >
             <span className={styles.track} style={{ height: `${height}px` }}>
               {total > 0 && (
                 <>
                   <span className={styles.remaining} />
-                  {done > 0 && <span className={styles.done} style={{ height: `${donePct}%` }} />}
+                  {measured > 0 && <span className={styles.done} style={{ height: `${donePct}%` }} />}
                 </>
               )}
             </span>
             {day.examIds.length > 0 ? <span className={styles.exam} aria-hidden="true" /> : <span className={styles.examGap} />}
             <span className={styles.dayNum}>{arDigits(dayNum)}</span>
             <span className={styles.count}>
-              {total > 0 ? `${arDigits(done)} من ${arDigits(total)}` : "\u00A0"}
+              {total > 0 ? (clock ? `${arDigits(doneMin)} من ${arDigits(totalMin)}` : `${arDigits(done)} من ${arDigits(total)}`) : "\u00A0"}
             </span>
           </button>
         );

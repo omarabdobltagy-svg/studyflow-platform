@@ -127,7 +127,7 @@
   color: var(--text);
   box-shadow:
     inset 0 0 0 1.5px var(--accent-live),
-    0 10px 24px -14px rgba(56, 196, 99, 0.5);
+    0 10px 24px -14px rgba(230, 85, 24, 0.45);
 }
 
 .stripDayToday .stripNum {
@@ -246,7 +246,7 @@
   box-shadow:
     inset 0 0 0 1.5px var(--accent-live),
     inset 0 1px 0 var(--glass-highlight),
-    0 12px 28px -14px rgba(56, 196, 99, 0.55);
+    0 12px 28px -14px rgba(230, 85, 24, 0.5);
 }
 
 .cellNum {
@@ -399,6 +399,16 @@
   font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+.rowState[data-state="needs_explanation"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.rowState[data-state="overdue"] {
+  color: var(--error-strong);
+  font-weight: 600;
 }
 
 .rowDetail {

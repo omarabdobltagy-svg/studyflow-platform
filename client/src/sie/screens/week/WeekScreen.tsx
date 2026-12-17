@@ -124,34 +124,24 @@ export function WeekScreen() {
       })),
     }));
 
-    let weekLessons = 0;
-    let weekMinutes = 0;
-    let weekDoneMinutes = 0;
-    for (const day of weekDays) {
-      for (const node of day.nodes) {
-        const min = Math.max(15, node.estimateMin);
-        weekLessons += 1;
-        weekMinutes += min;
-        if (node.status === "done") weekDoneMinutes += min;
-      }
-    }
-    const weekPct = weekMinutes > 0 ? Math.round((weekDoneMinutes / weekMinutes) * 100) : 0;
-
     const shift = (delta: number) => {
       if (view === "month") {
         const [y, m] = selectedIso.split("-").map(Number);
         const nextMonth = m + delta;
         const year = nextMonth < 1 ? y - 1 : nextMonth > 12 ? y + 1 : y;
         const month = nextMonth < 1 ? 12 : nextMonth > 12 ? 1 : nextMonth;
-        const day = Math.min(Number(selectedIso.slice(8, 10)) || 1, 28);
-        select(`${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`);
+        // Keep the same day of the month when it exists there, and take the
+        // month's last day when it does not. Never drift backwards to the 28th.
+        const lastDayOfMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+        const wanted = Number(selectedIso.slice(8, 10)) || 1;
+        select(`${year}-${String(month).padStart(2, "0")}-${String(Math.min(wanted, lastDayOfMonth)).padStart(2, "0")}`);
         return;
       }
       select(addDays(selectedIso, (view === "day" ? 1 : 7) * delta));
     };
     const headText =
       view === "month"
-        ? `${formatArabicDateParts(`${selectedIso.slice(0, 7)}-01`).dayMonth} ${selectedIso.slice(0, 4)}`
+        ? `${formatArabicDateParts(selectedIso).dayMonth} ${selectedIso.slice(0, 4)}`
         : view === "week"
           ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
           : formatArabicDateParts(selectedIso).full;
@@ -209,12 +199,15 @@ export function WeekScreen() {
             />
           </>
         ) : view === "day" ? (
-          <DayView iso={selectedIso} nodes={dayNodes} />
+          <DayView
+            iso={selectedIso}
+            nodes={dayNodes}
+            onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
+          />
         ) : (
           <MonthCalendar
             days={calendarDays}
             todayIso={todayIso}
-            mode={snapshot.plan.mode}
             selectedIso={selectedIso}
             onSelect={select}
             view="month"
@@ -238,12 +231,15 @@ export function WeekScreen() {
                 />
               </>
             ) : view === "day" ? (
-              <DayView iso={selectedIso} nodes={dayNodes} />
+              <DayView
+                iso={selectedIso}
+                nodes={dayNodes}
+                onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
+              />
             ) : (
               <MonthCalendar
                 days={calendarDays}
                 todayIso={todayIso}
-                mode={snapshot.plan.mode}
                 selectedIso={selectedIso}
                 onSelect={select}
                 view="month"

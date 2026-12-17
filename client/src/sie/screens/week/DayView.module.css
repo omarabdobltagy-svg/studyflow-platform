@@ -23,6 +23,11 @@
   background-color: color-mix(in srgb, var(--text) 4%, transparent);
 }
 
+/* No clock, no empty column: the row starts at what the lesson is. */
+.row[data-clock="false"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
 .row[data-status="done"] {
   opacity: 0.55;
 }
@@ -56,10 +61,50 @@
   color: var(--text-muted);
 }
 
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
 .state {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+/* A state that needs the student's attention carries the accent, so it is not
+   read as the same "not started" grey. */
+.state[data-state="needs_explanation"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.state[data-state="overdue"] {
+  color: var(--error-strong);
+  font-weight: 600;
+}
+
+.doneBtn {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.doneBtn:hover {
+  background-color: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.doneBtn:focus-visible {
+  outline: 2px solid var(--accent-live-line);
+  outline-offset: 2px;
 }
 
 .empty {

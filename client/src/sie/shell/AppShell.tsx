@@ -8,6 +8,7 @@ import { CommandDock, type DockNavKey, DotGrid, OfflineBanner } from "../primiti
 import { gsap } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 import { MehwarLockup } from "../design/MehwarLockup";
+import { useSieMetric } from "../design/metric";
 import { NodeOpenSheet } from "../screens/node/NodeOpenSheet";
 import { CoreQuestionSheet } from "../screens/question/CoreQuestionSheet";
 import { WhySheet } from "../screens/why/WhySheet";
@@ -66,6 +67,7 @@ export function AppShell({
 }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const [condensed, setCondensed] = useState(false);
+  const { chosen: metricChosen, adopt: adoptMetric } = useSieMetric();
   const [location] = useLocation();
   const sheets = useSheetParams();
   const headRef = useRef<HTMLElement>(null);
@@ -73,6 +75,15 @@ export function AppShell({
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [activeRoute]);
+
+  // The switch and the plan are one thing. A device that never chose takes the
+  // mode of the plan it is reading, so it can never claim to measure progress
+  // in a unit the plan was not built in.
+  const planMode = snapshot?.plan.mode;
+  useEffect(() => {
+    if (metricChosen) return;
+    if (planMode === "task" || planMode === "time") adoptMetric(planMode);
+  }, [metricChosen, planMode, adoptMetric]);
 
   // The top bar floats: it stays put, and it condenses once the page moves under it.
   useEffect(() => {

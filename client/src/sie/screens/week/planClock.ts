@@ -1,14 +1,45 @@
-import type { PlanMode } from "@core/types";
+import { arDigits } from "../../copy/ar";
 
 /**
- * Task mode carries no clock: no cap, no per-step minutes, no load numbers.
- * Time mode does. Anything that would print a duration asks this first.
+ * The one switch the student sets: how progress is measured, and therefore
+ * whether the plan carries a clock at all.
+ *
+ * - "task" (default): progress is counted in finished steps, and no screen
+ *   prints a duration or a minute budget.
+ * - "time": progress is counted in minutes, and every screen that shows
+ *   progress prints the minutes it is counting.
+ *
+ * Anything that would print a duration asks this first.
  */
-export function showsClock(mode: PlanMode | undefined | null): boolean {
-  return mode !== "task";
+export type ProgressMetric = "task" | "time";
+
+export function showsClock(metric: ProgressMetric | string | undefined | null): boolean {
+  return metric === "time";
 }
 
-/** The minutes to print, or null when the mode has no clock. */
-export function clockMinutes(mode: PlanMode | undefined | null, minutes: number): number | null {
-  return showsClock(mode) ? minutes : null;
+/** The minutes to print, or null when the metric has no clock. */
+export function clockMinutes(metric: ProgressMetric | string | undefined | null, minutes: number): number | null {
+  return showsClock(metric) ? minutes : null;
+}
+
+/** A duration in the student's words ("٣٠ د"), or null when there is no clock. */
+export function durationLabel(
+  metric: ProgressMetric | string | undefined | null,
+  minutes: number,
+): string | null {
+  if (!showsClock(metric)) return null;
+  return `${arDigits(Math.max(0, Math.round(minutes)))} د`;
+}
+
+/**
+ * The state of one planned step, in words the student can tell apart.
+ * needs_explanation is not "not started": the plan is waiting on an answer,
+ * and overdue is not "not started" either: the day it was set for has passed.
+ */
+export function nodeStateLabel(status: string): string {
+  if (status === "done") return "خلصت";
+  if (status === "active") return "متاح دلوقتي";
+  if (status === "needs_explanation") return "محتاج توضيح";
+  if (status === "overdue") return "فات ميعاده";
+  return "لسه";
 }

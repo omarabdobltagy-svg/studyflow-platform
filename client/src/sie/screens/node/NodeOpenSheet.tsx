@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../../copy/ar";
+import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import { useCoreActions } from "../../core/hooks";
 import {
@@ -27,6 +28,7 @@ export function NodeOpenSheet({
   onOpenQuestion: (qId: string) => void;
 }) {
   const { completeNode, markMissed } = useCoreActions();
+  const { metric } = useSieMetric();
   const [errMsg, setErrMsg] = useState<string | null>(null);
 
   const node = snapshot?.plan.days
@@ -124,7 +126,7 @@ export function NodeOpenSheet({
               <ReasonLine
                 expanded
                 reason={node.reason.text}
-                clock={showsClock(snapshot?.plan.mode)}
+                clock={showsClock(metric)}
                 onClick={() => onOpenWhy(node.id)}
               />
             </div>

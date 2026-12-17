@@ -23,17 +23,23 @@ function readStoredTheme(): SieTheme | null {
   }
 }
 
+/**
+ * The one place a theme's browser chrome colour is written down. index.html's
+ * pre-paint script and manifest.webmanifest carry the same three values: dark is
+ * the obsidian ground, light the sand ground, contrast pure black.
+ */
+export const THEME_COLOR: Record<SieTheme, string> = {
+  dark: "#0B0E14",
+  light: "#F5F0EA",
+  contrast: "#000000",
+};
+
 function applyThemeToDom(theme: SieTheme): void {
   const root = document.documentElement;
   root.dataset.theme = theme;
   root.classList.toggle("dark", theme === "dark" || theme === "contrast");
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) {
-    meta.setAttribute(
-      "content",
-      theme === "light" ? "#F5F0EA" : theme === "contrast" ? "#000000" : "#14171A",
-    );
-  }
+  if (meta) meta.setAttribute("content", THEME_COLOR[theme]);
   try {
     localStorage.setItem(STORAGE_KEY, theme);
   } catch {

@@ -51,12 +51,17 @@
 
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
   background-color: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+/* No clock, no empty column. */
+.row[data-clock="false"] {
+  grid-template-columns: minmax(0, 1fr) auto;
 }
 
 .row[data-status="done"] {
@@ -92,10 +97,27 @@
   color: var(--text-muted);
 }
 
+.trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
 .state {
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+.state[data-state="needs_explanation"] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.state[data-state="overdue"] {
+  color: var(--error-strong);
+  font-weight: 600;
 }
 
 .empty {

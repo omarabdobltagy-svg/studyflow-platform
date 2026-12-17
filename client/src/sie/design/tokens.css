@@ -183,6 +183,17 @@
   --bg: #000000;
   --surface: #0B0C0D;
   --surface-high: #15171A;
+  /* The glass and level layers are part of the same system: on a pure black
+     ground they go solid, and the separation comes from a real line. */
+  --glass-1: #0B0C0D;
+  --glass-2: #121417;
+  --glass-3: #1A1D21;
+  --glass-border: rgba(255, 255, 255, 0.34);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --level-surface: #000000;
+  --level-cell: #0B0C0D;
+  --level-selected: #1A1D21;
+  --level-chrome: #000000;
   --text: #FFFFFF;
   --text-muted: rgba(255, 255, 255, 0.88);
   --text-faint: rgba(255, 255, 255, 0.72);
@@ -199,6 +210,23 @@
 
 [data-theme="light"] {
   --accent-live: var(--ink);
+  /* Glass and level layers, measured on the sand palette. The dark block above
+     is the dark answer; without these the month grid stayed near-black in the
+     light theme and the day numbers were unreadable. */
+  --glass-1: rgba(255, 253, 250, 0.9);
+  --glass-2: rgba(251, 248, 244, 0.94);
+  --glass-3: rgba(240, 231, 222, 0.96);
+  --glass-border: rgba(26, 29, 32, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --level-surface: color-mix(in srgb, #FFFDFA 92%, transparent);
+  --level-cell: rgba(255, 253, 250, 0.92);
+  --level-selected: rgba(238, 228, 218, 0.98);
+  --level-chrome: rgba(251, 248, 244, 0.92);
+  /* A rose error on cream needs to be deeper to stay readable at 11px. */
+  --error: #A64350;
+  --error-strong: #8E2F3C;
+  --error-soft: rgba(166, 67, 80, 0.12);
+  --error-line: rgba(166, 67, 80, 0.4);
   --accent-live-soft: rgba(26, 29, 32, 0.08);
   --accent-live-line: rgba(26, 29, 32, 0.45);
   --bg: var(--sand);
