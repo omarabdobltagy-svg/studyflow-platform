@@ -1051,6 +1051,34 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
   const coveredCount = enrolledLessons.filter((l) => state.lessonStates[l.id]?.covered).length;
   const coveragePct = enrolledLessons.length > 0 ? Math.round((coveredCount / enrolledLessons.length) * 100) : 0;
 
+  // Real study time, once per sitting: a node that covers three lessons is
+  // still one session, and it belongs to the day it was recorded. The screen
+  // shows this per day and per subject, so both have to read the same numbers.
+  const planNodesById = new Map<string, PlanNode>(
+    state.currentPlan.days.flatMap((day) => day.nodes).map((node): [string, PlanNode] => [node.id, node]),
+  );
+  const sessionMinutesByDate = new Map<string, number>();
+  const sessionMinutesBySubject = new Map<string, number>();
+  const countedSessions = new Set<string>();
+  // Both surfaces describe the same fourteen days, so neither can drift.
+  const windowStart = addDaysIso(state.todayIso, -13);
+  for (const evidence of state.evidences) {
+    const minutes = typeof evidence.actualTimeSpentMin === "number" ? evidence.actualTimeSpentMin : 0;
+    if (minutes <= 0) continue;
+    const date = (evidence.created_at ?? "").slice(0, 10);
+    if (!date || date < windowStart) continue;
+    const sessionKey = `${evidence.nodeId ?? evidence.id}|${date}`;
+    if (countedSessions.has(sessionKey)) continue;
+    countedSessions.add(sessionKey);
+    const subjectId =
+      (evidence.nodeId ? planNodesById.get(evidence.nodeId)?.subjectId : undefined) ??
+      CATALOG_LESSONS.find((lesson) => lesson.id === evidence.lessonId)?.subjectId;
+    sessionMinutesByDate.set(date, (sessionMinutesByDate.get(date) ?? 0) + minutes);
+    if (subjectId) sessionMinutesBySubject.set(subjectId, (sessionMinutesBySubject.get(subjectId) ?? 0) + minutes);
+  }
+  const hasRecordedSessions = countedSessions.size > 0;
+  const demoHistory = !hasRecordedSessions && state.scenarioName !== "normal";
+
   const dayOffsets = Array.from({ length: 14 }, (_, idx) => idx - 13);
   const cap = resolveNumericCap(state.student.dailyMinuteCap);
   const daily14 = dayOffsets.map((offset, idx) => {
@@ -1063,16 +1091,15 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     if (state.scenarioName !== "empty") {
       if (isToday) {
         est = state.currentPlan.days[0]?.loadMin ?? cap;
-        actual =
-          state.currentPlan.days[0]?.nodes
-            .filter((n) => n.status === "done")
-            .reduce((s, n) => s + n.estimatedMinutes, 0) ?? 0;
+        actual = sessionMinutesByDate.get(date) ?? 0;
       } else if (state.recentAbsentDates.includes(date)) {
         est = 0;
         actual = 0;
       } else {
         est = cap;
-        actual = state.actualSessionDurationsMin[idx % Math.max(1, state.actualSessionDurationsMin.length)] ?? 0;
+        actual = demoHistory
+          ? state.actualSessionDurationsMin[idx % Math.max(1, state.actualSessionDurationsMin.length)] ?? 0
+          : sessionMinutesByDate.get(date) ?? 0;
       }
     }
     return { date, dayShort, estimatedMin: est, actualMin: actual, isToday };
@@ -1101,9 +1128,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       (sum, day) => sum + day.nodes.filter((n) => n.subjectId === subId).reduce((s2, n) => s2 + n.estimatedMinutes, 0),
       0,
     );
-    const act = state.evidences
-      .filter((e) => lessons.some((l) => l.id === e.lessonId) && typeof e.actualTimeSpentMin === "number")
-      .reduce((sum, e) => sum + (e.actualTimeSpentMin ?? 0), 0);
+    // Same sessions as the daily series, so the two cannot disagree.
+    const act = sessionMinutesBySubject.get(subId) ?? 0;
     const catalogTotal = catalogLessonCount(subId);
     return {
       subjectName: sub?.nameAr ?? subId,
@@ -1415,8 +1441,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               // Importance sits on the item, not on the lecture: the lecture follows its number.
               children: lecture.children
                 .map((child) => {
-                // Three inputs only: done, grades, exam focus. The reason is printed beside the colour.
-                const level = child.examFocus && examFactorActive
+                // The student's own weight wins; otherwise three inputs only:
+                // done, grades, exam focus. The reason is printed beside the colour.
+                const explicit = state.priorityWeights?.[child.id];
+                const level = explicit
+                  ? explicit
+                  : child.examFocus && examFactorActive
                   ? ("high" as const)
                   : child.done
                     ? ("low" as const)
@@ -1425,7 +1455,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                         ? ("high" as const)
                         : ("medium" as const)
                       : ("medium" as const);
-                const reason = child.examFocus && examFactorActive
+                const reason = explicit
+                  ? "الوزن اللي انت حددته"
+                  : child.examFocus && examFactorActive
                   ? "الامتحان بيركز عليه"
                   : child.done
                     ? child.kind === "video"

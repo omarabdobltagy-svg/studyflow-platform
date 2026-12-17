@@ -12,6 +12,7 @@ import { appendLog, movedSteps } from "../core/agent";
 import { rollStateToToday } from "../core/engine";
 import { cairoTodayIso } from "../core/scenarios";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
+import { teacherWatchResponse } from "./teacher-watch-api";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -141,6 +142,12 @@ export default {
         serverTimeMs: Date.now(),
         timeZone: "Africa/Cairo",
       });
+    }
+
+    // The teacher-following screen reads its own endpoint: a channel feed that
+    // is slow or empty must never hold up the plan.
+    if (url.pathname === "/api/teachers/watch") {
+      return teacherWatchResponse(request, env);
     }
 
     if (url.pathname.startsWith("/api/core")) {

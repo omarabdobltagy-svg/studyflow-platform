@@ -1,3 +1,5 @@
+import { OFFICIAL_BOOKS, OFFICIAL_CURRICULUM_SOURCE } from "./curriculum/eg-bac-2027.official";
+
 export type SIESystemId = "EG_BACCALAUREATE" | "EG_GENERAL_SECONDARY";
 export type SIEEducationSystem = "baccalaureate" | "general_secondary";
 
@@ -733,6 +735,12 @@ export type SIECheckpointChoice = {
   branchId?: string;
   branchTitle?: string;
   branchType?: "official_unit" | "official_section" | "course_track";
+  /** Printed page in the ministry book this lesson comes from. */
+  page?: number | null;
+  /** Which ministry book (OFFICIAL_BOOKS id) the page belongs to. */
+  bookId?: string;
+  /** The book itself, so a wrong title is traceable to a page. */
+  sourceUrl?: string;
 };
 
 
@@ -1081,14 +1089,107 @@ const SIE_CHECKPOINT_CHOICES_RAW: Record<string, RawCheckpointChoice[]> = {
   ],
 };
 
+/**
+ * The curriculum comes from the ministry's own textbooks. OFFICIAL_BOOKS is
+ * generated from the PDFs by scripts/build-curriculum-catalog.py, so every node
+ * below can name the book and the page it was printed on. The teacher-course
+ * entries stay as they are: they are the teacher's own sequence, not the book.
+ */
+function officialNodesFor(subjectId: string): RawCheckpointChoice[] {
+  const nodes: RawCheckpointChoice[] = [];
+  for (const book of OFFICIAL_BOOKS.filter(candidate => candidate.subjectId === subjectId)) {
+    const bookLabel = `${book.titleAr}`;
+    for (const unit of book.units) {
+      if (unit.sections.length) {
+        // The English book groups each unit into two sections of two topics;
+        // the app's nodes are the topics, so the section is their unit title.
+        for (const section of unit.sections) {
+          section.topics.forEach((topic, index) => {
+            nodes.push({
+              nodeId: `ENG_U${unit.unitNumber}_SEC_${section.letter}_T${index + 1}`,
+              title: topic,
+              unitTitle: unit.title,
+              unitNumber: unit.unitNumber,
+              lessonNumber: `${unit.unitNumber}.${section.letter}${index + 1}`,
+              lessonType: "topic",
+              sourceLabel: bookLabel,
+              page: unit.page,
+              bookId: book.id,
+              sourceUrl: book.url,
+              branchTitle: section.title,
+            });
+          });
+        }
+        continue;
+      }
+      for (const lesson of unit.lessons) {
+        nodes.push({
+          nodeId: `${subjectId.split("_")[0]}_U${unit.unitNumber}_L${lesson.lessonNumber.replace(/\D/g, "")}`,
+          title: lesson.title,
+          unitTitle: unit.title,
+          unitNumber: unit.unitNumber,
+          lessonNumber: `${unit.unitNumber}.${lesson.lessonNumber.replace(/\D/g, "")}`,
+          lessonType: lesson.kind === "poetry" ? "poetry" : "reading",
+          sourceLabel: bookLabel,
+          page: lesson.page,
+          bookId: book.id,
+          sourceUrl: book.url,
+        });
+      }
+    }
+  }
+  return nodes;
+}
+
+function normaliseTitle(value: string): string {
+  return value
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/[\u064b-\u0652\u0640]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Give every hand-entered node the official page it is printed on, and add the
+ * official lessons the hand-entered list never had (the whole second term).
+ * A node keeps its own id and sequence; it only gains the book reference.
+ */
+function mergeOfficialNodes(subjectId: string, choices: RawCheckpointChoice[]): RawCheckpointChoice[] {
+  const official = officialNodesFor(subjectId);
+  const byTitle = new Map(official.map(node => [normaliseTitle(node.title), node]));
+  const used = new Set<string>();
+  const merged = choices.map(choice => {
+    const match = byTitle.get(normaliseTitle(choice.title));
+    if (!match) return choice;
+    used.add(match.nodeId);
+    return {
+      ...choice,
+      page: match.page ?? null,
+      bookId: match.bookId,
+      sourceUrl: match.sourceUrl,
+      sourceLabel: choice.sourceLabel ?? match.sourceLabel,
+    };
+  });
+  for (const node of official) {
+    if (used.has(node.nodeId)) continue;
+    if (merged.some(choice => normaliseTitle(choice.title) === normaliseTitle(node.title))) continue;
+    merged.push(node);
+  }
+  return merged;
+}
+
+/** Where the curriculum comes from, for the screen that has to say it. */
+export const SIE_CURRICULUM_SOURCE = OFFICIAL_CURRICULUM_SOURCE;
+
 /** Every lesson, with its source tag attached. */
 export const SIE_CHECKPOINT_CHOICES: Record<string, SIECheckpointChoice[]> = Object.fromEntries(
   Object.entries(SIE_CHECKPOINT_CHOICES_RAW).map(([subjectId, choices]) => [
     subjectId,
-    choices.map(choice => ({
+    mergeOfficialNodes(subjectId, choices).map(choice => ({
       ...choice,
       sourceTag: lessonSourceTagFor(choice),
-
     })),
   ]),
 );
