@@ -183,9 +183,15 @@ describe("SIE Deterministic Core — Master Prompt Phase 2 & Phase 6", () => {
 
   it("Scenario 9: 'Not understood' -> chooses alternative explanation source and NEVER re-serves rejected lecture", () => {
     const st = createScenarioState("normal");
+    // The point of this scenario is the "not understood" path, not one subject:
+    // take whichever planned lesson actually carries a selected source. (Arabic
+    // appears in this plan only as buffer/exam nodes, which have no lecture
+    // source, so pinning ARB_G2_BAC made the test look for a node that cannot
+    // exist here.)
     const targetNode = st.currentPlan.days
       .flatMap((d) => d.nodes)
-      .find((n) => n.selectedSourceId && n.subjectId === "ARB_G2_BAC")!;
+      .find((n) => n.selectedSourceId)!;
+    expect(targetNode, "the normal scenario must plan at least one node with a selected source").toBeTruthy();
     const rejectedSourceId = targetNode.selectedSourceId!;
     const res = applyCoreEvent(st, {
       type: "plan.missed",
