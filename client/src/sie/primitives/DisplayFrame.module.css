@@ -46,11 +46,15 @@
 .frameOpen {
   position: fixed;
   inset: 0;
-  /* The display's own width rules must not cap the full-screen view. Its
-     module may load after this one, so the geometry is the frame's to decide. */
-  width: auto !important;
-  max-width: none !important;
-  margin: 0 !important;
+  /* Full screen gives the display room, not width: it takes at most 1400px and
+     sits centred, so seven day columns keep their own width instead of being
+     stretched into wide empty boxes, and a wider monitor shows empty edges like
+     any other app. The height is the screen's, so the columns get the extra. */
+  width: min(1400px, 100vw) !important;
+  max-width: 1400px !important;
+  min-height: 100vh;
+  height: auto;
+  margin-inline: auto !important;
   transform: none !important;
   z-index: 120;
   /* The page's own surface, so the display keeps its colours and contrast. */
