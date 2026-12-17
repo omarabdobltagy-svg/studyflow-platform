@@ -1142,8 +1142,12 @@ export function CanvasScreen() {
           <div className="mw-rail-grip" />
         </aside>
 
-        {/* ------------------------------- toolbar ------------------------------- */}
-        <div className="mw-toolbar">
+
+
+        <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
+        <div className="mw-vignette" aria-hidden="true" />
+      </div>
+      <div className="mw-toolbar">
           <button className="mw-tb-btn mw-tb-main" aria-label="مؤشر">
             <Icon name="pointer" />
           </button>
@@ -1186,10 +1190,6 @@ export function CanvasScreen() {
             <Icon name="send" />
           </button>
         </div>
-
-        <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
-        <div className="mw-vignette" aria-hidden="true" />
-      </div>
     </div>
   );
 }
