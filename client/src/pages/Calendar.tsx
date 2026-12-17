@@ -47,11 +47,11 @@ export default function Calendar() {
     [events, serverNow?.getTime()],
   );
   const monthTitle = activeCursorKey
-    ? new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(activeCursorKey))
+    ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "long", year: "numeric", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(activeCursorKey))
     : "جارٍ مزامنة الوقت";
   const rangeTitle = mode === "agenda" && days.length
-    ? new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(days[0]))
-      + " – " + new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(days[days.length - 1]))
+    ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(days[0]))
+      + " – " + new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(days[days.length - 1]))
     : monthTitle;
   const moveCursor = (direction: -1 | 1) => {
     if (activeCursorKey) setCursorDateKey(shiftCairoCalendarCursor(activeCursorKey, mode, direction));
@@ -109,7 +109,7 @@ export default function Calendar() {
             const today = key === todayKey;
             return <section key={key} className="px-4 py-4 sm:px-6">
               <div className="mb-3 flex items-center justify-between gap-3">
-                <div><p className={cn("text-sm font-bold", today && "text-primary")}>{new Intl.DateTimeFormat("ar-EG", { weekday: "long", timeZone: "Africa/Cairo" }).format(day)}</p><p className="mt-0.5 text-xs text-muted-foreground">{new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", timeZone: "Africa/Cairo" }).format(day)}</p></div>
+                <div><p className={cn("text-sm font-bold", today && "text-primary")}>{new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", timeZone: "Africa/Cairo" }).format(day)}</p><p className="mt-0.5 text-xs text-muted-foreground">{new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long", timeZone: "Africa/Cairo" }).format(day)}</p></div>
                 {today && <Badge variant="secondary" className="rounded-full">اليوم</Badge>}
               </div>
               {dayEvents.length ? <div className="space-y-2">{dayEvents.map(event => <article key={event.id} className="flex items-center gap-3 rounded-xl border border-border/70 bg-card p-3">
@@ -129,7 +129,7 @@ export default function Calendar() {
               const isCurrentMonth = Boolean(activeCursorKey && key.slice(0, 7) === activeCursorKey.slice(0, 7)); const isToday = key === todayKey;
               const isOutsideMonth = !isCurrentMonth && mode === "month";
               const dayLabel = isOutsideMonth
-                ? new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(key))
+                ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(cairoDateKeyToDate(key))
                 : formatArabicNumber(Number(key.slice(8, 10)));
               return <div key={`${key}-${index}`} aria-disabled={isOutsideMonth || undefined} className={cn("min-h-28 border-b border-l border-border/50 p-2", isOutsideMonth && "pointer-events-none select-none bg-muted/20 opacity-40 text-muted-foreground/75")}>
                 <span className={cn("inline-flex min-h-7 min-w-7 items-center justify-center rounded-full px-1.5 text-xs", isToday && "bg-primary font-bold text-primary-foreground", isOutsideMonth && "text-[11px]")}>{dayLabel}</span>
@@ -146,7 +146,7 @@ export default function Calendar() {
         {eventsQuery.isLoading ? [0, 1, 2].map(i => <div key={i} className="app-card h-24 animate-pulse bg-muted" />)
           : upcomingEvents.length ? upcomingEvents.map(event => <article key={event.id} className="app-card flex min-w-0 items-center gap-3 p-4">
             <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl text-white", getItemMeta(event).color)}><CalendarDays className="size-4" /></span>
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{getItemTitle(event)}</p><p className="mt-1 text-xs text-muted-foreground">{getItemMeta(event).label} · {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(new Date(event.startAt))}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{getItemTitle(event)}</p><p className="mt-1 text-xs text-muted-foreground">{getItemMeta(event).label} · {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(new Date(event.startAt))}</p></div>
             {renderEventActions(event)}
           </article>)
           : <div className="app-card col-span-full flex items-center justify-center gap-2 p-6 text-sm text-muted-foreground"><Circle className="size-4" />لا توجد مواعيد قادمة بعد.</div>}

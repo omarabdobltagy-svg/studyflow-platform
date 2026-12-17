@@ -25,7 +25,7 @@ export default function ExamMissionScene({
   selection?: Record<string, any> | null;
 }) {
   const sceneRef = useRef<HTMLElement | null>(null);
-  const dateLabel = new Intl.DateTimeFormat("ar-EG", {
+  const dateLabel = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -99,7 +99,7 @@ export default function ExamMissionScene({
             <div key={item.subjectId + item.date} className={item.subjectId === exam.subjectId && item.date === exam.date ? "is-active" : ""}>
               <i />
               <span>{item.subjectName}</span>
-              <small>{new Intl.DateTimeFormat("ar-EG", {
+              <small>{new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
                 day: "numeric", month: "short", timeZone: "Africa/Cairo",
               }).format(new Date(item.date + "T12:00:00"))}</small>
             </div>

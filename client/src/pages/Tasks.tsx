@@ -43,7 +43,7 @@ const priorityMeta = {
 
 function displayDate(date: Date | null) {
   if (!date) return null;
-  return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(date));
+  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short" }).format(new Date(date));
 }
 
 function dateInputValue(date: Date | null) {

@@ -130,7 +130,7 @@ export function buildPlannerCurriculumLanes<TStep extends CurriculumStepLike>(
       : "__GENERAL_TASKS__";
     const curriculumUnitLabel = curriculum?.isOfficialUnit
       ? curriculum.unitNumber
-        ? "الوحدة " + curriculum.unitNumber.toLocaleString("ar-EG") + (curriculum.unitTitle ? " — " + displayCurriculumTitle(curriculum.unitTitle) : "")
+        ? "الوحدة " + curriculum.unitNumber.toLocaleString("ar-EG-u-nu-latn") + (curriculum.unitTitle ? " — " + displayCurriculumTitle(curriculum.unitTitle) : "")
         : curriculum.unitTitle
           ? (curriculum.lessonType === "story" ? "القصة المقررة · " : "") + displayCurriculumTitle(curriculum.unitTitle)
           : undefined

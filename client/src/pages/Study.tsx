@@ -641,7 +641,7 @@ export default function Study() {
                 id="sf-study-units-tab"
                 tabIndex={studyViewMode === "units" ? 0 : -1}
                 aria-selected={studyViewMode === "units"}
-                aria-controls="sf-study-units-panel" aria-label={"الوحدات، " + units.length.toLocaleString("ar-EG") + " وحدة"}
+                aria-controls="sf-study-units-panel" aria-label={"الوحدات، " + units.length.toLocaleString("ar-EG-u-nu-latn") + " وحدة"}
                 onClick={() => { setBranchTransition(null); setStudyViewMode("units"); }}
                 className={"sf-study-view-tab " + (studyViewMode === "units" ? "is-active" : "")}
               >

@@ -46,7 +46,7 @@ type ExternalSession = {
 };
 
 const cairoDate = (value: Date | null) => value
-  ? new Intl.DateTimeFormat("ar-EG", {
+  ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
       weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo",
     }).format(value)
   : "جارٍ مزامنة التاريخ والوقت من الخادم";
@@ -61,7 +61,7 @@ function dueLabel(value: Date | string | null | undefined) {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(date);
+  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", timeZone: "Africa/Cairo" }).format(date);
 }
 
 function sessionLesson(session: ExternalSession | null) {
@@ -710,12 +710,12 @@ export default function Home() {
                         className={"sf-home-study-step " + (step.examFocus ? "is-exam-focus " : "") + (isDone ? "is-done" : isNext ? "is-next" : "is-upcoming")}
                         data-testid={"home-study-step-" + index}>
                         <div className="sf-home-study-step-marker" aria-hidden="true">
-                          {isDone ? <CheckCircle2 className="size-4" /> : <span>{(index + 1).toLocaleString("ar-EG")}</span>}
+                          {isDone ? <CheckCircle2 className="size-4" /> : <span>{(index + 1).toLocaleString("ar-EG-u-nu-latn")}</span>}
                         </div>
                         <div className="sf-home-study-step-content">
                           <div className="sf-home-study-step-meta">
                             <Badge variant="secondary">{step.category || "خطوة دراسية"}</Badge>
-                            {typeof step.minutes === "number" && step.minutes > 0 && <span><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG")} دقيقة</span>}
+                            {typeof step.minutes === "number" && step.minutes > 0 && <span><Clock3 className="size-3.5" />{step.minutes.toLocaleString("ar-EG-u-nu-latn")} دقيقة</span>}
                             {step.day && <span>{step.day}</span>}
                             {isDone ? <strong>مكتملة</strong> : isNext ? <strong>ابدأ من هنا</strong> : <span>قادمة</span>}
                           </div>
@@ -731,7 +731,7 @@ export default function Home() {
                             <ol className="sf-home-study-step-stages" aria-label="مراحل تنفيذ المهمة">
                               {step.studyMethod.stages.slice(0, 3).map((stage: any, stageIndex: number) => (
                                 <li key={stageIndex}>
-                                  <span>{(stageIndex + 1).toLocaleString("ar-EG")}</span>
+                                  <span>{(stageIndex + 1).toLocaleString("ar-EG-u-nu-latn")}</span>
                                   <b>{stage.title}</b>
                                 </li>
                               ))}
@@ -827,7 +827,7 @@ export default function Home() {
             <div className="sf-home-exam-calendar-track">
               {upcomingExams.map((exam, index) => {
                 const days = daysUntilExam(exam.date);
-                const dateLabel = new Intl.DateTimeFormat("ar-EG", {
+                const dateLabel = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
                   day: "numeric", month: "long", timeZone: "Africa/Cairo",
                 }).format(new Date(exam.date + "T12:00:00Z"));
                 const examScope = buildMonthlyExamCoveredScope([exam.subjectId], monthlyExamScopeRecords, exam.date);

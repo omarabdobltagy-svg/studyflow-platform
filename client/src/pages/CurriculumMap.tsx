@@ -306,7 +306,7 @@ export default function CurriculumMap() {
                       const unitLabel = choice.unitTitle
                         ? (isEnglish && choice.unitNumber
                           ? "Unit " + choice.unitNumber + " — " + cleanUnitTitle
-                          : choice.unitNumber ? "الوحدة " + choice.unitNumber.toLocaleString("ar-EG") + " · " + cleanUnitTitle : localizedUnit)
+                          : choice.unitNumber ? "الوحدة " + choice.unitNumber.toLocaleString("ar-EG-u-nu-latn") + " · " + cleanUnitTitle : localizedUnit)
                         : "";
                       const lessonLabel = isEnglish
                         ? choice.branchId === "ENG_VOCABULARY" ? "Lesson 1 — Vocabulary"

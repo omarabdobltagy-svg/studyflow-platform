@@ -293,7 +293,7 @@ export default function SQ3R() {
               </Button>
               <p className="mt-3 text-[11px] leading-5 text-muted-foreground">
                 {currentProgress?.updatedAt
-                  ? "آخر حفظ: " + new Intl.DateTimeFormat("ar-EG", {
+                  ? "آخر حفظ: " + new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
                     day: "numeric", month: "short", year: "numeric",
                     hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Cairo",
                   }).format(new Date(currentProgress.updatedAt))

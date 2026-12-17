@@ -80,8 +80,8 @@ export default function AIActivityCenter() {
   const isFailed = current.status === "failed";
   const elapsedSeconds = Math.max(0, Math.floor(((current.completedAt ?? now) - current.startedAt) / 1_000));
   const elapsedLabel = elapsedSeconds >= 60
-    ? Math.floor(elapsedSeconds / 60).toLocaleString("ar-EG") + " د " + (elapsedSeconds % 60).toLocaleString("ar-EG") + " ث"
-    : elapsedSeconds.toLocaleString("ar-EG") + " ث";
+    ? Math.floor(elapsedSeconds / 60).toLocaleString("ar-EG-u-nu-latn") + " د " + (elapsedSeconds % 60).toLocaleString("ar-EG-u-nu-latn") + " ث"
+    : elapsedSeconds.toLocaleString("ar-EG-u-nu-latn") + " ث";
   const completedEventCount = current.events.filter(event => event.status === "complete").length;
   const eventCount = current.events.length;
 
@@ -131,7 +131,7 @@ export default function AIActivityCenter() {
             </a>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-3.5 py-2 text-[10px] text-muted-foreground">
-            <span>{completedEventCount.toLocaleString("ar-EG")} من {eventCount.toLocaleString("ar-EG")} خطوات مسجلة مكتملة</span>
+            <span>{completedEventCount.toLocaleString("ar-EG-u-nu-latn")} من {eventCount.toLocaleString("ar-EG-u-nu-latn")} خطوات مسجلة مكتملة</span>
             <span>المدة: {elapsedLabel}</span>
           </div>
           {isRunning && (
@@ -157,7 +157,7 @@ export default function AIActivityCenter() {
                 <div className="border-t border-border/70 bg-muted/20 px-4 py-3">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-foreground">سجل مراحل التنفيذ</span>
-                    <span className="text-[10px] text-muted-foreground">{orderedEvents.length.toLocaleString("ar-EG")} أحداث أخيرة</span>
+                    <span className="text-[10px] text-muted-foreground">{orderedEvents.length.toLocaleString("ar-EG-u-nu-latn")} أحداث أخيرة</span>
                   </div>
                   <ol className="space-y-2">
                     {orderedEvents.map((event, index) => (

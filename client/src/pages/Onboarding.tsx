@@ -119,7 +119,7 @@ function displayArabicScheduleTime(value?: string) {
   const hour = Number(hourText);
   const hour12 = hour % 12 || 12;
   const period = hour < 12 ? "ص" : "م";
-  return hour12.toLocaleString("ar-EG") + ":" + Number(minuteText).toLocaleString("ar-EG", { minimumIntegerDigits: 2 }) + " " + period;
+  return hour12.toLocaleString("ar-EG-u-nu-latn") + ":" + Number(minuteText).toLocaleString("ar-EG-u-nu-latn", { minimumIntegerDigits: 2 }) + " " + period;
 }
 
 function getScheduleTimeParts(value: string) {
@@ -846,7 +846,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                             <strong>مدرسون أضافهم طلاب آخرون</strong>
                             <small>الأسماء دي متاحة لكل الطلاب في نفس المادة والنظام والسنة الدراسية.</small>
                           </div>
-                          <span className="sf-shared-teacher-count">{sharedTeacherDirectory.data.length.toLocaleString("ar-EG")}</span>
+                          <span className="sf-shared-teacher-count">{sharedTeacherDirectory.data.length.toLocaleString("ar-EG-u-nu-latn")}</span>
                         </div>
                         <Input value={teacherDirectorySearch} onChange={event => setTeacherDirectorySearch(event.target.value)}
                           placeholder="ابحث بالاسم أو اسم القناة..." aria-label="البحث في دليل المدرسين المشترك"
@@ -883,7 +883,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                                     <b>{entry.nameAr}</b>
                                     {entry.brandName !== entry.nameAr && <small className="sf-teacher-brand">{entry.brandName}</small>}
                                     <small>{entry.confidence === "high" ? "مطابقة قوية للمصادر" : entry.confidence === "medium" ? "تم العثور على مصادر مرتبطة" : "مطابقة أولية — راجع المصدر"}</small>
-                                    {entry.confirmationCount > 1 && <small>مرات البحث المؤكدة: {entry.confirmationCount.toLocaleString("ar-EG")}</small>}
+                                    {entry.confirmationCount > 1 && <small>مرات البحث المؤكدة: {entry.confirmationCount.toLocaleString("ar-EG-u-nu-latn")}</small>}
                                   </span>
                                   <span className="sf-teacher-choice-check">{selected ? <Check className="size-4" /> : <span />}</span>
                                 </button>
@@ -1072,7 +1072,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                                       <select aria-label={"ساعة المحاضرة " + (slotIndex + 1)} value={parts.hour}
                                         onChange={event => updateTime(event.target.value, parts.minute, parts.period)}>
                                         {Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, "0")).map(hour =>
-                                          <option key={hour} value={hour}>{Number(hour).toLocaleString("ar-EG")}</option>
+                                          <option key={hour} value={hour}>{Number(hour).toLocaleString("ar-EG-u-nu-latn")}</option>
                                         )}
                                       </select>
                                     </label>
@@ -1082,7 +1082,7 @@ export default function Onboarding({ editMode = false }: Partial<RouteComponentP
                                       <select aria-label={"دقائق المحاضرة " + (slotIndex + 1)} value={parts.minute}
                                         onChange={event => updateTime(parts.hour, event.target.value, parts.period)}>
                                         {minuteOptions.map(minute =>
-                                          <option key={minute} value={minute}>{Number(minute).toLocaleString("ar-EG", { minimumIntegerDigits: 2 })}</option>
+                                          <option key={minute} value={minute}>{Number(minute).toLocaleString("ar-EG-u-nu-latn", { minimumIntegerDigits: 2 })}</option>
                                         )}
                                       </select>
                                     </label>
@@ -1234,7 +1234,7 @@ function StudentProfileOverview({
         <div className="relative mt-6 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-border/70 bg-background/70 p-4"><p className="eyebrow">المواد المحددة</p><p className="mt-2 text-2xl font-bold num">{subjectIds.length}</p></div>
           <div className="rounded-2xl border border-border/70 bg-background/70 p-4"><p className="eyebrow">المدرسون المختارون</p><p className="mt-2 text-2xl font-bold num">{Object.values(teacherChoices).filter(id => id && id !== "__SKIP__").length}</p></div>
-          <div className="rounded-2xl border border-border/70 bg-background/70 p-4"><p className="eyebrow">تاريخ إنشاء الملف</p><p className="mt-2 text-sm font-semibold">{profile?.completedAt ? new Date(profile.completedAt).toLocaleDateString("ar-EG") : "محفوظ"}</p></div>
+          <div className="rounded-2xl border border-border/70 bg-background/70 p-4"><p className="eyebrow">تاريخ إنشاء الملف</p><p className="mt-2 text-sm font-semibold">{profile?.completedAt ? new Date(profile.completedAt).toLocaleDateString("ar-EG-u-nu-latn") : "محفوظ"}</p></div>
         </div>
       </section>
 

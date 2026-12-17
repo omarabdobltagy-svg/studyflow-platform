@@ -159,7 +159,7 @@ export default function AIActivityHistory() {
                     </span>
                   </div>
                   <div className="mt-3 border-t border-border/70 pt-3 text-[10px] text-muted-foreground">
-                    {Number.isNaN(date.getTime()) ? "وقت غير متاح" : new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" }).format(date)}
+                    {Number.isNaN(date.getTime()) ? "وقت غير متاح" : new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", dateStyle: "medium", timeStyle: "short" }).format(date)}
                   </div>
                 </article>
               );

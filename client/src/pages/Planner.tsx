@@ -214,10 +214,10 @@ function displayPlanStepTitle(step: PlanStep, subjectIds: string[]): string {
       : curriculum.lessonNumber
         ? (curriculum.lessonType === "story" ? "الفصل " : "الدرس ") + curriculum.lessonNumber
         : curriculum.courseSequenceNumber
-          ? "الدرس " + curriculum.courseSequenceNumber.toLocaleString("ar-EG")
+          ? "الدرس " + curriculum.courseSequenceNumber.toLocaleString("ar-EG-u-nu-latn")
           : "";
     const segment = step.segmentIndex && step.segmentCount && step.segmentCount > 1
-      ? " — الجزء " + step.segmentIndex.toLocaleString("ar-EG") + " من " + step.segmentCount.toLocaleString("ar-EG")
+      ? " — الجزء " + step.segmentIndex.toLocaleString("ar-EG-u-nu-latn") + " من " + step.segmentCount.toLocaleString("ar-EG-u-nu-latn")
       : "";
     return [unitLabel, lessonSequence, curriculum.lesson].filter(Boolean).join(" · ") + segment;
   }
@@ -1217,7 +1217,7 @@ export default function Planner() {
                     <article key={task.id} className="sf-sp-task-row">
                       <span className="sf-sp-task-check" aria-hidden="true" />
                       <div className="min-w-0 flex-1"><strong>{match ? (getSIESubject(match.subjectId)?.nameAr ?? "مادة دراسية") + " · " + displayCurriculumTitle(match.title) : displayArabicText(task.title, "مهمة مسجلة")}</strong><small className="block mt-1">{match ? (getSIESubject(match.subjectId)?.nameAr ?? "مادة دراسية") : displayArabicText(task.category, "مهمة عامة")}</small>{task.notes && <details className="mt-2"><summary className="cursor-pointer text-xs text-primary">عرض التفاصيل</summary><p className="mt-2 text-sm leading-6 text-muted-foreground">{displayArabicText(task.notes, "التفاصيل محفوظة في التكليف الأصلي.")}</p></details>}</div>
-                      <div className="sf-sp-task-meta"><span>{task.priority === "high" ? "أولوية عالية" : task.priority === "low" ? "مرنة" : "متوسطة"}</span><small>{task.dueAt ? new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"short"}).format(new Date(task.dueAt)) : "بلا موعد"}</small></div>
+                      <div className="sf-sp-task-meta"><span>{task.priority === "high" ? "أولوية عالية" : task.priority === "low" ? "مرنة" : "متوسطة"}</span><small>{task.dueAt ? new Intl.DateTimeFormat("ar-EG-u-nu-latn",{timeZone:"Africa/Cairo",day:"numeric",month:"short"}).format(new Date(task.dueAt)) : "بلا موعد"}</small></div>
                     </article>
                   ))}
                 </div>
@@ -1235,7 +1235,7 @@ export default function Planner() {
                   {savedPlans.map(item => (
                     <article key={item.id} className="sf-sp-history-row">
                       <button type="button" onClick={() => {setPlan(item.plan);setApproved(false);setLoadedSavedDraft(true);setPlannerTab("schedule");}}>
-                        <strong>{item.plan.title}</strong><span>{item.plan.summary}</span><small>{new Intl.DateTimeFormat("ar-EG",{day:"numeric",month:"long",year:"numeric"}).format(new Date(item.createdAt))}</small>
+                        <strong>{item.plan.title}</strong><span>{item.plan.summary}</span><small>{new Intl.DateTimeFormat("ar-EG-u-nu-latn",{day:"numeric",month:"long",year:"numeric"}).format(new Date(item.createdAt))}</small>
                       </button>
                       <Button type="button" variant="ghost" size="sm" disabled={deleteSavedPlan.isPending} onClick={() => {if(window.confirm("حذف هذه الخطة من السجل؟")) deleteSavedPlan.mutate({id:item.id});}}><Trash2 className="size-3.5" />حذف</Button>
                     </article>
@@ -1287,7 +1287,7 @@ function PlanLoading({ progress, gradeLabel, onHide }: { progress: GenerationPro
   const completedCount = stages.filter(stage => progress?.completedStages.includes(stage.id)).length;
   const currentIndex = stages.findIndex(stage => stage.id === progress?.currentStage);
   const updatedLabel = progress?.updatedAt
-    ? new Intl.DateTimeFormat("ar-EG", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Africa/Cairo" }).format(new Date(progress.updatedAt))
+    ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit", second: "2-digit", hour12: true, timeZone: "Africa/Cairo" }).format(new Date(progress.updatedAt))
     : null;
   return (
     <section className="sf-plan-loading" role="status" aria-live="polite" aria-label="مراحل بناء خطة المذاكرة">
@@ -1432,7 +1432,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
     if (!value) return null;
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return null;
-    return new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short" }).format(date);
+    return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", day: "numeric", month: "short" }).format(date);
   };
   const priorityLabel: Record<string,string> = {critical:"عاجلة",high:"أولوية عالية",medium:"متوسطة",low:"مرنة"};
   const summary = displayArabicText(plan.summary.split("\n\n")[0], "خطة مرتبة حسب التزاماتك والمواد المتاحة في ملفك الدراسي.");
@@ -1487,7 +1487,7 @@ function PlanCard({ plan, subjectIds, teacherSessions, teacherChoices, title, st
                   <div className="sf-sp-teacher-session-slots" aria-label={"كل مواعيد " + group.teacherName}>
                     {group.sessions.map(session => (
                       <div key={session.key} className="sf-sp-teacher-session-slot" data-testid={"planner-teacher-slot-" + group.subjectId + "-" + session.dayOfWeek}>
-                        <span>{new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", weekday: "long" }).format(new Date(session.sortDate + "T12:00:00.000Z"))}</span>
+                        <span>{new Intl.DateTimeFormat("ar-EG-u-nu-latn", { timeZone: "Africa/Cairo", weekday: "long" }).format(new Date(session.sortDate + "T12:00:00.000Z"))}</span>
                         <strong>{displayTime12Hour(session.time)}</strong>
                         <small>وقت المحاضرة</small>
                       </div>

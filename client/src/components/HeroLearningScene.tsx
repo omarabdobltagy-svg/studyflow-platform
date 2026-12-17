@@ -350,7 +350,7 @@ export default function HeroLearningScene({
               خريطة تفاعلية ثلاثية الأبعاد
             </span>
             <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-slate-200 tabular-nums">
-              الإنجاز {completionPct.toLocaleString("ar-EG")}%
+              الإنجاز {completionPct.toLocaleString("ar-EG-u-nu-latn")}%
             </span>
           </div>
 
@@ -382,13 +382,13 @@ export default function HeroLearningScene({
             <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
               <span className="block text-xs text-slate-400">مهام اليوم</span>
               <strong className="mt-0.5 block text-sm font-extrabold text-amber-300 tabular-nums">
-                {completedTasks.toLocaleString("ar-EG")} / {totalTasks.toLocaleString("ar-EG")}
+                {completedTasks.toLocaleString("ar-EG-u-nu-latn")} / {totalTasks.toLocaleString("ar-EG-u-nu-latn")}
               </strong>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">
               <span className="block text-xs text-slate-400">المواد النشطة</span>
               <strong className="mt-0.5 block text-sm font-extrabold text-teal-300 tabular-nums">
-                {displaySubjects.length.toLocaleString("ar-EG")}
+                {displaySubjects.length.toLocaleString("ar-EG-u-nu-latn")}
               </strong>
             </div>
             <div className="rounded-xl border border-white/10 bg-black/30 px-3 py-2">

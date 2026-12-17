@@ -101,7 +101,7 @@ function GoalCard({ goal, stages, tasks, completing, onComplete, onEdit, onDelet
           {goal.description && <p className="mt-1.5 line-clamp-2 text-sm leading-6 text-muted-foreground">{goal.description}</p>}
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>{goal.category}</span><span>{summary.completedTaskCount} من {summary.taskCount} مهام</span>
-            {goal.targetDate && <span className="inline-flex items-center gap-1"><CalendarDays className="size-3" />ينتهي {new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long" }).format(new Date(goal.targetDate))}</span>}
+            {goal.targetDate && <span className="inline-flex items-center gap-1"><CalendarDays className="size-3" />ينتهي {new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "long" }).format(new Date(goal.targetDate))}</span>}
           </div>
         </div>
         <div className="sm:w-44"><div className="mb-2 flex items-center justify-between"><span className="text-xs text-muted-foreground">التقدم</span><span className="num text-sm font-semibold text-primary">{summary.progress}%</span></div><Progress value={summary.progress} className="h-2 bg-muted" /></div>

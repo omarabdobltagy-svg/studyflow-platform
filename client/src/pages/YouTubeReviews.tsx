@@ -265,7 +265,7 @@ export default function YouTubeReviews() {
           <section className="space-y-3" aria-label="نتائج مراجعات YouTube">
             <header className="flex flex-wrap items-center justify-between gap-2 px-1">
               <h2 className="text-sm font-bold">النتائج المرتبطة بالفرع</h2>
-              <span className="text-[11px] text-muted-foreground">{items.length.toLocaleString("ar-EG")} فيديو</span>
+              <span className="text-[11px] text-muted-foreground">{items.length.toLocaleString("ar-EG-u-nu-latn")} فيديو</span>
             </header>
             {items.map(item => {
               const videoId = getYouTubeId(item.externalId);

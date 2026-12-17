@@ -35,7 +35,7 @@ function formatTimezoneDisplay(tz: string): string {
 
 function formatDate(value: Date | string | null) {
   if (!value) return "لم يُحدَّد بعد";
-  return new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+  return new Intl.DateTimeFormat("ar-EG-u-nu-latn", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
 export default function Reminders() {

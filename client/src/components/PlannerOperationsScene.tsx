@@ -25,7 +25,7 @@ const layerMeta: Record<LayerId, { title: string; eyebrow: string; description: 
 const cairoDateKey = (value: Date | string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date(value));
 const formatDate = (value: Date | string | null | undefined) =>
-  value ? new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short", weekday: "short", timeZone: "Africa/Cairo" }).format(new Date(value)) : "بلا موعد";
+  value ? new Intl.DateTimeFormat("ar-EG-u-nu-latn", { day: "numeric", month: "short", weekday: "short", timeZone: "Africa/Cairo" }).format(new Date(value)) : "بلا موعد";
 const priorityLabel: Record<string, string> = { high: "عالية", medium: "متوسطة", low: "مرنة" };
 
 export default function PlannerOperationsScene() {

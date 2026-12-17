@@ -101,7 +101,7 @@ export function getPlannerTeacherSessions(profile?: {
         subjectId,
         teacherName,
         subjectName,
-        dateLabel: new Intl.DateTimeFormat("ar-EG", {
+        dateLabel: new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
           timeZone: "Africa/Cairo", weekday: "long", day: "numeric", month: "long",
         }).format(date),
         time: slot.startTime,
