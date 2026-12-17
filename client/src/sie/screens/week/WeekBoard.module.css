@@ -169,17 +169,13 @@
     gap: 8px;
   }
 
-  /* the row is as wide as the screen, and a day that holds one lesson was a
-     full-width box with the lesson in one corner and the rest of the row dead.
-     The list is held to a readable measure instead of stretching to the edge. */
-  .board {
-    max-width: 720px;
-    margin-inline: auto;
-  }
-
+  /* same bug /board had: the row was a full-width box with a 1fr track, so a
+     day holding one lesson left the whole other half of the row dead. The row
+     is now as wide as what it holds, which is what auto-fit does for the board. */
   .col {
     display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
+    grid-template-columns: 92px minmax(0, max-content);
+    justify-self: start;
     gap: 10px;
     align-items: start;
     min-height: 0;
@@ -203,7 +199,6 @@
      it now sizes to its own content instead of stretching */
   .list {
     align-items: flex-start;
-    /* sit next to the day head instead of floating mid-row */
     justify-self: start;
   }
 
