@@ -55,10 +55,12 @@ export function BoardScreen() {
   /* The panel is the full frame from the first frame; only its clip travels,
      from the card's own rectangle to the frame. Nothing reflows, which is what
      keeps a backdrop blur affordable while the surface moves. */
-  /* The sheet is laid out once at the size it wants, then an inverse transform
-     puts it exactly over the folder card and animates to identity. Layout never
-     changes during the move, so nothing re-rasterises per frame; the text is
-     soft for the length of the move and sharp when it lands. */
+  /* The surface is the frame, laid out once at full size, then an inverse
+     transform puts it exactly over the folder card and animates to identity.
+     Layout never changes during the move, so nothing re-rasterises per frame.
+     The transform is cleared on landing: a backdrop filter inside a transformed
+     ancestor samples the wrong backdrop, so the glass only becomes real glass
+     once the surface rests in plain layout. */
   const baseOf = (panel: HTMLElement, rect: OpenDay["rect"]) => {
     const pr = panel.getBoundingClientRect();
     return {
@@ -82,7 +84,7 @@ export function BoardScreen() {
     if (!panel || !openDay) return;
     const base = baseOf(panel, openDay.rect);
     if (prefersReducedMotion()) {
-      place(panel, base, 1);
+      panel.style.transform = "";
       return;
     }
     place(panel, base, 0);
@@ -98,7 +100,14 @@ export function BoardScreen() {
       duration: 0.34,
       ease: "power3.out",
       onUpdate: () => place(panel, base, obj.p),
-      onComplete: () => { delete panel.dataset.animating; delete panel.dataset.travelling; },
+      onComplete: () => {
+        delete panel.dataset.animating;
+        delete panel.dataset.travelling;
+        /* Land in real layout. With the transform gone the backdrop filter has
+           a backdrop to sample again, which is what makes it read as glass
+           rather than a tint. */
+        panel.style.transform = "";
+      },
     });
     if (dimRef.current) gsap.fromTo(dimRef.current, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" });
   }, [openDay]);
@@ -111,6 +120,7 @@ export function BoardScreen() {
     const done = () => { closing.current = false; setOpenDay(null); };
     if (prefersReducedMotion()) { done(); return; }
     const base = baseOf(panel, current.rect);
+    place(panel, base, 1);
     panel.dataset.animating = "1";
     panel.dataset.travelling = "1";
     const obj = { p: 1 };
@@ -344,6 +354,7 @@ export function BoardScreen() {
                 <div ref={dimRef} className={styles.dim} onClick={closeDay} aria-hidden="true" />
                 <div className={styles.panelLayer}>
                 <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={openDay.label}>
+                  <span className={styles.panelTab} aria-hidden="true" />
                   <div className={styles.panelInner}>
                   <div className={styles.panelHead}>
                     <span className={styles.panelTitle}>{openDay.label}</span>

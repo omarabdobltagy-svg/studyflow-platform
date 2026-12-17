@@ -556,7 +556,10 @@
   white-space: nowrap;
 }
 
-/* ---- the surface the folder grows into ----------------------------------- */
+/* ---- the surface the folder grows into -----------------------------------
+   The surface is the frame. It is laid out once at full size and an inverse
+   transform puts it exactly over the folder card, so the student sees it come
+   out of the folder he tapped and the day it holds fills the screen. */
 .dim {
   position: fixed;
   inset: 0;
@@ -564,28 +567,22 @@
   background-color: rgb(0 0 0 / 0.26);
 }
 
-/* The sheet is as big as its contents, up to the frame: a one-card day lands as
-   a sheet, a full day fills the screen. */
 .panelLayer {
   position: fixed;
   inset: 0;
   z-index: 71;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(16px, env(safe-area-inset-top, 0px)) 14px 16px;
   pointer-events: none;
 }
 
 .panel {
-  position: relative;
+  position: fixed;
+  inset: 0;
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  width: min(560px, 100%);
-  max-height: 100%;
-  padding: 16px 16px 14px;
-  border-radius: 18px;
+  padding: calc(15px + env(safe-area-inset-top, 0px)) clamp(14px, 3.2vw, 26px)
+    calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: 16px;
   pointer-events: auto;
   background-color: color-mix(in srgb, var(--bg) 52%, transparent);
   -webkit-backdrop-filter: blur(10px) saturate(1.35);
@@ -595,7 +592,18 @@
     inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
   overflow: hidden;
   transform-origin: 0 0;
-  will-change: transform;
+}
+
+/* The tab the folder card carries, kept on the open surface in the same place:
+   the frame still reads as the folder he opened, not a generic sheet. */
+.panelTab {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 22px;
+  width: 56px;
+  height: 7px;
+  border-radius: 0 0 7px 7px;
+  background-color: color-mix(in srgb, var(--text) 16%, transparent);
 }
 
 .panelInner {
@@ -613,10 +621,13 @@
   opacity: 0;
 }
 
-/* No blur while the surface travels: see the note in the open handler. */
+/* No blur while the surface travels: a backdrop filter re-filters the frame on
+   every frame of the move, and inside a transform it samples the wrong
+   backdrop anyway. It arrives with the landing. */
 .panel[data-animating="true"] {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  will-change: transform;
 }
 
 .panelHead {
@@ -625,10 +636,11 @@
   justify-content: space-between;
   gap: var(--s-3);
   flex: none;
+  padding-block-end: 2px;
 }
 
 .panelTitle {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   color: var(--text);
 }
@@ -644,21 +656,39 @@
   cursor: pointer;
 }
 
+/* The day's cards run the full width of the surface and start at the top: a
+   one-card day is honest about holding one thing, it is not an empty frame. */
 .panelBody {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   overflow-y: auto;
-  padding-bottom: 24px;
+  overscroll-behavior: contain;
+  padding: 2px 0 20px;
 }
 
 .panelCard {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  padding: 12px 13px;
-  border-radius: 14px;
+  gap: 4px;
+  padding: 15px 16px;
+  border-radius: 16px;
   background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.panelCard .cardSubject {
+  font-size: 12px;
+}
+
+.panelCard .cardTitle {
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-line-clamp: 3;
+}
+
+.panelCard .cardMeta {
+  font-size: 12px;
 }
 
 /* Inside the sheet the move toggle sits mid-left, not at the card's top corner:
@@ -666,8 +696,4 @@
 .panelCard .moveToggle {
   inset-block-start: 50%;
   transform: translateY(-50%);
-}
-
-.panelBody {
-  padding-top: 6px;
 }
