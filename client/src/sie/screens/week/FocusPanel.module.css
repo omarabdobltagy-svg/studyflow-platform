@@ -1,0 +1,54 @@
+/* The focus strip sits under the item he is on: one quiet line that becomes a
+   clock when it starts. No colour, no ring, nothing that competes with «خلصت». */
+.wrap {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.start {
+  width: 100%;
+  padding: 11px 14px;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.running {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clock {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.clock[data-phase="break"] { opacity: 0.72; }
+
+.phase { font-size: 11.5px; color: var(--text-muted); }
+
+.small {
+  padding: 4px 8px;
+  font: inherit;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.detail { display: grid; gap: 4px; }
+.why { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--text-muted); }
+.break { margin: 0; font-size: 11.5px; line-height: 1.7; color: var(--text-muted); }

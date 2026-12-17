@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
+import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
 
 export type DayViewNode = {
@@ -111,6 +112,7 @@ export function DayView({
                         مش فاهم
                       </button>
                     ) : null}
+                    <FocusPanel nodeId={node.id} />
                   </span>
                 ) : null}
               </li>
