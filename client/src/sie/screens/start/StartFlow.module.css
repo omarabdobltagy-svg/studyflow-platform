@@ -81,7 +81,8 @@
   width: 100%;
   max-width: 760px;
   margin-inline: auto;
-  padding: var(--s-5) var(--page-x) var(--s-8);
+  /* Room for the footer plus the correction panel: nothing ends up under the fixed CTA. */
+  padding: var(--s-5) var(--page-x) calc(var(--s-8) + 96px);
 }
 
 .step {

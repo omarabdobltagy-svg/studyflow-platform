@@ -176,6 +176,27 @@
     linear-gradient(155deg, #191D21 0%, #14171A 65%, #1E1716 100%);
 }
 
+
+/* High contrast: same tokens, harder edges. Pure black ground, white text,
+   and real lines instead of tone-only separation. */
+[data-theme="contrast"] {
+  --bg: #000000;
+  --surface: #0B0C0D;
+  --surface-high: #15171A;
+  --text: #FFFFFF;
+  --text-muted: rgba(255, 255, 255, 0.88);
+  --text-faint: rgba(255, 255, 255, 0.72);
+  --line: rgba(255, 255, 255, 0.34);
+  --line-hover: rgba(255, 255, 255, 0.46);
+  --line-active: rgba(255, 255, 255, 0.62);
+  --glass: #0B0C0D;
+  --scrim: rgba(0, 0, 0, 0.88);
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --shadow-2: 0 0 0 1px rgba(255, 255, 255, 0.2);
+  --dot: rgba(255, 255, 255, 0.22);
+  --editorial-glow: none;
+}
+
 [data-theme="light"] {
   --bg: var(--sand);
   --surface: var(--sand-raised);

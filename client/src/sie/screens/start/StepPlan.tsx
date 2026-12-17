@@ -21,7 +21,7 @@ export function StepPlan({ draft, onEdit }: { draft: StartDraft; onEdit: () => v
       <p className={styles.kicker}>الخطوة الرابعة</p>
       <h1 className={styles.title}>دي خطتك لأول أسبوع</h1>
       <p className={styles.sub}>
-        مبنية على إجاباتك: {countPhrase(subjects.length, "مادة واحدة", "مادتين", "مواد", "مادة")}
+        مبنية على اللي استنتجناه من المنصة: {countPhrase(subjects.length, "مادة واحدة", "مادتين", "مواد", "مادة")}
         {plan.missingCount > 0
           ? `، و${countPhrase(plan.missingCount, "بند واحد ناقص", "بندين ناقصين", "بنود ناقصة", "بند ناقص")}.`
           : "."}

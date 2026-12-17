@@ -159,7 +159,12 @@ export function SettingsScreen() {
     const capVal: CapChoice = s.capMin === "variable" ? "variable" : (`${s.capMin}` as CapChoice);
     const modeDisplay = s.mode === "time" ? AR.settings.modeTime : AR.settings.modeTask;
     const modeHint = s.mode === "time" ? AR.settings.modeTimeDesc : AR.settings.modeTaskDesc;
-    const themeDisplay = theme === "dark" ? AR.settings.themeDark : AR.settings.themeLight;
+    const themeDisplay =
+      theme === "dark"
+        ? AR.settings.themeDark
+        : theme === "light"
+          ? AR.settings.themeLight
+          : AR.settings.themeContrast;
 
     return (
       <div ref={rootRef} className={styles.stack}>
@@ -246,8 +251,9 @@ export function SettingsScreen() {
               open={openKey === "theme"}
               onToggle={() => toggle("theme")}
               options={[
-                { value: "dark", label: AR.settings.themeDark },
-                { value: "light", label: AR.settings.themeLight },
+                { value: "dark", label: AR.settings.themeDark, note: "الافتراضي" },
+                { value: "light", label: AR.settings.themeLight, note: "خلفية فاتحة" },
+                { value: "contrast", label: AR.settings.themeContrast, note: "أسود وأبيض بحدود واضحة" },
               ]}
               onSelect={(v) => setTheme(v as SieTheme)}
             />

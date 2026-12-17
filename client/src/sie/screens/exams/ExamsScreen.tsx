@@ -127,7 +127,10 @@ export function ExamsScreen() {
     list: CoreBootstrapSnapshot["exams"],
     emptyText: string,
     muted: boolean,
-  ) => (
+  ) => {
+    // An empty section is not shown at all: no heading, no "0", no placeholder card.
+    if (list.length === 0) return null;
+    return (
     <section className={styles.groupSection} data-entrance="true" aria-label={label} key={key}>
       <div className={styles.groupHeading}>
         <div className={styles.groupTitleBlock}>
@@ -139,21 +142,14 @@ export function ExamsScreen() {
         </Pill>
       </div>
 
-      {list.length === 0 ? (
-        <Card className={styles.emptyGroup}>
-          <p className="t-small" style={{ color: "var(--text-muted)" }}>
-            {emptyText}
-          </p>
-        </Card>
-      ) : (
-        <div className={styles.grid}>
-          {list.map((exam) => (
-            <ExamCardItem key={exam.id} exam={exam} />
-          ))}
-        </div>
-      )}
+      <div className={styles.grid}>
+        {list.map((exam) => (
+          <ExamCardItem key={exam.id} exam={exam} />
+        ))}
+      </div>
     </section>
-  );
+    );
+  };
 
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="list" />;

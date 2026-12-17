@@ -3,7 +3,7 @@ import { gsap } from "gsap";
 import { DUR, EASE } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
 
-export type SieTheme = "dark" | "light";
+export type SieTheme = "dark" | "light" | "contrast";
 
 interface ThemeCtxValue {
   theme: SieTheme;
@@ -14,22 +14,25 @@ interface ThemeCtxValue {
 const ThemeContext = createContext<ThemeCtxValue | null>(null);
 const STORAGE_KEY = "sie-theme";
 
-function readStoredTheme(): SieTheme {
+function readStoredTheme(): SieTheme | null {
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    return val === "light" ? "light" : "dark";
+    return val === "light" || val === "dark" || val === "contrast" ? val : null;
   } catch {
-    return "dark";
+    return null;
   }
 }
 
 function applyThemeToDom(theme: SieTheme): void {
   const root = document.documentElement;
   root.dataset.theme = theme;
-  root.classList.toggle("dark", theme === "dark");
+  root.classList.toggle("dark", theme === "dark" || theme === "contrast");
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
-    meta.setAttribute("content", theme === "light" ? "#F5F0EA" : "#14171A");
+    meta.setAttribute(
+      "content",
+      theme === "light" ? "#F5F0EA" : theme === "contrast" ? "#000000" : "#14171A",
+    );
   }
   try {
     localStorage.setItem(STORAGE_KEY, theme);
@@ -41,9 +44,12 @@ function applyThemeToDom(theme: SieTheme): void {
 export function SieThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<SieTheme>(() => {
     if (typeof document === "undefined") return "dark";
+    // A choice saved on this device wins over the markup default (index.html ships data-theme="dark").
+    const stored = readStoredTheme();
+    if (stored) return stored;
     const ds = document.documentElement.dataset.theme;
-    if (ds === "light" || ds === "dark") return ds;
-    return readStoredTheme();
+    if (ds === "light" || ds === "dark" || ds === "contrast") return ds;
+    return "dark";
   });
 
   useEffect(() => {
@@ -83,7 +89,7 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
   );
 
   const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(theme === "light" ? "dark" : "light");
   }, [setTheme, theme]);
 
   return (

@@ -339,6 +339,7 @@ export const AR = {
     themeHeading: "شكل الشاشة",
     themeDark: "داكن",
     themeLight: "فاتح",
+    themeContrast: "تباين عالي",
     teachersHeading: "مدرّسين المواد",
     memoryHeading: "الذاكرة المحفوظة",
     memoryEmpty: "مفيش عناصر محفوظة حاليًا في الذاكرة",
