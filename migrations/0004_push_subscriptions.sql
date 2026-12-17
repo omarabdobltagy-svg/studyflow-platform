@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
   user_id TEXT NOT NULL,
   p256dh TEXT NOT NULL,
   auth TEXT NOT NULL,
-  hour INTEGER NOT NULL DEFAULT 7,
+  hour INTEGER NOT NULL DEFAULT 17,
   created_at TEXT NOT NULL,
   last_sent_on TEXT
 );

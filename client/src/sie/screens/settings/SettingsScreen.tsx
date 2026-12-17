@@ -27,7 +27,7 @@ const CAP_CHOICES: CapChoice[] = ["30", "45", "60", "variable", "shifts", "split
 const INTENSITY_CHOICES = ["1", "2", "3", "4", "5", "6"] as const;
 
 /** The hours a student would actually want to be reminded at. */
-const REMINDER_HOURS = [6, 7, 8, 9, 13, 15, 17, 19, 21];
+const REMINDER_HOURS = [6, 7, 8, 9, 13, 15, 16, 17, 18, 19, 20, 21, 22];
 
 function reminderHourLabel(hour: number): string {
   if (hour < 12) return `${arDigits(hour)} الصبح`;
@@ -233,7 +233,7 @@ export function SettingsScreen() {
   const handleNotifyToggle = async (value: string) => {
     if (value === "on") {
       await runNotify(async () => {
-        const next = await enableNotifications(notify?.hour ?? 7);
+        const next = await enableNotifications(notify?.hour ?? 17);
         setNotify(next);
       });
     } else {

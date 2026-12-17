@@ -18,7 +18,7 @@ export interface NotifyState {
   key: string | null;
 }
 
-const FALLBACK: NotifyState = { supported: false, enabled: false, hour: 7, key: null };
+const FALLBACK: NotifyState = { supported: false, enabled: false, hour: 17, key: null };
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api/core/notify${path}`, {
