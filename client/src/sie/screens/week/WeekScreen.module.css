@@ -420,11 +420,35 @@
   cursor: pointer;
 }
 
+/* Two rows: the two arrows and the date pill take the first, and the switch
+   takes the second on its own. On one line the switch sat against the forward
+   arrow and squeezed the pill until the month was the part that got cut. */
 .calHead {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "back pill next"
+    "seg  seg  seg";
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
+  row-gap: 10px;
+}
+
+.calHead > .navBtn:first-of-type {
+  grid-area: back;
+}
+
+.calHead > .navBtn:last-of-type {
+  grid-area: next;
+}
+
+.calHead > .datePill {
+  grid-area: pill;
+}
+
+.calHead > [role="radiogroup"] {
+  grid-area: seg;
+  justify-self: start;
 }
 
 /* The switch rides the date row, so it gives up its own frame and its 44px

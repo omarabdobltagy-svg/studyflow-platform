@@ -33,12 +33,15 @@ export type WeekBoardDay = {
 /** What tells two chips of the same subject apart: the lecture number when the
  *  title carries one, and a short code from the title's own digits otherwise.
  *  Never a cut word: «الاستج» is worse than two identical chips. */
-function chipMark(title: string): string {
+/* Every chip carries a number, so two chips of one subject are not identical
+   and the row reads as a list. The lecture number when the title has one; the
+   item's place in the day when it does not — never an invented lecture. */
+function chipMark(title: string, place: number): string {
   const lecture = /محاضرة\s*([0-9]+)/.exec(title);
   if (lecture) return `م${lecture[1]}`;
   const digits = /([0-9]+)/.exec(title);
   if (digits) return `م${digits[1]}`;
-  return "";
+  return String(place);
 }
 
 function shortSubject(name: string): string {
@@ -85,7 +88,6 @@ export function WeekBoard({
           if (days.indexOf(day) !== firstBare) return null;
           return (
             <div key={`bare_${day.date}`} className={styles.collapsedWeek}>
-              <p className={styles.collapsedBare}>{collapsedLine}</p>
               {/* One sentence and a thin strip left half the screen empty. The
                   empty days are days: each one gets its own line, says it has
                   nothing, and opens itself. */}
@@ -135,7 +137,7 @@ export function WeekBoard({
                   {carriedTo ? `مفيش شغل — اتنقل ل${carriedTo.replace(/^ال/, "ل")}` : "مفيش شغل"}
                 </span>
               ) : (
-                shown.map((node) => (
+                shown.map((node, index) => (
                   <button
                     key={node.id}
                     type="button"
@@ -149,7 +151,7 @@ export function WeekBoard({
                   >
                     <SubjectMark name={node.subjectName} size={14} />
                     <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
-                    <span className={styles.itemMark}>{chipMark(node.title)}</span>
+                    <span className={styles.itemMark}>{chipMark(node.title, index + 1)}</span>
                     <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
                   </button>
                 ))

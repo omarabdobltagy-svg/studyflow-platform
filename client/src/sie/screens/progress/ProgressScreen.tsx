@@ -40,10 +40,6 @@ export default function ProgressScreen() {
   }, [snapshot]);
 
   const streak = snapshot?.followThrough.streak ?? 0;
-  const recordedMin = (snapshot?.progress.bySubject ?? []).reduce(
-    (sum, row) => sum + (row.actualMin ?? 0),
-    0,
-  );
   const subjects = snapshot?.progress.bySubject ?? [];
 
   /* The nearest exam the plan itself holds, and any step the plan already
@@ -79,7 +75,7 @@ export default function ProgressScreen() {
             <span className={styles.p2heroLabel}>مهمة خلصت من خطتك</span>
             <span className={styles.p2heroMeta}>
               {totals.doneMinutes < 1
-                ? `${num(totals.doneMinutes)} دقيقة من ${durationAr(totals.minutes)}`
+                ? `${num(totals.doneMinutes)} دقيقة من ${num(totals.minutes)} دقيقة`
                 : `${durationAr(totals.doneMinutes)} من ${durationAr(totals.minutes)}`}
             </span>
           </section>
@@ -137,19 +133,6 @@ export default function ProgressScreen() {
               </span>
             </section>
           ) : null}
-
-          {/* Recorded time comes from the time records only. No records, one
-              sentence and nothing under it. */}
-          <section className={styles.p2block} aria-label="الوقت المسجّل">
-            <h3 className={styles.p2title}>الوقت المسجّل</h3>
-            {recordedMin === 0 ? (
-              <p className={styles.p2empty}>لسه مسجلتش وقت. أول ما تخلّص خطوة، وقتها هيتسجل هنا.</p>
-            ) : (
-              <p className={styles.p2recorded}>
-                {durationAr(recordedMin)} مسجّلة من {durationAr(totals.minutes)} في الخطة
-              </p>
-            )}
-          </section>
 
         </div>
       )}

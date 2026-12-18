@@ -115,7 +115,7 @@
 }
 
 .itemName {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
@@ -123,7 +123,7 @@
 }
 
 .itemMin {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -229,7 +229,7 @@
 }
 
 .itemMark {
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
