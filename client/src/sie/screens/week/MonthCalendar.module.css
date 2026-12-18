@@ -263,6 +263,12 @@
   border-color: var(--accent);
 }
 
+/* Today is said once: the number sits in the Signal pill. A ring around the
+   same cell was a second mark for the same day. */
+.cellToday.cellOn {
+  border-color: var(--edge-strong);
+}
+
 .cellNum {
   font-size: 12px;
   font-weight: 600;

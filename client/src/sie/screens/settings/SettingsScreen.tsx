@@ -228,6 +228,18 @@ export function SettingsScreen() {
    * A short code he sends to the bot once. The account is linked only when he
    * sends it himself from his own Telegram; nothing links on its own.
    */
+  const [codeCopied, setCodeCopied] = useState(false);
+  const copyLinkCode = async () => {
+    if (!linkCode) return;
+    try {
+      await navigator.clipboard.writeText(linkCode);
+      setCodeCopied(true);
+      setTimeout(() => setCodeCopied(false), 2000);
+    } catch {
+      /* No clipboard in this browser: the code is on screen to be read. */
+    }
+  };
+
   const createTelegramCode = async () => {
     setTokenBusy(true);
     try {
@@ -417,19 +429,53 @@ export function SettingsScreen() {
               </span>
               <span className={styles.rowValue} dir="ltr">{viewer?.identifierMasked ?? "—"}</span>
             </div>
-            <button type="button" className={styles.row} onClick={() => void createTelegramCode()} disabled={tokenBusy}>
+            {/* A row that only explains a code nobody can get is a dead end:
+                the button makes the code, and the code, the bot and a copy
+                button sit right under it. */}
+            <div className={styles.row}>
               <span className={styles.rowText}>
                 <span className={styles.rowLabel}>بوت تليجرام</span>
                 <span className={styles.rowHint}>
                   {linkCode
-                    ? `ابعت للبوت: /start ${linkCode}`
-                    : "كود قصير تبعته للبوت مرة واحدة، وبعدها تقدر تسأله عن خطتك"}
+                    ? "ابعت الكود للبوت مرة واحدة، وبعدها تقدر تسأله عن خطتك من تليجرام"
+                    : "اربط البوت عشان تسأله عن خطتك من تليجرام"}
                 </span>
               </span>
-              <span className={styles.rowValue} dir="ltr">
-                {linkCode ?? "مش متربط"}
-              </span>
-            </button>
+              <span className={styles.rowValue}>{linkCode ? "كود جاهز" : "مش متربط"}</span>
+            </div>
+            <div className={styles.telegramBox}>
+              {linkCode ? (
+                <>
+                  <span className={styles.telegramCode} dir="ltr">
+                    {linkCode}
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.telegramBtn}
+                    onClick={() => void copyLinkCode()}
+                  >
+                    {codeCopied ? "اتنسخ ✓" : "انسخ الكود"}
+                  </button>
+                  <a
+                    className={styles.telegramBtn}
+                    href="https://t.me/Bakalurya_bot"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    افتح البوت
+                  </a>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.telegramBtn}
+                  onClick={() => void createTelegramCode()}
+                  disabled={tokenBusy}
+                >
+                  {tokenBusy ? "بيتولد…" : "اربط البوت"}
+                </button>
+              )}
+            </div>
           </div>
         </section>
 
