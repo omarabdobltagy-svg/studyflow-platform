@@ -378,17 +378,75 @@
   color: var(--text);
 }
 
+/* The video block: the picture first, because a video is something you look
+   at, then the title, then one clear way in. The whole block is the link. */
 .videoRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-areas:
+    "thumb text"
+    "thumb cta";
   align-items: center;
-  gap: var(--s-2);
-  min-height: var(--ctrl-h);
+  column-gap: var(--s-3);
+  row-gap: 6px;
   padding: var(--s-3);
   border-radius: var(--r-sm);
   background: var(--tone-3);
   color: var(--pearl);
   text-decoration: none;
+}
+
+.thumbWrap {
+  grid-area: thumb;
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--signal, #e65518);
+}
+
+.thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.playBadge {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  backdrop-filter: blur(2px);
+}
+
+.videoText {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.watchCta {
+  grid-area: cta;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  background: var(--action, #e65518);
+  color: var(--action-fg, #fff);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .videoTitle {

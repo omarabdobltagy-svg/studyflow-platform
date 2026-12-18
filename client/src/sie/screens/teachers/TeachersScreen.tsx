@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowUpLeft, BellRing, ExternalLink, Link2, Loader2, Video } from "lucide-react";
+import { ArrowUpLeft, BellRing, ExternalLink, Link2, Loader2, Play, Video } from "lucide-react";
 import { SIE_SUBJECTS } from "@shared/sie-catalog";
 import {
   TEACHER_WATCH_LIMITS,
@@ -174,11 +174,29 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
         </div>
         {card.feed.status === "ok" && latest ? (
           <a className={styles.videoRow} href={latest.url} target="_blank" rel="noreferrer">
+            <span className={styles.thumbWrap}>
+              {/* The video's own thumbnail, straight from the id in the feed:
+                  a picture of the thing being linked, not a decoration. If it
+                  does not load, the tile behind it stays the brand colour. */}
+              <img
+                className={styles.thumb}
+                src={`https://i.ytimg.com/vi/${latest.videoId}/hqdefault.jpg`}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+              />
+              <span className={styles.playBadge} aria-hidden="true">
+                <Play size={18} strokeWidth={2.2} fill="currentColor" />
+              </span>
+            </span>
             <span className={styles.videoText}>
               <span className={styles.videoTitle}>{titleNodes(cleanVideoTitle(latest.title))}</span>
               <span className={styles.videoMeta}>{relativeDay(latest.publishedAt)}</span>
             </span>
-            <ArrowUpLeft size={16} />
+            <span className={styles.watchCta}>
+              اتفرج
+              <ArrowUpLeft size={15} />
+            </span>
           </a>
         ) : (
           <p className={styles.unavailable}>
