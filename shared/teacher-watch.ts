@@ -253,8 +253,9 @@ export const TEACHER_WATCH_SOURCES: TeacherWatchSource[] = [
     nameAr: "م. مازن",
     brandName: "برمجتهالك",
     subjectId: "PROG_AI_G2_BAC",
-    photoUrl:
-      "https://yt3.googleusercontent.com/KZNKW9uFIEnMu-BEre_Zq3VqQxpn8ek-b1LaydLEbw-do86VyQJpZPGYJscipDN5-YSCOjiJOg=s240-c-k-c0x00ffffff-no-rj",
+    /* His channel photo is a dark square that reads as a broken avatar on the
+       card. No photo, so the card shows the letters of his name instead. */
+    photoUrl: "",
     youtube: {
       channelId: "UCJDddU8iWywpy75lqzA1-7Q",
       channelUrl: "https://www.youtube.com/@barmagthalk",
