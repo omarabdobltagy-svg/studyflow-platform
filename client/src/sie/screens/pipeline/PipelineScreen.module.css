@@ -855,7 +855,7 @@
   inset-inline-start: calc(30px + var(--s-3) - 6px);
   inset-inline-end: -6px;
   border-radius: 22px;
-  border: 1px solid var(--mw-hair);
+  border: 1px solid var(--mw-hair-2);
   pointer-events: none;
 }
 
