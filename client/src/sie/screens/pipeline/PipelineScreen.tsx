@@ -183,9 +183,15 @@ export function PipelineScreen() {
               </span>
 
               <div className={styles.body}>
-                <div className={styles.nodeHead}>
+                <div
+                  className={styles.nodeHead}
+                  style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto auto", alignItems: "center", gap: 8 }}
+                >
                   <span className={styles.mark} aria-hidden="true">{subjectMark(node.subjectName)}</span>
-                  <span className={styles.subject}>{node.subjectName}</span>
+                  <span
+                    className={styles.subject}
+                    style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}
+                  >{node.subjectName}</span>
                   <span className={styles.kind}>{kind}</span>
                   {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                 </div>
