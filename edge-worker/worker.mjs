@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "65cdc18a16b22aff591426cba411c2482b7599c4";
+var BUILD_COMMIT = "31076474056d46a24c57d1c15b9b6d44896fcdb5";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: a real fork \u2014 the lecture and the homework set on it, from real records";
-var BUILD_AT = "2026-12-18T07:18:54.857Z";
+var BUILD_SUBJECT = "Login lands on the screen, the progress box always answers, teachers: cards before the feed";
+var BUILD_AT = "2026-12-18T07:19:25.512Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -23014,7 +23014,7 @@ var sie_worker_default = {
           );
         }
         const runner = runnerFor(request, env);
-        const insightKind = question ? `progress:q:${question}` : "progress";
+        const insightKind = question ? `progress:v2:q:${question}` : "progress:v2";
         const insightFingerprint = fingerprintOf({ facts, question });
         const insightCache = env.DB ? createD1AnalysisCache(env.DB) : null;
         const storedInsight = insightCache ? await insightCache.read(

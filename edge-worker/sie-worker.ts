@@ -712,7 +712,7 @@ export default {
         // Same rule as the brief: a stored reading for this exact set of facts
         // and this question answers at once, and a missing one is prepared
         // after the response instead of making the student watch a spinner.
-        const insightKind = question ? `progress:q:${question}` : "progress";
+        const insightKind = question ? `progress:v2:q:${question}` : "progress:v2";
         const insightFingerprint = fingerprintOf({ facts, question });
         const insightCache: AnalysisCache | null = env.DB ? createD1AnalysisCache(env.DB) : null;
         const storedInsight = insightCache
