@@ -202,15 +202,19 @@
   margin-top: var(--s-2);
 }
 
-/* Adding is the one action in this sheet, so it carries the accent: the brand
-   orange with the near-black ink on it. */
+/* Adding is the one action in this sheet, so it carries the accent when it can
+   be pressed. Before that it is a neutral control that says «لسه مقدرتش تدوس»:
+   a faded orange with the label showing through it read as a broken render. */
 .cta,
 .cta:not(:disabled):hover {
   background-color: var(--signal);
-  color: #0b0908;
+  color: #FFFFFF;
   box-shadow: none;
 }
 
-.cta:disabled {
-  opacity: 0.45;
+.cta:disabled,
+.cta[aria-disabled="true"] {
+  background-color: #F1F1F2;
+  color: #8A8A90;
+  opacity: 1;
 }
