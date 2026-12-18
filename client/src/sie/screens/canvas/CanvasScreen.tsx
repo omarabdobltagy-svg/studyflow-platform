@@ -980,6 +980,13 @@ export function CanvasScreen() {
               }}
               style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px`, order: index * 2 + 1 } as React.CSSProperties}
             >
+              {/* The card belongs to a folder, and on a narrow screen the card
+                  is the whole width: the folder is a visible row with a name,
+                  not an icon to hunt for and not something behind a sheet. */}
+              <span className="mw-card-folder">
+                <Icon name="folder" />
+                <span>{card.rows.find((row) => row.k === "المادة")?.v ?? "المجلد"}</span>
+              </span>
               <div className="mw-card-top">
                 <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
                   <Icon name={card.mark} />

@@ -20795,10 +20795,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "83357ceef33f3d3e5273a455a11fce9fae33aa1f";
+var BUILD_COMMIT = "efaa83615ffd01ce246d3aaff57bc8ac6f3ee193";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "progress: one page for progress, with the reading under the numbers";
-var BUILD_AT = "2026-12-18T01:09:48.383Z";
+var BUILD_SUBJECT = "build: stamp 83357ce";
+var BUILD_AT = "2026-12-18T01:09:49.643Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
