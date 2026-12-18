@@ -716,7 +716,11 @@ export function buildDeterministicPlan(params: {
       title: `${hw.label} · ${hw.marks} درجة`,
       subjectId: "PROG_AI_G2_BAC",
       subjectName: "البرمجة والذكاء الاصطناعي",
-      linkedLessonIds: [],
+      // A homework covers the lesson its lecture teaches, so completing it has
+      // to move coverage. Without this link the first step of a new plan (an
+      // outstanding homework) recorded minutes and no lesson, so the student
+      // read "0 of 118" after finishing their first thing.
+      linkedLessonIds: homeworkLessonLink(hw.id, "PROG_AI_G2_BAC"),
       lessonLabels: [hw.label],
       estimatedMinutes: 30,
       dueDate: "",
@@ -832,4 +836,16 @@ export function buildDeterministicPlan(params: {
     comparisons,
     questionsNeeded,
   };
+}
+
+/** «محاضرة 6» in a platform homework id maps to the sixth lesson of the subject. */
+function homeworkLessonLink(homeworkId: string, subjectId: string): string[] {
+  const m = /_L(\d+)_/.exec(homeworkId);
+  const lecture = m ? Number(m[1]) : NaN;
+  if (!Number.isFinite(lecture) || lecture < 1) return [];
+  const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subjectId && !l.coverageOnly).sort(
+    (a, b) => a.order - b.order,
+  );
+  const lesson = lessons[lecture - 1];
+  return lesson ? [lesson.id] : [];
 }
