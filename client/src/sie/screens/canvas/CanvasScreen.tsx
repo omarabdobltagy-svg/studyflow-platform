@@ -469,10 +469,16 @@ export function CanvasScreen() {
          progress figures. The field is scaled against the height that is left
          after that strip instead of the whole window. */
       const bottomStrip = 150;
-      const s = Math.min(
-        window.innerWidth / 1180,
-        (window.innerHeight - bottomStrip) / 820,
-      );
+      const fitWidth = window.innerWidth / 1180;
+      const fitHeight = (window.innerHeight - bottomStrip) / 820;
+      /* Fitting the whole artboard inside the window leaves two empty bands on
+         a portrait tablet, one above the field and one below it, and the screen
+         reads as if it is not filling anything. Below the artboard's own width
+         the field is scaled to cover the window instead: it fills one dimension
+         completely and the other is panned. Desktop, where the whole composition
+         fits, keeps the fit scale. */
+      const covering = window.innerWidth >= 1180;
+      const s = covering ? Math.min(fitWidth, fitHeight) : Math.min(1, Math.max(fitWidth, fitHeight));
       const next = Number(Math.min(s, 1.06).toFixed(4));
       setScale(next);
       /* measured and rejected: stretching the field to the portrait tablet's

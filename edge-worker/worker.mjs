@@ -22600,17 +22600,23 @@ async function prepareStaleBriefs(env, limit) {
       const fingerprint = planFingerprint(input);
       const stored = await cache.read(row.id, "brief", fingerprint);
       if (stored) continue;
+      const startedAt = Date.now();
       const produced = await runBrief(runner, input, {
         model: env.AI_MODEL || BRIEF_MODEL,
-        timeoutMs: 4e4,
-        maxTokens: 4e3
+        timeoutMs: 7e4,
+        maxTokens: 3e3
       });
       if (!produced.ok) {
         await cache.write(row.id, "brief:fail", {
           fingerprint,
           model: "",
           generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-          value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) }
+          value: {
+            code: produced.code,
+            ms: Date.now() - startedAt,
+            model: env.AI_MODEL || BRIEF_MODEL,
+            detail: (produced.detail ?? "").slice(0, 400)
+          }
         });
         continue;
       }
@@ -22687,10 +22693,11 @@ var sie_worker_default = {
                 if (!stored) {
                   prepared += 1;
                   const runner = aiRunner(env);
+                  const startedAt = Date.now();
                   const produced = await runBrief(runner, input, {
                     model: env.AI_MODEL || BRIEF_MODEL,
-                    timeoutMs: 24e3,
-                    maxTokens: 4e3
+                    timeoutMs: 28e3,
+                    maxTokens: 3e3
                   });
                   if (produced.ok) {
                     await cache.write(row.id, "brief", {
@@ -22865,10 +22872,11 @@ var sie_worker_default = {
         };
         generateInBackground(
           (async () => {
+            const startedAt = Date.now();
             const produced = await runBrief(runner, input, {
               model: env.AI_MODEL || BRIEF_MODEL,
-              timeoutMs: 24e3,
-              maxTokens: 4e3
+              timeoutMs: 28e3,
+              maxTokens: 3e3
             });
             if (!cache) return;
             if (!produced.ok) {
@@ -22876,7 +22884,12 @@ var sie_worker_default = {
                 fingerprint,
                 model: "",
                 generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-                value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) }
+                value: {
+                  code: produced.code,
+                  ms: Date.now() - startedAt,
+                  model: env.AI_MODEL || BRIEF_MODEL,
+                  detail: (produced.detail ?? "").slice(0, 400)
+                }
               });
               return;
             }

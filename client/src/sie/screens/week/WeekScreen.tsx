@@ -3,7 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
-import { EmptyState, ErrorState, Segmented, Skeleton, useDisplayFrame } from "../../primitives";
+import { EmptyState, ErrorState, Segmented, Skeleton} from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
 import { MonthCalendar, type CalendarDay } from "./MonthCalendar";
 
@@ -37,7 +37,6 @@ export function WeekScreen() {
   const [, setLocation] = useLocation();
   const search = useSearch();
   const rootRef = useRef<HTMLDivElement>(null);
-  const display = useDisplayFrame({ label: "الأسبوع" });
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${snapshot?.plan.days.length ?? 0}`);
 
   const days = snapshot?.plan.days ?? [];
@@ -151,8 +150,7 @@ export function WeekScreen() {
           : formatArabicDateParts(selectedIso).full;
 
     return (
-      <div className={[styles.weekWrap, display.className].filter(Boolean).join(" ")} ref={(element) => { rootRef.current = element; display.ref.current = element; }}>
-      {display.button}
+      <div className={styles.weekWrap} ref={rootRef}>
         <header className={styles.calHead}>
           <button type="button" className={styles.navBtn} aria-label="السابق" onClick={() => shift(-1)}>
             <ChevronRight size={18} strokeWidth={1.8} />
