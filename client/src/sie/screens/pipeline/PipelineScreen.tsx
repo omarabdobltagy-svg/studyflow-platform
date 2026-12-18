@@ -119,15 +119,6 @@ export function PipelineScreen() {
 
                 {isActive ? (
                   <>
-                    <div className={styles.visual} aria-hidden="true">
-                      <span className={styles.bar} />
-                      <span className={styles.bar} />
-                      <span className={styles.bar} />
-                      <span className={styles.bar} />
-                      <span className={styles.bar} />
-                      <span className={styles.bar} />
-                      <span className={styles.bar} />
-                    </div>
                     <p className={styles.why}>
                       {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                       {reasonText(node.reason)}
