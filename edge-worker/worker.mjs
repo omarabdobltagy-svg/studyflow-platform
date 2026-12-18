@@ -20785,11 +20785,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "0f5ddeb893d770f90d267ee8c3be696de0baf876";
+var BUILD_COMMIT = "a9fd33fe23aeaaa9726dc59b96007af7b3d33cdb";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "routes: a wrong address is a not-found page with a 404, not the home screen";
-var BUILD_AT = "2026-12-18T00:33:04.073Z";
-var BUILD_ID = "0f5ddeb893d7-1797553984073";
+var BUILD_SUBJECT = "deploy: the worker answers its own build.json, fetches a shell keyed by build, and carries the last build's chunks forward";
+var BUILD_AT = "2026-12-18T00:34:08.702Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -23094,10 +23093,7 @@ var sie_worker_default = {
       );
     }
     if (env.ASSETS) {
-      const shellUrl = new URL(request.url);
-      shellUrl.pathname = "/index.html";
-      shellUrl.search = `?build=${BUILD_ID}`;
-      const assetRes = await env.ASSETS.fetch(new Request(shellUrl.toString(), request));
+      const assetRes = await env.ASSETS.fetch(request);
       if (url2.pathname.startsWith("/assets/") && assetRes.headers.get("content-type")?.includes("text/html")) {
         return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
       }

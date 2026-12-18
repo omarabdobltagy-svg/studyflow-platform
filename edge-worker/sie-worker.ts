@@ -850,11 +850,14 @@ export default {
     if (env.ASSETS) {
       /* The shell is fetched under a key that changes on every deploy: the
          asset layer kept answering HIT with the previous build's HTML for
-         minutes after a deploy, and no header on our side could stop it. */
-      const shellUrl = new URL(request.url);
-      shellUrl.pathname = "/index.html";
-      shellUrl.search = `?build=${BUILD_ID}`;
-      const assetRes = await env.ASSETS.fetch(new Request(shellUrl.toString(), request));
+         minutes after a deploy, and no header on our side could stop it. A real
+         file (a hashed bundle, an icon) is fetched exactly as asked. */
+      /* The shell is fetched exactly as asked. An earlier attempt fetched it
+         under a `?build=` key to dodge the edge cache; the asset layer answered
+         that URL with a 307 to itself, and the site became a redirect loop for
+         everyone. The cache is dealt with by headers and by carrying the last
+         build's chunks, never by moving the visitor. */
+      const assetRes = await env.ASSETS.fetch(request);
       // A hashed file that no longer exists must be a real 404. The assets
       // binding answers an unknown /assets/* path with index.html, and a module
       // script served as text/html is refused by the browser: the app never
