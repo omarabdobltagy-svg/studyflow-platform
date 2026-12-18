@@ -120,7 +120,7 @@ export function AiProgressSection() {
           </div>
           {facts.behind.length === 0 ? (
             <p className={styles.clearLine}>
-              مفيش مادة فاضلها دروس أكتر من الأيام اللي قبل امتحانها. الوتيرة اللي في خطتك ماشية.
+              مفيش مادة فاضل فيها دروس أكتر من الأيام اللي قبل امتحانها. إيقاع خطتك مناسب.
             </p>
           ) : (
             <ul className={styles.behindList}>
