@@ -270,7 +270,9 @@
   justify-content: center;
   gap: var(--s-2);
   padding: 8px var(--s-4) 10px;
-  z-index: 5;
+  /* Above the dock's fade layer (z-index 45). Below it, the mask painted its
+     page colour over this bar and the controls read as disabled ghosts. */
+  z-index: 47;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
@@ -278,6 +280,7 @@
      sits directly on the dock, so no step can read through it. */
   background: var(--bg);
   border-top: 1px solid var(--glass-border);
+  box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.28);
 }
 
 .toolbar::-webkit-scrollbar {
