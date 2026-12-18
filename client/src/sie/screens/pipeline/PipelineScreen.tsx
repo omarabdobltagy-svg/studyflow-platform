@@ -57,6 +57,24 @@ function whyNow(node: PlanNode, previous: PlanNode | undefined): string {
 
 const HINTS_KEY = "mw-pipeline-hints";
 
+/** A subject's mark: one glyph, chosen by subject, so a card is recognisable
+ *  before it is read. Falls back to a neutral dot, never to an empty box. */
+const SUBJECT_MARK: Array<[RegExp, string]> = [
+  [/فيزياء|علوم/, "\u269b"],
+  [/كيمياء/, "\u2697"],
+  [/أحياء/, "\u273f"],
+  [/رياض|جبر|هندسة|حساب/, "\u2211"],
+  [/تاريخ/, "\u25f7"],
+  [/جغراف/, "\u25ce"],
+  [/عربي|عربية|لغة/, "\u0639"],
+  [/إنجليز|english/i, "A"],
+];
+
+function subjectMark(name: string): string {
+  const hit = SUBJECT_MARK.find(([re]) => re.test(name || ""));
+  return hit ? hit[1] : "\u2022";
+}
+
 export function PipelineScreen() {
   const { data: snapshot } = useBootstrap();
   const actions = useCoreActions();
