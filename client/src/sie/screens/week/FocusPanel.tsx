@@ -108,8 +108,9 @@ export function FocusPanel({ nodeId }: { nodeId: string }) {
     <div className={styles.wrap}>
       {phase === "idle" ? (
         <button type="button" className={styles.start} onClick={start}>
-          ابدأ جلسة {rec.system.nameAr}
-          {rec.system.workMin ? ` · ${arDigits(rec.system.workMin)}/${arDigits(rec.system.breakMin ?? 0)}` : ""}
+          {/* One number, and it is the length of the session: the old line
+              printed «90/20» beside it, a ratio nobody can read. */}
+          ابدأ جلسة{rec.system.workMin ? ` ${arDigits(rec.system.workMin)} دقيقة` : ` ${rec.system.nameAr}`}
         </button>
       ) : (
         <div className={styles.running}>

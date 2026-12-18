@@ -212,12 +212,18 @@ export function MonthCalendar({
                   onClick={() => onSelect(cell.iso)}
                 >
                   <span className={styles.cellNum}>{arDigits(cell.day)}</span>
+                  {/* One dot per item, in its subject's colour: three items
+                      look like three, and a day carrying more says so instead
+                      of pretending to be the same as every other day. */}
                   <span className={styles.cellMarks} aria-hidden="true">
-                    {Array.from(new Set(nodes.map((n) => n.subjectName)))
-                      .slice(0, 3)
-                      .map((subject) => (
-                        <span key={subject} className={styles.cellDot} />
-                      ))}
+                    {nodes.slice(0, 3).map((node, index) => (
+                      <span
+                        key={node.id ?? index}
+                        className={styles.cellDot}
+                        style={{ background: subjectToken(node.subjectName) }}
+                      />
+                    ))}
+                    {nodes.length > 3 ? <span className={styles.cellMore}>+</span> : null}
                   </span>
                   {day?.examIds?.length ? <span className={styles.cellExam} aria-hidden="true" /> : null}
                 </button>

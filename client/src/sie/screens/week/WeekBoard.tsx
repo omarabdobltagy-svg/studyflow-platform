@@ -1,14 +1,14 @@
 import React from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { Check } from "lucide-react";
+import { subjectToken } from "../../design/subjectTone";
 import styles from "./WeekBoard.module.css";
 
 /**
- * الأسبوع as a picture of the week: seven rows, one per day, each drawn to
- * scale against the heaviest day in the week. A lesson is a bar whose length is
- * its own minutes, so the shape of the week is read at a glance instead of
- * counted in sentences; a day with nothing is a dashed line, not a footnote.
- * Every row opens its day.
+ * الأسبوع as a picture of the week: seven rows, one per day, each carrying the
+ * day's real items — subject, length, and the subject's own colour — with the
+ * rest counted in a «+n». A day with two items looks like a day with two, and a
+ * day with nothing is a dashed line, not a footnote. Every row opens its day.
  */
 export type WeekBoardNode = {
   id: string;
@@ -26,6 +26,11 @@ export type WeekBoardDay = {
   examIds: string[];
 };
 
+function shortSubject(name: string): string {
+  const first = name.trim().split(/\s+/)[0] ?? name;
+  return first.replace(/^ال/, "");
+}
+
 export function WeekBoard({
   days,
   todayIso,
@@ -37,12 +42,6 @@ export function WeekBoard({
   onSelect?: (iso: string) => void;
   onComplete: (nodeId: string, actualMin: number) => void;
 }) {
-  const heaviest = days.reduce(
-    (max, day) => Math.max(max, day.nodes.reduce((sum, node) => sum + Math.max(1, node.estimateMin), 0)),
-    0,
-  );
-  const scale = heaviest > 0 ? heaviest : 1;
-
   return (
     <div className={styles.board}>
       {days.map((day) => {
@@ -50,6 +49,8 @@ export function WeekBoard({
         const isToday = day.date === todayIso;
         const isBare = day.nodes.length === 0;
         const done = day.nodes.filter((node) => node.status === "done").length;
+        const shown = day.nodes.slice(0, 3);
+        const rest = day.nodes.length - shown.length;
         return (
           <section key={day.date} className={styles.row} data-today={isToday || undefined} data-bare={isBare || undefined}>
             <button type="button" className={styles.dayCell} onClick={() => onSelect?.(day.date)} aria-label={`افتح ${parts.full}`}>
@@ -57,49 +58,40 @@ export function WeekBoard({
               <span className={styles.dayDate}>{arDigits(day.date.slice(8, 10))}</span>
             </button>
 
-            <button
-              type="button"
-              className={styles.track}
-              onClick={() => onSelect?.(day.date)}
-              aria-label={`${parts.full} — ${arDigits(day.nodes.length)} دروس`}
-            >
+            <div className={styles.items}>
               {isBare ? (
                 <span className={styles.emptyLine} aria-hidden="true" />
               ) : (
-                day.nodes.map((node) => (
-                  <span
+                shown.map((node) => (
+                  <button
                     key={node.id}
-                    className={styles.seg}
+                    type="button"
+                    className={styles.item}
                     data-done={node.status === "done" || undefined}
-                    data-started={node.started && node.status !== "done" ? "1" : undefined}
-                    style={{ width: `${Math.max(3, (Math.max(1, node.estimateMin) / scale) * 100)}%` }}
-                  />
-                ))
-              )}
-            </button>
-
-            <div className={styles.pips}>
-              {isBare ? (
-                <span className={styles.pipEmpty}>—</span>
-              ) : (
-                day.nodes.map((node) => (
-                  <span
-                    key={node.id}
-                    className={styles.pip}
-                    data-done={node.status === "done" || undefined}
+                    style={{ borderColor: subjectToken(node.subjectName) }}
                     onClick={() => {
                       if (node.status !== "done") onComplete(node.id, node.estimateMin);
                     }}
-                  />
+                    title={node.title}
+                  >
+                    <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
+                    <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
+                  </button>
                 ))
               )}
+              {rest > 0 ? (
+                <button type="button" className={styles.more} onClick={() => onSelect?.(day.date)}>
+                  +{arDigits(rest)}
+                </button>
+              ) : null}
             </div>
 
-            {day.examIds.length > 0 ? <span className={styles.examFlag}>امتحان</span> : null}
             {!isBare && done === day.nodes.length ? (
               <span className={styles.doneFlag}>
                 <Check size={12} strokeWidth={2.6} aria-hidden="true" />
               </span>
+            ) : day.examIds.length > 0 ? (
+              <span className={styles.examFlag}>امتحان</span>
             ) : null}
           </section>
         );

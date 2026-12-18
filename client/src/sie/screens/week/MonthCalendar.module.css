@@ -623,3 +623,9 @@
   line-height: 1;
   color: var(--text-muted);
 }
+
+.cellMore {
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text-muted);
+}
