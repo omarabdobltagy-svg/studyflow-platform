@@ -8,7 +8,7 @@ export function formatLessonsCount(n: number): string {
   return `${arDigits(n)} درس`;
 }
 
-const AR_WEEKDAYS = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"] as const;
+export const AR_WEEKDAYS = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"] as const;
 const AR_MONTHS = [
   "يناير",
   "فبراير",

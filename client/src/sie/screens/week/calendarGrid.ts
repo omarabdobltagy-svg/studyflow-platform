@@ -6,7 +6,20 @@
  * timezone drift.
  */
 
-export const AR_WEEKDAY_SHORT = ["سبت", "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة"];
+/* One set of day names for the whole app, from copy/ar. The grid used to say
+   «أحد / ثلاثاء» while the week strip said «الحد / التلات»: the same seven days
+   in two vocabularies, and one of them missing its hamza. */
+import { AR_WEEKDAYS } from "../../copy/ar";
+
+export const AR_WEEKDAY_SHORT = [
+  AR_WEEKDAYS[6],
+  AR_WEEKDAYS[0],
+  AR_WEEKDAYS[1],
+  AR_WEEKDAYS[2],
+  AR_WEEKDAYS[3],
+  AR_WEEKDAYS[4],
+  AR_WEEKDAYS[5],
+];
 
 export type GridCell = {
   iso: string;
