@@ -102,10 +102,6 @@ export function PipelineScreen() {
   const doneCount = nodes.filter((node) => node.status === "done").length;
   const activeIndex = nodes.findIndex((node) => node.status !== "done");
 
-  const jumpToActive = () => {
-    activeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
   if (!snapshot) {
     return <div className={styles.screen} aria-busy="true" />;
   }
@@ -225,18 +221,6 @@ export function PipelineScreen() {
           );
         })}
       </ol>
-
-      <div className={styles.toolbar}>
-        <div className={styles.seg} role="group" aria-label="عرض الخطة">
-          <span className={styles.segOn} aria-current="true">يوم</span>
-          <button type="button" className={styles.segOff} onClick={() => setLocation("/week")}>أسبوع</button>
-        </div>
-        {activeIndex >= 0 ? (
-          <button type="button" className={styles.tool} onClick={jumpToActive}>
-            ارجع للخطوة الحالية
-          </button>
-        ) : null}
-      </div>
     </div>
   );
 }
