@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
+import { durationAr, tasksAr } from "../../copy/format";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { Check } from "lucide-react";
 import { SubjectMark } from "../../design/SubjectMark";
@@ -30,18 +31,6 @@ function stateWord(status: string, started?: boolean): string {
 }
 
 
-/**
- * A day's total in the student's words: hours when it is worth saying hours,
- * minutes when it is not. Latin digits, always, like every other number here.
- */
-function durationAr(totalMin: number): string {
-  const min = Math.max(0, Math.round(totalMin));
-  if (min < 60) return `${arDigits(min)} دقيقة`;
-  const hours = Math.floor(min / 60);
-  const rest = min % 60;
-  const hourWord = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${arDigits(hours)} ساعات`;
-  return rest ? `${hourWord} و${arDigits(rest)} دقيقة` : hourWord;
-}
 
 
 export type DayViewNode = {
@@ -108,7 +97,7 @@ export function DayView({
               and the day has to say the same thing in its own words. */}
           <div className={styles.summaryRow}>
             <p className={styles.summary}>
-              <span className={styles.summaryCount}>{arDigits(rows.length)} مهام</span>
+              <span className={styles.summaryCount}>{tasksAr(rows.length)}</span>
               <span className={styles.summaryDot} aria-hidden="true">·</span>
               <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
             </p>

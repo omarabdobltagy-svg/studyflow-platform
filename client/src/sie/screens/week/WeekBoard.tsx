@@ -31,12 +31,14 @@ export type WeekBoardDay = {
 
 
 /** What tells two chips of the same subject apart: the lecture number when the
- *  title carries one, otherwise the first word that is not a filler. */
+ *  title carries one, and a short code from the title's own digits otherwise.
+ *  Never a cut word: «الاستج» is worse than two identical chips. */
 function chipMark(title: string): string {
   const lecture = /محاضرة\s*([0-9]+)/.exec(title);
   if (lecture) return `م${lecture[1]}`;
-  const words = title.replace(/[·—]/g, " ").trim().split(/\s+/).filter(Boolean);
-  return (words[0] ?? "").slice(0, 6);
+  const digits = /([0-9]+)/.exec(title);
+  if (digits) return `م${digits[1]}`;
+  return "";
 }
 
 function shortSubject(name: string): string {

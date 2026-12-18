@@ -61,3 +61,13 @@ export function durationAr(minutes: number): string {
   if (rest === 0) return `${num(hours)} ${hoursWord}`;
   return `${num(hours)} ${hoursWord} و${num(rest)} ${minutesWord}`;
 }
+
+
+/** A count of tasks in the words Arabic actually uses for that number. */
+export function tasksAr(count: number): string {
+  const n = Math.abs(Math.round(count));
+  if (n === 1) return "مهمة واحدة";
+  if (n === 2) return "مهمتين";
+  if (n >= 3 && n <= 10) return `${num(n)} مهام`;
+  return `${num(n)} مهمة`;
+}

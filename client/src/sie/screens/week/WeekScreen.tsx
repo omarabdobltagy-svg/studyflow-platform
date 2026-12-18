@@ -8,6 +8,7 @@ import { AppShell, useSheetParams } from "../../shell/AppShell";
 import { MonthCalendar, type CalendarDay } from "./MonthCalendar";
 
 import { AR_CARD, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { durationAr, tasksAr } from "../../copy/format";
 import { weekOf } from "./calendarGrid";
 import { DayView } from "./DayView";
 import { WeekAgenda } from "./WeekAgenda";
@@ -94,10 +95,7 @@ export function WeekScreen() {
       count += day.nodes.length;
       minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
     }
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    const load = hours === 0 ? `${arDigits(rest)} دقيقة` : rest ? `${arDigits(hours)} ساعات و${arDigits(rest)} دقيقة` : `${arDigits(hours)} ساعات`;
-    return { count, load };
+    return { count, load: durationAr(minutes) };
   }, [weekDates, byDate]);
 
   const weekDays = useMemo(
@@ -250,7 +248,7 @@ export function WeekScreen() {
             words the day uses for its own total. */}
         {view === "week" ? (
           <p className={styles.weekTotal}>
-            <strong>{arDigits(weekTotals.count)} مهام</strong>
+            <strong>{tasksAr(weekTotals.count)}</strong>
             <span>·</span>
             <span>{weekTotals.load}</span>
           </p>

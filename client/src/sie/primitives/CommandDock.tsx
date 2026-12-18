@@ -28,9 +28,12 @@ const ITEMS: Array<{
  */
 export function CommandDock({
   active,
+  calendarLabel,
   onMoreClick,
 }: {
   active: DockNavKey;
+  /** The calendar item names the view on screen: اليوم / الأسبوع / الشهر. */
+  calendarLabel?: string;
   /** Only the dev showcase passes this; the app navigates from the dock itself. */
   onMoreClick?: () => void;
 }) {
@@ -107,15 +110,15 @@ export function CommandDock({
         aria-current={isActive ? "page" : undefined}
         /* The visible label and the tooltip carry the same word, so the link's
            accessible name was «المحور المحور». One explicit name fixes it. */
-        aria-label={item.label}
+        aria-label={label}
         className={[styles.item, isActive ? styles.itemActive : ""].filter(Boolean).join(" ")}
       >
         <span className={styles.icon} aria-hidden="true">
           {item.icon}
         </span>
-        <span className={styles.label}>{item.label}</span>
+        <span className={styles.label}>{label}</span>
         <span className={styles.tip} aria-hidden="true">
-          {item.label}
+          {label}
         </span>
       </Link>
     );

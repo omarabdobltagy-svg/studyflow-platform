@@ -28,10 +28,21 @@
 
 .row[data-bare] {
   /* A day with nothing on it is a line of text, not an empty box waiting to
-     load: no container, no rule inside it. */
+     load: no container, no rule inside it, and one line tall so the empty
+     stretch reads as one quiet block. */
   background: transparent;
   border-color: transparent;
-  padding-block: 4px;
+  padding-block: 0;
+  min-height: 0;
+  grid-template-rows: auto;
+}
+
+.row[data-bare] .items {
+  min-height: 0;
+}
+
+.row[data-bare] .emptyLine {
+  padding-block: 2px;
 }
 
 .dayCell {
@@ -191,6 +202,10 @@
 
 
 /* The lecture number, so two chips of one subject are not identical. */
+.itemMark:empty {
+  display: none;
+}
+
 .itemMark {
   font-size: 9.5px;
   color: var(--text-muted);

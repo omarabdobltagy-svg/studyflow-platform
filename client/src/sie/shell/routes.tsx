@@ -131,6 +131,10 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
 function DockLayer() {
   const [location] = useLocation();
   const path = location.split("?")[0];
+  /* The calendar item is named by the view, not by the route: a screen whose
+     title says «اليوم» cannot have a dock that says «الأسبوع» is active. */
+  const view = new URLSearchParams(location.split("?")[1] ?? "").get("view");
+  const calendarLabel = path === "/week" ? (view === "day" ? "اليوم" : view === "month" ? "الشهر" : "الأسبوع") : undefined;
   const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
@@ -145,7 +149,7 @@ function DockLayer() {
             : path === "/"
               ? "canvas"
               : "more";
-  return <CommandDock active={active} />;
+  return <CommandDock active={active} calendarLabel={calendarLabel} />;
 }
 
 export function SieRoutes() {
