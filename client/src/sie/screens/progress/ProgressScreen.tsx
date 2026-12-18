@@ -382,11 +382,10 @@ export function ProgressScreen() {
 
     return (
       <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
+        {/* One number owns this page, and it is the one he owes. The day's own
+            count is a caption over the bar, not a second hero competing with it. */}
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            {/* With nothing planned today there is no number to show: a lone 0
-                over «مفيش خطوات في خطة النهاردة» says it twice. */}
-            {(today?.planned ?? 0) > 0 ? <span className={styles.heroBig}>{num(today?.completed ?? 0)}</span> : null}
             {heroCaption}
           </div>
           {band}
@@ -415,8 +414,10 @@ export function ProgressScreen() {
               <li>
                 <span className={styles.factsRowLabel}>إنجليزي · {facts.english.platform}</span>
                 <span className={styles.factsRowValue}>
-                  {num(facts.english.attempts)} محاولة · متوسط {num(facts.english.averagePct)}% · أفضل{" "}
-                  {num(facts.english.bestPct)}% · آخر محاولة {formatArabicDateParts(facts.english.lastAttemptIso).dayMonth}
+                  {num(facts.english.attempts)} محاولة · متوسط{" "}
+                  <bdi dir="ltr">{num(facts.english.averagePct)}%</bdi> · أفضل{" "}
+                  <bdi dir="ltr">{num(facts.english.bestPct)}%</bdi> · آخر محاولة{" "}
+                  {formatArabicDateParts(facts.english.lastAttemptIso).dayMonth}
                 </span>
                 <span className={styles.factsRowNote}>
                   {num(facts.english.pagesOpened)} من {num(facts.english.pagesTotal)} صفحة اتفتحت، والوحدات{" "}

@@ -115,16 +115,16 @@ function WhatsAppNotice() {
    Arabic run: it printed as two stray numbers in the wrong order. Each run of
    digits is isolated as its own left-to-right piece, so the number keeps the
    shape it was written in. */
+/**
+ * A video title is the channel's own words, shown whole.
+ *
+ * It used to be cut at every number so each one could be isolated, which broke
+ * a time inside a title («4:10» came out as «4 1»): chopping a title to fix its
+ * direction damages the title. `dir="auto"` lets the browser read the whole
+ * line, so nothing is cut and the RSS text arrives as it was written.
+ */
 function titleNodes(text: string) {
-  return text.split(/([0-9\u0660-\u0669]+(?::[0-9\u0660-\u0669]+)?)/g).map((part, index) =>
-    /^[0-9\u0660-\u0669]/.test(part) ? (
-      <bdi key={index} dir="ltr">
-        {part}
-      </bdi>
-    ) : (
-      <span key={index}>{part}</span>
-    ),
-  );
+  return <span dir="auto">{text}</span>;
 }
 
 
@@ -178,7 +178,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
           <span className={styles.rowTitle}>
             <Video size={16} /> آخر فيديو
           </span>
-          <span className={styles.muted}>{TEACHER_WATCH_LIMITS.youtubeNoLinkLine}</span>
+
         </div>
         {card.feed.status === "ok" && latest ? (
           <a className={styles.videoRow} href={latest.url} target="_blank" rel="noreferrer">

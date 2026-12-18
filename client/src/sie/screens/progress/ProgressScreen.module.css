@@ -1349,3 +1349,17 @@
   font-size: 11px;
   color: var(--text-muted);
 }
+
+
+/* The day's caption sits over the bar at reading size: the page's one big
+   number is the marks he still owes. */
+.heroTop {
+  align-items: baseline;
+}
+
+.heroBig {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--text);
+}
