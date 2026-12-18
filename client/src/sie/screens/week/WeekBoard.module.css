@@ -228,7 +228,8 @@
   flex-direction: row;
   align-items: baseline;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
 .todayTag {

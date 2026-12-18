@@ -34,11 +34,11 @@ export function subjectToken(subject: string): string {
 /**
  * The letter on the mark, chosen by the tone it sits on.
  *
- * Measured against each tone: near-black reads 5.4:1 on Signal, 9.9:1 on the
- * pale mix and 4.9:1 on the muted one; white reads 7.4:1 on the deep mix and
- * 5.5:1 on the brown mix. Every tone now clears 4.5:1 in one direction.
+ * Measured against the composited tone, the better of the two inks:
+ * Signal 5.4:1, deep mix 7.3:1, pale mix 10.1:1, brown mix 5.6:1, muted mix
+ * 6.0:1. Every tone clears 4.5:1; the pale one only with the near-black ink.
  */
-const SUBJECT_INKS = ["#0b0908", "#fff", "#0b0908", "#fff", "#0b0908"] as const;
+const SUBJECT_INKS = ["#0b0908", "#fff", "#0b0908", "#fff", "#fff"] as const;
 
 export function subjectInk(subject: string): string {
   return SUBJECT_INKS[hashOf(subject) % SUBJECT_TOKENS.length];
