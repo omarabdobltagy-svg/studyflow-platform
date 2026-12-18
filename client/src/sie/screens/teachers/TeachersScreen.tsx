@@ -49,8 +49,9 @@ export default function TeachersScreen() {
       else if (platform.key === "englishawy" && facts)
         count = { done: facts.english.pagesOpened, total: facts.english.pagesTotal, unit: "صفحة" };
 
-      const waiting =
-        (platform.key === "bassthalk" && !!facts?.arabic.waiting) || (!count && lectures.length === 0);
+      /* Only the platform that really is unreachable says «بانتظار المنصة»;
+         one we simply have no count for says exactly that. */
+      const waiting = platform.key === "bassthalk" && !!facts?.arabic.waiting;
 
       /* The programme's ladder belongs to the programming platform: a locked
          lecture is never printed on another teacher's card. */
@@ -133,7 +134,12 @@ export default function TeachersScreen() {
                     <span className={styles.t2bar} aria-hidden="true">
                       <span
                         className={styles.t2fill}
-                        style={{ width: `${Math.max(2, Math.round((count.done / Math.max(1, count.total)) * 100))}%` }}
+                        style={{
+                          width:
+                            count.done === 0
+                              ? "0%"
+                              : `${Math.max(2, Math.round((count.done / Math.max(1, count.total)) * 100))}%`,
+                        }}
                       />
                     </span>
                   </>
@@ -141,7 +147,7 @@ export default function TeachersScreen() {
                   <span className={styles.t2waiting}>مفيش عدد من المنصة</span>
                 )}
 
-                {covered && covered.totalLessons > 0 ? (
+                {!waiting && covered && covered.totalLessons > 0 ? (
                   <span className={styles.t2covered}>
                     {num(covered.coveredLessons)} من {num(covered.totalLessons)} درس في المنهج
                   </span>

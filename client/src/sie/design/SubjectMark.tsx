@@ -24,8 +24,10 @@ export function SubjectMark({ name, size = 16 }: { name: string; size?: number }
         width: size,
         height: size,
         borderRadius: 999,
-        background: `color-mix(in srgb, ${token} 16%, transparent)`,
-        color: token,
+        /* The letter is read, not just sensed: white on the subject's own
+           fill, never the tone on a tint of itself (2.3:1). */
+        background: token,
+        color: "#fff",
         fontSize: size * 0.62,
         fontWeight: 700,
         lineHeight: 1,

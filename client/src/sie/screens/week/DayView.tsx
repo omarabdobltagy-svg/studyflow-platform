@@ -176,15 +176,22 @@ export function DayView({
                 <span className={styles.text}>
                   <span className={styles.title}>{arDigits(parts.name)}</span>
                   <span className={styles.meta}>
-                    <SubjectMark name={node.subjectName} size={14} />
+                    <SubjectMark name={node.subjectName} size={16} />
                     {" "}
                     {parts.lecture ? `${parts.lecture} · ` : ""}
                     {parts.marks ? `${parts.marks} · ` : ""}
                     {arDigits(node.subjectName)}
                     {duration ? ` · ${duration}` : ""}
-                    {" · "}
-                    {/* One chip, one place, three words. */}
-                    <span className={styles.state} data-state={done ? "done" : stateWord(node.status, node.started) === "شغال" ? "started" : "todo"}>
+                  </span>
+                </span>
+                <span className={styles.trail}>
+                  {/* The state sits in its own column, so it starts at the same
+                      x on every row however long the meta line runs. */}
+                  <span className={styles.stateCol}>
+                    <span
+                      className={styles.state}
+                      data-state={done ? "done" : stateWord(node.status, node.started) === "شغال" ? "started" : "todo"}
+                    >
                       {stateWord(node.status, node.started)}
                       {node.started && typeof node.startedPercent === "number" && !done ? (
                         <>
@@ -194,8 +201,6 @@ export function DayView({
                       ) : null}
                     </span>
                   </span>
-                </span>
-                <span className={styles.trail}>
                   {done ? (
                     <span className={styles.checkOn} aria-hidden="true">
                       <Check size={13} strokeWidth={3} />
