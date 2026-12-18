@@ -58,6 +58,21 @@ export default function ProgressScreen() {
 
   /* The nearest exam the plan itself holds, and any step the plan already
      marked as missed. Nothing is invented when both are empty. */
+  /* The next step he has not finished, from the same plan the day screen
+     shows: a small line under the exam card instead of air. */
+  const nextStep = useMemo(() => {
+    const today = snapshot?.todayIso ?? "";
+    for (const day of snapshot?.plan.days ?? []) {
+      if (day.date < today) continue;
+      for (const node of day.nodes) {
+        if (node.kind === "exam" || node.kind === "buffer") continue;
+        if (node.status === "done") continue;
+        return { title: node.title, date: day.date };
+      }
+    }
+    return null;
+  }, [snapshot]);
+
   const exam = useMemo(() => {
     const today = snapshot?.todayIso ?? "";
     for (const day of snapshot?.plan.days ?? []) {
@@ -157,6 +172,11 @@ export default function ProgressScreen() {
             </section>
           ) : null}
 
+          {nextStep ? (
+            <p className={styles.p2next}>
+              التالي: {nextStep.title}
+            </p>
+          ) : null}
         </div>
       )}
     </AppShell>

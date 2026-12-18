@@ -44,6 +44,25 @@ export default function PlanScreen() {
     [today],
   );
 
+  /* Tomorrow, as a preview and not as a second plan: three lines at most, and
+     one line for the rest. Today's card is the one that asks for something. */
+  const tomorrow = useMemo(() => {
+    const nextIso = addDays(today?.date ?? "", 1);
+    const day = days.find((candidate) => candidate.date === nextIso);
+    const list = day?.nodes ?? [];
+    return {
+      iso: nextIso,
+      total: list.length,
+      shown: list.slice(0, 3).map((node) => ({
+        id: node.id,
+        title: node.title,
+        subjectName: node.subjectName,
+        estimateMin: node.estimateMin,
+        status: node.status,
+      })),
+    };
+  }, [days, today]);
+
   const numbers = useMemo(() => {
     const done = nodes.filter((node) => node.status === "done");
     const left = nodes.filter((node) => node.status !== "done");
@@ -124,6 +143,35 @@ export default function PlanScreen() {
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
             onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
           />
+          <section className={styles.tomorrow} aria-label="بكرة">
+            <div className={styles.tomorrowHead}>
+              <span className={styles.tomorrowTitle}>
+                بكرة · {formatArabicDateParts(tomorrow.iso).weekday}
+              </span>
+              <span className={styles.tomorrowCount}>
+                {tomorrow.total === 0 ? "" : `${tasksAr(tomorrow.total)}`}
+              </span>
+            </div>
+            {tomorrow.total === 0 ? (
+              <p className={styles.tomorrowEmpty}>بكرة فاضي — تحب تحط فيه حاجة؟</p>
+            ) : (
+              <ul className={styles.tomorrowList}>
+                {tomorrow.shown.map((node) => (
+                  <li key={node.id} className={styles.tomorrowRow} data-done={node.status === "done" || undefined}>
+                    <span className={styles.tomorrowName}>{node.title}</span>
+                    <span className={styles.tomorrowMeta}>
+                      {arDigits(node.estimateMin)} د
+                    </span>
+                  </li>
+                ))}
+                {tomorrow.total > tomorrow.shown.length ? (
+                  <li className={styles.tomorrowMore}>
+                    {`و${tasksAr(tomorrow.total - tomorrow.shown.length)} كمان`}
+                  </li>
+                ) : null}
+              </ul>
+            )}
+          </section>
         </div>
       )}
     </AppShell>

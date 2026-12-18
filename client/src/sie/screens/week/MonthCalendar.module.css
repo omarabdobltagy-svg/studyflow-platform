@@ -731,3 +731,66 @@
 .tickOn {
   order: 2;
 }
+
+/* The three days ahead: one line each, and the line itself opens the day. */
+.nextUp {
+  margin-top: var(--s-4);
+}
+
+.nextUpTitle {
+  margin: 0 0 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.nextUpList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nextUpRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.nextUpRow:hover {
+  background: var(--wash-2);
+}
+
+.nextUpDay {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.nextUpNum {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.nextUpCount {
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.nextUpOpen {
+  font-size: 11.5px;
+  color: var(--accent-ink, var(--accent));
+}

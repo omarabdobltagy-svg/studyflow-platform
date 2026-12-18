@@ -93,3 +93,83 @@
   opacity: 0;
   cursor: pointer;
 }
+
+/* Tomorrow: a preview, not a second plan. No card edge, one step down in
+   weight, so today's list stays the thing that asks for something. */
+.tomorrow {
+  margin-top: var(--s-4);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--edge);
+}
+
+.tomorrowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.tomorrowTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.tomorrowCount {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.tomorrowEmpty {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.tomorrowList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tomorrowRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--edge-soft);
+}
+
+.tomorrowRow:last-child {
+  border-bottom: 0;
+}
+
+.tomorrowName {
+  font-size: 13px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tomorrowRow[data-done] .tomorrowName {
+  color: var(--text-faint);
+}
+
+.tomorrowMeta {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.tomorrowMore {
+  padding: 6px 0 0;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}

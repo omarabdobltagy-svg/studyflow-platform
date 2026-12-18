@@ -80,6 +80,15 @@ export function MonthCalendar({
   // month opens on a tap
   const [monthOpen, setMonthOpen] = useState(false);
   const selectedDay = byDate.get(selectedIso);
+
+  /* The next three days after the selected one that carry work. */
+  const nextBusy = useMemo(
+    () =>
+      days
+        .filter((day) => day.date > selectedIso && day.nodes.length > 0)
+        .slice(0, 3),
+    [days, selectedIso],
+  );
   const gridRef = useRef<HTMLDivElement>(null);
   const agendaRef = useRef<HTMLDivElement>(null);
   const monthKey = `${cursor.year}-${cursor.month}`;
@@ -343,6 +352,26 @@ export function MonthCalendar({
           </ul>
         )}
       </section>
+
+      {/* The next three days with work: the month becomes a way into the week
+          ahead instead of a grid you have to press cell by cell. */}
+      {nextBusy.length > 0 ? (
+        <section className={styles.nextUp} aria-label="أقرب أيام فيها شغل">
+          <h3 className={styles.nextUpTitle}>الجاي</h3>
+          <ul className={styles.nextUpList}>
+            {nextBusy.map((day) => (
+              <li key={day.date}>
+                <button type="button" className={styles.nextUpRow} onClick={() => onSelect(day.date)}>
+                  <span className={styles.nextUpDay}>{formatArabicDateParts(day.date).weekday}</span>
+                  <span className={styles.nextUpNum}>{arDigits(day.date.slice(8, 10))}</span>
+                  <span className={styles.nextUpCount}>{tasksAr(day.nodes.length)}</span>
+                  <span className={styles.nextUpOpen}>افتح</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
