@@ -804,6 +804,31 @@ export default {
       return jsonResponse(bodyOut, res.status, setCookies);
     }
 
+    /* The addresses this app actually has. Anything else is a wrong address,
+       not the home screen: the fallback used to answer every path with المحور,
+       so a stale link looked like a working page and nothing could 404. */
+    const SPA_ROUTES = new Set([
+      "/",
+      "/week",
+      "/board",
+      "/year",
+      "/exams",
+      "/changes",
+      "/progress",
+      "/ai",
+      "/welcome",
+      "/curriculum",
+      "/onboarding",
+      "/start",
+      "/canvas",
+      "/horizon",
+      "/follow",
+      "/account",
+      "/platforms",
+      "/settings",
+      "/teachers",
+    ]);
+
     if (env.ASSETS) {
       const assetRes = await env.ASSETS.fetch(request);
       // A hashed file that no longer exists must be a real 404. The assets
@@ -818,8 +843,18 @@ export default {
       // exact hashed bundles for this build.
       if ((assetRes.headers.get("content-type") ?? "").includes("text/html")) {
         const headers = new Headers(assetRes.headers);
-        headers.set("cache-control", "no-store, must-revalidate");
-        return new Response(assetRes.body, { status: assetRes.status, headers });
+        /* The shell names this build's hashed bundles, so a cached copy serves
+           an old app after a deploy. `cache-control: no-store` alone was not
+           enough: Cloudflare's edge reads its own header first, and it was still
+           answering HIT with a previous bundle. All three are set. */
+        headers.set("cache-control", "no-store, no-cache, must-revalidate, max-age=0");
+        headers.set("cdn-cache-control", "no-store");
+        headers.set("cloudflare-cdn-cache-control", "no-store");
+        headers.set("pragma", "no-cache");
+        headers.set("expires", "0");
+        const path = url.pathname.length > 1 ? url.pathname.replace(/\/$/, "") : url.pathname;
+        const known = SPA_ROUTES.has(path);
+        return new Response(assetRes.body, { status: known ? assetRes.status : 404, headers });
       }
       return assetRes;
     }

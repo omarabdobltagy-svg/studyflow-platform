@@ -23058,7 +23058,11 @@ var sie_worker_default = {
       }
       if ((assetRes.headers.get("content-type") ?? "").includes("text/html")) {
         const headers = new Headers(assetRes.headers);
-        headers.set("cache-control", "no-store, must-revalidate");
+        headers.set("cache-control", "no-store, no-cache, must-revalidate, max-age=0");
+        headers.set("cdn-cache-control", "no-store");
+        headers.set("cloudflare-cdn-cache-control", "no-store");
+        headers.set("pragma", "no-cache");
+        headers.set("expires", "0");
         return new Response(assetRes.body, { status: assetRes.status, headers });
       }
       return assetRes;

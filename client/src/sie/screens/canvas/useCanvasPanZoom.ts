@@ -74,8 +74,17 @@ export function useCanvasPanZoom({ enabled, fitScale, artW, artH }: Options): Ca
       const { w, h } = viewportSize();
       const aw = artW * scale;
       const ah = artH * scale;
-      const nx = aw <= w - 2 * MARGIN ? (w - aw) / 2 : Math.min(MARGIN, Math.max(w - aw - MARGIN, x));
-      const ny = ah <= h - 2 * MARGIN ? (h - ah) / 2 : Math.min(MARGIN, Math.max(h - ah - MARGIN, y));
+      /* A dimension that fits used to be pinned to the centre, which meant a
+         drag in that direction moved nothing at all: on a portrait tablet the
+         field fits vertically, so every one-finger vertical drag was swallowed
+         and the board looked dead. The bounds are ordered instead of assumed, so
+         a field that fits can still be moved within the margin. */
+      const lowX = Math.min(MARGIN, w - aw - MARGIN);
+      const highX = Math.max(MARGIN, w - aw - MARGIN);
+      const lowY = Math.min(MARGIN, h - ah - MARGIN);
+      const highY = Math.max(MARGIN, h - ah - MARGIN);
+      const nx = Math.min(highX, Math.max(lowX, x));
+      const ny = Math.min(highY, Math.max(lowY, y));
       return { x: nx, y: ny };
     },
     [artH, artW],

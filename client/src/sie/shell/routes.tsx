@@ -40,6 +40,7 @@ const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGat
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 const TermMap = lazyScreen(() => import("../screens/canvas/TermMap"));
+const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
@@ -140,7 +141,7 @@ export function SieRoutes() {
         {import.meta.env.DEV && PrimitivesShowcase && (
           <Route path="/__primitives" component={PrimitivesShowcase} />
         )}
-          <Route component={CanvasScreen} />
+          <Route component={NotFoundScreen} />
         </Switch>
         <DockLayer />
       </Suspense>
