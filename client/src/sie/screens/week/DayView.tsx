@@ -214,7 +214,7 @@ export function DayView({
 
       {/* Progress, not the total again: the total is already on the line above
           the cards, in the same words. */}
-      <p className={styles.foot}>
+      <p className={styles.foot} hidden={hideSummary}>
         {`خلصت ${arDigits(rows.filter((row) => row.node.status === "done").length)} من ${arDigits(rows.length)}`}
       </p>
     </section>
