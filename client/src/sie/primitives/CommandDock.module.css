@@ -56,7 +56,10 @@
 }
 
 .itemActive {
-  color: var(--pearl);
+  /* The dock sits on the light surface, so a pearl label was the same colour as
+     the bar behind it: the selected item was there and could not be seen. */
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* The dock tells you where you are the same way the calendar tells you which

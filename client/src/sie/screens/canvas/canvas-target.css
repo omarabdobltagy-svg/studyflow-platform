@@ -517,7 +517,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-is-in .mw-add-node{transition-delay:.5s}
 
 /* ---------------- responsive scaling ---------------- */
-@media (max-width:1179px),(max-height:819px){
+@media (max-width:1279px),(max-height:819px){
   /* The artboard is a fixed box scaled to fit, so it must sit in the middle of
      the window with the bottom strip reserved for the two control rows. Pinned
      to the top it left a black slab under itself and the dock far below it. */
@@ -553,7 +553,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    folder is the card's own surface. */
 .mw-card-folder{display:none}
 
-@media (max-width:1100px){
+@media (max-width:1279px){
   .mw-body{height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
   .mw-app{width:100%;height:auto;min-height:100vh;transform:none!important;border-radius:0;overflow:visible}
   /* the stacked phone canvas is taller than the screen, and the flex centring
@@ -622,9 +622,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-m-chip b{font-weight:500;color:var(--text)}
 
   /* panels -> off-canvas */
+  /* The shadow belongs to the drawer only while it is open. Parked off-screen
+     it still painted 80px of it back into the page, which is the dark right
+     edge he was seeing with nothing open. */
   .mw-panel{position:fixed!important;top:0!important;bottom:0!important;height:100dvh;
     width:min(304px,88vw)!important;z-index:70;border-radius:0!important;
-    transition:transform .5s var(--ease-std);overflow-y:auto;
+    transition:transform .5s var(--ease-std);overflow-y:auto;box-shadow:none}
+  .mw-body.m-nav .mw-nav,.mw-body.m-rail .mw-rail{
     box-shadow:-30px 0 80px color-mix(in srgb, var(--shadow-tint) 80%, transparent)}
   .mw-nav{right:0!important;left:auto!important;transform:translateX(102%)}
   .mw-rail{right:0!important;left:auto!important;transform:translateX(102%)}
@@ -673,7 +677,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 /* ---- mobile: one screen at a time, and a display mode he picks ---- */
 .mw-m-tabs{display:none}
 
-@media (max-width:1100px){
+@media (max-width:1279px){
   .mw-m-tabs{
     display:flex;align-items:center;gap:6px;
     position:fixed;inset-inline:0;top:0;z-index:60;
@@ -776,7 +780,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    the labels rendered at about seven pixels. They are a sibling of the artboard
    now and divide the artboard scale back out, so they draw at native size in
    the same place on the header row, at every width. */
-@media (min-width:1101px){
+@media (min-width:1280px){
   .mw-head-actions{
     position:absolute;top:10px;right:284px;z-index:6;
     margin:0;justify-content:flex-start;
@@ -798,7 +802,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-head-btn.mw-is-on{color:var(--accent);border-color:var(--accent-line)}
 .mw-head-btn svg{width:13px;height:13px;flex:none}
 
-@media (max-width:1100px){
+@media (max-width:1279px){
   /* on a phone the header is the top of the stack, so the actions line up with
      the chips above them instead of against a field edge */
   .mw-head-actions{justify-content:flex-start;margin-top:8px}
@@ -861,7 +865,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 /* In the stacked layout the head's controls sat on top of the plan's own line
    ("4 خطوة مفتوحة · تغطية 30%"), so the line was half covered. They take their
    own row instead of floating over the text. */
-@media (max-width:1100px) {
+@media (max-width:1279px) {
   .mw-head-actions {
     position: static !important;
     display: flex;
@@ -869,4 +873,14 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     gap: 8px;
     margin-block: 8px 4px;
   }
+}
+
+/* The card's folder, where the cards are stacked: a named row with a real
+   target. Appended last so it wins over the base rule above. */
+@media (max-width:1279px) {
+  .mw-card-folder{display:inline-flex;align-items:center;gap:8px;min-height:44px;
+    margin:0 0 10px;padding:0 13px;border-radius:999px;
+    border:1px solid var(--edge);background:var(--wash-1);
+    font-size:12px;color:var(--text-2)}
+  .mw-card-folder svg{width:15px;height:15px;stroke-width:1.7;color:var(--accent-ink)}
 }

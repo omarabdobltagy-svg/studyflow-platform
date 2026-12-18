@@ -389,7 +389,7 @@ export function CanvasScreen() {
   const chartRef = useRef<SVGSVGElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
-  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth <= 640);
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 1280);
   /* the field is a 1180x820 composition, so at a portrait tablet width it is
      short for the screen and centring it left a band of dead space above and
      below. The side panels are pinned top:20 bottom:20, so a taller field
@@ -455,12 +455,12 @@ export function CanvasScreen() {
   /* scale the fixed 1180 x 820 stage to the viewport, like the target */
   useEffect(() => {
     const fit = () => {
-      /* Below the artboard's own width the field is laid out as a document on
+      /* Below the width that fits the artboard the field is laid out as a document on
          the screen instead of a fixed 1180x820 drawing scaled down: that is what
          removes the empty bands on a tablet and keeps every panel reachable
          without dragging the whole board. */
-      setIsPhone(window.innerWidth <= 1100);
-      if (window.innerWidth <= 1100) {
+      setIsPhone(window.innerWidth < 1280);
+      if (window.innerWidth < 1280) {
         setScale(1);
         // the phone shows the real stage, zoomed enough to read, and pans across it
         setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
