@@ -208,7 +208,11 @@ export function CardSheet({
                 <p className="cs-record-note">قناة المدرس مش مسجّلة، فمفيش لينك يتفتح من هنا.</p>
               )}
             </section>
-          ) : null}
+          ) : (
+            <p className="cs-record-note">
+              مفيش محاضرة مربوطة بالبند ده — الخطوة دي من الخطة، وملهاش فيديو أو ملف على المنصة.
+            </p>
+          )}
           <dl className="cs-rows">
             {card.rows.map((row) => (
               <div key={row.k}>

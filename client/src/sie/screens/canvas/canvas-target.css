@@ -893,7 +893,10 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-card--locked .mw-card-lock{display:inline-flex}
 
 /* the lock mark: only where the card is behind another step */
-.mw-card-lock{display:none;align-items:center;gap:6px;margin:0 0 8px;font-size:11px;color:var(--text-muted)}
+.mw-card-lock{display:none;align-items:center;gap:5px;margin:0 0 8px;padding:3px 9px;
+  width:max-content;border-radius:999px;font-size:11px;line-height:1.4;
+  color:var(--text-muted);background:var(--wash-2);border:1px solid var(--edge)}
+.mw-card-lock svg{width:12px;height:12px;flex:0 0 auto;stroke-width:1.8}
 
 /* the line between two cards is a condition: open when the step above is done */
 .mw-stack-link.is-closed{background:repeating-linear-gradient(180deg,var(--edge-strong) 0 4px,transparent 4px 9px)}
@@ -915,8 +918,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    lock instead. */
 @media (min-width:768px) and (max-width:1279px){
   .mw-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:18px 20px;align-items:start;padding-inline:20px}
+    gap:18px 20px;align-items:stretch;padding-inline:20px}
   .mw-canvas-head,.mw-m-chips,.mw-head-actions{grid-column:1 / -1}
-  .mw-card,.mw-doc-node{width:100%!important;max-width:420px;min-width:0;justify-self:stretch}
+  .mw-card,.mw-doc-node{width:100%!important;max-width:420px;min-width:0;justify-self:stretch;
+    height:100%;overflow:hidden}
+  .mw-card-media,.mw-card-media img{max-width:100%;overflow:hidden}
+  .mw-card-media img{width:100%;height:100%;object-fit:cover;border-radius:14px}
   .mw-stack-link{display:none}
 }
