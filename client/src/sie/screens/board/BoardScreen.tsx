@@ -267,7 +267,6 @@ export function BoardScreen() {
                 aria-label={empty ? `${day.dayLabel} — مفيش حاجة` : `${day.dayLabel} — افتح اليوم`}
                 onClick={(event) => openFolder(day.date, day.dayLabel, day.nodes, event.currentTarget)}
               >
-                <span className={styles.folderTab} aria-hidden="true" />
                 <span className={styles.folderTop}>
                   <span className={styles.dayLabel}>{day.dayLabel}</span>
                   {empty ? <span className={styles.dayMeta}>مفيش حاجة</span> : null}

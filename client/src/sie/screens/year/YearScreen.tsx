@@ -292,11 +292,9 @@ export function YearScreen() {
                 onClick={() => setSelectedSubject(sub.subjectName)}
                 aria-label={AR.year.subjectTapAria(sub.subjectName)}
               >
-                <span className={styles.folderTab} aria-hidden="true" />
-                <span className={styles.folderPapers} aria-hidden="true">
-                  <span />
-                  <span />
-                </span>
+                {/* The folder tab and the two papers behind it drew as empty
+                    grey bars above every subject: they carry no information and
+                    read as a loading placeholder that never resolved. */}
                 <span className={styles.folderBody}>
                   <span className={styles.folderName}>{sub.subjectName}</span>
                   <span className={styles.folderFigure}>
