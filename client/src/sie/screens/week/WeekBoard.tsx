@@ -84,9 +84,26 @@ export function WeekBoard({
           const firstBare = days.findIndex((candidate) => candidate.nodes.length === 0);
           if (days.indexOf(day) !== firstBare) return null;
           return (
-            <p key={`bare_${day.date}`} className={styles.collapsedBare}>
-              {collapsedLine}
-            </p>
+            <div key={`bare_${day.date}`} className={styles.collapsedWeek}>
+              <p className={styles.collapsedBare}>{collapsedLine}</p>
+              {/* The days are still there, thin: an empty week is a week, and
+                  the student should see seven of them, not one sentence. */}
+              <ul className={styles.collapsedStrip}>
+                {days.map((bare) => {
+                  const bareParts = formatArabicDateParts(bare.date);
+                  return (
+                    <li
+                      key={`strip_${bare.date}`}
+                      className={styles.collapsedDay}
+                      data-today={bare.date === todayIso || undefined}
+                    >
+                      <span className={styles.collapsedDayName}>{bareParts.weekday}</span>
+                      <span className={styles.collapsedDayNum}>{arDigits(bare.date.slice(8, 10))}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           );
         }
         const shown = day.nodes.slice(0, 3);

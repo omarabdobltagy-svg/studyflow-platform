@@ -265,19 +265,27 @@
    in the same place, so the column reads as a list of ticks, not as a list of
    buttons that all say the same word. */
 .checkBtn {
-  /* The box is 44x44 for the thumb; the visible square is drawn inside it at
-     20px, so the target is real and the shape stays small. */
+  /* 44x44 of touch, 20x20 of ink: the square is drawn inside the target, so
+     the thumb has room and the row still reads as a row. */
+  position: relative;
   width: 44px;
   height: 44px;
   margin: -12px;
   padding: 0;
-  border: 1.5px solid var(--edge-strong);
-  border-radius: 6px;
+  border: 0;
   background: transparent;
   cursor: pointer;
 }
 
-.checkBtn:hover {
+.checkBtn::before {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 6px;
+}
+
+.checkBtn:hover::before {
   border-color: var(--accent);
 }
 
