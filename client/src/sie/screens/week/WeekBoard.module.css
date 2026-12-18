@@ -160,11 +160,9 @@
 }
 
 .heavyFlag {
-  padding: 2px 7px;
-  border-radius: var(--r-pill);
-  background: var(--accent);
-  color: var(--on-accent, #fff);
-  font-size: 10px;
+  /* Words, not a badge: the day is heavy and the sentence says so. */
+  color: var(--accent-ink, var(--accent));
+  font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
 }

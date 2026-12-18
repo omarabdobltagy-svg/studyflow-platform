@@ -292,3 +292,32 @@
   text-decoration-thickness: 1.5px;
   color: var(--text-muted);
 }
+
+
+/* The row he is on now: a thin orange edge and the faintest wash, not a
+   button. Every row keeps the same shape, so the day reads as a list. */
+.row[data-active="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.sessionRow {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.sessionBtn {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--edge-strong);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.sessionBtn:hover {
+  border-color: var(--accent);
+  color: var(--accent-ink, var(--accent));
+}

@@ -2,6 +2,7 @@ import React from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { Check } from "lucide-react";
 import { subjectToken } from "../../design/subjectTone";
+import { SubjectMark } from "../../design/SubjectMark";
 import styles from "./WeekBoard.module.css";
 
 /**
@@ -94,7 +95,7 @@ export function WeekBoard({
                     }}
                     title={node.title}
                   >
-                    <span className={styles.dot} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true" />
+                    <SubjectMark name={node.subjectName} size={14} />
                     <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
                     <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
                   </button>
@@ -112,7 +113,9 @@ export function WeekBoard({
               ) : null}
             </div>
 
-            {isHeavy ? <span className={styles.heavyFlag}>تقيل · {arDigits(day.nodes.length)}</span> : null}
+            {isHeavy ? (
+              <span className={styles.heavyFlag}>{arDigits(day.nodes.length)} مهام — يوم تقيل</span>
+            ) : null}
             {!isBare && done === day.nodes.length ? (
               <span className={styles.doneFlag}>
                 <Check size={12} strokeWidth={2.6} aria-hidden="true" />

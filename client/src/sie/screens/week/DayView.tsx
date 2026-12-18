@@ -1,8 +1,9 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { Check } from "lucide-react";
+import { SubjectMark } from "../../design/SubjectMark";
 import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
 
@@ -53,6 +54,8 @@ export function DayView({
   onOpenPlan?: () => void;
 }) {
   const { metric } = useSieMetric();
+  /* The session is a door, not a banner: it opens when he asks for it. */
+  const [sessionOpen, setSessionOpen] = useState(false);
   const clock = showsClock(metric);
 
   const rows = useMemo(
@@ -93,9 +96,21 @@ export function DayView({
               </button>
             ) : null}
           </div>
+          {activeId ? (
+            <div className={styles.sessionRow}>
+              <button
+                type="button"
+                className={styles.sessionBtn}
+                onClick={() => setSessionOpen((open) => !open)}
+                aria-expanded={sessionOpen}
+              >
+                جلسة تركيز ٩٠ د
+              </button>
+            </div>
+          ) : null}
           {/* A session covers three lessons, so it belongs to the day: one
               strip under the total instead of a button inside every card. */}
-          {activeId ? <FocusPanel nodeId={activeId} /> : null}
+          {activeId && sessionOpen ? <FocusPanel nodeId={activeId} /> : null}
         <ul className={styles.rows}>
           {rows.map(({ node, minutes }) => {
             const duration = durationLabel(metric, minutes);
@@ -105,6 +120,7 @@ export function DayView({
                 key={node.id}
                 className={styles.row}
                 data-status={node.status}
+                data-active={!done && node.id === activeId ? "true" : undefined}
                 data-clock={clock ? "true" : "false"}
                 /* The row is the control: pressing anywhere on it finishes the
                    lesson, and the inner button stays for a clear target. */
@@ -135,6 +151,8 @@ export function DayView({
                 <span className={styles.text}>
                   <span className={styles.title}>{arDigits(node.title)}</span>
                   <span className={styles.meta}>
+                    <SubjectMark name={node.subjectName} size={14} />
+                    {" "}
                     {arDigits(node.subjectName)}
                     {duration ? ` · ${duration}` : ""}
                     {" · "}
@@ -165,17 +183,6 @@ export function DayView({
                     />
                   )}
                 </span>
-                {!done && node.id === activeId && onComplete ? (
-                  <span className={styles.activeBlock}>
-                    <button
-                      type="button"
-                      className={styles.primaryDone}
-                      onClick={() => onComplete(node.id, minutes)}
-                    >
-                      خلصت
-                    </button>
-                  </span>
-                ) : null}
               </li>
             );
           })}
