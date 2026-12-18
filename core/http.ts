@@ -300,6 +300,20 @@ export async function handleCoreHttp(
       return { status: 200, body: { profile: state.guestProfile ?? null } };
     }
 
+    if (path === "/onboarding/draft") {
+      if (method === "GET") {
+        const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+        return { status: 200, body: { draft: state.onboardingDraft ?? null } };
+      }
+      if (method === "POST") {
+        const bodyObj = (req.body ?? {}) as { draft?: Record<string, unknown> };
+        const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+        state.onboardingDraft = bodyObj.draft ?? null;
+        await store.save(req.studentKey, state);
+        return { status: 200, body: { saved: true, step: state.onboardingDraft?.step ?? null } };
+      }
+    }
+
     if (method === "POST" && path === "/onboarding") {
       const bodyObj = (req.body ?? {}) as {
         profile?: Record<string, unknown>;
@@ -346,6 +360,7 @@ export async function handleCoreHttp(
         bodyObj.idempotencyKey || `onb_${Date.now()}`,
       );
       res.state.guestProfile = state.guestProfile;
+      res.state.onboardingDraft = null;
       await store.save(req.studentKey, res.state);
       return { status: 200, body: { snapshot: computeBootstrapSnapshot(res.state), profile: res.state.guestProfile } };
     }

@@ -20572,6 +20572,19 @@ async function handleCoreHttp(req, store) {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       return { status: 200, body: { profile: state.guestProfile ?? null } };
     }
+    if (path === "/onboarding/draft") {
+      if (method === "GET") {
+        const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+        return { status: 200, body: { draft: state.onboardingDraft ?? null } };
+      }
+      if (method === "POST") {
+        const bodyObj = req.body ?? {};
+        const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+        state.onboardingDraft = bodyObj.draft ?? null;
+        await store.save(req.studentKey, state);
+        return { status: 200, body: { saved: true, step: state.onboardingDraft?.step ?? null } };
+      }
+    }
     if (method === "POST" && path === "/onboarding") {
       const bodyObj = req.body ?? {};
       const profile = bodyObj.profile ?? {};
@@ -20611,6 +20624,7 @@ async function handleCoreHttp(req, store) {
         bodyObj.idempotencyKey || `onb_${Date.now()}`
       );
       res.state.guestProfile = state.guestProfile;
+      res.state.onboardingDraft = null;
       await store.save(req.studentKey, res.state);
       return { status: 200, body: { snapshot: computeBootstrapSnapshot(res.state), profile: res.state.guestProfile } };
     }
@@ -20800,10 +20814,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "b9e5943cbeda6d3380a44eaa8e350d35214740a4";
+var BUILD_COMMIT = "320e86308cae8abf4d34cfbadd4f1b79a8f81c43";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The answer may use the word the student asked with";
-var BUILD_AT = "2026-12-18T07:29:44.953Z";
+var BUILD_SUBJECT = "A rejected clause costs that clause, not the whole answer";
+var BUILD_AT = "2026-12-18T07:31:25.605Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

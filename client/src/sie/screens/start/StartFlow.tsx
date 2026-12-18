@@ -14,10 +14,12 @@ import {
   clearDraft,
   emptyDraft,
   readDraft,
+  resolveSubjects,
   saveDraft,
   stepIssues,
   type StartDraft,
 } from "./flow";
+import { coreApiClient } from "../../core/client";
 import styles from "./StartFlow.module.css";
 
 export default function StartFlow() {
@@ -25,6 +27,7 @@ export default function StartFlow() {
   const [draft, setDraft] = useState<StartDraft>(() => (typeof window === "undefined" ? emptyDraft : readDraft()));
   const [resumed, setResumed] = useState(() => draft.step > 1);
   const [showIssues, setShowIssues] = useState(false);
+  const [saving, setSaving] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useScreenEntrance(bodyRef, `start-${draft.step}`);
@@ -32,6 +35,36 @@ export default function StartFlow() {
   useEffect(() => {
     saveDraft(draft);
   }, [draft]);
+
+  /* The answers belong to the account, not to this browser: each step is sent
+     as it is answered, so a refresh or a closed tab picks up where it stopped
+     instead of starting over on step 1. */
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void coreApiClient.saveOnboardingDraft(draft as unknown as Record<string, unknown>).catch(() => undefined);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [draft]);
+
+  useEffect(() => {
+    if (draft.step > 1 || draft.studentName || draft.systemId) return;
+    let alive = true;
+    void coreApiClient
+      .readOnboardingDraft()
+      .then((res) => {
+        if (!alive || !res?.draft) return;
+        const stored = res.draft as unknown as StartDraft;
+        if (!stored || !stored.step) return;
+        setDraft(stored);
+        saveDraft(stored);
+        setResumed(true);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setShowIssues(false);
@@ -57,7 +90,29 @@ export default function StartFlow() {
       return;
     }
     if (isLast) {
-      navigate("/account");
+      /* The plan the flow just showed is the one the account keeps: it is saved
+         before the account screen, and the sign-up carries it over instead of
+         leaving the student on the demo plan. */
+      const subjects = resolveSubjects(draft);
+      const profile = {
+        studentName: draft.studentName,
+        phone: draft.phone,
+        systemId: draft.systemId,
+        gradeYear: draft.gradeYear,
+        trackId: draft.trackId,
+        subjectIds: subjects.map((subject) => subject.catalogId).filter((id): id is string => Boolean(id)),
+        electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
+        customSubjects: draft.customSubjects,
+        progress: draft.progress,
+      };
+      setSaving(true);
+      void coreApiClient
+        .saveOnboarding(profile, `onb_${Date.now()}`)
+        .catch(() => undefined)
+        .finally(() => {
+          setSaving(false);
+          navigate("/account");
+        });
       return;
     }
     patch({ step: draft.step + 1 });

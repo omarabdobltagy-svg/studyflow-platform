@@ -19,6 +19,9 @@ export interface CoreApiClient {
   getComparison(nodeId: string, scenario?: string): Promise<Comparison>;
   answerQuestion(questionId: string, choiceId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   submitInterview(answers: Record<string, string>, completed: boolean, step: number, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  saveOnboarding(profile: Record<string, unknown>, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; profile: unknown }>;
+  saveOnboardingDraft(draft: Record<string, unknown>): Promise<{ saved: boolean; step: number | null }>;
+  readOnboardingDraft(): Promise<{ draft: Record<string, unknown> | null }>;
   updateSettings(patch: { mode?: PlanMode; capMin?: CapOption; intensity?: PlanIntensity; studyWindow?: StudyWindow; teacherChoice?: { subjectId: string; teacherName: string } }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   clearMemoryItem(memoryId: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   setDevScenario(scenario: string): Promise<CoreBootstrapSnapshot>;
@@ -222,6 +225,26 @@ export const coreApiClient: CoreApiClient = {
     );
     saveLastKnownSnapshot(res.snapshot);
     return res;
+  },
+
+  async saveOnboarding(profile, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; profile: unknown }>("/onboarding", {
+      method: "POST",
+      body: JSON.stringify({ profile, idempotencyKey }),
+    });
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async saveOnboardingDraft(draft) {
+    return reqJson<{ saved: boolean; step: number | null }>("/onboarding/draft", {
+      method: "POST",
+      body: JSON.stringify({ draft }),
+    });
+  },
+
+  async readOnboardingDraft() {
+    return reqJson<{ draft: Record<string, unknown> | null }>("/onboarding/draft");
   },
 
   async submitInterview(answers, completed, step, idempotencyKey) {

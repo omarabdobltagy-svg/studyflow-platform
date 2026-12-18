@@ -564,6 +564,9 @@ export interface CoreState {
   actualSessionDurationsMin: number[];
   weeksTracked: number;
   guestProfile?: GuestProfile | null;
+  /* The answers as the student gives them, step by step, so closing the tab
+     between step 2 and step 5 does not send them back to the beginning. */
+  onboardingDraft?: Record<string, unknown> | null;
   /** The student's own priority for a curriculum item, overriding the default
    *  rule. Keyed by item id (a lecture child), persisted with the plan. */
   priorityWeights?: Record<string, "low" | "medium" | "high">;
