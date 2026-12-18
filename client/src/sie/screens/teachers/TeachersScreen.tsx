@@ -202,10 +202,14 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
             ))}
           </ul>
         ) : (
+          {/* One human sentence, then the way to check for himself. The raw
+              collector note («المواعيد مش متاحة من المصدر: …») used to be
+              printed here, which told the student about our pipeline instead of
+              about his teacher. */}
           <p className={styles.unavailable}>
-            {card.platform.scheduleNote || TEACHER_WATCH_LIMITS.scheduleMissingLine}{" "}
+            المنصة مش ناشرة جدول المحاضرات، فمفيش مواعيد عندنا نجيبها من غير ما نخترعها.{" "}
             <a className={styles.inlineLink} href={card.platform.url} target="_blank" rel="noreferrer">
-              منصة {card.platform.name}
+              شوف منصة {card.platform.name}
             </a>
           </p>
         )}
