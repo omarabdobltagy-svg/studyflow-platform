@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { AR } from "../../copy/ar";
+import { AR, formatArabicDateParts } from "../../copy/ar";
 import { clock, durationAr, num } from "../../copy/format";
 import { useBootstrap } from "../../core/hooks";
 import {
@@ -288,6 +288,7 @@ export function ProgressScreen() {
      not say: what is left of today. It used to repeat the covered count, so the
      hero and the block printed the same ratio twice, one above the other. */
   const today = snapshot?.followThrough.today;
+  const facts = snapshot?.platformFacts;
   const heroCaption = (
     <span className={styles.heroCaption}>
       <span>{(today?.planned ?? 0) > 0 ? `من ${num(today?.planned ?? 0)} خطوة النهاردة` : "مفيش خطوات في خطة النهاردة"}</span>
@@ -390,6 +391,49 @@ export function ProgressScreen() {
           </div>
           {band}
         </section>
+
+        {/* The platforms' own numbers, and one number that matters: what is
+            still owed in marks. Everything else is a detail under it. */}
+        {facts ? (
+          <section className={styles.facts} aria-label="أرقام المنصات">
+            <div className={styles.factsHero}>
+              <span className={styles.factsBig}>{num(facts.programming.pendingMarks)}</span>
+              <span className={styles.factsUnit}>درجة معلقة في برمجة</span>
+            </div>
+            <p className={styles.factsLine}>
+              {facts.programming.pending
+                .map((item) => `${item.label} ${num(item.marks)}`)
+                .join(" · ")}
+            </p>
+            <ul className={styles.factsRows}>
+              <li>
+                <span className={styles.factsRowLabel}>برمجة · {facts.programming.platform}</span>
+                <span className={styles.factsRowValue}>
+                  {num(facts.programming.videosDone)} من {num(facts.programming.videosTotal)} فيديو خلصوا
+                </span>
+              </li>
+              <li>
+                <span className={styles.factsRowLabel}>إنجليزي · {facts.english.platform}</span>
+                <span className={styles.factsRowValue}>
+                  {num(facts.english.attempts)} محاولة · متوسط {num(facts.english.averagePct)}% · أفضل{" "}
+                  {num(facts.english.bestPct)}% · آخر محاولة {formatArabicDateParts(facts.english.lastAttemptIso).dayMonth}
+                </span>
+                <span className={styles.factsRowNote}>
+                  {num(facts.english.pagesOpened)} من {num(facts.english.pagesTotal)} صفحة اتفتحت، والوحدات{" "}
+                  {facts.english.openUnstudiedUnits.map((unit) => num(unit)).join(" و")} مفتوحة ومش مدروسة
+                </span>
+              </li>
+              <li>
+                <span className={styles.factsRowLabel}>عربي · {facts.arabic.platform}</span>
+                <span className={styles.factsRowValue}>بانتظار المنصة — {facts.arabic.noteAr}</span>
+              </li>
+              <li>
+                <span className={styles.factsRowLabel}>تاريخ</span>
+                <span className={styles.factsRowValue}>{num(facts.history.lectures)} محاضرات · {facts.history.noteAr}</span>
+              </li>
+            </ul>
+          </section>
+        ) : null}
 
         {/* Where he stands, right under the number: it is the block he came to
             read, and it used to sit at the very end of a 2,700px page, behind

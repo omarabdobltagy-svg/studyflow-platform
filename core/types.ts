@@ -713,6 +713,11 @@ export interface CoreBootstrapSnapshot {
    * and a lecture is only tied to a lesson where its own title proved the link.
    */
   capturedLectures: CapturedLectureGroup[];
+  /**
+   * The platforms' own numbers, when a platform could be read. Absent for an
+   * account with no capture behind it, so nothing invents one.
+   */
+  platformFacts?: import("./seed/omar-platform-facts").PlatformFacts;
   plan: {
     version: number;
     mode: PlanMode;

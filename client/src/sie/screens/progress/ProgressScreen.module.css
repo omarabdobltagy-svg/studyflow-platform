@@ -1278,3 +1278,74 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+
+/* The platforms' numbers: one hero, the rest as rows under it. */
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.factsHero {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.factsBig {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.factsUnit {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.factsLine {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.factsRows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px solid var(--edge-soft);
+}
+
+.factsRows li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.factsRowLabel {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.factsRowValue {
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.factsRowNote {
+  font-size: 11px;
+  color: var(--text-muted);
+}

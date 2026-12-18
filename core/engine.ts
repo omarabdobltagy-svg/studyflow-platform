@@ -22,6 +22,7 @@ import {
   OMAR_STARTED_EVIDENCE,
   OMAR_STARTED_LESSONS,
   OMAR_OUTSTANDING_HOMEWORK,
+  OMAR_PLATFORM_FACTS,
   OMAR_STATED_PROGRESS,
   OMAR_STATED_PROGRESS_LESSON_IDS,
   OMAR_TODAY_FOCUS,
@@ -1834,6 +1835,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     backlog,
     roadmap,
     capturedLectures: capturedLectureGroups(state),
+    platformFacts: state.isSeed ? OMAR_PLATFORM_FACTS : undefined,
     plan: {
       version: state.currentPlan.version,
       mode: state.currentPlan.mode,
