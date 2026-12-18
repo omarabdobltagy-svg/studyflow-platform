@@ -751,11 +751,13 @@
   overflow: hidden;
 }
 
-.bandGroup {
+/* One track, one fill: the share of the syllabus covered. */
+.band {
   position: relative;
-  flex-basis: 0;
-  min-width: 6px;
-  border-radius: 4px;
+  display: block;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
   background-color: color-mix(in srgb, var(--text) 9%, transparent);
   overflow: hidden;
 }
@@ -766,7 +768,7 @@
   inset-inline-start: 0;
   display: block;
   background-color: var(--fill);
-  border-radius: 4px;
+  border-radius: 999px;
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -841,7 +843,10 @@
   width: 100%;
   height: 84px;
   border-radius: 3px;
-  background-color: color-mix(in srgb, var(--text) 5%, transparent);
+  /* An empty day is a hairline, not a filled block: thirteen grey columns of
+     the same height read as data when they were only the frame. */
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  background-color: transparent;
 }
 
 .chartGhost {

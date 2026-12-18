@@ -354,23 +354,16 @@ export function ProgressScreen() {
         );
       });
 
+    /* One bar for the whole syllabus: how much of it is covered. It used to be
+       one block per subject, which read as five unrelated meters with no scale
+       of its own. */
     const band = clockMode ? (
-      <div className={styles.band} aria-hidden="true">
-        {bySubject.map((subject) => {
-          const total = Math.max(0, subject.totalLessons);
-          const covered = Math.max(0, subject.coveredLessons);
-          if (total === 0) return null;
-          return (
-            <span
-              key={`band_${subject.reasonId}`}
-              className={styles.bandGroup}
-              style={{ flexGrow: total }}
-              title={`${subject.subjectName}: ${num(covered)} من ${num(total)}`}
-            >
-              <span className={styles.bandFill} style={{ width: `${total > 0 ? (covered / total) * 100 : 0}%` }} />
-            </span>
-          );
-        })}
+      <div
+        className={styles.band}
+        role="img"
+        aria-label={`اتغطى ${num(totals.pct)}% من المنهج`}
+      >
+        <span className={styles.bandFill} style={{ width: `${Math.min(100, Math.max(0, totals.pct))}%` }} />
       </div>
     ) : null;
 
@@ -463,16 +456,14 @@ export function ProgressScreen() {
                   const estimated = Math.max(0, day.estimatedMin);
                   return (
                     <div key={day.date} className={styles.chartCol} data-today={day.isToday ? "1" : "0"}>
-                      <span className={styles.chartBars}>
-                        <span
-                          className={styles.chartGhost}
-                          style={{ height: `${Math.max(6, Math.round((estimated / dayScale) * 100))}%` }}
-                        />
-                        <span
-                          className={styles.chartBar}
-                          style={{ height: `${Math.round((actual / dayScale) * 100)}%` }}
-                          title={`${day.date}: ${num(actual)} دقيقة`}
-                        />
+                      <span className={styles.chartBars} data-empty={actual > 0 ? "0" : "1"}>
+                        {actual > 0 ? (
+                          <span
+                            className={styles.chartBar}
+                            style={{ height: `${Math.max(4, Math.round((actual / dayScale) * 100))}%` }}
+                            title={`${day.date}: ${num(actual)} دقيقة`}
+                          />
+                        ) : null}
                       </span>
                       <span className={styles.chartDay}>{day.dayShort}</span>
                     </div>
@@ -483,9 +474,6 @@ export function ProgressScreen() {
                 <span className={styles.legendItem}>
                   <span className={styles.legendSwatch} data-kind="actual" /> اللي عملته
                 </span>
-                <span className={styles.legendItem}>
-                  <span className={styles.legendSwatch} data-kind="estimated" /> اللي كان مخطط
-                </span>
               </div>
             </section>
           )}
@@ -493,7 +481,9 @@ export function ProgressScreen() {
           <section className={styles.panel}>
             <div className={styles.panelHead}>
               <h2 className={styles.panelTitle}>{AR.progress.bySubjectHeading}</h2>
-              <span className={styles.panelNote}>كل خانة = درس</span>
+              <span className={styles.panelNote}>
+                الدرس اللي خلصته بيتلوّن
+              </span>
             </div>
             {bySubject.length > 0 ? (
               <div className={styles.rows}>{subjectRow(false)}</div>
