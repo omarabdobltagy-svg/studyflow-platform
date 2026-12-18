@@ -36,6 +36,8 @@ export interface CoreHttpRequest {
   body: unknown;
   studentKey: string;
   viewer?: AuthViewerInfo;
+  /** The visitor opened the demo: a full plan, and nothing may be written. */
+  demo?: boolean;
 }
 
 export interface CoreHttpResponse {
@@ -140,6 +142,12 @@ export async function handleCoreHttp(
     const path = req.path.replace(/^\/api\/core/, "") || "/";
     const method = req.method.toUpperCase();
     const scenarioQuery = req.query.scenario;
+
+    /* The demo is read-only by construction, not by the client's good manners:
+       whatever a visitor taps, nothing here writes to a store. */
+    if (req.demo && method !== "GET" && method !== "HEAD") {
+      return { status: 403, body: { demo: true, errorAr: "الوضع التجريبي للقراءة بس" } };
+    }
 
     // A single honest number about where this student is: how many of the
     // lessons in his own subjects he has actually finished. It is computed from

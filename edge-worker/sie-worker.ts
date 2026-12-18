@@ -562,11 +562,19 @@ export default {
         ? await resolveAuthViewer({ cookies, authSecret, accountStore })
         : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
 
+      /* The demo is its own account: a full plan seeded once per visitor, kept
+         in the guest store (never D1), and read-only. */
+      const isDemo = query.demo === "1" || cookies["sie_demo"] === "1";
       const storeKey = viewer.userId
         ? `user:${viewer.userId}`
-        : query.scenario
-          ? `${sid}::sc::${query.scenario}`
-          : sid;
+        : isDemo
+          ? `demo:${sid}`
+          : query.scenario
+            ? `${sid}::sc::${query.scenario}`
+            : sid;
+      if (isDemo) {
+        setCookies.push(`sie_demo=1; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=86400`);
+      }
 
       // ---- linking a Telegram chat to this account ----
       if (url.pathname === "/api/core/telegram/code" && method === "POST") {
@@ -855,7 +863,7 @@ export default {
       }
 
       const res = await handleCoreHttp(
-        { method, path: url.pathname, query, body, studentKey: storeKey, viewer },
+        { method, path: url.pathname, query, body, studentKey: storeKey, viewer, demo: isDemo },
         viewer.userId ? userStore : guestStore,
       );
 

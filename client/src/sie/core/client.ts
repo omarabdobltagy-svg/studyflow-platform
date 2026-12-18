@@ -1,3 +1,4 @@
+import { isDemoMode } from "./demo";
 import type {
   CapOption,
   Comparison,
@@ -62,9 +63,52 @@ export function readDevQueryParam(name: "scenario" | "state"): string | undefine
 
 function buildUrl(path: string, scenario?: string): string {
   const sc = scenario ?? readDevQueryParam("scenario");
-  if (!sc) return `/api/core${path}`;
+  const params: string[] = [];
+  if (sc) params.push(`scenario=${encodeURIComponent(sc)}`);
+  /* The demo asks for its own plan on every read, so the answer never depends
+     on a cookie the browser might drop. */
+  if (isDemoMode()) params.push("demo=1");
+  if (params.length === 0) return `/api/core${path}`;
   const join = path.includes("?") ? "&" : "?";
-  return `/api/core${path}${join}scenario=${encodeURIComponent(sc)}`;
+  return `/api/core${path}${join}${params.join("&")}`;
+}
+
+/**
+ * In the demo the browser is the whole database. A change is applied to the
+ * copy of the plan kept on this device and the server is never called, so the
+ * visitor sees the app answer him and nothing he does can reach a real
+ * student's account. Every answer has the shape that call returns, because the
+ * screens above it do not know they are in a demo.
+ */
+function demoAnswer<T>(path: string): T {
+  const snapshot = loadLastKnownSnapshot();
+  if (!snapshot) return { snapshot: null, change: null } as unknown as T;
+
+  if (/\/onboarding\/draft$/.test(path)) return { saved: true, step: null } as unknown as T;
+  if (/\/dev\/scenario$/.test(path)) return snapshot as unknown as T;
+
+  const done = /\/plan\/nodes\/([^/]+)\/complete$/.exec(path);
+  if (done && snapshot.plan?.days?.[0]) {
+    const nodeId = decodeURIComponent(done[1]);
+    const nodes = snapshot.plan.days[0].nodes.map((node) =>
+      node.id === nodeId ? { ...node, status: "done" as const } : node,
+    );
+    const next: CoreBootstrapSnapshot = {
+      ...snapshot,
+      plan: {
+        ...snapshot.plan,
+        days: [{ ...snapshot.plan.days[0], nodes }, ...snapshot.plan.days.slice(1)],
+      },
+    };
+    // Kept here, on this device, and nowhere else: the demo leaves no trace.
+    saveLastKnownSnapshot(next);
+    return { snapshot: next, change: null } as unknown as T;
+  }
+
+  if (/\/events$/.test(path)) {
+    return { snapshot, change: null, question: null } as unknown as T;
+  }
+  return { snapshot, change: null } as unknown as T;
 }
 
 /**
@@ -100,6 +144,9 @@ function isTimeout(err: unknown): boolean {
 }
 
 async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): Promise<T> {
+  if (isDemoMode() && (init?.method ?? "GET").toUpperCase() !== "GET") {
+    return demoAnswer<T>(path);
+  }
   let res: Response;
   try {
     res = await fetch(buildUrl(path, scenario), {

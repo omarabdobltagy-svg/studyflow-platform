@@ -501,3 +501,17 @@
   --rule: color-mix(in srgb, var(--text) 34%, transparent);
   --rule-strong: color-mix(in srgb, var(--text) 58%, transparent);
 }
+
+/* The demo door reads as the primary thing to try, without shouting over the
+   form above it: the signal colour, on the quiet shape. */
+.demoButton {
+  min-height: 50px;
+  margin-top: 10px;
+  padding-inline: var(--s-5);
+  border: 1px solid var(--signal);
+  border-radius: var(--r-pill);
+  background: var(--signal-soft, rgba(230, 85, 24, 0.08));
+  color: var(--signal);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}

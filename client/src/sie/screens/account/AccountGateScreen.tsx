@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { AuthError, createLocalAccount, enterGuestMode, signIn, signUp } from "../../core/auth";
+import { enterDemoMode } from "../../core/demo";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
@@ -391,6 +392,23 @@ export default function AccountGateScreen() {
               <ArrowLeft size={17} strokeWidth={1.8} />
             </Button>
             <p className={styles.guestHint}>تقدر تجهّز ملفك الدراسي من غير حساب.</p>
+
+            {/* One tap shows the whole platform with a full plan behind it:
+                no account, nothing saved, and no way to touch a real one. */}
+            <Button
+              type="button"
+              variant="quiet"
+              fullWidth
+              className={styles.demoButton}
+              onClick={() => {
+                enterDemoMode();
+                setLocation("/");
+              }}
+            >
+              دخول تجريبي
+              <ArrowLeft size={17} strokeWidth={1.8} />
+            </Button>
+            <p className={styles.guestHint}>خطة كاملة جاهزة — للعرض بس، ومن غير حساب.</p>
           </section>
         </main>
 
