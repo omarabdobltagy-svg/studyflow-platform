@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c8bc8ad50d51000b5de79abe0399ee36a72d10f5";
+var BUILD_COMMIT = "f423e8904b372b2bab14b5526449b69d5f568310";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: the wires belong to the canvas, not to the whole screen";
-var BUILD_AT = "2026-12-18T04:35:15.567Z";
+var BUILD_SUBJECT = "horizon: a lane wraps inside the canvas instead of running off it";
+var BUILD_AT = "2026-12-18T04:36:25.634Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

@@ -410,7 +410,7 @@
   border: 1px solid var(--hm-line);
 }
 .hm-photo--letter span {
-  font-size: 44px;
+  font-size: 26px;
   font-weight: 600;
   color: var(--hm-orange);
   opacity: 0.85;

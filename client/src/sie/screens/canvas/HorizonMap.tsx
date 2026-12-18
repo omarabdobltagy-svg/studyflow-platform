@@ -42,6 +42,15 @@ const SUBJECT_TINT: Record<string, string> = {
 };
 const tintOf = (subject: string) => SUBJECT_TINT[subject] ?? "rgba(255,255,255,0.34)";
 
+/** A step with no photo still gets a visual: the subject's own short name, at
+ *  full weight. One letter is not a visual — «ا» is a hairline. */
+const SHORT_SUBJECT: Record<string, string> = {
+  "اللغة العربية": "عربي",
+  "اللغة الإنجليزية": "إنجليزي",
+  التاريخ: "تاريخ",
+  "البرمجة والذكاء الاصطناعي": "برمجة",
+};
+
 const KIND_WORD: Record<string, string> = {
   lesson: "نظري",
   practice: "واجب",
@@ -279,7 +288,7 @@ export default function HorizonMap() {
             </figure>
           ) : (
             <div className="hm-photo hm-photo--letter" aria-hidden="true">
-              <span>{step.subject.slice(0, 1)}</span>
+              <span>{SHORT_SUBJECT[step.subject] ?? step.subject.slice(0, 4)}</span>
             </div>
           )}
           <div className="hm-reading">
