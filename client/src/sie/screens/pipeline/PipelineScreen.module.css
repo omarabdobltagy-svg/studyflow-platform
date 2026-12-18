@@ -520,3 +520,79 @@
   box-shadow: 0 8px 20px -10px rgba(230, 85, 24, 0.6);
 }
 
+
+/* ---- Light theme, built from r7: warm cream surfaces, soft borders, a light
+   shadow, the same orange accent. Never a grey block, never a dark card on a
+   light page. ---- */
+:global(html:not(.dark)) .screen {
+  background-color: #F5F0EA;
+  background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
+}
+:global(html:not(.dark)) .body {
+  background: #FBF8F4;
+  border-color: rgba(26, 29, 32, 0.1);
+  box-shadow: 0 18px 40px -18px rgba(74, 44, 26, 0.16);
+}
+:global(html:not(.dark)) .stepTitle {
+  color: #1A1D20;
+}
+:global(html:not(.dark)) .subject,
+:global(html:not(.dark)) .kind {
+  color: #5C5651;
+  border-color: rgba(26, 29, 32, 0.1);
+}
+:global(html:not(.dark)) .minutes {
+  color: #1A1D20;
+  border-color: rgba(26, 29, 32, 0.1);
+}
+:global(html:not(.dark)) .why,
+:global(html:not(.dark)) .next {
+  color: #5C5651;
+}
+
+/* Done: a quieter cream, text still ink. Contrast, not opacity. */
+:global(html:not(.dark)) .stepDone .body {
+  background: #F1EAE1;
+  border-color: rgba(26, 29, 32, 0.08);
+  box-shadow: none;
+}
+:global(html:not(.dark)) .stepDone .stepTitle {
+  color: #3A3532;
+}
+:global(html:not(.dark)) .stepDone .meta,
+:global(html:not(.dark)) .stepDone .subject,
+:global(html:not(.dark)) .stepDone .kind {
+  color: #5C5651;
+}
+
+/* Next: light and readable, dimmed by tone only, never blurred. */
+:global(html:not(.dark)) .step[data-state="next"] .body {
+  opacity: 1;
+  filter: none;
+  background: #FBF8F4;
+  border-color: rgba(26, 29, 32, 0.08);
+}
+:global(html:not(.dark)) .step[data-state="next"] .stepTitle {
+  color: #5C5651;
+}
+
+/* Active: white card, orange hairline, the one soft shadow. */
+:global(html:not(.dark)) .stepActive .body {
+  background: #FFFFFF;
+  border-color: rgba(230, 85, 24, 0.45);
+  box-shadow:
+    0 18px 40px -18px rgba(74, 44, 26, 0.22),
+    0 0 0 1px rgba(230, 85, 24, 0.12);
+}
+:global(html:not(.dark)) .stepActive .stepTitle {
+  color: #1A1D20;
+}
+
+/* Every control is at least 44 tall, in both themes. */
+.segOn,
+.segOff,
+.tool {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
