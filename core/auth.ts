@@ -458,12 +458,13 @@ export async function handleAuthHttp(
       migrated.student.navPosition = guestState.student.navPosition ?? "top";
       await stateStore.set(userStateKey, migrated);
     } else {
-      // A brand-new account starts on the seeded starter plan, and it says so:
-      // isSeed stays true, so the screen keeps the "بيانات تجريبية" mark and the
-      // snapshot reports dataOrigin "demo" until the student enters their own
-      // profile. Labelling seed content as verified was a lie on the first screen
-      // a new student sees.
-      const fresh = createScenarioState("normal");
+      /* A brand-new account starts empty. It used to start on the demo
+         scenario, so a student who had just signed up opened the app and found
+         someone else's coverage, someone else's minutes and someone else's
+         teacher alert attributed to them. Their own numbers arrive when they
+         answer the setup steps. */
+      const fresh = createScenarioState("empty");
+      fresh.isSeed = false;
       fresh.student.id = record.id;
       fresh.student.displayName = record.displayName;
       fresh.student.navPosition = "top";

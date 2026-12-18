@@ -17889,7 +17889,8 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       migrated.student.navPosition = guestState.student.navPosition ?? "top";
       await stateStore.set(userStateKey, migrated);
     } else {
-      const fresh = createScenarioState("normal");
+      const fresh = createScenarioState("empty");
+      fresh.isSeed = false;
       fresh.student.id = record2.id;
       fresh.student.displayName = record2.displayName;
       fresh.student.navPosition = "top";
@@ -20814,10 +20815,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "320e86308cae8abf4d34cfbadd4f1b79a8f81c43";
+var BUILD_COMMIT = "81e61cf5ec7a3cf9924c9c916df4908092e5a322";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "A rejected clause costs that clause, not the whole answer";
-var BUILD_AT = "2026-12-18T07:31:25.605Z";
+var BUILD_SUBJECT = "Onboarding: the answers are saved on the account at every step, and the plan they produce is the one the account keeps";
+var BUILD_AT = "2026-12-18T07:32:02.366Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
