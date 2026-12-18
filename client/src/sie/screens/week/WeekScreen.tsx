@@ -248,9 +248,7 @@ export function WeekScreen() {
             words the day uses for its own total. */}
         {view === "week" ? (
           <p className={styles.weekTotal}>
-            {weekTotals.count === 0 ? (
-              <span>مفيش حاجة متخططة الأسبوع ده</span>
-            ) : (
+            {weekTotals.count === 0 ? null : (
               <>
                 <strong>{tasksAr(weekTotals.count)}</strong>
                 <span>·</span>
