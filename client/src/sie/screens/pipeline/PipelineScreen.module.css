@@ -643,3 +643,24 @@
 .screen {
   padding-bottom: 0;
 }
+
+/* A tablet held upright has more height than a day needs. The column sits in
+   the middle of the screen instead of hugging the top with a long empty tail
+   under the last step. `safe` keeps the first line reachable if a long day
+   ever outgrows the screen. */
+@media (min-width: 700px) and (min-height: 1000px) {
+  .screen {
+    justify-content: safe center;
+  }
+}
+
+/* A wide screen takes a wider reading column: the day gets shorter, so the
+   last step and its action clear the dock without the student scrolling. */
+@media (min-width: 1000px) {
+  .screen {
+    max-width: 860px;
+  }
+  .hints {
+    max-width: 860px;
+  }
+}
