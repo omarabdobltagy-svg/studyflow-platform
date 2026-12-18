@@ -147,7 +147,7 @@ export function PipelineScreen() {
             aria-expanded={hintsExpanded}
             onClick={() => setHintsExpanded((v) => !v)}
           >
-            الخطوة اللي فوق هي اللي عليك دلوقتي — اضغط «خلصت» لما تخلصها
+            اضغط «خلصت» لما تخلص الخطوة
           </button>
           {hintsExpanded ? (
             <ul>

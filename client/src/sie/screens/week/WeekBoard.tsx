@@ -69,6 +69,9 @@ export function WeekBoard({
             >
               <span className={styles.dayName}>{parts.weekday}</span>
               <span className={styles.dayDate}>{parts.dayMonth}</span>
+              {!isBare ? (
+                <span className={styles.dayCount}>{arDigits(day.nodes.length)} دروس</span>
+              ) : null}
               {isToday && <span className={styles.todayDot} aria-hidden="true" />}
             </button>
 

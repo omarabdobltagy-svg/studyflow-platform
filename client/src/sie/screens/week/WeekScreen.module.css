@@ -551,3 +551,34 @@
   border-color: var(--now);
   color: var(--now);
 }
+
+/* Seven pips: the week, one tap away, instead of two arrows. */
+.dayStrip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.dayPip {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.dayPip[data-today] {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.dayPip[data-selected] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #14171A;
+  font-weight: 600;
+}

@@ -162,10 +162,6 @@ export function WeekScreen() {
     return (
       <div className={styles.weekWrap} ref={rootRef}>
         <header className={styles.calHead}>
-          <button type="button" className={styles.navBtn} aria-label="السابق" onClick={() => shift(-1)}>
-            <ChevronRight size={18} strokeWidth={1.8} />
-          </button>
-
           <label className={styles.datePill}>
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
             <span className={styles.dateText}>{arDigits(headText)}</span>
@@ -179,11 +175,26 @@ export function WeekScreen() {
               }}
             />
           </label>
-
-          <button type="button" className={styles.navBtn} aria-label="التالي" onClick={() => shift(1)}>
-            <ChevronLeft size={18} strokeWidth={1.8} />
-          </button>
         </header>
+
+        {/* The week is navigated by its own seven days, not by two arrows that
+            make the student guess where they land. */}
+        <div className={styles.dayStrip} role="group" aria-label="أيام الأسبوع">
+          {weekDays.map((day) => (
+            <button
+              key={day.date}
+              type="button"
+              className={styles.dayPip}
+              data-today={day.date === todayIso || undefined}
+              data-selected={day.date === selectedIso || undefined}
+              aria-label={formatArabicDateParts(day.date).full}
+              aria-pressed={day.date === selectedIso}
+              onClick={() => select(day.date)}
+            >
+              {arDigits(day.date.slice(8, 10))}
+            </button>
+          ))}
+        </div>
 
         {/* One clear way to the whole plan. The dock stays as it is: this is a
             link on the week, not a new tab. */}
