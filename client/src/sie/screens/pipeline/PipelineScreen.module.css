@@ -783,11 +783,13 @@
 /* ---- the wire: one path under the whole day ---- */
 .wires {
   position: absolute;
-  inset-block: 0;
-  inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+  inset-block-start: 0;
+  inset-block-end: auto;
+  /* an SVG is a replaced element: with no height it falls back to its viewBox,
+     which drew a thousand-pixel line past the last step */
+  height: calc(100% - 96px - env(safe-area-inset-bottom, 0px));
   inset-inline-start: 0;
   width: 30px;
-  height: auto;
   pointer-events: none;
   overflow: visible;
 }
