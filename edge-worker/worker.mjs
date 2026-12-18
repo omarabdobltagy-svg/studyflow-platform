@@ -20822,10 +20822,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9130f267d8ecdd15be96a67d06ff0326d10ee975";
+var BUILD_COMMIT = "36a0ed4d95682709f7aae0d5d5aab7d9151e32e8";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Onboarding replaces the demo state instead of replanning on top of it";
-var BUILD_AT = "2026-12-18T07:37:33.902Z";
+var BUILD_SUBJECT = "A pending question opens on the canvas instead of waiting in the More sheet";
+var BUILD_AT = "2026-12-18T07:40:06.059Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

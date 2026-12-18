@@ -908,6 +908,32 @@ export function CanvasScreen() {
               {today?.dayLabel ?? "النهاردة"} <span className="mw-sep">·</span> {num(rows.length)} مواد
             </div>
             <h1>خطة المنهج</h1>
+            {/* A question the product asked and never showed is a dead end: the
+                plan waits for an answer nobody can give. It sits here, above the
+                plan, with its choices. */}
+            {snapshot?.pendingQuestion ? (
+              <div className="mw-question" role="dialog" aria-label="سؤال محتاج إجابة">
+                <p className="mw-question-text">{snapshot.pendingQuestion.text}</p>
+                <div className="mw-question-choices">
+                  {(snapshot.pendingQuestion.choices ?? []).map((choice) => (
+                    <button
+                      key={choice.id}
+                      type="button"
+                      className="mw-question-choice"
+                      disabled={actions.answerQuestion.isPending}
+                      onClick={() =>
+                        actions.answerQuestion.mutate({
+                          questionId: snapshot.pendingQuestion!.id,
+                          choiceId: choice.id,
+                        })
+                      }
+                    >
+                      {choice.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div className="mw-m-chips">
               <button
                 className="mw-m-chip"

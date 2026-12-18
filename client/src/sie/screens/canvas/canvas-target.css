@@ -929,3 +929,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-card-media img{width:100%;height:100%;object-fit:cover;border-radius:14px}
   .mw-stack-link{display:none}
 }
+
+/* the question the plan is waiting on, on the plan itself */
+.mw-question{position:relative;z-index:3;margin:12px 0 4px;padding:12px 14px;border-radius:14px;
+  background:var(--surface);border:1px solid var(--accent-line,rgba(230,85,24,.35));max-width:520px}
+.mw-question-text{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--text)}
+.mw-question-choices{display:flex;flex-wrap:wrap;gap:8px}
+.mw-question-choice{padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface-2,var(--surface));color:var(--text);font-size:12px;cursor:pointer}
+.mw-question-choice:hover{border-color:var(--accent);color:var(--accent)}
+.mw-question-choice:disabled{opacity:.6;cursor:default}
