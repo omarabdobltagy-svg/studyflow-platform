@@ -17205,8 +17205,11 @@ function makeBaseStudent(overrides = {}) {
     trackId: "BAC_ENG_CS",
     trackNameAr: "\u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u2014 \u0627\u0644\u0647\u0646\u062F\u0633\u0629 \u0648\u0639\u0644\u0648\u0645 \u0627\u0644\u062D\u0627\u0633\u0628",
     enrolledSubjectIds: enrolled,
-    finalExamApproxDate: "2027-06-05",
-    finalExamConfirmed: false,
+    /* الخريطة الزمنية للوزارة 2026-2027 (مصدر: تليجراف مصر، 22 نوفمبر 2026):
+       الصف الثاني بالبكالوريا المصرية 12–22 يونيو 2027. التاريخ القديم
+       (5 يونيو) كان تقديرًا قبل صدور الخريطة. */
+    finalExamApproxDate: "2027-06-12",
+    finalExamConfirmed: true,
     /* A new student starts on the clock, not on a single step: a plan that fills
        a real evening is what the product is for, and one task a day was the first
        impression the app gave. Task mode stays available in Settings. */
@@ -19163,6 +19166,11 @@ function applyCoreEvent(state, rawEvent) {
           ],
           askedAt: (/* @__PURE__ */ new Date()).toISOString()
         };
+        for (const older of state.questions) {
+          if (older.kind === "not_understood_source" && !older.answeredChoiceId && !older.dismissed) {
+            older.dismissed = true;
+          }
+        }
         state.questions.unshift(emittedQuestion);
         state.processedIdempotencyKeys[event.idempotencyKey] = {
           at: (/* @__PURE__ */ new Date()).toISOString(),
@@ -19478,6 +19486,11 @@ function applyCoreEvent(state, rawEvent) {
           ],
           askedAt: (/* @__PURE__ */ new Date()).toISOString()
         };
+        for (const older of state.questions) {
+          if (older.kind === "not_understood_source" && !older.answeredChoiceId && !older.dismissed) {
+            older.dismissed = true;
+          }
+        }
         state.questions.unshift(emittedQuestion);
       }
       emittedDecision = recordDecision(
@@ -20833,10 +20846,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a8cb60874fad49ad6fb1c2b3dfe39f2fa7d898be";
+var BUILD_COMMIT = "5176aa46faaf67caa01c74a33cc3ce25bcaa2212";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "One student's own records stay in the demo; a real account plans from its own answers";
-var BUILD_AT = "2026-12-18T08:09:31.511Z";
+var BUILD_SUBJECT = "A paused subject stays paused only in the demo that paused it";
+var BUILD_AT = "2026-12-18T08:17:58.726Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

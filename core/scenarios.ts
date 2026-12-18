@@ -103,8 +103,11 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
     trackId: "BAC_ENG_CS",
     trackNameAr: "البكالوريا المصرية — الهندسة وعلوم الحاسب",
     enrolledSubjectIds: enrolled,
-    finalExamApproxDate: "2027-06-05",
-    finalExamConfirmed: false,
+    /* الخريطة الزمنية للوزارة 2026-2027 (مصدر: تليجراف مصر، 22 نوفمبر 2026):
+       الصف الثاني بالبكالوريا المصرية 12–22 يونيو 2027. التاريخ القديم
+       (5 يونيو) كان تقديرًا قبل صدور الخريطة. */
+    finalExamApproxDate: "2027-06-12",
+    finalExamConfirmed: true,
     /* A new student starts on the clock, not on a single step: a plan that fills
        a real evening is what the product is for, and one task a day was the first
        impression the app gave. Task mode stays available in Settings. */

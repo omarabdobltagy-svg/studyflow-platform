@@ -73,6 +73,21 @@ export function CurriculumScreen() {
 
   const subjects = snapshot?.yearMap.subjects ?? [];
 
+  /* The plan screen, the year screen and this one all describe one curriculum:
+     the numbers come from the snapshot's own coverage, not from counting the
+     titles of today's plan against a client-side catalog. */
+  const coverageBySubject = useMemo(() => {
+    const map = new Map<string, { covered: number; total: number; pct: number }>();
+    for (const entry of snapshot?.progress.bySubject ?? []) {
+      map.set(entry.subjectName, {
+        covered: entry.coveredLessons,
+        total: entry.totalLessons,
+        pct: entry.totalLessons > 0 ? Math.round((entry.coveredLessons / entry.totalLessons) * 100) : 0,
+      });
+    }
+    return map;
+  }, [snapshot]);
+
   const doneTitles = useMemo(() => {
     const set = new Set<string>();
     for (const day of snapshot?.plan.days ?? []) {
@@ -144,11 +159,11 @@ export function CurriculumScreen() {
                 (sum, branch) => sum + branch.items.filter((lesson) => doneTitles.has(lesson.title.trim())).length,
                 0,
               );
-              const indexed = lessons.length > 0;
-              // The catalog is the only source of a lesson total; with no index
-              // the card says so instead of borrowing a number from elsewhere.
-              const total = lessons.length;
-              const pct = total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0;
+              const coverage = coverageBySubject.get(subject.subjectName);
+              const indexed = Boolean(coverage) || lessons.length > 0;
+              const total = coverage?.total ?? lessons.length;
+              const coveredCount = coverage?.covered ?? covered;
+              const pct = coverage?.pct ?? (total > 0 ? Math.min(100, Math.round((covered / total) * 100)) : 0);
               return (
                 <button
                   key={subject.subjectName}

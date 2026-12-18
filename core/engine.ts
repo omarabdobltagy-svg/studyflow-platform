@@ -706,6 +706,14 @@ export function applyCoreEvent(
           ],
           askedAt: new Date().toISOString(),
         };
+        /* One live question at a time: a new «مش فاهم» supersedes the previous
+           one instead of queueing behind it, so the sheet never comes back
+           asking about a lesson the student left behind. */
+        for (const older of state.questions) {
+          if (older.kind === "not_understood_source" && !older.answeredChoiceId && !older.dismissed) {
+            older.dismissed = true;
+          }
+        }
         state.questions.unshift(emittedQuestion);
         // Unconfirmed announcement NEVER enters plan calculations
         state.processedIdempotencyKeys[event.idempotencyKey] = {
@@ -1057,6 +1065,14 @@ export function applyCoreEvent(
           ],
           askedAt: new Date().toISOString(),
         };
+        /* One live question at a time: a new «مش فاهم» supersedes the previous
+           one instead of queueing behind it, so the sheet never comes back
+           asking about a lesson the student left behind. */
+        for (const older of state.questions) {
+          if (older.kind === "not_understood_source" && !older.answeredChoiceId && !older.dismissed) {
+            older.dismissed = true;
+          }
+        }
         state.questions.unshift(emittedQuestion);
       }
 
