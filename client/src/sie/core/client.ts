@@ -69,6 +69,10 @@ function buildUrl(path: string, scenario?: string): string {
   /* The demo asks for its own plan on every read, so the answer never depends
      on a cookie the browser might drop. */
   if (isDemoMode()) params.push("demo=1");
+  /* A test account can read the plan as of another day; the server refuses
+     everyone else, so forwarding it is not a permission. */
+  const asOf = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("asOf") : null;
+  if (asOf && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(asOf)) params.push(`asOf=${asOf}`);
   if (params.length === 0) return `/api/core${path}`;
   const join = path.includes("?") ? "&" : "?";
   return `/api/core${path}${join}${params.join("&")}`;

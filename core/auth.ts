@@ -103,6 +103,12 @@ export interface AuthViewer {
    * had been lost.
    */
   platformsStepDone?: boolean;
+  /**
+   * A test account (qa.*@mehwar.app). Only these may move the clock with
+   * ?asOf=, and only for reading: the server refuses anyone else and never
+   * writes the moved date anywhere.
+   */
+  testAccount?: boolean;
 }
 
 export interface AuthAccountRecord {
@@ -346,6 +352,7 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     userId: record.id,
     identifierMasked: maskIdentifier(record.identifierNormalized, record.identifierKind),
     displayName: record.displayName,
+    testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
   };
 }
 

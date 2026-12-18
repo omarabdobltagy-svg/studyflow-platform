@@ -149,6 +149,47 @@ export async function handleCoreHttp(
       return { status: 403, body: { demo: true, errorAr: "الوضع التجريبي للقراءة بس" } };
     }
 
+    /* ?asOf=YYYY-MM-DD moves the clock for a test account, for reading only.
+       The day it moves to carries whatever the days before it left undone, so
+       the redistribution can be seen without waiting a day. Nothing here is
+       saved: the state is cloned, the clone is read, the clone is thrown away. */
+    const asOfRaw = typeof req.query.asOf === "string" ? req.query.asOf.trim() : "";
+    const asOf = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(asOfRaw) ? asOfRaw : null;
+    if (asOf) {
+      if (method !== "GET" && method !== "HEAD") {
+        return { status: 403, body: { errorAr: "asOf للقراءة بس" } };
+      }
+      if (!req.viewer?.testAccount) {
+        return { status: 403, body: { errorAr: "asOf متاح لحسابات الاختبار بس" } };
+      }
+    }
+    const readState = async () => {
+      const loaded = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      if (!asOf || !loaded.currentPlan) return loaded;
+      const view = structuredClone(loaded);
+      view.todayIso = asOf;
+      const target = view.currentPlan.days.find((day) => day.date === asOf);
+      if (!target) return view;
+      for (const day of view.currentPlan.days) {
+        if (day.date >= asOf) continue;
+        const keep = [];
+        for (const node of day.nodes) {
+          if (node.status === "done" || node.kind === "buffer") {
+            keep.push(node);
+            continue;
+          }
+          /* What yesterday did not finish is today's work: same node, new day. */
+          node.dueDate = asOf;
+          node.status = "upcoming";
+          target.nodes.push(node);
+        }
+        day.nodes = keep;
+        day.loadMin = keep.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+      }
+      target.loadMin = target.nodes.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+      return view;
+    };
+
     // A single honest number about where this student is: how many of the
     // lessons in his own subjects he has actually finished. It is computed from
     // his state every time, never stored, so it can never drift from the plan.
@@ -156,7 +197,7 @@ export async function handleCoreHttp(
       if (!req.viewer?.authenticated || !req.viewer.userId) {
         return { status: 200, body: { authenticated: false } };
       }
-      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const state = await readState();
       const enrolled = new Set(state.student.enrolledSubjectIds);
       let covered = 0;
       let total = 0;
@@ -218,7 +259,7 @@ export async function handleCoreHttp(
     }
 
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {
-      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const state = await readState();
       const snap = computeBootstrapSnapshot(state, req.viewer);
       return { status: 200, body: path === "/plan" ? snap.plan : snap };
     }

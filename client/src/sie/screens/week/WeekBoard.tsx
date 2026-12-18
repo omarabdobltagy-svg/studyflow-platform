@@ -89,8 +89,13 @@ export function WeekBoard({
                 ))
               )}
               {rest > 0 ? (
-                <button type="button" className={styles.more} onClick={() => onSelect?.(day.date)}>
-                  +{arDigits(rest)}
+                <button
+                  type="button"
+                  className={styles.more}
+                  onClick={() => onSelect?.(day.date)}
+                  aria-label={`افتح ${parts.full} — فيه ${arDigits(rest)} عناصر كمان`}
+                >
+                  +{arDigits(rest)} ›
                 </button>
               ) : null}
             </div>
