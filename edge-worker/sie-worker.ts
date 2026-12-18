@@ -241,17 +241,23 @@ async function prepareStaleBriefs(env: WorkerEnv, limit: number): Promise<number
       const fingerprint = planFingerprint(input);
       const stored = await cache.read<unknown>(row.id, "brief", fingerprint);
       if (stored) continue;
+      const startedAt = Date.now();
       const produced = await runBrief(runner, input, {
         model: env.AI_MODEL || BRIEF_MODEL,
-        timeoutMs: 40_000,
-        maxTokens: 4000,
+        timeoutMs: 70_000,
+        maxTokens: 3000,
       });
       if (!produced.ok) {
         await cache.write(row.id, "brief:fail", {
           fingerprint,
           model: "",
           generatedAt: new Date().toISOString(),
-          value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) },
+          value: {
+            code: produced.code,
+            ms: Date.now() - startedAt,
+            model: env.AI_MODEL || BRIEF_MODEL,
+            detail: (produced.detail ?? "").slice(0, 400),
+          },
         });
         continue;
       }
@@ -346,10 +352,11 @@ export default {
                   const runner = aiRunner(env);
                   // Nobody is waiting for this one, so it may take the time it needs:
             // the background attempt is allowed to outlast a request.
+            const startedAt = Date.now();
             const produced = await runBrief(runner, input, {
               model: env.AI_MODEL || BRIEF_MODEL,
-              timeoutMs: 24_000,
-              maxTokens: 4000,
+              timeoutMs: 28_000,
+              maxTokens: 3000,
             });
                   if (produced.ok) {
                     await cache.write(row.id, "brief", {
@@ -584,10 +591,11 @@ export default {
           (async () => {
             // Nobody is waiting for this one, so it may take the time it needs:
             // the background attempt is allowed to outlast a request.
+            const startedAt = Date.now();
             const produced = await runBrief(runner, input, {
               model: env.AI_MODEL || BRIEF_MODEL,
-              timeoutMs: 24_000,
-              maxTokens: 4000,
+              timeoutMs: 28_000,
+              maxTokens: 3000,
             });
             if (!cache) return;
             if (!produced.ok) {
@@ -597,7 +605,12 @@ export default {
                 fingerprint,
                 model: "",
                 generatedAt: new Date().toISOString(),
-                value: { code: produced.code, detail: (produced.detail ?? "").slice(0, 400) },
+                value: {
+                  code: produced.code,
+                  ms: Date.now() - startedAt,
+                  model: env.AI_MODEL || BRIEF_MODEL,
+                  detail: (produced.detail ?? "").slice(0, 400),
+                },
               });
               return;
             }
