@@ -878,8 +878,11 @@ export function applyCoreEvent(
     // or the first uncovered lesson of its subject. Without this a plan whose
     // nodes arrive unlinked records minutes and no coverage, and the student
     // reads "0 of 118" after finishing their first thing.
+    const linkedCurriculumIds = targetNode.linkedLessonIds.filter((lid) =>
+      CATALOG_LESSONS.some((l) => l.id === lid),
+    );
     const completedLessonIds =
-      targetNode.linkedLessonIds.length > 0 ? targetNode.linkedLessonIds : resolveLessonsForNode(state, targetNode);
+      linkedCurriculumIds.length > 0 ? linkedCurriculumIds : resolveLessonsForNode(state, targetNode);
     for (const lid of completedLessonIds) {
       // A lesson the student has never touched has no state row yet. Writing
       // only when one existed meant the first completed step recorded nothing
