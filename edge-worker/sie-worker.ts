@@ -43,6 +43,8 @@ interface WorkerEnv {
   AI?: AiBindingLike;
   AUTH_SECRET?: string;
   CF_ACCOUNT_ID?: string;
+  /** Account token for the REST model endpoint, where the binding is too slow. */
+  CF_AI_TOKEN?: string;
   AI_MODEL?: string;
   /** Web Push: the public half ships to the browser, the private half is a secret. */
   VAPID_PUBLIC_KEY?: string;
@@ -123,8 +125,30 @@ function runnerFor(request: Request, env: WorkerEnv): AiRunner | null {
   return aiRunner(env);
 }
 
-/** The model binding, for work that runs without a request (the nightly pass). */
+/**
+ * The model, for work that runs without a request (the hourly and nightly
+ * passes).
+ *
+ * Measured on the same week payload: the account's own REST endpoint answered in
+ * about eighteen seconds, while the Worker's AI binding took longer than forty
+ * and timed out every time. So when the account credentials are configured, the
+ * work goes through the REST endpoint; the binding stays as the fallback.
+ */
 function aiRunner(env: WorkerEnv): AiRunner | null {
+  const token = env.CF_AI_TOKEN || "";
+  const account = env.CF_ACCOUNT_ID || "";
+  if (token && account) {
+    return {
+      async run(model, options) {
+        const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify(options),
+        });
+        return (await res.json()) as unknown;
+      },
+    };
+  }
   if (!env.AI) return null;
   return {
     async run(model, options) {
