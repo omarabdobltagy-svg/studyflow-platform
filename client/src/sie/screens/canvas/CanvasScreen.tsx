@@ -754,15 +754,18 @@ export function CanvasScreen() {
     if (!openSubject && activeSubject) setOpenSubject(activeSubject);
   }, [activeSubject, openSubject]);
 
-  const accordion: Array<{ title: string; sub: string }> = [
-    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${num(nearestExam.lessonsInScope.length)} دروس` } : null,
+  /* Each row is drawn as a button, so each row opens the screen it summarises:
+     an exam goes to the exams list, platform lectures to the teachers page, and
+     the two plan rows to the week. */
+  const accordion: Array<{ title: string; sub: string; to: string }> = [
+    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${num(nearestExam.lessonsInScope.length)} دروس`, to: "#/exams" } : null,
     snapshot?.progress.programLectures && snapshot.progress.programLectures.total > 0
-      ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة` }
+      ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة`, to: "#/teachers" }
       : null,
-    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}` } : null,
-    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلصت من ${num(today?.nodes.length ?? 0)}` },
-    snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد` } : null,
-  ].filter(Boolean) as Array<{ title: string; sub: string }>;
+    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}`, to: "#/week" } : null,
+    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلصت من ${num(today?.nodes.length ?? 0)}`, to: "#/week" },
+    snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد`, to: "#/year" } : null,
+  ].filter(Boolean) as Array<{ title: string; sub: string; to: string }>;
 
   const thumbs = [hero, ...cards.slice(1)]
     .map((card) => card?.photo)
@@ -1170,12 +1173,9 @@ export function CanvasScreen() {
           </div>
 
           <div className="mw-nav-foot">
-            <button className="mw-ico-btn" aria-label="الإعدادات">
+            <a className="mw-ico-btn" aria-label="الإعدادات" href="#/settings">
               <Icon name="gear" />
-            </button>
-            <button className="mw-ico-btn" aria-label="مساعدة">
-              <Icon name="help" />
-            </button>
+            </a>
             <div className="mw-grip">
               <Icon name="grip" />
             </div>
@@ -1186,17 +1186,6 @@ export function CanvasScreen() {
         <aside className="mw-panel mw-rail">
           <div className="mw-rail-head">
             <h3>نشاط الأسبوع</h3>
-            <div className="mw-rail-tools">
-              <button className="mw-ico-btn mw-sm" aria-label="تصفية">
-                <Icon name="sliders" />
-              </button>
-              <button className="mw-ico-btn mw-sm" aria-label="تنبيهات">
-                <Icon name="bell" />
-              </button>
-              <button className="mw-ico-btn mw-sm" aria-label="مشاركة">
-                <Icon name="share" />
-              </button>
-            </div>
           </div>
 
           <div className="mw-raised">
@@ -1245,23 +1234,19 @@ export function CanvasScreen() {
 
           <div className="mw-acc">
             {accordion.slice(0, 4).map((row) => (
-              <button className="mw-acc-row" key={row.title}>
+              <a className="mw-acc-row" key={row.title} href={row.to}>
                 <span className="mw-acc-txt">
                   <b>{row.title}</b>
                   <i>{row.sub}</i>
                 </span>
                 <Icon name="chev" className="mw-chev" />
-              </button>
+              </a>
             ))}
           </div>
 
           <div className="mw-insights">
             <div className="mw-ins-head">
               <h4>رؤى</h4>
-              <button className="mw-share-btn">
-                <Icon name="share" />
-                مشاركة
-              </button>
             </div>
             <p>
               {metric === "task"
