@@ -61,19 +61,22 @@ export default function TeachersScreen() {
               .find((lecture) => lecture.state === "locked") ?? null
           : null;
 
-      /* The next lecture to mark: the first one the capture has not finished,
-         and it has to carry the book lesson it proves, because that is the id
-         the core writes against. */
+      /* The next lecture to mark is the one after what he has covered in this
+         subject, and it has to carry the book lesson it proves: that lesson id
+         is what the core writes against, and it is what moves the count on this
+         card. */
+      const markable = lectures.filter((lecture) => lecture.lessonId);
+      const coveredNow = (snapshot?.progress.bySubject ?? []).find((row) =>
+        row.subjectName.includes(SUBJECT_WORD[platform.key]),
+      );
       const nextLecture =
-        lectures.find((lecture) => lecture.watchState !== "completed" && lecture.lessonId) ??
-        lectures.find((lecture) => lecture.watchState !== "completed") ??
-        null;
+        markable.length > 0
+          ? markable[Math.min(coveredNow?.coveredLessons ?? 0, markable.length - 1)] ?? null
+          : null;
 
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
-      const covered = (snapshot?.progress.bySubject ?? []).find((row) =>
-        row.subjectName.includes(SUBJECT_WORD[platform.key]),
-      );
+      const covered = coveredNow;
 
       return { platform, count, waiting, last, lockedLecture, nextLecture, covered };
     });
