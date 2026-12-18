@@ -878,11 +878,17 @@ export function applyCoreEvent(
     // or the first uncovered lesson of its subject. Without this a plan whose
     // nodes arrive unlinked records minutes and no coverage, and the student
     // reads "0 of 118" after finishing their first thing.
-    const linkedCurriculumIds = targetNode.linkedLessonIds.filter((lid) =>
+    // A step covers the lessons it names, and only those. A step that names
+    // none, or names something outside the curriculum, records its minutes and
+    // is logged: it never marks a lesson it does not belong to.
+    const completedLessonIds = targetNode.linkedLessonIds.filter((lid) =>
       CATALOG_LESSONS.some((l) => l.id === lid),
     );
-    const completedLessonIds =
-      linkedCurriculumIds.length > 0 ? linkedCurriculumIds : resolveLessonsForNode(state, targetNode);
+    if (completedLessonIds.length === 0 && targetNode.linkedLessonIds.length > 0) {
+      console.warn(
+        `[coverage] node ${targetNode.id} links ${targetNode.linkedLessonIds.join(",")} which are not curriculum lessons: minutes counted, coverage not`,
+      );
+    }
     for (const lid of completedLessonIds) {
       // A lesson the student has never touched has no state row yet. Writing
       // only when one existed meant the first completed step recorded nothing
@@ -2074,15 +2080,3 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
  * whose title its labels name, else the first uncovered lesson in its subject.
  * A step the student finished always moves coverage somewhere real.
  */
-function resolveLessonsForNode(state: CoreState, node: PlanNode): string[] {
-  const labels = [node.title, ...(node.lessonLabels ?? [])].filter(Boolean).map((t) => String(t).trim());
-  const subjectLessons = CATALOG_LESSONS.filter((l) => l.subjectId === node.subjectId && !l.coverageOnly).sort(
-    (a, b) => a.order - b.order,
-  );
-  for (const label of labels) {
-    const byTitle = subjectLessons.find((l) => label.includes(l.titleAr) || l.titleAr.includes(label));
-    if (byTitle) return [byTitle.id];
-  }
-  const firstUncovered = subjectLessons.find((l) => !state.lessonStates[l.id]?.covered);
-  return firstUncovered ? [firstUncovered.id] : [];
-}

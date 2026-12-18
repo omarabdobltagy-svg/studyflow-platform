@@ -19,7 +19,8 @@ Format: `<Area>: <Decision> | Rejected: <Alternative> | Reason: <Why>`
 
 ## Coverage counting (2026-12-18)
 
-- **A step that names no curriculum lesson still covers one.** The plan can carry a node whose `linkedLessonIds` is empty (homework, review). On completion it covers the lesson its title/labels name, else the first uncovered lesson of its subject. A finished step always moves coverage. (`core/engine.ts`, `resolveLessonsForNode`)
-- **A link to something that is not a curriculum lesson does not count as coverage on its own.** The review topic «بلاغة: التشبيه» arrives as `BAL_03`, which is not one of the 118 ministry lessons. Filtering links to catalog ids and falling back to the subject's next uncovered lesson is what makes the first step of a new plan read "1 من 118" instead of "0 من 118".
-- **Homework covers the lesson its lecture teaches.** `PROG_HW_L6` → the sixth lesson of the subject (`PROG_U2_L2`), resolved at plan generation, so the homework step is not a coverage dead end. (`core/planner.ts`, `homeworkLessonLink`)
-- **Coverage is a curriculum measure, minutes are not.** A step always records its minutes; coverage only moves when the step maps to a ministry lesson. These are two different numbers on purpose.
+- **The Arabic branches are lessons of the curriculum.** بلاغة، نحو، إملاء، نصوص، تعبير، قصة، القراءة are branches of the Arabic book that he studies from the review instead of a lecture. Each branch item is now a catalog lesson with its own id, its branch, its title, and `source: المراجعة`, marked `coverageOnly` so the planner never schedules it as a lecture but coverage counts it. (`core/catalog.ts`)
+- **A step covers only the lessons it names.** No fallback: a step linked to an id that is not a curriculum lesson records its minutes, adds no coverage, and logs a warning. A step never marks a lesson it does not belong to.
+- **The denominator comes from the catalog.** «من N» is `enrolledLessons.length`, never a typed number: adding the Arabic branches moved it from 118 to 137 by itself.
+- **Homework covers the lesson its lecture teaches.** `PROG_HW_L6` → the sixth lesson of the subject, resolved at plan generation. (`core/planner.ts`, `homeworkLessonLink`)
+- **Coverage is a curriculum measure, minutes are not.** Every step records its minutes; coverage moves only when the step maps to a curriculum lesson.

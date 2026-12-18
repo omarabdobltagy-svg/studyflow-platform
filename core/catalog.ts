@@ -1,6 +1,7 @@
 import type { Announcement, Exam, Lesson, PlatformKind, StudySource, Subject, SubjectPacing, Teacher } from "./types";
 import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
 import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
+import { ARABIC_BRANCHES } from "./arabic-branches";
 
 const BASE_CREATED = "2026-09-15T08:00:00.000Z";
 /** Bumped when the lesson list changes shape, so a stored plan can be rebuilt. */
@@ -555,6 +556,31 @@ for (const lesson of CATALOG_LESSONS) {
   if (lesson.subjectId === "ARB_G2_BAC") lesson.coverageOnly = true;
 }
 CATALOG_LESSONS.push(...buildArabicLectures());
+
+// The Arabic branches are curriculum, not a side list. A branch item is a lesson
+// of the Arabic book that he studies from the review rather than from a lecture,
+// so it carries its own id and the review as its source. Without this the plan
+// could name «بلاغة: التشبيه» and coverage had nothing to count, because the id
+// was not a lesson at all.
+for (const branch of ARABIC_BRANCHES) {
+  branch.items.forEach((item, index) => {
+    if (CATALOG_LESSONS.some((lesson) => lesson.id === item.id)) return;
+    CATALOG_LESSONS.push({
+      id: item.id,
+      subjectId: "ARB_G2_BAC",
+      chapterTitle: branch.name,
+      titleAr: item.title,
+      order: 9000 + index,
+      prerequisites: [],
+      sourceIds: [],
+      coverageOnly: true,
+      source: "المراجعة",
+      confidence: "compiled",
+      createdAt: BASE_CREATED,
+      version: 1,
+    } as Lesson);
+  });
+}
 
 export const CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 
