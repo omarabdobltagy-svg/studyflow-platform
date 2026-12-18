@@ -366,11 +366,25 @@
   box-shadow: none;
 }
 
-/* What comes next is dimmed, not hidden. */
+/* What comes next is quieter by tone, never by opacity or blur. At 60 percent
+   and one pixel of blur the upcoming titles measured about 3:1 and the words
+   read as mud on a phone. The card sits a shade under the active one, the
+   title keeps 7:1, and the active node still wins on surface, hairline and
+   glow. */
 .step[data-state="next"] .body {
-  opacity: 0.6;
-  filter: blur(1px);
+  opacity: 1;
+  filter: none;
+  background: #171A1E;
+  border-color: rgba(224, 209, 197, 0.07);
   box-shadow: none;
+}
+.step[data-state="next"] .stepTitle {
+  color: #C0AC97;
+}
+.step[data-state="next"] .subject,
+.step[data-state="next"] .kind,
+.step[data-state="next"] .minutes {
+  color: #A2988F;
 }
 
 /* The active node is the one thing the eye lands on: lifted surface, stronger
