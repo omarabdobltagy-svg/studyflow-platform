@@ -69,7 +69,9 @@ const PRIORITY_LABEL: Record<RankedTeacherWatchEvent["priority"], string> = {
 
 function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
   const [failed, setFailed] = useState(false);
-  const initials = card.nameAr.replace(/^أ\.\s*/, "").slice(0, 2);
+  /* «م. مازن» is a name with a title in front, not a two-letter name: the
+     initials are the first two letters of the name itself. */
+  const initials = card.nameAr.replace(/^\s*(?:[أمجد]\.\s*)+/u, "").trim().slice(0, 2);
   /* The initials sit underneath the photo, always. If the CDN answers with
      nothing, the card shows a name instead of an empty circle — whatever the
      browser does with a lazy image that never arrives. */
