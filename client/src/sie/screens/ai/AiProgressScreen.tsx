@@ -22,6 +22,9 @@ import styles from "./AiProgressScreen.module.css";
  * The reading itself, without the page around it. «التقدّم» shows it under its
  * own numbers: one page for progress, not two that answer the same question.
  */
+/* Three questions a student actually asks, one tap each. */
+const READY_QUESTIONS = ["متأخر في إيه؟", "أذاكر إيه النهاردة؟", "امتحاني امتى؟"];
+
 export function AiProgressSection() {
   const { data: snapshot } = useBootstrap();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -89,25 +92,29 @@ export function AiProgressSection() {
               that are not Arabic («سجّل حطوكك»), so it is not shown at all. */}
           <p className={styles.positionText}>{facts.positionAr}</p>
           <div className={styles.stats}>
+            {/* Four cells, four different facts: how much of the syllabus is
+                done, how big the plan is, what share that is, and how much is
+                left. It used to repeat the same ratio twice and print a
+                recorded-time cell that contradicted the line above it. */}
             <span className={styles.stat}>
               <span className={styles.statValue}>
                 {num(facts.coverage.covered)} من {num(facts.coverage.total)}
               </span>
-              <span className={styles.statLabel}>درس متغطي</span>
+              <span className={styles.statLabel}>درس</span>
+            </span>
+            <span className={styles.stat}>
+              <span className={styles.statValue}>{durationAr(facts.minutes.planned)}</span>
+              <span className={styles.statLabel}>في خطتك</span>
             </span>
             <span className={styles.stat}>
               <span className={styles.statValue}>{num(facts.coverage.pct)}%</span>
               <span className={styles.statLabel}>من المقرر</span>
             </span>
             <span className={styles.stat}>
-              <span className={styles.statValue}>{durationAr(facts.minutes.actual)}</span>
-              <span className={styles.statLabel}>وقت مسجّل</span>
-            </span>
-            <span className={styles.stat}>
-              <span className={styles.statValue} dir="ltr">
-                {num(facts.minutes.activeDays)}
+              <span className={styles.statValue}>
+                {num(Math.max(0, facts.coverage.total - facts.coverage.covered))} درس
               </span>
-              <span className={styles.statLabel}>يوم فيهم شغل</span>
+              <span className={styles.statLabel}>فاضلك</span>
             </span>
           </div>
           {sourceLine && <p className={styles.source}>{sourceLine}</p>}
@@ -115,7 +122,9 @@ export function AiProgressSection() {
 
         <section className={styles.panel}>
           <div className={styles.panelHead}>
-            <h2 className={styles.panelTitle}>قبل الامتحان</h2>
+            <h2 className={styles.panelTitle}>
+              {facts.behind.length > 0 ? "أقرب امتحان" : "إيقاعك"}
+            </h2>
             <span className={styles.panelNote}>درس واحد في اليوم</span>
           </div>
           {facts.behind.length === 0 ? (
@@ -154,12 +163,27 @@ export function AiProgressSection() {
               <Sparkles size={12} strokeWidth={1.8} aria-hidden="true" />
             </span>
           </div>
+          <div className={styles.askChips}>
+            {READY_QUESTIONS.map((ready) => (
+              <button
+                key={ready}
+                type="button"
+                className={styles.askChip}
+                onClick={() => {
+                  setQuestion(ready);
+                  setAsked(ready);
+                }}
+              >
+                {ready}
+              </button>
+            ))}
+          </div>
           <form className={styles.askForm} onSubmit={submit}>
             <input
               className={styles.askInput}
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
-              placeholder="مثال: أنا متأخر في إيه؟"
+              placeholder="اكتب سؤالك عن خطتك"
               aria-label="سؤالك عن تقدمك"
               maxLength={200}
             />

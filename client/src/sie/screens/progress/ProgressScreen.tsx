@@ -148,7 +148,10 @@ export function ProgressScreen() {
   }, [snapshot]);
   /* in task mode the minutes rows are not shown, and the minutes band is not
      drawn: the student chose steps, so the screen answers in steps */
-  const shownMetrics = clockMode ? metrics : metrics.filter((row) => !TIME_METRIC_IDS.has(row.metricId));
+  const shownMetrics = (clockMode ? metrics : metrics.filter((row) => !TIME_METRIC_IDS.has(row.metricId)))
+    /* With nothing recorded, the minutes row has already said so in words; a
+       second row reading «0 دقيقة» would only contradict it. */
+    .filter((row) => !(row.metricId === "m_actual_est" && recordedMin === 0));
   const programLectures = snapshot?.progress.programLectures ?? null;
   const programTeacher =
     snapshot?.settings.teachers.find((teacher) => teacher.subjectId === "PROG_AI_G2_BAC")?.teacherName ?? null;
@@ -183,6 +186,11 @@ export function ProgressScreen() {
   }, [daily]);
 
   const daysWithWork = daily.filter((day) => day.actualMin > 0).length;
+  /* Nothing recorded yet is a different state from «you did zero minutes»: the
+     screen used to answer a student who had just worked with a row of zeros and
+     an empty chart, which reads as lost work. */
+  const recordedMin = daily.reduce((sum, day) => sum + Math.max(0, day.actualMin), 0);
+  const noRecordedTime = recordedMin === 0;
 
   const orderedLectures = useMemo(() => {
     const unit = programLectures?.units[0];
@@ -377,6 +385,13 @@ export function ProgressScreen() {
           {band}
         </section>
 
+        {/* Where he stands, right under the number: it is the block he came to
+            read, and it used to sit at the very end of a 2,700px page, behind
+            every lecture in the list. */}
+        <section className={styles.reading} aria-label="قراءة المساعد في تقدمك">
+          <AiProgressSection />
+        </section>
+
         {/* The row follows the plan, not the device: a plan built in minutes
             prints minutes, a plan built in steps prints steps. A device that
             still holds an old display choice cannot make a minute plan look
@@ -387,12 +402,12 @@ export function ProgressScreen() {
               <span className={styles.metricHead}>
                 <span className={styles.metricLabel}>دقايق في الخطة</span>
                 <span className={styles.metricValue}>
-                  {minuteTotals.all > 0 ? `${num(minuteTotals.all)} دقيقة` : "لسه فاضية"}
+                  {minuteTotals.all > 0 ? durationAr(minuteTotals.all) : "لسه فاضية"}
                 </span>
               </span>
               <span className={styles.metricCaption}>
                 {minuteTotals.all > 0
-                  ? `اتعمل منها ${num(minuteTotals.done)} دقيقة`
+                  ? `اتعمل منها ${durationAr(minuteTotals.done)}`
                   : "لسه مفيش دقايق في الخطة"}
               </span>
             </div>
@@ -411,6 +426,23 @@ export function ProgressScreen() {
                   ? `خلصت منهم ${num(stepTotals.done)} خطوة`
                   : "لسه مفيش خطوات في الخطة"}
               </span>
+            </div>
+          </div>
+        ) : null}
+
+        {noRecordedTime ? (
+          <div className={styles.metrics}>
+            <div className={styles.metricRow}>
+              <span className={styles.metricHead}>
+                <span className={styles.metricLabel}>الوقت المسجّل</span>
+                <span className={styles.metricValue}>لسه مسجلتش وقت</span>
+              </span>
+              <span className={styles.metricCaption}>
+                أول ما تخلّص خطوة، الوقت اللي خدته بيتسجل هنا لوحده.
+              </span>
+              <button type="button" className={styles.recordCta} onClick={() => setLocation("/")}>
+                افتح مسار النهاردة
+              </button>
             </div>
           </div>
         ) : null}
@@ -442,7 +474,7 @@ export function ProgressScreen() {
         )}
 
         <div className={styles.split}>
-          {daily.length > 0 && (
+          {daily.length > 0 && !noRecordedTime && (
             <section className={styles.panel}>
               <div className={styles.panelHead}>
                 <h2 className={styles.panelTitle}>آخر 14 يوم</h2>
@@ -614,13 +646,6 @@ export function ProgressScreen() {
   return (
     <AppShell title={AR.progress.screenTitle} accent="none" activeRoute="/progress" snapshot={snapshot}>
       {renderBody()}
-      {/* The model's reading of the same numbers, on the same page. It used to
-          be a second screen called «قراءة التقدم», which asked the student to
-          choose between two pages about his own progress. */}
-      <section className="sie-progress-reading" aria-label="قراءة المساعد في تقدمك">
-        <h2 className="sie-progress-reading-title">قراءة المساعد</h2>
-        <AiProgressSection />
-      </section>
     </AppShell>
   );
 }

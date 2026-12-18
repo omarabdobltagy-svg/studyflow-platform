@@ -231,3 +231,27 @@
     align-items: stretch;
   }
 }
+
+
+/* Three questions he already asks, one tap each. */
+.askChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.askChip {
+  padding: 9px 13px;
+  border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.askChip:hover {
+  border-color: color-mix(in srgb, var(--text) 28%, transparent);
+}
