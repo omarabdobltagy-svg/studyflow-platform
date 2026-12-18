@@ -85,6 +85,21 @@ export function WeekScreen() {
     if (selectedIso === todayIso || remaining >= 3) return calendarWeek;
     return weekOf(addDays(selectedIso, 7));
   }, [selectedIso]);
+  const weekTotals = useMemo(() => {
+    let count = 0;
+    let minutes = 0;
+    for (const iso of weekDates) {
+      const day = byDate.get(iso);
+      if (!day) continue;
+      count += day.nodes.length;
+      minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+    }
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    const load = hours === 0 ? `${arDigits(rest)} دقيقة` : rest ? `${arDigits(hours)} ساعات و${arDigits(rest)} دقيقة` : `${arDigits(hours)} ساعات`;
+    return { count, load };
+  }, [weekDates, byDate]);
+
   const weekDays = useMemo(
     () =>
       weekDates.map((iso) => {
@@ -231,6 +246,16 @@ export function WeekScreen() {
             link on the week, not a new tab. */}
 
 
+        {/* A screen called «الأسبوع» has to say what the week costs, in the same
+            words the day uses for its own total. */}
+        {view === "week" ? (
+          <p className={styles.weekTotal}>
+            <strong>{arDigits(weekTotals.count)} مهام</strong>
+            <span>·</span>
+            <span>{weekTotals.load}</span>
+          </p>
+        ) : null}
+
         {view === "week" ? (
           <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
@@ -261,7 +286,10 @@ export function WeekScreen() {
         )}
 
         {days.length > 0 && !hasArabic ? (
-          <p className={styles.waitingLine}>عربي — بانتظار منصة بسطتهالك، مفيش بيانات مسجّلة.</p>
+          <p className={styles.waitingLine}>
+            <span>اللغة العربية</span>
+            <b>بانتظار المنصة</b>
+          </p>
         ) : null}
       </div>
     );

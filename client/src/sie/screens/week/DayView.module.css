@@ -322,3 +322,40 @@
   border-color: var(--accent);
   color: var(--accent-ink, var(--accent));
 }
+
+
+/* One chip for the three states: same size, same place, only the colour of the
+   word changes. A pill for «بدأت» and plain grey for «لسه» made one state look
+   like a different kind of fact. */
+.state,
+.started {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid var(--edge-soft);
+  background: transparent;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.state[data-state="started"] {
+  border-color: var(--accent-line, var(--accent));
+  color: var(--accent-ink, var(--accent));
+}
+
+.state[data-state="done"] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent, #0b0908);
+}
+
+/* The title reads as a title: a hair larger, and no bold numbers inside it. */
+.title {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

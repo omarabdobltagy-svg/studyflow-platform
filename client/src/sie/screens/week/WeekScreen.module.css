@@ -448,7 +448,9 @@
 .calHead [role="radiogroup"] > button[data-state="checked"] {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: var(--on-accent, #fff);
+  /* White on Signal is 3.68:1; the near-black the rest of the app uses on the
+     accent reads at a glance. */
+  color: var(--on-accent, #0b0908);
 }
 
 .navBtn {
@@ -649,7 +651,35 @@
 
 /* The one subject the app cannot see yet, said in words at the end of the plan. */
 .waitingLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
   margin: 4px 0 0;
-  font-size: 11px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--edge-soft);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.waitingLine b {
+  font-weight: 600;
   color: var(--text-muted);
+}
+
+
+/* The week's own total, in the day's words. */
+.weekTotal {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.weekTotal strong {
+  font-weight: 600;
+  color: var(--text);
 }

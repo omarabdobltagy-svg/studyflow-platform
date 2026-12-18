@@ -29,6 +29,16 @@ export type WeekBoardDay = {
   examIds: string[];
 };
 
+
+/** What tells two chips of the same subject apart: the lecture number when the
+ *  title carries one, otherwise the first word that is not a filler. */
+function chipMark(title: string): string {
+  const lecture = /محاضرة\s*([0-9]+)/.exec(title);
+  if (lecture) return `م${lecture[1]}`;
+  const words = title.replace(/[·—]/g, " ").trim().split(/\s+/).filter(Boolean);
+  return (words[0] ?? "").slice(0, 6);
+}
+
 function shortSubject(name: string): string {
   const first = name.trim().split(/\s+/)[0] ?? name;
   return first.replace(/^ال/, "");
@@ -98,6 +108,7 @@ export function WeekBoard({
                   >
                     <SubjectMark name={node.subjectName} size={14} />
                     <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
+                    <span className={styles.itemMark}>{chipMark(node.title)}</span>
                     <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
                   </button>
                 ))
@@ -109,7 +120,7 @@ export function WeekBoard({
                   onClick={() => onSelect?.(day.date)}
                   aria-label={`افتح ${parts.full} — فيه ${arDigits(rest)} عناصر كمان`}
                 >
-                  +{arDigits(rest)} ›
+                  <bdi dir="ltr">{`+${arDigits(rest)}`}</bdi> ›
                 </button>
               ) : null}
             </div>

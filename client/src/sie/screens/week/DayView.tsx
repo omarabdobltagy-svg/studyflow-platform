@@ -8,6 +8,29 @@ import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
 
 /**
+ * A step's title as it reads on a card: the work's own name, then the lecture
+ * and the marks beside it in the meta line. The stored title carries both, so
+ * the split happens here rather than in the data.
+ */
+function splitStep(title: string): { name: string; lecture: string; marks: string } {
+  const marksMatch = /\s*·\s*([0-9]+)\s*درجة\s*$/.exec(title);
+  const marks = marksMatch ? `${marksMatch[1]} درجة` : "";
+  let name = marksMatch ? title.slice(0, marksMatch.index) : title;
+  const lectureMatch = /\s*—\s*(محاضرة\s*[0-9]+)\s*$/.exec(name);
+  const lecture = lectureMatch ? lectureMatch[1] : "";
+  if (lectureMatch) name = name.slice(0, lectureMatch.index);
+  return { name: name.trim(), lecture, marks };
+}
+
+/** Three states, one word each: لسه / شغال / خلصت. */
+function stateWord(status: string, started?: boolean): string {
+  if (status === "done") return "خلصت";
+  if (started || status === "active") return "شغال";
+  return "لسه";
+}
+
+
+/**
  * A day's total in the student's words: hours when it is worth saying hours,
  * minutes when it is not. Latin digits, always, like every other number here.
  */
@@ -85,7 +108,7 @@ export function DayView({
               and the day has to say the same thing in its own words. */}
           <div className={styles.summaryRow}>
             <p className={styles.summary}>
-              <span className={styles.summaryCount}>{arDigits(rows.length)} عناصر</span>
+              <span className={styles.summaryCount}>{arDigits(rows.length)} مهام</span>
               <span className={styles.summaryDot} aria-hidden="true">·</span>
               <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
             </p>
@@ -116,6 +139,7 @@ export function DayView({
           {rows.map(({ node, minutes }) => {
             const duration = durationLabel(metric, minutes);
             const done = node.status === "done";
+            const parts = splitStep(node.title);
             return (
               <li
                 key={node.id}
@@ -150,23 +174,22 @@ export function DayView({
                     against the longest one in the day, so a heavy block and a
                     short one are told apart before the label is read. */}
                 <span className={styles.text}>
-                  <span className={styles.title}>{arDigits(node.title)}</span>
+                  <span className={styles.title}>{arDigits(parts.name)}</span>
                   <span className={styles.meta}>
                     <SubjectMark name={node.subjectName} size={14} />
                     {" "}
+                    {parts.lecture ? `${parts.lecture} · ` : ""}
+                    {parts.marks ? `${parts.marks} · ` : ""}
                     {arDigits(node.subjectName)}
                     {duration ? ` · ${duration}` : ""}
                     {" · "}
-{done ? null : node.started ? (
-                      <span className={styles.started} data-state="started">
-                        بدأت
-                        {typeof node.startedPercent === "number" ? ` · ${arDigits(node.startedPercent)}%` : ""}
-                      </span>
-                    ) : (
-                      <span className={styles.state} data-state={node.status}>
-                        {nodeStateLabel(node.status)}
-                      </span>
-                    )}
+                    {/* One chip, one place, three words. */}
+                    <span className={styles.state} data-state={done ? "done" : node.started ? "started" : "todo"}>
+                      {stateWord(node.status, node.started)}
+                      {node.started && typeof node.startedPercent === "number" && !done
+                        ? ` ${arDigits(node.startedPercent)}%`
+                        : ""}
+                    </span>
                   </span>
                 </span>
                 <span className={styles.trail}>
@@ -195,7 +218,6 @@ export function DayView({
           the cards, in the same words. */}
       <p className={styles.foot}>
         {`خلصت ${arDigits(rows.filter((row) => row.node.status === "done").length)} من ${arDigits(rows.length)}`}
-        {clock && rows.length > 0 ? ` · ${arDigits(doneMin)} من ${arDigits(totalMin)} دقيقة` : ""}
       </p>
     </section>
   );
