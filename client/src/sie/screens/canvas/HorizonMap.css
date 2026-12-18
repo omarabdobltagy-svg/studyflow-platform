@@ -223,7 +223,9 @@
   padding: 8px 6px 10px;
   border: 1px solid rgba(255, 255, 255, 0.04);
   background: rgba(255, 255, 255, 0.012);
-  overflow: hidden;
+  /* A lane clips nothing: a station card that does not fit the row used to be
+     cut mid-title at the lane's edge. */
+  overflow: visible;
   min-width: 0;
 }
 .hm-lane-head {
