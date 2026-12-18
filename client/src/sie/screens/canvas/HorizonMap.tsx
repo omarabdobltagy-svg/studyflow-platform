@@ -81,6 +81,7 @@ function dateLabelAr(iso: string): string {
 export default function HorizonMap() {
   const { data } = useBootstrap();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const canvasRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const [paths, setPaths] = useState<{ d: string; active: boolean; key: string }[]>([]);
   const [wide, setWide] = useState(() => (typeof window === "undefined" ? true : window.innerWidth >= 1280));
@@ -197,7 +198,7 @@ export default function HorizonMap() {
 
   useLayoutEffect(() => {
     const draw = () => {
-      const host = rootRef.current;
+      const host = canvasRef.current;
       const goal = cardRefs.current["__goal"];
       if (!host) return;
       const box = host.getBoundingClientRect();
@@ -238,7 +239,7 @@ export default function HorizonMap() {
     };
     draw();
     const observer = new ResizeObserver(draw);
-    if (rootRef.current) observer.observe(rootRef.current);
+    if (canvasRef.current) observer.observe(canvasRef.current);
     window.addEventListener("resize", draw);
     const timer = window.setTimeout(draw, 220);
     return () => {
@@ -331,12 +332,6 @@ export default function HorizonMap() {
 
   return (
     <div className="hm" ref={rootRef} data-wide={wide ? "1" : "0"}>
-      <svg className="hm-wires" aria-hidden="true">
-        {paths.map((path) => (
-          <path key={path.key} d={path.d} className={path.active ? "hm-wire is-live" : "hm-wire"} />
-        ))}
-      </svg>
-
       {wide ? (
         <nav className="hm-rail" aria-label="أقسام الخريطة">
           {["الخطة", "الأيام", "المواد", "التدقيق", "الملاحظات", "الإعدادات"].map((label, i) => (
@@ -375,7 +370,12 @@ export default function HorizonMap() {
         </aside>
       ) : null}
 
-      <main className="hm-canvas">
+      <main className="hm-canvas" ref={canvasRef}>
+        <svg className="hm-wires" aria-hidden="true">
+          {paths.map((path) => (
+            <path key={path.key} d={path.d} className={path.active ? "hm-wire is-live" : "hm-wire"} />
+          ))}
+        </svg>
         <header className="hm-head">
           <h1>الخطة</h1>
           <p>

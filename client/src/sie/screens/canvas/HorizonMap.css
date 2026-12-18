@@ -180,6 +180,12 @@
   z-index: 1;
   padding: 22px 12px 24px;
   min-width: 0;
+  overflow: hidden;
+}
+.hm-canvas > .hm-wires {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
 }
 .hm[data-wide="1"] .hm-canvas {
   padding: 26px 24px 40px;
@@ -229,8 +235,10 @@
   align-items: center;
   gap: 24px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   padding: 2px 0;
+  max-width: 100%;
 }
 .hm-lane-track::-webkit-scrollbar {
   height: 0;

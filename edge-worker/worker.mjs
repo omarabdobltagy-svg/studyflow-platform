@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "46d978e7097ea65ad70fc23980213ba40b33a8f7";
+var BUILD_COMMIT = "03b33b55a4671bccbc174848258c8ac6440d0e0b";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: a lane per subject, all leading to one node; the platform font was broken";
-var BUILD_AT = "2026-12-18T04:32:43.550Z";
+var BUILD_SUBJECT = "horizon: a station is compact inside its lane, so the five lanes fit the frame";
+var BUILD_AT = "2026-12-18T04:34:13.871Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
