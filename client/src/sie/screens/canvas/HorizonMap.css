@@ -19,7 +19,8 @@
   background-color: var(--hm-bg);
   background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
   background-size: 26px 26px;
-  background-attachment: fixed;
+  /* Not background-attachment: fixed. On WebKit a fixed background on a long
+     page paints a white band above the nav at the scroll edge. */
   color: var(--hm-text);
   font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Tahoma, sans-serif;
   font-weight: 400;
