@@ -13,7 +13,10 @@
 /* Three numbers, one row, all counted from the cards below them. */
 .numbers {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* The time is the longest value on the row, so it gets the widest column:
+     three equal columns broke it into two lines and made the card taller than
+     the two beside it. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 8px;
   padding: 10px 12px;
   border-radius: var(--r-card);
@@ -33,6 +36,16 @@
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  /* No value in this card is allowed to fall to a second line. */
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* One step down on the narrow phone, before any value is allowed to wrap. */
+@media (max-width: 340px) {
+  .number b {
+    font-size: 12px;
+  }
 }
 
 .number span {

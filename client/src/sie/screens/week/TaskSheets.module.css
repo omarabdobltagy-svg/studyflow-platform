@@ -28,15 +28,19 @@
   color: var(--text-faint);
 }
 
+/* The list is longer than the sheet: it scrolls inside a fixed window, and its
+   bottom edge fades so the cut reads as "there is more", not as the end. */
 .list {
   margin-top: var(--s-3);
-  max-height: 42vh;
+  max-height: 38vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
-  padding-bottom: 2px;
+  padding-bottom: var(--s-5);
+  mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
 }
 
 .group {
