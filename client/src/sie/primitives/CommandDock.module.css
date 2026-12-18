@@ -192,6 +192,10 @@
    own padding before a word gives up its last letter. */
 @media (max-width: 360px) {
   .dock {
+    /* The dock sizes to its content, and five items with min-width:0 have no
+       content width left to give: the bar collapsed and took the labels with
+       it. The bar takes the room first, then the items split it. */
+    width: calc(100vw - 24px);
     padding: 6px;
     gap: 2px;
   }
