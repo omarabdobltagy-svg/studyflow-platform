@@ -257,19 +257,26 @@
 .swatchCard {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding: 7px 6px;
-  border-radius: 7px;
+  gap: 3px;
+  padding: 7px 7px 8px;
+  border-radius: 8px;
   background: var(--surface);
   border: 1px solid var(--edge-soft);
+  box-shadow: var(--elev-1, none);
 }
 
-.swatchText {
-  display: block;
-  height: 4px;
-  width: 72%;
-  border-radius: 2px;
-  background: var(--text-muted);
+.swatchTitle {
+  font-size: 7.5px;
+  line-height: 1.1;
+  color: var(--text-muted);
+}
+
+.swatchNum {
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
 }
 
 .swatchFill {
@@ -309,3 +316,9 @@
 }
 
 .buildLine{margin:26px 4px 8px;font-size: 11px;color:var(--text-faint);text-align:center;letter-spacing:.02em}
+
+/* The page title and the first section sat a full block gap apart, which read
+   as a hole above «الخطة». */
+.section[data-first="true"] {
+  margin-top: -16px;
+}

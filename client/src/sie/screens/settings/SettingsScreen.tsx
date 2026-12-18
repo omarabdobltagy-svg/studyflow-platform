@@ -361,6 +361,18 @@ export function SettingsScreen() {
 
     const s = snapshot.settings;
     const capVal: CapChoice = s.capMin === "variable" ? "variable" : (`${s.capMin}` as CapChoice);
+    /* The plan's cap is a number of minutes (150), and the list only knew 30,
+       45 and 60: the row printed nothing at all and the sheet could not show
+       the choice that is actually in force. The current value is read into the
+       list, so the row always has something true to say. */
+    const capLabelFor = (value: string) =>
+      (AR.settings.capOptions as Record<string, string | undefined>)[value] ?? `${arDigits(Number(value))} دقيقة`;
+    const capChoices: CapChoice[] = CAP_CHOICES.includes(capVal) ? CAP_CHOICES : [capVal, ...CAP_CHOICES];
+    /* «وقت التركيز المفضل» in the saved memory restated the window row above it,
+       in different words. One setting, said once. */
+    const memoryRows = s.memory.filter(
+      (mem) => !(mem.label.includes("وقت التركيز") && mem.valueSummary.includes(AR.settings.windowOptions[s.studyWindow])),
+    );
     const themeDisplay =
       theme === "dark"
         ? AR.settings.themeDark
@@ -385,7 +397,7 @@ export function SettingsScreen() {
           </div>
         )}
 
-        <section className={styles.section} data-entrance="true">
+        <section className={styles.section} data-entrance="true" data-first="true">
           <p className={styles.sectionHead}>{AR.settings.planSection}</p>
           <div className={styles.rows}>
             <PrefRow
@@ -403,13 +415,13 @@ export function SettingsScreen() {
             />
             <PrefRow
               label={AR.settings.capHeading}
-              display={AR.settings.capOptions[capVal]}
+              display={capLabelFor(capVal)}
               selected={capVal}
               open={openKey === "cap"}
               onToggle={() => toggle("cap")}
-              options={CAP_CHOICES.map((value) => ({
+              options={capChoices.map((value) => ({
                 value,
-                label: AR.settings.capOptions[value],
+                label: capLabelFor(value),
                 note: (AR.settings.capNotes as Record<string, string | undefined>)[value],
               }))}
               onSelect={(v) => void handleCapChange(v as CapChoice)}
@@ -417,7 +429,7 @@ export function SettingsScreen() {
             <PrefRow
               label={AR.settings.intensityHeading}
               hint={AR.settings.intensityNote}
-              display={`${intensityLabel(s.intensity)} · ${arDigits(s.intensity)} من ${arDigits(6)}`}
+              display={intensityLabel(s.intensity)}
               selected={`${s.intensity}`}
               open={openKey === "intensity"}
               onToggle={() => toggle("intensity")}
@@ -463,11 +475,14 @@ export function SettingsScreen() {
                   onClick={() => setPalette(entry.id as SiePalette)}
                 >
                   <span className={styles.paletteSwatch} aria-hidden="true">
+                    {/* A real card in the palette it is offering: its own
+                        background, its own surface, its own type and its own
+                        fill. Three grey bars said nothing about any of them. */}
                     <span className={styles.swatchCard}>
-                      <span className={styles.swatchText} />
+                      <span className={styles.swatchTitle}>مسار النهاردة</span>
+                      <span className={styles.swatchNum}>{arDigits(5)}</span>
                       <span className={styles.swatchFill} />
                     </span>
-                    <span className={styles.swatchDot} />
                   </span>
                   <span className={styles.paletteName}>{copy.label}</span>
                   <span className={styles.paletteNote}>{copy.note}</span>
@@ -521,11 +536,11 @@ export function SettingsScreen() {
 
         <section className={styles.section} data-entrance="true">
           <p className={styles.sectionHead}>{AR.settings.memoryHeading}</p>
-          {s.memory.length === 0 ? (
+          {memoryRows.length === 0 ? (
             <p className={styles.emptyNote}>{AR.settings.memoryEmpty}</p>
           ) : (
             <div className={styles.rows}>
-              {s.memory.map((mem) => (
+              {memoryRows.map((mem) => (
                 <div key={mem.id} className={styles.memoryRow}>
                   <span className={styles.rowText}>
                     <span className={styles.rowLabel}>
