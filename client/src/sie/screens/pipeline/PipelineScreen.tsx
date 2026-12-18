@@ -85,22 +85,15 @@ export function PipelineScreen() {
   const toastTimer = useRef<number | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [hintsExpanded, setHintsExpanded] = useState(false);
-  const [hintsOpen, setHintsOpen] = useState(() => {
+  /* One small line, not a bar: the note that tells a first-time student what
+     «خلصت» does used to take 44px above the day on every visit. */
+  const [hintsOpen] = useState(() => {
     try {
       return localStorage.getItem(HINTS_KEY) !== "done";
     } catch {
       return true;
     }
   });
-  const closeHints = () => {
-    setHintsOpen(false);
-    try {
-      localStorage.setItem(HINTS_KEY, "done");
-    } catch {
-      /* storage blocked: the hints simply come back next visit */
-    }
-  };
 
   const today = snapshot?.plan?.days?.[0];
   const nodes: PlanNode[] = useMemo(() => today?.nodes ?? [], [today]);
@@ -238,24 +231,9 @@ export function PipelineScreen() {
         </header>
 
         {hintsOpen ? (
-          <div className={styles.hints} role="status">
-            <button
-              type="button"
-              className={styles.hintToggle}
-              aria-expanded={hintsExpanded}
-              onClick={() => setHintsExpanded((v) => !v)}
-            >
-              اضغط «خلصت» لما تخلص الخطوة
-            </button>
-            {hintsExpanded ? (
-              <ul>
-                <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
-                <li>لو عايز تغيّر ترتيب الخطوات، ده من صفحة الخطة نفسها.</li>
-                <li>اللي تحت الخطوة الحالية جاي بعدها.</li>
-              </ul>
-            ) : null}
-            <button type="button" className={styles.tool} onClick={closeHints}>تم</button>
-          </div>
+          <p className={styles.hint}>
+            اضغط «خلصت» لما تخلص الخطوة، وهي بتنزل تحت لوحدها.
+          </p>
         ) : null}
 
         <ol className={styles.pipe}>
@@ -308,11 +286,6 @@ export function PipelineScreen() {
                   {isActive ? (
                     <>
                       <p className={styles.why}>{whyNow(node, nodes[index - 1])}</p>
-                      <p className={styles.next}>
-                        {nodes[index + 1]
-                          ? `بعدها: «${nodes[index + 1].title}»`
-                          : "بعدها: مسار النهاردة يخلص، وترجع بكرة بخطوة واحدة."}
-                      </p>
                       <button
                         type="button"
                         className={styles.done}

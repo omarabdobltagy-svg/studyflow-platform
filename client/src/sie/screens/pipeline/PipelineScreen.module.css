@@ -151,62 +151,12 @@
   color: var(--mw-ink-2);
 }
 
-/* ---- first-run hints: one line, gone after «تم» ---- */
-.hints {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px 4px 4px;
-  border: 1px solid var(--mw-hair);
-  border-radius: 14px;
-  background: var(--mw-surface);
-}
-
-.hintToggle {
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 40px;
-  background: none;
-  border: none;
-  padding: 0 4px;
-  text-align: start;
-  font: inherit;
-  font-size: 12.5px;
-  color: var(--mw-ink-2);
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.hints {
-  flex-wrap: wrap;
-}
-
-.hints ul {
-  flex-basis: 100%;
+/* ---- the note under the title: one grey line ---- */
+.hint {
   margin: 0;
-  padding-inline-start: 16px;
-  padding-block-end: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  color: var(--mw-ink-2);
   font-size: 12px;
   line-height: 1.6;
-}
-
-.tool {
-  min-height: 40px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--mw-hair);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--mw-ink);
-  font: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
+  color: var(--mw-ink-2);
 }
 
 /* ---- the day, step by step ---- */
@@ -215,8 +165,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  /* the gutter the wire lives in, beside the cards rather than a rail apart */
-  padding-inline-start: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -227,23 +175,6 @@
   z-index: 1;
 }
 
-/* The wire is drawn between the cards, not as a rail of its own: one segment
-   leaves each card at its joint and reaches the joint of the card below, so the
-   line belongs to the pair it connects and stops at the last step. */
-.step::before {
-  content: "";
-  position: absolute;
-  inset-block-start: 26px;
-  inset-block-end: -14px;
-  inset-inline-start: -9px;
-  width: 1px;
-  background: var(--mw-wire);
-  pointer-events: none;
-}
-
-.step:last-child::before {
-  display: none;
-}
 
 /* Every card is a real surface and a real control: it opens its own details. */
 .body {
@@ -276,19 +207,6 @@
   outline-offset: 2px;
 }
 
-/* the joint: where the wire meets the card */
-.body::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 22px;
-  inset-inline-start: -5px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(224, 209, 197, 0.5) 0%, rgba(224, 209, 197, 0) 72%);
-  pointer-events: none;
-}
-
 /* ---- the card's own line: number, subject, kind, minutes ---- */
 .nodeHead {
   display: flex;
@@ -305,7 +223,7 @@
   min-width: 26px;
   height: 20px;
   padding: 0 5px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: 1px solid var(--mw-hair);
   background: rgba(255, 255, 255, 0.035);
   color: var(--mw-ink-2);
@@ -330,6 +248,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mw-ink);
 }
 
 .sep {
@@ -350,8 +271,8 @@
 
 .stepTitle {
   margin: 0;
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.55;
   color: var(--mw-ink);
 }
@@ -385,7 +306,7 @@
 }
 
 .stepActive .stepTitle {
-  font-size: 17px;
+  font-size: 18px;
 }
 
 .stepActive .num {
@@ -393,26 +314,19 @@
   color: var(--mw-signal);
 }
 
-.stepActive .body::after {
-  inset-block-start: 20px;
-  inset-inline-start: -6px;
-  width: 10px;
-  height: 10px;
-  background: radial-gradient(circle, rgba(230, 85, 24, 0.95) 0%, rgba(230, 85, 24, 0) 72%);
-}
-
-/* the second card behind the open one: a rim, offset six pixels, so the open
-   step reads as the top of a stack rather than a tinted row */
+/* the second card behind the open one: a whole surface, same radius, four
+   pixels lower, quieter than the card it sits under. An offset outline read as
+   a misalignment, not as depth. */
 .stepActive::before {
   content: "";
   position: absolute;
   z-index: 0;
-  inset-block-start: 6px;
-  inset-block-end: -6px;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
-  border-radius: 22px;
-  border: 1px solid var(--mw-hair-2);
+  inset-block-start: 4px;
+  inset-block-end: -4px;
+  inset-inline: 0;
+  border-radius: 20px;
+  background: rgba(224, 209, 197, 0.055);
+  border: 1px solid var(--mw-hair);
   pointer-events: none;
 }
 
@@ -434,10 +348,6 @@
 .stepDone .num {
   border-color: rgba(224, 209, 197, 0.08);
   color: rgba(162, 152, 143, 0.9);
-}
-
-.stepDone .body::after {
-  background: radial-gradient(circle, rgba(224, 209, 197, 0.3) 0%, rgba(224, 209, 197, 0) 72%);
 }
 
 /* ---- ahead: a quieter surface, full opacity, no glow ---- */
@@ -673,7 +583,7 @@
 
 /* ---- light: warm paper, cream cards, the same wire ---- */
 :global(html:not(.dark)) .screen {
-  --mw-screen: #f5f0ea;
+  --mw-screen: #f7f3ee;
   --mw-surface: #fbf8f4;
   --mw-raised: #ffffff;
   --mw-ink: #1a1d20;
@@ -682,7 +592,7 @@
   --mw-hair-2: rgba(26, 29, 32, 0.16);
   --mw-wire: rgba(26, 29, 32, 0.28);
   background-color: var(--mw-screen);
-  background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(26, 29, 32, 0.09) 1px, transparent 1px);
 }
 
 :global(html:not(.dark)) .dot {
@@ -700,10 +610,6 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-:global(html:not(.dark)) .body::after {
-  background: radial-gradient(circle, rgba(26, 29, 32, 0.3) 0%, rgba(26, 29, 32, 0) 72%);
-}
-
 :global(html:not(.dark)) .num {
   background: #ffffff;
   border-color: rgba(26, 29, 32, 0.12);
@@ -714,18 +620,18 @@
   background: #ffffff;
   border-color: rgba(230, 85, 24, 0.45);
   box-shadow:
-    0 18px 40px -18px rgba(74, 44, 26, 0.22),
-    0 0 0 1px rgba(230, 85, 24, 0.12),
+    0 24px 48px -24px rgba(0, 0, 0, 0.1),
     0 0 14px rgba(230, 85, 24, 0.18);
+}
+
+:global(html:not(.dark)) .stepActive::before {
+  background: #ffffff;
+  border-color: rgba(26, 29, 32, 0.1);
 }
 
 :global(html:not(.dark)) .stepActive .num {
   border-color: rgba(230, 85, 24, 0.45);
   color: #c2410c;
-}
-
-:global(html:not(.dark)) .stepActive .body::after {
-  background: radial-gradient(circle, rgba(230, 85, 24, 0.9) 0%, rgba(230, 85, 24, 0) 72%);
 }
 
 :global(html:not(.dark)) .step[data-state="next"] .body {
