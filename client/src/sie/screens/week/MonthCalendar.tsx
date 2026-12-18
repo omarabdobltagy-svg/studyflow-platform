@@ -291,20 +291,6 @@ export function MonthCalendar({
                     className={[styles.agendaRow, isOpen ? styles.agendaRowOpen : ""].filter(Boolean).join(" ")}
                     data-done={node.status === "done" || undefined}
                   >
-                    {node.status === "done" ? (
-                      <span className={styles.tickOn} aria-hidden="true">
-                        <Check size={13} strokeWidth={3} />
-                      </span>
-                    ) : onComplete ? (
-                      <button
-                        type="button"
-                        className={styles.tickBtn}
-                        onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
-                        aria-label={`تم: ${node.title}`}
-                      />
-                    ) : (
-                      <span className={styles.rowDot} aria-hidden="true" />
-                    )}
                     <button
                       type="button"
                       className={styles.rowOpen}
@@ -318,12 +304,23 @@ export function MonthCalendar({
                           {" "}
                           {node.subjectName}
                           {duration ? ` · ${duration}` : ""}
-                          {" · "}
-                          {kindLabel(node.kind)}
+                          {node.status === "done" ? "" : ` · ${nodeStateLabel(node.status)}`}
                         </span>
                       </span>
-                      <span className={styles.rowState} data-state={node.status}>{nodeStateLabel(node.status)}</span>
                     </button>
+                    {/* The same tick the day view carries, on the same side. */}
+                    {node.status === "done" ? (
+                      <span className={styles.tickOn} aria-hidden="true">
+                        <Check size={13} strokeWidth={3} />
+                      </span>
+                    ) : onComplete ? (
+                      <button
+                        type="button"
+                        className={styles.tickBtn}
+                        onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
+                        aria-label={`تم: ${node.title}`}
+                      />
+                    ) : null}
                   </div>
                   {isOpen && (
                     <div className={styles.rowDetail}>

@@ -696,6 +696,7 @@
   align-items: center;
   gap: var(--s-2);
   flex: 1 1 auto;
+  order: 1;
   min-width: 0;
   padding: 0;
   border: 0;
@@ -704,4 +705,12 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+
+/* The tick is the last thing in the row, which in RTL is the left edge: the
+   same place it sits in the day view. */
+.tickBtn,
+.tickOn {
+  order: 2;
 }
