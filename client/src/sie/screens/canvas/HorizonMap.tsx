@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { useBootstrap } from "../../core/hooks";
 import { num } from "../../copy/format";
 import type { CoreBootstrapSnapshot } from "@core/types";
+import { photoForLesson } from "./canvasPhotos";
 import "./HorizonMap.css";
 
 /* ------------------------------------------------------------------ */
@@ -29,6 +30,8 @@ type Step = {
   code: string;
   hasSource: boolean;
   lesson: string | null;
+  photo: { src: string; alt: string; caption: string } | null;
+  doneShare: number;
 };
 
 const SUBJECT_TINT: Record<string, string> = {
@@ -115,6 +118,8 @@ export default function HorizonMap() {
           code: codeOf(node.id),
           hasSource: Boolean(node.source),
           lesson: node.lessonLabels?.[0] ?? null,
+          photo: photoForLesson(node.subjectName, `${node.title} ${(node.lessonLabels ?? []).join(" ")}`),
+          doneShare: 0,
         });
       }
     }
@@ -147,6 +152,13 @@ export default function HorizonMap() {
     }
     return map;
   }, [data]);
+
+  const doneShareOf = (subject: string): number => {
+    const rows = kindBars[subject] ?? [];
+    const total = rows.reduce((sum, row) => sum + row.total, 0);
+    const done = rows.reduce((sum, row) => sum + row.done, 0);
+    return total === 0 ? 0 : done / total;
+  };
 
   const counts = useMemo(() => {
     const done = steps.filter((s) => s.status === "done").length;
@@ -238,26 +250,27 @@ export default function HorizonMap() {
           <span className="hm-status">{STATUS_WORD[step.status] ?? step.status}</span>
         </header>
 
-        <div className="hm-media" aria-hidden="true">
-          <span className="hm-bars">
-            {bars.length === 0 ? <span className="hm-bar-col"><span className="hm-bar" data-empty="true" /><span className="hm-bar-name">مفيش</span></span> : null}
-            {bars.map((bar) => (
-              <span className="hm-bar-col" key={bar.kind}>
-                <span className="hm-bar" title={`${bar.kind}: ${bar.done}/${bar.total}`}>
-                  <span
-                    className="hm-bar-done"
-                    style={{ height: `${Math.round((bar.done / Math.max(1, bar.total)) * 100)}%` }}
-                  />
-                </span>
-                <span className="hm-bar-name">
-                  {bar.kind} {num(bar.done)}/{num(bar.total)}
-                </span>
-              </span>
-            ))}
-          </span>
-          <span className="hm-media-note">
-            {bars.length > 0 ? "المنجز من كل نوع في المادة دي" : "مفيش بنود تانية في المادة دي"}
-          </span>
+        <div className="hm-media">
+          {step.photo ? (
+            <figure className="hm-photo">
+              <img src={step.photo.src} alt={step.photo.alt} loading="lazy" />
+              <figcaption>{step.photo.caption}</figcaption>
+            </figure>
+          ) : (
+            <div className="hm-photo hm-photo--letter" aria-hidden="true">
+              <span>{step.subject.slice(0, 1)}</span>
+            </div>
+          )}
+          <div className="hm-reading">
+            <span className="hm-reading-track">
+              <span className="hm-reading-fill" style={{ width: `${Math.round(doneShareOf(step.subject) * 100)}%` }} />
+            </span>
+            <span className="hm-reading-note">
+              {bars.length > 0
+                ? bars.map((bar) => `${bar.kind} ${num(bar.done)}/${num(bar.total)}`).join(" · ")
+                : "مفيش بنود تانية في المادة دي"}
+            </span>
+          </div>
         </div>
 
         <h2 className="hm-title">{step.title}</h2>
