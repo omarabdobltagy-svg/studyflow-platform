@@ -596,3 +596,77 @@
   display: inline-flex;
   align-items: center;
 }
+
+/* ---- Node identity: a fixed grid, never a wrapping row ---- */
+.nodeHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(224, 209, 197, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #E0D1C5;
+  font-size: 11px;
+  font-weight: 600;
+}
+.nodeHead .subject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #A2988F;
+}
+.source {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #6E6763;
+}
+:global(html:not(.dark)) .mark {
+  border-color: rgba(26, 29, 32, 0.1);
+  background: #FFFFFF;
+  color: #1A1D20;
+}
+:global(html:not(.dark)) .nodeHead .subject {
+  color: #5C5651;
+}
+:global(html:not(.dark)) .source {
+  color: #8C8580;
+}
+
+/* The action is a pill on the right of the card, not a banner across it. */
+.done {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  width: auto;
+}
+
+/* The hints note is one line until it is opened. */
+.hints {
+  padding: 8px 12px;
+  gap: 6px;
+}
+.hintToggle {
+  background: none;
+  border: none;
+  padding: 6px 0;
+  text-align: start;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-muted, #A2988F);
+  cursor: pointer;
+}

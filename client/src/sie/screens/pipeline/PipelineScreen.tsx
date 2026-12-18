@@ -62,6 +62,7 @@ export function PipelineScreen() {
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
   const activeRef = useRef<HTMLLIElement | null>(null);
+  const [hintsExpanded, setHintsExpanded] = useState(false);
   const [hintsOpen, setHintsOpen] = useState(() => {
     try {
       return localStorage.getItem(HINTS_KEY) !== "done";
@@ -122,11 +123,21 @@ export function PipelineScreen() {
 
       {hintsOpen ? (
         <div className={styles.hints} role="status">
-          <ul>
-            <li>الخطوة اللي فوق هي اللي عليك دلوقتي، واللي تحتها جاي بعدها.</li>
-            <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
-            <li>لو عايز تغيّر ترتيب الخطوات، ده من صفحة الخطة نفسها.</li>
-          </ul>
+          <button
+            type="button"
+            className={styles.hintToggle}
+            aria-expanded={hintsExpanded}
+            onClick={() => setHintsExpanded((v) => !v)}
+          >
+            الخطوة اللي فوق هي اللي عليك دلوقتي — اضغط «خلصت» لما تخلصها
+          </button>
+          {hintsExpanded ? (
+            <ul>
+              <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
+              <li>لو عايز تغيّر ترتيب الخطوات، ده من صفحة الخطة نفسها.</li>
+              <li>اللي تحت الخطوة الحالية جاي بعدها.</li>
+            </ul>
+          ) : null}
           <button type="button" className={styles.tool} onClick={closeHints}>تم</button>
         </div>
       ) : null}
