@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "../../motion/motion";
 import type { CanvasPhoto as Photo } from "./canvasPhotos";
+import { num } from "../../copy/format";
 import "./CardSheet.css";
 
 /* A canvas card, opened.
@@ -16,10 +17,36 @@ export type OpenCard = {
   title: string;
   mark?: string;
   status: { label: string; live: boolean } | null;
+  /** The lecture this step opens, when the step has one behind it. */
+  record?: {
+    label: string;
+    teacherName: string;
+    platform: string;
+    durationMin: number | null;
+    watchState: "opened" | "completed" | "unknown" | null;
+    openedAt: string | null;
+    channelUrl: string | null;
+    channelLabel: string | null;
+  } | null;
   photo: Photo | null;
   rows: Array<{ k: string; v: string }>;
   desc: string | null;
   tags: Array<{ text: string; pri?: boolean }>;
+};
+
+const PLATFORM_WORD: Record<string, string> = {
+  youtube: "يوتيوب",
+  telegram: "تليجرام",
+  whatsapp: "واتساب",
+  bassthalk: "بسطتهالك",
+  englisawy: "انجلشاوي",
+  elkaiser: "القيصر",
+  other: "منصة تانية",
+};
+const WATCH_WORD: Record<string, string> = {
+  opened: "اتفتحت (مش خلصت)",
+  completed: "خلصت على المنصة",
+  unknown: "مش معروف",
 };
 
 const OPEN = 0.52;
@@ -144,6 +171,43 @@ export function CardSheet({
               <img src={card.photo.src} alt={card.photo.alt} />
               <figcaption>{card.photo.caption}</figcaption>
             </figure>
+          ) : null}
+          {card.record ? (
+            <section className="cs-record" aria-label="سجل المحاضرة">
+              <p className="cs-record-head">المحاضرة</p>
+              <dl className="cs-rows">
+                <div>
+                  <dt>المدرس</dt>
+                  <dd>{card.record.teacherName}</dd>
+                </div>
+                <div>
+                  <dt>المنصة</dt>
+                  <dd>{PLATFORM_WORD[card.record.platform] ?? card.record.platform}</dd>
+                </div>
+                <div>
+                  <dt>المدة</dt>
+                  <dd>{card.record.durationMin === null ? "المنصة ما ذكرتش مدة" : `${num(card.record.durationMin)} دقيقة`}</dd>
+                </div>
+                <div>
+                  <dt>على المنصة</dt>
+                  <dd>{WATCH_WORD[card.record.watchState ?? "unknown"] ?? "مش معروف"}</dd>
+                </div>
+                {card.record.openedAt ? (
+                  <div>
+                    <dt>آخر فتح</dt>
+                    <dd dir="ltr">{card.record.openedAt.slice(0, 10)}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              {card.record.channelUrl ? (
+                <a className="cs-channel" href={card.record.channelUrl} target="_blank" rel="noreferrer">
+                  افتح قناة {card.record.teacherName}
+                  {card.record.channelLabel ? ` على ${card.record.channelLabel}` : ""}
+                </a>
+              ) : (
+                <p className="cs-record-note">قناة المدرس مش مسجّلة، فمفيش لينك يتفتح من هنا.</p>
+              )}
+            </section>
           ) : null}
           <dl className="cs-rows">
             {card.rows.map((row) => (

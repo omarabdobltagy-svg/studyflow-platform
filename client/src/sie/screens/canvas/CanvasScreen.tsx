@@ -49,9 +49,10 @@ type CardRecord = {
   teacherName: string;
   platform: string;
   durationMin: number | null;
-  publishDate: string | null;
   watchState: "opened" | "completed" | "unknown" | null;
   openedAt: string | null;
+  channelUrl: string | null;
+  channelLabel: string | null;
 };
 
 type CardModel = {
@@ -221,12 +222,31 @@ function buildCards(
     ];
     const exam = (snapshot.exams ?? []).find((item) => item.subjectName === node.subjectName);
     if (variant === "hero" && exam) tags.push({ text: `امتحان ${exam.dateLabel}`, pri: true });
+    /* The lecture behind the step, as the snapshot already carries it: the
+       teacher, the platform, the length, and what the platform said about it.
+       There is no per-lecture link in the catalog, so the teacher's channel is
+       the one destination a card can honestly offer. */
+    const ref = node.source ?? null;
+    const channels = ref?.channels ?? [];
+    const channel = channels.find((c) => c.platform === ref?.platform) ?? channels[0] ?? null;
+    const record: CardRecord | null = ref
+      ? {
+          label: ref.label,
+          teacherName: ref.teacherName,
+          platform: String(ref.platform),
+          durationMin: ref.minutesKnown === false ? null : ref.minutes,
+          watchState: ref.watchState ?? null,
+          openedAt: ref.openedAt ?? null,
+          channelUrl: channel?.url ?? null,
+          channelLabel: channel?.label ?? null,
+        }
+      : null;
     return {
       id: node.id,
       variant,
       nodeState: node.status,
       locked: false,
-      record: null,
+      record,
       title: node.title,
       mark: variant === "hero" ? "flame" : variant === "ar" ? "book" : "layers",
       status:
@@ -982,6 +1002,7 @@ export function CanvasScreen() {
                     title: card.title,
                     mark: card.mark,
                     status: card.status,
+                    record: card.record,
                     photo: card.photo,
                     rows: card.rows,
                     desc: card.desc,
@@ -1000,6 +1021,7 @@ export function CanvasScreen() {
                     title: card.title,
                     mark: card.mark,
                     status: card.status,
+                    record: card.record,
                     photo: card.photo,
                     rows: card.rows,
                     desc: card.desc,

@@ -202,3 +202,38 @@
   color: var(--accent-fg);
   font-weight: 600;
 }
+
+/* The lecture behind the step: teacher, platform, length, and what the platform
+   said about it. It is the one thing the card can open that is real today. */
+.cs-record {
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: var(--wash-1);
+}
+.cs-record-head {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.cs-channel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--obsidian);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cs-record-note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
