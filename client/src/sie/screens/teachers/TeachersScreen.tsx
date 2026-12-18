@@ -127,6 +127,15 @@ function titleNodes(text: string) {
   );
 }
 
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
 /* «جديد» is a marker, not an action: two days at most, and never the colour of
    a button, so it cannot be read as something to press. */
 const NEW_WINDOW_MS = 48 * 60 * 60 * 1000;
@@ -225,7 +234,9 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
       {card.socials.length > 0 && (
         <div className={styles.pillRow}>
           {card.socials
-            .filter((social) => social.url !== card.platform.url)
+            /* The platform's own page was printed twice: once as the schedule
+               link and once as a pill beside it. One link to the platform. */
+            .filter((social) => hostOf(social.url) !== hostOf(card.platform.url))
             .map((social) => (
               <a key={social.url} className={styles.socialPill} href={social.url} target="_blank" rel="noreferrer">
                 {social.label}
