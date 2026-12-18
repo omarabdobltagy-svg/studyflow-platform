@@ -636,12 +636,12 @@ export const INITIAL_EXAMS: Exam[] = [
     subjectId: "ENG1_G2_BAC",
     subjectName: "اللغة الإنجليزية",
     lessonIds: unitLessonIds("ENG1_G2_BAC", [1, 2, 3, 4]),
-    date: "2027-06-05",
-    dateLabel: "تقريبًا أوائل يونيو",
+    date: "2027-06-12",
+    dateLabel: "من 12 إلى 22 يونيو 2027 (تقريبي)",
     confirmed: false,
-    dateSource: "الجدول التقريبي للبكالوريا المصرية 2027",
-    source: "تقويم البكالوريا التقريبي",
-    confidence: 55, // unconfirmed until Ministry decree
+    dateSource: "خريطة وزارة التربية والتعليم للعام 2026-2027 كما نشرتها تليجراف مصر في 22 نوفمبر 2026 — نطاق لا يوم واحد",
+    source: "الخريطة الزمنية المنشورة للبكالوريا 2026-2027",
+    confidence: 60, // the window is published; a single exam day is not decreed yet
     created_at: BASE_CREATED,
     version: 1,
   },
