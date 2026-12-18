@@ -202,16 +202,13 @@ export function DayView({
                 <span className={styles.trail}>
                   {/* The state sits in its own column, so it starts at the same
                       x on every row however long the meta line runs. */}
-                  {/* The tick already says «خلصت»: the box and the word were
-                      the same news twice in one row. The column stays, so the
-                      states still start at the same x on every row. */}
+                  {/* The box is the state: empty means open, ticked means done.
+                      The word is only worth saying when it is «شغال», because
+                      that one says which task he is on. */}
                   <span className={styles.stateCol}>
-                    {done ? null : (
-                      <span
-                        className={styles.state}
-                        data-state={stateWord(node.status, node.started) === "شغال" ? "started" : "todo"}
-                      >
-                        {stateWord(node.status, node.started)}
+                    {!done && stateWord(node.status, node.started) === "شغال" ? (
+                      <span className={styles.state} data-state="started">
+                        شغال
                         {node.started && typeof node.startedPercent === "number" ? (
                           <>
                             {" "}
@@ -219,7 +216,7 @@ export function DayView({
                           </>
                         ) : null}
                       </span>
-                    )}
+                    ) : null}
                   </span>
                   {done ? (
                     /* A finished step is not a dead end: the same box, pressed

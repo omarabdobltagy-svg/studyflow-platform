@@ -102,6 +102,19 @@
   row-gap: 4px;
 }
 
+.items {
+  /* One row of chips, scrolling sideways: wrapped, every day card ended in
+     3 + 1 with «+2» alone on a line. */
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  justify-content: flex-start;
+}
+
+.items::-webkit-scrollbar {
+  display: none;
+}
+
 .item {
   display: inline-flex;
   align-items: baseline;

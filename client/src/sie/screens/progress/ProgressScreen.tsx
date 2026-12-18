@@ -3,7 +3,7 @@ import { AppShell } from "../../shell/AppShell";
 import { ErrorState, Skeleton } from "../../primitives";
 import { useBootstrap } from "../../core/hooks";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
-import { num } from "../../copy/format";
+import { durationAr, num } from "../../copy/format";
 import styles from "./ProgressScreen.module.css";
 
 /**
@@ -71,9 +71,10 @@ export default function ProgressScreen() {
               <span className={styles.p2of}>من {num(subjectTotals.total)}</span>
             </span>
             <span className={styles.p2heroLabel}>محاضرة متغطية من المنهج</span>
+            {/* The time is the same coverage, said in minutes: «مسجّلة» promised
+                a timer that produced the number, and the timer is not what did. */}
             <span className={styles.p2heroMeta}>
-              <bdi dir="ltr">{num(subjectTotals.doneMin)}</bdi> دقيقة مسجّلة من{" "}
-              <bdi dir="ltr">{num(subjectTotals.planMin)}</bdi> دقيقة
+              يعادل {durationAr(subjectTotals.doneMin)} من {durationAr(subjectTotals.planMin)} في الخطة
             </span>
           </section>
 

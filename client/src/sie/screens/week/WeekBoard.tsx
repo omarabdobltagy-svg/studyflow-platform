@@ -151,7 +151,9 @@ export function WeekBoard({
                   >
                     <SubjectMark name={node.subjectName} size={14} />
                     <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
-                    <span className={styles.itemMark}>{chipMark(node.title, index + 1)}</span>
+                    {chipMark(node.title, index + 1) ? (
+                      <span className={styles.itemMark}>{`${chipMark(node.title, index + 1)} ·`}</span>
+                    ) : null}
                     <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
                   </button>
                 ))

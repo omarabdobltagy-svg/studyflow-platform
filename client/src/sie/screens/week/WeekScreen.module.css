@@ -4,6 +4,9 @@
   gap: var(--s-3);
   min-width: 0;
   width: 100%;
+  /* The dock floats over both the week and the month: the last card ends above
+     it, whichever view is showing. */
+  padding-bottom: 120px;
 }
 
 .overviewStrip {
