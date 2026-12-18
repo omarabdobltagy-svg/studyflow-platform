@@ -188,19 +188,25 @@
   }
 }
 
-/* 320px: five items, five labels. The label gives way before the bar does. */
+/* 320px: five items, five labels, and every label whole. The bar gives up its
+   own padding before a word gives up its last letter. */
 @media (max-width: 360px) {
+  .dock {
+    padding: 6px;
+    gap: 2px;
+  }
+
   .item {
     min-width: 0;
-    padding: 8px 3px;
+    padding: 8px 2px;
     flex: 1 1 0;
   }
 
   .label {
-    font-size: 9.5px;
+    font-size: 9px;
     letter-spacing: 0;
     max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow: visible;
+    text-overflow: clip;
   }
 }
