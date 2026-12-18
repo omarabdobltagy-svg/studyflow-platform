@@ -120,7 +120,7 @@ export default function AccountGateScreen() {
       /* Only the server can say a sign-in succeeded. Getting here means it did,
          and the student lands on the plan they just built. Connecting a platform
          is an offer in «المزيد», not a gate in front of the app. */
-      window.location.assign("/week");
+      window.location.assign("/week?view=day");
     } catch (error) {
       if (error instanceof AuthError && error.status === 503) {
         // A build with no account store behind it: there is nothing to sign in
@@ -130,7 +130,7 @@ export default function AccountGateScreen() {
         setDeviceNote(
           "النسخة دي مش مربوطة بقاعدة بيانات، فالحساب بيتحفظ على الجهاز ده لوحده. أول ما الحساب يتوصل بالسيرفر هتسجل من جديد.",
         );
-        window.setTimeout(() => window.location.assign("/week"), 1600);
+        window.setTimeout(() => window.location.assign("/week?view=day"), 1600);
         return;
       }
       if (error instanceof AuthError) {
