@@ -3,7 +3,6 @@ import { Redirect, Route, Switch, useLocation } from "wouter";
 import { Skeleton } from "../primitives";
 import { useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
-import { platformsStepDone } from "../core/platforms";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { CommandDock, type DockNavKey } from "../primitives";
 
@@ -96,13 +95,9 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   if (isLoading) return <RouteFallback />;
   if (isError) return <ConnectionError onRetry={() => void refetch()} />;
   if (!isOpenSession(viewer)) return <Redirect to="/account" />;
-  const needsPlatformStep =
-    Boolean(viewer?.authenticated) &&
-    viewer?.accountService !== "unavailable" &&
-    location.split("?")[0] !== "/platforms" &&
-    !viewer?.platformsStepDone &&
-    !platformsStepDone();
-  if (needsPlatformStep) return <Redirect to="/platforms?first=1" />;
+  /* Signing in lands on the screen itself. The platform step used to interrupt
+     here, so every session opened on a setup page before the student saw
+     anything; connecting a platform is offered from settings instead. */
   return <>{children}</>;
 }
 

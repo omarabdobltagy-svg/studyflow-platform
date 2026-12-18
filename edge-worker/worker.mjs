@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "036c1a5f31dba4c9b7c81641bbc32d59969108e2";
+var BUILD_COMMIT = "65cdc18a16b22aff591426cba411c2482b7599c4";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: the two real branches \u2014 a step locked behind another, and a choice on the same lesson";
-var BUILD_AT = "2026-12-18T06:07:23.466Z";
+var BUILD_SUBJECT = "horizon: a real fork \u2014 the lecture and the homework set on it, from real records";
+var BUILD_AT = "2026-12-18T07:18:54.857Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -21179,27 +21179,49 @@ function buildProgressMessages(facts, question) {
     { role: "user", content: user }
   ];
 }
-function clean(text) {
+function clean(text, allowed) {
   const trimmed = text.trim();
   if (!trimmed) return null;
   try {
     const calm = assertCalmEgyptianCopy(trimmed);
-    if (hasFabricatedNumber(calm)) return null;
+    if (hasFabricatedNumber(calm, allowed)) return null;
     return calm;
   } catch {
     return null;
   }
 }
+function numbersInFacts(facts) {
+  return numbersInPlan([
+    facts.coverage.covered,
+    facts.coverage.total,
+    facts.minutes.actual,
+    facts.minutes.planned,
+    facts.minutes.activeDays,
+    facts.lectures.done,
+    facts.lectures.total,
+    ...facts.subjects.flatMap((subject) => [subject.covered, subject.total, subject.lessonsLeft, subject.daysToExam]),
+    ...facts.behind.flatMap((entry) => [entry.lessonsLeft, entry.daysToExam]),
+    ...facts.behind.map((entry) => entry.lineAr),
+    facts.positionAr
+  ]);
+}
+function answerFromFacts(facts) {
+  const left = Math.max(0, facts.coverage.total - facts.coverage.covered);
+  const head = left === 0 ? "\u062E\u0644\u0635\u062A \u0643\u0644 \u0627\u0644\u062F\u0631\u0648\u0633 \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0645\u0642\u0631\u0631." : `\u0641\u0627\u0636\u0644\u0643 ${left} ${lessonsWord(left)} \u0645\u0646 ${facts.coverage.total}.`;
+  const first = facts.behind[0];
+  return first ? `${head} ${first.lineAr}` : head;
+}
 function acceptProgress(raw, facts, askedQuestion) {
   const parsed = AnswerSchema.safeParse(raw);
   if (!parsed.success) return null;
-  const position = clean(parsed.data.position) ?? facts.positionAr;
+  const position = clean(parsed.data.position, numbersInFacts(facts)) ?? facts.positionAr;
   const behind = facts.behind.map((fact) => {
     const offered = parsed.data.behind.find((entry) => entry.subject === fact.subjectName);
-    const text = offered ? clean(offered.text) : null;
+    const text = offered ? clean(offered.text, numbersInFacts(facts)) : null;
     return { subjectName: fact.subjectName, text: text ?? fact.lineAr };
   });
-  const answer = askedQuestion ? clean(parsed.data.answer) : null;
+  const allowed = numbersInFacts(facts);
+  const answer = askedQuestion ? clean(parsed.data.answer, allowed) ?? answerFromFacts(facts) : null;
   if (!position && behind.length === 0 && !answer) return null;
   return { position: position || facts.positionAr, behind, answer };
 }

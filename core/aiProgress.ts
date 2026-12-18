@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { assertCalmEgyptianCopy } from "./llm";
-import { hasFabricatedNumber } from "./reasonGuard";
+import { hasFabricatedNumber, numbersInPlan } from "./reasonGuard";
 import type { AiRunner } from "./ai";
 
 /**
@@ -173,16 +173,47 @@ export function buildProgressMessages(facts: ProgressFacts, question: string | n
   ];
 }
 
-function clean(text: string): string | null {
+function clean(text: string, allowed?: ReadonlySet<string>): string | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
   try {
     const calm = assertCalmEgyptianCopy(trimmed);
-    if (hasFabricatedNumber(calm)) return null;
+    if (hasFabricatedNumber(calm, allowed)) return null;
     return calm;
   } catch {
     return null;
   }
+}
+
+/** Every number the facts carry, so a sentence that quotes them is not "fabricated". */
+function numbersInFacts(facts: ProgressFacts): Set<string> {
+  return numbersInPlan([
+    facts.coverage.covered,
+    facts.coverage.total,
+    facts.minutes.actual,
+    facts.minutes.planned,
+    facts.minutes.activeDays,
+    facts.lectures.done,
+    facts.lectures.total,
+    ...facts.subjects.flatMap((subject) => [subject.covered, subject.total, subject.lessonsLeft, subject.daysToExam]),
+    ...facts.behind.flatMap((entry) => [entry.lessonsLeft, entry.daysToExam]),
+    ...facts.behind.map((entry) => entry.lineAr),
+    facts.positionAr,
+  ]);
+}
+
+/**
+ * The box has to answer every time it is asked. When the model's sentence is
+ * rejected by the voice or number guards, the facts themselves still answer the
+ * question: what is left, and which subject is furthest from its exam.
+ */
+function answerFromFacts(facts: ProgressFacts): string {
+  const left = Math.max(0, facts.coverage.total - facts.coverage.covered);
+  const head = left === 0
+    ? "خلصت كل الدروس اللي في المقرر."
+    : `فاضلك ${left} ${lessonsWord(left)} من ${facts.coverage.total}.`;
+  const first = facts.behind[0];
+  return first ? `${head} ${first.lineAr}` : head;
 }
 
 /** Keep only sentences the facts can stand behind; anything else falls back to the facts' own line. */
@@ -190,15 +221,18 @@ export function acceptProgress(raw: unknown, facts: ProgressFacts, askedQuestion
   const parsed = AnswerSchema.safeParse(raw);
   if (!parsed.success) return null;
 
-  const position = clean(parsed.data.position) ?? facts.positionAr;
+  const position = clean(parsed.data.position, numbersInFacts(facts)) ?? facts.positionAr;
 
   const behind = facts.behind.map((fact) => {
     const offered = parsed.data.behind.find((entry) => entry.subject === fact.subjectName);
-    const text = offered ? clean(offered.text) : null;
+    const text = offered ? clean(offered.text, numbersInFacts(facts)) : null;
     return { subjectName: fact.subjectName, text: text ?? fact.lineAr };
   });
 
-  const answer = askedQuestion ? clean(parsed.data.answer) : null;
+  const allowed = numbersInFacts(facts);
+  const answer = askedQuestion
+    ? clean(parsed.data.answer, allowed) ?? answerFromFacts(facts)
+    : null;
 
   if (!position && behind.length === 0 && !answer) return null;
   return { position: position || facts.positionAr, behind, answer };

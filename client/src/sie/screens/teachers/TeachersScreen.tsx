@@ -70,6 +70,14 @@ const PRIORITY_LABEL: Record<RankedTeacherWatchEvent["priority"], string> = {
 function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
   const [failed, setFailed] = useState(false);
   const initials = card.nameAr.replace(/^أ\.\s*/, "").slice(0, 2);
+  /* A dead avatar URL on the CDN does not always error: the request can hang
+     and the card keeps a blank circle forever. Time it out and use the
+     initials instead of waiting on a request that may never answer. */
+  useEffect(() => {
+    if (!card.photoUrl || failed) return;
+    const timer = setTimeout(() => setFailed(true), 4000);
+    return () => clearTimeout(timer);
+  }, [card.photoUrl, failed]);
   if (!card.photoUrl || failed) {
     return (
       <span className={styles.avatarFallback} aria-hidden="true">
@@ -83,6 +91,10 @@ function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
       src={card.photoUrl}
       alt={`صورة ${card.nameAr}`}
       loading="lazy"
+      referrerPolicy="no-referrer"
+      onLoad={(event) => {
+        if (!event.currentTarget.naturalWidth) setFailed(true);
+      }}
       onError={() => setFailed(true)}
     />
   );
@@ -310,40 +322,6 @@ export function TeachersScreen() {
           </div>
         </section>
 
-        <WhatsAppNotice />
-
-        {alerts.length > 0 && (
-          <section className={styles.section}>
-            <div className={styles.sectionHead}>
-              <span className={styles.rowTitle}>
-                <BellRing size={16} /> تنبيهات
-              </span>
-              <span className={styles.muted}>{num(alerts.length)}</span>
-            </div>
-            <div className={styles.alertList}>
-              {alerts.map((alert) => {
-                const teacher = getTeacherWatchSource(alert.teacherId);
-                return (
-                  <div key={alert.id} className={styles.alert} data-priority={alert.priority}>
-                    <div className={styles.alertHead}>
-                      <Pill variant={alert.priority === "urgent" ? "accent" : "default"} marker={alert.priority === "urgent" ? "accent" : "none"}>
-                        {PRIORITY_LABEL[alert.priority]}
-                      </Pill>
-                      <span className={styles.muted}>
-                        {KIND_LABEL[alert.kind]} · {teacher?.nameAr ?? ""}
-                      </span>
-                    </div>
-                    <a className={styles.alertTitle} href={alert.url} target="_blank" rel="noreferrer">
-                      {cleanVideoTitle(alert.title)}
-                    </a>
-                    <p className={styles.alertReason}>{alert.reasonAr}</p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
         <section className={styles.section}>
           <div className={styles.sectionHead}>
             <h2 className="t-h3">كروت المدرسين</h2>
@@ -408,6 +386,40 @@ export function TeachersScreen() {
                   </div>
                 </div>
               ))}
+            </div>
+          </section>
+        )}
+
+        <WhatsAppNotice />
+
+        {alerts.length > 0 && (
+          <section className={styles.section}>
+            <div className={styles.sectionHead}>
+              <span className={styles.rowTitle}>
+                <BellRing size={16} /> تنبيهات
+              </span>
+              <span className={styles.muted}>{num(alerts.length)}</span>
+            </div>
+            <div className={styles.alertList}>
+              {alerts.map((alert) => {
+                const teacher = getTeacherWatchSource(alert.teacherId);
+                return (
+                  <div key={alert.id} className={styles.alert} data-priority={alert.priority}>
+                    <div className={styles.alertHead}>
+                      <Pill variant={alert.priority === "urgent" ? "accent" : "default"} marker={alert.priority === "urgent" ? "accent" : "none"}>
+                        {PRIORITY_LABEL[alert.priority]}
+                      </Pill>
+                      <span className={styles.muted}>
+                        {KIND_LABEL[alert.kind]} · {teacher?.nameAr ?? ""}
+                      </span>
+                    </div>
+                    <a className={styles.alertTitle} href={alert.url} target="_blank" rel="noreferrer">
+                      {cleanVideoTitle(alert.title)}
+                    </a>
+                    <p className={styles.alertReason}>{alert.reasonAr}</p>
+                  </div>
+                );
+              })}
             </div>
           </section>
         )}
