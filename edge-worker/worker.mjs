@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "ba99e94aa3ee9a25af68ec9a43f8a98bcf997e92";
+var BUILD_COMMIT = "070e3e32eaeff895e3eefacd935d17a5b776fd3f";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: no green left anywhere on the screen";
-var BUILD_AT = "2026-12-18T04:25:52.954Z";
+var BUILD_SUBJECT = "horizon: the unused status palette is gone with its green";
+var BUILD_AT = "2026-12-18T04:31:43.780Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

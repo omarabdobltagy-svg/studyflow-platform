@@ -185,28 +185,54 @@ export default function HorizonMap() {
   /* The curves are measured, not guessed: every line starts at the bottom edge of
      one card and lands on the top edge of the next, and the whole set is rebuilt
      whenever the layout changes size. */
+  const lanes = useMemo(() => {
+    const order = ["اللغة العربية", "اللغة الإنجليزية", "التاريخ", "البرمجة والذكاء الاصطناعي"];
+    const names = [...new Set(steps.map((step) => step.subject))];
+    const sorted = order.filter((name) => names.includes(name)).concat(names.filter((name) => !order.includes(name)));
+    return sorted.map((name) => ({
+      name,
+      steps: steps.filter((step) => step.subject === name),
+    }));
+  }, [steps]);
+
   useLayoutEffect(() => {
     const draw = () => {
       const host = rootRef.current;
+      const goal = cardRefs.current["__goal"];
       if (!host) return;
       const box = host.getBoundingClientRect();
       const next: { d: string; active: boolean; key: string }[] = [];
-      for (let i = 0; i < steps.length - 1; i += 1) {
-        const a = cardRefs.current[steps[i].id];
-        const b = cardRefs.current[steps[i + 1].id];
-        if (!a || !b) continue;
-        const ra = a.getBoundingClientRect();
-        const rb = b.getBoundingClientRect();
-        const x1 = ra.left - box.left + ra.width / 2;
-        const y1 = ra.bottom - box.top;
-        const x2 = rb.left - box.left + rb.width / 2;
-        const y2 = rb.top - box.top;
-        const bend = Math.max(24, Math.min(90, (y2 - y1) * 0.45));
-        next.push({
-          key: `${steps[i].id}->${steps[i + 1].id}`,
-          d: `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}`,
-          active: i === activeIndex,
-        });
+      const link = (from: HTMLElement, to: HTMLElement, key: string, active: boolean, side: "h" | "v" | "goal") => {
+        const ra = from.getBoundingClientRect();
+        const rb = to.getBoundingClientRect();
+        if (side === "h") {
+          const x1 = ra.left - box.left;
+          const y1 = ra.top - box.top + ra.height / 2;
+          const x2 = rb.right - box.left;
+          const y2 = rb.top - box.top + rb.height / 2;
+          const bend = Math.max(18, (x1 - x2) * 0.45);
+          next.push({ key, active, d: `M ${x1} ${y1} C ${x1 - bend} ${y1}, ${x2 + bend} ${y2}, ${x2} ${y2}` });
+          return;
+        }
+        if (side === "goal") {
+          const x1 = ra.left - box.left;
+          const y1 = ra.top - box.top + ra.height / 2;
+          const x2 = rb.right - box.left;
+          const y2 = rb.top - box.top + rb.height / 2;
+          const bend = Math.max(40, Math.abs(x1 - x2) * 0.35);
+          next.push({ key, active, d: `M ${x1} ${y1} C ${x1 - bend} ${y1}, ${x2 + bend} ${y2}, ${x2} ${y2}` });
+        }
+      };
+      for (const lane of lanes) {
+        for (let i = 0; i < lane.steps.length - 1; i += 1) {
+          const a = cardRefs.current[lane.steps[i].id];
+          const b = cardRefs.current[lane.steps[i + 1].id];
+          if (!a || !b) continue;
+          link(a, b, `${lane.steps[i].id}->${lane.steps[i + 1].id}`, lane.steps[i].status === "done", "h");
+        }
+        const last = lane.steps[lane.steps.length - 1];
+        const el = last ? cardRefs.current[last.id] : null;
+        if (el && goal) link(el, goal, `${lane.name}->goal`, lane.steps.some((x) => x.status === "active" || x.status === "needs_explanation"), "goal");
       }
       setPaths(next);
     };
@@ -220,7 +246,7 @@ export default function HorizonMap() {
       window.removeEventListener("resize", draw);
       window.clearTimeout(timer);
     };
-  }, [steps, activeIndex, wide]);
+  }, [steps, activeIndex, wide, lanes]);
 
   const card = (step: Step, index: number) => {
     const bars = kindBars[step.subject] ?? [];
@@ -368,7 +394,20 @@ export default function HorizonMap() {
           </div>
         ) : null}
 
-        <div className="hm-path">{steps.map((step, index) => card(step, index))}</div>
+        <div className="hm-lanes">
+          {lanes.map((lane) => (
+            <section className="hm-lane" key={lane.name} style={{ "--tint": tintOf(lane.name) } as React.CSSProperties}>
+              <p className="hm-lane-name">{lane.name}</p>
+              <div className="hm-lane-track">
+                {lane.steps.map((step) => card(step, steps.indexOf(step)))}
+                <span className="hm-lane-end" aria-hidden="true" />
+              </div>
+            </section>
+          ))}
+          <div className="hm-goal" ref={(el) => { cardRefs.current["__goal"] = el; }}>
+            <span>جاهز للامتحان</span>
+          </div>
+        </div>
       </main>
 
       {wide ? (

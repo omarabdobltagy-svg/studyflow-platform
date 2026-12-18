@@ -199,29 +199,67 @@
 /* The map is two staggered columns, not one straight list: cards overlap a
    little, the far column sits back, and the curve between them has somewhere to
    bend. */
-/* One path down the page: each step is a station on it, in order. The small
-   side shift is what gives the line something to bend around; it is not a
-   second column. */
-.hm-path {
+/* A lane per subject: the order inside a lane is the plan's own order, and every
+   lane ends at the one node they all lead to. Not a single queue, and not a
+   random mesh. */
+.hm-lanes {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 18px;
   margin-top: 14px;
+}
+.hm-lane {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
+  border-radius: 14px;
+  padding: 8px 4px;
 }
-.hm-path .hm-card:nth-child(2n) {
-  margin-inline-start: 26px;
+.hm-lane-name {
+  margin: 0;
+  font-size: 12px;
+  color: var(--tint, var(--hm-text-2));
+  writing-mode: horizontal-tb;
+  text-align: center;
+  line-height: 1.35;
 }
-.hm-path .hm-card:nth-child(3n) {
-  margin-inline-start: -22px;
+.hm-lane-track {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 0;
+}
+.hm-lane-track::-webkit-scrollbar {
+  height: 0;
+}
+.hm-lane-end {
+  width: 1px;
+  height: 1px;
+  flex: 0 0 auto;
+}
+.hm-goal {
+  align-self: center;
+  margin-top: 6px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(230, 85, 24, 0.55);
+  background: rgba(230, 85, 24, 0.1);
+  color: var(--hm-text);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 0 24px rgba(230, 85, 24, 0.25);
 }
 @media (max-width: 899px) {
-  .hm-path {
-    gap: 18px;
+  .hm-lane {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .hm-path .hm-card:nth-child(2n),
-  .hm-path .hm-card:nth-child(3n) {
-    margin-inline-start: 0;
+  .hm-lane-name {
+    text-align: start;
+    padding-inline-start: 4px;
   }
 }
 
@@ -241,8 +279,12 @@
   gap: 4px;
 }
 .hm[data-wide="1"] .hm-card {
-  width: 380px;
-  max-width: 380px;
+  width: 214px;
+  max-width: 214px;
+  flex: 0 0 214px;
+}
+.hm-lane .hm-card {
+  flex: 0 0 auto;
 }
 /* the column that sits back: softer edge, weaker lift, a hair smaller */
 .hm-card.is-far {
@@ -311,7 +353,7 @@
   margin: 0;
   border-radius: 8px;
   overflow: hidden;
-  aspect-ratio: 21 / 9;
+  aspect-ratio: 16 / 9;
   background: #0a0a0a;
 }
 .hm-photo img {
