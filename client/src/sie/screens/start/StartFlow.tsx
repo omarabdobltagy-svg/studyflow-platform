@@ -20,10 +20,12 @@ import {
   type StartDraft,
 } from "./flow";
 import { coreApiClient } from "../../core/client";
+import { useViewer } from "../../core/hooks";
 import styles from "./StartFlow.module.css";
 
 export default function StartFlow() {
   const [, navigate] = useLocation();
+  const { data: viewer } = useViewer();
   const [draft, setDraft] = useState<StartDraft>(() => (typeof window === "undefined" ? emptyDraft : readDraft()));
   const [resumed, setResumed] = useState(() => draft.step > 1);
   const [showIssues, setShowIssues] = useState(false);
@@ -111,7 +113,9 @@ export default function StartFlow() {
         .catch(() => undefined)
         .finally(() => {
           setSaving(false);
-          navigate("/account");
+          /* Someone already signed in does not need the account screen again:
+             the answers are on the account, so the flow ends on the canvas. */
+          navigate(viewer?.authenticated ? "/" : "/account");
         });
       return;
     }

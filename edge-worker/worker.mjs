@@ -20815,10 +20815,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "0dc74ba96482d9f60481a984b99e94e5353bbbfb";
+var BUILD_COMMIT = "e16d2e7ed6fb5964f911cd75a1accaabaaecba4f";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "A new account starts empty, not on someone else's demo numbers";
-var BUILD_AT = "2026-12-18T07:33:23.839Z";
+var BUILD_SUBJECT = "The lesson card is the control, not just the button inside it";
+var BUILD_AT = "2026-12-18T07:36:07.172Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
