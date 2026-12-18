@@ -173,3 +173,23 @@
   font-size: 11.5px;
   color: var(--text-faint);
 }
+
+/* The primary action of this screen: a white disc on the date row, the plus in
+   the one accent, the same hairline the cards carry. */
+.addBtn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  color: var(--signal);
+  cursor: pointer;
+}
+
+.addBtn:active {
+  background-color: color-mix(in srgb, var(--signal) 10%, var(--surface));
+}

@@ -237,6 +237,26 @@ export interface Exam extends Provenance {
   dateSource: string;
 }
 
+/**
+ * A task the student wrote themselves. It lives beside the plan instead of
+ * inside the planner's inputs: the planner is the book's order, and this is
+ * his own addition to a day he chose.
+ */
+export interface ManualTask {
+  id: string;
+  title: string;
+  subjectId: string;
+  subjectName: string;
+  minutes: number;
+  /** The day he put it on. */
+  date: string;
+  /** The lecture it stands for, when it came from the curriculum list. */
+  lessonId?: string | null;
+  createdAt: string;
+  /** Set when he ticks it off; the node keeps its place and reads as done. */
+  doneAt?: string | null;
+}
+
 export interface PlanNode extends Provenance {
   id: string;
   /** The plan only ever estimates; a real class time has to be stated as one. */
@@ -500,6 +520,40 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
     }),
   }),
   z.object({
+    type: z.literal("student.task_added"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      title: z.string().trim().min(1).max(120),
+      subjectId: z.string().min(1),
+      minutes: z.number().int().min(5).max(240),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      lessonId: z.string().min(1).nullable().optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.task_renamed"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      nodeId: z.string().min(1),
+      title: z.string().trim().min(1).max(120),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.task_moved"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      nodeId: z.string().min(1),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.task_deleted"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      nodeId: z.string().min(1),
+    }),
+  }),
+  z.object({
     type: z.literal("student.lesson_toggled"),
     idempotencyKey: z.string().min(1),
     payload: z.object({
@@ -579,6 +633,8 @@ export interface CoreState {
   /** The student's own priority for a curriculum item, overriding the default
    *  rule. Keyed by item id (a lecture child), persisted with the plan. */
   priorityWeights?: Record<string, "low" | "medium" | "high">;
+  /** What he added himself: free tasks and lectures he pulled onto a day. */
+  manualTasks?: ManualTask[];
 }
 
 /** What the student typed in onboarding, kept so a guest session can transfer to a real account. */

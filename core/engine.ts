@@ -66,6 +66,7 @@ import type {
   RoadmapSubjectFolder,
   StudyWindow,
   LessonProgressState,
+  ManualTask,
 } from "./types";
 import { CoreEventSchema, confidenceTier, parseCapOption } from "./types";
 
@@ -127,6 +128,76 @@ function collectPinnedAndCompleted(state: CoreState): {
     }
   }
   return { completedToday, pinnedDates };
+}
+
+/* ---------------------------------------------------------------------------
+ * His own tasks.
+ *
+ * The planner is the book's order; this is what he wrote himself. The two meet
+ * in one place: a node on the day he chose, with the same shape as every other
+ * row, so finishing it, counting it and reading it need no second code path.
+ * ------------------------------------------------------------------------- */
+const MANUAL_NODE_PREFIX = "node_manual_";
+
+export function manualNodeId(taskId: string): string {
+  return `${MANUAL_NODE_PREFIX}${taskId}`;
+}
+
+/** The task behind a row, or null when the row came from the plan itself. */
+export function manualTaskIdOf(nodeId: string): string | null {
+  return nodeId.startsWith(MANUAL_NODE_PREFIX) ? nodeId.slice(MANUAL_NODE_PREFIX.length) : null;
+}
+
+function manualNode(task: ManualTask, version: number): PlanNode {
+  const done = Boolean(task.doneAt);
+  return {
+    id: manualNodeId(task.id),
+    kind: "practice",
+    title: task.title,
+    subjectId: task.subjectId,
+    subjectName: task.subjectName,
+    linkedLessonIds: task.lessonId ? [task.lessonId] : [],
+    lessonLabels: [],
+    estimatedMinutes: task.minutes,
+    dueDate: task.date,
+    status: done ? "done" : "upcoming",
+    reason: task.lessonId
+      ? "محاضرة من المنهج حطيتها بنفسك على اليوم ده"
+      : "مهمة كتبتها بنفسك وحطيتها على اليوم ده",
+    reasonRuleId: "RULE_STUDENT_ADDED_TASK",
+    reasonSource: "أنت",
+    selectedSourceId: null,
+    source: "أنت",
+    confidence: 100,
+    created_at: task.createdAt,
+    version,
+  };
+}
+
+/**
+ * Put his own tasks back onto the plan, every time the plan is read or rebuilt.
+ * Idempotent by construction: the manual rows are cleared first and written
+ * again from the tasks, so a replan can neither duplicate nor drop them.
+ */
+export function materializeManualTasks(state: CoreState): void {
+  const tasks = state.manualTasks ?? [];
+  for (const day of state.currentPlan.days) {
+    const kept = day.nodes.filter((node) => !node.id.startsWith(MANUAL_NODE_PREFIX));
+    if (kept.length !== day.nodes.length) {
+      day.nodes = kept;
+      day.loadMin = kept.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+    }
+  }
+  for (const task of tasks) {
+    const day = state.currentPlan.days.find((d) => d.date === task.date);
+    /* A day outside the plan's window has nowhere to show it, so the task waits
+       in the state until the window reaches it rather than landing somewhere it
+       was not put. */
+    if (!day) continue;
+    const node = manualNode(task, state.currentPlan.version);
+    day.nodes.push(node);
+    day.loadMin += node.estimatedMinutes;
+  }
 }
 
 function recordDecision(
@@ -905,6 +976,13 @@ export function applyCoreEvent(
     if (!targetNode) throw new CoreBoundaryError("الخطوة المطلوبة مش موجودة في الخطة الحالية", 404);
 
     targetNode.status = "done";
+    /* His own task keeps its state in one place: the node on the day is the
+       row, and the task behind it is what survives the next replan. */
+    const completedTaskId = manualTaskIdOf(nodeId);
+    if (completedTaskId) {
+      const task = (state.manualTasks ?? []).find((t) => t.id === completedTaskId);
+      if (task) task.doneAt = new Date().toISOString();
+    }
     const dur = actualMin ?? targetNode.estimatedMinutes;
     state.actualSessionDurationsMin.push(dur);
 
@@ -1239,6 +1317,124 @@ export function applyCoreEvent(
       nextVersion,
     );
     suppressReplanCard = true;
+  } else if (event.type === "student.task_added") {
+    const { title, subjectId, minutes, date, lessonId } = event.payload;
+    const subject = CATALOG_SUBJECTS.find((s) => s.id === subjectId);
+    if (!subject) throw new CoreBoundaryError("المادة مش معروفة", 400);
+    const lesson = lessonId ? CATALOG_LESSONS.find((l) => l.id === lessonId) : undefined;
+    if (lessonId && !lesson) throw new CoreBoundaryError("المحاضرة مش موجودة في المنهج", 404);
+    const task: ManualTask = {
+      id: `mt_${Date.now()}_${(state.manualTasks?.length ?? 0) + 1}`,
+      title: lesson ? lesson.titleAr : title,
+      subjectId: subject.id,
+      subjectName: subject.nameAr,
+      minutes,
+      date,
+      lessonId: lesson?.id ?? null,
+      createdAt: new Date().toISOString(),
+      doneAt: null,
+    };
+    state.manualTasks = [...(state.manualTasks ?? []), task];
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, title: task.title, date, minutes },
+        ruleFired: "RULE_STUDENT_ADDED_TASK",
+        summary: `أضفت "${task.title}" على ${date}`,
+        reason: "مهمتك اتسجلت في يومها، والأرقام فوق بتتحسب منها",
+        nodeId: manualNodeId(task.id),
+        affectedSubjectId: subject.id,
+        undoUntil: null,
+      },
+      prevVersion,
+      nextVersion,
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "student.task_renamed") {
+    const { nodeId, title } = event.payload;
+    const taskId = manualTaskIdOf(nodeId);
+    const task = taskId ? (state.manualTasks ?? []).find((t) => t.id === taskId) : undefined;
+    if (!task) throw new CoreBoundaryError("المهمة مش موجودة", 404);
+    const before = task.title;
+    task.title = title;
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, before, title },
+        ruleFired: "RULE_STUDENT_RENAMED_TASK",
+        summary: `غيّرت اسم "${before}" لـ"${title}"`,
+        reason: "الاسم الجديد بقى هو اللي على الخطة",
+        nodeId,
+        affectedSubjectId: task.subjectId,
+        undoUntil: null,
+      },
+      prevVersion,
+      nextVersion,
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "student.task_moved") {
+    const { nodeId, date } = event.payload;
+    const taskId = manualTaskIdOf(nodeId);
+    const task = taskId ? (state.manualTasks ?? []).find((t) => t.id === taskId) : undefined;
+    if (!task) throw new CoreBoundaryError("المهمة مش موجودة", 404);
+    const before = task.date;
+    task.date = date;
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, from: before, to: date },
+        ruleFired: "RULE_STUDENT_MOVED_TASK",
+        summary: `نقلت "${task.title}" من ${before} لـ${date}`,
+        reason: "نقلتها لليوم اللي اخترته",
+        nodeId,
+        affectedSubjectId: task.subjectId,
+        undoUntil: null,
+      },
+      prevVersion,
+      nextVersion,
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "student.task_deleted") {
+    const { nodeId } = event.payload;
+    const taskId = manualTaskIdOf(nodeId);
+    const task = taskId ? (state.manualTasks ?? []).find((t) => t.id === taskId) : undefined;
+    if (!task) throw new CoreBoundaryError("المهمة مش موجودة", 404);
+    state.manualTasks = (state.manualTasks ?? []).filter((t) => t.id !== task.id);
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, title: task.title, date: task.date },
+        ruleFired: "RULE_STUDENT_DELETED_TASK",
+        summary: `شلت "${task.title}" من ${task.date}`,
+        reason: "المهمة اتشالت والخطة رجعت للي كانت عليه",
+        nodeId,
+        affectedSubjectId: task.subjectId,
+        undoUntil: null,
+      },
+      prevVersion,
+      nextVersion,
+    );
+    suppressReplanCard = true;
   } else if (event.type === "interview.answered") {
     const { answers, completed, step } = event.payload;
     state.isSeed = false;
@@ -1351,6 +1547,11 @@ export function applyCoreEvent(
        «لسه», the minutes it recorded leave the session list, the evidence it
        wrote is dropped, and the lessons it covered are uncovered again. */
     targetNode.status = "upcoming";
+    const reopenedTaskId = manualTaskIdOf(nodeId);
+    if (reopenedTaskId) {
+      const task = (state.manualTasks ?? []).find((t) => t.id === reopenedTaskId);
+      if (task) task.doneAt = null;
+    }
     state.actualSessionDurationsMin.pop();
     state.evidences = state.evidences.filter((evidence) => evidence.nodeId !== nodeId);
     for (const lid of targetNode.linkedLessonIds) {
@@ -1429,6 +1630,11 @@ export function applyCoreEvent(
       nextVersion,
     );
   }
+
+  /* A replan rebuilds the days from the planner's inputs, and his own tasks are
+     not one of those inputs: they are written back here, after every event, so
+     nothing he added disappears the next time the plan is built. */
+  materializeManualTasks(state);
 
   state.processedIdempotencyKeys[event.idempotencyKey] = {
     at: new Date().toISOString(),

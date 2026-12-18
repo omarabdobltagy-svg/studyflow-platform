@@ -434,3 +434,17 @@
 .meta {
   flex: 0 0 auto;
 }
+
+/* The row he wrote carries its own menu, small and quiet, beside the tick. */
+.menuBtn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}

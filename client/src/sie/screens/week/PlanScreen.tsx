@@ -1,6 +1,6 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
-import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { durationAr, tasksAr, num } from "../../copy/format";
 import { AppShell } from "../../shell/AppShell";
@@ -8,6 +8,7 @@ import { ErrorState, Skeleton } from "../../primitives";
 import { DayView } from "./DayView";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { addDays } from "./calendarGrid";
+import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
 import styles from "./PlanScreen.module.css";
 
 /**
@@ -74,6 +75,50 @@ export default function PlanScreen() {
     };
   }, [nodes]);
 
+  /* «من المنهج» reads the same roadmap the curriculum screen reads, so the list
+     is what he has left, not a second guess at it. */
+  const lessons = useMemo<LessonPick[]>(() => {
+    const out: LessonPick[] = [];
+    for (const subject of snapshot?.roadmap?.subjects ?? []) {
+      for (const unit of subject.units ?? []) {
+        for (const lesson of unit.lessons ?? []) {
+          if (lesson.completed || lesson.covered) continue;
+          out.push({
+            id: lesson.id,
+            title: lesson.title,
+            subjectId: subject.subjectId,
+            subjectName: subject.subjectName,
+            minutes: Math.max(15, lesson.estimatedMinutes || 30),
+          });
+        }
+      }
+    }
+    return out;
+  }, [snapshot]);
+
+  const dayOptions = useMemo<DayOption[]>(
+    () =>
+      (snapshot?.plan.days ?? []).map((day) => ({
+        date: day.date,
+        label: day.dayLabel,
+        isToday: day.date === snapshot?.todayIso,
+      })),
+    [snapshot],
+  );
+
+  const [addOpen, setAddOpen] = useState(false);
+  const [menuNode, setMenuNode] = useState<{ id: string; title: string } | null>(null);
+
+  /* One event per task, one after the other: the snapshot that comes back is
+     the whole plan, so the second add must not overwrite the first. */
+  const addAll = async (tasks: Array<{ title: string; subjectId: string; minutes: number; date: string; lessonId: string | null }>) => {
+    for (const task of tasks) {
+      await actions.addTask.mutateAsync(task);
+    }
+  };
+
+  const tomorrowIso = addDays(snapshot?.todayIso ?? today?.date ?? "", 1);
+
   return (
     <AppShell title="المحور" accent="none" activeRoute="/week" snapshot={snapshot}>
       {isLoading ? (
@@ -115,6 +160,16 @@ export default function PlanScreen() {
             >
               <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
             </button>
+            {/* The one action on this screen: he adds a task here, on the day
+                he is looking at. */}
+            <button
+              type="button"
+              className={styles.addBtn}
+              aria-label="أضف مهمة"
+              onClick={() => setAddOpen(true)}
+            >
+              <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
+            </button>
           </header>
           {/* Three numbers, all from the same list under them. */}
           <div className={styles.numbers}>
@@ -141,6 +196,7 @@ export default function PlanScreen() {
             onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
             onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
+            onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
           />
           <section className={styles.tomorrow} aria-label="بكرة">
             <div className={styles.tomorrowHead}>
@@ -173,6 +229,43 @@ export default function PlanScreen() {
           </section>
         </div>
       )}
+
+      <AddTaskSheet
+        open={addOpen}
+        onOpenChange={setAddOpen}
+        lessons={lessons}
+        days={dayOptions}
+        todayIso={snapshot?.todayIso ?? ""}
+        busy={actions.addTask.isPending}
+        onAdd={(task) => void addAll([task])}
+      />
+
+      <TaskMenuSheet
+        open={menuNode !== null}
+        onOpenChange={(next) => {
+          if (!next) setMenuNode(null);
+        }}
+        taskTitle={menuNode?.title ?? ""}
+        busy={actions.renameTask.isPending || actions.moveTask.isPending || actions.deleteTask.isPending}
+        onRename={(title) => {
+          if (!menuNode) return;
+          actions.renameTask.mutate(
+            { nodeId: menuNode.id, title },
+            { onSuccess: () => setMenuNode(null) },
+          );
+        }}
+        onMoveTomorrow={() => {
+          if (!menuNode) return;
+          actions.moveTask.mutate(
+            { nodeId: menuNode.id, date: tomorrowIso },
+            { onSuccess: () => setMenuNode(null) },
+          );
+        }}
+        onDelete={() => {
+          if (!menuNode) return;
+          actions.deleteTask.mutate({ nodeId: menuNode.id }, { onSuccess: () => setMenuNode(null) });
+        }}
+      />
     </AppShell>
   );
 }

@@ -3,7 +3,7 @@ import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/
 import { useSieMetric } from "../../design/metric";
 import { durationAr, tasksAr } from "../../copy/format";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
-import { Check } from "lucide-react";
+import { Check, MoreHorizontal } from "lucide-react";
 import { SubjectMark } from "../../design/SubjectMark";
 import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
@@ -69,14 +69,19 @@ export function DayView({
   onReopen,
   onNotUnderstood,
   onOpenPlan,
+  onManage,
   hideSummary = false,
   flushBottom = false,
 }: {
   iso: string;
   nodes: DayViewNode[];
   onComplete?: (nodeId: string, actualMin: number) => void;
+  /** Taking a finished step back, from the same box that finished it. */
+  onReopen?: (nodeId: string) => void;
   onNotUnderstood?: (nodeId: string) => void;
   onOpenPlan?: () => void;
+  /** A row he wrote himself opens its own menu: rename, move, delete. */
+  onManage?: (node: DayViewNode) => void;
   /** The plan page counts the day in its own three numbers, so the day's total
    *  line would say the same thing twice. */
   hideSummary?: boolean;
@@ -211,6 +216,16 @@ export function DayView({
                   {/* The box is the state: empty means open, ticked means done.
                       The word is only worth saying when it is «شغال», because
                       that one says which task he is on. */}
+                  {onManage && node.id.startsWith("node_manual_") ? (
+                    <button
+                      type="button"
+                      className={styles.menuBtn}
+                      aria-label={`خيارات: ${node.title}`}
+                      onClick={() => onManage(node)}
+                    >
+                      <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
+                    </button>
+                  ) : null}
                   <span className={styles.stateCol}>
                     {!done && stateWord(node.status, node.started) === "شغال" ? (
                       <span className={styles.state} data-state="started">

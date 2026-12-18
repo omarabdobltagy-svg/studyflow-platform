@@ -176,7 +176,37 @@ export function useCoreActions() {
     onSuccess: (res) => setSnapshot(res.snapshot),
   });
 
+  /* What he adds himself: one event per action, and the snapshot that comes
+     back is the one every screen already reads, so the numbers above the list
+     move with the list. */
+  const addTask = useMutation({
+    mutationFn: (input: { title: string; subjectId: string; minutes: number; date: string; lessonId?: string | null }) =>
+      coreApiClient.addTask(input, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const renameTask = useMutation({
+    mutationFn: ({ nodeId, title }: { nodeId: string; title: string }) =>
+      coreApiClient.renameTask(nodeId, title, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const moveTask = useMutation({
+    mutationFn: ({ nodeId, date }: { nodeId: string; date: string }) =>
+      coreApiClient.moveTask(nodeId, date, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const deleteTask = useMutation({
+    mutationFn: ({ nodeId }: { nodeId: string }) => coreApiClient.deleteTask(nodeId, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
   return {
+    addTask,
+    renameTask,
+    moveTask,
+    deleteTask,
     completeNode,
     reopenNode,
     setExamDate,

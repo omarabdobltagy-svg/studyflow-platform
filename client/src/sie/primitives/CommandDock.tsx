@@ -101,15 +101,10 @@ export function CommandDock({
     return () => cleanups.forEach((fn) => fn());
   }, []);
 
-  /* The dock remembers which calendar view he left on, so coming back does not
-     silently drop him into the other one. */
-  let dockCalendarHref = "/week";
-  try {
-    const lastView = localStorage.getItem("mehwar.calendar.view");
-    dockCalendarHref = lastView === "month" ? "/week?view=month" : "/week?view=week";
-  } catch {
-    dockCalendarHref = "/week?view=week";
-  }
+  /* One owner of "which calendar view he left on": the calendar screen itself.
+     The dock asks for the calendar, and the calendar opens the way he left it,
+     so the two can never disagree about it. */
+  const dockCalendarHref = "/week";
 
   const renderItem = (item: (typeof ITEMS)[number]) => {
     const isActive = active === item.key;

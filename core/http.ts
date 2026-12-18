@@ -16,6 +16,7 @@ import {
   switchSettingsAndReplan,
   undoDecisionById,
   completionClaim,
+  materializeManualTasks,
 } from "./engine";
 import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
@@ -129,6 +130,9 @@ export async function loadOrSeed(
         }),
       };
     }
+    /* His own tasks are not the planner's inputs, so they are written back onto
+       the days after the plan has been rebuilt for today. */
+    materializeManualTasks(state);
     if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       await store.save(studentKey, state);
     return state;

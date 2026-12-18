@@ -1,0 +1,199 @@
+.tabs {
+  margin-bottom: var(--s-3);
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  color: var(--text-muted);
+}
+
+.search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.search input::placeholder {
+  color: var(--text-faint);
+}
+
+.list {
+  margin-top: var(--s-3);
+  max-height: 42vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-bottom: 2px;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.lesson {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.lesson[data-on="true"] {
+  border-color: color-mix(in srgb, var(--signal) 60%, var(--edge));
+}
+
+.lessonName {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.lessonMeta {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The box is the state, exactly like a row on the day: empty until picked. */
+.tick {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1.5px solid var(--edge);
+  color: #0b0908;
+}
+
+.lesson[data-on="true"] .tick {
+  background-color: var(--signal);
+  border-color: var(--signal);
+}
+
+.empty {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: var(--s-3);
+}
+
+.fieldLabel {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.field input {
+  padding: 11px 12px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.field input::placeholder {
+  color: var(--text-faint);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.chip[data-on="true"] {
+  border-color: var(--signal);
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--signal) 12%, var(--surface));
+}
+
+.dayRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: var(--s-2) 0 var(--s-3);
+  padding: 8px 10px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background-color: var(--surface);
+}
+
+.dayBtn {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.dayLabel {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.menuActions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+}

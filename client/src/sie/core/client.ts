@@ -28,6 +28,10 @@ export interface CoreApiClient {
   resetOnboarding(): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   updateSettings(patch: { mode?: PlanMode; capMin?: CapOption; intensity?: PlanIntensity; studyWindow?: StudyWindow; teacherChoice?: { subjectId: string; teacherName: string } }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   clearMemoryItem(memoryId: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  addTask(input: { title: string; subjectId: string; minutes: number; date: string; lessonId?: string | null }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  renameTask(nodeId: string, title: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  moveTask(nodeId: string, date: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  deleteTask(nodeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   setDevScenario(scenario: string): Promise<CoreBootstrapSnapshot>;
 }
 
@@ -348,6 +352,42 @@ export const coreApiClient: CoreApiClient = {
       `/memory/${encodeURIComponent(memoryId)}`,
       { method: "DELETE" },
     );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async addTask(input, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>("/events", {
+      method: "POST",
+      body: JSON.stringify({ type: "student.task_added", idempotencyKey, payload: input }),
+    });
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async renameTask(nodeId, title, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>("/events", {
+      method: "POST",
+      body: JSON.stringify({ type: "student.task_renamed", idempotencyKey, payload: { nodeId, title } }),
+    });
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async moveTask(nodeId, date, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>("/events", {
+      method: "POST",
+      body: JSON.stringify({ type: "student.task_moved", idempotencyKey, payload: { nodeId, date } }),
+    });
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async deleteTask(nodeId, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>("/events", {
+      method: "POST",
+      body: JSON.stringify({ type: "student.task_deleted", idempotencyKey, payload: { nodeId } }),
+    });
     saveLastKnownSnapshot(res.snapshot);
     return res;
   },
