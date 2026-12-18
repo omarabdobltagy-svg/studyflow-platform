@@ -717,7 +717,7 @@
   --mw-hair-2: rgba(224, 209, 197, 0.16);
   background-color: var(--mw-screen);
   /* a dot every 20px, one pixel, barely there: texture, not pattern */
-  background-image: radial-gradient(rgba(224, 209, 197, 0.055) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(224, 209, 197, 0.045) 1px, transparent 1px);
   background-size: 20px 20px;
   background-position: center top;
 }
@@ -773,16 +773,23 @@
   display: inline-flex;
   align-items: baseline;
   gap: 1px;
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--mw-ink);
   font-variant-numeric: tabular-nums;
 }
 
 .dialNum small {
-  font-size: 10px;
-  font-weight: 500;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--mw-ink-2);
+}
+
+/* the separator between done and total, so the pair never reads as one number */
+.dialNum small::before {
+  content: "/";
+  margin-inline-end: 1px;
+  opacity: 0.6;
 }
 
 /* ---- the wire: one path under the whole day ---- */
@@ -909,7 +916,7 @@
   --mw-hair: rgba(26, 29, 32, 0.1);
   --mw-hair-2: rgba(26, 29, 32, 0.16);
   background-color: var(--mw-screen);
-  background-image: radial-gradient(rgba(26, 29, 32, 0.055) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
 }
 
 :global(html:not(.dark)) .body {
