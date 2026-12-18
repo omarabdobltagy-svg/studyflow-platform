@@ -20785,10 +20785,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a9fd33fe23aeaaa9726dc59b96007af7b3d33cdb";
+var BUILD_COMMIT = "0739c06b5ade7d2bd575beb9907427c5a895e6f3";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "deploy: the worker answers its own build.json, fetches a shell keyed by build, and carries the last build's chunks forward";
-var BUILD_AT = "2026-12-18T00:34:08.702Z";
+var BUILD_SUBJECT = "revert: the shell is fetched exactly as asked; the cache is not the visitor's problem";
+var BUILD_AT = "2026-12-18T00:34:39.950Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
