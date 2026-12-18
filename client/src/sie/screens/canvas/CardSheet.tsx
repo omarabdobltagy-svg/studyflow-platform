@@ -125,7 +125,7 @@ export function CardSheet({
   return createPortal(
     <div className="cs-layer" data-ready={ready ? "1" : undefined}>
       <div className="cs-dim" ref={dimRef} onClick={close} />
-      <div className="cs-panel" ref={panelRef} data-travelling="true" role="dialog" aria-modal="true" aria-label={card.title}>
+      <div className="cs-panel" id="mw-card-sheet" ref={panelRef} data-travelling="true" role="dialog" aria-modal="true" aria-label={card.title}>
         <div className="cs-inner" ref={innerRef}>
           <div className="cs-head">
             <h2>{card.title}</h2>

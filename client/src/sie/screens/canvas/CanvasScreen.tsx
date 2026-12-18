@@ -941,6 +941,11 @@ export function CanvasScreen() {
               role="button"
               tabIndex={0}
               aria-label={`افتح ${card.title}`}
+              /* The panel this card opens carries the two actions, so the card
+                 says so: without it, nothing on the page declared that a panel
+                 exists or which control opens it. */
+              aria-expanded={openCard?.card.id === card.id}
+              aria-controls="mw-card-sheet"
               onClick={(event) => {
                 const rect = event.currentTarget.getBoundingClientRect();
                 setOpenCard({
