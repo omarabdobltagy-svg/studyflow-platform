@@ -51,6 +51,7 @@ export function DayView({
    */
   const activeId = rows.find((row) => row.node.status !== "done")?.node.id ?? null;
 
+  const longestMin = rows.reduce((max, row) => Math.max(max, row.minutes), 0);
   const totalMin = rows.reduce((sum, row) => sum + row.minutes, 0);
   const doneMin = rows.reduce((sum, row) => (row.node.status === "done" ? sum + row.minutes : sum), 0);
 
@@ -92,7 +93,19 @@ export function DayView({
                       }
                 }
               >
-                {duration && <span className={styles.time}>{duration}</span>}
+                {/* The minutes, drawn: the bar is the length of this lesson
+                    against the longest one in the day, so a heavy block and a
+                    short one are told apart before the label is read. */}
+                <span className={styles.timeCell}>
+                  <span className={styles.loadBar} aria-hidden="true">
+                    <span
+                      className={styles.loadFill}
+                      data-done={done || undefined}
+                      style={{ width: `${Math.max(8, Math.round((minutes / Math.max(1, longestMin)) * 100))}%` }}
+                    />
+                  </span>
+                  {duration && <span className={styles.time}>{duration}</span>}
+                </span>
                 <span className={styles.text}>
                   <span className={styles.title}>{arDigits(node.title)}</span>
                   <span className={styles.meta}>
