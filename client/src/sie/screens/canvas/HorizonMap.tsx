@@ -28,6 +28,7 @@ type Step = {
   note: string | null;
   code: string;
   hasSource: boolean;
+  lesson: string | null;
 };
 
 const SUBJECT_TINT: Record<string, string> = {
@@ -113,6 +114,7 @@ export default function HorizonMap() {
           note: node.reason?.text ?? null,
           code: codeOf(node.id),
           hasSource: Boolean(node.source),
+          lesson: node.lessonLabels?.[0] ?? null,
         });
       }
     }
@@ -258,6 +260,12 @@ export default function HorizonMap() {
           <span className="hm-info-label">الحالة</span>
           <span className="hm-info-value">{STATUS_WORD[step.status] ?? step.status}</span>
         </p>
+        {step.lesson ? (
+          <p className="hm-info">
+            <span className="hm-info-label">الدرس</span>
+            <span className="hm-info-value">{step.lesson}</span>
+          </p>
+        ) : null}
         <p className="hm-info">
           <span className="hm-info-label">الوقت</span>
           <span className="hm-info-value">{num(step.minutes)} دقيقة</span>
