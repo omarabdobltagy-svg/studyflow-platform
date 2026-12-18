@@ -18,11 +18,11 @@ import {
 import { cleanSourceLabel } from "./rules";
 import { OMAR_PROGRAM_LECTURES, OMAR_PROGRAM_UNITS } from "./seed/omar-program-lectures";
 import { OMAR_CAPTURED_SOURCES, OMAR_CAPTURE_NOTES } from "./seed/omar-lectures";
+import { OMAR_PLATFORM_FACTS } from "./seed/omar-platform-facts";
 import {
   OMAR_STARTED_EVIDENCE,
   OMAR_STARTED_LESSONS,
   OMAR_OUTSTANDING_HOMEWORK,
-  OMAR_PLATFORM_FACTS,
   OMAR_STATED_PROGRESS,
   OMAR_STATED_PROGRESS_LESSON_IDS,
   OMAR_TODAY_FOCUS,
