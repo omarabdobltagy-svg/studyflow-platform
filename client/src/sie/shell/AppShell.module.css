@@ -272,7 +272,9 @@
   }
 
   .main {
-    max-width: 880px;
+    /* A 1280-wide tablet kept a phone measure: 880 in the middle and the rest
+       of the screen empty. The measure grows with the screen instead. */
+    max-width: 1200px;
     padding-inline: 40px;
     padding-bottom: calc(var(--s-8) + env(safe-area-inset-bottom, 0px));
   }

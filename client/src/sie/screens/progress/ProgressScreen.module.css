@@ -1278,3 +1278,11 @@
   font-weight: 600;
   color: var(--text);
 }
+
+/* Wide screens: the two panels are not the whole page, so the row of them
+   stays two but takes the width instead of hugging a narrow column. */
+@media (min-width: 1200px) {
+  .split {
+    gap: var(--s-4);
+  }
+}
