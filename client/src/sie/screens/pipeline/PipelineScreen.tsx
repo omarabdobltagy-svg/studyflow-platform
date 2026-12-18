@@ -155,13 +155,15 @@ export function PipelineScreen() {
                 <div className={styles.row}>
                   <span className={styles.subject}>{node.subjectName}</span>
                   <span className={styles.kind}>{kind}</span>
+                  {/* How long the step takes belongs on the card itself, on every
+                      card, open or folded. */}
+                  {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                 </div>
                 <p className={styles.stepTitle}>{node.title}</p>
 
                 {isActive ? (
                   <>
                     <p className={styles.why}>
-                      {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                       {whyNow(node, nodes[index - 1])}
                     </p>
                     <p className={styles.next}>

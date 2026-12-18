@@ -890,3 +890,17 @@ body[data-hm="1"] [class*="_dock_"] {
   -webkit-backdrop-filter: none !important;
   background-color: #0b0d10 !important;
 }
+
+/* Whatever the shell paints at the scroll edge (fade layer, gradient strip),
+   it is light and it reads as a band above the nav on this dark page. */
+body[data-hm="1"] .dark,
+body[data-hm="1"] .dark > div {
+  background-color: #020202;
+}
+body[data-hm="1"] .dark::before,
+body[data-hm="1"] .dark::after,
+body[data-hm="1"] [class*="_fade_"],
+body[data-hm="1"] [class*="_scrim_"] {
+  display: none !important;
+  background-image: none !important;
+}
