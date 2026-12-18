@@ -253,10 +253,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* A finished item reads as finished: the title is struck and the row steps back,
-   so the one still open is the only one that asks for something. */
+/* A finished item reads as finished: the tick, the word, and a quieter title.
+   It is not struck through: on a two-line Arabic title the strike sits on the
+   x-height and the line under it reads as a cut, not as a finished line. */
 .row[data-status="done"] .title {
-  text-decoration: line-through;
   color: var(--text-muted);
 }
 
@@ -299,14 +299,12 @@
   color: var(--on-accent, #fff);
 }
 
-/* A finished lesson is quiet: the title is struck and the card steps back. */
+/* A finished lesson is quiet: the card steps back. */
 .row[data-status="done"] {
   background: color-mix(in srgb, var(--surface) 55%, var(--bg));
 }
 
 .row[data-status="done"] .title {
-  text-decoration: line-through;
-  text-decoration-thickness: 1.5px;
   color: var(--text-muted);
 }
 
