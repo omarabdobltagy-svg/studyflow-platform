@@ -128,6 +128,14 @@ function titleNodes(text: string) {
 }
 
 
+
+/* The id of the video behind a watch link, taken from the link itself: the feed
+   hands a url, and the thumbnail belongs to the id inside it. */
+function youtubeIdOf(url: string): string {
+  const match = /(?:v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/.exec(url ?? "");
+  return match ? match[1] : "";
+}
+
 function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
@@ -180,7 +188,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
                   does not load, the tile behind it stays the brand colour. */}
               <img
                 className={styles.thumb}
-                src={`https://i.ytimg.com/vi/${latest.videoId}/hqdefault.jpg`}
+                src={`https://i.ytimg.com/vi/${youtubeIdOf(latest.url || latest.videoId)}/hqdefault.jpg`}
                 alt=""
                 loading="lazy"
                 referrerPolicy="no-referrer"
