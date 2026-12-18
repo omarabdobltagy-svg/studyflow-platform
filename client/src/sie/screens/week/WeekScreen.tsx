@@ -195,8 +195,10 @@ export function WeekScreen() {
           </button>
         </header>
 
-        {/* The week is navigated by its own seven days, not by two arrows that
-            make the student guess where they land. */}
+        {/* The strip belongs to the day view: in the week and month views the
+            days are already on screen, and a second row of the same dates
+            pushed the week itself below the fold. */}
+        {view === "day" ? (
         <div className={styles.dayStrip} role="group" aria-label="أيام الأسبوع">
           {weekDays.map((day) => (
             <button
@@ -214,11 +216,15 @@ export function WeekScreen() {
           ))}
         </div>
 
+        ) : null}
+
         {/* One clear way to the whole plan. The dock stays as it is: this is a
             link on the week, not a new tab. */}
-        <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
-          شوف الخطة كلها
-        </button>
+        {view === "day" ? (
+          <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
+            شوف الخطة كلها
+          </button>
+        ) : null}
 
         <Segmented<CalendarView>
           value={view}
