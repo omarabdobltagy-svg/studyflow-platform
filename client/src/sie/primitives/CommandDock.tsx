@@ -101,6 +101,9 @@ export function CommandDock({
 
   const renderItem = (item: (typeof ITEMS)[number]) => {
     const isActive = active === item.key;
+    /* The calendar item says the view on screen, so the dock, the page title and
+       the switch all use one word: اليوم / الأسبوع / الشهر. */
+    const label = item.key === "week" && calendarLabel ? calendarLabel : item.label;
     return (
       <Link
         key={item.key}
