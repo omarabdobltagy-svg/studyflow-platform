@@ -927,21 +927,20 @@
 }
 
 .track {
-  display: flex;
-  gap: 2px;
+  display: block;
   width: 100%;
-  height: 9px;
-}
-
-.cell {
-  flex: 1 1 0;
-  min-width: 3px;
-  border-radius: 2px;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
   background-color: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
-.cell[data-on="1"] {
+.trackFill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
   background-color: var(--fill);
+  transition: width 0.4s ease;
 }
 
 .subjectMinutes {

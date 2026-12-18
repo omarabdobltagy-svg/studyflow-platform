@@ -294,15 +294,14 @@ export function ProgressScreen() {
     </span>
   );
 
-  /** One cell per lesson: filled cells are the lessons already covered. */
+  /** One bar per subject: the covered share filled, the rest a quiet track.
+   *  It used to be forty separate squares, which read as a barcode rather than
+   *  as progress. */
   const SubjectTrack = ({ covered, total }: { covered: number; total: number }) => {
-    const cells = Math.max(1, Math.min(total, 40));
-    const filled = total > 0 ? Math.round((Math.max(0, covered) / total) * cells) : 0;
+    const pct = total > 0 ? Math.min(100, Math.max(0, (Math.max(0, covered) / total) * 100)) : 0;
     return (
       <span className={styles.track} aria-hidden="true">
-        {Array.from({ length: cells }, (_, index) => (
-          <span key={index} className={styles.cell} data-on={index < filled ? "1" : "0"} />
-        ))}
+        <span className={styles.trackFill} style={{ width: `${pct}%` }} />
       </span>
     );
   };
