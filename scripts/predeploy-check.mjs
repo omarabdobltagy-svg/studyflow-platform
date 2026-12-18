@@ -32,7 +32,18 @@ const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).tr
 // because it is generated here, from sources that are covered.
 const dirty = execFileSync(
   "git",
-  ["status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)edge-worker/worker.mjs"],
+  [
+    "status",
+    "--porcelain",
+    "--untracked-files=no",
+    "--",
+    ".",
+    ":(exclude)edge-worker/worker.mjs",
+    // Both of these are written by the build itself, after the commit that is
+    // about to be deployed: refusing a tree where they changed would make the
+    // stamp impossible to produce at all.
+    ":(exclude)edge-worker/build-info.ts",
+  ],
   { encoding: "utf8" },
 ).trim();
 if (dirty) {
