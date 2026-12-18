@@ -232,13 +232,12 @@
 }
 .hm-lane-track {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
+  gap: 14px;
   padding: 2px 0;
   max-width: 100%;
+  min-width: 0;
 }
 .hm-lane-track::-webkit-scrollbar {
   height: 0;
