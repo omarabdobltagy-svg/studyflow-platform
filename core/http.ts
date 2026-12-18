@@ -334,6 +334,17 @@ export async function handleCoreHttp(
         const match = CATALOG_TEACHERS.find((t) => t.id === value && t.subjectId === subjectId);
         if (match) teacherBySubject[subjectId] = match.id;
       }
+      /* If what the account held until now was the demo, the answers replace
+         it: keeping the demo's lesson states is what made the canvas show the
+         demo plan right after the student approved a plan built from their own
+         answers. */
+      if (state.isSeed) {
+        state.lessonStates = {};
+        state.evidences = [];
+        state.decisions = [];
+        state.questions = [];
+        state.currentPlan = undefined as never;
+      }
       state.student.enrolledSubjectIds = subjectIds;
       state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
       state.student.interviewCompleted = true;

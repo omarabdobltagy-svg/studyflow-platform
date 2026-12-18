@@ -20601,6 +20601,13 @@ async function handleCoreHttp(req, store) {
         const match = CATALOG_TEACHERS.find((t) => t.id === value && t.subjectId === subjectId);
         if (match) teacherBySubject[subjectId] = match.id;
       }
+      if (state.isSeed) {
+        state.lessonStates = {};
+        state.evidences = [];
+        state.decisions = [];
+        state.questions = [];
+        state.currentPlan = void 0;
+      }
       state.student.enrolledSubjectIds = subjectIds;
       state.student.teacherBySubject = { ...state.student.teacherBySubject ?? {}, ...teacherBySubject };
       state.student.interviewCompleted = true;
@@ -20815,10 +20822,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e16d2e7ed6fb5964f911cd75a1accaabaaecba4f";
+var BUILD_COMMIT = "251a4de44fa34c58541aeafc8c28a1a728e68b54";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The lesson card is the control, not just the button inside it";
-var BUILD_AT = "2026-12-18T07:36:07.172Z";
+var BUILD_SUBJECT = "Setup ends on the canvas for someone already signed in";
+var BUILD_AT = "2026-12-18T07:36:49.911Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
