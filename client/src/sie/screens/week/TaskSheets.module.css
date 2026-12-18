@@ -197,3 +197,16 @@
   gap: var(--s-2);
   margin-top: var(--s-2);
 }
+
+/* Adding is the one action in this sheet, so it carries the accent: the brand
+   orange with the near-black ink on it. */
+.cta,
+.cta:not(:disabled):hover {
+  background-color: var(--signal);
+  color: #0b0908;
+  box-shadow: none;
+}
+
+.cta:disabled {
+  opacity: 0.45;
+}

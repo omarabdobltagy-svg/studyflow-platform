@@ -249,7 +249,14 @@ export function AddTaskSheet({
         </button>
       </div>
 
-      <Button variant="primary" fullWidth disabled={!canAdd || busy || !day} loading={busy} onClick={submit}>
+      <Button
+        variant="primary"
+        fullWidth
+        className={styles.cta}
+        disabled={!canAdd || busy || !day}
+        loading={busy}
+        onClick={submit}
+      >
         أضف
       </Button>
     </Sheet>
@@ -300,6 +307,7 @@ export function TaskMenuSheet({
         <Button
           variant="primary"
           fullWidth
+          className={styles.cta}
           disabled={busy || value.trim().length === 0 || value.trim() === taskTitle}
           onClick={() => {
             onRename(value.trim());
