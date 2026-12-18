@@ -1852,6 +1852,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             partIndex: node.partIndex,
             partTotal: node.partTotal,
             dueDate: node.dueDate,
+            /* Set only when a test account reads the plan as of a later day:
+               it says which day this item was carried over from. */
+            movedFrom: (node as unknown as { movedFrom?: string }).movedFrom ?? null,
             status: node.status,
             started: node.status !== "done" && node.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
             startedPercent:
