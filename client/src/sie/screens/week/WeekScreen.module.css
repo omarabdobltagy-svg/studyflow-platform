@@ -582,3 +582,11 @@
   color: #14171A;
   font-weight: 600;
 }
+
+/* One row for the small links under the date, aligned to the same edge as the
+   segmented control instead of floating in the middle of a line. */
+.headLinks {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}

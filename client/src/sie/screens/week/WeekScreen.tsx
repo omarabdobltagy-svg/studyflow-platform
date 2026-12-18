@@ -89,6 +89,7 @@ export function WeekScreen() {
             status: node.status,
             started: node.started,
             startedPercent: node.startedPercent,
+            movedFrom: (node as unknown as { movedFrom?: string }).movedFrom,
           })),
         };
       }),
@@ -220,10 +221,14 @@ export function WeekScreen() {
 
         {/* One clear way to the whole plan. The dock stays as it is: this is a
             link on the week, not a new tab. */}
+        {/* The plan link lives beside the date, not on a row of its own: it was
+            a full-width button on the right with an empty half-screen beside it. */}
         {view === "day" ? (
-          <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
-            شوف الخطة كلها
-          </button>
+          <div className={styles.headLinks}>
+            <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
+              شوف الخطة كلها
+            </button>
+          </div>
         ) : null}
 
         <Segmented<CalendarView>

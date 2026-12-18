@@ -144,8 +144,10 @@
 }
 
 .primaryDone {
-  width: 100%;
-  padding: 13px 16px;
+  width: auto;
+  min-width: 160px;
+  justify-self: start;
+  padding: 10px 20px;
   font: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -195,4 +197,34 @@
 
 .loadFill[data-done] {
   background: var(--fill);
+}
+
+/* The day in one line: how much there is, and how long it takes. */
+.summary {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.summaryCount {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.summaryDot {
+  color: var(--text-muted);
+}
+
+.summaryLoad {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A finished item reads as finished: the title is struck and the row steps back,
+   so the one still open is the only one that asks for something. */
+.row[data-status="done"] .title {
+  text-decoration: line-through;
+  color: var(--text-muted);
 }

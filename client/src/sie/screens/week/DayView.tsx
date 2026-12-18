@@ -60,6 +60,14 @@ export function DayView({
       {rows.length === 0 ? (
         <p className={styles.empty}>مفيش حاجة متسجّلة على اليوم ده.</p>
       ) : (
+        <>
+          {/* What the day costs, before the items: the week says «تقيل · 10»
+              and the day has to say the same thing in its own words. */}
+          <p className={styles.summary}>
+            <span className={styles.summaryCount}>{arDigits(rows.length)} عناصر</span>
+            <span className={styles.summaryDot} aria-hidden="true">·</span>
+            <span className={styles.summaryLoad}>{durationLabel(metric, totalMin)}</span>
+          </p>
         <ul className={styles.rows}>
           {rows.map(({ node, minutes }) => {
             const duration = durationLabel(metric, minutes);
@@ -150,6 +158,7 @@ export function DayView({
             );
           })}
         </ul>
+        </>
       )}
 
       <p className={styles.foot}>

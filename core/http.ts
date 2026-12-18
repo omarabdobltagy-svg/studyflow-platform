@@ -181,6 +181,7 @@ export async function handleCoreHttp(
           /* What yesterday did not finish is today's work: same node, new day. */
           node.dueDate = asOf;
           node.status = "upcoming";
+          (node as unknown as { movedFrom?: string }).movedFrom = day.date;
           target.nodes.push(node);
         }
         day.nodes = keep;

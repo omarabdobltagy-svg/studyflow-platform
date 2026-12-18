@@ -18,6 +18,8 @@ export type WeekBoardNode = {
   status: string;
   started?: boolean;
   startedPercent?: number | null;
+  /** Set when this item was carried over from an earlier day. */
+  movedFrom?: string;
 };
 
 export type WeekBoardDay = {
@@ -52,6 +54,13 @@ export function WeekBoard({
         /* A day carrying yesterday's unfinished work is not a normal day, and
            it should not look like one. Six items is the line. */
         const isHeavy = day.nodes.length >= 6;
+        /* Where this day's work went, when a later day in the same week carries
+           an item marked as coming from it. A bare row with no words made the
+           student think the work had vanished. */
+        const next = days[days.indexOf(day) + 1];
+        const carriedTo = next && next.nodes.some((node) => node.movedFrom === day.date)
+          ? formatArabicDateParts(next.date).weekday
+          : "";
         const shown = day.nodes.slice(0, 3);
         const rest = day.nodes.length - shown.length;
         return (
@@ -69,7 +78,9 @@ export function WeekBoard({
 
             <div className={styles.items}>
               {isBare ? (
-                <span className={styles.emptyLine} aria-hidden="true" />
+                <span className={styles.emptyLine} aria-hidden="true">
+                  {carriedTo ? `مفيش شغل — اتنقل لـ${carriedTo}` : "مفيش شغل"}
+                </span>
               ) : (
                 shown.map((node) => (
                   <button

@@ -119,9 +119,11 @@
 
 .emptyLine {
   display: block;
-  width: 46%;
-  height: 0;
+  font-size: 11px;
+  color: var(--text-muted);
   border-top: 1px dashed var(--line);
+  padding-top: 6px;
+  width: 100%;
 }
 
 .examFlag {
