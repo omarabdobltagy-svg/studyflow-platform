@@ -130,6 +130,17 @@ export function AppShell({
 
   // The card carries one action; the rest of the plan lives one tap deeper.
   const pendingQ = snapshot?.pendingQuestion;
+  /* A question the product asked and never showed is a dead end: the plan waits
+     for an answer nobody can give. On the canvas the sheet opens by itself as
+     soon as there is one. */
+  const pendingQId = pendingQ?.id ?? null;
+  const onCanvas = activeRoute === "/";
+  useEffect(() => {
+    if (!pendingQId || !onCanvas) return;
+    if (new URLSearchParams(window.location.search).get("q") === pendingQId) return;
+    sheets.openQuestion(pendingQId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingQId, onCanvas]);
   const moreActions: MoreAction[] = pendingQ
     ? [
         {
