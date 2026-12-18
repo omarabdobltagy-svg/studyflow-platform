@@ -1512,6 +1512,13 @@
   background: color-mix(in srgb, var(--accent) 5%, var(--surface));
 }
 
+/* Orange is one thing per screen: the exam keeps it, this one is a fact of the
+   same weight said quietly. */
+.p2note[data-quiet] {
+  border-color: var(--edge);
+  background: var(--surface);
+}
+
 .p2noteLabel {
   font-size: 11px;
   color: var(--text-muted);

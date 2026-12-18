@@ -140,7 +140,7 @@ export default function ProgressScreen() {
           ) : null}
 
           {lagging ? (
-            <section className={styles.p2note} aria-label="أكتر مادة متأخرة">
+            <section className={styles.p2note} data-quiet="true" aria-label="أكتر مادة متأخرة">
               <span className={styles.p2noteLabel}>أكتر مادة متأخرة</span>
               <span className={styles.p2noteValue}>
                 {lagging.subjectName} · فاضل {num(lagging.remaining)} محاضرة
