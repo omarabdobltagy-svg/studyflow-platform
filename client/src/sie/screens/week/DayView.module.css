@@ -404,3 +404,9 @@
   display: inline-grid;
   place-items: center;
 }
+
+/* The tick sits above the square the ::before draws, or it is hidden by it. */
+.checkBtn > svg {
+  position: relative;
+  z-index: 1;
+}
