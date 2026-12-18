@@ -890,7 +890,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-card--done .mw-card-mark{background:color-mix(in srgb, var(--accent) 22%, transparent);color:var(--accent-ink)}
 .mw-card--needs{box-shadow:0 26px 50px -26px color-mix(in srgb, var(--signal) 40%, transparent),inset 0 0 0 1px color-mix(in srgb, var(--signal) 45%, transparent)!important}
 .mw-card--locked{opacity:.62}
-.mw-card--locked .mw-card-lock{display:inline-flex}
+.mw-card--locked .mw-card-lock{display:flex}
 
 /* the lock mark: only where the card is behind another step */
 .mw-card-lock{display:none;align-items:center;gap:5px;margin:0 0 8px;padding:3px 9px;
