@@ -53,7 +53,8 @@ export function AddTaskSheet({
   days: DayOption[];
   todayIso: string;
   busy?: boolean;
-  onAdd: (task: { title: string; subjectId: string; minutes: number; date: string; lessonId: string | null }) => void;
+  /** Every picked lecture in one call: one write after another, never two at once. */
+  onAdd: (tasks: Array<{ title: string; subjectId: string; minutes: number; date: string; lessonId: string | null }>) => void;
 }) {
   const [tab, setTab] = useState<"curriculum" | "free">("curriculum");
   const [query, setQuery] = useState("");
@@ -90,19 +91,20 @@ export function AddTaskSheet({
   const submit = () => {
     if (!day) return;
     if (tab === "curriculum") {
-      for (const id of picked) {
-        const lesson = lessons.find((item) => item.id === id);
-        if (!lesson) continue;
-        onAdd({
+      const chosen = picked
+        .map((id) => lessons.find((item) => item.id === id))
+        .filter((lesson): lesson is LessonPick => Boolean(lesson));
+      onAdd(
+        chosen.map((lesson) => ({
           title: lesson.title,
           subjectId: lesson.subjectId,
           minutes: lesson.minutes,
           date: day.date,
           lessonId: lesson.id,
-        });
-      }
+        })),
+      );
     } else {
-      onAdd({ title: title.trim(), subjectId, minutes, date: day.date, lessonId: null });
+      onAdd([{ title: title.trim(), subjectId, minutes, date: day.date, lessonId: null }]);
     }
     reset();
     onOpenChange(false);

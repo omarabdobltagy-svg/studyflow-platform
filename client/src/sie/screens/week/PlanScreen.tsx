@@ -237,7 +237,7 @@ export default function PlanScreen() {
         days={dayOptions}
         todayIso={snapshot?.todayIso ?? ""}
         busy={actions.addTask.isPending}
-        onAdd={(task) => void addAll([task])}
+        onAdd={(tasks) => void addAll(tasks)}
       />
 
       <TaskMenuSheet
