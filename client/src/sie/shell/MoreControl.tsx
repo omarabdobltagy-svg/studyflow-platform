@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { MessageCircleQuestion } from "lucide-react";
+import { MessageCircleQuestion, MoreHorizontal } from "lucide-react";
 import { MoreSheet, type MoreAction } from "./MoreSheet";
 
 /**
@@ -45,8 +45,13 @@ export function MoreControl({
 
   return (
     <>
-      <button type="button" className={className} onClick={() => setOpen(true)}>
-        {label}
+      <button
+        type="button"
+        className={className}
+        onClick={() => setOpen(true)}
+        aria-label={label || "المزيد"}
+      >
+        {label || <MoreHorizontal size={18} strokeWidth={1.9} aria-hidden="true" />}
       </button>
       <MoreSheet open={open} onOpenChange={setOpen} activeRoute={activeRoute} actions={actions} />
     </>

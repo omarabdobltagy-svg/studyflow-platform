@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { CustomEase } from "gsap/CustomEase";
-import { X } from "lucide-react";
+import { MoreHorizontal, X } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import type { PlanNode } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -305,7 +305,7 @@ export function PipelineScreen() {
                 <span className={styles.brandAr}>مِحور</span>
                 <span className={styles.brandSign}>MEHWAR</span>
               </Link>
-              <MoreControl snapshot={snapshot} activeRoute="/" className={styles.moreChip} />
+              <MoreControl snapshot={snapshot} activeRoute="/" className={styles.moreChip} label="" />
             </div>
             <h1 className={styles.title}>مسار النهاردة</h1>
           </header>

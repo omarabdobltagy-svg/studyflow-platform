@@ -326,8 +326,9 @@
   display: inline-grid;
   place-items: center;
   color: var(--pearl);
+  background: var(--accent);
   font-family: var(--font-ar);
-  font-size: var(--fs-meta);
+  font-size: 15px;
   font-weight: 600;
 }
 
@@ -549,3 +550,12 @@
 
 .avatarWrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
 .avatarWrap .avatar{position:absolute;inset:0;margin:auto}
+
+
+/* The last teacher card ends clear of the floating dock, at every width: the
+   card used to sit behind the bar with its last line unreadable. */
+.cards,
+.list,
+.wrap {
+  padding-bottom: calc(var(--dock-h, 76px) + 16px);
+}

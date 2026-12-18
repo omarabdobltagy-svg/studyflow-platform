@@ -68,35 +68,19 @@ const PRIORITY_LABEL: Record<RankedTeacherWatchEvent["priority"], string> = {
 };
 
 function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
-  const [failed, setFailed] = useState(false);
   /* «م. مازن» is a name with a title in front, not a two-letter name: the
      initials are the first two letters of the name itself. */
   const initials = card.nameAr.replace(/^\s*(?:[أمجد]\.\s*)+/u, "").trim().slice(0, 2);
-  /* The initials sit underneath the photo, always. If the CDN answers with
-     nothing, the card shows a name instead of an empty circle — whatever the
-     browser does with a lazy image that never arrives. */
+  /* The initials, always. The photo the feed offers is not a picture of the
+     teacher — it is a generated face — and a made-up face next to a real name
+     is worse than a letter: it claims a likeness we do not have. */
   return (
     <span className={styles.avatarWrap}>
-      <span className={styles.avatarFallback} aria-hidden="true">
+      <span className={styles.avatarFallback} aria-label={card.nameAr}>
         {initials}
       </span>
-      {card.photoUrl && !failed ? (
-        <img
-          className={styles.avatar}
-          src={card.photoUrl}
-          alt={`صورة ${card.nameAr}`}
-          loading="lazy"
-          onLoad={(event) => setStateFromLoad(event.currentTarget.naturalWidth, setFailed)}
-          onError={() => setFailed(true)}
-        />
-      ) : null}
     </span>
   );
-}
-
-/** A load event with no pixels is a failure, not a success. */
-function setStateFromLoad(width: number, setFailed: (value: boolean) => void): void {
-  if (width === 0) setFailed(true);
 }
 
 /**

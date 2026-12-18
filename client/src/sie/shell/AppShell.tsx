@@ -11,7 +11,7 @@ import { useSieMetric } from "../design/metric";
 import { NodeOpenSheet } from "../screens/node/NodeOpenSheet";
 import { CoreQuestionSheet } from "../screens/question/CoreQuestionSheet";
 import { WhySheet } from "../screens/why/WhySheet";
-import { MessageCircleQuestion } from "lucide-react";
+import { MessageCircleQuestion, MoreHorizontal } from "lucide-react";
 import { MoreSheet, type MoreAction } from "./MoreSheet";
 import styles from "./AppShell.module.css";
 
@@ -192,8 +192,9 @@ export function AppShell({
         className={styles.moreCorner}
         data-scrolled={condensed ? "true" : "false"}
         onClick={() => setMoreOpen(true)}
+        aria-label="المزيد"
       >
-        المزيد
+        <MoreHorizontal size={18} strokeWidth={1.9} aria-hidden="true" />
       </button>
       <MoreSheet
         open={moreOpen}
