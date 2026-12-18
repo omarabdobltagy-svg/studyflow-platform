@@ -72,7 +72,10 @@ export function WeekScreen() {
     const remaining = index >= 0 ? calendarWeek.length - 1 - index : 0;
     /* Saturday to Friday, the school week here. Late in the week the board
        rolls to the next one, so a Friday does not open on six empty days. */
-    if (remaining >= 3) return calendarWeek;
+    /* Today's own week always shows, so «النهاردة» is on screen when the
+       student opens the screen. Any other day late in its week rolls to the
+       next one instead of opening on six empty days. */
+    if (selectedIso === todayIso || remaining >= 3) return calendarWeek;
     return weekOf(addDays(selectedIso, 7));
   }, [selectedIso]);
   const weekDays = useMemo(
