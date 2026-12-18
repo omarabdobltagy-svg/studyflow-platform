@@ -420,3 +420,10 @@
   line-height: 1.35;
   padding-block-end: 1px;
 }
+
+/* The title is a flex item in a column: without this it shrinks and the second
+   line is cut through the middle. */
+.title,
+.meta {
+  flex: 0 0 auto;
+}
