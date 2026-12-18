@@ -1363,3 +1363,183 @@
   font-weight: 700;
   color: var(--text);
 }
+
+/* ---- التقدّم: one number, then the details under it ---- */
+.p2wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.p2hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 14px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.p2num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.p2num b {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.p2of {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.p2heroLabel {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.p2heroMeta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.p2streak {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.p2streakNum {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2streakText {
+  font-size: 12px;
+  color: var(--text);
+}
+
+.p2block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.p2title {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.p2rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.p2row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+}
+
+.p2rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.p2rowName {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.p2rowNum {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.p2waiting {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.p2bar {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  overflow: hidden;
+}
+
+.p2fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.p2note {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--accent-line, var(--accent));
+  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+}
+
+.p2noteLabel {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.p2noteValue {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.p2empty {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--r-card);
+  border: 1px dashed var(--edge);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.p2recorded {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.p2foot {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
