@@ -116,7 +116,10 @@ export default function ProgressScreen() {
                       </div>
                       {waiting ? null : (
                         <span className={styles.p2bar} aria-hidden="true">
-                          <span className={styles.p2fill} style={{ width: `${Math.max(2, share)}%` }} />
+                          <span
+                            className={styles.p2fill}
+                            style={{ width: share === 0 ? "0%" : `${Math.max(2, share)}%` }}
+                          />
                         </span>
                       )}
                     </li>
