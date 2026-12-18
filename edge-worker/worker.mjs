@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "440b6a3f10da7c26646f111778d061ac54df5369";
+var BUILD_COMMIT = "6399bcc5a5a0a4b9c158d0ab68f86f59f70af882";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Progress insight cache: new key so readings stored before the answer fix are not served";
-var BUILD_AT = "2026-12-18T07:20:41.594Z";
+var BUILD_SUBJECT = "Teacher avatars: the timeout must not replace a photo that already arrived";
+var BUILD_AT = "2026-12-18T07:21:55.860Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
