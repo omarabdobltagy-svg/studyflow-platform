@@ -167,6 +167,17 @@ export function WeekScreen() {
 
     return (
       <div className={styles.weekWrap} ref={rootRef}>
+        {/* The plan exists before the interview does: it is built from the
+            subjects and the minutes he already has. Finishing the interview
+            is an offer on the plan, not a wall in front of it. */}
+        {snapshot && !snapshot.settings.interviewCompleted ? (
+          <div className={styles.setupBanner}>
+            <span>الخطة دي مبنية على اللي عندك — كمّل الإعداد عشان تبقى أدق.</span>
+            <button type="button" onClick={() => setLocation("/welcome")}>
+              كمّل الإعداد
+            </button>
+          </div>
+        ) : null}
         <header className={styles.calHead}>
           {/* Two arrows move the whole window; the day strip below still jumps
               by day. */}
