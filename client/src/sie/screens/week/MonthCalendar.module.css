@@ -236,7 +236,9 @@
 }
 
 .cellOutside {
-  color: color-mix(in srgb, var(--text-muted) 55%, transparent);
+  /* 55% of the muted tone measured 3.07:1 on the dark ground. The faint step
+     is a real colour and reads at 5:1. */
+  color: var(--text-faint);
   background-color: color-mix(in srgb, var(--surface) 22%, transparent);
   border-color: color-mix(in srgb, var(--edge-soft) 60%, transparent);
 }
@@ -250,7 +252,9 @@
   padding: 1px 4px;
   border-radius: 999px;
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  /* White on Signal is 3.70:1; the near-black ink reads at 5.9:1 and is the
+     same ink every other accent surface uses. */
+  color: #0b0908;
   font-weight: 700;
 }
 

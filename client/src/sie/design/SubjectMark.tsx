@@ -24,10 +24,12 @@ export function SubjectMark({ name, size = 16 }: { name: string; size?: number }
         width: size,
         height: size,
         borderRadius: 999,
-        /* The letter is read, not just sensed: white on the subject's own
-           fill, never the tone on a tint of itself (2.3:1). */
+        /* The letter is read, not just sensed. White on the pale end of the
+           subject scale measured 1.98:1, so the letter takes the near-black
+           ink the accent already uses: 8:1 on the palest tone, 4.4:1 on the
+           deepest. */
         background: token,
-        color: "#fff",
+        color: "#0b0908",
         fontSize: size * 0.62,
         fontWeight: 700,
         lineHeight: 1,

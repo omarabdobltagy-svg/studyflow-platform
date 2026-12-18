@@ -3,7 +3,7 @@ import { AppShell } from "../../shell/AppShell";
 import { ErrorState, Skeleton } from "../../primitives";
 import { useBootstrap } from "../../core/hooks";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
-import { durationAr, num } from "../../copy/format";
+import { num } from "../../copy/format";
 import styles from "./ProgressScreen.module.css";
 
 /**
@@ -20,27 +20,25 @@ import styles from "./ProgressScreen.module.css";
 export default function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
 
-  const totals = useMemo(() => {
-    let steps = 0;
-    let done = 0;
-    let minutes = 0;
-    let doneMinutes = 0;
-    for (const day of snapshot?.plan.days ?? []) {
-      for (const node of day.nodes) {
-        if (node.kind === "exam" || node.kind === "buffer") continue;
-        steps += 1;
-        minutes += Math.max(15, node.estimateMin ?? 0);
-        if (node.status === "done") {
-          done += 1;
-          doneMinutes += Math.max(15, node.estimateMin ?? 0);
-        }
-      }
-    }
-    return { steps, done, minutes, doneMinutes };
-  }, [snapshot]);
-
   const streak = snapshot?.followThrough.streak ?? 0;
   const subjects = snapshot?.progress.bySubject ?? [];
+
+  /* The hero is the sum of the rows under it, from the same field: the screen
+     used to count plan steps at the top and covered lectures below, so it said
+     «0 من 75» and «35 من 137» in the same breath. */
+  const subjectTotals = useMemo(() => {
+    let covered = 0;
+    let total = 0;
+    let doneMin = 0;
+    let planMin = 0;
+    for (const row of snapshot?.progress.bySubject ?? []) {
+      covered += row.coveredLessons ?? 0;
+      total += row.totalLessons ?? 0;
+      doneMin += row.actualMin ?? 0;
+      planMin += row.estimatedMin ?? 0;
+    }
+    return { covered, total, doneMin, planMin };
+  }, [snapshot]);
 
   /* The nearest exam the plan itself holds, and any step the plan already
      marked as missed. Nothing is invented when both are empty. */
@@ -69,14 +67,13 @@ export default function ProgressScreen() {
           {/* One number carries the screen; the rest are details under it. */}
           <section className={styles.p2hero} aria-label="المنجز من الخطة">
             <span className={styles.p2num}>
-              <bdi dir="ltr">{num(totals.done)}</bdi>
-              <span className={styles.p2of}>من {num(totals.steps)}</span>
+              <bdi dir="ltr">{num(subjectTotals.covered)}</bdi>
+              <span className={styles.p2of}>من {num(subjectTotals.total)}</span>
             </span>
-            <span className={styles.p2heroLabel}>مهمة خلصت من خطتك</span>
+            <span className={styles.p2heroLabel}>محاضرة متغطية من المنهج</span>
             <span className={styles.p2heroMeta}>
-              {totals.doneMinutes < 1
-                ? `${num(totals.doneMinutes)} دقيقة من ${num(totals.minutes)} دقيقة`
-                : `${durationAr(totals.doneMinutes)} من ${durationAr(totals.minutes)}`}
+              <bdi dir="ltr">{num(subjectTotals.doneMin)}</bdi> دقيقة مسجّلة من{" "}
+              <bdi dir="ltr">{num(subjectTotals.planMin)}</bdi> دقيقة
             </span>
           </section>
 

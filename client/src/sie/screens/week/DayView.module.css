@@ -259,7 +259,8 @@
    It is not struck through: on a two-line Arabic title the strike sits on the
    x-height and the line under it reads as a cut, not as a finished line. */
 .row[data-status="done"] .title {
-  color: var(--text-2);
+  /* A finished task is quieter, not faint: the muted step measured 2.60:1. */
+  color: var(--text);
 }
 
 
