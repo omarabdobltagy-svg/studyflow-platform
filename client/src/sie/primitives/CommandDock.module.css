@@ -192,12 +192,13 @@
 @media (max-width: 360px) {
   .item {
     min-width: 0;
-    padding: 8px 5px;
+    padding: 8px 3px;
     flex: 1 1 0;
   }
 
   .label {
-    font-size: 10px;
+    font-size: 9.5px;
+    letter-spacing: 0;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
