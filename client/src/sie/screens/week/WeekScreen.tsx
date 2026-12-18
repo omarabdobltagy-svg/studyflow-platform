@@ -194,6 +194,14 @@ export function WeekScreen() {
           >
             <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
           </button>
+          {/* The switch belongs on the same line as the date: four stacked
+              controls were pushing the first task below half the screen. */}
+          <Segmented<CalendarView>
+            value={view}
+            onValueChange={setView}
+            options={VIEW_OPTIONS}
+            ariaLabel="عرض التقويم"
+          />
         </header>
 
         {/* The strip belongs to the day view: in the week and month views the
@@ -223,22 +231,6 @@ export function WeekScreen() {
             link on the week, not a new tab. */}
 
 
-        {/* The view switch and the one link to the whole plan share a row: the
-            link used to sit on a line of its own, half a screen of nothing. */}
-        <div className={styles.viewRow}>
-          <Segmented<CalendarView>
-            value={view}
-            onValueChange={setView}
-            options={VIEW_OPTIONS}
-            ariaLabel="عرض التقويم"
-          />
-          {view === "day" ? (
-            <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
-              شوف الخطة كلها
-            </button>
-          ) : null}
-        </div>
-
         {view === "week" ? (
           <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
@@ -249,6 +241,7 @@ export function WeekScreen() {
         ) : view === "day" ? (
           <DayView
             iso={selectedIso}
+            onOpenPlan={() => setLocation("/horizon")}
             onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
             nodes={dayNodes}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}

@@ -1,3 +1,23 @@
+.summaryRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.planLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11.5px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
 .wrap {
   display: flex;
   flex-direction: column;
@@ -7,7 +27,7 @@
 .rows {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -19,8 +39,11 @@
   align-items: center;
   gap: 10px;
   padding: 11px 12px;
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--text) 4%, transparent);
+  border-radius: var(--r-card);
+  /* Lifted, not carved: the card is lighter than the page and the hairline
+     is the only thing that separates it. */
+  background-color: var(--surface);
+  border: 1px solid var(--edge);
 }
 
 /* No clock, no empty column: the row starts at what the lesson is. */

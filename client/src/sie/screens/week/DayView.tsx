@@ -5,6 +5,20 @@ import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
 
+/**
+ * A day's total in the student's words: hours when it is worth saying hours,
+ * minutes when it is not. Latin digits, always, like every other number here.
+ */
+function durationAr(totalMin: number): string {
+  const min = Math.max(0, Math.round(totalMin));
+  if (min < 60) return `${arDigits(min)} دقيقة`;
+  const hours = Math.floor(min / 60);
+  const rest = min % 60;
+  const hourWord = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${arDigits(hours)} ساعات`;
+  return rest ? `${hourWord} و${arDigits(rest)} دقيقة` : hourWord;
+}
+
+
 export type DayViewNode = {
   id: string;
   title: string;
@@ -29,11 +43,13 @@ export function DayView({
   nodes,
   onComplete,
   onNotUnderstood,
+  onOpenPlan,
 }: {
   iso: string;
   nodes: DayViewNode[];
   onComplete?: (nodeId: string, actualMin: number) => void;
   onNotUnderstood?: (nodeId: string) => void;
+  onOpenPlan?: () => void;
 }) {
   const { metric } = useSieMetric();
   const clock = showsClock(metric);
@@ -63,11 +79,19 @@ export function DayView({
         <>
           {/* What the day costs, before the items: the week says «تقيل · 10»
               and the day has to say the same thing in its own words. */}
-          <p className={styles.summary}>
-            <span className={styles.summaryCount}>{arDigits(rows.length)} عناصر</span>
-            <span className={styles.summaryDot} aria-hidden="true">·</span>
-            <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
-          </p>
+          <div className={styles.summaryRow}>
+            <p className={styles.summary}>
+              <span className={styles.summaryCount}>{arDigits(rows.length)} عناصر</span>
+              <span className={styles.summaryDot} aria-hidden="true">·</span>
+              <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
+            </p>
+            {/* The way to the whole plan rides this line instead of owning one. */}
+            {onOpenPlan ? (
+              <button type="button" className={styles.planLink} onClick={onOpenPlan}>
+                شوف الخطة كلها
+              </button>
+            ) : null}
+          </div>
         <ul className={styles.rows}>
           {rows.map(({ node, minutes }) => {
             const duration = durationLabel(metric, minutes);
