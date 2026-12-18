@@ -162,3 +162,28 @@
   -webkit-mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 62%, transparent 100%);
   mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 62%, transparent 100%);
 }
+
+/* Tablet: a phone-width pill floating in the middle of a 1024 screen reads as
+   a mistake. The bar takes a width that belongs to the screen and the items
+   spread across it. */
+@media (min-width: 768px) {
+  .dock {
+    width: min(560px, calc(100% - 96px));
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  .item {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .dock {
+    width: min(680px, calc(100% - 160px));
+  }
+  .item {
+    padding: 12px 16px;
+  }
+}
