@@ -20785,10 +20785,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "19f2a9b6c5d37f416af6f29af811a1dc662dbb8d";
+var BUILD_COMMIT = "820d1d526fab00a0d3b085d29a6240c52ae502c9";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "fix: the app boots once, the plan is a path on a narrow screen";
-var BUILD_AT = "2026-12-18T01:03:51.072Z";
+var BUILD_SUBJECT = "predeploy: the build stamp is written after the commit it names";
+var BUILD_AT = "2026-12-18T01:04:07.072Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
