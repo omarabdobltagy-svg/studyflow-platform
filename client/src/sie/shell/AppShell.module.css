@@ -258,6 +258,17 @@
   color: var(--text);
 }
 
+/* A screen that names itself does not need the wordmark above it: two large
+   Arabic words, one under the other, read as two titles. The page keeps the
+   one title; the brand stays as the small sign. */
+.pageHead[data-titled="true"] .homeBrandAr {
+  display: none;
+}
+
+.pageHead[data-titled="true"] .homeBrand {
+  align-items: flex-end;
+}
+
 .homeBrandAr {
   font-size: 26px;
   line-height: 1.1;

@@ -171,7 +171,7 @@ export function AppShell({
   const inner = (
     <div className={styles.shell}>
       <main className={styles.main} data-wide={wide ? "true" : undefined} data-align={align} key={location.split("?")[0]}>
-        <header className={styles.pageHead} data-condensed={condensed ? "true" : "false"} ref={headRef}>
+        <header className={styles.pageHead} data-titled={title ? "true" : "false"} data-condensed={condensed ? "true" : "false"} ref={headRef}>
           <div className={styles.bar}>
             <div className={styles.pageHeadTop} data-page-lockup>
               {/* The lockup is the way home. It used to float on the header with

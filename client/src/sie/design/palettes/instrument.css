@@ -12,9 +12,12 @@
   /* ---- ground ---- */
   --bg: #08090B;
   --bg-deep: #050608;
-  --surface: #0D0F12;
-  --surface-high: #13161A;
-  --surface-top: #191D22;
+  /* The card has to be a card on a near-black page: at #0D0F12 against an
+     #08090B ground the surface was five points away from the page and the
+     hairline was doing all the work. */
+  --surface: #14171B;
+  --surface-high: #1B1F24;
+  --surface-top: #22272D;
 
   /* ---- layered fills: a surface, a cell, a selection, chrome ---- */
   --wash-1: rgba(255, 255, 255, 0.050);

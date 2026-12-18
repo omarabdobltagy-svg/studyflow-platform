@@ -86,22 +86,29 @@ export function WeekBoard({
           return (
             <div key={`bare_${day.date}`} className={styles.collapsedWeek}>
               <p className={styles.collapsedBare}>{collapsedLine}</p>
-              {/* The days are still there, thin: an empty week is a week, and
-                  the student should see seven of them, not one sentence. */}
-              <ul className={styles.collapsedStrip}>
-                {days.map((bare) => {
-                  const bareParts = formatArabicDateParts(bare.date);
-                  return (
-                    <li
-                      key={`strip_${bare.date}`}
-                      className={styles.collapsedDay}
-                      data-today={bare.date === todayIso || undefined}
-                    >
-                      <span className={styles.collapsedDayName}>{bareParts.weekday}</span>
-                      <span className={styles.collapsedDayNum}>{arDigits(bare.date.slice(8, 10))}</span>
-                    </li>
-                  );
-                })}
+              {/* One sentence and a thin strip left half the screen empty. The
+                  empty days are days: each one gets its own line, says it has
+                  nothing, and opens itself. */}
+              <ul className={styles.collapsedList}>
+                {days
+                  .filter((bare) => bare.nodes.length === 0 && bare.date !== todayIso)
+                  .map((bare) => {
+                    const bareParts = formatArabicDateParts(bare.date);
+                    return (
+                      <li key={`bareRow_${bare.date}`}>
+                        <button
+                          type="button"
+                          className={styles.collapsedRow}
+                          onClick={() => onSelect?.(bare.date)}
+                          aria-label={`افتح ${bareParts.full} — يوم من غير خطة`}
+                        >
+                          <span className={styles.collapsedRowDay}>{bareParts.weekday}</span>
+                          <span className={styles.collapsedRowNum}>{arDigits(bare.date.slice(8, 10))}</span>
+                          <span className={styles.collapsedRowEmpty}>مفيش شغل</span>
+                        </button>
+                      </li>
+                    );
+                  })}
               </ul>
             </div>
           );

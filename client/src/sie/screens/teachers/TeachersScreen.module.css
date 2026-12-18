@@ -688,6 +688,7 @@
 
 .t2subject {
   font-size: 11.5px;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -712,9 +713,12 @@
   background: var(--accent);
 }
 
+/* The subject is the fact; «بانتظار المنصة» is the reason it has not moved.
+   The reason never outweighs the fact. */
 .t2waiting {
-  font-size: 11.5px;
-  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-faint);
 }
 
 .t2last {

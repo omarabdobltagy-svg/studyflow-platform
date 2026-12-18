@@ -102,7 +102,7 @@ export function WeekScreen() {
       count += day.nodes.length;
       minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
     }
-    return { count, load: durationAr(minutes) };
+    return { count, load: durationAr(minutes), minutes };
   }, [weekDates, byDate]);
 
   const weekDays = useMemo(
@@ -270,7 +270,12 @@ export function WeekScreen() {
               <>
                 <strong>{tasksAr(weekTotals.count)}</strong>
                 <span>·</span>
-                <span>{weekTotals.load}</span>
+                {/* A count and a spelled-out duration in one line read as two
+                    different kinds of number. Both are numerals here, each
+                    with its own unit. */}
+                <span>
+                  <bdi dir="ltr">{arDigits(weekTotals.minutes)}</bdi> دقيقة
+                </span>
               </>
             )}
           </p>
