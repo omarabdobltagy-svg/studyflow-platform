@@ -437,7 +437,12 @@ export function ProgressScreen() {
                     {metricValueText(metric.value, metric.unit)}
                   </span>
                 </span>
-                <span className={styles.metricCaption}>{num(metric.reasonText)}</span>
+                {/* A ratio row already says both numbers; the engine's caption
+                    repeats them in words, so it is only shown when the row is a
+                    single number that needs its meaning spelled out. */}
+                {/^\d+\s*\/\s*\d+$/.test(String(metric.value).trim()) ? null : (
+                  <span className={styles.metricCaption}>{num(metric.reasonText)}</span>
+                )}
               </button>
             ))}
           </div>
