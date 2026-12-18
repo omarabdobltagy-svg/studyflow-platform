@@ -279,7 +279,7 @@ export default function HorizonMap() {
           <span className="hm-info-label">الحالة</span>
           <span className="hm-info-value">{STATUS_WORD[step.status] ?? step.status}</span>
         </p>
-        {step.lesson ? (
+        {step.lesson && step.lesson !== step.title ? (
           <p className="hm-info">
             <span className="hm-info-label">الدرس</span>
             <span className="hm-info-value">{step.lesson}</span>
