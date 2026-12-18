@@ -253,13 +253,6 @@ export function PipelineScreen() {
         ) : null}
 
         <ol className={styles.pipe}>
-          {/* One continuous wire beside the day, so the steps read as nodes on
-              a canvas rather than rows in a list. It sits in the gutter next to
-              the cards, not a rail of its own, and the step numbers ride the
-              cards themselves. */}
-          <svg className={styles.wires} viewBox="0 0 18 1000" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M9 0 C 9 140, 5 300, 9 480 C 13 660, 9 830, 9 1000" />
-          </svg>
           {nodes.map((node, index) => {
             const isDone = node.status === "done";
             const isActive = index === activeIndex;

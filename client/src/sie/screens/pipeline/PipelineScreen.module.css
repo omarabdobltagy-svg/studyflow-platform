@@ -105,8 +105,8 @@
 .dial {
   position: relative;
   flex: 0 0 auto;
-  width: 62px;
-  height: 62px;
+  width: 66px;
+  height: 66px;
   display: grid;
   place-items: center;
   align-content: center;
@@ -146,7 +146,7 @@
 
 .dialUnit {
   position: relative;
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1;
   color: var(--mw-ink-2);
 }
@@ -222,29 +222,27 @@
   gap: 14px;
 }
 
-.wires {
-  position: absolute;
-  inset-block-start: 0;
-  inset-block-end: auto;
-  /* an SVG is a replaced element: with no height it falls back to its viewBox,
-     which drew a thousand-pixel line past the last step */
-  height: calc(100% - 40px);
-  inset-inline-start: 0;
-  width: 18px;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.wires path {
-  fill: none;
-  stroke: var(--mw-wire);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
 .step {
   position: relative;
   z-index: 1;
+}
+
+/* The wire is drawn between the cards, not as a rail of its own: one segment
+   leaves each card at its joint and reaches the joint of the card below, so the
+   line belongs to the pair it connects and stops at the last step. */
+.step::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 26px;
+  inset-block-end: -14px;
+  inset-inline-start: -9px;
+  width: 1px;
+  background: var(--mw-wire);
+  pointer-events: none;
+}
+
+.step:last-child::before {
+  display: none;
 }
 
 /* Every card is a real surface and a real control: it opens its own details. */
@@ -411,8 +409,8 @@
   z-index: 0;
   inset-block-start: 6px;
   inset-block-end: -6px;
-  inset-inline-start: -6px;
-  inset-inline-end: 6px;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
   border-radius: 22px;
   border: 1px solid var(--mw-hair-2);
   pointer-events: none;
