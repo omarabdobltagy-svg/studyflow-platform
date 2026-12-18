@@ -22515,6 +22515,20 @@ function runnerFor(request, env) {
   return aiRunner(env);
 }
 function aiRunner(env) {
+  const token = env.CF_AI_TOKEN || "";
+  const account = env.CF_ACCOUNT_ID || "";
+  if (token && account) {
+    return {
+      async run(model, options) {
+        const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${model}`, {
+          method: "POST",
+          headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify(options)
+        });
+        return await res.json();
+      }
+    };
+  }
   if (!env.AI) return null;
   return {
     async run(model, options) {
