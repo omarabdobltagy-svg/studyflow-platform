@@ -1335,6 +1335,31 @@ export function applyCoreEvent(
       prevVersion,
       nextVersion,
     );
+  } else if (event.type === "student.node_reopened") {
+    const { nodeId } = event.payload;
+    let targetNode: PlanNode | undefined;
+    for (const day of state.currentPlan.days) {
+      const found = day.nodes.find((n) => n.id === nodeId);
+      if (found) {
+        targetNode = found;
+        break;
+      }
+    }
+    if (!targetNode) throw new CoreBoundaryError("الخطوة المطلوبة مش موجودة في الخطة الحالية", 404);
+
+    /* Undo the completion the same way it was written: the step goes back to
+       «لسه», the minutes it recorded leave the session list, the evidence it
+       wrote is dropped, and the lessons it covered are uncovered again. */
+    targetNode.status = "upcoming";
+    state.actualSessionDurationsMin.pop();
+    state.evidences = state.evidences.filter((evidence) => evidence.nodeId !== nodeId);
+    for (const lid of targetNode.linkedLessonIds) {
+      const cur = state.lessonStates[lid];
+      if (!cur) continue;
+      cur.covered = false;
+      cur.confirmedCompletion = false;
+      cur.exposures = Math.max(0, cur.exposures - 1);
+    }
   } else if (event.type === "student.lesson_toggled") {
     const { lessonId, completed } = event.payload;
     const lesson = CATALOG_LESSONS.find((l) => l.id === lessonId);
@@ -1828,6 +1853,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   return {
     isSeed: state.isSeed,
+    markedLessonIds: Object.values(state.lessonStates)
+      .filter((lesson) => lesson.covered)
+      .map((lesson) => lesson.lessonId),
     followThrough: computeFollowThrough(state),
     dataOrigin: contentOriginOf(state),
     todayIso: state.todayIso,

@@ -68,8 +68,8 @@ export default function PlanScreen() {
             <button
               type="button"
               className={styles.navBtn}
-              aria-label="اليوم اللي فات"
-              onClick={() => setLocation(`/horizon?date=${addDays(today.date, -1)}`)}
+              aria-label="اليوم الجاي"
+              onClick={() => setLocation(`/horizon?date=${addDays(today.date, 1)}`)}
             >
               <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -91,8 +91,8 @@ export default function PlanScreen() {
             <button
               type="button"
               className={styles.navBtn}
-              aria-label="اليوم الجاي"
-              onClick={() => setLocation(`/horizon?date=${addDays(today.date, 1)}`)}
+              aria-label="اليوم اللي فات"
+              onClick={() => setLocation(`/horizon?date=${addDays(today.date, -1)}`)}
             >
               <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
             </button>
@@ -118,6 +118,7 @@ export default function PlanScreen() {
             nodes={nodes}
             onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
+            onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
           />
         </div>
       )}

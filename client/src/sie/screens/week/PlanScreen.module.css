@@ -49,6 +49,8 @@
 }
 
 .navBtn {
+  min-width: 44px;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -63,6 +65,8 @@
 
 .datePill {
   position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   gap: 7px;

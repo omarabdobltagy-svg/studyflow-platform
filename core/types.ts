@@ -491,6 +491,15 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
     }),
   }),
   z.object({
+    /* A finished step can be taken back: the row keeps its control, and this
+       event is what undoes the completion on the server. */
+    type: z.literal("student.node_reopened"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      nodeId: z.string().min(1),
+    }),
+  }),
+  z.object({
     type: z.literal("student.lesson_toggled"),
     idempotencyKey: z.string().min(1),
     payload: z.object({
@@ -699,6 +708,9 @@ export interface CapturedLectureGroup {
 
 export interface CoreBootstrapSnapshot {
   isSeed: boolean;
+  /** The lessons the state counts as covered, so a screen can show a mark that
+   *  matches the coverage number instead of guessing from a platform list. */
+  markedLessonIds: string[];
   /** Following through: streak, misses, the week, and what was prepared and not sent. */
   followThrough: import("./followthrough").FollowThrough;
   agentLog: AgentLogLine[];

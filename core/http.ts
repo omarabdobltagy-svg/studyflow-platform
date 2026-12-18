@@ -490,6 +490,22 @@ export async function handleCoreHttp(
       };
     }
 
+    if (method === "POST" && path.startsWith("/plan/nodes/") && path.endsWith("/reopen")) {
+      const nodeId = decodeURIComponent(path.slice("/plan/nodes/".length, -"/reopen".length));
+      const bodyObj = (req.body ?? {}) as { idempotencyKey?: string };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.node_reopened",
+        idempotencyKey: bodyObj.idempotencyKey || `reopen_${nodeId}_${Date.now()}`,
+        payload: { nodeId },
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null },
+      };
+    }
+
     if (method === "POST" && path === "/plan/replan") {
       const bodyObj = (req.body ?? {}) as { idempotencyKey?: string; absentDate?: string; forceRebalance?: boolean };
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);

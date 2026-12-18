@@ -70,20 +70,23 @@ export default function TeachersScreen() {
       const coveredNow = (snapshot?.progress.bySubject ?? []).find((row) =>
         row.subjectName.includes(SUBJECT_WORD[platform.key]),
       );
+      /* The lecture the card is about: the first one whose lesson is not
+         marked yet, and its mark comes from the snapshot, not from a click. */
+      const marked = new Set(snapshot?.markedLessonIds ?? []);
       const nextLecture =
-        markable.length > 0
-          ? markable[Math.min(coveredNow?.coveredLessons ?? 0, markable.length - 1)] ?? null
-          : null;
+        markable.find((lecture) => !marked.has(lecture.lessonId ?? "")) ?? null;
+      const lastMarked =
+        [...markable].reverse().find((lecture) => marked.has(lecture.lessonId ?? "")) ?? null;
 
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
       const covered = coveredNow;
 
-      return { platform, count, waiting, last, lockedLecture, nextLecture, covered };
+      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked };
     });
   }, [snapshot]);
 
-  const markSeen = async (platformKey: string, lectureId: string) => {
+  const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
     setFailure(null);
     try {
@@ -91,7 +94,7 @@ export default function TeachersScreen() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ completed: true }),
+        body: JSON.stringify({ completed }),
       });
       if (!response.ok) throw new Error(`المنصة رجّعت ${response.status}`);
       await refetch();
@@ -115,7 +118,7 @@ export default function TeachersScreen() {
         <div className={styles.t2wrap}>
           {failure ? <p className={styles.t2error}>{failure}</p> : null}
           <ul className={styles.t2list}>
-            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered }) => (
+            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked }) => (
               <li key={platform.key} className={styles.t2card}>
                 <div className={styles.t2head}>
                   <span className={styles.t2teacher}>{platform.teacherAr}</span>
@@ -151,7 +154,9 @@ export default function TeachersScreen() {
                     bars for one subject is two answers to one question. */}
                 <span className={styles.t2platformCount}>
                   {count
-                    ? `المنصة فيها ${num(count.total)} ${count.unit} · فتحت ${num(count.done)}`
+                    ? `المنصة فيها ${num(count.total)} ${count.unit} · فتحت ${num(
+                        covered?.coveredLessons ?? count.done,
+                      )}`
                     : "المنصة مش بتنشر عدد المحاضرات"}
                 </span>
 
@@ -169,12 +174,27 @@ export default function TeachersScreen() {
                 ) : null}
 
                 <div className={styles.t2actions}>
+                  {lastMarked ? (
+                    <button
+                      type="button"
+                      className={styles.t2mark}
+                      data-marked="true"
+                      aria-pressed="true"
+                      disabled={saving === platform.key}
+                      onClick={() =>
+                        void markSeen(platform.key, lastMarked.lessonId ?? lastMarked.id, false)
+                      }
+                    >
+                      {saving === platform.key ? "بيتحفظ…" : "معلّم ✓"}
+                    </button>
+                  ) : null}
                   {nextLecture ? (
                     <button
                       type="button"
                       className={styles.t2mark}
+                      aria-pressed="false"
                       disabled={saving === platform.key}
-                      onClick={() => void markSeen(platform.key, nextLecture.lessonId ?? nextLecture.id)}
+                      onClick={() => void markSeen(platform.key, nextLecture.lessonId ?? nextLecture.id, true)}
                     >
                       {saving === platform.key ? "بيتحفظ…" : "علّم إنك شفت آخر فيديو"}
                     </button>

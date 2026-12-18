@@ -55,7 +55,14 @@ export function WeekScreen() {
     if (wantsDay) setLocation(`/horizon${selectedIso === todayIso ? "" : `?date=${selectedIso}`}`);
   }, [wantsDay, selectedIso, todayIso, setLocation]);
   const select = (iso: string) => setLocation(`/week?date=${iso}&view=${view}`);
-  const setView = (next: CalendarView) => setLocation(`/week?date=${selectedIso}&view=${next}`);
+  const setView = (next: CalendarView) => {
+    try {
+      localStorage.setItem("mehwar.calendar.view", next);
+    } catch {
+      /* private mode: the dock simply keeps its default */
+    }
+    setLocation(`/week?date=${selectedIso}&view=${next}`);
+  };
 
   const byDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days]);
   /* A subject with no capture behind it is said out loud instead of quietly
@@ -176,7 +183,7 @@ export function WeekScreen() {
         select(`${year}-${String(month).padStart(2, "0")}-${String(Math.min(wanted, lastDayOfMonth)).padStart(2, "0")}`);
         return;
       }
-      select(addDays(selectedIso, (view === "day" ? 1 : 7) * delta));
+      select(addDays(selectedIso, 7 * delta));
     };
     const headText =
       view === "month"
@@ -201,11 +208,12 @@ export function WeekScreen() {
         <header className={styles.calHead}>
           {/* Two arrows move the whole window; the day strip below still jumps
               by day. */}
+          {/* In RTL the right arrow moves forward in time. */}
           <button
             type="button"
             className={styles.navBtn}
-            onClick={() => shift(-1)}
-            aria-label={view === "month" ? "الشهر اللي فات" : view === "week" ? "الأسبوع اللي فات" : "اليوم اللي فات"}
+            onClick={() => shift(1)}
+            aria-label={view === "month" ? "الشهر الجاي" : "الأسبوع الجاي"}
           >
             <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
           </button>
@@ -225,8 +233,8 @@ export function WeekScreen() {
           <button
             type="button"
             className={styles.navBtn}
-            onClick={() => shift(1)}
-            aria-label={view === "month" ? "الشهر الجاي" : view === "week" ? "الأسبوع الجاي" : "اليوم الجاي"}
+            onClick={() => shift(-1)}
+            aria-label={view === "month" ? "الشهر اللي فات" : "الأسبوع اللي فات"}
           >
             <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
           </button>

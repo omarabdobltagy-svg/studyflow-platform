@@ -66,6 +66,7 @@ export function DayView({
   iso,
   nodes,
   onComplete,
+  onReopen,
   onNotUnderstood,
   onOpenPlan,
   hideSummary = false,
@@ -184,7 +185,7 @@ export function DayView({
                     against the longest one in the day, so a heavy block and a
                     short one are told apart before the label is read. */}
                 <span className={styles.text}>
-                  <span className={styles.title}>{arDigits(parts.name)}</span>
+                  <span className={styles.title} dir="auto">{arDigits(parts.name)}</span>
                   <span className={styles.meta}>
                     <SubjectMark name={node.subjectName} size={16} />
                     {" "}
@@ -212,9 +213,18 @@ export function DayView({
                     </span>
                   </span>
                   {done ? (
-                    <span className={styles.checkOn} aria-hidden="true">
-                      <Check size={13} strokeWidth={3} />
-                    </span>
+                    /* A finished step is not a dead end: the same box, pressed
+                       again, puts it back. */
+                    <button
+                      type="button"
+                      className={styles.checkBtn}
+                      data-checked="true"
+                      aria-pressed="true"
+                      aria-label={`تراجع عن تعليم: ${node.title}`}
+                      onClick={() => onReopen?.(node.id)}
+                    >
+                      <Check size={13} strokeWidth={3} aria-hidden="true" />
+                    </button>
                   ) : null}
                   {!done && onComplete && (
                     <button

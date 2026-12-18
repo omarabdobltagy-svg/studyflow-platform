@@ -785,3 +785,10 @@
   font-size: 11px;
   color: var(--text-muted);
 }
+
+/* The marked state is a state, not a second call to action. */
+.t2mark[data-marked="true"] {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent-ink, var(--accent));
+}

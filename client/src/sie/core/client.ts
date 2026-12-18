@@ -15,6 +15,7 @@ export interface CoreApiClient {
   getBootstrap(scenario?: string): Promise<CoreBootstrapSnapshot>;
   completeNode(nodeId: string, idempotencyKey: string, actualMin?: number): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   setExamDate(examId: string, date: string | null, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  reopenNode(nodeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   markMissedOrNotUnderstood(nodeId: string, cause: MissCause, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; question: CoreBootstrapSnapshot["pendingQuestion"] }>;
   rescheduleNode(nodeId: string, targetDate: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   undoChange(changeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
@@ -230,6 +231,15 @@ export const coreApiClient: CoreApiClient = {
     const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
       `/plan/nodes/${encodeURIComponent(nodeId)}/complete`,
       { method: "POST", body: JSON.stringify({ idempotencyKey, actualMin }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async reopenNode(nodeId, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      `/plan/nodes/${encodeURIComponent(nodeId)}/reopen`,
+      { method: "POST", body: JSON.stringify({ idempotencyKey }) },
     );
     saveLastKnownSnapshot(res.snapshot);
     return res;

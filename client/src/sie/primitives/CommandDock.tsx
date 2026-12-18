@@ -101,6 +101,16 @@ export function CommandDock({
     return () => cleanups.forEach((fn) => fn());
   }, []);
 
+  /* The dock remembers which calendar view he left on, so coming back does not
+     silently drop him into the other one. */
+  let dockCalendarHref = "/week";
+  try {
+    const lastView = localStorage.getItem("mehwar.calendar.view");
+    dockCalendarHref = lastView === "month" ? "/week?view=month" : "/week?view=week";
+  } catch {
+    dockCalendarHref = "/week?view=week";
+  }
+
   const renderItem = (item: (typeof ITEMS)[number]) => {
     const isActive = active === item.key;
     /* The calendar item says the view on screen, so the dock, the page title and
@@ -109,7 +119,7 @@ export function CommandDock({
     return (
       <Link
         key={item.key}
-        href={item.href}
+        href={item.key === "week" ? dockCalendarHref : item.href}
         data-dock-item
         data-active={isActive ? "true" : "false"}
         aria-current={isActive ? "page" : undefined}

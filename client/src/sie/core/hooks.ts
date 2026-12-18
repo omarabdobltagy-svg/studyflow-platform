@@ -103,6 +103,34 @@ export function useCoreActions() {
     onSuccess: (res) => setSnapshot(res.snapshot),
   });
 
+  /* Taking a finished step back: the row keeps its control, so a wrong tap is
+     one tap away from being undone, on the server. */
+  const reopenNode = useMutation({
+    mutationFn: ({ nodeId }: { nodeId: string }) => coreApiClient.reopenNode(nodeId, makeIdemKey()),
+    onMutate: async ({ nodeId }) => {
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<CoreBootstrapSnapshot>(key);
+      if (prev) {
+        const next: CoreBootstrapSnapshot = {
+          ...prev,
+          plan: {
+            ...prev.plan,
+            days: prev.plan.days.map((d) => ({
+              ...d,
+              nodes: d.nodes.map((n) => (n.id === nodeId ? { ...n, status: "active" } : n)),
+            })),
+          },
+        };
+        qc.setQueryData(key, next);
+      }
+      return { prev };
+    },
+    onSuccess: (res) => setSnapshot(res.snapshot),
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
+    },
+  });
+
   const markMissed = useMutation({
     mutationFn: ({ nodeId, cause }: { nodeId: string; cause: MissCause }) =>
       coreApiClient.markMissedOrNotUnderstood(nodeId, cause, makeIdemKey()),
@@ -150,6 +178,7 @@ export function useCoreActions() {
 
   return {
     completeNode,
+    reopenNode,
     setExamDate,
     markMissed,
     reschedule,
