@@ -686,3 +686,36 @@
   align-items: stretch;
   gap: 6px;
 }
+
+/* The minutes chip already sits in the head row; the trailing copy is noise. */
+.stepDone .doneMeta {
+  display: none;
+}
+
+/* The hints note is one line: the sentence, then «تم». It only grows when the
+   student opens it. */
+.hints {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+}
+.hints ul {
+  display: none;
+}
+.hints .hintToggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 0;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hints .tool {
+  flex: 0 0 auto;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+}
