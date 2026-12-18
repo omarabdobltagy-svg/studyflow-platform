@@ -44,14 +44,22 @@ export default function TeachersScreen() {
       const waiting =
         (platform.key === "bassthalk" && !!facts?.arabic.waiting) || (!count && lectures.length === 0);
 
-      /* What is still locked, and the sentence that says why. */
+      /* The programme's ladder belongs to the programming platform: a locked
+         lecture is never printed on another teacher's card. */
       const lockedLecture =
-        (snapshot?.progress.programLectures?.units ?? [])
-          .flatMap((unit) => unit.lectures)
-          .find((lecture) => lecture.state === "locked") ?? null;
+        platform.key === "barmagthalk"
+          ? (snapshot?.progress.programLectures?.units ?? [])
+              .flatMap((unit) => unit.lectures)
+              .find((lecture) => lecture.state === "locked") ?? null
+          : null;
 
-      /* The next lecture to mark: the first one the capture has not finished. */
-      const nextLecture = lectures.find((lecture) => lecture.watchState !== "completed") ?? null;
+      /* The next lecture to mark: the first one the capture has not finished,
+         and it has to carry the book lesson it proves, because that is the id
+         the core writes against. */
+      const nextLecture =
+        lectures.find((lecture) => lecture.watchState !== "completed" && lecture.lessonId) ??
+        lectures.find((lecture) => lecture.watchState !== "completed") ??
+        null;
 
       return { platform, count, waiting, last, lockedLecture, nextLecture };
     });
@@ -135,7 +143,7 @@ export default function TeachersScreen() {
                       type="button"
                       className={styles.t2mark}
                       disabled={saving === platform.key}
-                      onClick={() => void markSeen(platform.key, nextLecture.id)}
+                      onClick={() => void markSeen(platform.key, nextLecture.lessonId ?? nextLecture.id)}
                     >
                       {saving === platform.key ? "بيتحفظ…" : "علّم إنك شفت آخر فيديو"}
                     </button>

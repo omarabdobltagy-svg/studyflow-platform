@@ -78,7 +78,9 @@ export default function ProgressScreen() {
             </span>
             <span className={styles.p2heroLabel}>خطوة خلصت من خطتك</span>
             <span className={styles.p2heroMeta}>
-              {durationAr(totals.doneMinutes)} من {durationAr(totals.minutes)}
+              {totals.doneMinutes < 1
+                ? `مفيش دقايق مسجّلة من ${durationAr(totals.minutes)}`
+                : `${durationAr(totals.doneMinutes)} من ${durationAr(totals.minutes)}`}
             </span>
           </section>
 
