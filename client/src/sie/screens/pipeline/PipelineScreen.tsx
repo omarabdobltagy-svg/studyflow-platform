@@ -163,10 +163,16 @@ export function PipelineScreen() {
   }
 
   async function completeStep(node: PlanNode) {
+    const index = nodes.findIndex((candidate) => candidate.id === node.id);
+    const next = index >= 0 ? nodes[index + 1] : undefined;
     try {
       await actions.completeNode.mutateAsync({ nodeId: node.id, actualMin: nodeMinutes(node) || undefined });
       setOpenId(null);
-      showToast(`«${node.title}» خلصت — نزلت تحت، والخطوة اللي بعدها بقت مفتوحة.`);
+      showToast(
+        next
+          ? `«${node.title}» خلصت — نزلت تحت، و«${next.title}» بقت الخطوة المفتوحة.`
+          : `«${node.title}» خلصت — مسار النهاردة كله خلص.`,
+      );
     } catch {
       showToast("مش عارف أسجّل الخطوة دلوقتي — جرّب تاني.");
     }
