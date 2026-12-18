@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
-import { tasksAr } from "../../copy/format";
+import { tasksAr, num } from "../../copy/format";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
@@ -276,9 +276,9 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${tasksAr(selectedDay.nodes.length)} · ${durationAr(
+              : `${tasksAr(selectedDay.nodes.length)} · ${num(
                   selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
-                )}`}
+                )} دقيقة`}
           </span>
         </div>
 
