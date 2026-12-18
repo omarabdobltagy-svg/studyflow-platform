@@ -1602,6 +1602,9 @@ var SUBJECT_PACING_BASELINES = CATALOG_SUBJECTS.map((sub) => ({
   version: 1
 }));
 var BANNED_GUILT_TOKENS = ["\u0645\u062A\u0623\u062E\u0631", "\u0641\u0627\u062A\u0643", "\u0645\u0634 \u0645\u0644\u062A\u0632\u0645", "!"];
+function channelsForTeacher(teacherId) {
+  return CATALOG_TEACHERS.find((teacher) => teacher.id === teacherId)?.channels ?? [];
+}
 
 // core/seed/omar-lectures.ts
 var OMAR_CAPTURED_SOURCES = [
@@ -16340,7 +16343,8 @@ function toSourceRef(src) {
     locked: src.locked,
     thumbnailUrl: src.thumbnailUrl,
     watchState: src.watchState,
-    openedAt: src.openedAt ?? null
+    openedAt: src.openedAt ?? null,
+    channels: channelsForTeacher(src.teacherId)
   };
 }
 function selectBestSourceForLessons(params) {
@@ -20795,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "faf3c91ce33ad718674cc22450de71834f1a63af";
+var BUILD_COMMIT = "d1fbc55d79f34c0c1cfca2a9061474b36418250e";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "build: stamp f624ac6";
-var BUILD_AT = "2026-12-18T01:12:44.604Z";
+var BUILD_SUBJECT = "canvas: two columns on a tablet, and the lecture behind the card";
+var BUILD_AT = "2026-12-18T01:15:15.530Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
