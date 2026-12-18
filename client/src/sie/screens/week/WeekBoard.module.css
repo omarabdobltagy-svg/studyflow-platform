@@ -65,8 +65,10 @@
   align-items: center;
   gap: 4px;
   min-width: 0;
-  flex-wrap: nowrap;
-  overflow: hidden;
+  /* A heavy day carries ten items: they take a second line rather than each
+     name being cut to «لـ...». */
+  flex-wrap: wrap;
+  row-gap: 4px;
 }
 
 .item {
@@ -74,6 +76,7 @@
   align-items: baseline;
   gap: 3px;
   min-width: 0;
+  flex: 0 0 auto;
   padding: 3px 6px;
   border: 0;
   border-radius: 6px;
