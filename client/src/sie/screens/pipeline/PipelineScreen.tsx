@@ -101,6 +101,14 @@ export function PipelineScreen() {
   const nodes: PlanNode[] = useMemo(() => today?.nodes ?? [], [today]);
   const doneCount = nodes.filter((node) => node.status === "done").length;
   const activeIndex = nodes.findIndex((node) => node.status !== "done");
+  /* The dial reads the real plan: how much of the day is behind him, and how
+     many minutes the steps still open actually carry. */
+  const leftMin = nodes
+    .filter((node) => node.status !== "done")
+    .reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+  const ratio = nodes.length ? doneCount / nodes.length : 0;
+  const DIAL_R = 17;
+  const DIAL_C = 2 * Math.PI * DIAL_R;
 
   if (!snapshot) {
     return <div className={styles.screen} aria-busy="true" />;
@@ -125,14 +133,43 @@ export function PipelineScreen() {
   return (
     <div className={styles.screen}>
       <header className={styles.head}>
-        <h1 className={styles.title}>مسار النهاردة</h1>
-        <p className={styles.meta}>
-          {today?.dayLabel ?? "النهارده"}
-          <span className={styles.dot} aria-hidden="true" />
-          {arSteps(nodes.length)}
-          <span className={styles.dot} aria-hidden="true" />
-          {arDigits(doneCount)} خلصت
-        </p>
+        <div className={styles.headText}>
+          <h1 className={styles.title}>مسار النهاردة</h1>
+          <p className={styles.meta}>
+            {today?.dayLabel ?? "النهارده"}
+            <span className={styles.dot} aria-hidden="true" />
+            {arSteps(nodes.length)}
+            <span className={styles.dot} aria-hidden="true" />
+            {arDigits(doneCount)} خلصت
+            {leftMin > 0 ? (
+              <>
+                <span className={styles.dot} aria-hidden="true" />
+                فاضل {arDigits(leftMin)} دقيقة
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div
+          className={styles.dial}
+          role="img"
+          aria-label={`${arDigits(doneCount)} من ${arDigits(nodes.length)} خلصت`}
+        >
+          <svg viewBox="0 0 44 44" aria-hidden="true">
+            <circle className={styles.dialTrack} cx="22" cy="22" r={DIAL_R} />
+            <circle
+              className={styles.dialFill}
+              cx="22"
+              cy="22"
+              r={DIAL_R}
+              strokeDasharray={DIAL_C}
+              strokeDashoffset={DIAL_C * (1 - ratio)}
+            />
+          </svg>
+          <span className={styles.dialNum}>
+            {arDigits(doneCount)}
+            <small>{arDigits(nodes.length)}</small>
+          </span>
+        </div>
       </header>
 
       {hintsOpen ? (
@@ -157,6 +194,11 @@ export function PipelineScreen() {
       ) : null}
 
       <ol className={styles.pipe}>
+        {/* One continuous wire under the whole day, so the steps read as nodes
+            on a canvas rather than rows in a list. */}
+        <svg className={styles.wires} viewBox="0 0 30 1000" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M15 0 C 15 140, 9 300, 15 480 C 21 660, 15 830, 15 1000" />
+        </svg>
         {nodes.map((node, index) => {
           const isDone = node.status === "done";
           const isActive = index === activeIndex;
