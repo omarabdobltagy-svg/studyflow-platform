@@ -28,6 +28,12 @@ export interface Viewer {
   mode?: SessionMode;
   /** Whether the build that answered has an account store behind it. */
   accountService?: "available" | "unavailable";
+  /**
+   * The platform step, as the account remembers it. Undefined on a build that
+   * does not answer with it, which is why the gate still falls back to what
+   * this device knows.
+   */
+  platformsStepDone?: boolean;
 }
 
 export class AuthError extends Error {

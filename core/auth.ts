@@ -96,6 +96,13 @@ export interface AuthViewer {
   userId: string | null;
   identifierMasked: string | null;
   displayName: string | null;
+  /**
+   * Whether this account has already been through the platform step. It lives
+   * on the account, not on the device: a student who signs in on a new phone
+   * was being asked to enter his platforms again, which reads as if his account
+   * had been lost.
+   */
+  platformsStepDone?: boolean;
 }
 
 export interface AuthAccountRecord {
@@ -375,17 +382,32 @@ export async function handleAuthHttp(
   accountStore: AuthAccountStore,
   stateStore: AuthStateStoreLike,
   throttle: LoginThrottleStore = defaultLoginThrottle,
+  /* Does this account already have a platform connected? Answered by the caller,
+     which owns the platform store, so this handler needs no knowledge of it. */
+  platformsConnected?: (userId: string) => Promise<boolean>,
 ): Promise<AuthHttpResponse> {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
   const secure = Boolean(req.isSecureRequest);
 
   if (method === "GET" && path === "/auth/me") {
-    const viewer = await resolveAuthViewer({
+    const resolved = await resolveAuthViewer({
       cookies: req.cookies,
       authSecret: req.authSecret,
       accountStore,
     });
+    let viewer = resolved;
+    if (resolved.authenticated && resolved.userId && platformsConnected) {
+      let done = false;
+      try {
+        done = await platformsConnected(resolved.userId);
+      } catch {
+        // A store that is not migrated yet must not fail the sign-in check:
+        // the client falls back to what this device remembers.
+        done = false;
+      }
+      viewer = { ...resolved, platformsStepDone: done };
+    }
     // accountService tells the client that this build really has an account
     // store behind it, so "signed out" and "no account service at all" stop
     // looking the same.

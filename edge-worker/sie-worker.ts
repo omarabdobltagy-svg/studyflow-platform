@@ -490,6 +490,20 @@ export default {
           },
           // Wrong-password counters survive an isolate restart by living in D1.
           env.DB ? createD1LoginThrottle(env.DB) : undefined,
+          // Whether the platform step is done is a fact about the account: a
+          // connected platform is the same thing the step asks for. Reading it
+          // here is one indexed query, and it means a student who signs in on a
+          // new phone is not asked to enter his platforms again.
+          env.DB
+            ? async (userId: string) => {
+                try {
+                  const rows = await createD1PlatformStore(env.DB).listConnections(userId);
+                  return rows.length > 0;
+                } catch {
+                  return false;
+                }
+              }
+            : undefined,
         );
         if (res.setCookie) setCookies.push(res.setCookie);
         return jsonResponse(res.body, res.status, setCookies);

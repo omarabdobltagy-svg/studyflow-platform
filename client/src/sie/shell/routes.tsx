@@ -101,6 +101,7 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
     Boolean(viewer?.authenticated) &&
     viewer?.accountService !== "unavailable" &&
     location.split("?")[0] !== "/platforms" &&
+    !viewer?.platformsStepDone &&
     !platformsStepDone();
   if (needsPlatformStep) return <Redirect to="/platforms?first=1" />;
   return <>{children}</>;
