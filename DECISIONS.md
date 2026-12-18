@@ -42,3 +42,14 @@ Extracted from `SIE-antigravity-master-prompt.txt` §4 and the reference images 
 - **Motion.** GSAP only. Standard `cubic-bezier(.2,.7,.2,1)`, enter `(.16,1,.3,1)`, exit `(.4,0,1,1)`. 120 micro, 180 state change, 240 panel, 320 node/screen. Transform and opacity only. Travel 8/16/24. Stagger 40 ms, five elements per wave. No bounce, no elastic, no scale above 1.02, nothing over 400 ms, no scroll hijack. The one signature transition is node to node: current to 0.96 and loses its glow in 180 ms, next from 0.98 to 1 and takes the glow in 240 ms, connector draws in 320 ms. `prefers-reduced-motion` is a 180 ms cross-fade with all content shown.
 - **Copy.** Egyptian Arabic, one sentence per idea, no exclamation marks, no guilt, no promises about grades. English only where no used Arabic term exists.
 - **Forbidden.** Pure black or white, a second accent, any green, a template dashboard, a chat surface, a redesigned logo, and a screen designed in one theme only.
+
+## Two themes, two references (2026-12-18)
+
+The dark theme is built from r1 and the light theme from r7. They are designed separately; neither is a filter over the other.
+
+- **Light surfaces.** Page `#F5F0EA` (warm paper, never white), card `#FBF8F4`, done card `#F1EAE1`, active card `#FFFFFF`. Hairline `rgba(26,29,32,0.08-0.10)`. Ink `#1A1D20`, secondary `#5C5651`, done title `#3A3532`.
+- **Light shadow is a lift, not a frame.** `0 18px 40px -18px rgba(74,44,26,0.16)` on a card, and the same plus a 1 px orange ring on the active one.
+- **Light state language.** Done is a quieter cream with ink text, never a grey bar and never opacity on the text. Next is a light card dimmed by tone only, with no blur. Active is white with an orange hairline.
+- **Measured contrast, light.** Done card text on `#F1EAE1`: **10.14:1**. Active card text on `#FFFFFF`: **16.93:1**. Both far above 4.5:1.
+- **Controls are 44 px tall in both themes** (`أسبوع`, `ارجع للخطوة الحالية`, `تم`), radius 12 for buttons, 999 for pills.
+- **Blur is a dark-theme device only.** In light it reads as a smudge, so it is removed there.
