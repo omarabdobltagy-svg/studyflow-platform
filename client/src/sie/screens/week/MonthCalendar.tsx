@@ -5,6 +5,7 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
 import { subjectToken } from "../../design/subjectTone";
+import { durationAr } from "../../copy/format";
 import { SubjectMark } from "../../design/SubjectMark";
 import { Check } from "lucide-react";
 import { useSieMetric } from "../../design/metric";
@@ -135,10 +136,7 @@ export function MonthCalendar({
         minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
       }
     }
-    const hours = Math.floor(minutes / 60);
-    const rest = minutes % 60;
-    const hoursText = hours === 0 ? `${arDigits(rest)} دقيقة` : rest ? `${arDigits(hours)} ساعات و${arDigits(rest)} دقيقة` : `${arDigits(hours)} ساعات`;
-    return { count, hours: hoursText };
+    return { count, hours: durationAr(minutes) };
   }, [matrix, byDate]);
 
   const move = (delta: number) => {
@@ -272,9 +270,9 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${arCount(selectedDay.nodes.length, AR_LESSON)} · ${arDigits(
-                  Math.round(selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0) / 60),
-                )} ساعات`}
+              : `${arCount(selectedDay.nodes.length, AR_LESSON)} · ${durationAr(
+                  selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
+                )}`}
           </span>
         </div>
 
