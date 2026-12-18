@@ -325,7 +325,8 @@
 .hm[data-wide="1"] .hm-card {
   width: 172px;
   max-width: 172px;
-  flex: 0 0 172px;
+  flex: 0 1 172px;
+  min-width: 0;
   padding: 8px;
   gap: 4px;
 }
@@ -744,17 +745,18 @@
 
 /* ---- the sheet on a narrow screen ---- */
 .hm-sheet-tabs {
-  position: fixed;
+  /* In the flow, pinned to the top of the scroll: it used to float over the
+     station cards and cut them in half. */
+  position: sticky;
+  top: 0;
   inset-inline: 0;
-  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   display: flex;
   justify-content: center;
   gap: 8px;
   z-index: 40;
   pointer-events: none;
-  /* A solid bar, not two floating pills: the cards were reading through it. */
   background: var(--hm-bg);
-  border-top: 1px solid var(--hm-line);
+  border-bottom: 1px solid var(--hm-line);
   padding: 8px 0 10px;
 }
 .hm-sheet-btn {

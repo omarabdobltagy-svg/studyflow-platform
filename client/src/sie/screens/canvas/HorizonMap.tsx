@@ -408,11 +408,22 @@ export default function HorizonMap() {
   const stats = [
     { label: "الإنجاز", value: `${num(counts.done)} من ${num(counts.total)}`, sub: "خطوة خلصت" },
     { label: "اللي جاي", value: num(counts.next), sub: `قادم · ${num(counts.minutes)} دقيقة` },
-    { label: "المتأخر", value: num(steps.filter((s) => s.status === "needs_explanation").length), sub: "محتاج شرح" },
+    { label: "المتأخر", value: num(steps.filter((s) => s.status === "overdue").length), sub: "فات ميعاده" },
   ];
 
   return (
     <div className="hm" ref={rootRef} data-wide={wide ? "1" : "0"}>
+      {!wide ? (
+        <div className="hm-sheet-tabs">
+          <button type="button" className="hm-sheet-btn" onClick={() => setOpenPanel((v) => (v === "tree" ? "" : "tree"))} aria-expanded={openPanel === "tree"}>
+            المنهج
+          </button>
+          <button type="button" className="hm-sheet-btn" onClick={() => setOpenPanel((v) => (v === "activity" ? "" : "activity"))} aria-expanded={openPanel === "activity"}>
+            النشاط
+          </button>
+        </div>
+      ) : null}
+
       {wide ? (
         <nav className="hm-rail" aria-label="أقسام الخريطة">
           {["الخطة", "الأيام", "المواد", "التدقيق", "الملاحظات", "الإعدادات"].map((label, i) => (
@@ -588,16 +599,7 @@ export default function HorizonMap() {
         </aside>
       ) : null}
 
-      {!wide ? (
-        <div className="hm-sheet-tabs">
-          <button type="button" className="hm-sheet-btn" onClick={() => setOpenPanel((v) => (v === "tree" ? "" : "tree"))} aria-expanded={openPanel === "tree"}>
-            المنهج
-          </button>
-          <button type="button" className="hm-sheet-btn" onClick={() => setOpenPanel((v) => (v === "activity" ? "" : "activity"))} aria-expanded={openPanel === "activity"}>
-            النشاط
-          </button>
-        </div>
-      ) : null}
+
 
       {!wide && openPanel ? (
         <div className="hm-sheet" role="dialog" aria-modal="true" aria-label={openPanel === "tree" ? "شجرة المنهج" : "نشاط الأسبوع"}>
