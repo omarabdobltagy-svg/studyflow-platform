@@ -370,8 +370,13 @@ export default function AccountGateScreen() {
                   type="button"
                   className={styles.demoButton}
                   onClick={() => {
+                    /* The demo used to set the flag and ask the router to move,
+                       and the gate sent the visitor straight back to this page:
+                       pressing the button did nothing visible. A real
+                       navigation carries ?demo=1, which the app reads before it
+                       renders, so the door opens on the first try. */
                     enterDemoMode();
-                    setLocation("/");
+                    window.location.assign("/?demo=1");
                   }}
                 >
                   دخول تجريبي
