@@ -70,6 +70,7 @@ export function DayView({
   onNotUnderstood,
   onOpenPlan,
   hideSummary = false,
+  flushBottom = false,
 }: {
   iso: string;
   nodes: DayViewNode[];
@@ -79,6 +80,9 @@ export function DayView({
   /** The plan page counts the day in its own three numbers, so the day's total
    *  line would say the same thing twice. */
   hideSummary?: boolean;
+  /* When the page continues under the day, the day does not reserve the dock's
+     clearance: the block under it would start 110px below the last card. */
+  flushBottom?: boolean;
 }) {
   const { metric } = useSieMetric();
   /* The session is a door, not a banner: it opens when he asks for it. */
@@ -106,7 +110,11 @@ export function DayView({
   const doneLine = doneCount === 0 ? `${tasksAr(rows.length)} لسه` : `خلصت ${arDigits(doneCount)} من ${arDigits(rows.length)}`;
 
   return (
-    <section className={styles.wrap} aria-label={`خطة ${formatArabicDateParts(iso).full}`}>
+    <section
+      className={styles.wrap}
+      data-flush-bottom={flushBottom || undefined}
+      aria-label={`خطة ${formatArabicDateParts(iso).full}`}
+    >
       {rows.length === 0 ? (
         <p className={styles.empty}>مفيش حاجة متسجّلة على اليوم ده.</p>
       ) : (

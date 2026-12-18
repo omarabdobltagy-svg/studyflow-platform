@@ -122,6 +122,8 @@
 }
 
 .item {
+  /* Three chips and the edge of a fourth: the row says it goes on. */
+  max-width: 96px;
   display: inline-flex;
   align-items: baseline;
   gap: 3px;

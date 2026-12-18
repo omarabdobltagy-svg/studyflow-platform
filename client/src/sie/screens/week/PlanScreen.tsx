@@ -138,6 +138,7 @@ export default function PlanScreen() {
           <DayView
             iso={today.date}
             hideSummary
+            flushBottom
             nodes={nodes}
             onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}

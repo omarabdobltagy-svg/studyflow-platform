@@ -400,7 +400,40 @@ export function SettingsScreen() {
           </div>
         )}
 
+        {/* The account first: whose account this is, and how it reaches him.
+            Everything else on this screen is about the plan. */}
         <section className={styles.section} data-entrance="true" data-first="true">
+          <p className={styles.sectionHead}>الحساب</p>
+          <div className={styles.rows}>
+            <div className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>الاسم</span>
+              </span>
+              <span className={styles.rowValue}>{viewer?.displayName ?? "مش متسجل"}</span>
+            </div>
+            <div className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>الإيميل</span>
+              </span>
+              <span className={styles.rowValue} dir="ltr">{viewer?.identifierMasked ?? "—"}</span>
+            </div>
+            <button type="button" className={styles.row} onClick={() => void createTelegramCode()} disabled={tokenBusy}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>بوت تليجرام</span>
+                <span className={styles.rowHint}>
+                  {linkCode
+                    ? `ابعت للبوت: /start ${linkCode}`
+                    : "كود قصير تبعته للبوت مرة واحدة، وبعدها تقدر تسأله عن خطتك"}
+                </span>
+              </span>
+              <span className={styles.rowValue} dir="ltr">
+                {linkCode ?? "مش متربط"}
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <section className={styles.section} data-entrance="true">
           <p className={styles.sectionHead}>{AR.settings.planSection}</p>
           <div className={styles.rows}>
             <PrefRow
@@ -626,17 +659,6 @@ export function SettingsScreen() {
                   <span className={styles.rowHint}>قراءة بس — خطتك وتقدمك، ومفيش أي تعديل من برّه</span>
                 </span>
                 <span className={styles.rowValue}>{readToken?.active ? "مفعّل" : "مش موجود"}</span>
-              </button>
-              <button type="button" className={styles.row} onClick={() => void createTelegramCode()} disabled={tokenBusy}>
-                <span className={styles.rowText}>
-                  <span className={styles.rowLabel}>ربط تليجرام</span>
-                  <span className={styles.rowHint}>
-                    {linkCode ? `ابعت للبوت: /start ${linkCode}` : "كود قصير تبعته للبوت مرة واحدة، وبعدها تقدر تسأله عن خطتك"}
-                  </span>
-                </span>
-                <span className={styles.rowValue} dir="ltr">
-                  {linkCode ?? ""}
-                </span>
               </button>
               {readToken?.active ? (
                 <button type="button" className={styles.row} onClick={() => void revokeReadToken()} disabled={tokenBusy}>
