@@ -49,10 +49,19 @@ export function WeekBoard({
         const isToday = day.date === todayIso;
         const isBare = day.nodes.length === 0;
         const done = day.nodes.filter((node) => node.status === "done").length;
+        /* A day carrying yesterday's unfinished work is not a normal day, and
+           it should not look like one. Six items is the line. */
+        const isHeavy = day.nodes.length >= 6;
         const shown = day.nodes.slice(0, 3);
         const rest = day.nodes.length - shown.length;
         return (
-          <section key={day.date} className={styles.row} data-today={isToday || undefined} data-bare={isBare || undefined}>
+          <section
+            key={day.date}
+            className={styles.row}
+            data-today={isToday || undefined}
+            data-bare={isBare || undefined}
+            data-heavy={isHeavy || undefined}
+          >
             <button type="button" className={styles.dayCell} onClick={() => onSelect?.(day.date)} aria-label={`افتح ${parts.full}`}>
               <span className={styles.dayName}>{parts.weekday}</span>
               <span className={styles.dayDate}>{arDigits(day.date.slice(8, 10))}</span>
@@ -86,6 +95,7 @@ export function WeekBoard({
               ) : null}
             </div>
 
+            {isHeavy ? <span className={styles.heavyFlag}>تقيل · {arDigits(day.nodes.length)}</span> : null}
             {!isBare && done === day.nodes.length ? (
               <span className={styles.doneFlag}>
                 <Check size={12} strokeWidth={2.6} aria-hidden="true" />
