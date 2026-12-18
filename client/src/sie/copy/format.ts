@@ -57,9 +57,12 @@ export function durationAr(minutes: number): string {
   const rest = total % 60;
   const hoursWord = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : hours >= 3 && hours <= 10 ? "ساعات" : "ساعة";
   const minutesWord = rest === 1 ? "دقيقة" : rest === 2 ? "دقيقتين" : rest >= 3 && rest <= 10 ? "دقايق" : "دقيقة";
-  if (hours === 0) return `${num(total)} ${minutesWord}`;
-  if (rest === 0) return `${num(hours)} ${hoursWord}`;
-  return `${num(hours)} ${hoursWord} و${num(rest)} ${minutesWord}`;
+  /* One and two carry their own word: «ساعتين», never «2 ساعتين». */
+  const hoursText = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${num(hours)} ${hoursWord}`;
+  const minutesText = rest === 1 ? "دقيقة" : rest === 2 ? "دقيقتين" : `${num(rest)} ${minutesWord}`;
+  if (hours === 0) return minutesText;
+  if (rest === 0) return hoursText;
+  return `${hoursText} و${minutesText}`;
 }
 
 
