@@ -1,5 +1,6 @@
-import React, { useMemo, useRef, useState } from "react";
-import { Check } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 import { useLocation } from "wouter";
 import type { PlanNode } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -9,8 +10,13 @@ import styles from "./PipelineScreen.module.css";
 /**
  * The day as one pipeline: a single open step the student can act on now,
  * the steps behind it as finished strips, and the steps ahead compressed to a
- * line each. One column at every width, so the order never depends on the
+ * line each. One column at every width — the same column, the same fonts and
+ * the same spacing as the phone, centred — so the order never depends on the
  * breakpoint and the numbers stay attached to their step.
+ *
+ * Every number here is read from the plan: the minutes are the node's own
+ * estimate, the remaining total is the sum of the open nodes, and the dial is
+ * that same remaining time. Nothing on this screen is a placeholder.
  */
 
 const KIND_LABEL: Record<string, string> = {
@@ -20,6 +26,20 @@ const KIND_LABEL: Record<string, string> = {
   buffer: "احتياطي",
   exam: "امتحان",
 };
+
+/* The plan is typed with `estimatedMinutes`, and the wire carries the same
+   number as `estimateMin` on some nodes. One reader for both, so the header
+   and the cards can never disagree about how long a step is. */
+function nodeMinutes(node: PlanNode): number {
+  const raw = node as PlanNode & { estimateMin?: number; minutes?: number };
+  const min = raw.estimatedMinutes ?? raw.estimateMin ?? raw.minutes ?? 0;
+  return typeof min === "number" && min > 0 ? Math.round(min) : 0;
+}
+
+function nodeSource(node: PlanNode): string {
+  const source = (node as PlanNode & { source?: unknown }).source;
+  return typeof source === "string" ? source.trim() : "";
+}
 
 function arSteps(count: number) {
   if (count === 1) return "خطوة واحدة";
@@ -57,29 +77,14 @@ function whyNow(node: PlanNode, previous: PlanNode | undefined): string {
 
 const HINTS_KEY = "mw-pipeline-hints";
 
-/** A subject's mark: one glyph, chosen by subject, so a card is recognisable
- *  before it is read. Falls back to a neutral dot, never to an empty box. */
-const SUBJECT_MARK: Array<[RegExp, string]> = [
-  [/فيزياء|علوم/, "\u269b"],
-  [/كيمياء/, "\u2697"],
-  [/أحياء/, "\u273f"],
-  [/رياض|جبر|هندسة|حساب/, "\u2211"],
-  [/تاريخ/, "\u25f7"],
-  [/جغراف/, "\u25ce"],
-  [/عربي|عربية|لغة/, "\u0639"],
-  [/إنجليز|english/i, "A"],
-];
-
-function subjectMark(name: string): string {
-  const hit = SUBJECT_MARK.find(([re]) => re.test(name || ""));
-  return hit ? hit[1] : "\u2022";
-}
-
 export function PipelineScreen() {
   const { data: snapshot } = useBootstrap();
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
   const activeRef = useRef<HTMLLIElement | null>(null);
+  const toastTimer = useRef<number | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const [hintsExpanded, setHintsExpanded] = useState(false);
   const [hintsOpen, setHintsOpen] = useState(() => {
     try {
@@ -101,14 +106,71 @@ export function PipelineScreen() {
   const nodes: PlanNode[] = useMemo(() => today?.nodes ?? [], [today]);
   const doneCount = nodes.filter((node) => node.status === "done").length;
   const activeIndex = nodes.findIndex((node) => node.status !== "done");
-  /* The dial reads the real plan: how much of the day is behind him, and how
-     many minutes the steps still open actually carry. */
+  const remaining = nodes.length - doneCount;
+  /* The open steps' own estimates, added up. The dial and the header line both
+     read this, so the time on the screen is one number, not two. */
   const leftMin = nodes
     .filter((node) => node.status !== "done")
-    .reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+    .reduce((sum, node) => sum + nodeMinutes(node), 0);
   const ratio = nodes.length ? doneCount / nodes.length : 0;
   const DIAL_R = 17;
   const DIAL_C = 2 * Math.PI * DIAL_R;
+
+  const backlog = snapshot?.backlog;
+  const statusLine = backlog && backlog.overdueCount > 0
+    ? `متأخر عن الجدول: ${arSteps(backlog.overdueCount)} · ${arDigits(backlog.totalMinutes)} دقيقة`
+    : remaining === 0
+      ? "خلصت النهاردة — كل الخطوات ورا بعضها."
+      : `فاضلك ${arSteps(remaining)}${leftMin > 0 ? ` · ${arDigits(leftMin)} دقيقة` : ""}`;
+
+  /* «منهج الوزارة» is the source of every step the plan did not tie to a
+     teacher's material. It is said once, in the header, instead of on every
+     card; a step that carries its own source keeps it on the card. */
+  const sources = useMemo(() => {
+    const seen: string[] = [];
+    nodes.forEach((node) => {
+      const source = nodeSource(node);
+      if (source && !seen.includes(source)) seen.push(source);
+    });
+    return seen;
+  }, [nodes]);
+  const uniformSource = sources.length === 1 ? sources[0] : sources.length === 0 ? "منهج الوزارة" : "";
+
+  const openIndex = openId ? nodes.findIndex((node) => node.id === openId) : -1;
+  const openNode = openIndex >= 0 ? nodes[openIndex] : null;
+
+  /* The open step is the one thing to act on, so it has to be on screen: the
+     first paint, and after every «خلصت», brings the step that is now open out
+     from under the dock instead of leaving its button hidden there. */
+  useEffect(() => {
+    const el = activeRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const dockTop = window.innerHeight - 116;
+    if (rect.bottom > dockTop || rect.top < 0) {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  }, [activeIndex, nodes.length]);
+
+  useEffect(() => () => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+  }, []);
+
+  function showToast(text: string) {
+    setToast(text);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3200);
+  }
+
+  async function completeStep(node: PlanNode) {
+    try {
+      await actions.completeNode.mutateAsync({ nodeId: node.id, actualMin: nodeMinutes(node) || undefined });
+      setOpenId(null);
+      showToast(`«${node.title}» خلصت — نزلت تحت، والخطوة اللي بعدها بقت مفتوحة.`);
+    } catch {
+      showToast("مش عارف أسجّل الخطوة دلوقتي — جرّب تاني.");
+    }
+  }
 
   if (!snapshot) {
     return <div className={styles.screen} aria-busy="true" />;
@@ -117,149 +179,242 @@ export function PipelineScreen() {
   if (nodes.length === 0) {
     return (
       <div className={styles.screen}>
-        <header className={styles.head}>
-          <h1 className={styles.title}>مسار النهاردة</h1>
-        </header>
-        <p className={styles.empty}>
-          مفيش خطوات النهاردة. الخطة بترتاح، وترجع بكرة بخطوة واحدة واضحة.
-        </p>
-        <button type="button" className={styles.tool} onClick={() => setLocation("/week")}>
-          شوف خطة الأسبوع
-        </button>
+        <div className={styles.column}>
+          <header className={styles.head}>
+            <h1 className={styles.title}>مسار النهاردة</h1>
+          </header>
+          <p className={styles.empty}>
+            مفيش خطوات النهاردة. الخطة بترتاح، وترجع بكرة بخطوة واحدة واضحة.
+          </p>
+          <button type="button" className={styles.tool} onClick={() => setLocation("/week")}>
+            شوف خطة الأسبوع
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className={styles.screen}>
-      <header className={styles.head}>
-        <div className={styles.headText}>
-          <h1 className={styles.title}>مسار النهاردة</h1>
-          <p className={styles.meta}>
-            {today?.dayLabel ?? "النهارده"}
-            <span className={styles.dot} aria-hidden="true" />
-            {arSteps(nodes.length)}
-            <span className={styles.dot} aria-hidden="true" />
-            {arDigits(doneCount)} خلصت
-            {leftMin > 0 ? (
-              <>
-                <span className={styles.dot} aria-hidden="true" />
-                فاضل {arDigits(leftMin)} دقيقة
-              </>
-            ) : null}
-          </p>
-        </div>
-        <div
-          className={styles.dial}
-          role="img"
-          aria-label={`${arDigits(doneCount)} من ${arDigits(nodes.length)} خلصت`}
-        >
-          <svg viewBox="0 0 44 44" aria-hidden="true">
-            <circle className={styles.dialTrack} cx="22" cy="22" r={DIAL_R} />
-            <circle
-              className={styles.dialFill}
-              cx="22"
-              cy="22"
-              r={DIAL_R}
-              strokeDasharray={DIAL_C}
-              strokeDashoffset={DIAL_C * (1 - ratio)}
-            />
-          </svg>
-          <span className={styles.dialNum}>{arDigits(doneCount)}</span>
-        </div>
-      </header>
-
-      {hintsOpen ? (
-        <div className={styles.hints} role="status">
-          <button
-            type="button"
-            className={styles.hintToggle}
-            aria-expanded={hintsExpanded}
-            onClick={() => setHintsExpanded((v) => !v)}
+      <div className={styles.column}>
+        <header className={styles.head}>
+          <div className={styles.headText}>
+            <h1 className={styles.title}>مسار النهاردة</h1>
+            <p className={styles.meta}>
+              {today?.dayLabel ?? "النهارده"}
+              <span className={styles.dot} aria-hidden="true" />
+              {arSteps(nodes.length)}
+              <span className={styles.dot} aria-hidden="true" />
+              {arDigits(doneCount)} خلصت
+            </p>
+            <p className={styles.status}>{statusLine}</p>
+            {uniformSource ? <p className={styles.sourceLine}>المصدر: {uniformSource}</p> : null}
+          </div>
+          <div
+            className={styles.dial}
+            role="img"
+            aria-label={leftMin > 0 ? `فاضل ${arDigits(leftMin)} دقيقة من مسار النهاردة` : "مسار النهاردة خلص"}
           >
-            اضغط «خلصت» لما تخلص الخطوة
-          </button>
-          {hintsExpanded ? (
-            <ul>
-              <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
-              <li>لو عايز تغيّر ترتيب الخطوات، ده من صفحة الخطة نفسها.</li>
-              <li>اللي تحت الخطوة الحالية جاي بعدها.</li>
-            </ul>
-          ) : null}
-          <button type="button" className={styles.tool} onClick={closeHints}>تم</button>
-        </div>
+            <svg viewBox="0 0 44 44" aria-hidden="true">
+              <circle className={styles.dialTrack} cx="22" cy="22" r={DIAL_R} />
+              <circle
+                className={styles.dialFill}
+                cx="22"
+                cy="22"
+                r={DIAL_R}
+                strokeDasharray={DIAL_C}
+                strokeDashoffset={DIAL_C * (1 - ratio)}
+              />
+            </svg>
+            <span className={styles.dialNum}>{leftMin > 0 ? arDigits(leftMin) : arDigits(doneCount)}</span>
+            <span className={styles.dialUnit}>{leftMin > 0 ? "دقيقة فاضلة" : "خلصت"}</span>
+          </div>
+        </header>
+
+        {hintsOpen ? (
+          <div className={styles.hints} role="status">
+            <button
+              type="button"
+              className={styles.hintToggle}
+              aria-expanded={hintsExpanded}
+              onClick={() => setHintsExpanded((v) => !v)}
+            >
+              اضغط «خلصت» لما تخلص الخطوة
+            </button>
+            {hintsExpanded ? (
+              <ul>
+                <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
+                <li>لو عايز تغيّر ترتيب الخطوات، ده من صفحة الخطة نفسها.</li>
+                <li>اللي تحت الخطوة الحالية جاي بعدها.</li>
+              </ul>
+            ) : null}
+            <button type="button" className={styles.tool} onClick={closeHints}>تم</button>
+          </div>
+        ) : null}
+
+        <ol className={styles.pipe}>
+          {/* One continuous wire beside the day, so the steps read as nodes on
+              a canvas rather than rows in a list. It sits in the gutter next to
+              the cards, not a rail of its own, and the step numbers ride the
+              cards themselves. */}
+          <svg className={styles.wires} viewBox="0 0 18 1000" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M9 0 C 9 140, 5 300, 9 480 C 13 660, 9 830, 9 1000" />
+          </svg>
+          {nodes.map((node, index) => {
+            const isDone = node.status === "done";
+            const isActive = index === activeIndex;
+            const number = arDigits(String(index + 1).padStart(2, "0"));
+            const kind = KIND_LABEL[node.kind] ?? "خطوة";
+            const minutes = minutesLabel(nodeMinutes(node));
+            const source = nodeSource(node);
+
+            return (
+              <li
+                key={node.id}
+                ref={isActive ? activeRef : undefined}
+                className={`${styles.step} ${isDone ? styles.stepDone : ""} ${isActive ? styles.stepActive : ""}`}
+                data-state={isDone ? "done" : isActive ? "active" : "next"}
+              >
+                <div
+                  className={styles.body}
+                  role="button"
+                  tabIndex={0}
+                  aria-haspopup="dialog"
+                  aria-label={`${number} — ${node.title}. افتح تفاصيل الخطوة`}
+                  onClick={() => setOpenId(node.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setOpenId(node.id);
+                    }
+                  }}
+                >
+                  <div className={styles.nodeHead}>
+                    <span className={styles.num}>{number}</span>
+                    <span className={styles.metaLine}>
+                      <span className={styles.subject}>{node.subjectName}</span>
+                      <span className={styles.sep} aria-hidden="true">·</span>
+                      <span className={styles.kind}>{kind}</span>
+                      {minutes ? (
+                        <>
+                          <span className={styles.sep} aria-hidden="true">·</span>
+                          <span className={styles.minutes}>{minutes}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </div>
+                  <p className={styles.stepTitle}>{node.title}</p>
+                  {source && !uniformSource ? <p className={styles.source}>{source}</p> : null}
+
+                  {isActive ? (
+                    <>
+                      <p className={styles.why}>{whyNow(node, nodes[index - 1])}</p>
+                      <p className={styles.next}>
+                        {nodes[index + 1]
+                          ? `بعدها: «${nodes[index + 1].title}»`
+                          : "بعدها: مسار النهاردة يخلص، وترجع بكرة بخطوة واحدة."}
+                      </p>
+                      <button
+                        type="button"
+                        className={styles.done}
+                        disabled={actions.completeNode.isPending}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void completeStep(node);
+                        }}
+                      >
+                        خلصت
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        {backlog?.suggestionAr ? (
+          <p className={styles.note}>{backlog.suggestionAr}</p>
+        ) : null}
+      </div>
+
+      {toast ? (
+        <div className={styles.toast} role="status">{toast}</div>
       ) : null}
 
-      <ol className={styles.pipe}>
-        {/* One continuous wire under the whole day, so the steps read as nodes
-            on a canvas rather than rows in a list. */}
-        <svg className={styles.wires} viewBox="0 0 30 1000" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M15 0 C 15 140, 9 300, 15 480 C 21 660, 15 830, 15 1000" />
-        </svg>
-        {nodes.map((node, index) => {
-          const isDone = node.status === "done";
-          const isActive = index === activeIndex;
-          const number = arDigits(String(index + 1).padStart(2, "0"));
-          const kind = KIND_LABEL[node.kind] ?? "خطوة";
-          const minutes = minutesLabel(
-            node.estimatedMinutes ?? (node as { estimateMin?: number; minutes?: number }).estimateMin ?? (node as { minutes?: number }).minutes ?? 0,
-          );
-
-          return (
-            <li
-              key={node.id}
-              ref={isActive ? activeRef : undefined}
-              className={`${styles.step} ${isDone ? styles.stepDone : ""} ${isActive ? styles.stepActive : ""}`}
-              data-state={isDone ? "done" : isActive ? "active" : "next"}
-            >
-              <span className={styles.rail} aria-hidden="true">
-                {isDone ? <Check size={12} strokeWidth={2.4} /> : null}
-                <span className={styles.num}>{number}</span>
-              </span>
-
-              <div className={styles.body}>
-                <div
-                  className={styles.nodeHead}
-                  style={{ display: "grid", gridTemplateColumns: "auto minmax(0, 1fr) auto auto", alignItems: "center", gap: 8 }}
-                >
-                  <span className={styles.mark} aria-hidden="true">{subjectMark(node.subjectName)}</span>
-                  <span
-                    className={styles.subject}
-                    style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", display: "block" }}
-                  >{node.subjectName}</span>
-                  <span className={styles.kind}>{kind}</span>
-                  {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
-                </div>
-                <p className={styles.stepTitle} style={{ gridColumn: "1 / -1", width: "100%" }}>{node.title}</p>
-                <p className={styles.source} style={{ gridColumn: "1 / -1" }}>{typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}</p>
-
-                {isActive ? (
-                  <>
-                    <p className={styles.why}>
-                      {whyNow(node, nodes[index - 1])}
-                    </p>
-                    <p className={styles.next}>
-                      {nodes[index + 1]
-                        ? `بعدها: «${nodes[index + 1].title}»`
-                        : "بعدها: مسار النهاردة يخلص، وترجع بكرة بخطوة واحدة."}
-                    </p>
-                    <button
-                      type="button"
-                      className={styles.done}
-                      disabled={actions.completeNode.isPending}
-                      onClick={() => void actions.completeNode.mutateAsync({ nodeId: node.id, actualMin: node.estimatedMinutes })}
-                    >
-                      خلصت
+      <Dialog.Root open={!!openNode} onOpenChange={(open) => { if (!open) setOpenId(null); }}>
+        <Dialog.Portal>
+          <Dialog.Overlay className={styles.scrim} />
+          <Dialog.Content className={styles.panel} aria-describedby={undefined}>
+            {openNode ? (
+              <>
+                <div className={styles.panelHead}>
+                  <p className={styles.panelKicker}>
+                    الخطوة {arDigits(openIndex + 1)} من {arDigits(nodes.length)}
+                  </p>
+                  <Dialog.Title className={styles.panelTitle}>{openNode.title}</Dialog.Title>
+                  <p className={styles.panelMeta}>
+                    {openNode.subjectName}
+                    <span className={styles.sep} aria-hidden="true">·</span>
+                    {KIND_LABEL[openNode.kind] ?? "خطوة"}
+                    {nodeMinutes(openNode) ? (
+                      <>
+                        <span className={styles.sep} aria-hidden="true">·</span>
+                        {minutesLabel(nodeMinutes(openNode))}
+                      </>
+                    ) : null}
+                  </p>
+                  <Dialog.Close asChild>
+                    <button type="button" className={styles.panelClose} aria-label="إغلاق">
+                      <X size={18} strokeWidth={1.8} />
                     </button>
-                  </>
-                ) : null}
+                  </Dialog.Close>
+                </div>
 
-                {isDone && minutes ? <span className={styles.doneMeta}>{minutes}</span> : null}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+                <dl className={styles.facts}>
+                  <div className={styles.fact}>
+                    <dt>المصدر</dt>
+                    <dd>{nodeSource(openNode) || uniformSource || "منهج الوزارة"}</dd>
+                  </div>
+                  <div className={styles.fact}>
+                    <dt>ليه دلوقتي</dt>
+                    <dd>{whyNow(openNode, nodes[openIndex - 1])}</dd>
+                  </div>
+                  <div className={styles.fact}>
+                    <dt>بعدها</dt>
+                    <dd>
+                      {nodes[openIndex + 1]
+                        ? nodes[openIndex + 1].title
+                        : "مسار النهاردة يخلص، وترجع بكرة بخطوة واحدة."}
+                    </dd>
+                  </div>
+                  <div className={styles.fact}>
+                    <dt>الحالة</dt>
+                    <dd>
+                      {openNode.status === "done"
+                        ? "خلصت"
+                        : openIndex === activeIndex
+                          ? "مفتوحة دلوقتي"
+                          : "لسه ما بدأتش"}
+                    </dd>
+                  </div>
+                </dl>
+
+                {openIndex === activeIndex ? (
+                  <button
+                    type="button"
+                    className={styles.done}
+                    disabled={actions.completeNode.isPending}
+                    onClick={() => void completeStep(openNode)}
+                  >
+                    خلصت
+                  </button>
+                ) : null}
+              </>
+            ) : null}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

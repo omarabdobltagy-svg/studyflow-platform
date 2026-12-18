@@ -1,721 +1,32 @@
-/* The day as one pipeline. One column at every width: the rail is the right
-   edge of the column, so the numbers stay attached to their step and the order
-   reads top to bottom on a phone and on a 1280 screen alike. */
-
-.screen {
-  min-height: 100dvh;
-  padding: var(--s-5) var(--s-4) calc(230px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  max-width: 860px;
-  margin: 0 auto;
-  color: var(--text);
-}
-
-.head {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-}
-
-.title {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.meta {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.dot {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--text-faint);
-}
-
-.pipe {
-  position: relative;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-}
-
-/* The dashed rail is gone: the wire under the day is one drawn path now, so
-   the steps read as nodes on a canvas instead of rows on a timeline. */
-
-.step {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s-3);
-}
-
-.rail {
-  flex: 0 0 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  align-self: stretch;
-  padding-top: 12px;
-  color: var(--text-faint);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  position: relative;
-}
-
-/* the wire that ties the steps together, drawn on the rail column */
-.num {
-  position: relative;
-  z-index: 1;
-  background: var(--bg);
-  padding: 2px 0;
-}
-
-.body {
-  flex: 1 1 auto;
-  min-width: 0;
-  background: var(--glass-1);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--r-card);
-  padding: var(--s-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-}
-
-.subject {
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-.kind {
-  color: var(--text-muted);
-  border: 1px solid var(--glass-border);
-  border-radius: 999px;
-  padding: 2px 8px;
-  font-size: 11px;
-  white-space: nowrap;
-}
-
-.stepTitle {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-/* ---- finished: a strip, not a card ---- */
-.stepDone .body {
-  background: transparent;
-  border-style: dashed;
-  padding: var(--s-2) var(--s-3);
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-
-.stepDone .row {
-  display: none;
-}
-
-.stepDone .stepTitle {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  opacity: 0.86;
-}
-
-.stepDone .rail {
-  color: var(--accent-live);
-  flex-direction: column;
-  gap: 2px;
-}
-
-.stepDone .num {
-  color: var(--text-faint);
-}
-
-.doneMeta {
-  color: var(--text-faint);
-  font-size: 11px;
-}
-
-/* ---- the one open step ---- */
-.stepActive .body {
-  border-color: var(--accent-live-line);
-  background: var(--accent-live-soft);
-  box-shadow: 0 18px 40px -28px var(--shadow-tint);
-}
-
-.stepActive .rail {
-  color: var(--accent-live);
-}
-
-.stepActive .num {
-  font-weight: 700;
-}
-
-.visual {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  height: 84px;
-  border-radius: calc(var(--r-card) - 4px);
-  background: var(--glass-1);
-  border: 1px solid var(--glass-border);
-}
-
-.bar {
-  width: 3px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--accent-live);
-  opacity: 0.45;
-}
-
-.bar:nth-child(2n) {
-  height: 30px;
-  opacity: 0.7;
-}
-
-.bar:nth-child(3n) {
-  height: 42px;
-  opacity: 0.9;
-}
-
-.why {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.6;
-  display: flex;
-  gap: var(--s-2);
-  flex-wrap: wrap;
-}
-
-.minutes {
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.done {
-  width: 100%;
-  border: 0;
-  border-radius: 999px;
-  background: var(--accent-live);
-  color: var(--action-fg);
-  font: inherit;
-  font-weight: 700;
-  padding: 12px 16px;
-  cursor: pointer;
-}
-
-.done:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-/* ---- the steps ahead ---- */
-.step[data-state="next"] .body {
-  gap: 6px;
-  padding: var(--s-2) var(--s-3);
-}
-
-.step[data-state="next"] .stepTitle {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-muted);
-}
-
-.empty {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-@media (min-width: 900px) {
-  .screen {
-    padding-top: 56px;
-  }
-  .title {
-    font-size: 26px;
-  }
-}
-
-/* the sentence after the open step: what comes next */
-.next {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-/* first-run hints: three lines, gone after «تم» */
-.hints {
-  border: 1px solid var(--glass-border);
-  border-radius: var(--r-card);
-  background: var(--glass-1);
-  padding: var(--s-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-}
-
-.hints ul {
-  margin: 0;
-  padding-inline-start: var(--s-4);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.hints button {
-  align-self: flex-start;
-}
-
-/* The hints box is a first-visit note, not a panel: it takes a third of the
-   screen on a phone if it is allowed to breathe. */
-@media (max-width: 430px) {
-  .hints {
-    padding: 10px 12px;
-    font-size: 12.5px;
-    line-height: 1.5;
-  }
-  .hints ul {
-    gap: 4px;
-  }
-}
-
-/* Tablet: the width is there, so the steps stop being one long column with
-   the text pinned to the far right edge. Two columns, and the page uses the
-   extra width instead of leaving it empty on both sides. */
-@media (min-width: 768px) {
-  /* One reading column, deliberately narrow, with real space around it. The
-     two-column version split the timeline: the numbers drifted to the screen
-     edge and the eye could not follow the order. */
-  .screen {
-    max-width: 640px;
-    padding-inline: var(--s-5);
-  }
-  .hints {
-    max-width: 640px;
-  }
-}
-
-/* ---- The workflow, drawn from the design system in DECISIONS.md ---- */
-
-/* A dot grid at 4 percent behind the chain, as in the reference. */
-.screen {
-  background-image: radial-gradient(rgba(224, 209, 197, 0.04) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: center top;
-}
-
-/* Every node is a real surface: raised colour, one hairline, one shadow that
-   says "this sits above the page". */
-.body {
-  background: #191D21;
-  border: 1px solid rgba(224, 209, 197, 0.1);
-  border-radius: 20px;
-  box-shadow:
-    0 24px 60px -20px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  padding: 16px;
-  gap: 10px;
-}
-
-/* What came before is folded: readable as history, never competing. */
-.stepDone .body {
-  opacity: 0.35;
-  box-shadow: none;
-}
-
-/* What comes next is quieter by tone, never by opacity or blur. At 60 percent
-   and one pixel of blur the upcoming titles measured about 3:1 and the words
-   read as mud on a phone. The card sits a shade under the active one, the
-   title keeps 7:1, and the active node still wins on surface, hairline and
-   glow. */
-.step[data-state="next"] .body {
-  opacity: 1;
-  filter: none;
-  background: #171A1E;
-  border-color: rgba(224, 209, 197, 0.07);
-  box-shadow: none;
-}
-.step[data-state="next"] .stepTitle {
-  color: #C0AC97;
-}
-.step[data-state="next"] .subject,
-.step[data-state="next"] .kind,
-.step[data-state="next"] .minutes {
-  color: #A2988F;
-}
-
-/* The active node is the one thing the eye lands on: lifted surface, stronger
-   hairline, and the single allowed glow. */
-.stepActive .body {
-  background: #21262B;
-  border-color: rgba(230, 85, 24, 0.24);
-  box-shadow:
-    0 0 12px rgba(230, 85, 24, 0.35),
-    0 24px 60px -20px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05);
-}
-
-/* Type scale: nothing readable below 13px, subject and kind are meta. */
-.subject,
-.kind {
-  font-size: 12px;
-  color: #A2988F;
-}
-
-.kind {
-  border-color: rgba(224, 209, 197, 0.1);
-}
-
-.stepTitle {
-  font-size: 17px;
-  line-height: 1.6;
-  color: #E0D1C5;
-}
-
-.minutes {
-  font-variant-numeric: tabular-nums;
-  color: #E0D1C5;
-}
-
-/* Folded history: dim the surface, keep the words readable. Fading the whole
-   card to 35 percent turned the text into mud. */
-.stepDone .body {
-  opacity: 1;
-  background: rgba(25, 29, 33, 0.55);
-  box-shadow: none;
-}
-.stepDone .stepTitle {
-  color: rgba(224, 209, 197, 0.7);
-}
-.stepDone .meta,
-.stepDone .subject,
-.stepDone .kind {
-  color: rgba(162, 152, 143, 0.55);
-}
-
-/* The action is a control, not a banner: 44 high, radius 12, its own width. */
-.done {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0 22px;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 500;
-  background: #E65518;
-  color: #14171A;
-  border: none;
-  box-shadow: 0 8px 20px -10px rgba(230, 85, 24, 0.6);
-}
-
-
-/* ---- Light theme, built from r7: warm cream surfaces, soft borders, a light
-   shadow, the same orange accent. Never a grey block, never a dark card on a
-   light page. ---- */
-:global(html:not(.dark)) .screen {
-  background-color: #F5F0EA;
-  background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
-}
-:global(html:not(.dark)) .body {
-  background: #FBF8F4;
-  border-color: rgba(26, 29, 32, 0.1);
-  box-shadow: 0 18px 40px -18px rgba(74, 44, 26, 0.16);
-}
-:global(html:not(.dark)) .stepTitle {
-  color: #1A1D20;
-}
-:global(html:not(.dark)) .subject,
-:global(html:not(.dark)) .kind {
-  color: #5C5651;
-  border-color: rgba(26, 29, 32, 0.1);
-}
-:global(html:not(.dark)) .minutes {
-  color: #1A1D20;
-  border-color: rgba(26, 29, 32, 0.1);
-}
-:global(html:not(.dark)) .why,
-:global(html:not(.dark)) .next {
-  color: #5C5651;
-}
-
-/* Done: a quieter cream, text still ink. Contrast, not opacity. */
-:global(html:not(.dark)) .stepDone .body {
-  background: #F1EAE1;
-  border-color: rgba(26, 29, 32, 0.08);
-  box-shadow: none;
-}
-:global(html:not(.dark)) .stepDone .stepTitle {
-  color: #3A3532;
-}
-:global(html:not(.dark)) .stepDone .meta,
-:global(html:not(.dark)) .stepDone .subject,
-:global(html:not(.dark)) .stepDone .kind {
-  color: #5C5651;
-}
-
-/* Next: light and readable, dimmed by tone only, never blurred. */
-:global(html:not(.dark)) .step[data-state="next"] .body {
-  opacity: 1;
-  filter: none;
-  background: #FBF8F4;
-  border-color: rgba(26, 29, 32, 0.08);
-}
-:global(html:not(.dark)) .step[data-state="next"] .stepTitle {
-  color: #5C5651;
-}
-:global(html:not(.dark)) .step[data-state="next"] .subject,
-:global(html:not(.dark)) .step[data-state="next"] .kind {
-  color: #5C5651;
-}
-:global(html:not(.dark)) .step[data-state="next"] .minutes {
-  color: #1A1D20;
-}
-
-/* Active: white card, orange hairline, the one soft shadow. */
-:global(html:not(.dark)) .stepActive .body {
-  background: #FFFFFF;
-  border-color: rgba(230, 85, 24, 0.45);
-  box-shadow:
-    0 18px 40px -18px rgba(74, 44, 26, 0.22),
-    0 0 0 1px rgba(230, 85, 24, 0.12);
-}
-:global(html:not(.dark)) .stepActive .stepTitle {
-  color: #1A1D20;
-}
-
-/* Every control is at least 44 tall, in both themes. */
-.tool {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-
-/* ---- Node identity: a fixed grid, never a wrapping row ---- */
-.nodeHead {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
-  align-items: center;
-  gap: 8px;
-}
-.mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  border: 1px solid rgba(224, 209, 197, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #E0D1C5;
-  font-size: 11px;
-  font-weight: 600;
-}
-.nodeHead .subject {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: #A2988F;
-}
-.source {
-  margin: 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  /* 12px is small: this label has to clear 4.5:1 on its own card, in both
-     themes. The two tones here used to be swapped, and each landed near 3:1. */
-  color: #A2988F;
-}
-:global(html:not(.dark)) .mark {
-  border-color: rgba(26, 29, 32, 0.1);
-  background: #FFFFFF;
-  color: #1A1D20;
-}
-:global(html:not(.dark)) .nodeHead .subject {
-  color: #5C5651;
-}
-:global(html:not(.dark)) .source {
-  color: #5C5651;
-}
-
-/* The action is a pill on the right of the card, not a banner across it. */
-.done {
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 0 20px;
-  border-radius: 999px;
-  width: auto;
-}
-
-/* The hints note is one line until it is opened. */
-.hints {
-  padding: 8px 12px;
-  gap: 6px;
-}
-.hintToggle {
-  background: none;
-  border: none;
-  padding: 6px 0;
-  text-align: start;
-  font: inherit;
-  font-size: 13px;
-  color: var(--text-muted, #A2988F);
-  cursor: pointer;
-}
-
-/* The card body is a column: head row, title, source, then the action. A row
-   here squeezes the title into a sliver beside the chips. */
-.body {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 8px;
-}
-
-/* A done card is the same column as an open one: the compact row it used
-   before squeezed the title into a sliver beside the chips. */
-.stepDone .body {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-}
-
-/* The minutes chip already sits in the head row; the trailing copy is noise. */
-.stepDone .doneMeta {
-  display: none;
-}
-
-/* The hints note is one line: the sentence, then «تم». It only grows when the
-   student opens it. */
-.hints {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
-}
-.hints ul {
-  display: none;
-}
-.hints .hintToggle {
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 4px 0;
-  font-size: 12px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.hints .tool {
-  flex: 0 0 auto;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-}
-
-/* The list clears the dock, so the action on the active card is never cut in
-   half when the student scrolls to it. */
-.pipe {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-}
-.screen {
-  padding-bottom: 0;
-}
-
-/* A tablet held upright has more height than a day needs. The column sits in
-   the middle of the screen instead of hugging the top with a long empty tail
-   under the last step. `safe` keeps the first line reachable if a long day
-   ever outgrows the screen. */
-@media (min-width: 700px) and (min-height: 1000px) {
-  .screen {
-    justify-content: safe center;
-  }
-}
-
-/* A wide screen takes a wider reading column: the day gets shorter, so the
-   last step and its action clear the dock without the student scrolling. */
-@media (min-width: 1000px) {
-  .screen {
-    max-width: 860px;
-  }
-  .hints {
-    max-width: 860px;
-  }
-}
-
-/* Landscape tablet: a wide, short screen. The day is compacted rather than
-   scrolled, so the step that is open and its action both sit above the dock. */
-@media (min-width: 1000px) and (max-height: 900px) {
-  .screen {
-    padding-top: 14px;
-    gap: 10px;
-  }
-  .title {
-    font-size: 22px;
-  }
-  .pipe {
-    gap: 8px;
-  }
-  .body {
-    padding: 10px 12px;
-    gap: 6px;
-  }
-}
-
 /* ==========================================================================
-   The canvas, from the quorum reference: a near-black field of tiny dots,
-   cards floating above it on a wide soft shadow and a hairline, one wire
-   threading them with a small glow where it meets each card. The palette is
-   the brief's, unchanged: Signal is the only accent, and it appears once, on
-   the step that is open. Nothing here is decorative: every card is a step
-   from the real plan and every number on the screen is read from it.
+   The day as one column, at every width.
+
+   There is one layout: the phone's. The column is the phone's width, centred,
+   with the same fonts, the same spacing and the same dock. A wider window gets
+   more canvas around it, never a different arrangement of the day — a tablet
+   layout put the numbers on the screen edge and split the order in two.
+
+   The surfaces come from the reference: a near-black field of tiny dots, cards
+   floating above it on a hairline and one wide soft shadow, a thin wire beside
+   them with a small glow where it meets a card, and the open step as the top of
+   a stack with a second rim behind it. Signal is the only accent, and it
+   appears once: on the step that is open.
    ========================================================================== */
 
 .screen {
-  --mw-screen: #14171A;
-  --mw-surface: #191D21;
-  --mw-raised: #21262B;
-  --mw-ink: #E0D1C5;
-  --mw-ink-2: #A2988F;
+  --mw-screen: #14171a;
+  --mw-surface: #191d21;
+  --mw-raised: #21262b;
+  --mw-ink: #e0d1c5;
+  --mw-ink-2: #a2988f;
   --mw-hair: rgba(224, 209, 197, 0.1);
   --mw-hair-2: rgba(224, 209, 197, 0.16);
   --mw-wire: rgba(224, 209, 197, 0.28);
+  --mw-signal: #e65518;
+
+  min-height: 100dvh;
+  width: 100%;
+  color: var(--mw-ink);
   background-color: var(--mw-screen);
   /* a dot every 20px, one pixel, barely there: texture, not pattern */
   background-image: radial-gradient(rgba(224, 209, 197, 0.045) 1px, transparent 1px);
@@ -723,28 +34,83 @@
   background-position: center top;
 }
 
-/* ---- the day at a glance: a real dial, real minutes ---- */
+/* The one column. Same width as a phone's content area, at every width. */
+.column {
+  width: 100%;
+  max-width: 390px;
+  margin-inline: auto;
+  padding: 20px 16px calc(120px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* ---- the day at a glance ---- */
 .head {
-  flex-direction: row;
+  display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--s-3);
+  gap: 12px;
 }
 
 .headText {
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
+  gap: 5px;
   min-width: 0;
 }
 
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--mw-ink);
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mw-ink-2);
+  font-size: 12px;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(224, 209, 197, 0.34);
+}
+
+/* Where the day stands, in time: what is left and how long it takes. */
+.status {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--mw-ink);
+}
+
+.sourceLine {
+  margin: 0;
+  font-size: 12px;
+  color: var(--mw-ink-2);
+}
+
+/* The dial is the remaining time, not a second copy of the count: the ring is
+   the part of the day that is behind him, the number is the minutes still
+   open. */
 .dial {
   position: relative;
   flex: 0 0 auto;
-  width: 56px;
-  height: 56px;
+  width: 62px;
+  height: 62px;
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 1px;
 }
 
 .dial svg {
@@ -763,7 +129,7 @@
 
 .dialFill {
   fill: none;
-  stroke: var(--signal);
+  stroke: var(--mw-signal);
   stroke-width: 2;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.4s ease;
@@ -771,25 +137,100 @@
 
 .dialNum {
   position: relative;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 1px;
   font-size: 17px;
   font-weight: 700;
+  line-height: 1;
   color: var(--mw-ink);
   font-variant-numeric: tabular-nums;
 }
 
-/* ---- the wire: one path under the whole day ---- */
+.dialUnit {
+  position: relative;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--mw-ink-2);
+}
+
+/* ---- first-run hints: one line, gone after «تم» ---- */
+.hints {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid var(--mw-hair);
+  border-radius: 14px;
+  background: var(--mw-surface);
+}
+
+.hintToggle {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  background: none;
+  border: none;
+  padding: 0 4px;
+  text-align: start;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--mw-ink-2);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hints {
+  flex-wrap: wrap;
+}
+
+.hints ul {
+  flex-basis: 100%;
+  margin: 0;
+  padding-inline-start: 16px;
+  padding-block-end: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--mw-ink-2);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tool {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mw-hair);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--mw-ink);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* ---- the day, step by step ---- */
+.pipe {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* the gutter the wire lives in, beside the cards rather than a rail apart */
+  padding-inline-start: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .wires {
   position: absolute;
   inset-block-start: 0;
   inset-block-end: auto;
   /* an SVG is a replaced element: with no height it falls back to its viewBox,
      which drew a thousand-pixel line past the last step */
-  height: calc(100% - 96px - env(safe-area-inset-bottom, 0px));
+  height: calc(100% - 40px);
   inset-inline-start: 0;
-  width: 30px;
+  width: 18px;
   pointer-events: none;
   overflow: visible;
 }
@@ -801,20 +242,40 @@
   vector-effect: non-scaling-stroke;
 }
 
-/* ---- the cards float ---- */
 .step {
-  padding-block: 16px;
+  position: relative;
+  z-index: 1;
 }
 
+/* Every card is a real surface and a real control: it opens its own details. */
 .body {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 20px;
   background: linear-gradient(180deg, var(--mw-raised) 0%, var(--mw-surface) 58%);
   border: 1px solid var(--mw-hair);
-  border-radius: 20px;
   box-shadow:
     0 26px 60px -26px rgba(0, 0, 0, 0.78),
     0 3px 10px rgba(0, 0, 0, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.body:hover {
+  border-color: var(--mw-hair-2);
+}
+
+.body:active {
+  transform: scale(0.995);
+}
+
+.body:focus-visible {
+  outline: 2px solid var(--mw-signal);
+  outline-offset: 2px;
 }
 
 /* the joint: where the wire meets the card */
@@ -822,7 +283,7 @@
   content: "";
   position: absolute;
   inset-block-start: 22px;
-  inset-inline-start: -4px;
+  inset-inline-start: -5px;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -830,18 +291,113 @@
   pointer-events: none;
 }
 
+/* ---- the card's own line: number, subject, kind, minutes ---- */
+.nodeHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.num {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 7px;
+  border: 1px solid var(--mw-hair);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--mw-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--mw-ink-2);
+}
+
+.subject {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sep {
+  color: rgba(224, 209, 197, 0.3);
+}
+
+/* A label, not a chip: no border, no surface, nothing that reads as a button. */
+.kind,
+.minutes {
+  color: var(--mw-ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.minutes {
+  font-variant-numeric: tabular-nums;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--mw-ink);
+}
+
+.source {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--mw-ink-2);
+}
+
+.why,
+.next {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--mw-ink-2);
+}
+
+/* ---- the one open step: the top of a stack ---- */
 .stepActive .body {
-  background: linear-gradient(180deg, #262B32 0%, var(--mw-raised) 62%);
-  border-color: rgba(230, 85, 24, 0.24);
+  background: linear-gradient(180deg, #262b32 0%, var(--mw-raised) 62%);
+  border-color: rgba(230, 85, 24, 0.3);
   box-shadow:
     0 0 14px rgba(230, 85, 24, 0.4),
     0 30px 70px -28px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
+.stepActive .stepTitle {
+  font-size: 17px;
+}
+
+.stepActive .num {
+  border-color: rgba(230, 85, 24, 0.4);
+  color: var(--mw-signal);
+}
+
 .stepActive .body::after {
   inset-block-start: 20px;
-  inset-inline-start: -5px;
+  inset-inline-start: -6px;
   width: 10px;
   height: 10px;
   background: radial-gradient(circle, rgba(230, 85, 24, 0.95) 0%, rgba(230, 85, 24, 0) 72%);
@@ -853,10 +409,10 @@
   content: "";
   position: absolute;
   z-index: 0;
-  inset-block-start: 10px;
-  inset-block-end: 22px;
-  inset-inline-start: calc(30px + var(--s-3) - 6px);
-  inset-inline-end: -6px;
+  inset-block-start: 6px;
+  inset-block-end: -6px;
+  inset-inline-start: -6px;
+  inset-inline-end: 6px;
   border-radius: 22px;
   border: 1px solid var(--mw-hair-2);
   pointer-events: none;
@@ -866,48 +422,257 @@
   z-index: 1;
 }
 
-/* ahead: a quieter surface, full opacity, no glow */
+/* ---- behind: folded, readable, hairline only ---- */
+.stepDone .body {
+  background: color-mix(in srgb, var(--mw-surface) 72%, var(--mw-screen));
+  border-color: rgba(224, 209, 197, 0.08);
+  box-shadow: none;
+}
+
+.stepDone .stepTitle {
+  color: rgba(224, 209, 197, 0.82);
+}
+
+.stepDone .num {
+  border-color: rgba(224, 209, 197, 0.08);
+  color: rgba(162, 152, 143, 0.9);
+}
+
+.stepDone .body::after {
+  background: radial-gradient(circle, rgba(224, 209, 197, 0.3) 0%, rgba(224, 209, 197, 0) 72%);
+}
+
+/* ---- ahead: a quieter surface, full opacity, no glow ---- */
 .step[data-state="next"] .body {
   background: var(--mw-surface);
   border-color: var(--mw-hair);
   box-shadow: 0 18px 44px -32px rgba(0, 0, 0, 0.7);
 }
 
-/* behind: folded, hairline only */
-.stepDone .body {
-  background: color-mix(in srgb, var(--mw-surface) 72%, var(--mw-screen));
-  border-color: rgba(224, 209, 197, 0.07);
-  box-shadow: none;
+.step[data-state="next"] .stepTitle {
+  color: #c0ac97;
 }
 
-.stepDone .body::after {
-  background: radial-gradient(circle, rgba(224, 209, 197, 0.28) 0%, rgba(224, 209, 197, 0) 72%);
+/* ---- the action: a pill on the card, 44 high ---- */
+.done {
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 999px;
+  background: var(--mw-signal);
+  color: #14171a;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(230, 85, 24, 0.75);
 }
 
-/* the number rides the wire, as a small label does on the reference */
-.num {
-  background: var(--mw-screen);
+.done:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The day's own note, in the student's words from the plan. */
+.note {
+  margin: 2px 0 0;
+  padding-inline-start: 18px;
+  font-size: 12px;
+  line-height: 1.65;
   color: var(--mw-ink-2);
+}
+
+.empty {
+  margin: 0;
+  color: var(--mw-ink-2);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* ---- the confirmation, above the dock ---- */
+.toast {
+  position: fixed;
+  z-index: 70;
+  inset-inline: 16px;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  margin-inline: auto;
+  max-width: 358px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--mw-hair-2);
+  background: #21262b;
+  color: #e0d1c5;
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow: 0 22px 50px -20px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: toastIn 0.22s ease-out;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- the details panel, in from the right ---- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 10, 12, 0.58);
+  backdrop-filter: blur(2px);
+  animation: scrimIn 0.2s ease-out;
+}
+
+@keyframes scrimIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.panel {
+  position: fixed;
+  z-index: 61;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: min(400px, 92vw);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  background: linear-gradient(180deg, #21262b 0%, #191d21 46%);
+  border-inline-end: 1px solid var(--mw-hair-2);
+  box-shadow: -30px 0 70px -30px rgba(0, 0, 0, 0.9);
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel[data-state="open"] {
+  animation: panelIn 0.26s cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.panel[data-state="closed"] {
+  animation: panelOut 0.18s ease-in forwards;
+}
+
+@keyframes panelIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes panelOut {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+
+.panelHead {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-inline-end: 40px;
+}
+
+.panelKicker {
+  margin: 0;
   font-size: 11px;
   letter-spacing: 0.04em;
+  color: var(--mw-ink-2);
 }
 
-.stepActive .num {
-  color: var(--signal);
+.panelTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--mw-ink);
+}
+
+.panelMeta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--mw-ink-2);
+}
+
+.panelClose {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--mw-hair);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--mw-ink);
+  cursor: pointer;
+}
+
+.facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 12px;
+  border-top: 1px solid var(--mw-hair);
+}
+
+.fact:first-child {
+  border-top: none;
+}
+
+.fact dt {
+  font-size: 11px;
+  color: var(--mw-ink-2);
+}
+
+.fact dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--mw-ink);
 }
 
 /* ---- light: warm paper, cream cards, the same wire ---- */
 :global(html:not(.dark)) .screen {
-  --mw-screen: #F5F0EA;
-  --mw-surface: #FBF8F4;
-  --mw-raised: #FFFFFF;
-  --mw-ink: #1A1D20;
-  --mw-ink-2: #5C5651;
+  --mw-screen: #f5f0ea;
+  --mw-surface: #fbf8f4;
+  --mw-raised: #ffffff;
+  --mw-ink: #1a1d20;
+  --mw-ink-2: #5c5651;
   --mw-hair: rgba(26, 29, 32, 0.1);
   --mw-hair-2: rgba(26, 29, 32, 0.16);
   --mw-wire: rgba(26, 29, 32, 0.28);
   background-color: var(--mw-screen);
   background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
+}
+
+:global(html:not(.dark)) .dot {
+  background: rgba(26, 29, 32, 0.3);
+}
+
+:global(html:not(.dark)) .sep {
+  color: rgba(26, 29, 32, 0.3);
 }
 
 :global(html:not(.dark)) .body {
@@ -921,12 +686,24 @@
   background: radial-gradient(circle, rgba(26, 29, 32, 0.3) 0%, rgba(26, 29, 32, 0) 72%);
 }
 
+:global(html:not(.dark)) .num {
+  background: #ffffff;
+  border-color: rgba(26, 29, 32, 0.12);
+  color: #5c5651;
+}
+
 :global(html:not(.dark)) .stepActive .body {
-  background: #FFFFFF;
+  background: #ffffff;
   border-color: rgba(230, 85, 24, 0.45);
   box-shadow:
     0 18px 40px -18px rgba(74, 44, 26, 0.22),
-    0 0 0 1px rgba(230, 85, 24, 0.12);
+    0 0 0 1px rgba(230, 85, 24, 0.12),
+    0 0 14px rgba(230, 85, 24, 0.18);
+}
+
+:global(html:not(.dark)) .stepActive .num {
+  border-color: rgba(230, 85, 24, 0.45);
+  color: #c2410c;
 }
 
 :global(html:not(.dark)) .stepActive .body::after {
@@ -939,8 +716,50 @@
   box-shadow: 0 14px 30px -20px rgba(74, 44, 26, 0.18);
 }
 
+:global(html:not(.dark)) .step[data-state="next"] .stepTitle {
+  color: #5c5651;
+}
+
 :global(html:not(.dark)) .stepDone .body {
-  background: #F1EAE1;
+  background: #f1eae1;
   border-color: rgba(26, 29, 32, 0.08);
   box-shadow: none;
+}
+
+:global(html:not(.dark)) .stepDone .stepTitle {
+  color: #3a3532;
+}
+
+:global(html:not(.dark)) .tool {
+  background: #ffffff;
+  border-color: rgba(26, 29, 32, 0.12);
+  color: #1a1d20;
+}
+
+:global(html:not(.dark)) .hints {
+  background: #fbf8f4;
+  border-color: rgba(26, 29, 32, 0.1);
+}
+
+:global(html:not(.dark)) .toast {
+  background: #ffffff;
+  border-color: rgba(26, 29, 32, 0.14);
+  color: #1a1d20;
+  box-shadow: 0 18px 40px -18px rgba(74, 44, 26, 0.28);
+}
+
+:global(html:not(.dark)) .scrim {
+  background: rgba(38, 30, 24, 0.4);
+}
+
+:global(html:not(.dark)) .panel {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f4 46%);
+  border-inline-end-color: rgba(26, 29, 32, 0.14);
+  box-shadow: -30px 0 70px -34px rgba(74, 44, 26, 0.35);
+}
+
+:global(html:not(.dark)) .panelClose {
+  background: #ffffff;
+  border-color: rgba(26, 29, 32, 0.12);
+  color: #1a1d20;
 }
