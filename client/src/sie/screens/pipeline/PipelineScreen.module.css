@@ -715,6 +715,7 @@
   --mw-ink-2: #A2988F;
   --mw-hair: rgba(224, 209, 197, 0.1);
   --mw-hair-2: rgba(224, 209, 197, 0.16);
+  --mw-wire: rgba(224, 209, 197, 0.24);
   background-color: var(--mw-screen);
   /* a dot every 20px, one pixel, barely there: texture, not pattern */
   background-image: radial-gradient(rgba(224, 209, 197, 0.045) 1px, transparent 1px);
@@ -793,7 +794,7 @@
 
 .wires path {
   fill: none;
-  stroke: var(--mw-hair-2);
+  stroke: var(--mw-wire);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
@@ -902,6 +903,7 @@
   --mw-ink-2: #5C5651;
   --mw-hair: rgba(26, 29, 32, 0.1);
   --mw-hair-2: rgba(26, 29, 32, 0.16);
+  --mw-wire: rgba(26, 29, 32, 0.24);
   background-color: var(--mw-screen);
   background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
 }
