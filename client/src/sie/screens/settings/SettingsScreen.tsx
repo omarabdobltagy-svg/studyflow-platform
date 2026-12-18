@@ -370,9 +370,12 @@ export function SettingsScreen() {
     const capChoices: CapChoice[] = CAP_CHOICES.includes(capVal) ? CAP_CHOICES : [capVal, ...CAP_CHOICES];
     /* «وقت التركيز المفضل» in the saved memory restated the window row above it,
        in different words. One setting, said once. */
-    const memoryRows = s.memory.filter(
-      (mem) => !(mem.label.includes("وقت التركيز") && mem.valueSummary.includes(AR.settings.windowOptions[s.studyWindow])),
-    );
+    const memoryRows = s.memory.filter((mem) => {
+      if (mem.label.includes("وقت التركيز") && mem.valueSummary.includes(AR.settings.windowOptions[s.studyWindow])) return false;
+      /* The saved daily budget restated the cap row with the same number. */
+      if (mem.label.includes("الميزانية") && String(s.capMin) !== "variable" && mem.valueSummary.includes(String(s.capMin))) return false;
+      return true;
+    });
     const themeDisplay =
       theme === "dark"
         ? AR.settings.themeDark
