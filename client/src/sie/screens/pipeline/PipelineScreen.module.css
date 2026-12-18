@@ -534,7 +534,14 @@
   to { opacity: 1; }
 }
 
+/* The panel is portalled to the body, so the screen's palette does not reach
+   it: it carries the same variables itself, in both themes. */
 .panel {
+  --mw-ink: #e0d1c5;
+  --mw-ink-2: #a2988f;
+  --mw-hair: rgba(224, 209, 197, 0.1);
+  --mw-hair-2: rgba(224, 209, 197, 0.16);
+  --mw-signal: #e65518;
   position: fixed;
   z-index: 61;
   inset-block: 0;
@@ -764,6 +771,11 @@
 }
 
 :global(html:not(.dark)) .panel {
+  --mw-ink: #1a1d20;
+  --mw-ink-2: #5c5651;
+  --mw-hair: rgba(26, 29, 32, 0.1);
+  --mw-hair-2: rgba(26, 29, 32, 0.16);
+  --mw-signal: #e65518;
   background: linear-gradient(180deg, #ffffff 0%, #fbf8f4 46%);
   border-inline-end-color: rgba(26, 29, 32, 0.14);
   box-shadow: -30px 0 70px -34px rgba(74, 44, 26, 0.35);
