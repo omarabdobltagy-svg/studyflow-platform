@@ -165,14 +165,14 @@ export function PipelineScreen() {
               </span>
 
               <div className={styles.body}>
-                <div className={styles.row}>
+                <div className={styles.nodeHead}>
+                  <span className={styles.mark} aria-hidden="true">{subjectMark(node.subjectName)}</span>
                   <span className={styles.subject}>{node.subjectName}</span>
                   <span className={styles.kind}>{kind}</span>
-                  {/* How long the step takes belongs on the card itself, on every
-                      card, open or folded. */}
                   {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                 </div>
                 <p className={styles.stepTitle}>{node.title}</p>
+                <p className={styles.source}>{typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}</p>
 
                 {isActive ? (
                   <>
