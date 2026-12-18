@@ -425,23 +425,14 @@ export function PipelineScreen() {
             }}
           >
             {openNode ? (
+              <>
               <div className={styles.panelBody} data-morph-body>
                 <div className={styles.panelHead}>
                   <p className={styles.panelKicker}>
                     الخطوة {arDigits(openIndex + 1)} من {arDigits(nodes.length)}
                   </p>
                   <Dialog.Title className={styles.panelTitle}>{openNode.title}</Dialog.Title>
-                  <p className={styles.panelMeta}>
-                    {openNode.subjectName}
-                    <span className={styles.sep} aria-hidden="true">·</span>
-                    {KIND_LABEL[openNode.kind] ?? "خطوة"}
-                    {nodeMinutes(openNode) ? (
-                      <>
-                        <span className={styles.sep} aria-hidden="true">·</span>
-                        {minutesLabel(nodeMinutes(openNode))}
-                      </>
-                    ) : null}
-                  </p>
+                  <p className={styles.panelMeta}>{openNode.subjectName}</p>
                   <Dialog.Close asChild>
                     <button type="button" className={styles.panelClose} aria-label="إغلاق">
                       <X size={18} strokeWidth={1.8} />
@@ -450,6 +441,16 @@ export function PipelineScreen() {
                 </div>
 
                 <dl className={styles.facts}>
+                  <div className={styles.fact}>
+                    <dt>النوع</dt>
+                    <dd>{KIND_LABEL[openNode.kind] ?? "خطوة"}</dd>
+                  </div>
+                  {nodeMinutes(openNode) ? (
+                    <div className={styles.fact}>
+                      <dt>المدة</dt>
+                      <dd>{minutesLabel(nodeMinutes(openNode))}</dd>
+                    </div>
+                  ) : null}
                   <div className={styles.fact}>
                     <dt>المصدر</dt>
                     <dd>{nodeSource(openNode) || uniformSource || "منهج الوزارة"}</dd>
@@ -478,23 +479,26 @@ export function PipelineScreen() {
                   </div>
                 </dl>
 
-                {openIndex === activeIndex ? (
-                  <button
-                    type="button"
-                    className={`${styles.done} ${styles.panelAction}`}
-                    disabled={actions.completeNode.isPending}
-                    onClick={() => void completeStep(openNode)}
-                  >
-                    خلصت
-                  </button>
-                ) : (
-                  <p className={styles.panelFoot}>
-                    {openNode.status === "done"
-                      ? "الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها."
-                      : "الخطوة دي مش مفتوحة دلوقتي. خلّص اللي قبلها وهي اللي هتفتح."}
-                  </p>
-                )}
               </div>
+                <div className={styles.panelFooter} data-morph-body>
+                  {openIndex === activeIndex ? (
+                    <button
+                      type="button"
+                      className={styles.done}
+                      disabled={actions.completeNode.isPending}
+                      onClick={() => void completeStep(openNode)}
+                    >
+                      خلصت
+                    </button>
+                  ) : (
+                    <p className={styles.panelFoot}>
+                      {openNode.status === "done"
+                        ? "الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها."
+                        : "الخطوة دي مش مفتوحة دلوقتي. خلّص اللي قبلها وهي اللي هتفتح."}
+                    </p>
+                  )}
+                </div>
+              </>
             ) : null}
           </Dialog.Content>
         </Dialog.Portal>
