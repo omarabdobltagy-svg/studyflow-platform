@@ -678,3 +678,11 @@
   align-items: stretch;
   gap: 8px;
 }
+
+/* A done card is the same column as an open one: the compact row it used
+   before squeezed the title into a sliver beside the chips. */
+.stepDone .body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
