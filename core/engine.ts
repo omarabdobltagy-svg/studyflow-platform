@@ -875,18 +875,31 @@ export function applyCoreEvent(
     state.actualSessionDurationsMin.push(dur);
 
     for (const lid of targetNode.linkedLessonIds) {
-      const cur = state.lessonStates[lid];
-      if (cur) {
-        cur.exposures += 1;
-        cur.covered = true;
-        // Split part 1 doesn't finalize full lesson confirmation until part 2 completes
-        if (!targetNode.partTotal || targetNode.partIndex === targetNode.partTotal) {
-          cur.confirmedCompletion = true;
-        }
-        cur.lastExposureAt = new Date().toISOString();
-        cur.lastSourceId = targetNode.selectedSourceId;
-        cur.needsExplanation = false;
+      // A lesson the student has never touched has no state row yet. Writing
+      // only when one existed meant the first completed step recorded nothing
+      // and the coverage counter read one short, every time.
+      const cur =
+        state.lessonStates[lid] ??
+        (state.lessonStates[lid] = {
+          lessonId: lid,
+          exposures: 0,
+          covered: false,
+          confirmedCompletion: false,
+          lastExposureAt: null,
+          lastSourceId: null,
+          confidence: 60,
+          needsExplanation: false,
+          failedSourceIds: [],
+        });
+      cur.exposures += 1;
+      cur.covered = true;
+      // Split part 1 doesn't finalize full lesson confirmation until part 2 completes
+      if (!targetNode.partTotal || targetNode.partIndex === targetNode.partTotal) {
+        cur.confirmedCompletion = true;
       }
+      cur.lastExposureAt = new Date().toISOString();
+      cur.lastSourceId = targetNode.selectedSourceId;
+      cur.needsExplanation = false;
       state.evidences.unshift({
         id: `ev_${Date.now()}_${lid}`,
         lessonId: lid,
