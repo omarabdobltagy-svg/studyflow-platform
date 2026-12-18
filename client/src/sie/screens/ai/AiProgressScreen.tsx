@@ -125,11 +125,13 @@ export function AiProgressSection() {
             <h2 className={styles.panelTitle}>
               {facts.behind.length > 0 ? "أقرب امتحان" : "إيقاعك"}
             </h2>
-            <span className={styles.panelNote}>درس واحد في اليوم</span>
+            <span className={styles.panelNote}>
+              {facts.behind.length > 0 ? "درس واحد في اليوم" : ""}
+            </span>
           </div>
           {facts.behind.length === 0 ? (
             <p className={styles.clearLine}>
-              مفيش مادة فاضل فيها دروس أكتر من الأيام اللي قبل امتحانها. إيقاع خطتك مناسب.
+              خطتك ماشية بمعدل درس في اليوم، ومفيش مادة متأخرة عن امتحانها.
             </p>
           ) : (
             <ul className={styles.behindList}>

@@ -22,8 +22,8 @@
      76 + 14 + 32 clearance, so the gap now carries the overshoot too. */
   padding-bottom: calc(
     var(--dock-h, 76px) +
-    24px +
-    64px +
+    40px +
+    88px +
     env(safe-area-inset-bottom, 0px)
   );
   display: flex;

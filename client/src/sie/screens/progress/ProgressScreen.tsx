@@ -285,9 +285,17 @@ export function ProgressScreen() {
     );
   };
 
+  /* The number at the top of the page is the one thing the block under it does
+     not say: what is left of today. It used to repeat the covered count, so the
+     hero and the block printed the same ratio twice, one above the other. */
+  const todayLeft = Math.max(0, (snapshot?.followThrough.today.planned ?? 0) - (snapshot?.followThrough.today.completed ?? 0));
   const heroCaption = (
     <span className={styles.heroCaption}>
-      <span>من {num(totals.total)} درس مقرر</span>
+      <span>
+        {(snapshot?.followThrough.today.planned ?? 0) > 0
+          ? "خطوة فاضلة النهاردة"
+          : "مفيش خطوات في خطة النهاردة"}
+      </span>
     </span>
   );
 
@@ -381,7 +389,7 @@ export function ProgressScreen() {
       <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            <span className={styles.heroBig}>{num(totals.covered)}</span>
+            <span className={styles.heroBig}>{num(todayLeft)}</span>
             {heroCaption}
           </div>
           {band}
