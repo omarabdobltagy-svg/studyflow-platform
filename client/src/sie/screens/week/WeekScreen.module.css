@@ -733,7 +733,7 @@
 
   .calHead [role="radiogroup"] {
     order: 3;
-    flex: 1 1 100%;
+    flex: 0 0 auto;
     justify-content: flex-start;
   }
 }
