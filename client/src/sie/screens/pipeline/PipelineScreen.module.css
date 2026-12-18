@@ -421,3 +421,71 @@
     max-width: 640px;
   }
 }
+
+/* ---- The workflow, drawn from the design system in DECISIONS.md ---- */
+
+/* A dot grid at 4 percent behind the chain, as in the reference. */
+.screen {
+  background-image: radial-gradient(rgba(224, 209, 197, 0.04) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center top;
+}
+
+/* Every node is a real surface: raised colour, one hairline, one shadow that
+   says "this sits above the page". */
+.body {
+  background: #191D21;
+  border: 1px solid rgba(224, 209, 197, 0.1);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 60px -20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  padding: 16px;
+  gap: 10px;
+}
+
+/* What came before is folded: readable as history, never competing. */
+.stepDone .body {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+/* What comes next is dimmed, not hidden. */
+.step[data-state="next"] .body {
+  opacity: 0.6;
+  filter: blur(1px);
+  box-shadow: none;
+}
+
+/* The active node is the one thing the eye lands on: lifted surface, stronger
+   hairline, and the single allowed glow. */
+.stepActive .body {
+  background: #21262B;
+  border-color: rgba(230, 85, 24, 0.24);
+  box-shadow:
+    0 0 12px rgba(230, 85, 24, 0.35),
+    0 24px 60px -20px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Type scale: nothing readable below 13px, subject and kind are meta. */
+.subject,
+.kind {
+  font-size: 12px;
+  color: #A2988F;
+}
+
+.kind {
+  border-color: rgba(224, 209, 197, 0.1);
+}
+
+.stepTitle {
+  font-size: 17px;
+  line-height: 1.6;
+  color: #E0D1C5;
+}
+
+.minutes {
+  font-variant-numeric: tabular-nums;
+  color: #E0D1C5;
+}

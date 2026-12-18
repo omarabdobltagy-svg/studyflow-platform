@@ -24,3 +24,21 @@ Format: `<Area>: <Decision> | Rejected: <Alternative> | Reason: <Why>`
 - **The denominator comes from the catalog.** «من N» is `enrolledLessons.length`, never a typed number: adding the Arabic branches moved it from 118 to 137 by itself.
 - **Homework covers the lesson its lecture teaches.** `PROG_HW_L6` → the sixth lesson of the subject, resolved at plan generation. (`core/planner.ts`, `homeworkLessonLink`)
 - **Coverage is a curriculum measure, minutes are not.** Every step records its minutes; coverage moves only when the step maps to a curriculum lesson.
+
+## Design system, read from the brief and the references (2026-12-18)
+
+Extracted from `SIE-antigravity-master-prompt.txt` §4 and the reference images r1 (dark node canvas) and r7 (warm light dashboard). Nothing here is invented; where the brief and an image disagree, the brief wins and the image decides the feeling.
+
+- **Surfaces (dark, default).** Screen `#14171A` (never `#000`), card/node `#191D21`, active or lifted `#21262B`. Text `#E0D1C5`, secondary `#A2988F`, tertiary `#6E6763`. Hairline `rgba(224,209,197,0.10)`.
+- **Surfaces (light).** Screen `#F5F0EA` (warm, never white), card `#FBF8F4`, ink `#1A1D20` / `#5C5651` / `#8C8580`, hairline `rgba(26,29,32,0.10)`.
+- **One accent per screen.** Signal `#E65518` (workflow and brand dot), Amber `#D9A227` (year map), Violet `#8B7BD8` (progress, exams), Wine `#A33A4A` (teachers), none for plan, calendar, settings. Accent covers the primary action, the active node and the important number only, under 5 percent of the screen, never borders or backgrounds. Green in any shade is forbidden. No second accent on one screen.
+- **Glow, one only.** 12 px around the active element, accent colour, 0.35 opacity. It is the only gradient allowed.
+- **Radius.** 12 small card, 16 card and sheet, 20 node, 999 for buttons and pills. Never 0, never 4.
+- **Borders.** 1 px, three strengths only: 10 percent, 16 percent on hover, 24 percent on active. Focus is 2 px accent with 2 px offset, keyboard only.
+- **Shadow means "above", not "card".** Dark level one `0 24px 60px -20px rgba(0,0,0,.65)` plus `inset 0 1px 0 rgba(255,255,255,.05)`; level two `0 32px 80px -24px rgba(0,0,0,.75)`. Light level one `0 18px 40px -18px rgba(74,44,26,.16)`.
+- **Type.** IBM Plex Sans Arabic 400/500/600/700 for Arabic, IBM Plex Sans for Latin and digits, `tabular-nums` on every metric and counter. Scale: display 40/44, H1 28/36, H2 22/30, H3 17/26, body 15/26, small 13/22, meta 12/18. Nothing readable below 13 px. Arabic line height at least 1.6.
+- **Space.** 4 px grid: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80, 96. Page margin 20 mobile, 32 tablet, 48 desktop. Block gap 32 mobile, 48 desktop. Card padding 16 mobile, 24 desktop. At least 64 px of clear space around the active workflow node.
+- **The workflow, from r1.** A dot grid at 4 percent behind the nodes, a vertical chain with a drawn connector, the active node a real surface (raised colour, hairline, glow), what came before folded at 35 percent opacity, what comes next dimmed at 60 percent with a 1 px blur. One tap opens a node in place; the sheet that sits above content is frosted glass, content itself never is.
+- **Motion.** GSAP only. Standard `cubic-bezier(.2,.7,.2,1)`, enter `(.16,1,.3,1)`, exit `(.4,0,1,1)`. 120 micro, 180 state change, 240 panel, 320 node/screen. Transform and opacity only. Travel 8/16/24. Stagger 40 ms, five elements per wave. No bounce, no elastic, no scale above 1.02, nothing over 400 ms, no scroll hijack. The one signature transition is node to node: current to 0.96 and loses its glow in 180 ms, next from 0.98 to 1 and takes the glow in 240 ms, connector draws in 320 ms. `prefers-reduced-motion` is a 180 ms cross-fade with all content shown.
+- **Copy.** Egyptian Arabic, one sentence per idea, no exclamation marks, no guilt, no promises about grades. English only where no used Arabic term exists.
+- **Forbidden.** Pure black or white, a second accent, any green, a template dashboard, a chat surface, a redesigned logo, and a screen designed in one theme only.
