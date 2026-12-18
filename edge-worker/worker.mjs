@@ -20785,10 +20785,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e3b6b29b2d83d66c86c4c7b9b709fa5243ece9b5";
+var BUILD_COMMIT = "45d6ed34bd49c93aaea312164a16aa1c22adff3a";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "build: stamp";
-var BUILD_AT = "2026-12-18T00:43:18.299Z";
+var BUILD_SUBJECT = "canvas and screens: the field fills the screen, every control is finger-sized, the settings no longer show a branch, and the reading is asked for once";
+var BUILD_AT = "2026-12-18T00:43:26.491Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
