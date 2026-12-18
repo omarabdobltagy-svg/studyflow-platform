@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
@@ -37,6 +37,7 @@ export function DayView({
 }) {
   const { metric } = useSieMetric();
   const clock = showsClock(metric);
+  const [askedHere, setAskedHere] = useState<string | null>(null);
 
   const rows = useMemo(
     () => nodes.map((node) => ({ node, minutes: Math.max(15, node.estimateMin) })),
@@ -134,10 +135,18 @@ export function DayView({
                       <button
                         type="button"
                         className={styles.quietNotUnderstood}
-                        onClick={() => onNotUnderstood(node.id)}
+                        onClick={() => {
+                          onNotUnderstood(node.id);
+                          setAskedHere(node.id);
+                        }}
                       >
                         مش فاهم
                       </button>
+                    ) : null}
+                    {askedHere === node.id ? (
+                      <p className={styles.askedNote} role="status">
+                        سجّلناها. السؤال مستنيك على المحور — جاوبه وهنجهّز شرح تاني.
+                      </p>
                     ) : null}
                     <FocusPanel nodeId={node.id} />
                   </span>

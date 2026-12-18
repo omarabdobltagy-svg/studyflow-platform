@@ -166,3 +166,5 @@
   border: 0;
   cursor: pointer;
 }
+
+.askedNote{margin:8px 0 0;font-size:11.5px;line-height:1.55;color:var(--accent)}

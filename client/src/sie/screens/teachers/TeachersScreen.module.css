@@ -542,3 +542,6 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.avatarWrap{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.avatarWrap .avatar{position:absolute;inset:0;margin:auto}

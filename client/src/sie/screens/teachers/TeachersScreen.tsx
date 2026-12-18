@@ -68,28 +68,33 @@ const PRIORITY_LABEL: Record<RankedTeacherWatchEvent["priority"], string> = {
 };
 
 function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
-  /* The photo is lazy: it does not load until the card is on screen, so a timer
-     here would replace every avatar below the fold with initials before its
-     request ever started. Only a real error (or an empty response) falls back. */
-  const [state, setState] = useState<"ok" | "failed">("ok");
+  const [failed, setFailed] = useState(false);
   const initials = card.nameAr.replace(/^أ\.\s*/, "").slice(0, 2);
-  if (!card.photoUrl || state === "failed") {
-    return (
+  /* The initials sit underneath the photo, always. If the CDN answers with
+     nothing, the card shows a name instead of an empty circle — whatever the
+     browser does with a lazy image that never arrives. */
+  return (
+    <span className={styles.avatarWrap}>
       <span className={styles.avatarFallback} aria-hidden="true">
         {initials}
       </span>
-    );
-  }
-  return (
-    <img
-      className={styles.avatar}
-      src={card.photoUrl}
-      alt={`صورة ${card.nameAr}`}
-      loading="lazy"
-      onLoad={(event) => setState(event.currentTarget.naturalWidth ? "ok" : "failed")}
-      onError={() => setState("failed")}
-    />
+      {card.photoUrl && !failed ? (
+        <img
+          className={styles.avatar}
+          src={card.photoUrl}
+          alt={`صورة ${card.nameAr}`}
+          loading="lazy"
+          onLoad={(event) => setStateFromLoad(event.currentTarget.naturalWidth, setFailed)}
+          onError={() => setFailed(true)}
+        />
+      ) : null}
+    </span>
   );
+}
+
+/** A load event with no pixels is a failure, not a success. */
+function setStateFromLoad(width: number, setFailed: (value: boolean) => void): void {
+  if (width === 0) setFailed(true);
 }
 
 /**
