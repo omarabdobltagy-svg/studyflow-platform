@@ -58,6 +58,9 @@
   flex-direction: column;
   gap: 5px;
   min-width: 0;
+  /* the text takes the room the dial leaves, instead of shrinking to the width
+     of the title and wrapping the day's status into a second line */
+  flex: 1 1 auto;
 }
 
 .title {
