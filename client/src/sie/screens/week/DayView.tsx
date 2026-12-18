@@ -130,9 +130,7 @@ export function DayView({
               <span className={styles.summaryDot} aria-hidden="true">·</span>
               {/* A count next to a spelled-out duration read as two kinds of
                   number. Both are numerals, each with its unit. */}
-              <span className={styles.summaryLoad}>
-                <bdi dir="ltr">{arDigits(totalMin)}</bdi> دقيقة
-              </span>
+              <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
             </p>
             {/* The way to the whole plan rides this line instead of owning one. */}
             <span className={styles.summaryActions}>

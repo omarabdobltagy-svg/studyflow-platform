@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
-import { num, pct } from "../../copy/format";
+import { durationAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import styles from "./WeekTimeline.module.css";
@@ -106,7 +106,7 @@ export function WeekTimeline({
             ? "مفيش دروس متخططة في الأسبوع ده."
             : totals.done === totals.planned
               ? "خلّصت كل اللي في الأسبوع."
-              : `${pct(totals.pct)} خلصت · فاضل ${clock ? `${num(totals.minutes - totals.doneMinutes)} دقيقة` : arCount(totals.planned - totals.done, AR_LESSON)}`}
+              : `${pct(totals.pct)} خلصت · فاضل ${clock ? durationAr(totals.minutes - totals.doneMinutes) : arCount(totals.planned - totals.done, AR_LESSON)}`}
         </p>
         </>
         )}

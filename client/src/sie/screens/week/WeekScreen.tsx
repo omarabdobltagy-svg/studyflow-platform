@@ -287,9 +287,7 @@ export function WeekScreen() {
                 {/* A count and a spelled-out duration in one line read as two
                     different kinds of number. Both are numerals here, each
                     with its own unit. */}
-                <span>
-                  <bdi dir="ltr">{arDigits(weekTotals.minutes)}</bdi> دقيقة
-                </span>
+                <span>{weekTotals.load}</span>
               </>
             )}
           </p>

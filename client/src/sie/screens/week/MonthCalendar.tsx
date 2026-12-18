@@ -285,9 +285,9 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${tasksAr(selectedDay.nodes.length)} · ${num(
+              : `${tasksAr(selectedDay.nodes.length)} · ${durationAr(
                   selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
-                )} دقيقة`}
+                )}`}
           </span>
         </div>
 
