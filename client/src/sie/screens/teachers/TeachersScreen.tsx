@@ -236,7 +236,14 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
           {card.socials
             /* The platform's own page was printed twice: once as the schedule
                link and once as a pill beside it. One link to the platform. */
-            .filter((social) => hostOf(social.url) !== hostOf(card.platform.url))
+            .filter(
+              (social) =>
+                hostOf(social.url) !== hostOf(card.platform.url) &&
+                /* «صفحة بسطتهالك» next to «منصة بسطتهالك» read as the same
+                   button twice: the platform's own page wears the platform's
+                   name, and it is already linked above. */
+                !social.label.includes(card.platform.name),
+            )
             .map((social) => (
               <a key={social.url} className={styles.socialPill} href={social.url} target="_blank" rel="noreferrer">
                 {social.label}
