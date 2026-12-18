@@ -16718,6 +16718,7 @@ function buildDeterministicPlan(params) {
     nextVersion,
     existingCompletedToday = [],
     existingPinnedDates = {},
+    isSeed = false,
     thinForWindowDays
   } = params;
   const cap = resolveNumericCap(student.dailyMinuteCap);
@@ -16725,8 +16726,8 @@ function buildDeterministicPlan(params) {
   const mode = student.planMode;
   const enrolledSet = new Set(student.enrolledSubjectIds);
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
-  const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
-  const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
+  const excluded = new Set(isSeed ? OMAR_PLAN_EXCLUDED_LESSON_IDS : []);
+  const excludedSubjects = new Set(isSeed ? OMAR_PLAN_EXCLUDED_SUBJECT_IDS : []);
   const arabicBranches = ARABIC_BRANCHES;
   const branchLessons = arabicBranches.flatMap((branch) => {
     if (!branch.cursor || branch.unsettled) return [];
@@ -18792,6 +18793,7 @@ function rollStateToToday(state, todayIso) {
     existingCompletedToday: [],
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
     homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -18998,6 +19000,7 @@ function migrateCurriculum(state) {
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
     homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19097,6 +19100,7 @@ function applyCoreEvent(state, rawEvent) {
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+          isSeed: state.isSeed,
           todayFocusLessonId: state.todayFocus?.lessonId,
           scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
           homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19210,6 +19214,7 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+      isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19271,6 +19276,7 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+      isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19379,6 +19385,7 @@ function applyCoreEvent(state, rawEvent) {
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
+        isSeed: state.isSeed,
         todayFocusLessonId: state.todayFocus?.lessonId,
         scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
         homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19440,6 +19447,7 @@ function applyCoreEvent(state, rawEvent) {
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+        isSeed: state.isSeed,
         todayFocusLessonId: state.todayFocus?.lessonId,
         scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
         homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19634,6 +19642,7 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+      isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19688,6 +19697,7 @@ function applyCoreEvent(state, rawEvent) {
       existingCompletedToday: filteredCompleted,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+      isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -19768,6 +19778,7 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+      isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
       homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
@@ -20822,10 +20833,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "1c74a472f37c55c50e00c65a54f8ab16ffe3866b";
+var BUILD_COMMIT = "a8cb60874fad49ad6fb1c2b3dfe39f2fa7d898be";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Remove the lesson fork from the map";
-var BUILD_AT = "2026-12-18T08:08:25.298Z";
+var BUILD_SUBJECT = "One student's own records stay in the demo; a real account plans from its own answers";
+var BUILD_AT = "2026-12-18T08:09:31.511Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

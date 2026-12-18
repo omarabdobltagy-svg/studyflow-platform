@@ -229,6 +229,8 @@ export function buildDeterministicPlan(params: {
   scheduleCoverageOnly?: boolean;
   /** Outstanding graded work with no due date. The never-entered one goes first. */
   homework?: Array<{ id: string; label: string; marks: number; entered: boolean }>;
+  /** True only while the account still holds the demo: its own exclusions apply there. */
+  isSeed?: boolean;
 }): {
   plan: PlanVersion;
   comparisons: Record<string, Comparison>;
@@ -243,6 +245,7 @@ export function buildDeterministicPlan(params: {
     nextVersion,
     existingCompletedToday = [],
     existingPinnedDates = {},
+    isSeed = false,
     thinForWindowDays,
   } = params;
 
@@ -253,10 +256,12 @@ export function buildDeterministicPlan(params: {
 
   // Eligible lessons in curriculum prerequisite order
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
-  const excluded = new Set(OMAR_PLAN_EXCLUDED_LESSON_IDS);
+  /* These exclusions are one student's own choices (he paused English). They
+     belong to the demo; a real account plans every subject it enrolled in. */
+  const excluded = new Set(isSeed ? OMAR_PLAN_EXCLUDED_LESSON_IDS : []);
   // A whole subject can be paused: it still counts in coverage, it just never
   // becomes a task.
-  const excludedSubjects = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
+  const excludedSubjects = new Set(isSeed ? OMAR_PLAN_EXCLUDED_SUBJECT_IDS : []);
   /* Arabic is not planned from the catalogue any more. Its lectures are not a
      sequence of work: the book's branches are, and his position in each branch
      decides what comes next. So the catalogue's Arabic lessons are dropped here

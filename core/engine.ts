@@ -195,6 +195,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
     existingCompletedToday: [],
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -499,6 +500,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -633,6 +635,7 @@ export function applyCoreEvent(
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -755,6 +758,7 @@ export function applyCoreEvent(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -819,6 +823,7 @@ export function applyCoreEvent(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -938,6 +943,7 @@ export function applyCoreEvent(
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: 5,
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -1012,6 +1018,7 @@ export function applyCoreEvent(
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -1223,6 +1230,7 @@ export function applyCoreEvent(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -1286,6 +1294,7 @@ export function applyCoreEvent(
       existingCompletedToday: filteredCompleted,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
@@ -1400,6 +1409,7 @@ export function switchSettingsAndReplan(
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly:
       state.scenarioName === "review_seen" ||
