@@ -88,6 +88,16 @@ function dateLabelAr(iso: string): string {
 }
 
 export default function HorizonMap() {
+  /* The map is a full-page ground. The page underneath it is the app's own
+     surface colour, which showed as a light band under the last station. */
+  useEffect(() => {
+    const previous = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = "#020202";
+    return () => {
+      document.body.style.backgroundColor = previous;
+    };
+  }, []);
+
   const { data } = useBootstrap();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLElement | null>(null);
@@ -341,17 +351,13 @@ export default function HorizonMap() {
         </header>
 
         <div className="hm-media">
-          {step.photo ? (
-            <figure className="hm-photo">
-              <img src={step.photo.src} alt={step.photo.alt} loading="lazy" />
-              <figcaption>{step.photo.caption}</figcaption>
-            </figure>
-          ) : (
-            <div className="hm-photo hm-photo--letter">
-              <span className="hm-letter">{SHORT_SUBJECT[step.subject] ?? step.subject.slice(0, 4)}</span>
-              <span className="hm-letter-sub">{step.subject}</span>
-            </div>
-          )}
+          {/* The map is for where things are, not for pictures: an archive
+              photo on a station card read as a different lesson's image and its
+              caption ran over the labels. The subject's own mark says more. */}
+          <div className="hm-photo hm-photo--letter">
+            <span className="hm-letter">{SHORT_SUBJECT[step.subject] ?? step.subject.slice(0, 4)}</span>
+            <span className="hm-letter-sub">{step.subject}</span>
+          </div>
           <div className="hm-reading">
             <span className="hm-reading-track">
               <span className="hm-reading-fill" style={{ width: `${Math.round(doneShareOf(step.subject) * 100)}%` }} />

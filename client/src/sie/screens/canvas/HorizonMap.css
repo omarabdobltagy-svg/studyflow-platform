@@ -27,7 +27,7 @@
   display: grid;
   grid-template-columns: 1fr;
   align-items: start;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
 }
 
 .hm[data-wide="1"] {
