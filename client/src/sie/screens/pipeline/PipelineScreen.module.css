@@ -8,7 +8,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-4);
-  max-width: 720px;
+  max-width: 860px;
   margin: 0 auto;
   color: var(--text);
 }
@@ -151,13 +151,18 @@
 .stepDone .stepTitle {
   font-size: 13px;
   font-weight: 500;
-  color: var(--text-muted);
-  text-decoration: line-through;
-  text-decoration-color: var(--text-faint);
+  color: var(--text);
+  opacity: 0.86;
 }
 
 .stepDone .rail {
   color: var(--accent-live);
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stepDone .num {
+  color: var(--text-faint);
 }
 
 .doneMeta {

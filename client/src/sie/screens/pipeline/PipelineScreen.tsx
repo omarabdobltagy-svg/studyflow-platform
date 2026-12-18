@@ -107,7 +107,8 @@ export function PipelineScreen() {
               data-state={isDone ? "done" : isActive ? "active" : "next"}
             >
               <span className={styles.rail} aria-hidden="true">
-                {isDone ? <Check size={13} strokeWidth={2.4} /> : <span className={styles.num}>{number}</span>}
+                {isDone ? <Check size={12} strokeWidth={2.4} /> : null}
+                <span className={styles.num}>{number}</span>
               </span>
 
               <div className={styles.body}>
