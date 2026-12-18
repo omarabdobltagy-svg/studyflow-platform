@@ -266,7 +266,13 @@
   gap: var(--s-2);
   padding: 0 var(--s-4);
   z-index: 5;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.toolbar::-webkit-scrollbar {
+  display: none;
 }
 
 .seg {
@@ -322,6 +328,6 @@
     font-size: 26px;
   }
   .toolbar {
-    bottom: 24px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }
