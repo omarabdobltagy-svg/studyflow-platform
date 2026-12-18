@@ -79,7 +79,7 @@ export function WeekBoard({
             <div className={styles.items}>
               {isBare ? (
                 <span className={styles.emptyLine} aria-hidden="true">
-                  {carriedTo ? `مفيش شغل — اتنقل لـ${carriedTo}` : "مفيش شغل"}
+                  {carriedTo ? `مفيش شغل — اتنقل ل${carriedTo.replace(/^ال/, "ل")}` : "مفيش شغل"}
                 </span>
               ) : (
                 shown.map((node) => (
