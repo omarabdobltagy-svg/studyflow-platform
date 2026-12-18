@@ -670,3 +670,11 @@
   color: var(--text-muted, #A2988F);
   cursor: pointer;
 }
+
+/* The card body is a column: head row, title, source, then the action. A row
+   here squeezes the title into a sliver beside the chips. */
+.body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
