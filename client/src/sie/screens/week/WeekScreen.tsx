@@ -50,6 +50,13 @@ export function WeekScreen() {
   const setView = (next: CalendarView) => setLocation(`/week?date=${selectedIso}&view=${next}`);
 
   const byDate = useMemo(() => new Map(days.map((day) => [day.date, day])), [days]);
+  /* A subject with no capture behind it is said out loud instead of quietly
+     missing from the plan: Arabic's platform is down, so nothing about it is
+     known and the plan does not pretend otherwise. */
+  const hasArabic = useMemo(
+    () => days.some((day) => day.nodes.some((node) => node.subjectName.includes("العربية"))),
+    [days],
+  );
   const dayNodes = useMemo(
     () =>
       (byDate.get(selectedIso)?.nodes ?? []).map((node) => ({
@@ -253,6 +260,9 @@ export function WeekScreen() {
           />
         )}
 
+        {days.length > 0 && !hasArabic ? (
+          <p className={styles.waitingLine}>عربي — بانتظار منصة بسطتهالك، مفيش بيانات مسجّلة.</p>
+        ) : null}
       </div>
     );
   };

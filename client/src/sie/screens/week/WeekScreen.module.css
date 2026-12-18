@@ -645,3 +645,11 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+
+/* The one subject the app cannot see yet, said in words at the end of the plan. */
+.waitingLine {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
