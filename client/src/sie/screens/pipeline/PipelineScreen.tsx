@@ -178,8 +178,7 @@ export function PipelineScreen() {
                 </div>
                 <p className={styles.stepTitle}>{node.title}</p>
                 <p className={styles.meta}>
-                  {node.source ? `${node.source}` : "منهج الوزارة"}
-                  {isActive ? ` · ${node.estimateMin ?? node.estimatedMinutes ?? 0} دقيقة` : ""}
+                  {typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}
                 </p>
 
                 {isActive ? (

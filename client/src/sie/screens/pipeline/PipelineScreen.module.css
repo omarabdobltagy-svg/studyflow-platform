@@ -558,3 +558,21 @@
   border: none;
   box-shadow: 0 8px 20px -10px rgba(230, 85, 24, 0.6);
 }
+
+/* The head is one row: mark, subject, kind, minutes. It never wraps into a
+   column of orphaned words. */
+.head {
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+.head .subject {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.head .kind,
+.head .minutes {
+  flex: 0 0 auto;
+}
