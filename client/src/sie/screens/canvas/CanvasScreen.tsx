@@ -404,10 +404,8 @@ export function CanvasScreen() {
   const [openCard, setOpenCard] = useState<{ card: OpenCard; from: { x: number; y: number; w: number; h: number } } | null>(null);
   /* focus mode: hide both side panels so the canvas is seen alone */
   const [focus, setFocus] = useState(false);
-  /* mobile: one screen at a time instead of one long scroll */
-  const [mobileView, setMobileView] = useState<"schedule" | "canvas">("schedule");
   /* display mode: a wide reading layout or a compact one, kept on the device */
-  const [dense, setDense] = useState<boolean>(() => {
+  const [dense] = useState<boolean>(() => {
     try {
       return localStorage.getItem("mw-display-mode") === "compact";
     } catch {
@@ -839,7 +837,7 @@ export function CanvasScreen() {
             </span>
       )}
       <div
-        className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}${mobileView === "canvas" ? " mw-mcanvas" : ""}`}
+        className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}`}
         ref={appRef}
         style={
           {
@@ -850,34 +848,11 @@ export function CanvasScreen() {
           } as React.CSSProperties
         }
       >
-        <div className="mw-m-tabs" role="tablist" aria-label="طريقة العرض">
-          <button
-            role="tab"
-            aria-selected={mobileView === "schedule"}
-            className={`mw-m-tab${mobileView === "schedule" ? " mw-is-on" : ""}`}
-            onClick={() => setMobileView("schedule")}
-          >
-            الجدول
-          </button>
-          <button
-            role="tab"
-            aria-selected={mobileView === "canvas"}
-            className={`mw-m-tab${mobileView === "canvas" ? " mw-is-on" : ""}`}
-            onClick={() => setMobileView("canvas")}
-          >
-            الكانفس
-          </button>
-          <button
-            className="mw-m-density"
-            onClick={() => setDense((value) => !value)}
-            aria-pressed={dense}
-            aria-label={dense ? "العرض المضغوط" : "العرض الواسع"}
-          >
-            <Icon name={dense ? "layers" : "type"} />
-            {dense ? "مضغوط" : "واسع"}
-          </button>
-        </div>
-
+        {/* One view on a narrow screen: the plan is a vertical path there, not
+            a 1180px artboard scaled down until nothing can be read. The tabs
+            that switched between a shrunken board and the list are gone, and
+            with them the display toggle, which changed nothing anyone could
+            see at this width. */}
         <div className="mw-stage" ref={stageRef}>
           <div className="mw-grid-layer" aria-hidden="true" />
           <svg className="mw-beams" ref={beamsRef} aria-hidden="true" />
@@ -956,6 +931,7 @@ export function CanvasScreen() {
           </div>
 
           {cards.map((card, index) => (
+            <React.Fragment key={card.id}>
             <article
               key={card.id}
               className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}`}
@@ -1002,7 +978,7 @@ export function CanvasScreen() {
                   from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
                 });
               }}
-              style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px` } as React.CSSProperties}
+              style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px`, order: index * 2 + 1 } as React.CSSProperties}
             >
               <div className="mw-card-top">
                 <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
@@ -1049,6 +1025,19 @@ export function CanvasScreen() {
                 ))}
               </div>
             </article>
+            {/* The line from one card to the next, which the artboard draws
+                with its beams. On a narrow screen the plan is a vertical path,
+                so the line is a real element between the two cards instead of a
+                curve on a canvas that is no longer drawn. */}
+            {index < cards.length - 1 && (
+              <div
+                key={`link-${card.id}`}
+                className={`mw-stack-link mw-l-${index + 1}`}
+                style={{ order: index * 2 + 2 }}
+                aria-hidden="true"
+              />
+            )}
+            </React.Fragment>
           ))}
 
           {doc ? (

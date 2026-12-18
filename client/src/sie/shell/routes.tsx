@@ -11,21 +11,40 @@ import { CommandDock, type DockNavKey } from "../primitives";
  * Lazy route loader that survives a stale cached index.html after a deploy.
  * When a hashed chunk no longer exists (404), reload once with a cache-busting query
  * so the browser fetches the current build instead of showing an error screen.
+ *
+ * The reload is a request, not a guarantee: a browser can refuse it, a worker can
+ * hold the navigation, and a page that never finishes loading a chunk used to wait
+ * on a promise that never settles, which is a skeleton with no error and no way
+ * out. So the wait has a ceiling: if the page is still here 2.5s later, the error
+ * screen with its retry takes over.
  */
+const CHUNK_RELOAD_KEY = "sie:chunk-reload";
+
 function lazyScreen<T extends { default: React.ComponentType<any> }>(factory: () => Promise<T>) {
   return lazy(() =>
-    factory().catch((error: unknown) => {
-      const key = "sie:chunk-reload";
-      if (typeof window !== "undefined" && !sessionStorage.getItem(key)) {
-        sessionStorage.setItem(key, "1");
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", String(Date.now()));
-        window.location.replace(url.toString());
-        return new Promise<T>(() => {});
-      }
-      sessionStorage.removeItem(key);
-      throw error;
-    }),
+    factory().then(
+      (mod) => {
+        try {
+          sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+        } catch {
+          /* storage refused: nothing to clear */
+        }
+        return mod;
+      },
+      (error: unknown) => {
+        if (typeof window !== "undefined" && !sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
+          sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
+          const url = new URL(window.location.href);
+          url.searchParams.set("v", String(Date.now()));
+          window.location.replace(url.toString());
+          return new Promise<T>((_resolve, reject) => {
+            window.setTimeout(() => reject(error), 2500);
+          });
+        }
+        sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+        throw error;
+      },
+    ),
   );
 }
 

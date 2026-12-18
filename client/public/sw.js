@@ -60,6 +60,22 @@ async function fingerprint(text) {
     .join("");
 }
 
+/* The files the shell itself names: the entry script and stylesheet. This is
+   everything the first screen needs, and it is small. */
+async function shellAssetList(shellResponse) {
+  const found = new Set();
+  if (shellResponse && shellResponse.ok) {
+    const html = await shellResponse.text();
+    const pattern = /(?:href|src)="(\/assets\/[^"]+)"/g;
+    let match = pattern.exec(html);
+    while (match) {
+      found.add(match[1]);
+      match = pattern.exec(html);
+    }
+  }
+  return Array.from(found);
+}
+
 /* The build writes /sw-assets.json next to index.html: every hashed file in the
    bundle, including the screens that are loaded lazily. If that file is missing
    (an older deploy), fall back to the shell's own script and stylesheet tags. */
@@ -107,9 +123,9 @@ self.addEventListener("install", (event) => {
       } catch (_) {
         shell = null;
       }
-      const assets = await readAssetList(shell);
-      const version = await fingerprint([...assets, ...STATIC_FILES].sort().join("\n"));
-      const cacheName = `${CACHE_PREFIX}-${version}`;
+      // The cache name is the commit this file was stamped with at build time,
+      // so a deploy lands in a new cache and the old one is deleted on activate.
+      const cacheName = `${CACHE_PREFIX}-${SW_BUILD === "__SW_BUILD__" ? await fingerprint("dev") : SW_BUILD}`;
       self.__mehwarBuildCache = cacheName;
       const cache = await caches.open(cacheName);
 
@@ -117,13 +133,20 @@ self.addEventListener("install", (event) => {
         await cache.put(SHELL_KEY, shell.clone());
         await cache.put("/index.html", shell.clone());
       }
+      // Only the shell and the two files it names, plus the unhashed brand files.
+      //
+      // This used to download the whole build here: 154 files and 2.8 MB, in
+      // parallel with the page's own first load. On a phone that starved the
+      // page's own requests and left the first screen on its skeleton for five
+      // to seven seconds. The rest is warmed after the page has painted, four
+      // files at a time, by warmRest().
+      const shellAssets = shell ? await shellAssetList(shell.clone()) : [];
       await Promise.all([
-        ...assets.map((url) => putTolerant(cache, url)),
+        ...shellAssets.map((url) => putTolerant(cache, url)),
         ...STATIC_FILES.map((url) => putTolerant(cache, url)),
       ]);
       // A new build should take over on the next navigation instead of waiting
-      // for every tab to close. No client is reloaded from here: the app already
-      // reloads itself once when it meets a chunk from a build that is gone.
+      // for every tab to close.
       await self.skipWaiting();
     })(),
   );
@@ -144,18 +167,12 @@ self.addEventListener("activate", (event) => {
       // If the worker was stopped between install and activate the name is gone;
       // deleting nothing is the safe half of this. The next build cleans up.
       await self.clients.claim();
-      // A page that is still running the previous build is holding the old
-      // shell in memory. Navigate it once onto this build instead of leaving
-      // the student on yesterday's screen until he closes the app. activate
-      // runs once per worker version, so this cannot loop.
-      try {
-        const clients = await self.clients.matchAll({ type: "window" });
-        await Promise.all(
-          clients.map((client) => (client.navigate ? client.navigate(client.url).catch(() => null) : null)),
-        );
-      } catch (_) {
-        /* a client that refuses to navigate keeps its page; the next launch is new */
-      }
+      // No client is navigated or reloaded from here. This used to navigate
+      // every open page onto the new build, which made the app boot twice on a
+      // first visit and again on every deploy: the student watched the same
+      // screen start over and fall back to its skeleton. A page that meets a
+      // chunk from a build that is gone reloads itself once, which is the only
+      // case that needs it.
     })(),
   );
 });
@@ -257,8 +274,30 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+/* Copy the rest of the build into the cache, now that the page has painted.
+   Four at a time, so a phone on mobile data is never fighting itself. */
+async function warmRest() {
+  const cache = await activeCache();
+  if (!cache) return;
+  const assets = await readAssetList(null);
+  const missing = [];
+  for (const url of assets) {
+    const hit = await cache.match(url);
+    if (!hit) missing.push(url);
+  }
+  let index = 0;
+  const lane = async () => {
+    while (index < missing.length) {
+      const url = missing[index++];
+      await putTolerant(cache, url);
+    }
+  };
+  await Promise.all([lane(), lane(), lane(), lane()]);
+}
+
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") void self.skipWaiting();
+  if (event.data === "warm") event.waitUntil(warmRest().catch(() => {}));
 });
 
 /* ---------------------------------------------------------------------------

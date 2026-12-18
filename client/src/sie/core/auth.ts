@@ -163,6 +163,11 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     res = await fetch(`/api/core${path}`, {
       credentials: "include",
       headers: { "content-type": "application/json" },
+      // A call that never answers used to hold the app on its loading shape
+      // forever: no error, no failed request, no way forward. Twelve seconds
+      // turns a stuck call into the same "can't reach the server" the rest of
+      // the app already knows how to show, and lets the last known account stand.
+      signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(12_000) : undefined,
       ...init,
     });
   } catch {

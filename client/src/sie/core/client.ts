@@ -74,15 +74,48 @@ function isUnreachableServer(err: unknown): boolean {
   return /failed to fetch|networkerror|load failed|fetch failed|نوصل للسيرفر/i.test(message);
 }
 
+/* Every call to the plan has a ceiling. Without one a request that never
+   answers leaves the screen on its skeleton forever, with no error, no failed
+   request and nothing the student can do about it. Twelve seconds is far more
+   than a healthy call needs (the live ones answer in 0.1–0.3s) and short enough
+   that a stuck one turns into a real error the screen can show. */
+const API_TIMEOUT_MS = 12_000;
+
+function timeoutSignal(): AbortSignal | undefined {
+  try {
+    return AbortSignal.timeout(API_TIMEOUT_MS);
+  } catch {
+    return undefined;
+  }
+}
+
+function isTimeout(err: unknown): boolean {
+  return (
+    err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError")
+  );
+}
+
 async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): Promise<T> {
-  const res = await fetch(buildUrl(path, scenario), {
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...(init?.headers ?? {}),
-    },
-    ...init,
-  });
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(path, scenario), {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+      signal: timeoutSignal(),
+      ...init,
+    });
+  } catch (err) {
+    // A timeout and a dead connection are the same thing to the student: the
+    // server did not answer. Both become the sentence the screens already use,
+    // and both let the plan saved on this device stand in.
+    if (isTimeout(err) || err instanceof TypeError) {
+      throw new Error("مش قادرين نوصل للسيرفر دلوقتي — جرّب تاني");
+    }
+    throw err;
+  }
   const text = await res.text();
   let parsed: unknown = {};
   try {

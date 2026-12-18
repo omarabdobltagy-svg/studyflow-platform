@@ -14,6 +14,12 @@ export function registerMehwarServiceWorker(): void {
   if (!import.meta.env.PROD) return;
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
+  // Whether a worker was already running this page. On a first visit there is
+  // none, and the worker that installs now must not reload the page: that made
+  // the app boot twice, which is what left the screen on its skeleton for
+  // seconds on a phone.
+  const hadController = Boolean(navigator.serviceWorker.controller);
+
   const register = () => {
     navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
@@ -38,6 +44,23 @@ export function registerMehwarServiceWorker(): void {
             }
           });
         });
+
+        // The worker caches only the shell while it installs. The rest of the
+        // build (every screen, every font) is copied after the page has painted,
+        // four files at a time, so a cold install never competes with the first
+        // screen for the connection.
+        const warm = () => {
+          void navigator.serviceWorker.ready
+            .then((ready) => ready.active?.postMessage("warm"))
+            .catch(() => {});
+        };
+        if (document.readyState === "complete") {
+          const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void }).requestIdleCallback;
+          if (typeof idle === "function") idle(warm, { timeout: 4000 });
+          else window.setTimeout(warm, 2000);
+        } else {
+          window.addEventListener("load", () => window.setTimeout(warm, 1200), { once: true });
+        }
       })
       .catch(() => {
         // Offline support is an addition, not a requirement: if the browser
@@ -46,11 +69,11 @@ export function registerMehwarServiceWorker(): void {
   };
 
   // The new worker claimed the page: reload once, guarded so a reload loop is
-  // impossible. A reload keeps the same URL, so nothing the student was doing
-  // is lost beyond the page state the app already restores.
+  // impossible. Only when a worker was already running this page: on a first
+  // visit the claim is the install finishing, not a new build replacing one.
   let reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloading) return;
+    if (reloading || !hadController) return;
     reloading = true;
     window.location.reload();
   });
