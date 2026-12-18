@@ -310,20 +310,10 @@ export default function HorizonMap() {
      lecture and the homework set on it. Both are real records — the lecture from
      the programme, the homework from the plan — so nothing here is invented. */
   const forkFor = (subject: string): { lesson: string; options: { label: string; kind: string; id: string }[] } | null => {
-    const homework = steps.find((step) => step.subject === subject && step.kind === "practice");
-    if (!homework) return null;
-    const units = data?.progress.programLectures?.units ?? [];
-    const lecture = units
-      .flatMap((unit) => unit.lectures)
-      .find((item) => item.title && item.state === "open");
-    if (!lecture || !lecture.title) return null;
-    return {
-      lesson: lecture.title,
-      options: [
-        { id: `lecture_${lecture.title}`, label: "المحاضرة", kind: "محاضرة" },
-        { id: `hw_${homework.id}`, label: homework.title, kind: "واجب" },
-      ],
-    };
+    /* A lesson does not fork into "lecture / homework" choices: the plan is a
+       sequence, and the student rejected the branch outright. */
+    void subject;
+    return null;
   };
 
   const card = (step: Step, index: number, flags?: { locked: boolean; fork: boolean }) => {
