@@ -732,7 +732,7 @@ export function SettingsScreen() {
         ) : null}
 
         <section className={styles.section} data-entrance="true">
-          <p className={styles.sectionHead}>الحساب</p>
+          <p className={styles.sectionHead}>الجلسة</p>
           <div className={styles.rows}>
             <PrefRow label="حالتك" display={sessionLabel} open={false} onToggle={() => undefined} />
             <button type="button" className={styles.row} onClick={() => setLocation("/platforms")}>
