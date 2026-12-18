@@ -71,9 +71,13 @@ export function parseTeacherAnnouncement(
 }
 
 /** Ensures every generated Arabic card/reason adheres strictly to calm, guilt-free Egyptian voice. */
-export function assertCalmEgyptianCopy(text: string): string {
+export function assertCalmEgyptianCopy(text: string, allow: readonly string[] = []): string {
   const sanitized = text.trim();
   for (const banned of BANNED_GUILT_TOKENS) {
+    /* A word the student used himself is his, not a verdict on him: answering
+       "أنا متأخر في إيه؟" without ever saying the word he asked with is not
+       calmer, it is evasive. Anything he did not say stays banned. */
+    if (allow.includes(banned)) continue;
     if (sanitized.includes(banned)) {
       throw new Error(`Voice contract violation: banned token "${banned}" in "${sanitized}"`);
     }

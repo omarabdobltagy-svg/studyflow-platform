@@ -16318,9 +16318,10 @@ function parseTeacherAnnouncement(rawText, referenceTodayIso) {
   };
   return ParsedAnnouncementSchema.parse(result);
 }
-function assertCalmEgyptianCopy(text) {
+function assertCalmEgyptianCopy(text, allow = []) {
   const sanitized = text.trim();
   for (const banned of BANNED_GUILT_TOKENS) {
+    if (allow.includes(banned)) continue;
     if (sanitized.includes(banned)) {
       throw new Error(`Voice contract violation: banned token "${banned}" in "${sanitized}"`);
     }
@@ -20799,10 +20800,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "17162cd98f1e70e5ae44dc3fbb14c77a99f13b7a";
+var BUILD_COMMIT = "bfc271910415c055792244ad145e98c8f98fdca0";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Week: today first, empty days as one line, a finished lesson looks finished";
-var BUILD_AT = "2026-12-18T07:27:32.992Z";
+var BUILD_SUBJECT = "AI: Gemini first, Workers AI second, the facts last";
+var BUILD_AT = "2026-12-18T07:28:56.137Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -21179,11 +21180,11 @@ function buildProgressMessages(facts, question) {
     { role: "user", content: user }
   ];
 }
-function clean(text, allowed) {
+function clean(text, allowed, allowedWords = []) {
   const trimmed = text.trim();
   if (!trimmed) return null;
   try {
-    const calm = assertCalmEgyptianCopy(trimmed);
+    const calm = assertCalmEgyptianCopy(trimmed, allowedWords);
     if (hasFabricatedNumber(calm, allowed)) return null;
     return calm;
   } catch {
@@ -21211,7 +21212,7 @@ function answerFromFacts(facts) {
   const first = facts.behind[0];
   return first ? `${head} ${first.lineAr}` : head;
 }
-function acceptProgress(raw, facts, askedQuestion) {
+function acceptProgress(raw, facts, askedQuestion, question = null) {
   const parsed = AnswerSchema.safeParse(raw);
   if (!parsed.success) return null;
   const position = clean(parsed.data.position, numbersInFacts(facts)) ?? facts.positionAr;
@@ -21221,7 +21222,8 @@ function acceptProgress(raw, facts, askedQuestion) {
     return { subjectName: fact.subjectName, text: text ?? fact.lineAr };
   });
   const allowed = numbersInFacts(facts);
-  const answer = askedQuestion ? clean(parsed.data.answer, allowed) ?? answerFromFacts(facts) : null;
+  const fromQuestion = question ? BANNED_GUILT_TOKENS.filter((token) => question.includes(token)) : [];
+  const answer = askedQuestion ? clean(parsed.data.answer, allowed, fromQuestion) ?? answerFromFacts(facts) : null;
   if (!position && behind.length === 0 && !answer) return null;
   return { position: position || facts.positionAr, behind, answer };
 }
@@ -21256,7 +21258,7 @@ async function runProgressInsight(runner, facts, question, options = {}) {
     if (!json4) {
       return { ok: false, code: "junk", messageAr: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0645\u0646 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627. \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0645\u0634 \u0648\u0627\u0636\u062D\u0629 \u062F\u0644\u0648\u0642\u062A\u064A.", detail: text.slice(0, 200) };
     }
-    const insight = acceptProgress(json4, facts, Boolean(question));
+    const insight = acceptProgress(json4, facts, Boolean(question), question);
     if (!insight) {
       return { ok: false, code: "junk", messageAr: "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0645\u0646 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627. \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0625\u0636\u0627\u0641\u064A\u0629 \u0645\u0634 \u0645\u062A\u0648\u0627\u0641\u0642\u0629 \u0645\u0639 \u0628\u064A\u0627\u0646\u0627\u062A\u0643.", detail: text.slice(0, 200) };
     }

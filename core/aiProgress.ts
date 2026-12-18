@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { assertCalmEgyptianCopy } from "./llm";
+import { BANNED_GUILT_TOKENS } from "./catalog";
 import { hasFabricatedNumber, numbersInPlan } from "./reasonGuard";
 import type { AiRunner } from "./ai";
 
@@ -173,11 +174,11 @@ export function buildProgressMessages(facts: ProgressFacts, question: string | n
   ];
 }
 
-function clean(text: string, allowed?: ReadonlySet<string>): string | null {
+function clean(text: string, allowed?: ReadonlySet<string>, allowedWords: readonly string[] = []): string | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
   try {
-    const calm = assertCalmEgyptianCopy(trimmed);
+    const calm = assertCalmEgyptianCopy(trimmed, allowedWords);
     if (hasFabricatedNumber(calm, allowed)) return null;
     return calm;
   } catch {
@@ -217,7 +218,12 @@ function answerFromFacts(facts: ProgressFacts): string {
 }
 
 /** Keep only sentences the facts can stand behind; anything else falls back to the facts' own line. */
-export function acceptProgress(raw: unknown, facts: ProgressFacts, askedQuestion: boolean): ProgressInsight | null {
+export function acceptProgress(
+  raw: unknown,
+  facts: ProgressFacts,
+  askedQuestion: boolean,
+  question: string | null = null,
+): ProgressInsight | null {
   const parsed = AnswerSchema.safeParse(raw);
   if (!parsed.success) return null;
 
@@ -230,8 +236,11 @@ export function acceptProgress(raw: unknown, facts: ProgressFacts, askedQuestion
   });
 
   const allowed = numbersInFacts(facts);
+  const fromQuestion = question
+    ? BANNED_GUILT_TOKENS.filter((token) => question.includes(token))
+    : [];
   const answer = askedQuestion
-    ? clean(parsed.data.answer, allowed) ?? answerFromFacts(facts)
+    ? clean(parsed.data.answer, allowed, fromQuestion) ?? answerFromFacts(facts)
     : null;
 
   if (!position && behind.length === 0 && !answer) return null;
@@ -286,7 +295,7 @@ export async function runProgressInsight(
     if (!json) {
       return { ok: false, code: "junk", messageAr: "الأرقام دي من خطتك نفسها. القراءة الإضافية مش واضحة دلوقتي.", detail: text.slice(0, 200) };
     }
-    const insight = acceptProgress(json, facts, Boolean(question));
+    const insight = acceptProgress(json, facts, Boolean(question), question);
     if (!insight) {
       return { ok: false, code: "junk", messageAr: "الأرقام دي من خطتك نفسها. القراءة الإضافية مش متوافقة مع بياناتك.", detail: text.slice(0, 200) };
     }
