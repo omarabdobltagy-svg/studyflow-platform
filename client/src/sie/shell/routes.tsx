@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from "react";
-import { Redirect, Route, Switch, useLocation } from "wouter";
+import { Redirect, Route, Switch, useLocation, useSearch } from "wouter";
 import { Skeleton } from "../primitives";
 import { useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
@@ -133,7 +133,8 @@ function DockLayer() {
   const path = location.split("?")[0];
   /* The calendar item is named by the view, not by the route: a screen whose
      title says «اليوم» cannot have a dock that says «الأسبوع» is active. */
-  const view = new URLSearchParams(location.split("?")[1] ?? "").get("view");
+  const search = useSearch();
+  const view = new URLSearchParams(search).get("view");
   const calendarLabel = path === "/week" ? (view === "day" ? "اليوم" : view === "month" ? "الشهر" : "الأسبوع") : undefined;
   const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum"];
   if (hidden.includes(path)) return null;
