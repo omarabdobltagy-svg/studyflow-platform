@@ -413,7 +413,17 @@ export function PipelineScreen() {
       <Dialog.Root open={!!openNode} onOpenChange={(open) => { if (!open) closePanel(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className={styles.scrim} />
-          <Dialog.Content ref={morphIn} className={styles.panel} aria-describedby={undefined}>
+          <Dialog.Content
+            ref={morphIn}
+            className={styles.panel}
+            aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              /* The panel itself takes focus, not its close button: a ring on
+                 the X at the moment the card grows reads as an error. */
+              event.preventDefault();
+              panelRef.current?.focus();
+            }}
+          >
             {openNode ? (
               <div className={styles.panelBody} data-morph-body>
                 <div className={styles.panelHead}>
