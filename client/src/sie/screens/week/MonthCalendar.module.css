@@ -266,6 +266,8 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
+  /* The dot had no colour of its own, so a day with five lessons looked empty. */
+  background-color: var(--accent-live, #e65518);
   opacity: 0.95;
 }
 

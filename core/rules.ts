@@ -180,12 +180,13 @@ export function selectBestSourceForLessons(params: {
     }
     return {
       chosen: null,
-      needsExplanationQuestion: true,
-      reasonText: needsAltExplanation
-        ? "جربنا المصادر المتاحة للدرس ده، ومحتاجين نعرف أنهي جزء محتاج توضيح قبل ما نكمل"
-        : "",
-      reasonRuleId: "RULE_EXPLAIN_4_EXHAUSTED",
-      reasonSource: "قواعد اختيار المصدر",
+      /* No question, no blocked state: with «مش فاهم» gone there is nothing a
+         student could do about a needs_explanation row, so a new account was
+         born with a task it could never move. The lesson is still the task. */
+      needsExplanationQuestion: false,
+      reasonText: "مفيش مصدر شرح مناسب للدرس ده دلوقتي — الدرس من كتاب الوزارة",
+      reasonRuleId: "RULE_NO_SOURCE_YET",
+      reasonSource: primaryLesson.source,
       confidence: 70,
       rejectedIds: rejectedDetails.map((d) => d.source.id),
     };

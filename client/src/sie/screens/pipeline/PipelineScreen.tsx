@@ -192,7 +192,7 @@ export function PipelineScreen() {
           <span className={styles.segOn} aria-current="true">يوم</span>
           <button type="button" className={styles.segOff} onClick={() => setLocation("/week")}>أسبوع</button>
         </div>
-        <button type="button" className={styles.tool} onClick={() => setLocation("/welcome")}>
+        <button type="button" className={styles.tool} onClick={() => setLocation("/settings")}>
           عدّل الخطة
         </button>
         {activeIndex >= 0 ? (

@@ -180,7 +180,9 @@
   z-index: 1;
   padding: 22px 12px 24px;
   min-width: 0;
-  overflow: hidden;
+  /* Nothing is clipped here: a station card that reached the edge (the late
+     one, «المتأخر») was being cut from the left. */
+  overflow: visible;
 }
 .hm-canvas > .hm-wires {
   position: absolute;
