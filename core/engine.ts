@@ -200,7 +200,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.todayIso = todayIso;
@@ -239,7 +239,7 @@ export const STARTED_PROGRESS_VERSION = 1;
  */
 export function applyStartedProgress(state: CoreState): { state: CoreState; applied: string[] } {
   if (state.startedProgressVersion === STARTED_PROGRESS_VERSION) return { state, applied: [] };
-  if (state.scenarioName !== "normal") return { state, applied: [] };
+  if (state.scenarioName !== "normal" || !state.isSeed) return { state, applied: [] };
   const applied: string[] = [];
   for (const [lessonId, percent] of Object.entries(OMAR_STARTED_LESSONS)) {
     const current = state.lessonStates[lessonId];
@@ -360,7 +360,10 @@ export function repairExamDates(state: CoreState): boolean {
 }
 
 export function stampTodayFocus(state: CoreState): boolean {
-  if (state.scenarioName !== "normal") return false;
+  /* These are one student's own first-person records. They belong to the demo
+     the app shows before anyone has answered anything; on a real account they
+     put someone else's homework, focus and progress in front of the student. */
+  if (state.scenarioName !== "normal" || !state.isSeed) return false;
   let changed = false;
   const current = state.todayFocus;
   if (!current || current.lessonId !== OMAR_TODAY_FOCUS.lessonId) {
@@ -376,7 +379,7 @@ export function stampTodayFocus(state: CoreState): boolean {
 
 export function applyGradedProgress(state: CoreState): { state: CoreState; applied: string[] } {
   if (state.gradedProgressVersion === GRADED_PROGRESS_VERSION) return { state, applied: [] };
-  if (state.scenarioName !== "normal") return { state, applied: [] };
+  if (state.scenarioName !== "normal" || !state.isSeed) return { state, applied: [] };
   const applied: string[] = [];
   for (const row of GRADED_PROGRESS) {
     const current = state.lessonStates[row.lessonId];
@@ -403,7 +406,7 @@ export function applyStatedProgress(state: CoreState): { state: CoreState; appli
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
   // Only his own scenario carries a first-person account. An empty first-run
   // state is a new account with no history, and must stay empty.
-  if (state.scenarioName !== "normal") return { state, applied: [] };
+  if (state.scenarioName !== "normal" || !state.isSeed) return { state, applied: [] };
   const applied: string[] = [];
   for (const { lessonId, evidence } of OMAR_STATED_PROGRESS) {
     const current = state.lessonStates[lessonId];
@@ -501,7 +504,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;
@@ -635,7 +638,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -757,7 +760,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -821,7 +824,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -940,7 +943,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
       const dropped = built.plan.droppedNodeTitles;
@@ -1014,7 +1017,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
       });
       state.currentPlan = built.plan;
 
@@ -1225,7 +1228,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
 
@@ -1288,7 +1291,7 @@ export function applyCoreEvent(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
 
@@ -1402,7 +1405,7 @@ export function switchSettingsAndReplan(
       state.scenarioName === "review_seen" ||
       state.scenarioName === "review_unseen" ||
       state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
   } else {

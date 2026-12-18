@@ -18794,7 +18794,7 @@ function rollStateToToday(state, todayIso) {
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.todayIso = todayIso;
@@ -18807,7 +18807,7 @@ var STATED_PROGRESS_VERSION = 3;
 var STARTED_PROGRESS_VERSION = 1;
 function applyStartedProgress(state) {
   if (state.startedProgressVersion === STARTED_PROGRESS_VERSION) return { state, applied: [] };
-  if (state.scenarioName !== "normal") return { state, applied: [] };
+  if (state.scenarioName !== "normal" || !state.isSeed) return { state, applied: [] };
   const applied = [];
   for (const [lessonId, percent] of Object.entries(OMAR_STARTED_LESSONS)) {
     const current = state.lessonStates[lessonId];
@@ -18877,7 +18877,7 @@ function repairExamDates(state) {
   return true;
 }
 function stampTodayFocus(state) {
-  if (state.scenarioName !== "normal") return false;
+  if (state.scenarioName !== "normal" || !state.isSeed) return false;
   let changed = false;
   const current = state.todayFocus;
   if (!current || current.lessonId !== OMAR_TODAY_FOCUS.lessonId) {
@@ -18892,7 +18892,7 @@ function stampTodayFocus(state) {
 }
 function applyGradedProgress(state) {
   if (state.gradedProgressVersion === GRADED_PROGRESS_VERSION) return { state, applied: [] };
-  if (state.scenarioName !== "normal") return { state, applied: [] };
+  if (state.scenarioName !== "normal" || !state.isSeed) return { state, applied: [] };
   const applied = [];
   for (const row of GRADED_PROGRESS) {
     const current = state.lessonStates[row.lessonId];
@@ -18916,7 +18916,7 @@ function applyGradedProgress(state) {
 }
 function applyStatedProgress(state) {
   if (state.statedProgressVersion === STATED_PROGRESS_VERSION) return { state, applied: [] };
-  if (state.scenarioName !== "normal") return { state, applied: [] };
+  if (state.scenarioName !== "normal" || !state.isSeed) return { state, applied: [] };
   const applied = [];
   for (const { lessonId, evidence } of OMAR_STATED_PROGRESS) {
     const current = state.lessonStates[lessonId];
@@ -19000,7 +19000,7 @@ function migrateCurriculum(state) {
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     todayFocusLessonId: state.todayFocus?.lessonId,
     scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-    homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;
@@ -19099,7 +19099,7 @@ function applyCoreEvent(state, rawEvent) {
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
           todayFocusLessonId: state.todayFocus?.lessonId,
           scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-          homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+          homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -19212,7 +19212,7 @@ function applyCoreEvent(state, rawEvent) {
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+      homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -19273,7 +19273,7 @@ function applyCoreEvent(state, rawEvent) {
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+      homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -19381,7 +19381,7 @@ function applyCoreEvent(state, rawEvent) {
         thinForWindowDays: 5,
         todayFocusLessonId: state.todayFocus?.lessonId,
         scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-        homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+        homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
       const dropped = built.plan.droppedNodeTitles;
@@ -19442,7 +19442,7 @@ function applyCoreEvent(state, rawEvent) {
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
         todayFocusLessonId: state.todayFocus?.lessonId,
         scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-        homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+        homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
       if (flagged === 0) {
@@ -19636,7 +19636,7 @@ function applyCoreEvent(state, rawEvent) {
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+      homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     emittedDecision = recordDecision(
@@ -19690,7 +19690,7 @@ function applyCoreEvent(state, rawEvent) {
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+      homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
     const subName = CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? "\u0627\u0644\u0645\u0627\u062F\u0629";
@@ -19770,7 +19770,7 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       todayFocusLessonId: state.todayFocus?.lessonId,
       scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
-      homework: state.scenarioName === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0
+      homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
     });
     state.currentPlan = built.plan;
   } else {
@@ -20822,10 +20822,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "852d0897e392618c22e2e8540e1b19e89ef6d931";
+var BUILD_COMMIT = "1c74a472f37c55c50e00c65a54f8ab16ffe3866b";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The pending question is a card on the plan, with its choices";
-var BUILD_AT = "2026-12-18T07:50:50.194Z";
+var BUILD_SUBJECT = "Remove the lesson fork from the map";
+var BUILD_AT = "2026-12-18T08:08:25.298Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
