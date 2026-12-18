@@ -57,8 +57,8 @@ npx --yes wrangler@4 deploy -c wrangler.toml || die "wrangler deploy failed"
 
 # 5. Prove the live worker is this commit, not a cached or older one.
 LIVE=""
-for _ in 1 2 3 4 5; do
-  sleep 3
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  sleep 4
   LIVE=$(curl -fsS "$DOMAIN/build.json" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).commit||"")}catch{console.log("")}})') || LIVE=""
   [ "$LIVE" = "$COMMIT" ] && break
 done

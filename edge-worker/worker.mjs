@@ -952,6 +952,88 @@ var OMAR_ARB_LECTURES = [
   { index: 12, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] }
 ];
 
+// core/arabic-branches.ts
+var item = (id, title, unit) => ({ id, title, unit });
+var ARABIC_BRANCHES = [
+  {
+    id: "nusus",
+    name: "\u0646\u0635\u0648\u0635",
+    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u062B\u0644\u0627\u062B",
+    confidence: "printed",
+    cursor: null,
+    cursorSource: null,
+    items: [
+      item("NUS_01", "\u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
+      item("NUS_02", "\u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
+      item("NUS_03", "\u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
+      item("NUS_04", "\u0627\u0644\u062A\u0642\u0646\u064A\u0629 \u0648\u0635\u0646\u0627\u0639\u0629 \u0627\u0644\u0631\u0623\u064A \u0627\u0644\u0639\u0627\u0645", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
+      item("NUS_05", "\u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
+      item("NUS_06", "\u0623\u062B\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u0648\u062D\u0641\u0638 \u0627\u0644\u0644\u0633\u0627\u0646", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
+      item("NUS_07", "\u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0628\u064A\u0646 \u0627\u0644\u0639\u0627\u0644\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647"),
+      item("NUS_08", "\u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647"),
+      item("NUS_09", "\u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647")
+    ]
+  },
+  {
+    id: "nahw",
+    name: "\u0646\u062D\u0648",
+    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0623\u0631\u0628\u0639\u0629 \u0627\u0644\u0645\u0624\u0643\u062F\u0629",
+    confidence: "printed",
+    cursor: "\u0627\u0644\u0628\u062F\u0644",
+    cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0628\u062F\u0644",
+    unsettled: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0627\u0646 \u062E\u0644\u0651\u0635 \u0627\u0644\u0646\u0639\u062A \u0648\u0644\u0627 \u0644\u0623. \u0644\u0648 \u062E\u0644\u0651\u0635\u0647\u060C \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0627\u0644\u0639\u0637\u0641. \u0644\u0648 \u0644\u0623\u060C \u0627\u0644\u0646\u0639\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u062C\u0627\u064A \u0648\u0627\u0644\u0628\u062F\u0644 \u0643\u0627\u0646 \u0628\u0631\u0651\u0627 \u0627\u0644\u062A\u0631\u062A\u064A\u0628. \u0633\u0624\u0627\u0644 \u0648\u0627\u062D\u062F \u0627\u0644\u0635\u0628\u062D.",
+    waiting: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0646\u062A \u062E\u0644\u0651\u0635\u062A \u0627\u0644\u0646\u0639\u062A\u060C \u0641\u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062D\u062F\u062F.",
+    items: [
+      item("NAHW_01", "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629"),
+      item("NAHW_02", "\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641 \u0648\u0639\u0644\u0644 \u0645\u0646\u0639\u0647"),
+      /* النعت and البدل are two separate lessons in his index, never one heading. */
+      item("NAHW_03", "\u0627\u0644\u0646\u0639\u062A"),
+      item("NAHW_04", "\u0627\u0644\u0628\u062F\u0644"),
+      item("NAHW_05", "\u0627\u0644\u0639\u0637\u0641")
+    ]
+  },
+  {
+    id: "balagha",
+    name: "\u0628\u0644\u0627\u063A\u0629",
+    source: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u0636\u064A\u0639 \u0645\u0646 \u0643\u0644\u0627\u0645\u0647 \u2014 \u0645\u0634 \u0639\u0646\u0627\u0648\u064A\u0646 \u062F\u0631\u0648\u0633 \u0645\u0637\u0628\u0648\u0639\u0629",
+    confidence: "compiled",
+    cursor: "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628",
+    cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628",
+    /* The book puts الإيجاز والإطناب before التشبيه, so the next item is التشبيه
+       and not الاستعارة, which is what the platform's lecture order would give. */
+    items: [item("BAL_01", "\u0627\u0644\u0623\u0633\u0644\u0648\u0628 \u0627\u0644\u062E\u0628\u0631\u064A \u0648\u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A"), item("BAL_02", "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628"), item("BAL_03", "\u0627\u0644\u062A\u0634\u0628\u064A\u0647")]
+  },
+  {
+    id: "imla",
+    name: "\u0625\u0645\u0644\u0627\u0621",
+    source: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u0636\u064A\u0639 \u0645\u0646 \u0643\u0644\u0627\u0645\u0647 \u2014 \u0645\u0634 \u0639\u0646\u0627\u0648\u064A\u0646 \u062F\u0631\u0648\u0633 \u0645\u0637\u0628\u0648\u0639\u0629",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [item("IML_01", "\u0627\u0644\u062A\u0627\u0621 \u0627\u0644\u0645\u0631\u0628\u0648\u0637\u0629 \u0648\u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629"), item("IML_02", "\u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u0629")]
+  },
+  {
+    id: "reading",
+    name: "\u0645\u0647\u0627\u0631\u0627\u062A \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u062A\u062D\u0644\u064A\u0644",
+    source: "\u0642\u0633\u0645 \u0633\u0645\u0651\u0627\u0647 \u0647\u0648\u060C \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0646\u0641\u0633\u0647\u0627 \u0645\u0627\u062C\u0627\u062A\u0634",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [],
+    itemsNotGiven: 8
+  },
+  {
+    id: "writing",
+    name: "\u0627\u0644\u062A\u0639\u0628\u064A\u0631 \u0648\u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0648\u0627\u0644\u062A\u0648\u0627\u0635\u0644",
+    source: "\u0642\u0633\u0645 \u0633\u0645\u0651\u0627\u0647 \u0647\u0648\u060C \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0646\u0641\u0633\u0647\u0627 \u0645\u0627\u062C\u0627\u062A\u0634",
+    confidence: "compiled",
+    cursor: null,
+    cursorSource: null,
+    items: [],
+    itemsNotGiven: 6
+  }
+];
+
 // core/catalog.ts
 var BASE_CREATED = "2026-09-15T08:00:00.000Z";
 var CATALOG_SUBJECTS = [
@@ -1457,6 +1539,29 @@ for (const lesson of CATALOG_LESSONS) {
   if (lesson.subjectId === "ARB_G2_BAC") lesson.coverageOnly = true;
 }
 CATALOG_LESSONS.push(...buildArabicLectures());
+for (const branch of ARABIC_BRANCHES) {
+  branch.items.forEach((item2, index) => {
+    if (CATALOG_LESSONS.some((lesson) => lesson.id === item2.id)) return;
+    CATALOG_LESSONS.push({
+      id: item2.id,
+      subjectId: "ARB_G2_BAC",
+      chapterTitle: branch.name,
+      titleAr: item2.title,
+      order: 9e3 + index,
+      prerequisites: [],
+      sourceIds: [],
+      coverageOnly: true,
+      // From the book's own index and his list, not made up: without this every
+      // lesson of the account reads as demo content and a real student sees the
+      // demo pill over his own plan.
+      origin: "official",
+      source: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629",
+      confidence: "compiled",
+      createdAt: BASE_CREATED,
+      version: 1
+    });
+  });
+}
 var CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 for (const subject of CATALOG_SUBJECTS) {
   subject.lessonCount = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id).length;
@@ -3645,89 +3750,7 @@ function nextExamCountdown(examDates, todayIso) {
   return upcoming[0] ?? null;
 }
 
-// core/arabic-branches.ts
-var item = (id, title, unit) => ({ id, title, unit });
-var ARABIC_BRANCHES = [
-  {
-    id: "nusus",
-    name: "\u0646\u0635\u0648\u0635",
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u0644\u0648\u062D\u062F\u0627\u062A \u0627\u0644\u062B\u0644\u0627\u062B",
-    confidence: "printed",
-    cursor: null,
-    cursorSource: null,
-    items: [
-      item("NUS_01", "\u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
-      item("NUS_02", "\u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
-      item("NUS_03", "\u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631"),
-      item("NUS_04", "\u0627\u0644\u062A\u0642\u0646\u064A\u0629 \u0648\u0635\u0646\u0627\u0639\u0629 \u0627\u0644\u0631\u0623\u064A \u0627\u0644\u0639\u0627\u0645", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
-      item("NUS_05", "\u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
-      item("NUS_06", "\u0623\u062B\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u0648\u062D\u0641\u0638 \u0627\u0644\u0644\u0633\u0627\u0646", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629"),
-      item("NUS_07", "\u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0628\u064A\u0646 \u0627\u0644\u0639\u0627\u0644\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647"),
-      item("NUS_08", "\u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647"),
-      item("NUS_09", "\u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646", "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647")
-    ]
-  },
-  {
-    id: "nahw",
-    name: "\u0646\u062D\u0648",
-    source: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644 \u2014 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u0623\u0631\u0628\u0639\u0629 \u0627\u0644\u0645\u0624\u0643\u062F\u0629",
-    confidence: "printed",
-    cursor: "\u0627\u0644\u0628\u062F\u0644",
-    cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0628\u062F\u0644",
-    unsettled: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0627\u0646 \u062E\u0644\u0651\u0635 \u0627\u0644\u0646\u0639\u062A \u0648\u0644\u0627 \u0644\u0623. \u0644\u0648 \u062E\u0644\u0651\u0635\u0647\u060C \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0627\u0644\u0639\u0637\u0641. \u0644\u0648 \u0644\u0623\u060C \u0627\u0644\u0646\u0639\u062A \u0647\u0648 \u0627\u0644\u0644\u064A \u062C\u0627\u064A \u0648\u0627\u0644\u0628\u062F\u0644 \u0643\u0627\u0646 \u0628\u0631\u0651\u0627 \u0627\u0644\u062A\u0631\u062A\u064A\u0628. \u0633\u0624\u0627\u0644 \u0648\u0627\u062D\u062F \u0627\u0644\u0635\u0628\u062D.",
-    waiting: "\u0645\u0634 \u0645\u0639\u0631\u0648\u0641 \u0625\u0630\u0627 \u0643\u0646\u062A \u062E\u0644\u0651\u0635\u062A \u0627\u0644\u0646\u0639\u062A\u060C \u0641\u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062D\u062F\u062F.",
-    items: [
-      item("NAHW_01", "\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629"),
-      item("NAHW_02", "\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641 \u0648\u0639\u0644\u0644 \u0645\u0646\u0639\u0647"),
-      /* النعت and البدل are two separate lessons in his index, never one heading. */
-      item("NAHW_03", "\u0627\u0644\u0646\u0639\u062A"),
-      item("NAHW_04", "\u0627\u0644\u0628\u062F\u0644"),
-      item("NAHW_05", "\u0627\u0644\u0639\u0637\u0641")
-    ]
-  },
-  {
-    id: "balagha",
-    name: "\u0628\u0644\u0627\u063A\u0629",
-    source: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u0636\u064A\u0639 \u0645\u0646 \u0643\u0644\u0627\u0645\u0647 \u2014 \u0645\u0634 \u0639\u0646\u0627\u0648\u064A\u0646 \u062F\u0631\u0648\u0633 \u0645\u0637\u0628\u0648\u0639\u0629",
-    confidence: "compiled",
-    cursor: "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628",
-    cursorSource: "\u0643\u0644\u0627\u0645\u0647: \u0623\u0646\u0627 \u0641\u064A \u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628",
-    /* The book puts الإيجاز والإطناب before التشبيه, so the next item is التشبيه
-       and not الاستعارة, which is what the platform's lecture order would give. */
-    items: [item("BAL_01", "\u0627\u0644\u0623\u0633\u0644\u0648\u0628 \u0627\u0644\u062E\u0628\u0631\u064A \u0648\u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A"), item("BAL_02", "\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628"), item("BAL_03", "\u0627\u0644\u062A\u0634\u0628\u064A\u0647")]
-  },
-  {
-    id: "imla",
-    name: "\u0625\u0645\u0644\u0627\u0621",
-    source: "\u0642\u0627\u0626\u0645\u0629 \u0645\u0648\u0627\u0636\u064A\u0639 \u0645\u0646 \u0643\u0644\u0627\u0645\u0647 \u2014 \u0645\u0634 \u0639\u0646\u0627\u0648\u064A\u0646 \u062F\u0631\u0648\u0633 \u0645\u0637\u0628\u0648\u0639\u0629",
-    confidence: "compiled",
-    cursor: null,
-    cursorSource: null,
-    items: [item("IML_01", "\u0627\u0644\u062A\u0627\u0621 \u0627\u0644\u0645\u0631\u0628\u0648\u0637\u0629 \u0648\u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629"), item("IML_02", "\u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u0629")]
-  },
-  {
-    id: "reading",
-    name: "\u0645\u0647\u0627\u0631\u0627\u062A \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u062A\u062D\u0644\u064A\u0644",
-    source: "\u0642\u0633\u0645 \u0633\u0645\u0651\u0627\u0647 \u0647\u0648\u060C \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0646\u0641\u0633\u0647\u0627 \u0645\u0627\u062C\u0627\u062A\u0634",
-    confidence: "compiled",
-    cursor: null,
-    cursorSource: null,
-    items: [],
-    itemsNotGiven: 8
-  },
-  {
-    id: "writing",
-    name: "\u0627\u0644\u062A\u0639\u0628\u064A\u0631 \u0648\u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0648\u0627\u0644\u062A\u0648\u0627\u0635\u0644",
-    source: "\u0642\u0633\u0645 \u0633\u0645\u0651\u0627\u0647 \u0647\u0648\u060C \u0648\u0627\u0644\u0628\u0646\u0648\u062F \u0646\u0641\u0633\u0647\u0627 \u0645\u0627\u062C\u0627\u062A\u0634",
-    confidence: "compiled",
-    cursor: null,
-    cursorSource: null,
-    items: [],
-    itemsNotGiven: 6
-  }
-];
-
-// ../../dev/shm/r/node_modules/zod/v4/classic/external.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -3957,7 +3980,7 @@ __export(external_exports, {
   xid: () => xid2
 });
 
-// ../../dev/shm/r/node_modules/zod/v4/core/index.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -4221,7 +4244,7 @@ __export(core_exports2, {
   version: () => version
 });
 
-// ../../dev/shm/r/node_modules/zod/v4/core/core.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/core.js
 var NEVER = Object.freeze({
   status: "aborted"
 });
@@ -4287,7 +4310,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/core/util.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -4921,7 +4944,7 @@ var Class = class {
   }
 };
 
-// ../../dev/shm/r/node_modules/zod/v4/core/errors.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -5057,7 +5080,7 @@ function prettifyError(error46) {
   return lines.join("\n");
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/core/parse.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -5145,7 +5168,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// ../../dev/shm/r/node_modules/zod/v4/core/regexes.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   base64: () => base64,
@@ -5297,7 +5320,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// ../../dev/shm/r/node_modules/zod/v4/core/checks.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a;
   inst._zod ?? (inst._zod = {});
@@ -5839,7 +5862,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../dev/shm/r/node_modules/zod/v4/core/doc.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = []) {
     this.content = [];
@@ -5875,14 +5898,14 @@ var Doc = class {
   }
 };
 
-// ../../dev/shm/r/node_modules/zod/v4/core/versions.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 1,
   patch: 12
 };
 
-// ../../dev/shm/r/node_modules/zod/v4/core/schemas.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a;
   inst ?? (inst = {});
@@ -7727,7 +7750,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/index.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -7779,7 +7802,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ar.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -7896,7 +7919,7 @@ function ar_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/az.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -8012,7 +8035,7 @@ function az_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/be.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -8177,7 +8200,7 @@ function be_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/bg.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/bg.js
 var parsedType = (data) => {
   const t = typeof data;
   switch (t) {
@@ -8306,7 +8329,7 @@ function bg_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ca.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ca.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -8426,7 +8449,7 @@ function ca_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/cs.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/cs.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -8562,7 +8585,7 @@ function cs_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/da.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/da.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -8694,7 +8717,7 @@ function da_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/de.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/de.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -8811,7 +8834,7 @@ function de_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/en.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/en.js
 var parsedType2 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -8929,7 +8952,7 @@ function en_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/eo.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/eo.js
 var parsedType3 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -9046,7 +9069,7 @@ function eo_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/es.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/es.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -9196,7 +9219,7 @@ function es_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/fa.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fa.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -9319,7 +9342,7 @@ function fa_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/fi.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fi.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -9442,7 +9465,7 @@ function fi_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/fr.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fr.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -9559,7 +9582,7 @@ function fr_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/fr-CA.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fr-CA.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -9677,7 +9700,7 @@ function fr_CA_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/he.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/he.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA", verb: "\u05DC\u05DB\u05DC\u05D5\u05DC" },
@@ -9795,7 +9818,7 @@ function he_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/hu.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/hu.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -9913,7 +9936,7 @@ function hu_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/id.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/id.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -10030,7 +10053,7 @@ function id_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/is.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/is.js
 var parsedType4 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -10148,7 +10171,7 @@ function is_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/it.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/it.js
 var error20 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -10266,7 +10289,7 @@ function it_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ja.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ja.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -10382,7 +10405,7 @@ function ja_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ka.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ka.js
 var parsedType5 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -10508,7 +10531,7 @@ function ka_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/km.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/km.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -10626,12 +10649,12 @@ function km_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/kh.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ko.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ko.js
 var error24 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -10753,7 +10776,7 @@ function ko_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/lt.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/lt.js
 var parsedType6 = (data) => {
   const t = typeof data;
   return parsedTypeFromType(t, data);
@@ -10984,7 +11007,7 @@ function lt_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/mk.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/mk.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -11103,7 +11126,7 @@ function mk_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ms.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ms.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -11220,7 +11243,7 @@ function ms_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/nl.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/nl.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "tekens" },
@@ -11338,7 +11361,7 @@ function nl_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/no.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/no.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -11455,7 +11478,7 @@ function no_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ota.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ota.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -11573,7 +11596,7 @@ function ota_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ps.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ps.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -11696,7 +11719,7 @@ function ps_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/pl.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/pl.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -11814,7 +11837,7 @@ function pl_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/pt.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/pt.js
 var error33 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "ter" },
@@ -11931,7 +11954,7 @@ function pt_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ru.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -12096,7 +12119,7 @@ function ru_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/sl.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/sl.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -12214,7 +12237,7 @@ function sl_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/sv.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/sv.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -12333,7 +12356,7 @@ function sv_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ta.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ta.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -12451,7 +12474,7 @@ function ta_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/th.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/th.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -12569,7 +12592,7 @@ function th_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/tr.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/tr.js
 var parsedType7 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -12685,7 +12708,7 @@ function tr_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/uk.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/uk.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -12803,12 +12826,12 @@ function uk_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ua.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/ur.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ur.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -12926,7 +12949,7 @@ function ur_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/vi.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/vi.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -13043,7 +13066,7 @@ function vi_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/zh-CN.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/zh-CN.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -13160,7 +13183,7 @@ function zh_CN_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/zh-TW.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/zh-TW.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -13278,7 +13301,7 @@ function zh_TW_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/locales/yo.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/yo.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -13394,7 +13417,7 @@ function yo_default() {
   };
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/core/registries.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/registries.js
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
 var $ZodRegistry = class {
@@ -13445,7 +13468,7 @@ function registry() {
 }
 var globalRegistry = /* @__PURE__ */ registry();
 
-// ../../dev/shm/r/node_modules/zod/v4/core/api.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/api.js
 function _string(Class2, params) {
   return new Class2({
     type: "string",
@@ -14327,7 +14350,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/core/to-json-schema.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/to-json-schema.js
 var JSONSchemaGenerator = class {
   constructor(params) {
     this.counter = 0;
@@ -15147,10 +15170,10 @@ function isTransforming(_schema, _ctx) {
   throw new Error(`Unknown schema type: ${def.type}`);
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/core/json-schema.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/iso.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -15191,7 +15214,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/errors.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -15231,7 +15254,7 @@ var ZodRealError = $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/parse.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -15245,7 +15268,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/schemas.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/schemas.js
 var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   $ZodType.init(inst, def);
   inst.def = def;
@@ -16215,7 +16238,7 @@ function preprocess(fn, schema) {
   return pipe(transform(fn), schema);
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/compat.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -16241,7 +16264,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/coerce.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -16266,7 +16289,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// ../../dev/shm/r/node_modules/zod/v4/classic/external.js
+// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/external.js
 config(en_default());
 
 // core/llm.ts
@@ -16441,10 +16464,13 @@ function selectBestSourceForLessons(params) {
     }
     return {
       chosen: null,
-      needsExplanationQuestion: true,
-      reasonText: needsAltExplanation ? "\u062C\u0631\u0628\u0646\u0627 \u0627\u0644\u0645\u0635\u0627\u062F\u0631 \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0644\u0644\u062F\u0631\u0633 \u062F\u0647\u060C \u0648\u0645\u062D\u062A\u0627\u062C\u064A\u0646 \u0646\u0639\u0631\u0641 \u0623\u0646\u0647\u064A \u062C\u0632\u0621 \u0645\u062D\u062A\u0627\u062C \u062A\u0648\u0636\u064A\u062D \u0642\u0628\u0644 \u0645\u0627 \u0646\u0643\u0645\u0644" : "",
-      reasonRuleId: "RULE_EXPLAIN_4_EXHAUSTED",
-      reasonSource: "\u0642\u0648\u0627\u0639\u062F \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0645\u0635\u062F\u0631",
+      /* No question, no blocked state: with «مش فاهم» gone there is nothing a
+         student could do about a needs_explanation row, so a new account was
+         born with a task it could never move. The lesson is still the task. */
+      needsExplanationQuestion: false,
+      reasonText: "\u0645\u0641\u064A\u0634 \u0645\u0635\u062F\u0631 \u0634\u0631\u062D \u0645\u0646\u0627\u0633\u0628 \u0644\u0644\u062F\u0631\u0633 \u062F\u0647 \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u0627\u0644\u062F\u0631\u0633 \u0645\u0646 \u0643\u062A\u0627\u0628 \u0627\u0644\u0648\u0632\u0627\u0631\u0629",
+      reasonRuleId: "RULE_NO_SOURCE_YET",
+      reasonSource: primaryLesson.source,
       confidence: 70,
       rejectedIds: rejectedDetails.map((d) => d.source.id)
     };
@@ -17069,7 +17095,11 @@ function buildDeterministicPlan(params) {
       title: `${hw.label} \xB7 ${hw.marks} \u062F\u0631\u062C\u0629`,
       subjectId: "PROG_AI_G2_BAC",
       subjectName: "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
-      linkedLessonIds: [],
+      // A homework covers the lesson its lecture teaches, so completing it has
+      // to move coverage. Without this link the first step of a new plan (an
+      // outstanding homework) recorded minutes and no lesson, so the student
+      // read "0 of 118" after finishing their first thing.
+      linkedLessonIds: homeworkLessonLink(hw.id, "PROG_AI_G2_BAC"),
       lessonLabels: [hw.label],
       estimatedMinutes: 30,
       dueDate: "",
@@ -17155,6 +17185,16 @@ function buildDeterministicPlan(params) {
     questionsNeeded
   };
 }
+function homeworkLessonLink(homeworkId, subjectId) {
+  const m = /_L(\d+)_/.exec(homeworkId);
+  const lecture = m ? Number(m[1]) : NaN;
+  if (!Number.isFinite(lecture) || lecture < 1) return [];
+  const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subjectId && !l.coverageOnly).sort(
+    (a, b) => a.order - b.order
+  );
+  const lesson = lessons[lecture - 1];
+  return lesson ? [lesson.id] : [];
+}
 
 // core/scenarios.ts
 function cairoTodayIso(now = /* @__PURE__ */ new Date()) {
@@ -17234,7 +17274,7 @@ function makeBaseStudent(overrides = {}) {
     teacherBySubject: {
       ARB_G2_BAC: "T_AR_MOHAMED_SALAH",
       ENG1_G2_BAC: "T_EN_MAHMOUD_RADWAN",
-      HIS_G2_BAC: "T_HIS_AHMED_ADEL",
+      HIS_G2_BAC: "T_HIS_GOMAA_ELSAYED",
       PROG_AI_G2_BAC: "T_PROG_MAZEN"
     },
     interviewCompleted: true,
@@ -18854,7 +18894,7 @@ var GRADED_PROGRESS = [
   { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
 ];
 var GRADED_PROGRESS_VERSION = 1;
-var PLAN_INPUTS_VERSION = 6;
+var PLAN_INPUTS_VERSION = 7;
 var EXAM_DATES_VERSION = 2;
 var STUDY_WINDOW_VERSION = 1;
 function stampStudyWindow(state) {
@@ -19320,18 +19360,34 @@ function applyCoreEvent(state, rawEvent) {
     targetNode.status = "done";
     const dur = actualMin ?? targetNode.estimatedMinutes;
     state.actualSessionDurationsMin.push(dur);
-    for (const lid of targetNode.linkedLessonIds) {
-      const cur = state.lessonStates[lid];
-      if (cur) {
-        cur.exposures += 1;
-        cur.covered = true;
-        if (!targetNode.partTotal || targetNode.partIndex === targetNode.partTotal) {
-          cur.confirmedCompletion = true;
-        }
-        cur.lastExposureAt = (/* @__PURE__ */ new Date()).toISOString();
-        cur.lastSourceId = targetNode.selectedSourceId;
-        cur.needsExplanation = false;
+    const completedLessonIds = targetNode.linkedLessonIds.filter(
+      (lid) => CATALOG_LESSONS.some((l) => l.id === lid)
+    );
+    if (completedLessonIds.length === 0 && targetNode.linkedLessonIds.length > 0) {
+      console.warn(
+        `[coverage] node ${targetNode.id} links ${targetNode.linkedLessonIds.join(",")} which are not curriculum lessons: minutes counted, coverage not`
+      );
+    }
+    for (const lid of completedLessonIds) {
+      const cur = state.lessonStates[lid] ?? (state.lessonStates[lid] = {
+        lessonId: lid,
+        exposures: 0,
+        covered: false,
+        confirmedCompletion: false,
+        lastExposureAt: null,
+        lastSourceId: null,
+        confidence: 60,
+        needsExplanation: false,
+        failedSourceIds: []
+      });
+      cur.exposures += 1;
+      cur.covered = true;
+      if (!targetNode.partTotal || targetNode.partIndex === targetNode.partTotal) {
+        cur.confirmedCompletion = true;
       }
+      cur.lastExposureAt = (/* @__PURE__ */ new Date()).toISOString();
+      cur.lastSourceId = targetNode.selectedSourceId;
+      cur.needsExplanation = false;
       state.evidences.unshift({
         id: `ev_${Date.now()}_${lid}`,
         lessonId: lid,
@@ -20463,6 +20519,9 @@ async function handleCoreHttp(req, store) {
     const path = req.path.replace(/^\/api\/core/, "") || "/";
     const method = req.method.toUpperCase();
     const scenarioQuery = req.query.scenario;
+    if (req.demo && method !== "GET" && method !== "HEAD") {
+      return { status: 403, body: { demo: true, errorAr: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u0633" } };
+    }
     if (method === "GET" && path === "/position") {
       if (!req.viewer?.authenticated || !req.viewer.userId) {
         return { status: 200, body: { authenticated: false } };
@@ -20854,10 +20913,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "448fcf56b87349345a165316ced976099433aa1c";
+var BUILD_COMMIT = "0c725a35ac90d08ffd0b82de806bdfa8abdb26ab";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The exam sits in the published term window, not on a guessed day";
-var BUILD_AT = "2026-12-18T09:26:24.360Z";
+var BUILD_SUBJECT = "Each label sits on its value, the groups keep their air, and the action has a footer";
+var BUILD_AT = "2026-12-18T15:08:42.901Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -21522,7 +21581,7 @@ var TEACHER_WATCH_SOURCES = [
   },
   {
     teacherId: "T_HIS_GOMAA_EL_SAYED",
-    role: "additional_source",
+    role: "teacher",
     nameAr: "\u0623. \u062C\u0645\u0639\u0629 \u0627\u0644\u0633\u064A\u062F",
     brandName: "\u0645\u0646\u0635\u0629 \u0627\u0644\u0642\u064A\u0635\u0631",
     subjectId: "HIS_G2_BAC",
@@ -21559,7 +21618,7 @@ var TEACHER_WATCH_SOURCES = [
   },
   {
     teacherId: "T_HIS_AHMED_ADEL",
-    role: "teacher",
+    role: "additional_source",
     nameAr: "\u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
     brandName: "\u0643\u0644\u0627\u0645 \u0645\u0624\u0631\u062E\u064A\u0646",
     subjectId: "HIS_G2_BAC",
@@ -21600,7 +21659,9 @@ var TEACHER_WATCH_SOURCES = [
     nameAr: "\u0645. \u0645\u0627\u0632\u0646",
     brandName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
     subjectId: "PROG_AI_G2_BAC",
-    photoUrl: "https://yt3.googleusercontent.com/KZNKW9uFIEnMu-BEre_Zq3VqQxpn8ek-b1LaydLEbw-do86VyQJpZPGYJscipDN5-YSCOjiJOg=s240-c-k-c0x00ffffff-no-rj",
+    /* His channel photo is a dark square that reads as a broken avatar on the
+       card. No photo, so the card shows the letters of his name instead. */
+    photoUrl: "",
     youtube: {
       channelId: "UCJDddU8iWywpy75lqzA1-7Q",
       channelUrl: "https://www.youtube.com/@barmagthalk",
@@ -22962,7 +23023,11 @@ var sie_worker_default = {
         return jsonResponse2(res2.body, res2.status, setCookies);
       }
       const viewer = accountStore ? await resolveAuthViewer({ cookies, authSecret, accountStore }) : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
-      const storeKey = viewer.userId ? `user:${viewer.userId}` : query.scenario ? `${sid}::sc::${query.scenario}` : sid;
+      const isDemo = query.demo === "1" || cookies["sie_demo"] === "1";
+      const storeKey = viewer.userId ? `user:${viewer.userId}` : isDemo ? `demo:${sid}` : query.scenario ? `${sid}::sc::${query.scenario}` : sid;
+      if (isDemo) {
+        setCookies.push(`sie_demo=1; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=86400`);
+      }
       if (url2.pathname === "/api/core/telegram/code" && method === "POST") {
         if (!viewer.userId) return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
         const created = await createLinkCode(env, viewer.userId);
@@ -23198,7 +23263,7 @@ var sie_worker_default = {
         }
       }
       const res = await handleCoreHttp(
-        { method, path: url2.pathname, query, body, studentKey: storeKey, viewer },
+        { method, path: url2.pathname, query, body, studentKey: storeKey, viewer, demo: isDemo },
         viewer.userId ? userStore : guestStore
       );
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;

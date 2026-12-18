@@ -79,6 +79,35 @@ function whyNow(node: PlanNode, previous: PlanNode | undefined): string {
   return `أول خطوة في ${node.subjectName} النهاردة.`;
 }
 
+/* The curriculum the step is drawn from, as the plan names it: the node keeps
+   the lesson labels it covers. Nothing here is composed for the panel — a step
+   with no labels simply shows no lesson row. */
+function lessonLine(node: PlanNode): string {
+  const labels = (node.lessonLabels ?? []).map((label) => label.trim()).filter(Boolean);
+  if (labels.length === 0) return "";
+  const shown = labels.slice(0, 2).join(" · ");
+  return labels.length > 2 ? `${shown} +${arDigits(labels.length - 2)}` : shown;
+}
+
+/* A step can be one part of a longer piece: the plan says which part. */
+function partLine(node: PlanNode): string {
+  const part = node.partIndex;
+  const total = node.partTotal;
+  if (!part || !total || total < 2) return "";
+  return `جزء ${arDigits(part)} من ${arDigits(total)}`;
+}
+
+/* When the plan wants it done. Today's steps say so; a step that carries a
+   later date says the date instead of pretending it is due now. */
+function dueLine(node: PlanNode, todayIso: string | undefined): string {
+  const due = (node.dueDate ?? "").slice(0, 10);
+  if (!due) return "";
+  if (todayIso && due === todayIso.slice(0, 10)) return "النهاردة";
+  const [year, month, day] = due.split("-").map(Number);
+  if (!year || !month || !day) return "";
+  return `${arDigits(day)}/${arDigits(month)}`;
+}
+
 const HINTS_KEY = "mw-pipeline-hints";
 
 /* The card becomes the panel: one surface that grows, on a spring-like curve,
@@ -455,6 +484,24 @@ export function PipelineScreen() {
                     <dt>المصدر</dt>
                     <dd>{nodeSource(openNode) || uniformSource || "منهج الوزارة"}</dd>
                   </div>
+                  {lessonLine(openNode) ? (
+                    <div className={styles.fact}>
+                      <dt>الدرس</dt>
+                      <dd>{lessonLine(openNode)}</dd>
+                    </div>
+                  ) : null}
+                  {partLine(openNode) ? (
+                    <div className={styles.fact}>
+                      <dt>الجزء</dt>
+                      <dd>{partLine(openNode)}</dd>
+                    </div>
+                  ) : null}
+                  {dueLine(openNode, snapshot?.todayIso) ? (
+                    <div className={styles.fact}>
+                      <dt>موعدها</dt>
+                      <dd>{dueLine(openNode, snapshot?.todayIso)}</dd>
+                    </div>
+                  ) : null}
                   <div className={styles.fact}>
                     <dt>ليه دلوقتي</dt>
                     <dd>{whyNow(openNode, nodes[openIndex - 1])}</dd>
