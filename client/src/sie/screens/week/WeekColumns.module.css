@@ -80,7 +80,7 @@
 
 .count {
   min-height: 12px;
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -101,7 +101,7 @@
   }
 
   .count {
-    font-size: 10.5px;
+    font-size: 11px;
   }
 }
 

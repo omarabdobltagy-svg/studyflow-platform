@@ -279,6 +279,17 @@ export function BoardScreen() {
                         <span className={styles.previewText}>{arDigits(node.title)}</span>
                       </span>
                     ))}
+                    {/* The preview shows three lines; the rest of the day is
+                        named rather than hidden, so the day's count on the card
+                        is never smaller than the day. */}
+                    {day.nodes.length > 3 ? (
+                      <span className={styles.previewRow}>
+                        <span className={styles.previewDot} />
+                        <span className={styles.previewText}>
+                          +{arDigits(day.nodes.length - 3)} كمان
+                        </span>
+                      </span>
+                    ) : null}
                   </span>
                 )}
               </button>

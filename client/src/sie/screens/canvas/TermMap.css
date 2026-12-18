@@ -109,7 +109,7 @@
 }
 
 .tm-field[data-axis="vertical"] .tm-lane-name {
-  font-size: 9px;
+  font-size: 11px;
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
@@ -196,7 +196,7 @@
 
 .tm-gate b {
   position: absolute;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--now);
   background: var(--bg);
@@ -269,7 +269,7 @@
 
 .tm-tick b {
   position: absolute;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -344,7 +344,7 @@
 }
 
 .tm-chip-state {
-  font-size: 9px;
+  font-size: 11px;
   font-style: normal;
   color: var(--text-muted);
 }
@@ -395,7 +395,7 @@
 }
 
 .tm-day-tag {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-ghost, var(--text-muted));
 }
 
@@ -420,7 +420,7 @@
 .tm-chip[data-subject="التاريخ"] { border-inline-start-color: #8A6A4B; }
 .tm-chip[data-subject="البرمجة والذكاء الاصطناعي"] { border-inline-start-color: #4F6B5A; }
 
-.tm-day .tm-chip-state { font-size: 10px; }
+.tm-day .tm-chip-state { font-size: 11px; }
 
 /* The full-screen control sits in the page head, not over it: absolutely
    positioned it landed on top of the title and the count line. */

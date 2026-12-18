@@ -457,8 +457,12 @@ export function CanvasScreen() {
   /* scale the fixed 1180 x 820 stage to the viewport, like the target */
   useEffect(() => {
     const fit = () => {
-      setIsPhone(window.innerWidth <= 640);
-      if (window.innerWidth <= 640) {
+      /* Below the artboard's own width the field is laid out as a document on
+         the screen instead of a fixed 1180x820 drawing scaled down: that is what
+         removes the empty bands on a tablet and keeps every panel reachable
+         without dragging the whole board. */
+      setIsPhone(window.innerWidth <= 1100);
+      if (window.innerWidth <= 1100) {
         setScale(1);
         // the phone shows the real stage, zoomed enough to read, and pans across it
         setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
@@ -468,7 +472,11 @@ export function CanvasScreen() {
          and were sitting on top of the field's lower edge, covering the rail's
          progress figures. The field is scaled against the height that is left
          after that strip instead of the whole window. */
-      const bottomStrip = 150;
+      /* The field is scaled to the window itself: reserving a strip for the dock
+         left an empty band above and below it on a large screen, which is the
+         one thing the field must not have. The dock floats over the bottom edge
+         the way it does on every other screen. */
+      const bottomStrip = 0;
       const fitWidth = window.innerWidth / 1180;
       const fitHeight = (window.innerHeight - bottomStrip) / 820;
       /* Fitting the whole artboard inside the window leaves two empty bands on
@@ -880,18 +888,32 @@ export function CanvasScreen() {
             </div>
             <h1>خطة المنهج</h1>
             <div className="mw-m-chips">
-              <button className="mw-m-chip" data-sheet="nav" onClick={() => setSheet("nav")}>
+              <button
+                className="mw-m-chip"
+                data-sheet="nav"
+                aria-expanded={sheet === "nav"}
+                aria-controls="mw-nav-panel"
+                onClick={() => setSheet("nav")}
+              >
                 <Icon name="folder" />
                 <b>المسار</b>
               </button>
-              <button className="mw-m-chip" data-sheet="rail" onClick={() => setSheet("rail")}>
+              <button
+                className="mw-m-chip"
+                data-sheet="rail"
+                aria-expanded={sheet === "rail"}
+                aria-controls="mw-rail-panel"
+                onClick={() => setSheet("rail")}
+              >
                 <Icon name="chart" />
                 <b>النشاط</b>
               </button>
-              <button className="mw-m-chip">
+              {/* A figure, not a control: it was drawn as a button and did
+                  nothing when tapped. */}
+              <span className="mw-m-chip" aria-hidden="true">
                 <Icon name="dot" />
                 {num(remainingMin)} د
-              </button>
+              </span>
             </div>
             <div className="mw-meta-line">
               <span>{num(openNodes.length)} خطوة مفتوحة</span>
@@ -1065,7 +1087,7 @@ export function CanvasScreen() {
         </div>
 
         {/* ------------------------------- nav (right) ------------------------------- */}
-        <aside className="mw-panel mw-nav">
+        <aside className="mw-panel mw-nav" id="mw-nav-panel">
           <div className="mw-brand">
             <span className="mw-brand-mark" />
             <div className="mw-brand-txt">
@@ -1188,7 +1210,7 @@ export function CanvasScreen() {
         </aside>
 
         {/* ------------------------------- rail (left) ------------------------------- */}
-        <aside className="mw-panel mw-rail">
+        <aside className="mw-panel mw-rail" id="mw-rail-panel">
           <div className="mw-rail-head">
             <h3>نشاط الأسبوع</h3>
           </div>

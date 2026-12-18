@@ -99,7 +99,7 @@
 
 .state {
   flex: none;
-  font-size: 10px;
+  font-size: 11px;
   padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--edge);

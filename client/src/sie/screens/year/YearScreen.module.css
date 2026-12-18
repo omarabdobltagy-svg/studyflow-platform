@@ -152,13 +152,13 @@
 
 .monthNum {
   min-height: 12px;
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .monthName {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -225,7 +225,7 @@
 }
 
 .rowSmall {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -252,7 +252,7 @@
 }
 
 .rowNote {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -260,7 +260,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 10px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -299,7 +299,7 @@
 }
 
 .chapterCount {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -491,7 +491,7 @@
 }
 
 .folderMeta {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -520,7 +520,7 @@
 }
 
 .examNote {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 

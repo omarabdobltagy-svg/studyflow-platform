@@ -143,14 +143,14 @@
 }
 
 .chartLabel {
-  font-size: 8.5px;
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
 .legendNote {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -248,7 +248,7 @@
 }
 
 .rowSmall {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -276,7 +276,7 @@
 }
 
 .rowNote {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -375,7 +375,7 @@
 }
 
 .metricCaption {
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -625,7 +625,7 @@
   border: 1px solid var(--edge);
   border-radius: 999px;
   background: color-mix(in srgb, var(--text) 6%, transparent);
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.6;
   color: var(--text-muted);
   white-space: nowrap;
@@ -746,7 +746,7 @@
 
 .childKind {
   flex: none;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -867,7 +867,7 @@
 }
 
 .panelNote {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -923,7 +923,7 @@
 }
 
 .chartDay {
-  font-size: 8.5px;
+  font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -932,7 +932,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -964,7 +964,7 @@
 }
 
 .subjectNumbers {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -996,13 +996,13 @@
 }
 
 .subjectMinutes {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .subjectMinutesEmpty {
-  font-size: 10px;
+  font-size: 11px;
   color: color-mix(in srgb, var(--text-muted) 70%, transparent);
 }
 
@@ -1057,7 +1057,7 @@
   background-color: var(--surface);
   border: 1px solid var(--edge);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1124,7 +1124,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -1192,7 +1192,7 @@
 }
 
 .weightLabel {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -1211,7 +1211,7 @@
   background: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 10.5px;
+  font-size: 11px;
   cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
@@ -1227,24 +1227,24 @@
 }
 
 .weightExplicit {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--measure);
 }
 
 .weightDefault {
-  font-size: 10px;
+  font-size: 11px;
   color: color-mix(in srgb, var(--text-muted) 85%, transparent);
 }
 
 .weightUnavailable {
   display: block;
   margin-block-start: 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: color-mix(in srgb, var(--text-muted) 85%, transparent);
 }
 
 .weightError {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--error);
 }
 

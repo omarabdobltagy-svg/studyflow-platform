@@ -143,7 +143,7 @@
 
 .cardSubject {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -161,7 +161,7 @@
 
 .cardMeta {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -232,7 +232,7 @@
   background-color: transparent;
   color: var(--text-muted);
   font: inherit;
-  font-size: 10px;
+  font-size: 11px;
   cursor: pointer;
 }
 
@@ -268,7 +268,7 @@
   border-radius: 6px;
   background-color: var(--signal);
   color: var(--obsidian);
-  font-size: 9.5px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -438,7 +438,7 @@
 }
 
 .ringName {
-  font-size: 10.5px;
+  font-size: 11px;
   line-height: 1.2;
   text-align: center;
   color: var(--text);
@@ -466,7 +466,7 @@
 }
 
 .ringMissing {
-  font-size: 9.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -720,7 +720,7 @@
 }
 
 .ringStated {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
   color: var(--text-muted);
   text-align: center;

@@ -737,11 +737,9 @@ export function SettingsScreen() {
   return (
     <AppShell title={AR.settings.screenTitle} accent="none" activeRoute="/settings" snapshot={snapshot}>
       {renderBody()}
-      {build ? (
-        <p className={styles.buildLine} aria-live="polite">
-          النسخة {build.commit.slice(0, 7)} · {build.branch}
-        </p>
-      ) : null}
+      {/* A branch name and a commit hash are for whoever builds the app, not
+          for the student reading his settings: the build identity lives at
+          /build.json, where a check can read it. */}
     </AppShell>
   );
 }

@@ -308,4 +308,4 @@
   color: var(--text-faint);
 }
 
-.buildLine{margin:26px 4px 8px;font-size:10.5px;color:var(--text-faint);text-align:center;letter-spacing:.02em}
+.buildLine{margin:26px 4px 8px;font-size: 11px;color:var(--text-faint);text-align:center;letter-spacing:.02em}

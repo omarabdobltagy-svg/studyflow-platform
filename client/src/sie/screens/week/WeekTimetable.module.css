@@ -149,7 +149,7 @@
 .blockSubject {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-faint);
   white-space: nowrap;
   overflow: hidden;
@@ -181,12 +181,12 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
 .blockUnit {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .caption {

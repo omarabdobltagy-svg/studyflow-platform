@@ -30,6 +30,10 @@ export function AiProgressScreen() {
   const insightQuery = useQuery({
     queryKey: ["sie", "ai-progress", snapshot?.plan.version ?? 0],
     queryFn: () => fetchProgressInsight(),
+    /* The key carries the plan version, and the plan arrives after the first
+       render: without this the screen asked for the same reading twice, once
+       under version 0 and once under the real one. */
+    enabled: Boolean(snapshot),
     staleTime: 60_000,
     retry: 0,
     refetchInterval: (query) => (query.state.data?.source === "pending" ? 6_000 : false),
