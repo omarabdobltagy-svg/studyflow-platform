@@ -445,12 +445,12 @@
   border-radius: var(--r-pill);
 }
 
-.calHead [role="radiogroup"] > button[data-state="checked"] {
+.calHead [role="radiogroup"] button[data-state="checked"] {
   background-color: var(--accent);
   border-color: var(--accent);
   /* White on Signal is 3.68:1; the near-black the rest of the app uses on the
      accent reads at a glance. */
-  color: var(--on-accent, #0b0908);
+  color: #0b0908;
 }
 
 .navBtn {

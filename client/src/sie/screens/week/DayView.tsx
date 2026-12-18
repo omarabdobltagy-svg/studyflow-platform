@@ -186,9 +186,12 @@ export function DayView({
                     {/* One chip, one place, three words. */}
                     <span className={styles.state} data-state={done ? "done" : node.started ? "started" : "todo"}>
                       {stateWord(node.status, node.started)}
-                      {node.started && typeof node.startedPercent === "number" && !done
-                        ? ` ${arDigits(node.startedPercent)}%`
-                        : ""}
+                      {node.started && typeof node.startedPercent === "number" && !done ? (
+                        <>
+                          {" "}
+                          <bdi dir="ltr">{`${arDigits(node.startedPercent)}%`}</bdi>
+                        </>
+                      ) : null}
                     </span>
                   </span>
                 </span>
