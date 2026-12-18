@@ -74,13 +74,17 @@
 }
 
 .title {
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.3;
   font-weight: 600;
   color: var(--text);
+  /* Two lines rather than a cut word: a task he cannot read is not a task. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .meta {
@@ -372,6 +376,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
+  width: 52px;
   flex: 0 0 auto;
 }
