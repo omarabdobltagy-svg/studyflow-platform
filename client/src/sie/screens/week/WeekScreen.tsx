@@ -221,22 +221,23 @@ export function WeekScreen() {
 
         {/* One clear way to the whole plan. The dock stays as it is: this is a
             link on the week, not a new tab. */}
-        {/* The plan link lives beside the date, not on a row of its own: it was
-            a full-width button on the right with an empty half-screen beside it. */}
-        {view === "day" ? (
-          <div className={styles.headLinks}>
+
+
+        {/* The view switch and the one link to the whole plan share a row: the
+            link used to sit on a line of its own, half a screen of nothing. */}
+        <div className={styles.viewRow}>
+          <Segmented<CalendarView>
+            value={view}
+            onValueChange={setView}
+            options={VIEW_OPTIONS}
+            ariaLabel="عرض التقويم"
+          />
+          {view === "day" ? (
             <button type="button" className={styles.horizonLink} onClick={() => setLocation("/horizon")}>
               شوف الخطة كلها
             </button>
-          </div>
-        ) : null}
-
-        <Segmented<CalendarView>
-          value={view}
-          onValueChange={setView}
-          options={VIEW_OPTIONS}
-          ariaLabel="عرض التقويم"
-        />
+          ) : null}
+        </div>
 
         {view === "week" ? (
           <WeekBoard

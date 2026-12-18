@@ -66,7 +66,7 @@ export function DayView({
           <p className={styles.summary}>
             <span className={styles.summaryCount}>{arDigits(rows.length)} عناصر</span>
             <span className={styles.summaryDot} aria-hidden="true">·</span>
-            <span className={styles.summaryLoad}>{durationLabel(metric, totalMin)}</span>
+            <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
           </p>
         <ul className={styles.rows}>
           {rows.map(({ node, minutes }) => {

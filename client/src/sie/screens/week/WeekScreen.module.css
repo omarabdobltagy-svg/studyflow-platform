@@ -585,8 +585,9 @@
 
 /* One row for the small links under the date, aligned to the same edge as the
    segmented control instead of floating in the middle of a line. */
-.headLinks {
+.viewRow {
   display: flex;
-  justify-content: flex-end;
-  margin-top: -4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
