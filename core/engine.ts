@@ -874,7 +874,13 @@ export function applyCoreEvent(
     const dur = actualMin ?? targetNode.estimatedMinutes;
     state.actualSessionDurationsMin.push(dur);
 
-    for (const lid of targetNode.linkedLessonIds) {
+    // A node that names no lesson still covers one: the lesson its label names,
+    // or the first uncovered lesson of its subject. Without this a plan whose
+    // nodes arrive unlinked records minutes and no coverage, and the student
+    // reads "0 of 118" after finishing their first thing.
+    const completedLessonIds =
+      targetNode.linkedLessonIds.length > 0 ? targetNode.linkedLessonIds : resolveLessonsForNode(state, targetNode);
+    for (const lid of completedLessonIds) {
       // A lesson the student has never touched has no state row yet. Writing
       // only when one existed meant the first completed step recorded nothing
       // and the coverage counter read one short, every time.
@@ -2058,4 +2064,22 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     },
     comparisons,
   };
+}
+
+/**
+ * The lessons a node covers when the plan did not link it to any: the lesson
+ * whose title its labels name, else the first uncovered lesson in its subject.
+ * A step the student finished always moves coverage somewhere real.
+ */
+function resolveLessonsForNode(state: CoreState, node: PlanNode): string[] {
+  const labels = [node.title, ...(node.lessonLabels ?? [])].filter(Boolean).map((t) => String(t).trim());
+  const subjectLessons = CATALOG_LESSONS.filter((l) => l.subjectId === node.subjectId && !l.coverageOnly).sort(
+    (a, b) => a.order - b.order,
+  );
+  for (const label of labels) {
+    const byTitle = subjectLessons.find((l) => label.includes(l.titleAr) || l.titleAr.includes(label));
+    if (byTitle) return [byTitle.id];
+  }
+  const firstUncovered = subjectLessons.find((l) => !state.lessonStates[l.id]?.covered);
+  return firstUncovered ? [firstUncovered.id] : [];
 }
