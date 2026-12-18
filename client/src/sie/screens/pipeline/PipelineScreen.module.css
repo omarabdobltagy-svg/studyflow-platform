@@ -43,6 +43,7 @@
 }
 
 .pipe {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -51,7 +52,21 @@
   gap: var(--s-3);
 }
 
+.pipe::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 15px;
+  width: 1px;
+  background-image: linear-gradient(to bottom, var(--glass-border) 50%, transparent 0);
+  background-size: 1px 7px;
+  z-index: 0;
+}
+
 .step {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: flex-start;
   gap: var(--s-3);
@@ -71,21 +86,6 @@
 }
 
 /* the wire that ties the steps together, drawn on the rail column */
-.rail::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: calc(-1 * var(--s-3));
-  right: 50%;
-  width: 1px;
-  background: var(--glass-border);
-  z-index: 0;
-}
-
-.step:last-child .rail::after {
-  bottom: 40%;
-}
-
 .num {
   position: relative;
   z-index: 1;
