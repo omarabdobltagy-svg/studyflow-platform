@@ -37,7 +37,11 @@ export default function ProgressScreen() {
       doneMin += row.actualMin ?? 0;
       planMin += row.estimatedMin ?? 0;
     }
-    return { covered, total, doneMin, planMin };
+    /* The time has to come from the count above it: seven covered lectures out
+       of 137 is 7/137 of the plan's minutes. A recorded-timer figure was the
+       third time this card said two things that could not both be true. */
+    const equivalent = total > 0 ? Math.round((covered * planMin) / total) : 0;
+    return { covered, total, doneMin, planMin, equivalent };
   }, [snapshot]);
 
   /* The nearest exam the plan itself holds, and any step the plan already
@@ -74,7 +78,7 @@ export default function ProgressScreen() {
             {/* The time is the same coverage, said in minutes: «مسجّلة» promised
                 a timer that produced the number, and the timer is not what did. */}
             <span className={styles.p2heroMeta}>
-              يعادل {durationAr(subjectTotals.doneMin)} من {durationAr(subjectTotals.planMin)} في الخطة
+              يعادل {durationAr(subjectTotals.equivalent)} من {durationAr(subjectTotals.planMin)} في الخطة
             </span>
           </section>
 

@@ -106,11 +106,15 @@
 
 .items {
   /* One row of chips, scrolling sideways: wrapped, every day card ended in
-     3 + 1 with «+2» alone on a line. */
+     3 + 1 with «+2» alone on a line. The fade is the edge of the card: a chip
+     that continues past it fades out instead of being sliced in half. */
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: none;
   justify-content: flex-start;
+  padding-inline-end: 6px;
+  mask-image: linear-gradient(to left, #000 88%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 88%, transparent 100%);
 }
 
 .items::-webkit-scrollbar {
