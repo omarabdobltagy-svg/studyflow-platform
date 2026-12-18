@@ -1,0 +1,458 @@
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useBootstrap } from "../../core/hooks";
+import { num } from "../../copy/format";
+import type { CoreBootstrapSnapshot } from "@core/types";
+import "./HorizonMap.css";
+
+/* ------------------------------------------------------------------ */
+/* محور — the plan as a map.                                           */
+/*                                                                     */
+/* Not a list of cards on a background: the cards are the steps, the    */
+/* curves between them are the order, and the curve that reaches the    */
+/* step he is on now is the only one that glows. Everything on the      */
+/* screen is computed from the plan itself — the bars, the counters,    */
+/* the panel figures — so a number can never disagree with a card.      */
+/* ------------------------------------------------------------------ */
+
+type Node = CoreBootstrapSnapshot["plan"]["days"][number]["nodes"][number];
+
+type Step = {
+  id: string;
+  title: string;
+  subject: string;
+  kind: string;
+  minutes: number;
+  date: string;
+  dateLabel: string;
+  status: string;
+  note: string | null;
+  code: string;
+  hasSource: boolean;
+};
+
+const SUBJECT_TINT: Record<string, string> = {
+  "البرمجة والذكاء الاصطناعي": "#29BF12",
+  "اللغة الإنجليزية": "#0000FF",
+  "اللغة العربية": "#F2280E",
+  التاريخ: "#C9A227",
+};
+const tintOf = (subject: string) => SUBJECT_TINT[subject] ?? "rgba(255,255,255,0.34)";
+
+const KIND_WORD: Record<string, string> = {
+  lesson: "نظري",
+  practice: "واجب",
+  review: "مراجعة",
+  buffer: "احتياطي",
+  exam: "امتحان",
+};
+
+const STATUS_WORD: Record<string, string> = {
+  done: "خلص",
+  active: "شغال عليه",
+  needs_explanation: "محتاج شرح",
+  upcoming: "متاح",
+  skipped: "اتخطى",
+};
+
+const STATUS_TINT: Record<string, string> = {
+  done: "#29BF12",
+  active: "#29BF12",
+  needs_explanation: "#F2280E",
+  upcoming: "#0000FF",
+};
+
+/** A short identifier for the card's header: the step's own code, never the
+ *  whole id, and never the words the student reads. */
+function codeOf(id: string): string {
+  const parts = id.split("_").filter(Boolean);
+  const tail = parts.slice(-3).join("-");
+  return tail.length > 18 ? tail.slice(-18) : tail;
+}
+
+function dateLabelAr(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return iso;
+  const days = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+  const months = [
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+  ];
+  return `${days[date.getUTCDay()]} ${num(date.getUTCDate())} ${months[date.getUTCMonth()]}`;
+}
+
+export default function HorizonMap() {
+  const { data } = useBootstrap();
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [paths, setPaths] = useState<{ d: string; active: boolean; key: string }[]>([]);
+  const [wide, setWide] = useState(() => (typeof window === "undefined" ? true : window.innerWidth >= 1280));
+  const [openPanel, setOpenPanel] = useState<"" | "tree" | "activity">("");
+  const [openSection, setOpenSection] = useState<"" | "done" | "doing" | "next">("doing");
+
+  useEffect(() => {
+    const onResize = () => setWide(window.innerWidth >= 1280);
+    onResize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const steps: Step[] = useMemo(() => {
+    if (!data) return [];
+    const out: Step[] = [];
+    for (const day of data.plan.days ?? []) {
+      for (const node of day.nodes ?? []) {
+        out.push({
+          id: node.id,
+          title: node.title,
+          subject: node.subjectName,
+          kind: node.kind,
+          minutes: node.estimateMin,
+          date: day.date,
+          dateLabel: day.dayLabel ?? dateLabelAr(day.date),
+          status: node.status,
+          note: node.reason?.text ?? null,
+          code: codeOf(node.id),
+          hasSource: Boolean(node.source),
+        });
+      }
+    }
+    return out.slice(0, 10);
+  }, [data]);
+
+  /* The step he is on now, and the one after it: the only two the glowing curve
+     touches. With nothing running, the first step ahead is the live one. */
+  const activeIndex = useMemo(() => {
+    const i = steps.findIndex((step) => step.status === "active" || step.status === "needs_explanation");
+    return i === -1 ? steps.findIndex((step) => step.status !== "done") : i;
+  }, [steps]);
+
+  /* Bars per card: the step's own subject, split by what the plan says about it.
+     Real counts, not decoration. */
+  const kindBars = useMemo(() => {
+    const map: Record<string, { kind: string; total: number; done: number }[]> = {};
+    for (const day of data?.plan.days ?? []) {
+      for (const node of day.nodes ?? []) {
+        const rows = (map[node.subjectName] ??= []);
+        const kind = KIND_WORD[node.kind] ?? "خطوة";
+        const row = rows.find((r) => r.kind === kind);
+        if (row) {
+          row.total += 1;
+          if (node.status === "done") row.done += 1;
+        } else {
+          rows.push({ kind, total: 1, done: node.status === "done" ? 1 : 0 });
+        }
+      }
+    }
+    return map;
+  }, [data]);
+
+  const counts = useMemo(() => {
+    const done = steps.filter((s) => s.status === "done").length;
+    const doing = steps.filter((s) => s.status === "active" || s.status === "needs_explanation").length;
+    const next = steps.filter((s) => s.status === "upcoming").length;
+    const minutes = steps.filter((s) => s.status !== "done").reduce((sum, s) => sum + s.minutes, 0);
+    return { done, doing, next, minutes, total: steps.length };
+  }, [steps]);
+
+  const subjects = useMemo(() => {
+    const rows = data?.progress.bySubject ?? [];
+    return rows.map((row) => ({
+      name: row.subjectName,
+      covered: row.coveredLessons,
+      total: row.totalLessons,
+      steps: steps.filter((s) => s.subject === row.subjectName).length,
+    }));
+  }, [data, steps]);
+
+  const week = useMemo(() => {
+    const days = data?.plan.days ?? [];
+    return days.slice(0, 7).map((day) => ({
+      date: day.date,
+      count: (day.nodes ?? []).length,
+      isToday: day.date === days[0]?.date,
+    }));
+  }, [data]);
+  const weekMax = Math.max(1, ...week.map((d) => d.count));
+
+  /* The curves are measured, not guessed: every line starts at the bottom edge of
+     one card and lands on the top edge of the next, and the whole set is rebuilt
+     whenever the layout changes size. */
+  useLayoutEffect(() => {
+    const draw = () => {
+      const host = rootRef.current;
+      if (!host) return;
+      const box = host.getBoundingClientRect();
+      const next: { d: string; active: boolean; key: string }[] = [];
+      for (let i = 0; i < steps.length - 1; i += 1) {
+        const a = cardRefs.current[steps[i].id];
+        const b = cardRefs.current[steps[i + 1].id];
+        if (!a || !b) continue;
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        const x1 = ra.left - box.left + ra.width / 2;
+        const y1 = ra.bottom - box.top;
+        const x2 = rb.left - box.left + rb.width / 2;
+        const y2 = rb.top - box.top;
+        const bend = Math.max(24, Math.min(90, (y2 - y1) * 0.45));
+        next.push({
+          key: `${steps[i].id}->${steps[i + 1].id}`,
+          d: `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}`,
+          active: i === activeIndex,
+        });
+      }
+      setPaths(next);
+    };
+    draw();
+    const observer = new ResizeObserver(draw);
+    if (rootRef.current) observer.observe(rootRef.current);
+    window.addEventListener("resize", draw);
+    const timer = window.setTimeout(draw, 220);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", draw);
+      window.clearTimeout(timer);
+    };
+  }, [steps, activeIndex, wide]);
+
+  const card = (step: Step, index: number) => {
+    const bars = kindBars[step.subject] ?? [];
+    const tint = tintOf(step.subject);
+    return (
+      <article
+        key={step.id}
+        ref={(el) => {
+          cardRefs.current[step.id] = el;
+        }}
+        className={`hm-card${step.status === "done" ? " is-done" : ""}${
+          step.status === "needs_explanation" ? " needs-work" : ""
+        }${index === activeIndex ? " is-live" : ""}`}
+        style={{ "--tint": tint } as React.CSSProperties}
+      >
+        <header className="hm-card-head">
+          <span className="hm-dot" data-state={step.status} aria-hidden="true" />
+          <span className="hm-code" dir="ltr">
+            {step.code}
+          </span>
+          <span className="hm-status">{STATUS_WORD[step.status] ?? step.status}</span>
+        </header>
+
+        <div className="hm-media" aria-hidden="true">
+          <span className="hm-bars">
+            {bars.length === 0 ? <span className="hm-bar" data-empty="true" /> : null}
+            {bars.map((bar) => (
+              <span className="hm-bar" key={bar.kind}>
+                <span className="hm-bar-done" style={{ height: `${Math.round((bar.done / Math.max(1, bar.total)) * 100)}%` }} />
+              </span>
+            ))}
+          </span>
+          <span className="hm-media-note">
+            {bars.length > 0
+              ? bars.map((bar) => `${bar.kind} ${num(bar.done)}/${num(bar.total)}`).join(" · ")
+              : "مفيش بنود تانية في المادة دي"}
+          </span>
+        </div>
+
+        <h2 className="hm-title">{step.title}</h2>
+
+        <p className="hm-info">
+          <span className="hm-info-label">الحالة</span>
+          <span className="hm-info-value">{STATUS_WORD[step.status] ?? step.status}</span>
+        </p>
+        <p className="hm-info">
+          <span className="hm-info-label">الوقت</span>
+          <span className="hm-info-value">{num(step.minutes)} دقيقة</span>
+        </p>
+
+        <p className="hm-note">{step.note ?? (step.hasSource ? "المحاضرة مربوطة بالبند." : "مفيش محاضرة مربوطة بالبند ده")}</p>
+
+        <div className="hm-chips">
+          <span className="hm-chip">{KIND_WORD[step.kind] ?? "خطوة"}</span>
+          <span className="hm-chip">{step.status === "done" ? "خلص" : index === activeIndex ? "دورك" : "مستني"}</span>
+        </div>
+
+        <p className="hm-under">{step.dateLabel}</p>
+      </article>
+    );
+  };
+
+  const stats = [
+    { label: "الإنجاز", value: `${num(counts.done)} من ${num(counts.total)}`, sub: "خطوة خلصت" },
+    { label: "اللي جاي", value: num(counts.next), sub: `قادم · ${num(counts.minutes)} دقيقة` },
+    { label: "المتأخر", value: num(steps.filter((s) => s.status === "needs_explanation").length), sub: "محتاج شرح" },
+  ];
+
+  return (
+    <div className="hm" ref={rootRef} data-wide={wide ? "1" : "0"}>
+      <svg className="hm-wires" aria-hidden="true">
+        {paths.map((path) => (
+          <path key={path.key} d={path.d} className={path.active ? "hm-wire is-live" : "hm-wire"} />
+        ))}
+      </svg>
+
+      {wide ? (
+        <nav className="hm-rail" aria-label="أقسام الخريطة">
+          {["الخطة", "الأيام", "المواد", "التدقيق", "الملاحظات", "الإعدادات"].map((label, i) => (
+            <button key={label} type="button" className={`hm-rail-btn${i === 0 ? " is-on" : ""}`} aria-label={label}>
+              <span aria-hidden="true">{label.slice(0, 1)}</span>
+            </button>
+          ))}
+        </nav>
+      ) : null}
+
+      {wide ? (
+        <aside className="hm-tree" aria-label="شجرة المنهج">
+          <p className="hm-panel-title">المنهج</p>
+          <ul className="hm-tree-list">
+            {subjects.map((subject) => (
+              <li key={subject.name}>
+                <span className="hm-tree-row" style={{ "--tint": tintOf(subject.name) } as React.CSSProperties}>
+                  <span className="hm-tree-name">{subject.name}</span>
+                  <span className="hm-count">{num(subject.covered)}/{num(subject.total)}</span>
+                </span>
+                <ul>
+                  {steps
+                    .filter((step) => step.subject === subject.name)
+                    .map((step) => (
+                      <li key={step.id}>
+                        <span className="hm-tree-sub">
+                          <span>{step.title}</span>
+                          <span className="hm-count">{num(step.minutes)}د</span>
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      ) : null}
+
+      <main className="hm-canvas">
+        <header className="hm-head">
+          <h1>الخطة</h1>
+          <p>
+            {steps[0]?.dateLabel ?? "النهاردة"} · {num(counts.total)} خطوة · {num(counts.minutes)} دقيقة قدامك
+          </p>
+        </header>
+
+        {!wide ? (
+          <div className="hm-stats" role="list">
+            {stats.map((stat) => (
+              <div className="hm-stat" role="listitem" key={stat.label}>
+                <p className="hm-stat-label">{stat.label}</p>
+                <p className="hm-stat-value">{stat.value}</p>
+                <p className="hm-stat-sub">{stat.sub}</p>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        <div className="hm-path">{steps.map((step, index) => card(step, index))}</div>
+      </main>
+
+      {wide ? (
+        <aside className="hm-activity" aria-label="نشاط الأسبوع">
+          <p className="hm-panel-title">نشاط الأسبوع</p>
+          <section className="hm-chart">
+            <div className="hm-chart-bars">
+              {week.map((day) => (
+                <span
+                  key={day.date}
+                  className={`hm-chart-bar${day.isToday ? " is-today" : ""}`}
+                  style={{ height: `${Math.round((day.count / weekMax) * 100)}%` }}
+                  title={`${dateLabelAr(day.date)}: ${num(day.count)}`}
+                />
+              ))}
+            </div>
+            <p className="hm-chart-value">{num(counts.total)} خطوة</p>
+            <p className="hm-chart-sub">في الخطة</p>
+          </section>
+
+          {(
+            [
+              ["doing", "شغال عليه", counts.doing],
+              ["next", "اللي جاي", counts.next],
+              ["done", "خلصت", counts.done],
+            ] as const
+          ).map(([key, label, value]) => (
+            <section className="hm-acc" key={key}>
+              <button
+                type="button"
+                className="hm-acc-head"
+                aria-expanded={openSection === key}
+                onClick={() => setOpenSection((current) => (current === key ? "" : key))}
+              >
+                <span>{label}</span>
+                <span className="hm-count">{num(value)}</span>
+              </button>
+              {openSection === key ? (
+                <ul className="hm-acc-body">
+                  {steps
+                    .filter((step) =>
+                      key === "done"
+                        ? step.status === "done"
+                        : key === "doing"
+                          ? step.status === "active" || step.status === "needs_explanation"
+                          : step.status === "upcoming",
+                    )
+                    .slice(0, 4)
+                    .map((step) => (
+                      <li key={step.id}>{step.title}</li>
+                    ))}
+                  {value === 0 ? <li className="hm-acc-empty">مفيش حاجة هنا دلوقتي</li> : null}
+                </ul>
+              ) : null}
+            </section>
+          ))}
+        </aside>
+      ) : null}
+
+      {!wide ? (
+        <div className="hm-sheet-tabs">
+          <button type="button" className="hm-sheet-btn" onClick={() => setOpenPanel((v) => (v === "tree" ? "" : "tree"))} aria-expanded={openPanel === "tree"}>
+            المنهج
+          </button>
+          <button type="button" className="hm-sheet-btn" onClick={() => setOpenPanel((v) => (v === "activity" ? "" : "activity"))} aria-expanded={openPanel === "activity"}>
+            النشاط
+          </button>
+        </div>
+      ) : null}
+
+      {!wide && openPanel ? (
+        <div className="hm-sheet" role="dialog" aria-modal="true" aria-label={openPanel === "tree" ? "شجرة المنهج" : "نشاط الأسبوع"}>
+          <button type="button" className="hm-sheet-close" onClick={() => setOpenPanel("")}>
+            أغلق
+          </button>
+          {openPanel === "tree" ? (
+            <ul className="hm-tree-list">
+              {subjects.map((subject) => (
+                <li key={subject.name}>
+                  <span className="hm-tree-row" style={{ "--tint": tintOf(subject.name) } as React.CSSProperties}>
+                    <span className="hm-tree-name">{subject.name}</span>
+                    <span className="hm-count">
+                      {num(subject.covered)}/{num(subject.total)}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <section className="hm-chart">
+              <div className="hm-chart-bars">
+                {week.map((day) => (
+                  <span
+                    key={day.date}
+                    className={`hm-chart-bar${day.isToday ? " is-today" : ""}`}
+                    style={{ height: `${Math.round((day.count / weekMax) * 100)}%` }}
+                  />
+                ))}
+              </div>
+              <p className="hm-chart-value">{num(counts.total)} خطوة</p>
+              <p className="hm-chart-sub">في الخطة</p>
+            </section>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}

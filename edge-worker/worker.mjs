@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c4d8828f11149ddeff30961c77dffca4be51f194";
+var BUILD_COMMIT = "9a531f2f9a864c25bd9465c931b4c5c04e14e341";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "canvas: the lock badge takes its own line in every card";
-var BUILD_AT = "2026-12-18T01:18:24.960Z";
+var BUILD_SUBJECT = "canvas: the lock badge is a block row, not an inline chip beside the folder";
+var BUILD_AT = "2026-12-18T03:03:58.237Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

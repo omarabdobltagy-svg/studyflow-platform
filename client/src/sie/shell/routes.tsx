@@ -57,7 +57,7 @@ const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewS
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
-const TermMap = lazyScreen(() => import("../screens/canvas/TermMap"));
+const HorizonMap = lazyScreen(() => import("../screens/canvas/HorizonMap"));
 const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
@@ -155,7 +155,9 @@ export function SieRoutes() {
         <Route path="/canvas" component={CanvasScreen} />
         {/* The term map: the plan laid on real dates. Reached from the week
             screen by a link, not from the dock, because the dock is his. */}
-        <Route path="/horizon" component={TermMap} />
+        {/* The plan as a map: steps as cards, the order drawn between them. The
+            dated term map it replaced is kept in TermMap.tsx. */}
+        <Route path="/horizon" component={HorizonMap} />
         <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/platforms" component={PlatformsScreen} />
