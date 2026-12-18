@@ -14,6 +14,7 @@ const LAST_KNOWN_KEY = "sie-last-known-snapshot";
 export interface CoreApiClient {
   getBootstrap(scenario?: string): Promise<CoreBootstrapSnapshot>;
   completeNode(nodeId: string, idempotencyKey: string, actualMin?: number): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  setExamDate(examId: string, date: string | null, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   markMissedOrNotUnderstood(nodeId: string, cause: MissCause, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; question: CoreBootstrapSnapshot["pendingQuestion"] }>;
   rescheduleNode(nodeId: string, targetDate: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   undoChange(changeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
@@ -210,6 +211,15 @@ export const coreApiClient: CoreApiClient = {
       }
       throw err;
     }
+  },
+
+  async setExamDate(examId, date, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      `/exams/${encodeURIComponent(examId)}/date`,
+      { method: "POST", body: JSON.stringify({ date, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
   },
 
   async completeNode(nodeId, idempotencyKey, actualMin) {

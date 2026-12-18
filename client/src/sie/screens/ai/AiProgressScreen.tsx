@@ -59,6 +59,15 @@ export function AiProgressSection() {
 
   const payload = answerQuery.data ?? insightQuery.data;
   const facts = payload?.facts;
+  /* The nearest exam the student actually has a date for. The catalog's own
+     estimates carry no date, so this line appears only when a real date exists
+     — entered by the student, not invented here. */
+  const nearestExam = (() => {
+    if (!facts) return null;
+    const dated = facts.subjects.filter((subject) => subject.examIso && subject.daysToExam !== null && subject.daysToExam >= 0);
+    if (dated.length === 0) return null;
+    return dated.reduce((soonest, subject) => ((subject.daysToExam ?? 0) < (soonest.daysToExam ?? 0) ? subject : soonest));
+  })();
 
   /* One sentence, and it is true in every state: what is on screen is the plan's
      own numbers. The model's prose is not shown on this block any more, so a
@@ -128,13 +137,18 @@ export function AiProgressSection() {
         <section className={styles.panel}>
           <div className={styles.panelHead}>
             <h2 className={styles.panelTitle}>
-              {facts.behind.length > 0 ? "أقرب امتحان" : "إيقاعك"}
+              {nearestExam ? "أقرب امتحان" : "إيقاعك"}
             </h2>
             <span className={styles.panelNote}>
-              {facts.behind.length > 0 ? "درس واحد في اليوم" : ""}
+              {nearestExam ? "" : "درس واحد في اليوم"}
             </span>
           </div>
-          {facts.behind.length === 0 ? (
+          {nearestExam ? (
+            <p className={styles.clearLine}>
+              «{nearestExam.name}» بعد <span dir="ltr">{num(nearestExam.daysToExam ?? 0)}</span> يوم — فاضلك{" "}
+              <span dir="ltr">{num(nearestExam.lessonsLeft)}</span> درس.
+            </p>
+          ) : facts.behind.length === 0 ? (
             <p className={styles.clearLine}>
               خطتك ماشية بمعدل درس في اليوم، ومفيش مادة متأخرة عن امتحانها.
             </p>

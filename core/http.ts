@@ -516,6 +516,32 @@ export async function handleCoreHttp(
       };
     }
 
+    /* The student's own exam date. The catalog's dates are estimates or a
+       published window; this is the one date the platform did not make up. */
+    if (method === "POST" && path.startsWith("/exams/") && path.endsWith("/date")) {
+      const examId = decodeURIComponent(path.slice("/exams/".length, -"/date".length));
+      const bodyObj = (req.body ?? {}) as { date?: string | null };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const exam = state.exams.find((entry) => entry.id === examId);
+      if (!exam) return { status: 404, body: { errorAr: "الامتحان ده مش موجود" } };
+      const raw = typeof bodyObj.date === "string" ? bodyObj.date.trim() : "";
+      const date = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw) ? raw : null;
+      exam.date = date;
+      if (date) {
+        exam.confirmed = true;
+        exam.dateSource = "أدخله الطالب";
+        exam.dateLabel = date;
+        exam.confidence = 100;
+      } else {
+        exam.confirmed = false;
+        exam.dateSource = "الطالب شال التاريخ";
+        exam.dateLabel = "من غير تاريخ";
+        exam.confidence = 40;
+      }
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(state, req.viewer) } };
+    }
+
     if (method === "POST" && path === "/settings") {
       const bodyObj = (req.body ?? {}) as {
         idempotencyKey?: string;

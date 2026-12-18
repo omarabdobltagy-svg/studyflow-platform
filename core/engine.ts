@@ -1914,11 +1914,17 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         type: e.type,
         // Three sources, three sections: a confirmed dated exam is official,
         // a platform exam carries a date from the platform, everything else is expected.
-        origin: (e.confirmed && e.confidence >= 60 && Boolean(e.date)
-          ? "official"
-          : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`)
-            ? "platform"
-            : "expected") as "official" | "platform" | "expected",
+        /* A date the student typed is not a ministry date and not a platform
+           date: it says whose it is, so nobody reads it as confirmed by anyone
+           but him. */
+        origin: (e.dateSource === "أدخله الطالب"
+          ? "student"
+          : e.confirmed && e.confidence >= 60 && Boolean(e.date)
+            ? "official"
+            : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`)
+              ? "platform"
+              : "expected") as "official" | "platform" | "expected" | "student",
+        dateIso: e.date,
         subjectName: e.subjectName,
         dateLabel: e.dateLabel,
         hasExactDate: Boolean(e.date),

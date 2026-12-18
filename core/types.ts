@@ -788,9 +788,11 @@ export interface CoreBootstrapSnapshot {
   exams: {
     id: string;
     type: ExamType;
-    origin: "official" | "platform" | "expected";
+    origin: "official" | "platform" | "expected" | "student";
     subjectName: string;
     dateLabel: string;
+    /** The date as stored, so the student can edit the one they entered. */
+    dateIso: string | null;
     hasExactDate: boolean;
     confirmed: boolean;
     dateStatus: ExamDateStatus;

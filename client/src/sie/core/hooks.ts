@@ -97,6 +97,12 @@ export function useCoreActions() {
     },
   });
 
+  const setExamDate = useMutation({
+    mutationFn: ({ examId, date }: { examId: string; date: string | null }) =>
+      coreApiClient.setExamDate(examId, date, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
   const markMissed = useMutation({
     mutationFn: ({ nodeId, cause }: { nodeId: string; cause: MissCause }) =>
       coreApiClient.markMissedOrNotUnderstood(nodeId, cause, makeIdemKey()),
@@ -144,6 +150,7 @@ export function useCoreActions() {
 
   return {
     completeNode,
+    setExamDate,
     markMissed,
     reschedule,
     undo,

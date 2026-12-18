@@ -13,12 +13,15 @@ import {
   Skeleton,
 } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
+import { useCoreActions } from "../../core/hooks";
 import styles from "./ExamsScreen.module.css";
 
 function ExamCardItem({
   exam,
+  onSetDate,
 }: {
   exam: CoreBootstrapSnapshot["exams"][number];
+  onSetDate?: (examId: string, date: string | null) => void;
 }) {
   return (
     <Card
@@ -65,6 +68,23 @@ function ExamCardItem({
         </div>
       </div>
 
+      {/* His own date, optional, and never invented here: an empty field means
+          the exam has no date, not a guess. */}
+      {onSetDate ? (
+        <div className={styles.dateEdit}>
+          <label className={styles.dateEditLabel} htmlFor={`exam-date-${exam.id}`}>
+            تاريخ امتحانك (لو عارفه)
+          </label>
+          <input
+            id={`exam-date-${exam.id}`}
+            type="date"
+            className={styles.dateInput}
+            defaultValue={exam.dateIso ?? ""}
+            onChange={(event) => onSetDate(exam.id, event.target.value || null)}
+          />
+        </div>
+      ) : null}
+
       {exam.origin === "expected" ? (
         <p className="t-small" style={{ color: "var(--text-muted)" }}>
           {AR.exams.expectedNoWeight}
@@ -108,12 +128,14 @@ export function ExamsScreen() {
   } = useBootstrap();
 
   const [, setLocation] = useLocation();
+  const { setExamDate } = useCoreActions();
   const rootRef = useRef<HTMLDivElement>(null);
 
   const exams = snapshot?.exams ?? [];
   const officialExams = exams.filter((exam) => exam.origin === "official");
   const platformExams = exams.filter((exam) => exam.origin === "platform");
   const expectedExams = exams.filter((exam) => exam.origin === "expected");
+  const studentExams = exams.filter((exam) => exam.origin === "student");
   const yearEnd = snapshot?.yearEnd ?? null;
 
   useScreenEntrance(
@@ -142,7 +164,11 @@ export function ExamsScreen() {
 
       <div className={styles.grid}>
         {list.map((exam) => (
-          <ExamCardItem key={exam.id} exam={exam} />
+          <ExamCardItem
+            key={exam.id}
+            exam={exam}
+            onSetDate={(examId, date) => setExamDate.mutate({ examId, date })}
+          />
         ))}
       </div>
     </section>
@@ -176,6 +202,7 @@ export function ExamsScreen() {
 
     return (
       <div ref={rootRef} className={styles.stack}>
+        {renderGroup("student", "من إدخالك", studentExams, "لسه مفيش امتحان كتبت تاريخه.", false)}
         {renderGroup("official", AR.exams.originOfficial, officialExams, AR.exams.emptyOriginOfficial, false)}
         {renderGroup("platform", AR.exams.originPlatform, platformExams, AR.exams.emptyOriginPlatform, false)}
         {renderGroup("expected", AR.exams.originExpected, expectedExams, AR.exams.emptyOriginExpected, true)}
