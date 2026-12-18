@@ -227,8 +227,8 @@ export default function HorizonMap() {
         }}
         className={`hm-card${step.status === "done" ? " is-done" : ""}${
           step.status === "needs_explanation" ? " needs-work" : ""
-        }${index === activeIndex ? " is-live" : ""}`}
-        style={{ "--tint": tint } as React.CSSProperties}
+        }${index === activeIndex ? " is-live" : ""}${index % 2 === 1 ? " is-far" : ""}`}
+        style={{ "--tint": tint, gridColumn: (index % 2) + 1 } as React.CSSProperties}
       >
         <header className="hm-card-head">
           <span className="hm-dot" data-state={step.status} aria-hidden="true" />
@@ -240,10 +240,16 @@ export default function HorizonMap() {
 
         <div className="hm-media" aria-hidden="true">
           <span className="hm-bars">
-            {bars.length === 0 ? <span className="hm-bar" data-empty="true" /> : null}
+            {bars.length === 0 ? <span className="hm-bar-col"><span className="hm-bar" data-empty="true" /><span className="hm-bar-name">مفيش</span></span> : null}
             {bars.map((bar) => (
-              <span className="hm-bar" key={bar.kind}>
-                <span className="hm-bar-done" style={{ height: `${Math.round((bar.done / Math.max(1, bar.total)) * 100)}%` }} />
+              <span className="hm-bar-col" key={bar.kind}>
+                <span className="hm-bar" title={`${bar.kind}: ${bar.done}/${bar.total}`}>
+                  <span
+                    className="hm-bar-done"
+                    style={{ height: `${Math.round((bar.done / Math.max(1, bar.total)) * 100)}%` }}
+                  />
+                </span>
+                <span className="hm-bar-name">{bar.kind}</span>
               </span>
             ))}
           </span>
