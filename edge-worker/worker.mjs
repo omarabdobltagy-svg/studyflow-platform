@@ -17822,16 +17822,26 @@ function sanitizeDisplayName(raw) {
   const cleaned = raw.replace(/[!\u0660-\u0669]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
   return cleaned || "\u0637\u0627\u0644\u0628 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627";
 }
-async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultLoginThrottle) {
+async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultLoginThrottle, platformsConnected) {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
   const secure = Boolean(req.isSecureRequest);
   if (method === "GET" && path === "/auth/me") {
-    const viewer = await resolveAuthViewer({
+    const resolved = await resolveAuthViewer({
       cookies: req.cookies,
       authSecret: req.authSecret,
       accountStore
     });
+    let viewer = resolved;
+    if (resolved.authenticated && resolved.userId && platformsConnected) {
+      let done = false;
+      try {
+        done = await platformsConnected(resolved.userId);
+      } catch {
+        done = false;
+      }
+      viewer = { ...resolved, platformsStepDone: done };
+    }
     return { status: 200, body: { viewer, accountService: "available" } };
   }
   if (method === "POST" && path === "/auth/register") {
@@ -20785,10 +20795,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "820d1d526fab00a0d3b085d29a6240c52ae502c9";
+var BUILD_COMMIT = "83357ceef33f3d3e5273a455a11fce9fae33aa1f";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "predeploy: the build stamp is written after the commit it names";
-var BUILD_AT = "2026-12-18T01:04:07.072Z";
+var BUILD_SUBJECT = "progress: one page for progress, with the reading under the numbers";
+var BUILD_AT = "2026-12-18T01:09:48.383Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -22809,7 +22819,19 @@ var sie_worker_default = {
             set: (key, state) => userStore.save(key, state)
           },
           // Wrong-password counters survive an isolate restart by living in D1.
-          env.DB ? createD1LoginThrottle(env.DB) : void 0
+          env.DB ? createD1LoginThrottle(env.DB) : void 0,
+          // Whether the platform step is done is a fact about the account: a
+          // connected platform is the same thing the step asks for. Reading it
+          // here is one indexed query, and it means a student who signs in on a
+          // new phone is not asked to enter his platforms again.
+          env.DB ? async (userId) => {
+            try {
+              const rows = await createD1PlatformStore(env.DB).listConnections(userId);
+              return rows.length > 0;
+            } catch {
+              return false;
+            }
+          } : void 0
         );
         if (res2.setCookie) setCookies.push(res2.setCookie);
         return jsonResponse2(res2.body, res2.status, setCookies);
