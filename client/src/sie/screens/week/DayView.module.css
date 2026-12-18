@@ -76,7 +76,9 @@
 .title {
   unicode-bidi: plaintext;
   font-size: 15px;
-  line-height: 1.3;
+  /* Arabic glyphs are taller than the Latin default: at 1.3 the second line
+     ran into the meta line and looked cut. */
+  line-height: 1.6;
   font-weight: 600;
   color: var(--text);
   /* The whole title, in as many lines as it needs: a cut word is worse than a
