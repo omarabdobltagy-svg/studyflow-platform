@@ -487,22 +487,42 @@
   outline: none;
 }
 
-.panel[data-state="open"] {
-  animation: panelIn 0.26s cubic-bezier(0.22, 0.8, 0.3, 1);
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-.panel[data-state="closed"] {
-  animation: panelOut 0.18s ease-in forwards;
+/* The motion is the card's own surface growing (see morphIn/closePanel): no
+   keyframe slide here, or the two would fight. */
+
+/* A step that was just completed settles into its finished state instead of
+   snapping there. */
+.step[data-just-done="true"] .body {
+  animation: settleDone 0.46s cubic-bezier(0.2, 0.9, 0.15, 1);
 }
 
-@keyframes panelIn {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
+@keyframes settleDone {
+  0% {
+    transform: scale(0.985);
+    box-shadow: 0 0 0 1px rgba(230, 85, 24, 0.5);
+  }
+  55% {
+    transform: scale(1.004);
+    box-shadow: 0 0 18px 0 rgba(230, 85, 24, 0.32);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: none;
+  }
 }
 
-@keyframes panelOut {
-  from { transform: translateX(0); }
-  to { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) {
+  .step[data-just-done="true"] .body {
+    animation: none;
+  }
 }
 
 .panelHead {

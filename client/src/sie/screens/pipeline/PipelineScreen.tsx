@@ -1,9 +1,13 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { CustomEase } from "gsap/CustomEase";
 import { X } from "lucide-react";
 import { useLocation } from "wouter";
 import type { PlanNode } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { gsap } from "../../motion/motion";
+import { rectFrom, type ScreenRect } from "../../motion/folderMorph";
+import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { arDigits } from "../../copy/ar";
 import styles from "./PipelineScreen.module.css";
 
@@ -77,6 +81,12 @@ function whyNow(node: PlanNode, previous: PlanNode | undefined): string {
 
 const HINTS_KEY = "mw-pipeline-hints";
 
+/* The card becomes the panel: one surface that grows, on a spring-like curve,
+   never a second surface sliding in from the edge. */
+const CARD_EASE = CustomEase.create("sie-card", "0.2,0.9,0.15,1");
+const MORPH_OPEN = 0.38;
+const MORPH_CLOSE = 0.32;
+
 export function PipelineScreen() {
   const { data: snapshot } = useBootstrap();
   const actions = useCoreActions();
@@ -84,6 +94,9 @@ export function PipelineScreen() {
   const activeRef = useRef<HTMLLIElement | null>(null);
   const toastTimer = useRef<number | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [originRect, setOriginRect] = useState<ScreenRect | null>(null);
+  const [justDone, setJustDone] = useState<string | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   /* One small line, not a bar: the note that tells a first-time student what
      «خلصت» does used to take 44px above the day on every visit. */
@@ -159,6 +172,71 @@ export function PipelineScreen() {
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
   }, []);
 
+  /* FLIP: the panel starts exactly on the card that was tapped — same width,
+     same corner, same top edge — and grows into place. The body of the panel
+     fades in a beat later, so the surface reads as one thing changing size
+     rather than two screens swapping. */
+  const morphIn = useCallback((node: HTMLDivElement | null) => {
+    panelRef.current = node;
+    if (!node) return;
+    if (prefersReducedMotion()) {
+      gsap.fromTo(node, { opacity: 0 }, { opacity: 1, duration: 0.2, clearProps: "opacity" });
+      return;
+    }
+    const target = node.getBoundingClientRect();
+    if (!target.width || !target.height || !originRect) return;
+    const sx = Math.min(1, originRect.width / target.width);
+    const sy = Math.min(1, originRect.height / target.height);
+    const dx = originRect.left + originRect.width - (target.left + target.width);
+    const dy = originRect.top - target.top;
+    gsap.set(node, { transformOrigin: "top right", borderRadius: 20 });
+    gsap.fromTo(
+      node,
+      { x: dx, y: dy, scaleX: sx, scaleY: sy, borderRadius: 20 },
+      {
+        x: 0,
+        y: 0,
+        scaleX: 1,
+        scaleY: 1,
+        borderRadius: 24,
+        duration: MORPH_OPEN,
+        ease: CARD_EASE,
+        clearProps: "transform,borderRadius",
+      },
+    );
+    const body = node.querySelectorAll<HTMLElement>("[data-morph-body]");
+    if (body.length) {
+      gsap.fromTo(body, { opacity: 0 }, { opacity: 1, duration: 0.24, delay: 0.1, clearProps: "opacity" });
+    }
+  }, [originRect]);
+
+  /* Closing is the same move backwards: the panel shrinks back onto the card it
+     came from, in the same place, before it unmounts. */
+  const closePanel = useCallback(() => {
+    const node = panelRef.current;
+    const card = openId ? document.querySelector<HTMLElement>(`[data-card-id="${openId}"]`) : null;
+    const rect = rectFrom(card);
+    if (!node || !rect || prefersReducedMotion()) {
+      setOpenId(null);
+      return;
+    }
+    const target = node.getBoundingClientRect();
+    const sx = Math.min(1, rect.width / target.width);
+    const sy = Math.min(1, rect.height / target.height);
+    const dx = rect.left + rect.width - (target.left + target.width);
+    const dy = rect.top - target.top;
+    gsap.to(node, {
+      x: dx,
+      y: dy,
+      scaleX: sx,
+      scaleY: sy,
+      borderRadius: 20,
+      duration: MORPH_CLOSE,
+      ease: CARD_EASE,
+      onComplete: () => setOpenId(null),
+    });
+  }, [openId]);
+
   function showToast(text: string) {
     setToast(text);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
@@ -171,6 +249,8 @@ export function PipelineScreen() {
     try {
       await actions.completeNode.mutateAsync({ nodeId: node.id, actualMin: nodeMinutes(node) || undefined });
       setOpenId(null);
+      setJustDone(node.id);
+      window.setTimeout(() => setJustDone((current) => (current === node.id ? null : current)), 520);
       showToast(
         next
           ? `«${node.title}» خلصت — نزلت تحت، و«${next.title}» بقت الخطوة المفتوحة.`
@@ -261,6 +341,8 @@ export function PipelineScreen() {
                 ref={isActive ? activeRef : undefined}
                 className={`${styles.step} ${isDone ? styles.stepDone : ""} ${isActive ? styles.stepActive : ""}`}
                 data-state={isDone ? "done" : isActive ? "active" : "next"}
+                data-card-id={node.id}
+                data-just-done={justDone === node.id ? "true" : undefined}
               >
                 <div
                   className={styles.body}
@@ -268,10 +350,14 @@ export function PipelineScreen() {
                   tabIndex={0}
                   aria-haspopup="dialog"
                   aria-label={`${number} — ${node.title}. افتح تفاصيل الخطوة`}
-                  onClick={() => setOpenId(node.id)}
+                  onClick={(event) => {
+                    setOriginRect(rectFrom(event.currentTarget));
+                    setOpenId(node.id);
+                  }}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" || event.key === " ") {
                       event.preventDefault();
+                      setOriginRect(rectFrom(event.currentTarget));
                       setOpenId(node.id);
                     }
                   }}
@@ -324,12 +410,12 @@ export function PipelineScreen() {
         <div className={styles.toast} role="status">{toast}</div>
       ) : null}
 
-      <Dialog.Root open={!!openNode} onOpenChange={(open) => { if (!open) setOpenId(null); }}>
+      <Dialog.Root open={!!openNode} onOpenChange={(open) => { if (!open) closePanel(); }}>
         <Dialog.Portal>
           <Dialog.Overlay className={styles.scrim} />
-          <Dialog.Content className={styles.panel} aria-describedby={undefined}>
+          <Dialog.Content ref={morphIn} className={styles.panel} aria-describedby={undefined}>
             {openNode ? (
-              <>
+              <div className={styles.panelBody} data-morph-body>
                 <div className={styles.panelHead}>
                   <p className={styles.panelKicker}>
                     الخطوة {arDigits(openIndex + 1)} من {arDigits(nodes.length)}
@@ -398,7 +484,7 @@ export function PipelineScreen() {
                       : "الخطوة دي مش مفتوحة دلوقتي. خلّص اللي قبلها وهي اللي هتفتح."}
                   </p>
                 )}
-              </>
+              </div>
             ) : null}
           </Dialog.Content>
         </Dialog.Portal>
