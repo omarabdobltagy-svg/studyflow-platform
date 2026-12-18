@@ -8,6 +8,14 @@ import { num } from "../../copy/format";
 import { formatArabicDateParts } from "../../copy/ar";
 import styles from "./TeachersScreen.module.css";
 
+/** How each platform's subject is named in the plan's own rows. */
+const SUBJECT_WORD: Record<(typeof STUDY_PLATFORMS)[number]["key"], string> = {
+  englishawy: "الإنجليزية",
+  bassthalk: "العربية",
+  qaisar: "التاريخ",
+  barmagthalk: "البرمجة",
+};
+
 /**
  * المدرسون: one card per platform he actually studies on, read from the
  * snapshot he already has.
@@ -61,7 +69,13 @@ export default function TeachersScreen() {
         lectures.find((lecture) => lecture.watchState !== "completed") ??
         null;
 
-      return { platform, count, waiting, last, lockedLecture, nextLecture };
+      /* What the plan says he covered in this subject. This is the number the
+         button moves, because the core writes a lesson, not a platform row. */
+      const covered = (snapshot?.progress.bySubject ?? []).find((row) =>
+        row.subjectName.includes(SUBJECT_WORD[platform.key]),
+      );
+
+      return { platform, count, waiting, last, lockedLecture, nextLecture, covered };
     });
   }, [snapshot]);
 
@@ -97,7 +111,7 @@ export default function TeachersScreen() {
         <div className={styles.t2wrap}>
           {failure ? <p className={styles.t2error}>{failure}</p> : null}
           <ul className={styles.t2list}>
-            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture }) => (
+            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered }) => (
               <li key={platform.key} className={styles.t2card}>
                 <div className={styles.t2head}>
                   <span className={styles.t2teacher}>{platform.teacherAr}</span>
@@ -123,6 +137,12 @@ export default function TeachersScreen() {
                 ) : (
                   <span className={styles.t2waiting}>مفيش عدد من المنصة</span>
                 )}
+
+                {covered && covered.totalLessons > 0 ? (
+                  <span className={styles.t2covered}>
+                    {num(covered.coveredLessons)} من {num(covered.totalLessons)} درس في خطتك
+                  </span>
+                ) : null}
 
                 <span className={styles.t2last}>
                   {last
