@@ -244,8 +244,11 @@
 /* the column that sits back: softer edge, weaker lift, a hair smaller */
 .hm-card.is-far {
   z-index: 1;
-  box-shadow: 0 14px 34px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.035);
+  background: #101010;
+  transform: scale(0.982);
+  transform-origin: top center;
 }
 .hm-card.is-live {
   border-color: var(--hm-line-live);
@@ -304,7 +307,7 @@
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  height: 44px;
+  height: 58px;
 }
 .hm-bar-col {
   flex: 1 1 0;
@@ -318,18 +321,19 @@
 }
 .hm-bar-name {
   font-size: 11px;
-  color: var(--hm-text-3);
+  color: var(--hm-text-2);
   white-space: nowrap;
 }
 .hm-bar {
   width: 100%;
   flex: 1 1 auto;
-  max-height: 30px;
+  max-height: 40px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.12);
   display: flex;
   align-items: flex-end;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 .hm-bar[data-empty="true"] {
   height: 6px;
@@ -338,7 +342,9 @@
 .hm-bar-done {
   width: 100%;
   background: var(--hm-green);
-  border-radius: 4px 4px 0 0;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 0 8px rgba(41, 191, 18, 0.45);
+  min-height: 2px;
 }
 .hm-media-note {
   font-size: 11px;

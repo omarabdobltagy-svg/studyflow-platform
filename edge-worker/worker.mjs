@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "16d9bb6b049de2263baba29b862196958677d89f";
+var BUILD_COMMIT = "3c863aa5855e1eccd7a4bfb3e908e9c632502b10";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: the column is a string, so the two columns actually stagger";
-var BUILD_AT = "2026-12-18T03:12:41.550Z";
+var BUILD_SUBJECT = "horizon: a card is 300px, so five of them fit the frame";
+var BUILD_AT = "2026-12-18T04:16:42.651Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

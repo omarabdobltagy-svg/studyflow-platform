@@ -249,14 +249,14 @@ export default function HorizonMap() {
                     style={{ height: `${Math.round((bar.done / Math.max(1, bar.total)) * 100)}%` }}
                   />
                 </span>
-                <span className="hm-bar-name">{bar.kind}</span>
+                <span className="hm-bar-name">
+                  {bar.kind} {num(bar.done)}/{num(bar.total)}
+                </span>
               </span>
             ))}
           </span>
           <span className="hm-media-note">
-            {bars.length > 0
-              ? bars.map((bar) => `${bar.kind} ${num(bar.done)}/${num(bar.total)}`).join(" · ")
-              : "مفيش بنود تانية في المادة دي"}
+            {bars.length > 0 ? "المنجز من كل نوع في المادة دي" : "مفيش بنود تانية في المادة دي"}
           </span>
         </div>
 
