@@ -92,9 +92,14 @@ export default function HorizonMap() {
      surface colour, which showed as a light band under the last station. */
   useEffect(() => {
     const previous = document.body.style.backgroundColor;
+    const previousOverflow = document.body.style.overflowY;
     document.body.style.backgroundColor = "#020202";
+    /* The canvas route pins the body while it is open. Landing here from it
+       left the page unable to scroll, which read as cards cut off at the fold. */
+    document.body.style.overflowY = "auto";
     return () => {
       document.body.style.backgroundColor = previous;
+      document.body.style.overflowY = previousOverflow;
     };
   }, []);
 
