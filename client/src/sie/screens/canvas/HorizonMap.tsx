@@ -97,9 +97,14 @@ export default function HorizonMap() {
     /* The canvas route pins the body while it is open. Landing here from it
        left the page unable to scroll, which read as cards cut off at the fold. */
     document.body.style.overflowY = "auto";
+    /* The dock blurs whatever is behind it. Over this page's bright dot grid
+       that blur read as a white band above the nav, so on this ground the dock
+       is opaque. */
+    document.body.dataset.hm = "1";
     return () => {
       document.body.style.backgroundColor = previous;
       document.body.style.overflowY = previousOverflow;
+      delete document.body.dataset.hm;
     };
   }, []);
 
@@ -350,6 +355,8 @@ export default function HorizonMap() {
         <header className="hm-card-head">
           <span className="hm-dot" data-state={step.status} aria-hidden="true" />
           <span className="hm-kind">{KIND_WORD[step.kind] ?? "خطوة"}</span>
+          {/* A step says how long it takes, on the card itself. */}
+          <span className="hm-dur">{num(step.minutes)} د</span>
           {flags?.locked ? <span className="hm-lock" aria-label="مقفول">مقفول</span> : null}
           {flags?.fork ? <span className="hm-fork" aria-label="اختيار">اختيار</span> : null}
           <span className="hm-status">{STATUS_WORD[step.status] ?? step.status}</span>

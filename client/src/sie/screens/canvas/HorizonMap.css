@@ -388,6 +388,11 @@
   align-items: center;
   gap: 8px;
 }
+.hm-dur {
+  color: var(--hm-text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
 .hm-dot {
   width: 8px;
   height: 8px;
@@ -875,4 +880,13 @@
     flex: 1 1 150px;
     max-width: 180px;
   }
+}
+
+/* The dock is a blurred glass bar. Over this page's dot grid the blur turned
+   into a milky band above the nav, so on the map's ground the dock is opaque.
+   The screen sets data-hm on the body while it is mounted. */
+body[data-hm="1"] [class*="_dock_"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background-color: #0b0d10 !important;
 }
