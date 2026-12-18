@@ -905,3 +905,13 @@ body[data-hm="1"] [class*="_scrim_"] {
   display: none !important;
   background-image: none !important;
 }
+
+/* The dock's fade layer is painted in the page colour, and the page colour is
+   the light palette: on this dark ground it showed as a white band above the
+   nav. Here it takes the map's own ground. */
+body[data-hm="1"] [class*="_mask_"] {
+  background-color: #020202 !important;
+}
+html:has(body[data-hm="1"]) {
+  background-color: #020202;
+}

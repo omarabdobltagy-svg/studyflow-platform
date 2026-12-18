@@ -101,9 +101,12 @@ export default function HorizonMap() {
        that blur read as a white band above the nav, so on this ground the dock
        is opaque. */
     document.body.dataset.hm = "1";
+    const previousHtml = document.documentElement.style.backgroundColor;
+    document.documentElement.style.backgroundColor = "#020202";
     return () => {
       document.body.style.backgroundColor = previous;
       document.body.style.overflowY = previousOverflow;
+      document.documentElement.style.backgroundColor = previousHtml;
       delete document.body.dataset.hm;
     };
   }, []);
