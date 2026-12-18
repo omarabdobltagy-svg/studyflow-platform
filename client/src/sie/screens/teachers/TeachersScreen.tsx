@@ -68,17 +68,17 @@ const PRIORITY_LABEL: Record<RankedTeacherWatchEvent["priority"], string> = {
 };
 
 function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
-  const [failed, setFailed] = useState(false);
-  const initials = card.nameAr.replace(/^أ\.\s*/, "").slice(0, 2);
   /* A dead avatar URL on the CDN does not always error: the request can hang
      and the card keeps a blank circle forever. Time it out and use the
-     initials instead of waiting on a request that may never answer. */
+     initials instead, but only while the photo has not actually arrived. */
+  const [state, setState] = useState<"loading" | "ok" | "failed">(card.photoUrl ? "loading" : "failed");
+  const initials = card.nameAr.replace(/^أ\.\s*/, "").slice(0, 2);
   useEffect(() => {
-    if (!card.photoUrl || failed) return;
-    const timer = setTimeout(() => setFailed(true), 4000);
+    if (!card.photoUrl) return;
+    const timer = setTimeout(() => setState((current) => (current === "loading" ? "failed" : current)), 4000);
     return () => clearTimeout(timer);
-  }, [card.photoUrl, failed]);
-  if (!card.photoUrl || failed) {
+  }, [card.photoUrl]);
+  if (!card.photoUrl || state !== "ok") {
     return (
       <span className={styles.avatarFallback} aria-hidden="true">
         {initials}
@@ -92,10 +92,8 @@ function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
       alt={`صورة ${card.nameAr}`}
       loading="lazy"
       referrerPolicy="no-referrer"
-      onLoad={(event) => {
-        if (!event.currentTarget.naturalWidth) setFailed(true);
-      }}
-      onError={() => setFailed(true)}
+      onLoad={(event) => setState(event.currentTarget.naturalWidth ? "ok" : "failed")}
+      onError={() => setState("failed")}
     />
   );
 }
