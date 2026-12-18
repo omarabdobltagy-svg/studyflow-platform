@@ -5,6 +5,8 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
 import { subjectToken } from "../../design/subjectTone";
+import { SubjectMark } from "../../design/SubjectMark";
+import { Check } from "lucide-react";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
@@ -44,6 +46,7 @@ export function MonthCalendar({
   todayIso,
   selectedIso,
   onSelect,
+  onComplete,
   view = "month",
   hideHead = false,
 }: {
@@ -51,6 +54,7 @@ export function MonthCalendar({
   todayIso: string;
   selectedIso: string;
   onSelect: (iso: string) => void;
+  onComplete?: (nodeId: string, actualMin: number) => void;
   /** Which calendar view owns the screen: a single day, the week, or the month. */
   view?: "day" | "week" | "month";
   /** The day view draws its own date header, so the calendar one stays off. */
@@ -118,6 +122,25 @@ export function MonthCalendar({
 
   const monthName = formatArabicDateParts(isoOf(cursor.year, cursor.month, 1)).dayMonth.split(" ").slice(1).join(" ");
 
+  /* What the month costs, counted from the same cells the grid draws. */
+  const monthTotals = useMemo(() => {
+    let count = 0;
+    let minutes = 0;
+    for (const row of matrix) {
+      for (const cell of row) {
+        if (!cell.inMonth) continue;
+        const day = byDate.get(cell.iso);
+        if (!day) continue;
+        count += day.nodes.length;
+        minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+      }
+    }
+    const hours = Math.floor(minutes / 60);
+    const rest = minutes % 60;
+    const hoursText = hours === 0 ? `${arDigits(rest)} دقيقة` : rest ? `${arDigits(hours)} ساعات و${arDigits(rest)} دقيقة` : `${arDigits(hours)} ساعات`;
+    return { count, hours: hoursText };
+  }, [matrix, byDate]);
+
   const move = (delta: number) => {
     if (view === "day") {
       onSelect(addDays(selectedIso, delta));
@@ -174,6 +197,14 @@ export function MonthCalendar({
         >
           {monthOpen ? "اقفل الشهر" : "الشهر كامل"}
         </button>
+      )}
+
+      {view === "month" && (
+        <p className={styles.monthTotal}>
+          <strong>{arDigits(monthTotals.count)} مهمة</strong>
+          <span>·</span>
+          <span>{monthTotals.hours}</span>
+        </p>
       )}
 
       {view === "month" && (
@@ -241,7 +272,9 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${arCount(selectedDay.nodes.length, AR_LESSON)}`}
+              : `${arCount(selectedDay.nodes.length, AR_LESSON)} · ${arDigits(
+                  Math.round(selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0) / 60),
+                )} ساعات`}
           </span>
         </div>
 
@@ -254,22 +287,44 @@ export function MonthCalendar({
               const duration = durationLabel(metric, Math.max(15, node.estimateMin));
               return (
                 <li key={node.id} data-row="true">
-                  <button
-                    type="button"
+                  <div
                     className={[styles.agendaRow, isOpen ? styles.agendaRowOpen : ""].filter(Boolean).join(" ")}
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenNodeId(isOpen ? null : node.id)}
+                    data-done={node.status === "done" || undefined}
                   >
-                    <span className={styles.rowDot} aria-hidden="true" />
-                    <span className={styles.rowText}>
-                      <span className={styles.rowTitle}>{node.title}</span>
-                      <span className={styles.rowSub}>
-                        {node.subjectName} · {kindLabel(node.kind)}
-                        {duration ? ` · ${duration}` : ""}
+                    {node.status === "done" ? (
+                      <span className={styles.tickOn} aria-hidden="true">
+                        <Check size={13} strokeWidth={3} />
                       </span>
-                    </span>
-                    <span className={styles.rowState} data-state={node.status}>{nodeStateLabel(node.status)}</span>
-                  </button>
+                    ) : onComplete ? (
+                      <button
+                        type="button"
+                        className={styles.tickBtn}
+                        onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
+                        aria-label={`تم: ${node.title}`}
+                      />
+                    ) : (
+                      <span className={styles.rowDot} aria-hidden="true" />
+                    )}
+                    <button
+                      type="button"
+                      className={styles.rowOpen}
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenNodeId(isOpen ? null : node.id)}
+                    >
+                      <span className={styles.rowText}>
+                        <span className={styles.rowTitle}>{node.title}</span>
+                        <span className={styles.rowSub}>
+                          <SubjectMark name={node.subjectName} size={13} />
+                          {" "}
+                          {node.subjectName}
+                          {duration ? ` · ${duration}` : ""}
+                          {" · "}
+                          {kindLabel(node.kind)}
+                        </span>
+                      </span>
+                      <span className={styles.rowState} data-state={node.status}>{nodeStateLabel(node.status)}</span>
+                    </button>
+                  </div>
                   {isOpen && (
                     <div className={styles.rowDetail}>
                       {node.lessonLabels && node.lessonLabels.length > 0 && (

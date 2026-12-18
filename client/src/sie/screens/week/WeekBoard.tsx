@@ -75,6 +75,7 @@ export function WeekBoard({
             <button type="button" className={styles.dayCell} onClick={() => onSelect?.(day.date)} aria-label={`افتح ${parts.full}`}>
               <span className={styles.dayName}>{parts.weekday}</span>
               <span className={styles.dayDate}>{arDigits(day.date.slice(8, 10))}</span>
+              {isToday ? <span className={styles.todayTag}>النهاردة</span> : null}
             </button>
 
             <div className={styles.items}>

@@ -177,3 +177,12 @@
   flex: 0 0 auto;
   align-self: center;
 }
+
+
+/* Today is said in a word, not only in an outline. */
+.todayTag {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--accent-ink, var(--accent));
+  white-space: nowrap;
+}

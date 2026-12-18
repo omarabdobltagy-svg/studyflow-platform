@@ -70,8 +70,10 @@ export function WeekScreen() {
     const calendarWeek = weekOf(selectedIso);
     const index = calendarWeek.indexOf(selectedIso);
     const remaining = index >= 0 ? calendarWeek.length - 1 - index : 0;
+    /* Saturday to Friday, the school week here. Late in the week the board
+       rolls to the next one, so a Friday does not open on six empty days. */
     if (remaining >= 3) return calendarWeek;
-    return Array.from({ length: 7 }, (_, i) => addDays(selectedIso, i));
+    return weekOf(addDays(selectedIso, 7));
   }, [selectedIso]);
   const weekDays = useMemo(
     () =>
@@ -231,6 +233,7 @@ export function WeekScreen() {
             /* A day pressed in the month opens that day itself: the grid is a
                map, and a map you cannot enter is a picture. */
             onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
+            onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
             view="month"
             hideHead
           />
