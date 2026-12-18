@@ -23,6 +23,18 @@ export default function ProgressScreen() {
   const streak = snapshot?.followThrough.streak ?? 0;
   const subjects = snapshot?.progress.bySubject ?? [];
 
+  /* The subject with the most of the syllabus still ahead: one fact about where
+     he stands, from the same rows under it. */
+  const lagging = useMemo(() => {
+    let best: { subjectName: string; remaining: number } | null = null;
+    for (const row of snapshot?.progress.bySubject ?? []) {
+      if (!row.totalLessons) continue;
+      const remaining = Math.max(0, row.totalLessons - row.coveredLessons);
+      if (!best || remaining > best.remaining) best = { subjectName: row.subjectName, remaining };
+    }
+    return best && best.remaining > 0 ? best : null;
+  }, [snapshot]);
+
   /* The hero is the sum of the rows under it, from the same field: the screen
      used to count plan steps at the top and covered lectures below, so it said
      «0 من 75» and «35 من 137» in the same breath. */
@@ -124,6 +136,15 @@ export default function ProgressScreen() {
                   );
                 })}
               </ul>
+            </section>
+          ) : null}
+
+          {lagging ? (
+            <section className={styles.p2note} aria-label="أكتر مادة متأخرة">
+              <span className={styles.p2noteLabel}>أكتر مادة متأخرة</span>
+              <span className={styles.p2noteValue}>
+                {lagging.subjectName} · فاضل {num(lagging.remaining)} محاضرة
+              </span>
             </section>
           ) : null}
 

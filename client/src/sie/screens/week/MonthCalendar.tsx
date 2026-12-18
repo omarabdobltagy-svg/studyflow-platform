@@ -10,7 +10,7 @@ import { durationAr } from "../../copy/format";
 import { SubjectMark } from "../../design/SubjectMark";
 import { Check } from "lucide-react";
 import { useSieMetric } from "../../design/metric";
-import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
+import { durationLabel, showsClock } from "./planClock";
 import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
 import styles from "./MonthCalendar.module.css";
 
@@ -308,7 +308,6 @@ export function MonthCalendar({
                           {" "}
                           {node.subjectName}
                           {duration ? ` · ${duration}` : ""}
-                          {node.status === "done" ? "" : ` · ${nodeStateLabel(node.status)}`}
                         </span>
                       </span>
                     </button>
