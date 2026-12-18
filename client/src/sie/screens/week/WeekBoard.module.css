@@ -12,7 +12,7 @@
 .row {
   /* One height for the week: a day with items is a card of the same size as
      the day beside it. */
-  min-height: 60px;
+  min-height: 64px;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
@@ -224,16 +224,13 @@
 /* Today is said in a word, not only in an outline, and the word sits beside
    the date instead of under it: stacked, it made today's row 75px against
    56px for every other day. */
-.row[data-today] .dayCell {
-  flex-direction: row;
-  align-items: baseline;
-  gap: 5px;
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
+/* Today's cell stays a column like every other day: laid out as a row it
+   pushed its own width over the chips beside it. The word is a third line, so
+   every row keeps the same height. */
 
 .todayTag {
   font-size: 9.5px;
+  line-height: 1;
   font-weight: 700;
   color: var(--accent-ink, var(--accent));
   white-space: nowrap;
