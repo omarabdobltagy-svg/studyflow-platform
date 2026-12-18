@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import * as Dialog from "@radix-ui/react-dialog";
 import { CustomEase } from "gsap/CustomEase";
 import { X } from "lucide-react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import type { PlanNode } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { gsap } from "../../motion/motion";
 import { rectFrom, type ScreenRect } from "../../motion/folderMorph";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { arDigits } from "../../copy/ar";
+import { MoreControl } from "../../shell/MoreControl";
 import styles from "./PipelineScreen.module.css";
 
 /**
@@ -299,6 +300,13 @@ export function PipelineScreen() {
       <div className={styles.screen}>
         <div className={styles.column}>
           <header className={styles.head}>
+            <div className={styles.headBar}>
+              <Link to="/" className={styles.brand} aria-label="مِحور — الصفحة الرئيسية">
+                <span className={styles.brandAr}>مِحور</span>
+                <span className={styles.brandSign}>MEHWAR</span>
+              </Link>
+              <MoreControl snapshot={snapshot} activeRoute="/" className={styles.moreChip} />
+            </div>
             <h1 className={styles.title}>مسار النهاردة</h1>
           </header>
           <p className={styles.empty}>
@@ -316,6 +324,16 @@ export function PipelineScreen() {
     <div className={styles.screen}>
       <div className={styles.column}>
         <header className={styles.head}>
+          {/* The same bar every screen wears: the lockup home, and the one chip
+              that reaches everything the dock does not carry. */}
+          <div className={styles.headBar}>
+            <Link to="/" className={styles.brand} aria-label="مِحور — الصفحة الرئيسية">
+              <span className={styles.brandAr}>مِحور</span>
+              <span className={styles.brandSign}>MEHWAR</span>
+            </Link>
+            <MoreControl snapshot={snapshot} activeRoute="/" className={styles.moreChip} />
+          </div>
+          <div className={styles.headRow}>
           <div className={styles.headText}>
             <h1 className={styles.title}>مسار النهاردة</h1>
             <p className={styles.meta}>
@@ -346,6 +364,7 @@ export function PipelineScreen() {
             </svg>
             <span className={styles.dialNum}>{leftMin > 0 ? arDigits(leftMin) : arDigits(doneCount)}</span>
             <span className={styles.dialUnit}>{leftMin > 0 ? "دقيقة" : "خلصت"}</span>
+          </div>
           </div>
         </header>
 

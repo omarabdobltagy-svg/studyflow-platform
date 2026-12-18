@@ -48,12 +48,19 @@ type ProgramLecture = {
  */
 function metricValueText(value: string, unit: string): string {
   const raw = num(String(value)).trim();
-  const pretty = /^\d+\s*\/\s*\d+$/.test(raw) ? raw.replace(/\s*\/\s*/, " / ") : raw;
-  return unit === "%" ? `${pretty}%` : `${pretty} ${unit}`;
+  /* "42 / 2070" read as two numbers on either side of a slash: in a right-to-left
+     line the browser decides which one comes first. «42 من 2070» has one order. */
+  const ratio = raw.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (ratio) return `${ratio[1]} من ${ratio[2]} ${unit}`;
+  return unit === "%" ? `${raw}%` : `${raw} ${unit}`;
 }
 
 /** Metric rows measured in minutes. In task mode none of them is rendered. */
 const TIME_METRIC_IDS = new Set(["m_actual_est"]);
+
+/* «الالتزام الهادئ» repeats the ratio the minutes row already states, in a unit
+   nobody can check on the screen. One measure, said once. */
+const DROPPED_METRIC_IDS = new Set(["m_adherence"]);
 
 const KIND_WORD: Record<ProgramChild["kind"], string> = {
   quiz: "كويز",
@@ -124,7 +131,9 @@ export function ProgressScreen() {
   const bySubject = snapshot?.progress.bySubject ?? [];
   // Coverage is the hero of this screen, so its own metric row would repeat the
   // same number twice. Only the other measures get a row.
-  const metrics = (snapshot?.progress.metrics ?? []).filter((metric) => metric.metricId !== "m_coverage");
+  const metrics = (snapshot?.progress.metrics ?? []).filter(
+    (metric) => metric.metricId !== "m_coverage" && !DROPPED_METRIC_IDS.has(metric.metricId),
+  );
   const daily = snapshot?.progress.daily14 ?? [];
   const stepTotals = useMemo(() => {
     let done = 0;
@@ -373,16 +382,6 @@ export function ProgressScreen() {
             {heroCaption}
           </div>
           {band}
-          <div className={styles.heroFoot}>
-            <span>
-              التغطية <span className={styles.heroPctValue} dir="ltr">{num(totals.pct)}%</span> —{" "}
-              <span dir="ltr">{num(totals.covered)}</span> من <span dir="ltr">{num(totals.total)}</span> درس مسجّل
-            </span>
-            {/* The time measure lives in its own row above, from daily14. The
-                per-subject minutes do not add up to it (sessions are recorded
-                against the program subject only), so a second total here would
-                contradict the row above on the same screen. */}
-          </div>
         </section>
 
         {/* The row follows the plan, not the device: a plan built in minutes
@@ -394,13 +393,13 @@ export function ProgressScreen() {
             <div className={styles.metricRow}>
               <span className={styles.metricHead}>
                 <span className={styles.metricLabel}>دقايق في الخطة</span>
-                <span className={styles.metricValue} dir="ltr">
-                  {num(minuteTotals.done)} / {num(minuteTotals.all)}
+                <span className={styles.metricValue}>
+                  {minuteTotals.all > 0 ? `${num(minuteTotals.all)} دقيقة` : "لسه فاضية"}
                 </span>
               </span>
               <span className={styles.metricCaption}>
                 {minuteTotals.all > 0
-                  ? `من ${num(minuteTotals.all)} دقيقة في الخطة، خلصت ${num(minuteTotals.done)}`
+                  ? `اتعمل منها ${num(minuteTotals.done)} دقيقة`
                   : "لسه مفيش دقايق في الخطة"}
               </span>
             </div>
@@ -410,13 +409,13 @@ export function ProgressScreen() {
             <div className={styles.metricRow}>
               <span className={styles.metricHead}>
                 <span className={styles.metricLabel}>خطوات خلصتها</span>
-                <span className={styles.metricValue} dir="ltr">
-                  {num(stepTotals.done)} / {num(stepTotals.all)}
+                <span className={styles.metricValue}>
+                  {stepTotals.all > 0 ? `${num(stepTotals.all)} خطوة` : "لسه فاضية"}
                 </span>
               </span>
               <span className={styles.metricCaption}>
                 {stepTotals.all > 0
-                  ? `من ${num(stepTotals.all)} خطوة في الخطة، خلصت ${num(stepTotals.done)}`
+                  ? `خلصت منهم ${num(stepTotals.done)} خطوة`
                   : "لسه مفيش خطوات في الخطة"}
               </span>
             </div>
@@ -434,7 +433,7 @@ export function ProgressScreen() {
               >
                 <span className={styles.metricHead}>
                   <span className={styles.metricLabel}>{metric.label}</span>
-                  <span className={styles.metricValue} dir="ltr">
+                  <span className={styles.metricValue}>
                     {metricValueText(metric.value, metric.unit)}
                   </span>
                 </span>

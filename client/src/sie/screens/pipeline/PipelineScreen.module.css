@@ -48,9 +48,68 @@
 /* ---- the day at a glance ---- */
 .head {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* One header for every screen: the lockup on one side, «المزيد» on the other,
+   and the screen's own title under them. The canvas used to be the one screen
+   without that bar, so the header changed shape depending on where he was. */
+.headBar {
+  display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+.headRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--mw-ink);
+}
+
+.brandAr {
+  font-size: 26px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brandSign {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: var(--mw-ink-2);
+}
+
+.moreChip {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--mw-ink-2);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.moreChip:hover {
+  color: var(--mw-ink);
+}
+
+:global(html:not(.dark)) .moreChip {
+  background: rgba(26, 29, 32, 0.06);
+  color: #5c5651;
 }
 
 .headText {

@@ -160,8 +160,10 @@
 }
 
 .metricValue {
-  font-size: 27px;
-  font-weight: 600;
+  /* One hero per screen: the covered count. A row that answers a question is
+     read at reading size, not shouted at hero size. */
+  font-size: 18px;
+  font-weight: 500;
   line-height: 1;
   letter-spacing: 0.5px;
   color: var(--text);
