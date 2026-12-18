@@ -422,8 +422,33 @@
 .calHead {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+/* The switch rides the date row, so it gives up its own frame and its 44px
+   targets: three small words on one line instead of a third control block. */
+.calHead [role="radiogroup"] {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  padding: 0;
+  gap: 2px;
+  border: 0;
+  background: none;
+}
+
+.calHead [role="radiogroup"] > button {
+  min-width: 0;
+  min-height: 32px;
+  padding-inline: 10px;
+  font-size: 12px;
+  border-radius: var(--r-pill);
+}
+
+.calHead [role="radiogroup"] > button[data-state="checked"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent, #fff);
 }
 
 .navBtn {
