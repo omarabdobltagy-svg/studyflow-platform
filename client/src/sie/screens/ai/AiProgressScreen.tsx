@@ -57,13 +57,10 @@ export function AiProgressSection() {
   const payload = answerQuery.data ?? insightQuery.data;
   const facts = payload?.facts;
 
-  const sourceLine = useMemo(() => {
-    if (!payload) return null;
-    if (payload.source === "ai" || payload.source === "stored") return "القراءة دي من المساعد، وكل رقم فيها من خطتك.";
-    if (payload.source === "pending") return payload.noteAr ?? "التحليل لسه بيتحضر. اللي قدامك خطتك نفسها.";
-    if (payload.source === "facts") return payload.noteAr ?? "الأرقام دي من خطتك.";
-    return payload.noteAr ?? "الأرقام دي من خطتك، والقراءة الإضافية مش متاحة دلوقتي.";
-  }, [payload]);
+  /* One sentence, and it is true in every state: what is on screen is the plan's
+     own numbers. The model's prose is not shown on this block any more, so a
+     line promising its reading would be a promise about nothing. */
+  const sourceLine = payload ? "الأرقام دي من خطتك." : null;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -87,7 +84,10 @@ export function AiProgressSection() {
       <div ref={rootRef} className={styles.stack}>
         <section className={styles.position}>
           <span className={styles.eyebrow}>فين انت دلوقتي</span>
-          <p className={styles.positionText}>{num(payload?.insight.position ?? facts.positionAr)}</p>
+          {/* The sentence is the engine's, built from his own numbers. The
+              model's paraphrase used to replace it, and it arrived with words
+              that are not Arabic («سجّل حطوكك»), so it is not shown at all. */}
+          <p className={styles.positionText}>{facts.positionAr}</p>
           <div className={styles.stats}>
             <span className={styles.stat}>
               <span className={styles.statValue}>
@@ -125,7 +125,6 @@ export function AiProgressSection() {
           ) : (
             <ul className={styles.behindList}>
               {facts.behind.map((entry) => {
-                const offered = payload?.insight.behind.find((item) => item.subjectName === entry.subjectName);
                 const days = Math.max(1, entry.daysToExam);
                 const ratio = Math.min(100, Math.round((entry.lessonsLeft / days) * 100));
                 return (
@@ -140,7 +139,7 @@ export function AiProgressSection() {
                     <span className={styles.paceTrack} aria-hidden="true">
                       <span className={styles.paceFill} style={{ width: `${ratio}%` }} />
                     </span>
-                    <span className={styles.behindLine}>{num(offered?.text ?? entry.lineAr)}</span>
+                    <span className={styles.behindLine}>{entry.lineAr}</span>
                   </li>
                 );
               })}

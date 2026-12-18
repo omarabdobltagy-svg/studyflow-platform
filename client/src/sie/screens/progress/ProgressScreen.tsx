@@ -621,9 +621,6 @@ export function ProgressScreen() {
         <h2 className="sie-progress-reading-title">قراءة المساعد</h2>
         <AiProgressSection />
       </section>
-      <button type="button" className="sie-follow-link" onClick={() => setLocation("/follow")}>
-        المتابعة والسلسلة ›
-      </button>
     </AppShell>
   );
 }

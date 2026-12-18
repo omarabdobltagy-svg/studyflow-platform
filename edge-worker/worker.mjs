@@ -20913,10 +20913,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "6204da8037705a9b4fef07040c06bf246bdd42b6";
+var BUILD_COMMIT = "39ea4c4f37c2584ce179455d134097d3c4019a7e";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "One bar for the syllabus, an empty day that looks empty, and a caption that says something";
-var BUILD_AT = "2026-12-18T15:20:33.248Z";
+var BUILD_SUBJECT = "The reading section counts in one direction too";
+var BUILD_AT = "2026-12-18T15:22:04.769Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

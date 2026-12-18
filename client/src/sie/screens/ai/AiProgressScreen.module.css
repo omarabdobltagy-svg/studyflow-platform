@@ -29,23 +29,29 @@
 }
 
 .stats {
+  /* Two columns, the value over its label, both on one line of alignment: four
+     numbers in four corners read as four unrelated facts. */
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-top: 10px;
 }
 
 .stat {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 3px;
   min-width: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 .statValue {
   font-size: 17px;
   font-weight: 600;
-  color: var(--signal);
+  /* The one orange hero number lives above this block; these are readings. */
+  color: var(--text);
   font-variant-numeric: tabular-nums;
 }
 
