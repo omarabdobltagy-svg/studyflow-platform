@@ -90,24 +90,25 @@ export function DayView({
               <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
             </p>
             {/* The way to the whole plan rides this line instead of owning one. */}
-            {onOpenPlan ? (
-              <button type="button" className={styles.planLink} onClick={onOpenPlan}>
-                شوف الخطة كلها
-              </button>
-            ) : null}
+            <span className={styles.summaryActions}>
+              {activeId ? (
+                <button
+                  type="button"
+                  className={styles.sessionBtn}
+                  onClick={() => setSessionOpen((open) => !open)}
+                  aria-expanded={sessionOpen}
+                >
+                  جلسة تركيز 90 د
+                </button>
+              ) : null}
+              {onOpenPlan ? (
+                <button type="button" className={styles.planLink} onClick={onOpenPlan}>
+                  شوف الخطة كلها
+                </button>
+              ) : null}
+            </span>
           </div>
-          {activeId ? (
-            <div className={styles.sessionRow}>
-              <button
-                type="button"
-                className={styles.sessionBtn}
-                onClick={() => setSessionOpen((open) => !open)}
-                aria-expanded={sessionOpen}
-              >
-                جلسة تركيز ٩٠ د
-              </button>
-            </div>
-          ) : null}
+
           {/* A session covers three lessons, so it belongs to the day: one
               strip under the total instead of a button inside every card. */}
           {activeId && sessionOpen ? <FocusPanel nodeId={activeId} /> : null}

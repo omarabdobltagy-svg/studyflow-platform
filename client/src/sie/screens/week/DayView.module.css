@@ -301,19 +301,20 @@
   background: color-mix(in srgb, var(--accent) 5%, var(--surface));
 }
 
-.sessionRow {
-  display: flex;
-  justify-content: flex-start;
+.summaryActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .sessionBtn {
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: var(--r-pill);
   border: 1px solid var(--edge-strong);
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   cursor: pointer;
 }
 
