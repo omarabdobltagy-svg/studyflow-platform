@@ -43,9 +43,26 @@ const KIND_LABEL: Record<string, string> = {
 /* ------------------------------------------------------------------ */
 type Node = CoreBootstrapSnapshot["plan"]["days"][number]["nodes"][number];
 
+/** The lecture or review behind a plan node, as the snapshot carries it. */
+type CardRecord = {
+  label: string;
+  teacherName: string;
+  platform: string;
+  durationMin: number | null;
+  publishDate: string | null;
+  watchState: "opened" | "completed" | "unknown" | null;
+  openedAt: string | null;
+};
+
 type CardModel = {
   id: string;
   variant: "hero" | "ar" | "cs";
+  /** The plan's own status, so the card can look like it without opening it. */
+  nodeState: string;
+  /** True when the step before this one is not finished: the path is a path. */
+  locked: boolean;
+  /** The lecture behind the card, once the snapshot carries it. */
+  record: CardRecord | null;
   title: string;
   mark: string;
   status: { label: string; live: boolean } | null;
@@ -207,6 +224,9 @@ function buildCards(
     return {
       id: node.id,
       variant,
+      nodeState: node.status,
+      locked: false,
+      record: null,
       title: node.title,
       mark: variant === "hero" ? "flame" : variant === "ar" ? "book" : "layers",
       status:
@@ -223,6 +243,12 @@ function buildCards(
       y: 0,
       w: 0,
     };
+  });
+
+  /* The line between two cards is a condition, not decoration: a step is only
+     reachable once the step before it is done. */
+  cards.forEach((card, index) => {
+    card.locked = index > 0 && cards[index - 1].nodeState !== "done";
   });
 
   const count = String(cards.length + (doc ? 1 : 0));
@@ -934,7 +960,11 @@ export function CanvasScreen() {
             <React.Fragment key={card.id}>
             <article
               key={card.id}
-              className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}`}
+              className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}${
+                card.nodeState === "done" ? " mw-card--done" : ""
+              }${card.nodeState === "needs_explanation" ? " mw-card--needs" : ""}${
+                card.locked ? " mw-card--locked" : ""
+              }`}
               id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
               role="button"
               tabIndex={0}
@@ -983,6 +1013,12 @@ export function CanvasScreen() {
               {/* The card belongs to a folder, and on a narrow screen the card
                   is the whole width: the folder is a visible row with a name,
                   not an icon to hunt for and not something behind a sheet. */}
+              {card.locked ? (
+                <span className="mw-card-lock">
+                  <Icon name="lock" />
+                  مقفول · خلّص اللي قبله الأول
+                </span>
+              ) : null}
               <span className="mw-card-folder">
                 <Icon name="folder" />
                 <span>{card.rows.find((row) => row.k === "المادة")?.v ?? "المجلد"}</span>
@@ -1039,7 +1075,7 @@ export function CanvasScreen() {
             {index < cards.length - 1 && (
               <div
                 key={`link-${card.id}`}
-                className={`mw-stack-link mw-l-${index + 1}`}
+                className={`mw-stack-link mw-l-${index + 1}${card.nodeState === "done" ? " is-open" : " is-closed"}`}
                 style={{ order: index * 2 + 2 }}
                 aria-hidden="true"
               />
