@@ -1041,6 +1041,9 @@ export function CanvasScreen() {
           ))}
 
           {doc ? (
+            <div className="mw-stack-link mw-l-3" style={{ order: cards.length * 2 }} aria-hidden="true" />
+          ) : null}
+          {doc ? (
             <div className="mw-doc-node" id="mw-c-en" style={{ "--x": `${doc.x}px`, "--y": `${doc.y}px` } as React.CSSProperties}>
               <div className="mw-doc-stack">
                 {doc.photo ? (
