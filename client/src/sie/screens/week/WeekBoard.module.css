@@ -318,3 +318,27 @@
   font-size: 11.5px;
   color: var(--text-muted);
 }
+
+@media (max-width: 720px) {
+  .col,
+  .col[data-bare],
+  .col[data-today] {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  .col + .col {
+    border-top: 1px solid var(--line) !important;
+    margin-top: 20px;
+    padding-top: 16px !important;
+  }
+  .dayHead {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+    padding: 0 0 10px !important;
+  }
+}
