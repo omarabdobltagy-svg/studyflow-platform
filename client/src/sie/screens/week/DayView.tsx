@@ -90,6 +90,9 @@ export function DayView({
   const longestMin = rows.reduce((max, row) => Math.max(max, row.minutes), 0);
   const totalMin = rows.reduce((sum, row) => sum + row.minutes, 0);
   const doneMin = rows.reduce((sum, row) => (row.node.status === "done" ? sum + row.minutes : sum), 0);
+  /* One sentence for the day's progress, in the words the week uses. */
+  const doneCount = rows.filter((row) => row.node.status === "done").length;
+  const doneLine = doneCount === 0 ? `${tasksAr(rows.length)} لسه` : `خلصت ${arDigits(doneCount)} من ${arDigits(rows.length)}`;
 
   return (
     <section className={styles.wrap} aria-label={`خطة ${formatArabicDateParts(iso).full}`}>
@@ -101,8 +104,10 @@ export function DayView({
               and the day has to say the same thing in its own words. */}
           {hideSummary ? null : (
           <div className={styles.summaryRow}>
+            {/* The count and the finished share in one line: the total is not
+                said a second time at the bottom of the list. */}
             <p className={styles.summary}>
-              <span className={styles.summaryCount}>{tasksAr(rows.length)}</span>
+              <span className={styles.summaryCount}>{doneLine}</span>
               <span className={styles.summaryDot} aria-hidden="true">·</span>
               <span className={styles.summaryLoad}>{durationAr(totalMin)}</span>
             </p>
@@ -179,7 +184,7 @@ export function DayView({
                     {duration ? ` · ${duration}` : ""}
                     {" · "}
                     {/* One chip, one place, three words. */}
-                    <span className={styles.state} data-state={done ? "done" : node.started ? "started" : "todo"}>
+                    <span className={styles.state} data-state={done ? "done" : stateWord(node.status, node.started) === "شغال" ? "started" : "todo"}>
                       {stateWord(node.status, node.started)}
                       {node.started && typeof node.startedPercent === "number" && !done ? (
                         <>
@@ -212,11 +217,6 @@ export function DayView({
         </>
       )}
 
-      {/* Progress, not the total again: the total is already on the line above
-          the cards, in the same words. */}
-      <p className={styles.foot} hidden={hideSummary}>
-        {`خلصت ${arDigits(rows.filter((row) => row.node.status === "done").length)} من ${arDigits(rows.length)}`}
-      </p>
     </section>
   );
 }
