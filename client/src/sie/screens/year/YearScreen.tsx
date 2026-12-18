@@ -212,7 +212,16 @@ export function YearScreen() {
         </span>
         {sub.expected && (
           <span className={styles.rowNote}>
-            خطة المدرسة: {months[sub.expected.min] ?? "—"} – {months[sub.expected.max] ?? "—"}
+            {/* A dash is not information: the note says what is actually known,
+                and says plainly when nothing is recorded. */}
+            {(() => {
+              const from = months[sub.expected.min];
+              const to = months[sub.expected.max];
+              if (from && to) return `خطة المدرسة: ${from} – ${to}`;
+              if (from) return `خطة المدرسة: من ${from}`;
+              if (to) return `خطة المدرسة: لحد ${to}`;
+              return "مفيش خطة مدرسة متسجلة";
+            })()}
             {isAhead ? ` · ${AR.year.aheadNote}` : ""}
           </span>
         )}
