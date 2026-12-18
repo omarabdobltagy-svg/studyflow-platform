@@ -56,6 +56,7 @@ const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewS
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
+const PipelineScreen = lazyScreen(() => import("../screens/pipeline/PipelineScreen"));
 const HorizonMap = lazyScreen(() => import("../screens/canvas/HorizonMap"));
 const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
@@ -131,7 +132,7 @@ export function SieRoutes() {
     <RequireAccount>
       <Suspense fallback={<RouteFallback />}>
         <Switch>
-        <Route path="/" component={CanvasScreen} />
+        <Route path="/" component={PipelineScreen} />
         <Route path="/week" component={WeekScreen} />
         <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />

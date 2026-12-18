@@ -1,0 +1,320 @@
+/* The day as one pipeline. One column at every width: the rail is the right
+   edge of the column, so the numbers stay attached to their step and the order
+   reads top to bottom on a phone and on a 1280 screen alike. */
+
+.screen {
+  min-height: 100dvh;
+  padding: var(--s-5) var(--s-4) calc(190px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--text);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.meta {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.pipe {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.rail {
+  flex: 0 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  padding-top: 12px;
+  color: var(--text-faint);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+}
+
+/* the wire that ties the steps together, drawn on the rail column */
+.rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--s-3));
+  right: 50%;
+  width: 1px;
+  background: var(--glass-border);
+  z-index: 0;
+}
+
+.step:last-child .rail::after {
+  bottom: 40%;
+}
+
+.num {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  padding: 2px 0;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--glass-1);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.subject {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.kind {
+  color: var(--text-muted);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* ---- finished: a strip, not a card ---- */
+.stepDone .body {
+  background: transparent;
+  border-style: dashed;
+  padding: var(--s-2) var(--s-3);
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.stepDone .row,
+.stepDone .stepTitle {
+  display: none;
+}
+
+.stepDone .rail {
+  color: var(--accent-live);
+}
+
+.doneMeta {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+/* ---- the one open step ---- */
+.stepActive .body {
+  border-color: var(--accent-live-line);
+  background: var(--accent-live-soft);
+  box-shadow: 0 18px 40px -28px var(--shadow-tint);
+}
+
+.stepActive .rail {
+  color: var(--accent-live);
+}
+
+.stepActive .num {
+  font-weight: 700;
+}
+
+.visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 84px;
+  border-radius: calc(var(--r-card) - 4px);
+  background: var(--glass-1);
+  border: 1px solid var(--glass-border);
+}
+
+.bar {
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--accent-live);
+  opacity: 0.45;
+}
+
+.bar:nth-child(2n) {
+  height: 30px;
+  opacity: 0.7;
+}
+
+.bar:nth-child(3n) {
+  height: 42px;
+  opacity: 0.9;
+}
+
+.why {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  display: flex;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.minutes {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.done {
+  width: 100%;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-live);
+  color: var(--action-fg);
+  font: inherit;
+  font-weight: 700;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.done:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ---- the steps ahead ---- */
+.step[data-state="next"] .body {
+  gap: 6px;
+  padding: var(--s-2) var(--s-3);
+}
+
+.step[data-state="next"] .stepTitle {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* ---- toolbar: above the fixed nav, never under it ---- */
+.toolbar {
+  position: fixed;
+  right: 0;
+  left: 0;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  padding: 0 var(--s-4);
+  z-index: 5;
+  flex-wrap: wrap;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--glass-1);
+  backdrop-filter: var(--glass-blur);
+}
+
+.segOn,
+.segOff {
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.segOn {
+  background: var(--accent-live);
+  color: var(--action-fg);
+  font-weight: 700;
+}
+
+.tool {
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-1);
+  backdrop-filter: var(--glass-blur);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (min-width: 900px) {
+  .screen {
+    padding-top: 56px;
+  }
+  .title {
+    font-size: 26px;
+  }
+  .toolbar {
+    bottom: 24px;
+  }
+}

@@ -1511,13 +1511,13 @@ var INITIAL_EXAMS = [
     subjectId: "ENG1_G2_BAC",
     subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629",
     lessonIds: unitLessonIds("ENG1_G2_BAC", [1, 2, 3, 4]),
-    date: "2027-06-05",
-    dateLabel: "\u062A\u0642\u0631\u064A\u0628\u064B\u0627 \u0623\u0648\u0627\u0626\u0644 \u064A\u0648\u0646\u064A\u0648",
+    date: "2027-05-22",
+    dateLabel: "22\u201327 \u0645\u0627\u064A\u0648 2027 (\u0623\u0648\u0644 \u0645\u062D\u0627\u0648\u0644\u0629 \u2014 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0631\u0633\u0645\u064A \u0644\u0633\u0647 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631)",
     confirmed: false,
-    dateSource: "\u0627\u0644\u062C\u062F\u0648\u0644 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A \u0644\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 2027",
-    source: "\u062A\u0642\u0648\u064A\u0645 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u062A\u0642\u0631\u064A\u0628\u064A",
-    confidence: 55,
-    // unconfirmed until Ministry decree
+    dateSource: "\u062E\u0631\u064A\u0637\u0629 \u0648\u0632\u0627\u0631\u0629 \u0627\u0644\u062A\u0631\u0628\u064A\u0629 \u0648\u0627\u0644\u062A\u0639\u0644\u064A\u0645 2026-2027: \u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0631\u0645 \u0627\u0644\u062B\u0627\u0646\u064A 22\u201327 \u0645\u0627\u064A\u0648 2027\u060C \u0648\u0627\u0644\u0639\u0627\u0645 \u0627\u0644\u062F\u0631\u0627\u0633\u064A \u064A\u0646\u062A\u0647\u064A 24 \u064A\u0648\u0646\u064A\u0648 2027",
+    source: "\u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0632\u0645\u0646\u064A\u0629 \u0644\u0644\u0648\u0632\u0627\u0631\u0629 2026-2027",
+    confidence: 60,
+    // the term window is published; the exam day itself is not decreed
     created_at: BASE_CREATED,
     version: 1
   }
@@ -3727,7 +3727,7 @@ var ARABIC_BRANCHES = [
   }
 ];
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/external.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -3957,7 +3957,7 @@ __export(external_exports, {
   xid: () => xid2
 });
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/index.js
+// ../../dev/shm/r/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -4221,7 +4221,7 @@ __export(core_exports2, {
   version: () => version
 });
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/core.js
+// ../../dev/shm/r/node_modules/zod/v4/core/core.js
 var NEVER = Object.freeze({
   status: "aborted"
 });
@@ -4287,7 +4287,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/util.js
+// ../../dev/shm/r/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -4921,7 +4921,7 @@ var Class = class {
   }
 };
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/errors.js
+// ../../dev/shm/r/node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -5057,7 +5057,7 @@ function prettifyError(error46) {
   return lines.join("\n");
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/parse.js
+// ../../dev/shm/r/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -5145,7 +5145,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/regexes.js
+// ../../dev/shm/r/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   base64: () => base64,
@@ -5297,7 +5297,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/checks.js
+// ../../dev/shm/r/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a;
   inst._zod ?? (inst._zod = {});
@@ -5839,7 +5839,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/doc.js
+// ../../dev/shm/r/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = []) {
     this.content = [];
@@ -5875,14 +5875,14 @@ var Doc = class {
   }
 };
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/versions.js
+// ../../dev/shm/r/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 1,
   patch: 12
 };
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/schemas.js
+// ../../dev/shm/r/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a;
   inst ?? (inst = {});
@@ -7727,7 +7727,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/index.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -7779,7 +7779,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ar.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -7896,7 +7896,7 @@ function ar_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/az.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -8012,7 +8012,7 @@ function az_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/be.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -8177,7 +8177,7 @@ function be_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/bg.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/bg.js
 var parsedType = (data) => {
   const t = typeof data;
   switch (t) {
@@ -8306,7 +8306,7 @@ function bg_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ca.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ca.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -8426,7 +8426,7 @@ function ca_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/cs.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/cs.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -8562,7 +8562,7 @@ function cs_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/da.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/da.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -8694,7 +8694,7 @@ function da_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/de.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/de.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -8811,7 +8811,7 @@ function de_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/en.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/en.js
 var parsedType2 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -8929,7 +8929,7 @@ function en_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/eo.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/eo.js
 var parsedType3 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -9046,7 +9046,7 @@ function eo_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/es.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/es.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -9196,7 +9196,7 @@ function es_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/fa.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/fa.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -9319,7 +9319,7 @@ function fa_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/fi.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/fi.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -9442,7 +9442,7 @@ function fi_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/fr.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/fr.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -9559,7 +9559,7 @@ function fr_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/fr-CA.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/fr-CA.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -9677,7 +9677,7 @@ function fr_CA_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/he.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/he.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA", verb: "\u05DC\u05DB\u05DC\u05D5\u05DC" },
@@ -9795,7 +9795,7 @@ function he_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/hu.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/hu.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -9913,7 +9913,7 @@ function hu_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/id.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/id.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -10030,7 +10030,7 @@ function id_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/is.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/is.js
 var parsedType4 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -10148,7 +10148,7 @@ function is_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/it.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/it.js
 var error20 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -10266,7 +10266,7 @@ function it_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ja.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ja.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -10382,7 +10382,7 @@ function ja_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ka.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ka.js
 var parsedType5 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -10508,7 +10508,7 @@ function ka_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/km.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/km.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -10626,12 +10626,12 @@ function km_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/kh.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ko.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ko.js
 var error24 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -10753,7 +10753,7 @@ function ko_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/lt.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/lt.js
 var parsedType6 = (data) => {
   const t = typeof data;
   return parsedTypeFromType(t, data);
@@ -10984,7 +10984,7 @@ function lt_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/mk.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/mk.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -11103,7 +11103,7 @@ function mk_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ms.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ms.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -11220,7 +11220,7 @@ function ms_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/nl.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/nl.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "tekens" },
@@ -11338,7 +11338,7 @@ function nl_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/no.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/no.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -11455,7 +11455,7 @@ function no_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ota.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ota.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -11573,7 +11573,7 @@ function ota_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ps.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ps.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -11696,7 +11696,7 @@ function ps_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/pl.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/pl.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -11814,7 +11814,7 @@ function pl_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/pt.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/pt.js
 var error33 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "ter" },
@@ -11931,7 +11931,7 @@ function pt_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ru.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -12096,7 +12096,7 @@ function ru_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/sl.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/sl.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -12214,7 +12214,7 @@ function sl_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/sv.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/sv.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -12333,7 +12333,7 @@ function sv_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ta.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ta.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -12451,7 +12451,7 @@ function ta_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/th.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/th.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -12569,7 +12569,7 @@ function th_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/tr.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/tr.js
 var parsedType7 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -12685,7 +12685,7 @@ function tr_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/uk.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/uk.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -12803,12 +12803,12 @@ function uk_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ua.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/ur.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/ur.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -12926,7 +12926,7 @@ function ur_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/vi.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/vi.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -13043,7 +13043,7 @@ function vi_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/zh-CN.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/zh-CN.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -13160,7 +13160,7 @@ function zh_CN_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/zh-TW.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/zh-TW.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -13278,7 +13278,7 @@ function zh_TW_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/locales/yo.js
+// ../../dev/shm/r/node_modules/zod/v4/locales/yo.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -13394,7 +13394,7 @@ function yo_default() {
   };
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/registries.js
+// ../../dev/shm/r/node_modules/zod/v4/core/registries.js
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
 var $ZodRegistry = class {
@@ -13445,7 +13445,7 @@ function registry() {
 }
 var globalRegistry = /* @__PURE__ */ registry();
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/api.js
+// ../../dev/shm/r/node_modules/zod/v4/core/api.js
 function _string(Class2, params) {
   return new Class2({
     type: "string",
@@ -14327,7 +14327,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/to-json-schema.js
+// ../../dev/shm/r/node_modules/zod/v4/core/to-json-schema.js
 var JSONSchemaGenerator = class {
   constructor(params) {
     this.counter = 0;
@@ -15147,10 +15147,10 @@ function isTransforming(_schema, _ctx) {
   throw new Error(`Unknown schema type: ${def.type}`);
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/core/json-schema.js
+// ../../dev/shm/r/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/iso.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -15191,7 +15191,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/errors.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -15231,7 +15231,7 @@ var ZodRealError = $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/parse.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -15245,7 +15245,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/schemas.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/schemas.js
 var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   $ZodType.init(inst, def);
   inst.def = def;
@@ -16215,7 +16215,7 @@ function preprocess(fn, schema) {
   return pipe(transform(fn), schema);
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/compat.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -16241,7 +16241,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/coerce.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -16266,7 +16266,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// ../../home/sandbox/sie/node_modules/.pnpm/zod@4.1.12/node_modules/zod/v4/classic/external.js
+// ../../dev/shm/r/node_modules/zod/v4/classic/external.js
 config(en_default());
 
 // core/llm.ts
@@ -17205,11 +17205,11 @@ function makeBaseStudent(overrides = {}) {
     trackId: "BAC_ENG_CS",
     trackNameAr: "\u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629 \u2014 \u0627\u0644\u0647\u0646\u062F\u0633\u0629 \u0648\u0639\u0644\u0648\u0645 \u0627\u0644\u062D\u0627\u0633\u0628",
     enrolledSubjectIds: enrolled,
-    /* الخريطة الزمنية للوزارة 2026-2027 (مصدر: تليجراف مصر، 22 نوفمبر 2026):
-       الصف الثاني بالبكالوريا المصرية 12–22 يونيو 2027. التاريخ القديم
-       (5 يونيو) كان تقديرًا قبل صدور الخريطة. */
-    finalExamApproxDate: "2027-06-12",
-    finalExamConfirmed: true,
+    /* خريطة وزارة التربية والتعليم 2026-2027: امتحانات الترم الثاني 22–27 مايو
+       2027، والعام الدراسي ينتهي 24 يونيو 2027. محاولة الطالب الأولى في مايو،
+       لكن يوم الامتحان نفسه لسه مش منشور في مرسوم — فالنطاق تقريبي. */
+    finalExamApproxDate: "2027-05-22",
+    finalExamConfirmed: false,
     /* A new student starts on the clock, not on a single step: a plan that fills
        a real evening is what the product is for, and one task a day was the first
        impression the app gave. Task mode stays available in Settings. */
@@ -20854,10 +20854,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "ded536f3e56f609f37831d9dba0fc91507bf0378";
+var BUILD_COMMIT = "448fcf56b87349345a165316ced976099433aa1c";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Sign-in lands on the plan, the day says where its question went, avatars fall back under the photo";
-var BUILD_AT = "2026-12-18T08:24:44.500Z";
+var BUILD_SUBJECT = "The exam sits in the published term window, not on a guessed day";
+var BUILD_AT = "2026-12-18T09:26:24.360Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
