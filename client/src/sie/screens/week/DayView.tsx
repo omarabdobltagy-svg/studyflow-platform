@@ -191,11 +191,11 @@ export function DayView({
         </>
       )}
 
+      {/* Progress, not the total again: the total is already on the line above
+          the cards, in the same words. */}
       <p className={styles.foot}>
-        {arCount(rows.length, AR_LESSON)}
-        {clock && rows.length > 0
-          ? ` · ${arDigits(doneMin)} من ${arDigits(totalMin)} د`
-          : ""}
+        {`خلصت ${arDigits(rows.filter((row) => row.node.status === "done").length)} من ${arDigits(rows.length)}`}
+        {clock && rows.length > 0 ? ` · ${arDigits(doneMin)} من ${arDigits(totalMin)} دقيقة` : ""}
       </p>
     </section>
   );

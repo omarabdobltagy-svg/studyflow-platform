@@ -38,7 +38,7 @@ export function durationLabel(
  */
 export function nodeStateLabel(status: string): string {
   if (status === "done") return "خلصت";
-  if (status === "active") return "متاح دلوقتي";
+  if (status === "active") return "لسه";
   if (status === "needs_explanation") return "محتاج توضيح";
   if (status === "overdue") return "فات ميعاده";
   return "لسه";
