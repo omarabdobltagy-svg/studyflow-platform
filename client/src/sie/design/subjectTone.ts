@@ -17,7 +17,7 @@ const SUBJECT_TOKENS = [
   "var(--signal)",
   "color-mix(in srgb, var(--signal) 58%, #2A1108)",
   "color-mix(in srgb, var(--signal) 52%, #FFFFFF)",
-  "color-mix(in srgb, var(--signal) 74%, #6B4A38)",
+  "color-mix(in srgb, var(--signal) 74%, #2A1108)",
   "color-mix(in srgb, var(--signal) 42%, var(--text-muted))",
 ] as const;
 
@@ -29,6 +29,19 @@ function hashOf(subject: string): number {
 
 export function subjectToken(subject: string): string {
   return SUBJECT_TOKENS[hashOf(subject) % SUBJECT_TOKENS.length];
+}
+
+/**
+ * The letter on the mark, chosen by the tone it sits on.
+ *
+ * Measured against each tone: near-black reads 5.4:1 on Signal, 9.9:1 on the
+ * pale mix and 4.9:1 on the muted one; white reads 7.4:1 on the deep mix and
+ * 5.5:1 on the brown mix. Every tone now clears 4.5:1 in one direction.
+ */
+const SUBJECT_INKS = ["#0b0908", "#fff", "#0b0908", "#fff", "#0b0908"] as const;
+
+export function subjectInk(subject: string): string {
+  return SUBJECT_INKS[hashOf(subject) % SUBJECT_TOKENS.length];
 }
 
 export function subjectTint(subject: string): string {

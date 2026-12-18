@@ -1,5 +1,5 @@
 import React from "react";
-import { subjectToken } from "./subjectTone";
+import { subjectInk, subjectToken } from "./subjectTone";
 
 /**
  * A subject, marked by its own letter in its own tone.
@@ -24,12 +24,10 @@ export function SubjectMark({ name, size = 16 }: { name: string; size?: number }
         width: size,
         height: size,
         borderRadius: 999,
-        /* The letter is read, not just sensed. White on the pale end of the
-           subject scale measured 1.98:1, so the letter takes the near-black
-           ink the accent already uses: 8:1 on the palest tone, 4.4:1 on the
-           deepest. */
+        /* The letter is read, not just sensed: white on the pale tone was
+           1.98:1. Each tone gets the ink that clears 4.5:1 on it. */
         background: token,
-        color: "#0b0908",
+        color: subjectInk(name),
         fontSize: size * 0.62,
         fontWeight: 700,
         lineHeight: 1,
