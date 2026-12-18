@@ -11,6 +11,7 @@ import {
   applyStartedProgress,
   applyStatedProgress,
   migrateCurriculum,
+  seedStarterPlan,
   pruneUncapturedProgress,
   switchSettingsAndReplan,
   undoDecisionById,
@@ -109,6 +110,9 @@ export async function loadOrSeed(
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
+    /* First entry: the plan is built from the subjects and the minutes he has,
+       and the interview becomes an offer on top of it instead of a wall. */
+    const seeded = seedStarterPlan(state);
     if (rolled) {
       // A new day is the agent's own move: log it so it shows in «التغييرات».
       const before = (existing.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
@@ -125,7 +129,7 @@ export async function loadOrSeed(
         }),
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       await store.save(studentKey, state);
     return state;
   }

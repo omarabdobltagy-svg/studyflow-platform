@@ -461,6 +461,39 @@ export function pruneUncapturedProgress(state: CoreState): { state: CoreState; p
   return { state, pruned };
 }
 
+/**
+ * A student who already has subjects and a daily cap has enough for a plan.
+ * The interview makes the plan sharper; it is not what makes it exist. So a
+ * first-run state is built once from what is in it, and a state that already
+ * has days is never touched here.
+ */
+export function seedStarterPlan(state: CoreState): boolean {
+  if (state.currentPlan.days.length > 0) return false;
+  if (state.student.enrolledSubjectIds.length === 0) return false;
+  const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+  const nextVersion = state.currentPlan.version + 1;
+  const built = buildDeterministicPlan({
+    student: state.student,
+    lessonStates: state.lessonStates,
+    sources: state.sources,
+    exams: state.exams,
+    todayIso: state.todayIso,
+    nextVersion,
+    existingCompletedToday: completedToday,
+    existingPinnedDates: pinnedDates,
+    thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
+    todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly: false,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+  });
+  if (built.plan.days.length === 0) return false;
+  state.planHistory[nextVersion] = structuredClone(state.currentPlan);
+  state.currentPlan = built.plan;
+  state.currentPlan.generatedAt = new Date().toISOString();
+  return true;
+}
+
 export function migrateCurriculum(state: CoreState): { state: CoreState; migrated: boolean } {
   const knownSourceIdsNow = new Set(state.sources.map((source) => source.id));
   const missingSeedSource = OMAR_CAPTURED_SOURCES.some((source) => !knownSourceIdsNow.has(source.id));
