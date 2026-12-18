@@ -410,3 +410,16 @@
   position: relative;
   z-index: 1;
 }
+
+/* A finished row is the same height as any other row: a two-line title is not
+   cut through its second line. */
+.row {
+  min-height: 0;
+  height: auto;
+}
+
+.row[data-status="done"] .title {
+  /* Two lines of real leading, clipped by the clamp and never mid-glyph. */
+  line-height: 1.35;
+  padding-block-end: 1px;
+}

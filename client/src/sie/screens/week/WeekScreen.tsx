@@ -192,6 +192,13 @@ export function WeekScreen() {
           ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
           : formatArabicDateParts(selectedIso).full;
 
+    const shortHeadText =
+      view === "month"
+        ? formatArabicDateParts(selectedIso).dayMonth
+        : view === "week"
+          ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
+          : formatArabicDateParts(selectedIso).full;
+
     return (
       <div className={styles.weekWrap} ref={rootRef}>
         {/* The plan exists before the interview does: it is built from the
@@ -219,7 +226,10 @@ export function WeekScreen() {
           </button>
           <label className={styles.datePill}>
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
+            {/* On a 320 screen the pill shows the month without repeating the
+                year, so the month itself is never the part that gets cut. */}
             <span className={styles.dateText}>{arDigits(headText)}</span>
+            <span className={styles.dateTextShort}>{arDigits(shortHeadText)}</span>
             <input
               type="date"
               className={styles.dateInput}

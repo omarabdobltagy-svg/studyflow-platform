@@ -187,3 +187,19 @@
     padding: 12px 16px;
   }
 }
+
+/* 320px: five items, five labels. The label gives way before the bar does. */
+@media (max-width: 360px) {
+  .item {
+    min-width: 0;
+    padding: 8px 5px;
+    flex: 1 1 0;
+  }
+
+  .label {
+    font-size: 10px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

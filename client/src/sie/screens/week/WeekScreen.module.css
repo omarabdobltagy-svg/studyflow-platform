@@ -694,3 +694,32 @@
   font-weight: 600;
   color: var(--text);
 }
+
+
+/* The short date is only used where the long one would lose its month. */
+.dateTextShort {
+  display: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .dateText {
+    display: none;
+  }
+
+  .dateTextShort {
+    display: inline;
+  }
+
+  .datePill {
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .calHead [role="radiogroup"] > button {
+    padding-inline: 7px;
+    font-size: 11.5px;
+  }
+}
