@@ -41,6 +41,14 @@
   min-height: 0;
 }
 
+/* One line, name and number beside each other: a day with no work should not
+   take the height of a day with three lessons. */
+.row[data-bare] .dayCell {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+
 .row[data-bare] .emptyLine {
   padding-block: 2px;
 }
