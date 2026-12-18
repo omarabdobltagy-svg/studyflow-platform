@@ -27,7 +27,7 @@
   display: grid;
   grid-template-columns: 1fr;
   align-items: start;
-  padding-bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px));
 }
 
 .hm[data-wide="1"] {
@@ -750,6 +750,10 @@
   gap: 8px;
   z-index: 40;
   pointer-events: none;
+  /* A solid bar, not two floating pills: the cards were reading through it. */
+  background: var(--hm-bg);
+  border-top: 1px solid var(--hm-line);
+  padding: 8px 0 10px;
 }
 .hm-sheet-btn {
   pointer-events: auto;

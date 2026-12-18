@@ -173,7 +173,7 @@ export const TEACHER_WATCH_SOURCES: TeacherWatchSource[] = [
   },
   {
     teacherId: "T_HIS_GOMAA_EL_SAYED",
-    role: "additional_source",
+    role: "teacher",
     nameAr: "أ. جمعة السيد",
     brandName: "منصة القيصر",
     subjectId: "HIS_G2_BAC",
@@ -211,7 +211,7 @@ export const TEACHER_WATCH_SOURCES: TeacherWatchSource[] = [
   },
   {
     teacherId: "T_HIS_AHMED_ADEL",
-    role: "teacher",
+    role: "additional_source",
     nameAr: "أ. أحمد عادل",
     brandName: "كلام مؤرخين",
     subjectId: "HIS_G2_BAC",
