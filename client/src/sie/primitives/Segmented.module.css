@@ -15,7 +15,10 @@
 .item {
   flex: 1 1 auto;
   min-height: var(--ctrl-h);
-  min-width: var(--ctrl-h);
+  /* One width per option: switching views must not move the pill or the
+     arrow beside it. */
+  min-width: calc(var(--ctrl-h) + 14px);
+  justify-content: center;
   padding-inline: var(--s-3);
   border-radius: var(--r-sm);
   border: 1px solid transparent;

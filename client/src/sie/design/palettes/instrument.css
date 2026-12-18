@@ -42,7 +42,7 @@
   --text-ghost: #88929D;
 
   /* ---- roles: what the brand accent is allowed to mean ---- */
-  --structure: #97A2AD;   /* rules, dividers, kickers */
+  --structure: #9BA5AF;   /* rules, dividers, kickers */
   --measure: var(--accent-ink);       /* a number that states progress */
   --fill: var(--signal);             /* the completed part of a track */
   --now: var(--signal);               /* today, live, in progress */

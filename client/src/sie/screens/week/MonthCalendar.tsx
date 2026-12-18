@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { AR, AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { tasksAr } from "../../copy/format";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
@@ -227,7 +228,7 @@ export function MonthCalendar({
                   type="button"
                   role="gridcell"
                   aria-selected={isSelected}
-                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${arCount(nodes.length, AR_LESSON)}` : ""}`}
+                  aria-label={`${formatArabicDateParts(cell.iso).full}${nodes.length ? ` — ${tasksAr(nodes.length)}` : ""}`}
                   data-density={nodes.length === 0 ? "0" : nodes.length === 1 ? "1" : nodes.length <= 3 ? "2" : "3"}
                   className={[
                     styles.cell,
@@ -252,7 +253,9 @@ export function MonthCalendar({
                         style={{ background: subjectToken(node.subjectName) }}
                       />
                     ))}
-                    {nodes.length > 3 ? <span className={styles.cellMore}>+</span> : null}
+                    {nodes.length > 3 ? (
+                      <span className={styles.cellMore}>{`+${arDigits(nodes.length - 3)}`}</span>
+                    ) : null}
                   </span>
                   {/* No unlabelled diamond: an exam day reads as a day with
                       work, and the agenda under the grid names the exam. */}
@@ -271,7 +274,7 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${arCount(selectedDay.nodes.length, AR_LESSON)} · ${durationAr(
+              : `${tasksAr(selectedDay.nodes.length)} · ${durationAr(
                   selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
                 )}`}
           </span>

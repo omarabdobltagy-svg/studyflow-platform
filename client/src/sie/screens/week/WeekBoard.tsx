@@ -57,6 +57,12 @@ export function WeekBoard({
   onSelect?: (iso: string) => void;
   onComplete: (nodeId: string, actualMin: number) => void;
 }) {
+  /* When most of the week has nothing on it, the empty days are one line: six
+     rows of «مفيش شغل» say the same thing six times and take the screen. */
+  const bareCount = days.filter((day) => day.nodes.length === 0).length;
+  const collapseBare = bareCount >= 4;
+  const collapsedLine = `${bareCount === 1 ? "يوم واحد" : `${bareCount} أيام`} من غير خطة`;
+
   return (
     <div className={styles.board}>
       {days.map((day) => {
@@ -74,6 +80,15 @@ export function WeekBoard({
         const carriedTo = next && next.nodes.some((node) => node.movedFrom === day.date)
           ? formatArabicDateParts(next.date).weekday
           : "";
+        if (collapseBare && isBare && !isToday) {
+          const firstBare = days.findIndex((candidate) => candidate.nodes.length === 0);
+          if (days.indexOf(day) !== firstBare) return null;
+          return (
+            <p key={`bare_${day.date}`} className={styles.collapsedBare}>
+              {collapsedLine}
+            </p>
+          );
+        }
         const shown = day.nodes.slice(0, 3);
         const rest = day.nodes.length - shown.length;
         return (
