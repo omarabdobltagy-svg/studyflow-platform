@@ -497,7 +497,12 @@ export function CanvasScreen() {
   /* The gesture layer is on at every width. It used to be off on phones, which
      left the canvas with no touch handling at all: the browser took every drag
      and the surface never answered. */
-  const pz = useCanvasPanZoom({ enabled: true, fitScale: scale, artW: 1180, artH: 820 });
+  /* On a phone the field is a stacked document that scrolls, so a one-finger
+     drag has to belong to the page: the gesture layer used to be on there too
+     and its touch-action: none swallowed the drag, which is why the screen
+     neither panned nor scrolled. Tablets and desktop keep the pan and the pinch,
+     where the field is a single artboard with something to move. */
+  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: 820 });
 
   /* the canvas route owns the viewport: no shell chrome, no page scroll */
   useEffect(() => {
@@ -776,10 +781,13 @@ export function CanvasScreen() {
       onClickCapture={pz.viewportProps.onClickCapture}
       style={{
         position: "relative",
-        overflow: "hidden",
+        /* The phone's canvas is a document taller than the screen, so this box
+           is the thing that scrolls there. It was clipped instead, and the rest
+           of the plan could not be reached by any gesture. */
+        overflow: isPhone ? "auto" : "hidden",
         /* Take the gesture only when there is something to pan: at fit the page
            keeps its own scroll instead of the canvas swallowing it. */
-        touchAction: pz.canPan ? "none" : "pan-y",
+        touchAction: isPhone ? "pan-y" : pz.canPan ? "none" : "pan-y",
       }}
     >
       {SPRITE}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useBootstrap } from "../../core/hooks";
 import { num } from "../../copy/format";
 import { buildDatedHorizon, type HorizonDay, type HorizonItem } from "@core/horizon";
+import { useDisplayFrame } from "../../primitives";
 import "./TermMap.css";
 
 /* ------------------------------------------------------------------ */
@@ -30,6 +31,7 @@ function subjectOf(item: HorizonItem): string {
 export default function TermMap() {
   const { data } = useBootstrap();
   const horizon: HorizonDay[] = useMemo(() => (data ? buildDatedHorizon(data, 21) : []), [data]);
+  const display = useDisplayFrame({ label: "الخريطة" });
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   const [focus, setFocus] = useState(0);
@@ -114,7 +116,8 @@ export default function TermMap() {
        one row per day, its items stacked under it, the subject on the chip edge
        and the date on the side. Same data, a shape that fits the screen. */
     return (
-      <div className="tm-screen tm-screen--list">
+      <div className={["tm-screen tm-screen--list", display.className].filter(Boolean).join(" ")} ref={display.ref}>
+        {display.button}
         <header className="tm-head">
           <div className="tm-head-main">
             <h1>الأسبوعين الجايين</h1>
@@ -151,7 +154,8 @@ export default function TermMap() {
   }
 
   return (
-    <div className="tm-screen">
+    <div className={["tm-screen", display.className].filter(Boolean).join(" ")} ref={display.ref}>
+      {display.button}
       <header className="tm-head">
         <div className="tm-head-main">
           <h1>الأسبوعين الجايين</h1>

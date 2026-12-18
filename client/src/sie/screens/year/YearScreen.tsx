@@ -243,15 +243,6 @@ export function YearScreen() {
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
             <span className={styles.dateText}>{schoolYear}</span>
           </label>
-          <button
-            type="button"
-            className={styles.expandBtn}
-            aria-label="افتح العرض على الشاشة كاملة"
-            onClick={() => setFull(true)}
-          >
-            <Maximize2 size={14} strokeWidth={1.9} aria-hidden="true" />
-            <span>ملء الشاشة</span>
-          </button>
         </header>
 
         <section className={styles.hero}>
