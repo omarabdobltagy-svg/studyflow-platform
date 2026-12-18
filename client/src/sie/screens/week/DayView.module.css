@@ -418,8 +418,8 @@
 }
 
 .row[data-status="done"] .title {
-  /* Two lines of real leading, clipped by the clamp and never mid-glyph. */
-  line-height: 1.35;
+  /* Same leading as every other row: a done row is not a smaller row. */
+  line-height: 1.6;
   padding-block-end: 1px;
 }
 
