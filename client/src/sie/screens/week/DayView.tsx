@@ -175,7 +175,7 @@ export function DayView({
                       <Check size={13} strokeWidth={3} />
                     </span>
                   ) : null}
-                  {!done && onComplete && node.id !== activeId && (
+                  {!done && onComplete && (
                     <button
                       type="button"
                       className={styles.checkBtn}
