@@ -13,7 +13,10 @@ html {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   -webkit-text-size-adjust: 100%;
+  /* Clip sideways, never vertically: clip on one axis used to stop the page
+     scrolling at all, so a long screen like السنة could not reach its end. */
   overflow-x: clip;
+  overflow-y: auto;
 }
 
 body {
@@ -26,6 +29,7 @@ body {
   font-weight: 400;
   line-height: var(--lh-body);
   overflow-x: clip;
+  overflow-y: auto;
   -webkit-font-smoothing: antialiased;
 }
 
