@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -10,7 +10,6 @@ import { MonthCalendar, type CalendarDay } from "./MonthCalendar";
 import { AR_CARD, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, tasksAr } from "../../copy/format";
 import { weekOf } from "./calendarGrid";
-import { DayView } from "./DayView";
 import { WeekAgenda } from "./WeekAgenda";
 import { WeekBoard } from "./WeekBoard";
 import { WeekColumns } from "./WeekColumns";
@@ -23,10 +22,12 @@ import styles from "./WeekScreen.module.css";
  * the week you are standing in, and the selected day's plan underneath it.
  * The selected date lives in the URL, so a reload returns to the same day.
  */
-type CalendarView = "day" | "week" | "month";
+type CalendarView = "week" | "month";
 
+/* The calendar is a calendar: two ways to read time, and the day itself lives
+   on «المحور». A third tab that showed the same five cards as the plan screen
+   made one screen appear twice. */
 const VIEW_OPTIONS = [
-  { value: "day" as const, label: "يوم" },
   { value: "week" as const, label: "أسبوع" },
   { value: "month" as const, label: "شهر" },
 ];
@@ -46,7 +47,13 @@ export function WeekScreen() {
   const selectedIso = fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayIso;
 
   const rawView = new URLSearchParams(search).get("view");
-  const view: CalendarView = rawView === "day" || rawView === "week" || rawView === "month" ? rawView : "week";
+  const view: CalendarView = rawView === "month" ? "month" : "week";
+  /* An old link to a day in the calendar opens the plan instead of a second
+     copy of it. */
+  const wantsDay = rawView === "day";
+  useEffect(() => {
+    if (wantsDay) setLocation(`/horizon${selectedIso === todayIso ? "" : `?date=${selectedIso}`}`);
+  }, [wantsDay, selectedIso, todayIso, setLocation]);
   const select = (iso: string) => setLocation(`/week?date=${iso}&view=${view}`);
   const setView = (next: CalendarView) => setLocation(`/week?date=${selectedIso}&view=${next}`);
 
@@ -251,15 +258,7 @@ export function WeekScreen() {
           <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
             todayIso={todayIso}
-            onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
-            onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
-          />
-        ) : view === "day" ? (
-          <DayView
-            iso={selectedIso}
-            onOpenPlan={() => setLocation("/horizon")}
-            onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
-            nodes={dayNodes}
+            onSelect={(iso) => setLocation(`/horizon?date=${iso}`)}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
           />
         ) : (
@@ -269,7 +268,7 @@ export function WeekScreen() {
             selectedIso={selectedIso}
             /* A day pressed in the month opens that day itself: the grid is a
                map, and a map you cannot enter is a picture. */
-            onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
+            onSelect={(iso) => setLocation(`/horizon?date=${iso}`)}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
             view="month"
             hideHead
@@ -288,7 +287,7 @@ export function WeekScreen() {
 
   return (
     <AppShell
-      title={view === "day" ? "اليوم" : view === "week" ? "الأسبوع" : "الشهر"}
+      title={view === "week" ? "الأسبوع" : "الشهر"}
       accent="none"
       activeRoute="/week"
       snapshot={snapshot}

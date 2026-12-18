@@ -14,7 +14,9 @@ const ITEMS: Array<{
   label: string;
   icon: React.ReactNode;
 }> = [
-  { key: "canvas", href: "/", label: AR.nav.workflow, icon: <Compass size={21} strokeWidth={1.7} /> },
+  /* «المحور» is today's plan: one dock item, one job. The canvas lives at "/"
+     and is reached from the logo, not from a second plan tab. */
+  { key: "canvas", href: "/horizon", label: AR.nav.workflow, icon: <Compass size={21} strokeWidth={1.7} /> },
   { key: "week", href: "/week", label: AR.nav.week, icon: <CalendarDays size={21} strokeWidth={1.7} /> },
   { key: "progress", href: "/progress", label: AR.nav.progress, icon: <BarChart3 size={21} strokeWidth={1.7} /> },
   { key: "teachers", href: "/teachers", label: AR.nav.teachers, icon: <GraduationCap size={21} strokeWidth={1.7} /> },

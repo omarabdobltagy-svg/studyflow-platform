@@ -306,6 +306,9 @@
 
 /* ---- the selected day, secondary to the grid ---- */
 .agenda {
+  /* The dock floats over the page: the agenda keeps its own clearance so the
+     last row is never half hidden behind the bar. */
+  padding-bottom: calc(var(--dock-h, 76px) + 16px);
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
@@ -565,6 +568,14 @@
 
 /* Short viewports get shorter rows rather than a cut month: the grid is the
    hero, so it keeps every row and gives up cell height instead. */
+/* 844-tall phones: six rows at 56px push the day's agenda under the dock. The
+   grid gives up 12px a row so the first line of the agenda is visible. */
+@media (max-height: 900px) {
+  .cell {
+    --cell-max: 44px;
+  }
+}
+
 @media (max-height: 820px) {
   .cell {
     --cell-max: 48px;

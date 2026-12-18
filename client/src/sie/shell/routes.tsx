@@ -135,16 +135,11 @@ function DockLayer() {
      title says «اليوم» cannot have a dock that says «الأسبوع» is active. */
   const search = useSearch();
   const view = new URLSearchParams(search).get("view");
-  const calendarLabel =
-    path === "/week"
-      ? view === "day" ? "اليوم" : view === "month" ? "الشهر" : "الأسبوع"
-      : path === "/horizon"
-        ? "اليوم"
-        : undefined;
+  const calendarLabel = path === "/week" ? (view === "month" ? "الشهر" : "الأسبوع") : undefined;
   const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
-    path === "/week" || path === "/horizon"
+    path === "/week"
       ? "week"
       : path === "/progress"
         ? "progress"
@@ -152,7 +147,7 @@ function DockLayer() {
           ? "teachers"
           : path === "/settings"
             ? "settings"
-            : path === "/"
+            : path === "/" || path === "/horizon"
               ? "canvas"
               : "more";
   return <CommandDock active={active} calendarLabel={calendarLabel} />;

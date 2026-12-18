@@ -28,13 +28,26 @@
 
 .row[data-bare] {
   /* A day with nothing on it is a line of text, not an empty box waiting to
-     load: no container, no rule inside it, and one line tall so the empty
-     stretch reads as one quiet block. */
+     load: no container, and one thin line so an empty week fits in half a
+     screen instead of owning it. */
   background: transparent;
   border-color: transparent;
-  padding-block: 0;
-  min-height: 0;
+  padding: 0 10px;
+  min-height: 48px;
+  /* The day and its number take their own width: at 48px the pair overflowed
+     into the words beside it. */
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto;
+}
+
+.row[data-bare] .dayCell {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.row[data-bare] .items {
+  justify-content: flex-end;
 }
 
 .row[data-bare] .items {

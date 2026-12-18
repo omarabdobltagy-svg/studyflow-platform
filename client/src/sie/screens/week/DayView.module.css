@@ -19,6 +19,8 @@
 }
 
 .wrap {
+  /* Same clearance as the calendar: the last card clears the dock. */
+  padding-bottom: calc(var(--dock-h, 76px) + 16px);
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -343,15 +345,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Running work is the one filled pill: same shape, one state, one look. */
 .state[data-state="started"] {
-  border-color: var(--accent-line, var(--accent));
-  color: var(--accent-ink, var(--accent));
-}
-
-.state[data-state="done"] {
   border-color: transparent;
   background: var(--accent);
   color: var(--on-accent, #0b0908);
+}
+
+/* Finished work needs no pill: the row already carries the tick, and a second
+   orange block next to a running one would read as two live states. */
+.state[data-state="done"] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
 }
 
 /* The title reads as a title: a hair larger, and no bold numbers inside it. */

@@ -1,11 +1,13 @@
 import React, { useMemo } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
+import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { durationAr, tasksAr, num } from "../../copy/format";
 import { AppShell } from "../../shell/AppShell";
 import { ErrorState, Skeleton } from "../../primitives";
 import { DayView } from "./DayView";
-import { formatArabicDateParts } from "../../copy/ar";
+import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { addDays } from "./calendarGrid";
 import styles from "./PlanScreen.module.css";
 
 /**
@@ -21,7 +23,13 @@ export default function PlanScreen() {
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
 
-  const today = snapshot?.plan.days[0];
+  /* The plan is today by default; a date from the calendar opens that day on
+     the same screen instead of a second day view. */
+  const search = useSearch();
+  const wanted = new URLSearchParams(search).get("date");
+  const days = snapshot?.plan.days ?? [];
+  const today =
+    (wanted && days.find((day) => day.date === wanted)) || days[0];
   const nodes = useMemo(
     () =>
       (today?.nodes ?? []).map((node) => ({
@@ -55,7 +63,40 @@ export default function PlanScreen() {
         <ErrorState message={error instanceof Error ? error.message : "ما قدرناش نحمّل الخطة دلوقتي"} onRetry={() => void refetch()} />
       ) : (
         <div className={styles.wrap}>
-          <p className={styles.when}>{formatArabicDateParts(today.date).full}</p>
+          {/* The date strip: one plan screen still has to be able to move. */}
+          <header className={styles.strip}>
+            <button
+              type="button"
+              className={styles.navBtn}
+              aria-label="اليوم اللي فات"
+              onClick={() => setLocation(`/horizon?date=${addDays(today.date, -1)}`)}
+            >
+              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <label className={styles.datePill}>
+              <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
+              <span className={styles.dateText}>{arDigits(formatArabicDateParts(today.date).full)}</span>
+              <input
+                type="date"
+                className={styles.dateInput}
+                value={today.date}
+                aria-label="اختار يوم"
+                onChange={(event) => {
+                  if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) {
+                    setLocation(`/horizon?date=${event.target.value}`);
+                  }
+                }}
+              />
+            </label>
+            <button
+              type="button"
+              className={styles.navBtn}
+              aria-label="اليوم الجاي"
+              onClick={() => setLocation(`/horizon?date=${addDays(today.date, 1)}`)}
+            >
+              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </header>
           {/* Three numbers, all from the same list under them. */}
           <div className={styles.numbers}>
             <span className={styles.number}>
