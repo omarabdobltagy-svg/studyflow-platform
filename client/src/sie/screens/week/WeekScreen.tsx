@@ -162,6 +162,16 @@ export function WeekScreen() {
     return (
       <div className={styles.weekWrap} ref={rootRef}>
         <header className={styles.calHead}>
+          {/* Two arrows move the whole window; the day strip below still jumps
+              by day. */}
+          <button
+            type="button"
+            className={styles.navBtn}
+            onClick={() => shift(-1)}
+            aria-label={view === "month" ? "الشهر اللي فات" : view === "week" ? "الأسبوع اللي فات" : "اليوم اللي فات"}
+          >
+            <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
           <label className={styles.datePill}>
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
             <span className={styles.dateText}>{arDigits(headText)}</span>
@@ -175,6 +185,14 @@ export function WeekScreen() {
               }}
             />
           </label>
+          <button
+            type="button"
+            className={styles.navBtn}
+            onClick={() => shift(1)}
+            aria-label={view === "month" ? "الشهر الجاي" : view === "week" ? "الأسبوع الجاي" : "اليوم الجاي"}
+          >
+            <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+          </button>
         </header>
 
         {/* The week is navigated by its own seven days, not by two arrows that

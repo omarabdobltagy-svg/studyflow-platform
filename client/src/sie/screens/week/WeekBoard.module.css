@@ -1,164 +1,135 @@
-/* الأسبوع as the week itself: seven days, always seven, empty days drawn empty.
-   Tokens only, so all three themes carry it. */
+/* الأسبوع as a picture of the week: seven rows, one per day, each drawn to
+   scale. Tokens only, so all three themes carry it. */
 .board {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 10px;
-  align-items: start;
-  min-width: 0;
-}
-
-.col {
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-width: 0;
-  padding: 10px 8px 12px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: var(--r-card);
   background: var(--surface);
   border: 1px solid var(--line);
-  min-height: 180px;
 }
 
-/* a bare day keeps its column and its ground, so the shape of the week is
-   readable at a glance instead of being summarised in a line at the bottom */
-.col[data-bare] {
-  background: transparent;
-  border-style: dashed;
-  border-color: var(--line);
-}
-
-.col[data-today] {
+.row[data-today] {
   border-color: var(--accent);
   box-shadow: 0 0 0 1px var(--accent-soft, transparent);
 }
 
-.dayHead {
+.row[data-bare] {
+  background: transparent;
+  border-style: dashed;
+}
+
+.dayCell {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 0 2px 6px;
+  gap: 1px;
+  padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
+  color: inherit;
+  font: inherit;
   text-align: start;
-  position: relative;
 }
 
 .dayName {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text);
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .dayDate {
-  font-size: 11px;
-  color: var(--text-muted);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 
-.todayDot {
-  position: absolute;
-  inset-inline-start: auto;
-  inset-inline-end: 0;
-  top: 4px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.bare {
-  margin: 0;
-  padding: 10px 2px;
-  font-size: 11.5px;
-  color: var(--text-ghost);
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  min-width: 0;
-}
-
-.lesson {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding: 8px 8px 9px;
-  border-radius: 12px;
-  background: var(--surface-2, var(--surface));
-  border: 1px solid var(--line);
-  min-width: 0;
-}
-
-.lesson[data-done] {
-  opacity: 0.55;
-  border-style: dashed;
-  background: transparent;
-}
-
-.lesson[data-done] .title {
-  -webkit-line-clamp: 2;
-}
-
-.subject {
-  font-size: 11px;
-  letter-spacing: 0.02em;
+.row[data-today] .dayDate {
   color: var(--accent);
-  font-weight: 600;
 }
 
-.title {
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text);
-  overflow-wrap: anywhere;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.doneBtn {
-  align-self: flex-start;
-  margin-top: 3px;
-  padding: 3px 9px;
-  font-size: 11px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text-muted);
+.track {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
   cursor: pointer;
 }
 
-.doneBtn:hover {
-  border-color: var(--accent);
+.seg {
+  display: block;
+  height: 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+.seg[data-done] {
+  background: var(--fill);
+}
+
+.seg[data-started] {
+  background: color-mix(in srgb, var(--fill) 45%, transparent);
+}
+
+.emptyLine {
+  display: block;
+  width: 46%;
+  height: 0;
+  border-top: 1px dashed var(--line);
+}
+
+.pips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  cursor: pointer;
+}
+
+.pip[data-done] {
+  background: var(--fill);
+}
+
+.pipEmpty {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.examFlag {
+  grid-column: 2 / -1;
+  font-size: 11px;
   color: var(--accent);
 }
 
 .doneFlag {
-  margin-top: 3px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.exam {
-  margin: 0;
-  padding: 3px 7px;
-  align-self: flex-start;
-  font-size: 11px;
-  border-radius: 999px;
-  background: var(--accent-soft, var(--surface-2, var(--surface)));
-  color: var(--accent);
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--on-fill, #fff);
 }
 
 .srOnly {
@@ -166,209 +137,6 @@
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip-path: inset(50%);
-}
-
-/* below a desktop width seven columns are 99px each and the lesson titles
-   break mid-word, so the week turns into seven rows: still seven days, still
-   the bare ones drawn bare, and now readable */
-@media (max-width: 999px) {
-  .board {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  /* The row was a full-width box with a 1fr track, so a day holding one lesson
-     left the other half of the row dead: the track was wider than anything in
-     it, the same thing /board did with auto-fill. The week is now a column held
-     to a readable measure, and inside a row the lesson fills the track it sits
-     in instead of hugging one edge of it. */
-  .board {
-    width: 100%;
-    max-width: 640px;
-    margin-inline: auto;
-  }
-
-  .col {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: 10px;
-    align-items: start;
-    min-height: 0;
-    padding: 10px 10px 11px;
-  }
-
-  /* Today is the reason the screen is open: put it at the top of the column
-     instead of leaving five empty days between the student and their work. */
-  .col[data-today] {
-    order: -1;
-  }
-
-  /* An empty day is a line, not a box: five of them used to take the whole
-     first screen and push today's lessons below the fold. */
-  .col[data-bare] {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    padding: 6px 10px;
-    border-style: dashed;
-  }
-
-  .col[data-bare] .dayHead {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 7px;
-  }
-
-  .col[data-bare] .bare {
-    padding: 0;
-    font-size: 11px;
-  }
-
-  .dayHead {
-    padding-bottom: 0;
-  }
-
-  .bare {
-    padding: 2px 0;
-  }
-
-  /* in a row the lesson sat in a 700px box with its text pinned to one end, so
-     it now sizes to its own content instead of stretching */
-  .list {
-    align-items: stretch;
-  }
-
-  .lesson {
-    width: 100%;
-  }
-}
-
-/* The started state on a card in the week board. Same hairline as the day list:
-   one state, one look, wherever the lesson is drawn. */
-.started {
-  /* The card is a column: without this the pill stretches the full width and
-     stops reading as a chip next to the title. */
-  align-self: flex-start;
-  margin-inline-start: 6px;
-  padding: 0 5px;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--text);
-  opacity: 0.78;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  clip: rect(0 0 0 0);
   white-space: nowrap;
-}
-
-/* Phone: the week reads as days on a page, not cards inside a card. A day is a
-   header and a run of flat rows separated by hairlines. */
-@media (max-width: 720px) {
-  .board {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-  .col,
-  .col[data-bare] {
-    background: transparent;
-    border: 0;
-    border-radius: 0;
-    padding: 0;
-    min-height: 0;
-    gap: 0;
-  }
-  .col + .col {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .dayHead {
-    flex-direction: row;
-    align-items: baseline;
-    gap: 8px;
-    padding: 0 0 10px;
-  }
-  .dayCount {
-    margin-inline-start: auto;
-    font-size: 11.5px;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .list {
-    gap: 0;
-  }
-  .lesson {
-    background: transparent;
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    border-radius: 0;
-    padding: 12px 0;
-    box-shadow: none;
-  }
-}
-.dayCount {
-  font-size: 11.5px;
-  color: var(--text-muted);
-}
-
-@media (max-width: 720px) {
-  .col,
-  .col[data-bare],
-  .col[data-today] {
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-  }
-  .col + .col {
-    border-top: 1px solid var(--line) !important;
-    margin-top: 20px;
-    padding-top: 16px !important;
-  }
-  .dayHead {
-    flex-direction: row !important;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 8px;
-    padding: 0 0 10px !important;
-  }
-}
-
-/* The day is a column, not a two-cell grid: header on top, rows under it. */
-@media (max-width: 720px) {
-  .col,
-  .col[data-bare],
-  .col[data-today] {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    grid-auto-flow: row !important;
-  }
-  .col > * {
-    width: 100% !important;
-    min-width: 0;
-  }
-  .dayHead {
-    width: 100% !important;
-    justify-content: flex-start;
-    text-align: start;
-  }
-  .dayCount {
-    margin-inline-start: auto !important;
-  }
-  .list {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .lesson {
-    align-items: flex-start;
-    text-align: start;
-  }
-  .lesson .subject,
-  .lesson .title,
-  .lesson .doneFlag {
-    text-align: start;
-  }
 }

@@ -4,20 +4,11 @@ import { Check } from "lucide-react";
 import styles from "./WeekBoard.module.css";
 
 /**
- * الأسبوع, literal: seven days laid out, always seven.
- *
- * The old week hid the bare days behind a footnote and stacked the loaded ones
- * as rows, so the screen answered "what is left to do" but not "what is on each
- * day". This draws the week as it is: one column per day across the week, one
- * row per day on a phone, the lessons inside their own day, and a day with
- * nothing drawn as a day with nothing rather than summarised away.
- */
-/*
- * This board prints no durations and no counts today, so it does not read the
- * task/time switch. If it ever shows a number of minutes, a cap or a step
- * count, it must go through showsClock(useSieMetric().metric) like BoardScreen,
- * CanvasScreen, WeekAgenda, DayView and NodeOpenSheet do, or it becomes the
- * exception that makes the switch look broken again.
+ * الأسبوع as a picture of the week: seven rows, one per day, each drawn to
+ * scale against the heaviest day in the week. A lesson is a bar whose length is
+ * its own minutes, so the shape of the week is read at a glance instead of
+ * counted in sentences; a day with nothing is a dashed line, not a footnote.
+ * Every row opens its day.
  */
 export type WeekBoardNode = {
   id: string;
@@ -25,9 +16,7 @@ export type WeekBoardNode = {
   subjectName: string;
   estimateMin: number;
   status: string;
-  /** He began this lesson and has not finished it. */
   started?: boolean;
-  /** How far in, only when a source said a number. */
   startedPercent?: number | null;
 };
 
@@ -48,89 +37,70 @@ export function WeekBoard({
   onSelect?: (iso: string) => void;
   onComplete: (nodeId: string, actualMin: number) => void;
 }) {
+  const heaviest = days.reduce(
+    (max, day) => Math.max(max, day.nodes.reduce((sum, node) => sum + Math.max(1, node.estimateMin), 0)),
+    0,
+  );
+  const scale = heaviest > 0 ? heaviest : 1;
+
   return (
     <div className={styles.board}>
       {days.map((day) => {
         const parts = formatArabicDateParts(day.date);
         const isToday = day.date === todayIso;
         const isBare = day.nodes.length === 0;
+        const done = day.nodes.filter((node) => node.status === "done").length;
         return (
-          <section
-            key={day.date}
-            className={styles.col}
-            data-today={isToday || undefined}
-            data-bare={isBare || undefined}
-          >
-            <button
-              type="button"
-              className={styles.dayHead}
-              onClick={() => onSelect?.(day.date)}
-              aria-label={`افتح ${parts.full}`}
-            >
+          <section key={day.date} className={styles.row} data-today={isToday || undefined} data-bare={isBare || undefined}>
+            <button type="button" className={styles.dayCell} onClick={() => onSelect?.(day.date)} aria-label={`افتح ${parts.full}`}>
               <span className={styles.dayName}>{parts.weekday}</span>
-              <span className={styles.dayDate}>{parts.dayMonth}</span>
-              {!isBare ? (
-                <span className={styles.dayCount}>{arDigits(day.nodes.length)} دروس</span>
-              ) : null}
-              {isToday && <span className={styles.todayDot} aria-hidden="true" />}
+              <span className={styles.dayDate}>{arDigits(day.date.slice(8, 10))}</span>
             </button>
 
-            {isBare ? (
-              <p className={styles.bare}>مفيش دروس</p>
-            ) : (
-              <ul className={styles.list}>
-                {day.nodes.map((node) => (
-                  <li key={node.id}>
-                    <div
-                      className={styles.lesson}
-                      data-done={node.status === "done" || undefined}
-                      /* The card looks pressable, so it is: the whole tile
-                         finishes the lesson, not only the small «تم» inside it. */
-                      role={node.status === "done" ? undefined : "button"}
-                      tabIndex={node.status === "done" ? undefined : 0}
-                      onClick={
-                        node.status === "done"
-                          ? undefined
-                          : () => onComplete(node.id, node.estimateMin)
-                      }
-                      onKeyDown={
-                        node.status === "done"
-                          ? undefined
-                          : (event) => {
-                              if (event.key !== "Enter" && event.key !== " ") return;
-                              event.preventDefault();
-                              onComplete(node.id, node.estimateMin);
-                            }
-                      }
-                    >
-                      <span className={styles.subject}>{node.subjectName}</span>
-                      <span className={styles.title}>{node.title}</span>
-                      {node.started && node.status !== "done" ? (
-                        <span className={styles.started}>
-                          بدأت
-                          {typeof node.startedPercent === "number" ? ` · ${arDigits(node.startedPercent)}%` : ""}
-                        </span>
-                      ) : null}
-                      {node.status === "done" ? (
-                        <span className={styles.doneFlag}>
-                          <Check size={12} strokeWidth={2.4} aria-hidden="true" />
-                          خلصت
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          className={styles.doneBtn}
-                          onClick={() => onComplete(node.id, node.estimateMin)}
-                        >
-                          تم
-                        </button>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {day.examIds.length > 0 && <p className={styles.exam}>امتحان</p>}
+            <button
+              type="button"
+              className={styles.track}
+              onClick={() => onSelect?.(day.date)}
+              aria-label={`${parts.full} — ${arDigits(day.nodes.length)} دروس`}
+            >
+              {isBare ? (
+                <span className={styles.emptyLine} aria-hidden="true" />
+              ) : (
+                day.nodes.map((node) => (
+                  <span
+                    key={node.id}
+                    className={styles.seg}
+                    data-done={node.status === "done" || undefined}
+                    data-started={node.started && node.status !== "done" ? "1" : undefined}
+                    style={{ width: `${Math.max(3, (Math.max(1, node.estimateMin) / scale) * 100)}%` }}
+                  />
+                ))
+              )}
+            </button>
+
+            <div className={styles.pips}>
+              {isBare ? (
+                <span className={styles.pipEmpty}>—</span>
+              ) : (
+                day.nodes.map((node) => (
+                  <span
+                    key={node.id}
+                    className={styles.pip}
+                    data-done={node.status === "done" || undefined}
+                    onClick={() => {
+                      if (node.status !== "done") onComplete(node.id, node.estimateMin);
+                    }}
+                  />
+                ))
+              )}
+            </div>
+
+            {day.examIds.length > 0 ? <span className={styles.examFlag}>امتحان</span> : null}
+            {!isBare && done === day.nodes.length ? (
+              <span className={styles.doneFlag}>
+                <Check size={12} strokeWidth={2.6} aria-hidden="true" />
+              </span>
+            ) : null}
           </section>
         );
       })}
