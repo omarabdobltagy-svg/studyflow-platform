@@ -294,8 +294,9 @@ export default function HorizonMap() {
         </div>
 
         <h2 className="hm-title">{step.title}</h2>
+        {null}
 
-        <p className="hm-info">
+        <p className="hm-info hm-info--state">
           <span className="hm-info-label">الحالة</span>
           <span className="hm-info-value">{STATUS_WORD[step.status] ?? step.status}</span>
         </p>

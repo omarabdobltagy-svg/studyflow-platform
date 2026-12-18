@@ -210,16 +210,15 @@
   margin-top: 14px;
 }
 .hm-lane {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 10px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   border-radius: 14px;
-  padding: 8px 4px;
+  padding: 4px;
 }
 .hm-lane-name {
   margin: 0;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--tint, var(--hm-text-2));
   writing-mode: horizontal-tb;
   text-align: center;
@@ -228,7 +227,7 @@
 .hm-lane-track {
   display: flex;
   align-items: center;
-  gap: 34px;
+  gap: 24px;
   overflow-x: auto;
   scrollbar-width: none;
   padding: 2px 0;
@@ -279,9 +278,32 @@
   gap: 4px;
 }
 .hm[data-wide="1"] .hm-card {
-  width: 214px;
-  max-width: 214px;
-  flex: 0 0 214px;
+  width: 172px;
+  max-width: 172px;
+  flex: 0 0 172px;
+  padding: 8px;
+  gap: 4px;
+}
+/* Inside a lane the card is a station, not an article: photo, one line, chips.
+   The full record is in the sheet; the map is for where things are. */
+.hm-lane .hm-card .hm-info,
+.hm-lane .hm-card .hm-note,
+.hm-lane .hm-card .hm-reading-note,
+.hm-lane .hm-card .hm-under {
+  display: none;
+}
+.hm-lane .hm-card .hm-title {
+  font-size: 12.5px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hm-lane .hm-card .hm-chip {
+  height: 20px;
+  line-height: 20px;
+  font-size: 11px;
 }
 .hm-lane .hm-card {
   flex: 0 0 auto;

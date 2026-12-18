@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "070e3e32eaeff895e3eefacd935d17a5b776fd3f";
+var BUILD_COMMIT = "46d978e7097ea65ad70fc23980213ba40b33a8f7";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: the unused status palette is gone with its green";
-var BUILD_AT = "2026-12-18T04:31:43.780Z";
+var BUILD_SUBJECT = "horizon: a lane per subject, all leading to one node; the platform font was broken";
+var BUILD_AT = "2026-12-18T04:32:43.550Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
