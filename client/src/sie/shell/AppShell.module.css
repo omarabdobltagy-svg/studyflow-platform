@@ -122,6 +122,9 @@
   .main {
     padding-top: var(--s-4);
     gap: var(--s-4);
+    /* A tablet is wide: the page takes the width instead of a phone column
+       floating in the middle of the screen. */
+    max-width: 1080px;
   }
 
   .pageHead {

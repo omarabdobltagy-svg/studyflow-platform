@@ -402,3 +402,24 @@
     gap: 4px;
   }
 }
+
+/* Tablet: the width is there, so the steps stop being one long column with
+   the text pinned to the far right edge. Two columns, and the page uses the
+   extra width instead of leaving it empty on both sides. */
+@media (min-width: 768px) {
+  .screen {
+    max-width: 1080px;
+  }
+  .pipe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-3);
+    align-items: start;
+  }
+  .step {
+    break-inside: avoid;
+  }
+  .hints {
+    max-width: 760px;
+  }
+}
