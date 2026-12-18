@@ -821,3 +821,52 @@
   border-color: rgba(230, 85, 24, 0.5);
   color: var(--hm-orange);
 }
+
+/* ---- the fork pair ----
+   Two real records on the same lesson: the lecture and the homework set on it.
+   Two lines come in from the step before, one line leaves for the step after. */
+.hm-forkpair {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px dashed rgba(230, 85, 24, 0.35);
+  background: rgba(230, 85, 24, 0.04);
+  flex: 0 0 auto;
+}
+.hm-card--fork {
+  width: 168px;
+  max-width: 168px;
+  flex: 0 0 168px;
+  border-color: rgba(230, 85, 24, 0.28);
+  box-shadow: 0 12px 28px -18px rgba(0, 0, 0, 0.9);
+}
+.hm-card--fork .hm-title {
+  font-size: 12.5px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hm-card--fork .hm-info {
+  display: flex;
+}
+.hm-card--fork .hm-info-value {
+  font-size: 11.5px;
+  color: var(--hm-text-2);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 899px) {
+  .hm-forkpair {
+    flex-wrap: wrap;
+  }
+  .hm-card--fork {
+    flex: 1 1 150px;
+    max-width: 180px;
+  }
+}

@@ -234,6 +234,34 @@ export default function HorizonMap() {
         }
       };
       for (const lane of lanes) {
+        const pair = cardRefs.current[`__fork_${lane.name}`];
+        const fork = forkFor(lane.name);
+        const parentStep = fork ? lane.steps.find((step) => step.lesson === fork.lesson) : undefined;
+        const parentEl = parentStep ? cardRefs.current[parentStep.id] : null;
+        if (pair && parentEl) {
+          const options = [...pair.querySelectorAll(".hm-card")];
+          options.forEach((option, oi) => {
+            const ra = parentEl.getBoundingClientRect();
+            const rb = option.getBoundingClientRect();
+            const x1 = ra.left - box.left + ra.width / 2;
+            const y1 = ra.bottom - box.top;
+            const x2 = rb.left - box.left + rb.width / 2;
+            const y2 = rb.top - box.top;
+            const bend = Math.max(26, Math.abs(x2 - x1) * 0.4);
+            next.push({ key: `fork-${lane.name}-${oi}`, active: false, d: `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}` });
+          });
+          const pr = pair.getBoundingClientRect();
+          const joinX = pr.left - box.left + pr.width / 2;
+          const joinY = pr.bottom - box.top;
+          const afterIndex = parentStep ? lane.steps.indexOf(parentStep) + 1 : -1;
+          const after = afterIndex >= 0 && afterIndex < lane.steps.length ? cardRefs.current[lane.steps[afterIndex].id] : null;
+          if (after) {
+            const ra = after.getBoundingClientRect();
+            const x2 = ra.left - box.left + ra.width / 2;
+            const y2 = ra.top - box.top;
+            next.push({ key: `fork-join-${lane.name}`, active: false, d: `M ${joinX} ${joinY} C ${joinX} ${joinY + 20}, ${x2} ${y2 - 20}, ${x2} ${y2}` });
+          }
+        }
         for (let i = 0; i < lane.steps.length - 1; i += 1) {
           const a = cardRefs.current[lane.steps[i].id];
           const b = cardRefs.current[lane.steps[i + 1].id];
@@ -272,6 +300,29 @@ export default function HorizonMap() {
     return {
       locked: Boolean(prev) && prev.status !== "done" && step.status === "upcoming",
       fork: Boolean(prev) && Boolean(step.lesson) && step.lesson === prev.lesson,
+    };
+  };
+
+  /* The one place the plan really forks: a lesson the catalog carries as both a
+     lecture and a review. Both records exist; the student picks one. Nothing
+     here is invented — the two cards are the two real sources. */
+  /* The one place the plan really forks: a lesson the catalog carries as both a
+     lecture and the homework set on it. Both are real records — the lecture from
+     the programme, the homework from the plan — so nothing here is invented. */
+  const forkFor = (subject: string): { lesson: string; options: { label: string; kind: string; id: string }[] } | null => {
+    const homework = steps.find((step) => step.subject === subject && step.kind === "practice");
+    if (!homework) return null;
+    const units = data?.progress.programLectures?.units ?? [];
+    const lecture = units
+      .flatMap((unit) => unit.lectures)
+      .find((item) => item.title && item.state === "open");
+    if (!lecture || !lecture.title) return null;
+    return {
+      lesson: lecture.title,
+      options: [
+        { id: `lecture_${lecture.title}`, label: "المحاضرة", kind: "محاضرة" },
+        { id: `hw_${homework.id}`, label: homework.title, kind: "واجب" },
+      ],
     };
   };
 
@@ -442,7 +493,33 @@ export default function HorizonMap() {
                 <span className="hm-count">{num(lane.steps.length)}</span>
               </header>
               <div className="hm-lane-track">
-                {lane.steps.map((step, i) => card(step, steps.indexOf(step), flagsOf(lane.steps, i)))}
+                {lane.steps.map((step, i) => {
+                  const fork = forkFor(lane.name);
+                  const isParent = Boolean(fork) && step.lesson === fork?.lesson;
+                  return (
+                    <React.Fragment key={step.id}>
+                      {card(step, steps.indexOf(step), flagsOf(lane.steps, i))}
+                      {isParent && fork ? (
+                        <div className="hm-forkpair" ref={(el) => { cardRefs.current[`__fork_${lane.name}`] = el; }}>
+                          {fork.options.map((option) => (
+                            <article className="hm-card hm-card--fork" key={option.id}>
+                              <header className="hm-card-head">
+                                <span className="hm-dot" data-state="upcoming" aria-hidden="true" />
+                                <span className="hm-kind">{option.kind}</span>
+                                <span className="hm-fork">اختيار</span>
+                              </header>
+                              <h2 className="hm-title">{fork.lesson}</h2>
+                              <p className="hm-info">
+                                <span className="hm-info-label">المصدر</span>
+                                <span className="hm-info-value">{option.label}</span>
+                              </p>
+                            </article>
+                          ))}
+                        </div>
+                      ) : null}
+                    </React.Fragment>
+                  );
+                })}
                 <span className="hm-lane-end" aria-hidden="true" />
               </div>
             </section>
