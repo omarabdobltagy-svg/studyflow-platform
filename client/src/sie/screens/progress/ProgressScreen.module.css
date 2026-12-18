@@ -1261,3 +1261,20 @@
   color: var(--text-muted);
   cursor: pointer;
 }
+
+/* The model's reading, under the numbers it reads. It was a page of its own
+   («قراءة التقدم»), so the student had two pages about the same progress. */
+:global(.sie-progress-reading) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--edge);
+}
+:global(.sie-progress-reading-title) {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}

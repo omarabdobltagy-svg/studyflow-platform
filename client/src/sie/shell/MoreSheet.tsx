@@ -4,12 +4,10 @@ import {
   CalendarCheck,
   CalendarDays,
   ChevronLeft,
-  History,
   KeyRound,
   Layers,
   MessageCircleQuestion,
   SlidersHorizontal,
-  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { useLocation } from "wouter";
@@ -71,22 +69,10 @@ export function MoreSheet({
       icon: <TrendingUp size={21} strokeWidth={1.7} />,
     },
     {
-      href: "/ai",
-      title: "قراءة التقدم",
-      desc: "فين انت في المنهج، وإيه اللي مزنوق قبل الامتحان",
-      icon: <Sparkles size={21} strokeWidth={1.7} />,
-    },
-    {
       href: "/exams",
       title: AR.nav.exams,
       desc: AR.nav.navItems.examsDesc,
       icon: <CalendarCheck size={21} strokeWidth={1.7} />,
-    },
-    {
-      href: "/changes",
-      title: AR.nav.changes,
-      desc: AR.nav.navItems.changesDesc,
-      icon: <History size={21} strokeWidth={1.7} />,
     },
     {
       href: "/teachers",

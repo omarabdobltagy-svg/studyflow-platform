@@ -18,7 +18,11 @@ import styles from "./AiProgressScreen.module.css";
  * the model is unavailable the same numbers keep their sentences and one calm
  * line says the extra reading is not available right now.
  */
-export function AiProgressScreen() {
+/**
+ * The reading itself, without the page around it. «التقدّم» shows it under its
+ * own numbers: one page for progress, not two that answer the same question.
+ */
+export function AiProgressSection() {
   const { data: snapshot } = useBootstrap();
   const rootRef = useRef<HTMLDivElement>(null);
   const [question, setQuestion] = useState("");
@@ -189,9 +193,16 @@ export function AiProgressScreen() {
     );
   };
 
+  return <>{renderBody()}</>;
+}
+
+/* Kept as a page of its own for a link that still points here; the list the
+   student sees no longer offers it. */
+export function AiProgressScreen() {
+  const { data: snapshot } = useBootstrap();
   return (
-    <AppShell title="قراءة التقدم" accent="none" activeRoute="/ai" align="top" snapshot={snapshot}>
-      {renderBody()}
+    <AppShell title="قراءة التقدم" accent="none" activeRoute="/progress" align="top" snapshot={snapshot}>
+      <AiProgressSection />
     </AppShell>
   );
 }

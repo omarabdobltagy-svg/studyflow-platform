@@ -15,6 +15,7 @@ import {
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { EmptyState, ErrorState, Sheet, Skeleton} from "../../primitives";
 import { AppShell, useSheetParams } from "../../shell/AppShell";
+import { AiProgressSection } from "../ai/AiProgressScreen";
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "../week/planClock";
 import styles from "./ProgressScreen.module.css";
@@ -662,6 +663,13 @@ export function ProgressScreen() {
   return (
     <AppShell title={AR.progress.screenTitle} accent="none" activeRoute="/progress" snapshot={snapshot}>
       {renderBody()}
+      {/* The model's reading of the same numbers, on the same page. It used to
+          be a second screen called «قراءة التقدم», which asked the student to
+          choose between two pages about his own progress. */}
+      <section className="sie-progress-reading" aria-label="قراءة المساعد في تقدمك">
+        <h2 className="sie-progress-reading-title">قراءة المساعد</h2>
+        <AiProgressSection />
+      </section>
       <button type="button" className="sie-follow-link" onClick={() => setLocation("/follow")}>
         المتابعة والسلسلة ›
       </button>
