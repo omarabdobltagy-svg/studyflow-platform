@@ -254,7 +254,9 @@ export function MonthCalendar({
                       />
                     ))}
                     {nodes.length > 3 ? (
-                      <span className={styles.cellMore}>{`+${arDigits(nodes.length - 3)}`}</span>
+                      <span className={styles.cellMore}>
+                        <bdi dir="ltr">{`+${arDigits(nodes.length - 3)}`}</bdi>
+                      </span>
                     ) : null}
                   </span>
                   {/* No unlabelled diamond: an exam day reads as a day with
