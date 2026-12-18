@@ -1,5 +1,6 @@
 import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CURRICULUM_VERSION } from "./catalog";
+import { channelsForTeacher } from "./catalog";
 import type {
   Comparison,
   CriterionScore,
@@ -41,6 +42,7 @@ export function toSourceRef(src: StudySource): SourceRef {
     thumbnailUrl: src.thumbnailUrl,
     watchState: src.watchState,
     openedAt: src.openedAt ?? null,
+    channels: channelsForTeacher(src.teacherId),
   };
 }
 

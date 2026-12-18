@@ -301,6 +301,12 @@ export interface SourceRef {
   /** What the platform said: an opened page is not a finished lecture. */
   watchState?: "opened" | "completed" | "unknown";
   openedAt?: string | null;
+  /**
+   * Where this teacher actually publishes, with the link. It is the farthest a
+   * card can take a student today: the catalog carries no per-lecture URL, so
+   * the teacher's channel is the real destination.
+   */
+  channels?: { platform: PlatformKind; label: string; url?: string }[];
 }
 
 export interface Comparison {

@@ -1,4 +1,4 @@
-import type { Announcement, Exam, Lesson, StudySource, Subject, SubjectPacing, Teacher } from "./types";
+import type { Announcement, Exam, Lesson, PlatformKind, StudySource, Subject, SubjectPacing, Teacher } from "./types";
 import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
 import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
 
@@ -736,3 +736,9 @@ export const SUBJECT_PACING_BASELINES: SubjectPacing[] = CATALOG_SUBJECTS.map((s
 }));
 
 export const BANNED_GUILT_TOKENS = ["متأخر", "فاتك", "مش ملتزم", "!"];
+
+/** The publishing channels of one teacher, by id. Empty when the teacher is not
+    in the catalog, which is the honest answer rather than a made-up link. */
+export function channelsForTeacher(teacherId: string): { platform: PlatformKind; label: string; url?: string }[] {
+  return CATALOG_TEACHERS.find((teacher) => teacher.id === teacherId)?.channels ?? [];
+}

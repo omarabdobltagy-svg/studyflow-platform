@@ -899,3 +899,10 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-stack-link.is-closed{background:repeating-linear-gradient(180deg,var(--edge-strong) 0 4px,transparent 4px 9px)}
 .mw-stack-link.is-closed::after{border-top-color:var(--edge-strong);opacity:.6}
 .mw-stack-link.is-open::after{border-top-color:var(--accent);filter:drop-shadow(0 0 6px var(--accent-glow))}
+
+/* Belt and braces on the closed drawer: whatever else sets a shadow on the
+   panel, a drawer that is not open must not paint one into the page. */
+@media (max-width:1279px){
+  .mw-panel:not(.is-open){box-shadow:none!important}
+  .mw-body:not(.m-nav) .mw-nav,.mw-body:not(.m-rail) .mw-rail{box-shadow:none!important}
+}

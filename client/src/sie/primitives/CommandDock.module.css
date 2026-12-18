@@ -57,10 +57,15 @@
 
 .itemActive {
   /* The dock sits on the light surface, so a pearl label was the same colour as
-     the bar behind it: the selected item was there and could not be seen. */
+     the bar behind it: the selected item was there and could not be seen. The
+     colour alone was still too quiet, so the selected tab carries its own
+     surface as well. */
   color: var(--text);
   font-weight: 600;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
 }
+.itemActive .label{color:var(--text)}
 
 /* The dock tells you where you are the same way the calendar tells you which
    day is selected: the live accent, not a louder grey. */
