@@ -360,6 +360,25 @@ export default function AccountGateScreen() {
                 </p>
               )}
 
+              {/* The demo door sits on one line directly above the submit, so
+                  the first thing a visitor sees is a way in without an
+                  account. It shows the whole platform with a full plan
+                  behind it: nothing saved, and no way to touch a real one. */}
+              <div className={styles.demoRow}>
+                <span className={styles.demoHint}>خطة كاملة للعرض</span>
+                <button
+                  type="button"
+                  className={styles.demoButton}
+                  onClick={() => {
+                    enterDemoMode();
+                    setLocation("/");
+                  }}
+                >
+                  دخول تجريبي
+                  <ArrowLeft size={15} strokeWidth={1.9} />
+                </button>
+              </div>
+
               <Button
                 type="submit"
                 variant="editorialCta"
@@ -392,23 +411,6 @@ export default function AccountGateScreen() {
               <ArrowLeft size={17} strokeWidth={1.8} />
             </Button>
             <p className={styles.guestHint}>تقدر تجهّز ملفك الدراسي من غير حساب.</p>
-
-            {/* One tap shows the whole platform with a full plan behind it:
-                no account, nothing saved, and no way to touch a real one. */}
-            <Button
-              type="button"
-              variant="quiet"
-              fullWidth
-              className={styles.demoButton}
-              onClick={() => {
-                enterDemoMode();
-                setLocation("/");
-              }}
-            >
-              دخول تجريبي
-              <ArrowLeft size={17} strokeWidth={1.8} />
-            </Button>
-            <p className={styles.guestHint}>خطة كاملة جاهزة — للعرض بس، ومن غير حساب.</p>
           </section>
         </main>
 

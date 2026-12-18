@@ -503,15 +503,47 @@
 }
 
 /* The demo door reads as the primary thing to try, without shouting over the
-   form above it: the signal colour, on the quiet shape. */
-.demoButton {
-  min-height: 50px;
-  margin-top: 10px;
-  padding-inline: var(--s-5);
-  border: 1px solid var(--signal);
+   form above it: the signal colour, on one line directly above the submit so
+   nobody has to scroll to find a way in. */
+.demoRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  min-height: 46px;
+  margin-top: 2px;
+  padding: 4px;
+  padding-inline-start: var(--s-3);
+  border: 1px solid var(--accent-line, rgba(230, 85, 24, 0.34));
   border-radius: var(--r-pill);
   background: var(--signal-soft, rgba(230, 85, 24, 0.08));
-  color: var(--signal);
-  font-size: var(--fs-small);
+}
+
+.demoHint {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.demoButton {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--signal);
+  color: var(--action-fg, #0B0908);
+  font-size: 13.5px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.demoButton:hover {
+  background: var(--accent-hover, #E8632A);
 }
