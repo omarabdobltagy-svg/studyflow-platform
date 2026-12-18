@@ -1,6 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Maximize2, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { AR } from "../../copy/ar";
 import { clock, durationAr, num } from "../../copy/format";
@@ -117,17 +115,6 @@ export function ProgressScreen() {
   })();
   const sheets = useSheetParams();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [full, setFull] = useState(false);
-
-  // The full-screen view already had a close button; Escape closes it too.
-  useEffect(() => {
-    if (!full) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFull(false);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [full]);
   const [openLecture, setOpenLecture] = useState<ProgramLecture | null>(null);
   const [weights, setWeights] = useState<Record<string, WeightItem>>({});
   const [weightsState, setWeightsState] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
@@ -380,18 +367,6 @@ export function ProgressScreen() {
 
     return (
       <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
-        <header className={styles.head}>
-          <button
-            type="button"
-            className={styles.expandBtn}
-            aria-label="افتح العرض على الشاشة كاملة"
-            onClick={() => setFull(true)}
-          >
-            <Maximize2 size={14} strokeWidth={1.9} aria-hidden="true" />
-            <span>ملء الشاشة</span>
-          </button>
-        </header>
-
         <section className={styles.hero}>
           <div className={styles.heroTop}>
             <span className={styles.heroBig}>{num(totals.covered)}</span>
@@ -573,24 +548,6 @@ export function ProgressScreen() {
             </p>
           </section>
         )}
-
-        {full &&
-          createPortal(
-            <div className={styles.overlay} role="dialog" aria-modal="true" aria-label="التقدّم على الشاشة كاملة">
-              <button type="button" className={styles.closeBtn} aria-label="اقفل" onClick={() => setFull(false)}>
-                <X size={18} strokeWidth={1.9} />
-              </button>
-              <div className={styles.overlayBody}>
-                <div className={styles.heroTop}>
-                  <span className={styles.heroBig}>{num(totals.covered)}</span>
-                  {heroCaption}
-                      </div>
-                {band}
-                <div className={styles.rows}>{subjectRow(true)}</div>
-              </div>
-            </div>,
-            document.body,
-          )}
 
         <Sheet
           open={Boolean(openLecture)}

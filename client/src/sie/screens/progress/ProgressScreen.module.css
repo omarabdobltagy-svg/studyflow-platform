@@ -4,12 +4,6 @@
   gap: var(--s-3);
 }
 
-.head {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-
 .datePill {
   display: inline-flex;
   align-items: center;
@@ -23,29 +17,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.expandBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: auto;
-  height: 30px;
-  padding: 0 12px;
-  margin-inline-start: auto;
-  border: 0;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 6%, transparent);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
 
-.expandBtn:hover,
-.expandBtn:focus-visible {
-  color: var(--text);
-}
 
 
 .hero {
@@ -280,38 +252,8 @@
   color: var(--text-muted);
 }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 90;
-  display: flex;
-  flex-direction: column;
-  padding: 56px var(--s-4) var(--s-4);
-  background-color: var(--bg);
-}
 
-.overlayBody {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  overflow: auto;
-}
 
-.closeBtn {
-  position: absolute;
-  inset-block-start: 14px;
-  inset-inline-start: 14px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
-  border-radius: 10px;
-  background-color: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text);
-  cursor: pointer;
-}
 
 .compare {
   display: flex;

@@ -261,14 +261,6 @@
   white-space: nowrap;
 }
 
-/* Full screen gives the week room, not width: seven days keep a natural width
-   and the extra height is theirs, so a day is a taller column rather than a wide
-   empty box with a narrow card inside. A wider monitor shows empty edges. */
-:global(body.sie-display-open) .board {
-  grid-template-columns: repeat(7, minmax(0, 190px));
-  justify-content: center;
-}
-
 /* Phone: the week reads as days on a page, not cards inside a card. A day is a
    header and a run of flat rows separated by hairlines. */
 @media (max-width: 720px) {

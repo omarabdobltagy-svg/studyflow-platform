@@ -1132,8 +1132,7 @@
 
 @media (max-width: 600px) {
   .dockIcon[aria-label="ملاحظة"],
-  .dockIcon[aria-label="نص"],
-  .dockIcon[aria-label="ملء الشاشة"] {
+  .dockIcon[aria-label="نص"] {
     display: none;
   }
 }

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Maximize2 } from "lucide-react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { num, pct } from "../../copy/format";
@@ -986,19 +985,6 @@ export function CanvasScreen() {
             >
               <Icon name="focus" />
               <span>{focus ? "الجانبين" : "تركيز"}</span>
-          </button>
-          <button
-              type="button"
-              className="mw-head-btn"
-              aria-label="ملء الشاشة"
-              onClick={() => {
-                const doc = document;
-                if (doc.fullscreenElement) void doc.exitFullscreen?.();
-                else void doc.documentElement.requestFullscreen?.();
-              }}
-            >
-              <Maximize2 size={13} strokeWidth={1.9} aria-hidden="true" />
-              <span>ملء الشاشة</span>
           </button>
           </div>
 
