@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { useLocation } from "wouter";
 import type { PlanNode } from "@core/types";
@@ -105,18 +105,6 @@ export function PipelineScreen() {
   const jumpToActive = () => {
     activeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
-
-  /* Open on the step the student actually has to do, clear of the dock and the
-     floating day toolbar, instead of leaving its action under them. */
-  useEffect(() => {
-    if (activeIndex < 0) return;
-    const el = activeRef.current;
-    if (!el) return;
-    const id = window.setTimeout(() => {
-      el.scrollIntoView({ behavior: "auto", block: "nearest" });
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [activeIndex, nodes.length]);
 
   if (!snapshot) {
     return <div className={styles.screen} aria-busy="true" />;
