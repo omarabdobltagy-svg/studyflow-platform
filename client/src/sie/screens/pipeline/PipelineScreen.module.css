@@ -560,7 +560,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 12px;
-  color: #6E6763;
+  /* 12px is small: this label has to clear 4.5:1 on its own card, in both
+     themes. The two tones here used to be swapped, and each landed near 3:1. */
+  color: #A2988F;
 }
 :global(html:not(.dark)) .mark {
   border-color: rgba(26, 29, 32, 0.1);
@@ -571,7 +573,7 @@
   color: #5C5651;
 }
 :global(html:not(.dark)) .source {
-  color: #8C8580;
+  color: #5C5651;
 }
 
 /* The action is a pill on the right of the card, not a banner across it. */
