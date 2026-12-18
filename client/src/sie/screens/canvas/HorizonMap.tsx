@@ -274,9 +274,7 @@ export default function HorizonMap() {
       >
         <header className="hm-card-head">
           <span className="hm-dot" data-state={step.status} aria-hidden="true" />
-          <span className="hm-code" dir="ltr">
-            {step.code}
-          </span>
+          <span className="hm-kind">{KIND_WORD[step.kind] ?? "خطوة"}</span>
           <span className="hm-status">{STATUS_WORD[step.status] ?? step.status}</span>
         </header>
 
@@ -287,8 +285,9 @@ export default function HorizonMap() {
               <figcaption>{step.photo.caption}</figcaption>
             </figure>
           ) : (
-            <div className="hm-photo hm-photo--letter" aria-hidden="true">
-              <span>{SHORT_SUBJECT[step.subject] ?? step.subject.slice(0, 4)}</span>
+            <div className="hm-photo hm-photo--letter">
+              <span className="hm-letter">{SHORT_SUBJECT[step.subject] ?? step.subject.slice(0, 4)}</span>
+              <span className="hm-letter-sub">{step.subject}</span>
             </div>
           )}
           <div className="hm-reading">
@@ -407,7 +406,11 @@ export default function HorizonMap() {
         <div className="hm-lanes">
           {lanes.map((lane) => (
             <section className="hm-lane" key={lane.name} style={{ "--tint": tintOf(lane.name) } as React.CSSProperties}>
-              <p className="hm-lane-name">{lane.name}</p>
+              <header className="hm-lane-head">
+                <span className="hm-lane-bar" aria-hidden="true" />
+                <p className="hm-lane-name">{lane.name}</p>
+                <span className="hm-count">{num(lane.steps.length)}</span>
+              </header>
               <div className="hm-lane-track">
                 {lane.steps.map((step) => card(step, steps.indexOf(step)))}
                 <span className="hm-lane-end" aria-hidden="true" />

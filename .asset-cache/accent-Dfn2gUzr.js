@@ -1,0 +1,1 @@
+import{j as r}from"./index-UbmY9lxk.js";function n({accent:e,children:t,className:a=""}){return r.jsx("div",{"data-loc":"client/src/sie/design/accent.tsx:15","data-accent":e,"data-screen-frame":"true",className:a,children:t})}export{n as S};
