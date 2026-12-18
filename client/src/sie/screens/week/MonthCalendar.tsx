@@ -254,7 +254,8 @@ export function MonthCalendar({
                     ))}
                     {nodes.length > 3 ? <span className={styles.cellMore}>+</span> : null}
                   </span>
-                  {day?.examIds?.length ? <span className={styles.cellExam} aria-hidden="true" /> : null}
+                  {/* No unlabelled diamond: an exam day reads as a day with
+                      work, and the agenda under the grid names the exam. */}
                 </button>
               );
             })}

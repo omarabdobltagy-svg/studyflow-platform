@@ -33,7 +33,7 @@
   background: transparent;
   border-color: transparent;
   padding: 0 10px;
-  min-height: 48px;
+  min-height: 44px;
   /* The day and its number take their own width: at 48px the pair overflowed
      into the words beside it. */
   grid-template-columns: auto minmax(0, 1fr);

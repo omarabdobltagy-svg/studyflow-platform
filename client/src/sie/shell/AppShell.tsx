@@ -176,7 +176,7 @@ export function AppShell({
             <div className={styles.pageHeadTop} data-page-lockup>
               {/* The lockup is the way home. It used to float on the header with
                   nothing to do, which read as a stray icon. */}
-              <Link to="/" className={styles.homeBrand} aria-label="مِحور — الصفحة الرئيسية">
+              <Link to="/horizon" className={styles.homeBrand} aria-label="مِحور — الصفحة الرئيسية">
                 <span className={styles.homeBrandAr}>مِحور</span>
                 <span className={styles.homeBrandSign}>MEHWAR</span>
               </Link>

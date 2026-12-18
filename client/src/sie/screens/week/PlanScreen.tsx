@@ -56,7 +56,7 @@ export default function PlanScreen() {
   }, [nodes]);
 
   return (
-    <AppShell title="الخطة" accent="none" activeRoute="/week" snapshot={snapshot}>
+    <AppShell title="المحور" accent="none" activeRoute="/week" snapshot={snapshot}>
       {isLoading ? (
         <Skeleton variant="list" />
       ) : isError || !snapshot || !today ? (

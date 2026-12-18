@@ -10,7 +10,7 @@ import styles from "./ConnectionError.module.css";
 function BrandRow() {
   return (
     <header className={styles.brandRow}>
-      <Link to="/" className={styles.brand} aria-label="مِحور — الصفحة الرئيسية">
+      <Link to="/horizon" className={styles.brand} aria-label="مِحور — الصفحة الرئيسية">
         <span className={styles.brandAr}>مِحور</span>
         <span className={styles.brandSign}>MEHWAR</span>
       </Link>

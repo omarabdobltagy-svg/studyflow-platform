@@ -77,7 +77,6 @@ const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewS
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
-const PipelineScreen = lazyScreen(() => import("../screens/pipeline/PipelineScreen"));
 const PlanScreen = lazyScreen(() => import("../screens/week/PlanScreen"));
 const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
@@ -158,9 +157,10 @@ export function SieRoutes() {
     <RequireAccount>
       <Suspense fallback={<RouteFallback />}>
         <Switch>
-        <Route path="/" component={PipelineScreen} />
-        {/* The canvas lives at "/", so the old path points there instead of 404. */}
-        <Route path="/pipeline"><Redirect to="/" /></Route>
+        {/* «المحور» is the plan and it is the home screen: the canvas was a
+            second home reachable only from the logo, so it goes. */}
+        <Route path="/"><Redirect to="/horizon" /></Route>
+        <Route path="/pipeline"><Redirect to="/horizon" /></Route>
         <Route path="/week" component={WeekScreen} />
         <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />
