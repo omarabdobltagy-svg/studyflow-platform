@@ -227,7 +227,7 @@ export function PipelineScreen() {
               />
             </svg>
             <span className={styles.dialNum}>{leftMin > 0 ? arDigits(leftMin) : arDigits(doneCount)}</span>
-            <span className={styles.dialUnit}>{leftMin > 0 ? "دقيقة فاضلة" : "خلصت"}</span>
+            <span className={styles.dialUnit}>{leftMin > 0 ? "دقيقة" : "خلصت"}</span>
           </div>
         </header>
 
@@ -403,13 +403,19 @@ export function PipelineScreen() {
                 {openIndex === activeIndex ? (
                   <button
                     type="button"
-                    className={styles.done}
+                    className={`${styles.done} ${styles.panelAction}`}
                     disabled={actions.completeNode.isPending}
                     onClick={() => void completeStep(openNode)}
                   >
                     خلصت
                   </button>
-                ) : null}
+                ) : (
+                  <p className={styles.panelFoot}>
+                    {openNode.status === "done"
+                      ? "الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها."
+                      : "الخطوة دي مش مفتوحة دلوقتي. خلّص اللي قبلها وهي اللي هتفتح."}
+                  </p>
+                )}
               </>
             ) : null}
           </Dialog.Content>

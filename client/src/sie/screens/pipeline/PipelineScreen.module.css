@@ -629,6 +629,19 @@
   flex-direction: column;
 }
 
+/* The panel's action sits at the bottom of the panel, in reach of a thumb,
+   instead of floating in the middle of the facts. */
+.panelAction {
+  margin-top: auto;
+}
+
+.panelFoot {
+  margin: auto 0 0;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--mw-ink-2);
+}
+
 .fact {
   display: flex;
   flex-direction: column;
