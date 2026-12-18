@@ -304,6 +304,12 @@ export function buildDeterministicPlan(params: {
            Arabic, so a lesson that is neither a branch item nor another subject
            is not a candidate. */
         (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) &&
+        /* English unit one is behind him: the platform shows 33 of its 35 pages
+           opened and the only recorded grades are that unit's (16 attempts, best
+           96%). So the plan resumes at the start of unit two instead of
+           re-teaching unit one, and it is a lesson-level rule, not a subject
+           one: the subject is planned. */
+        !(isSeed && l.subjectId === "ENG1_G2_BAC" && l.id.startsWith("ENG_U1_")) &&
         // A coverage-only lesson is what a lecture covered, never a task of its own.
         (params.scheduleCoverageOnly === true || !l.coverageOnly) &&
         !lessonStates[l.id]?.confirmedCompletion,
