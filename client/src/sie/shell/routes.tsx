@@ -18,6 +18,28 @@ import { CommandDock, type DockNavKey } from "../primitives";
  * screen with its retry takes over.
  */
 const CHUNK_RELOAD_KEY = "sie:chunk-reload";
+const CHUNK_RELOAD_AT = "sie:chunk-reload-at";
+/* A tab left open across a deploy asks for a chunk that no longer exists. The
+   answer is a reload, not an error screen: the student never sees the failure,
+   and the counter only exists so a genuinely broken build cannot loop forever. */
+const CHUNK_RELOAD_MAX = 3;
+
+function reloadForNewBuild(): boolean {
+  try {
+    const now = Date.now();
+    const last = Number(sessionStorage.getItem(CHUNK_RELOAD_AT) ?? "0");
+    const count = now - last < 60_000 ? Number(sessionStorage.getItem(CHUNK_RELOAD_KEY) ?? "0") : 0;
+    if (count >= CHUNK_RELOAD_MAX) return false;
+    sessionStorage.setItem(CHUNK_RELOAD_KEY, String(count + 1));
+    sessionStorage.setItem(CHUNK_RELOAD_AT, String(now));
+  } catch {
+    /* storage refused: reload once and let the reload speak for itself */
+  }
+  const url = new URL(window.location.href);
+  url.searchParams.set("v", String(Date.now()));
+  window.location.replace(url.toString());
+  return true;
+}
 
 function lazyScreen<T extends { default: React.ComponentType<any> }>(factory: () => Promise<T>) {
   return lazy(() =>
@@ -31,16 +53,15 @@ function lazyScreen<T extends { default: React.ComponentType<any> }>(factory: ()
         return mod;
       },
       (error: unknown) => {
-        if (typeof window !== "undefined" && !sessionStorage.getItem(CHUNK_RELOAD_KEY)) {
-          sessionStorage.setItem(CHUNK_RELOAD_KEY, "1");
-          const url = new URL(window.location.href);
-          url.searchParams.set("v", String(Date.now()));
-          window.location.replace(url.toString());
-          return new Promise<T>((_resolve, reject) => {
-            window.setTimeout(() => reject(error), 2500);
-          });
+        /* The page is already navigating: hold the skeleton, never the error. */
+        if (typeof window !== "undefined" && reloadForNewBuild()) {
+          return new Promise<T>(() => {});
         }
-        sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+        try {
+          sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+        } catch {
+          /* nothing to clear */
+        }
         throw error;
       },
     ),
