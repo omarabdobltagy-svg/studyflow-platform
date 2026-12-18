@@ -105,7 +105,6 @@ export function ProgressScreen() {
      bolted on. */
   const { metric } = useSieMetric();
   const clockMode = showsClock(metric);
-  const planMode = snapshot?.plan.mode;
   /* Minutes in the plan: what is done and what the whole plan holds. */
   const minuteTotals = (() => {
     let all = 0;
@@ -288,14 +287,10 @@ export function ProgressScreen() {
   /* The number at the top of the page is the one thing the block under it does
      not say: what is left of today. It used to repeat the covered count, so the
      hero and the block printed the same ratio twice, one above the other. */
-  const todayLeft = Math.max(0, (snapshot?.followThrough.today.planned ?? 0) - (snapshot?.followThrough.today.completed ?? 0));
+  const today = snapshot?.followThrough.today;
   const heroCaption = (
     <span className={styles.heroCaption}>
-      <span>
-        {(snapshot?.followThrough.today.planned ?? 0) > 0
-          ? "خطوة فاضلة النهاردة"
-          : "مفيش خطوات في خطة النهاردة"}
-      </span>
+      <span>{(today?.planned ?? 0) > 0 ? `من ${num(today?.planned ?? 0)} خطوة النهاردة` : "مفيش خطوات في خطة النهاردة"}</span>
     </span>
   );
 
@@ -389,7 +384,7 @@ export function ProgressScreen() {
       <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            <span className={styles.heroBig}>{num(todayLeft)}</span>
+            <span className={styles.heroBig}>{num(today?.completed ?? 0)}</span>
             {heroCaption}
           </div>
           {band}
@@ -406,23 +401,7 @@ export function ProgressScreen() {
             prints minutes, a plan built in steps prints steps. A device that
             still holds an old display choice cannot make a minute plan look
             like a step plan. */}
-        {planMode === "time" ? (
-          <div className={styles.metrics}>
-            <div className={styles.metricRow}>
-              <span className={styles.metricHead}>
-                <span className={styles.metricLabel}>دقايق في الخطة</span>
-                <span className={styles.metricValue}>
-                  {minuteTotals.all > 0 ? durationAr(minuteTotals.all) : "لسه فاضية"}
-                </span>
-              </span>
-              <span className={styles.metricCaption}>
-                {minuteTotals.all > 0
-                  ? `اتعمل منها ${durationAr(minuteTotals.done)}`
-                  : "لسه مفيش دقايق في الخطة"}
-              </span>
-            </div>
-          </div>
-        ) : !clockMode ? (
+        {!clockMode ? (
           <div className={styles.metrics}>
             <div className={styles.metricRow}>
               <span className={styles.metricHead}>
