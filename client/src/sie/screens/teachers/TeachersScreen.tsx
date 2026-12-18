@@ -160,11 +160,16 @@ export default function TeachersScreen() {
                     : "المنصة مش بتنشر عدد المحاضرات"}
                 </span>
 
-                <span className={styles.t2last}>
-                  {last
-                    ? `آخر محاضرة شفتها: ${last.label}${last.openedAt ? ` · ${formatArabicDateParts(String(last.openedAt).slice(0, 10)).dayMonth}` : ""}`
-                    : "لسه مفتحتش محاضرة"}
-                </span>
+                {/* «فتحت 1» above and «لسه مفتحتش محاضرة» here were two
+                    answers to one question. With one opened lecture the second
+                    line has nothing to add, so it goes. */}
+                {last ? (
+                  <span className={styles.t2last}>
+                    {`آخر محاضرة شفتها: ${last.label}${last.openedAt ? ` · ${formatArabicDateParts(String(last.openedAt).slice(0, 10)).dayMonth}` : ""}`}
+                  </span>
+                ) : (covered?.coveredLessons ?? 0) > 0 ? null : (
+                  <span className={styles.t2last}>لسه مفتحتش محاضرة</span>
+                )}
 
                 {lockedLecture ? (
                   <span className={styles.t2locked}>
@@ -199,15 +204,21 @@ export default function TeachersScreen() {
                       {saving === platform.key ? "بيتحفظ…" : "علّم إنك شفت آخر فيديو"}
                     </button>
                   ) : null}
-                  <a
-                    className={styles.t2open}
-                    href={platform.siteUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    افتح المنصة
-                    <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />
-                  </a>
+                  {/* A button that cannot open anything is worse than no
+                      button: without a link the card says so in words. */}
+                  {platform.siteUrl ? (
+                    <a
+                      className={styles.t2open}
+                      href={platform.siteUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      افتح المنصة
+                      <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span className={styles.t2nolink}>مفيش لينك للمنصة دي</span>
+                  )}
                 </div>
               </li>
             ))}

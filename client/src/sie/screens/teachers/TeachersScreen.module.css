@@ -754,6 +754,15 @@
   opacity: 0.6;
 }
 
+/* No link: a sentence, not a greyed-out control. */
+.t2nolink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
 .t2open {
   display: inline-flex;
   align-items: center;
