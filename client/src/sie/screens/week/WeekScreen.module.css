@@ -573,12 +573,12 @@
   cursor: pointer;
 }
 .dayPip[data-today] {
-  border-color: var(--accent);
+  border-color: var(--signal);
   color: var(--text);
 }
 .dayPip[data-selected] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--signal);
+  border-color: var(--signal);
   color: #14171A;
   font-weight: 600;
 }
