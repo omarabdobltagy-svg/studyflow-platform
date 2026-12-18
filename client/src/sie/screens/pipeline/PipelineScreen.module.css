@@ -407,19 +407,14 @@
    the text pinned to the far right edge. Two columns, and the page uses the
    extra width instead of leaving it empty on both sides. */
 @media (min-width: 768px) {
+  /* One reading column, deliberately narrow, with real space around it. The
+     two-column version split the timeline: the numbers drifted to the screen
+     edge and the eye could not follow the order. */
   .screen {
-    max-width: 1080px;
-  }
-  .pipe {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--s-3);
-    align-items: start;
-  }
-  .step {
-    break-inside: avoid;
+    max-width: 640px;
+    padding-inline: var(--s-5);
   }
   .hints {
-    max-width: 760px;
+    max-width: 640px;
   }
 }
