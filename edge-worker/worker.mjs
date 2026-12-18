@@ -20784,6 +20784,13 @@ async function handleCoreHttp(req, store) {
   }
 }
 
+// edge-worker/build-info.ts
+var BUILD_COMMIT = "0f5ddeb893d770f90d267ee8c3be696de0baf876";
+var BUILD_BRANCH = "feature/integration";
+var BUILD_SUBJECT = "routes: a wrong address is a not-found page with a 404, not the home screen";
+var BUILD_AT = "2026-12-18T00:33:04.073Z";
+var BUILD_ID = "0f5ddeb893d7-1797553984073";
+
 // core/ai.ts
 var DaySchema = external_exports.object({
   date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -23051,8 +23058,46 @@ var sie_worker_default = {
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;
       return jsonResponse2(bodyOut, res.status, setCookies);
     }
+    const SPA_ROUTES = /* @__PURE__ */ new Set([
+      "/",
+      "/week",
+      "/board",
+      "/year",
+      "/exams",
+      "/changes",
+      "/progress",
+      "/ai",
+      "/welcome",
+      "/curriculum",
+      "/onboarding",
+      "/start",
+      "/canvas",
+      "/horizon",
+      "/follow",
+      "/account",
+      "/platforms",
+      "/settings",
+      "/teachers"
+    ]);
+    if (url2.pathname === "/build.json") {
+      return new Response(
+        JSON.stringify({ commit: BUILD_COMMIT, branch: BUILD_BRANCH, subject: BUILD_SUBJECT, builtAt: BUILD_AT }, null, 2),
+        {
+          status: 200,
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+            "cdn-cache-control": "no-store",
+            "cloudflare-cdn-cache-control": "no-store"
+          }
+        }
+      );
+    }
     if (env.ASSETS) {
-      const assetRes = await env.ASSETS.fetch(request);
+      const shellUrl = new URL(request.url);
+      shellUrl.pathname = "/index.html";
+      shellUrl.search = `?build=${BUILD_ID}`;
+      const assetRes = await env.ASSETS.fetch(new Request(shellUrl.toString(), request));
       if (url2.pathname.startsWith("/assets/") && assetRes.headers.get("content-type")?.includes("text/html")) {
         return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
       }
@@ -23063,7 +23108,9 @@ var sie_worker_default = {
         headers.set("cloudflare-cdn-cache-control", "no-store");
         headers.set("pragma", "no-cache");
         headers.set("expires", "0");
-        return new Response(assetRes.body, { status: assetRes.status, headers });
+        const path = url2.pathname.length > 1 ? url2.pathname.replace(/\/$/, "") : url2.pathname;
+        const known = SPA_ROUTES.has(path);
+        return new Response(assetRes.body, { status: known ? assetRes.status : 404, headers });
       }
       return assetRes;
     }

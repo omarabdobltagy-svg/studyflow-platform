@@ -7,6 +7,7 @@ import {
 import { handlePlatformsHttp } from "../core/platforms";
 import { handleCoreHttp, loadOrSeed, type CoreStateStore } from "../core/http";
 import { computeBootstrapSnapshot } from "../core/engine";
+import { BUILD_AT, BUILD_BRANCH, BUILD_COMMIT, BUILD_ID, BUILD_SUBJECT } from "./build-info";
 import { BRIEF_MODEL, DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput } from "../core/ai";
 import { PENDING_NOTE_AR, fingerprintOf, planFingerprint, type AnalysisCache } from "../core/aiCache";
 import { createD1AnalysisCache } from "./ai-cache-d1";
@@ -829,8 +830,31 @@ export default {
       "/teachers",
     ]);
 
+    /* This build's own identity, answered by the worker so it can never be a
+       cached copy from a previous deploy. */
+    if (url.pathname === "/build.json") {
+      return new Response(
+        JSON.stringify({ commit: BUILD_COMMIT, branch: BUILD_BRANCH, subject: BUILD_SUBJECT, builtAt: BUILD_AT }, null, 2),
+        {
+          status: 200,
+          headers: {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store, no-cache, must-revalidate, max-age=0",
+            "cdn-cache-control": "no-store",
+            "cloudflare-cdn-cache-control": "no-store",
+          },
+        },
+      );
+    }
+
     if (env.ASSETS) {
-      const assetRes = await env.ASSETS.fetch(request);
+      /* The shell is fetched under a key that changes on every deploy: the
+         asset layer kept answering HIT with the previous build's HTML for
+         minutes after a deploy, and no header on our side could stop it. */
+      const shellUrl = new URL(request.url);
+      shellUrl.pathname = "/index.html";
+      shellUrl.search = `?build=${BUILD_ID}`;
+      const assetRes = await env.ASSETS.fetch(new Request(shellUrl.toString(), request));
       // A hashed file that no longer exists must be a real 404. The assets
       // binding answers an unknown /assets/* path with index.html, and a module
       // script served as text/html is refused by the browser: the app never
