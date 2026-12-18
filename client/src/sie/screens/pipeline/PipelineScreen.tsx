@@ -13,6 +13,18 @@ import styles from "./PipelineScreen.module.css";
  * breakpoint and the numbers stay attached to their step.
  */
 
+const SUBJECT_MARK: Record<string, string> = {
+  "اللغة العربية": "ع",
+  "اللغة الإنجليزية": "E",
+  التاريخ: "ت",
+  "البرمجة والذكاء الاصطناعي": "ب",
+  "الرياضيات": "ر",
+  الفيزياء: "ف",
+  الكيمياء: "ك",
+  الأحياء: "أ",
+};
+const subjectMark = (name: string) => SUBJECT_MARK[name] ?? (name?.trim()?.[0] ?? "•");
+
 const KIND_LABEL: Record<string, string> = {
   lesson: "مشاهدة",
   review: "مراجعة",
@@ -154,14 +166,21 @@ export function PipelineScreen() {
               </span>
 
               <div className={styles.body}>
-                <div className={styles.row}>
+                <div className={styles.head}>
+                  {/* Every node carries the same three marks as the reference:
+                      a subject mark, what the subject is, and how long it takes. */}
+                  <span className={styles.mark} aria-hidden="true">
+                    {subjectMark(node.subjectName)}
+                  </span>
                   <span className={styles.subject}>{node.subjectName}</span>
                   <span className={styles.kind}>{kind}</span>
-                  {/* How long the step takes belongs on the card itself, on every
-                      card, open or folded. */}
                   {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                 </div>
                 <p className={styles.stepTitle}>{node.title}</p>
+                <p className={styles.meta}>
+                  {node.source ? `${node.source}` : "منهج الوزارة"}
+                  {isActive ? ` · ${node.estimateMin ?? node.estimatedMinutes ?? 0} دقيقة` : ""}
+                </p>
 
                 {isActive ? (
                   <>

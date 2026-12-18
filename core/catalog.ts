@@ -574,6 +574,10 @@ for (const branch of ARABIC_BRANCHES) {
       prerequisites: [],
       sourceIds: [],
       coverageOnly: true,
+      // From the book's own index and his list, not made up: without this every
+      // lesson of the account reads as demo content and a real student sees the
+      // demo pill over his own plan.
+      origin: "official",
       source: "المراجعة",
       confidence: "compiled",
       createdAt: BASE_CREATED,
