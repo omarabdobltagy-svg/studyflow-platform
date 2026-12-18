@@ -94,6 +94,14 @@ export function PipelineScreen() {
       return true;
     }
   });
+  useEffect(() => {
+    if (!hintsOpen) return;
+    try {
+      localStorage.setItem(HINTS_KEY, "done");
+    } catch {
+      /* storage blocked: the line simply comes back next visit */
+    }
+  }, [hintsOpen]);
 
   const today = snapshot?.plan?.days?.[0];
   const nodes: PlanNode[] = useMemo(() => today?.nodes ?? [], [today]);
@@ -110,11 +118,13 @@ export function PipelineScreen() {
   const DIAL_C = 2 * Math.PI * DIAL_R;
 
   const backlog = snapshot?.backlog;
+  /* The dial carries the minutes, so this line carries the count: one number
+     said once. */
   const statusLine = backlog && backlog.overdueCount > 0
     ? `متأخر عن الجدول: ${arSteps(backlog.overdueCount)} · ${arDigits(backlog.totalMinutes)} دقيقة`
     : remaining === 0
       ? "خلصت النهاردة — كل الخطوات ورا بعضها."
-      : `فاضلك ${arSteps(remaining)}${leftMin > 0 ? ` · ${arDigits(leftMin)} دقيقة` : ""}`;
+      : `فاضلك ${arSteps(remaining)}`;
 
   /* «منهج الوزارة» is the source of every step the plan did not tie to a
      teacher's material. It is said once, in the header, instead of on every

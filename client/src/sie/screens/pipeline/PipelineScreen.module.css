@@ -293,6 +293,16 @@
   font-size: 12px;
   line-height: 1.65;
   color: var(--mw-ink-2);
+  /* The reason is the plan's own sentence, and it can run long. Three lines
+     with an ellipsis: a card never grows without a limit, and no word is ever
+     cut in half. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }
 
 /* ---- the one open step: the top of a stack ---- */
