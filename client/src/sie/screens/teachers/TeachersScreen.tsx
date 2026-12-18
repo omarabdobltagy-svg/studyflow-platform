@@ -106,10 +106,37 @@ function WhatsAppNotice() {
   );
 }
 
+
+/* A title that mixes Arabic with a time («4:15») reorders the digits around the
+   Arabic run: it printed as two stray numbers in the wrong order. Each run of
+   digits is isolated as its own left-to-right piece, so the number keeps the
+   shape it was written in. */
+function titleNodes(text: string) {
+  return text.split(/([0-9\u0660-\u0669]+(?::[0-9\u0660-\u0669]+)?)/g).map((part, index) =>
+    /^[0-9\u0660-\u0669]/.test(part) ? (
+      <bdi key={index} dir="ltr">
+        {part}
+      </bdi>
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
+
+/* «جديد» is a marker, not an action: two days at most, and never the colour of
+   a button, so it cannot be read as something to press. */
+const NEW_WINDOW_MS = 48 * 60 * 60 * 1000;
+
 function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Record<string, string> }) {
   const latest = card.feed.latest;
   const lastSeen = seenAt[card.teacherId];
-  const isNew = Boolean(latest && (!lastSeen || Date.parse(latest.publishedAt) > Date.parse(lastSeen)));
+  const publishedMs = latest ? Date.parse(latest.publishedAt) : NaN;
+  const isNew = Boolean(
+    latest &&
+      Number.isFinite(publishedMs) &&
+      Date.now() - publishedMs <= NEW_WINDOW_MS &&
+      (!lastSeen || publishedMs > Date.parse(lastSeen)),
+  );
 
   return (
     <Card className={styles.teacherCard}>
@@ -120,11 +147,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
           <div className={styles.pillRow}>
             <Pill variant="dashed">{card.subjectName}</Pill>
             <Pill>{card.brandName}</Pill>
-            {isNew && (
-              <Pill variant="accent" marker="accent">
-                جديد
-              </Pill>
-            )}
+            {isNew && <span className={styles.newBadge}>جديد</span>}
           </div>
         </div>
       </div>
@@ -139,7 +162,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
         {card.feed.status === "ok" && latest ? (
           <a className={styles.videoRow} href={latest.url} target="_blank" rel="noreferrer">
             <span className={styles.videoText}>
-              <span className={styles.videoTitle}>{cleanVideoTitle(latest.title)}</span>
+              <span className={styles.videoTitle}>{titleNodes(cleanVideoTitle(latest.title))}</span>
               <span className={styles.videoMeta}>{relativeDay(latest.publishedAt)}</span>
             </span>
             <ArrowUpLeft size={16} />
@@ -351,7 +374,7 @@ export function TeachersScreen() {
                   </div>
                   {card.feed.status === "ok" && card.feed.latest ? (
                     <a className={styles.reviewLink} href={card.feed.latest.url} target="_blank" rel="noreferrer">
-                      <span>{cleanVideoTitle(card.feed.latest.title)}</span>
+                      <span>{titleNodes(cleanVideoTitle(card.feed.latest.title))}</span>
                       <span className={styles.muted}>{relativeDay(card.feed.latest.publishedAt)}</span>
                     </a>
                   ) : (
@@ -397,7 +420,7 @@ export function TeachersScreen() {
                       </span>
                     </div>
                     <a className={styles.alertTitle} href={alert.url} target="_blank" rel="noreferrer">
-                      {cleanVideoTitle(alert.title)}
+                      {titleNodes(cleanVideoTitle(alert.title))}
                     </a>
                     <p className={styles.alertReason}>{alert.reasonAr}</p>
                   </div>
