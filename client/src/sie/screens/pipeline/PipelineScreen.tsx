@@ -165,10 +165,7 @@ export function PipelineScreen() {
               strokeDashoffset={DIAL_C * (1 - ratio)}
             />
           </svg>
-          <span className={styles.dialNum}>
-            {arDigits(doneCount)}
-            <small>{arDigits(nodes.length)}</small>
-          </span>
+          <span className={styles.dialNum}>{arDigits(doneCount)}</span>
         </div>
       </header>
 

@@ -773,23 +773,10 @@
   display: inline-flex;
   align-items: baseline;
   gap: 1px;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--mw-ink);
   font-variant-numeric: tabular-nums;
-}
-
-.dialNum small {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--mw-ink-2);
-}
-
-/* the separator between done and total, so the pair never reads as one number */
-.dialNum small::before {
-  content: "/";
-  margin-inline-end: 1px;
-  opacity: 0.6;
 }
 
 /* ---- the wire: one path under the whole day ---- */
