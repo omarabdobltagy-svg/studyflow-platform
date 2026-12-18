@@ -143,7 +143,7 @@ export default function TeachersScreen() {
 
                 {covered && covered.totalLessons > 0 ? (
                   <span className={styles.t2covered}>
-                    {num(covered.coveredLessons)} من {num(covered.totalLessons)} درس في خطتك
+                    {num(covered.coveredLessons)} من {num(covered.totalLessons)} درس في المنهج
                   </span>
                 ) : null}
 
