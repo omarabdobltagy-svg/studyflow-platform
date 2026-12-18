@@ -1,5 +1,6 @@
 import React from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { Check } from "lucide-react";
 import styles from "./WeekBoard.module.css";
 
 /**
@@ -87,7 +88,10 @@ export function WeekBoard({
                         </span>
                       ) : null}
                       {node.status === "done" ? (
-                        <span className={styles.doneFlag}>تم</span>
+                        <span className={styles.doneFlag}>
+                          <Check size={12} strokeWidth={2.4} aria-hidden="true" />
+                          خلصت
+                        </span>
                       ) : (
                         <button
                           type="button"

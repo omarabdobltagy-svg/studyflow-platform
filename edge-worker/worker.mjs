@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "6399bcc5a5a0a4b9c158d0ab68f86f59f70af882";
+var BUILD_COMMIT = "065babbaa2adbb75ae814e0a5b7d3820f812a6f8";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Teacher avatars: the timeout must not replace a photo that already arrived";
-var BUILD_AT = "2026-12-18T07:21:55.860Z";
+var BUILD_SUBJECT = "Teacher avatars: lazy photos below the fold are not failures";
+var BUILD_AT = "2026-12-18T07:25:43.567Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

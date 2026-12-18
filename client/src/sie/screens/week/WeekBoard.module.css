@@ -98,7 +98,13 @@
 }
 
 .lesson[data-done] {
-  opacity: 0.62;
+  opacity: 0.55;
+  border-style: dashed;
+  background: transparent;
+}
+
+.lesson[data-done] .title {
+  -webkit-line-clamp: 2;
 }
 
 .subject {
@@ -138,8 +144,11 @@
 
 .doneFlag {
   margin-top: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 11px;
-  color: var(--text-ghost);
+  color: var(--text-muted);
 }
 
 .exam {
@@ -189,9 +198,31 @@
     padding: 10px 10px 11px;
   }
 
+  /* Today is the reason the screen is open: put it at the top of the column
+     instead of leaving five empty days between the student and their work. */
+  .col[data-today] {
+    order: -1;
+  }
+
+  /* An empty day is a line, not a box: five of them used to take the whole
+     first screen and push today's lessons below the fold. */
   .col[data-bare] {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 6px 10px;
+    border-style: dashed;
+  }
+
+  .col[data-bare] .dayHead {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+  }
+
+  .col[data-bare] .bare {
+    padding: 0;
+    font-size: 11px;
   }
 
   .dayHead {
