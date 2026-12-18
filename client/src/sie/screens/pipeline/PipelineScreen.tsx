@@ -32,6 +32,17 @@ function minutesLabel(min: number) {
   return `${arDigits(min)} دقيقة`;
 }
 
+/* The plan carries a reason as { text, ruleId, source, confidence } on the wire
+   and as a plain string in the type. Render the sentence either way. */
+function reasonText(reason: unknown): string {
+  if (typeof reason === "string") return reason;
+  if (reason && typeof reason === "object" && "text" in reason) {
+    const text = (reason as { text?: unknown }).text;
+    return typeof text === "string" ? text : "";
+  }
+  return "";
+}
+
 export function PipelineScreen() {
   const { data: snapshot } = useBootstrap();
   const actions = useCoreActions();
@@ -119,7 +130,7 @@ export function PipelineScreen() {
                     </div>
                     <p className={styles.why}>
                       {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
-                      {node.reason}
+                      {reasonText(node.reason)}
                     </p>
                     <button
                       type="button"
