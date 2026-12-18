@@ -146,6 +146,13 @@ export function ProgressScreen() {
     }
     return { done, all };
   }, [snapshot]);
+  /* Nothing recorded yet is a different state from «you did zero minutes»: the
+     screen used to answer a student who had just worked with a row of zeros and
+     an empty chart, which reads as lost work. Declared before the rows that
+     read it: it used to sit below them, and reading a const above its own
+     declaration threw on every render of this screen. */
+  const recordedMin = daily.reduce((sum, day) => sum + Math.max(0, day.actualMin), 0);
+  const noRecordedTime = recordedMin === 0;
   /* in task mode the minutes rows are not shown, and the minutes band is not
      drawn: the student chose steps, so the screen answers in steps */
   const shownMetrics = (clockMode ? metrics : metrics.filter((row) => !TIME_METRIC_IDS.has(row.metricId)))
@@ -186,11 +193,6 @@ export function ProgressScreen() {
   }, [daily]);
 
   const daysWithWork = daily.filter((day) => day.actualMin > 0).length;
-  /* Nothing recorded yet is a different state from «you did zero minutes»: the
-     screen used to answer a student who had just worked with a row of zeros and
-     an empty chart, which reads as lost work. */
-  const recordedMin = daily.reduce((sum, day) => sum + Math.max(0, day.actualMin), 0);
-  const noRecordedTime = recordedMin === 0;
 
   const orderedLectures = useMemo(() => {
     const unit = programLectures?.units[0];
