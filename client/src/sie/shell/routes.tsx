@@ -78,7 +78,7 @@ const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGat
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 const PipelineScreen = lazyScreen(() => import("../screens/pipeline/PipelineScreen"));
-const HorizonMap = lazyScreen(() => import("../screens/canvas/HorizonMap"));
+const PlanScreen = lazyScreen(() => import("../screens/week/PlanScreen"));
 const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
@@ -159,6 +159,8 @@ export function SieRoutes() {
       <Suspense fallback={<RouteFallback />}>
         <Switch>
         <Route path="/" component={PipelineScreen} />
+        {/* The canvas lives at "/", so the old path points there instead of 404. */}
+        <Route path="/pipeline"><Redirect to="/" /></Route>
         <Route path="/week" component={WeekScreen} />
         <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />
@@ -179,7 +181,7 @@ export function SieRoutes() {
             screen by a link, not from the dock, because the dock is his. */}
         {/* The plan as a map: steps as cards, the order drawn between them. The
             dated term map it replaced is kept in TermMap.tsx. */}
-        <Route path="/horizon" component={HorizonMap} />
+        <Route path="/horizon" component={PlanScreen} />
         <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/platforms" component={PlatformsScreen} />

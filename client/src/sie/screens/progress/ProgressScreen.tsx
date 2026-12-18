@@ -151,7 +151,11 @@ export function ProgressScreen() {
      read it: it used to sit below them, and reading a const above its own
      declaration threw on every render of this screen. */
   const recordedMin = daily.reduce((sum, day) => sum + Math.max(0, day.actualMin), 0);
-  const noRecordedTime = recordedMin === 0;
+  /* The subject rows and the day rows are two views of the same log. If either
+     carries a minute, something is recorded: «لسه مسجلتش وقت» over a subject row
+     that says «30 دقيقة» is the page contradicting itself. */
+  const recordedInSubjects = bySubject.some((row) => (row.actualMin ?? 0) > 0);
+  const noRecordedTime = recordedMin === 0 && !recordedInSubjects;
   /* in task mode the minutes rows are not shown, and the minutes band is not
      drawn: the student chose steps, so the screen answers in steps */
   const shownMetrics = (clockMode ? metrics : metrics.filter((row) => !TIME_METRIC_IDS.has(row.metricId)))

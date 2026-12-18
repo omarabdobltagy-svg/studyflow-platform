@@ -547,3 +547,40 @@
 .demoButton:hover {
   background: var(--accent-hover, #E8632A);
 }
+
+
+/* A phone at 390x844 has to show the whole form and its button without a
+   scroll: the intro keeps its words and gives up its air. */
+@media (max-width: 640px) and (max-height: 900px) {
+  .main {
+    padding-block: 12px;
+    gap: 14px;
+  }
+
+  .intro {
+    gap: 6px;
+  }
+
+  .headline {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .description {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .facts {
+    padding-top: 8px;
+    gap: 6px;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .modeSwitch {
+    margin-bottom: 6px;
+  }
+}

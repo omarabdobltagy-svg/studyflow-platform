@@ -75,16 +75,9 @@ export function WeekScreen() {
   // week it happens to sit in. On the last day of a calendar week the strip was
   // six finished days and the student saw an empty week.
   const weekDates = useMemo(() => {
-    const calendarWeek = weekOf(selectedIso);
-    const index = calendarWeek.indexOf(selectedIso);
-    const remaining = index >= 0 ? calendarWeek.length - 1 - index : 0;
-    /* Saturday to Friday, the school week here. Late in the week the board
-       rolls to the next one, so a Friday does not open on six empty days. */
-    /* Today's own week always shows, so «النهاردة» is on screen when the
-       student opens the screen. Any other day late in its week rolls to the
-       next one instead of opening on six empty days. */
-    if (selectedIso === todayIso || remaining >= 3) return calendarWeek;
-    return weekOf(addDays(selectedIso, 7));
+    /* The window is the Saturday-to-Friday week the chosen date sits in, and
+       nothing else: a link to Thursday used to open the following week. */
+    return weekOf(selectedIso);
   }, [selectedIso]);
   const weekTotals = useMemo(() => {
     let count = 0;
