@@ -166,20 +166,17 @@ export function PipelineScreen() {
               </span>
 
               <div className={styles.body}>
-                <div className={styles.head}>
-                  {/* Every node carries the same three marks as the reference:
-                      a subject mark, what the subject is, and how long it takes. */}
-                  <span className={styles.mark} aria-hidden="true">
-                    {subjectMark(node.subjectName)}
-                  </span>
+                <div className={styles.row}>
                   <span className={styles.subject}>{node.subjectName}</span>
                   <span className={styles.kind}>{kind}</span>
                   {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                 </div>
                 <p className={styles.stepTitle}>{node.title}</p>
-                <p className={styles.meta}>
-                  {typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}
-                </p>
+                {isActive ? (
+                  <p className={styles.meta}>
+                    {typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}
+                  </p>
+                ) : null}
 
                 {isActive ? (
                   <>
