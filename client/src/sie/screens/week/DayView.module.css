@@ -288,7 +288,7 @@
 }
 
 .checkBtn:hover::before {
-  border-color: var(--text-muted);
+  border-color: var(--accent);
 }
 
 .checkOn {
@@ -310,20 +310,6 @@
   color: var(--text-muted);
 }
 
-
-/* Pointing at a row, or landing on it with a keyboard, is not the same news as
-   «this is the task you are on»: orange belongs to the next task, one row per
-   screen. Everything else answers in grey. */
-.row:hover,
-.row:focus-visible {
-  border-color: var(--edge-strong);
-  background: var(--wash-2);
-}
-
-.row[data-active="true"]:hover,
-.row[data-active="true"]:focus-visible {
-  border-color: var(--accent);
-}
 
 /* The row he is on now: a thin orange edge and the faintest wash, not a
    button. Every row keeps the same shape, so the day reads as a list. */

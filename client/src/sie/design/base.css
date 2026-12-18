@@ -17,6 +17,9 @@ html {
      scrolling at all, so a long screen like السنة could not reach its end. */
   overflow-x: clip;
   overflow-y: auto;
+  /* The dock floats over the page. Any screen that ends at the bottom edge
+     keeps its last row clear of it, whatever the container's padding does. */
+  scroll-padding-bottom: 80px;
 }
 
 body {

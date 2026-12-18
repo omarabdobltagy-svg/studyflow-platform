@@ -10,7 +10,9 @@
 }
 
 .row {
-  position: relative;
+  /* One height for the week: a day with items is a card of the same size as
+     the day beside it. */
+  min-height: 60px;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
@@ -206,13 +208,14 @@
 }
 
 
-/* Today is said in a word, not only in an outline. The word sits on the row
-   instead of under the date: stacked, it made today's row 75px against 56px
-   for every other day. */
-.row[data-today] .todayTag {
-  position: absolute;
-  top: 6px;
-  left: 10px;
+/* Today is said in a word, not only in an outline, and the word sits beside
+   the date instead of under it: stacked, it made today's row 75px against
+   56px for every other day. */
+.row[data-today] .dayCell {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .todayTag {

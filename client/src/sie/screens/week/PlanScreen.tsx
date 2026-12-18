@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useLocation, useSearch } from "wouter";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
-import { durationAr, tasksAr, num } from "../../copy/format";
+import { tasksAr, num } from "../../copy/format";
 import { AppShell } from "../../shell/AppShell";
 import { ErrorState, Skeleton } from "../../primitives";
 import { DayView } from "./DayView";
@@ -108,7 +108,11 @@ export default function PlanScreen() {
               <span>فاضلة</span>
             </span>
             <span className={styles.number}>
-              <b>{durationAr(numbers.leftMin)}</b>
+              {/* A count beside a spelled-out duration read as two kinds of
+                  number. Both are numerals, each with its unit. */}
+              <b>
+                <bdi dir="ltr">{num(numbers.leftMin)}</bdi> دقيقة
+              </b>
               <span>قادمة</span>
             </span>
           </div>

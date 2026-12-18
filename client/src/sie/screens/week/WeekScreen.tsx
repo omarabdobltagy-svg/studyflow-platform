@@ -47,7 +47,21 @@ export function WeekScreen() {
   const selectedIso = fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayIso;
 
   const rawView = new URLSearchParams(search).get("view");
-  const view: CalendarView = rawView === "month" ? "month" : "week";
+  /* A bare /week opens the view he used last, the same way the dock's link
+     does; an explicit param always wins. */
+  const rememberedView = (() => {
+    try {
+      return localStorage.getItem("mehwar.calendar.view");
+    } catch {
+      return null;
+    }
+  })();
+  const view: CalendarView =
+    rawView === "month" || rawView === "week"
+      ? rawView
+      : rememberedView === "month"
+        ? "month"
+        : "week";
   /* An old link to a day in the calendar opens the plan instead of a second
      copy of it. */
   const wantsDay = rawView === "day";
