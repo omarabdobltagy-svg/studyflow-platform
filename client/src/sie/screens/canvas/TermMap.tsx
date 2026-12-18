@@ -117,8 +117,8 @@ export default function TermMap() {
        and the date on the side. Same data, a shape that fits the screen. */
     return (
       <div className={["tm-screen tm-screen--list", display.className].filter(Boolean).join(" ")} ref={display.ref}>
-        {display.button}
         <header className="tm-head">
+          <span className="tm-fs-slot">{display.button}</span>
           <div className="tm-head-main">
             <h1>الأسبوعين الجايين</h1>
             <p className="tm-head-line">
@@ -155,8 +155,8 @@ export default function TermMap() {
 
   return (
     <div className={["tm-screen", display.className].filter(Boolean).join(" ")} ref={display.ref}>
-      {display.button}
       <header className="tm-head">
+        <span className="tm-fs-slot">{display.button}</span>
         <div className="tm-head-main">
           <h1>الأسبوعين الجايين</h1>
           <p className="tm-head-line">

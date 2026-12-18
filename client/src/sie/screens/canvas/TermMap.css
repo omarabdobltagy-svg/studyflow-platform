@@ -421,3 +421,9 @@
 .tm-chip[data-subject="البرمجة والذكاء الاصطناعي"] { border-inline-start-color: #4F6B5A; }
 
 .tm-day .tm-chip-state { font-size: 10px; }
+
+/* The full-screen control sits in the page head, not over it: absolutely
+   positioned it landed on top of the title and the count line. */
+.tm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tm-fs-slot { display: inline-flex; flex: 0 0 auto; }
+.tm-fs-slot button { position: static !important; }
