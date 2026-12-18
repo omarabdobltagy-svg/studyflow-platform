@@ -321,8 +321,8 @@ export function ProgressScreen() {
           <>
             <span className={styles.subjectHead}>
               <span className={styles.subjectName}>{subject.subjectName}</span>
-              <span className={styles.subjectNumbers} dir="ltr">
-                {num(covered)}/{num(total)}
+              <span className={styles.subjectNumbers}>
+                {num(covered)} من {num(total)}
               </span>
               <span className={styles.subjectPct}>{num(pct)}%</span>
             </span>
