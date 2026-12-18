@@ -678,9 +678,15 @@ export function buildDeterministicPlan(params: {
       // A pin holds a day, not a promise to overload it: an exam block or a day
       // that is already full is not a valid target, so the node goes back to the
       // allocator, which places it on the nearest day that actually fits.
+      /* A day that missed its work carries it tomorrow, and it carries it even
+         when tomorrow is already full: deferring it again is how a plan turns
+         into a wish. The day may grow past its budget up to a hard ceiling of
+         seven items, and the calendar marks it heavy so the student sees the
+         debt instead of meeting it by surprise. */
       const roomOnDay = targetDay ? targetDay.loadMin + node.estimatedMinutes <= maxAllowedDailyMin : false;
+      const belowCeiling = targetDay ? targetDay.nodes.length < 7 : false;
       const examOnDay = targetDay ? targetDay.examIds.length > 0 : false;
-      if (targetDay && !targetDay.isBuffer && !examOnDay && roomOnDay) {
+      if (targetDay && !targetDay.isBuffer && !examOnDay && (roomOnDay || belowCeiling)) {
         node.dueDate = targetDay.date;
         targetDay.nodes.push(node);
         targetDay.loadMin += node.estimatedMinutes;
