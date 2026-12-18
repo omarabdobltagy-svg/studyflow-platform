@@ -46,6 +46,10 @@ interface WorkerEnv {
   CF_ACCOUNT_ID?: string;
   /** Account token for the REST model endpoint, where the binding is too slow. */
   CF_AI_TOKEN?: string;
+  /* The account's free Workers AI allocation runs out; a Google key keeps the
+     reading alive instead of dropping the screen back to raw facts. */
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
   AI_MODEL?: string;
   /** Web Push: the public half ships to the browser, the private half is a secret. */
   VAPID_PUBLIC_KEY?: string;
@@ -135,7 +139,50 @@ function runnerFor(request: Request, env: WorkerEnv): AiRunner | null {
  * and timed out every time. So when the account credentials are configured, the
  * work goes through the REST endpoint; the binding stays as the fallback.
  */
+/**
+ * Google's model as the first route for the product's own readings. Workers AI
+ * is the fallback, and the facts are the floor: the screen never goes silent.
+ */
+function geminiRunner(env: WorkerEnv): AiRunner | null {
+  const key = env.GEMINI_API_KEY || "";
+  if (!key) return null;
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  return {
+    async run(_model, options) {
+      const system = options.messages
+        .filter((m) => m.role === "system")
+        .map((m) => m.content)
+        .join("\n");
+      const contents = options.messages
+        .filter((m) => m.role !== "system")
+        .map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }],
+        }));
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+            contents,
+            generationConfig: { maxOutputTokens: options.max_tokens ?? 4000 },
+          }),
+        },
+      );
+      const data = (await res.json()) as any;
+      const parts = data?.candidates?.[0]?.content?.parts ?? [];
+      const text = Array.isArray(parts) ? parts.map((part: any) => part?.text ?? "").join("") : "";
+      // runBrief reads {response} first, so answer in that shape.
+      return { response: text };
+    },
+  };
+}
+
 function aiRunner(env: WorkerEnv): AiRunner | null {
+  const gem = geminiRunner(env);
+  if (gem) return gem;
   const token = env.CF_AI_TOKEN || "";
   const account = env.CF_ACCOUNT_ID || "";
   if (token && account) {

@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "065babbaa2adbb75ae814e0a5b7d3820f812a6f8";
+var BUILD_COMMIT = "17162cd98f1e70e5ae44dc3fbb14c77a99f13b7a";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Teacher avatars: lazy photos below the fold are not failures";
-var BUILD_AT = "2026-12-18T07:25:43.567Z";
+var BUILD_SUBJECT = "Week: today first, empty days as one line, a finished lesson looks finished";
+var BUILD_AT = "2026-12-18T07:27:32.992Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -22556,7 +22556,39 @@ function runnerFor(request, env) {
   }
   return aiRunner(env);
 }
+function geminiRunner(env) {
+  const key = env.GEMINI_API_KEY || "";
+  if (!key) return null;
+  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  return {
+    async run(_model, options) {
+      const system = options.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n");
+      const contents = options.messages.filter((m) => m.role !== "system").map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }]
+      }));
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            ...system ? { systemInstruction: { parts: [{ text: system }] } } : {},
+            contents,
+            generationConfig: { maxOutputTokens: options.max_tokens ?? 4e3 }
+          })
+        }
+      );
+      const data = await res.json();
+      const parts = data?.candidates?.[0]?.content?.parts ?? [];
+      const text = Array.isArray(parts) ? parts.map((part) => part?.text ?? "").join("") : "";
+      return { response: text };
+    }
+  };
+}
 function aiRunner(env) {
+  const gem = geminiRunner(env);
+  if (gem) return gem;
   const token = env.CF_AI_TOKEN || "";
   const account = env.CF_ACCOUNT_ID || "";
   if (token && account) {
