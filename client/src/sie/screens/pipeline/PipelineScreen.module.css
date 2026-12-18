@@ -303,6 +303,9 @@
   overflow-wrap: normal;
   word-break: normal;
   hyphens: none;
+  /* A last line holding one short word reads as a cut sentence. Pretty wrapping
+     keeps the tail with the words it belongs to. */
+  text-wrap: pretty;
 }
 
 /* ---- the one open step: the top of a stack ---- */
