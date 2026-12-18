@@ -195,8 +195,8 @@ export function PipelineScreen() {
                   <span className={styles.kind}>{kind}</span>
                   {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
                 </div>
-                <p className={styles.stepTitle}>{node.title}</p>
-                <p className={styles.source}>{typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}</p>
+                <p className={styles.stepTitle} style={{ gridColumn: "1 / -1", width: "100%" }}>{node.title}</p>
+                <p className={styles.source} style={{ gridColumn: "1 / -1" }}>{typeof node.source === "string" && node.source.trim() ? node.source : "منهج الوزارة"}</p>
 
                 {isActive ? (
                   <>
