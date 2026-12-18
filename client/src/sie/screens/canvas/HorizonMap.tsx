@@ -58,12 +58,6 @@ const STATUS_WORD: Record<string, string> = {
   skipped: "اتخطى",
 };
 
-const STATUS_TINT: Record<string, string> = {
-  done: "#29BF12",
-  active: "#29BF12",
-  needs_explanation: "#F2280E",
-  upcoming: "#0000FF",
-};
 
 /** A short identifier for the card's header: the step's own code, never the
  *  whole id, and never the words the student reads. */
