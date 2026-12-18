@@ -624,24 +624,20 @@
 
 /* ---- the stat strip on a narrow screen ---- */
 .hm-stats {
-  display: flex;
-  gap: 10px;
+  /* Three stats, three columns: the strip used to be a horizontal scroller, so
+     the last card sat half off the left edge with nothing to say it scrolled. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
   margin: 16px 0 4px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
   padding-bottom: 4px;
 }
-.hm-stats::-webkit-scrollbar {
-  height: 0;
-}
 .hm-stat {
-  flex: 0 0 46%;
-  scroll-snap-align: start;
+  min-width: 0;
   background: var(--hm-surface);
   border: 1px solid var(--hm-line);
   border-radius: 12px;
-  padding: 10px 12px;
+  padding: 10px 10px;
 }
 .hm-stat-label {
   margin: 0;
