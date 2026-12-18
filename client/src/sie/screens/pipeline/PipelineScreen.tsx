@@ -137,7 +137,9 @@ export function PipelineScreen() {
           const isActive = index === activeIndex;
           const number = arDigits(String(index + 1).padStart(2, "0"));
           const kind = KIND_LABEL[node.kind] ?? "خطوة";
-          const minutes = minutesLabel(node.estimatedMinutes);
+          const minutes = minutesLabel(
+            node.estimatedMinutes ?? (node as { estimateMin?: number; minutes?: number }).estimateMin ?? (node as { minutes?: number }).minutes ?? 0,
+          );
 
           return (
             <li
