@@ -20800,10 +20800,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "bfc271910415c055792244ad145e98c8f98fdca0";
+var BUILD_COMMIT = "b9e5943cbeda6d3380a44eaa8e350d35214740a4";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "AI: Gemini first, Workers AI second, the facts last";
-var BUILD_AT = "2026-12-18T07:28:56.137Z";
+var BUILD_SUBJECT = "The answer may use the word the student asked with";
+var BUILD_AT = "2026-12-18T07:29:44.953Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -21183,10 +21183,21 @@ function buildProgressMessages(facts, question) {
 function clean(text, allowed, allowedWords = []) {
   const trimmed = text.trim();
   if (!trimmed) return null;
+  const sentences = trimmed.split(/(?<=[.!؟])\s+/).filter(Boolean);
+  const kept = [];
+  for (const sentence of sentences) {
+    try {
+      const calm = assertCalmEgyptianCopy(sentence, allowedWords);
+      if (hasFabricatedNumber(calm, allowed)) continue;
+      kept.push(calm);
+    } catch {
+      continue;
+    }
+  }
+  if (kept.length === 0) return null;
+  const joined = kept.join(" ").trim();
   try {
-    const calm = assertCalmEgyptianCopy(trimmed, allowedWords);
-    if (hasFabricatedNumber(calm, allowed)) return null;
-    return calm;
+    return assertCalmEgyptianCopy(joined, allowedWords);
   } catch {
     return null;
   }

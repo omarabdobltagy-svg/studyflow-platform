@@ -177,10 +177,25 @@ export function buildProgressMessages(facts: ProgressFacts, question: string | n
 function clean(text: string, allowed?: ReadonlySet<string>, allowedWords: readonly string[] = []): string | null {
   const trimmed = text.trim();
   if (!trimmed) return null;
+  /* One clause the voice rules refuse should cost that clause, not the whole
+     answer: the student asked a question and got "not available" because the
+     model put a percentage in a sentence it did not need. Keep the sentences
+     that pass and drop the ones that do not. */
+  const sentences = trimmed.split(/(?<=[.!؟])\s+/).filter(Boolean);
+  const kept: string[] = [];
+  for (const sentence of sentences) {
+    try {
+      const calm = assertCalmEgyptianCopy(sentence, allowedWords);
+      if (hasFabricatedNumber(calm, allowed)) continue;
+      kept.push(calm);
+    } catch {
+      continue;
+    }
+  }
+  if (kept.length === 0) return null;
+  const joined = kept.join(" ").trim();
   try {
-    const calm = assertCalmEgyptianCopy(trimmed, allowedWords);
-    if (hasFabricatedNumber(calm, allowed)) return null;
-    return calm;
+    return assertCalmEgyptianCopy(joined, allowedWords);
   } catch {
     return null;
   }
