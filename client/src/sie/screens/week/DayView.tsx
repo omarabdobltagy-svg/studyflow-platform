@@ -23,6 +23,16 @@ function splitStep(title: string): { name: string; lecture: string; marks: strin
   return { name: name.trim(), lecture, marks };
 }
 
+/**
+ * The subject as the meta line says it: one word, the same one the week chips
+ * use. The full name is written once, where the subject is the subject, not
+ * inside every task row.
+ */
+export function shortSubject(name: string): string {
+  const bare = (name || "").trim().replace(/^ال/, "");
+  return Array.from(bare.split(/\s+/))[0] ?? bare;
+}
+
 /** Three states, one word each: لسه / شغال / خلصت. */
 function stateWord(status: string, started?: boolean): string {
   if (status === "done") return "خلصت";
@@ -180,7 +190,7 @@ export function DayView({
                     {" "}
                     {parts.lecture ? `${parts.lecture} · ` : ""}
                     {parts.marks ? `${parts.marks} · ` : ""}
-                    {arDigits(node.subjectName)}
+                    {arDigits(shortSubject(node.subjectName))}
                     {duration ? ` · ${duration}` : ""}
                   </span>
                 </span>

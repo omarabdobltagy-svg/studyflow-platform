@@ -3,7 +3,7 @@ import { AppShell } from "../../shell/AppShell";
 import { ErrorState, Skeleton } from "../../primitives";
 import { useBootstrap } from "../../core/hooks";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
-import { durationAr, num, tasksAr } from "../../copy/format";
+import { durationAr, num } from "../../copy/format";
 import styles from "./ProgressScreen.module.css";
 
 /**
@@ -76,10 +76,10 @@ export default function ProgressScreen() {
               <bdi dir="ltr">{num(totals.done)}</bdi>
               <span className={styles.p2of}>من {num(totals.steps)}</span>
             </span>
-            <span className={styles.p2heroLabel}>خطوة خلصت من خطتك</span>
+            <span className={styles.p2heroLabel}>مهمة خلصت من خطتك</span>
             <span className={styles.p2heroMeta}>
               {totals.doneMinutes < 1
-                ? `مفيش دقايق مسجّلة من ${durationAr(totals.minutes)}`
+                ? `${num(totals.doneMinutes)} دقيقة من ${durationAr(totals.minutes)}`
                 : `${durationAr(totals.doneMinutes)} من ${durationAr(totals.minutes)}`}
             </span>
           </section>
@@ -151,7 +151,6 @@ export default function ProgressScreen() {
             )}
           </section>
 
-          <p className={styles.p2foot}>{`${tasksAr(totals.done)} خلصوا من ${tasksAr(totals.steps)} في خطتك.`}</p>
         </div>
       )}
     </AppShell>

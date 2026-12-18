@@ -249,7 +249,10 @@
 .homeBrand {
   display: inline-flex;
   flex-direction: column;
+  /* «محور» and «MEHWAR» share one right edge; the wordmark used to sit 16px
+     inside the Arabic line. */
   align-items: flex-end;
+  text-align: end;
   gap: 2px;
   text-decoration: none;
   color: var(--text);

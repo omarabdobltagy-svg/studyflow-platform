@@ -125,33 +125,35 @@ export default function TeachersScreen() {
 
                 {waiting ? (
                   <span className={styles.t2waiting}>بانتظار المنصة</span>
-                ) : count ? (
+                ) : null}
+
+                {!waiting && covered && covered.totalLessons > 0 ? (
                   <>
                     <span className={styles.t2count}>
-                      <bdi dir="ltr">{num(count.done)}</bdi> من <bdi dir="ltr">{num(count.total)}</bdi>{" "}
-                      {count.unit}
+                      <bdi dir="ltr">{num(covered.coveredLessons)}</bdi> من{" "}
+                      <bdi dir="ltr">{num(covered.totalLessons)}</bdi> مهمة في المنهج
                     </span>
                     <span className={styles.t2bar} aria-hidden="true">
                       <span
                         className={styles.t2fill}
                         style={{
                           width:
-                            count.done === 0
+                            covered.coveredLessons === 0
                               ? "0%"
-                              : `${Math.max(2, Math.round((count.done / Math.max(1, count.total)) * 100))}%`,
+                              : `${Math.max(2, Math.round((covered.coveredLessons / Math.max(1, covered.totalLessons)) * 100))}%`,
                         }}
                       />
                     </span>
                   </>
-                ) : (
-                  <span className={styles.t2waiting}>مفيش عدد من المنصة</span>
-                )}
-
-                {!waiting && covered && covered.totalLessons > 0 ? (
-                  <span className={styles.t2covered}>
-                    {num(covered.coveredLessons)} من {num(covered.totalLessons)} درس في المنهج
-                  </span>
                 ) : null}
+
+                {/* The platform's own count is a line, not a second bar: two
+                    bars for one subject is two answers to one question. */}
+                <span className={styles.t2platformCount}>
+                  {count
+                    ? `المنصة فيها ${num(count.total)} ${count.unit} · فتحت ${num(count.done)}`
+                    : "المنصة مش بتنشر عدد المحاضرات"}
+                </span>
 
                 <span className={styles.t2last}>
                   {last

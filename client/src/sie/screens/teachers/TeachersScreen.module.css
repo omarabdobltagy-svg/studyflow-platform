@@ -778,3 +778,10 @@
   color: var(--accent-ink, var(--accent));
   font-variant-numeric: tabular-nums;
 }
+
+/* The platform's count reads as a note under the syllabus bar, not as a second
+   progress bar for the same subject. */
+.t2platformCount {
+  font-size: 11px;
+  color: var(--text-muted);
+}
