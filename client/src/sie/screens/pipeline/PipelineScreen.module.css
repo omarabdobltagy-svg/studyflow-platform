@@ -664,3 +664,22 @@
     max-width: 860px;
   }
 }
+
+/* Landscape tablet: a wide, short screen. The day is compacted rather than
+   scrolled, so the step that is open and its action both sit above the dock. */
+@media (min-width: 1000px) and (max-height: 900px) {
+  .screen {
+    padding-top: 14px;
+    gap: 10px;
+  }
+  .title {
+    font-size: 22px;
+  }
+  .pipe {
+    gap: 8px;
+  }
+  .body {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+}
