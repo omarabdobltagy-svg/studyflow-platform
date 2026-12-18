@@ -80,8 +80,11 @@ export const OMAR_HISTORY_REACHED_LESSON_IDS: string[] = [
  * Arabic: he said the whole subject is done except rhetoric. The official book's
  * Arabic lessons are texts only — the rhetoric branch is a separate track in the
  * app, so "everything except rhetoric" is every text lesson.
- * English: he said units 1 and 2. Unit 1 already has graded work from the
- * platform, so only unit 2 is stated here; a graded claim outranks a statement.
+ * English: nothing is stated here any more. He once said units 1 and 2 were
+ * done, but the platform's own record (17 Dec 2026) says the opposite about
+ * unit 2: its pages were opened and nothing was studied, and the only grades
+ * that exist are unit 1's. A capture outranks a remembered sentence, so the
+ * plan resumes at the start of unit 2 instead of skipping it.
  */
 export const OMAR_STATED_PROGRESS: Array<{ lessonId: string; evidence: string }> = [
   ...OMAR_HISTORY_REACHED_LESSON_IDS.map((lessonId) => ({
@@ -91,10 +94,6 @@ export const OMAR_STATED_PROGRESS: Array<{ lessonId: string; evidence: string }>
   ...["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3", "ARB_U2_L1", "ARB_U2_L2", "ARB_U2_L3", "ARB_U3_L1", "ARB_U3_L2", "ARB_U3_L3", "ARB_U4_L1", "ARB_U4_L2", "ARB_U4_L3", "ARB_U5_L1", "ARB_U5_L2", "ARB_U5_L3", "ARB_U6_L1", "ARB_U6_L2", "ARB_U6_L3"].map((lessonId) => ({
     lessonId,
     evidence: "قال بنفسه 17 ديسمبر 2026: العربي كله خلص ما عدا البلاغة",
-  })),
-  ...["ENG_U2_SA_T1", "ENG_U2_SA_T2", "ENG_U2_SB_T1", "ENG_U2_SB_T2"].map((lessonId) => ({
-    lessonId,
-    evidence: "قال بنفسه 17 ديسمبر 2026: إنجليزي الوحدتين 1 و2 خلصوا",
   })),
 ];
 
@@ -107,7 +106,7 @@ export const OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
  * What the plan may schedule. Omar's agreed scope (17 Dec 2026):
  *  - عربي: النصوص وروائع الأدب بس — النحو والبلاغة بره الخطة. الكتاب الرسمي
  *    نصوص بس، فمفيش درس محتاج استثناء.
- *  - إنجليزي: موقوف لحد ما مراجعة الوحدة التالتة تنزل.
+ *  - إنجليزي: مخطّط من أول الوحدة ٢؛ الوحدة ١ متدرّسة ودرجاتها متسجلة.
  * Everything else in the catalog stays counted in coverage; it just never
  * appears as a task.
  */
