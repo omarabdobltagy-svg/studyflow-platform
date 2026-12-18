@@ -744,7 +744,7 @@
 .hm-sheet-tabs {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   display: flex;
   justify-content: center;
   gap: 8px;
