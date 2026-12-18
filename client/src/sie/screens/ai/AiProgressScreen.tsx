@@ -25,6 +25,21 @@ import styles from "./AiProgressScreen.module.css";
 /* Three questions a student actually asks, one tap each. */
 const READY_QUESTIONS = ["متأخر في إيه؟", "أذاكر إيه النهاردة؟", "امتحاني امتى؟"];
 
+
+/** «بعد 10 أيام» reads right; «بعد 10 يوم» does not. */
+function daysWord(days: number): string {
+  if (days === 1) return "يوم";
+  if (days === 2) return "يومين";
+  if (days >= 3 && days <= 10) return "أيام";
+  return "يوم";
+}
+
+function lessonsWord(count: number): string {
+  if (count === 1) return "درس";
+  if (count === 2) return "درسين";
+  return "درس";
+}
+
 export function AiProgressSection() {
   const { data: snapshot } = useBootstrap();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -145,8 +160,9 @@ export function AiProgressSection() {
           </div>
           {nearestExam ? (
             <p className={styles.clearLine}>
-              «{nearestExam.name}» بعد <span dir="ltr">{num(nearestExam.daysToExam ?? 0)}</span> يوم — فاضلك{" "}
-              <span dir="ltr">{num(nearestExam.lessonsLeft)}</span> درس.
+              «{nearestExam.name}» بعد <span dir="ltr">{num(nearestExam.daysToExam ?? 0)}</span>{" "}
+              {daysWord(nearestExam.daysToExam ?? 0)} — فاضلك <span dir="ltr">{num(nearestExam.lessonsLeft)}</span>{" "}
+              {lessonsWord(nearestExam.lessonsLeft)}.
             </p>
           ) : facts.behind.length === 0 ? (
             <p className={styles.clearLine}>
