@@ -470,17 +470,21 @@
   --mw-signal: #e65518;
   position: fixed;
   z-index: 61;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: min(400px, 92vw);
+  /* It floats: a margin all round and the card's own corner radius, so the
+     surface that grew out of the card still reads as that card. Full-bleed
+     edges made it look like a new page. */
+  inset-block: 10px;
+  inset-inline-start: 10px;
+  width: min(400px, calc(100vw - 20px));
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 22px 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 22px 20px calc(22px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  border-radius: 24px;
   background: linear-gradient(180deg, #21262b 0%, #191d21 46%);
-  border-inline-end: 1px solid var(--mw-hair-2);
-  box-shadow: -30px 0 70px -30px rgba(0, 0, 0, 0.9);
+  border: 1px solid var(--mw-hair-2);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .panel:focus {
@@ -558,6 +562,10 @@
   color: var(--mw-ink-2);
 }
 
+.panelClose:focus {
+  outline: none;
+}
+
 .panelClose {
   position: absolute;
   inset-block-start: -4px;
@@ -578,12 +586,14 @@
   margin: 0;
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
+  justify-content: space-evenly;
 }
 
 /* The panel's action sits at the bottom of the panel, in reach of a thumb,
    instead of floating in the middle of the facts. */
 .panelAction {
-  margin-top: auto;
+  margin-top: 4px;
 }
 
 .panelFoot {
@@ -596,8 +606,8 @@
 .fact {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-block: 12px;
+  gap: 5px;
+  padding-block: 14px;
   border-top: 1px solid var(--mw-hair);
 }
 
@@ -719,7 +729,7 @@
   --mw-hair-2: rgba(26, 29, 32, 0.16);
   --mw-signal: #e65518;
   background: linear-gradient(180deg, #ffffff 0%, #fbf8f4 46%);
-  border-inline-end-color: rgba(26, 29, 32, 0.14);
+  border-color: rgba(26, 29, 32, 0.14);
   box-shadow: -30px 0 70px -34px rgba(74, 44, 26, 0.35);
 }
 
