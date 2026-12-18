@@ -20799,10 +20799,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a47cb54108adedd7c0a0363e1f8c504d9fb7fde9";
+var BUILD_COMMIT = "c63952e0f7ef335b586eea43bce6e0bc93e5af86";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "horizon: no internal ids, a filled no-photo block, and lanes that use the width";
-var BUILD_AT = "2026-12-18T05:13:18.501Z";
+var BUILD_SUBJECT = "horizon: a lane with one or two steps uses its own width";
+var BUILD_AT = "2026-12-18T05:51:21.082Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

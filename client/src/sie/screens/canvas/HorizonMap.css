@@ -270,7 +270,7 @@
 }
 .hm-lane[data-count="1"] .hm-card,
 .hm-lane[data-count="2"] .hm-card {
-  max-width: 280px;
+  max-width: 240px;
   flex: 1 1 200px;
 }
 .hm-lane-track::-webkit-scrollbar {
@@ -351,7 +351,16 @@
   font-size: 11px;
 }
 .hm-lane .hm-card {
-  flex: 0 0 auto;
+  flex: 0 0 172px;
+  width: 172px;
+  max-width: 172px;
+}
+@media (max-width: 899px) {
+  .hm-lane .hm-card {
+    flex: 1 1 150px;
+    width: auto;
+    max-width: 180px;
+  }
 }
 /* the column that sits back: softer edge, weaker lift, a hair smaller */
 .hm-card.is-far {
@@ -453,22 +462,26 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+  container-type: inline-size;
+  padding: 6px;
+  overflow: hidden;
 }
 .hm-letter {
-  font-size: 46px;
+  font-size: clamp(18px, 26cqw, 44px);
+  max-height: 70%;
   font-weight: 600;
   letter-spacing: 0.01em;
   color: #fff;
   opacity: 0.95;
   line-height: 1;
   position: relative;
-  padding-bottom: 10px;
+  padding-bottom: 8px;
 }
 .hm-letter::after {
   content: "";
   position: absolute;
   inset-inline: 4px;
-  bottom: 0;
+  bottom: 2px;
   height: 2px;
   border-radius: 2px;
   background: var(--hm-orange);
