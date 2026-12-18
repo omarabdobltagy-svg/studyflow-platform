@@ -20815,10 +20815,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "81e61cf5ec7a3cf9924c9c916df4908092e5a322";
+var BUILD_COMMIT = "0dc74ba96482d9f60481a984b99e94e5353bbbfb";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Onboarding: the answers are saved on the account at every step, and the plan they produce is the one the account keeps";
-var BUILD_AT = "2026-12-18T07:32:02.366Z";
+var BUILD_SUBJECT = "A new account starts empty, not on someone else's demo numbers";
+var BUILD_AT = "2026-12-18T07:33:23.839Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

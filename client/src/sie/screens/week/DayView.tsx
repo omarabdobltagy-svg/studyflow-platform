@@ -64,7 +64,34 @@ export function DayView({
             const duration = durationLabel(metric, minutes);
             const done = node.status === "done";
             return (
-              <li key={node.id} className={styles.row} data-status={node.status} data-clock={clock ? "true" : "false"}>
+              <li
+                key={node.id}
+                className={styles.row}
+                data-status={node.status}
+                data-clock={clock ? "true" : "false"}
+                /* The row is the control: pressing anywhere on it finishes the
+                   lesson, and the inner button stays for a clear target. */
+                role={done || !onComplete ? undefined : "button"}
+                tabIndex={done || !onComplete ? undefined : 0}
+                onClick={
+                  done || !onComplete
+                    ? undefined
+                    : (event) => {
+                        const target = event.target as HTMLElement;
+                        if (target.closest("button,a")) return;
+                        onComplete(node.id, minutes);
+                      }
+                }
+                onKeyDown={
+                  done || !onComplete
+                    ? undefined
+                    : (event) => {
+                        if (event.key !== "Enter" && event.key !== " ") return;
+                        event.preventDefault();
+                        onComplete(node.id, minutes);
+                      }
+                }
+              >
                 {duration && <span className={styles.time}>{duration}</span>}
                 <span className={styles.text}>
                   <span className={styles.title}>{arDigits(node.title)}</span>

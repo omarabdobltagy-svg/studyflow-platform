@@ -78,7 +78,28 @@ export function WeekBoard({
               <ul className={styles.list}>
                 {day.nodes.map((node) => (
                   <li key={node.id}>
-                    <div className={styles.lesson} data-done={node.status === "done" || undefined}>
+                    <div
+                      className={styles.lesson}
+                      data-done={node.status === "done" || undefined}
+                      /* The card looks pressable, so it is: the whole tile
+                         finishes the lesson, not only the small «تم» inside it. */
+                      role={node.status === "done" ? undefined : "button"}
+                      tabIndex={node.status === "done" ? undefined : 0}
+                      onClick={
+                        node.status === "done"
+                          ? undefined
+                          : () => onComplete(node.id, node.estimateMin)
+                      }
+                      onKeyDown={
+                        node.status === "done"
+                          ? undefined
+                          : (event) => {
+                              if (event.key !== "Enter" && event.key !== " ") return;
+                              event.preventDefault();
+                              onComplete(node.id, node.estimateMin);
+                            }
+                      }
+                    >
                       <span className={styles.subject}>{node.subjectName}</span>
                       <span className={styles.title}>{node.title}</span>
                       {node.started && node.status !== "done" ? (
