@@ -70,7 +70,11 @@ const PRIORITY_LABEL: Record<RankedTeacherWatchEvent["priority"], string> = {
 function TeacherAvatar({ card }: { card: TeacherWatchCard }) {
   /* «م. مازن» is a name with a title in front, not a two-letter name: the
      initials are the first two letters of the name itself. */
-  const initials = card.nameAr.replace(/^\s*(?:[أمجد]\.\s*)+/u, "").trim().slice(0, 2);
+  const bare = card.nameAr.replace(/^\s*(?:[أمجد]\.\s*)+/u, "").trim();
+  const words = bare.split(/\s+/).filter(Boolean);
+  /* «محمد صلاح» and «محمود رضوان» both came out as «مح»: the avatar now takes
+     the first letter of the first name and of the last one. */
+  const initials = words.length >= 2 ? words[0][0] + words[words.length - 1][0] : bare.slice(0, 2);
   /* The initials, always. The photo the feed offers is not a picture of the
      teacher — it is a generated face — and a made-up face next to a real name
      is worse than a letter: it claims a likeness we do not have. */
@@ -183,7 +187,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
         {card.whatsappChannel ? (
           <>
             <a className={styles.linkRow} href={card.whatsappChannel.joinUrl} target="_blank" rel="noreferrer">
-              <span>{card.whatsappChannel.title}</span>
+              <span>{card.nameAr}</span>
               <ExternalLink size={16} />
             </a>
             <p className={styles.note}>{TEACHER_WATCH_LIMITS.whatsappJoinOnlyLine}</p>
@@ -210,7 +214,7 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
           </ul>
         ) : (
           <p className={styles.unavailable}>
-            المنصة مش ناشرة جدول المحاضرات، فمفيش مواعيد عندنا نجيبها من غير ما نخترعها.{" "}
+            المنصة مش ناشرة جدول. مفيش مواعيد نجيبها من غير ما نخترعها.{" "}
             <a className={styles.inlineLink} href={card.platform.url} target="_blank" rel="noreferrer">
               شوف منصة {card.platform.name}
             </a>
@@ -220,11 +224,13 @@ function TeacherCardView({ card, seenAt }: { card: TeacherWatchCard; seenAt: Rec
 
       {card.socials.length > 0 && (
         <div className={styles.pillRow}>
-          {card.socials.map((social) => (
-            <a key={social.url} className={styles.socialPill} href={social.url} target="_blank" rel="noreferrer">
-              {social.label}
-            </a>
-          ))}
+          {card.socials
+            .filter((social) => social.url !== card.platform.url)
+            .map((social) => (
+              <a key={social.url} className={styles.socialPill} href={social.url} target="_blank" rel="noreferrer">
+                {social.label}
+              </a>
+            ))}
         </div>
       )}
     </Card>
@@ -352,7 +358,7 @@ export function TeachersScreen() {
               <div key={card.teacherId} className={styles.cardWrap}>
                 <TeacherCardView card={card} seenAt={seenAt} />
                 <button type="button" className={styles.textBtn} onClick={() => markSeen(card.teacherId)}>
-                  علّم إنى شفت آخر فيديو
+                  علّم إنك شفت آخر فيديو
                 </button>
               </div>
             ))}
