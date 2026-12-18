@@ -12,7 +12,9 @@
 .row {
   /* One height for the week: a day with items is a card of the same size as
      the day beside it. */
-  min-height: 64px;
+  /* Today carries a third line («النهاردة»); the card beside it carries two.
+     One height for the seven, so the week is a column of equal cards. */
+  min-height: 72px;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
   align-items: center;
