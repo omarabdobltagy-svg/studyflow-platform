@@ -252,11 +252,26 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 12px;
   padding: 2px 4px;
   max-width: 100%;
   min-width: 0;
+}
+/* A lane with one or two steps spreads them over its own width instead of
+   leaving a column of empty canvas beside them. */
+.hm-lane[data-count="1"] .hm-lane-track {
+  justify-content: center;
+}
+.hm-lane[data-count="2"] .hm-lane-track {
+  justify-content: space-around;
+}
+.hm-lane[data-count="many"] .hm-lane-track {
+  justify-content: space-between;
+}
+.hm-lane[data-count="1"] .hm-card,
+.hm-lane[data-count="2"] .hm-card {
+  max-width: 280px;
+  flex: 1 1 200px;
 }
 .hm-lane-track::-webkit-scrollbar {
   height: 0;

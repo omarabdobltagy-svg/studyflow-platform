@@ -405,7 +405,12 @@ export default function HorizonMap() {
 
         <div className="hm-lanes">
           {lanes.map((lane) => (
-            <section className="hm-lane" key={lane.name} style={{ "--tint": tintOf(lane.name) } as React.CSSProperties}>
+            <section
+              className="hm-lane"
+              key={lane.name}
+              data-count={lane.steps.length > 2 ? "many" : String(lane.steps.length)}
+              style={{ "--tint": tintOf(lane.name) } as React.CSSProperties}
+            >
               <header className="hm-lane-head">
                 <span className="hm-lane-bar" aria-hidden="true" />
                 <p className="hm-lane-name">{lane.name}</p>
