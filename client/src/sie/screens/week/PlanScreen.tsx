@@ -115,6 +115,12 @@ export default function PlanScreen() {
     for (const task of tasks) {
       await actions.addTask.mutateAsync(task);
     }
+    /* The row he just added is at the end of the day: bring it into view, so
+       adding something is answered by the thing itself and not only by the
+       numbers above. */
+    window.setTimeout(() => {
+      document.querySelector('[aria-label^="خيارات"]')?.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 140);
   };
 
   const tomorrowIso = addDays(snapshot?.todayIso ?? today?.date ?? "", 1);
