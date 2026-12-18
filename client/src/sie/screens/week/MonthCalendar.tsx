@@ -212,14 +212,12 @@ export function MonthCalendar({
                   onClick={() => onSelect(cell.iso)}
                 >
                   <span className={styles.cellNum}>{arDigits(cell.day)}</span>
-                  {nodes.length > 0 && <span className={styles.cellDensity}>{arDigits(nodes.length)}</span>}
                   <span className={styles.cellMarks} aria-hidden="true">
                     {Array.from(new Set(nodes.map((n) => n.subjectName)))
                       .slice(0, 3)
                       .map((subject) => (
                         <span key={subject} className={styles.cellDot} />
                       ))}
-                    {nodes.length > 3 && <span className={styles.cellCount}>{arDigits(nodes.length)}</span>}
                   </span>
                   {day?.examIds?.length ? <span className={styles.cellExam} aria-hidden="true" /> : null}
                 </button>
