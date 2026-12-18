@@ -20597,6 +20597,14 @@ async function handleCoreHttp(req, store) {
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       return { status: 200, body: { profile: state.guestProfile ?? null } };
     }
+    if (method === "POST" && path === "/onboarding/reset") {
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      state.onboardingDraft = null;
+      state.guestProfile = null;
+      state.currentPlan = { ...state.currentPlan, version: state.currentPlan.version + 1, days: [] };
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(state, req.viewer) } };
+    }
     if (path === "/onboarding/draft") {
       if (method === "GET") {
         const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
@@ -20846,10 +20854,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a7e8c0b61387627c54711ac2a7afcc685726203e";
+var BUILD_COMMIT = "ded536f3e56f609f37831d9dba0fc91507bf0378";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Official exam dates, one curriculum number, one live question";
-var BUILD_AT = "2026-12-18T08:23:59.558Z";
+var BUILD_SUBJECT = "Sign-in lands on the plan, the day says where its question went, avatars fall back under the photo";
+var BUILD_AT = "2026-12-18T08:24:44.500Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

@@ -133,9 +133,14 @@ export default function StartFlow() {
   }
 
   function startOver() {
+    /* Re-answering the questions throws away the answers and the plan they
+       built, so it asks first. */
+    const confirmed = typeof window === "undefined" ? false : window.confirm("نبدأ الأسئلة من الأول؟ الخطة اللي اتبنت من إجاباتك هتتشال، ودروسك اللي خلصتها هتفضل.");
+    if (!confirmed) return;
     clearDraft();
     setDraft({ ...emptyDraft });
     setResumed(false);
+    void coreApiClient.resetOnboarding().catch(() => undefined);
   }
 
   return (

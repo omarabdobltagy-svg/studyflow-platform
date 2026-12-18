@@ -22,6 +22,7 @@ export interface CoreApiClient {
   saveOnboarding(profile: Record<string, unknown>, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; profile: unknown }>;
   saveOnboardingDraft(draft: Record<string, unknown>): Promise<{ saved: boolean; step: number | null }>;
   readOnboardingDraft(): Promise<{ draft: Record<string, unknown> | null }>;
+  resetOnboarding(): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   updateSettings(patch: { mode?: PlanMode; capMin?: CapOption; intensity?: PlanIntensity; studyWindow?: StudyWindow; teacherChoice?: { subjectId: string; teacherName: string } }, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   clearMemoryItem(memoryId: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   setDevScenario(scenario: string): Promise<CoreBootstrapSnapshot>;
@@ -241,6 +242,12 @@ export const coreApiClient: CoreApiClient = {
       method: "POST",
       body: JSON.stringify({ draft }),
     });
+  },
+
+  async resetOnboarding() {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>("/onboarding/reset", { method: "POST", body: "{}" });
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
   },
 
   async readOnboardingDraft() {

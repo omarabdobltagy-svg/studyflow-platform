@@ -300,6 +300,18 @@ export async function handleCoreHttp(
       return { status: 200, body: { profile: state.guestProfile ?? null } };
     }
 
+    if (method === "POST" && path === "/onboarding/reset") {
+      /* «ابدأ من جديد» asks the questions again, so the answers and the plan
+         they produced go too. Completed lessons stay: the student re-answering
+         the setup is not a claim that they never studied. */
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      state.onboardingDraft = null;
+      state.guestProfile = null;
+      state.currentPlan = { ...state.currentPlan, version: state.currentPlan.version + 1, days: [] };
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(state, req.viewer) } };
+    }
+
     if (path === "/onboarding/draft") {
       if (method === "GET") {
         const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
