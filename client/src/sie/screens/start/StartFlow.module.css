@@ -698,6 +698,26 @@
   cursor: pointer;
 }
 
+.skipLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-inline-start: auto;
+  padding: 0 4px;
+  border: 0;
+  color: var(--text-faint);
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.skipLink:hover {
+  color: var(--text);
+}
+
 .nextWrap {
   flex: 1 1 auto;
   display: flex;

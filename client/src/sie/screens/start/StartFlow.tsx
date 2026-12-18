@@ -132,6 +132,12 @@ export default function StartFlow() {
     bodyRef.current?.scrollTo({ top: 0 });
   }
 
+  function leaveForToday() {
+    /* Nothing to answer to get in: the draft is saved step by step, so this
+       only decides where the student lands now. */
+    navigate(viewer?.authenticated ? "/" : "/account");
+  }
+
   function startOver() {
     /* Re-answering the questions throws away the answers and the plan they
        built, so it asks first. */
@@ -191,6 +197,13 @@ export default function StartFlow() {
             <button type="button" className={styles.backButton} onClick={goBack}>
               <ArrowRight size={16} strokeWidth={1.8} />
               رجوع
+            </button>
+
+            {/* The questions are an offer, not a gate: a student who came to
+                study today leaves them here and finds them in الإعدادات. The
+                answers given so far are already saved, so nothing is lost. */}
+            <button type="button" className={styles.skipLink} onClick={leaveForToday}>
+              كمّل بعدين
             </button>
 
             <div className={styles.nextWrap}>
