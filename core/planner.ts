@@ -668,6 +668,11 @@ export function buildDeterministicPlan(params: {
     });
   }
 
+  /* Days that received work deferred from an earlier day carry a little more
+     than their budget: the debt lands on the day, it is not quietly spread over
+     a week the student never sees. */
+  const deferredExtra = new Map<string, number>();
+
   // Place manually pinned items onto their exact days first (respecting student.rescheduled)
   const unpinned: PlanNode[] = [];
   for (const node of finalNodesQueue) {
@@ -690,6 +695,7 @@ export function buildDeterministicPlan(params: {
         node.dueDate = targetDay.date;
         targetDay.nodes.push(node);
         targetDay.loadMin += node.estimatedMinutes;
+        deferredExtra.set(targetDay.date, 60);
         continue;
       }
     }
@@ -784,14 +790,16 @@ export function buildDeterministicPlan(params: {
       // a day, not a licence to stack a lesson on top of a 45-minute exam block:
       // a day that is already carrying an exam is full.
       const proposedLoad = day.loadMin + node.estimatedMinutes;
-      const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0
+      const extra = deferredExtra.get(day.date) ?? 0;
+      const hardCap = (day.nodes.filter((n) => n.status !== "done").length === 0
         ? Math.max(maxAllowedDailyMin, cap)
-        : maxAllowedDailyMin;
+        : maxAllowedDailyMin) + extra;
       if (proposedLoad > hardCap) continue;
       if (day.isBuffer) continue;
+      const lessonCap = extra > 0 ? 4 : 3;
       if (mode === "task") {
         if (activeDayNewNodes >= 1) continue;
-      } else if (activeDayNewNodes >= 3) continue;
+      } else if (activeDayNewNodes >= lessonCap) continue;
 
       node.dueDate = day.date;
       day.nodes.push(node);
