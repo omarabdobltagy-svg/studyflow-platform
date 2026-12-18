@@ -1297,3 +1297,13 @@
   background: #E65518;
   border: 1px solid rgba(230, 85, 24, 0.5);
 }
+
+/* The strip's --fill is a muted tone in light, which reads as a grey block.
+   A worked day is the accent, an empty one is paper. */
+:global(html:not(.dark)) .cell[data-on="1"] {
+  background-color: #E65518 !important;
+}
+:global(html:not(.dark)) .cell[data-on="0"] {
+  background-color: #EDE6DC !important;
+  box-shadow: inset 0 0 0 1px rgba(26, 29, 32, 0.08);
+}
