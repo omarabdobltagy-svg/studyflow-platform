@@ -793,3 +793,31 @@
     overflow: hidden;
   }
 }
+
+/* ---- the two real branches ----
+   A step behind a step that is not finished is locked, and the line into it is
+   dashed. Two steps on the same lesson are a choice, and the line forks. */
+.hm-wire.is-locked {
+  stroke-dasharray: 4 5;
+  stroke: rgba(255, 255, 255, 0.14);
+}
+.hm-card.is-locked {
+  border-color: rgba(255, 255, 255, 0.05);
+}
+.hm-card.is-locked .hm-photo {
+  filter: grayscale(0.4) brightness(0.8);
+}
+.hm-lock,
+.hm-fork {
+  font-size: 11px;
+  line-height: 18px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--hm-text-2);
+}
+.hm-fork {
+  border-color: rgba(230, 85, 24, 0.5);
+  color: var(--hm-orange);
+}

@@ -92,7 +92,7 @@ export default function HorizonMap() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLElement | null>(null);
   const cardRefs = useRef<Record<string, HTMLElement | null>>({});
-  const [paths, setPaths] = useState<{ d: string; active: boolean; key: string }[]>([]);
+  const [paths, setPaths] = useState<{ d: string; active: boolean; key: string; locked?: boolean }[]>([]);
   const [wide, setWide] = useState(() => (typeof window === "undefined" ? true : window.innerWidth >= 1280));
   const [openPanel, setOpenPanel] = useState<"" | "tree" | "activity">("");
   const [openSection, setOpenSection] = useState<"" | "done" | "doing" | "next">("doing");
@@ -211,8 +211,8 @@ export default function HorizonMap() {
       const goal = cardRefs.current["__goal"];
       if (!host) return;
       const box = host.getBoundingClientRect();
-      const next: { d: string; active: boolean; key: string }[] = [];
-      const link = (from: HTMLElement, to: HTMLElement, key: string, active: boolean, side: "h" | "v" | "goal") => {
+      const next: { d: string; active: boolean; key: string; locked?: boolean }[] = [];
+      const link = (from: HTMLElement, to: HTMLElement, key: string, active: boolean, side: "h" | "v" | "goal", locked = false) => {
         const ra = from.getBoundingClientRect();
         const rb = to.getBoundingClientRect();
         if (side === "h") {
@@ -221,7 +221,7 @@ export default function HorizonMap() {
           const x2 = rb.right - box.left;
           const y2 = rb.top - box.top + rb.height / 2;
           const bend = Math.max(18, (x1 - x2) * 0.45);
-          next.push({ key, active, d: `M ${x1} ${y1} C ${x1 - bend} ${y1}, ${x2 + bend} ${y2}, ${x2} ${y2}` });
+          next.push({ key, active, locked, d: `M ${x1} ${y1} C ${x1 - bend} ${y1}, ${x2 + bend} ${y2}, ${x2} ${y2}` });
           return;
         }
         if (side === "goal") {
@@ -238,7 +238,12 @@ export default function HorizonMap() {
           const a = cardRefs.current[lane.steps[i].id];
           const b = cardRefs.current[lane.steps[i + 1].id];
           if (!a || !b) continue;
-          link(a, b, `${lane.steps[i].id}->${lane.steps[i + 1].id}`, lane.steps[i].status === "done", "h");
+          const flags = flagsOf(lane.steps, i + 1);
+          link(a, b, `${lane.steps[i].id}->${lane.steps[i + 1].id}`, lane.steps[i].status === "done", "h", flags.locked);
+          if (flags.fork) {
+            const before = lane.steps[i - 1] ? cardRefs.current[lane.steps[i - 1].id] : null;
+            if (before) link(before, b, `${lane.steps[i - 1].id}=>${lane.steps[i + 1].id}`, false, "h", false);
+          }
         }
         const last = lane.steps[lane.steps.length - 1];
         const el = last ? cardRefs.current[last.id] : null;
@@ -258,7 +263,19 @@ export default function HorizonMap() {
     };
   }, [steps, activeIndex, wide, lanes]);
 
-  const card = (step: Step, index: number) => {
+  /* A step is locked when the step before it in its own lane is not finished:
+     that is the one real branch the plan has (a lecture behind a lecture). Two
+     steps on the same lesson are the other: homework or revision, his choice. */
+  const flagsOf = (laneSteps: Step[], i: number) => {
+    const step = laneSteps[i];
+    const prev = laneSteps[i - 1];
+    return {
+      locked: Boolean(prev) && prev.status !== "done" && step.status === "upcoming",
+      fork: Boolean(prev) && Boolean(step.lesson) && step.lesson === prev.lesson,
+    };
+  };
+
+  const card = (step: Step, index: number, flags?: { locked: boolean; fork: boolean }) => {
     const bars = kindBars[step.subject] ?? [];
     const tint = tintOf(step.subject);
     return (
@@ -269,12 +286,16 @@ export default function HorizonMap() {
         }}
         className={`hm-card${step.status === "done" ? " is-done" : ""}${
           step.status === "needs_explanation" ? " needs-work" : ""
-        }${index === activeIndex ? " is-live" : ""}${index % 2 === 1 ? " is-far" : ""}`}
+        }${index === activeIndex ? " is-live" : ""}${flags?.locked ? " is-locked" : ""}${
+          flags?.fork ? " is-fork" : ""
+        }`}
         style={{ "--tint": tint, gridColumn: String((index % 2) + 1) } as React.CSSProperties}
       >
         <header className="hm-card-head">
           <span className="hm-dot" data-state={step.status} aria-hidden="true" />
           <span className="hm-kind">{KIND_WORD[step.kind] ?? "خطوة"}</span>
+          {flags?.locked ? <span className="hm-lock" aria-label="مقفول">مقفول</span> : null}
+          {flags?.fork ? <span className="hm-fork" aria-label="اختيار">اختيار</span> : null}
           <span className="hm-status">{STATUS_WORD[step.status] ?? step.status}</span>
         </header>
 
@@ -381,7 +402,11 @@ export default function HorizonMap() {
       <main className="hm-canvas" ref={canvasRef}>
         <svg className="hm-wires" aria-hidden="true">
           {paths.map((path) => (
-            <path key={path.key} d={path.d} className={path.active ? "hm-wire is-live" : "hm-wire"} />
+            <path
+            key={path.key}
+            d={path.d}
+            className={`hm-wire${path.active ? " is-live" : ""}${(path as { locked?: boolean }).locked ? " is-locked" : ""}`}
+          />
           ))}
         </svg>
         <header className="hm-head">
@@ -417,7 +442,7 @@ export default function HorizonMap() {
                 <span className="hm-count">{num(lane.steps.length)}</span>
               </header>
               <div className="hm-lane-track">
-                {lane.steps.map((step) => card(step, steps.indexOf(step)))}
+                {lane.steps.map((step, i) => card(step, steps.indexOf(step), flagsOf(lane.steps, i)))}
                 <span className="hm-lane-end" aria-hidden="true" />
               </div>
             </section>
