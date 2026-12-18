@@ -252,7 +252,9 @@ export function WeekScreen() {
             days={calendarDays}
             todayIso={todayIso}
             selectedIso={selectedIso}
-            onSelect={select}
+            /* A day pressed in the month opens that day itself: the grid is a
+               map, and a map you cannot enter is a picture. */
+            onSelect={(iso) => setLocation(`/week?date=${iso}&view=day`)}
             view="month"
             hideHead
           />
