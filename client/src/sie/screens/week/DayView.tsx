@@ -132,13 +132,12 @@ export function DayView({
                 {/* The minutes, drawn: the bar is the length of this lesson
                     against the longest one in the day, so a heavy block and a
                     short one are told apart before the label is read. */}
-                <span className={styles.timeCell}>
-                  {duration && <span className={styles.time}>{duration}</span>}
-                </span>
                 <span className={styles.text}>
                   <span className={styles.title}>{arDigits(node.title)}</span>
                   <span className={styles.meta}>
-                    {arDigits(node.subjectName)} ·{" "}
+                    {arDigits(node.subjectName)}
+                    {duration ? ` · ${duration}` : ""}
+                    {" · "}
 {done ? null : node.started ? (
                       <span className={styles.started} data-state="started">
                         بدأت
