@@ -11,11 +11,14 @@
  * it means a warning about money or loss now.
  */
 const SUBJECT_TOKENS = [
-  "var(--accent-live)",
-  "var(--violet)",
-  "var(--wine)",
-  "var(--data-4)",
-  "var(--text-muted)",
+  /* Five tones of the one brand orange, not five unrelated hues: the same hue
+     darkened, lightened, muted and pulled towards the page, so a subject is
+     still told apart at chip size without leaving the palette. */
+  "var(--signal)",
+  "color-mix(in srgb, var(--signal) 58%, #2A1108)",
+  "color-mix(in srgb, var(--signal) 52%, #FFFFFF)",
+  "color-mix(in srgb, var(--signal) 74%, #6B4A38)",
+  "color-mix(in srgb, var(--signal) 42%, var(--text-muted))",
 ] as const;
 
 function hashOf(subject: string): number {

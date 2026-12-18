@@ -5,6 +5,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  padding-bottom: var(--s-5);
   min-width: 0;
 }
 
@@ -75,7 +76,6 @@
   min-width: 0;
   padding: 3px 6px;
   border: 0;
-  border-inline-start: 3px solid var(--line);
   border-radius: 6px;
   background: color-mix(in srgb, var(--text) 5%, transparent);
   cursor: pointer;
@@ -164,4 +164,15 @@
   font-size: 10px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+
+/* The subject is a coloured chip, not a rule on the edge of the box: a 3px
+   border reads as a table divider, a dot reads as a label. */
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  align-self: center;
 }

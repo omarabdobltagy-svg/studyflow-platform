@@ -204,29 +204,6 @@ export function WeekScreen() {
           />
         </header>
 
-        {/* The strip belongs to the day view: in the week and month views the
-            days are already on screen, and a second row of the same dates
-            pushed the week itself below the fold. */}
-        {view === "day" ? (
-        <div className={styles.dayStrip} role="group" aria-label="أيام الأسبوع">
-          {weekDays.map((day) => (
-            <button
-              key={day.date}
-              type="button"
-              className={styles.dayPip}
-              data-today={day.date === todayIso || undefined}
-              data-selected={day.date === selectedIso || undefined}
-              aria-label={formatArabicDateParts(day.date).full}
-              aria-pressed={day.date === selectedIso}
-              onClick={() => select(day.date)}
-            >
-              {arDigits(day.date.slice(8, 10))}
-            </button>
-          ))}
-        </div>
-
-        ) : null}
-
         {/* One clear way to the whole plan. The dock stays as it is: this is a
             link on the week, not a new tab. */}
 

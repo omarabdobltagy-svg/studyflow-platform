@@ -88,12 +88,13 @@ export function WeekBoard({
                     type="button"
                     className={styles.item}
                     data-done={node.status === "done" || undefined}
-                    style={{ borderColor: subjectToken(node.subjectName) }}
+                    style={{ ["--dot" as string]: subjectToken(node.subjectName) }}
                     onClick={() => {
                       if (node.status !== "done") onComplete(node.id, node.estimateMin);
                     }}
                     title={node.title}
                   >
+                    <span className={styles.dot} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true" />
                     <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
                     <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
                   </button>

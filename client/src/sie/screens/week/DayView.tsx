@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
+import { Check } from "lucide-react";
 import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
 
@@ -92,6 +93,9 @@ export function DayView({
               </button>
             ) : null}
           </div>
+          {/* A session covers three lessons, so it belongs to the day: one
+              strip under the total instead of a button inside every card. */}
+          {activeId ? <FocusPanel nodeId={activeId} /> : null}
         <ul className={styles.rows}>
           {rows.map(({ node, minutes }) => {
             const duration = durationLabel(metric, minutes);
@@ -129,20 +133,13 @@ export function DayView({
                     against the longest one in the day, so a heavy block and a
                     short one are told apart before the label is read. */}
                 <span className={styles.timeCell}>
-                  <span className={styles.loadBar} aria-hidden="true">
-                    <span
-                      className={styles.loadFill}
-                      data-done={done || undefined}
-                      style={{ width: `${Math.max(8, Math.round((minutes / Math.max(1, longestMin)) * 100))}%` }}
-                    />
-                  </span>
                   {duration && <span className={styles.time}>{duration}</span>}
                 </span>
                 <span className={styles.text}>
                   <span className={styles.title}>{arDigits(node.title)}</span>
                   <span className={styles.meta}>
                     {arDigits(node.subjectName)} ·{" "}
-{node.started && node.status !== "done" ? (
+{done ? null : node.started ? (
                       <span className={styles.started} data-state="started">
                         بدأت
                         {typeof node.startedPercent === "number" ? ` · ${arDigits(node.startedPercent)}%` : ""}
@@ -155,15 +152,18 @@ export function DayView({
                   </span>
                 </span>
                 <span className={styles.trail}>
+                  {done ? (
+                    <span className={styles.checkOn} aria-hidden="true">
+                      <Check size={13} strokeWidth={3} />
+                    </span>
+                  ) : null}
                   {!done && onComplete && node.id !== activeId && (
                     <button
                       type="button"
-                      className={styles.doneBtn}
+                      className={styles.checkBtn}
                       onClick={() => onComplete(node.id, minutes)}
                       aria-label={`تم: ${node.title}`}
-                    >
-                      تم
-                    </button>
+                    />
                   )}
                 </span>
                 {!done && node.id === activeId && onComplete ? (
@@ -175,7 +175,6 @@ export function DayView({
                     >
                       خلصت
                     </button>
-                    <FocusPanel nodeId={node.id} />
                   </span>
                 ) : null}
               </li>

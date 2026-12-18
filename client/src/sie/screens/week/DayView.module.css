@@ -22,6 +22,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+  /* The dock floats over the page: the last card has to be able to clear it. */
+  padding-bottom: var(--s-5);
 }
 
 .rows {
@@ -249,5 +251,44 @@
    so the one still open is the only one that asks for something. */
 .row[data-status="done"] .title {
   text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+
+/* One control per unfinished row: an empty box. A finished row keeps a check
+   in the same place, so the column reads as a list of ticks, not as a list of
+   buttons that all say the same word. */
+.checkBtn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 1.5px solid var(--edge-strong);
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.checkBtn:hover {
+  border-color: var(--accent);
+}
+
+.checkOn {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent, #fff);
+}
+
+/* A finished lesson is quiet: the title is struck and the card steps back. */
+.row[data-status="done"] {
+  background: color-mix(in srgb, var(--surface) 55%, var(--bg));
+}
+
+.row[data-status="done"] .title {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
   color: var(--text-muted);
 }
