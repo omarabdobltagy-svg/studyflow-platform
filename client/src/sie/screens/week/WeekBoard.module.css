@@ -196,3 +196,15 @@
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
+
+
+/* An empty day is a quiet line: its number is not the loudest thing in it. */
+.row[data-bare] .dayName {
+  font-size: 11.5px;
+}
+
+.row[data-bare] .dayDate {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+}

@@ -120,7 +120,7 @@ export function WeekBoard({
                   onClick={() => onSelect?.(day.date)}
                   aria-label={`افتح ${parts.full} — فيه ${arDigits(rest)} عناصر كمان`}
                 >
-                  <bdi dir="ltr">{`+${arDigits(rest)}`}</bdi> ›
+                  <bdi dir="ltr">{`+${arDigits(rest)}`}</bdi>
                 </button>
               ) : null}
             </div>
