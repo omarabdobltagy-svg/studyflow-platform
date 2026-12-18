@@ -228,7 +228,7 @@ export default function HorizonMap() {
         className={`hm-card${step.status === "done" ? " is-done" : ""}${
           step.status === "needs_explanation" ? " needs-work" : ""
         }${index === activeIndex ? " is-live" : ""}${index % 2 === 1 ? " is-far" : ""}`}
-        style={{ "--tint": tint, gridColumn: (index % 2) + 1 } as React.CSSProperties}
+        style={{ "--tint": tint, gridColumn: String((index % 2) + 1) } as React.CSSProperties}
       >
         <header className="hm-card-head">
           <span className="hm-dot" data-state={step.status} aria-hidden="true" />
