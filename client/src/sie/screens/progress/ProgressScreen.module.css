@@ -1286,3 +1286,14 @@
     gap: var(--s-4);
   }
 }
+
+/* Light: an empty day is warm paper with a hairline, a worked day is the
+   accent. Never a grey block on cream. */
+:global(html:not(.dark)) .cell[data-on="0"] {
+  background: #EDE6DC;
+  border: 1px solid rgba(26, 29, 32, 0.08);
+}
+:global(html:not(.dark)) .cell[data-on="1"] {
+  background: #E65518;
+  border: 1px solid rgba(230, 85, 24, 0.5);
+}
