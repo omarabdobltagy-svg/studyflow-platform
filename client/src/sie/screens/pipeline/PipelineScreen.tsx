@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { useLocation } from "wouter";
 import type { PlanNode } from "@core/types";
@@ -43,11 +43,40 @@ function reasonText(reason: unknown): string {
   return "";
 }
 
+/* The plan still carries the sentence the old «مش فاهم» flow wrote on some
+   steps. It offers the student nothing to act on, so it never reaches the card:
+   the reason shown is the step's own, or where the step sits in the day. */
+const LEFTOVER_REASON = /جربنا المصادر المتاحة|محتاجين نعرف أنهي جزء|مش فاهم/;
+
+function whyNow(node: PlanNode, previous: PlanNode | undefined): string {
+  const own = reasonText(node.reason).trim();
+  if (own && !LEFTOVER_REASON.test(own)) return own;
+  if (previous) return `بعد ما خلّصت «${previous.title}»، ده اللي بعده في مسار النهاردة.`;
+  return `أول خطوة في ${node.subjectName} النهاردة.`;
+}
+
+const HINTS_KEY = "mw-pipeline-hints";
+
 export function PipelineScreen() {
   const { data: snapshot } = useBootstrap();
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
   const activeRef = useRef<HTMLLIElement | null>(null);
+  const [hintsOpen, setHintsOpen] = useState(() => {
+    try {
+      return localStorage.getItem(HINTS_KEY) !== "done";
+    } catch {
+      return true;
+    }
+  });
+  const closeHints = () => {
+    setHintsOpen(false);
+    try {
+      localStorage.setItem(HINTS_KEY, "done");
+    } catch {
+      /* storage blocked: the hints simply come back next visit */
+    }
+  };
 
   const today = snapshot?.plan?.days?.[0];
   const nodes: PlanNode[] = useMemo(() => today?.nodes ?? [], [today]);
@@ -91,6 +120,17 @@ export function PipelineScreen() {
         </p>
       </header>
 
+      {hintsOpen ? (
+        <div className={styles.hints} role="status">
+          <ul>
+            <li>الخطوة اللي فوق هي اللي عليك دلوقتي، واللي تحتها جاي بعدها.</li>
+            <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
+            <li>«عدّل الخطة» تحت لو عايز تغيّر الترتيب أو الوقت.</li>
+          </ul>
+          <button type="button" className={styles.tool} onClick={closeHints}>تم</button>
+        </div>
+      ) : null}
+
       <ol className={styles.pipe}>
         {nodes.map((node, index) => {
           const isDone = node.status === "done";
@@ -122,7 +162,12 @@ export function PipelineScreen() {
                   <>
                     <p className={styles.why}>
                       {minutes ? <span className={styles.minutes}>{minutes}</span> : null}
-                      {reasonText(node.reason)}
+                      {whyNow(node, nodes[index - 1])}
+                    </p>
+                    <p className={styles.next}>
+                      {nodes[index + 1]
+                        ? `بعدها: «${nodes[index + 1].title}»`
+                        : "بعدها: مسار النهاردة يخلص، وترجع بكرة بخطوة واحدة."}
                     </p>
                     <button
                       type="button"

@@ -336,3 +336,37 @@
     bottom: calc(104px + env(safe-area-inset-bottom));
   }
 }
+
+/* the sentence after the open step: what comes next */
+.next {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* first-run hints: three lines, gone after «تم» */
+.hints {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-card);
+  background: var(--glass-1);
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.hints ul {
+  margin: 0;
+  padding-inline-start: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.hints button {
+  align-self: flex-start;
+}
