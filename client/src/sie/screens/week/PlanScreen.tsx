@@ -73,6 +73,7 @@ export default function PlanScreen() {
           </div>
           <DayView
             iso={today.date}
+            hideSummary
             nodes={nodes}
             onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}

@@ -58,12 +58,16 @@ export function DayView({
   onComplete,
   onNotUnderstood,
   onOpenPlan,
+  hideSummary = false,
 }: {
   iso: string;
   nodes: DayViewNode[];
   onComplete?: (nodeId: string, actualMin: number) => void;
   onNotUnderstood?: (nodeId: string) => void;
   onOpenPlan?: () => void;
+  /** The plan page counts the day in its own three numbers, so the day's total
+   *  line would say the same thing twice. */
+  hideSummary?: boolean;
 }) {
   const { metric } = useSieMetric();
   /* The session is a door, not a banner: it opens when he asks for it. */
@@ -95,6 +99,7 @@ export function DayView({
         <>
           {/* What the day costs, before the items: the week says «تقيل · 10»
               and the day has to say the same thing in its own words. */}
+          {hideSummary ? null : (
           <div className={styles.summaryRow}>
             <p className={styles.summary}>
               <span className={styles.summaryCount}>{tasksAr(rows.length)}</span>
@@ -120,6 +125,7 @@ export function DayView({
               ) : null}
             </span>
           </div>
+          )}
 
           {/* A session covers three lessons, so it belongs to the day: one
               strip under the total instead of a button inside every card. */}
