@@ -720,11 +720,11 @@
   border-radius: 999px;
 }
 
-/* The list clears the dock so the action on the active card is never cut in
-   half, and the page opens with that card sitting above it. */
+/* The list clears the dock and the day/week toolbar that floats above it, so
+   the action on the active card is never cut in half. */
 .pipe {
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
-  scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(164px + env(safe-area-inset-bottom, 0px));
 }
 .screen {
   padding-bottom: 0;
