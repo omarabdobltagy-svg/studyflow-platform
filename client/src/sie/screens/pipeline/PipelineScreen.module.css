@@ -506,45 +506,6 @@
   color: rgba(162, 152, 143, 0.55);
 }
 
-/* The head row: mark, subject, kind, minutes. */
-.head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  border: 1px solid rgba(224, 209, 197, 0.1);
-  background: rgba(255, 255, 255, 0.03);
-  color: #E0D1C5;
-  font-size: 12px;
-  font-weight: 600;
-  flex: 0 0 auto;
-}
-.subject {
-  font-size: 12px;
-  color: #A2988F;
-}
-.minutes {
-  margin-inline-start: auto;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: #E0D1C5;
-  border: 1px solid rgba(224, 209, 197, 0.1);
-  border-radius: 999px;
-  padding: 2px 10px;
-}
-.meta {
-  margin: 0;
-  font-size: 12px;
-  color: #6E6763;
-}
-
 /* The action is a control, not a banner: 44 high, radius 12, its own width. */
 .done {
   align-self: flex-start;
@@ -559,20 +520,3 @@
   box-shadow: 0 8px 20px -10px rgba(230, 85, 24, 0.6);
 }
 
-/* The head is one row: mark, subject, kind, minutes. It never wraps into a
-   column of orphaned words. */
-.head {
-  flex-wrap: nowrap;
-  overflow: hidden;
-}
-.head .subject {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.head .kind,
-.head .minutes {
-  flex: 0 0 auto;
-}
