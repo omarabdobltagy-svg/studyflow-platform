@@ -1323,6 +1323,11 @@ export function applyCoreEvent(
     if (!subject) throw new CoreBoundaryError("المادة مش معروفة", 400);
     const lesson = lessonId ? CATALOG_LESSONS.find((l) => l.id === lessonId) : undefined;
     if (lessonId && !lesson) throw new CoreBoundaryError("المحاضرة مش موجودة في المنهج", 404);
+    /* A task on a day the plan does not hold has nowhere to show: refusing it is
+       better than storing something he can never see. */
+    if (!state.currentPlan.days.some((day) => day.date === date)) {
+      throw new CoreBoundaryError("اليوم ده مش جوه خطة الأيام الجاية", 400);
+    }
     const task: ManualTask = {
       id: `mt_${Date.now()}_${(state.manualTasks?.length ?? 0) + 1}`,
       title: lesson ? lesson.titleAr : title,
