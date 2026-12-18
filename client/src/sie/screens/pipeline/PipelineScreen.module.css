@@ -715,7 +715,7 @@
   --mw-ink-2: #A2988F;
   --mw-hair: rgba(224, 209, 197, 0.1);
   --mw-hair-2: rgba(224, 209, 197, 0.16);
-  --mw-wire: rgba(224, 209, 197, 0.24);
+  --mw-wire: rgba(224, 209, 197, 0.28);
   background-color: var(--mw-screen);
   /* a dot every 20px, one pixel, barely there: texture, not pattern */
   background-image: radial-gradient(rgba(224, 209, 197, 0.045) 1px, transparent 1px);
@@ -834,7 +834,7 @@
   background: linear-gradient(180deg, #262B32 0%, var(--mw-raised) 62%);
   border-color: rgba(230, 85, 24, 0.24);
   box-shadow:
-    0 0 12px rgba(230, 85, 24, 0.35),
+    0 0 14px rgba(230, 85, 24, 0.4),
     0 30px 70px -28px rgba(0, 0, 0, 0.85),
     inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
@@ -905,7 +905,7 @@
   --mw-ink-2: #5C5651;
   --mw-hair: rgba(26, 29, 32, 0.1);
   --mw-hair-2: rgba(26, 29, 32, 0.16);
-  --mw-wire: rgba(26, 29, 32, 0.24);
+  --mw-wire: rgba(26, 29, 32, 0.28);
   background-color: var(--mw-screen);
   background-image: radial-gradient(rgba(26, 29, 32, 0.05) 1px, transparent 1px);
 }
