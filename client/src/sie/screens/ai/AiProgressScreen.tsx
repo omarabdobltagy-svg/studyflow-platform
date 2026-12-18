@@ -90,8 +90,8 @@ export function AiProgressSection() {
           <p className={styles.positionText}>{num(payload?.insight.position ?? facts.positionAr)}</p>
           <div className={styles.stats}>
             <span className={styles.stat}>
-              <span className={styles.statValue} dir="ltr">
-                {num(facts.coverage.covered)}/{num(facts.coverage.total)}
+              <span className={styles.statValue}>
+                {num(facts.coverage.covered)} من {num(facts.coverage.total)}
               </span>
               <span className={styles.statLabel}>درس متغطي</span>
             </span>
