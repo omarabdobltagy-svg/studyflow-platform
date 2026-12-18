@@ -125,7 +125,7 @@ export function PipelineScreen() {
           <ul>
             <li>الخطوة اللي فوق هي اللي عليك دلوقتي، واللي تحتها جاي بعدها.</li>
             <li>لما تخلص الخطوة، اضغط «خلصت» وهي بتنزل تحت لوحدها.</li>
-            <li>«عدّل الخطة» تحت لو عايز تغيّر الترتيب أو الوقت.</li>
+            <li>لو عايز تغيّر ترتيب الخطوات، ده من صفحة الخطة نفسها.</li>
           </ul>
           <button type="button" className={styles.tool} onClick={closeHints}>تم</button>
         </div>
@@ -196,9 +196,6 @@ export function PipelineScreen() {
           <span className={styles.segOn} aria-current="true">يوم</span>
           <button type="button" className={styles.segOff} onClick={() => setLocation("/week")}>أسبوع</button>
         </div>
-        <button type="button" className={styles.tool} onClick={() => setLocation("/settings")}>
-          عدّل الخطة
-        </button>
         {activeIndex >= 0 ? (
           <button type="button" className={styles.tool} onClick={jumpToActive}>
             ارجع للخطوة الحالية

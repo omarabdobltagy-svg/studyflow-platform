@@ -63,9 +63,19 @@ export function WeekScreen() {
       })),
     [byDate, selectedIso],
   );
+  // The week strip is the seven days around the selected day, not the calendar
+  // week it happens to sit in. On the last day of a calendar week the strip was
+  // six finished days and the student saw an empty week.
+  const weekDates = useMemo(() => {
+    const calendarWeek = weekOf(selectedIso);
+    const index = calendarWeek.indexOf(selectedIso);
+    const remaining = index >= 0 ? calendarWeek.length - 1 - index : 0;
+    if (remaining >= 3) return calendarWeek;
+    return Array.from({ length: 7 }, (_, i) => addDays(selectedIso, i));
+  }, [selectedIso]);
   const weekDays = useMemo(
     () =>
-      weekOf(selectedIso).map((iso) => {
+      weekDates.map((iso) => {
         const day = byDate.get(iso);
         return {
           date: iso,
@@ -82,7 +92,7 @@ export function WeekScreen() {
           })),
         };
       }),
-    [byDate, selectedIso],
+    [byDate, weekDates],
   );
 
   const renderBody = () => {
