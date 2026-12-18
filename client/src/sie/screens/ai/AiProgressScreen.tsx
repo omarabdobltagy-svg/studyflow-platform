@@ -103,7 +103,12 @@ export function AiProgressSection() {
               <span className={styles.statLabel}>درس</span>
             </span>
             <span className={styles.stat}>
-              <span className={styles.statValue}>{durationAr(facts.minutes.planned)}</span>
+              {/* A plan with no minutes in it yet is not «أقل من دقيقة»: it
+                  has no time in it at all, and saying a fraction of a minute
+                  reads as a measurement nobody made. */}
+              <span className={styles.statValue}>
+                {facts.minutes.planned > 0 ? durationAr(facts.minutes.planned) : "لسه مفيش وقت"}
+              </span>
               <span className={styles.statLabel}>في خطتك</span>
             </span>
             <span className={styles.stat}>

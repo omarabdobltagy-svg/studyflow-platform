@@ -384,7 +384,9 @@ export function ProgressScreen() {
       <div ref={rootRef} className={[styles.stack].filter(Boolean).join(" ")}>
         <section className={styles.hero}>
           <div className={styles.heroTop}>
-            <span className={styles.heroBig}>{num(today?.completed ?? 0)}</span>
+            {/* With nothing planned today there is no number to show: a lone 0
+                over «مفيش خطوات في خطة النهاردة» says it twice. */}
+            {(today?.planned ?? 0) > 0 ? <span className={styles.heroBig}>{num(today?.completed ?? 0)}</span> : null}
             {heroCaption}
           </div>
           {band}
