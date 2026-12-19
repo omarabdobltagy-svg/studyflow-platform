@@ -85,7 +85,7 @@ type DocModel = {
 
 /** Slot sets per element count, so 1–4 elements never leave dead space. */
 const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; hero: [number, number]; doc?: [number, number] }> = {
-  "4": { ar: [304, 30], cs: [304, 452], hero: [600, 120], doc: [700, 614] },
+  "4": { ar: [304, 30], cs: [304, 452], hero: [600, 120], doc: [700, 566] },
   "3": { ar: [304, 60], cs: [304, 452], hero: [600, 120] },
   "2": { hero: [426, 92], doc: [700, 566] },
   "1": { hero: [436, 130] },

@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "78f6265c1c965cdfa6b7df13a9114dd111c43cc5";
+var BUILD_COMMIT = "50ae2a724ecbd8347be1f7878bdf829efe7c180d";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The zoom control stops reading 100% twice";
-var BUILD_AT = "2026-12-19T03:19:42.900Z";
+var BUILD_SUBJECT = "The dock, the pan hint and the zoom cluster each get their own space";
+var BUILD_AT = "2026-12-19T03:21:10.365Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
