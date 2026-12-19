@@ -137,6 +137,9 @@ function TaskNode({
           <span className={styles.ctlValue}>{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
         </div>
       </div>
+      {/[A-Za-z]/.test(node.title) ? (
+        <span className={styles.latinNote}>اسم المحاضرة زي ما هو على المنصة</span>
+      ) : null}
       <div className={styles.nodeFoot}>
         <button type="button" className={active ? styles.primary : styles.ghost} onClick={onComplete}>
           خلصت
@@ -169,7 +172,7 @@ export function HorizonCanvas({
   /** Whether the plan holds anything for the day being shown. */
   hasPlan: boolean;
   nodes: CanvasNode[];
-  tomorrow: { iso: string; total: number; minutes: number };
+  tomorrow: { iso: string; total: number; minutes: number; firstTitle: string | null };
   subjects: CanvasSubject[];
   exam: { title: string; date: string } | null;
   weekDays: CanvasWeekDay[];
@@ -235,7 +238,7 @@ export function HorizonCanvas({
     const cardLeft = (rect.left - boardRect.left) / scale;
     const cardTop = (rect.top - boardRect.top) / scale;
     stage.scrollLeft = Math.max(0, cardLeft - 28);
-    stage.scrollTop = Math.max(0, cardTop - 160);
+    stage.scrollTop = Math.max(0, cardTop - 8);
   }, [wide, scale]);
 
   /* Pinch is the browser's own page zoom on the phone; a trackpad pinch on a
@@ -405,44 +408,17 @@ export function HorizonCanvas({
                 <ArrowUpLeft size={11} strokeWidth={2} aria-hidden="true" />
               </span>
               <span className={styles.railTitle}>
-                {tomorrow.total === 0 ? "بكرة فاضي" : tasksAr(tomorrow.total)}
+                {tomorrow.total === 0 ? "بكرة فاضي" : tomorrow.firstTitle ?? tasksAr(tomorrow.total)}
               </span>
               <span className={styles.railMeta}>
-                {tomorrow.total === 0 ? "تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
+                {tomorrow.total === 0
+                  ? "تحب تحط فيه حاجة؟"
+                  : `${formatArabicDateParts(tomorrow.iso).weekday} · ${tasksAr(tomorrow.total)} · ${durationAr(tomorrow.minutes)}`}
               </span>
             </Link>
           </aside>
 
           {/* ---- the middle: the title and the cards ---- */}
-          <header className={styles.head}>
-            <div className={styles.headRow}>
-              <button
-                type="button"
-                className={styles.dayStep}
-                aria-label="اليوم اللي فات"
-                onClick={() => onShiftDay(-1)}
-              >
-                ›
-              </button>
-              <span className={styles.dayPill}>{arDigits(formatArabicDateParts(dateIso).full)}</span>
-              <button
-                type="button"
-                className={styles.dayStep}
-                aria-label="اليوم الجاي"
-                onClick={() => onShiftDay(1)}
-              >
-                ‹
-              </button>
-              <button type="button" className={styles.addBtn} aria-label="أضف مهمة" onClick={onAdd}>
-                <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
-              </button>
-            </div>
-            <h1 className={styles.title}>المحور</h1>
-            <p className={styles.stat}>
-              {`${tasksAr(nodes.length)} · ${durationAr(leftMin)} فاضلة · آخر تحديث ${clockAr(updatedAt)}`}
-            </p>
-          </header>
-
           {!hasPlan ? (
             <article className={`${styles.card} ${styles.cardA}`}>
               <div className={styles.nodeHead}>
@@ -488,6 +464,27 @@ export function HorizonCanvas({
         </div>
       </div>
 
+
+      {/* The head does not belong to the board: it is a fixed strip over it, so
+          the phone can move the canvas under a title that stays put. */}
+      <header className={styles.head}>
+        <div className={styles.headRow}>
+          <button type="button" className={styles.dayStep} aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
+            ›
+          </button>
+          <span className={styles.dayPill}>{arDigits(formatArabicDateParts(dateIso).full)}</span>
+          <button type="button" className={styles.dayStep} aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
+            ‹
+          </button>
+          <button type="button" className={styles.addBtn} aria-label="أضف مهمة" onClick={onAdd}>
+            <Plus size={16} strokeWidth={2.4} aria-hidden="true" />
+          </button>
+        </div>
+        <h1 className={styles.title}>المحور</h1>
+        <p className={styles.stat}>
+          {`${tasksAr(nodes.length)} · ${durationAr(leftMin)} فاضلة · آخر تحديث ${clockAr(updatedAt)}`}
+        </p>
+      </header>
       <button
         type="button"
         className={styles.zoomBtn}

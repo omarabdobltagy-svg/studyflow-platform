@@ -71,6 +71,7 @@ export default function PlanScreen() {
       iso: nextIso,
       total: list.length,
       minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
+      firstTitle: list[0]?.title ?? null,
     };
   }, [days, dateIso]);
 
@@ -106,20 +107,22 @@ export default function PlanScreen() {
     return null;
   }, [days, snapshot?.todayIso]);
 
-  /* The week's bars: the seven days the plan actually holds, from today. */
+  /* The week's bars are what he actually studied, not what the plan asked for:
+     the plan gives every day the same five steps, so planned minutes drew seven
+     identical bars. These come from progress.daily14 (the minutes recorded per
+     day), so a day he did not study draws an empty column. */
   const weekDays = useMemo<CanvasWeekDay[]>(() => {
-    const start = dateIso;
-    return Array.from({ length: 7 }, (_, index) => {
-      const iso = addDays(start, index);
-      const day = days.find((candidate) => candidate.date === iso);
-      const list = day?.nodes ?? [];
-      return {
-        date: iso,
-        count: list.length,
-        minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
-      };
-    });
-  }, [days, dateIso]);
+    const recorded = snapshot?.progress.daily14 ?? [];
+    const lastSeven = recorded.slice(-7);
+    if (lastSeven.length > 0) {
+      return lastSeven.map((day) => ({
+        date: day.date,
+        minutes: Math.max(0, day.actualMin ?? 0),
+        count: 0,
+      }));
+    }
+    return Array.from({ length: 7 }, (_, index) => ({ date: addDays(dateIso, index), minutes: 0, count: 0 }));
+  }, [snapshot, dateIso]);
 
   /* The platform whose lectures he has captured most of, named the way the
      teachers screen names it. */
