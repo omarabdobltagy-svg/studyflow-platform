@@ -928,6 +928,9 @@
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
-  color: var(--accent);
+  /* inherit, not accent: on the selected day the number sits on the accent
+     fill, and an accent check on it was invisible. */
+  color: inherit;
+  opacity: 0.9;
   transform: translateY(-1px);
 }

@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a46b0c228885e0f143cfdce600ad2b2a29bbcc34";
+var BUILD_COMMIT = "c86bf96db79f29d5106baf92ae50b205f5f02998";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "week and month: done reads as done, with one check on a fully finished day";
-var BUILD_AT = "2026-12-19T20:14:26.130Z";
+var BUILD_SUBJECT = "month: the finished-day check is big enough to see";
+var BUILD_AT = "2026-12-19T20:15:17.991Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
