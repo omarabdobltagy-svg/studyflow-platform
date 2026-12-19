@@ -1184,3 +1184,22 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   margin:10px 2px 2px;overflow:hidden}
 .mw-cov-bar span{display:block;height:100%;border-radius:999px;
   background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
+
+/* ---- the five things the frames showed ---- */
+@media (min-width:641px){
+  /* 1) the field cells were stretching to the row's height: 180px for one word */
+  .mw-rows{align-items:start}
+  .mw-row{align-self:start;min-height:0;max-height:64px;padding:8px 11px}
+  /* 3) nothing may reserve a band between the line and the panel under it */
+  .mw-line{margin-block:0!important;padding-bottom:0!important}
+  .mw-stage > .mw-panel,.mw-stage > aside,.mw-panel.mw-nav{margin-top:0!important}
+  /* 4) the gap between the meta line and the card */
+  .mw-canvas-head{margin-bottom:0!important}
+  .mw-open{padding-top:0!important}
+  /* 8) one surface: the left column is gone, its numbers now sit above the card */
+  .mw-rail{display:none!important}
+}
+@media (min-width:1024px) and (max-width:1279px){
+  /* (د) the dock must not sit on the last caption: lift the line and shorten the card */
+  .mw-line{margin-top:-32px!important}
+}

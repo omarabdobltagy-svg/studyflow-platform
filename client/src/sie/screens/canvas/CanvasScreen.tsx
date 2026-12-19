@@ -214,6 +214,8 @@ function buildCards(
     } else if (metric === "time" && node.estimateMin > 0) {
       // minutes belong to time mode; task mode counts tasks, not duration
       rows.push({ k: "المدة", v: `${num(node.estimateMin)} دقيقة` });
+    } else {
+      rows.push({ k: "المدة", v: "غير محددة" });
     }
     const tags: Array<{ text: string; pri?: boolean }> = [
       { text: node.subjectName },
@@ -1160,9 +1162,9 @@ export function CanvasScreen() {
             <div className="mw-meta-line">
               <span>{openNodes.length === 1 ? "خطوة واحدة مفتوحة" : openNodes.length === 2 ? "خطوتين مفتوحتين" : `${lessonsAr(openNodes.length)} مفتوحة`}</span>
               <i />
-              <span>تغطية {arPct(coverage.pct)}</span>
+              <span>{lessonsAr(doneNodes.length)} خلصت</span>
               <i />
-              <span>{num(today?.capMin ?? 0)} د سقف اليوم</span>
+              <span>تغطية {arPct(coverage.pct)}</span>
             </div>
 
           </header>
