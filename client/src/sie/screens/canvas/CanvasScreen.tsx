@@ -456,7 +456,26 @@ export function CanvasScreen() {
     }
   }, [dense]);
 
-  const { cards, doc } = useMemo(() => buildCards(snapshot, metric), [snapshot, metric]);
+  const { cards, doc } = useMemo(() => {
+    const built = buildCards(snapshot, metric);
+    if (!isPhone) return built;
+    /* Below the line's width the day is the stacked document it always was, so
+       the cards keep the positions that layout was built for. */
+    const layout = LAYOUTS[String(built.cards.length + (built.doc ? 1 : 0))] ?? LAYOUTS["1"];
+    built.cards.forEach((card) => {
+      const slot = layout[card.variant as "ar" | "cs" | "hero"];
+      card.x = slot ? slot[0] : layout.hero[0];
+      card.y = slot ? slot[1] : layout.hero[1];
+      const sparse = built.cards.length + (built.doc ? 1 : 0) <= 2;
+      card.w = card.variant === "hero" ? (sparse ? 360 : 296) : card.variant === "ar" ? 212 : 208;
+    });
+    if (built.doc) {
+      const slot = layout.doc ?? [700, 588];
+      built.doc.x = slot[0];
+      built.doc.y = slot[1];
+    }
+    return built;
+  }, [snapshot, metric, isPhone]);
   const hero = cards[0] ?? null;
   const actions = useCoreActions();
   const today = snapshot?.plan.days[0];
