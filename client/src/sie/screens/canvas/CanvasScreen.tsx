@@ -1188,7 +1188,7 @@ export function CanvasScreen() {
 
           <div className="mw-line">
             {openModel ? (
-              <div className="mw-open">
+              <div className="mw-open mw-card--hero">
                 {renderCard({
                   ...openModel,
                   locked: nowIndex > 0 && steps[nowIndex - 1].status !== "done",
