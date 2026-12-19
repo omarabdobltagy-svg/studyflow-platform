@@ -139,3 +139,9 @@
   .railRoot .railTrack::-webkit-scrollbar{display:none}
   .railRoot .slide{scroll-snap-align:center}
 }
+.railRoot .slide::before,.railRoot .slide::after{content:"";position:absolute;left:0;right:0;top:0;
+  height:calc(100% - 26px);border-radius:18px;border:1px solid rgba(255,255,255,.085);
+  pointer-events:none;z-index:0}
+.railRoot .slide::before{transform:translate(8px,8px);opacity:.5}
+.railRoot .slide::after{transform:translate(16px,16px);opacity:.28}
+.railRoot .slide .flowCard{position:relative;z-index:1}
