@@ -107,3 +107,6 @@
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .railRoot .flowMeta{display:block;margin-top:2px;font-size:9.5px;color:#4E545B}
 .railRoot .flowSlot:nth-child(1) .flowCaption{margin-top:22px}
+.railRoot .flowCaption{display:none}
+.railRoot .flowMeta{margin-top:8px;text-align:center}
+.railRoot .flowLabel{font-size:9px;padding:1px 6px}
