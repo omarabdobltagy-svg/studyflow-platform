@@ -1123,3 +1123,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-row{padding-block:5px}
   .mw-card-desc{-webkit-line-clamp:3}
 }
+
+@media (max-width:1279px){
+  /* the stage reserved a dock-height strip of its own on top of the one the
+     page already reserves, which left a dead band under the line */
+  .mw-stage{padding-bottom:6px}
+}
