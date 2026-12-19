@@ -1093,3 +1093,15 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-cap-title{font-size:9px}
   .mw-cap-meta,.mw-cap-pos{font-size:9px}
 }
+
+/* ---- the card and its line fit above the dock on a tablet ----
+   The head carried its own margins on top of the stack's gap, which pushed the
+   caption row of the line under the dock. */
+@media (max-width:1279px){
+  .mw-canvas-head{margin:0 0 2px}
+  .mw-canvas-head .mw-meta-line{margin-top:4px}
+  .mw-head-actions{margin-block:4px 0}
+  .mw-open{padding-bottom:14px}
+  .mw-card-main,.mw-card-side{gap:6px}
+  .mw-line{padding-bottom:8px}
+}
