@@ -1373,8 +1373,10 @@ export function CanvasScreen() {
           <div className="mw-coverage">
             <h3>تغطية المنهج</h3>
             <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
-            <div className="mw-iso-wrap">
-              <svg className="mw-iso" ref={isoRef} viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" />
+            {/* A plain bar: the isometric drawing read as a broken chart next to
+                a "137 من 8" figure, and it carried no information the bar lacks. */}
+            <div className="mw-cov-bar">
+              <span style={{ width: `${Math.max(0, Math.min(100, coverage.pct))}%` }} />
             </div>
             <div className="mw-coverage-num">
               <span className="mw-big mw-big-frac">

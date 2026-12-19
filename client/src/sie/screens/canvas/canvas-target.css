@@ -1164,3 +1164,23 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-row .mw-k{font-size:10.5px;color:var(--text-ghost)}
   .mw-row .mw-v{font-size:13px;color:var(--text);text-align:start;font-weight:600}
 }
+
+/* ---- the active card: content at the top, no reserved dead middle ---- */
+@media (min-width:641px){
+  .mw-card{height:auto!important;min-height:0!important}
+  .mw-card-body{display:block!important;gap:14px}
+  /* No photo is not an empty 200px frame: the media box only exists when it
+     has an image in it. */
+  .mw-card-media:not(:has(img)){display:none!important}
+  .mw-card-side{display:flex;flex-direction:column;gap:10px;margin-top:10px!important}
+  .mw-card-side .mw-card-cta{margin-top:8px!important}
+  /* the row gap between the line and the panel under it was the last remnant
+     of the two-column grid */
+  .mw-stage{row-gap:0!important}
+}
+
+/* coverage: a bar, not an isometric grid */
+.mw-cov-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.07);
+  margin:10px 2px 2px;overflow:hidden}
+.mw-cov-bar span{display:block;height:100%;border-radius:999px;
+  background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
