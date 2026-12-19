@@ -36,18 +36,25 @@ export default function TeachersScreen() {
      write does not have. */
   const [picked, setPicked] = useState<Record<string, string>>({});
 
-  /* A lesson the plan already covered with a finished step. The mark did not
-     come from this screen, and this screen cannot take it away. */
-  const stepCoveredLessonIds = useMemo(() => {
-    const ids = new Set<string>();
+  /* A lesson the plan already covered with a finished step. The snapshot
+     carries no per-lesson source, so the match is the lesson's own title
+     against the labels of the steps he finished. */
+  const doneStepLabels = useMemo(() => {
+    const norm = (value: string) => value.replace(/\s+/g, " ").trim();
+    const labels = new Set<string>();
     for (const day of snapshot?.plan.days ?? []) {
       for (const node of day.nodes ?? []) {
         if (node.status !== "done") continue;
-        for (const id of node.linkedLessonIds ?? []) ids.add(id);
+        labels.add(norm(node.title));
+        for (const label of node.lessonLabels ?? []) labels.add(norm(label));
       }
     }
-    return ids;
+    return labels;
   }, [snapshot]);
+
+  /* A mark this screen tried to remove and the core kept: the lesson is
+     counted from somewhere else, so the control stops offering the undo. */
+  const [lockedLessons, setLockedLessons] = useState<Record<string, boolean>>({});
 
   const cards = useMemo(() => {
     const facts = snapshot?.platformFacts;
@@ -107,7 +114,12 @@ export default function TeachersScreen() {
          finished on the plan. This control only owns the first one, so when the
          lesson is covered by a step it says where the mark came from instead of
          offering a toggle that cannot undo it. */
-      const targetFromStep = Boolean(target && stepCoveredLessonIds.has(target.lessonId ?? ""));
+      const norm = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+      const targetFromStep = Boolean(
+        target &&
+          (lockedLessons[target.lessonId ?? ""] ||
+            (target.lessonTitle ? doneStepLabels.has(norm(target.lessonTitle)) : false)),
+      );
 
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
@@ -115,7 +127,7 @@ export default function TeachersScreen() {
 
       return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked, targetFromStep };
     });
-  }, [snapshot, picked, stepCoveredLessonIds]);
+  }, [snapshot, picked, doneStepLabels, lockedLessons]);
 
   const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
@@ -128,7 +140,13 @@ export default function TeachersScreen() {
         body: JSON.stringify({ completed }),
       });
       if (!response.ok) throw new Error("مقدرناش نحفظ دلوقتي — جرّب تاني بعد شوي");
-      await refetch();
+      const after = await refetch();
+      /* Asked to remove it and it is still there: the core counts this lesson
+         from a finished step, and no press here can change that. */
+      const stillMarked = new Set(after.data?.markedLessonIds ?? []);
+      if (!completed && stillMarked.has(lectureId)) {
+        setLockedLessons((current) => ({ ...current, [lectureId]: true }));
+      }
     } catch (err) {
       setFailure(err instanceof Error ? err.message : "مقدرناش نحفظ");
     } finally {
