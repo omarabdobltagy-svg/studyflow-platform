@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
@@ -91,7 +91,21 @@ export function RailBoard({
   const share = nodes.length > 0 ? Math.round((done.length / nodes.length) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
 
+  /* Below 1100px the side panel steps aside and the cards take the whole canvas. */
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 1100);
+  useEffect(() => {
+    const onResize = () => setNarrow(window.innerWidth < 1100);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   const slots = useMemo(() => {
+    const W = narrow
+      ? { done: 148, now: 272, next: [140, 132, 126], end: 96 }
+      : { done: 178, now: 330, next: [172, 162, 154], end: 104 };
+    const TH = narrow
+      ? { done: 58, now: 118, next: [54, 50, 48] }
+      : { done: 72, now: 150, next: [70, 66, 64] };
     const out: Array<{
       key: string;
       kind: "done" | "now" | "next" | "end";
@@ -115,8 +129,8 @@ export function RailBoard({
         key: lastDone.id,
         kind: "done",
         stagger: "dn",
-        width: 178,
-        thumb: 72,
+        width: W.done,
+        thumb: TH.done,
         title: lastDone.title,
         subject: subjectShortName(lastDone.subjectName),
         letter: subjectLetter(lastDone.subjectName),
@@ -134,8 +148,8 @@ export function RailBoard({
         key: active.id,
         kind: "now",
         stagger: "up2",
-        width: 330,
-        thumb: 150,
+        width: W.now,
+        thumb: TH.now,
         title: active.title,
         subject: subjectShortName(active.subjectName),
         letter: subjectLetter(active.subjectName),
@@ -148,8 +162,8 @@ export function RailBoard({
       });
     }
 
-    const widths = [172, 162, 154];
-    const thumbs = [70, 66, 64];
+    const widths = W.next;
+    const thumbs = TH.next;
     const staggers = ["up", "dn2", "up2"];
     open.slice(1, 4).forEach((node, index) => {
       out.push({
@@ -174,7 +188,7 @@ export function RailBoard({
       key: "end",
       kind: "end",
       stagger: "dn",
-      width: 104,
+      width: W.end,
       thumb: 0,
       title: "خلصت النهاردة",
       subject: "",
@@ -187,7 +201,7 @@ export function RailBoard({
       captionBottom: "",
     });
     return out;
-  }, [done, open, active]);
+  }, [done, open, active, narrow]);
 
   /* The wires: the reference's own draw() — measured from the cards, redrawn on
      resize and whenever the steps change. */
