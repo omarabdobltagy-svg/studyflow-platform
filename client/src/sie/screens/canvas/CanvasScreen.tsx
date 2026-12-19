@@ -1259,9 +1259,6 @@ export function CanvasScreen() {
             </div>
           ) : null}
 
-          <div className="mw-add-node" style={{ "--x": "564px", "--y": "252px" } as React.CSSProperties}>
-            <Icon name="plus" />
-          </div>
         </div>
 
         {/* ------------------------------- nav (right) ------------------------------- */}
