@@ -89,7 +89,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     return (
       <div className={styles.screen}>
         <header className={styles.header}>
-          <h1 className={styles.title}>خطة المنهج</h1>
+          <h1 className={styles.title}>خطة النهاردة</h1>
         </header>
         <div className={styles.empty}>
           <p className={styles.emptyText}>
@@ -103,7 +103,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
-        <h1 className={styles.title}>خطة المنهج</h1>
+        <h1 className={styles.title}>خطة النهاردة</h1>
         <p className={styles.meta}>{meta}</p>
       </header>
 
