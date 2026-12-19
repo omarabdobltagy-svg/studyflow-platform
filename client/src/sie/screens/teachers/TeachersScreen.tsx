@@ -52,9 +52,6 @@ export default function TeachersScreen() {
     return labels;
   }, [snapshot]);
 
-  /* A mark this screen tried to remove and the core kept: the lesson is
-     counted from somewhere else, so the control stops offering the undo. */
-  const [lockedLessons, setLockedLessons] = useState<Record<string, boolean>>({});
 
   const cards = useMemo(() => {
     const facts = snapshot?.platformFacts;
@@ -114,20 +111,21 @@ export default function TeachersScreen() {
          finished on the plan. This control only owns the first one, so when the
          lesson is covered by a step it says where the mark came from instead of
          offering a toggle that cannot undo it. */
+      /* The lectures of this teacher the plan already covered with a finished
+         step. They are a second mark on the card, not this button: the count
+         comes from two places and the student should see both. */
       const norm = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
-      const targetFromStep = Boolean(
-        target &&
-          (lockedLessons[target.lessonId ?? ""] ||
-            (target.lessonTitle ? doneStepLabels.has(norm(target.lessonTitle)) : false)),
+      const stepMarked = markable.filter(
+        (lecture) => lecture.lessonTitle && doneStepLabels.has(norm(lecture.lessonTitle)),
       );
 
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
       const covered = coveredNow;
 
-      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked, targetFromStep };
+      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked, stepMarked };
     });
-  }, [snapshot, picked, doneStepLabels, lockedLessons]);
+  }, [snapshot, picked, doneStepLabels]);
 
   const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
@@ -140,13 +138,7 @@ export default function TeachersScreen() {
         body: JSON.stringify({ completed }),
       });
       if (!response.ok) throw new Error("مقدرناش نحفظ دلوقتي — جرّب تاني بعد شوي");
-      const after = await refetch();
-      /* Asked to remove it and it is still there: the core counts this lesson
-         from a finished step, and no press here can change that. */
-      const stillMarked = new Set(after.data?.markedLessonIds ?? []);
-      if (!completed && stillMarked.has(lectureId)) {
-        setLockedLessons((current) => ({ ...current, [lectureId]: true }));
-      }
+      await refetch();
     } catch (err) {
       setFailure(err instanceof Error ? err.message : "مقدرناش نحفظ");
     } finally {
@@ -167,7 +159,7 @@ export default function TeachersScreen() {
         <div className={styles.t2wrap}>
           {failure ? <p className={styles.t2error}>{failure}</p> : null}
           <ul className={styles.t2list}>
-            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, target, targetMarked, targetFromStep }) => (
+            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, target, targetMarked, stepMarked }) => (
               <li key={platform.key} className={styles.t2card}>
                 <div className={styles.t2head}>
                   <span className={styles.t2teacher}>{platform.teacherAr}</span>
@@ -236,10 +228,6 @@ export default function TeachersScreen() {
                     <span className={styles.t2nolink}>
                       الإجراءات مقفولة في الحساب التجريبي
                     </span>
-                  ) : target && targetFromStep ? (
-                    <span className={styles.t2fromStep}>
-                      متعلّم من خطوة متمة — مش من هنا
-                    </span>
                   ) : target ? (
                     <button
                       type="button"
@@ -277,7 +265,12 @@ export default function TeachersScreen() {
                     <span className={styles.t2nolink}>مفيش لينك للمنصة دي</span>
                   )}
                 </div>
-                {targetFromStep ? (
+                {stepMarked.map((lecture) => (
+                  <span key={lecture.id} className={styles.t2fromStep}>
+                    {`متعلّم من خطوة متمة — ${lecture.lessonTitle ?? lecture.label}`}
+                  </span>
+                ))}
+                {stepMarked.length > 0 ? (
                   <span className={styles.t2fromStepNote}>
                     العلامة دي جاية من خطوة متمة في المحور — تتشال من الخطوة نفسها.
                   </span>
