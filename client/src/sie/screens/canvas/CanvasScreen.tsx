@@ -930,6 +930,8 @@ export function CanvasScreen() {
                   مقفول · خلّص اللي قبله الأول
                 </span>
               ) : null}
+              <div className="mw-card-body">
+              <div className="mw-card-main">
               <span className="mw-card-folder">
                 <Icon name="folder" />
                 <span>{card.rows.find((row) => row.k === "المادة")?.v ?? "المجلد"}</span>
@@ -960,15 +962,6 @@ export function CanvasScreen() {
                 </figure>
               ) : null}
 
-              <div className="mw-rows">
-                {card.rows.map((row) => (
-                  <div className="mw-row" key={row.k}>
-                    <span className="mw-k">{row.k}</span>
-                    <span className="mw-v">{row.v}</span>
-                  </div>
-                ))}
-              </div>
-
               {card.desc ? <p className="mw-card-desc">{card.desc}</p> : null}
 
               <div className="mw-tags">
@@ -976,6 +969,17 @@ export function CanvasScreen() {
                   <span key={tag.text} className={`mw-tag${tag.pri ? " mw-tag-pri" : ""}`}>
                     {tag.text}
                   </span>
+                ))}
+              </div>
+
+              </div>
+              <div className="mw-card-side">
+              <div className="mw-rows">
+                {card.rows.map((row) => (
+                  <div className="mw-row" key={row.k}>
+                    <span className="mw-k">{row.k}</span>
+                    <span className="mw-v">{row.v}</span>
+                  </div>
                 ))}
               </div>
 
@@ -1006,6 +1010,8 @@ export function CanvasScreen() {
                   </button>
                 </div>
               )}
+              </div>
+              </div>
             </article>
   );
 

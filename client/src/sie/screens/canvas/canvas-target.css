@@ -523,16 +523,20 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-card-cta .mw-card-done{background:var(--accent);border-color:var(--accent);
   color:#fff;font-weight:600}
 
-/* Below the line's width the day is one column: the open step, then the rest
-   of the steps as rows under it, so no step is dropped on a tablet. */
+/* Below the desktop width the same line runs in the page, at the page's width:
+   five equal columns of stops, the card above them at the same width. */
 @media (max-width:1279px){
-  /* the line is a desktop arrangement; on a tablet the day is the stack of
-     cards it always was, so the wrappers step out of the way */
-  .mw-line,.mw-open,.mw-slots,.mw-slot{display:contents}
-  .mw-track,.mw-track-done,.mw-stop,.mw-cap{display:none}
-  .mw-line .mw-mini{display:block}
+  .mw-line{position:static!important;display:flex;flex-direction:column;
+    justify-content:flex-start;padding:0 16px}
+  .mw-line .mw-mini{display:none!important}
+  .mw-line .mw-card{width:100%!important;max-width:none!important}
+  .mw-card-body{display:block}
+  .mw-card-side{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+  .mw-cap-title{font-size:9px;line-height:1.35}
+  .mw-cap-meta,.mw-cap-pos{font-size:9px}
   .mw-doc-node{display:none!important}
 }
+
 /* ---------------- one line ---------------- */
 /* Below the artboard width the day is a stacked document, so the wrappers step
    out of the way and the cards stay direct children of the stage. */
@@ -544,26 +548,23 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
      step is the one card on it, and the day is a line of stops under it. */
   .mw-line{position:absolute;left:284px;right:252px;top:104px;bottom:150px;z-index:2;
     display:flex;flex-direction:column;justify-content:center}
-  .mw-open{display:flex;justify-content:center;align-items:flex-end;padding-bottom:34px}
-  /* on the line the steps are stops and captions, not cards */
+  .mw-open{display:flex;justify-content:center;align-items:flex-end;padding-bottom:30px}
   .mw-line .mw-mini{display:none!important}
   .mw-doc-node,.mw-stack-link{display:none}
   .mw-line .mw-card{position:relative!important;left:auto!important;top:auto!important;
-    width:700px;max-width:100%;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    column-gap:20px;row-gap:8px;align-items:start;direction:rtl}
-  .mw-line .mw-card .mw-card-top{grid-column:1/-1}
-  .mw-line .mw-card .mw-card-media{grid-column:1;grid-row:span 2;margin:0}
-  .mw-line .mw-card .mw-card-folder,.mw-line .mw-card .mw-card-lock{grid-column:1/-1}
-  .mw-line .mw-card .mw-rows,.mw-line .mw-card .mw-card-desc{grid-column:2}
-  .mw-line .mw-card .mw-tags,.mw-line .mw-card .mw-card-cta{grid-column:1/-1}
-  .mw-line .mw-card .mw-card-cta{margin-top:4px}
+    width:calc(100% - 32px);max-width:none;z-index:2}
+  .mw-card-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+    gap:14px 18px;direction:rtl;align-items:start}
+  .mw-card-main,.mw-card-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .mw-card-main .mw-card-top{order:-1}
+  .mw-card-side .mw-card-cta{margin-top:auto}
 
   /* the day itself: one rule, a stop per step, the caption under each stop */
   .mw-track,.mw-track-done{position:absolute;left:0;right:0;pointer-events:none}
-  .mw-track{bottom:118px;height:0;border-top:1px dashed var(--edge-strong)}
-  .mw-track-done{bottom:118px;height:2px;background:var(--accent);border-radius:2px;
+  .mw-track{bottom:78px;height:0;border-top:1px dashed var(--edge-strong)}
+  .mw-track-done{bottom:78px;height:2px;background:var(--accent);border-radius:2px;
     box-shadow:0 0 14px var(--accent-glow)}
-  .mw-stops{display:flex;align-items:flex-start;justify-content:space-between}
+  .mw-stops{display:flex;justify-content:space-between;width:calc(100% - 32px);margin:0 auto}
   .mw-slot{display:flex;flex:1 1 0;min-width:0;flex-direction:column;align-items:center}
   .mw-stop{display:grid;place-items:center;height:16px;position:relative;z-index:2}
   .mw-stop::before{content:"";width:9px;height:9px;border-radius:50%;
@@ -573,12 +574,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     border:1.5px solid var(--accent);box-shadow:0 0 0 5px rgba(230,85,24,.16),0 0 18px var(--accent-glow)}
 
   .mw-cap{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;
-    width:120px;margin-top:7px;position:relative;z-index:2}
-  .mw-cap-title,.mw-cap-meta{display:block;width:100%;max-width:120px;
-    white-space:nowrap;overflow:hidden;text-overflow:clip}
-  .mw-cap-title{font-size:11px;font-weight:600;color:var(--text-muted)}
-  .mw-cap-meta{font-size:9.5px;font-style:normal;color:var(--text-ghost)}
-  .mw-cap-pos{font-size:9.5px;font-style:normal;text-decoration:none;color:var(--text-faint)}
+    width:100%;min-width:0;margin-top:6px;position:relative;z-index:2;padding:0 3px}
+  .mw-cap-title{font-size:10px;font-weight:600;line-height:1.35;color:var(--text-muted);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .mw-cap-meta{font-size:9.5px;font-style:normal;color:var(--text-ghost);
+    white-space:nowrap;overflow:hidden;display:block;max-width:100%}
+  .mw-cap-pos{font-size:9.5px;font-style:normal;text-decoration:none;color:var(--text-faint);
+    white-space:nowrap}
   .mw-cap[data-state="now"] .mw-cap-title{color:var(--text)}
   .mw-cap[data-state="now"] .mw-cap-pos{color:var(--accent)}
   .mw-cap[data-state="done"] .mw-cap-title{color:var(--green-lit)}
@@ -1046,3 +1048,14 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-card--next{border-color:rgba(255,255,255,.26)!important;opacity:1!important}
   .mw-card--next .mw-card-top h2{color:var(--text-2)}
 }
+
+/* ---- nothing sits under the dock ----
+   The dock floats over the page, so the page reserves its height plus a margin
+   and the last card ends above it. */
+@media (max-width:1279px){
+  .mw-body{padding-bottom:calc(196px + env(safe-area-inset-bottom,0px))!important}
+}
+/* the path panel is taller than its slot at 1440; let it scroll rather than
+   cut the coverage block in half */
+.mw-nav{overflow-y:auto!important;scrollbar-width:none}
+.mw-nav::-webkit-scrollbar{width:0;height:0}
