@@ -750,48 +750,6 @@
   margin-top: var(--s-4);
 }
 
-/* On a wide screen the next days are a row of cards across the page, not a
-   list down the left side of an empty band: the band was 280px tall and held
-   three words in its right corner. */
-@media (min-width: 1200px) {
-  .nextUp {
-    grid-area: strip;
-    margin-top: 0;
-  }
-
-  .nextUpTitle {
-    margin-bottom: 8px;
-  }
-
-  .nextUpList {
-    flex-direction: row;
-    gap: 10px;
-  }
-
-  .nextUpList > li {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  .nextUpRow {
-    height: 64px;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
-    padding: 8px 12px;
-    border-radius: 14px;
-    background: var(--level-cell);
-    box-shadow: inset 0 0 0 1px var(--glass-border);
-  }
-
-  .nextUpRow:hover {
-    background: color-mix(in srgb, var(--text) 8%, transparent);
-  }
-
-  .nextUpCount {
-    margin-inline-start: 0;
-  }
 }
 
 .nextUpTitle {
@@ -857,3 +815,47 @@
   font-size: 11.5px;
   color: var(--accent-ink, var(--accent));
 }
+
+/* On a wide screen the next days are a row of cards across the page, not a
+   list down the left side of an empty band: the band was 280px tall and held
+   three words in its right corner. */
+@media (min-width: 1200px) {
+  .nextUp {
+    grid-area: strip;
+    margin-top: 0;
+  }
+
+  .nextUpTitle {
+    margin-bottom: 8px;
+  }
+
+  .nextUpList {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .nextUpList > li {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .nextUpRow {
+    height: 64px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--level-cell);
+    box-shadow: inset 0 0 0 1px var(--glass-border);
+  }
+
+  .nextUpRow:hover {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+  }
+
+  .nextUpCount {
+    margin-inline-start: 0;
+  }
+
