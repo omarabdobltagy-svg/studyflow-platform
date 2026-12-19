@@ -20,6 +20,7 @@ export function Spine({
   onComplete,
   onMiss,
   missedIds,
+  onOpen,
   branches,
   centre = true,
 }: {
@@ -28,6 +29,7 @@ export function Spine({
   onComplete?: (node: CanvasNode) => void;
   onMiss?: (node: CanvasNode) => void;
   missedIds?: string[];
+  onOpen?: (node: CanvasNode) => void;
   branches?: Map<string, BranchItem[]>;
   /** Open on the station he is on. The canvas keeps its own scroll, so it does not. */
   centre?: boolean;
@@ -75,6 +77,7 @@ export function Spine({
               onComplete={onComplete ? () => onComplete(node) : undefined}
               onMiss={onMiss ? () => onMiss(node) : undefined}
               missed={missedIds?.includes(node.id)}
+              onOpen={onOpen ? () => onOpen(node) : undefined}
               branches={branches?.get(node.id)}
             />
           </div>

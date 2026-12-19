@@ -47,6 +47,7 @@ export function Station({
   onComplete,
   onMiss,
   missed,
+  onOpen,
   branches,
 }: {
   node: CanvasNode;
@@ -55,6 +56,7 @@ export function Station({
   onComplete?: () => void;
   onMiss?: () => void;
   missed?: boolean;
+  onOpen?: () => void;
   branches?: BranchItem[];
 }) {
   const done = node.status === "done" || node.status === "تم";
@@ -65,6 +67,28 @@ export function Station({
       className={`${styles.station}${active ? ` ${styles.active}` : ""}${done ? ` ${styles.done}` : ""}`}
       data-testid="station"
       data-station={active ? "active" : undefined}
+      /* The card is a control: it opens the step's own sheet. */
+      role={onOpen ? "button" : undefined}
+      tabIndex={onOpen ? 0 : undefined}
+      onClick={
+        onOpen
+          ? (event) => {
+              /* The buttons inside keep their own job. */
+              if ((event.target as HTMLElement).closest("button, a")) return;
+              onOpen();
+            }
+          : undefined
+      }
+      onKeyDown={
+        onOpen
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onOpen();
+              }
+            }
+          : undefined
+      }
       data-branches={branches && branches.length > 0 ? "true" : undefined}
     >
       <span className={styles.num} data-num aria-hidden="true">

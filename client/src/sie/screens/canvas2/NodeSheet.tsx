@@ -1,0 +1,96 @@
+import React from "react";
+import { Sheet } from "../../primitives";
+import { durationAr } from "../../copy/format";
+import { STUDY_PLATFORMS } from "@shared/platforms";
+import type { CanvasNode } from "./CanvasBoard";
+import styles from "./NodeSheet.module.css";
+
+const KIND_WORD: Record<string, string> = {
+  lesson: "درس",
+  review: "مراجعة",
+  practice: "تدريب",
+  exam: "امتحان",
+  buffer: "احتياطي",
+};
+
+/** One step, opened from its card: what it is, and what he can do with it. */
+export function NodeSheet({
+  node,
+  active,
+  open,
+  onOpenChange,
+  onComplete,
+  completing,
+}: {
+  node: CanvasNode | null;
+  active: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onComplete?: (node: CanvasNode) => void;
+  completing?: boolean;
+}) {
+  if (!node) return null;
+  const done = node.status === "done" || node.status === "تم";
+  const siteUrl = STUDY_PLATFORMS.find((p) => p.key === node.source?.platform)?.siteUrl;
+  return (
+    <Sheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={node.title}
+      description={`${node.subjectName} · ${KIND_WORD[node.kind ?? ""] ?? "خطوة"}`}
+    >
+      <dl className={styles.facts}>
+        <div className={styles.fact}>
+          <dt>المادة</dt>
+          <dd>{node.subjectName}</dd>
+        </div>
+        <div className={styles.fact}>
+          <dt>النوع</dt>
+          <dd>{KIND_WORD[node.kind ?? ""] ?? "خطوة"}</dd>
+        </div>
+        <div className={styles.fact}>
+          <dt>المدة</dt>
+          <dd>{durationAr(Math.max(15, node.estimateMin))}</dd>
+        </div>
+        <div className={styles.fact}>
+          <dt>الحالة</dt>
+          <dd>{done ? "خلصت" : active ? "مفتوحة دلوقتي" : "لسه ما بدأتش"}</dd>
+        </div>
+        {node.lessonLabels && node.lessonLabels[0] ? (
+          <div className={styles.fact}>
+            <dt>الوحدة</dt>
+            <dd>{node.lessonLabels[0]}</dd>
+          </div>
+        ) : null}
+      </dl>
+
+      <div className={styles.actions}>
+        {!done ? (
+          <button
+            type="button"
+            className={styles.primary}
+            disabled={completing}
+            onClick={() => onComplete?.(node)}
+          >
+            خلصت
+          </button>
+        ) : (
+          <p className={styles.note}>الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها.</p>
+        )}
+        {siteUrl ? (
+          <a
+            className={styles.secondary}
+            href={siteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="افتح المنصة — يفتح في تاب جديد"
+          >
+            افتح المنصة ↗
+          </a>
+        ) : null}
+      </div>
+    </Sheet>
+  );
+}
+
+export default NodeSheet;

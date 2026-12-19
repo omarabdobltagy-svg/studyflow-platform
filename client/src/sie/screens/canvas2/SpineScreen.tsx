@@ -7,6 +7,7 @@ import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
+import { NodeSheet } from "./NodeSheet";
 import styles from "./SpineScreen.module.css";
 
 /**
@@ -72,6 +73,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
      comes back, and the note says what happened. */
   const [missedIds, setMissedIds] = useState<string[]>([]);
   const [missNote, setMissNote] = useState<string | null>(null);
+  const [sheetNode, setSheetNode] = useState<CanvasNode | null>(null);
 
   const days = snapshot?.plan.days ?? [];
   const wanted = new URLSearchParams(search).get("date");
@@ -213,6 +215,20 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           </p>
         ) : null}
 
+        <NodeSheet
+          node={sheetNode}
+          active={Boolean(sheetNode && nodes[activeIndex] && sheetNode.id === nodes[activeIndex].id)}
+          open={Boolean(sheetNode)}
+          onOpenChange={(open) => {
+            if (!open) setSheetNode(null);
+          }}
+          completing={actions.completeNode.isPending}
+          onComplete={(node) => {
+            actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
+            setSheetNode(null);
+          }}
+        />
+
         <div className={styles.center} data-center>
       <div className={styles.scroll} data-scroll>
         <div className={styles.spineWrap} data-spine-wrap>
@@ -229,6 +245,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                 actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" });
               }}
               missedIds={missedIds}
+              onOpen={(node) => setSheetNode(node)}
               branches={branches}
             />
           ) : (
