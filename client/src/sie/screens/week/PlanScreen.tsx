@@ -5,7 +5,7 @@ import { STUDY_PLATFORMS } from "@shared/platforms";
 import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "../canvas2/CanvasBoard";
-import CanvasScreen from "../canvas/CanvasScreen";
+import { HorizonScreen } from "../canvas2/HorizonScreen";
 
 /**
  * المحور — the board, full bleed.
@@ -213,7 +213,7 @@ export default function PlanScreen() {
 
   return (
     <>
-      <CanvasScreen />
+      <HorizonScreen />
 
       <AddTaskSheet
         open={addOpen}
