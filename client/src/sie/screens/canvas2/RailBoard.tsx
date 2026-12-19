@@ -129,7 +129,7 @@ export function RailBoard({
         key: node.id,
         kind: "done",
         dy: 245,
-        w: 160,
+        w: 190,
         title: node.title,
         subject: subjectShortName(node.subjectName),
         letter: subjectLetter(node.subjectName),

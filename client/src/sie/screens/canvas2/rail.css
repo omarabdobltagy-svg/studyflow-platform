@@ -214,3 +214,20 @@
 .railRoot .flowCore.next{stroke-width:1.6}
 .railRoot .band{padding-top:0}
 .railRoot .railInner{padding-top:0}
+
+/* The finished step is a green block, the same weight as the orange one. */
+.railRoot .flowCard.done{
+  background:linear-gradient(156deg,#63CC72 0%,#41A04D 34%,#1B6828 100%);
+  border:1px solid rgba(105,206,120,.6);
+  box-shadow:0 0 0 1px rgba(72,160,80,.4),0 0 60px -4px rgba(72,160,80,.5),
+    0 40px 80px -22px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 -34px 56px -30px rgba(0,0,0,.55)}
+.railRoot .flowCard.done .card-top h2{color:#F4FFF6;text-decoration:line-through;
+  text-decoration-color:rgba(255,255,255,.6);text-decoration-thickness:1px}
+.railRoot .flowCard.done .mark{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff}
+.railRoot .flowCard.done .row{background:rgba(0,0,0,.17);border-color:rgba(255,255,255,.16)}
+.railRoot .flowCard.done .row .k,.railRoot .flowCard.done .row .v{color:#F4FFF6}
+.railRoot .flowCard.done .thumb img{filter:saturate(.5)}
+.railRoot .flowCard.done .thumb::after{background:linear-gradient(to top,rgba(20,74,30,.9),rgba(20,74,30,.04) 60%)}
+.railRoot .slide.done .flowMeta{color:#8FBF95}
+.railRoot .railInner{gap:30px}
