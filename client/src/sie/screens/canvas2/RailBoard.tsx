@@ -142,7 +142,7 @@ export function RailBoard({
       </header>
 
       <section className={styles.dayhead}>
-        <div className={styles.dhRight}>
+        <div className={styles["dh-right"]}>
           <div className={styles.eyebrow}>{`النهاردة · ${arDigits(formatArabicDateParts(dateIso).full)}`}</div>
           <h1>خط اليوم</h1>
         </div>
@@ -186,11 +186,11 @@ export function RailBoard({
 
             {active ? (
               <article className={`${styles.node} ${styles.hero}`} ref={heroRef}>
-                <div className={styles.heroImg} style={{ backgroundImage: `url(${coverFor(active.subjectName)})` }}>
-                  <span className={styles.nowTag}>{active.started ? "قيد التغطية" : "دلوقتي"}</span>
+                <div className={styles["hero-img"]} style={{ backgroundImage: `url(${coverFor(active.subjectName)})` }}>
+                  <span className={styles["now-tag"]}>{active.started ? "قيد التغطية" : "دلوقتي"}</span>
                 </div>
-                <div className={styles.heroBody}>
-                  <div className={styles.heroRow}>
+                <div className={styles["hero-body"]}>
+                  <div className={styles["hero-row"]}>
                     <div className={styles.subj}>
                       <i>{subjectLetter(active.subjectName)}</i> {subjectShortName(active.subjectName)}
                     </div>
