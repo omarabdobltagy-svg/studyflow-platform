@@ -1183,42 +1183,31 @@ export function CanvasScreen() {
             <span
               className="mw-track-done"
               aria-hidden="true"
-              style={{ width: `${((nowIndex + 1) / Math.max(2, steps.length + 1)) * 100}%` }}
+              style={{ width: `${((nowIndex + 0.5) / Math.max(1, steps.length)) * 100}%` }}
             />
-            <div className="mw-slots">
+            {openModel ? (
+              <div className="mw-open">
+                {renderCard({
+                  ...openModel,
+                  locked: nowIndex > 0 && steps[nowIndex - 1].status !== "done",
+                })}
+              </div>
+            ) : null}
+            <div className="mw-stops">
               {steps.map((step, index) => {
                 const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
                 return (
-                  <div
-                    className="mw-slot"
-                    key={step.id}
-                    data-open={openModel && step.id === openModel.id ? "1" : undefined}
-                  >
-                    {openModel && step.id === openModel.id ? (
-                      renderCard({ ...openModel, locked: index > 0 && steps[index - 1].status !== "done" })
-                    ) : (
-                      <article
-                        className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
-                        onClick={() => setOpenId(step.id)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") setOpenId(step.id);
-                        }}
-                        role="button"
-                        tabIndex={0}
-                        style={{ "--i": index } as React.CSSProperties}
-                      >
-                        <div className="mw-card-top">
-                          <h2>{step.title}</h2>
-                        </div>
-                        <div className="mw-mini-sub">
-                          {step.subject} · {num(step.minutes)} دقيقة
-                        </div>
-                      </article>
-                    )}
+                  <div className="mw-slot" key={step.id} data-state={state}>
                     <span className="mw-stop" data-state={state} />
                     <span className="mw-cap" data-state={state}>
-                      <b>{index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"}</b>
-                      <i>{`${num(index + 1)} من ${num(steps.length)}`}</i>
+                      <b className="mw-cap-title">{step.title}</b>
+                      <i className="mw-cap-meta">
+                        {step.subject} · {num(step.minutes)} دقيقة
+                      </i>
+                      <u className="mw-cap-pos">
+                        {index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"} ·{" "}
+                        {`${num(index + 1)} من ${num(steps.length)}`}
+                      </u>
                     </span>
                   </div>
                 );
