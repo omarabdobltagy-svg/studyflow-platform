@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { lessonsAr, num, pct } from "../../copy/format";
@@ -425,8 +425,6 @@ export function CanvasScreen() {
   const stageRef = useRef<HTMLDivElement>(null);
   const beamsRef = useRef<SVGSVGElement>(null);
   const chartRef = useRef<SVGSVGElement>(null);
-  const lineRef = useRef<HTMLDivElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
   const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 1280);
@@ -491,31 +489,6 @@ export function CanvasScreen() {
     taskBars[0] ?? { date: "", label: "—", v: 0, isToday: false },
   );
   const subjectOfHero = hero?.rows[0]?.v ?? null;
-
-  /* The line opens on the current step: the row slides so that card sits in
-     the middle of the canvas, and the solid part of the line runs from the
-     start of the row up to it, the dashed part on from there. */
-  useLayoutEffect(() => {
-    const line = lineRef.current;
-    const row = rowRef.current;
-    if (!line || !row) return;
-    const place = () => {
-      const current = row.querySelector<HTMLElement>("#mw-c-hero");
-      if (!current) return;
-      const centre = current.offsetLeft + current.offsetWidth / 2;
-      row.style.transform = `translateX(${Math.round(line.clientWidth / 2 - centre)}px)`;
-      const done = row.querySelector<HTMLElement>(".mw-line-done");
-      if (done) done.style.width = `${Math.round(row.scrollWidth - centre)}px`;
-    };
-    place();
-    const timer = window.setTimeout(place, 140);
-    window.addEventListener("resize", place);
-    if (document.fonts?.ready) document.fonts.ready.then(place).catch(() => {});
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("resize", place);
-    };
-  }, [cards.length]);
 
   /* scale the fixed 1180 x 820 stage to the viewport, like the target */
   useEffect(() => {
@@ -1155,12 +1128,6 @@ export function CanvasScreen() {
           </button>
           </div>
 
-          <div className="mw-line" ref={lineRef}>
-          <div className="mw-row" ref={rowRef}>
-          <div className="mw-line-bar" aria-hidden="true">
-            <i className="mw-line-done" />
-            <i className="mw-line-next" />
-          </div>
           <div className="mw-line">
             <div className="mw-slots">
               {steps.map((step) => (
@@ -1206,8 +1173,6 @@ export function CanvasScreen() {
                 </span>
               ))}
             </div>
-          </div>
-          </div>
           </div>
 
           {doc ? (
