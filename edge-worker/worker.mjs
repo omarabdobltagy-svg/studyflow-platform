@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e1a21770d1bf57fe81b9bd4941338ebcacb9d64b";
+var BUILD_COMMIT = "c4e5986929c5c2c62682760bd7010ea32ce4af20";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "build stamp";
-var BUILD_AT = "2026-12-19T16:04:35.532Z";
+var BUILD_SUBJECT = "week card: seven columns on a track with the day letters, and the Latin title keeps its first letter";
+var BUILD_AT = "2026-12-19T16:04:45.312Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
