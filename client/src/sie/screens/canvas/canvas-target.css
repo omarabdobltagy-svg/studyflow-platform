@@ -623,13 +623,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    folder is the card's own surface. */
 .mw-card-folder{display:none}
 
-@media (max-width:640px){
-  .mw-app{transform:none!important}
-}
-
 @media (max-width:1279px){
   .mw-body{height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-  .mw-app{width:100%;height:auto;min-height:100vh;border-radius:0;overflow:visible}
+  .mw-app{width:100%;height:auto;min-height:100vh;transform:none!important;border-radius:0;overflow:visible}
   /* the stacked phone canvas is taller than the screen, and the flex centring
      inherited from the tablet block pushed its top 302px above the scroll
      origin, so the head of the plan was cut off; it starts at the top */
@@ -1524,68 +1520,4 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line .mw-mini{width:300px!important;height:92px!important}
   .mw-line .mw-slot:not(:first-child)::before{content:"";position:absolute;top:46px;right:-14px;
     width:14px;height:2px;border-radius:1px;background:linear-gradient(90deg,#FF7A1A,#E65519);opacity:.85}
-}
-
-/* ============================================================
-   THE GRAPH — nodes on a field, thin bezier links that end in a green
-   arrowhead, one node expanded into a panel. This replaces the line of
-   cards: the plan branches, so the picture branches.
-   ============================================================ */
-.mw-line.mw-graph{position:relative!important;height:795px!important;min-height:795px!important;
-  max-height:none!important;width:100%!important;overflow:visible!important;
-  background:radial-gradient(circle at 1px 1px, rgba(255,255,255,.055) 1px, transparent 0) 0 0/22px 22px!important}
-.mw-graph-inner{position:relative;width:1068px;height:795px}
-.mw-edges{position:absolute!important;inset:0;width:100%!important;height:100%!important;
-  pointer-events:none;z-index:1;overflow:visible}
-.mw-edge-line{fill:none!important;stroke:rgba(238,233,225,.16)!important;stroke-width:1!important}
-.mw-edge-head{fill:none!important;stroke:#48A050!important;stroke-width:1.8!important;
-  stroke-linecap:round;stroke-linejoin:round}
-.mw-edge-glow{fill:#48A050;opacity:.3;filter:blur(2px)}
-.mw-edge-lbl{font-family:inherit;font-size:10px;fill:rgba(238,233,225,.55);
-  paint-order:stroke;stroke:#0A0B0D;stroke-width:3px;stroke-linejoin:round}
-.mw-add{fill:#0A0B0D;stroke:rgba(255,255,255,.16);stroke-width:1}
-.mw-add-mark{fill:none;stroke:rgba(238,233,225,.6);stroke-width:1.4;stroke-linecap:round}
-
-.mw-node{position:absolute;width:220px;height:92px;display:flex;align-items:center;gap:10px;
-  padding:12px 13px;text-align:start;background:rgba(20,18,15,.92);
-  border:1px solid rgba(255,255,255,.08);border-radius:14px;z-index:2;cursor:pointer;
-  transition:opacity .18s ease,border-color .18s ease}
-.mw-node-ic{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;
-  background:rgba(255,255,255,.05);color:rgba(238,233,225,.7)}
-.mw-node-ic svg{width:15px;height:15px}
-.mw-node-body{display:flex;flex-direction:column;gap:4px;min-width:0}
-.mw-node-title{font-size:13px;font-weight:600;line-height:1.3;color:var(--text);
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mw-node-sub{font-size:10px;color:rgba(238,233,225,.5)}
-.mw-node--sel{border-color:#E65518!important;background:linear-gradient(180deg,#2A1206,#160A04)!important;
-  box-shadow:0 0 0 1px #ffffff14, 0 0 28px rgba(230,85,24,.22)}
-.mw-node--done{border-color:rgba(72,160,80,.45)!important}
-.mw-graph--open .mw-node:not(.mw-node--sel){opacity:.42}
-.mw-graph--open .mw-edge{opacity:.45}
-
-/* the panel the selected node opens: the card, at 320 wide */
-.mw-graph-panel{position:absolute;width:320px;z-index:6}
-.mw-graph-panel .mw-card{width:320px!important;height:auto!important;min-height:0!important;
-  background:linear-gradient(180deg,#2A1206,#160A04)!important;border:1px solid #E65518!important;
-  border-radius:16px!important;padding:14px!important;display:flex!important;flex-direction:column!important;
-  gap:10px!important;overflow:visible!important;
-  box-shadow:0 0 0 1px #ffffff14, 6px 6px 0 -1px #0A0B0D, 6px 6px 0 0 #ffffff12, 0 28px 70px rgba(0,0,0,.6)!important}
-.mw-graph-panel .mw-card-media{display:none!important}
-.mw-graph-panel .mw-card-body{display:flex!important;flex-direction:column!important;gap:10px!important}
-.mw-graph-panel .mw-card-main,.mw-graph-panel .mw-card-side{gap:8px!important;margin:0!important}
-.mw-graph-panel .mw-card-body > *{margin-block:0!important}
-.mw-graph-panel .mw-rows{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
-  gap:6px!important;margin-top:10px!important;justify-content:stretch!important}
-.mw-graph-panel .mw-row{height:auto!important;min-height:54px!important;max-height:none!important;
-  padding:8px!important;justify-content:center!important}
-.mw-graph-panel .mw-card-cta{display:flex!important;gap:8px!important;margin-top:10px!important}
-.mw-graph-panel .mw-status{display:none!important}
-
-/* tablet: the same graph on the same 1180x900 artboard, scaled to the screen
-   and panned, instead of a stack of full-width rows */
-@media (min-width:641px) and (max-width:1279px){
-  .mw-app{display:grid!important;grid-template-columns:minmax(0,1fr) 300px!important;
-    grid-template-areas:"stage rail"!important;width:1180px!important;height:900px!important;
-    min-height:0!important;overflow:hidden!important;border-radius:18px}
-  .mw-line.mw-graph{height:795px!important;min-height:795px!important;overflow:visible!important}
 }
