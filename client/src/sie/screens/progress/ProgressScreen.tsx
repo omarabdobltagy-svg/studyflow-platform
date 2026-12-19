@@ -177,6 +177,9 @@ export default function ProgressScreen() {
             </section>
           ) : null}
 
+          {/* The two quiet facts share a row on anything wider than a phone, so
+              the screen's cards stop stacking into the dock. */}
+          <div className={styles.p2notes}>
           {lagging ? (
             <section className={styles.p2note} data-quiet="true" aria-label="أكتر مادة متأخرة">
               <span className={styles.p2noteLabel}>أكتر مادة عليها تأخير</span>
@@ -196,6 +199,7 @@ export default function ProgressScreen() {
               </span>
             </section>
           ) : null}
+          </div>
 
           {nextStep ? (
             <section className={styles.p2note} aria-label="الخطوة الجاية">

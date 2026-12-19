@@ -1511,6 +1511,12 @@
   background: var(--accent);
 }
 
+.p2notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--s-3);
+}
+
 .p2note {
   display: flex;
   flex-direction: column;
