@@ -357,6 +357,14 @@
   cursor: pointer;
 }
 
+/* 36px tall is short of a thumb target: the ring carries it to 48. */
+.telegramBtn::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+}
+
 .telegramBtn:hover {
   border-color: var(--edge-strong);
 }

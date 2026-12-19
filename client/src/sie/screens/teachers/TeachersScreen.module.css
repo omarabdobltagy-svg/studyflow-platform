@@ -777,6 +777,15 @@
   color: transparent;
 }
 
+/* A 34px pill is not a thumb target: the ring around it is, 44 in both
+   directions. */
+.t2mark::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+}
+
 .t2mark:disabled {
   opacity: 0.6;
 }
