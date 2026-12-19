@@ -1,0 +1,71 @@
+[
+  {
+    "size": "360x800",
+    "numbers": 5,
+    "hops": [
+      "قيد التنفيذ",
+      "تم",
+      "فاضل 30 دقيقة",
+      "فاضل 30 دقيقة",
+      "فاضل 30 دقيقة"
+    ],
+    "small_targets": [],
+    "green": 0,
+    "clipped": 15,
+    "hero": {
+      "top": 266,
+      "height": 417,
+      "center": 474
+    },
+    "viewport_center": 400,
+    "scrollWidth": 360,
+    "innerWidth": 360,
+    "console_errors": 0
+  },
+  {
+    "size": "390x844",
+    "numbers": 5,
+    "hops": [
+      "قيد التنفيذ",
+      "تم",
+      "فاضل 30 دقيقة",
+      "فاضل 30 دقيقة",
+      "فاضل 30 دقيقة"
+    ],
+    "small_targets": [],
+    "green": 0,
+    "clipped": 15,
+    "hero": {
+      "top": 266,
+      "height": 417,
+      "center": 474
+    },
+    "viewport_center": 422,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "console_errors": 0
+  },
+  {
+    "size": "1440x900",
+    "numbers": 5,
+    "hops": [
+      "قيد التنفيذ",
+      "تم",
+      "فاضل 30 دقيقة",
+      "فاضل 30 دقيقة",
+      "فاضل 30 دقيقة"
+    ],
+    "small_targets": [],
+    "green": 0,
+    "clipped": 9,
+    "hero": {
+      "top": 292,
+      "height": 340,
+      "center": 462
+    },
+    "viewport_center": 450,
+    "scrollWidth": 1440,
+    "innerWidth": 1440,
+    "console_errors": 0
+  }
+]
