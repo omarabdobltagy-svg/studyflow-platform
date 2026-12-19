@@ -1458,6 +1458,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line .mw-slot:nth-of-type(n+5){display:none!important}
 }
 
+/* the plan has five lessons; the stacked path drew four and hid the fifth */
+@media (min-width:641px) and (max-width:1279px){
+  .mw-line .mw-slot:nth-of-type(5){display:block!important;position:static!important;width:100%!important}
+  .mw-line .mw-slot:nth-of-type(5) .mw-mini{width:100%!important}
+}
+
 /* the figure reads right to left: covered first, then the total */
 .mw-big-frac{flex-direction:row!important}
 
