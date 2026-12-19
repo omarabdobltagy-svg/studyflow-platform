@@ -2,6 +2,7 @@ import React, { useRef } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useLocation } from "wouter";
 import { AR, formatArabicDateParts } from "../../copy/ar";
+import { isDemoMode } from "../../core/demo";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import {
@@ -77,7 +78,11 @@ function ExamCardItem({
 
       {/* His own date, optional, and never invented here: an empty field means
           the exam has no date, not a guess. */}
-      {onSetDate ? (
+      {onSetDate && isDemoMode() ? (
+        <p className="t-small" style={{ color: "var(--text-muted)" }}>
+          الإجراءات مقفولة في الحساب التجريبي — سجّل حسابك عشان تحفظ تاريخك.
+        </p>
+      ) : onSetDate ? (
         <div className={styles.dateEdit}>
           <label className={styles.dateEditLabel} htmlFor={`exam-date-${exam.id}`}>
             تاريخ امتحانك (لو عارفه)

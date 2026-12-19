@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "1ce62e15da2a139ae523c036277f099eceb3e277";
+var BUILD_COMMIT = "e45fe53db3e34ff09da0cf778bd409b29edd72b7";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "labels: the dial says what it counts, no stale stamp, streak zero has a name, exam count matches the screen, years on dates, the priority line says what to do";
-var BUILD_AT = "2026-12-19T19:59:38.190Z";
+var BUILD_SUBJECT = "teachers: the platform link is marked as leaving the app";
+var BUILD_AT = "2026-12-19T20:01:16.365Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

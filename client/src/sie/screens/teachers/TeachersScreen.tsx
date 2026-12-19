@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react";
 import { AppShell } from "../../shell/AppShell";
 import { ErrorState, Skeleton } from "../../primitives";
 import { useBootstrap } from "../../core/hooks";
+import { isDemoMode } from "../../core/demo";
 import { STUDY_PLATFORMS } from "@shared/platforms";
 import { num } from "../../copy/format";
 import { formatArabicDateParts } from "../../copy/ar";
@@ -96,7 +97,7 @@ export default function TeachersScreen() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ completed }),
       });
-      if (!response.ok) throw new Error(`المنصة رجّعت ${response.status}`);
+      if (!response.ok) throw new Error("مقدرناش نحفظ دلوقتي — جرّب تاني بعد شوي");
       await refetch();
     } catch (err) {
       setFailure(err instanceof Error ? err.message : "مقدرناش نحفظ");
@@ -183,7 +184,11 @@ export default function TeachersScreen() {
                       latest lecture is marked, an empty one when it is not. The
                       label never describes the action, so pressing it twice is
                       a visible undo instead of a surprise. */}
-                  {lastMarked || nextLecture ? (
+                  {isDemoMode() ? (
+                    <span className={styles.t2nolink}>
+                      الإجراءات مقفولة في الحساب التجريبي
+                    </span>
+                  ) : lastMarked || nextLecture ? (
                     <button
                       type="button"
                       className={styles.t2mark}
