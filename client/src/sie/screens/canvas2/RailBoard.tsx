@@ -1,36 +1,20 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { Link } from "wouter";
-import { ArrowUpLeft, Check, Plus } from "lucide-react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, tasksAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
-import { subjectToken } from "../../design/subjectTone";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "./CanvasBoard";
 import styles from "./RailBoard.module.css";
 
 /**
- * المحور — the day as one track, for a tablet and a desktop.
+ * المحور — the day's line, for a tablet and a desktop.
  *
- * The plan is linear, so the screen is one rail running right to left: the
- * first step on the right, the last on the left, the finished part of the rail
- * in orange and the rest faint. The cards hang under the rail on one axis, and
- * the step he is on is the loudest thing on the screen by a wide margin.
+ * Ported from the reference file: the same classes, the same sizes, the same
+ * rail under the cards with a stem down to each node. The rail never runs
+ * through a card; every card stands on the rail through its own stem.
  *
- * The phone keeps the board it already has; this is the wide shape of the same
- * day, from the same snapshot.
+ * Only the numbers are ours: they come from the same snapshot the rest of the
+ * app reads.
  */
-
-/** The reference's own public-domain covers, one per subject. */
-const COVER: Record<string, string> = {
-  "اللغة العربية": "/mehwar/img/ar-cand-a.jpg",
-  "اللغة الإنجليزية": "/mehwar/img/en-milton.jpg",
-  "التاريخ": "/mehwar/img/hero-1919.jpg",
-  "البرمجة والذكاء الاصطناعي": "/mehwar/img/cs-eniac.jpg",
-};
-
-function coverFor(subjectName: string): string {
-  return COVER[subjectName] ?? "/mehwar/img/hero-1919.jpg";
-}
 
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
@@ -45,20 +29,16 @@ function kindWord(node: CanvasNode): string {
   return "درس";
 }
 
-function clockAr(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Cairo",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(date);
-  const [hh, mm] = parts.split(":");
-  const hour = Number(hh);
-  const suffix = hour < 12 ? "ص" : "م";
-  const twelve = hour % 12 === 0 ? 12 : hour % 12;
-  return `${arDigits(twelve)}:${arDigits(mm)} ${suffix}`;
+/** The reference's own public-domain covers, one per subject. */
+const COVER: Record<string, string> = {
+  "اللغة العربية": "/mehwar/img/ar-cand-a.jpg",
+  "اللغة الإنجليزية": "/mehwar/img/en-milton.jpg",
+  "التاريخ": "/mehwar/img/hero-1919.jpg",
+  "البرمجة والذكاء الاصطناعي": "/mehwar/img/cs-eniac.jpg",
+};
+
+function coverFor(subjectName: string): string {
+  return COVER[subjectName] ?? "/mehwar/img/hero-1919.jpg";
 }
 
 function daysBetween(fromIso: string, toIso: string): number {
@@ -76,11 +56,8 @@ function daysLeftAr(days: number): string {
 }
 
 export interface Prerequisite {
-  /** The earlier lesson this step cannot be understood without. */
   title: string;
-  /** The day it sits on, when the plan holds it. */
   dateLabel: string | null;
-  /** The node id, when the same day already carries it. */
   nodeId: string | null;
 }
 
@@ -90,12 +67,9 @@ export function RailBoard({
   hasPlan,
   nodes,
   tomorrow,
-  subjects,
   exam,
-  weekDays,
   platform,
   coverage,
-  updatedAt,
   blocker,
   onComplete,
   onReopen,
@@ -124,206 +98,186 @@ export function RailBoard({
   const done = nodes.filter((node) => node.status === "done");
   const open = nodes.filter((node) => node.status !== "done");
   const active = open[0] ?? null;
-  const leftMin = open.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const ahead = open.slice(1, 4);
   const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const share = nodes.length > 0 ? Math.round((done.length / nodes.length) * 100) : 0;
   const coveredPct = coverage.total > 0 ? Math.round((coverage.covered / coverage.total) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
-  const allDone = nodes.length > 0 && open.length === 0;
 
-  /* The track is one row of slots; the current one is wider than the rest, so
-     the row's own widths decide the scroll and the centring. */
-  const stageRef = useRef<HTMLDivElement>(null);
-  const activeRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
+  /* The line opens with the hero in the middle of the band. */
   useEffect(() => {
-    const stage = stageRef.current;
-    const card = activeRef.current;
-    if (!stage || !card) return;
-    /* Measured, not computed from offsetLeft: the card sits inside its slot, so
-       offsetLeft is relative to the slot and every scroll the screen asked for
-       landed on the wrong card. */
-    const stageRect = stage.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
-    const dx = cardRect.left + cardRect.width / 2 - (stageRect.left + stageRect.width / 2);
-    stage.scrollLeft += dx;
+    const track = trackRef.current;
+    const hero = heroRef.current;
+    if (!track || !hero) return;
+    const trackRect = track.getBoundingClientRect();
+    const heroRect = hero.getBoundingClientRect();
+    const dx = heroRect.left + heroRect.width / 2 - (trackRect.left + trackRect.width / 2);
+    track.scrollLeft += dx;
   }, [active?.id]);
 
-  const slots = useMemo(() => nodes, [nodes]);
+  const nextClass = useMemo(() => [styles.w1, styles.w2, styles.w3], []);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.head}>
-        <div className={styles.headTop}>
-          <button type="button" className={styles.dayStep} aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
-            ›
-          </button>
-          <span className={styles.dayPill}>{arDigits(formatArabicDateParts(dateIso).full)}</span>
-          <button type="button" className={styles.dayStep} aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
+    <div className={styles.app}>
+      <header className={styles.topbar}>
+        <div className={styles.brand}>
+          <b>محور</b>
+          <span>MEHWAR</span>
+        </div>
+        <div className={styles.date}>
+          <button type="button" aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
             ‹
           </button>
-          <span className={styles.eyebrow}>النهاردة</span>
-          <button type="button" className={styles.addBtn} aria-label="أضف مهمة" onClick={onAdd}>
-            <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
+          <div className={styles.pill}>{arDigits(formatArabicDateParts(dateIso).full)}</div>
+          <button type="button" aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
+            ›
           </button>
         </div>
-        {/* The day said in three numbers, at the size they deserve. */}
-        <div className={styles.figures}>
-          <span className={styles.figure}>
-            <b>{arDigits(nodes.length)}</b>
-            <span>خطوات</span>
-          </span>
-          <span className={styles.figureRule} aria-hidden="true" />
-          <span className={styles.figure}>
-            <b>{durationAr(totalMin)}</b>
-            <span>النهاردة</span>
-          </span>
-          <span className={styles.figureRule} aria-hidden="true" />
-          <span className={styles.figure}>
-            <b>{`${arDigits(share)}%`}</b>
-            <span>خلصت</span>
-          </span>
-        </div>
-        <span className={styles.progressBar} aria-hidden="true">
-          <span className={styles.progressFill} style={{ width: `${share}%` }} />
-        </span>
+        <button type="button" className={styles.plus} aria-label="أضف مهمة" onClick={onAdd}>
+          +
+        </button>
       </header>
 
-      {!hasPlan ? (
-        <div className={styles.emptyDay}>
-          <p className={styles.emptyTitle}>مفيش خطة في اليوم ده</p>
-          <button type="button" className={styles.start} onClick={() => onShiftDay(0)}>
-            ارجع للنهاردة
-          </button>
+      <section className={styles.dayhead}>
+        <div className={styles.dhRight}>
+          <div className={styles.eyebrow}>{`النهاردة · ${arDigits(formatArabicDateParts(dateIso).full)}`}</div>
+          <h1>خط اليوم</h1>
         </div>
-      ) : (
-        <div className={styles.stage} ref={stageRef}>
-          <div className={styles.track}>
-            <span className={styles.rail} aria-hidden="true">
-              <span className={styles.railDone} style={{ width: `${share}%` }} />
-            </span>
-
-            {blocker ? (
-              <div className={styles.slot} data-kind="prereq">
-                <span className={styles.node} data-state="blocker" aria-hidden="true" />
-                <div className={styles.prereqCard}>
-                  <span className={styles.prereqTag}>
-                    {blocker.dateLabel ? `ناقص من قبل · ${blocker.dateLabel}` : "ناقص من قبل"}
-                  </span>
-                  <h3 className={styles.prereqTitle}>{blocker.title}</h3>
-                </div>
-              </div>
-            ) : null}
-
-            {slots.map((node, index) => {
-              const isDone = node.status === "done";
-              const isActive = active?.id === node.id;
-              const state = isDone ? "done" : isActive ? "now" : "next";
-              return (
-                <div
-                  key={node.id}
-                  className={styles.slot}
-                  data-state={state}
-                  ref={isActive ? activeRef : undefined}
-                >
-                  <span className={styles.node} data-state={state} aria-hidden="true">
-                    {isDone ? <Check size={10} strokeWidth={3.2} /> : null}
-                  </span>
-                  {isActive ? <span className={styles.nowLabel}>الخطوة اللي عليك دلوقتي</span> : null}
-                  <article className={styles.card}>
-                    {isActive ? (
-                      <span className={styles.cover}>
-                        <img src={coverFor(node.subjectName)} alt="" />
-                        <span className={styles.coverTag}>{node.started ? "قيد التغطية" : "دلوقتي"}</span>
-                      </span>
-                    ) : null}
-                    <div className={styles.cardTop}>
-                      <span className={styles.stepNum}>{arDigits(index + 1)}</span>
-                      <span
-                        className={styles.subjectMark}
-                        style={{ background: subjectToken(node.subjectName) }}
-                        aria-hidden="true"
-                      >
-                        {subjectLetter(node.subjectName)}
-                      </span>
-                      <span className={styles.subjectName}>{subjectShortName(node.subjectName)}</span>
-                      <button
-                        type="button"
-                        className={styles.chevron}
-                        aria-label={`خيارات: ${node.title}`}
-                        onClick={() => onManage(node)}
-                      >
-                        ⌄
-                      </button>
-                    </div>
-                    <h2 className={styles.cardTitle}>{node.title}</h2>
-                    <div className={styles.meta}>
-                      <span>{kindWord(node)}</span>
-                      <span className={styles.dot} aria-hidden="true" />
-                      <span>{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
-                    </div>
-                    {isActive && blocker ? (
-                      <span className={styles.beforeTag}>{`قبلها: ${blocker.title}`}</span>
-                    ) : null}
-                    {isDone ? (
-                      <button type="button" className={styles.reopen} onClick={() => onReopen(node.id)}>
-                        رجّعها
-                      </button>
-                    ) : null}
-                    {isActive ? (
-                      <button
-                        type="button"
-                        className={styles.start}
-                        onClick={() => onComplete(node.id, node.estimateMin)}
-                      >
-                        {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
-                      </button>
-                    ) : null}
-                  </article>
-                </div>
-              );
-            })}
-
-            <div className={styles.slot} data-state={allDone ? "now" : "end"}>
-              <span className={styles.node} data-state={allDone ? "now" : "end"} aria-hidden="true">
-                {allDone ? <Check size={10} strokeWidth={3.2} /> : null}
-              </span>
-              <span className={styles.endLabel}>خلصت النهاردة</span>
-            </div>
+        <div className={styles.stats}>
+          <div className={styles.stat}>
+            <div className={styles.n}>{arDigits(nodes.length)}</div>
+            <div className={styles.l}>خطوات</div>
+          </div>
+          <div className={styles.stat}>
+            <div className={styles.n}>{durationAr(totalMin)}</div>
+            <div className={styles.l}>دقيقة</div>
+          </div>
+          <div className={`${styles.stat} ${styles.green}`}>
+            <div className={styles.n}>{`${arDigits(share)}%`}</div>
+            <div className={styles.l}>مكتمل</div>
           </div>
         </div>
-      )}
+      </section>
 
-      <footer className={styles.strip}>
-        <Link to="/progress" className={styles.footCard}>
-          <span className={styles.footLabel}>تغطية المنهج</span>
-          <span className={styles.footValue}>{`${arDigits(coveredPct)}%`}</span>
-          <span className={styles.footMeta}>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</span>
-        </Link>
+      <section className={styles.band}>
+        <div className={styles.lane}>
+          <div className={styles.glow} />
+          <div className={styles.rail} style={{ ["--p" as string]: `${share}%` }} />
+          <div className={styles.track} ref={trackRef}>
+            {done.map((node) => (
+              <article key={node.id} className={`${styles.node} ${styles.done}`}>
+                <span className={styles.ck}>✓</span>
+                <div className={styles.t}>{node.title}</div>
+                <div className={styles.m}>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</div>
+              </article>
+            ))}
+
+            {!hasPlan ? (
+              <article className={`${styles.node} ${styles.end}`}>
+                <div>
+                  <b>مفيش خطة في اليوم ده</b>
+                  <i>ارجع للنهاردة</i>
+                </div>
+              </article>
+            ) : null}
+
+            {active ? (
+              <article className={`${styles.node} ${styles.hero}`} ref={heroRef}>
+                <div className={styles.heroImg} style={{ backgroundImage: `url(${coverFor(active.subjectName)})` }}>
+                  <span className={styles.nowTag}>{active.started ? "قيد التغطية" : "دلوقتي"}</span>
+                </div>
+                <div className={styles.heroBody}>
+                  <div className={styles.heroRow}>
+                    <div className={styles.subj}>
+                      <i>{subjectLetter(active.subjectName)}</i> {subjectShortName(active.subjectName)}
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.chevron}
+                      aria-label={`خيارات: ${active.title}`}
+                      onClick={() => onManage(active)}
+                    >
+                      ⌄
+                    </button>
+                  </div>
+                  <h2>{active.title}</h2>
+                  <div className={styles.m}>{`${kindWord(active)} · ${arDigits(Math.max(15, active.estimateMin))} دقيقة`}</div>
+                  {blocker ? <div className={styles.m}>{`قبلها: ${blocker.title}`}</div> : null}
+                  <button type="button" className={styles.btn} onClick={() => onComplete(active.id, active.estimateMin)}>
+                    {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
+                  </button>
+                </div>
+              </article>
+            ) : null}
+
+            {ahead.map((node, index) => (
+              <article key={node.id} className={`${styles.node} ${styles.next} ${nextClass[index] ?? ""}`}>
+                <div className={styles.subj}>
+                  <i>{subjectLetter(node.subjectName)}</i> {subjectShortName(node.subjectName)}
+                </div>
+                <div className={styles.t}>{node.title}</div>
+                <div className={styles.m}>{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</div>
+              </article>
+            ))}
+
+            <article className={`${styles.node} ${styles.end}`}>
+              <div>
+                <b>خلصت النهاردة</b>
+                <i>{durationAr(totalMin)}</i>
+              </div>
+            </article>
+          </div>
+          <div className={styles.mask} />
+        </div>
+      </section>
+
+      <section className={styles.strip}>
+        <div className={styles.mini}>
+          <div>
+            <div className={styles.k}>تغطية المنهج</div>
+            <div className={styles.s}>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</div>
+          </div>
+          <div className={`${styles.grp} ${styles.g}`}>
+            <div className={styles.v}>{`${arDigits(coveredPct)}%`}</div>
+          </div>
+        </div>
         {exam ? (
-          <Link to="/exams" className={styles.footCard}>
-            <span className={styles.footLabel}>الامتحان القادم</span>
-            <span className={styles.footValue}>{arDigits(formatArabicDateParts(exam.date).dayMonth)}</span>
-            <span className={styles.footMeta}>{`${exam.title} · ${daysLeftAr(examDays)}`}</span>
-          </Link>
+          <div className={styles.mini}>
+            <div>
+              <div className={styles.k}>الامتحان القادم</div>
+              <div className={styles.s}>{`${exam.title} · ${daysLeftAr(examDays)}`}</div>
+            </div>
+            <div className={styles.grp}>
+              <div className={styles.v}>{arDigits(formatArabicDateParts(exam.date).dayMonth)}</div>
+            </div>
+          </div>
         ) : null}
         {platform ? (
-          <Link to="/teachers" className={styles.footCard}>
-            <span className={styles.footLabel}>محاضرات المنصة</span>
-            <span className={styles.footValue}>{arDigits(platform.total)}</span>
-            <span className={styles.footMeta}>{platform.name}</span>
-          </Link>
+          <div className={styles.mini}>
+            <div>
+              <div className={styles.k}>محاضرات المنصة</div>
+              <div className={styles.s}>{platform.name}</div>
+            </div>
+            <div className={styles.grp}>
+              <div className={styles.v}>{arDigits(platform.total)}</div>
+            </div>
+          </div>
         ) : null}
-        <Link to={`/horizon?date=${tomorrow.iso}`} className={styles.footCard}>
-          <span className={styles.footLabel}>{`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday}`}</span>
-          <span className={styles.footValue}>
-            {tomorrow.total === 0 ? "فاضي" : tasksAr(tomorrow.total)}
-          </span>
-          <span className={styles.footMeta}>
-            {tomorrow.total === 0 ? "تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
-          </span>
-        </Link>
-      </footer>
+        <div className={styles.mini}>
+          <div>
+            <div className={styles.k}>{`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday}`}</div>
+            <div className={styles.s}>
+              {tomorrow.total === 0 ? "فاضي — تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
+            </div>
+          </div>
+          <div className={styles.grp}>
+            <div className={styles.v}>{tomorrow.total === 0 ? "—" : tasksAr(tomorrow.total)}</div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
