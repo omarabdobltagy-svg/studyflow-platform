@@ -191,3 +191,12 @@
 .railRoot .app::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(110% 86% at 50% 48%,transparent 44%,rgba(0,0,0,.7) 100%)}
 .railRoot .app>*{position:relative;z-index:1}
+.railRoot{height:100vh;min-height:0;overflow:hidden}
+.railRoot .app{height:100%;min-height:0;overflow:hidden}
+.railRoot .hd h2{font-size:13px;line-height:1.42;letter-spacing:-.012em;color:#F7F4F1;flex:1;min-width:0;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.railRoot .slot.now .hd h2{font-size:14.5px;color:#fff}
+.railRoot .slot.next .hd h2{font-size:12px;color:#B6BCC4}
+.railRoot .pitem .pt b{display:block;font-size:11.5px;font-weight:500;color:#DCE1E6;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.railRoot .pitem .pt span{display:block;font-size:9px;color:#5E646C;margin-top:3px}
