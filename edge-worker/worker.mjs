@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e45fe53db3e34ff09da0cf778bd409b29edd72b7";
+var BUILD_COMMIT = "dfd029591c70c02e69a8512c2f203ad300659790";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "teachers: the platform link is marked as leaving the app";
-var BUILD_AT = "2026-12-19T20:01:16.365Z";
+var BUILD_SUBJECT = "demo: write controls say they are locked instead of returning 403, and no raw status reaches the screen";
+var BUILD_AT = "2026-12-19T20:02:08.193Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

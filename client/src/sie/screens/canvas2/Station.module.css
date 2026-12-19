@@ -403,3 +403,10 @@
     font-size: 13px;
   }
 }
+
+/* A step he said he did not understand keeps its place and says so. */
+.missChip {
+  margin: 8px 0 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}

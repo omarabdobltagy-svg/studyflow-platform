@@ -462,3 +462,15 @@
     --hz-shift: 20px;
   }
 }
+
+/* The confirmation for «مش فاهم»: one line, no layout change when absent. */
+.missNote {
+  margin: 0 auto;
+  padding: 6px 12px;
+  max-width: 520px;
+  border-radius: var(--r-pill);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--text);
+  font-size: 12px;
+  text-align: center;
+}

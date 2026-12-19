@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { arDigits } from "../../copy/ar";
@@ -67,6 +67,11 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const { data: snapshot, isLoading, isError, error } = useBootstrap();
   const actions = useCoreActions();
   const search = useSearch();
+  /* «مش فاهم» used to write and show nothing: the step stayed silent. The
+     state lives here so the card can say it out loud even before the write
+     comes back, and the note says what happened. */
+  const [missedIds, setMissedIds] = useState<string[]>([]);
+  const [missNote, setMissNote] = useState<string | null>(null);
 
   const days = snapshot?.plan.days ?? [];
   const wanted = new URLSearchParams(search).get("date");
@@ -202,6 +207,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           </section>
         </aside>
 
+        {missNote ? (
+          <p className={styles.missNote} role="status">
+            {missNote}
+          </p>
+        ) : null}
+
         <div className={styles.center} data-center>
       <div className={styles.scroll} data-scroll>
         <div className={styles.spineWrap} data-spine-wrap>
@@ -212,7 +223,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               onComplete={(node) =>
                 actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) })
               }
-              onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
+              onMiss={(node) => {
+                setMissedIds((prev) => (prev.includes(node.id) ? prev : [...prev, node.id]));
+                setMissNote(`علّمنا «${node.title}» إنها محتاجة مراجعة — هتفضل في مكانها.`);
+                actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" });
+              }}
+              missedIds={missedIds}
               branches={branches}
             />
           ) : (

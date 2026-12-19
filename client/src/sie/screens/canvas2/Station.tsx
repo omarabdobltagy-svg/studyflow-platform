@@ -46,6 +46,7 @@ export function Station({
   active,
   onComplete,
   onMiss,
+  missed,
   branches,
 }: {
   node: CanvasNode;
@@ -53,6 +54,7 @@ export function Station({
   active?: boolean;
   onComplete?: () => void;
   onMiss?: () => void;
+  missed?: boolean;
   branches?: BranchItem[];
 }) {
   const done = node.status === "done" || node.status === "تم";
@@ -118,6 +120,11 @@ export function Station({
               مش فاهم
             </button>
           </div>
+          {missed ? (
+            <p className={styles.missChip} role="status">
+              محتاجة مراجعة — لسه في مكانها
+            </p>
+          ) : null}
         </>
       ) : (
         <>
