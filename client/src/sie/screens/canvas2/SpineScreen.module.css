@@ -463,11 +463,17 @@
   }
 }
 
-/* The confirmation for «مش فاهم»: one line, no layout change when absent. */
+/* The confirmation for «مش فاهم»: a toast over the screen, so it can never
+   take a column in the layout or squeeze the station cards. */
 .missNote {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: 104px;
+  z-index: 40;
   margin: 0 auto;
-  padding: 6px 12px;
+  width: fit-content;
   max-width: 520px;
+  padding: 6px 12px;
   border-radius: var(--r-pill);
   background-color: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--text);
