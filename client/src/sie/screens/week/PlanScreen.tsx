@@ -9,6 +9,23 @@ import { HorizonScreen } from "../canvas2/HorizonScreen";
 import { CanvasScreen } from "../canvas/CanvasScreen";
 import styles from "./PlanScreen.module.css";
 
+/** Which screen is mounted. One of the two, never both: a hidden branch left
+    interactive controls in the page at 0×0, and a screen reader or an
+    automation tool found the hidden copy before the visible one. */
+function useWideCanvas(): boolean {
+  const query = "(min-width: 1280px)";
+  const [wide, setWide] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  );
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
 /**
  * المحور — the board, full bleed.
  *
@@ -186,6 +203,7 @@ export default function PlanScreen() {
 
   const [addOpen, setAddOpen] = useState(false);
   const [menuNode, setMenuNode] = useState<{ id: string; title: string } | null>(null);
+  const wideCanvas = useWideCanvas();
 
   const addAll = async (tasks: Array<{ title: string; subjectId: string; minutes: number; date: string; lessonId: string | null }>) => {
     for (const task of tasks) {
@@ -218,12 +236,15 @@ export default function PlanScreen() {
       {/* One route, one screen at a time: the canvas with its two panels from
           820 up, the line alone below it. The switch is the media query, not a
           width read in the component. */}
-      <div className={styles.wideOnly}>
-        <CanvasScreen />
-      </div>
-      <div className={styles.narrowOnly}>
-        <HorizonScreen onAdd={() => setAddOpen(true)} />
-      </div>
+      {wideCanvas ? (
+        <div className={styles.wideOnly}>
+          <CanvasScreen />
+        </div>
+      ) : (
+        <div className={styles.narrowOnly}>
+          <HorizonScreen onAdd={() => setAddOpen(true)} />
+        </div>
+      )}
 
       <AddTaskSheet
         open={addOpen}
