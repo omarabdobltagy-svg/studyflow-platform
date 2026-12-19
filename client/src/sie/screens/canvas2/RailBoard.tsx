@@ -164,8 +164,8 @@ export function RailBoard({
       out.push({
         key: active.id,
         kind: "hero",
-        x: 760,
-        y: 100,
+        x: 975,
+        y: 85,
         w: 420,
         h: 470,
         title: active.title,
@@ -181,9 +181,9 @@ export function RailBoard({
     }
 
     const spots = [
-      { x: 530, y: 165, w: 205, h: 245 },
-      { x: 300, y: 330, w: 190, h: 230 },
-      { x: 90, y: 235, w: 180, h: 215 },
+      { x: 690, y: 150, w: 205, h: 245 },
+      { x: 420, y: 320, w: 190, h: 230 },
+      { x: 155, y: 215, w: 180, h: 215 },
     ];
     open.slice(1, 4).forEach((node, index) => {
       const spot = spots[index] ?? spots[2];
@@ -207,8 +207,8 @@ export function RailBoard({
     out.push({
       key: "end",
       kind: "end",
-      x: 10,
-      y: 375,
+      x: 15,
+      y: 355,
       w: 95,
       h: 95,
       title: "خلصت النهاردة",
