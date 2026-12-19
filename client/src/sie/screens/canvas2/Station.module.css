@@ -345,3 +345,55 @@
     animation: none;
   }
 }
+
+/* The wide card, at the end of the sheet so it wins over the base rows: a 110px
+   strip of picture, four facts on one row, and the card stops under 280px. */
+@media (min-width: 820px) {
+  .active {
+    padding: 8px;
+    gap: 6px;
+    max-height: 278px;
+    justify-content: flex-start;
+  }
+
+  .photoWrap {
+    height: 110px;
+    aspect-ratio: auto;
+    flex: 0 0 auto;
+  }
+
+  .title {
+    flex: 0 0 auto;
+    font-size: 16px;
+    line-height: 1.2;
+  }
+
+  .facts {
+    flex: 0 0 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 8px;
+    row-gap: 0;
+  }
+
+  .fact {
+    gap: 2px;
+  }
+
+  .fact dt {
+    font-size: 9.5px;
+  }
+
+  .fact dd {
+    font-size: 12.5px;
+  }
+
+  .actions {
+    flex: 0 0 auto;
+  }
+
+  .primary,
+  .ghost {
+    min-height: 38px;
+    font-size: 13px;
+  }
+}
