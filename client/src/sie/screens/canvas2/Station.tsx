@@ -18,6 +18,18 @@ const KIND_WORD: Record<string, string> = {
   buffer: "احتياطي",
 };
 
+/** «٣:٤٠ م» — when the platform says the lecture was opened, in Cairo time. */
+function openedClock(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+  const [hh, mm] = parts.split(":");
+  const hour = Number(hh);
+  const suffix = hour < 12 ? "ص" : "م";
+  const twelve = hour % 12 === 0 ? 12 : hour % 12;
+  return `${arDigits(twelve)}:${arDigits(mm)} ${suffix}`;
+}
+
 function kindWord(node: CanvasNode): string {
   if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
   return "درس";
@@ -57,13 +69,45 @@ export function Station({
       </span>
       {active ? (
         <>
-          <span className={styles.meta}>
-            <span>{node.subjectName}</span>
-            <span>{kindWord(node)}</span>
-            <span>{durationAr(Math.max(15, node.estimateMin))}</span>
-          </span>
-          {photo ? <img className={styles.photo} src={photo.src} alt={photo.alt} loading="lazy" /> : null}
+          {photo ? (
+            <span className={styles.photoWrap}>
+              <img className={styles.photo} src={photo.src} alt={photo.alt} loading="lazy" />
+              <span className={styles.photoFade} aria-hidden="true" />
+            </span>
+          ) : null}
           <h2 className={styles.title}>{node.title}</h2>
+          <dl className={styles.facts} data-facts>
+            <div className={styles.fact}>
+              <dt>المادة</dt>
+              <dd>{node.subjectName}</dd>
+            </div>
+            <div className={styles.fact}>
+              <dt>النوع</dt>
+              <dd>{kindWord(node)}</dd>
+            </div>
+            <div className={styles.fact}>
+              <dt>المدة</dt>
+              <dd>{durationAr(Math.max(15, node.estimateMin))}</dd>
+            </div>
+            {node.source ? (
+              <div className={styles.fact}>
+                <dt>المصدر</dt>
+                <dd>{node.source.teacherName || node.source.label}</dd>
+              </div>
+            ) : null}
+            {node.lessonLabels && node.lessonLabels[0] && node.lessonLabels[0] !== node.title ? (
+              <div className={styles.fact}>
+                <dt>الوحدة</dt>
+                <dd>{node.lessonLabels[0]}</dd>
+              </div>
+            ) : null}
+            {node.source?.openedAt ? (
+              <div className={styles.fact}>
+                <dt>فتحت المحاضرة</dt>
+                <dd>{openedClock(node.source.openedAt)}</dd>
+              </div>
+            ) : null}
+          </dl>
           {branches && branches.length > 0 ? (
             <div className={styles.branches} data-branches>
               {branches.map((branch, i) => (

@@ -62,6 +62,15 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         status: node.status,
         kind: node.kind,
         started: node.started,
+        lessonLabels: node.lessonLabels,
+        source: node.source
+          ? {
+              label: node.source.label,
+              teacherName: node.source.teacherName,
+              platform: node.source.platform,
+              openedAt: node.source.openedAt ?? null,
+            }
+          : null,
       })),
     [day],
   );
@@ -102,8 +111,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   }, [nodes, snapshot]);
 
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;
+  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
-    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · آخر تحديث ${clockAr(snapshot.plan.generatedAt)}`
+    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${arDigits(totalMin)} دقيقة · آخر تحديث ${clockAr(snapshot.plan.generatedAt)}`
     : "";
 
   if (isLoading) {
