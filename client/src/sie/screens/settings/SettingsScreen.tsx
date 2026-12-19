@@ -562,7 +562,9 @@ export function SettingsScreen() {
                         fill. Three grey bars said nothing about any of them. */}
                     <span className={styles.swatchCard}>
                       <span className={styles.swatchTitle}>مسار النهاردة</span>
-                      <span className={styles.swatchNum}>{arDigits(5)}</span>
+                      <span className={styles.swatchNum}>
+                        {arDigits(5)} خطوات
+                      </span>
                       <span className={styles.swatchFill} />
                     </span>
                   </span>

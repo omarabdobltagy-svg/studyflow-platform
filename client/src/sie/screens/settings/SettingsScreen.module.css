@@ -359,3 +359,64 @@
 .telegramBtn:hover {
   border-color: var(--edge-strong);
 }
+
+
+/* ---- wide screens ---------------------------------------------------------
+   The page stacked every group in one column at full width: a 1072px row held
+   a label at the right edge and its value at the left, ~1000px apart, and the
+   whole «الشكل» group sat below the fold. At 1100 and up the groups become
+   cards in two columns, and each row keeps its value next to its label. */
+@media (min-width: 1100px) {
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--block-gap);
+    row-gap: var(--block-gap);
+  }
+
+  .section {
+    padding: var(--card-pad);
+    border-radius: var(--r-card);
+    background: var(--surface);
+  }
+
+  .rows {
+    padding-inline: 0;
+    background: transparent;
+  }
+
+  .section[data-first="true"] {
+    margin-top: 0;
+  }
+
+  .row,
+  .memoryRow {
+    justify-content: flex-start;
+    gap: var(--s-4);
+    flex-wrap: wrap;
+    padding: 11px 0;
+  }
+
+  .rowText {
+    flex: 0 1 auto;
+  }
+
+  .rowValue {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 720px) and (max-width: 1099px) {
+  .row,
+  .memoryRow {
+    justify-content: flex-start;
+    gap: var(--s-4);
+    flex-wrap: wrap;
+    padding: 12px 0;
+  }
+
+  .rowText {
+    flex: 0 1 auto;
+  }
+}
