@@ -1197,7 +1197,6 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-canvas-head{margin-bottom:0!important}
   .mw-open{padding-top:0!important}
   /* 8) one surface: the left column is gone, its numbers now sit above the card */
-  .mw-rail{display:none!important}
 }
 @media (min-width:1024px) and (max-width:1279px){
   /* (د) the dock must not sit on the last caption: lift the line and shorten the card */

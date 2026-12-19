@@ -221,6 +221,17 @@
 @media (min-width: 820px) {
   .wideOnly {
     display: block;
+    /* the canvas is a field that grows with the line: the region scrolls
+       instead of cutting the last station */
+    height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  .wideOnly::-webkit-scrollbar {
+    width: 0;
+    height: 0;
   }
 
   .narrowOnly {

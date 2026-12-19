@@ -427,9 +427,12 @@ export function CanvasScreen() {
   const appRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const beamsRef = useRef<SVGSVGElement>(null);
+  const spineBoxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<SVGSVGElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
+  /* the line's own height: the field grows to hold it instead of cutting it */
+  const [spineH, setSpineH] = useState(0);
   const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
   /* the field is a 1180x820 composition, so at a portrait tablet width it is
      short for the screen and centring it left a band of dead space above and
@@ -558,6 +561,18 @@ export function CanvasScreen() {
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, []);
+
+  /* the field is as tall as the line, so the last station is never cut */
+  useEffect(() => {
+    const el = spineBoxRef.current;
+    if (!el) return;
+    const measure = () => setSpineH(el.scrollHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [isPhone, snapshot]);
+
 
   /* The artboard stays fixed; the viewport around it pans and zooms. */
   /* The gesture layer is on at every width. It used to be off on phones, which
@@ -1140,7 +1155,7 @@ export function CanvasScreen() {
           {
             "--scale": scale,
             "--mscale": mScale,
-            "--field-h": `${fieldH}px`,
+            "--field-h": `${Math.max(fieldH, spineH + 116)}px`,
             ...pz.style,
           } as React.CSSProperties
         }
@@ -1252,11 +1267,17 @@ export function CanvasScreen() {
               justifyContent: "center",
               paddingTop: 104,
               paddingBottom: 10,
-              overflow: "hidden",
+              overflowY: "auto",
+              overflowX: "hidden",
+              scrollbarWidth: "none",
+              maskImage:
+                "linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%)",
               zIndex: 3,
             }}
           >
-            <div style={{ width: 368, maxHeight: "100%", overflowY: "auto", scrollbarWidth: "none" }}>
+            <div ref={spineBoxRef} style={{ width: 368 }}>
             {spineNodes.length > 0 ? (
               <Spine
                 nodes={spineNodes}
