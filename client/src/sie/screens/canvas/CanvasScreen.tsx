@@ -838,7 +838,12 @@ export function CanvasScreen() {
     [today],
   );
   const nowIndex = steps.findIndex((step) => step.status !== "done");
-  const openModel = nowIndex >= 0 ? cards[0] ?? null : null;
+  const [openId, setOpenId] = useState<string | null>(null);
+  const openModel =
+    (openId ? cards.find((card) => card.id === openId) : null) ??
+    (nowIndex >= 0 ? cards.find((card) => card.id === steps[nowIndex]?.id) : null) ??
+    cards[0] ??
+    null;
 
   /* The open card is the same card the canvas always drew: same glass, same
      hero, same rows, same buttons. */
@@ -1145,7 +1150,15 @@ export function CanvasScreen() {
                     {openModel && step.id === openModel.id ? (
                       renderCard(openModel)
                     ) : (
-                      <article className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}>
+                      <article
+                        className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
+                        onClick={() => setOpenId(step.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") setOpenId(step.id);
+                        }}
+                        role="button"
+                        tabIndex={0}
+                      >
                         <div className="mw-card-top">
                           <h2>{step.title}</h2>
                         </div>
