@@ -83,9 +83,10 @@
    stops at 280px so four stations fit the window */
 @media (min-width: 820px) {
   .active {
-    padding: 12px;
-    gap: 8px;
-    max-height: 280px;
+    padding: 8px;
+    gap: 6px;
+    max-height: 278px;
+    justify-content: flex-start;
   }
 
   .photoWrap {
@@ -95,17 +96,29 @@
   }
 
   .title {
-    font-size: 18px;
-    line-height: 1.25;
+    font-size: 16px;
+    line-height: 1.2;
   }
 
   .facts {
-    row-gap: 4px;
+    row-gap: 2px;
+  }
+
+  .fact {
+    gap: 2px;
+  }
+
+  .fact dt {
+    font-size: 9.5px;
+  }
+
+  .fact dd {
+    font-size: 12.5px;
   }
 
   .primary,
   .ghost {
-    min-height: 40px;
+    min-height: 38px;
     font-size: 13px;
   }
 }
