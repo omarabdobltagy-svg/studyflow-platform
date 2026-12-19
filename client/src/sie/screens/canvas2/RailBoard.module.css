@@ -1,27 +1,25 @@
 /* =========================================================================
    المحور — the track, for a tablet and a desktop.
 
-   One rail across the screen, right to left: the finished part in orange, the
-   rest faint. Cards hang under it on one axis. The step he is on is bigger,
-   raised, bordered and the only one with a button.
+   One rail across the screen, right to left, the finished part green and the
+   rest faint. The step he is on is the hero: a 420×300 card with a real cover,
+   sitting on the rail itself. The steps ahead get smaller and quieter the
+   further they are from it, and the finished ones are a memory of a card.
    ========================================================================= */
 
 .page {
-  /* The one green in the product, asked for by name: what is finished reads
-     green, the step he is on stays Signal orange, and nothing else in this
-     screen may use it. Quiet, not neon. */
   --done-green: #3f9a63;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: 24px;
+  padding: 0 40px 18px;
   background-color: var(--bg);
   background-image: radial-gradient(var(--dot) 1.15px, transparent 1.15px);
   background-size: var(--dot-step) var(--dot-step);
   color: var(--text);
 }
 
-/* ---- head ---- */
+/* ---- head: the day, in three big numbers ---- */
 .head {
   position: fixed;
   top: 0;
@@ -29,61 +27,47 @@
   right: 0;
   z-index: 30;
   padding: 14px 40px 0;
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(12px);
 }
 
 .headTop {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding-bottom: 12px;
+  gap: 10px;
 }
 
 .dayStep {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border-radius: 999px;
   border: 1px solid var(--edge-soft);
   background: var(--surface);
   color: var(--text-2);
   font: inherit;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
 
 .dayPill {
-  padding: 7px 13px;
+  padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--edge-soft);
   background: var(--surface);
   color: var(--text-2);
-  font-size: 12.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
-.title {
-  margin: 0;
+.eyebrow {
+  margin-inline-start: 6px;
   font-family: var(--font-ar);
-  font-size: 30px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.4px;
-}
-
-.stat {
   font-size: 13px;
-  color: var(--text-2);
-  font-variant-numeric: tabular-nums;
-}
-
-.updated {
-  font-size: 11.5px;
   color: var(--text-muted);
 }
 
@@ -92,8 +76,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   padding: 0;
   border-radius: 12px;
   border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
@@ -102,17 +86,51 @@
   cursor: pointer;
 }
 
+.figures {
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+  padding: 10px 0 14px;
+}
+
+.figure {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+
+.figure b {
+  font-family: var(--font-ar);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.figure span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.figureRule {
+  width: 1px;
+  height: 30px;
+  background: var(--edge);
+}
+
 .progressBar {
   display: block;
-  height: 2px;
+  height: 3px;
   background: color-mix(in srgb, var(--text) 12%, transparent);
 }
 
 .progressFill {
   display: block;
   height: 100%;
-  background: var(--signal);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--signal) 55%, transparent);
+  background: var(--done-green);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--done-green) 55%, transparent);
 }
 
 /* ---- the track ---- */
@@ -120,30 +138,37 @@
   flex: 1 1 auto;
   display: flex;
   align-items: center;
+  margin-top: 150px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 96px 40px 40px;
-  scrollbar-width: thin;
+  /* The left edge is a fade, not a cut: the track goes on. */
+  mask-image: linear-gradient(to left, #000 0%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 92%, transparent 100%);
+  scrollbar-width: none;
+}
+
+.stage::-webkit-scrollbar {
+  display: none;
 }
 
 .track {
   position: relative;
   display: flex;
-  align-items: flex-start;
-  gap: 26px;
+  align-items: center;
+  gap: 30px;
   min-width: 100%;
-  min-height: 460px;
-  padding: 150px 0 0;
+  height: 560px;
+  padding: 0 8px;
 }
 
-/* The rail: one continuous line, the finished part orange. */
 .rail {
   position: absolute;
-  top: 162px;
+  top: 50%;
   left: 0;
   right: 0;
-  height: 1.5px;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
+  height: 3px;
+  border-radius: 999px;
+  background: #2a2d31;
 }
 
 .railDone {
@@ -151,51 +176,51 @@
   top: 0;
   right: 0;
   height: 100%;
+  border-radius: 999px;
   background: var(--done-green);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--done-green) 45%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--done-green) 55%, transparent);
 }
 
 /* ---- one slot on the rail ---- */
 .slot {
   position: relative;
   flex: 0 0 auto;
-  width: 250px;
+  height: 100%;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
 }
 
 .node {
   position: absolute;
-  top: -7px;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--text) 24%, transparent);
+  border: 2px solid #2a2d31;
   background: var(--bg);
   color: #0b0908;
+  z-index: 4;
 }
 
 .node[data-state="done"] {
   border-color: var(--done-green);
   background: var(--done-green);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--done-green) 40%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--done-green) 45%, transparent);
 }
 
 .node[data-state="now"] {
   width: 22px;
   height: 22px;
-  top: -11px;
-  border: 2px solid var(--signal);
+  border-color: var(--signal);
   background: var(--bg);
   box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--signal) 14%, transparent),
-    0 0 22px color-mix(in srgb, var(--signal) 50%, transparent);
+    0 0 0 6px color-mix(in srgb, var(--signal) 14%, transparent),
+    0 0 24px color-mix(in srgb, var(--signal) 55%, transparent);
 }
 
 .node[data-state="blocker"] {
@@ -203,46 +228,95 @@
   border-style: dashed;
 }
 
-.nowLabel {
-  margin-top: -34px;
-  margin-bottom: 4px;
-  text-align: center;
-  font-size: 11.5px;
-  color: var(--signal);
+.node[data-state="end"] {
+  border-color: #2a2d31;
 }
 
-/* ---- the card ---- */
+/* ---- the cards: size and quiet fall away from the hero ---- */
 .card {
+  position: absolute;
+  top: calc(50% + 42px);
+  left: 50%;
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 14px;
+  gap: 7px;
+  padding: 13px 14px;
   border-radius: 16px;
   border: 1px solid var(--edge);
   background: var(--surface);
-}
-
-.slot[data-state="now"] {
-  width: 330px;
-  margin-top: -34px;
-  z-index: 3;
+  overflow: hidden;
 }
 
 .slot[data-state="now"] .card {
-  padding: 18px;
-  border-color: color-mix(in srgb, var(--signal) 72%, transparent);
-  background: color-mix(in srgb, var(--signal) 8%, var(--surface));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  height: 300px;
+  padding: 0 0 18px;
+  gap: 9px;
+  border-color: color-mix(in srgb, var(--signal) 70%, transparent);
+  background: color-mix(in srgb, var(--signal) 6%, var(--surface));
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent),
-    0 18px 50px color-mix(in srgb, var(--signal) 22%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--signal) 18%, transparent),
+    0 24px 70px color-mix(in srgb, var(--signal) 22%, transparent);
+  z-index: 5;
 }
 
-.slot[data-state="now"] .cardTitle {
-  font-size: 18px;
+.slot[data-state="now"] .card > :not(.cover) {
+  padding-inline: 18px;
+}
+
+.slot[data-state="next"] .card {
+  width: 240px;
+  height: 150px;
+  opacity: 1;
+}
+
+.slot[data-state="next"]:nth-of-type(even) .card {
+  width: 220px;
+  height: 140px;
+  opacity: 0.92;
+}
+
+.slot[data-state="next"]:nth-of-type(odd) .card {
+  width: 200px;
+  height: 130px;
+  opacity: 0.84;
 }
 
 .slot[data-state="done"] .card {
-  opacity: 0.45;
+  width: 200px;
+  height: 110px;
+  opacity: 0.6;
+}
+
+.cover {
+  position: relative;
+  display: block;
+  height: 132px;
+  flex: 0 0 auto;
+}
+
+.cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(0.25) contrast(1.02);
+}
+
+.coverTag {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 12px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
+  color: var(--signal);
+  font-size: 10.5px;
+  backdrop-filter: blur(6px);
 }
 
 .cardTop {
@@ -252,7 +326,7 @@
 }
 
 .stepNum {
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -262,30 +336,31 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   border-radius: 6px;
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
   color: #0b0908;
 }
 
 .subjectName {
   font-size: 11.5px;
-  color: var(--text-muted);
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 .chevron {
   margin-inline-start: auto;
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 0;
-  border-radius: 8px;
+  border-radius: 7px;
   border: 1px solid var(--edge-soft);
   background: var(--wash-1);
   color: var(--text-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 11px;
   line-height: 1;
   cursor: pointer;
 }
@@ -293,14 +368,27 @@
 .cardTitle {
   margin: 0;
   font-family: var(--font-ar);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.45;
   color: var(--text);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* An English lecture title is the platform's own name: it stays, but it does
+   not take the eye — the Arabic subject chip does. */
+.cardTitle:lang(en) {
+  font-size: 12px;
+}
+
+.slot[data-state="now"] .cardTitle {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.35;
+  -webkit-line-clamp: 2;
 }
 
 .slot[data-state="done"] .cardTitle {
@@ -329,14 +417,14 @@
 }
 
 .start {
-  margin-top: 6px;
-  height: 44px;
+  margin-top: auto;
+  height: 46px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 11px;
   background: var(--signal);
   color: #0b0908;
   font: inherit;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -356,11 +444,14 @@
 /* ---- the prerequisite, before the first node ---- */
 .slot[data-kind="prereq"] {
   width: 190px;
-  align-self: flex-start;
-  margin-top: 26px;
 }
 
 .prereqCard {
+  position: absolute;
+  top: calc(50% + 34px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 190px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -383,43 +474,69 @@
   color: var(--text-2);
 }
 
-/* ---- the end of the track ---- */
-.slot[data-state="end"] .endLabel,
-.slot[data-state="now"] .endLabel {
-  margin-top: 18px;
+/* ---- the end of the track: a flag, not a card ---- */
+.slot[data-state="end"],
+.slot[data-state="now"][data-end] {
+  width: 150px;
+}
+
+.endLabel {
+  position: absolute;
+  top: calc(50% + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   font-size: 12.5px;
   color: var(--text-muted);
-  text-align: center;
+  white-space: nowrap;
 }
 
 .slot[data-state="now"] .endLabel {
   color: var(--signal);
 }
 
-/* ---- the strip under the cards ---- */
+/* ---- the footer: four compact cards ---- */
 .strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.footCard {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  padding: 0 40px;
-}
-
-.chip {
-  padding: 6px 11px;
-  border-radius: 999px;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 13px;
+  border-radius: 12px;
   border: 1px solid var(--edge-soft);
-  background: color-mix(in srgb, var(--surface) 70%, transparent);
-  color: var(--text-muted);
-  font-size: 11px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: inherit;
   text-decoration: none;
-  white-space: nowrap;
 }
 
-.stripTotal {
-  margin-inline-start: auto;
-  font-size: 11px;
-  color: var(--text-ghost);
+.footLabel {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.footValue {
+  font-family: var(--font-ar);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.footMeta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .emptyDay {
@@ -429,7 +546,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding-top: 120px;
+  padding-top: 140px;
 }
 
 .emptyTitle {
@@ -439,37 +556,34 @@
 }
 
 /* ---- tablet ---- */
-@media (max-width: 1023px) {
+@media (max-width: 1100px) {
+  .page {
+    padding: 0 24px 14px;
+  }
+
   .head {
     padding: 12px 24px 0;
   }
 
-  .title {
-    font-size: 24px;
+  .figure b {
+    font-size: 34px;
   }
 
   .stage {
-    padding: 88px 24px 32px;
+    margin-top: 140px;
   }
 
   .track {
-    min-height: 400px;
-    padding-top: 130px;
+    height: 500px;
+    gap: 22px;
   }
 
-  .rail {
-    top: 142px;
-  }
-
-  .slot {
-    width: 220px;
-  }
-
-  .slot[data-state="now"] {
-    width: 290px;
+  .slot[data-state="now"] .card {
+    width: 360px;
+    height: 280px;
   }
 
   .strip {
-    padding: 0 24px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

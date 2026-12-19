@@ -20,6 +20,18 @@ import styles from "./RailBoard.module.css";
  * day, from the same snapshot.
  */
 
+/** The reference's own public-domain covers, one per subject. */
+const COVER: Record<string, string> = {
+  "اللغة العربية": "/mehwar/img/ar-cand-a.jpg",
+  "اللغة الإنجليزية": "/mehwar/img/en-milton.jpg",
+  "التاريخ": "/mehwar/img/hero-1919.jpg",
+  "البرمجة والذكاء الاصطناعي": "/mehwar/img/cs-eniac.jpg",
+};
+
+function coverFor(subjectName: string): string {
+  return COVER[subjectName] ?? "/mehwar/img/hero-1919.jpg";
+}
+
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
   review: "مراجعة",
@@ -145,12 +157,27 @@ export function RailBoard({
           <button type="button" className={styles.dayStep} aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
             ‹
           </button>
-          <h1 className={styles.title}>المحور</h1>
-          <span className={styles.stat}>{`${tasksAr(nodes.length)} · ${durationAr(leftMin)}`}</span>
-          <span className={styles.updated}>{`آخر تحديث ${clockAr(updatedAt)}`}</span>
+          <span className={styles.eyebrow}>النهاردة</span>
           <button type="button" className={styles.addBtn} aria-label="أضف مهمة" onClick={onAdd}>
             <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
           </button>
+        </div>
+        {/* The day said in three numbers, at the size they deserve. */}
+        <div className={styles.figures}>
+          <span className={styles.figure}>
+            <b>{arDigits(nodes.length)}</b>
+            <span>خطوات</span>
+          </span>
+          <span className={styles.figureRule} aria-hidden="true" />
+          <span className={styles.figure}>
+            <b>{durationAr(totalMin)}</b>
+            <span>النهاردة</span>
+          </span>
+          <span className={styles.figureRule} aria-hidden="true" />
+          <span className={styles.figure}>
+            <b>{`${arDigits(share)}%`}</b>
+            <span>خلصت</span>
+          </span>
         </div>
         <span className={styles.progressBar} aria-hidden="true">
           <span className={styles.progressFill} style={{ width: `${share}%` }} />
@@ -199,6 +226,12 @@ export function RailBoard({
                   </span>
                   {isActive ? <span className={styles.nowLabel}>الخطوة اللي عليك دلوقتي</span> : null}
                   <article className={styles.card}>
+                    {isActive ? (
+                      <span className={styles.cover}>
+                        <img src={coverFor(node.subjectName)} alt="" />
+                        <span className={styles.coverTag}>{node.started ? "قيد التغطية" : "دلوقتي"}</span>
+                      </span>
+                    ) : null}
                     <div className={styles.cardTop}>
                       <span className={styles.stepNum}>{arDigits(index + 1)}</span>
                       <span
@@ -257,23 +290,34 @@ export function RailBoard({
       )}
 
       <footer className={styles.strip}>
-        <Link to="/progress" className={styles.chip}>
-          {`تغطية المنهج ${arDigits(coveredPct)}%`}
+        <Link to="/progress" className={styles.footCard}>
+          <span className={styles.footLabel}>تغطية المنهج</span>
+          <span className={styles.footValue}>{`${arDigits(coveredPct)}%`}</span>
+          <span className={styles.footMeta}>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</span>
         </Link>
         {exam ? (
-          <Link to="/exams" className={styles.chip}>
-            {`امتحان ${exam.title} · ${arDigits(formatArabicDateParts(exam.date).dayMonth)} · ${daysLeftAr(examDays)}`}
+          <Link to="/exams" className={styles.footCard}>
+            <span className={styles.footLabel}>الامتحان القادم</span>
+            <span className={styles.footValue}>{arDigits(formatArabicDateParts(exam.date).dayMonth)}</span>
+            <span className={styles.footMeta}>{`${exam.title} · ${daysLeftAr(examDays)}`}</span>
           </Link>
         ) : null}
         {platform ? (
-          <Link to="/teachers" className={styles.chip}>{`${platform.name} · ${arDigits(platform.total)} محاضرة`}</Link>
+          <Link to="/teachers" className={styles.footCard}>
+            <span className={styles.footLabel}>محاضرات المنصة</span>
+            <span className={styles.footValue}>{arDigits(platform.total)}</span>
+            <span className={styles.footMeta}>{platform.name}</span>
+          </Link>
         ) : null}
-        <Link to={`/horizon?date=${tomorrow.iso}`} className={styles.chip}>
-          {`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday} · ${
-            tomorrow.total === 0 ? "فاضي" : `${tasksAr(tomorrow.total)} · ${durationAr(tomorrow.minutes)}`
-          }`}
+        <Link to={`/horizon?date=${tomorrow.iso}`} className={styles.footCard}>
+          <span className={styles.footLabel}>{`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday}`}</span>
+          <span className={styles.footValue}>
+            {tomorrow.total === 0 ? "فاضي" : tasksAr(tomorrow.total)}
+          </span>
+          <span className={styles.footMeta}>
+            {tomorrow.total === 0 ? "تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
+          </span>
         </Link>
-        <span className={styles.stripTotal}>{`النهاردة ${tasksAr(nodes.length)} · ${durationAr(totalMin)}`}</span>
       </footer>
     </div>
   );
