@@ -526,10 +526,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 /* Below the line's width the day is one column: the open step, then the rest
    of the steps as rows under it, so no step is dropped on a tablet. */
 @media (max-width:1279px){
-  .mw-line{display:block;position:static}
-  .mw-slots{display:flex;flex-direction:column;gap:10px}
-  .mw-slot{display:flex;flex-direction:column}
-  .mw-line .mw-card{position:static!important;width:100%!important}
+  /* the line is a desktop arrangement; on a tablet the day is the stack of
+     cards it always was, so the wrappers step out of the way */
+  .mw-line,.mw-open,.mw-slots,.mw-slot{display:contents}
+  .mw-track,.mw-track-done,.mw-stop,.mw-cap{display:none}
+  .mw-line .mw-mini{display:block}
   .mw-doc-node{display:none}
 }
 /* ---------------- one line ---------------- */
@@ -544,6 +545,8 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line{position:absolute;left:284px;right:252px;top:104px;bottom:150px;z-index:2;
     display:flex;flex-direction:column;justify-content:center}
   .mw-open{display:flex;justify-content:center;align-items:flex-end;padding-bottom:34px}
+  /* on the line the steps are stops and captions, not cards */
+  .mw-line .mw-mini{display:none}
   .mw-doc-node,.mw-stack-link{display:none}
   .mw-line .mw-card{position:relative!important;left:auto!important;top:auto!important;
     width:700px;max-width:100%;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);

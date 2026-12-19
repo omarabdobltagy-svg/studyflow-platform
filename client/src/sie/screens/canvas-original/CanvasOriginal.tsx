@@ -1,0 +1,1390 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import type { CoreBootstrapSnapshot } from "@core/types";
+import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { num, pct } from "../../copy/format";
+import { useSieMetric } from "../../design/metric";
+import "./canvas-original.css";
+import { photoForLesson, type CanvasPhoto as Photo } from "../canvas/canvasPhotos";
+import { useCanvasPanZoom } from "../canvas/useCanvasPanZoom";
+import { CardSheet, type OpenCard } from "../canvas/CardSheet";
+
+/* ------------------------------------------------------------------ */
+/* Numbers: Latin digits, through the one formatter the app owns       */
+/* ------------------------------------------------------------------ */
+/** Arabic counter: 1 قسم واحد / 2 قسمين / 3 أقسام / 11 قسم. */
+function arParts(n: number): string {
+  if (n === 1) return "قسم واحد";
+  if (n === 2) return "قسمين";
+  if (n >= 3 && n <= 10) return `${num(n)} أقسام`;
+  return `${num(n)} قسم`;
+}
+
+function arPct(value: number): string {
+  return pct(value);
+}
+
+const WEEKDAYS = ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+function weekdayShort(dateIso: string): string {
+  const date = new Date(dateIso);
+  return Number.isNaN(date.getTime()) ? "" : WEEKDAYS[date.getDay()];
+}
+
+const KIND_LABEL: Record<string, string> = {
+  lesson: "درس",
+  review: "مراجعة",
+  practice: "تمرين",
+  buffer: "احتياطي",
+  exam: "امتحان",
+};
+
+/* ------------------------------------------------------------------ */
+/* Model                                                              */
+/* ------------------------------------------------------------------ */
+type Node = CoreBootstrapSnapshot["plan"]["days"][number]["nodes"][number];
+
+/** The lecture or review behind a plan node, as the snapshot carries it. */
+type CardRecord = {
+  label: string;
+  teacherName: string;
+  platform: string;
+  durationMin: number | null;
+  watchState: "opened" | "completed" | "unknown" | null;
+  openedAt: string | null;
+  channelUrl: string | null;
+  channelLabel: string | null;
+};
+
+type CardModel = {
+  id: string;
+  variant: "hero" | "ar" | "cs";
+  /** The plan's own status, so the card can look like it without opening it. */
+  nodeState: string;
+  /** True when the step before this one is not finished: the path is a path. */
+  locked: boolean;
+  /** The lecture behind the card, once the snapshot carries it. */
+  record: CardRecord | null;
+  title: string;
+  mark: string;
+  status: { label: string; live: boolean } | null;
+  photo: Photo | null;
+  rows: Array<{ k: string; v: string }>;
+  desc: string | null;
+  tags: Array<{ text: string; pri?: boolean }>;
+  x: number;
+  y: number;
+  w: number;
+};
+
+type DocModel = {
+  photo: Photo | null;
+  title: string;
+  sub: string;
+  x: number;
+  y: number;
+};
+
+/** Slot sets per element count, so 1–4 elements never leave dead space. */
+const LAYOUTS: Record<string, { ar?: [number, number]; cs?: [number, number]; hero: [number, number]; doc?: [number, number] }> = {
+  "4": { ar: [304, 30], cs: [304, 452], hero: [600, 120], doc: [700, 614] },
+  "3": { ar: [304, 60], cs: [304, 452], hero: [600, 120] },
+  "2": { hero: [426, 92], doc: [700, 566] },
+  "1": { hero: [436, 130] },
+};
+
+/* Task mode measures tasks, so a card's body must not quote minutes. The reason
+   sentence can carry a duration ("مدتها 30 دقيقة"); strip that clause and keep
+   the rest of the sentence, so the card still says what the session is for. */
+const MINUTES_CLAUSE = /مدتها\s*[\u0660-\u06690-9]+\s*(?:دقيقة|دقائق)|[\u0660-\u06690-9]+\s*(?:دقيقة|دقائق)/g;
+
+function bodyForMetric(text: string | undefined, metric: "task" | "time", fallback: string): string | null {
+  const raw = (text ?? "").trim();
+  if (!raw) return null;
+  if (metric === "time") return raw;
+  const stripped = raw
+    .replace(MINUTES_CLAUSE, "")
+    .replace(/\s*[،,]\s*[،,]/g, "،")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s*[،,]\s*$/, "")
+    .trim();
+  // A sentence that was only about the duration ("جبتلك جلسة مدتها 30 دقيقة")
+  // loses its point once the minutes go, so say what the session is instead.
+  return stripped.length >= 12 ? stripped : fallback;
+}
+
+function buildCards(
+  snapshot: CoreBootstrapSnapshot | undefined,
+  metric: "task" | "time",
+): { cards: CardModel[]; doc: DocModel | null } {
+  if (!snapshot) return { cards: [], doc: null };
+  const days = snapshot.plan.days ?? [];
+  const today = days[0];
+  const used = new Set<string>();
+
+  // the document node comes first: the open platform lecture, else the nearest exam
+  let doc: DocModel | null = null;
+  const programme = snapshot.progress.programLectures;
+  const firstOpen =
+    programme && programme.total > 0
+      ? programme.units.flatMap((unit) => unit.lectures).find((lecture) => lecture.state !== "done" && lecture.title)
+      : undefined;
+  if (firstOpen && firstOpen.title) {
+    const match = photoForLesson("برمجة", firstOpen.title);
+    const photo = match && !used.has(match.src) ? match : null;
+    if (photo) used.add(photo.src);
+    doc = {
+      photo,
+      title: firstOpen.title,
+      sub: `برمجة · ${num(programme?.done ?? 0)} من ${num(programme?.total ?? 0)}`,
+      x: 0,
+      y: 0,
+    };
+  } else if (snapshot.exams[0]) {
+    const exam = snapshot.exams[0];
+    const match = photoForLesson(exam.subjectName, "");
+    const photo = match && !used.has(match.src) ? match : null;
+    if (photo) used.add(photo.src);
+    doc = { photo, title: `امتحان ${exam.subjectName}`, sub: exam.dateLabel, x: 0, y: 0 };
+  }
+
+  /* The canvas needs four real elements, not one: today's lesson, the next
+     lesson in the same subject, an open lesson from another subject, and the
+     document node. Priority: the subject with the nearest exam first, then
+     what is already started, then the soonest date. */
+  type Pooled = { node: Node; date: string };
+  const pool: Pooled[] = days.flatMap((day) => (day.nodes ?? []).map((node) => ({ node, date: day.date })));
+  const openPool = pool.filter((item) => item.node.status !== "done");
+  const docTitle = doc?.title ?? null;
+  const clashesWithDoc = (title: string) => !!docTitle && (title.includes(docTitle) || docTitle.includes(title));
+  const picked: Node[] = [];
+  const take = (node: Node | undefined): boolean => {
+    if (!node) return false;
+    if (picked.some((item) => item.id === node.id)) return false;
+    picked.push(node);
+    return true;
+  };
+
+  const hero = today?.nodes?.[0] ?? openPool[0]?.node ?? pool[0]?.node;
+  take(hero);
+
+  if (hero) {
+    const nextSame = openPool.find(
+      (item) =>
+        item.node.subjectName === hero.subjectName &&
+        item.node.id !== hero.id &&
+        item.date >= (today?.date ?? ""),
+    );
+    take(nextSame?.node);
+  }
+
+  const examOrder = new Map<string, number>();
+  (snapshot.exams ?? []).forEach((exam, index) => {
+    if (!examOrder.has(exam.subjectName)) examOrder.set(exam.subjectName, index);
+  });
+  if (picked.length < 3) {
+    const takenSubjects = new Set(picked.map((item) => item.subjectName));
+    const others = openPool
+      .filter((item) => !takenSubjects.has(item.node.subjectName) && !clashesWithDoc(item.node.title))
+      .sort((a, b) => {
+        const ea = examOrder.get(a.node.subjectName) ?? 99;
+        const eb = examOrder.get(b.node.subjectName) ?? 99;
+        if (ea !== eb) return ea - eb;
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+      });
+    take(others[0]?.node);
+  }
+  if (picked.length < 3) {
+    const rest = openPool.filter(
+      (item) => !picked.some((item2) => item2.id === item.node.id) && !clashesWithDoc(item.node.title),
+    );
+    take(rest[0]?.node);
+  }
+
+  const cards: CardModel[] = picked.map((node, index) => {
+    const variant: CardModel["variant"] = index === 0 ? "hero" : index === 1 ? "ar" : "cs";
+    const match = photoForLesson(node.subjectName, node.title);
+    // never show the same photo on two cards
+    const photo = match && !used.has(match.src) ? match : null;
+    if (photo) used.add(photo.src);
+    const rows: Array<{ k: string; v: string }> = [
+      { k: "المادة", v: node.subjectName },
+      { k: "النوع", v: KIND_LABEL[node.kind] ?? "خطوة" },
+    ];
+    if (node.partTotal && node.partTotal > 1) {
+      rows.push({ k: "الحصة", v: `${num(node.partIndex ?? 1)} من ${num(node.partTotal)}` });
+    } else if (metric === "time" && node.estimateMin > 0) {
+      // minutes belong to time mode; task mode counts tasks, not duration
+      rows.push({ k: "المدة", v: `${num(node.estimateMin)} دقيقة` });
+    }
+    const tags: Array<{ text: string; pri?: boolean }> = [
+      { text: node.subjectName },
+      { text: KIND_LABEL[node.kind] ?? "خطوة" },
+    ];
+    const exam = (snapshot.exams ?? []).find((item) => item.subjectName === node.subjectName);
+    if (variant === "hero" && exam) tags.push({ text: `امتحان ${exam.dateLabel}`, pri: true });
+    /* The lecture behind the step, as the snapshot already carries it: the
+       teacher, the platform, the length, and what the platform said about it.
+       There is no per-lecture link in the catalog, so the teacher's channel is
+       the one destination a card can honestly offer. */
+    const ref = node.source ?? null;
+    const channels = ref?.channels ?? [];
+    const channel = channels.find((c) => c.platform === ref?.platform) ?? channels[0] ?? null;
+    const record: CardRecord | null = ref
+      ? {
+          label: ref.label,
+          teacherName: ref.teacherName,
+          platform: String(ref.platform),
+          durationMin: ref.minutesKnown === false ? null : ref.minutes,
+          watchState: ref.watchState ?? null,
+          openedAt: ref.openedAt ?? null,
+          channelUrl: channel?.url ?? null,
+          channelLabel: channel?.label ?? null,
+        }
+      : null;
+    return {
+      id: node.id,
+      variant,
+      nodeState: node.status,
+      locked: false,
+      record,
+      title: node.title,
+      mark: variant === "hero" ? "flame" : variant === "ar" ? "book" : "layers",
+      status:
+        node.status === "done"
+          ? { label: "خلصت", live: false }
+          : variant === "hero"
+            ? { label: "قيد التنفيذ", live: true }
+            : { label: "مفتوح", live: false },
+      photo,
+      rows,
+      desc: bodyForMetric(node.reason?.text, metric, `جلسة على درس في مادة ${node.subjectName}.`),
+      tags,
+      x: 0,
+      y: 0,
+      w: 0,
+    };
+  });
+
+  /* The line between two cards is a condition, not decoration: a step is only
+     reachable once the step before it is done. */
+  cards.forEach((card, index) => {
+    card.locked = index > 0 && cards[index - 1].nodeState !== "done";
+  });
+
+  const count = String(cards.length + (doc ? 1 : 0));
+  const layout = LAYOUTS[count] ?? LAYOUTS["1"];
+  cards.forEach((card) => {
+    const slot = layout[card.variant as "ar" | "cs" | "hero"];
+    if (slot) {
+      card.x = slot[0];
+      card.y = slot[1];
+    } else {
+      card.x = layout.hero[0];
+      card.y = layout.hero[1];
+    }
+    const sparse = cards.length + (doc ? 1 : 0) <= 2;
+    card.w = card.variant === "hero" ? (sparse ? 360 : 296) : card.variant === "ar" ? 212 : 208;
+  });
+  if (doc) {
+    const slot = layout.doc ?? [700, 588];
+    doc.x = slot[0];
+    doc.y = slot[1];
+  }
+  return { cards, doc };
+}
+
+/* ------------------------------------------------------------------ */
+/* Beams: same topology, geometry and states as the target            */
+/* ------------------------------------------------------------------ */
+type Side = "left" | "right" | "top" | "bottom";
+type BeamState = "active" | "normal" | "neutral";
+
+type BeamDef = { from: string; fs: Side; ft: number; to: string; ts: Side; tt: number; state: BeamState };
+
+const BEAMS: BeamDef[] = [
+  { from: "#mw-c-ar", fs: "right", ft: 0.58, to: "#mw-c-hero", ts: "left", tt: 0.38, state: "active" },
+  { from: "#mw-c-cs", fs: "right", ft: 0.3, to: "#mw-c-hero", ts: "left", tt: 0.8, state: "normal" },
+  { from: "#mw-c-ar", fs: "bottom", ft: 0.8, to: "#mw-c-cs", ts: "top", tt: 0.26, state: "neutral" },
+  { from: "#mw-c-hero", fs: "bottom", ft: 0.68, to: "#mw-c-en", ts: "top", tt: 0.42, state: "normal" },
+  { from: "#mw-c-en", fs: "left", ft: 0.36, to: "#mw-c-cs", ts: "right", tt: 0.8, state: "neutral" },
+];
+
+function anchor(el: Element, side: Side, t: number, host: DOMRect) {
+  const r = el.getBoundingClientRect();
+  const k = host.width / 1180;
+  const x0 = (r.left - host.left) / k;
+  const y0 = (r.top - host.top) / k;
+  const w = r.width / k;
+  const h = r.height / k;
+  switch (side) {
+    case "left":
+      return { x: x0, y: y0 + h * t, dx: -1, dy: 0 };
+    case "right":
+      return { x: x0 + w, y: y0 + h * t, dx: 1, dy: 0 };
+    case "top":
+      return { x: x0 + w * t, y: y0, dx: 0, dy: -1 };
+    default:
+      return { x: x0 + w * t, y: y0 + h, dx: 0, dy: 1 };
+  }
+}
+
+type BuiltBeam = { strands: string[]; arrow: string; state: BeamState; p0: { x: number; y: number }; p1: { x: number; y: number } };
+
+function buildBeam(def: BeamDef, host: DOMRect): BuiltBeam | null {
+  const a = document.querySelector(def.from);
+  const b = document.querySelector(def.to);
+  if (!a || !b) return null;
+  const p0 = anchor(a, def.fs, def.ft, host);
+  const p1 = anchor(b, def.ts, def.tt, host);
+  const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+  const k = Math.min(Math.max(dist * 0.5, 40), 170);
+  const c1 = { x: p0.x + p0.dx * k, y: p0.y + p0.dy * k };
+  const c2 = { x: p1.x + p1.dx * k, y: p1.y + p1.dy * k };
+  const N = 64;
+  const pts: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i <= N; i += 1) {
+    const t = i / N;
+    const mt = 1 - t;
+    pts.push({
+      x: mt * mt * mt * p0.x + 3 * mt * mt * t * c1.x + 3 * mt * t * t * c2.x + t * t * t * p1.x,
+      y: mt * mt * mt * p0.y + 3 * mt * mt * t * c1.y + 3 * mt * t * t * c2.y + t * t * t * p1.y,
+    });
+  }
+  const amp = def.state === "active" ? 4.6 : def.state === "normal" ? 3.6 : 2.2;
+  // a neutral link is a single strand; active and normal are a bundle of three
+  const offsets = def.state === "neutral" ? [0] : [-1, 0, 1];
+  const strands = offsets.map((o) => {
+    let d = "";
+    for (let i = 0; i <= N; i += 1) {
+      const t = i / N;
+      const p = pts[i];
+      const q = pts[Math.min(i + 1, N)];
+      const r = pts[Math.max(i - 1, 0)];
+      let tx = q.x - r.x;
+      let ty = q.y - r.y;
+      const len = Math.hypot(tx, ty) || 1;
+      tx /= len;
+      ty /= len;
+      const off = o * amp * Math.sin(Math.PI * t);
+      d += `${i === 0 ? "M" : "L"}${(p.x + -ty * off).toFixed(2)} ${(p.y + tx * off).toFixed(2)}`;
+    }
+    return d;
+  });
+  const pA = pts[N - 1];
+  const pB = pts[N];
+  let tx = pB.x - pA.x;
+  let ty = pB.y - pA.y;
+  const tl = Math.hypot(tx, ty) || 1;
+  tx /= tl;
+  ty /= tl;
+  const len = def.state === "active" ? 16 : def.state === "normal" ? 11.5 : 6.5;
+  const hw = def.state === "active" ? 7.2 : def.state === "normal" ? 5.4 : 3;
+  const bx = p1.x - tx * len;
+  const by = p1.y - ty * len;
+  const nx = -ty;
+  const ny = tx;
+  const arrow = `M${(bx + nx * hw).toFixed(2)} ${(by + ny * hw).toFixed(2)} L${(bx - nx * hw).toFixed(2)} ${(by - ny * hw).toFixed(2)} L${p1.x.toFixed(2)} ${p1.y.toFixed(2)} Z`;
+  return { strands, arrow, state: def.state, p0: { x: p0.x, y: p0.y }, p1: { x: p1.x, y: p1.y } };
+}
+
+/* ------------------------------------------------------------------ */
+/* Sprite icons (same set as the target)                              */
+/* ------------------------------------------------------------------ */
+const SPRITE = (
+  <svg className="mw-sprite" aria-hidden="true">
+    <symbol id="mw-i-folder" viewBox="0 0 24 24"><path d="M3.5 7.2a2 2 0 0 1 2-2h3.1c.5 0 1 .2 1.4.6l1 1c.4.4.9.6 1.4.6h6.1a2 2 0 0 1 2 2v7.4a2 2 0 0 1-2 2H5.5a2 2 0 0 1-2-2z" /></symbol>
+    <symbol id="mw-i-doc" viewBox="0 0 24 24"><path d="M7 3.8h6.4L18 8.4v11.8H7z" /><path d="M13.2 3.9v4.6H18" /></symbol>
+    <symbol id="mw-i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /></symbol>
+    <symbol id="mw-i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 3.4v2.2M12 18.4v2.2M4.9 7.9l1.9 1.1M17.2 15l1.9 1.1M4.9 16.1l1.9-1.1M17.2 9l1.9-1.1" /></symbol>
+    <symbol id="mw-i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2" /><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.4" /><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none" /></symbol>
+    <symbol id="mw-i-sliders" viewBox="0 0 24 24"><path d="M5 8h14M5 16h14" /><circle cx="10" cy="8" r="1.9" /><circle cx="15" cy="16" r="1.9" /></symbol>
+    <symbol id="mw-i-bell" viewBox="0 0 24 24"><path d="M8 10a4 4 0 0 1 8 0c0 3 .8 4.4 1.5 5.2H6.5C7.2 14.4 8 13 8 10z" /><path d="M10.6 18a1.6 1.6 0 0 0 2.8 0" /></symbol>
+    <symbol id="mw-i-chev" viewBox="0 0 24 24"><path d="M14.5 7.5 10 12l4.5 4.5" /></symbol>
+    <symbol id="mw-i-share" viewBox="0 0 24 24"><path d="M8.6 12.6 15.4 8.4M8.6 11.4l6.8 4.2" /><circle cx="6.6" cy="12" r="2.1" /><circle cx="17.4" cy="6.9" r="2.1" /><circle cx="17.4" cy="17.1" r="2.1" /></symbol>
+    <symbol id="mw-i-arrow" viewBox="0 0 24 24"><path d="M19 12H6" /><path d="m11 7-5 5 5 5" /></symbol>
+    <symbol id="mw-i-send" viewBox="0 0 24 24"><path d="M20 4 9.6 14.4M20 4l-6.2 16-4.2-5.6L4 10.2z" /></symbol>
+    <symbol id="mw-i-pointer" viewBox="0 0 24 24"><path d="M7.5 4.6 17 12.2l-4.4.5 2.2 5-2.1.9-2.2-5-2.9 3.3z" /></symbol>
+    <symbol id="mw-i-layers" viewBox="0 0 24 24"><path d="m12 4 8 4.2-8 4.2-8-4.2z" /><path d="m4 12.4 8 4.2 8-4.2M4 16.6l8 4.2 8-4.2" /></symbol>
+    <symbol id="mw-i-chart" viewBox="0 0 24 24"><path d="M4.5 19.5v-6M9.5 19.5V8M14.5 19.5v-4M19.5 19.5V6" /></symbol>
+    <symbol id="mw-i-book" viewBox="0 0 24 24"><path d="M5 5.2h5.4c.9 0 1.6.7 1.6 1.6v12c0-.9-.7-1.6-1.6-1.6H5z" /><path d="M19 5.2h-5.4c-.9 0-1.6.7-1.6 1.6v12c0-.9.7-1.6 1.6-1.6H19z" /></symbol>
+    <symbol id="mw-i-image" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="13" rx="2.4" /><circle cx="9" cy="10" r="1.4" /><path d="m5.5 16.5 4.2-4 3.3 3 2.6-2.3 3 3" /></symbol>
+    <symbol id="mw-i-type" viewBox="0 0 24 24"><path d="M5 7.5V5.4h14v2.1M12 5.6v13M9 18.6h6" /></symbol>
+    <symbol id="mw-i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.4" width="13.2" height="9.2" rx="2.2" /><path d="M8.4 10.2V8a3.6 3.6 0 0 1 7.2 0v2.2" /></symbol>
+    <symbol id="mw-i-plus" viewBox="0 0 24 24"><path d="M12 6.5v11M6.5 12h11" /></symbol>
+    <symbol id="mw-i-flame" viewBox="0 0 24 24"><path d="M12 3.6c3.4 3.2 5.2 6 5.2 8.7a5.2 5.2 0 0 1-10.4 0c0-1.3.4-2.5 1.2-3.6.5 1 1.2 1.6 2 1.9-.2-2.6.6-4.9 2-7z" /></symbol>
+    <symbol id="mw-i-focus" viewBox="0 0 24 24"><path d="M9 4H5.6A1.6 1.6 0 0 0 4 5.6V9M15 4h3.4A1.6 1.6 0 0 1 20 5.6V9M9 20H5.6A1.6 1.6 0 0 1 4 18.4V15M15 20h3.4a1.6 1.6 0 0 0 1.6-1.6V15" /></symbol>
+    <symbol id="mw-i-grip" viewBox="0 0 24 24"><circle cx="9" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="9" r="1.1" fill="currentColor" stroke="none" /><circle cx="9" cy="15" r="1.1" fill="currentColor" stroke="none" /><circle cx="15" cy="15" r="1.1" fill="currentColor" stroke="none" /></symbol>
+  </svg>
+);
+
+const Icon: React.FC<{ name: string; className?: string }> = ({ name, className }) => (
+  <svg className={className}>
+    <use href={`#mw-i-${name}`} />
+  </svg>
+);
+
+/* ------------------------------------------------------------------ */
+/* Screen                                                             */
+/* ------------------------------------------------------------------ */
+export function CanvasOriginal() {
+  const { data: snapshot } = useBootstrap();
+  const { metric } = useSieMetric();
+  const appRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const beamsRef = useRef<SVGSVGElement>(null);
+  const chartRef = useRef<SVGSVGElement>(null);
+  const isoRef = useRef<SVGSVGElement>(null);
+  const [scale, setScale] = useState(1);
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 1280);
+  /* the field is a 1180x820 composition, so at a portrait tablet width it is
+     short for the screen and centring it left a band of dead space above and
+     below. The side panels are pinned top:20 bottom:20, so a taller field
+     stretches them and the composition itself stays where it was placed. */
+  const [fieldH, setFieldH] = useState(820);
+  const [mScale, setMScale] = useState(0.85);
+  const [isIn, setIsIn] = useState(false);
+  const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
+  const [openSubject, setOpenSubject] = useState<string | null>(null);
+  /* A card opens on tap, from the card's own rect. Before this the artboard's
+     cards were static markup and a tap did nothing on any device. */
+  const [openCard, setOpenCard] = useState<{ card: OpenCard; from: { x: number; y: number; w: number; h: number } } | null>(null);
+  /* focus mode: hide both side panels so the canvas is seen alone */
+  const [focus, setFocus] = useState(false);
+  /* display mode: a wide reading layout or a compact one, kept on the device */
+  const [dense] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("mw-display-mode") === "compact";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem("mw-display-mode", dense ? "compact" : "wide");
+    } catch {
+      /* storage blocked: the choice still holds for this tab */
+    }
+  }, [dense]);
+
+  const { cards, doc } = useMemo(() => buildCards(snapshot, metric), [snapshot, metric]);
+  const hero = cards[0] ?? null;
+  const actions = useCoreActions();
+  const today = snapshot?.plan.days[0];
+  // The hero card's own plan node: the completion signal needs the real node,
+  // with the minutes the plan gave it.
+  const heroNode = hero ? today?.nodes.find((node) => node.id === hero.id) ?? null : null;
+  const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
+  const doneNodes = (today?.nodes ?? []).filter((node) => node.status === "done");
+  const remainingMin = openNodes.reduce((sum, node) => sum + node.estimateMin, 0);
+  const coverage = useMemo(() => {
+    const rows = snapshot?.progress.bySubject ?? [];
+    const covered = rows.reduce((sum, row) => sum + row.coveredLessons, 0);
+    const total = rows.reduce((sum, row) => sum + row.totalLessons, 0);
+    return { pct: total > 0 ? Math.round((covered / total) * 100) : 0, rows, covered, total };
+  }, [snapshot?.progress.bySubject]);
+  const week = (snapshot?.progress.daily14 ?? []).slice(-7);
+  /* Seven day slots for the activity chart: a day with no lesson keeps its
+     slot instead of stretching three bars across the panel. */
+  const planDays = snapshot?.plan.days ?? [];
+  const taskBars = planDays.slice(0, 7).map((day) => ({
+    date: day.date,
+    label: weekdayShort(day.date),
+    v: (day.nodes ?? []).filter((node) => node.status !== "done").length,
+    isToday: day.date === planDays[0]?.date,
+  }));
+  const peakDay = taskBars.reduce(
+    (best, bar) => (bar.v > best.v ? bar : best),
+    taskBars[0] ?? { date: "", label: "—", v: 0, isToday: false },
+  );
+  const subjectOfHero = hero?.rows[0]?.v ?? null;
+
+  /* scale the fixed 1180 x 820 stage to the viewport, like the target */
+  useEffect(() => {
+    const fit = () => {
+      /* Below the width that fits the artboard the field is laid out as a document on
+         the screen instead of a fixed 1180x820 drawing scaled down: that is what
+         removes the empty bands on a tablet and keeps every panel reachable
+         without dragging the whole board. */
+      setIsPhone(window.innerWidth < 1280);
+      if (window.innerWidth < 1280) {
+        setScale(1);
+        // the phone shows the real stage, zoomed enough to read, and pans across it
+        setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
+        return;
+      }
+      /* the control row and the dock are pinned to the bottom of the viewport
+         and were sitting on top of the field's lower edge, covering the rail's
+         progress figures. The field is scaled against the height that is left
+         after that strip instead of the whole window. */
+      /* The field is scaled to the window itself: reserving a strip for the dock
+         left an empty band above and below it on a large screen, which is the
+         one thing the field must not have. The dock floats over the bottom edge
+         the way it does on every other screen. */
+      const bottomStrip = 0;
+      const fitWidth = window.innerWidth / 1180;
+      const fitHeight = (window.innerHeight - bottomStrip) / 820;
+      /* Fitting the whole artboard inside the window leaves two empty bands on
+         a portrait tablet, one above the field and one below it, and the screen
+         reads as if it is not filling anything. Below the artboard's own width
+         the field is scaled to cover the window instead: it fills one dimension
+         completely and the other is panned. Desktop, where the whole composition
+         fits, keeps the fit scale. */
+      const covering = window.innerWidth >= 1180;
+      const s = covering ? Math.min(fitWidth, fitHeight) : Math.min(1, Math.max(fitWidth, fitHeight));
+      const next = Number(Math.min(s, 1.06).toFixed(4));
+      setScale(next);
+      /* measured and rejected: stretching the field to the portrait tablet's
+         height only stretches the two side panels, and they end up hollow, with
+         a long empty run under the rail list and under the nav rows. The
+         composition cannot fill that height without reflowing the cards, which
+         is the model change that lost the plan. Left at 820 on purpose. */
+      setFieldH(820);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
+  /* The artboard stays fixed; the viewport around it pans and zooms. */
+  /* The gesture layer is on at every width. It used to be off on phones, which
+     left the canvas with no touch handling at all: the browser took every drag
+     and the surface never answered. */
+  /* On a phone the field is a stacked document that scrolls, so a one-finger
+     drag has to belong to the page: the gesture layer used to be on there too
+     and its touch-action: none swallowed the drag, which is why the screen
+     neither panned nor scrolled. Tablets and desktop keep the pan and the pinch,
+     where the field is a single artboard with something to move. */
+  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: 820 });
+
+  /* the canvas route owns the viewport: no shell chrome, no page scroll */
+  useEffect(() => {
+    const prev = { overflow: document.body.style.overflow, bg: document.body.style.background };
+    document.body.style.overflow = "hidden";
+    document.body.style.background = "var(--bg)";
+    return () => {
+      document.body.style.overflow = prev.overflow;
+      document.body.style.background = prev.bg;
+    };
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsIn(true), 60);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+
+  /* ---- beams ---- */
+  useEffect(() => {
+    const svg = beamsRef.current;
+    const host = appRef.current;
+    if (!svg || !host) return;
+    const draw = () => {
+      const rect = host.getBoundingClientRect();
+      svg.innerHTML = "";
+      BEAMS.forEach((def, index) => {
+        const beam = buildBeam(def, rect);
+        if (!beam) return;
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", `mw-beam mw-beam-${beam.state}`);
+        beam.strands.forEach((d) => {
+          const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          p.setAttribute("d", d);
+          p.setAttribute("class", "mw-strand");
+          g.appendChild(p);
+        });
+        const arrow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        arrow.setAttribute("d", beam.arrow);
+        arrow.setAttribute("class", "mw-arrow");
+        g.appendChild(arrow);
+        if (beam.state === "active" && beam.strands[1]) {
+          const flow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          flow.setAttribute("d", beam.strands[1]);
+          flow.setAttribute("class", "mw-flow");
+          g.appendChild(flow);
+        }
+        if (beam.state !== "neutral") {
+          [beam.p0, beam.p1].forEach((pt) => {
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", String(pt.x));
+            c.setAttribute("cy", String(pt.y));
+            c.setAttribute("r", beam.state === "active" ? "2.1" : "1.7");
+            c.setAttribute("class", "mw-anchor");
+            g.appendChild(c);
+          });
+        }
+        svg.appendChild(g);
+        g.querySelectorAll<SVGPathElement>(".mw-strand").forEach((path) => {
+          const length = path.getTotalLength();
+          path.style.strokeDasharray = String(length);
+          path.style.strokeDashoffset = String(length);
+          path.style.transition = "stroke-dashoffset .9s cubic-bezier(.22,1,.36,1)";
+          window.setTimeout(() => {
+            path.style.strokeDashoffset = "0";
+          }, 620 + index * 70);
+        });
+        arrow.style.opacity = "0";
+        arrow.style.transition = "opacity .35s ease";
+        window.setTimeout(() => {
+          arrow.style.opacity = "1";
+        }, 620 + index * 70 + 620);
+      });
+    };
+    draw();
+    if (document.fonts?.ready) document.fonts.ready.then(draw).catch(() => {});
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(draw, 180);
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(timer);
+    };
+  }, [cards.length, doc ? 1 : 0]);
+
+  /* ---- the activity chart: tasks by default, minutes in time mode ---- */
+  useEffect(() => {
+    const el = chartRef.current;
+    if (!el) return;
+    const W = 240;
+    const H = 96;
+    const PAD = 4;
+
+    if (metric === "task") {
+      // Task mode: the week's open lessons, one bar per day. An empty day keeps
+      // its slot and shows a 2px stub, so the axis is always seven days.
+      const bars = taskBars;
+      const max = Math.max(1, ...bars.map((bar) => bar.v));
+      const step = (W - PAD * 2) / Math.max(1, bars.length);
+      const bw = Math.min(19, step * 0.44);
+      el.innerHTML = `
+        <defs>
+          <linearGradient id="mw-bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style="stop-color:var(--accent-hover)" stop-opacity=".9"/>
+            <stop offset="100%" style="stop-color:var(--accent)" stop-opacity=".22"/>
+          </linearGradient>
+        </defs>
+        ${bars
+          .map((bar, i) => {
+            const h = bar.v > 0 ? Math.max(6, (bar.v / max) * (H - PAD * 2 - 4)) : 2;
+            const x = PAD + i * step + (step - bw) / 2;
+            const fill = bar.v > 0 ? "url(#mw-bg)" : "var(--edge)";
+            const stroke = bar.isToday ? "var(--accent-ink)" : "transparent";
+            return `<rect x="${x.toFixed(1)}" y="${(H - PAD - h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" style="fill:${fill};stroke:${stroke}" stroke-width=".9"/>`;
+          })
+          .join("")}
+      `;
+      return;
+    }
+
+    const data = week.map((day) => Math.max(day.actualMin, day.estimatedMin));
+    // first paint has no week yet: an empty series must draw nothing, not throw
+    if (data.length === 0) {
+      el.innerHTML = "";
+      return;
+    }
+    const max = Math.max(...data, 1) * 1.08;
+    const stepX = (W - PAD * 2) / Math.max(1, data.length - 1);
+    const pts = data.map((v, i) => ({ x: PAD + i * stepX, y: H - PAD - (v / max) * (H - PAD * 2) }));
+    let d = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 0; i < pts.length - 1; i += 1) {
+      const p = pts[i];
+      const q = pts[i + 1];
+      const mx = (p.x + q.x) / 2;
+      d += ` C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}`;
+    }
+    const area = `${d} L${pts[pts.length - 1].x} ${H} L${pts[0].x} ${H} Z`;
+    const peak = pts.reduce((a, b) => (b.y < a.y ? b : a), pts[0]);
+    el.innerHTML = `
+      <defs>
+        <linearGradient id="mw-ag" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" style="stop-color:var(--accent-hover)" stop-opacity=".5"/>
+          <stop offset="55%" style="stop-color:var(--accent)" stop-opacity=".14"/>
+          <stop offset="100%" style="stop-color:var(--accent)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="mw-lg" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" style="stop-color:var(--accent)" stop-opacity=".35"/>
+          <stop offset="70%" style="stop-color:var(--accent)" stop-opacity=".9"/>
+          <stop offset="100%" style="stop-color:var(--accent-ink)" stop-opacity="1"/>
+        </linearGradient>
+      </defs>
+      ${pts.map((p) => `<line x1="${p.x}" y1="2" x2="${p.x}" y2="${H}" style="stroke:var(--edge-soft)" stroke-width="1"/>`).join("")}
+      <path d="${area}" fill="url(#mw-ag)" stroke="none" opacity="0"/>
+      <path d="${d}" fill="none" stroke="url(#mw-lg)" stroke-width="1.5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      <circle cx="${peak.x}" cy="${peak.y}" r="6.5" style="fill:var(--accent-soft)" stroke="none"/>
+      <circle cx="${peak.x}" cy="${peak.y}" r="2.6" style="fill:var(--accent-ink)" stroke="none"/>
+    `;
+    const paths = el.querySelectorAll("path");
+    const line = paths[1];
+    const fill = paths[0];
+    window.setTimeout(() => {
+      line.style.transition = "stroke-dashoffset 1.1s cubic-bezier(.22,1,.36,1)";
+      line.style.strokeDashoffset = "0";
+      fill.style.transition = "opacity .9s ease .45s";
+      fill.style.opacity = "1";
+    }, 560);
+  }, [metric, week.map((day) => day.actualMin).join(","), taskBars.map((bar) => bar.v).join(",")]);
+
+  /* ---- isometric coverage wireframe ---- */
+  useEffect(() => {
+    const el = isoRef.current;
+    if (!el) return;
+    const cx = 100;
+    const cy = 82;
+    const S = 6.6;
+    const iso = (x: number, y: number, z: number) => ({ X: cx + (x - y) * S * 0.866, Y: cy + (x + y) * S * 0.5 - z * S });
+    const N = 10;
+    const F = (x: number, y: number) => {
+      const dx = (x - 4.8) / 2.6;
+      const dy = (y - 4.2) / 2.4;
+      return Math.exp(-(dx * dx + dy * dy)) * 3.2;
+    };
+    let out = "";
+    for (let layer = 1; layer <= 4; layer += 1) {
+      const z = -layer * 2.2;
+      const c = [iso(0, 0, z), iso(N, 0, z), iso(N, N, z), iso(0, N, z)];
+      out += `<path d="M${c.map((p) => `${p.X.toFixed(1)} ${p.Y.toFixed(1)}`).join(" L")} Z" style="fill:var(--wash-2);stroke:color-mix(in srgb, var(--text) ${((0.1 - layer * 0.012) * 100).toFixed(1)}%, transparent)" stroke-width=".6"/>`;
+    }
+    for (let i = 0; i <= N; i += 1) {
+      const a = iso(i, 0, -9.2);
+      const b = iso(i, N, -9.2);
+      const c = iso(0, i, -9.2);
+      const dd = iso(N, i, -9.2);
+      out += `<line x1="${a.X.toFixed(1)}" y1="${a.Y.toFixed(1)}" x2="${b.X.toFixed(1)}" y2="${b.Y.toFixed(1)}" style="stroke:var(--edge)" stroke-width=".5"/>`;
+      out += `<line x1="${c.X.toFixed(1)}" y1="${c.Y.toFixed(1)}" x2="${dd.X.toFixed(1)}" y2="${dd.Y.toFixed(1)}" style="stroke:var(--edge)" stroke-width=".5"/>`;
+    }
+    for (let i = 0; i <= N; i += 1) {
+      let p1 = "";
+      let p2 = "";
+      for (let j = 0; j <= N; j += 1) {
+        const a = iso(i, j, F(i, j));
+        const b = iso(j, i, F(j, i));
+        p1 += `${j ? "L" : "M"}${a.X.toFixed(1)} ${a.Y.toFixed(1)}`;
+        p2 += `${j ? "L" : "M"}${b.X.toFixed(1)} ${b.Y.toFixed(1)}`;
+      }
+      const k = 1 - Math.abs(i - N / 2) / N;
+      out += `<path d="${p1}" fill="none" style="stroke:color-mix(in srgb, var(--text) ${((0.07 + 0.08 * k) * 100).toFixed(1)}%, transparent)" stroke-width=".55"/>`;
+      out += `<path d="${p2}" fill="none" style="stroke:color-mix(in srgb, var(--text) ${((0.07 + 0.08 * k) * 100).toFixed(1)}%, transparent)" stroke-width=".55"/>`;
+    }
+    /* one pillar per subject: the signal part is what is already covered, the
+       faint part is what is still open, so a low number never reads as broken */
+    const isoRows = coverage.rows.slice(0, 4);
+    const maxTotal = Math.max(1, ...isoRows.map((row) => row.totalLessons));
+    isoRows.forEach((row, index) => {
+      const gx = 1.2 + index * 2.6;
+      const gy = 1.6 + (index % 2) * 1.1;
+      const hTotal = 1.2 + (row.totalLessons / maxTotal) * 8.4;
+      const hDone = 1.2 + (row.coveredLessons / maxTotal) * 8.4;
+      const base = iso(gx, gy, 0);
+      const topAll = iso(gx, gy, hTotal);
+      const topDone = iso(gx, gy, Math.max(0.4, hDone));
+      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topAll.X.toFixed(1)}" y2="${topAll.Y.toFixed(1)}" style="stroke:var(--edge-strong)" stroke-width="1.2" stroke-linecap="round"/>`;
+      out += `<line x1="${base.X.toFixed(1)}" y1="${base.Y.toFixed(1)}" x2="${topDone.X.toFixed(1)}" y2="${topDone.Y.toFixed(1)}" style="stroke:var(--fill)" stroke-width="2.3" stroke-linecap="round"/>`;
+      out += `<circle cx="${topDone.X.toFixed(1)}" cy="${topDone.Y.toFixed(1)}" r="2.7" style="fill:var(--accent-ink)"/>`;
+      out += `<circle cx="${base.X.toFixed(1)}" cy="${base.Y.toFixed(1)}" r="1.6" style="fill:var(--edge-strong)"/>`;
+    });
+    el.innerHTML = out;
+  }, [coverage.rows.map((row) => `${row.coveredLessons}/${row.totalLessons}`).join(",")]);
+
+  /* The old rubber-band drag that snapped back on release is gone: the
+     viewport in useCanvasPanZoom pans with real bounds and momentum. */
+
+  const weekMinutes = week.reduce((sum, day) => sum + Math.max(day.actualMin, day.estimatedMin), 0);
+  const taskRows = coverage.rows.filter((row) => row.coveredLessons > 0);
+  const topTaskRow = taskRows.reduce(
+    (best, row) => (row.coveredLessons > best.coveredLessons ? row : best),
+    taskRows[0] ?? { subjectName: "—", coveredLessons: 0 },
+  );
+  const peakMinutes = week.reduce((best, day) => Math.max(best, Math.max(day.actualMin, day.estimatedMin)), 0);
+  const rows = coverage.rows;
+  const activeSubject = subjectOfHero ?? rows[0]?.subjectName ?? null;
+  const nearestExam = snapshot?.exams[0] ?? null;
+  const tomorrow = snapshot?.plan.days[1];
+
+  useEffect(() => {
+    if (!openSubject && activeSubject) setOpenSubject(activeSubject);
+  }, [activeSubject, openSubject]);
+
+  /* Each row is drawn as a button, so each row opens the screen it summarises:
+     an exam goes to the exams list, platform lectures to the teachers page, and
+     the two plan rows to the week. */
+  const accordion: Array<{ title: string; sub: string; to: string }> = [
+    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${num(nearestExam.lessonsInScope.length)} دروس`, to: "#/exams" } : null,
+    snapshot?.progress.programLectures && snapshot.progress.programLectures.total > 0
+      ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة`, to: "#/teachers" }
+      : null,
+    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}`, to: "#/week" } : null,
+    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلصت من ${num(today?.nodes.length ?? 0)}`, to: "#/week" },
+    snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد`, to: "#/year" } : null,
+  ].filter(Boolean) as Array<{ title: string; sub: string; to: string }>;
+
+  const thumbs = [hero, ...cards.slice(1)]
+    .map((card) => card?.photo)
+    .filter(Boolean)
+    .slice(0, 3) as Photo[];
+
+  return (
+    <div
+      className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}
+      ref={pz.viewportProps.ref}
+      tabIndex={pz.viewportProps.tabIndex}
+      onPointerDown={pz.viewportProps.onPointerDown}
+      onPointerMove={pz.viewportProps.onPointerMove}
+      onPointerUp={pz.viewportProps.onPointerUp}
+      onPointerCancel={pz.viewportProps.onPointerCancel}
+      onClickCapture={pz.viewportProps.onClickCapture}
+      style={{
+        position: "relative",
+        /* The phone's canvas is a document taller than the screen, so this box
+           is the thing that scrolls there. It was clipped instead, and the rest
+           of the plan could not be reached by any gesture. */
+        overflow: isPhone ? "auto" : "hidden",
+        /* Take the gesture only when there is something to pan: at fit the page
+           keeps its own scroll instead of the canvas swallowing it. */
+        touchAction: isPhone ? "pan-y" : pz.canPan ? "none" : "pan-y",
+      }}
+    >
+      {SPRITE}
+      {!isPhone && pz.hintVisible && (
+        <p className="mw-pz-hint" aria-hidden="true">
+          اسحب للتحرك · اقرص للتكبير
+        </p>
+      )}
+      {!isPhone && (
+        <span className="mw-zoom mw-zoom-dock" role="group" aria-label="تكبير الكانفس">
+              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تصغير" onClick={() => pz.zoomBy(1 / 1.15)}>
+                <span aria-hidden="true">−</span>
+              </button>
+              <span className="mw-zoom-pct" aria-live="polite">
+                {`${pz.zoomPct}%`}
+              </span>
+              <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
+                <span aria-hidden="true">+</span>
+              </button>
+              <button
+                type="button"
+                className={`mw-head-btn${pz.atFit ? " mw-is-on" : ""}`}
+                aria-label="ملاءمة العرض"
+                aria-pressed={pz.atFit}
+                onClick={() => pz.fit()}
+              >
+                <span>ملاءمة</span>
+              </button>
+              <button
+                type="button"
+                className={`mw-head-btn${!pz.atFit && pz.zoomPct === 100 ? " mw-is-on" : ""}`}
+                aria-label="الحجم الطبيعي 100 بالمية"
+                aria-pressed={!pz.atFit && pz.zoomPct === 100}
+                onClick={() => pz.setZoom(1)}
+              >
+                <span>100%</span>
+              </button>
+            </span>
+      )}
+      <div
+        className={`mw-app${focus ? " mw-focus" : ""}${dense ? " mw-dense" : ""}`}
+        ref={appRef}
+        style={
+          {
+            "--scale": scale,
+            "--mscale": mScale,
+            "--field-h": `${fieldH}px`,
+            ...pz.style,
+          } as React.CSSProperties
+        }
+      >
+        {/* One view on a narrow screen: the plan is a vertical path there, not
+            a 1180px artboard scaled down until nothing can be read. The tabs
+            that switched between a shrunken board and the list are gone, and
+            with them the display toggle, which changed nothing anyone could
+            see at this width. */}
+        <div className="mw-stage" ref={stageRef}>
+          <div className="mw-grid-layer" aria-hidden="true" />
+          <svg className="mw-beams" ref={beamsRef} aria-hidden="true" />
+
+          <header className="mw-canvas-head">
+            <div className="mw-eyebrow">
+              {today?.dayLabel ?? "النهاردة"} <span className="mw-sep">·</span> {num(rows.length)} مواد
+            </div>
+            <h1>خطة المنهج</h1>
+            {/* A question the product asked and never showed is a dead end: the
+                plan waits for an answer nobody can give. It sits here, above the
+                plan, with its choices. */}
+            {snapshot?.pendingQuestion ? (
+              <div className="mw-question" role="dialog" aria-label="سؤال محتاج إجابة">
+                <p className="mw-question-text">{snapshot.pendingQuestion.text}</p>
+                <div className="mw-question-choices">
+                  {(snapshot.pendingQuestion.choices ?? []).map((choice) => (
+                    <button
+                      key={choice.id}
+                      type="button"
+                      className="mw-question-choice"
+                      disabled={actions.answerQuestion.isPending}
+                      onClick={() =>
+                        actions.answerQuestion.mutate({
+                          questionId: snapshot.pendingQuestion!.id,
+                          choiceId: choice.id,
+                        })
+                      }
+                    >
+                      {choice.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+            <div className="mw-m-chips">
+              <button
+                className="mw-m-chip"
+                data-sheet="nav"
+                aria-expanded={sheet === "nav"}
+                aria-controls="mw-nav-panel"
+                onClick={() => setSheet("nav")}
+              >
+                <Icon name="folder" />
+                <b>المسار</b>
+              </button>
+              <button
+                className="mw-m-chip"
+                data-sheet="rail"
+                aria-expanded={sheet === "rail"}
+                aria-controls="mw-rail-panel"
+                onClick={() => setSheet("rail")}
+              >
+                <Icon name="chart" />
+                <b>النشاط</b>
+              </button>
+              {/* A figure, not a control: it was drawn as a button and did
+                  nothing when tapped. */}
+              <span className="mw-m-chip" aria-hidden="true">
+                <Icon name="dot" />
+                {num(remainingMin)} د
+              </span>
+            </div>
+            <div className="mw-meta-line">
+              <span>{num(openNodes.length)} خطوة مفتوحة</span>
+              <i />
+              <span>تغطية {arPct(coverage.pct)}</span>
+              <i />
+              <span>{num(today?.capMin ?? 0)} د سقف اليوم</span>
+            </div>
+
+          </header>
+          <div className="mw-head-actions">
+          <span className="mw-head-state" title="حالة خطة النهاردة">
+              <span className="mw-dot mw-dot-live" />
+              {hero?.status?.label ?? "الخطة"}
+          </span>
+          <button
+              type="button"
+              className={`mw-head-btn${focus ? " mw-is-on" : ""}`}
+              aria-pressed={focus}
+              aria-label={focus ? "إظهار الجانبين" : "وضع التركيز"}
+              title={focus ? "إظهار الجانبين" : "وضع التركيز"}
+              onClick={() => setFocus((value) => !value)}
+            >
+              <Icon name="focus" />
+              <span>{focus ? "الجانبين" : "تركيز"}</span>
+          </button>
+          </div>
+
+          {cards.map((card, index) => (
+            <React.Fragment key={card.id}>
+            <article
+              key={card.id}
+              className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}${
+                card.nodeState === "done" ? " mw-card--done" : ""
+              }${card.nodeState === "needs_explanation" ? " mw-card--needs" : ""}${
+                card.locked ? " mw-card--locked" : ""
+              }`}
+              id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`افتح ${card.title}`}
+              /* The panel this card opens carries the two actions, so the card
+                 says so: without it, nothing on the page declared that a panel
+                 exists or which control opens it. */
+              aria-expanded={openCard?.card.id === card.id}
+              aria-controls="mw-card-sheet"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOpenCard({
+                  card: {
+                    id: card.id,
+                    title: card.title,
+                    mark: card.mark,
+                    status: card.status,
+                    record: card.record,
+                    photo: card.photo,
+                    rows: card.rows,
+                    desc: card.desc,
+                    tags: card.tags,
+                  },
+                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+                });
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOpenCard({
+                  card: {
+                    id: card.id,
+                    title: card.title,
+                    mark: card.mark,
+                    status: card.status,
+                    record: card.record,
+                    photo: card.photo,
+                    rows: card.rows,
+                    desc: card.desc,
+                    tags: card.tags,
+                  },
+                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+                });
+              }}
+              style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px`, order: index * 2 + 1 } as React.CSSProperties}
+            >
+              {/* The card belongs to a folder, and on a narrow screen the card
+                  is the whole width: the folder is a visible row with a name,
+                  not an icon to hunt for and not something behind a sheet. */}
+              {card.locked ? (
+                <span className="mw-card-lock">
+                  <Icon name="lock" />
+                  مقفول · خلّص اللي قبله الأول
+                </span>
+              ) : null}
+              <span className="mw-card-folder">
+                <Icon name="folder" />
+                <span>{card.rows.find((row) => row.k === "المادة")?.v ?? "المجلد"}</span>
+              </span>
+              <div className="mw-card-top">
+                <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
+                  <Icon name={card.mark} />
+                </span>
+                <h2>{card.title}</h2>
+                {card.status ? (
+                  card.status.live ? (
+                    <span className="mw-status">
+                      <span className="mw-dot mw-dot-live" />
+                      {card.status.label}
+                    </span>
+                  ) : (
+                    <span className="mw-dot mw-dot-idle" />
+                  )
+                ) : null}
+              </div>
+
+              {card.photo ? (
+                <figure className={`mw-card-media${card.variant === "hero" ? " mw-card-media--hero" : ""}`}>
+                  <img src={card.photo.src} alt={card.photo.alt} loading={index === 0 ? "eager" : "lazy"} />
+                  <figcaption>
+                    <span>{card.photo.caption}</span>
+                  </figcaption>
+                </figure>
+              ) : null}
+
+              <div className="mw-rows">
+                {card.rows.map((row) => (
+                  <div className="mw-row" key={row.k}>
+                    <span className="mw-k">{row.k}</span>
+                    <span className="mw-v">{row.v}</span>
+                  </div>
+                ))}
+              </div>
+
+              {card.desc ? <p className="mw-card-desc">{card.desc}</p> : null}
+
+              <div className="mw-tags">
+                {card.tags.map((tag) => (
+                  <span key={tag.text} className={`mw-tag${tag.pri ? " mw-tag-pri" : ""}`}>
+                    {tag.text}
+                  </span>
+                ))}
+              </div>
+            </article>
+            {/* The line from one card to the next, which the artboard draws
+                with its beams. On a narrow screen the plan is a vertical path,
+                so the line is a real element between the two cards instead of a
+                curve on a canvas that is no longer drawn. */}
+            {index < cards.length - 1 && (
+              <div
+                key={`link-${card.id}`}
+                className={`mw-stack-link mw-l-${index + 1}${card.nodeState === "done" ? " is-open" : " is-closed"}`}
+                style={{ order: index * 2 + 2 }}
+                aria-hidden="true"
+              />
+            )}
+            </React.Fragment>
+          ))}
+
+          {doc ? (
+            <div className="mw-stack-link mw-l-3" style={{ order: cards.length * 2 }} aria-hidden="true" />
+          ) : null}
+          {doc ? (
+            <div className="mw-doc-node" id="mw-c-en" style={{ "--x": `${doc.x}px`, "--y": `${doc.y}px` } as React.CSSProperties}>
+              <div className="mw-doc-stack">
+                {doc.photo ? (
+                  <>
+                    <img src={doc.photo.src} alt="" className="mw-leaf mw-leaf-2" />
+                    <img src={doc.photo.src} alt={doc.photo.alt} className="mw-leaf mw-leaf-1" />
+                  </>
+                ) : (
+                  <span className="mw-leaf mw-leaf-1" />
+                )}
+                <div className="mw-node-icons">
+                  <span className="mw-ni mw-ni-1">
+                    <Icon name="doc" />
+                  </span>
+                  <span className="mw-ni mw-ni-2">
+                    <Icon name="type" />
+                  </span>
+                  <span className="mw-ni mw-ni-3">
+                    <Icon name="plus" />
+                  </span>
+                </div>
+              </div>
+              <div className="mw-doc-label">
+                <span className="mw-doc-title">{doc.title}</span>
+                <span className="mw-doc-sub">{doc.sub}</span>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="mw-add-node" style={{ "--x": "564px", "--y": "252px" } as React.CSSProperties}>
+            <Icon name="plus" />
+          </div>
+        </div>
+
+        {/* ------------------------------- nav (right) ------------------------------- */}
+        <aside className="mw-panel mw-nav" id="mw-nav-panel">
+          <div className="mw-brand">
+            <span className="mw-brand-mark" />
+            <div className="mw-brand-txt">
+              <span className="mw-brand-ar">محور</span>
+              <span className="mw-brand-en">MEHWAR</span>
+            </div>
+          </div>
+
+          <div className="mw-nav-label">المسار</div>
+          <nav className="mw-tree">
+            {rows.map((row) => {
+              const open = openSubject === row.subjectName;
+              const lessons = (today?.nodes ?? []).filter((node) => node.subjectName === row.subjectName);
+              return (
+                <div key={row.subjectName}>
+                  <div
+                    className={`mw-tree-row${open ? " mw-is-open" : ""}${row.subjectName === activeSubject ? " mw-is-active" : ""}`}
+                    onClick={() => setOpenSubject(open ? null : row.subjectName)}
+                  >
+                    <Icon name="folder" className="mw-tr-ico" />
+                    <span>{row.subjectName}</span>
+                    <em>{num(row.coveredLessons)}</em>
+                  </div>
+                  {open ? (
+                    <div className="mw-tree-sub">
+                      {lessons.length > 0 ? (
+                        lessons.map((lesson) => (
+                          <div className="mw-tree-row" key={lesson.id}>
+                            <span className="mw-elbow" />
+                            <Icon name="doc" className="mw-tr-ico" />
+                            <span>{lesson.title}</span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="mw-tree-row">
+                          <span className="mw-elbow" />
+                          <span>مفيش دروس متخططة النهاردة</span>
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              );
+            })}
+          </nav>
+
+          <div className="mw-session">
+            <div className="mw-sess-top">
+              <span className="mw-sess-lbl">خطة النهاردة</span>
+              <span className="mw-sess-time">{metric === "task" ? arParts(openNodes.length) : `${num(remainingMin)} د`}</span>
+            </div>
+            <div className="mw-sess-title">{hero?.title ?? "مفيش خطوات مفتوحة"}</div>
+            <div className="mw-sess-bar">
+              <i
+                style={{
+                  width: `${today && today.nodes.length > 0 ? Math.round((doneNodes.length / today.nodes.length) * 100) : 0}%`,
+                }}
+              />
+            </div>
+            <div className="mw-sess-foot">
+              <span>
+                {num(doneNodes.length)} من {num(today?.nodes.length ?? 0)} خلصت
+              </span>
+              <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${num(remainingMin)} د`}</span>
+            </div>
+            {heroNode ? (
+              <div className="mw-sess-actions">
+                <button
+                  type="button"
+                  className="mw-sess-done"
+                  disabled={actions.completeNode.isPending}
+                  onClick={() =>
+                    void actions.completeNode.mutateAsync({
+                      nodeId: heroNode.id,
+                      actualMin: heroNode.estimateMin,
+                    })
+                  }
+                >
+                  خلصت
+                </button>
+                <button
+                  type="button"
+                  className="mw-sess-miss"
+                  disabled={actions.markMissed.isPending}
+                  onClick={() =>
+                    void actions.markMissed.mutateAsync({ nodeId: heroNode.id, cause: "not_understood" })
+                  }
+                >
+                  مش فاهم
+                </button>
+              </div>
+            ) : null}
+          </div>
+
+          <div className="mw-coverage">
+            <h3>تغطية المنهج</h3>
+            <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
+            <div className="mw-iso-wrap">
+              <svg className="mw-iso" ref={isoRef} viewBox="0 0 200 150" preserveAspectRatio="xMidYMid meet" />
+            </div>
+            <div className="mw-coverage-num">
+              <span className="mw-big mw-big-frac">
+                {num(coverage.covered)} <em>من</em> {num(coverage.total)}
+              </span>
+              <span className="mw-pct-ico">
+                <Icon name="arrow" />
+              </span>
+            </div>
+            <p className="mw-coverage-sub">درس متغطي · تغطية {arPct(coverage.pct)}</p>
+          </div>
+
+          <div className="mw-nav-foot">
+            <a className="mw-ico-btn" aria-label="الإعدادات" href="#/settings">
+              <Icon name="gear" />
+            </a>
+            <div className="mw-grip">
+              <Icon name="grip" />
+            </div>
+          </div>
+        </aside>
+
+        {/* ------------------------------- rail (left) ------------------------------- */}
+        <aside className="mw-panel mw-rail" id="mw-rail-panel">
+          <div className="mw-rail-head">
+            <h3>نشاط الأسبوع</h3>
+          </div>
+
+          <div className="mw-raised">
+            <div className="mw-raised-head">
+              <h4>{metric === "task" ? "دروس الأسبوع" : "دقائق الدراسة"}</h4>
+              <a href="#/progress" className="mw-link-sm">
+                عرض السجل الكامل
+              </a>
+            </div>
+            <div className="mw-chart-wrap">
+              <svg className="mw-chart" ref={chartRef} viewBox="0 0 240 96" preserveAspectRatio="none" />
+              <div className="mw-chart-peak">
+                <span className="mw-peak-num">{num(metric === "task" ? peakDay.v : peakMinutes)}</span>
+                <span className="mw-peak-lbl">{metric === "task" ? `${peakDay.label} · دروس` : "أعلى يوم"}</span>
+              </div>
+            </div>
+            <div className="mw-chart-axis">
+              {metric === "task"
+                ? taskBars.map((bar) => (
+                    <span key={bar.date} data-today={bar.isToday ? "1" : undefined}>
+                      {bar.label}
+                    </span>
+                  ))
+                : week.map((day) => <span key={day.date}>{weekdayShort(day.date)}</span>)}
+            </div>
+
+            <div className="mw-numrow">
+              <div className="mw-numrow-main">
+                <span className="mw-n">{num(metric === "task" ? coverage.covered : weekMinutes)}</span>
+                <span className="mw-n-lbl">{metric === "task" ? "درس مكتمل" : "دقيقة"}</span>
+              </div>
+              <div className="mw-indics">
+                <div className="mw-indic">
+                  <span className="mw-pip mw-pip-w" />
+                  <span className="mw-i-lbl">مفتوح</span>
+                  <span className="mw-i-val">{num(openNodes.length)}</span>
+                </div>
+                <div className="mw-indic">
+                  <span className="mw-pip mw-pip-a" />
+                  <span className="mw-i-lbl">خلص</span>
+                  <span className="mw-i-val">{num(doneNodes.length)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mw-acc">
+            {accordion.slice(0, 4).map((row) => (
+              <a className="mw-acc-row" key={row.title} href={row.to}>
+                <span className="mw-acc-txt">
+                  <b>{row.title}</b>
+                  <i>{row.sub}</i>
+                </span>
+                <Icon name="chev" className="mw-chev" />
+              </a>
+            ))}
+          </div>
+
+          <div className="mw-insights">
+            <div className="mw-ins-head">
+              <h4>رؤى</h4>
+            </div>
+            <p>
+              {metric === "task"
+                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${num(topTaskRow.coveredLessons)} درس، وإجمالي ${num(coverage.covered)} درس من ${num(coverage.total)}.`
+                : week.length > 0
+                  ? `أعلى يوم في مذاكرتك كان ${num(peakMinutes)} دقيقة، وإجمالي الأسبوع ${num(weekMinutes)} دقيقة على ${num(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
+                  : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
+            </p>
+            {thumbs.length > 0 ? (
+              <div className="mw-thumbs">
+                {thumbs.map((photo) => (
+                  <img key={photo.src + photo.caption} src={photo.src} alt="" />
+                ))}
+              </div>
+            ) : null}
+          </div>
+          <div className="mw-rail-grip" />
+        </aside>
+
+
+
+        {openCard ? (
+          <CardSheet
+            card={openCard.card}
+            from={openCard.from}
+            onClose={() => setOpenCard(null)}
+            node={(() => {
+              const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
+              return found ? { id: found.id, estimateMin: found.estimateMin } : null;
+            })()}
+            pending={actions.completeNode.isPending || actions.markMissed.isPending}
+            onComplete={(nodeId, actualMin) => actions.completeNode.mutateAsync({ nodeId, actualMin })}
+            onMiss={(nodeId) => actions.markMissed.mutateAsync({ nodeId, cause: "not_understood" })}
+          />
+        ) : null}
+
+        <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
+        <div className="mw-vignette" aria-hidden="true" />
+      </div>
+      
+    </div>
+  );
+}
+
+export default CanvasOriginal;

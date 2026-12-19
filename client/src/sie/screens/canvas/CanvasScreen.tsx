@@ -938,7 +938,7 @@ export function CanvasScreen() {
                 <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
                   <Icon name={card.mark} />
                 </span>
-                <h2>{card.title}</h2>
+                <h2 dir="auto">{card.title}</h2>
                 {card.status ? (
                   card.status.live ? (
                     <span className="mw-status">
@@ -1198,6 +1198,24 @@ export function CanvasScreen() {
                 const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
                 return (
                   <div className="mw-slot" key={step.id} data-state={state}>
+                    {openModel && step.id === openModel.id ? null : (
+                      <article
+                        className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
+                        onClick={() => setOpenId(step.id)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") setOpenId(step.id);
+                        }}
+                        role="button"
+                        tabIndex={0}
+                      >
+                        <div className="mw-card-top">
+                          <h2 dir="auto">{step.title}</h2>
+                        </div>
+                        <div className="mw-mini-sub">
+                          {step.subject} · {num(step.minutes)} دقيقة
+                        </div>
+                      </article>
+                    )}
                     <span className="mw-stop" data-state={state} />
                     <span className="mw-cap" data-state={state}>
                       <b className="mw-cap-title">{step.title}</b>
