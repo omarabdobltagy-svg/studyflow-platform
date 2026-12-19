@@ -843,6 +843,12 @@
     min-width: 0;
   }
 
+  /* Side by side the cards carry their own fill, so the list hairline has
+     nothing to separate and would draw a stray line over two card tops. */
+  .nextUpList > li + li {
+    border-top: 0;
+  }
+
   /* Two lines inside the card: the day and its number, then what is on it. */
   .nextUpRow {
     display: grid;
