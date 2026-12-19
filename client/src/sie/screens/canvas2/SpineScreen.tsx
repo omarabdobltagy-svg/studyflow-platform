@@ -218,6 +218,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         <NodeSheet
           node={sheetNode}
           active={Boolean(sheetNode && nodes[activeIndex] && sheetNode.id === nodes[activeIndex].id)}
+          index={sheetNode ? nodes.findIndex((n) => n.id === sheetNode.id) + 1 : undefined}
           open={Boolean(sheetNode)}
           onOpenChange={(open) => {
             if (!open) setSheetNode(null);

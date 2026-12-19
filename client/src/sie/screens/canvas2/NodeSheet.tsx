@@ -1,6 +1,7 @@
 import React from "react";
 import { Sheet } from "../../primitives";
 import { durationAr } from "../../copy/format";
+import { arDigits } from "../../copy/ar";
 import { STUDY_PLATFORMS } from "@shared/platforms";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./NodeSheet.module.css";
@@ -17,6 +18,7 @@ const KIND_WORD: Record<string, string> = {
 export function NodeSheet({
   node,
   active,
+  index,
   open,
   onOpenChange,
   onComplete,
@@ -24,6 +26,7 @@ export function NodeSheet({
 }: {
   node: CanvasNode | null;
   active: boolean;
+  index?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete?: (node: CanvasNode) => void;
@@ -65,7 +68,9 @@ export function NodeSheet({
       </dl>
 
       <div className={styles.actions}>
-        {!done ? (
+        {done ? (
+          <p className={styles.note}>الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها.</p>
+        ) : active ? (
           <button
             type="button"
             className={styles.primary}
@@ -75,7 +80,11 @@ export function NodeSheet({
             خلصت
           </button>
         ) : (
-          <p className={styles.note}>الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها.</p>
+          <p className={styles.note}>
+            {index && index > 1
+              ? `لسه جاية — بتتفتح بعد الخطوة ${arDigits(index - 1)}.`
+              : "لسه جاية — بتتفتح بعد ما تخلص اللي قبلها."}
+          </p>
         )}
         {siteUrl ? (
           <a
