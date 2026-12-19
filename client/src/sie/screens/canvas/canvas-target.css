@@ -1412,3 +1412,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     align-items:flex-start!important;gap:8px!important}
   .mw-m-chips{display:none!important}
 }
+
+/* checklist: the page must not be 40px wider than the window, and the card's
+   own content must not be pushed to the bottom by an auto margin */
+@media (min-width:641px){
+  .mw-app{box-sizing:border-box!important;width:100%!important;max-width:100%!important}
+  .mw-open .mw-card{justify-content:flex-start!important}
+  .mw-open .mw-card .mw-card-cta{margin-top:0!important}
+}
