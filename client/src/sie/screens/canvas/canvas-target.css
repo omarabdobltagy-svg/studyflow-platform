@@ -1292,3 +1292,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line{display:block!important;width:100%!important;max-width:none!important}
   .mw-card--hero{width:100%!important;max-width:none!important}
 }
+
+/* The two chips are a sibling of the header, not a child of it, so the stage
+   lays out the row: header and chips share the first line, the plan the second. */
+@media (min-width:641px){
+  .mw-stage{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;
+    gap:16px 12px!important;width:100%!important}
+  .mw-canvas-head{flex:1 1 60%!important;width:auto!important;min-width:0!important}
+  .mw-head-actions{flex:0 0 auto!important;margin:0!important;align-self:flex-end!important}
+  .mw-line{flex:0 0 100%!important;width:100%!important;margin-top:8px!important}
+}
