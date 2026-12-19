@@ -674,3 +674,44 @@
 .zoomBtn[data-wide] {
   display: none;
 }
+
+/* ---- touch: every control on a phone is a 44x44 target ----
+   The card's own shape is untouched: the small controls inside a card keep the
+   look they have and take their target from a pseudo-element, so the target is
+   44x44 without moving a pixel of the design. The controls that sit on the
+   header and the toolbar are simply 44x44. */
+.chevron,
+.primary,
+.ghost,
+.reopen {
+  position: relative;
+}
+
+.chevron::after,
+.primary::after,
+.ghost::after,
+.reopen::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.dayStep {
+  width: 44px;
+  height: 44px;
+}
+
+.addBtn {
+  width: 44px;
+  height: 44px;
+}
+
+.zoomBtn {
+  min-height: 44px;
+}
