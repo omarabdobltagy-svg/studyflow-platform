@@ -213,7 +213,7 @@ export default function PlanScreen() {
 
   return (
     <>
-      <HorizonScreen />
+      <HorizonScreen onAdd={() => setAddOpen(true)} />
 
       <AddTaskSheet
         open={addOpen}

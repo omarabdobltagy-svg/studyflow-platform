@@ -42,7 +42,7 @@ export function Station({
       data-testid="station"
       data-station={active ? "active" : undefined}
     >
-      <span className={styles.num} aria-hidden="true">
+      <span className={styles.num} data-num aria-hidden="true">
         {arDigits(index)}
       </span>
       {active ? (

@@ -202,7 +202,7 @@ export function CanvasBoard({
 
   const stageRef = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(false);
-  const [wide, setWide] = useState(false);
+  const [wide] = useState(false);
   const [scale, setScale] = useState(1);
 
   /* One board, two windows. A tablet or a desktop shows the whole canvas, laid
@@ -210,18 +210,13 @@ export function CanvasBoard({
      board at 1:1 through a window it can drag, opening on the card he is on. */
   useEffect(() => {
     const measure = () => {
-      const isWide = window.innerWidth >= 900;
       /* The board fills the window it is given, and never blows past the
          width it was drawn at by more than a fifth: a 27-inch screen should
          show the board, not a poster of it. */
       const fitScale = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H, 1.2);
-      setWide(isWide);
-      if (isWide) {
-        setScale(fitScale);
-        setFit(true);
-      } else {
-        setScale(fit ? fitScale : 1);
-      }
+      /* The width no longer forks the component: the column and the panels
+         change through CSS, so the board itself is one board at every size. */
+      setScale(fit ? fitScale : 1);
     };
     measure();
     window.addEventListener("resize", measure);

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from "react";
-import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station } from "./Station";
@@ -37,8 +36,8 @@ export function Spine({
 
   return (
     <div className={styles.spine} data-spine>
-      <span className={styles.line} aria-hidden="true" />
-      <span className={styles.fill} style={{ height: `${fill}%` }} data-fill={activeIndex + 1} aria-hidden="true" />
+      <span className={styles.line} data-line aria-hidden="true" />
+      <span className={styles.fill} style={{ height: `${fill}%` }} data-fill={activeIndex + 1} data-fill-el aria-hidden="true" />
       {nodes.map((node, index) => (
         <React.Fragment key={node.id}>
           {index > 0 ? (
@@ -60,9 +59,6 @@ export function Spine({
           </div>
         </React.Fragment>
       ))}
-      <span className={styles.count} aria-hidden="true">
-        {arDigits(activeIndex + 1)} / {arDigits(nodes.length)}
-      </span>
     </div>
   );
 }

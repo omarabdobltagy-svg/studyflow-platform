@@ -1,0 +1,131 @@
+/* ── الاتجاه البصري (قبل أي سطر ستايل) ──────────────────────────────────────
+   الاتجاه: خط رأسي واحد في نص العمود، المحطة النشطة هي البطل في نص الشاشة،
+   والباقي أثر صغير على الخط، والوقت على كل وصلة.
+   تايبوغرافي: IBM Plex Sans Arabic — العنوان ٢٤/٧٠٠ · عنوان المحطة ٢٢/٧٠٠ ·
+   عنوان صغير ١٣٫٥/٦٠٠ · ميتا ١١٫٥/٤٠٠ · ليبل الوصلة ١٠٫٥/٥٠٠ · أرقام عربية-هندية.
+   توكنز: --hz-ground #0B0908 · --hz-card #16130F · --hz-line rgba(255,255,255,.12)
+   · --hz-signal #E65518 · --hz-text #F2F5F8 · --hz-muted rgba(238,233,225,.64)
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.screen {
+  --hz-ground: #0b0908;
+  --hz-card: #16130f;
+  --hz-line: rgba(255, 255, 255, 0.12);
+  --hz-signal: #e65518;
+  --hz-text: #f2f5f8;
+  --hz-muted: rgba(238, 233, 225, 0.64);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--hz-ground);
+  background-image: radial-gradient(rgba(238, 233, 225, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--hz-text);
+  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
+}
+
+.header {
+  flex: 0 0 auto;
+  padding: 18px 20px 10px;
+  text-align: start;
+}
+
+.title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.meta {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--hz-muted);
+}
+
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.spineWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 56px 24px;
+  text-align: center;
+}
+
+.emptyText {
+  margin: 0;
+  font-size: 15px;
+  color: var(--hz-muted);
+}
+
+.emptyAction {
+  min-width: 120px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--hz-signal);
+  color: #0b0908;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dock {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  height: 72px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: #100e0c;
+}
+
+.dockItem {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  color: rgba(238, 233, 225, 0.6);
+  font-size: 10px;
+  text-decoration: none;
+}
+
+.dockItem[data-active="true"] {
+  color: var(--hz-signal);
+  background: rgba(230, 85, 24, 0.12);
+  font-weight: 700;
+}
