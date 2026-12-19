@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
-import { num, pct } from "../../copy/format";
+import { lessonsAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
@@ -666,7 +666,7 @@ export function CanvasScreen() {
         </defs>
         ${bars
           .map((bar, i) => {
-            const h = bar.v > 0 ? Math.max(6, (bar.v / max) * (H - PAD * 2 - 4)) : 2;
+            const h = bar.v > 0 ? Math.max(6, (bar.v / max) * (H - PAD * 2 - 14)) : 2;
             const x = PAD + i * step + (step - bw) / 2;
             const fill = bar.v > 0 ? "url(#mw-bg)" : "var(--edge)";
             const stroke = bar.isToday ? "var(--accent-ink)" : "transparent";
@@ -1346,7 +1346,7 @@ export function CanvasScreen() {
             </div>
             <p>
               {metric === "task"
-                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${num(topTaskRow.coveredLessons)} درس، وإجمالي ${num(coverage.covered)} درس من ${num(coverage.total)}.`
+                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${lessonsAr(topTaskRow.coveredLessons)}، وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
                 : week.length > 0
                   ? `أعلى يوم في مذاكرتك كان ${num(peakMinutes)} دقيقة، وإجمالي الأسبوع ${num(weekMinutes)} دقيقة على ${num(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
                   : "لسه مفيش دقايق مسجّلة الأسبوع ده."}

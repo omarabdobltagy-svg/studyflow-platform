@@ -66,6 +66,15 @@ export function durationAr(minutes: number): string {
 }
 
 
+/** A count of lessons, with the same 3–10 plural rule as the rest of the copy. */
+export function lessonsAr(count: number): string {
+  const n = Math.abs(Math.round(count));
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسين";
+  if (n >= 3 && n <= 10) return `${num(n)} دروس`;
+  return `${num(n)} درس`;
+}
+
 /** A count of tasks in the words Arabic actually uses for that number. */
 export function tasksAr(count: number): string {
   const n = Math.abs(Math.round(count));
