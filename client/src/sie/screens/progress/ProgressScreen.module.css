@@ -1472,12 +1472,19 @@
   background: var(--surface);
 }
 
-/* Name and count sit together: space-between put them 1040px apart on one row. */
+/* Name and count sit together on a phone, where the row is narrow; from a
+   tablet up the row is 775px and the count belongs at the end of the bar. */
 .p2rowHead {
   display: flex;
   align-items: baseline;
   justify-content: flex-start;
   gap: 10px;
+}
+
+@media (min-width: 700px) {
+  .p2rowHead {
+    justify-content: space-between;
+  }
 }
 
 .p2rowName {

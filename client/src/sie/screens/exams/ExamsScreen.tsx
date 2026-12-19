@@ -245,7 +245,7 @@ export function ExamsScreen() {
                 {yearEnd.dateIso ? formatArabicDateParts(yearEnd.dateIso).full : "—"}
                 {!yearEnd.confirmed ? ` · ${AR.exams.yearEndNotConfirmed}` : ""}
               </p>
-              <div className={styles.scopeList} style={{ marginTop: 12 }}>
+              <div className={styles.paperList} style={{ marginTop: 12 }}>
                 {yearEnd.papers.map((paper) => (
                   <div key={paper.subjectName} className={styles.paperRow}>
                     <span>{paper.subjectName}</span>

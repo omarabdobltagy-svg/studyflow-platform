@@ -201,6 +201,12 @@
   border-color: var(--edge-strong);
 }
 
+.paperList {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
 .paperRow {
   display: flex;
   align-items: baseline;
@@ -225,9 +231,9 @@
    the platform knows about. */
 .dateEdit {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   margin-top: var(--s-2);
   padding-top: var(--s-2);
   border-top: 1px dashed var(--edge-soft);
@@ -310,5 +316,19 @@
   .scopeBlock {
     padding-top: var(--s-4);
     border-top: 1px solid var(--line);
+  }
+
+  /* Four papers in one row put a long window label on top of the next column.
+     Two columns, name above its date, keeps every cell inside its own box. */
+  .paperList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--s-5);
+  }
+
+  .paperRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
   }
 }
