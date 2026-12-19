@@ -1259,3 +1259,19 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line{grid-column:1!important;grid-row:2!important}
   .mw-panel.mw-nav{grid-column:1!important;grid-row:3!important;position:static!important}
 }
+
+/* ---- the panel's parent is .mw-app, so the grid belongs there ---- */
+@media (min-width:641px){
+  .mw-app{display:grid!important;
+    grid-template-columns:minmax(0,1fr) 300px!important;
+    grid-template-areas:"stage rail"!important;
+    gap:24px!important;align-items:start!important;direction:ltr!important}
+  .mw-stage{grid-area:stage!important;direction:rtl!important;width:100%!important}
+  .mw-panel.mw-nav{grid-area:rail!important;direction:rtl!important;width:100%!important;
+    position:sticky!important;top:24px!important;align-self:start!important}
+  .mw-zoom{display:none!important}
+}
+@media (max-width:1279px){
+  .mw-app{grid-template-columns:1fr!important;grid-template-areas:"stage" "rail"!important}
+  .mw-panel.mw-nav{position:static!important}
+}
