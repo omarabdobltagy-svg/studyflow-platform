@@ -1138,3 +1138,17 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-app{gap:10px}
   .mw-open{padding-bottom:10px}
 }
+
+/* ---- round one: the page itself scrolls, the dock never covers anything,
+   and a pill with a qaf keeps its dot ---- */
+@media (min-width:641px){
+  /* The scroller was .mw-body with a fixed 100dvh box: the wheel worked but the
+     document never moved, so a page 2.8 screens tall reported as unscrollable.
+     Hand the scroll back to the document and let the box grow with it. */
+  .mw-body{height:auto!important;min-height:100dvh;overflow:visible!important;
+    display:block!important;align-items:stretch!important}
+  .mw-app{min-height:0!important}
+  /* Clearance is the dock's real height plus a gap, on every width. */
+  .mw-stage{padding-bottom:calc(var(--dock-h,76px) + 24px + env(safe-area-inset-bottom, 0px))!important}
+}
+.mw-head-state,.mw-head-btn{line-height:1.5;padding-block:4px;height:auto;min-height:26px}

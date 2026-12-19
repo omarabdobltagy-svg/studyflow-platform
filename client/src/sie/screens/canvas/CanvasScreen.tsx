@@ -1158,7 +1158,7 @@ export function CanvasScreen() {
               </span>
             </div>
             <div className="mw-meta-line">
-              <span>{num(openNodes.length)} خطوة مفتوحة</span>
+              <span>{openNodes.length === 1 ? "خطوة واحدة مفتوحة" : openNodes.length === 2 ? "خطوتين مفتوحتين" : `${lessonsAr(openNodes.length)} مفتوحة`}</span>
               <i />
               <span>تغطية {arPct(coverage.pct)}</span>
               <i />
@@ -1435,7 +1435,7 @@ export function CanvasScreen() {
               <div className="mw-indics">
                 <div className="mw-indic">
                   <span className="mw-pip mw-pip-w" />
-                  <span className="mw-i-lbl">مفتوح</span>
+                  <span className="mw-i-lbl">{openNodes.length === 1 ? "خطوة مفتوحة" : "خطوات مفتوحة"}</span>
                   <span className="mw-i-val">{num(openNodes.length)}</span>
                 </div>
                 <div className="mw-indic">

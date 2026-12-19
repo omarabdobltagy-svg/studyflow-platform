@@ -939,3 +939,15 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   background:var(--surface-2,var(--surface));color:var(--text);font-size:12px;cursor:pointer}
 .mw-question-choice:hover{border-color:var(--accent);color:var(--accent)}
 .mw-question-choice:disabled{opacity:.6;cursor:default}
+
+/* ---- the frozen original below the artboard width: scale the whole board to
+   the window instead of letting its 1180px rail hang off the right edge ---- */
+@media (max-width:1279px){
+  .mw-app{--scale:calc((100vw - 2px) / 1180);
+    transform:scale(var(--scale));transform-origin:top center;
+    margin-bottom:calc(-820px * (1 - var(--scale)))}
+  .mw-body{overflow-x:hidden}
+  /* text on the board: 2.40:1 is below the floor; lift the ink, drop the fade */
+  .mw-doc-node{opacity:1}
+  .mw-doc-node .mw-doc-title,.mw-doc-node .mw-doc-sub{color:#C9CFD6}
+}
