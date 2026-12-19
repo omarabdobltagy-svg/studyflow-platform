@@ -1515,11 +1515,70 @@
    page has no scroll, so that strip was unreachable. Give the page the scroll
    it needs to clear the dock; tall screens fit and get nothing. */
 /* A tall portrait tablet: the cards stopped at 640 in a 1180 screen, so the
-   lower half was empty. The column spreads to the height it has. */
+   lower half was empty. Spreading the gaps looked scattered, so the parts
+   themselves grow instead: the number, the rows and the bars. */
 @media (min-width: 700px) and (max-width: 1000px) {
   .p2wrap {
-    min-height: calc(100dvh - 190px);
-    justify-content: space-between;
+    gap: 18px;
+  }
+
+  .p2hero {
+    padding: 24px 20px;
+  }
+
+  .p2num b,
+  .p2num bdi {
+    font-size: 46px;
+  }
+
+  .p2heroLabel {
+    font-size: 14px;
+  }
+
+  .p2heroMeta {
+    font-size: 12.5px;
+  }
+
+  .p2heroBar {
+    margin-top: 16px;
+    height: 10px;
+  }
+
+  .p2streak {
+    padding: 16px;
+  }
+
+  .p2title {
+    font-size: 15px;
+  }
+
+  .p2row {
+    padding: 16px;
+    gap: 10px;
+  }
+
+  .p2rowName {
+    font-size: 14px;
+  }
+
+  .p2rowNum {
+    font-size: 12.5px;
+  }
+
+  .p2bar {
+    height: 7px;
+  }
+
+  .p2note {
+    padding: 15px 16px;
+  }
+
+  .p2noteLabel {
+    font-size: 12px;
+  }
+
+  .p2noteValue {
+    font-size: 13.5px;
   }
 }
 
