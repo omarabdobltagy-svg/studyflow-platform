@@ -214,6 +214,27 @@
   color: var(--text-muted);
 }
 
+.dateField {
+  position: relative;
+  display: inline-flex;
+}
+
+/* The browser writes its own date format; hide that text while the field is
+   empty so the Arabic hint can stand in its place. */
+.dateInput[data-empty] {
+  color: transparent;
+}
+
+.dateHint {
+  position: absolute;
+  inset-inline-start: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
 .dateInput {
   font: inherit;
   font-size: 13px;

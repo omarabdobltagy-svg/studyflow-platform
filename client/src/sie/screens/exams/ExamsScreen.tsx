@@ -79,14 +79,25 @@ function ExamCardItem({
           <label className={styles.dateEditLabel} htmlFor={`exam-date-${exam.id}`}>
             تاريخ امتحانك (لو عارفه)
           </label>
-          <input
-            id={`exam-date-${exam.id}`}
-            type="date"
-            lang="ar-EG"
-            className={styles.dateInput}
-            defaultValue={exam.dateIso ?? ""}
-            onChange={(event) => onSetDate(exam.id, event.target.value || null)}
-          />
+          {/* A native date field prints its format in the browser's own
+              locale, so an Arabic screen showed «mm/dd/yyyy». The hint below
+              says the same thing in Arabic and the native text stays hidden
+              until a date is picked. */}
+          <span className={styles.dateField}>
+            <input
+              id={`exam-date-${exam.id}`}
+              type="date"
+              className={styles.dateInput}
+              data-empty={exam.dateIso ? undefined : "true"}
+              defaultValue={exam.dateIso ?? ""}
+              onChange={(event) => onSetDate(exam.id, event.target.value || null)}
+            />
+            {exam.dateIso ? null : (
+              <span className={styles.dateHint} aria-hidden="true">
+                يوم/شهر/سنة
+              </span>
+            )}
+          </span>
         </div>
       ) : null}
 
