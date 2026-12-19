@@ -1386,3 +1386,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line .mw-slot[data-state="next"] .mw-mini::before{background:#E65518;
     box-shadow:0 0 8px rgba(230,85,24,.45)}
 }
+
+/* below the desktop width `.mw-line{display:contents}` removed the box entirely,
+   so the canvas had no height and nothing could be positioned inside it */
+@media (min-width:641px){
+  .mw-line{display:block!important}
+}
