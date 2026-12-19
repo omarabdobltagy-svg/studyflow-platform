@@ -269,9 +269,14 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             <Spine
               nodes={nodes}
               activeIndex={activeIndex}
-              onComplete={(node) =>
-                actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) })
-              }
+              /* The card's own button carries the same toast as the sheet: the
+                 step he pressed is the step the note names, and it can be put
+                 back from the same line. */
+              onComplete={(node) => {
+                actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
+                setMissNote(`علّمنا «${node.title}» إنها خلصت.`);
+                setUndoNode(node);
+              }}
               onMiss={(node) => {
                 setMissedIds((prev) => (prev.includes(node.id) ? prev : [...prev, node.id]));
                 setMissNote(`علّمنا «${node.title}» إنها محتاجة مراجعة — هتفضل في مكانها.`);
