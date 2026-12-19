@@ -766,8 +766,8 @@
 }
 
 /* 320: the switch takes its own line, so both arrows and the whole month stay
-   on the row above it. */
-@media (max-width: 360px) {
+   on the row above it. A 360 screen keeps the single row. */
+@media (max-width: 339px) {
   .calHead {
     flex-wrap: wrap;
   }
