@@ -519,7 +519,7 @@ export function RailBoard({
               </div>
             </div>
             <div className="plist">
-              {open.slice(1, 6).map((node, index) => (
+              {open.slice(0, 5).map((node, index) => (
                 <div key={node.id} className={`pitem ${index === 0 ? "t1" : ""}`}>
                   <div className="pi">{subjectLetter(node.subjectName)}</div>
                   <div className="pt">
