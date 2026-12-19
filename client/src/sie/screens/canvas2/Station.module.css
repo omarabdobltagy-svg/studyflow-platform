@@ -198,9 +198,9 @@
 }
 
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 12px;
   margin: 0;
   padding: 0;
 }
