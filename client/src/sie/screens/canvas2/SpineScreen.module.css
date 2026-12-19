@@ -474,9 +474,12 @@
   width: fit-content;
   max-width: 520px;
   padding: 6px 12px;
-  border-radius: var(--r-pill);
-  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  box-shadow: var(--elev-2, 0 8px 24px rgba(0, 0, 0, 0.28));
   color: var(--text);
   font-size: 12px;
+  line-height: 1.5;
   text-align: center;
 }
