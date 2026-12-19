@@ -785,6 +785,8 @@
    as a control, because this screen cannot take it back. */
 .t2fromStep {
   display: inline-flex;
+  /* A long lecture name breaks on its own word otherwise. */
+  text-wrap: balance;
   align-items: center;
   min-height: 34px;
   padding: 0 12px;
@@ -880,6 +882,10 @@
   padding: 6px;
   margin: -6px;
   cursor: pointer;
+  /* The ring overlaps the neighbour it sits beside: without its own stacking
+     order the neighbour paints over the ring and takes the press. */
+  position: relative;
+  z-index: 1;
 }
 
 /* The link leaves the app: the icon says it, and so does the screen reader. */

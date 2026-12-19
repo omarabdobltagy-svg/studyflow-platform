@@ -342,6 +342,8 @@
 }
 
 .telegramBtn {
+  /* Its own stacking order, so the ring paints over the row it overlaps. */
+  z-index: 1;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -414,4 +416,5 @@
   /* 6, not 5: a thumb 5px outside the pill has to be inside the ring. */
   inset: -6px;
   border-radius: 999px;
+  z-index: 1;
 }
