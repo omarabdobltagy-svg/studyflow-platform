@@ -1,37 +1,50 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
-import { CalendarDays, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
-import { durationAr, tasksAr, num } from "../../copy/format";
-import { AppShell } from "../../shell/AppShell";
-import { ErrorState, Skeleton } from "../../primitives";
-import { DayView } from "./DayView";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { STUDY_PLATFORMS } from "@shared/platforms";
 import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
-import styles from "./PlanScreen.module.css";
+import { HorizonCanvas, type CanvasNode, type CanvasSubject, type CanvasWeekDay } from "../canvas2/HorizonCanvas";
 
 /**
- * «شوف الخطة كلها» — the same day, on its own page.
+ * المحور — the board, full bleed.
  *
- * It used to be a dark canvas with its own counters, and the counters disagreed
- * with the plan they were counting (ten steps where the day had five). One plan
- * screen means one source: the day's nodes, the day's cards, and three numbers
- * taken from those same nodes.
+ * This screen is the canvas and nothing else: no shell, no dock, no column. The
+ * board owns the window at every width, and the phone is a window onto it. The
+ * add-task sheet and the row menu still open over it, because adding a task is
+ * the one thing he does from here.
+ *
+ * The palette is forced to the instrument dark while the board is on screen: a
+ * canvas is drawn on near-black, and it must not depend on a theme switch.
  */
 export default function PlanScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
 
+  /* A canvas is ink on near-black. The board paints itself, so the palette is
+     set for as long as it is mounted and the page gets its ground back after. */
+  useEffect(() => {
+    const root = document.documentElement;
+    const before = { palette: root.dataset.palette, theme: root.dataset.theme };
+    root.dataset.palette = "instrument";
+    root.dataset.theme = "dark";
+    return () => {
+      if (before.palette) root.dataset.palette = before.palette;
+      else delete root.dataset.palette;
+      if (before.theme) root.dataset.theme = before.theme;
+      else delete root.dataset.theme;
+    };
+  }, []);
+
   /* The plan is today by default; a date from the calendar opens that day on
-     the same screen instead of a second day view. */
+     the same board instead of a second day view. */
   const search = useSearch();
   const wanted = new URLSearchParams(search).get("date");
   const days = snapshot?.plan.days ?? [];
-  const today =
-    (wanted && days.find((day) => day.date === wanted)) || days[0];
-  const nodes = useMemo(
+  const today = (wanted && days.find((day) => day.date === wanted)) || days[0];
+
+  const nodes = useMemo<CanvasNode[]>(
     () =>
       (today?.nodes ?? []).map((node) => ({
         id: node.id,
@@ -39,14 +52,12 @@ export default function PlanScreen() {
         subjectName: node.subjectName,
         estimateMin: node.estimateMin,
         status: node.status,
+        kind: node.kind,
         started: node.started,
-        startedPercent: node.startedPercent,
       })),
     [today],
   );
 
-  /* Tomorrow, as a preview and not as a second plan: three lines at most, and
-     one line for the rest. Today's card is the one that asks for something. */
   const tomorrow = useMemo(() => {
     const nextIso = addDays(today?.date ?? "", 1);
     const day = days.find((candidate) => candidate.date === nextIso);
@@ -54,29 +65,72 @@ export default function PlanScreen() {
     return {
       iso: nextIso,
       total: list.length,
-      shown: list.slice(0, 3).map((node) => ({
-        id: node.id,
-        title: node.title,
-        subjectName: node.subjectName,
-        estimateMin: node.estimateMin,
-        status: node.status,
-      })),
+      minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
     };
   }, [days, today]);
 
-  const numbers = useMemo(() => {
-    const done = nodes.filter((node) => node.status === "done");
-    const left = nodes.filter((node) => node.status !== "done");
-    return {
-      done: done.length,
-      left: left.length,
-      leftMin: left.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
-      total: nodes.length,
-    };
-  }, [nodes]);
+  /* The four subjects, with what the progress screen already counts. */
+  const subjects = useMemo<CanvasSubject[]>(
+    () =>
+      (snapshot?.progress.bySubject ?? []).map((row) => ({
+        name: row.subjectName,
+        covered: row.coveredLessons ?? 0,
+        total: row.totalLessons ?? 0,
+      })),
+    [snapshot],
+  );
 
-  /* «من المنهج» reads the same roadmap the curriculum screen reads, so the list
-     is what he has left, not a second guess at it. */
+  const coverage = useMemo(
+    () =>
+      subjects.reduce(
+        (sum, subject) => ({ covered: sum.covered + subject.covered, total: sum.total + subject.total }),
+        { covered: 0, total: 0 },
+      ),
+    [subjects],
+  );
+
+  /* The nearest exam the plan itself holds. */
+  const exam = useMemo(() => {
+    const from = snapshot?.todayIso ?? "";
+    for (const day of days) {
+      if (day.date < from) continue;
+      for (const node of day.nodes) {
+        if (node.kind === "exam") return { title: node.title.replace(/^امتحان[^:]*:\s*/, ""), date: day.date };
+      }
+    }
+    return null;
+  }, [days, snapshot?.todayIso]);
+
+  /* The week's bars: the seven days the plan actually holds, from today. */
+  const weekDays = useMemo<CanvasWeekDay[]>(() => {
+    const start = today?.date ?? snapshot?.todayIso ?? "";
+    return Array.from({ length: 7 }, (_, index) => {
+      const iso = addDays(start, index);
+      const day = days.find((candidate) => candidate.date === iso);
+      const list = day?.nodes ?? [];
+      return {
+        date: iso,
+        count: list.length,
+        minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
+      };
+    });
+  }, [days, today, snapshot?.todayIso]);
+
+  /* The platform whose lectures he has captured most of, named the way the
+     teachers screen names it. */
+  const platform = useMemo(() => {
+    const groups = snapshot?.capturedLectures ?? [];
+    const biggest = [...groups].sort((a, b) => b.lectures.length - a.lectures.length)[0];
+    if (!biggest) return null;
+    const named = STUDY_PLATFORMS.find((entry) => entry.subjectId === biggest.subjectId);
+    return {
+      name: named?.nameAr ?? biggest.subjectName,
+      total: biggest.lectures.length,
+      opened: biggest.lectures.filter((lecture) => lecture.openedAt || lecture.watchState !== "unknown").length,
+    };
+  }, [snapshot]);
+
+  /* «من المنهج» reads the same roadmap the curriculum screen reads. */
   const lessons = useMemo<LessonPick[]>(() => {
     const out: LessonPick[] = [];
     for (const subject of snapshot?.roadmap?.subjects ?? []) {
@@ -109,15 +163,10 @@ export default function PlanScreen() {
   const [addOpen, setAddOpen] = useState(false);
   const [menuNode, setMenuNode] = useState<{ id: string; title: string } | null>(null);
 
-  /* One event per task, one after the other: the snapshot that comes back is
-     the whole plan, so the second add must not overwrite the first. */
   const addAll = async (tasks: Array<{ title: string; subjectId: string; minutes: number; date: string; lessonId: string | null }>) => {
     for (const task of tasks) {
       await actions.addTask.mutateAsync(task);
     }
-    /* The row he just added is at the end of the day: bring it into view, so
-       adding something is answered by the thing itself and not only by the
-       numbers above. */
     window.setTimeout(() => {
       document.querySelector('[aria-label^="خيارات"]')?.scrollIntoView({ block: "center", behavior: "smooth" });
     }, 140);
@@ -125,123 +174,47 @@ export default function PlanScreen() {
 
   const tomorrowIso = addDays(snapshot?.todayIso ?? today?.date ?? "", 1);
 
+  if (isLoading) {
+    return <div style={{ minHeight: "100dvh", background: "#08090B" }} />;
+  }
+
+  if (isError || !snapshot || !today) {
+    return (
+      <div style={{ minHeight: "100dvh", background: "#08090B", color: "#F2F5F8", padding: 24 }}>
+        <p>{error instanceof Error ? error.message : "ما قدرناش نحمّل الخطة دلوقتي"}</p>
+        <button type="button" onClick={() => void refetch()}>
+          جرّب تاني
+        </button>
+      </div>
+    );
+  }
+
   return (
-    <AppShell title="المحور" accent="none" activeRoute="/week" snapshot={snapshot}>
-      {isLoading ? (
-        <Skeleton variant="list" />
-      ) : isError || !snapshot || !today ? (
-        <ErrorState message={error instanceof Error ? error.message : "ما قدرناش نحمّل الخطة دلوقتي"} onRetry={() => void refetch()} />
-      ) : (
-        <div className={styles.wrap}>
-          {/* The date strip: one plan screen still has to be able to move. */}
-          <header className={styles.strip}>
-            <button
-              type="button"
-              className={styles.navBtn}
-              aria-label="اليوم الجاي"
-              onClick={() => setLocation(`/horizon?date=${addDays(today.date, 1)}`)}
-            >
-              <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <label className={styles.datePill}>
-              <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
-              <span className={styles.dateText}>{arDigits(formatArabicDateParts(today.date).full)}</span>
-              <input
-                type="date"
-                className={styles.dateInput}
-                value={today.date}
-                aria-label="اختار يوم"
-                onChange={(event) => {
-                  if (/^\d{4}-\d{2}-\d{2}$/.test(event.target.value)) {
-                    setLocation(`/horizon?date=${event.target.value}`);
-                  }
-                }}
-              />
-            </label>
-            <button
-              type="button"
-              className={styles.navBtn}
-              aria-label="اليوم اللي فات"
-              onClick={() => setLocation(`/horizon?date=${addDays(today.date, -1)}`)}
-            >
-              <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
-            </button>
-            {/* The one action on this screen: he adds a task here, on the day
-                he is looking at. */}
-            <button
-              type="button"
-              className={styles.addBtn}
-              aria-label="أضف مهمة"
-              onClick={() => setAddOpen(true)}
-            >
-              <Plus size={20} strokeWidth={2.4} aria-hidden="true" />
-            </button>
-          </header>
-          {/* Three numbers, all from the same list under them. */}
-          <div className={styles.numbers}>
-            <span className={styles.number}>
-              <b>{`${num(numbers.done)} من ${num(numbers.total)}`}</b>
-              <span>خلصت</span>
-            </span>
-            <span className={styles.number}>
-              <b>{tasksAr(numbers.left)}</b>
-              <span>فاضلة</span>
-            </span>
-            <span className={styles.number}>
-              {/* A count beside a spelled-out duration read as two kinds of
-                  number. Both are numerals, each with its unit. */}
-              <b>{durationAr(numbers.leftMin)}</b>
-              <span>قادمة</span>
-            </span>
-          </div>
-          <DayView
-            iso={today.date}
-            hideSummary
-            flushBottom
-            nodes={nodes}
-            onNotUnderstood={(nodeId) => actions.markMissed.mutate({ nodeId, cause: "not_understood" })}
-            onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
-            onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
-            onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
-          />
-          <section className={styles.tomorrow} aria-label="بكرة">
-            <div className={styles.tomorrowHead}>
-              <span className={styles.tomorrowTitle}>
-                بكرة · {formatArabicDateParts(tomorrow.iso).weekday}
-              </span>
-              <span className={styles.tomorrowCount}>
-                {tomorrow.total === 0 ? "" : `${tasksAr(tomorrow.total)}`}
-              </span>
-            </div>
-            {tomorrow.total === 0 ? (
-              <p className={styles.tomorrowEmpty}>بكرة فاضي — تحب تحط فيه حاجة؟</p>
-            ) : (
-              <ul className={styles.tomorrowList}>
-                {tomorrow.shown.map((node) => (
-                  <li key={node.id} className={styles.tomorrowRow} data-done={node.status === "done" || undefined}>
-                    <span className={styles.tomorrowName}>{node.title}</span>
-                    <span className={styles.tomorrowMeta}>
-                      {arDigits(node.estimateMin)} د
-                    </span>
-                  </li>
-                ))}
-                {tomorrow.total > tomorrow.shown.length ? (
-                  <li className={styles.tomorrowMore}>
-                    {`و${tasksAr(tomorrow.total - tomorrow.shown.length)} كمان`}
-                  </li>
-                ) : null}
-              </ul>
-            )}
-          </section>
-        </div>
-      )}
+    <>
+      <HorizonCanvas
+        dateIso={today.date}
+        todayIso={snapshot.todayIso}
+        nodes={nodes}
+        tomorrow={tomorrow}
+        subjects={subjects}
+        exam={exam}
+        weekDays={weekDays}
+        platform={platform}
+        coverage={coverage}
+        updatedAt={snapshot.plan.generatedAt}
+        onComplete={(nodeId, minutes) => actions.completeNode.mutate({ nodeId, actualMin: minutes })}
+        onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
+        onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
+        onAdd={() => setAddOpen(true)}
+        onShiftDay={(delta) => setLocation(`/horizon?date=${addDays(today.date, delta)}`)}
+      />
 
       <AddTaskSheet
         open={addOpen}
         onOpenChange={setAddOpen}
         lessons={lessons}
         days={dayOptions}
-        todayIso={snapshot?.todayIso ?? ""}
+        todayIso={snapshot.todayIso}
         busy={actions.addTask.isPending}
         onAdd={(tasks) => void addAll(tasks)}
       />
@@ -255,23 +228,17 @@ export default function PlanScreen() {
         busy={actions.renameTask.isPending || actions.moveTask.isPending || actions.deleteTask.isPending}
         onRename={(title) => {
           if (!menuNode) return;
-          actions.renameTask.mutate(
-            { nodeId: menuNode.id, title },
-            { onSuccess: () => setMenuNode(null) },
-          );
+          actions.renameTask.mutate({ nodeId: menuNode.id, title }, { onSuccess: () => setMenuNode(null) });
         }}
         onMoveTomorrow={() => {
           if (!menuNode) return;
-          actions.moveTask.mutate(
-            { nodeId: menuNode.id, date: tomorrowIso },
-            { onSuccess: () => setMenuNode(null) },
-          );
+          actions.moveTask.mutate({ nodeId: menuNode.id, date: tomorrowIso }, { onSuccess: () => setMenuNode(null) });
         }}
         onDelete={() => {
           if (!menuNode) return;
           actions.deleteTask.mutate({ nodeId: menuNode.id }, { onSuccess: () => setMenuNode(null) });
         }}
       />
-    </AppShell>
+    </>
   );
 }

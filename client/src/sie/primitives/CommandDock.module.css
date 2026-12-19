@@ -156,11 +156,15 @@
   bottom: 0;
   /* above the page content (a card sliding under must fade), below the pill */
   z-index: 45;
-  height: calc(var(--dock-h, 76px) + 14px + 56px);
+  /* A short fade, not a tall one: 56px of gradient turned a live button that
+     happened to rest just above the pill into something that read as disabled
+     («افتح المنصة» on the teachers screen). The band is now about one text line
+     tall, so only the last few pixels of a card fade. */
+  height: calc(var(--dock-h, 76px) + 14px + 18px);
   pointer-events: none;
   background-color: var(--bg);
-  -webkit-mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 62%, transparent 100%);
-  mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 62%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 72%, transparent 100%);
+  mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 72%, transparent 100%);
 }
 
 /* Tablet: a phone-width pill floating in the middle of a 1024 screen reads as

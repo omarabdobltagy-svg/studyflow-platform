@@ -21,6 +21,19 @@ const SUBJECT_TOKENS = [
   "color-mix(in srgb, var(--signal) 42%, var(--text-muted))",
 ] as const;
 
+import { findSubject } from "../copy/subjects";
+
+/**
+ * Which tone a subject owns. The four subjects carry their index in the
+ * subject table: hashing the name gave «اللغة العربية» and «التاريخ» the same
+ * tone, so two subjects shared a colour. A name outside the four still hashes.
+ */
+function toneIndex(subject: string): number {
+  const known = findSubject(subject);
+  if (known) return known.tone;
+  return hashOf(subject) % SUBJECT_TOKENS.length;
+}
+
 function hashOf(subject: string): number {
   let hash = 0;
   for (let i = 0; i < subject.length; i += 1) hash = (hash * 31 + subject.charCodeAt(i)) % 9973;
@@ -28,7 +41,7 @@ function hashOf(subject: string): number {
 }
 
 export function subjectToken(subject: string): string {
-  return SUBJECT_TOKENS[hashOf(subject) % SUBJECT_TOKENS.length];
+  return SUBJECT_TOKENS[toneIndex(subject)];
 }
 
 /**
@@ -41,7 +54,7 @@ export function subjectToken(subject: string): string {
 const SUBJECT_INKS = ["#0b0908", "#fff", "#0b0908", "#fff", "#fff"] as const;
 
 export function subjectInk(subject: string): string {
-  return SUBJECT_INKS[hashOf(subject) % SUBJECT_TOKENS.length];
+  return SUBJECT_INKS[toneIndex(subject)];
 }
 
 export function subjectTint(subject: string): string {

@@ -134,7 +134,7 @@ export default function TeachersScreen() {
                   <>
                     <span className={styles.t2count}>
                       <bdi dir="ltr">{num(covered.coveredLessons)}</bdi> من{" "}
-                      <bdi dir="ltr">{num(covered.totalLessons)}</bdi> مهمة في المنهج
+                      <bdi dir="ltr">{num(covered.totalLessons)}</bdi> محاضرة في المنهج
                     </span>
                     <span className={styles.t2bar} aria-hidden="true">
                       <span
@@ -154,9 +154,9 @@ export default function TeachersScreen() {
                     bars for one subject is two answers to one question. */}
                 <span className={styles.t2platformCount}>
                   {count
-                    ? `المنصة فيها ${num(count.total)} ${count.unit} · فتحت ${num(
+                    ? `المنصة فيها ${num(count.total)} محاضرة، فتحت ${num(
                         covered?.coveredLessons ?? count.done,
-                      )}`
+                      )} منها`
                     : "المنصة مش بتنشر عدد المحاضرات"}
                 </span>
 
@@ -190,7 +190,7 @@ export default function TeachersScreen() {
                         void markSeen(platform.key, lastMarked.lessonId ?? lastMarked.id, false)
                       }
                     >
-                      {saving === platform.key ? "بيتحفظ…" : "معلّم ✓"}
+                      {saving === platform.key ? "بيتحفظ…" : "✓ خلصته"}
                     </button>
                   ) : null}
                   {nextLecture ? (

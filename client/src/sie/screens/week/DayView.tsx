@@ -5,6 +5,7 @@ import { durationAr, tasksAr } from "../../copy/format";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { Check, MoreHorizontal } from "lucide-react";
 import { SubjectMark } from "../../design/SubjectMark";
+import { subjectShortName } from "../../copy/subjects";
 import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
 
@@ -29,8 +30,7 @@ function splitStep(title: string): { name: string; lecture: string; marks: strin
  * inside every task row.
  */
 export function shortSubject(name: string): string {
-  const bare = (name || "").trim().replace(/^ال/, "");
-  return Array.from(bare.split(/\s+/))[0] ?? bare;
+  return subjectShortName(name);
 }
 
 /** Three states, one word each: لسه / شغال / خلصت. */

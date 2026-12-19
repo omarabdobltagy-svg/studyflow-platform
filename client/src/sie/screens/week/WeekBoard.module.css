@@ -105,16 +105,15 @@
 }
 
 .items {
-  /* One row of chips, scrolling sideways: wrapped, every day card ended in
-     3 + 1 with «+2» alone on a line. The fade is the edge of the card: a chip
-     that continues past it fades out instead of being sliced in half. */
+  /* Two chips and the «+N» that closes the row, all inside the card. The row
+     does not scroll and does not slice: a chip that ever runs past the edge
+     fades into it instead of being cut on a hard line. */
   flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  overflow: hidden;
   justify-content: flex-start;
-  padding-inline-end: 6px;
-  mask-image: linear-gradient(to left, #000 88%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to left, #000 88%, transparent 100%);
+  padding-inline-end: 2px;
+  mask-image: linear-gradient(to left, #000 96%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, #000 96%, transparent 100%);
 }
 
 .items::-webkit-scrollbar {
@@ -122,8 +121,8 @@
 }
 
 .item {
-  /* Three chips and the edge of a fourth: the row says it goes on. */
-  max-width: 96px;
+  /* Two chips and the counter have to fit one card at 320 too. */
+  max-width: 88px;
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
@@ -161,6 +160,9 @@
 }
 
 .more {
+  /* The counter is the last thing in the row and never shrinks out of the
+     card: it is how the row says the day carries more. */
+  flex: 0 0 auto;
   padding: 3px 7px;
   border: 0;
   border-radius: 6px;

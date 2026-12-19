@@ -2,6 +2,7 @@ import React from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { Check } from "lucide-react";
 import { subjectToken } from "../../design/subjectTone";
+import { subjectShortName } from "../../copy/subjects";
 import { SubjectMark } from "../../design/SubjectMark";
 import styles from "./WeekBoard.module.css";
 
@@ -45,8 +46,7 @@ function chipMark(title: string, place: number): string {
 }
 
 function shortSubject(name: string): string {
-  const first = name.trim().split(/\s+/)[0] ?? name;
-  return first.replace(/^ال/, "");
+  return subjectShortName(name);
 }
 
 export function WeekBoard({
@@ -115,7 +115,10 @@ export function WeekBoard({
             </div>
           );
         }
-        const shown = day.nodes.slice(0, 3);
+        /* Two chips and the «+N» that follows them: three chips plus the
+           counter did not fit one card, so the third chip was sliced at the
+           card's edge and the counter fell outside it. */
+        const shown = day.nodes.slice(0, 2);
         const rest = day.nodes.length - shown.length;
         return (
           <section
@@ -154,7 +157,7 @@ export function WeekBoard({
                     {chipMark(node.title, index + 1) ? (
                       <span className={styles.itemMark}>{`${chipMark(node.title, index + 1)} ·`}</span>
                     ) : null}
-                    <span className={styles.itemMin}>{arDigits(node.estimateMin)}د</span>
+                    <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
                   </button>
                 ))
               )}

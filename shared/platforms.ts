@@ -60,7 +60,7 @@ export const STUDY_PLATFORMS: StudyPlatform[] = [
     key: "barmagthalk",
     nameAr: "برمجتهالك",
     teacherAr: "م. مازن علي",
-    subjectAr: "برمجة وذكاء اصطناعي",
+    subjectAr: "برمجة",
     subjectId: "PROG_AI_G2_BAC",
     siteUrl: "https://barmagthalk.pyramitech.com",
   },

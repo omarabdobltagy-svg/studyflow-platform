@@ -17,6 +17,17 @@ import styles from "./ProgressScreen.module.css";
  * «بانتظار المنصة» instead of 0%, and an account with no recorded time says so
  * in one block with nothing under it.
  */
+/**
+ * The exam card's second line names the exam and its day. The card's own label
+ * above it says «أقرب امتحان», so the plan node's leading «امتحان شهري:» is
+ * dropped here instead of repeating the word on two lines.
+ */
+function examSubjectLine(title: string): string {
+  const cut = title.indexOf(":");
+  if (cut > 0 && title.slice(0, cut).includes("امتحان")) return title.slice(cut + 1).trim();
+  return title;
+}
+
 export default function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
 
@@ -110,12 +121,14 @@ export default function ProgressScreen() {
           </section>
 
           <section className={styles.p2streak} aria-label="سلسلة الأيام">
-            <span className={styles.p2streakNum}>{arDigits(streak)}</span>
+            {/* A lone «1» in front of an Arabic sentence reads as a list item,
+                not a count: one day is said in words and carries no numeral. */}
+            {streak === 1 ? null : <span className={styles.p2streakNum}>{arDigits(streak)}</span>}
             <span className={styles.p2streakText}>
               {streak === 0
                 ? "مفيش يوم ورا يوم لسه — أول خطوة تبدأ السلسلة"
                 : streak === 1
-                  ? "يوم فيه شغل خلص، والسلسلة بدأت"
+                  ? "يوم واحد فيه شغل خلص، والسلسلة بدأت"
                   : "يوم ورا بعض فيهم شغل خلص"}
             </span>
           </section>
@@ -166,8 +179,10 @@ export default function ProgressScreen() {
           {exam ? (
             <section className={styles.p2note} aria-label="أقرب امتحان">
               <span className={styles.p2noteLabel}>أقرب امتحان</span>
+              {/* The label above already says «امتحان»: the node's own
+                  «امتحان شهري:» prefix made the card say it twice. */}
               <span className={styles.p2noteValue}>
-                {exam.title} · {arDigits(formatArabicDateParts(exam.date).dayMonth)}
+                {examSubjectLine(exam.title)} · {arDigits(formatArabicDateParts(exam.date).dayMonth)}
               </span>
             </section>
           ) : null}

@@ -1,0 +1,600 @@
+/* =========================================================================
+   المحور — the board.
+
+   One canvas, 1180 × 940, with every card at a fixed place and the orange line
+   drawn across it. The board does not reflow: a phone is a window onto it, a
+   tablet or a desktop shows all of it in the middle of the screen.
+   ========================================================================= */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.15px, transparent 1.15px);
+  background-size: var(--dot-step) var(--dot-step);
+  overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Tablet and desktop: the whole board, centred, nothing to scroll. */
+.stage[data-wide] {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.canvas {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: 0 0;
+  direction: rtl;
+}
+
+/* ---- the orange line ---- */
+.wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.wireQuiet path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--signal) 42%, transparent);
+  stroke-width: 1.4;
+}
+
+.wireLive path {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 2;
+  opacity: 0.9;
+}
+
+/* ---- head ---- */
+.head {
+  position: absolute;
+  top: 22px;
+  right: 280px;
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.headRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dayStep {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--edge-soft);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dayPill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-soft);
+  background: var(--surface);
+  color: var(--text-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.addBtn {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--signal) 55%, transparent);
+  background: color-mix(in srgb, var(--signal) 16%, var(--surface));
+  color: var(--signal);
+  cursor: pointer;
+}
+
+.title {
+  margin: 2px 0 0;
+  font-family: var(--font-ar);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.4px;
+  color: var(--text);
+}
+
+.stat {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---- the two rails ---- */
+.railRight,
+.railLeft {
+  position: absolute;
+  top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.railRight {
+  right: 20px;
+  width: 230px;
+}
+
+.railLeft {
+  left: 20px;
+  width: 250px;
+}
+
+.lockup {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  padding-bottom: 2px;
+}
+
+.lockupAr {
+  font-family: var(--font-ar);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.lockupEn {
+  font-size: 8.5px;
+  letter-spacing: 2.4px;
+  color: var(--text-muted);
+}
+
+.railLabel {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  color: var(--text-ghost);
+}
+
+.tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: var(--surface);
+}
+
+.treeRow[data-on] {
+  border-color: color-mix(in srgb, var(--signal) 70%, transparent);
+  background: color-mix(in srgb, var(--signal) 10%, var(--surface));
+}
+
+.treeMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #0b0908;
+}
+
+.treeName {
+  font-size: 11.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.treeCount {
+  margin-inline-start: auto;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- cards and panels: one shape ---- */
+.cardA,
+.cardB,
+.cardC,
+.cardD,
+.railPanel,
+.doneBlock {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+.railPanel {
+  position: relative;
+}
+
+.cardA {
+  top: 190px;
+  right: 280px;
+  width: 320px;
+  height: 290px;
+}
+
+.cardB {
+  top: 520px;
+  right: 330px;
+  width: 250px;
+  height: 250px;
+}
+
+.cardC {
+  top: 190px;
+  right: 640px;
+  width: 250px;
+  height: 270px;
+}
+
+.cardD {
+  top: 520px;
+  right: 640px;
+  width: 250px;
+  height: 230px;
+}
+
+.doneBlock {
+  position: absolute;
+  top: 800px;
+  right: 280px;
+  width: 320px;
+  height: auto;
+  border-style: dashed;
+}
+
+.cardA[data-active] {
+  border-color: color-mix(in srgb, var(--signal) 62%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--signal) 20%, transparent),
+    0 0 28px color-mix(in srgb, var(--signal) 24%, transparent);
+}
+
+.cardTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.chip {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-soft);
+  background: var(--wash-1);
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.chip[data-live] {
+  border-color: color-mix(in srgb, var(--signal) 60%, transparent);
+  background: color-mix(in srgb, var(--signal) 18%, transparent);
+  color: var(--signal);
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-ar);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--edge-soft);
+}
+
+.row:first-child {
+  border-top: 0;
+}
+
+.row dt {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.row dd {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.cardActions {
+  margin-block-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.primary {
+  flex: 1 1 auto;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--signal);
+  color: #0b0908;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ghost {
+  flex: 1 1 auto;
+  height: 30px;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ---- panel internals ---- */
+.panelChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--edge-soft);
+  background: var(--wash-1);
+  color: var(--text-muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.railTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.railValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.railMeta {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 84px;
+  padding-top: 4px;
+}
+
+.barCol {
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--wash-2);
+}
+
+.bar {
+  width: 100%;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--signal) 55%, transparent);
+}
+
+.barCol[data-today] .bar {
+  background: var(--signal);
+}
+
+.coverage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.arc {
+  width: 58px;
+  height: 58px;
+  flex: 0 0 auto;
+  transform: rotate(-90deg);
+}
+
+.arcTrack {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 4;
+}
+
+.arcFill {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.coverageNum {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.coverageNum b {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.coverageNum span {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+/* ---- done ---- */
+.doneHead {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.doneList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.doneRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--edge-soft);
+}
+
+.doneRow:first-child {
+  border-top: 0;
+}
+
+.doneName {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reopen {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 11px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---- the phone's own control ---- */
+.zoomBtn {
+  position: fixed;
+  bottom: 18px;
+  left: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--edge);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.zoomBtn[data-wide] {
+  display: none;
+}

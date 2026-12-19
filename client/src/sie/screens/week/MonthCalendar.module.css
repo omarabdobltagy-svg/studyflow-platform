@@ -278,13 +278,17 @@
 .cellMarks {
   display: flex;
   align-items: center;
-  gap: 4px;
+  /* Three dots and the counter have to stay inside a 45px cell: at a 4px gap
+     the row ran 1px past the cell's left edge and the «+2» sat on the border. */
+  gap: 3px;
+  min-width: 0;
   margin-block-start: auto;
 }
 
 .cellDot {
-  width: 5px;
-  height: 5px;
+  flex: 0 0 auto;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   /* The dot had no colour of its own, so a day with five lessons looked empty. */
   background-color: var(--accent-live, #e65518);
@@ -658,6 +662,7 @@
 }
 
 .cellMore {
+  flex: 0 0 auto;
   font-size: 9px;
   line-height: 1;
   color: var(--text-muted);

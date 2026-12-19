@@ -135,7 +135,9 @@ function DockLayer() {
   const search = useSearch();
   const view = new URLSearchParams(search).get("view");
   const calendarLabel = path === "/week" ? (view === "month" ? "الشهر" : "الأسبوع") : undefined;
-  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum"];
+  /* The board owns the whole window: it is a canvas, not a page with a dock
+     under it. Its own controls sit on the canvas. */
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum", "/horizon", "/"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
     path === "/week"
