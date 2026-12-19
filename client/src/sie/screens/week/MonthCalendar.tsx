@@ -366,6 +366,7 @@ export function MonthCalendar({
                   <span className={styles.nextUpNum}>{arDigits(day.date.slice(8, 10))}</span>
                   <span className={styles.nextUpCount}>{tasksAr(day.nodes.length)}</span>
                   <span className={styles.nextUpOpen}>افتح</span>
+                  <span className={styles.nextUpLesson}>{day.nodes[0]?.title ?? ""}</span>
                 </button>
               </li>
             ))}
