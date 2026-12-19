@@ -750,8 +750,6 @@
   margin-top: var(--s-4);
 }
 
-}
-
 .nextUpTitle {
   margin: 0 0 6px;
   font-size: 12.5px;
@@ -858,4 +856,4 @@
   .nextUpCount {
     margin-inline-start: 0;
   }
-
+}
