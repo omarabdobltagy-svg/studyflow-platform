@@ -1479,6 +1479,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   /* the dotted field fills the artboard: 900 - 81 header - 24 floor. It used to
      stop at 560 inside a 900 box, which left 303px of empty canvas under the
      last card. The five lessons are spread over the full field. */
+  .mw-app{padding-bottom:0!important}
   .mw-line{height:795px!important;min-height:795px!important;max-height:none!important}
   .mw-open{top:220px!important}
   .mw-line .mw-slot{display:block!important}
@@ -1486,5 +1487,5 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line .mw-slot:nth-of-type(2){left:408px!important;top:220px!important}
   .mw-line .mw-slot:nth-of-type(3){left:408px!important;top:70px!important}
   .mw-line .mw-slot:nth-of-type(4){left:408px!important;top:420px!important}
-  .mw-line .mw-slot:nth-of-type(5){left:68px!important;top:240px!important}
+  .mw-line .mw-slot:nth-of-type(5){display:block!important;left:68px!important;top:240px!important}
 }
