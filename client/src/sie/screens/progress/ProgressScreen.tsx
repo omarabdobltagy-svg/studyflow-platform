@@ -199,7 +199,6 @@ export default function ProgressScreen() {
               </span>
             </section>
           ) : null}
-          </div>
 
           {nextStep ? (
             <section className={styles.p2note} aria-label="الخطوة الجاية">
@@ -207,6 +206,7 @@ export default function ProgressScreen() {
               <span className={styles.p2noteValue}>{nextStep.title}</span>
             </section>
           ) : null}
+          </div>
         </div>
       )}
     </AppShell>
