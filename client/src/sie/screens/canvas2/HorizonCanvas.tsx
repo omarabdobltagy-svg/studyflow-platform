@@ -89,9 +89,67 @@ function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((b - a) / 86400000);
 }
 
+
+/** One task, drawn as a node: icon, title, a chevron that opens its menu, and
+ *  the three controls the reference puts inside a node. */
+function TaskNode({
+  node,
+  variant,
+  active,
+  onComplete,
+  onManage,
+}: {
+  node: CanvasNode;
+  variant: "A" | "B" | "C" | "D";
+  active?: boolean;
+  onComplete: () => void;
+  onManage: () => void;
+}) {
+  const position = variant === "A" ? styles.cardA : variant === "B" ? styles.cardB : variant === "C" ? styles.cardC : styles.cardD;
+  return (
+    <article
+      className={`${styles.card} ${position}`}
+      data-card={active ? "active" : undefined}
+      data-active={active ? "true" : undefined}
+    >
+      <span className={styles.portIn} aria-hidden="true" />
+      <span className={styles.portOut} aria-hidden="true" />
+      <div className={styles.nodeHead}>
+        <span className={styles.nodeIcon} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true">
+          {subjectLetter(node.subjectName)}
+        </span>
+        <h2 className={styles.nodeTitle}>{node.title}</h2>
+        <button type="button" className={styles.chevron} aria-label={`خيارات: ${node.title}`} onClick={onManage}>
+          ⌄
+        </button>
+      </div>
+      <div className={styles.nodeBody}>
+        <div className={styles.ctl}>
+          <span className={styles.ctlLabel}>المادة</span>
+          <span className={styles.ctlValue}>{subjectShortName(node.subjectName)}</span>
+        </div>
+        <div className={styles.ctl}>
+          <span className={styles.ctlLabel}>النوع</span>
+          <span className={styles.ctlValue}>{kindWord(node)}</span>
+        </div>
+        <div className={styles.ctl}>
+          <span className={styles.ctlLabel}>المدة</span>
+          <span className={styles.ctlValue}>{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
+        </div>
+      </div>
+      <div className={styles.nodeFoot}>
+        <button type="button" className={active ? styles.primary : styles.ghost} onClick={onComplete}>
+          خلصت
+        </button>
+      </div>
+    </article>
+  );
+}
+
 export function HorizonCanvas({
   dateIso,
   todayIso,
+  hasPlan,
   nodes,
   tomorrow,
   subjects,
@@ -108,6 +166,8 @@ export function HorizonCanvas({
 }: {
   dateIso: string;
   todayIso: string;
+  /** Whether the plan holds anything for the day being shown. */
+  hasPlan: boolean;
   nodes: CanvasNode[];
   tomorrow: { iso: string; total: number; minutes: number };
   subjects: CanvasSubject[];
@@ -215,6 +275,9 @@ export function HorizonCanvas({
               <path d="M 580 268 C 566 268, 552 258, 540 258" />
             </g>
           </svg>
+          <span className={`${styles.wireLabel} ${styles.wireLabelA}`}>بعدها</span>
+          <span className={`${styles.wireLabel} ${styles.wireLabelB}`}>بعدها</span>
+          <span className={`${styles.wireLabel} ${styles.wireLabelC}`}>بعدها</span>
 
           {/* ---- right rail: the tree ---- */}
           <aside className={styles.railRight}>
@@ -376,155 +439,32 @@ export function HorizonCanvas({
             </p>
           </header>
 
-          {active ? (
-            <article className={styles.cardA} data-card="active" data-active="true">
-              <div className={styles.cardTop}>
-                <span className={styles.chip} data-live="true">
-                  {active.started ? "شغال" : "دلوقتي"}
-                </span>
-                <h2 className={styles.cardTitle}>{active.title}</h2>
+          {!hasPlan ? (
+            <article className={`${styles.card} ${styles.cardA}`}>
+              <div className={styles.nodeHead}>
+                <h2 className={styles.nodeTitle}>مفيش خطة في اليوم ده</h2>
               </div>
-              <dl className={styles.rows}>
-                <div className={styles.row}>
-                  <dt>المادة</dt>
-                  <dd>{subjectShortName(active.subjectName)}</dd>
+              <div className={styles.nodeBody}>
+                <div className={styles.ctl}>
+                  <span className={styles.ctlLabel}>اليوم</span>
+                  <span className={styles.ctlValue}>{arDigits(formatArabicDateParts(dateIso).full)}</span>
                 </div>
-                <div className={styles.row}>
-                  <dt>النوع</dt>
-                  <dd>{kindWord(active)}</dd>
-                </div>
-                <div className={styles.row}>
-                  <dt>المدة</dt>
-                  <dd>{`${arDigits(Math.max(15, active.estimateMin))} دقيقة`}</dd>
-                </div>
-              </dl>
-              <div className={styles.cardActions}>
-                <button
-                  type="button"
-                  className={styles.primary}
-                  onClick={() => onComplete(active.id, active.estimateMin)}
-                >
-                  خلصت
-                </button>
-                <button
-                  type="button"
-                  className={styles.more}
-                  aria-label={`خيارات: ${active.title}`}
-                  onClick={() => onManage(active)}
-                >
-                  ⋯
+              </div>
+              <div className={styles.nodeFoot}>
+                <button type="button" className={styles.primary} onClick={() => onShiftDay(0)}>
+                  ارجع للنهاردة
                 </button>
               </div>
             </article>
           ) : null}
 
-          {open[1] ? (
-            <article className={styles.cardB} data-focus={open[1].subjectName === active?.subjectName ? "true" : undefined}>
-              <div className={styles.cardTop}>
-                <span className={styles.chip}>{kindWord(open[1])}</span>
-                <h2 className={styles.cardTitle}>{open[1].title}</h2>
-              </div>
-              <dl className={styles.rows}>
-                <div className={styles.row}>
-                  <dt>المادة</dt>
-                  <dd>{subjectShortName(open[1].subjectName)}</dd>
-                </div>
-                <div className={styles.row}>
-                  <dt>المدة</dt>
-                  <dd>{`${arDigits(Math.max(15, open[1].estimateMin))} دقيقة`}</dd>
-                </div>
-              </dl>
-              <div className={styles.cardActions}>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  onClick={() => onComplete(open[1].id, open[1].estimateMin)}
-                >
-                  خلصت
-                </button>
-                <button
-                  type="button"
-                  className={styles.more}
-                  aria-label={`خيارات: ${open[1].title}`}
-                  onClick={() => onManage(open[1])}
-                >
-                  ⋯
-                </button>
-              </div>
-            </article>
-          ) : null}
+          {active ? <TaskNode node={active} variant="A" active onComplete={() => onComplete(active.id, active.estimateMin)} onManage={() => onManage(active)} /> : null}
 
-          {open[2] ? (
-            <article className={styles.cardC}>
-              <div className={styles.cardTop}>
-                <span className={styles.chip}>{kindWord(open[2])}</span>
-                <h2 className={styles.cardTitle}>{open[2].title}</h2>
-              </div>
-              <dl className={styles.rows}>
-                <div className={styles.row}>
-                  <dt>المادة</dt>
-                  <dd>{subjectShortName(open[2].subjectName)}</dd>
-                </div>
-                <div className={styles.row}>
-                  <dt>المدة</dt>
-                  <dd>{`${arDigits(Math.max(15, open[2].estimateMin))} دقيقة`}</dd>
-                </div>
-              </dl>
-              <div className={styles.cardActions}>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  onClick={() => onComplete(open[2].id, open[2].estimateMin)}
-                >
-                  خلصت
-                </button>
-                <button
-                  type="button"
-                  className={styles.more}
-                  aria-label={`خيارات: ${open[2].title}`}
-                  onClick={() => onManage(open[2])}
-                >
-                  ⋯
-                </button>
-              </div>
-            </article>
-          ) : null}
+          {open[1] ? <TaskNode node={open[1]} variant="B" onComplete={() => onComplete(open[1].id, open[1].estimateMin)} onManage={() => onManage(open[1])} /> : null}
 
-          {open[3] ? (
-            <article className={styles.cardD}>
-              <div className={styles.cardTop}>
-                <span className={styles.chip}>{kindWord(open[3])}</span>
-                <h2 className={styles.cardTitle}>{open[3].title}</h2>
-              </div>
-              <dl className={styles.rows}>
-                <div className={styles.row}>
-                  <dt>المادة</dt>
-                  <dd>{subjectShortName(open[3].subjectName)}</dd>
-                </div>
-                <div className={styles.row}>
-                  <dt>المدة</dt>
-                  <dd>{`${arDigits(Math.max(15, open[3].estimateMin))} دقيقة`}</dd>
-                </div>
-              </dl>
-              <div className={styles.cardActions}>
-                <button
-                  type="button"
-                  className={styles.ghost}
-                  onClick={() => onComplete(open[3].id, open[3].estimateMin)}
-                >
-                  خلصت
-                </button>
-                <button
-                  type="button"
-                  className={styles.more}
-                  aria-label={`خيارات: ${open[3].title}`}
-                  onClick={() => onManage(open[3])}
-                >
-                  ⋯
-                </button>
-              </div>
-            </article>
-          ) : null}
+          {open[2] ? <TaskNode node={open[2]} variant="C" onComplete={() => onComplete(open[2].id, open[2].estimateMin)} onManage={() => onManage(open[2])} /> : null}
+
+          {open[3] ? <TaskNode node={open[3]} variant="D" onComplete={() => onComplete(open[3].id, open[3].estimateMin)} onManage={() => onManage(open[3])} /> : null}
 
           {done.length > 0 ? (
             <section className={styles.doneBlock} aria-label="اللي خلص النهاردة">

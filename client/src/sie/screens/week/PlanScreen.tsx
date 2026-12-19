@@ -42,7 +42,12 @@ export default function PlanScreen() {
   const search = useSearch();
   const wanted = new URLSearchParams(search).get("date");
   const days = snapshot?.plan.days ?? [];
-  const today = (wanted && days.find((day) => day.date === wanted)) || days[0];
+  /* The board opens on the day he asked for. A day outside the plan is still a
+     day he can stand on: the arrows move the date, and the board says the day
+     has nothing planned instead of quietly refusing to move. */
+  const dateIso = wanted || days[0]?.date || snapshot?.todayIso || "";
+  const today = days.find((day) => day.date === dateIso) ?? null;
+  const hasPlan = today !== null;
 
   const nodes = useMemo<CanvasNode[]>(
     () =>
@@ -59,7 +64,7 @@ export default function PlanScreen() {
   );
 
   const tomorrow = useMemo(() => {
-    const nextIso = addDays(today?.date ?? "", 1);
+    const nextIso = addDays(dateIso, 1);
     const day = days.find((candidate) => candidate.date === nextIso);
     const list = day?.nodes ?? [];
     return {
@@ -67,7 +72,7 @@ export default function PlanScreen() {
       total: list.length,
       minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
     };
-  }, [days, today]);
+  }, [days, dateIso]);
 
   /* The four subjects, with what the progress screen already counts. */
   const subjects = useMemo<CanvasSubject[]>(
@@ -103,7 +108,7 @@ export default function PlanScreen() {
 
   /* The week's bars: the seven days the plan actually holds, from today. */
   const weekDays = useMemo<CanvasWeekDay[]>(() => {
-    const start = today?.date ?? snapshot?.todayIso ?? "";
+    const start = dateIso;
     return Array.from({ length: 7 }, (_, index) => {
       const iso = addDays(start, index);
       const day = days.find((candidate) => candidate.date === iso);
@@ -114,7 +119,7 @@ export default function PlanScreen() {
         minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
       };
     });
-  }, [days, today, snapshot?.todayIso]);
+  }, [days, dateIso]);
 
   /* The platform whose lectures he has captured most of, named the way the
      teachers screen names it. */
@@ -175,13 +180,13 @@ export default function PlanScreen() {
     }, 140);
   };
 
-  const tomorrowIso = addDays(snapshot?.todayIso ?? today?.date ?? "", 1);
+  const tomorrowIso = addDays(snapshot?.todayIso ?? dateIso, 1);
 
   if (isLoading) {
     return <div style={{ minHeight: "100dvh", background: "#08090B" }} />;
   }
 
-  if (isError || !snapshot || !today) {
+  if (isError || !snapshot) {
     return (
       <div style={{ minHeight: "100dvh", background: "#08090B", color: "#F2F5F8", padding: 24 }}>
         <p>{error instanceof Error ? error.message : "ما قدرناش نحمّل الخطة دلوقتي"}</p>
@@ -195,8 +200,9 @@ export default function PlanScreen() {
   return (
     <>
       <HorizonCanvas
-        dateIso={today.date}
+        dateIso={dateIso}
         todayIso={snapshot.todayIso}
+        hasPlan={hasPlan}
         nodes={nodes}
         tomorrow={tomorrow}
         subjects={subjects}
@@ -209,7 +215,7 @@ export default function PlanScreen() {
         onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
         onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
         onAdd={() => setAddOpen(true)}
-        onShiftDay={(delta) => setLocation(`/horizon?date=${addDays(today.date, delta)}`)}
+        onShiftDay={(delta) => setLocation(delta === 0 ? "/horizon" : `/horizon?date=${addDays(dateIso, delta)}`)}
       />
 
       <AddTaskSheet
