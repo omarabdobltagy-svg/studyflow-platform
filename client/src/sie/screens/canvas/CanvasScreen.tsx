@@ -462,9 +462,7 @@ export function CanvasScreen() {
   const today = snapshot?.plan.days[0];
   // The hero card's own plan node: the completion signal needs the real node,
   // with the minutes the plan gave it.
-  /* The panel's two actions follow the step the canvas has open, so the page
-     never offers to finish a step that is already done. */
-  const heroNode = openModel ? today?.nodes.find((node) => node.id === openModel.id) ?? null : null;
+  const heroNode = hero ? today?.nodes.find((node) => node.id === hero.id) ?? null : null;
   const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
   const doneNodes = (today?.nodes ?? []).filter((node) => node.status === "done");
   const remainingMin = openNodes.reduce((sum, node) => sum + node.estimateMin, 0);
@@ -1313,7 +1311,7 @@ export function CanvasScreen() {
               </span>
               <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${num(remainingMin)} د`}</span>
             </div>
-            {heroNode ? (
+            {heroNode && heroNode.status !== "done" ? (
               <div className="mw-sess-actions">
                 <button
                   type="button"
