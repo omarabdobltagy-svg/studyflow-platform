@@ -565,10 +565,14 @@ export default {
       /* The demo is its own account: a full plan seeded once per visitor, kept
          in the guest store (never D1), and read-only. */
       const isDemo = query.demo === "1" || cookies["sie_demo"] === "1";
+      /* The demo plan is the day's plan, not this browser's: keyed by the
+         session it changed on every new visitor and every cleared cookie, so a
+         refresh could show a different week. One key per Cairo day keeps the
+         same plan for the whole day and gives a new one tomorrow. */
       const storeKey = viewer.userId
         ? `user:${viewer.userId}`
         : isDemo
-          ? `demo:${sid}`
+          ? `demo:${cairoTodayIso()}`
           : query.scenario
             ? `${sid}::sc::${query.scenario}`
             : sid;
