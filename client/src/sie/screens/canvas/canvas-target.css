@@ -1129,3 +1129,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
      page already reserves, which left a dead band under the line */
   .mw-stage{padding-bottom:6px}
 }
+
+/* last word on the tablet stack: no reserved strip between the line and what
+   follows it, and no fixed height on the stops row */
+@media (max-width:1279px){
+  .mw-stops{height:auto}
+  .mw-line{padding-bottom:0}
+  .mw-app{gap:10px}
+  .mw-open{padding-bottom:10px}
+}
