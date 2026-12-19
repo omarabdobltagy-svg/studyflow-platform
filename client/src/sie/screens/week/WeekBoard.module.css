@@ -138,14 +138,15 @@
 }
 
 .itemSubject {
-  font-size: 11px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: var(--text);
   white-space: nowrap;
 }
 
 .itemMin {
   margin-inline-start: auto;
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -154,8 +155,8 @@
 /* The lesson itself, in full: two days that hold the same two subjects are not
    the same day, and the topic is what says so. */
 .itemTopic {
-  font-size: 11.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--text-2);
   overflow-wrap: anywhere;
 }
