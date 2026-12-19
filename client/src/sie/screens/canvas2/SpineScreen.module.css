@@ -255,18 +255,28 @@
 }
 
 @media (min-width: 820px) {
+  /* the panels are named by the side they sit on, not by the column index: in
+     RTL the first column is the right one */
   .screen {
     --hz-left: 205px;
     --hz-right: 205px;
+    --hz-shift: 0px;
   }
 
   .body {
     display: grid;
-    grid-template-columns: var(--hz-left) minmax(0, 1fr) var(--hz-right);
+    grid-template-columns: var(--hz-right) minmax(0, 1fr) var(--hz-left);
     grid-template-rows: minmax(0, 1fr);
     column-gap: 24px;
-    padding-inline: 16px;
+    padding-inline-start: calc(16px + var(--hz-shift));
+    padding-inline-end: 16px;
     align-items: stretch;
+  }
+
+  /* the title sits over the column, not over the window */
+  .header {
+    padding-inline-start: calc(40px + var(--hz-shift) + var(--hz-right));
+    padding-inline-end: calc(40px + var(--hz-left));
   }
 
   /* all three sit on the same row: auto-placement put the two panels on rows of
@@ -319,6 +329,20 @@
   }
 }
 
+/* the panels carry the window's height: a short card in a tall column leaves a
+   dead field of ground under it */
+@media (min-width: 820px) {
+  .leftPanel > .panel,
+  .rightPanel > .panel:first-child {
+    flex: 1 1 auto;
+  }
+
+  .leftPanel .bars {
+    flex: 1 1 auto;
+    min-height: 74px;
+  }
+}
+
 @media (min-width: 1024px) {
   .screen {
     --hz-left: 240px;
@@ -330,5 +354,9 @@
   .screen {
     --hz-left: 280px;
     --hz-right: 260px;
+    /* the two panels are not the same width, so the column would sit 10px off
+       the window's centre, where the dock is: the extra start padding puts it
+       back on the dock's own axis */
+    --hz-shift: 20px;
   }
 }
