@@ -1105,3 +1105,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-card-main,.mw-card-side{gap:6px}
   .mw-line{padding-bottom:8px}
 }
+
+@media (max-width:1279px){
+  /* the card gives back the padding the dock needs on a 768-high tablet */
+  .mw-card{padding-top:12px!important;padding-bottom:12px!important}
+  .mw-cap{margin-top:4px}
+  .mw-stop{height:14px}
+  .mw-track,.mw-track-done{top:6px}
+}
