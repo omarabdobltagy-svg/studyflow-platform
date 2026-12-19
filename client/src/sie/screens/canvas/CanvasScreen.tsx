@@ -1127,51 +1127,41 @@ export function CanvasScreen() {
           </div>
 
           <div className="mw-line">
+            <span className="mw-track" aria-hidden="true" />
+            <span
+              className="mw-track-done"
+              aria-hidden="true"
+              style={{ width: `${((nowIndex + 1) / Math.max(2, steps.length + 1)) * 100}%` }}
+            />
             <div className="mw-slots">
-              {steps.map((step) => (
-                <div className="mw-slot" key={step.id} data-open={openModel && step.id === openModel.id ? "1" : undefined}>
-                  {openModel && step.id === openModel.id ? (
-                    renderCard(openModel)
-                  ) : (
-                    <article
-                      className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
-                    >
-                      <div className="mw-card-top">
-                        <h2>{step.title}</h2>
-                      </div>
-                      <div className="mw-mini-sub">
-                        {step.subject} · {num(step.minutes)} دقيقة
-                      </div>
-                    </article>
-                  )}
-                </div>
-              ))}
-            </div>
-            <div
-              className="mw-axis"
-              style={{ "--done-w": `${((nowIndex + 0.5) / Math.max(1, steps.length)) * 100}%` } as React.CSSProperties}
-            >
-              {steps.map((step, index) => (
-                <span
-                  className="mw-stop"
-                  key={step.id}
-                  data-state={index === nowIndex ? "now" : step.status === "done" ? "done" : "next"}
-                  data-open={index === nowIndex ? "1" : undefined}
-                />
-              ))}
-            </div>
-            <div className="mw-caps">
-              {steps.map((step, index) => (
-                <span
-                  className="mw-cap"
-                  key={step.id}
-                  data-state={index === nowIndex ? "now" : step.status === "done" ? "done" : "next"}
-                  data-open={index === nowIndex ? "1" : undefined}
-                >
-                  <b>{index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"}</b>
-                  <i>{`${num(index + 1)} من ${num(steps.length)}`}</i>
-                </span>
-              ))}
+              {steps.map((step, index) => {
+                const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
+                return (
+                  <div
+                    className="mw-slot"
+                    key={step.id}
+                    data-open={openModel && step.id === openModel.id ? "1" : undefined}
+                  >
+                    {openModel && step.id === openModel.id ? (
+                      renderCard(openModel)
+                    ) : (
+                      <article className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}>
+                        <div className="mw-card-top">
+                          <h2>{step.title}</h2>
+                        </div>
+                        <div className="mw-mini-sub">
+                          {step.subject} · {num(step.minutes)} دقيقة
+                        </div>
+                      </article>
+                    )}
+                    <span className="mw-stop" data-state={state} />
+                    <span className="mw-cap" data-state={state}>
+                      <b>{index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"}</b>
+                      <i>{`${num(index + 1)} من ${num(steps.length)}`}</i>
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
