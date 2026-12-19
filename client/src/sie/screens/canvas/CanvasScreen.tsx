@@ -1205,6 +1205,7 @@ export function CanvasScreen() {
                         }}
                         role="button"
                         tabIndex={0}
+                        style={{ "--i": index } as React.CSSProperties}
                       >
                         <div className="mw-card-top">
                           <h2>{step.title}</h2>
