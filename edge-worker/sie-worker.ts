@@ -15,7 +15,7 @@ import { computeProgressFacts, runProgressInsight, type ProgressFacts } from "..
 import type { CoreState } from "../core/types";
 import { appendLog, movedSteps } from "../core/agent";
 import { rollStateToToday } from "../core/engine";
-import { cairoTodayIso } from "../core/scenarios";
+import { cairoTodayIso, createScenarioState } from "../core/scenarios";
 import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
 import { teacherWatchResponse } from "./teacher-watch-api";
 import { handlePushHttp, runReminderPass } from "./push-api";
@@ -708,7 +708,12 @@ export default {
       if (method === "POST" && url.pathname === "/api/core/ai/progress") {
         // Same seeding path as GET /bootstrap, so this screen can be the first
         // request of a visit without inventing an empty plan.
-        const state = await loadOrSeed(userStore, storeKey, query.scenario);
+        /* The demo never reads a stored state: it is rebuilt from the same seed
+           on every request, so the plan is a pure function of today's date and
+           nothing a visitor does — or a cache miss — can change it. */
+        const state = isDemo
+          ? createScenarioState("normal")
+          : await loadOrSeed(userStore, storeKey, query.scenario);
         const snap = computeBootstrapSnapshot(state, viewer);
         const daily = snap.progress.daily14 ?? [];
         // The snapshot says an exam has a real date; the date itself lives on
