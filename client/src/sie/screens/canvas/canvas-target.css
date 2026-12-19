@@ -525,7 +525,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 
 /* Below the desktop width the same line runs in the page, at the page's width:
    five equal columns of stops, the card above them at the same width. */
-@media (max-width:819px){
+@media (max-width:1279px){
   .mw-line{position:static!important;display:flex;flex-direction:column;
     justify-content:flex-start;padding:0 16px}
   .mw-line .mw-mini{display:none!important}
@@ -939,7 +939,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 /* In the stacked layout the head's controls sat on top of the plan's own line
    ("4 خطوة مفتوحة · تغطية 30%"), so the line was half covered. They take their
    own row instead of floating over the text. */
-@media (max-width:819px) {
+@media (max-width:1279px) {
   .mw-head-actions {
     position: static !important;
     display: flex;

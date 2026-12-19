@@ -218,7 +218,7 @@
   display: block;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 1280px) {
   .wideOnly {
     display: block;
     /* the canvas is a field that grows with the line: the region scrolls

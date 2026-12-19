@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9fe359abce18847dbf8207d0b4f15b55a2e95cda";
+var BUILD_COMMIT = "d1e0f050308695b999b70f26abeba046f9616fbc";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "wide: the panels stay beside the canvas down to 820, and the head controls stay on the header";
-var BUILD_AT = "2026-12-19T16:27:48.447Z";
+var BUILD_SUBJECT = "build stamp";
+var BUILD_AT = "2026-12-19T16:28:41.241Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
