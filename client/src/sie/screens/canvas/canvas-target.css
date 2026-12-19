@@ -1517,11 +1517,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     overflow-x:auto!important;overflow-y:hidden!important;padding:0 0 6px!important;
     -webkit-overflow-scrolling:touch;scrollbar-width:none}
   .mw-stops::-webkit-scrollbar{display:none}
+  /* the cards share the row: four of them across the screen, no scroll, so the
+     whole plan is on the screen at once and nothing hangs off the edge */
   .mw-line .mw-slot{position:relative!important;display:block!important;
-    width:300px!important;flex:0 0 300px!important}
+    width:auto!important;min-width:0!important;flex:1 1 0!important;left:auto!important;top:auto!important}
   /* the open lesson's own slot has no card in it: it is drawn above the strip */
   .mw-line .mw-slot[data-state="now"]{display:none!important}
-  .mw-line .mw-mini{width:300px!important;height:92px!important}
+  .mw-line .mw-mini{width:100%!important;height:92px!important}
   .mw-line .mw-slot:not(:first-child)::before{content:"";position:absolute;top:46px;right:-14px;
     width:14px;height:2px;border-radius:1px;background:linear-gradient(90deg,#FF7A1A,#E65519);opacity:.85}
 }
