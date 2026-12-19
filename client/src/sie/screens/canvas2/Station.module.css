@@ -106,8 +106,11 @@
     flex: 0 0 auto;
   }
 
+  /* one row of four facts instead of two rows of two: the card fits 280 */
   .facts {
-    row-gap: 2px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 8px;
+    row-gap: 0;
   }
 
   .fact {
