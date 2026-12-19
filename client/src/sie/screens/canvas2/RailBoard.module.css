@@ -7,6 +7,10 @@
    ========================================================================= */
 
 .page {
+  /* The one green in the product, asked for by name: what is finished reads
+     green, the step he is on stays Signal orange, and nothing else in this
+     screen may use it. Quiet, not neon. */
+  --done-green: #3f9a63;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
@@ -147,8 +151,8 @@
   top: 0;
   right: 0;
   height: 100%;
-  background: var(--signal);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--signal) 60%, transparent);
+  background: var(--done-green);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--done-green) 45%, transparent);
 }
 
 /* ---- one slot on the rail ---- */
@@ -178,8 +182,9 @@
 }
 
 .node[data-state="done"] {
-  border-color: var(--signal);
-  background: var(--signal);
+  border-color: var(--done-green);
+  background: var(--done-green);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--done-green) 40%, transparent);
 }
 
 .node[data-state="now"] {
