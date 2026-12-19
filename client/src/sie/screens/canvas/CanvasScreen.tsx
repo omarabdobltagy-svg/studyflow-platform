@@ -855,7 +855,7 @@ export function CanvasScreen() {
       ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة`, to: "#/teachers" }
       : null,
     tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}`, to: "#/week" } : null,
-    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلصت من ${num(today?.nodes.length ?? 0)}`, to: "#/week" },
+    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلص من ${num(today?.nodes.length ?? 0)}`, to: "#/week" },
     snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد`, to: "#/year" } : null,
   ].filter(Boolean) as Array<{ title: string; sub: string; to: string }>;
 
@@ -1237,7 +1237,7 @@ export function CanvasScreen() {
               <i />
               <span>{doneNodes.length === 1 ? "درس واحد خلص" : `${lessonsAr(doneNodes.length)} خلصت`}</span>
               <i />
-              <span>تغطية {arPct(coverage.pct)}</span>
+              <span>تغطية {arPct(coverage.pct)} من المنهج</span>
             </div>
 
           </header>
@@ -1476,7 +1476,7 @@ export function CanvasScreen() {
           <div className="mw-acc">
             {accordion.slice(0, 4).map((row) => (
               <a className="mw-acc-row" key={row.title} href={row.to}>
-                <span className="mw-acc-txt">
+                <span className="mw-acc-txt" dir="rtl">
                   <b>{row.title}</b>
                   <i>{row.sub}</i>
                 </span>
