@@ -6,6 +6,8 @@ import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "../canvas2/CanvasBoard";
 import { HorizonScreen } from "../canvas2/HorizonScreen";
+import { CanvasScreen } from "../canvas/CanvasScreen";
+import styles from "./PlanScreen.module.css";
 
 /**
  * المحور — the board, full bleed.
@@ -213,7 +215,15 @@ export default function PlanScreen() {
 
   return (
     <>
-      <HorizonScreen onAdd={() => setAddOpen(true)} />
+      {/* One route, one screen at a time: the canvas with its two panels from
+          820 up, the line alone below it. The switch is the media query, not a
+          width read in the component. */}
+      <div className={styles.wideOnly}>
+        <CanvasScreen />
+      </div>
+      <div className={styles.narrowOnly}>
+        <HorizonScreen onAdd={() => setAddOpen(true)} />
+      </div>
 
       <AddTaskSheet
         open={addOpen}

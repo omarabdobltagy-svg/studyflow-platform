@@ -7,6 +7,9 @@ import "./canvas-target.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
 import { useCanvasPanZoom } from "./useCanvasPanZoom";
 import { CardSheet, type OpenCard } from "./CardSheet";
+import { Spine } from "../canvas2/Spine";
+import type { BranchItem } from "../canvas2/Station";
+import type { CanvasNode } from "../canvas2/CanvasBoard";
 
 /* ------------------------------------------------------------------ */
 /* Numbers: Latin digits, through the one formatter the app owns       */
@@ -427,7 +430,7 @@ export function CanvasScreen() {
   const chartRef = useRef<SVGSVGElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
-  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 1280);
+  const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 820);
   /* the field is a 1180x820 composition, so at a portrait tablet width it is
      short for the screen and centring it left a band of dead space above and
      below. The side panels are pinned top:20 bottom:20, so a taller field
@@ -516,8 +519,8 @@ export function CanvasScreen() {
          the screen instead of a fixed 1180x820 drawing scaled down: that is what
          removes the empty bands on a tablet and keeps every panel reachable
          without dragging the whole board. */
-      setIsPhone(window.innerWidth < 1280);
-      if (window.innerWidth < 1280) {
+      setIsPhone(window.innerWidth < 820);
+      if (window.innerWidth < 820) {
         setScale(1);
         // the phone shows the real stage, zoomed enough to read, and pans across it
         setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
@@ -860,6 +863,56 @@ export function CanvasScreen() {
     [today],
   );
   const nowIndex = steps.findIndex((step) => step.status !== "done");
+
+  /* The line's own model: the same steps, carrying what a station draws. */
+  const spineNodes = useMemo<CanvasNode[]>(
+    () =>
+      steps.map((step) => {
+        const node = today?.nodes.find((candidate) => candidate.id === step.id);
+        return {
+          id: step.id,
+          title: step.title,
+          subjectName: step.subject,
+          estimateMin: step.minutes,
+          status: step.status,
+          kind: node?.kind,
+          started: node?.started,
+          lessonLabels: node?.lessonLabels,
+          source: node?.source
+            ? {
+                label: node.source.label,
+                teacherName: node.source.teacherName,
+                platform: node.source.platform,
+                openedAt: node.source.openedAt ?? null,
+              }
+            : null,
+        };
+      }),
+    [steps, today],
+  );
+
+  /* A station's own parts come from the lecture it names: the platform lists a
+     lecture's quiz, homework, videos and files as its children. */
+  const branches = useMemo(() => {
+    const out = new Map<string, BranchItem[]>();
+    const lectures = (snapshot?.progress.programLectures?.units ?? []).flatMap((unit) => unit.lectures ?? []);
+    if (lectures.length === 0) return out;
+    const byOrder = new Map<number, (typeof lectures)[number]>();
+    for (const lecture of lectures) byOrder.set(lecture.order, lecture);
+    for (const node of spineNodes) {
+      const match = /محاضرة\s*([0-9٠-٩]+)/.exec(node.title);
+      if (!match) continue;
+      const order = Number(match[1].replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))));
+      const lecture = byOrder.get(order);
+      const children = lecture?.children ?? [];
+      if (children.length === 0) continue;
+      out.set(
+        node.id,
+        children.map((child) => ({ kind: child.kind, title: child.title, done: child.done })),
+      );
+    }
+    return out;
+  }, [spineNodes, snapshot]);
   const [openId, setOpenId] = useState<string | null>(null);
   const openModel =
     (openId ? cards.find((card) => card.id === openId) : null) ??
@@ -1187,141 +1240,36 @@ export function CanvasScreen() {
           </button>
           </div>
 
-          <div className="mw-line">
-            {openModel ? (
-              <div className="mw-open mw-card--hero">
-                <span className="mw-node-num">{num((steps.findIndex((step) => step.id === openModel.id) + 1) || 1)}</span>
-                <span className="mw-hop mw-hop--now">قيد التنفيذ</span>
-                {renderCard({
-                  ...openModel,
-                  locked: nowIndex > 0 && steps[nowIndex - 1].status !== "done",
-                })}
-              </div>
-            ) : null}
-            {/* The paths between the cards: one bezier per connection, a glow
-                at each entry, and the label of what the line means. */}
-            <div className="mw-links" aria-hidden="true">
-              <svg viewBox="0 0 1068 795" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="mwLinkGrad" x1="1" y1="0" x2="0" y2="0">
-                    <stop offset="0%" stopColor="#E65518" stopOpacity="0.95" />
-                    <stop offset="100%" stopColor="#FF7A1A" stopOpacity="0.28" />
-                  </linearGradient>
-                  <filter id="mwLinkGlow" x="-60%" y="-60%" width="220%" height="220%">
-                    <feGaussianBlur stdDeviation="3.2" />
-                  </filter>
-                </defs>
-                <path d="M748 390 C700 390 676 116 632 116" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                <path d="M748 390 C700 390 676 466 632 466" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                <path d="M408 466 C360 466 336 286 292 286" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                {/* the oldest lesson hangs under the one before it: the last hop
-                    of the chain runs up the left column instead of across it */}
-                <path d="M178 332 C204 390 204 532 178 590" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                <circle cx="628" cy="116" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="628" cy="116" r="2.6" fill="#FF7A1A" />
-                <circle cx="628" cy="466" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="628" cy="466" r="2.6" fill="#FF7A1A" />
-                <circle cx="288" cy="286" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="288" cy="286" r="2.6" fill="#FF7A1A" />
-                <circle cx="178" cy="590" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="178" cy="590" r="2.6" fill="#FF7A1A" />
-                <text className="mw-link-lbl" x="694" y="196" textAnchor="middle">اللي بعده</text>
-                <text className="mw-link-lbl" x="694" y="440" textAnchor="middle">اللي قبله</text>
-                <text className="mw-link-lbl" x="352" y="380" textAnchor="middle">الدرس 5</text>
-                <text className="mw-link-lbl" x="222" y="470" textAnchor="middle">الدرس 1</text>
-                <circle cx="690" cy="346" r="11" className="mw-plus" />
-                <path d="M686 346 H694 M690 342 V350" className="mw-plus-mark" />
-              </svg>
-            </div>
-            <div className="mw-stops">
-              <span className="mw-track" aria-hidden="true" />
-              <span
-                className="mw-track-done"
-                aria-hidden="true"
-                style={{ width: `${((nowIndex + 0.5) / Math.max(1, steps.length)) * 100}%` }}
+          {/* The canvas keeps the reference's frame; what is drawn inside it is
+              the line: numbered stations, the one he is on as the hero, and the
+              hop's own time on every connector. */}
+          <div
+            className="mw-spine-slot"
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              justifyContent: "center",
+              paddingTop: 104,
+              paddingBottom: 10,
+              overflow: "hidden",
+              zIndex: 3,
+            }}
+          >
+            <div style={{ width: 368, maxHeight: "100%", overflowY: "auto", scrollbarWidth: "none" }}>
+            {spineNodes.length > 0 ? (
+              <Spine
+                nodes={spineNodes}
+                activeIndex={nowIndex >= 0 ? nowIndex : 0}
+                onComplete={(node) =>
+                  actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) })
+                }
+                onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
+                branches={branches}
               />
-              {steps.map((step, index) => {
-                const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
-                return (
-                  <div
-                    className="mw-slot"
-                    key={step.id}
-                    data-state={state}
-                    style={{ "--sy": `${index < nowIndex ? 140 - (nowIndex - index) * 104 : 610 + (index - nowIndex - 1) * 104}px` } as React.CSSProperties}
-                  >
-                    {index === nowIndex ? null : <span className="mw-node-num">{num(index + 1)}</span>}
-                    {index === nowIndex ? null : (
-                      <span className="mw-hop">
-                        {step.status === "done" ? "تم" : `فاضل ${durationAr(step.minutes)}`}
-                      </span>
-                    )}
-                    {openModel && step.id === openModel.id ? null : (
-                      <article
-                        className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
-                        onClick={() => setOpenId(step.id)}
-                        onKeyDown={(event) => {
-                          if (event.key === "Enter" || event.key === " ") setOpenId(step.id);
-                        }}
-                        role="button"
-                        tabIndex={0}
-                      >
-                        <div className="mw-card-top">
-                          <h2 dir="auto">{step.title}</h2>
-                        </div>
-                        <div className="mw-mini-sub">
-                          {step.subject} · {num(step.minutes)} دقيقة
-                        </div>
-                      </article>
-                    )}
-                    <span className="mw-stop" data-state={state} />
-                    <span className="mw-cap" data-state={state}>
-                      <b className="mw-cap-title">{step.title}</b>
-                      <i className="mw-cap-meta">
-                        {step.subject} · {num(step.minutes)} دقيقة
-                      </i>
-                      <u className="mw-cap-pos">
-                        {index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"} ·{" "}
-                        {`${num(index + 1)} من ${num(steps.length)}`}
-                      </u>
-                    </span>
-                  </div>
-                );
-              })}
+            ) : null}
             </div>
           </div>
-
-          {doc ? (
-            <div className="mw-stack-link mw-l-3" style={{ order: cards.length * 2 }} aria-hidden="true" />
-          ) : null}
-          {doc ? (
-            <div className="mw-doc-node" id="mw-c-en" style={{ "--x": `${doc.x}px`, "--y": `${doc.y}px` } as React.CSSProperties}>
-              <div className="mw-doc-stack">
-                {doc.photo ? (
-                  <>
-                    <img src={doc.photo.src} alt="" className="mw-leaf mw-leaf-2" />
-                    <img src={doc.photo.src} alt={doc.photo.alt} className="mw-leaf mw-leaf-1" />
-                  </>
-                ) : (
-                  <span className="mw-leaf mw-leaf-1" />
-                )}
-                <div className="mw-node-icons">
-                  <span className="mw-ni mw-ni-1">
-                    <Icon name="doc" />
-                  </span>
-                  <span className="mw-ni mw-ni-2">
-                    <Icon name="type" />
-                  </span>
-                  <span className="mw-ni mw-ni-3">
-                    <Icon name="plus" />
-                  </span>
-                </div>
-              </div>
-              <div className="mw-doc-label">
-                <span className="mw-doc-title">{doc.title}</span>
-                <span className="mw-doc-sub">{doc.sub}</span>
-              </div>
-            </div>
-          ) : null}
 
         </div>
 

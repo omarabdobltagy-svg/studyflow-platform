@@ -206,3 +206,24 @@
 .addBtn:active {
   background-color: color-mix(in srgb, var(--signal) 10%, var(--surface));
 }
+
+/* The canvas is the screen from 820 up, the line below it. Both are mounted and
+   the media query decides which one is on screen, so no component reads the
+   width to choose a layout. */
+.wideOnly {
+  display: none;
+}
+
+.narrowOnly {
+  display: block;
+}
+
+@media (min-width: 820px) {
+  .wideOnly {
+    display: block;
+  }
+
+  .narrowOnly {
+    display: none;
+  }
+}
