@@ -1191,6 +1191,7 @@ export function CanvasScreen() {
             {openModel ? (
               <div className="mw-open mw-card--hero">
                 <span className="mw-node-num">{num((steps.findIndex((step) => step.id === openModel.id) + 1) || 1)}</span>
+                <span className="mw-hop mw-hop--now">قيد التنفيذ</span>
                 {renderCard({
                   ...openModel,
                   locked: nowIndex > 0 && steps[nowIndex - 1].status !== "done",
@@ -1248,7 +1249,7 @@ export function CanvasScreen() {
                     data-state={state}
                     style={{ "--sy": `${index < nowIndex ? 140 - (nowIndex - index) * 104 : 610 + (index - nowIndex - 1) * 104}px` } as React.CSSProperties}
                   >
-                    <span className="mw-node-num">{num(index + 1)}</span>
+                    {index === nowIndex ? null : <span className="mw-node-num">{num(index + 1)}</span>}
                     <span className="mw-hop">
                       {step.status === "done" ? "تم" : index === nowIndex ? "قيد التنفيذ" : `التالي · ${durationAr(step.minutes)}`}
                     </span>
