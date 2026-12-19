@@ -13,3 +13,12 @@
     transform-origin: top right;
   }
 }
+
+/* The canvas head's controls were dropped to the bottom of the field by the
+   tablet sheet; this file loads after it, so the same specificity wins by
+   order. */
+@media (max-width: 1279px) {
+  .mw-head-actions {
+    position: absolute !important;
+  }
+}
