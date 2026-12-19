@@ -13,6 +13,7 @@
 }
 
 .item {
+  position: relative;
   flex: 1 1 auto;
   min-height: var(--ctrl-h);
   /* One width per option: switching views must not move the pill or the
@@ -51,4 +52,12 @@
   .item:not([data-state="checked"]):hover {
     color: var(--text);
   }
+}
+
+/* A 32px tall tab is a 32px tap. The pill keeps its size; the hit area grows
+   to 44px tall and to the edge of the gap on each side. */
+.item::after {
+  content: "";
+  position: absolute;
+  inset: -6px -2px;
 }

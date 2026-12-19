@@ -896,3 +896,10 @@
     margin-inline-start: 0;
   }
 }
+
+/* The arrow is 32px tall by design; its tap target is 44. */
+.navBtn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}

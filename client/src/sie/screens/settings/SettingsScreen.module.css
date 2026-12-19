@@ -342,6 +342,7 @@
 }
 
 .telegramBtn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: 36px;
@@ -405,3 +406,10 @@
 }
 
 
+
+/* 36px tall visually, 44px to the finger. */
+.telegramBtn::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}

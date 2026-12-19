@@ -493,6 +493,7 @@
 }
 
 .navBtn {
+  position: relative;
   min-width: 44px;
   flex: 0 0 auto;
   display: inline-flex;
@@ -777,4 +778,11 @@
     flex: 0 0 auto;
     justify-content: flex-start;
   }
+}
+
+/* The arrow is 32px tall by design; its tap target is 44. */
+.navBtn::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
