@@ -231,7 +231,9 @@ export function WeekScreen() {
           ? weekSpan
           : formatArabicDateParts(selectedIso).full;
 
-    const shortHeadText = view === "month" ? monthName : headText;
+    /* One label for both widths: the narrow pill drops size, never content.
+       «ديسمبر» without its year read as this year's December or another one. */
+    const shortHeadText = headText;
 
     return (
       <div className={styles.weekWrap} ref={rootRef}>
