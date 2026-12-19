@@ -4,6 +4,7 @@ import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { durationAr, lessonsAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
+import "../canvas2/canvas-spine.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
 import { useCanvasPanZoom } from "./useCanvasPanZoom";
 import { CardSheet, type OpenCard } from "./CardSheet";

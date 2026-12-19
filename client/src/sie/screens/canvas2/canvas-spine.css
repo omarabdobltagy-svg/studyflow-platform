@@ -1,0 +1,15 @@
+/* The canvas head's controls sit on the header row at every wide width. Above
+   1280 the sheet in the canvas folder places them; between 820 and 1280 they
+   have to sit in the same place, or they drop to the bottom of the field. */
+@media (min-width: 820px) {
+  .mw-head-actions {
+    position: absolute;
+    top: 10px;
+    right: 284px;
+    z-index: 6;
+    margin: 0;
+    justify-content: flex-start;
+    transform: scale(calc(1 / var(--scale, 1)));
+    transform-origin: top right;
+  }
+}
