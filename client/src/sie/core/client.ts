@@ -56,6 +56,66 @@ export function loadLastKnownSnapshot(): CoreBootstrapSnapshot | null {
   }
 }
 
+/* The demo has no server to write to, so what this device marks stays here:
+   a small map from day to the nodes it finished. Every snapshot the server
+   sends is read through it, so a reload shows the same work done instead of
+   throwing it away. */
+const DEMO_PROGRESS_KEY = "sie-demo-progress";
+
+type DemoProgress = Record<string, Record<string, "done">>;
+
+function readDemoProgress(): DemoProgress {
+  try {
+    const raw = localStorage.getItem(DEMO_PROGRESS_KEY);
+    const parsed = raw ? (JSON.parse(raw) as DemoProgress) : {};
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeDemoProgress(progress: DemoProgress): void {
+  try {
+    localStorage.setItem(DEMO_PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    /* storage blocked: the demo still runs, it just forgets on reload */
+  }
+}
+
+function demoDayOf(snap: CoreBootstrapSnapshot): string {
+  return snap.todayIso || snap.plan?.days?.[0]?.date || "";
+}
+
+function markDemoNode(snap: CoreBootstrapSnapshot, nodeId: string, done: boolean): void {
+  const day = demoDayOf(snap);
+  if (!day) return;
+  const progress = readDemoProgress();
+  const forDay = { ...(progress[day] ?? {}) };
+  if (done) forDay[nodeId] = "done";
+  else delete forDay[nodeId];
+  progress[day] = forDay;
+  writeDemoProgress(progress);
+}
+
+/** Put this device's own marks back on top of a snapshot the server sent. */
+export function applyDemoProgress(snap: CoreBootstrapSnapshot): CoreBootstrapSnapshot {
+  if (!isDemoMode()) return snap;
+  const day = demoDayOf(snap);
+  const marks = readDemoProgress()[day];
+  if (!day || !marks || Object.keys(marks).length === 0) return snap;
+  return {
+    ...snap,
+    plan: {
+      ...snap.plan,
+      days: snap.plan.days.map((planDay) =>
+        planDay.date !== day
+          ? planDay
+          : { ...planDay, nodes: planDay.nodes.map((node) => (marks[node.id] ? { ...node, status: "done" as const } : node)) },
+      ),
+    },
+  };
+}
+
 export function readDevQueryParam(name: "scenario" | "state"): string | undefined {
   if (typeof window === "undefined") return undefined;
   const params = new URLSearchParams(window.location.search);
@@ -111,8 +171,27 @@ function demoAnswer<T>(path: string): T {
       },
     };
     // Kept here, on this device, and nowhere else: the demo leaves no trace.
+    markDemoNode(snapshot, nodeId, true);
     saveLastKnownSnapshot(next);
     return { snapshot: next, change: null } as unknown as T;
+  }
+
+  const reopen = /\/plan\/nodes\/([^/]+)\/reopen$/.exec(path);
+  if (reopen && snapshot.plan?.days?.[0]) {
+    const nodeId = decodeURIComponent(reopen[1]);
+    markDemoNode(snapshot, nodeId, false);
+    const nodes = snapshot.plan.days[0].nodes.map((node) =>
+      node.id === nodeId ? { ...node, status: "upcoming" as const } : node,
+    );
+    const next: CoreBootstrapSnapshot = {
+      ...snapshot,
+      plan: {
+        ...snapshot.plan,
+        days: [{ ...snapshot.plan.days[0], nodes }, ...snapshot.plan.days.slice(1)],
+      },
+    };
+    saveLastKnownSnapshot(next);
+    return { snapshot: next } as unknown as T;
   }
 
   if (/\/events$/.test(path)) {
@@ -206,7 +285,9 @@ export const coreApiClient: CoreApiClient = {
       throw new Error("أنت غير متصل حاليًا");
     }
     try {
-      const snap = await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario);
+      const snap = applyDemoProgress(
+        await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario),
+      );
       saveLastKnownSnapshot(snap);
       return snap;
     } catch (err) {
