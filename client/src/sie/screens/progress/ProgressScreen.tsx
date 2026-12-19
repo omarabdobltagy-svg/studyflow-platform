@@ -136,7 +136,7 @@ export default function ProgressScreen() {
             {streak === 1 ? null : <span className={styles.p2streakNum}>{arDigits(streak)}</span>}
             <span className={styles.p2streakText}>
               {streak === 0
-                ? "لسه مفيش سلسلة — أول خطوة تبدأها"
+                ? "يوم متواصل — أول خطوة تبدأها"
                 : streak === 1
                   ? "يوم واحد فيه شغل خلص، والسلسلة بدأت"
                   : "يوم ورا بعض فيهم شغل خلص"}

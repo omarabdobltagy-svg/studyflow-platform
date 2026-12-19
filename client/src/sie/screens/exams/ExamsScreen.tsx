@@ -170,6 +170,7 @@ export function ExamsScreen() {
     list: CoreBootstrapSnapshot["exams"],
     emptyText: string,
     muted: boolean,
+    countExtra = 0,
   ) => {
     // An empty section is not shown at all: no heading, no "0", no placeholder card.
     if (list.length === 0) return null;
@@ -179,7 +180,9 @@ export function ExamsScreen() {
         <div className={styles.groupTitleBlock}>
           <h2 className="t-h2">{label}</h2>
         </div>
-        <Pill variant={muted ? "dashed" : "strong"}>{AR.exams.groupCount(list.length)}</Pill>
+        <Pill variant={muted ? "dashed" : "strong"}>
+          {AR.exams.groupCount(list.length + countExtra)}
+        </Pill>
       </div>
 
       <div className={styles.grid}>
@@ -225,7 +228,7 @@ export function ExamsScreen() {
         {renderGroup("student", "من إدخالك", studentExams, "لسه مفيش امتحان كتبت تاريخه.", false)}
         {renderGroup("official", AR.exams.originOfficial, officialExams, AR.exams.emptyOriginOfficial, false)}
         {renderGroup("platform", AR.exams.originPlatform, platformExams, AR.exams.emptyOriginPlatform, false)}
-        {renderGroup("expected", AR.exams.originExpected, expectedExams, AR.exams.emptyOriginExpected, true)}
+        {renderGroup("expected", AR.exams.originExpected, expectedExams, AR.exams.emptyOriginExpected, true, yearEnd ? 1 : 0)}
 
         {yearEnd ? (
           <section className={styles.groupSection} data-entrance="true" aria-label={AR.exams.yearEndGroup}>
@@ -233,7 +236,11 @@ export function ExamsScreen() {
               <div className={styles.groupTitleBlock}>
                 <h2 className="t-h2">{AR.exams.yearEndGroup}</h2>
               </div>
-              <Pill variant="dashed">{yearEnd.dateIso ? formatArabicDateParts(yearEnd.dateIso).dayMonth : "—"}</Pill>
+              <Pill variant="dashed">
+                {yearEnd.dateIso
+                  ? `${formatArabicDateParts(yearEnd.dateIso).dayMonth} ${yearEnd.dateIso.slice(0, 4)}`
+                  : "—"}
+              </Pill>
             </div>
 
             <Card className={styles.examCard}>
@@ -242,7 +249,9 @@ export function ExamsScreen() {
               </p>
               <p className="t-body" style={{ marginTop: 8 }}>
                 <span style={{ color: "var(--text-muted)" }}>{AR.exams.yearEndWindow}: </span>
-                {yearEnd.dateIso ? formatArabicDateParts(yearEnd.dateIso).full : "—"}
+                {yearEnd.dateIso
+                  ? `${formatArabicDateParts(yearEnd.dateIso).full} ${yearEnd.dateIso.slice(0, 4)}`
+                  : "—"}
                 {!yearEnd.confirmed ? ` · ${AR.exams.yearEndNotConfirmed}` : ""}
               </p>
               <div className={styles.paperList} style={{ marginTop: 12 }}>

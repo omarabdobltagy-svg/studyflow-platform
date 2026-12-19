@@ -363,7 +363,7 @@ export function PipelineScreen() {
               />
             </svg>
             <span className={styles.dialNum}>{leftMin > 0 ? arDigits(leftMin) : arDigits(doneCount)}</span>
-            <span className={styles.dialUnit}>{leftMin > 0 ? "دقيقة" : "خلصت"}</span>
+            <span className={styles.dialUnit}>{leftMin > 0 ? "دقيقة فاضلة" : "خلصت"}</span>
           </div>
           </div>
         </header>

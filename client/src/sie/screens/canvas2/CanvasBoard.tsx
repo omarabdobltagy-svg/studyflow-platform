@@ -529,7 +529,7 @@ export function CanvasBoard({
         </div>
         <h1 className={styles.title}>المحور</h1>
         <p className={styles.stat}>
-          {`${tasksAr(nodes.length)} · ${durationAr(leftMin)} فاضلة · آخر تحديث ${clockAr(updatedAt)}`}
+          {`${tasksAr(nodes.length)} · ${durationAr(leftMin)} فاضلة`}
         </p>
       </header>
       <button

@@ -271,7 +271,8 @@ export const AR = {
     emptyOriginOfficial: "مفيش امتحان رسمي أو مدرسة بميعاد مؤكد لحد دلوقتي",
     emptyOriginPlatform: "مفيش امتحان منصة بميعاد لحد دلوقتي",
     emptyOriginExpected: "مفيش توقعات مسجلة دلوقتي",
-    expectedNoWeight: "مش محسوب في ترتيب أولوياتك لحد ما يتأكد",
+    expectedNoWeight:
+      "مش محسوب في ترتيب أولوياتك لحد ما يتأكد. لو عارف تاريخه، اكتبه في «تاريخ امتحانك» فوق وهيتحسب.",
     yearEndGroup: "امتحان نهاية السنة",
     yearEndWindow: "الميعاد العام",
     yearEndNotConfirmed: "مش مؤكد رسميًا",
