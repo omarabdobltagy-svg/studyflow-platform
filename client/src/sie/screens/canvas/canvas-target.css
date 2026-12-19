@@ -1203,3 +1203,32 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   /* (د) the dock must not sit on the last caption: lift the line and shorten the card */
   .mw-line{margin-top:-32px!important}
 }
+
+/* ============================================================
+   FLOW, not an artboard of absolutes. The supervisor's DOM reading was right:
+   .mw-app was absolute with a translate, and the head, the line and the nav
+   panel were absolute with fixed insets, so every layout rule written for the
+   stage did nothing. One grid, in flow, from here down.
+   ============================================================ */
+@media (min-width:641px){
+  .mw-app{position:relative!important;inset:auto!important;display:flex!important;
+    flex-direction:column!important;width:100%!important;height:auto!important;
+    min-height:100dvh!important;padding:24px 24px 120px!important;
+    transform:none!important;border-radius:0!important;overflow:visible!important}
+  .mw-stage{display:grid!important;grid-template-columns:minmax(0,1fr) 300px!important;
+    gap:24px!important;align-items:start!important;padding:0!important;
+    height:auto!important;min-height:0!important}
+  .mw-canvas-head,.mw-line,.mw-panel.mw-nav{position:static!important;inset:auto!important;
+    transform:none!important;width:auto!important;max-width:none!important;height:auto!important}
+  .mw-canvas-head{grid-column:1!important}
+  .mw-line{grid-column:1!important;display:flex!important;flex-direction:column!important}
+  .mw-panel.mw-nav{grid-column:2!important}
+  .mw-card--hero{width:100%!important}
+  .mw-line .mw-card{width:100%!important;max-width:none!important}
+  .mw-stack-link{display:none!important}
+  .mw-head-actions{position:static!important;inset:auto!important;margin:0!important}
+}
+@media (max-width:1279px){
+  .mw-stage{grid-template-columns:1fr!important;gap:20px!important}
+  .mw-panel.mw-nav{order:2!important}
+}
