@@ -48,6 +48,10 @@
   scroll-margin-top: 16px;
 }
 
+.nowTag {
+  display: none;
+}
+
 .link {
   position: relative;
   z-index: 1;
@@ -120,9 +124,23 @@
     padding: 0 6px;
   }
 
-  /* the card he is on leaves 20px before the station under it */
+  /* 12px under the branch chips, then 20px under the hop label */
   .slotActive + .link {
-    margin-block: 0 20px;
+    margin-block: 12px 20px;
+  }
+
+  /* «قيد التنفيذ» over the card he is on, as the canvas always had it */
+  .nowTag {
+    display: block;
+    align-self: center;
+    margin-block: 0 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(230, 85, 24, 0.14);
+    color: #e65518;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
   }
 
   .slotActive {

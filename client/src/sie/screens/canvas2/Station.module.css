@@ -85,7 +85,7 @@
   .active {
     padding: 8px;
     gap: 6px;
-    max-height: 278px;
+    max-height: 290px;
     justify-content: flex-start;
   }
 
@@ -123,6 +123,9 @@
 
   .fact dd {
     font-size: 12.5px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .primary,
@@ -352,7 +355,7 @@
   .active {
     padding: 8px;
     gap: 6px;
-    max-height: 278px;
+    max-height: 290px;
     justify-content: flex-start;
   }
 
@@ -370,9 +373,9 @@
 
   .facts {
     flex: 0 0 auto;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: 8px;
-    row-gap: 0;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 10px;
+    row-gap: 6px;
   }
 
   .fact {
@@ -385,6 +388,9 @@
 
   .fact dd {
     font-size: 12.5px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
   }
 
   .actions {
