@@ -243,7 +243,9 @@
 .moreCorner::after {
   content: "";
   position: absolute;
-  inset: -5px;
+  /* 6, not 5: a thumb that lands 5px outside the icon must be inside the ring,
+     and a point exactly on the edge is not. */
+  inset: -6px;
   border-radius: 999px;
 }
 
