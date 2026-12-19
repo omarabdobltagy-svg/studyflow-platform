@@ -1162,7 +1162,7 @@ export function CanvasScreen() {
             <div className="mw-meta-line">
               <span>{openNodes.length === 1 ? "خطوة واحدة مفتوحة" : openNodes.length === 2 ? "خطوتين مفتوحتين" : `${lessonsAr(openNodes.length)} مفتوحة`}</span>
               <i />
-              <span>{doneNodes.length === 1 ? "درس واحد خلص" : `${lessonsAr(doneNodes.length)} خلصت`}</span>
+              <span>{lessonsAr(doneNodes.length)} خلصت</span>
               <i />
               <span>تغطية {arPct(coverage.pct)}</span>
             </div>
