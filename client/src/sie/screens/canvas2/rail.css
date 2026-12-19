@@ -168,3 +168,8 @@
 /* The label sits on the line, centred where the curve passes. */
 .railRoot .flowLabel{transform:translate(-50%,-50%)}
 .railRoot .band{align-items:flex-start;padding-top:10px}
+/* The picture sits inside the card with its own frame, so nothing reads as
+   hanging off the top edge. */
+.railRoot .flowCard .thumb{margin:10px 10px 0;border-radius:12px;height:172px}
+.railRoot .flowCard .thumb.small{margin:10px 10px 0;border-radius:10px;height:70px}
+.railRoot .flowCard{border-color:rgba(255,255,255,.12)}
