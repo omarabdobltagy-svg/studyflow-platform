@@ -51,9 +51,6 @@ export function Spine({
       <span className={styles.fill} style={{ height: `${fill}%` }} data-fill={activeIndex + 1} data-fill-el aria-hidden="true" />
       {nodes.map((node, index) => (
         <React.Fragment key={node.id}>
-          {index === activeIndex && index === 0 ? (
-            <span className={styles.nowTag}>قيد التنفيذ</span>
-          ) : null}
           {index > 0 ? (
             <div className={styles.link} data-testid="spine-link" style={{ animationDelay: `${index * 60}ms` }}>
               {isDone(nodes[index - 1]) ? "تم" : index === activeIndex ? "قيد التنفيذ" : `التالي · ${durationAr(Math.max(15, node.estimateMin))}`}
@@ -64,6 +61,8 @@ export function Spine({
             style={{ animationDelay: `${index * 60}ms` }}
             ref={index === activeIndex ? activeRef : undefined}
           >
+            {/* «قيد التنفيذ» beside the number, on the line's own row */}
+            {index === activeIndex && index === 0 ? <span className={styles.nowTag}>قيد التنفيذ</span> : null}
             <Station
               node={node}
               index={index + 1}
