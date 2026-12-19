@@ -378,7 +378,7 @@
   .stack {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
     column-gap: var(--block-gap);
     row-gap: var(--block-gap);
   }
@@ -415,16 +415,4 @@
   }
 }
 
-@media (min-width: 720px) and (max-width: 1099px) {
-  .row,
-  .memoryRow {
-    justify-content: flex-start;
-    gap: var(--s-4);
-    flex-wrap: wrap;
-    padding: 12px 0;
-  }
 
-  .rowText {
-    flex: 0 1 auto;
-  }
-}

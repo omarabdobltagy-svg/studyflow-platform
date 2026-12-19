@@ -28,6 +28,7 @@ function ExamCardItem({
       dashed={!exam.confirmed}
       className={styles.examCard}
     >
+      <div className={styles.examHead}>
       <div className={styles.examIdentity}>
       <div className={styles.examTopline}>
         <Pill variant={exam.origin === "official" ? "strong" : "dashed"}>
@@ -44,6 +45,9 @@ function ExamCardItem({
       </div>
 
         <h3 className="t-h3">{exam.subjectName}</h3>
+      </div>
+
+      <div className={styles.examDateCol}>
         <div className={styles.dateBlock}>
           <span className={styles.metaTick} aria-hidden="true" />
           <div className={styles.metaBody}>
@@ -70,7 +74,6 @@ function ExamCardItem({
             </span>
           </div>
         </div>
-      </div>
 
       {/* His own date, optional, and never invented here: an empty field means
           the exam has no date, not a guess. */}
@@ -100,6 +103,8 @@ function ExamCardItem({
           </span>
         </div>
       ) : null}
+      </div>
+      </div>
 
       {exam.origin === "expected" ? (
         <p className="t-small" style={{ color: "var(--text-muted)" }}>

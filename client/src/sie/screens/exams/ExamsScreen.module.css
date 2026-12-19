@@ -90,10 +90,23 @@
   flex-wrap: wrap;
 }
 
+.examHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
 .examIdentity {
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+  min-width: 0;
+}
+
+.examDateCol {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
@@ -271,27 +284,23 @@
     grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
   }
 
-  .examCard {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
+  /* Two columns inside the card: the exam's identity at the right, and the
+     date it belongs to (the known date, then his own date field) at the left.
+     The lessons row keeps the full width under the divider. */
+  .examHead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--s-5);
   }
 
-  .examTopline,
-  .dateEdit {
-    flex: 0 0 100%;
-  }
-
-  .examIdentity {
-    flex: 1 1 320px;
+  .examDateCol {
+    border-inline-start: 1px solid var(--edge-soft);
+    padding-inline-start: var(--s-4);
   }
 
   .scopeBlock {
-    flex: 1 1 320px;
-    margin-top: 0;
-    padding-top: 0;
-    border-top: 0;
-    border-inline-start: 1px solid var(--line);
-    padding-inline-start: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
   }
 }
