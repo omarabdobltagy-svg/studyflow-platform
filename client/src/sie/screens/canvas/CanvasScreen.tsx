@@ -521,6 +521,7 @@ export function CanvasScreen() {
         setScale(1);
         // the phone shows the real stage, zoomed enough to read, and pans across it
         setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
+        setFieldH(Math.max(700, window.innerHeight));
         return;
       }
       /* the control row and the dock are pinned to the bottom of the viewport
@@ -546,9 +547,10 @@ export function CanvasScreen() {
          a long empty run under the rail list and under the nav rows. The
          composition cannot fill that height without reflowing the cards, which
          is the model change that lost the plan. Left at 820 on purpose. */
-      /* The field is the window's height, so the day's line fills it instead of
-         sitting in an 820px box with dead bands above and below. */
-      setFieldH(Math.max(700, window.innerHeight));
+      /* Desktop: the field is a 1180x620 composition, so the box ends where the
+         cards end. Stretching it to the window left 300px of empty canvas under
+         the last card. */
+      setFieldH(620);
     };
     fit();
     window.addEventListener("resize", fit);
@@ -564,7 +566,7 @@ export function CanvasScreen() {
      and its touch-action: none swallowed the drag, which is why the screen
      neither panned nor scrolled. Tablets and desktop keep the pan and the pinch,
      where the field is a single artboard with something to move. */
-  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: 820 });
+  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: fieldH });
 
   /* The dock floats over the field here, and its default 22px left the rounded
      bottom edge glued to the window edge. */
@@ -1198,7 +1200,7 @@ export function CanvasScreen() {
             {/* The paths between the cards: one bezier per connection, a glow
                 at each entry, and the label of what the line means. */}
             <div className="mw-links" aria-hidden="true">
-              <svg viewBox="0 0 1068 560" preserveAspectRatio="none">
+              <svg viewBox="0 0 1068 515" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="mwLinkGrad" x1="1" y1="0" x2="0" y2="0">
                     <stop offset="0%" stopColor="#E65518" stopOpacity="0.95" />
