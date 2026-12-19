@@ -1511,6 +1511,15 @@
   background: var(--accent);
 }
 
+/* On a short wide screen the cards end 12px under the floating dock and the
+   page has no scroll, so that strip was unreachable. Give the page the scroll
+   it needs to clear the dock; tall screens fit and get nothing. */
+@media (min-width: 900px) and (max-height: 850px) {
+  .p2wrap {
+    padding-bottom: 30px;
+  }
+}
+
 .p2notes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
