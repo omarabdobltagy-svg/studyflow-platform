@@ -133,7 +133,7 @@ export function WeekBoard({
                     }}
                   >
                     <span className={styles.itemHead}>
-                      <SubjectMark name={node.subjectName} size={14} />
+                      <SubjectMark name={node.subjectName} size={18} />
                       <span className={styles.itemSubject}>{shortSubject(node.subjectName)}</span>
                       <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
                     </span>

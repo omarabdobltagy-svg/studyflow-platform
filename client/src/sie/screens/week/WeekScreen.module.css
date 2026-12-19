@@ -427,14 +427,12 @@
    takes the second on its own. On one line the switch sat against the forward
    arrow and squeezed the pill until the month was the part that got cut. */
 .calHead {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "back pill next"
-    "seg  seg  seg";
+  /* One line at every width: the arrows, the date, and the switch. Stacked,
+     the switch was a fourth control above the first day and pushed the week
+     down the screen. */
+  display: flex;
   align-items: center;
   gap: 8px;
-  row-gap: 10px;
 }
 
 .calHead > .navBtn:first-of-type {
@@ -486,17 +484,11 @@
    stuck at its right end. */
 @media (min-width: 820px) {
   .calHead {
-    display: flex;
-    align-items: center;
     gap: 10px;
   }
 
   .calHead > .datePill {
     flex: 0 0 auto;
-  }
-
-  .calHead > [role="radiogroup"] {
-    margin-inline-start: auto;
   }
 }
 
