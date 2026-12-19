@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "685bb5dba076786a3176ae6017f8568f782ee6ab";
+var BUILD_COMMIT = "0271ab320710d9736a61d7af7c10377f47c59b9c";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "wide: the canvas screen is the route from 820, and the line is drawn inside its canvas";
-var BUILD_AT = "2026-12-19T16:12:30.512Z";
+var BUILD_SUBJECT = "build stamp";
+var BUILD_AT = "2026-12-19T16:13:14.207Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

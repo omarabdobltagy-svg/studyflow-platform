@@ -2,6 +2,7 @@ import React, { useMemo } from "react";
 import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { arDigits } from "../../copy/ar";
+import { durationAr } from "../../copy/format";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
