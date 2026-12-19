@@ -293,7 +293,7 @@ export function RailBoard({
         </section>
 
         <section className="band">
-          <div className="flowWrap" ref={wrapRef}>
+          <div className="flowWrap" ref={wrapRef} style={{ height: Math.round(H * scale) }}>
             <div className="flow" style={{ width: W, height: H, transform: `scale(${scale})` }}>
               <svg className="flowSvg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
                 <defs>

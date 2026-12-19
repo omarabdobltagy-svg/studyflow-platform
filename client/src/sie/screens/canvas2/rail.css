@@ -63,8 +63,8 @@
 
 /* ---- the line: cards on a canvas, joined by curved links ---- */
 .railRoot .band{display:flex;align-items:center;justify-content:center}
-.railRoot .flowWrap{position:relative;width:100%;display:flex;justify-content:center}
-.railRoot .flow{position:relative;transform-origin:top center}
+.railRoot .flowWrap{position:relative;width:100%;overflow:hidden}
+.railRoot .flow{position:absolute;top:0;right:0;transform-origin:top right}
 .railRoot .flowSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .railRoot .flowLink{fill:none;stroke-width:1.6;stroke-linecap:round}
 .railRoot .flowLink.done{stroke:#48A050;stroke-width:2;filter:drop-shadow(0 0 6px rgba(72,160,80,.55))}
