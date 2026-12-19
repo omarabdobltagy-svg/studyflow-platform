@@ -17,7 +17,7 @@
   min-height: 72px;
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr) auto;
-  align-items: center;
+  align-items: start;
   gap: 8px;
   padding: 8px 10px;
   border-radius: var(--r-card);
@@ -65,6 +65,7 @@
 
 .dayCell {
   display: flex;
+  padding-top: 2px;
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
@@ -94,84 +95,69 @@
 }
 
 .items {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  /* The day's work fills the row instead of sitting in its last 200px: every
+     item is a card of its own, and the cards divide the row's width between
+     them — five across on a wide screen, two on a phone. */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
   min-width: 0;
-  /* A heavy day carries ten items: they take a second line rather than each
-     name being cut to «لـ...». */
-  flex-wrap: wrap;
-  row-gap: 4px;
-}
-
-.items {
-  /* Two chips and the «+N» that closes the row, all inside the card. The row
-     does not scroll and does not slice: a chip that ever runs past the edge
-     fades into it instead of being cut on a hard line. */
-  flex-wrap: nowrap;
-  overflow: hidden;
-  justify-content: flex-start;
-  padding-inline-end: 2px;
-  mask-image: linear-gradient(to left, #000 96%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to left, #000 96%, transparent 100%);
-}
-
-.items::-webkit-scrollbar {
-  display: none;
 }
 
 .item {
-  /* Two chips and the counter have to fit one card at 320 too. */
-  max-width: 88px;
-  display: inline-flex;
-  align-items: baseline;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: 3px;
   min-width: 0;
-  flex: 0 0 auto;
-  padding: 3px 6px;
+  padding: 6px 8px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 10px;
   background: color-mix(in srgb, var(--text) 5%, transparent);
   cursor: pointer;
   font: inherit;
+  text-align: start;
 }
 
-.itemName {
+/* The card's first line: the subject's mark and name, and what it costs. */
+.itemHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.itemSubject {
   font-size: 11px;
   color: var(--text);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .itemMin {
+  margin-inline-start: auto;
   font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The lesson itself, in full: two days that hold the same two subjects are not
+   the same day, and the topic is what says so. */
+.itemTopic {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
 }
 
 .item[data-done] {
   background: color-mix(in srgb, var(--text) 9%, transparent);
 }
 
-.item[data-done] .itemName {
+.item[data-done] .itemSubject,
+.item[data-done] .itemTopic {
   color: var(--text-muted);
   text-decoration: line-through;
-}
-
-.more {
-  /* The counter is the last thing in the row and never shrinks out of the
-     card: it is how the row says the day carries more. */
-  flex: 0 0 auto;
-  padding: 3px 7px;
-  border: 0;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 10.5px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .emptyLine {

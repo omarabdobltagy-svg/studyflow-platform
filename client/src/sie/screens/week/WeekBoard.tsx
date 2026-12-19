@@ -31,20 +31,6 @@ export type WeekBoardDay = {
 };
 
 
-/** What tells two chips of the same subject apart: the lecture number when the
- *  title carries one, and a short code from the title's own digits otherwise.
- *  Never a cut word: «الاستج» is worse than two identical chips. */
-/* Every chip carries a number, so two chips of one subject are not identical
-   and the row reads as a list. The lecture number when the title has one; the
-   item's place in the day when it does not — never an invented lecture. */
-function chipMark(title: string, place: number): string {
-  const lecture = /محاضرة\s*([0-9]+)/.exec(title);
-  if (lecture) return `م${lecture[1]}`;
-  const digits = /([0-9]+)/.exec(title);
-  if (digits) return `م${digits[1]}`;
-  return String(place);
-}
-
 function shortSubject(name: string): string {
   return subjectShortName(name);
 }
@@ -115,11 +101,6 @@ export function WeekBoard({
             </div>
           );
         }
-        /* Two chips and the «+N» that follows them: three chips plus the
-           counter did not fit one card, so the third chip was sliced at the
-           card's edge and the counter fell outside it. */
-        const shown = day.nodes.slice(0, 2);
-        const rest = day.nodes.length - shown.length;
         return (
           <section
             key={day.date}
@@ -140,7 +121,7 @@ export function WeekBoard({
                   {carriedTo ? `مفيش شغل — اتنقل ل${carriedTo.replace(/^ال/, "ل")}` : "مفيش شغل"}
                 </span>
               ) : (
-                shown.map((node, index) => (
+                day.nodes.map((node) => (
                   <button
                     key={node.id}
                     type="button"
@@ -150,27 +131,16 @@ export function WeekBoard({
                     onClick={() => {
                       if (node.status !== "done") onComplete(node.id, node.estimateMin);
                     }}
-                    title={node.title}
                   >
-                    <SubjectMark name={node.subjectName} size={14} />
-                    <span className={styles.itemName}>{shortSubject(node.subjectName)}</span>
-                    {chipMark(node.title, index + 1) ? (
-                      <span className={styles.itemMark}>{`${chipMark(node.title, index + 1)} ·`}</span>
-                    ) : null}
-                    <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
+                    <span className={styles.itemHead}>
+                      <SubjectMark name={node.subjectName} size={14} />
+                      <span className={styles.itemSubject}>{shortSubject(node.subjectName)}</span>
+                      <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
+                    </span>
+                    <span className={styles.itemTopic}>{node.title}</span>
                   </button>
                 ))
               )}
-              {rest > 0 ? (
-                <button
-                  type="button"
-                  className={styles.more}
-                  onClick={() => onSelect?.(day.date)}
-                  aria-label={`افتح ${parts.full} — فيه ${arDigits(rest)} عناصر كمان`}
-                >
-                  <bdi dir="ltr">{`+${arDigits(rest)}`}</bdi>
-                </button>
-              ) : null}
             </div>
 
             {isHeavy ? (

@@ -481,6 +481,25 @@
   color: #0b0908;
 }
 
+/* On a wide screen the three controls sit on one line and the date pill is as
+   wide as its own words: stretched, it was a 1000px empty bar with the date
+   stuck at its right end. */
+@media (min-width: 820px) {
+  .calHead {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .calHead > .datePill {
+    flex: 0 0 auto;
+  }
+
+  .calHead > [role="radiogroup"] {
+    margin-inline-start: auto;
+  }
+}
+
 .navBtn {
   min-width: 44px;
   flex: 0 0 auto;
@@ -684,23 +703,26 @@
 }
 
 
-/* The one subject the app cannot see yet, said in words at the end of the plan. */
-.waitingLine {
+/* The one subject the app cannot see yet: a note that says what it means,
+   not two words hanging under the last row. */
+.waitingNote {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 2px;
   margin: 4px 0 0;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: var(--r-sm);
   border: 1px solid var(--edge-soft);
+  background: color-mix(in srgb, var(--text) 3%, transparent);
   font-size: 11.5px;
-  color: var(--text-2);
+  line-height: 1.5;
+  color: var(--text-muted);
 }
 
-.waitingLine b {
-  font-weight: 600;
-  color: var(--text-muted);
+.waitingNote b {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-2);
 }
 
 

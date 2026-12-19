@@ -315,10 +315,10 @@ export function WeekScreen() {
         )}
 
         {days.length > 0 && !hasArabic ? (
-          <p className={styles.waitingLine}>
-            <span>اللغة العربية</span>
-            <b>بانتظار المنصة</b>
-          </p>
+          <div className={styles.waitingNote}>
+            <b>اللغة العربية مش في خطة الأسبوع</b>
+            <span>المنصة اللي بتنزّل محاضرات العربي مش بتنشر دلوقتي، فمفيش حصص عربي في الأسبوع ده.</span>
+          </div>
         ) : null}
       </div>
     );
