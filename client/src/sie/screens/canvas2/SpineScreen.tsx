@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
-import { arDigits } from "../../copy/ar";
+import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
@@ -106,13 +106,28 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     return recorded.slice(-7).map((day) => ({ date: day.date, minutes: Math.max(0, day.actualMin ?? 0) }));
   }, [snapshot]);
   const weekMax = Math.max(1, ...week.map((day) => day.minutes));
+
+  /* The nearest exam the plan itself holds: the first step of that kind from
+     today on, with the day it falls on. Nothing is counted down from a guess. */
+  const exam = useMemo(() => {
+    const from = snapshot?.todayIso ?? "";
+    for (const day of snapshot?.plan.days ?? []) {
+      if (day.date < from) continue;
+      for (const node of day.nodes) {
+        if (node.kind === "exam") {
+          const days = Math.round((new Date(`${day.date}T00:00:00Z`).getTime() - new Date(`${from}T00:00:00Z`).getTime()) / 86400000);
+          return { title: node.title.replace(/^امتحان[^:]*:\s*/, ""), date: day.date, days };
+        }
+      }
+    }
+    return null;
+  }, [snapshot]);
   const subjects = snapshot?.progress.bySubject ?? [];
   const coveredLessons = subjects.reduce((sum, row) => sum + (row.coveredLessons ?? 0), 0);
   const totalLessons = subjects.reduce((sum, row) => sum + (row.totalLessons ?? 0), 0);
   const coveredPct = totalLessons > 0 ? Math.round((coveredLessons / totalLessons) * 100) : 0;
 
-  const subjectCount = snapshot?.progress.bySubject?.length ?? 0;
-  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
     ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${arDigits(totalMin)} دقيقة · آخر تحديث ${clockAr(snapshot.plan.generatedAt)}`
     : "";
@@ -205,6 +220,17 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               <span className={styles.coverageFill} style={{ width: `${coveredPct}%` }} />
             </span>
           </section>
+          {exam ? (
+            <section className={styles.panel} data-exam-panel>
+              <h2 className={styles.panelTitle}>أقرب امتحان</h2>
+              <p className={styles.examTitle}>{exam.title}</p>
+              <p className={styles.panelMeta}>
+                {exam.days <= 0
+                  ? `${formatArabicDateParts(exam.date).dayMonth} · النهاردة`
+                  : `${formatArabicDateParts(exam.date).dayMonth} · فاضل ${arDigits(exam.days)} يوم`}
+              </p>
+            </section>
+          ) : null}
         </aside>
       </div>
     </div>

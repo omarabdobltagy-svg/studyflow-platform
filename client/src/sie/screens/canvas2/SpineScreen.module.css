@@ -239,6 +239,14 @@
   color: #f2f5f8;
 }
 
+.examTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f2f5f8;
+}
+
 .coverageTrack {
   display: block;
   height: 6px;
@@ -333,8 +341,7 @@
 /* the panels carry the window's height: a short card in a tall column leaves a
    dead field of ground under it */
 @media (min-width: 820px) {
-  .leftPanel > .panel,
-  .rightPanel > .panel:first-child {
+  .leftPanel > .panel {
     flex: 1 1 auto;
   }
 
@@ -346,18 +353,19 @@
   }
 
   .leftPanel .bars {
-    flex: 0 1 auto;
-    min-height: 74px;
-    max-height: 220px;
+    flex: 1 1 auto;
+    min-height: 120px;
+    max-height: 260px;
+    margin-block: auto;
+  }
+
+  /* the three cards share the column's height instead of stacking at the top */
+  .rightPanel {
+    justify-content: space-between;
   }
 
   .rightPanel .tree {
-    flex: 1 1 auto;
-    justify-content: space-evenly;
-  }
-
-  .rightPanel .treeRow {
-    padding-block: 10px;
+    gap: 10px;
   }
 }
 
