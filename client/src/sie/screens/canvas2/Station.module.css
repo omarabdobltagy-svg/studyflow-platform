@@ -85,7 +85,7 @@
   .active {
     padding: 8px;
     gap: 6px;
-    max-height: 290px;
+    max-height: 280px;
     justify-content: flex-start;
   }
 
@@ -355,7 +355,7 @@
   .active {
     padding: 8px;
     gap: 6px;
-    max-height: 290px;
+    max-height: 280px;
     justify-content: flex-start;
   }
 

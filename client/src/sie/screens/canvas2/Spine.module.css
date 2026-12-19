@@ -126,7 +126,7 @@
 
   .link[data-now="true"] {
     display: block;
-    margin-block: 0 12px;
+    margin-block: 0 4px;
   }
 
   /* 12px under the branch chips, then 20px under the hop label */
