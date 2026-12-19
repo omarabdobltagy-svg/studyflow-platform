@@ -4,7 +4,7 @@ import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { STUDY_PLATFORMS } from "@shared/platforms";
 import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
-import { CanvasBoard, type CanvasNode, type CanvasSubject, type CanvasWeekDay } from "../canvas2/CanvasBoard";
+import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "../canvas2/CanvasBoard";
 import CanvasScreen from "../canvas/CanvasScreen";
 
 /**
@@ -172,14 +172,9 @@ export default function PlanScreen() {
     [snapshot],
   );
 
-  /* The phone keeps the board it already has; a tablet and a desktop get the
-     track. Same day, same snapshot, two shapes. */
-  const [wideScreen, setWideScreen] = useState(() => (typeof window === "undefined" ? true : window.innerWidth > 640));
-  useEffect(() => {
-    const onResize = () => setWideScreen(window.innerWidth > 640);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+  /* One screen at every width. There used to be a second component below 640,
+     which meant the plan had two shapes and a fix in one never reached the
+     other. */
 
   /* A step that needs a lesson he has not covered yet says so, once, in front
      of the first node. The snapshot the client receives carries no lesson
@@ -218,28 +213,7 @@ export default function PlanScreen() {
 
   return (
     <>
-      {wideScreen ? (
-        <CanvasScreen />
-      ) : (
-      <CanvasBoard
-        dateIso={dateIso}
-        todayIso={snapshot.todayIso}
-        hasPlan={hasPlan}
-        nodes={nodes}
-        tomorrow={tomorrow}
-        subjects={subjects}
-        exam={exam}
-        weekDays={weekDays}
-        platform={platform}
-        coverage={coverage}
-        updatedAt={snapshot.plan.generatedAt}
-        onComplete={(nodeId, minutes) => actions.completeNode.mutate({ nodeId, actualMin: minutes })}
-        onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
-        onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
-        onAdd={() => setAddOpen(true)}
-        onShiftDay={(delta) => setLocation(delta === 0 ? "/horizon" : `/horizon?date=${addDays(dateIso, delta)}`)}
-      />
-      )}
+      <CanvasScreen />
 
       <AddTaskSheet
         open={addOpen}

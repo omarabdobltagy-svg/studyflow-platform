@@ -1190,6 +1190,7 @@ export function CanvasScreen() {
           <div className="mw-line">
             {openModel ? (
               <div className="mw-open mw-card--hero">
+                <span className="mw-node-num">{num(1)}</span>
                 {renderCard({
                   ...openModel,
                   locked: nowIndex > 0 && steps[nowIndex - 1].status !== "done",
@@ -1242,6 +1243,7 @@ export function CanvasScreen() {
                 const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
                 return (
                   <div className="mw-slot" key={step.id} data-state={state}>
+                    <span className="mw-node-num">{num(index + 1)}</span>
                     {openModel && step.id === openModel.id ? null : (
                       <article
                         className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
