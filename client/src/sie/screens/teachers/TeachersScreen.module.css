@@ -748,15 +748,32 @@
 }
 
 .t2mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-height: 34px;
   padding: 0 12px;
-  border: 0;
+  border: 1px solid var(--edge);
   border-radius: var(--r-pill);
-  background: var(--accent);
-  color: #0b0908;
+  background: transparent;
+  color: var(--text);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
+}
+
+/* The state lives in the box, not in the label. */
+.markBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  border: 1.5px solid var(--edge-strong);
+  font-size: 11px;
+  line-height: 1;
+  color: transparent;
 }
 
 .t2mark:disabled {
@@ -810,9 +827,14 @@
 
 /* The marked state is a state, not a second call to action. */
 .t2mark[data-marked="true"] {
-  background: transparent;
-  border: 1px solid var(--accent);
+  border-color: var(--accent);
   color: var(--accent-ink, var(--accent));
+}
+
+.t2mark[data-marked="true"] .markBox {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0908;
 }
 
 /* Two cards a row on a wide screen: one card per row left 60% of every card

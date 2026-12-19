@@ -179,29 +179,29 @@ export default function TeachersScreen() {
                 ) : null}
 
                 <div className={styles.t2actions}>
-                  {lastMarked ? (
+                  {/* One control that shows its own state: a filled box when the
+                      latest lecture is marked, an empty one when it is not. The
+                      label never describes the action, so pressing it twice is
+                      a visible undo instead of a surprise. */}
+                  {lastMarked || nextLecture ? (
                     <button
                       type="button"
                       className={styles.t2mark}
-                      data-marked="true"
-                      aria-pressed="true"
+                      data-marked={lastMarked ? "true" : "false"}
+                      aria-pressed={Boolean(lastMarked)}
                       disabled={saving === platform.key}
-                      onClick={() =>
-                        void markSeen(platform.key, lastMarked.lessonId ?? lastMarked.id, false)
-                      }
+                      onClick={() => {
+                        if (lastMarked) {
+                          void markSeen(platform.key, lastMarked.lessonId ?? lastMarked.id, false);
+                        } else if (nextLecture) {
+                          void markSeen(platform.key, nextLecture.lessonId ?? nextLecture.id, true);
+                        }
+                      }}
                     >
-                      {saving === platform.key ? "بيتحفظ…" : "✓ خلصته"}
-                    </button>
-                  ) : null}
-                  {nextLecture ? (
-                    <button
-                      type="button"
-                      className={styles.t2mark}
-                      aria-pressed="false"
-                      disabled={saving === platform.key}
-                      onClick={() => void markSeen(platform.key, nextLecture.lessonId ?? nextLecture.id, true)}
-                    >
-                      {saving === platform.key ? "بيتحفظ…" : "علّم إنك شفت آخر فيديو"}
+                      <span className={styles.markBox} aria-hidden="true">
+                        {lastMarked ? "✓" : ""}
+                      </span>
+                      {saving === platform.key ? "بيتحفظ…" : "خلصته"}
                     </button>
                   ) : null}
                   {/* A button that cannot open anything is worse than no
