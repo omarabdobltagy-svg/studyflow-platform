@@ -1266,6 +1266,7 @@ export function CanvasScreen() {
             style={{
               position: "relative",
               display: "flex",
+              width: "100%",
               justifyContent: "center",
               paddingTop: 104,
               paddingBottom: 10,
