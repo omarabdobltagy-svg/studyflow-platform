@@ -1185,12 +1185,6 @@ export function CanvasScreen() {
           </div>
 
           <div className="mw-line">
-            <span className="mw-track" aria-hidden="true" />
-            <span
-              className="mw-track-done"
-              aria-hidden="true"
-              style={{ width: `${((nowIndex + 0.5) / Math.max(1, steps.length)) * 100}%` }}
-            />
             {openModel ? (
               <div className="mw-open">
                 {renderCard({
@@ -1200,6 +1194,12 @@ export function CanvasScreen() {
               </div>
             ) : null}
             <div className="mw-stops">
+              <span className="mw-track" aria-hidden="true" />
+              <span
+                className="mw-track-done"
+                aria-hidden="true"
+                style={{ width: `${((nowIndex + 0.5) / Math.max(1, steps.length)) * 100}%` }}
+              />
               {steps.map((step, index) => {
                 const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
                 return (
