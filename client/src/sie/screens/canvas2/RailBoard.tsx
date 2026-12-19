@@ -128,7 +128,7 @@ export function RailBoard({
       out.push({
         key: node.id,
         kind: "done",
-        dy: 20,
+        dy: 245,
         w: 160,
         title: node.title,
         subject: subjectShortName(node.subjectName),
@@ -144,7 +144,7 @@ export function RailBoard({
       out.push({
         key: active.id,
         kind: "hero",
-        dy: 0,
+        dy: 105,
         w: 380,
         title: active.title,
         subject: subjectShortName(active.subjectName),
@@ -159,11 +159,12 @@ export function RailBoard({
     }
 
     const spots = [
-      { dy: 70, w: 190 },
-      { dy: 160, w: 175 },
-      { dy: 95, w: 165 },
+      { dy: 30, w: 190 },
+      { dy: 220, w: 175 },
+      { dy: 120, w: 165 },
+      { dy: 195, w: 155 },
     ];
-    open.slice(1, 4).forEach((node, index) => {
+    open.slice(1, 5).forEach((node, index) => {
       const spot = spots[index] ?? spots[2];
       out.push({
         key: node.id,
@@ -183,8 +184,8 @@ export function RailBoard({
     out.push({
       key: "end",
       kind: "end",
-      dy: 195,
-      w: 90,
+      dy: 230,
+      w: 110,
       title: "خلصت النهاردة",
       subject: "",
       letter: "",
@@ -237,7 +238,7 @@ export function RailBoard({
   }, [cards]);
 
   const links = useMemo(() => {
-    const out: Array<{ id: string; d: string; kind: "done" | "now" | "next"; label: string; lx: number; ly: number }> = [];
+    const out: Array<{ id: string; d: string; kind: "done" | "now" | "next"; label: string }> = [];
     const placed = cards
       .filter((card) => geo[card.key])
       .map((card) => ({ card, box: geo[card.key] }))
@@ -246,25 +247,35 @@ export function RailBoard({
       const from = placed[i];
       const to = placed[i + 1];
       const x1 = from.box.l;
-      const y1 = from.box.t + from.box.h * 0.45;
+      const y1 = from.box.t + from.box.h * 0.42;
       const x2 = to.box.l + to.box.w;
-      const y2 = to.box.t + to.box.h * 0.4;
-      const mid = (x1 + x2) / 2;
-      const d = `M ${x1} ${y1} C ${mid + 24} ${y1}, ${mid - 24} ${y2}, ${x2} ${y2}`;
-      const mx = (x1 + 3 * (mid + 24) + 3 * (mid - 24) + x2) / 8;
-      const my = (y1 + 3 * y1 + 3 * y2 + y2) / 8;
+      const y2 = to.box.t + to.box.h * 0.42;
+      const reach = Math.max(28, (x1 - x2) * 0.55);
+      const d = `M ${x1} ${y1} C ${x1 - reach} ${y1}, ${x2 + reach} ${y2}, ${x2} ${y2}`;
       const kind = from.card.kind === "done" ? "done" : from.card.kind === "hero" ? "now" : "next";
-      out.push({
-        id: `${from.card.key}_${to.card.key}`,
-        d,
-        kind,
-        label: "بعدها",
-        lx: mx,
-        ly: my,
-      });
+      out.push({ id: `${from.card.key}_${to.card.key}`, d, kind, label: "بعدها" });
     }
     return out;
   }, [cards, geo]);
+
+  /* The pill sits on the exact middle of the drawn line, measured from the
+     path itself rather than guessed from its ends. */
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [labelAt, setLabelAt] = useState<Record<string, { x: number; y: number }>>({});
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const next: Record<string, { x: number; y: number }> = {};
+    links.forEach((link) => {
+      const path = svg.querySelector<SVGPathElement>(`path[data-link="${link.id}"]`);
+      if (!path) return;
+      const len = path.getTotalLength();
+      const pt = path.getPointAtLength(len / 2);
+      next[link.id] = { x: pt.x, y: pt.y };
+    });
+    const stamp = JSON.stringify(next);
+    setLabelAt((prev) => (JSON.stringify(prev) === stamp ? prev : next));
+  }, [links]);
 
   return (
     <div className="railRoot">
@@ -312,7 +323,7 @@ export function RailBoard({
         <section className="band">
           <div className="railTrack">
             <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined }}>
-              <svg className="railSvg" aria-hidden="true">
+              <svg className="railSvg" ref={svgRef} aria-hidden="true">
                 <defs>
                   {["done", "now", "next"].map((kind) => (
                     <marker
@@ -330,12 +341,15 @@ export function RailBoard({
                   ))}
                 </defs>
                 {links.map((link) => (
-                  <path
-                    key={link.id}
-                    d={link.d}
-                    className={`flowLink ${link.kind}`}
-                    markerEnd={`url(#arrow_${link.kind})`}
-                  />
+                  <g key={link.id}>
+                    <path d={link.d} className={`flowLinkGlow ${link.kind}`} />
+                    <path
+                      d={link.d}
+                      data-link={link.id}
+                      className={`flowLink ${link.kind}`}
+                      markerEnd={`url(#arrow_${link.kind})`}
+                    />
+                  </g>
                 ))}
               </svg>
 
@@ -412,11 +426,17 @@ export function RailBoard({
                 </div>
               ))}
 
-              {links.map((link) => (
-                <span key={`l_${link.id}`} className={`flowLabel ${link.kind}`} style={{ left: link.lx, top: link.ly }}>
-                  {link.label}
-                </span>
-              ))}
+              {links.map((link) =>
+                labelAt[link.id] ? (
+                  <span
+                    key={`l_${link.id}`}
+                    className={`flowLabel ${link.kind}`}
+                    style={{ left: labelAt[link.id].x, top: labelAt[link.id].y }}
+                  >
+                    {link.label}
+                  </span>
+                ) : null,
+              )}
             </div>
           </div>
         </section>

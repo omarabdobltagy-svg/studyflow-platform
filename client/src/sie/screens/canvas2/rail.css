@@ -173,3 +173,20 @@
 .railRoot .flowCard .thumb{margin:10px 10px 0;border-radius:12px;height:172px}
 .railRoot .flowCard .thumb.small{margin:10px 10px 0;border-radius:10px;height:70px}
 .railRoot .flowCard{border-color:rgba(255,255,255,.12)}
+
+/* The beam: a soft glow under a solid line, curving between the cards. */
+.railRoot .railInner{gap:40px}
+.railRoot .flowLink{fill:none;stroke-width:2.5;stroke-linecap:round}
+.railRoot .flowLink.done{stroke:#48A050}
+.railRoot .flowLink.now{stroke:#E65518}
+.railRoot .flowLink.next{stroke:rgba(255,255,255,.42);stroke-width:2;stroke-dasharray:1.5 5.5}
+.railRoot .flowLinkGlow{fill:none;stroke-width:10;stroke-linecap:round;opacity:.22;filter:blur(8px)}
+.railRoot .flowLinkGlow.done{stroke:#48A050}
+.railRoot .flowLinkGlow.now{stroke:#E65518}
+.railRoot .flowLinkGlow.next{stroke:rgba(255,255,255,.42)}
+.railRoot .arrowFill.done{fill:#48A050}
+.railRoot .arrowFill.now{fill:#E65518}
+.railRoot .arrowFill.next{fill:rgba(255,255,255,.42)}
+.railRoot .flowLabel{height:20px;display:inline-flex;align-items:center;font-size:10px;
+  background:rgba(8,10,12,.95);border:1px solid rgba(255,255,255,.10);color:#B9BFC7;border-radius:999px}
+.railRoot .flowCard.end{border-color:rgba(255,255,255,.16)}
