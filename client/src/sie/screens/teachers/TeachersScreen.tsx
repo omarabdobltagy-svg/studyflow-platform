@@ -231,6 +231,17 @@ export default function TeachersScreen() {
                       الإجراءات مقفولة في الحساب التجريبي
                     </span>
                   ) : target ? (
+                    /* The ring takes the press and hands it to the button
+                       inside; a press on the button itself is not forwarded
+                       twice. */
+                    <span
+                      className={styles.markWrap}
+                      role="presentation"
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest("button, a")) return;
+                        event.currentTarget.querySelector<HTMLElement>("button, a")?.click();
+                      }}
+                    >
                     <button
                       type="button"
                       className={styles.t2mark}
@@ -248,10 +259,19 @@ export default function TeachersScreen() {
                       </span>
                       {saving === platform.key ? "بيتحفظ…" : "خلصته"}
                     </button>
+                    </span>
                   ) : null}
                   {/* A button that cannot open anything is worse than no
                       button: without a link the card says so in words. */}
                   {platform.siteUrl ? (
+                    <span
+                      className={styles.markWrap}
+                      role="presentation"
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest("button, a")) return;
+                        event.currentTarget.querySelector<HTMLElement>("button, a")?.click();
+                      }}
+                    >
                     <a
                       className={styles.t2open}
                       href={platform.siteUrl}
@@ -263,6 +283,7 @@ export default function TeachersScreen() {
                       افتح المنصة
                       <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />
                     </a>
+                    </span>
                   ) : (
                     <span className={styles.t2nolink}>مفيش لينك للمنصة دي</span>
                   )}

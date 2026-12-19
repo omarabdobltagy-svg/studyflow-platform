@@ -872,13 +872,14 @@
 }
 
 /* 34px pills, 44px targets. */
-/* The control's own box is the target. A wrapper does not forward a press and
-   a pseudo-element gets clipped, so the padding sits on the button: 6px more on
-   every side, and the negative margin keeps the row where it was. */
-.t2mark,
-.t2open {
-  padding: 6px 18px;
+/* The pill keeps its own size; the ring around it is a real box that takes the
+   press and forwards it to the control inside. A pseudo-element here gets
+   clipped by the card, and growing the pill's padding would change the design. */
+.markWrap {
+  display: inline-flex;
+  padding: 6px;
   margin: -6px;
+  cursor: pointer;
 }
 
 /* The link leaves the app: the icon says it, and so does the screen reader. */
