@@ -1156,8 +1156,10 @@ export function CanvasScreen() {
             "--scale": scale,
             "--mscale": mScale,
             "--field-h": `${Math.max(fieldH, spineH + 116)}px`,
-            height: `${Math.max(fieldH, spineH + 116)}px`,
             ...pz.style,
+            /* after the gesture layer's own style: the field is as tall as the
+               line, so the last station is never cut */
+            height: `${Math.max(fieldH, spineH + 116)}px`,
           } as React.CSSProperties
         }
       >
