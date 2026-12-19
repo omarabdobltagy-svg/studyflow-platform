@@ -45,11 +45,13 @@ export function WeekBoard({
   todayIso,
   onSelect,
   onComplete,
+  onOpen,
 }: {
   days: WeekBoardDay[];
   todayIso: string;
   onSelect?: (iso: string) => void;
   onComplete: (nodeId: string, actualMin: number) => void;
+  onOpen?: (node: WeekBoardNode) => void;
 }) {
   /* When most of the week has nothing on it, the empty days are one line: six
      rows of «مفيش شغل» say the same thing six times and take the screen. */
@@ -133,9 +135,9 @@ export function WeekBoard({
                     className={styles.item}
                     data-done={node.status === "done" || undefined}
                     style={{ ["--dot" as string]: subjectToken(node.subjectName) }}
-                    onClick={() => {
-                      if (node.status !== "done") onComplete(node.id, node.estimateMin);
-                    }}
+                    /* The card opens its step; finishing happens in the sheet,
+                       so a stray tap can no longer mark work done. */
+                    onClick={() => onOpen?.(node)}
                   >
                     <span className={styles.itemHead}>
                       <span

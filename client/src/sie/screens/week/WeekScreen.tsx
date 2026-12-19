@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useSearch } from "wouter";
 import { AR } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
@@ -12,6 +12,7 @@ import { durationAr, tasksAr } from "../../copy/format";
 import { weekOf } from "./calendarGrid";
 import { WeekAgenda } from "./WeekAgenda";
 import { WeekBoard } from "./WeekBoard";
+import { NodeSheet, type SheetNode } from "../canvas2/NodeSheet";
 import { WeekColumns } from "./WeekColumns";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "./calendarGrid";
@@ -38,6 +39,7 @@ export function WeekScreen() {
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
   const search = useSearch();
+  const [sheetNode, setSheetNode] = useState<SheetNode | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${snapshot?.plan.days.length ?? 0}`);
 
@@ -236,6 +238,28 @@ export function WeekScreen() {
             </button>
           </div>
         ) : null}
+        <NodeSheet
+          node={sheetNode}
+          active={Boolean(
+            sheetNode &&
+              weekDays.some((day) =>
+                day.nodes.some((n) => n.id === sheetNode.id && n.status !== "done"),
+              ),
+          )}
+          open={Boolean(sheetNode)}
+          onOpenChange={(open) => {
+            if (!open) setSheetNode(null);
+          }}
+          completing={actions.completeNode.isPending}
+          onComplete={(node) => {
+            actions.completeNode.mutate({
+              nodeId: node.id,
+              actualMin: Math.max(15, node.estimateMin),
+            });
+            setSheetNode(null);
+          }}
+        />
+
         <header className={styles.calHead}>
           {/* Two arrows move the whole window; the day strip below still jumps
               by day. */}
@@ -309,6 +333,7 @@ export function WeekScreen() {
             todayIso={todayIso}
             onSelect={(iso) => setLocation(`/horizon?date=${iso}`)}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
+            onOpen={(node) => setSheetNode(node)}
           />
         ) : (
           <MonthCalendar

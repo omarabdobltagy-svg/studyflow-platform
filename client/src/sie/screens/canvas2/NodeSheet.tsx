@@ -3,7 +3,17 @@ import { Sheet } from "../../primitives";
 import { durationAr } from "../../copy/format";
 import { arDigits } from "../../copy/ar";
 import { STUDY_PLATFORMS } from "@shared/platforms";
-import type { CanvasNode } from "./CanvasBoard";
+/** The fields the sheet reads: the canvas node and the week's node both fit. */
+export interface SheetNode {
+  id: string;
+  title: string;
+  subjectName: string;
+  kind?: string;
+  estimateMin: number;
+  status?: string;
+  lessonLabels?: string[] | null;
+  source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
+}
 import styles from "./NodeSheet.module.css";
 
 const KIND_WORD: Record<string, string> = {
@@ -24,12 +34,12 @@ export function NodeSheet({
   onComplete,
   completing,
 }: {
-  node: CanvasNode | null;
+  node: SheetNode | null;
   active: boolean;
   index?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onComplete?: (node: CanvasNode) => void;
+  onComplete?: (node: SheetNode) => void;
   completing?: boolean;
 }) {
   if (!node) return null;
