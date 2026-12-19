@@ -5,7 +5,7 @@ import { STUDY_PLATFORMS } from "@shared/platforms";
 import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
 import { CanvasBoard, type CanvasNode, type CanvasSubject, type CanvasWeekDay } from "../canvas2/CanvasBoard";
-import { RailBoard } from "../canvas2/RailBoard";
+import CanvasScreen from "../canvas/CanvasScreen";
 
 /**
  * المحور — the board, full bleed.
@@ -219,25 +219,7 @@ export default function PlanScreen() {
   return (
     <>
       {wideScreen ? (
-        <RailBoard
-          dateIso={dateIso}
-          todayIso={snapshot.todayIso}
-          hasPlan={hasPlan}
-          nodes={nodes}
-          tomorrow={tomorrow}
-          subjects={subjects}
-          exam={exam}
-          weekDays={weekDays}
-          platform={platform}
-          coverage={coverage}
-          updatedAt={snapshot.plan.generatedAt}
-          blocker={blocker}
-          onComplete={(nodeId, minutes) => actions.completeNode.mutate({ nodeId, actualMin: minutes })}
-          onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
-          onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
-          onAdd={() => setAddOpen(true)}
-          onShiftDay={(delta) => setLocation(delta === 0 ? "/horizon" : `/horizon?date=${addDays(dateIso, delta)}`)}
-        />
+        <CanvasScreen />
       ) : (
       <CanvasBoard
         dateIso={dateIso}
