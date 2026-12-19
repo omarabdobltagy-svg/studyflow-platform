@@ -230,8 +230,12 @@ export function HorizonCanvas({
     const rect = card?.getBoundingClientRect();
     const boardRect = board?.getBoundingClientRect();
     if (!rect || !boardRect || !scale) return;
-    stage.scrollLeft = Math.max(0, (rect.left - boardRect.left) / scale - 16);
-    stage.scrollTop = Math.max(0, (rect.top - boardRect.top) / scale - 150);
+    /* The window opens with the active card filling it: a small margin on the
+       left of the card, and the head (title + the one stat line) above it. */
+    const cardLeft = (rect.left - boardRect.left) / scale;
+    const cardTop = (rect.top - boardRect.top) / scale;
+    stage.scrollLeft = Math.max(0, cardLeft - 28);
+    stage.scrollTop = Math.max(0, cardTop - 160);
   }, [wide, scale]);
 
   /* Pinch is the browser's own page zoom on the phone; a trackpad pinch on a
