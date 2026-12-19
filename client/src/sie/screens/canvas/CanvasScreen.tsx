@@ -1269,7 +1269,8 @@ export function CanvasScreen() {
               width: "100%",
               justifyContent: "center",
               paddingTop: 104,
-              paddingBottom: 10,
+              /* the dock floats over the field: nothing may sit under it */
+              paddingBottom: 104,
               overflowX: "hidden",
               maskImage:
                 "linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%)",

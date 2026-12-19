@@ -79,6 +79,37 @@
 
 /* the row keeps its 56px height on a phone; on a wide screen the title may take
    a second line instead of losing its first letters */
+/* the reference card: a 110px strip of picture, the title under it, and the card
+   stops at 280px so four stations fit the window */
+@media (min-width: 820px) {
+  .active {
+    padding: 12px;
+    gap: 8px;
+    max-height: 280px;
+  }
+
+  .photoWrap {
+    height: 110px;
+    aspect-ratio: auto;
+    flex: 0 0 auto;
+  }
+
+  .title {
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .facts {
+    row-gap: 4px;
+  }
+
+  .primary,
+  .ghost {
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
+
 @media (min-width: 820px) {
   .smallTitle {
     display: -webkit-box;
