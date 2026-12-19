@@ -852,6 +852,140 @@ export function CanvasScreen() {
     .filter(Boolean)
     .slice(0, 3) as Photo[];
 
+  /* The day's steps, in order, as the line reads them: what is done, the step
+     he is on, and what comes after. */
+  const steps = useMemo(
+    () =>
+      (today?.nodes ?? []).map((node, index) => ({
+        id: node.id,
+        title: node.title,
+        subject: node.subjectName,
+        minutes: Math.max(0, node.estimateMin),
+        status: node.status,
+        index,
+      })),
+    [today],
+  );
+  const nowIndex = steps.findIndex((step) => step.status !== "done");
+  const openModel = nowIndex >= 0 ? cards[0] ?? null : null;
+
+  /* The open card is the same card the canvas always drew: same glass, same
+     hero, same rows, same buttons. */
+  const renderCard = (card: CardModel) => (
+            <article
+              key={card.id}
+              className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}${
+                card.nodeState === "done" ? " mw-card--done" : ""
+              }${card.nodeState === "needs_explanation" ? " mw-card--needs" : ""}${
+                card.locked ? " mw-card--locked" : ""
+              }`}
+              id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`افتح ${card.title}`}
+              /* The panel this card opens carries the two actions, so the card
+                 says so: without it, nothing on the page declared that a panel
+                 exists or which control opens it. */
+              aria-expanded={openCard?.card.id === card.id}
+              aria-controls="mw-card-sheet"
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOpenCard({
+                  card: {
+                    id: card.id,
+                    title: card.title,
+                    mark: card.mark,
+                    status: card.status,
+                    record: card.record,
+                    photo: card.photo,
+                    rows: card.rows,
+                    desc: card.desc,
+                    tags: card.tags,
+                  },
+                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+                });
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" && event.key !== " ") return;
+                event.preventDefault();
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOpenCard({
+                  card: {
+                    id: card.id,
+                    title: card.title,
+                    mark: card.mark,
+                    status: card.status,
+                    record: card.record,
+                    photo: card.photo,
+                    rows: card.rows,
+                    desc: card.desc,
+                    tags: card.tags,
+                  },
+                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
+                });
+              }}
+              style={{ "--w": `${card.w}px` } as React.CSSProperties}
+            >
+              {/* The card belongs to a folder, and on a narrow screen the card
+                  is the whole width: the folder is a visible row with a name,
+                  not an icon to hunt for and not something behind a sheet. */}
+              {card.locked ? (
+                <span className="mw-card-lock">
+                  <Icon name="lock" />
+                  مقفول · خلّص اللي قبله الأول
+                </span>
+              ) : null}
+              <span className="mw-card-folder">
+                <Icon name="folder" />
+                <span>{card.rows.find((row) => row.k === "المادة")?.v ?? "المجلد"}</span>
+              </span>
+              <div className="mw-card-top">
+                <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
+                  <Icon name={card.mark} />
+                </span>
+                <h2>{card.title}</h2>
+                {card.status ? (
+                  card.status.live ? (
+                    <span className="mw-status">
+                      <span className="mw-dot mw-dot-live" />
+                      {card.status.label}
+                    </span>
+                  ) : (
+                    <span className="mw-dot mw-dot-idle" />
+                  )
+                ) : null}
+              </div>
+
+              {card.photo ? (
+                <figure className={`mw-card-media${card.variant === "hero" ? " mw-card-media--hero" : ""}`}>
+                  <img src={card.photo.src} alt={card.photo.alt} loading="eager" />
+                  <figcaption>
+                    <span>{card.photo.caption}</span>
+                  </figcaption>
+                </figure>
+              ) : null}
+
+              <div className="mw-rows">
+                {card.rows.map((row) => (
+                  <div className="mw-row" key={row.k}>
+                    <span className="mw-k">{row.k}</span>
+                    <span className="mw-v">{row.v}</span>
+                  </div>
+                ))}
+              </div>
+
+              {card.desc ? <p className="mw-card-desc">{card.desc}</p> : null}
+
+              <div className="mw-tags">
+                {card.tags.map((tag) => (
+                  <span key={tag.text} className={`mw-tag${tag.pri ? " mw-tag-pri" : ""}`}>
+                    {tag.text}
+                  </span>
+                ))}
+              </div>
+            </article>
+  );
+
   return (
     <div
       className={`mw-body${sheet ? ` m-${sheet}` : ""}${isIn ? " mw-is-in" : ""}`}
@@ -1027,134 +1161,52 @@ export function CanvasScreen() {
             <i className="mw-line-done" />
             <i className="mw-line-next" />
           </div>
-          {cards.map((card, index) => (
-            <React.Fragment key={card.id}>
-            <article
-              key={card.id}
-              className={`mw-card mw-card--${card.variant === "hero" ? "hero" : card.variant}${
-                card.nodeState === "done" ? " mw-card--done" : ""
-              }${card.nodeState === "needs_explanation" ? " mw-card--needs" : ""}${
-                card.locked ? " mw-card--locked" : ""
-              }`}
-              id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
-              role="button"
-              tabIndex={0}
-              aria-label={`افتح ${card.title}`}
-              /* The panel this card opens carries the two actions, so the card
-                 says so: without it, nothing on the page declared that a panel
-                 exists or which control opens it. */
-              aria-expanded={openCard?.card.id === card.id}
-              aria-controls="mw-card-sheet"
-              onClick={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                setOpenCard({
-                  card: {
-                    id: card.id,
-                    title: card.title,
-                    mark: card.mark,
-                    status: card.status,
-                    record: card.record,
-                    photo: card.photo,
-                    rows: card.rows,
-                    desc: card.desc,
-                    tags: card.tags,
-                  },
-                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
-                });
-              }}
-              onKeyDown={(event) => {
-                if (event.key !== "Enter" && event.key !== " ") return;
-                event.preventDefault();
-                const rect = event.currentTarget.getBoundingClientRect();
-                setOpenCard({
-                  card: {
-                    id: card.id,
-                    title: card.title,
-                    mark: card.mark,
-                    status: card.status,
-                    record: card.record,
-                    photo: card.photo,
-                    rows: card.rows,
-                    desc: card.desc,
-                    tags: card.tags,
-                  },
-                  from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
-                });
-              }}
-              style={{ "--w": `${card.w}px`, order: index * 2 + 1 } as React.CSSProperties}
-            >
-              {/* The card belongs to a folder, and on a narrow screen the card
-                  is the whole width: the folder is a visible row with a name,
-                  not an icon to hunt for and not something behind a sheet. */}
-              {card.locked ? (
-                <span className="mw-card-lock">
-                  <Icon name="lock" />
-                  مقفول · خلّص اللي قبله الأول
-                </span>
-              ) : null}
-              <span className="mw-card-folder">
-                <Icon name="folder" />
-                <span>{card.rows.find((row) => row.k === "المادة")?.v ?? "المجلد"}</span>
-              </span>
-              <div className="mw-card-top">
-                <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
-                  <Icon name={card.mark} />
-                </span>
-                <h2>{card.title}</h2>
-                {card.status ? (
-                  card.status.live ? (
-                    <span className="mw-status">
-                      <span className="mw-dot mw-dot-live" />
-                      {card.status.label}
-                    </span>
+          <div className="mw-line">
+            <div className="mw-slots">
+              {steps.map((step) => (
+                <div className="mw-slot" key={step.id}>
+                  {openModel && step.id === openModel.id ? (
+                    renderCard(openModel)
                   ) : (
-                    <span className="mw-dot mw-dot-idle" />
-                  )
-                ) : null}
-              </div>
-
-              {card.photo ? (
-                <figure className={`mw-card-media${card.variant === "hero" ? " mw-card-media--hero" : ""}`}>
-                  <img src={card.photo.src} alt={card.photo.alt} loading={index === 0 ? "eager" : "lazy"} />
-                  <figcaption>
-                    <span>{card.photo.caption}</span>
-                  </figcaption>
-                </figure>
-              ) : null}
-
-              <div className="mw-rows">
-                {card.rows.map((row) => (
-                  <div className="mw-row" key={row.k}>
-                    <span className="mw-k">{row.k}</span>
-                    <span className="mw-v">{row.v}</span>
-                  </div>
-                ))}
-              </div>
-
-              {card.desc ? <p className="mw-card-desc">{card.desc}</p> : null}
-
-              <div className="mw-tags">
-                {card.tags.map((tag) => (
-                  <span key={tag.text} className={`mw-tag${tag.pri ? " mw-tag-pri" : ""}`}>
-                    {tag.text}
-                  </span>
-                ))}
-              </div>
-            </article>
-            {/* The line from one card to the next, which the artboard draws
-                with its beams. On a narrow screen the plan is a vertical path,
-                so the line is a real element between the two cards instead of a
-                curve on a canvas that is no longer drawn. */}
-            {index < cards.length - 1 && (
-              <div
-                key={`link-${card.id}`}
-                className={`mw-stack-link mw-l-${index + 1}${card.nodeState === "done" ? " is-open" : " is-closed"}`}
-                style={{ order: index * 2 + 2 }}
-                aria-hidden="true"
-              />
-            )}
-            </React.Fragment>
-          ))}
+                    <article
+                      className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
+                    >
+                      <div className="mw-card-top">
+                        <h2>{step.title}</h2>
+                      </div>
+                      <div className="mw-mini-sub">
+                        {step.subject} · {num(step.minutes)} دقيقة
+                      </div>
+                    </article>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div
+              className="mw-axis"
+              style={{ "--done-w": `${((nowIndex + 0.5) / Math.max(1, steps.length)) * 100}%` } as React.CSSProperties}
+            >
+              {steps.map((step, index) => (
+                <span
+                  className="mw-stop"
+                  key={step.id}
+                  data-state={index === nowIndex ? "now" : step.status === "done" ? "done" : "next"}
+                />
+              ))}
+            </div>
+            <div className="mw-caps">
+              {steps.map((step, index) => (
+                <span
+                  className="mw-cap"
+                  key={step.id}
+                  data-state={index === nowIndex ? "now" : step.status === "done" ? "done" : "next"}
+                >
+                  <b>{index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"}</b>
+                  <i>{`${num(index + 1)} من ${num(steps.length)}`}</i>
+                </span>
+              ))}
+            </div>
+          </div>
           </div>
           </div>
 

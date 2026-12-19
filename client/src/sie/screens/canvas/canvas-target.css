@@ -519,24 +519,48 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 /* ---------------- one line ---------------- */
 /* Below the artboard width the day is a stacked document, so the wrappers step
    out of the way and the cards stay direct children of the stage. */
-.mw-line,.mw-row{display:contents}
-.mw-line-bar{display:none}
+.mw-line,.mw-slots,.mw-axis,.mw-caps{display:contents}
+.mw-line-bar,.mw-slot,.mw-stop,.mw-cap,.mw-mini{display:none}
 
 @media (min-width:1280px){
-  /* The canvas between the two panels: the day's steps on one axis. */
-  .mw-line{display:block;position:absolute;left:284px;right:252px;top:112px;bottom:20px;
-    overflow:hidden;z-index:2}
-  .mw-row{display:flex;position:absolute;top:0;bottom:0;left:0;width:max-content;
-    align-items:center;gap:52px;transition:transform .45s cubic-bezier(.22,1,.36,1)}
+  /* The canvas between the two panels holds the whole day at once: equal slots,
+     the steps on one axis, nothing hidden behind a scroll. */
+  .mw-line{display:flex;flex-direction:column;justify-content:center;
+    position:absolute;left:284px;right:252px;top:104px;bottom:18px;z-index:2}
+  .mw-slots{display:flex;align-items:flex-end}
+  .mw-slot{display:flex;flex:1 1 0;min-width:0;align-items:flex-end;justify-content:center}
   .mw-line .mw-card{position:relative!important;left:auto!important;top:auto!important;
-    flex:0 0 auto;width:var(--w);z-index:2}
-  /* One straight line on the cards' own axis: solid up to the current step,
-     dashed after it. */
-  .mw-line-bar{display:flex;position:absolute;left:0;right:0;top:50%;height:2px;
-    z-index:1;pointer-events:none}
-  .mw-line-bar i{display:block;height:2px;border-radius:2px}
-  .mw-line-done{background:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
-  .mw-line-next{flex:1;background:repeating-linear-gradient(to left,var(--edge-strong) 0 7px,transparent 7px 15px)}
+    width:100%;z-index:2}
+  .mw-line .mw-mini{display:block;width:calc(100% - 10px);padding:10px 10px 11px;border-radius:16px}
+  .mw-mini .mw-card-top{padding:0 0 5px;align-items:flex-start}
+  .mw-mini .mw-card-top h2{font-size:11px;line-height:1.35;max-height:2.7em}
+  .mw-mini-sub{font-size:9.5px;color:var(--text-faint)}
+  .mw-mini.mw-card--done{background:linear-gradient(156deg,rgba(99,204,114,.18),rgba(27,104,40,.26));
+    border-color:rgba(105,206,120,.42)}
+  .mw-mini.mw-card--done .mw-card-top h2{color:#EAFBEE;text-decoration:line-through;
+    text-decoration-color:rgba(255,255,255,.5)}
+  .mw-mini.mw-card--done .mw-mini-sub{color:rgba(233,255,238,.66)}
+  .mw-mini.mw-card--next{border-style:dashed;border-color:rgba(255,255,255,.18);opacity:.9}
+  .mw-mini.mw-card--next .mw-card-top h2{color:var(--text-muted)}
+
+  /* one straight rule on the cards' axis, with a stop at every step */
+  .mw-axis{position:relative;display:flex;align-items:center;height:2px;margin-top:0;
+    background:repeating-linear-gradient(to left,var(--edge-strong) 0 7px,transparent 7px 15px)}
+  .mw-axis::before{content:"";position:absolute;right:0;top:0;bottom:0;width:var(--done-w,0);
+    background:var(--accent);border-radius:2px;box-shadow:0 0 12px var(--accent-glow)}
+  .mw-stop{display:grid;flex:1 1 0;place-items:center;position:relative;min-width:0}
+  .mw-stop::before{content:"";width:9px;height:9px;border-radius:50%;
+    background:var(--surface);border:1.5px solid var(--edge-strong)}
+  .mw-stop[data-state="done"]::before{background:var(--green);border-color:var(--green)}
+  .mw-stop[data-state="now"]::before{width:15px;height:15px;background:var(--accent);
+    border-color:var(--accent);box-shadow:0 0 16px var(--accent-glow)}
+
+  .mw-caps{display:flex;margin-top:12px}
+  .mw-cap{display:flex;flex:1 1 0;min-width:0;flex-direction:column;gap:2px;text-align:center}
+  .mw-cap b{font-size:10.5px;font-weight:600;color:var(--text-muted)}
+  .mw-cap i{font-size:9.5px;font-style:normal;color:var(--text-ghost)}
+  .mw-cap[data-state="now"] b{color:var(--accent)}
+  .mw-cap[data-state="done"] b{color:var(--green-lit)}
 }
 
 /* ---------------- responsive scaling ---------------- */
