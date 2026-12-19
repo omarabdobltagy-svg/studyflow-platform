@@ -85,11 +85,9 @@
 .examTopline {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--s-2);
   flex-wrap: wrap;
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--line);
 }
 
 .examIdentity {

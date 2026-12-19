@@ -28,6 +28,7 @@ function ExamCardItem({
       dashed={!exam.confirmed}
       className={styles.examCard}
     >
+      <div className={styles.examIdentity}>
       <div className={styles.examTopline}>
         <Pill variant={exam.origin === "official" ? "strong" : "dashed"}>
           {AR.exams.typeLabels[exam.type]}
@@ -42,7 +43,6 @@ function ExamCardItem({
         ) : null}
       </div>
 
-      <div className={styles.examIdentity}>
         <h3 className="t-h3">{exam.subjectName}</h3>
         <div className={styles.dateBlock}>
           <span className={styles.metaTick} aria-hidden="true" />
@@ -226,7 +226,6 @@ export function ExamsScreen() {
           <section className={styles.groupSection} data-entrance="true" aria-label={AR.exams.yearEndGroup}>
             <div className={styles.groupHeading}>
               <div className={styles.groupTitleBlock}>
-                <span className={`${styles.groupSignal} ${styles.groupSignalMuted}`} aria-hidden="true" />
                 <h2 className="t-h2">{AR.exams.yearEndGroup}</h2>
               </div>
               <Pill variant="dashed">{yearEnd.dateIso ? formatArabicDateParts(yearEnd.dateIso).dayMonth : "—"}</Pill>
