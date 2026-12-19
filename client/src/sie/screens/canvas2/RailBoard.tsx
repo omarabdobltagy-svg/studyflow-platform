@@ -205,6 +205,7 @@ export function RailBoard({
   const [geo, setGeo] = useState<Record<string, { l: number; t: number; w: number; h: number }>>({});
   const [railH, setRailH] = useState(0);
   const lastGeo = useRef("");
+  const [zoom, setZoom] = useState(1);
 
   useLayoutEffect(() => {
     const inner = railRef.current;
@@ -279,216 +280,242 @@ export function RailBoard({
 
   return (
     <div className="railRoot">
-      <div className="app">
-        <header className="topbar">
-          <div className="brand">
+      <div className="frame">
+        <header className="top2">
+          <div className="brand2">
             <b>محور</b>
             <span>MEHWAR</span>
           </div>
-          <div className="date">
+          <div className="date2">
             <button type="button" aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
               ‹
             </button>
-            <div className="pill">{arDigits(formatArabicDateParts(dateIso).full)}</div>
+            <div className="pill2">{arDigits(formatArabicDateParts(dateIso).full)}</div>
             <button type="button" aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
               ›
             </button>
           </div>
-          <button type="button" className="plus" aria-label="أضف مهمة" onClick={onAdd}>
-            +
-          </button>
+          <nav className="crumb" aria-label="المسار">
+            <span>محور</span>
+            <i>›</i>
+            <b>خط النهاردة</b>
+          </nav>
+          <div className="t2-left">
+            <button type="button" className="addStep" onClick={onAdd}>
+              + خطوة
+            </button>
+            <span className="avatar" aria-hidden="true">
+              ع
+            </span>
+          </div>
         </header>
 
-        <section className="dayhead">
-          <div className="dh-right">
-            <div className="eyebrow">{`النهاردة · ${arDigits(formatArabicDateParts(dateIso).full)}`}</div>
-            <h1>خط اليوم</h1>
-          </div>
-          <div className="stats">
-            <div className="stat">
-              <div className="n">{arDigits(nodes.length)}</div>
-              <div className="l">خطوات</div>
-            </div>
-            <div className="stat">
-              <div className="n">{durationAr(totalMin)}</div>
-              <div className="l">دقيقة</div>
-            </div>
-            <div className="stat green">
-              <div className="n">{`${arDigits(share)}%`}</div>
-              <div className="l">مكتمل</div>
-            </div>
-          </div>
-        </section>
+        <div className="stage">
+          <aside className="side" aria-label="التنقل">
+            <a className="ico on" href="/horizon" aria-label="خط اليوم" aria-current="page">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13h3l3-6 3 6h5" /></svg>
+            </a>
+            <a className="ico" href="/week" aria-label="الأسبوع">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="3" /><path d="M3 8h14M7 2v4M13 2v4" /></svg>
+            </a>
+            <a className="ico" href="/progress" aria-label="التقدم">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15V9M8 15V5M13 15v-4M18 15V7" /></svg>
+            </a>
+            <a className="ico" href="/teachers" aria-label="المدرسين">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3" /><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5" /></svg>
+            </a>
+            <a className="ico" href="/exams" aria-label="الامتحانات">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h8v14l-4-3-4 3z" /></svg>
+            </a>
+            <span className="sideSep" aria-hidden="true" />
+            <a className="ico bottom" href="/settings" aria-label="الإعدادات">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" /></svg>
+            </a>
+          </aside>
 
-        <section className="band">
-          <div className="railTrack">
-            <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined }}>
-              <svg className="railSvg" ref={svgRef} aria-hidden="true">
-                <defs>
-                  <filter id="wglow" x="-70%" y="-250%" width="240%" height="600%">
-                    <feGaussianBlur stdDeviation="7" />
-                  </filter>
-                  {["done", "now", "next"].map((kind) => (
-                    <marker
-                      key={kind}
-                      id={`arw-${kind}`}
-                      viewBox="0 0 10 10"
-                      refX="8.5"
-                      refY="5"
-                      markerWidth="7"
-                      markerHeight="7"
-                      orient="auto"
-                    >
-                      <path d="M0 1 L9 5 L0 9 Z" className={`arrowFill ${kind}`} />
-                    </marker>
+          <div className="canvas">
+            <div className="railTrack">
+              <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined, transform: zoom === 1 ? undefined : `scale(${zoom})`, transformOrigin: "center right" }}>
+                <svg className="railSvg" ref={svgRef} aria-hidden="true">
+                  <defs>
+                    <filter id="wglow" x="-70%" y="-250%" width="240%" height="600%">
+                      <feGaussianBlur stdDeviation="7" />
+                    </filter>
+                    {["done", "now", "next"].map((kind) => (
+                      <marker
+                        key={kind}
+                        id={`arw-${kind}`}
+                        viewBox="0 0 10 10"
+                        refX="8.5"
+                        refY="5"
+                        markerWidth="7"
+                        markerHeight="7"
+                        orient="auto"
+                      >
+                        <path d="M0 1 L9 5 L0 9 Z" className={`arrowFill ${kind}`} />
+                      </marker>
+                    ))}
+                  </defs>
+                  {links.map((link) => (
+                    <g key={link.id}>
+                      <path d={link.d} className={`flowGlow ${link.kind}`} />
+                      <path
+                        d={link.d}
+                        data-link={link.id}
+                        className={`flowCore ${link.kind}`}
+                        markerEnd={link.kind === "next" ? undefined : `url(#arw-${link.kind})`}
+                      />
+                    </g>
                   ))}
-                </defs>
-                {links.map((link) => (
-                  <g key={link.id}>
-                    <path d={link.d} className={`flowGlow ${link.kind}`} />
-                    <path
-                      d={link.d}
-                      data-link={link.id}
-                      className={`flowCore ${link.kind}`}
-                      markerEnd={link.kind === "next" ? undefined : `url(#arw-${link.kind})`}
-                    />
-                  </g>
-                ))}
-              </svg>
+                </svg>
 
-              {cards.map((card) => (
-                <div
-                  key={card.key}
-                  className={`slide ${card.kind}`}
-                  style={{ width: card.w, marginTop: card.dy }}
-                  ref={(el) => {
-                    cardRefs.current[card.key] = el;
-                  }}
-                >
-                  <span className="ghost3" aria-hidden="true" />
-                  <div className={`flowCard ${card.kind}`}>
-                    {card.kind === "hero" ? (
-                      <figure className="thumb">
-                        <img src={card.cover.src} alt="" />
-                        <span className="now-tag">{card.started ? "قيد التغطية" : "دلوقتي"}</span>
-                        <figcaption>{card.cover.caption}</figcaption>
-                      </figure>
-                    ) : card.kind === "done" || card.kind === "next" ? (
-                      <figure className="thumb small">
-                        <img src={card.cover.src} alt="" />
-                        <figcaption>{card.cover.caption}</figcaption>
-                      </figure>
-                    ) : null}
+                {cards.map((card) => (
+                  <div
+                    key={card.key}
+                    className={`slide ${card.kind}`}
+                    style={{ width: card.w, marginTop: card.dy }}
+                    ref={(el) => {
+                      cardRefs.current[card.key] = el;
+                    }}
+                  >
+                    <span className="ghost3" aria-hidden="true" />
+                    <div className={`flowCard ${card.kind}`}>
+                      {card.kind === "hero" ? (
+                        <figure className="thumb">
+                          <img src={card.cover.src} alt="" />
+                          <span className="now-tag">{card.started ? "قيد التغطية" : "دلوقتي"}</span>
+                          <figcaption>{card.cover.caption}</figcaption>
+                        </figure>
+                      ) : card.kind === "done" || card.kind === "next" ? (
+                        <figure className="thumb small">
+                          <img src={card.cover.src} alt="" />
+                          <figcaption>{card.cover.caption}</figcaption>
+                        </figure>
+                      ) : null}
 
-                    {card.kind === "end" ? (
-                      <div className="flowEnd">
-                        <span className="endCheck" aria-hidden="true">✓</span>
-                        <b>خلصت النهاردة</b>
-                        <i>{durationAr(totalMin)}</i>
-                      </div>
-                    ) : (
-                      <div className="cardBody">
-                        <div className="card-top">
-                          <span className={`mark ${card.kind === "hero" ? "on" : ""}`}>
-                            {card.kind === "done" ? "✓" : card.letter}
-                          </span>
-                          <h2>{card.title}</h2>
+                      {card.kind === "end" ? (
+                        <div className="flowEnd">
+                          <span className="endCheck" aria-hidden="true">✓</span>
+                          <b>خلصت النهاردة</b>
+                          <i>{durationAr(totalMin)}</i>
+                        </div>
+                      ) : (
+                        <div className="cardBody">
+                          <div className="card-top">
+                            <span className={`mark ${card.kind === "hero" ? "on" : ""}`}>
+                              {card.kind === "done" ? "✓" : card.letter}
+                            </span>
+                            <h2>{card.title}</h2>
+                            {card.kind === "hero" ? (
+                              <button
+                                type="button"
+                                className="chev"
+                                aria-label={`خيارات: ${card.title}`}
+                                onClick={() => active && onManage(active)}
+                              >
+                                ⌄
+                              </button>
+                            ) : null}
+                          </div>
+                          <div className="rows">
+                            <div className="row">
+                              <span className="k">المادة</span>
+                              <span className="v">{card.subject}</span>
+                            </div>
+                            <div className="row">
+                              <span className="k">المدة</span>
+                              <span className="v">{`${arDigits(card.minutes)} دقيقة`}</span>
+                            </div>
+                          </div>
                           {card.kind === "hero" ? (
                             <button
                               type="button"
-                              className="chev"
-                              aria-label={`خيارات: ${card.title}`}
-                              onClick={() => active && onManage(active)}
+                              className="cta"
+                              onClick={() => active && onComplete(active.id, active.estimateMin)}
                             >
-                              ⌄
+                              {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
                             </button>
                           ) : null}
                         </div>
-                        <div className="rows">
-                          <div className="row">
-                            <span className="k">المادة</span>
-                            <span className="v">{card.subject}</span>
-                          </div>
-                          <div className="row">
-                            <span className="k">المدة</span>
-                            <span className="v">{`${arDigits(card.minutes)} دقيقة`}</span>
-                          </div>
-                        </div>
-                        {card.kind === "hero" ? (
-                          <button
-                            type="button"
-                            className="cta"
-                            onClick={() => active && onComplete(active.id, active.estimateMin)}
-                          >
-                            {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
-                          </button>
-                        ) : null}
-                      </div>
-                    )}
+                      )}
+                    </div>
+                    <span className="flowMeta">{card.meta}</span>
                   </div>
-                  <span className="flowMeta">{card.meta}</span>
+                ))}
+
+                {links.map((link) =>
+                  labelAt[link.id] ? (
+                    <span
+                      key={`l_${link.id}`}
+                      className={`flowLabel ${link.kind}`}
+                      style={{ left: labelAt[link.id].x, top: labelAt[link.id].y }}
+                    >
+                      {link.label}
+                    </span>
+                  ) : null,
+                )}
+              </div>
+            </div>
+
+            <div className="tools" role="toolbar" aria-label="أدوات اللوحة">
+              <button type="button" aria-label="تكبير" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)))}>+</button>
+              <button type="button" aria-label="تصغير" onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.1).toFixed(2)))}>−</button>
+              <button
+                type="button"
+                aria-label="ملء الشاشة"
+                onClick={() => {
+                  if (document.fullscreenElement) void document.exitFullscreen();
+                  else void document.documentElement.requestFullscreen?.();
+                }}
+              >
+                ⤢
+              </button>
+              <span className="tsep" aria-hidden="true" />
+              <button type="button" aria-label="إعادة الضبط" onClick={() => setZoom(1)}>◫</button>
+              <button type="button" aria-label="تحديث" onClick={() => window.location.reload()}>↺</button>
+              <button type="button" aria-label="خيارات الخطوة" onClick={() => active && onManage(active)}>⋯</button>
+            </div>
+          </div>
+
+          <aside className="panel" aria-label="إيه اللي بعده">
+            <div className="pHead">
+              <b>إيه اللي بعده؟</b>
+              <span>{`${arDigits(open.length)} خطوات فاضلة النهاردة · ${durationAr(open.reduce((s, n) => s + Math.max(15, n.estimateMin), 0))}`}</span>
+            </div>
+            <div className="pStats">
+              <div className="ps">
+                <b>{arDigits(nodes.length)}</b>
+                <i>خطوات</i>
+              </div>
+              <div className="ps">
+                <b className="g">{`${arDigits(share)}%`}</b>
+                <i>مكتمل</i>
+              </div>
+              <div className="ps">
+                <b>{exam ? arDigits(examDays) : "—"}</b>
+                <i>أيام للامتحان</i>
+              </div>
+            </div>
+            <div className="pList">
+              {open.slice(1, 6).map((node, index) => (
+                <div key={node.id} className={`pRow ${index === 0 ? "first" : ""}`}>
+                  <span className="pMark">{subjectLetter(node.subjectName)}</span>
+                  <div className="pText">
+                    <b>{node.title}</b>
+                    <i>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</i>
+                  </div>
+                  <button type="button" className="pGo" aria-label={`ابدأ ${node.title}`} onClick={() => onComplete(node.id, node.estimateMin)}>
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg>
+                  </button>
                 </div>
               ))}
-
-              {links.map((link) =>
-                labelAt[link.id] ? (
-                  <span
-                    key={`l_${link.id}`}
-                    className={`flowLabel ${link.kind}`}
-                    style={{ left: labelAt[link.id].x, top: labelAt[link.id].y }}
-                  >
-                    {link.label}
-                  </span>
-                ) : null,
-              )}
             </div>
-          </div>
-        </section>
-
-        <section className="strip">
-          <div className="mini">
-            <div>
-              <div className="k">تغطية المنهج</div>
-              <div className="s">{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</div>
+            <div className="pFoot">
+              <b>تغطية المنهج</b>
+              <span>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</span>
             </div>
-            <div className="grp g">
-              <div className="v">{`${arDigits(coveredPct)}%`}</div>
-            </div>
-          </div>
-          {exam ? (
-            <div className="mini">
-              <div>
-                <div className="k">الامتحان القادم</div>
-                <div className="s">{`${exam.title} · ${daysLeftAr(examDays)}`}</div>
-              </div>
-              <div className="grp">
-                <div className="v">{arDigits(formatArabicDateParts(exam.date).dayMonth)}</div>
-              </div>
-            </div>
-          ) : null}
-          {platform ? (
-            <div className="mini">
-              <div>
-                <div className="k">محاضرات المنصة</div>
-                <div className="s">{platform.name}</div>
-              </div>
-              <div className="grp">
-                <div className="v">{arDigits(platform.total)}</div>
-              </div>
-            </div>
-          ) : null}
-          <div className="mini">
-            <div>
-              <div className="k">{`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday}`}</div>
-              <div className="s">
-                {tomorrow.total === 0 ? "فاضي — تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
-              </div>
-            </div>
-            <div className="grp">
-              <div className="v">{tomorrow.total === 0 ? "—" : tasksAr(tomorrow.total)}</div>
-            </div>
-          </div>
-        </section>
+          </aside>
+        </div>
       </div>
     </div>
   );
