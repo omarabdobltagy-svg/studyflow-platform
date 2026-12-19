@@ -40,7 +40,6 @@ function ExamCardItem({
             {exam.origin === "official" ? AR.exams.originOfficial : AR.exams.originPlatform}
           </span>
         ) : null}
-        <ConfidenceLabel confidence={exam.confidence} />
       </div>
 
       <div className={styles.examIdentity}>
@@ -64,6 +63,11 @@ function ExamCardItem({
                 {AR.exams.sourceLabel}: {exam.dateSourceLabel}
               </p>
             ) : null}
+            {/* The type is the pill; the state is this line. Two pills plus the
+                group heading said the same thing three times. */}
+            <span className={styles.confidenceLine}>
+              <ConfidenceLabel confidence={exam.confidence} />
+            </span>
           </div>
         </div>
       </div>
@@ -78,6 +82,7 @@ function ExamCardItem({
           <input
             id={`exam-date-${exam.id}`}
             type="date"
+            lang="ar-EG"
             className={styles.dateInput}
             defaultValue={exam.dateIso ?? ""}
             onChange={(event) => onSetDate(exam.id, event.target.value || null)}
@@ -156,7 +161,6 @@ export function ExamsScreen() {
     <section className={styles.groupSection} data-entrance="true" aria-label={label} key={key}>
       <div className={styles.groupHeading}>
         <div className={styles.groupTitleBlock}>
-          <span className={`${styles.groupSignal}${muted ? ` ${styles.groupSignalMuted}` : ""}`} aria-hidden="true" />
           <h2 className="t-h2">{label}</h2>
         </div>
         <Pill variant={muted ? "dashed" : "strong"}>{AR.exams.groupCount(list.length)}</Pill>

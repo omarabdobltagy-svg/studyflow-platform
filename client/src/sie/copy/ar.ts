@@ -260,7 +260,7 @@ export const AR = {
     },
     sourceLabel: "المصدر",
     scopeLabel: "الدروس اللي في الامتحان",
-    scopeCountLabel: (n: number) => `الدروس اللي في الامتحان (${formatLessonsCount(n)})`,
+    scopeCountLabel: (n: number) => `الدروس اللي في الامتحان · ${formatLessonsCount(n)}`,
     lessonsCountSuffix: "دروس في النطاق",
     approxDate: "تقريبًا",
     emptyGroupConfirmed: "لسه مفيش امتحان بميعاد رسمي مؤكد",
