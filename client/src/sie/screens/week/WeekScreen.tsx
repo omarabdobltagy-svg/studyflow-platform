@@ -258,6 +258,10 @@ export function WeekScreen() {
             });
             setSheetNode(null);
           }}
+          onReopen={(node) => {
+            actions.reopenNode.mutate({ nodeId: node.id });
+            setSheetNode(null);
+          }}
         />
 
         <header className={styles.calHead}>

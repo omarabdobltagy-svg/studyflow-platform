@@ -32,6 +32,7 @@ export function NodeSheet({
   open,
   onOpenChange,
   onComplete,
+  onReopen,
   completing,
 }: {
   node: SheetNode | null;
@@ -40,6 +41,7 @@ export function NodeSheet({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onComplete?: (node: SheetNode) => void;
+  onReopen?: (node: SheetNode) => void;
   completing?: boolean;
 }) {
   if (!node) return null;
@@ -79,7 +81,18 @@ export function NodeSheet({
 
       <div className={styles.actions}>
         {done ? (
-          <p className={styles.note}>الخطوة دي خلصت — مفيش حاجة مطلوبة منك فيها.</p>
+          <>
+            <p className={styles.note}>الخطوة دي خلصت.</p>
+            {onReopen ? (
+              <button
+                type="button"
+                className={styles.secondary}
+                onClick={() => onReopen(node)}
+              >
+                تراجع
+              </button>
+            ) : null}
+          </>
         ) : active ? (
           <button
             type="button"

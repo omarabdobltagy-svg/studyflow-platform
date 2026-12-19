@@ -227,6 +227,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           onComplete={(node) => {
             actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
             setSheetNode(null);
+            setMissNote(`علّمنا «${node.title}» إنها خلصت.`);
+          }}
+          onReopen={(node) => {
+            actions.reopenNode.mutate({ nodeId: node.id });
+            setSheetNode(null);
+            setMissNote(`رجّعنا «${node.title}» — لسه ما خلصتش.`);
           }}
         />
 
