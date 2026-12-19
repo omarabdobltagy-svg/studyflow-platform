@@ -205,16 +205,20 @@ export function WeekScreen() {
       }
       select(addDays(selectedIso, 7 * delta));
     };
+    /* In the month view the pill names the month on screen, not the selected
+       day: «19 ديسمبر» read as the month's own name. The selected day is the
+       ringed cell inside the grid. */
+    const monthName = formatArabicDateParts(selectedIso).dayMonth.replace(/^\d+\s+/, "");
     const headText =
       view === "month"
-        ? `${formatArabicDateParts(selectedIso).dayMonth} ${selectedIso.slice(0, 4)}`
+        ? `${monthName} ${selectedIso.slice(0, 4)}`
         : view === "week"
           ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
           : formatArabicDateParts(selectedIso).full;
 
     const shortHeadText =
       view === "month"
-        ? formatArabicDateParts(selectedIso).dayMonth
+        ? monthName
         : view === "week"
           ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
           : formatArabicDateParts(selectedIso).full;
