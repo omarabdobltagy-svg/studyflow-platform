@@ -1113,3 +1113,13 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-stop{height:14px}
   .mw-track,.mw-track-done{top:6px}
 }
+
+@media (max-width:1279px){
+  /* the card's own gaps were the last thing holding the caption row under the
+     dock on a 768-high tablet */
+  .mw-card-main{gap:2px}
+  .mw-card-side{gap:4px}
+  .mw-rows{gap:2px}
+  .mw-row{padding-block:5px}
+  .mw-card-desc{-webkit-line-clamp:3}
+}
