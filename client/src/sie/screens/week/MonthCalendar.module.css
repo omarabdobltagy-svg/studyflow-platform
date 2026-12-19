@@ -491,15 +491,17 @@
     --grid-overhead: 250px;
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     grid-template-areas:
       "head head"
       "strip strip"
       "grid agenda";
     align-items: start;
     column-gap: var(--s-5);
-    max-width: 1180px;
-    margin-inline: auto;
+    /* The calendar is the screen: capped at 1180 it left a third of a wide
+       window empty on both sides of the grid. */
+    max-width: none;
+    margin-inline: 0;
   }
 
   .head {
