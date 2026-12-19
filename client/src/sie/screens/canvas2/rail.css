@@ -113,3 +113,29 @@
 .railRoot .flowCard.hero .card-top h2{font-size:17px;line-height:1.45;overflow-wrap:anywhere;padding-inline-end:2px}
 .railRoot .flowCard .card-top h2{flex:1 1 auto;min-width:0;white-space:normal;overflow:visible;-webkit-line-clamp:unset;display:block}
 .railRoot .flowCard.hero .card-top h2{font-size:17px;line-height:1.4}
+
+/* The line, laid out for real: the cards keep their own size, and a narrow
+   window scrolls the track sideways instead of shrinking anything. */
+.railRoot .band{overflow:hidden}
+.railRoot .rail{width:100%;display:flex;justify-content:center;overflow:hidden}
+.railRoot .railInner{position:relative;display:flex;align-items:flex-start;gap:44px;direction:rtl;
+  padding:14px 26px 4px;width:max-content}
+.railRoot .railSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.railRoot .slide{position:relative;z-index:1;flex:0 0 auto;display:flex;flex-direction:column}
+.railRoot .flowCard{display:flex;flex-direction:column;overflow:hidden;height:auto;padding:13px 14px}
+.railRoot .thumb{margin:-13px -14px 10px;height:180px;overflow:hidden;position:relative;background:#0C0E11}
+.railRoot .thumb.small{height:74px}
+.railRoot .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.railRoot .thumb::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to top,rgba(10,12,14,.9),rgba(10,12,14,.02) 58%)}
+.railRoot .thumb figcaption{position:absolute;left:10px;bottom:8px;z-index:2;font-size:9.5px;color:#C7CBD2}
+.railRoot .flowCard.hero .rows{flex:1 1 auto}
+.railRoot .flowCard.hero .card-top h2{font-size:16px;line-height:1.45}
+.railRoot .flowCard.end{padding:0}
+.railRoot .slide .flowMeta{margin-top:8px;text-align:center;font-size:10px;color:#6B727B}
+@media (max-width:1099px){
+  .railRoot .rail{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;justify-content:flex-start;
+    scrollbar-width:none;padding-inline:8px}
+  .railRoot .rail::-webkit-scrollbar{display:none}
+  .railRoot .slide{scroll-snap-align:center}
+}

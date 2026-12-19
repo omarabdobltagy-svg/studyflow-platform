@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, tasksAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
@@ -13,9 +13,6 @@ import "./rail.css";
  * numbers and the words inside the cards are ours: they come from the same
  * snapshot the rest of the app reads.
  */
-
-const W = 1420;
-const H = 620;
 
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
@@ -105,19 +102,6 @@ export function RailBoard({
   const coveredPct = coverage.total > 0 ? Math.round((coverage.covered / coverage.total) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
 
-  /* One design space, scaled to the window: the whole day has to fit, so the
-     composition is measured once and the whole board is scaled rather than the
-     cards being squeezed. */
-  const [scale, setScale] = React.useState(1);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    const measure = () => setScale(Math.min(1, wrap.clientWidth / W));
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
 
   /* Right to left: what is finished, the step he is on, the three after it, and
      the end of the day. The cards are staggered so the line between them has a
@@ -126,10 +110,8 @@ export function RailBoard({
     const out: Array<{
       key: string;
       kind: "done" | "hero" | "next" | "end";
-      x: number;
-      y: number;
+      dy: number;
       w: number;
-      h: number;
       title: string;
       subject: string;
       letter: string;
@@ -146,10 +128,8 @@ export function RailBoard({
       out.push({
         key: node.id,
         kind: "done",
-        x: 1225,
-        y: 300,
-        w: 190,
-        h: 210,
+        dy: 20,
+        w: 160,
         title: node.title,
         subject: subjectShortName(node.subjectName),
         letter: subjectLetter(node.subjectName),
@@ -164,10 +144,8 @@ export function RailBoard({
       out.push({
         key: active.id,
         kind: "hero",
-        x: 975,
-        y: 85,
-        w: 420,
-        h: 470,
+        dy: 0,
+        w: 380,
         title: active.title,
         subject: subjectShortName(active.subjectName),
         letter: subjectLetter(active.subjectName),
@@ -181,19 +159,17 @@ export function RailBoard({
     }
 
     const spots = [
-      { x: 690, y: 150, w: 205, h: 245 },
-      { x: 420, y: 320, w: 190, h: 230 },
-      { x: 155, y: 215, w: 180, h: 215 },
+      { dy: 70, w: 190 },
+      { dy: 160, w: 175 },
+      { dy: 95, w: 165 },
     ];
     open.slice(1, 4).forEach((node, index) => {
       const spot = spots[index] ?? spots[2];
       out.push({
         key: node.id,
         kind: "next",
-        x: spot.x,
-        y: spot.y,
+        dy: spot.dy,
         w: spot.w,
-        h: spot.h,
         title: node.title,
         subject: subjectShortName(node.subjectName),
         letter: subjectLetter(node.subjectName),
@@ -207,10 +183,8 @@ export function RailBoard({
     out.push({
       key: "end",
       kind: "end",
-      x: 15,
-      y: 355,
-      w: 95,
-      h: 95,
+      dy: 195,
+      w: 90,
       title: "خلصت النهاردة",
       subject: "",
       letter: "",
@@ -222,32 +196,73 @@ export function RailBoard({
     return out;
   }, [done, open, active, totalMin]);
 
-  /* The line: from the left edge of each card to the right edge of the one
-     after it, curved, with the relation written on it. */
+  /* The cards keep their own size. On a narrow window the track scrolls
+     sideways instead of shrinking them, so nothing is ever clipped or scaled.
+     The links are drawn from where the cards actually land. */
+  const railRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const [geo, setGeo] = useState<Record<string, { l: number; t: number; w: number; h: number }>>({});
+  const [railH, setRailH] = useState(0);
+  const lastGeo = useRef("");
+
+  useLayoutEffect(() => {
+    const inner = railRef.current;
+    if (!inner) return;
+    const measure = () => {
+      const base = inner.getBoundingClientRect();
+      const next: Record<string, { l: number; t: number; w: number; h: number }> = {};
+      let bottom = 0;
+      cards.forEach((card) => {
+        const el = cardRefs.current[card.key];
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        next[card.key] = { l: r.left - base.left, t: r.top - base.top, w: r.width, h: r.height };
+        bottom = Math.max(bottom, r.bottom - base.top);
+      });
+      const stamp = JSON.stringify(next);
+      if (stamp !== lastGeo.current) {
+        lastGeo.current = stamp;
+        setGeo(next);
+      }
+      setRailH(Math.ceil(bottom) + 10);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(inner);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [cards]);
+
   const links = useMemo(() => {
     const out: Array<{ id: string; d: string; kind: "done" | "now" | "next"; label: string; lx: number; ly: number }> = [];
-    const ordered = [...cards].sort((a, b) => b.x - a.x);
-    for (let i = 0; i < ordered.length - 1; i += 1) {
-      const from = ordered[i];
-      const to = ordered[i + 1];
-      const x1 = from.x;
-      const y1 = from.y + from.h * 0.45;
-      const x2 = to.x + to.w;
-      const y2 = to.y + to.h * 0.35;
+    const placed = cards
+      .filter((card) => geo[card.key])
+      .map((card) => ({ card, box: geo[card.key] }))
+      .sort((a, b) => b.box.l - a.box.l);
+    for (let i = 0; i < placed.length - 1; i += 1) {
+      const from = placed[i];
+      const to = placed[i + 1];
+      const x1 = from.box.l;
+      const y1 = from.box.t + from.box.h * 0.45;
+      const x2 = to.box.l + to.box.w;
+      const y2 = to.box.t + to.box.h * 0.4;
       const mid = (x1 + x2) / 2;
-      const d = `M ${x1} ${y1} C ${mid + 20} ${y1}, ${mid - 20} ${y2}, ${x2} ${y2}`;
-      const kind = from.kind === "done" ? "done" : from.kind === "hero" ? "now" : "next";
+      const d = `M ${x1} ${y1} C ${mid + 24} ${y1}, ${mid - 24} ${y2}, ${x2} ${y2}`;
+      const kind = from.card.kind === "done" ? "done" : from.card.kind === "hero" ? "now" : "next";
       out.push({
-        id: `${from.key}_${to.key}`,
+        id: `${from.card.key}_${to.card.key}`,
         d,
         kind,
-        label: from.kind === "done" ? "بعدها" : "بعدها",
-        lx: mid - 18,
+        label: "بعدها",
+        lx: mid - 16,
         ly: (y1 + y2) / 2 - 9,
       });
     }
     return out;
-  }, [cards]);
+  }, [cards, geo]);
 
   return (
     <div className="railRoot">
@@ -293,9 +308,9 @@ export function RailBoard({
         </section>
 
         <section className="band">
-          <div className="flowWrap" ref={wrapRef} style={{ height: Math.round(H * scale) }}>
-            <div className="flow" style={{ width: W, height: H, transform: `scale(${scale})` }}>
-              <svg className="flowSvg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+          <div className="rail">
+            <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined }}>
+              <svg className="railSvg" aria-hidden="true">
                 <defs>
                   {["done", "now", "next"].map((kind) => (
                     <marker
@@ -323,16 +338,23 @@ export function RailBoard({
               </svg>
 
               {cards.map((card) => (
-                <div key={card.key} className="flowSlot" style={{ left: card.x, top: card.y, width: card.w }}>
-                  <div className={`flowCard ${card.kind}`} style={{ height: card.h }}>
+                <div
+                  key={card.key}
+                  className={`slide ${card.kind}`}
+                  style={{ width: card.w, marginTop: card.dy }}
+                  ref={(el) => {
+                    cardRefs.current[card.key] = el;
+                  }}
+                >
+                  <div className={`flowCard ${card.kind}`}>
                     {card.kind === "hero" ? (
-                      <figure className="flowMedia">
+                      <figure className="thumb">
                         <img src={card.cover.src} alt="" />
                         <span className="now-tag">{card.started ? "قيد التغطية" : "دلوقتي"}</span>
                         <figcaption>{card.cover.caption}</figcaption>
                       </figure>
                     ) : card.kind === "done" || card.kind === "next" ? (
-                      <figure className="flowMedia small">
+                      <figure className="thumb small">
                         <img src={card.cover.src} alt="" />
                         <figcaption>{card.cover.caption}</figcaption>
                       </figure>
@@ -383,18 +405,15 @@ export function RailBoard({
                       </>
                     )}
                   </div>
-                  <span className="flowCaption">{card.caption}</span>
                   <span className="flowMeta">{card.meta}</span>
                 </div>
               ))}
 
-              {links.map((link) =>
-                link.label ? (
-                  <span key={`l_${link.id}`} className={`flowLabel ${link.kind}`} style={{ left: link.lx, top: link.ly }}>
-                    {link.label}
-                  </span>
-                ) : null,
-              )}
+              {links.map((link) => (
+                <span key={`l_${link.id}`} className={`flowLabel ${link.kind}`} style={{ left: link.lx, top: link.ly }}>
+                  {link.label}
+                </span>
+              ))}
             </div>
           </div>
         </section>
