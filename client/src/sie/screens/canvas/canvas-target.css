@@ -1512,8 +1512,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     -webkit-overflow-scrolling:touch;scrollbar-width:none}
   .mw-line::-webkit-scrollbar{display:none}
   .mw-stops{display:contents!important}
+  /* the two actions hang under the open card, and a scroller cannot paint past
+     its own box, so the card's column keeps room for them */
   .mw-open{position:relative!important;flex:0 0 240px!important;width:240px!important;
-    margin:0!important;top:auto!important;right:auto!important;left:auto!important}
+    margin:0!important;top:auto!important;right:auto!important;left:auto!important;
+    padding-bottom:58px!important}
   .mw-open .mw-card{width:240px!important;height:92px!important;min-height:0!important;max-height:92px!important;
     padding:12px 13px!important;border-radius:14px!important;position:relative!important;
     display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;
