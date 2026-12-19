@@ -147,3 +147,24 @@
 .railRoot .slide .flowCard{position:relative;z-index:1}
 .railRoot .flowCard .chev{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);
   color:#C7CBD2;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px}
+
+/* The image is the card's own first row, inside its border, not bleeding past it. */
+.railRoot .flowCard{padding:0}
+.railRoot .flowCard .cardBody{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.railRoot .thumb{margin:0;height:180px;border-radius:17px 17px 0 0}
+.railRoot .thumb.small{height:78px;border-radius:17px 17px 0 0}
+.railRoot .flowCard.hero .rows{flex:0 0 auto}
+.railRoot .flowCard.hero .cardBody{flex:1 1 auto}
+.railRoot .flowCard .card-top{gap:8px}
+.railRoot .flowCard.hero .mark{display:none}
+.railRoot .flowCard .chev{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.22);color:#fff}
+/* The ghost cards behind each one, three of them, stepping back. */
+.railRoot .slide::before,.railRoot .slide::after{border-color:rgba(255,255,255,.11);background:rgba(255,255,255,.018)}
+.railRoot .slide::before{transform:translate(8px,8px);opacity:1}
+.railRoot .slide::after{transform:translate(16px,16px);opacity:.85}
+.railRoot .slide .ghost3{position:absolute;left:0;right:0;top:0;height:calc(100% - 26px);border-radius:18px;
+  border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.018);transform:translate(24px,24px);
+  opacity:.7;pointer-events:none;z-index:0}
+/* The label sits on the line, centred where the curve passes. */
+.railRoot .flowLabel{transform:translate(-50%,-50%)}
+.railRoot .band{align-items:flex-start;padding-top:10px}

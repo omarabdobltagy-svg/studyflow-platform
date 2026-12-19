@@ -251,14 +251,16 @@ export function RailBoard({
       const y2 = to.box.t + to.box.h * 0.4;
       const mid = (x1 + x2) / 2;
       const d = `M ${x1} ${y1} C ${mid + 24} ${y1}, ${mid - 24} ${y2}, ${x2} ${y2}`;
+      const mx = (x1 + 3 * (mid + 24) + 3 * (mid - 24) + x2) / 8;
+      const my = (y1 + 3 * y1 + 3 * y2 + y2) / 8;
       const kind = from.card.kind === "done" ? "done" : from.card.kind === "hero" ? "now" : "next";
       out.push({
         id: `${from.card.key}_${to.card.key}`,
         d,
         kind,
         label: "بعدها",
-        lx: mid - 16,
-        ly: (y1 + y2) / 2 - 9,
+        lx: mx,
+        ly: my,
       });
     }
     return out;
@@ -346,6 +348,7 @@ export function RailBoard({
                     cardRefs.current[card.key] = el;
                   }}
                 >
+                  <span className="ghost3" aria-hidden="true" />
                   <div className={`flowCard ${card.kind}`}>
                     {card.kind === "hero" ? (
                       <figure className="thumb">
@@ -366,7 +369,7 @@ export function RailBoard({
                         <i>{durationAr(totalMin)}</i>
                       </div>
                     ) : (
-                      <>
+                      <div className="cardBody">
                         <div className="card-top">
                           <span className={`mark ${card.kind === "hero" ? "on" : ""}`}>
                             {card.kind === "done" ? "✓" : card.letter}
@@ -402,7 +405,7 @@ export function RailBoard({
                             {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
                           </button>
                         ) : null}
-                      </>
+                      </div>
                     )}
                   </div>
                   <span className="flowMeta">{card.meta}</span>
