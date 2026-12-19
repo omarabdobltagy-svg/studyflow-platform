@@ -1264,15 +1264,12 @@ export function CanvasScreen() {
           <div
             className="mw-spine-slot"
             style={{
-              position: "absolute",
-              inset: 0,
+              position: "relative",
               display: "flex",
               justifyContent: "center",
               paddingTop: 104,
               paddingBottom: 10,
-              overflowY: "auto",
               overflowX: "hidden",
-              scrollbarWidth: "none",
               maskImage:
                 "linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%)",
               WebkitMaskImage:

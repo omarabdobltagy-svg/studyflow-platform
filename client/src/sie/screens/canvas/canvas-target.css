@@ -1261,7 +1261,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 
 /* ---- the panel's parent is .mw-app, so the grid belongs there ---- */
 @media (min-width:641px){
-  .mw-app{display:grid!important;
+  .mw-app{display:grid!important;height:auto!important;
     grid-template-columns:minmax(0,1fr) 300px!important;
     grid-template-areas:"stage rail"!important;
     gap:24px!important;align-items:start!important;direction:ltr!important}
