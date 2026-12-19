@@ -872,14 +872,14 @@
 }
 
 /* 34px pills, 44px targets. */
-.t2mark::after,
-.t2open::after {
-  content: "";
-  position: absolute;
-  /* 6, not 5: a thumb 5px outside the pill has to be inside the ring, and a
-     point exactly on the edge is not. */
-  inset: -6px;
-  border-radius: 999px;
+/* The tap ring is a real box around the control, not a pseudo-element: the
+   ::after was clipped by the card, so the 5px around the pill fell through to
+   the <li>. The padding grows the target and the negative margin keeps the
+   card's layout exactly where it was. */
+.markWrap {
+  display: inline-flex;
+  padding: 6px;
+  margin: -6px;
 }
 
 /* The link leaves the app: the icon says it, and so does the screen reader. */
