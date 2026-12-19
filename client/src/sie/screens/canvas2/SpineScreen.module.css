@@ -258,6 +258,61 @@
   color: #f2f5f8;
 }
 
+/* the day's steps, as the reference lists them under the chart */
+.stepsList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.stepsList::-webkit-scrollbar {
+  width: 0;
+}
+
+.stepRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stepRow:last-child {
+  border-bottom: 0;
+}
+
+.stepTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(242, 245, 248, 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepRow[data-active="true"] .stepTitle {
+  color: #e65518;
+}
+
+.stepMeta {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  color: rgba(238, 233, 225, 0.55);
+}
+
+.stepChevron {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: rgba(238, 233, 225, 0.35);
+}
+
 .coverageTrack {
   display: block;
   height: 6px;
@@ -349,23 +404,37 @@
   }
 }
 
-/* the panels carry the window's height: a short card in a tall column leaves a
-   dead field of ground under it */
+/* the reference: two panels that run the window's full height, each one filled
+   from the top, and the canvas between them */
 @media (min-width: 820px) {
-  .leftPanel > .panel {
-    flex: 0 0 auto;
-  }
-
-  /* the card takes its content's height, not the column's: the width still
-     stretches, only the height stays put */
-  .leftPanel > .panel {
-    flex: 0 0 auto;
-    max-height: 240px;
-  }
-
-  /* the three cards share the column's height instead of stacking at the top */
+  .leftPanel,
   .rightPanel {
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+
+  /* the chart takes the panel's top half */
+  .leftPanel > .panel:first-child {
+    flex: 1 1 44%;
+    min-height: 0;
+  }
+
+  .bars {
+    grid-template-rows: minmax(0, 1fr) 14px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* the day's own steps under the chart */
+  .leftPanel > .panel:last-child {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  /* the path fills the top of the right panel, the coverage sits under it */
+  .rightPanel > .panel:first-child {
+    flex: 1 1 auto;
+    min-height: 0;
   }
 
   .rightPanel .tree {
