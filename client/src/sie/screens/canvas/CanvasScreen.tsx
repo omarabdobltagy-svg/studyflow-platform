@@ -555,6 +555,16 @@ export function CanvasScreen() {
      where the field is a single artboard with something to move. */
   const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: 820 });
 
+  /* The dock floats over the field here, and its default 22px left the rounded
+     bottom edge glued to the window edge. */
+  useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty("--dock-bottom", "34px");
+    return () => {
+      root.style.removeProperty("--dock-bottom");
+    };
+  }, []);
+
   /* the canvas route owns the viewport: no shell chrome, no page scroll */
   useEffect(() => {
     const prev = { overflow: document.body.style.overflow, bg: document.body.style.background };

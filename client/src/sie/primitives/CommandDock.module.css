@@ -121,7 +121,7 @@
 /* Desktop: a wider, calmer dock; labels give way to hover tooltips. */
 @media (min-width: 900px) {
   .dock {
-    bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--dock-bottom, 22px) + env(safe-area-inset-bottom, 0px));
     gap: 6px;
     padding: 10px;
     border-radius: 28px;
