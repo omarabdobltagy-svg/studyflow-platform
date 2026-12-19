@@ -6,7 +6,9 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: 0;
+  /* the number circle of the first station hangs above its card: the spine keeps
+     that much headroom so the circle is never cut by the edge of the scroll */
+  padding: 20px 0 0;
   width: 100%;
   max-width: 328px;
   margin: 0 auto;
