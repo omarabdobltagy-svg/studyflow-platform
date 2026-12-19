@@ -652,15 +652,6 @@
 /* Four cards run past the floating dock, and even scrolled to the end the
    fourth one's bottom stayed behind it: the page needs the room the dock
    takes. */
-/* Two cards a row on a wide screen: one card per row left 60% of every card
-   white and pushed the fourth under the dock. */
-@media (min-width: 1100px) {
-  .t2list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-}
 
 .t2list {
   display: flex;
@@ -822,4 +813,14 @@
   background: transparent;
   border: 1px solid var(--accent);
   color: var(--accent-ink, var(--accent));
+}
+
+/* Two cards a row on a wide screen: one card per row left 60% of every card
+   white and pushed the fourth under the dock. */
+@media (min-width: 1100px) {
+  .t2list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
 }
