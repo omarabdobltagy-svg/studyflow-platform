@@ -24,6 +24,7 @@
 }
 
 .fill {
+  mask-image: linear-gradient(to bottom, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
   position: absolute;
   top: 24px;
   left: 50%;
@@ -79,6 +80,9 @@
 }
 
 .line {
+  /* the line does not stop at the first or the last station: it fades into the
+     ground at both ends, so it reads as continuing behind the screen */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
   transform-origin: top;
   animation: spineDraw 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -96,5 +100,12 @@
   .slot,
   .link {
     animation: none;
+  }
+}
+
+/* Wide: the column keeps its measure instead of stretching with the window. */
+@media (min-width: 1440px) {
+  .spine {
+    max-width: 368px;
   }
 }

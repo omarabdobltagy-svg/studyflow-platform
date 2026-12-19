@@ -269,12 +269,18 @@
     align-items: stretch;
   }
 
+  /* all three sit on the same row: auto-placement put the two panels on rows of
+     their own, so the column got a third of the window and the card was cut */
   .leftPanel {
     display: flex;
     flex-direction: column;
     gap: 16px;
     grid-column: 3;
+    grid-row: 1;
+    min-height: 0;
     padding-top: 8px;
+    overflow-y: auto;
+    scrollbar-width: none;
   }
 
   .rightPanel {
@@ -282,19 +288,34 @@
     flex-direction: column;
     gap: 16px;
     grid-column: 1;
+    grid-row: 1;
+    min-height: 0;
     padding-top: 8px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .leftPanel::-webkit-scrollbar,
+  .rightPanel::-webkit-scrollbar {
+    width: 0;
+    height: 0;
   }
 
   .center {
     grid-column: 2;
-    height: 100%;
+    grid-row: 1;
     min-height: 0;
   }
 
   /* the column is bounded by the window, not by its content: the line scrolls
      inside it instead of running under the dock */
   .scroll {
-    max-height: calc(100dvh - 220px);
+    max-height: none;
+  }
+
+  /* the dock floats over the bottom edge: the column stops above it */
+  .screen {
+    padding-bottom: 112px;
   }
 }
 
