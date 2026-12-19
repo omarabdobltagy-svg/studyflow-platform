@@ -530,7 +530,7 @@ export function CanvasScreen() {
          fits, keeps the fit scale. */
       const covering = window.innerWidth >= 1180;
       const s = covering ? Math.min(fitWidth, fitHeight) : Math.min(1, Math.max(fitWidth, fitHeight));
-      const next = Number(Math.min(s, 1.06).toFixed(4));
+      const next = Number(Math.min(s, 1).toFixed(4));
       setScale(next);
       /* measured and rejected: stretching the field to the portrait tablet's
          height only stretches the two side panels, and they end up hollow, with
