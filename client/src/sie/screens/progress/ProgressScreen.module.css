@@ -1514,6 +1514,15 @@
 /* On a short wide screen the cards end 12px under the floating dock and the
    page has no scroll, so that strip was unreachable. Give the page the scroll
    it needs to clear the dock; tall screens fit and get nothing. */
+/* A tall portrait tablet: the cards stopped at 640 in a 1180 screen, so the
+   lower half was empty. The column spreads to the height it has. */
+@media (min-width: 700px) and (max-width: 1000px) {
+  .p2wrap {
+    min-height: calc(100dvh - 190px);
+    justify-content: space-between;
+  }
+}
+
 @media (min-width: 900px) and (max-height: 850px) {
   .p2wrap {
     padding-bottom: 30px;
@@ -1541,6 +1550,13 @@
 .p2note[data-quiet] {
   border-color: var(--edge);
   background: var(--surface);
+}
+
+/* The next step is not a deadline: a soft wash, no orange edge. Orange stays
+   with the exam. */
+.p2note[data-soft] {
+  border-color: var(--edge);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
 }
 
 .p2noteLabel {

@@ -112,7 +112,7 @@ export default function ProgressScreen() {
               <bdi dir="ltr">{num(subjectTotals.covered)}</bdi>
               <span className={styles.p2of}>من {num(subjectTotals.total)}</span>
             </span>
-            <span className={styles.p2heroLabel}>محاضرة متغطية من المنهج</span>
+            <span className={styles.p2heroLabel}>محاضرات متغطية</span>
             {/* The time is the same coverage, said in minutes: «مسجّلة» promised
                 a timer that produced the number, and the timer is not what did. */}
             <span className={styles.p2heroMeta}>
@@ -136,7 +136,7 @@ export default function ProgressScreen() {
             {streak === 1 ? null : <span className={styles.p2streakNum}>{arDigits(streak)}</span>}
             <span className={styles.p2streakText}>
               {streak === 0
-                ? "مفيش يوم ورا يوم لسه — أول خطوة تبدأ السلسلة"
+                ? "لسه مفيش سلسلة — أول خطوة تبدأها"
                 : streak === 1
                   ? "يوم واحد فيه شغل خلص، والسلسلة بدأت"
                   : "يوم ورا بعض فيهم شغل خلص"}
@@ -201,7 +201,7 @@ export default function ProgressScreen() {
           ) : null}
 
           {nextStep ? (
-            <section className={styles.p2note} aria-label="الخطوة الجاية">
+            <section className={styles.p2note} data-soft="true" aria-label="الخطوة الجاية">
               <span className={styles.p2noteLabel}>الخطوة الجاية</span>
               <span className={styles.p2noteValue}>{nextStep.title}</span>
             </section>
