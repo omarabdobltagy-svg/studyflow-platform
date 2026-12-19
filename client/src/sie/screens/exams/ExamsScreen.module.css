@@ -6,6 +6,14 @@
   min-width: 0;
 }
 
+/* The last group's card ran under the floating dock with the page unable to
+   scroll: the column needs the room the dock takes. */
+@media (min-width: 900px) {
+  .stack {
+    padding-bottom: 72px;
+  }
+}
+
 .groupSection {
   display: flex;
   flex-direction: column;
@@ -154,14 +162,14 @@
 
 @media (min-width: 720px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
     gap: var(--grid-gap);
   }
 }
 
 @media (min-width: 1280px) {
   .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
   }
 }
 /* Source tag on every exam card: the section already says it, the card repeats it quietly. */
