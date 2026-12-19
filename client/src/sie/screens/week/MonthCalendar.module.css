@@ -903,3 +903,11 @@
   position: absolute;
   inset: -6px 0;
 }
+
+/* Seven 41px cells are seven 41px tap targets. On a phone the gaps give way
+   so every day reaches 44px of width without touching the cell's look. */
+@media (max-width: 420px) {
+  .gridRow {
+    gap: 2px;
+  }
+}

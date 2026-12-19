@@ -92,6 +92,7 @@
 }
 
 .moreChip {
+  position: relative;
   display: inline-grid;
   place-items: center;
   flex: 0 0 auto;
@@ -809,4 +810,11 @@
   background: #ffffff;
   border-color: rgba(26, 29, 32, 0.12);
   color: #1a1d20;
+}
+
+/* The chip stays 34px; the finger gets 44. */
+.moreChip::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
