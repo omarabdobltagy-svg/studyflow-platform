@@ -959,6 +959,34 @@ export function CanvasScreen() {
                   </span>
                 ))}
               </div>
+
+              {/* The two actions the server already has for a step, on the step
+                  itself. A locked step offers neither: the lock is the answer. */}
+              {card.locked || card.nodeState === "done" ? null : (
+                <div className="mw-card-cta">
+                  <button
+                    type="button"
+                    className="mw-card-done"
+                    disabled={actions.completeNode.isPending}
+                    onClick={() =>
+                      void actions.completeNode.mutateAsync({
+                        nodeId: card.id,
+                        actualMin: steps.find((step) => step.id === card.id)?.minutes ?? 0,
+                      })
+                    }
+                  >
+                    خلصت
+                  </button>
+                  <button
+                    type="button"
+                    className="mw-card-miss"
+                    disabled={actions.markMissed.isPending}
+                    onClick={() => void actions.markMissed.mutateAsync({ nodeId: card.id, cause: "not_understood" })}
+                  >
+                    مش فاهم
+                  </button>
+                </div>
+              )}
             </article>
   );
 

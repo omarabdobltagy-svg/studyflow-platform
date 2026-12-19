@@ -562,6 +562,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-cap i{font-size:9.5px;font-style:normal;color:var(--text-ghost)}
   .mw-cap[data-state="now"] b{color:var(--accent)}
   .mw-cap[data-state="done"] b{color:var(--green-lit)}
+  .mw-card-cta{display:flex;gap:6px;margin-top:9px}
+  .mw-card-cta button{flex:1 1 0;padding:7px 0;border-radius:10px;font:inherit;font-size:11px;
+    border:1px solid var(--edge);background:transparent;color:var(--text-muted);cursor:pointer}
+  .mw-card-cta button:disabled{opacity:.55;cursor:default}
+  .mw-card-cta .mw-card-done{background:var(--accent);border-color:var(--accent);
+    color:#fff;font-weight:600}
 }
 
 /* ---------------- responsive scaling ---------------- */
