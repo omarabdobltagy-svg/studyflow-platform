@@ -504,11 +504,16 @@ export function CanvasOriginal() {
          the screen instead of a fixed 1180x820 drawing scaled down: that is what
          removes the empty bands on a tablet and keeps every panel reachable
          without dragging the whole board. */
-      setIsPhone(window.innerWidth < 1280);
+      /* This screen is the frozen original, kept as a reference, not a surface
+         to drag around: below the artboard's own width it is scaled to fit the
+         window (never enlarged past 1) instead of being blown up 2.35x and left
+         hanging off the right edge, which put 196 elements outside the viewport
+         on a tablet. */
+      setIsPhone(false);
       if (window.innerWidth < 1280) {
-        setScale(1);
-        // the phone shows the real stage, zoomed enough to read, and pans across it
-        setMScale(Math.min(1, Math.max(0.55, (window.innerWidth * 2.35) / 1180)));
+        setScale(Number(Math.min(1, (window.innerWidth - 2) / 1180).toFixed(4)));
+        setMScale(1);
+        setFieldH(820);
         return;
       }
       /* the control row and the dock are pinned to the bottom of the viewport
