@@ -1360,3 +1360,18 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-mini .mw-card-top h2{font-size:13px!important;font-weight:600!important;line-height:1.35!important}
   .mw-mini .mw-mini-sub{font-size:10px!important;color:rgba(238,233,225,.5)!important}
 }
+
+/* `.mw-line .mw-mini{display:none}` wins on specificity, not order: match it */
+@media (min-width:641px){
+  .mw-line .mw-mini{display:flex!important;flex-direction:column!important;gap:6px!important;
+    width:220px!important;height:130px!important;padding:12px!important;
+    background:rgba(20,18,15,.92)!important;border:1px solid rgba(255,255,255,.08)!important;
+    border-radius:14px!important;box-shadow:none!important;overflow:hidden}
+  .mw-line .mw-mini .mw-card-top h2{font-size:13px!important;font-weight:600!important;line-height:1.35!important}
+  .mw-line .mw-mini .mw-mini-sub{font-size:10px!important;color:rgba(238,233,225,.5)!important}
+  .mw-line .mw-slot{position:absolute!important;display:block!important;width:220px!important}
+  .mw-line .mw-slot:nth-of-type(2){left:408px;top:0}
+  .mw-line .mw-slot:nth-of-type(3){left:408px;top:200px}
+  .mw-line .mw-slot:nth-of-type(4){left:68px;top:90px}
+  .mw-line .mw-slot:nth-of-type(n+5){display:none!important}
+}
