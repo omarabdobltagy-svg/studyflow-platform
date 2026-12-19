@@ -9,6 +9,10 @@
 .stage {
   position: fixed;
   inset: 0;
+  /* Physical scrolling, not logical: in an RTL scroller scrollLeft 0 is the
+     right end, so every scroll the phone asked for was clamped back to it. The
+     board itself keeps its RTL text direction. */
+  direction: ltr;
   overflow: auto;
   background-color: var(--bg);
   background-image: radial-gradient(var(--dot) 1.15px, transparent 1.15px);
