@@ -1211,15 +1211,21 @@ export function CanvasScreen() {
                 <path d="M748 230 C700 230 676 65 632 65" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
                 <path d="M748 230 C700 230 676 265 632 265" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
                 <path d="M408 265 C360 265 336 155 292 155" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                {/* the fifth lesson hangs under the fourth: the last hop of the
+                    chain, drawn up the same column instead of across it */}
+                <path d="M178 288 C204 252 204 220 178 184" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
                 <circle cx="628" cy="65" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
                 <circle cx="628" cy="65" r="2.6" fill="#FF7A1A" />
                 <circle cx="628" cy="265" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
                 <circle cx="628" cy="265" r="2.6" fill="#FF7A1A" />
                 <circle cx="288" cy="155" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
                 <circle cx="288" cy="155" r="2.6" fill="#FF7A1A" />
+                <circle cx="178" cy="186" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="178" cy="186" r="2.6" fill="#FF7A1A" />
                 <text className="mw-link-lbl" x="694" y="140" textAnchor="middle">اللي بعده</text>
                 <text className="mw-link-lbl" x="694" y="252" textAnchor="middle">اللي قبله</text>
                 <text className="mw-link-lbl" x="352" y="200" textAnchor="middle">الدرس 3</text>
+                <text className="mw-link-lbl" x="222" y="240" textAnchor="middle">الدرس 5</text>
                 <circle cx="690" cy="186" r="11" className="mw-plus" />
                 <path d="M686 186 H694 M690 182 V190" className="mw-plus-mark" />
               </svg>

@@ -1460,3 +1460,27 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 
 /* the figure reads right to left: covered first, then the total */
 .mw-big-frac{flex-direction:row!important}
+
+/* ---- round 9: a field cell that holds a wrapped subject, and a canvas that
+   ends where its cards end ----
+   The subject cell was pinned to 56px with a hard max-height, so a long subject
+   ("البرمجة والذكاء الاصطناعي") wrapped to two lines and was cut. The cell now
+   grows to fit whatever it holds. */
+@media (min-width:641px){
+  .mw-rows .mw-row{height:auto!important;min-height:56px!important;max-height:none!important;
+    padding-block:10px!important}
+  .mw-rows .mw-row .mw-v{line-height:1.45!important;white-space:normal!important}
+}
+
+/* The field is a 1180x620 composition on desktop, and the dotted area stops
+   where the cards stop: 620 - 81 header - 24 floor = 515. The link layer keeps
+   its own 560px coordinate space so the paths stay on the cards it connects. */
+@media (min-width:1280px){
+  .mw-app{--field-h:620px!important}
+  .mw-line{height:515px!important}
+  .mw-links{height:560px!important;bottom:auto!important}
+  .mw-links svg{height:560px!important}
+  /* the plan has five lessons; the fifth card sits in the lower left column,
+     connected up to the card above it */
+  .mw-line .mw-slot:nth-of-type(5){display:block!important;left:68px!important;top:290px!important}
+}
