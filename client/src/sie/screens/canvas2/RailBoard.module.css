@@ -141,7 +141,7 @@
   flex: 1 1 auto;
   display: flex;
   align-items: center;
-  margin-top: 150px;
+  margin-top: 138px;
   overflow-x: auto;
   overflow-y: hidden;
   /* The left edge is a fade, not a cut: the track goes on. */
@@ -161,7 +161,7 @@
   align-items: center;
   gap: 62px;
   min-width: 100%;
-  height: 560px;
+  height: 500px;
   padding: 0 8px;
 }
 
@@ -283,10 +283,19 @@
   opacity: 0.92;
 }
 
+/* The steps ahead hang on both sides of the rail: the track fills its half of
+   the screen instead of leaving a band of black above the cards. */
 .slot[data-state="next"]:nth-of-type(odd) .card {
+  top: auto;
+  bottom: calc(50% + 42px);
   width: 200px;
   height: 130px;
   opacity: 0.84;
+}
+
+.slot[data-state="done"]:nth-of-type(even) .card {
+  top: auto;
+  bottom: calc(50% + 34px);
 }
 
 .slot[data-state="done"] .card {
