@@ -715,3 +715,29 @@
 .zoomBtn {
   min-height: 44px;
 }
+
+/* the target has to be in the element's own box, not only under a pseudo-element:
+   the buttons inside a card grow to 44 tall and the chevron becomes a 44x44
+   button with the same glyph. Nothing else about the card changes. */
+.primary {
+  min-height: 44px;
+  height: auto;
+}
+
+.ghost {
+  min-height: 44px;
+  height: auto;
+}
+
+.chevron {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+}
+
+.reopen {
+  min-height: 44px;
+  padding: 12px 4px;
+}
