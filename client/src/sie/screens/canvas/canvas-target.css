@@ -1525,8 +1525,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .mw-open .mw-card-cta{position:absolute!important;top:104px!important;right:0!important;left:0!important;
     display:flex!important;gap:8px!important;margin:0!important;z-index:4}
+  /* the rail has one row, so the tablet offsets from the old stacked path have
+     to be cleared: [data-state] matches their specificity */
+  .mw-line .mw-slot[data-state]{left:auto!important;top:auto!important;right:auto!important;bottom:auto!important}
   .mw-line .mw-slot{position:relative!important;display:block!important;flex:0 0 179px!important;
-    width:179px!important;min-width:0!important;left:auto!important;top:auto!important}
+    width:179px!important;min-width:0!important}
   .mw-line .mw-mini{width:179px!important;height:92px!important}
   .mw-line .mw-slot[data-state="now"]{display:none!important}
   .mw-line .mw-slot:not(:first-child)::before{content:"";position:absolute;top:46px;right:-14px;
