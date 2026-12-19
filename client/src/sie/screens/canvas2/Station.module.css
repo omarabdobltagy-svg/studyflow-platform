@@ -349,6 +349,14 @@
   }
 }
 
+/* The reference shows the branch chips under the card he is on only: a station
+   above it is a label on the line, not a second card with its own chips. */
+@media (min-width: 820px) {
+  .branchWrap[data-inactive="true"] {
+    display: none;
+  }
+}
+
 /* The wide card, at the end of the sheet so it wins over the base rows: a 110px
    strip of picture, four facts on one row, and the card stops under 280px. */
 @media (min-width: 820px) {

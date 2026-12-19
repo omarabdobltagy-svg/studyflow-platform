@@ -136,7 +136,7 @@ export function Station({
       )}
     </article>
     {branches && branches.length > 0 ? (
-      <div className={styles.branchWrap} data-branches>
+      <div className={styles.branchWrap} data-branches data-inactive={active ? undefined : "true"}>
         <span className={styles.branchLine} aria-hidden="true" />
         <div className={styles.branches}>
           {branches.map((branch, i) => (

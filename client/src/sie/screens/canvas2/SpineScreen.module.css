@@ -398,9 +398,14 @@
     max-height: none;
   }
 
-  /* the dock floats over the bottom edge: the column stops above it */
+  /* the dock floats over the bottom edge: the column stops above it, and the
+     line keeps the dock's own height plus 24 under its last station */
   .screen {
     padding-bottom: 112px;
+  }
+
+  .spineWrap {
+    padding-bottom: 104px;
   }
 }
 
