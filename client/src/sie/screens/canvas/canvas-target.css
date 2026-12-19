@@ -1582,3 +1582,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     color:#E65518;white-space:nowrap;z-index:6}
   .mw-open .mw-card-done,.mw-open .mw-card-miss{min-height:44px!important}
 }
+
+/* the phone's own controls at a phone-sized target, and the active card
+   centred on the screen rather than sitting under the header */
+.mw-card-done,.mw-card-miss{min-height:44px!important}
+.mw-head-btn{min-height:44px!important}
+@media (min-width:641px){.mw-open{top:200px!important}}

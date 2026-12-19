@@ -1250,9 +1250,11 @@ export function CanvasScreen() {
                     style={{ "--sy": `${index < nowIndex ? 140 - (nowIndex - index) * 104 : 610 + (index - nowIndex - 1) * 104}px` } as React.CSSProperties}
                   >
                     {index === nowIndex ? null : <span className="mw-node-num">{num(index + 1)}</span>}
-                    <span className="mw-hop">
-                      {step.status === "done" ? "تم" : index === nowIndex ? "قيد التنفيذ" : `التالي · ${durationAr(step.minutes)}`}
-                    </span>
+                    {index === nowIndex ? null : (
+                      <span className="mw-hop">
+                        {step.status === "done" ? "تم" : `التالي · ${durationAr(step.minutes)}`}
+                      </span>
+                    )}
                     {openModel && step.id === openModel.id ? null : (
                       <article
                         className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
