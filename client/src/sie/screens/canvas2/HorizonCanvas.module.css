@@ -451,18 +451,18 @@
 }
 
 .wireLabelA {
-  top: 431px;
-  right: 726px;
+  top: 428px;
+  left: 726px;
 }
 
 .wireLabelB {
-  top: 240px;
-  right: 540px;
+  top: 302px;
+  left: 556px;
 }
 
 .wireLabelC {
-  top: 383px;
-  right: 396px;
+  top: 386px;
+  left: 396px;
 }
 
 /* ---- panel internals ---- */

@@ -272,7 +272,7 @@ export function HorizonCanvas({
               <path d="M 410 360 C 410 412, 410 400, 410 430" />
             </g>
             <g className={styles.wireLive} filter="url(#wireGlow)">
-              <path d="M 620 262 C 594 262, 548 262, 520 262" />
+              <path d="M 620 268 C 588 268, 556 320, 520 320" />
             </g>
           </svg>
           <span className={`${styles.wireLabel} ${styles.wireLabelA}`}>بعدها</span>
