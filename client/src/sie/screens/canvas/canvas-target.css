@@ -546,7 +546,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     display:flex;flex-direction:column;justify-content:center}
   .mw-open{display:flex;justify-content:center;align-items:flex-end;padding-bottom:34px}
   /* on the line the steps are stops and captions, not cards */
-  .mw-line .mw-mini{display:none}
+  .mw-line .mw-mini{display:none!important}
   .mw-doc-node,.mw-stack-link{display:none}
   .mw-line .mw-card{position:relative!important;left:auto!important;top:auto!important;
     width:700px;max-width:100%;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
