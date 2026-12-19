@@ -781,6 +781,28 @@
   opacity: 0.6;
 }
 
+/* A mark that came from a finished step on the plan: it reads as a state, not
+   as a control, because this screen cannot take it back. */
+.t2fromStep {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.t2fromStepNote {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
 /* No link: a sentence, not a greyed-out control. */
 .t2nolink {
   display: inline-flex;

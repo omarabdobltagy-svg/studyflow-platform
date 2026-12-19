@@ -36,6 +36,19 @@ export default function TeachersScreen() {
      write does not have. */
   const [picked, setPicked] = useState<Record<string, string>>({});
 
+  /* A lesson the plan already covered with a finished step. The mark did not
+     come from this screen, and this screen cannot take it away. */
+  const stepCoveredLessonIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const day of snapshot?.plan.days ?? []) {
+      for (const node of day.nodes ?? []) {
+        if (node.status !== "done") continue;
+        for (const id of node.linkedLessonIds ?? []) ids.add(id);
+      }
+    }
+    return ids;
+  }, [snapshot]);
+
   const cards = useMemo(() => {
     const facts = snapshot?.platformFacts;
     return STUDY_PLATFORMS.map((platform) => {
@@ -90,14 +103,19 @@ export default function TeachersScreen() {
       const pickedLecture = markable.find((lecture) => lecture.lessonId === picked[platform.key]) ?? null;
       const target = pickedLecture ?? lastMarked ?? nextLecture;
       const targetMarked = Boolean(target && marked.has(target.lessonId ?? ""));
+      /* The count comes from two places: a mark made here, and a step he
+         finished on the plan. This control only owns the first one, so when the
+         lesson is covered by a step it says where the mark came from instead of
+         offering a toggle that cannot undo it. */
+      const targetFromStep = Boolean(target && stepCoveredLessonIds.has(target.lessonId ?? ""));
 
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
       const covered = coveredNow;
 
-      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked };
+      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked, targetFromStep };
     });
-  }, [snapshot, picked]);
+  }, [snapshot, picked, stepCoveredLessonIds]);
 
   const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
@@ -131,7 +149,7 @@ export default function TeachersScreen() {
         <div className={styles.t2wrap}>
           {failure ? <p className={styles.t2error}>{failure}</p> : null}
           <ul className={styles.t2list}>
-            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, target, targetMarked }) => (
+            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, target, targetMarked, targetFromStep }) => (
               <li key={platform.key} className={styles.t2card}>
                 <div className={styles.t2head}>
                   <span className={styles.t2teacher}>{platform.teacherAr}</span>
@@ -200,6 +218,10 @@ export default function TeachersScreen() {
                     <span className={styles.t2nolink}>
                       الإجراءات مقفولة في الحساب التجريبي
                     </span>
+                  ) : target && targetFromStep ? (
+                    <span className={styles.t2fromStep}>
+                      متعلّم من خطوة متمة — مش من هنا
+                    </span>
                   ) : target ? (
                     <button
                       type="button"
@@ -237,6 +259,11 @@ export default function TeachersScreen() {
                     <span className={styles.t2nolink}>مفيش لينك للمنصة دي</span>
                   )}
                 </div>
+                {targetFromStep ? (
+                  <span className={styles.t2fromStepNote}>
+                    العلامة دي جاية من خطوة متمة في المحور — تتشال من الخطوة نفسها.
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>
