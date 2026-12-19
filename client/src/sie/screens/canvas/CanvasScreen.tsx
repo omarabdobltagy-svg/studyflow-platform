@@ -533,7 +533,7 @@ export function CanvasScreen() {
          one thing the field must not have. The dock floats over the bottom edge
          the way it does on every other screen. */
       const fitWidth = window.innerWidth / 1180;
-      const fitHeight = window.innerHeight / 820;
+      const fitHeight = window.innerHeight / 900;
       /* Fitting the whole artboard inside the window leaves two empty bands on
          a portrait tablet, one above the field and one below it, and the screen
          reads as if it is not filling anything. Below the artboard's own width
@@ -547,10 +547,9 @@ export function CanvasScreen() {
          a long empty run under the rail list and under the nav rows. The
          composition cannot fill that height without reflowing the cards, which
          is the model change that lost the plan. Left at 820 on purpose. */
-      /* Desktop: the field is a 1180x620 composition, so the box ends where the
-         cards end. Stretching it to the window left 300px of empty canvas under
-         the last card. */
-      setFieldH(620);
+      /* Desktop: a fixed 1180x900 composition that the fit scale keeps inside
+         the window, the way the visual target is a fixed artboard. */
+      setFieldH(900);
     };
     fit();
     window.addEventListener("resize", fit);
@@ -1200,7 +1199,7 @@ export function CanvasScreen() {
             {/* The paths between the cards: one bezier per connection, a glow
                 at each entry, and the label of what the line means. */}
             <div className="mw-links" aria-hidden="true">
-              <svg viewBox="0 0 1068 515" preserveAspectRatio="none">
+              <svg viewBox="0 0 1068 795" preserveAspectRatio="none">
                 <defs>
                   <linearGradient id="mwLinkGrad" x1="1" y1="0" x2="0" y2="0">
                     <stop offset="0%" stopColor="#E65518" stopOpacity="0.95" />
@@ -1210,26 +1209,26 @@ export function CanvasScreen() {
                     <feGaussianBlur stdDeviation="3.2" />
                   </filter>
                 </defs>
-                <path d="M748 230 C700 230 676 65 632 65" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                <path d="M748 230 C700 230 676 265 632 265" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                <path d="M408 265 C360 265 336 155 292 155" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                {/* the fifth lesson hangs under the fourth: the last hop of the
-                    chain, drawn up the same column instead of across it */}
-                <path d="M178 288 C204 252 204 220 178 184" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
-                <circle cx="628" cy="65" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="628" cy="65" r="2.6" fill="#FF7A1A" />
-                <circle cx="628" cy="265" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="628" cy="265" r="2.6" fill="#FF7A1A" />
-                <circle cx="288" cy="155" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="288" cy="155" r="2.6" fill="#FF7A1A" />
-                <circle cx="178" cy="186" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
-                <circle cx="178" cy="186" r="2.6" fill="#FF7A1A" />
-                <text className="mw-link-lbl" x="694" y="140" textAnchor="middle">اللي بعده</text>
-                <text className="mw-link-lbl" x="694" y="252" textAnchor="middle">اللي قبله</text>
-                <text className="mw-link-lbl" x="352" y="200" textAnchor="middle">الدرس 3</text>
-                <text className="mw-link-lbl" x="222" y="240" textAnchor="middle">الدرس 5</text>
-                <circle cx="690" cy="186" r="11" className="mw-plus" />
-                <path d="M686 186 H694 M690 182 V190" className="mw-plus-mark" />
+                <path d="M748 390 C700 390 676 116 632 116" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                <path d="M748 390 C700 390 676 466 632 466" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                <path d="M408 466 C360 466 336 286 292 286" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                {/* the oldest lesson hangs under the one before it: the last hop
+                    of the chain runs up the left column instead of across it */}
+                <path d="M178 332 C204 390 204 532 178 590" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                <circle cx="628" cy="116" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="628" cy="116" r="2.6" fill="#FF7A1A" />
+                <circle cx="628" cy="466" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="628" cy="466" r="2.6" fill="#FF7A1A" />
+                <circle cx="288" cy="286" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="288" cy="286" r="2.6" fill="#FF7A1A" />
+                <circle cx="178" cy="590" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="178" cy="590" r="2.6" fill="#FF7A1A" />
+                <text className="mw-link-lbl" x="694" y="196" textAnchor="middle">اللي بعده</text>
+                <text className="mw-link-lbl" x="694" y="440" textAnchor="middle">اللي قبله</text>
+                <text className="mw-link-lbl" x="352" y="380" textAnchor="middle">الدرس 5</text>
+                <text className="mw-link-lbl" x="222" y="470" textAnchor="middle">الدرس 1</text>
+                <circle cx="690" cy="346" r="11" className="mw-plus" />
+                <path d="M686 346 H694 M690 342 V350" className="mw-plus-mark" />
               </svg>
             </div>
             <div className="mw-stops">
