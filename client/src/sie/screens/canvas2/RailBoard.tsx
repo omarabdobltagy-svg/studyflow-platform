@@ -1,19 +1,17 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, tasksAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "./CanvasBoard";
-import styles from "./RailBoard.module.css";
+import "./rail.css";
 
 /**
  * المحور — the day's line, for a tablet and a desktop.
  *
- * Ported from the reference file: the same classes, the same sizes, the same
- * rail under the cards with a stem down to each node. The rail never runs
- * through a card; every card stands on the rail through its own stem.
- *
- * Only the numbers are ours: they come from the same snapshot the rest of the
- * app reads.
+ * Ported from the reference file: same classes, same sizes, same glass cards,
+ * same beam of a rail under the cards with a stem down to every node. Only the
+ * numbers and the words inside the cards are ours: they come from the same
+ * snapshot the rest of the app reads.
  */
 
 const KIND_WORD: Record<string, string> = {
@@ -30,15 +28,15 @@ function kindWord(node: CanvasNode): string {
 }
 
 /** The reference's own public-domain covers, one per subject. */
-const COVER: Record<string, string> = {
-  "اللغة العربية": "/mehwar/img/ar-cand-a.jpg",
-  "اللغة الإنجليزية": "/mehwar/img/en-milton.jpg",
-  "التاريخ": "/mehwar/img/hero-1919.jpg",
-  "البرمجة والذكاء الاصطناعي": "/mehwar/img/cs-eniac.jpg",
+const COVER: Record<string, { src: string; caption: string }> = {
+  "اللغة العربية": { src: "/mehwar/img/ar-cand-a.jpg", caption: "ديوان الحماسة · ١٩٠٧" },
+  "اللغة الإنجليزية": { src: "/mehwar/img/en-milton.jpg", caption: "Paradise Lost · ١٦٦٧" },
+  "التاريخ": { src: "/mehwar/img/hero-1919.jpg", caption: "ثورة ١٩١٩" },
+  "البرمجة والذكاء الاصطناعي": { src: "/mehwar/img/cs-eniac.jpg", caption: "ENIAC · ١٩٤٦" },
 };
 
-function coverFor(subjectName: string): string {
-  return COVER[subjectName] ?? "/mehwar/img/hero-1919.jpg";
+function coverFor(subjectName: string) {
+  return COVER[subjectName] ?? { src: "/mehwar/img/hero-1919.jpg", caption: "" };
 }
 
 function daysBetween(fromIso: string, toIso: string): number {
@@ -114,170 +112,209 @@ export function RailBoard({
     if (!track || !hero) return;
     const trackRect = track.getBoundingClientRect();
     const heroRect = hero.getBoundingClientRect();
-    const dx = heroRect.left + heroRect.width / 2 - (trackRect.left + trackRect.width / 2);
-    track.scrollLeft += dx;
+    track.scrollLeft += heroRect.left + heroRect.width / 2 - (trackRect.left + trackRect.width / 2);
   }, [active?.id]);
 
-  const nextClass = useMemo(() => [styles.w1, styles.w2, styles.w3], []);
-
   return (
-    <div className={styles.app}>
-      <header className={styles.topbar}>
-        <div className={styles.brand}>
-          <b>محور</b>
-          <span>MEHWAR</span>
-        </div>
-        <div className={styles.date}>
-          <button type="button" aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
-            ‹
+    <div className="railRoot">
+      <div className="app">
+        <header className="topbar">
+          <div className="brand">
+            <b>محور</b>
+            <span>MEHWAR</span>
+          </div>
+          <div className="date">
+            <button type="button" aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
+              ‹
+            </button>
+            <div className="pill">{arDigits(formatArabicDateParts(dateIso).full)}</div>
+            <button type="button" aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
+              ›
+            </button>
+          </div>
+          <button type="button" className="plus" aria-label="أضف مهمة" onClick={onAdd}>
+            +
           </button>
-          <div className={styles.pill}>{arDigits(formatArabicDateParts(dateIso).full)}</div>
-          <button type="button" aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
-            ›
-          </button>
-        </div>
-        <button type="button" className={styles.plus} aria-label="أضف مهمة" onClick={onAdd}>
-          +
-        </button>
-      </header>
+        </header>
 
-      <section className={styles.dayhead}>
-        <div className={styles["dh-right"]}>
-          <div className={styles.eyebrow}>{`النهاردة · ${arDigits(formatArabicDateParts(dateIso).full)}`}</div>
-          <h1>خط اليوم</h1>
-        </div>
-        <div className={styles.stats}>
-          <div className={styles.stat}>
-            <div className={styles.n}>{arDigits(nodes.length)}</div>
-            <div className={styles.l}>خطوات</div>
+        <section className="dayhead">
+          <div className="dh-right">
+            <div className="eyebrow">{`النهاردة · ${arDigits(formatArabicDateParts(dateIso).full)}`}</div>
+            <h1>خط اليوم</h1>
           </div>
-          <div className={styles.stat}>
-            <div className={styles.n}>{durationAr(totalMin)}</div>
-            <div className={styles.l}>دقيقة</div>
+          <div className="stats">
+            <div className="stat">
+              <div className="n">{arDigits(nodes.length)}</div>
+              <div className="l">خطوات</div>
+            </div>
+            <div className="stat">
+              <div className="n">{durationAr(totalMin)}</div>
+              <div className="l">دقيقة</div>
+            </div>
+            <div className="stat green">
+              <div className="n">{`${arDigits(share)}%`}</div>
+              <div className="l">مكتمل</div>
+            </div>
           </div>
-          <div className={`${styles.stat} ${styles.green}`}>
-            <div className={styles.n}>{`${arDigits(share)}%`}</div>
-            <div className={styles.l}>مكتمل</div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section className={styles.band}>
-        <div className={styles.lane}>
-          <div className={styles.glow} />
-          <div className={styles.rail} style={{ ["--p" as string]: `${share}%` }} />
-          <div className={styles.track} ref={trackRef}>
-            {done.map((node) => (
-              <article key={node.id} className={`${styles.node} ${styles.done}`}>
-                <span className={styles.ck}>✓</span>
-                <div className={styles.t}>{node.title}</div>
-                <div className={styles.m}>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</div>
-              </article>
-            ))}
-
-            {!hasPlan ? (
-              <article className={`${styles.node} ${styles.end}`}>
-                <div>
-                  <b>مفيش خطة في اليوم ده</b>
-                  <i>ارجع للنهاردة</i>
-                </div>
-              </article>
-            ) : null}
-
-            {active ? (
-              <article className={`${styles.node} ${styles.hero}`} ref={heroRef}>
-                <div className={styles["hero-img"]} style={{ backgroundImage: `url(${coverFor(active.subjectName)})` }}>
-                  <span className={styles["now-tag"]}>{active.started ? "قيد التغطية" : "دلوقتي"}</span>
-                </div>
-                <div className={styles["hero-body"]}>
-                  <div className={styles["hero-row"]}>
-                    <div className={styles.subj}>
-                      <i>{subjectLetter(active.subjectName)}</i> {subjectShortName(active.subjectName)}
+        <section className="band">
+          <div className="lane">
+            <div className="glow" />
+            <div className="rail" style={{ ["--p" as string]: `${share}%` }} />
+            <div className="track" ref={trackRef}>
+              {done.map((node) => (
+                <article key={node.id} className="node done">
+                  <div className="card-top">
+                    <span className="mark">✓</span>
+                    <h2>{node.title}</h2>
+                    <span className="dotst g" />
+                  </div>
+                  <figure className="media">
+                    <img src={coverFor(node.subjectName).src} alt="" />
+                    <figcaption>{coverFor(node.subjectName).caption}</figcaption>
+                  </figure>
+                  <div className="rows">
+                    <div className="row">
+                      <span className="k">المادة</span>
+                      <span className="v">{subjectShortName(node.subjectName)}</span>
                     </div>
+                  </div>
+                  <button type="button" className="link" onClick={() => onReopen(node.id)}>
+                    رجّعها
+                  </button>
+                </article>
+              ))}
+
+              {!hasPlan ? (
+                <article className="node end">
+                  <div>
+                    <b>مفيش خطة في اليوم ده</b>
+                    <i>ارجع للنهاردة</i>
+                  </div>
+                </article>
+              ) : null}
+
+              {active ? (
+                <article className="node hero" ref={heroRef}>
+                  <figure className="media">
+                    <img src={coverFor(active.subjectName).src} alt="" />
+                    <span className="now-tag">{active.started ? "قيد التغطية" : "دلوقتي"}</span>
+                    <figcaption>{coverFor(active.subjectName).caption}</figcaption>
+                  </figure>
+                  <div className="card-top">
+                    <span className="mark on">{subjectLetter(active.subjectName)}</span>
+                    <h2>{active.title}</h2>
                     <button
                       type="button"
-                      className={styles.chevron}
+                      className="chev"
                       aria-label={`خيارات: ${active.title}`}
                       onClick={() => onManage(active)}
                     >
                       ⌄
                     </button>
                   </div>
-                  <h2>{active.title}</h2>
-                  <div className={styles.m}>{`${kindWord(active)} · ${arDigits(Math.max(15, active.estimateMin))} دقيقة`}</div>
-                  {blocker ? <div className={styles.m}>{`قبلها: ${blocker.title}`}</div> : null}
-                  <button type="button" className={styles.btn} onClick={() => onComplete(active.id, active.estimateMin)}>
+                  <div className="rows">
+                    <div className="row">
+                      <span className="k">المادة</span>
+                      <span className="v">{subjectShortName(active.subjectName)}</span>
+                    </div>
+                    <div className="row">
+                      <span className="k">النوع</span>
+                      <span className="v">{kindWord(active)}</span>
+                    </div>
+                    <div className="row">
+                      <span className="k">المدة</span>
+                      <span className="v">{`${arDigits(Math.max(15, active.estimateMin))} دقيقة`}</span>
+                    </div>
+                    {blocker ? (
+                      <div className="row">
+                        <span className="k">قبلها</span>
+                        <span className="v">{blocker.title}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                  <button type="button" className="cta" onClick={() => onComplete(active.id, active.estimateMin)}>
                     {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
                   </button>
+                </article>
+              ) : null}
+
+              {ahead.map((node, index) => (
+                <article key={node.id} className={`node next ${["w1", "w2", "w3"][index] ?? ""}`}>
+                  <div className="card-top">
+                    <span className="mark">{subjectLetter(node.subjectName)}</span>
+                    <h2>{node.title}</h2>
+                  </div>
+                  <figure className="media">
+                    <img src={coverFor(node.subjectName).src} alt="" />
+                    <figcaption>{coverFor(node.subjectName).caption}</figcaption>
+                  </figure>
+                  <div className="rows">
+                    <div className="row">
+                      <span className="k">المدة</span>
+                      <span className="v">{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+
+              <article className="node end">
+                <div>
+                  <b>خلصت النهاردة</b>
+                  <i>{durationAr(totalMin)}</i>
                 </div>
               </article>
-            ) : null}
+            </div>
+            <div className="mask" />
+          </div>
+        </section>
 
-            {ahead.map((node, index) => (
-              <article key={node.id} className={`${styles.node} ${styles.next} ${nextClass[index] ?? ""}`}>
-                <div className={styles.subj}>
-                  <i>{subjectLetter(node.subjectName)}</i> {subjectShortName(node.subjectName)}
-                </div>
-                <div className={styles.t}>{node.title}</div>
-                <div className={styles.m}>{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</div>
-              </article>
-            ))}
-
-            <article className={`${styles.node} ${styles.end}`}>
+        <section className="strip">
+          <div className="mini">
+            <div>
+              <div className="k">تغطية المنهج</div>
+              <div className="s">{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</div>
+            </div>
+            <div className="grp g">
+              <div className="v">{`${arDigits(coveredPct)}%`}</div>
+            </div>
+          </div>
+          {exam ? (
+            <div className="mini">
               <div>
-                <b>خلصت النهاردة</b>
-                <i>{durationAr(totalMin)}</i>
+                <div className="k">الامتحان القادم</div>
+                <div className="s">{`${exam.title} · ${daysLeftAr(examDays)}`}</div>
               </div>
-            </article>
-          </div>
-          <div className={styles.mask} />
-        </div>
-      </section>
-
-      <section className={styles.strip}>
-        <div className={styles.mini}>
-          <div>
-            <div className={styles.k}>تغطية المنهج</div>
-            <div className={styles.s}>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</div>
-          </div>
-          <div className={`${styles.grp} ${styles.g}`}>
-            <div className={styles.v}>{`${arDigits(coveredPct)}%`}</div>
-          </div>
-        </div>
-        {exam ? (
-          <div className={styles.mini}>
+              <div className="grp">
+                <div className="v">{arDigits(formatArabicDateParts(exam.date).dayMonth)}</div>
+              </div>
+            </div>
+          ) : null}
+          {platform ? (
+            <div className="mini">
+              <div>
+                <div className="k">محاضرات المنصة</div>
+                <div className="s">{platform.name}</div>
+              </div>
+              <div className="grp">
+                <div className="v">{arDigits(platform.total)}</div>
+              </div>
+            </div>
+          ) : null}
+          <div className="mini">
             <div>
-              <div className={styles.k}>الامتحان القادم</div>
-              <div className={styles.s}>{`${exam.title} · ${daysLeftAr(examDays)}`}</div>
+              <div className="k">{`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday}`}</div>
+              <div className="s">
+                {tomorrow.total === 0 ? "فاضي — تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
+              </div>
             </div>
-            <div className={styles.grp}>
-              <div className={styles.v}>{arDigits(formatArabicDateParts(exam.date).dayMonth)}</div>
-            </div>
-          </div>
-        ) : null}
-        {platform ? (
-          <div className={styles.mini}>
-            <div>
-              <div className={styles.k}>محاضرات المنصة</div>
-              <div className={styles.s}>{platform.name}</div>
-            </div>
-            <div className={styles.grp}>
-              <div className={styles.v}>{arDigits(platform.total)}</div>
+            <div className="grp">
+              <div className="v">{tomorrow.total === 0 ? "—" : tasksAr(tomorrow.total)}</div>
             </div>
           </div>
-        ) : null}
-        <div className={styles.mini}>
-          <div>
-            <div className={styles.k}>{`بكرة · ${formatArabicDateParts(tomorrow.iso).weekday}`}</div>
-            <div className={styles.s}>
-              {tomorrow.total === 0 ? "فاضي — تحب تحط فيه حاجة؟" : durationAr(tomorrow.minutes)}
-            </div>
-          </div>
-          <div className={styles.grp}>
-            <div className={styles.v}>{tomorrow.total === 0 ? "—" : tasksAr(tomorrow.total)}</div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }
