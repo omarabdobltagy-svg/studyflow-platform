@@ -42,7 +42,7 @@ export interface CanvasWeekDay {
 }
 
 export const CANVAS_W = 1180;
-export const CANVAS_H = 760;
+export const CANVAS_H = 900;
 
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
@@ -98,12 +98,16 @@ function TaskNode({
   active,
   onComplete,
   onManage,
+  num: nodeNumber,
+  when,
 }: {
   node: CanvasNode;
   variant: "A" | "B" | "C" | "D";
   active?: boolean;
   onComplete: () => void;
   onManage: () => void;
+  num?: string;
+  when?: string;
 }) {
   const position = variant === "A" ? styles.cardA : variant === "B" ? styles.cardB : variant === "C" ? styles.cardC : styles.cardD;
   return (
@@ -114,6 +118,8 @@ function TaskNode({
     >
       <span className={styles.portIn} aria-hidden="true" />
       <span className={styles.portOut} aria-hidden="true" />
+      {nodeNumber ? <span className={styles.nodeNum}>{nodeNumber}</span> : null}
+      {when ? <span className={styles.nodeWhen}>{when}</span> : null}
       <div className={styles.nodeHead}>
         <span className={styles.nodeIcon} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true">
           {subjectLetter(node.subjectName)}
@@ -274,12 +280,14 @@ export function CanvasBoard({
                 </feMerge>
               </filter>
             </defs>
+            {/* one vertical spine through the stations */}
             <g className={styles.wireQuiet}>
-              <path d="M 770 400 C 770 448, 720 428, 720 470" />
-              <path d="M 410 360 C 410 412, 410 400, 410 430" />
+              <path d="M 590 520 V 545" />
+              <path d="M 590 633 V 655" />
+              <path d="M 590 743 V 765" />
             </g>
             <g className={styles.wireLive} filter="url(#wireGlow)">
-              <path d="M 620 268 C 588 268, 556 320, 520 320" />
+              <path d="M 590 520 V 545" />
             </g>
           </svg>
           <span className={`${styles.wireLabel} ${styles.wireLabelA}`}>بعدها</span>
@@ -438,13 +446,53 @@ export function CanvasBoard({
             </article>
           ) : null}
 
-          {active ? <TaskNode node={active} variant="A" active onComplete={() => onComplete(active.id, active.estimateMin)} onManage={() => onManage(active)} /> : null}
+          {/* One vertical line: the station he is on in the middle of the screen,
+              what comes next below it. Each station carries its number and the
+              time of the hop that leads to it. */}
+          {active ? (
+            <TaskNode
+              node={active}
+              variant="A"
+              active
+              num={arDigits(1)}
+              when="قيد التنفيذ"
+              onComplete={() => onComplete(active.id, active.estimateMin)}
+              onManage={() => onManage(active)}
+            />
+          ) : null}
 
-          {open[1] ? <TaskNode node={open[1]} variant="B" onComplete={() => onComplete(open[1].id, open[1].estimateMin)} onManage={() => onManage(open[1])} /> : null}
+          {open[1] ? (
+            <TaskNode
+              node={open[1]}
+              variant="B"
+              num={arDigits(2)}
+              when={`التالي · ${durationAr(Math.max(15, open[1].estimateMin))}`}
+              onComplete={() => onComplete(open[1].id, open[1].estimateMin)}
+              onManage={() => onManage(open[1])}
+            />
+          ) : null}
 
-          {open[2] ? <TaskNode node={open[2]} variant="C" onComplete={() => onComplete(open[2].id, open[2].estimateMin)} onManage={() => onManage(open[2])} /> : null}
+          {open[2] ? (
+            <TaskNode
+              node={open[2]}
+              variant="C"
+              num={arDigits(3)}
+              when={`التالي · ${durationAr(Math.max(15, open[2].estimateMin))}`}
+              onComplete={() => onComplete(open[2].id, open[2].estimateMin)}
+              onManage={() => onManage(open[2])}
+            />
+          ) : null}
 
-          {open[3] ? <TaskNode node={open[3]} variant="D" onComplete={() => onComplete(open[3].id, open[3].estimateMin)} onManage={() => onManage(open[3])} /> : null}
+          {open[3] ? (
+            <TaskNode
+              node={open[3]}
+              variant="D"
+              num={arDigits(4)}
+              when={`التالي · ${durationAr(Math.max(15, open[3].estimateMin))}`}
+              onComplete={() => onComplete(open[3].id, open[3].estimateMin)}
+              onManage={() => onManage(open[3])}
+            />
+          ) : null}
 
           {done.length > 0 ? (
             <section className={styles.doneBlock} aria-label="اللي خلص النهاردة">

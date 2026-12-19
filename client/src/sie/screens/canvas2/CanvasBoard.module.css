@@ -748,3 +748,79 @@
   align-items: center;
   justify-content: center;
 }
+
+/* ---- the plan is one vertical line ----
+   The active station sits in the middle of the board, the next ones under it,
+   each with its number and the time of the hop that leads to it. */
+.cardA {
+  top: 230px;
+  right: 420px;
+  width: 340px;
+  height: 290px;
+}
+
+.cardB {
+  top: 545px;
+  right: 470px;
+  width: 240px;
+  height: 88px;
+}
+
+.cardC {
+  top: 655px;
+  right: 470px;
+  width: 240px;
+  height: 88px;
+}
+
+.cardD {
+  top: 765px;
+  right: 470px;
+  width: 240px;
+  height: 88px;
+}
+
+/* a station off the active one is number, title and time only */
+.cardB .nodeBody,
+.cardC .nodeBody,
+.cardD .nodeBody,
+.cardB .nodeFoot,
+.cardC .nodeFoot,
+.cardD .nodeFoot,
+.cardB .latinNote,
+.cardC .latinNote,
+.cardD .latinNote {
+  display: none;
+}
+
+.nodeNum {
+  position: absolute;
+  top: -12px;
+  inset-inline-start: -12px;
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cardA .nodeNum {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: #0b0908;
+}
+
+.nodeWhen {
+  position: absolute;
+  bottom: -22px;
+  inset-inline-start: 4px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  white-space: nowrap;
+}
