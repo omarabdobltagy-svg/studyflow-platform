@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { isDemoMode } from "../../core/demo";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
@@ -211,6 +212,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             </ul>
           </section>
         </aside>
+
+        {isDemoMode() ? (
+          <p className={styles.demoBadge} role="note">
+            حساب تجريبي — البيانات دي مش بتاعتك
+          </p>
+        ) : null}
 
         {missNote ? (
           <p className={styles.missNote} role="status">
