@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "80069eeaa1c0a5a782578d9aacdb71531fbe8ce1";
+var BUILD_COMMIT = "5881012094e44ff3138eda2d307f2bb17545b3ac";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "month: the finished-day check takes the number's colour";
-var BUILD_AT = "2026-12-19T20:16:39.534Z";
+var BUILD_SUBJECT = "undo: a finished step can go back from its own sheet, on the existing reopen endpoint";
+var BUILD_AT = "2026-12-19T20:17:32.198Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

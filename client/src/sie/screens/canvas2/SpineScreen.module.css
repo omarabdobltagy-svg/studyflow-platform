@@ -483,3 +483,16 @@
   line-height: 1.5;
   text-align: center;
 }
+
+.undoBtn {
+  margin-inline-start: 10px;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -73,6 +73,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
      comes back, and the note says what happened. */
   const [missedIds, setMissedIds] = useState<string[]>([]);
   const [missNote, setMissNote] = useState<string | null>(null);
+  /* The toast after a completion carries its own undo: the step is one tap
+     away from where it was. */
+  const [undoNode, setUndoNode] = useState<CanvasNode | null>(null);
   const [sheetNode, setSheetNode] = useState<CanvasNode | null>(null);
 
   const days = snapshot?.plan.days ?? [];
@@ -212,6 +215,19 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         {missNote ? (
           <p className={styles.missNote} role="status">
             {missNote}
+            {undoNode ? (
+              <button
+                type="button"
+                className={styles.undoBtn}
+                onClick={() => {
+                  actions.reopenNode.mutate({ nodeId: undoNode.id });
+                  setMissNote(`رجّعنا «${undoNode.title}» — لسه ما خلصتش.`);
+                  setUndoNode(null);
+                }}
+              >
+                تراجع
+              </button>
+            ) : null}
           </p>
         ) : null}
 
@@ -228,11 +244,13 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
             setSheetNode(null);
             setMissNote(`علّمنا «${node.title}» إنها خلصت.`);
+            setUndoNode(node);
           }}
           onReopen={(node) => {
             actions.reopenNode.mutate({ nodeId: node.id });
             setSheetNode(null);
             setMissNote(`رجّعنا «${node.title}» — لسه ما خلصتش.`);
+            setUndoNode(null);
           }}
         />
 
