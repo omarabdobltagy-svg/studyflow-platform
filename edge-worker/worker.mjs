@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "dfd029591c70c02e69a8512c2f203ad300659790";
+var BUILD_COMMIT = "2ec6a7ce2c7c95b7354d2819f4905e2977fa0f13";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "demo: write controls say they are locked instead of returning 403, and no raw status reaches the screen";
-var BUILD_AT = "2026-12-19T20:02:08.193Z";
+var BUILD_SUBJECT = "canvas: not-understood marks the step and says so instead of doing nothing";
+var BUILD_AT = "2026-12-19T20:03:46.473Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

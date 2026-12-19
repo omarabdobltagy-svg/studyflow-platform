@@ -683,6 +683,7 @@
 }
 
 .setupBanner button {
+  position: relative;
   flex: 0 0 auto;
   padding: 5px 11px;
   border-radius: var(--r-pill);
@@ -785,4 +786,11 @@
   content: "";
   position: absolute;
   inset: -6px 0;
+}
+
+/* 34px pill, 44px target. */
+.setupBanner button::after {
+  content: "";
+  position: absolute;
+  inset: -5px -2px;
 }
