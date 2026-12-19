@@ -257,38 +257,38 @@
 }
 
 .cardA {
-  top: 190px;
+  top: 150px;
   right: 280px;
   width: 320px;
-  height: 290px;
+  height: 250px;
 }
 
 .cardB {
-  top: 520px;
+  top: 470px;
   right: 330px;
+  width: 250px;
+  height: 240px;
+}
+
+.cardC {
+  top: 150px;
+  right: 640px;
   width: 250px;
   height: 250px;
 }
 
-.cardC {
-  top: 190px;
-  right: 640px;
-  width: 250px;
-  height: 270px;
-}
-
 .cardD {
-  top: 520px;
+  top: 470px;
   right: 640px;
   width: 250px;
-  height: 230px;
+  height: 240px;
 }
 
 .doneBlock {
   position: absolute;
-  top: 800px;
-  right: 280px;
-  width: 320px;
+  top: 470px;
+  right: 20px;
+  width: 230px;
   height: auto;
   border-style: dashed;
 }

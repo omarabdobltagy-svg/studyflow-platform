@@ -42,7 +42,7 @@ export interface CanvasWeekDay {
 }
 
 export const CANVAS_W = 1180;
-export const CANVAS_H = 940;
+export const CANVAS_H = 760;
 
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
@@ -72,6 +72,15 @@ function clockAr(iso: string): string {
   const suffix = hour < 12 ? "ص" : "م";
   const twelve = hour % 12 === 0 ? 12 : hour % 12;
   return `${arDigits(twelve)}:${arDigits(mm)} ${suffix}`;
+}
+
+/** «فاضل 9 أيام» — 3 to 10 take the plural, 11 and up take the singular. */
+function daysLeftAr(days: number): string {
+  if (days === 0) return "النهاردة";
+  if (days === 1) return "فاضل يوم";
+  if (days === 2) return "فاضل يومين";
+  if (days <= 10) return `فاضل ${arDigits(days)} أيام`;
+  return `فاضل ${arDigits(days)} يوم`;
 }
 
 function daysBetween(fromIso: string, toIso: string): number {
@@ -104,7 +113,7 @@ export function HorizonCanvas({
   subjects: CanvasSubject[];
   exam: { title: string; date: string } | null;
   weekDays: CanvasWeekDay[];
-  platform: { name: string; total: number; opened: number } | null;
+  platform: { name: string; total: number; lastAt: string | null } | null;
   coverage: { covered: number; total: number };
   updatedAt: string;
   onComplete: (nodeId: string, minutes: number) => void;
@@ -133,7 +142,10 @@ export function HorizonCanvas({
   useEffect(() => {
     const measure = () => {
       const isWide = window.innerWidth >= 900;
-      const fitScale = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H);
+      /* The board fills the window it is given, and never blows past the
+         width it was drawn at by more than a fifth: a 27-inch screen should
+         show the board, not a poster of it. */
+      const fitScale = Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H, 1.2);
       setWide(isWide);
       if (isWide) {
         setScale(fitScale);
@@ -196,11 +208,11 @@ export function HorizonCanvas({
               </filter>
             </defs>
             <g className={styles.wireQuiet}>
-              <path d="M 740 480 C 740 505, 725 500, 725 520" />
-              <path d="M 415 460 C 415 492, 400 490, 400 520" />
+              <path d="M 740 400 C 740 445, 722 425, 722 470" />
+              <path d="M 415 400 C 415 445, 398 425, 398 470" />
             </g>
             <g className={styles.wireLive} filter="url(#wireGlow)">
-              <path d="M 580 300 C 568 300, 552 288, 540 288" />
+              <path d="M 580 268 C 566 268, 552 258, 540 258" />
             </g>
           </svg>
 
@@ -301,7 +313,7 @@ export function HorizonCanvas({
                 <span className={styles.railTitle}>{exam.title}</span>
                 <span className={styles.railMeta}>
                   {arDigits(formatArabicDateParts(exam.date).dayMonth)}
-                  {examDays >= 0 ? ` · فاضل ${arDigits(examDays)} يوم` : ""}
+                  {examDays >= 0 ? ` · ${daysLeftAr(examDays)}` : ""}
                 </span>
               </Link>
             ) : null}
@@ -314,7 +326,8 @@ export function HorizonCanvas({
                 </span>
                 <span className={styles.railTitle}>{platform.name}</span>
                 <span className={styles.railMeta}>
-                  {`${arDigits(platform.total)} محاضرة · فتحت ${arDigits(platform.opened)}`}
+                  {`${arDigits(platform.total)} محاضرة`}
+                  {platform.lastAt ? ` · آخر محاضرة ${arDigits(formatArabicDateParts(platform.lastAt).dayMonth)}` : ""}
                 </span>
               </Link>
             ) : null}

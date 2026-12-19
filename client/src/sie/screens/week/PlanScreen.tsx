@@ -123,10 +123,13 @@ export default function PlanScreen() {
     const biggest = [...groups].sort((a, b) => b.lectures.length - a.lectures.length)[0];
     if (!biggest) return null;
     const named = STUDY_PLATFORMS.find((entry) => entry.subjectId === biggest.subjectId);
+    const opened = biggest.lectures
+      .filter((lecture) => lecture.openedAt)
+      .sort((a, b) => String(b.openedAt).localeCompare(String(a.openedAt)));
     return {
       name: named?.nameAr ?? biggest.subjectName,
       total: biggest.lectures.length,
-      opened: biggest.lectures.filter((lecture) => lecture.openedAt || lecture.watchState !== "unknown").length,
+      lastAt: opened[0]?.openedAt ? String(opened[0].openedAt).slice(0, 10) : null,
     };
   }, [snapshot]);
 
