@@ -140,8 +140,13 @@ export function RailBoard({
     const stage = stageRef.current;
     const card = activeRef.current;
     if (!stage || !card) return;
-    const target = card.offsetLeft + card.offsetWidth / 2 - stage.clientWidth / 2;
-    stage.scrollTo({ left: Math.max(0, target), behavior: "auto" });
+    /* Measured, not computed from offsetLeft: the card sits inside its slot, so
+       offsetLeft is relative to the slot and every scroll the screen asked for
+       landed on the wrong card. */
+    const stageRect = stage.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const dx = cardRect.left + cardRect.width / 2 - (stageRect.left + stageRect.width / 2);
+    stage.scrollLeft += dx;
   }, [active?.id]);
 
   const slots = useMemo(() => nodes, [nodes]);
