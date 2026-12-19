@@ -1252,7 +1252,7 @@ export function CanvasScreen() {
                     {index === nowIndex ? null : <span className="mw-node-num">{num(index + 1)}</span>}
                     {index === nowIndex ? null : (
                       <span className="mw-hop">
-                        {step.status === "done" ? "تم" : `التالي · ${durationAr(step.minutes)}`}
+                        {step.status === "done" ? "تم" : `فاضل ${durationAr(step.minutes)}`}
                       </span>
                     )}
                     {openModel && step.id === openModel.id ? null : (

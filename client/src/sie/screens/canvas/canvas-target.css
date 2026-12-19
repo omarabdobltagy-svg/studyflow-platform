@@ -1588,3 +1588,24 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-card-done,.mw-card-miss{min-height:44px!important}
 .mw-head-btn{min-height:44px!important}
 @media (min-width:641px){.mw-open{top:200px!important}}
+
+/* ---- the axis, applied ----
+   The number sits on the line itself, not in the card's corner; the hop label
+   says one thing in plain words; every figure is tabular so the column of
+   numbers lines up down the spine. */
+@media (min-width:641px){
+  .mw-node-num{top:-13px!important;inset-inline-start:50%!important;transform:translateX(50%);
+    width:26px!important;height:26px!important;font-size:11px!important;
+    font-variant-numeric:tabular-nums;border-radius:999px!important}
+  .mw-open .mw-node-num{box-shadow:0 0 0 4px rgba(230,85,24,.16)}
+  .mw-hop{top:-15px!important;font-size:10.5px!important;color:#9C948B!important;
+    font-variant-numeric:tabular-nums;letter-spacing:0}
+  .mw-hop--now{color:#E65518!important;font-weight:600!important}
+  .mw-line::before{width:2px!important;left:533px!important}
+  .mw-card-done,.mw-card-miss{touch-action:manipulation}
+  .mw-card-done:focus-visible,.mw-card-miss:focus-visible,.mw-head-btn:focus-visible{
+    outline:2px solid #E65518;outline-offset:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mw-card,.mw-doc-node,.mw-canvas-head,.mw-add-node{transition:none!important}
+}
