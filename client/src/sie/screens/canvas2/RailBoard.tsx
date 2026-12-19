@@ -308,7 +308,7 @@ export function RailBoard({
         </section>
 
         <section className="band">
-          <div className="rail">
+          <div className="railTrack">
             <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined }}>
               <svg className="railSvg" aria-hidden="true">
                 <defs>

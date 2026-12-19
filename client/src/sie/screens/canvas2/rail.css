@@ -117,7 +117,7 @@
 /* The line, laid out for real: the cards keep their own size, and a narrow
    window scrolls the track sideways instead of shrinking anything. */
 .railRoot .band{overflow:hidden}
-.railRoot .rail{width:100%;display:flex;justify-content:center;overflow:hidden}
+.railRoot .railTrack{position:relative;width:100%;display:flex;justify-content:center;overflow:hidden;height:auto}
 .railRoot .railInner{position:relative;display:flex;align-items:flex-start;gap:44px;direction:rtl;
   padding:14px 26px 4px;width:max-content}
 .railRoot .railSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
@@ -134,8 +134,8 @@
 .railRoot .flowCard.end{padding:0}
 .railRoot .slide .flowMeta{margin-top:8px;text-align:center;font-size:10px;color:#6B727B}
 @media (max-width:1099px){
-  .railRoot .rail{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;justify-content:flex-start;
+  .railRoot .railTrack{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;justify-content:flex-start;
     scrollbar-width:none;padding-inline:8px}
-  .railRoot .rail::-webkit-scrollbar{display:none}
+  .railRoot .railTrack::-webkit-scrollbar{display:none}
   .railRoot .slide{scroll-snap-align:center}
 }
