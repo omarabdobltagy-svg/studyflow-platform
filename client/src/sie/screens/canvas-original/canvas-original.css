@@ -946,7 +946,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   /* zoom, not transform: the board's own code sets --scale inline, so a
      transform driven by a CSS variable lost the race and the 1180px rail kept
      hanging off the right edge (196 elements past the viewport). */
-  .mw-app{zoom:calc((100vw - 2px) / 1180)}
+  /* The board's own code writes --scale inline, so a CSS variable loses the
+     race: the transform is set here with the ratio computed in CSS instead,
+     capped at 1 so the board is never enlarged past its design width. */
+  .mw-app{transform:scale(min(1, calc(100vw / 1180)))!important;
+    transform-origin:top center;
+    margin-bottom:calc(-820px * (1 - min(1, calc(100vw / 1180))))}
   .mw-body{overflow-x:hidden}
   /* text on the board: 2.40:1 is below the floor; lift the ink, drop the fade */
   .mw-doc-node{opacity:1}
