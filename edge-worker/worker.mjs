@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "bfb397eead78a9f11853dfe9651cbfce4401c514";
+var BUILD_COMMIT = "e17d430ae953ed252ac26918b6cf40ab9e945359";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = 'Revert "One content column plus a 300px rail, the shape Main asked for"';
-var BUILD_AT = "2026-12-19T04:17:26.189Z";
+var BUILD_SUBJECT = 'Revert "The stage is an LTR grid with named areas, so the rail can never flip sides"';
+var BUILD_AT = "2026-12-19T04:22:08.089Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
