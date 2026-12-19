@@ -273,6 +273,13 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                  step he pressed is the step the note names, and it can be put
                  back from the same line. */
               onComplete={(node) => {
+                /* In the demo the press saves nothing, so the line says that
+                   instead of claiming a write that never happened. */
+                if (isDemoMode()) {
+                  setMissNote("وضع التجربة — التعليم مش بيتحفظ. سجّل حسابك عشان يتحفظ.");
+                  setUndoNode(null);
+                  return;
+                }
                 actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
                 setMissNote(`علّمنا «${node.title}» إنها خلصت.`);
                 setUndoNode(node);
