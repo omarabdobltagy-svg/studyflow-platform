@@ -10,7 +10,7 @@
    scroll: the column needs the room the dock takes. */
 @media (min-width: 900px) {
   .stack {
-    padding-bottom: 72px;
+    padding-bottom: 100px;
   }
 }
 
