@@ -34,6 +34,12 @@ function shortSubject(name: string): string {
   return subjectShortName(name);
 }
 
+/** «Renewable Energy — Powering,» arrives cut in the plan itself. A dangling
+ *  comma or dash at the end of a card is noise, so it goes. */
+function cleanTitle(title: string): string {
+  return title.replace(/[\s،,—–-]+$/u, "");
+}
+
 export function WeekBoard({
   days,
   todayIso,
@@ -140,7 +146,7 @@ export function WeekBoard({
                       <span className={styles.itemSubject}>{shortSubject(node.subjectName)}</span>
                       <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
                     </span>
-                    <span className={styles.itemTopic} dir="auto">{node.title}</span>
+                    <span className={styles.itemTopic} dir="auto">{cleanTitle(node.title)}</span>
                   </button>
                 ))
               )}

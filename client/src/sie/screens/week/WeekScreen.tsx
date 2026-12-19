@@ -82,10 +82,6 @@ export function WeekScreen() {
   /* A subject with no capture behind it is said out loud instead of quietly
      missing from the plan: Arabic's platform is down, so nothing about it is
      known and the plan does not pretend otherwise. */
-  const hasArabic = useMemo(
-    () => days.some((day) => day.nodes.some((node) => node.subjectName.includes("العربية"))),
-    [days],
-  );
   const dayNodes = useMemo(
     () =>
       (byDate.get(selectedIso)?.nodes ?? []).map((node) => ({
@@ -107,6 +103,16 @@ export function WeekScreen() {
        nothing else: a link to Thursday used to open the following week. */
     return weekOf(selectedIso);
   }, [selectedIso]);
+  /* The note is about the week on screen, not about the whole plan: a month
+     that holds one Arabic lesson must not silence a week that has none, and a
+     week that shows an Arabic card must not carry a note saying it has none. */
+  const hasArabic = useMemo(
+    () =>
+      weekDates.some((iso) =>
+        (byDate.get(iso)?.nodes ?? []).some((node) => node.subjectName.includes("العربية")),
+      ),
+    [weekDates, byDate],
+  );
   const weekTotals = useMemo(() => {
     let count = 0;
     let minutes = 0;
