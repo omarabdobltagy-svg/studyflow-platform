@@ -101,8 +101,8 @@ export function RailBoard({
 
   const slots = useMemo(() => {
     const W = narrow
-      ? { done: 148, now: 272, next: [140, 132, 126], end: 96 }
-      : { done: 178, now: 330, next: [172, 162, 154], end: 104 };
+      ? { done: 158, now: 272, next: [140, 132, 126], end: 96 }
+      : { done: 190, now: 330, next: [172, 162, 154], end: 104 };
     const TH = narrow
       ? { done: 58, now: 118, next: [54, 50, 48] }
       : { done: 72, now: 150, next: [70, 66, 64] };
