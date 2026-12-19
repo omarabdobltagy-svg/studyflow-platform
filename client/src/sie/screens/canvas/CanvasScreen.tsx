@@ -1195,6 +1195,35 @@ export function CanvasScreen() {
                 })}
               </div>
             ) : null}
+            {/* The paths between the cards: one bezier per connection, a glow
+                at each entry, and the label of what the line means. */}
+            <div className="mw-links" aria-hidden="true">
+              <svg viewBox="0 0 1068 560" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="mwLinkGrad" x1="1" y1="0" x2="0" y2="0">
+                    <stop offset="0%" stopColor="#E65518" stopOpacity="0.95" />
+                    <stop offset="100%" stopColor="#FF7A1A" stopOpacity="0.28" />
+                  </linearGradient>
+                  <filter id="mwLinkGlow" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="3.2" />
+                  </filter>
+                </defs>
+                <path d="M748 230 C700 230 676 65 632 65" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                <path d="M748 230 C700 230 676 265 632 265" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                <path d="M408 265 C360 265 336 155 292 155" fill="none" stroke="url(#mwLinkGrad)" strokeWidth="1.7" />
+                <circle cx="628" cy="65" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="628" cy="65" r="2.6" fill="#FF7A1A" />
+                <circle cx="628" cy="265" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="628" cy="265" r="2.6" fill="#FF7A1A" />
+                <circle cx="288" cy="155" r="6" fill="#FF7A1A" opacity="0.55" filter="url(#mwLinkGlow)" />
+                <circle cx="288" cy="155" r="2.6" fill="#FF7A1A" />
+                <text className="mw-link-lbl" x="694" y="140" textAnchor="middle">اللي بعده</text>
+                <text className="mw-link-lbl" x="694" y="252" textAnchor="middle">اللي قبله</text>
+                <text className="mw-link-lbl" x="352" y="200" textAnchor="middle">الدرس 3</text>
+                <circle cx="690" cy="186" r="11" className="mw-plus" />
+                <path d="M686 186 H694 M690 182 V190" className="mw-plus-mark" />
+              </svg>
+            </div>
             <div className="mw-stops">
               <span className="mw-track" aria-hidden="true" />
               <span
