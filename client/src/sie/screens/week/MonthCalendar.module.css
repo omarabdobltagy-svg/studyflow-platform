@@ -771,6 +771,12 @@
   margin: 0;
 }
 
+/* A hairline between the rows so three of them read as one list on a phone,
+   where the cards carry no fill. */
+.nextUpList > li + li {
+  border-top: 1px solid var(--glass-border);
+}
+
 .nextUpRow {
   display: flex;
   align-items: center;
@@ -837,16 +843,37 @@
     min-width: 0;
   }
 
+  /* Two lines inside the card: the day and its number, then what is on it. */
   .nextUpRow {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas:
+      "day num ."
+      "count open open";
+    align-content: center;
+    row-gap: 2px;
+    column-gap: 6px;
     height: 64px;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 2px;
     padding: 8px 12px;
     border-radius: 14px;
     background: var(--level-cell);
     box-shadow: inset 0 0 0 1px var(--glass-border);
+  }
+
+  .nextUpDay {
+    grid-area: day;
+  }
+
+  .nextUpNum {
+    grid-area: num;
+  }
+
+  .nextUpCount {
+    grid-area: count;
+  }
+
+  .nextUpOpen {
+    grid-area: open;
   }
 
   .nextUpRow:hover {
