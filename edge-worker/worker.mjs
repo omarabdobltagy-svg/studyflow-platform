@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "f8e9cd57c1675817b62328f15bb409ba2f4983aa";
+var BUILD_COMMIT = "05be7a8d3fc5ad8ae4686b150b65ade62b10c1d4";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The page fits the window and the card content is not pushed to its floor";
-var BUILD_AT = "2026-12-19T05:58:22.018Z";
+var BUILD_SUBJECT = "Drop the oversized grid layer and the empty media band inside the card";
+var BUILD_AT = "2026-12-19T05:59:23.896Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
