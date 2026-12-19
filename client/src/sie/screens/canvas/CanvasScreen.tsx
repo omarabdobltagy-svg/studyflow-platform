@@ -1148,7 +1148,7 @@ export function CanvasScreen() {
                     data-open={openModel && step.id === openModel.id ? "1" : undefined}
                   >
                     {openModel && step.id === openModel.id ? (
-                      renderCard(openModel)
+                      renderCard({ ...openModel, locked: index > 0 && steps[index - 1].status !== "done" })
                     ) : (
                       <article
                         className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
