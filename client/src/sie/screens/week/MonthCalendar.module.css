@@ -919,3 +919,13 @@
   color: var(--text-faint);
   text-align: end;
 }
+
+/* A day whose work is all done says so with one small check beside its number:
+   a day with some of it done stays exactly as it was. */
+.cellDone {
+  margin-inline-start: 3px;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--accent);
+  vertical-align: super;
+}

@@ -250,7 +250,15 @@ export function MonthCalendar({
                     .join(" ")}
                   onClick={() => onSelect(cell.iso)}
                 >
-                  <span className={styles.cellNum}>{arDigits(cell.day)}</span>
+                  <span className={styles.cellNum}>
+                    {arDigits(cell.day)}
+                    {nodes.length > 0 &&
+                    nodes.every((n) => n.status === "done" || n.status === "تم") ? (
+                      <span className={styles.cellDone} aria-label="اليوم ده كله تم">
+                        ✓
+                      </span>
+                    ) : null}
+                  </span>
                   {/* One dot per item, in its subject's colour: three items
                       look like three, and a day carrying more says so instead
                       of pretending to be the same as every other day. */}

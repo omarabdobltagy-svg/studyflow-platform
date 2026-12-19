@@ -133,7 +133,7 @@ export function WeekBoard({
                     key={node.id}
                     type="button"
                     className={styles.item}
-                    data-done={node.status === "done" || undefined}
+                    data-done={node.status === "done" || node.status === "تم" || undefined}
                     style={{ ["--dot" as string]: subjectToken(node.subjectName) }}
                     /* The card opens its step; finishing happens in the sheet,
                        so a stray tap can no longer mark work done. */
