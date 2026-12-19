@@ -856,3 +856,8 @@
   position: absolute;
   inset: -5px -2px;
 }
+
+/* The link leaves the app: the icon says it, and so does the screen reader. */
+.t2open {
+  gap: 6px;
+}

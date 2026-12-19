@@ -210,7 +210,10 @@ export default function TeachersScreen() {
                     <a
                       className={styles.t2open}
                       href={platform.siteUrl}
-                      target="_self"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="افتح المنصة — يفتح في تاب جديد"
+                      title="يفتح في تاب جديد"
                     >
                       افتح المنصة
                       <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />

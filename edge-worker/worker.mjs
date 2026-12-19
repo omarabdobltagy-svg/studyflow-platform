@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "0b4e2e177809f35b6baa88a43a56fc6fcff425f7";
+var BUILD_COMMIT = "1ce62e15da2a139ae523c036277f099eceb3e277";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "tap targets: month cells reach 44 wide on a phone, the more chip gets a 44 hit area";
-var BUILD_AT = "2026-12-19T19:59:16.042Z";
+var BUILD_SUBJECT = "labels: the dial says what it counts, no stale stamp, streak zero has a name, exam count matches the screen, years on dates, the priority line says what to do";
+var BUILD_AT = "2026-12-19T19:59:38.190Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
