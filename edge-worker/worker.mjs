@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "747714844da1a7509e8be2b6e58123a48c17be6c";
+var BUILD_COMMIT = "60271ed67e13ff890fa90df640755e5d16496b3b";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Round one: the page scrolls, the dock clears content, the frozen board fits, counts read as Arabic plurals";
-var BUILD_AT = "2026-12-19T04:08:25.149Z";
+var BUILD_SUBJECT = "Frozen board scales with zoom so nothing hangs off the right edge";
+var BUILD_AT = "2026-12-19T04:09:34.063Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
