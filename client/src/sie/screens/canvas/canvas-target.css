@@ -1457,3 +1457,6 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line .mw-mini{width:100%!important}
   .mw-line .mw-slot:nth-of-type(n+5){display:none!important}
 }
+
+/* the figure reads right to left: covered first, then the total */
+.mw-big-frac{flex-direction:row!important}
