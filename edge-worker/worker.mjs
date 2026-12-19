@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "d85041144c5f94a579a64e7a8ab54bac5bbdc17e";
+var BUILD_COMMIT = "0d5f265ea3a354e66bf580b03500cdbeb18fa3e6";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "exams: date block back to fit-content; settings: space-between at every width";
-var BUILD_AT = "2026-12-19T19:41:08.100Z";
+var BUILD_SUBJECT = "exams: papers 2x2 at 1100+, date label above its input; progress: counts at the bar end from 700";
+var BUILD_AT = "2026-12-19T19:43:51.880Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
