@@ -290,6 +290,12 @@
     height: 100%;
     min-height: 0;
   }
+
+  /* the column is bounded by the window, not by its content: the line scrolls
+     inside it instead of running under the dock */
+  .scroll {
+    max-height: calc(100dvh - 220px);
+  }
 }
 
 @media (min-width: 1024px) {
