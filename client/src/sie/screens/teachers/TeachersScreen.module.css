@@ -777,15 +777,6 @@
   color: transparent;
 }
 
-/* A 34px pill is not a thumb target: the ring around it is, 44 in both
-   directions. */
-.t2mark::after {
-  content: "";
-  position: absolute;
-  inset: -6px;
-  border-radius: 999px;
-}
-
 .t2mark:disabled {
   opacity: 0.6;
 }
@@ -885,7 +876,10 @@
 .t2open::after {
   content: "";
   position: absolute;
-  inset: -5px -2px;
+  /* 6, not 5: a thumb 5px outside the pill has to be inside the ring, and a
+     point exactly on the edge is not. */
+  inset: -6px;
+  border-radius: 999px;
 }
 
 /* The link leaves the app: the icon says it, and so does the screen reader. */

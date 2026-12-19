@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "dd249902b1062f5c1404e13093bb2ced5d023868";
+var BUILD_COMMIT = "e8134967cd19cbbc5877e207283446990df6675a";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "teachers: a lesson counted from a finished step reads as a locked mark, not a toggle";
-var BUILD_AT = "2026-12-19T20:47:18.256Z";
+var BUILD_SUBJECT = "canvas: the undo toast holds the two fields it uses, not a whole node";
+var BUILD_AT = "2026-12-19T20:48:28.558Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
