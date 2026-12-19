@@ -238,6 +238,15 @@
   transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
+/* The corner is a 34px target. The ring around it is the button: 44 in both
+   directions, so a thumb 5px outside the icon still lands on it. */
+.moreCorner::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+}
+
 /* It is a corner control, not a header: once the page moves under it, it gets
    out of the way instead of sitting on top of a day header. */
 .moreCorner[data-scrolled="true"] {
