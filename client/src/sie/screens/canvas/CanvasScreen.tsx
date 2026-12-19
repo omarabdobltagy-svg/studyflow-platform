@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
-import { lessonsAr, num, pct } from "../../copy/format";
+import { durationAr, lessonsAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import "./canvas-target.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
@@ -1242,8 +1242,16 @@ export function CanvasScreen() {
               {steps.map((step, index) => {
                 const state = index === nowIndex ? "now" : step.status === "done" ? "done" : "next";
                 return (
-                  <div className="mw-slot" key={step.id} data-state={state}>
+                  <div
+                    className="mw-slot"
+                    key={step.id}
+                    data-state={state}
+                    style={{ "--sy": `${index < nowIndex ? 140 - (nowIndex - index) * 104 : 610 + (index - nowIndex - 1) * 104}px` } as React.CSSProperties}
+                  >
                     <span className="mw-node-num">{num(index + 1)}</span>
+                    <span className="mw-hop">
+                      {step.status === "done" ? "تم" : index === nowIndex ? "قيد التنفيذ" : `التالي · ${durationAr(step.minutes)}`}
+                    </span>
                     {openModel && step.id === openModel.id ? null : (
                       <article
                         className={`mw-card mw-mini${step.status === "done" ? " mw-card--done" : " mw-card--next"}`}
