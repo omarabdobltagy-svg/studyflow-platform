@@ -55,9 +55,10 @@
      last card ends up underneath it. */
   .main {
     padding-bottom: calc(var(--dock-h, 76px) + 14px + 32px + env(safe-area-inset-bottom, 0px));
-    /* A short day fills the window instead of hugging the top: the composition
-       is centred in the space between the header and the dock. */
-    justify-content: center;
+    /* Top-aligned like every other screen: centring moved the whole
+       composition down whenever a page was shorter than the window, and the
+       canvas composition must not shift. */
+    justify-content: flex-start;
   }
 }
 
