@@ -48,7 +48,7 @@
   scroll-margin-top: 16px;
 }
 
-.nowTag {
+.link[data-now="true"] {
   display: none;
 }
 
@@ -124,30 +124,17 @@
     padding: 0 6px;
   }
 
+  .link[data-now="true"] {
+    display: block;
+    margin-block: 0 12px;
+  }
+
   /* 12px under the branch chips, then 20px under the hop label */
   .slotActive + .link {
     margin-block: 12px 20px;
   }
 
-  /* «قيد التنفيذ» sits beside the number circle, on the same row: no new line
-     above the card, and nothing overlapping the circle */
-  .nowTag {
-    display: flex;
-    align-items: center;
-    position: absolute;
-    top: -11px;
-    inset-inline-start: calc(50% + 26px);
-    height: 24px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(230, 85, 24, 0.14);
-    color: #e65518;
-    font-size: 10.5px;
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-    z-index: 2;
-  }
+
 
   .slotActive {
     padding-block: 0;

@@ -1268,7 +1268,7 @@ export function CanvasScreen() {
               display: "flex",
               width: "100%",
               justifyContent: "center",
-              paddingTop: 104,
+              paddingTop: 78,
               /* the dock floats over the field: nothing may sit under it */
               paddingBottom: 104,
               overflowX: "hidden",
