@@ -36,20 +36,23 @@ export default function TeachersScreen() {
      write does not have. */
   const [picked, setPicked] = useState<Record<string, string>>({});
 
-  /* A lesson the plan already covered with a finished step. The snapshot
-     carries no per-lesson source, so the match is the lesson's own title
-     against the labels of the steps he finished. */
-  const doneStepLabels = useMemo(() => {
-    const norm = (value: string) => value.replace(/\s+/g, " ").trim();
-    const labels = new Set<string>();
+  /* The steps the plan already finished, by the subject they belong to. A
+     finished step covers its lesson even when the platform never listed that
+     lesson: the plan is the source here, not the platform's catalog. */
+  const doneStepsBySubject = useMemo(() => {
+    const map = new Map<string, string[]>();
     for (const day of snapshot?.plan.days ?? []) {
       for (const node of day.nodes ?? []) {
         if (node.status !== "done") continue;
-        labels.add(norm(node.title));
-        for (const label of node.lessonLabels ?? []) labels.add(norm(label));
+        const subject = (node.subjectName ?? "").replace(/\s+/g, " ").trim();
+        const title = (node.title ?? "").replace(/\s+/g, " ").trim();
+        if (!subject || !title) continue;
+        const titles = map.get(subject) ?? [];
+        if (!titles.includes(title)) titles.push(title);
+        map.set(subject, titles);
       }
     }
-    return labels;
+    return map;
   }, [snapshot]);
 
 
@@ -108,24 +111,15 @@ export default function TeachersScreen() {
       const pickedLecture = markable.find((lecture) => lecture.lessonId === picked[platform.key]) ?? null;
       const target = pickedLecture ?? lastMarked ?? nextLecture;
       const targetMarked = Boolean(target && marked.has(target.lessonId ?? ""));
-      /* The count comes from two places: a mark made here, and a step he
-         finished on the plan. This control only owns the first one, so when the
-         lesson is covered by a step it says where the mark came from instead of
-         offering a toggle that cannot undo it. */
-      /* The lectures of this teacher the plan already covered with a finished
-         step. They are a second mark on the card, not this button: the count
-         comes from two places and the student should see both. */
-      const norm = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
-      /* The lecture's own name is what ties it to a step. The snapshot's plan
-         nodes carry no lesson ids at all (measured: no `linkedLessonIds` in the
-         payload), and most catalog lectures have a null `lessonId`, so the id
-         cannot be the match. A title that is not in this teacher's catalog
-         matches nothing, and the card stays silent instead of guessing. */
-      const stepMarked = lectures.filter(
-        (lecture) =>
-          (lecture.lessonTitle && doneStepLabels.has(norm(lecture.lessonTitle))) ||
-          (lecture.label && doneStepLabels.has(norm(lecture.label))),
-      );
+      /* The steps of this teacher's subject the plan already finished. The
+         match is the subject's own name: the plan's nodes carry no lesson ids
+         at all (measured: no `linkedLessonIds` in the payload) and most catalog
+         lectures have a null `lessonId`, so neither id nor lecture title can be
+         the match. The card shows these as a second, locked mark, beside the
+         button that owns the platform's own mark. */
+      const stepMarked = [...doneStepsBySubject.entries()]
+        .filter(([subject]) => subject.includes(SUBJECT_WORD[platform.key]))
+        .flatMap(([, titles]) => titles);
 
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
@@ -133,7 +127,7 @@ export default function TeachersScreen() {
 
       return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked, stepMarked };
     });
-  }, [snapshot, picked, doneStepLabels]);
+  }, [snapshot, picked, doneStepsBySubject]);
 
   const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
@@ -280,9 +274,9 @@ export default function TeachersScreen() {
                     <span className={styles.t2nolink}>مفيش لينك للمنصة دي</span>
                   )}
                 </div>
-                {stepMarked.map((lecture) => (
-                  <span key={lecture.id} className={styles.t2fromStep}>
-                    {`متعلّم من خطوة متمة — ${lecture.lessonTitle ?? lecture.label}`}
+                {stepMarked.map((title) => (
+                  <span key={title} className={styles.t2fromStep}>
+                    {`متعلّم من خطوة متمة — ${title}`}
                   </span>
                 ))}
                 {stepMarked.length > 0 ? (
