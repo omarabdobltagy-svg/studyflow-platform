@@ -20,24 +20,28 @@ export function Spine({
   onComplete,
   onMiss,
   branches,
+  centre = true,
 }: {
   nodes: CanvasNode[];
   activeIndex: number;
   onComplete?: (node: CanvasNode) => void;
   onMiss?: (node: CanvasNode) => void;
   branches?: Map<string, BranchItem[]>;
+  /** Open on the station he is on. The canvas keeps its own scroll, so it does not. */
+  centre?: boolean;
 }) {
   const activeRef = useRef<HTMLDivElement>(null);
 
   /* on a phone the line is taller than the screen: open on the station he is on */
   useEffect(() => {
-    const centre = () => activeRef.current?.scrollIntoView({ block: "start" });
-    centre();
+    if (!centre) return;
+    const toActive = () => activeRef.current?.scrollIntoView({ block: "start" });
+    toActive();
     /* a photo or a font landing after the first paint moves the line, so the
        station is centred again once the page has settled */
-    const timer = window.setTimeout(centre, 260);
+    const timer = window.setTimeout(toActive, 260);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, nodes.length]);
+  }, [activeIndex, nodes.length, centre]);
 
   const fill = nodes.length > 1 ? Math.round(((activeIndex + 0.5) / nodes.length) * 100) : 100;
 

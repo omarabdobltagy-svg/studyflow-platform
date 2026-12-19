@@ -1156,6 +1156,7 @@ export function CanvasScreen() {
             "--scale": scale,
             "--mscale": mScale,
             "--field-h": `${Math.max(fieldH, spineH + 116)}px`,
+            height: `${Math.max(fieldH, spineH + 116)}px`,
             ...pz.style,
           } as React.CSSProperties
         }
@@ -1287,6 +1288,7 @@ export function CanvasScreen() {
                 }
                 onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
                 branches={branches}
+                centre={false}
               />
             ) : null}
             </div>
