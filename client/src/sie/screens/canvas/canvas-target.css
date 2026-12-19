@@ -1397,3 +1397,10 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line{height:560px!important;min-height:560px!important;max-height:none!important;
     display:block!important;position:relative!important}
 }
+
+/* tablet: the side cards move in so the open card never covers them */
+@media (min-width:641px) and (max-width:1279px){
+  .mw-line .mw-slot:nth-of-type(2){left:24%!important;top:0!important}
+  .mw-line .mw-slot:nth-of-type(3){left:24%!important;top:210px!important}
+  .mw-line .mw-slot:nth-of-type(4){left:2%!important;top:100px!important}
+}
