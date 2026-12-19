@@ -410,3 +410,8 @@
   font-size: 11.5px;
   color: var(--text-muted);
 }
+
+/* The card is a control now: the pointer says so, nothing else changes. */
+.station[role="button"] {
+  cursor: pointer;
+}
