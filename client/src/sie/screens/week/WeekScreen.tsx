@@ -211,19 +211,27 @@ export function WeekScreen() {
        day: «19 ديسمبر» read as the month's own name. The selected day is the
        ringed cell inside the grid. */
     const monthName = formatArabicDateParts(selectedIso).dayMonth.replace(/^\d+\s+/, "");
+    /* The week's span names the month once: «19 — 25 ديسمبر», not
+       «19 ديسمبر — 25 ديسمبر». Two months in one week still name both, because
+       there the second name is information, not repetition. */
+    const weekSpan = (() => {
+      const from = formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth;
+      const to = formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth;
+      const dayOf = (dayMonth: string) => dayMonth.replace(/\s.*$/, "");
+      const monthOf = (dayMonth: string) => dayMonth.replace(/^\S+\s+/, "");
+      return monthOf(from) === monthOf(to)
+        ? `${dayOf(from)} — ${dayOf(to)} ${monthOf(to)}`
+        : `${from} — ${to}`;
+    })();
+
     const headText =
       view === "month"
         ? `${monthName} ${selectedIso.slice(0, 4)}`
         : view === "week"
-          ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
+          ? weekSpan
           : formatArabicDateParts(selectedIso).full;
 
-    const shortHeadText =
-      view === "month"
-        ? monthName
-        : view === "week"
-          ? `${formatArabicDateParts(weekDays[0]?.date ?? selectedIso).dayMonth} — ${formatArabicDateParts(weekDays[6]?.date ?? selectedIso).dayMonth}`
-          : formatArabicDateParts(selectedIso).full;
+    const shortHeadText = view === "month" ? monthName : headText;
 
     return (
       <div className={styles.weekWrap} ref={rootRef}>

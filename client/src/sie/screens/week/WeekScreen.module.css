@@ -522,12 +522,12 @@
   cursor: pointer;
 }
 
+/* The pill never cuts its own label: no ellipsis, no hidden overflow. The
+   label is short enough to fit instead (see weekSpan). */
 .dateText {
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   min-width: 0;
 }
 
