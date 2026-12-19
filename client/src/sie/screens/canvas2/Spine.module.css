@@ -6,7 +6,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 0;
-  padding: 16px 0 20px;
+  padding: 6px 0 8px;
   width: 100%;
   max-width: 328px;
   margin: 0 auto;
@@ -48,8 +48,8 @@
   position: relative;
   z-index: 1;
   align-self: center;
-  margin-block: 4px;
-  padding: 2px 8px;
+  margin-block: 2px;
+  padding: 1px 8px;
   border-radius: 999px;
   background: #0b0908;
   font-size: 10.5px;

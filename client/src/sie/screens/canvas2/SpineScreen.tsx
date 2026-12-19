@@ -4,6 +4,7 @@ import { BarChart3, CalendarDays, Compass, GraduationCap, Settings } from "lucid
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { arDigits } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
+import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
 import styles from "./SpineScreen.module.css";
 
@@ -76,6 +77,30 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     return Math.max(0, nodes.length - 1);
   }, [nodes]);
 
+  /* A station's own parts come from the lecture it names: the platform lists a
+     lecture's quiz, homework, videos and files as its children, so a node that
+     says «محاضرة ٦» can show what is inside lecture 6. No lecture, no branch. */
+  const branches = useMemo(() => {
+    const out = new Map<string, BranchItem[]>();
+    const lectures = (snapshot?.progress.programLectures?.units ?? []).flatMap((unit) => unit.lectures ?? []);
+    if (lectures.length === 0) return out;
+    const byOrder = new Map<number, (typeof lectures)[number]>();
+    for (const lecture of lectures) byOrder.set(lecture.order, lecture);
+    for (const node of nodes) {
+      const match = /محاضرة\s*([0-9٠-٩]+)/.exec(node.title);
+      if (!match) continue;
+      const order = Number(match[1].replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))));
+      const lecture = byOrder.get(order);
+      const children = lecture?.children ?? [];
+      if (children.length === 0) continue;
+      out.set(
+        node.id,
+        children.map((child) => ({ kind: child.kind, title: child.title, done: child.done })),
+      );
+    }
+    return out;
+  }, [nodes, snapshot]);
+
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;
   const meta = snapshot
     ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · آخر تحديث ${clockAr(snapshot.plan.generatedAt)}`
@@ -117,6 +142,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                 actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) })
               }
               onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
+              branches={branches}
             />
           ) : (
             <div className={styles.empty}>

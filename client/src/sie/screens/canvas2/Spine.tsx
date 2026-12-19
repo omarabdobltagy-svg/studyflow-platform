@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { durationAr } from "../../copy/format";
 import type { CanvasNode } from "./CanvasBoard";
-import { Station } from "./Station";
+import { Station, type BranchItem } from "./Station";
 import styles from "./Spine.module.css";
 
 function isDone(node: CanvasNode): boolean {
@@ -19,17 +19,24 @@ export function Spine({
   activeIndex,
   onComplete,
   onMiss,
+  branches,
 }: {
   nodes: CanvasNode[];
   activeIndex: number;
   onComplete?: (node: CanvasNode) => void;
   onMiss?: (node: CanvasNode) => void;
+  branches?: Map<string, BranchItem[]>;
 }) {
   const activeRef = useRef<HTMLDivElement>(null);
 
   /* on a phone the line is taller than the screen: open on the station he is on */
   useEffect(() => {
-    activeRef.current?.scrollIntoView({ block: "center" });
+    const centre = () => activeRef.current?.scrollIntoView({ block: "center" });
+    centre();
+    /* a photo or a font landing after the first paint moves the line, so the
+       station is centred again once the page has settled */
+    const timer = window.setTimeout(centre, 260);
+    return () => window.clearTimeout(timer);
   }, [activeIndex, nodes.length]);
 
   const fill = nodes.length > 1 ? Math.round(((activeIndex + 0.5) / nodes.length) * 100) : 100;
@@ -55,6 +62,7 @@ export function Spine({
               active={index === activeIndex}
               onComplete={onComplete ? () => onComplete(node) : undefined}
               onMiss={onMiss ? () => onMiss(node) : undefined}
+              branches={branches?.get(node.id)}
             />
           </div>
         </React.Fragment>
