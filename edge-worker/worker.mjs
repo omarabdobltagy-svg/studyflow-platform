@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "05be7a8d3fc5ad8ae4686b150b65ade62b10c1d4";
+var BUILD_COMMIT = "1f31dc6f856c05ea6c710e232724d350492a8391";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "Drop the oversized grid layer and the empty media band inside the card";
-var BUILD_AT = "2026-12-19T05:59:23.896Z";
+var BUILD_SUBJECT = "Contrast on the done button, a filled hero card, one status label";
+var BUILD_AT = "2026-12-19T06:00:16.627Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
