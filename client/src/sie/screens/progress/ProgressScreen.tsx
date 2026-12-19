@@ -116,7 +116,17 @@ export default function ProgressScreen() {
             {/* The time is the same coverage, said in minutes: «مسجّلة» promised
                 a timer that produced the number, and the timer is not what did. */}
             <span className={styles.p2heroMeta}>
-              يعادل {durationAr(subjectTotals.equivalent)} من {durationAr(subjectTotals.planMin)} في الخطة
+              يعادل {durationAr(subjectTotals.equivalent)} من {durationAr(subjectTotals.planMin)} في المنهج كله
+            </span>
+            {/* The same 5 of 137 the number says, as a bar that uses the card's
+                width instead of leaving 900px of white beside a word. */}
+            <span className={`${styles.p2bar} ${styles.p2heroBar}`} aria-hidden="true">
+              <span
+                className={styles.p2fill}
+                style={{
+                  width: `${Math.max(2, Math.round((subjectTotals.covered / Math.max(1, subjectTotals.total)) * 100))}%`,
+                }}
+              />
             </span>
           </section>
 
@@ -169,7 +179,7 @@ export default function ProgressScreen() {
 
           {lagging ? (
             <section className={styles.p2note} data-quiet="true" aria-label="أكتر مادة متأخرة">
-              <span className={styles.p2noteLabel}>أكتر مادة متأخرة</span>
+              <span className={styles.p2noteLabel}>أكتر مادة عليها تأخير</span>
               <span className={styles.p2noteValue}>
                 {lagging.subjectName} · فاضل {num(lagging.remaining)} محاضرة
               </span>
@@ -188,9 +198,10 @@ export default function ProgressScreen() {
           ) : null}
 
           {nextStep ? (
-            <p className={styles.p2next}>
-              التالي: {nextStep.title}
-            </p>
+            <section className={styles.p2note} aria-label="الخطوة الجاية">
+              <span className={styles.p2noteLabel}>الخطوة الجاية</span>
+              <span className={styles.p2noteValue}>{nextStep.title}</span>
+            </section>
           ) : null}
         </div>
       )}
