@@ -904,17 +904,20 @@ var OMAR_STATED_PROGRESS = [
   ...["ARB_U1_L1", "ARB_U1_L2", "ARB_U1_L3", "ARB_U2_L1", "ARB_U2_L2", "ARB_U2_L3", "ARB_U3_L1", "ARB_U3_L2", "ARB_U3_L3", "ARB_U4_L1", "ARB_U4_L2", "ARB_U4_L3", "ARB_U5_L1", "ARB_U5_L2", "ARB_U5_L3", "ARB_U6_L1", "ARB_U6_L2", "ARB_U6_L3"].map((lessonId) => ({
     lessonId,
     evidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u0627\u0644\u0639\u0631\u0628\u064A \u0643\u0644\u0647 \u062E\u0644\u0635 \u0645\u0627 \u0639\u062F\u0627 \u0627\u0644\u0628\u0644\u0627\u063A\u0629"
-  })),
-  ...["ENG_U2_SA_T1", "ENG_U2_SA_T2", "ENG_U2_SB_T1", "ENG_U2_SB_T2"].map((lessonId) => ({
-    lessonId,
-    evidence: "\u0642\u0627\u0644 \u0628\u0646\u0641\u0633\u0647 17 \u062F\u064A\u0633\u0645\u0628\u0631 2026: \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u0627\u0644\u0648\u062D\u062F\u062A\u064A\u0646 1 \u06482 \u062E\u0644\u0635\u0648\u0627"
   }))
 ];
 var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_STATED_PROGRESS.map((row) => row.lessonId);
 var OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
 var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
-  // إنجليزي — موقوف بالكامل
-  "ENG1_G2_BAC"
+  /* عربي — مؤجل، مفيش بيانات.
+   *
+   * منصة بسطتهالك واقعة (17 ديسمبر 2026)، ومفيش أي تسجيل حضور أو إنجاز رجع
+   * منها. جدولة دروس عربي دلوقتي معناها تخمين موقفه، فالمادة بتستنى المنصة
+   * بدل ما الخطة تدّعي إنها عارفة هو واقف فين.
+   *
+   * إنجليزي كان هنا كمان، واتشال: عنده 33 من 35 صفحة اتفتحت ودرجات الوحدة
+   * الأولى متسجلة، فالخطة بتبدأ من أول الوحدة التانية بدل ما توقف المادة كلها. */
+  "ARB_G2_BAC"
 ];
 var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
   // مفيش درس واحد مستثنى: العربي كله نصوص في الكتاب الرسمي.
@@ -2070,7 +2073,7 @@ var OMAR_CAPTURED_SOURCES = [
     subjectId: "ENG1_G2_BAC",
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
-    label: "\u062D\u0635\u0629 JRE - \u0634\u0631\u062D \u062C\u0631\u0627\u0645\u0631 Unit 2 - \u0633\u0643\u064A\u0644\u0632 Opinion Paragraph \u0641\u0642\u0631\u0629 \u0627\u0644\u0631\u0623\u064A",
+    label: "\u062D\u0635\u0629 JRE - \u0634\u0631\u062D \u0642\u0648\u0627\u0639\u062F Unit 2 - \u0633\u0643\u064A\u0644\u0632 Opinion Paragraph \u0641\u0642\u0631\u0629 \u0627\u0644\u0631\u0623\u064A",
     lessonIds: [],
     matchEvidence: "",
     actualDurationMin: 0,
@@ -2095,7 +2098,7 @@ var OMAR_CAPTURED_SOURCES = [
     subjectId: "ENG1_G2_BAC",
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
-    label: "\u062A\u062F\u0631\u064A\u0628 JRE - \u0642\u0631\u0627\u0621\u0629 \u0648\u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 -  \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u062D\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u0627\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u062A\u062D\u0644\u064A\u0644\u064A",
+    label: "\u062A\u062F\u0631\u064A\u0628 JRE - \u0642\u0631\u0627\u0621\u0629 \u0648\u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 -  \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u062D\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u062A\u062D\u0644\u064A\u0644\u064A",
     lessonIds: [],
     matchEvidence: "",
     actualDurationMin: 0,
@@ -2245,7 +2248,7 @@ var OMAR_CAPTURED_SOURCES = [
     subjectId: "ENG1_G2_BAC",
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
-    label: "\u0634\u0631\u062D \u062C\u0631\u0627\u0645\u0631 Concession Clauses \u0648\u0633\u0643\u064A\u0644\u0632 Discursive Paragraph \u0648\u062D\u0644 \u0627\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u0646\u0642\u062F\u064A",
+    label: "\u0634\u0631\u062D \u0642\u0648\u0627\u0639\u062F Concession Clauses \u0648\u0633\u0643\u064A\u0644\u0632 Discursive Paragraph \u0648\u062D\u0644 \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u0646\u0642\u062F\u064A",
     lessonIds: [],
     matchEvidence: "",
     actualDurationMin: 0,
@@ -2420,7 +2423,7 @@ var OMAR_CAPTURED_SOURCES = [
     subjectId: "ENG1_G2_BAC",
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
-    label: "\u0634\u0631\u062D \u0648\u062D\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0631\u0627\u0645\u0631 (\u0627\u0644\u062A\u0642\u062F\u064A\u0645) \u0648\u0634\u0631\u062D \u0648\u062D\u0644 \u0633\u0643\u064A\u0644\u0632 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 (\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0631\u0633\u0645\u064A)",
+    label: "\u0634\u0631\u062D \u0648\u062D\u0644 \u0639\u0644\u0649 \u0627\u0644\u0642\u0648\u0627\u0639\u062F (\u0627\u0644\u062A\u0642\u062F\u064A\u0645) \u0648\u0634\u0631\u062D \u0648\u062D\u0644 \u0633\u0643\u064A\u0644\u0632 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 (\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0631\u0633\u0645\u064A)",
     lessonIds: [],
     matchEvidence: "",
     actualDurationMin: 0,
@@ -3750,7 +3753,7 @@ function nextExamCountdown(examDates, todayIso) {
   return upcoming[0] ?? null;
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/external.js
+// ../deps/node_modules/zod/v4/classic/external.js
 var external_exports = {};
 __export(external_exports, {
   $brand: () => $brand,
@@ -3980,7 +3983,7 @@ __export(external_exports, {
   xid: () => xid2
 });
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/index.js
+// ../deps/node_modules/zod/v4/core/index.js
 var core_exports2 = {};
 __export(core_exports2, {
   $ZodAny: () => $ZodAny,
@@ -4244,7 +4247,7 @@ __export(core_exports2, {
   version: () => version
 });
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/core.js
+// ../deps/node_modules/zod/v4/core/core.js
 var NEVER = Object.freeze({
   status: "aborted"
 });
@@ -4310,7 +4313,7 @@ function config(newConfig) {
   return globalConfig;
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/util.js
+// ../deps/node_modules/zod/v4/core/util.js
 var util_exports = {};
 __export(util_exports, {
   BIGINT_FORMAT_RANGES: () => BIGINT_FORMAT_RANGES,
@@ -4944,7 +4947,7 @@ var Class = class {
   }
 };
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/errors.js
+// ../deps/node_modules/zod/v4/core/errors.js
 var initializer = (inst, def) => {
   inst.name = "$ZodError";
   Object.defineProperty(inst, "_zod", {
@@ -5080,7 +5083,7 @@ function prettifyError(error46) {
   return lines.join("\n");
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/parse.js
+// ../deps/node_modules/zod/v4/core/parse.js
 var _parse = (_Err) => (schema, value, _ctx, _params) => {
   const ctx = _ctx ? Object.assign(_ctx, { async: false }) : { async: false };
   const result = schema._zod.run({ value, issues: [] }, ctx);
@@ -5168,7 +5171,7 @@ var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/regexes.js
+// ../deps/node_modules/zod/v4/core/regexes.js
 var regexes_exports = {};
 __export(regexes_exports, {
   base64: () => base64,
@@ -5320,7 +5323,7 @@ var sha512_hex = /^[0-9a-fA-F]{128}$/;
 var sha512_base64 = /* @__PURE__ */ fixedBase64(86, "==");
 var sha512_base64url = /* @__PURE__ */ fixedBase64url(86);
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/checks.js
+// ../deps/node_modules/zod/v4/core/checks.js
 var $ZodCheck = /* @__PURE__ */ $constructor("$ZodCheck", (inst, def) => {
   var _a;
   inst._zod ?? (inst._zod = {});
@@ -5862,7 +5865,7 @@ var $ZodCheckOverwrite = /* @__PURE__ */ $constructor("$ZodCheckOverwrite", (ins
   };
 });
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/doc.js
+// ../deps/node_modules/zod/v4/core/doc.js
 var Doc = class {
   constructor(args = []) {
     this.content = [];
@@ -5898,14 +5901,14 @@ var Doc = class {
   }
 };
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/versions.js
+// ../deps/node_modules/zod/v4/core/versions.js
 var version = {
   major: 4,
   minor: 1,
   patch: 12
 };
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/schemas.js
+// ../deps/node_modules/zod/v4/core/schemas.js
 var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   var _a;
   inst ?? (inst = {});
@@ -7750,7 +7753,7 @@ function handleRefineResult(result, payload, input, inst) {
   }
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/index.js
+// ../deps/node_modules/zod/v4/locales/index.js
 var locales_exports = {};
 __export(locales_exports, {
   ar: () => ar_default,
@@ -7802,7 +7805,7 @@ __export(locales_exports, {
   zhTW: () => zh_TW_default
 });
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ar.js
+// ../deps/node_modules/zod/v4/locales/ar.js
 var error = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0641", verb: "\u0623\u0646 \u064A\u062D\u0648\u064A" },
@@ -7919,7 +7922,7 @@ function ar_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/az.js
+// ../deps/node_modules/zod/v4/locales/az.js
 var error2 = () => {
   const Sizable = {
     string: { unit: "simvol", verb: "olmal\u0131d\u0131r" },
@@ -8035,7 +8038,7 @@ function az_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/be.js
+// ../deps/node_modules/zod/v4/locales/be.js
 function getBelarusianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -8200,7 +8203,7 @@ function be_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/bg.js
+// ../deps/node_modules/zod/v4/locales/bg.js
 var parsedType = (data) => {
   const t = typeof data;
   switch (t) {
@@ -8329,7 +8332,7 @@ function bg_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ca.js
+// ../deps/node_modules/zod/v4/locales/ca.js
 var error5 = () => {
   const Sizable = {
     string: { unit: "car\xE0cters", verb: "contenir" },
@@ -8449,7 +8452,7 @@ function ca_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/cs.js
+// ../deps/node_modules/zod/v4/locales/cs.js
 var error6 = () => {
   const Sizable = {
     string: { unit: "znak\u016F", verb: "m\xEDt" },
@@ -8585,7 +8588,7 @@ function cs_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/da.js
+// ../deps/node_modules/zod/v4/locales/da.js
 var error7 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "havde" },
@@ -8717,7 +8720,7 @@ function da_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/de.js
+// ../deps/node_modules/zod/v4/locales/de.js
 var error8 = () => {
   const Sizable = {
     string: { unit: "Zeichen", verb: "zu haben" },
@@ -8834,7 +8837,7 @@ function de_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/en.js
+// ../deps/node_modules/zod/v4/locales/en.js
 var parsedType2 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -8952,7 +8955,7 @@ function en_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/eo.js
+// ../deps/node_modules/zod/v4/locales/eo.js
 var parsedType3 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -9069,7 +9072,7 @@ function eo_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/es.js
+// ../deps/node_modules/zod/v4/locales/es.js
 var error11 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "tener" },
@@ -9219,7 +9222,7 @@ function es_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fa.js
+// ../deps/node_modules/zod/v4/locales/fa.js
 var error12 = () => {
   const Sizable = {
     string: { unit: "\u06A9\u0627\u0631\u0627\u06A9\u062A\u0631", verb: "\u062F\u0627\u0634\u062A\u0647 \u0628\u0627\u0634\u062F" },
@@ -9342,7 +9345,7 @@ function fa_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fi.js
+// ../deps/node_modules/zod/v4/locales/fi.js
 var error13 = () => {
   const Sizable = {
     string: { unit: "merkki\xE4", subject: "merkkijonon" },
@@ -9465,7 +9468,7 @@ function fi_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fr.js
+// ../deps/node_modules/zod/v4/locales/fr.js
 var error14 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -9582,7 +9585,7 @@ function fr_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/fr-CA.js
+// ../deps/node_modules/zod/v4/locales/fr-CA.js
 var error15 = () => {
   const Sizable = {
     string: { unit: "caract\xE8res", verb: "avoir" },
@@ -9700,7 +9703,7 @@ function fr_CA_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/he.js
+// ../deps/node_modules/zod/v4/locales/he.js
 var error16 = () => {
   const Sizable = {
     string: { unit: "\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA", verb: "\u05DC\u05DB\u05DC\u05D5\u05DC" },
@@ -9818,7 +9821,7 @@ function he_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/hu.js
+// ../deps/node_modules/zod/v4/locales/hu.js
 var error17 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "legyen" },
@@ -9936,7 +9939,7 @@ function hu_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/id.js
+// ../deps/node_modules/zod/v4/locales/id.js
 var error18 = () => {
   const Sizable = {
     string: { unit: "karakter", verb: "memiliki" },
@@ -10053,7 +10056,7 @@ function id_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/is.js
+// ../deps/node_modules/zod/v4/locales/is.js
 var parsedType4 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -10171,7 +10174,7 @@ function is_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/it.js
+// ../deps/node_modules/zod/v4/locales/it.js
 var error20 = () => {
   const Sizable = {
     string: { unit: "caratteri", verb: "avere" },
@@ -10289,7 +10292,7 @@ function it_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ja.js
+// ../deps/node_modules/zod/v4/locales/ja.js
 var error21 = () => {
   const Sizable = {
     string: { unit: "\u6587\u5B57", verb: "\u3067\u3042\u308B" },
@@ -10405,7 +10408,7 @@ function ja_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ka.js
+// ../deps/node_modules/zod/v4/locales/ka.js
 var parsedType5 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -10531,7 +10534,7 @@ function ka_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/km.js
+// ../deps/node_modules/zod/v4/locales/km.js
 var error23 = () => {
   const Sizable = {
     string: { unit: "\u178F\u17BD\u17A2\u1780\u17D2\u179F\u179A", verb: "\u1782\u17BD\u179A\u1798\u17B6\u1793" },
@@ -10649,12 +10652,12 @@ function km_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/kh.js
+// ../deps/node_modules/zod/v4/locales/kh.js
 function kh_default() {
   return km_default();
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ko.js
+// ../deps/node_modules/zod/v4/locales/ko.js
 var error24 = () => {
   const Sizable = {
     string: { unit: "\uBB38\uC790", verb: "to have" },
@@ -10776,7 +10779,7 @@ function ko_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/lt.js
+// ../deps/node_modules/zod/v4/locales/lt.js
 var parsedType6 = (data) => {
   const t = typeof data;
   return parsedTypeFromType(t, data);
@@ -11007,7 +11010,7 @@ function lt_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/mk.js
+// ../deps/node_modules/zod/v4/locales/mk.js
 var error26 = () => {
   const Sizable = {
     string: { unit: "\u0437\u043D\u0430\u0446\u0438", verb: "\u0434\u0430 \u0438\u043C\u0430\u0430\u0442" },
@@ -11126,7 +11129,7 @@ function mk_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ms.js
+// ../deps/node_modules/zod/v4/locales/ms.js
 var error27 = () => {
   const Sizable = {
     string: { unit: "aksara", verb: "mempunyai" },
@@ -11243,7 +11246,7 @@ function ms_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/nl.js
+// ../deps/node_modules/zod/v4/locales/nl.js
 var error28 = () => {
   const Sizable = {
     string: { unit: "tekens" },
@@ -11361,7 +11364,7 @@ function nl_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/no.js
+// ../deps/node_modules/zod/v4/locales/no.js
 var error29 = () => {
   const Sizable = {
     string: { unit: "tegn", verb: "\xE5 ha" },
@@ -11478,7 +11481,7 @@ function no_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ota.js
+// ../deps/node_modules/zod/v4/locales/ota.js
 var error30 = () => {
   const Sizable = {
     string: { unit: "harf", verb: "olmal\u0131d\u0131r" },
@@ -11596,7 +11599,7 @@ function ota_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ps.js
+// ../deps/node_modules/zod/v4/locales/ps.js
 var error31 = () => {
   const Sizable = {
     string: { unit: "\u062A\u0648\u06A9\u064A", verb: "\u0648\u0644\u0631\u064A" },
@@ -11719,7 +11722,7 @@ function ps_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/pl.js
+// ../deps/node_modules/zod/v4/locales/pl.js
 var error32 = () => {
   const Sizable = {
     string: { unit: "znak\xF3w", verb: "mie\u0107" },
@@ -11837,7 +11840,7 @@ function pl_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/pt.js
+// ../deps/node_modules/zod/v4/locales/pt.js
 var error33 = () => {
   const Sizable = {
     string: { unit: "caracteres", verb: "ter" },
@@ -11954,7 +11957,7 @@ function pt_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ru.js
+// ../deps/node_modules/zod/v4/locales/ru.js
 function getRussianPlural(count, one, few, many) {
   const absCount = Math.abs(count);
   const lastDigit = absCount % 10;
@@ -12119,7 +12122,7 @@ function ru_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/sl.js
+// ../deps/node_modules/zod/v4/locales/sl.js
 var error35 = () => {
   const Sizable = {
     string: { unit: "znakov", verb: "imeti" },
@@ -12237,7 +12240,7 @@ function sl_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/sv.js
+// ../deps/node_modules/zod/v4/locales/sv.js
 var error36 = () => {
   const Sizable = {
     string: { unit: "tecken", verb: "att ha" },
@@ -12356,7 +12359,7 @@ function sv_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ta.js
+// ../deps/node_modules/zod/v4/locales/ta.js
 var error37 = () => {
   const Sizable = {
     string: { unit: "\u0B8E\u0BB4\u0BC1\u0BA4\u0BCD\u0BA4\u0BC1\u0B95\u0BCD\u0B95\u0BB3\u0BCD", verb: "\u0B95\u0BCA\u0BA3\u0BCD\u0B9F\u0BBF\u0BB0\u0BC1\u0B95\u0BCD\u0B95 \u0BB5\u0BC7\u0BA3\u0BCD\u0B9F\u0BC1\u0BAE\u0BCD" },
@@ -12474,7 +12477,7 @@ function ta_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/th.js
+// ../deps/node_modules/zod/v4/locales/th.js
 var error38 = () => {
   const Sizable = {
     string: { unit: "\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", verb: "\u0E04\u0E27\u0E23\u0E21\u0E35" },
@@ -12592,7 +12595,7 @@ function th_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/tr.js
+// ../deps/node_modules/zod/v4/locales/tr.js
 var parsedType7 = (data) => {
   const t = typeof data;
   switch (t) {
@@ -12708,7 +12711,7 @@ function tr_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/uk.js
+// ../deps/node_modules/zod/v4/locales/uk.js
 var error40 = () => {
   const Sizable = {
     string: { unit: "\u0441\u0438\u043C\u0432\u043E\u043B\u0456\u0432", verb: "\u043C\u0430\u0442\u0438\u043C\u0435" },
@@ -12826,12 +12829,12 @@ function uk_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ua.js
+// ../deps/node_modules/zod/v4/locales/ua.js
 function ua_default() {
   return uk_default();
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/ur.js
+// ../deps/node_modules/zod/v4/locales/ur.js
 var error41 = () => {
   const Sizable = {
     string: { unit: "\u062D\u0631\u0648\u0641", verb: "\u06C1\u0648\u0646\u0627" },
@@ -12949,7 +12952,7 @@ function ur_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/vi.js
+// ../deps/node_modules/zod/v4/locales/vi.js
 var error42 = () => {
   const Sizable = {
     string: { unit: "k\xFD t\u1EF1", verb: "c\xF3" },
@@ -13066,7 +13069,7 @@ function vi_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/zh-CN.js
+// ../deps/node_modules/zod/v4/locales/zh-CN.js
 var error43 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u7B26", verb: "\u5305\u542B" },
@@ -13183,7 +13186,7 @@ function zh_CN_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/zh-TW.js
+// ../deps/node_modules/zod/v4/locales/zh-TW.js
 var error44 = () => {
   const Sizable = {
     string: { unit: "\u5B57\u5143", verb: "\u64C1\u6709" },
@@ -13301,7 +13304,7 @@ function zh_TW_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/locales/yo.js
+// ../deps/node_modules/zod/v4/locales/yo.js
 var error45 = () => {
   const Sizable = {
     string: { unit: "\xE0mi", verb: "n\xED" },
@@ -13417,7 +13420,7 @@ function yo_default() {
   };
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/registries.js
+// ../deps/node_modules/zod/v4/core/registries.js
 var $output = Symbol("ZodOutput");
 var $input = Symbol("ZodInput");
 var $ZodRegistry = class {
@@ -13468,7 +13471,7 @@ function registry() {
 }
 var globalRegistry = /* @__PURE__ */ registry();
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/api.js
+// ../deps/node_modules/zod/v4/core/api.js
 function _string(Class2, params) {
   return new Class2({
     type: "string",
@@ -14350,7 +14353,7 @@ function _stringFormat(Class2, format, fnOrRegex, _params = {}) {
   return inst;
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/to-json-schema.js
+// ../deps/node_modules/zod/v4/core/to-json-schema.js
 var JSONSchemaGenerator = class {
   constructor(params) {
     this.counter = 0;
@@ -15170,10 +15173,10 @@ function isTransforming(_schema, _ctx) {
   throw new Error(`Unknown schema type: ${def.type}`);
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/core/json-schema.js
+// ../deps/node_modules/zod/v4/core/json-schema.js
 var json_schema_exports = {};
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/iso.js
+// ../deps/node_modules/zod/v4/classic/iso.js
 var iso_exports = {};
 __export(iso_exports, {
   ZodISODate: () => ZodISODate,
@@ -15214,7 +15217,7 @@ function duration2(params) {
   return _isoDuration(ZodISODuration, params);
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/errors.js
+// ../deps/node_modules/zod/v4/classic/errors.js
 var initializer2 = (inst, issues) => {
   $ZodError.init(inst, issues);
   inst.name = "ZodError";
@@ -15254,7 +15257,7 @@ var ZodRealError = $constructor("ZodError", initializer2, {
   Parent: Error
 });
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/parse.js
+// ../deps/node_modules/zod/v4/classic/parse.js
 var parse2 = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync2 = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse2 = /* @__PURE__ */ _safeParse(ZodRealError);
@@ -15268,7 +15271,7 @@ var safeDecode2 = /* @__PURE__ */ _safeDecode(ZodRealError);
 var safeEncodeAsync2 = /* @__PURE__ */ _safeEncodeAsync(ZodRealError);
 var safeDecodeAsync2 = /* @__PURE__ */ _safeDecodeAsync(ZodRealError);
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/schemas.js
+// ../deps/node_modules/zod/v4/classic/schemas.js
 var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   $ZodType.init(inst, def);
   inst.def = def;
@@ -16238,7 +16241,7 @@ function preprocess(fn, schema) {
   return pipe(transform(fn), schema);
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/compat.js
+// ../deps/node_modules/zod/v4/classic/compat.js
 var ZodIssueCode = {
   invalid_type: "invalid_type",
   too_big: "too_big",
@@ -16264,7 +16267,7 @@ var ZodFirstPartyTypeKind;
 /* @__PURE__ */ (function(ZodFirstPartyTypeKind2) {
 })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/coerce.js
+// ../deps/node_modules/zod/v4/classic/coerce.js
 var coerce_exports = {};
 __export(coerce_exports, {
   bigint: () => bigint3,
@@ -16289,7 +16292,7 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
-// ../../dev/shm/mehwar-deps/node_modules/zod/v4/classic/external.js
+// ../deps/node_modules/zod/v4/classic/external.js
 config(en_default());
 
 // core/llm.ts
@@ -16596,7 +16599,7 @@ function selectBestSourceForLessons(params) {
 }
 
 // core/planner.ts
-var ARABIC_DAYS = ["\u0627\u0644\u062D\u062F", "\u0627\u0644\u0627\u062A\u0646\u064A\u0646", "\u0627\u0644\u062A\u0644\u0627\u062A", "\u0627\u0644\u0623\u0631\u0628\u0639", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+var ARABIC_DAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
 var ARABIC_MONTHS = [
   "\u064A\u0646\u0627\u064A\u0631",
   "\u0641\u0628\u0631\u0627\u064A\u0631",
@@ -16783,7 +16786,12 @@ function buildDeterministicPlan(params) {
     (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && /* The Arabic catalogue stays out: only the branch items above speak for
        Arabic, so a lesson that is neither a branch item nor another subject
        is not a candidate. */
-    (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) && // A coverage-only lesson is what a lecture covered, never a task of its own.
+    (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) && /* English unit one is behind him: the platform shows 33 of its 35 pages
+       opened and the only recorded grades are that unit's (16 attempts, best
+       96%). So the plan resumes at the start of unit two instead of
+       re-teaching unit one, and it is a lesson-level rule, not a subject
+       one: the subject is planned. */
+    !(isSeed && l.subjectId === "ENG1_G2_BAC" && l.id.startsWith("ENG_U1_")) && // A coverage-only lesson is what a lecture covered, never a task of its own.
     (params.scheduleCoverageOnly === true || !l.coverageOnly) && !lessonStates[l.id]?.confirmedCompletion
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
@@ -17059,6 +17067,7 @@ function buildDeterministicPlan(params) {
       examIds: examsOnDay.map((e) => e.id)
     });
   }
+  const deferredExtra = /* @__PURE__ */ new Map();
   const unpinned = [];
   for (const node of finalNodesQueue) {
     const lessonId = node.linkedLessonIds[0];
@@ -17066,11 +17075,13 @@ function buildDeterministicPlan(params) {
     if (pinnedDate) {
       const targetDay = days.find((d) => d.date === pinnedDate);
       const roomOnDay = targetDay ? targetDay.loadMin + node.estimatedMinutes <= maxAllowedDailyMin : false;
+      const belowCeiling = targetDay ? targetDay.nodes.length < 7 : false;
       const examOnDay = targetDay ? targetDay.examIds.length > 0 : false;
-      if (targetDay && !targetDay.isBuffer && !examOnDay && roomOnDay) {
+      if (targetDay && !targetDay.isBuffer && !examOnDay && (roomOnDay || belowCeiling)) {
         node.dueDate = targetDay.date;
         targetDay.nodes.push(node);
         targetDay.loadMin += node.estimatedMinutes;
+        deferredExtra.set(targetDay.date, 60);
         continue;
       }
     }
@@ -17134,12 +17145,14 @@ function buildDeterministicPlan(params) {
       if (sameLessonAlreadyOnDay) continue;
       const activeDayNewNodes = day.nodes.filter((n) => n.kind === "lesson" || n.kind === "review").length;
       const proposedLoad = day.loadMin + node.estimatedMinutes;
-      const hardCap = day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(maxAllowedDailyMin, cap) : maxAllowedDailyMin;
+      const extra = deferredExtra.get(day.date) ?? 0;
+      const hardCap = (day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(maxAllowedDailyMin, cap) : maxAllowedDailyMin) + extra;
       if (proposedLoad > hardCap) continue;
       if (day.isBuffer) continue;
+      const lessonCap = extra > 0 ? 4 : 3;
       if (mode === "task") {
         if (activeDayNewNodes >= 1) continue;
-      } else if (activeDayNewNodes >= 3) continue;
+      } else if (activeDayNewNodes >= lessonCap) continue;
       node.dueDate = day.date;
       day.nodes.push(node);
       day.loadMin += node.estimatedMinutes;
@@ -17850,7 +17863,8 @@ function toViewer(record2) {
     authenticated: true,
     userId: record2.id,
     identifierMasked: maskIdentifier(record2.identifierNormalized, record2.identifierKind),
-    displayName: record2.displayName
+    displayName: record2.displayName,
+    testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record2.identifierNormalized)
   };
 }
 async function resolveAuthViewer(params) {
@@ -18040,7 +18054,7 @@ var STUDY_PLATFORMS = [
     key: "barmagthalk",
     nameAr: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
     teacherAr: "\u0645. \u0645\u0627\u0632\u0646 \u0639\u0644\u064A",
-    subjectAr: "\u0628\u0631\u0645\u062C\u0629 \u0648\u0630\u0643\u0627\u0621 \u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    subjectAr: "\u0628\u0631\u0645\u062C\u0629",
     subjectId: "PROG_AI_G2_BAC",
     siteUrl: "https://barmagthalk.pyramitech.com"
   }
@@ -18561,6 +18575,49 @@ var CoreEventSchema = external_exports.discriminatedUnion("type", [
     })
   }),
   external_exports.object({
+    /* A finished step can be taken back: the row keeps its control, and this
+       event is what undoes the completion on the server. */
+    type: external_exports.literal("student.node_reopened"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_added"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      title: external_exports.string().trim().min(1).max(120),
+      subjectId: external_exports.string().min(1),
+      minutes: external_exports.number().int().min(5).max(240),
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      lessonId: external_exports.string().min(1).nullable().optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_renamed"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      title: external_exports.string().trim().min(1).max(120)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_moved"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_deleted"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
     type: external_exports.literal("student.lesson_toggled"),
     idempotencyKey: external_exports.string().min(1),
     payload: external_exports.object({
@@ -18719,6 +18776,41 @@ var OMAR_PROGRAM_LECTURES = [
   }
 ];
 
+// core/seed/omar-platform-facts.ts
+var OMAR_PLATFORM_FACTS = {
+  programming: {
+    videosTotal: 17,
+    videosDone: 8,
+    pending: [
+      { label: "\u0643\u0648\u064A\u0632 \u0645\u062D\u0627\u0636\u0631\u0629 5", marks: 50, entered: false },
+      { label: "\u0648\u0627\u062C\u0628 \u0627\u0644\u0646\u0638\u0631\u064A \u2014 \u0645\u062D\u0627\u0636\u0631\u0629 6", marks: 45, entered: false },
+      { label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 8", marks: 100, entered: true },
+      { label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 9", marks: 80, entered: true },
+      { label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 10", marks: 80, entered: true }
+    ],
+    pendingMarks: 355,
+    platform: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643",
+    code: "BT-985940"
+  },
+  english: {
+    attempts: 16,
+    averagePct: 81,
+    bestPct: 96,
+    lastAttemptIso: "2026-10-10",
+    pagesOpened: 33,
+    pagesTotal: 35,
+    openUnstudiedUnits: [2, 3, 4],
+    platform: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A",
+    code: "2721633078"
+  },
+  arabic: {
+    waiting: true,
+    platform: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643",
+    noteAr: "\u0627\u0644\u0645\u0646\u0635\u0629 \u0648\u0627\u0642\u0639\u0629\u060C \u0645\u0641\u064A\u0634 \u0623\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0633\u062C\u0651\u0644\u0629"
+  },
+  history: { lectures: 5, noteAr: "\u0645\u0646 \u0643\u0644\u0627\u0645 \u0639\u0645\u0631 \u0646\u0641\u0633\u0647\u060C \u0645\u0634 \u0645\u0646 \u0645\u0646\u0635\u0629" }
+};
+
 // core/engine.ts
 function branchForLesson(labels, title) {
   const wanted = [...labels ?? [], title].map((value) => value.trim()).filter(Boolean);
@@ -18784,6 +18876,53 @@ function collectPinnedAndCompleted(state) {
     }
   }
   return { completedToday, pinnedDates };
+}
+var MANUAL_NODE_PREFIX = "node_manual_";
+function manualNodeId(taskId) {
+  return `${MANUAL_NODE_PREFIX}${taskId}`;
+}
+function manualTaskIdOf(nodeId) {
+  return nodeId.startsWith(MANUAL_NODE_PREFIX) ? nodeId.slice(MANUAL_NODE_PREFIX.length) : null;
+}
+function manualNode(task, version2) {
+  const done = Boolean(task.doneAt);
+  return {
+    id: manualNodeId(task.id),
+    kind: "practice",
+    title: task.title,
+    subjectId: task.subjectId,
+    subjectName: task.subjectName,
+    linkedLessonIds: task.lessonId ? [task.lessonId] : [],
+    lessonLabels: [],
+    estimatedMinutes: task.minutes,
+    dueDate: task.date,
+    status: done ? "done" : "upcoming",
+    reason: task.lessonId ? "\u0645\u062D\u0627\u0636\u0631\u0629 \u0645\u0646 \u0627\u0644\u0645\u0646\u0647\u062C \u062D\u0637\u064A\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643 \u0639\u0644\u0649 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647" : "\u0645\u0647\u0645\u0629 \u0643\u062A\u0628\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643 \u0648\u062D\u0637\u064A\u062A\u0647\u0627 \u0639\u0644\u0649 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647",
+    reasonRuleId: "RULE_STUDENT_ADDED_TASK",
+    reasonSource: "\u0623\u0646\u062A",
+    selectedSourceId: null,
+    source: "\u0623\u0646\u062A",
+    confidence: 100,
+    created_at: task.createdAt,
+    version: version2
+  };
+}
+function materializeManualTasks(state) {
+  const tasks = state.manualTasks ?? [];
+  for (const day of state.currentPlan.days) {
+    const kept = day.nodes.filter((node) => !node.id.startsWith(MANUAL_NODE_PREFIX));
+    if (kept.length !== day.nodes.length) {
+      day.nodes = kept;
+      day.loadMin = kept.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+    }
+  }
+  for (const task of tasks) {
+    const day = state.currentPlan.days.find((d) => d.date === task.date);
+    if (!day) continue;
+    const node = manualNode(task, state.currentPlan.version);
+    day.nodes.push(node);
+    day.loadMin += node.estimatedMinutes;
+  }
 }
 function recordDecision(state, partial2, prevVersion, newVersion) {
   const d = {
@@ -18894,7 +19033,7 @@ var GRADED_PROGRESS = [
   { lessonId: "PROG_U1_L4", evidence: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643: \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 + \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0627\u0644\u0634\u0627\u0645\u0644 100" }
 ];
 var GRADED_PROGRESS_VERSION = 1;
-var PLAN_INPUTS_VERSION = 7;
+var PLAN_INPUTS_VERSION = 8;
 var EXAM_DATES_VERSION = 2;
 var STUDY_WINDOW_VERSION = 1;
 function stampStudyWindow(state) {
@@ -19008,6 +19147,32 @@ function pruneUncapturedProgress(state) {
   }
   state.progressProvenanceVersion = PROGRESS_PROVENANCE_VERSION;
   return { state, pruned };
+}
+function seedStarterPlan(state) {
+  if (state.currentPlan.days.length > 0) return false;
+  if (state.student.enrolledSubjectIds.length === 0) return false;
+  const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+  const nextVersion = state.currentPlan.version + 1;
+  const built = buildDeterministicPlan({
+    student: state.student,
+    lessonStates: state.lessonStates,
+    sources: state.sources,
+    exams: state.exams,
+    todayIso: state.todayIso,
+    nextVersion,
+    existingCompletedToday: completedToday,
+    existingPinnedDates: pinnedDates,
+    thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+    isSeed: state.isSeed,
+    todayFocusLessonId: state.todayFocus?.lessonId,
+    scheduleCoverageOnly: false,
+    homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
+  });
+  if (built.plan.days.length === 0) return false;
+  state.planHistory[nextVersion] = structuredClone(state.currentPlan);
+  state.currentPlan = built.plan;
+  state.currentPlan.generatedAt = (/* @__PURE__ */ new Date()).toISOString();
+  return true;
 }
 function migrateCurriculum(state) {
   const knownSourceIdsNow = new Set(state.sources.map((source) => source.id));
@@ -19358,6 +19523,11 @@ function applyCoreEvent(state, rawEvent) {
     }
     if (!targetNode) throw new CoreBoundaryError("\u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629", 404);
     targetNode.status = "done";
+    const completedTaskId = manualTaskIdOf(nodeId);
+    if (completedTaskId) {
+      const task = (state.manualTasks ?? []).find((t) => t.id === completedTaskId);
+      if (task) task.doneAt = (/* @__PURE__ */ new Date()).toISOString();
+    }
     const dur = actualMin ?? targetNode.estimatedMinutes;
     state.actualSessionDurationsMin.push(dur);
     const completedLessonIds = targetNode.linkedLessonIds.filter(
@@ -19645,6 +19815,127 @@ function applyCoreEvent(state, rawEvent) {
       nextVersion
     );
     suppressReplanCard = true;
+  } else if (event.type === "student.task_added") {
+    const { title, subjectId, minutes, date: date5, lessonId } = event.payload;
+    const subject = CATALOG_SUBJECTS.find((s) => s.id === subjectId);
+    if (!subject) throw new CoreBoundaryError("\u0627\u0644\u0645\u0627\u062F\u0629 \u0645\u0634 \u0645\u0639\u0631\u0648\u0641\u0629", 400);
+    const lesson = lessonId ? CATALOG_LESSONS.find((l) => l.id === lessonId) : void 0;
+    if (lessonId && !lesson) throw new CoreBoundaryError("\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u0645\u0646\u0647\u062C", 404);
+    if (!state.currentPlan.days.some((day) => day.date === date5)) {
+      throw new CoreBoundaryError("\u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0645\u0634 \u062C\u0648\u0647 \u062E\u0637\u0629 \u0627\u0644\u0623\u064A\u0627\u0645 \u0627\u0644\u062C\u0627\u064A\u0629", 400);
+    }
+    const task = {
+      id: `mt_${Date.now()}_${(state.manualTasks?.length ?? 0) + 1}`,
+      title: lesson ? lesson.titleAr : title,
+      subjectId: subject.id,
+      subjectName: subject.nameAr,
+      minutes,
+      date: date5,
+      lessonId: lesson?.id ?? null,
+      createdAt: (/* @__PURE__ */ new Date()).toISOString(),
+      doneAt: null
+    };
+    state.manualTasks = [...state.manualTasks ?? [], task];
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, title: task.title, date: date5, minutes },
+        ruleFired: "RULE_STUDENT_ADDED_TASK",
+        summary: `\u0623\u0636\u0641\u062A "${task.title}" \u0639\u0644\u0649 ${date5}`,
+        reason: "\u0645\u0647\u0645\u062A\u0643 \u0627\u062A\u0633\u062C\u0644\u062A \u0641\u064A \u064A\u0648\u0645\u0647\u0627\u060C \u0648\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0641\u0648\u0642 \u0628\u062A\u062A\u062D\u0633\u0628 \u0645\u0646\u0647\u0627",
+        nodeId: manualNodeId(task.id),
+        affectedSubjectId: subject.id,
+        undoUntil: null
+      },
+      prevVersion,
+      nextVersion
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "student.task_renamed") {
+    const { nodeId, title } = event.payload;
+    const taskId = manualTaskIdOf(nodeId);
+    const task = taskId ? (state.manualTasks ?? []).find((t) => t.id === taskId) : void 0;
+    if (!task) throw new CoreBoundaryError("\u0627\u0644\u0645\u0647\u0645\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629", 404);
+    const before = task.title;
+    task.title = title;
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, before, title },
+        ruleFired: "RULE_STUDENT_RENAMED_TASK",
+        summary: `\u063A\u064A\u0651\u0631\u062A \u0627\u0633\u0645 "${before}" \u0644\u0640"${title}"`,
+        reason: "\u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u062C\u062F\u064A\u062F \u0628\u0642\u0649 \u0647\u0648 \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u0627\u0644\u062E\u0637\u0629",
+        nodeId,
+        affectedSubjectId: task.subjectId,
+        undoUntil: null
+      },
+      prevVersion,
+      nextVersion
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "student.task_moved") {
+    const { nodeId, date: date5 } = event.payload;
+    const taskId = manualTaskIdOf(nodeId);
+    const task = taskId ? (state.manualTasks ?? []).find((t) => t.id === taskId) : void 0;
+    if (!task) throw new CoreBoundaryError("\u0627\u0644\u0645\u0647\u0645\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629", 404);
+    const before = task.date;
+    task.date = date5;
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, from: before, to: date5 },
+        ruleFired: "RULE_STUDENT_MOVED_TASK",
+        summary: `\u0646\u0642\u0644\u062A "${task.title}" \u0645\u0646 ${before} \u0644\u0640${date5}`,
+        reason: "\u0646\u0642\u0644\u062A\u0647\u0627 \u0644\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0627\u062E\u062A\u0631\u062A\u0647",
+        nodeId,
+        affectedSubjectId: task.subjectId,
+        undoUntil: null
+      },
+      prevVersion,
+      nextVersion
+    );
+    suppressReplanCard = true;
+  } else if (event.type === "student.task_deleted") {
+    const { nodeId } = event.payload;
+    const taskId = manualTaskIdOf(nodeId);
+    const task = taskId ? (state.manualTasks ?? []).find((t) => t.id === taskId) : void 0;
+    if (!task) throw new CoreBoundaryError("\u0627\u0644\u0645\u0647\u0645\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629", 404);
+    state.manualTasks = (state.manualTasks ?? []).filter((t) => t.id !== task.id);
+    state.currentPlan.version = nextVersion;
+    materializeManualTasks(state);
+    emittedDecision = recordDecision(
+      state,
+      {
+        authority: "autonomous",
+        eventId: event.idempotencyKey,
+        eventType: event.type,
+        inputs: { taskId: task.id, title: task.title, date: task.date },
+        ruleFired: "RULE_STUDENT_DELETED_TASK",
+        summary: `\u0634\u0644\u062A "${task.title}" \u0645\u0646 ${task.date}`,
+        reason: "\u0627\u0644\u0645\u0647\u0645\u0629 \u0627\u062A\u0634\u0627\u0644\u062A \u0648\u0627\u0644\u062E\u0637\u0629 \u0631\u062C\u0639\u062A \u0644\u0644\u064A \u0643\u0627\u0646\u062A \u0639\u0644\u064A\u0647",
+        nodeId,
+        affectedSubjectId: task.subjectId,
+        undoUntil: null
+      },
+      prevVersion,
+      nextVersion
+    );
+    suppressReplanCard = true;
   } else if (event.type === "interview.answered") {
     const { answers, completed, step } = event.payload;
     state.isSeed = false;
@@ -19732,6 +20023,32 @@ function applyCoreEvent(state, rawEvent) {
       prevVersion,
       nextVersion
     );
+  } else if (event.type === "student.node_reopened") {
+    const { nodeId } = event.payload;
+    let targetNode;
+    for (const day of state.currentPlan.days) {
+      const found = day.nodes.find((n) => n.id === nodeId);
+      if (found) {
+        targetNode = found;
+        break;
+      }
+    }
+    if (!targetNode) throw new CoreBoundaryError("\u0627\u0644\u062E\u0637\u0648\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629", 404);
+    targetNode.status = "upcoming";
+    const reopenedTaskId = manualTaskIdOf(nodeId);
+    if (reopenedTaskId) {
+      const task = (state.manualTasks ?? []).find((t) => t.id === reopenedTaskId);
+      if (task) task.doneAt = null;
+    }
+    state.actualSessionDurationsMin.pop();
+    state.evidences = state.evidences.filter((evidence) => evidence.nodeId !== nodeId);
+    for (const lid of targetNode.linkedLessonIds) {
+      const cur = state.lessonStates[lid];
+      if (!cur) continue;
+      cur.covered = false;
+      cur.confirmedCompletion = false;
+      cur.exposures = Math.max(0, cur.exposures - 1);
+    }
   } else if (event.type === "student.lesson_toggled") {
     const { lessonId, completed } = event.payload;
     const lesson = CATALOG_LESSONS.find((l) => l.id === lessonId);
@@ -19790,6 +20107,7 @@ function applyCoreEvent(state, rawEvent) {
       nextVersion
     );
   }
+  materializeManualTasks(state);
   state.processedIdempotencyKeys[event.idempotencyKey] = {
     at: (/* @__PURE__ */ new Date()).toISOString(),
     status: 200,
@@ -20111,6 +20429,7 @@ function computeBootstrapSnapshot(state, viewer) {
   const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
   return {
     isSeed: state.isSeed,
+    markedLessonIds: Object.values(state.lessonStates).filter((lesson) => lesson.covered).map((lesson) => lesson.lessonId),
     followThrough: computeFollowThrough(state),
     dataOrigin: contentOriginOf(state),
     todayIso: state.todayIso,
@@ -20118,6 +20437,7 @@ function computeBootstrapSnapshot(state, viewer) {
     backlog,
     roadmap,
     capturedLectures: capturedLectureGroups(state),
+    platformFacts: state.isSeed ? OMAR_PLATFORM_FACTS : void 0,
     plan: {
       version: state.currentPlan.version,
       mode: state.currentPlan.mode,
@@ -20162,6 +20482,9 @@ function computeBootstrapSnapshot(state, viewer) {
             partIndex: node.partIndex,
             partTotal: node.partTotal,
             dueDate: node.dueDate,
+            /* Set only when a test account reads the plan as of a later day:
+               it says which day this item was carried over from. */
+            movedFrom: node.movedFrom ?? null,
             status: node.status,
             started: node.status !== "done" && node.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
             startedPercent: node.status === "done" ? null : node.linkedLessonIds.map((id) => state.lessonStates[id]?.startedPercent).find((value) => typeof value === "number") ?? null,
@@ -20212,7 +20535,11 @@ function computeBootstrapSnapshot(state, viewer) {
       type: e.type,
       // Three sources, three sections: a confirmed dated exam is official,
       // a platform exam carries a date from the platform, everything else is expected.
-      origin: e.confirmed && e.confidence >= 60 && Boolean(e.date) ? "official" : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`) ? "platform" : "expected",
+      /* A date the student typed is not a ministry date and not a platform
+         date: it says whose it is, so nobody reads it as confirmed by anyone
+         but him. */
+      origin: e.dateSource === "\u0623\u062F\u062E\u0644\u0647 \u0627\u0644\u0637\u0627\u0644\u0628" ? "student" : e.confirmed && e.confidence >= 60 && Boolean(e.date) ? "official" : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`) ? "platform" : "expected",
+      dateIso: e.date,
       subjectName: e.subjectName,
       dateLabel: e.dateLabel,
       hasExactDate: Boolean(e.date),
@@ -20491,6 +20818,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
+    const seeded = seedStarterPlan(state);
     if (rolled) {
       const before = (existing.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
       const after = (state.currentPlan.days[0]?.nodes ?? []).map((n) => n.id);
@@ -20506,7 +20834,8 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
         })
       };
     }
-    if (rolled || migrated || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    materializeManualTasks(state);
+    if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
       await store.save(studentKey, state);
     return state;
   }
@@ -20522,11 +20851,47 @@ async function handleCoreHttp(req, store) {
     if (req.demo && method !== "GET" && method !== "HEAD") {
       return { status: 403, body: { demo: true, errorAr: "\u0627\u0644\u0648\u0636\u0639 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u0633" } };
     }
+    const asOfRaw = typeof req.query.asOf === "string" ? req.query.asOf.trim() : "";
+    const asOf = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(asOfRaw) ? asOfRaw : null;
+    if (asOf) {
+      if (method !== "GET" && method !== "HEAD") {
+        return { status: 403, body: { errorAr: "asOf \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u0633" } };
+      }
+      if (!req.viewer?.testAccount) {
+        return { status: 403, body: { errorAr: "asOf \u0645\u062A\u0627\u062D \u0644\u062D\u0633\u0627\u0628\u0627\u062A \u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631 \u0628\u0633" } };
+      }
+    }
+    const readState = async () => {
+      const loaded = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      if (!asOf || !loaded.currentPlan) return loaded;
+      const view = structuredClone(loaded);
+      view.todayIso = asOf;
+      const target = view.currentPlan.days.find((day) => day.date === asOf);
+      if (!target) return view;
+      for (const day of view.currentPlan.days) {
+        if (day.date >= asOf) continue;
+        const keep = [];
+        for (const node of day.nodes) {
+          if (node.status === "done" || node.kind === "buffer") {
+            keep.push(node);
+            continue;
+          }
+          node.dueDate = asOf;
+          node.status = "upcoming";
+          node.movedFrom = day.date;
+          target.nodes.push(node);
+        }
+        day.nodes = keep;
+        day.loadMin = keep.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+      }
+      target.loadMin = target.nodes.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+      return view;
+    };
     if (method === "GET" && path === "/position") {
       if (!req.viewer?.authenticated || !req.viewer.userId) {
         return { status: 200, body: { authenticated: false } };
       }
-      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const state = await readState();
       const enrolled = new Set(state.student.enrolledSubjectIds);
       let covered = 0;
       let total = 0;
@@ -20579,7 +20944,7 @@ async function handleCoreHttp(req, store) {
       return { status: 200, body: { nodeId: node.id, title: node.title, recommendation, systems: FOCUS_SYSTEMS } };
     }
     if (method === "GET" && (path === "/bootstrap" || path === "/plan")) {
-      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const state = await readState();
       const snap = computeBootstrapSnapshot(state, req.viewer);
       return { status: 200, body: path === "/plan" ? snap.plan : snap };
     }
@@ -20771,6 +21136,21 @@ async function handleCoreHttp(req, store) {
         body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null }
       };
     }
+    if (method === "POST" && path.startsWith("/plan/nodes/") && path.endsWith("/reopen")) {
+      const nodeId = decodeURIComponent(path.slice("/plan/nodes/".length, -"/reopen".length));
+      const bodyObj = req.body ?? {};
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.node_reopened",
+        idempotencyKey: bodyObj.idempotencyKey || `reopen_${nodeId}_${Date.now()}`,
+        payload: { nodeId }
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null }
+      };
+    }
     if (method === "POST" && path === "/plan/replan") {
       const bodyObj = req.body ?? {};
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
@@ -20833,6 +21213,29 @@ async function handleCoreHttp(req, store) {
         status: 200,
         body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null }
       };
+    }
+    if (method === "POST" && path.startsWith("/exams/") && path.endsWith("/date")) {
+      const examId = decodeURIComponent(path.slice("/exams/".length, -"/date".length));
+      const bodyObj = req.body ?? {};
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const exam = state.exams.find((entry) => entry.id === examId);
+      if (!exam) return { status: 404, body: { errorAr: "\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+      const raw = typeof bodyObj.date === "string" ? bodyObj.date.trim() : "";
+      const date5 = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(raw) ? raw : null;
+      exam.date = date5;
+      if (date5) {
+        exam.confirmed = true;
+        exam.dateSource = "\u0623\u062F\u062E\u0644\u0647 \u0627\u0644\u0637\u0627\u0644\u0628";
+        exam.dateLabel = date5;
+        exam.confidence = 100;
+      } else {
+        exam.confirmed = false;
+        exam.dateSource = "\u0627\u0644\u0637\u0627\u0644\u0628 \u0634\u0627\u0644 \u0627\u0644\u062A\u0627\u0631\u064A\u062E";
+        exam.dateLabel = "\u0645\u0646 \u063A\u064A\u0631 \u062A\u0627\u0631\u064A\u062E";
+        exam.confidence = 40;
+      }
+      await store.save(req.studentKey, state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(state, req.viewer) } };
     }
     if (method === "POST" && path === "/settings") {
       const bodyObj = req.body ?? {};
@@ -20913,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "67a9c918b3567f7671f31751e39ea394e4d54c3f";
+var BUILD_COMMIT = "9aa342afb2399c71961868ce90f546844f900a46";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The calm line says its point without a word that can be misread";
-var BUILD_AT = "2026-12-18T15:28:07.384Z";
+var BUILD_SUBJECT = "The frame takes the full window height";
+var BUILD_AT = "2026-12-19T03:06:48.661Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
