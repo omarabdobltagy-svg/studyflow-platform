@@ -263,7 +263,13 @@ export function ExamsScreen() {
                 {yearEnd.papers.map((paper) => (
                   <div key={paper.subjectName} className={styles.paperRow}>
                     <span>{paper.subjectName}</span>
-                    <span className="num" style={{ color: "var(--text-muted)" }}>
+                    {/* The date wraps instead of running past the card: `.num`
+                        keeps it on one line, and one paper's label is wider
+                        than the card at 360. */}
+                    <span
+                      className="num"
+                      style={{ color: "var(--text-muted)", whiteSpace: "normal", minWidth: 0 }}
+                    >
                       {paper.dateLabel ?? AR.exams.paperDateUnknown}
                     </span>
                   </div>
