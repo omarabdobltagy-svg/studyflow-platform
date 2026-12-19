@@ -497,20 +497,17 @@
   cursor: pointer;
 }
 
-/* The canvas does not sit inside AppShell, so it carries the guest badge too. */
+/* The canvas does not sit inside AppShell, so it carries the guest badge too:
+   a line under the header meta, on the title's own edge, in the page's flow. */
 .demoBadge {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 96px;
-  z-index: 30;
-  margin: 0;
+  width: fit-content;
+  margin: 8px 0 0;
   padding: 5px 12px;
   border-radius: var(--r-pill);
   border: 1px solid var(--edge);
   background: var(--surface);
   color: var(--text-muted);
   font-size: 11px;
+  line-height: 1.4;
   white-space: nowrap;
-  pointer-events: none;
 }

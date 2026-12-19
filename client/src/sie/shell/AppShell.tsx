@@ -184,17 +184,18 @@ export function AppShell({
             </div>
           </div>
           {title ? <h1 className="t-h1" data-page-title>{title}</h1> : null}
+          {/* A guest is looking at someone else's plan: the screen says so once,
+              under the title, on every route. It rides the page instead of
+              floating over it, so it never covers a card. */}
+          {isDemoMode() ? (
+            <p className={styles.demoBadge} role="note">
+              حساب تجريبي — البيانات دي مش بتاعتك
+            </p>
+          ) : null}
         </header>
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
-      {/* A guest is looking at someone else's plan: the screen says so, once,
-          in one line, on every route. */}
-      {isDemoMode() ? (
-        <p className={styles.demoBadge} role="note">
-          حساب تجريبي — البيانات دي مش بتاعتك
-        </p>
-      ) : null}
       <button
         type="button"
         className={styles.moreCorner}

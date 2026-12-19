@@ -300,20 +300,18 @@
   }
 }
 
-/* The guest badge: one fixed line, never part of the page's flow. */
+/* The guest badge: one line under the title, on the title's own edge. It is
+   part of the page, so it scrolls away instead of sitting on top of a card. */
 .demoBadge {
-  position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 96px;
-  z-index: 30;
-  margin: 0;
+  align-self: flex-start;
+  width: fit-content;
+  margin: 6px 0 0;
   padding: 5px 12px;
   border-radius: var(--r-pill);
   border: 1px solid var(--edge);
   background: var(--surface);
   color: var(--text-muted);
   font-size: 11px;
+  line-height: 1.4;
   white-space: nowrap;
-  pointer-events: none;
 }

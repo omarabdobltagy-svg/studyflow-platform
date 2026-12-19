@@ -179,6 +179,13 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
       <header className={styles.header}>
         <h1 className={styles.title}>خطة النهاردة</h1>
         <p className={styles.meta}>{meta}</p>
+        {/* The canvas does not sit inside AppShell, so it carries the guest
+            badge itself: under the header line, on the title's own edge. */}
+        {isDemoMode() ? (
+          <p className={styles.demoBadge} role="note">
+            حساب تجريبي — البيانات دي مش بتاعتك
+          </p>
+        ) : null}
       </header>
 
       <div className={styles.body} data-body>
@@ -212,12 +219,6 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             </ul>
           </section>
         </aside>
-
-        {isDemoMode() ? (
-          <p className={styles.demoBadge} role="note">
-            حساب تجريبي — البيانات دي مش بتاعتك
-          </p>
-        ) : null}
 
         {missNote ? (
           <p className={styles.missNote} role="status">
