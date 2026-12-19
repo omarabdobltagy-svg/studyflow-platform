@@ -53,6 +53,7 @@ export default function TeachersScreen() {
   }, [snapshot]);
 
 
+
   const cards = useMemo(() => {
     const facts = snapshot?.platformFacts;
     return STUDY_PLATFORMS.map((platform) => {
@@ -115,8 +116,15 @@ export default function TeachersScreen() {
          step. They are a second mark on the card, not this button: the count
          comes from two places and the student should see both. */
       const norm = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
-      const stepMarked = markable.filter(
-        (lecture) => lecture.lessonTitle && doneStepLabels.has(norm(lecture.lessonTitle)),
+      /* The lecture's own name is what ties it to a step. The snapshot's plan
+         nodes carry no lesson ids at all (measured: no `linkedLessonIds` in the
+         payload), and most catalog lectures have a null `lessonId`, so the id
+         cannot be the match. A title that is not in this teacher's catalog
+         matches nothing, and the card stays silent instead of guessing. */
+      const stepMarked = lectures.filter(
+        (lecture) =>
+          (lecture.lessonTitle && doneStepLabels.has(norm(lecture.lessonTitle))) ||
+          (lecture.label && doneStepLabels.has(norm(lecture.label))),
       );
 
       /* What the plan says he covered in this subject. This is the number the
