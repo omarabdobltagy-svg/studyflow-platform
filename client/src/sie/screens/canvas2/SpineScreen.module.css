@@ -353,14 +353,13 @@
    dead field of ground under it */
 @media (min-width: 820px) {
   .leftPanel > .panel {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
   }
 
-  /* a card that carries the column's height: the chart keeps a chart's size and
-     the meta line sits on the card's floor, so the card reads as a panel and not
-     as a dead field of ground */
+  /* the card takes its content's height, not the column's: the width still
+     stretches, only the height stays put */
   .leftPanel > .panel {
-    align-self: start;
+    flex: 0 0 auto;
     max-height: 240px;
   }
 
