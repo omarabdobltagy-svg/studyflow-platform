@@ -12,6 +12,7 @@ import { NodeOpenSheet } from "../screens/node/NodeOpenSheet";
 import { CoreQuestionSheet } from "../screens/question/CoreQuestionSheet";
 import { WhySheet } from "../screens/why/WhySheet";
 import { MessageCircleQuestion, MoreHorizontal } from "lucide-react";
+import { isDemoMode } from "../core/demo";
 import { MoreSheet, type MoreAction } from "./MoreSheet";
 import styles from "./AppShell.module.css";
 
@@ -187,6 +188,13 @@ export function AppShell({
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
+      {/* A guest is looking at someone else's plan: the screen says so, once,
+          in one line, on every route. */}
+      {isDemoMode() ? (
+        <p className={styles.demoBadge} role="note">
+          حساب تجريبي — البيانات دي مش بتاعتك
+        </p>
+      ) : null}
       <button
         type="button"
         className={styles.moreCorner}
