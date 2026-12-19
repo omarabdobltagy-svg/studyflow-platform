@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "181af6a54ff0a00b41a5ec4ccb6008e24871ba2a";
+var BUILD_COMMIT = "e3a165873519a5e2692d3e0a4d8f4cf8c6d2ac97";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "teachers: the step-covered match is the lecture's name, not a lesson id the payload never carries";
-var BUILD_AT = "2026-12-19T20:59:46.340Z";
+var BUILD_SUBJECT = "teachers: a finished step names its lesson by subject, so a lesson the platform never listed still shows";
+var BUILD_AT = "2026-12-19T21:03:14.444Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

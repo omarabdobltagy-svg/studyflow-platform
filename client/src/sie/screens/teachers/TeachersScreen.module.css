@@ -872,13 +872,12 @@
 }
 
 /* 34px pills, 44px targets. */
-/* The tap ring is a real box around the control, not a pseudo-element: the
-   ::after was clipped by the card, so the 5px around the pill fell through to
-   the <li>. The padding grows the target and the negative margin keeps the
-   card's layout exactly where it was. */
-.markWrap {
-  display: inline-flex;
-  padding: 6px;
+/* The control's own box is the target. A wrapper does not forward a press and
+   a pseudo-element gets clipped, so the padding sits on the button: 6px more on
+   every side, and the negative margin keeps the row where it was. */
+.t2mark,
+.t2open {
+  padding: 6px 18px;
   margin: -6px;
 }
 
