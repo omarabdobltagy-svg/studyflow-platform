@@ -649,6 +649,15 @@
   gap: var(--s-3);
 }
 
+/* Four cards run past the floating dock, and even scrolled to the end the
+   fourth one's bottom stayed behind it: the page needs the room the dock
+   takes. */
+@media (min-width: 900px) {
+  .t2wrap {
+    padding-bottom: 72px;
+  }
+}
+
 .t2list {
   display: flex;
   flex-direction: column;
@@ -668,11 +677,13 @@
   background: var(--surface);
 }
 
+/* Teacher and platform belong together: space-between put them 977px apart in
+   the same card, the platform alone at the far edge. */
 .t2head {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 .t2teacher {
@@ -698,8 +709,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A bar as wide as the card reads as a line, not a share: at 21% the fill
+   looked like a segment floating in the middle. */
 .t2bar {
   display: block;
+  max-width: 320px;
   height: 5px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--text) 8%, transparent);

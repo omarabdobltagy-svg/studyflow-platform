@@ -75,3 +75,5 @@ https://YOUR_DOMAIN/api/oauth/callback
 - حذف سجل المرفق من قاعدة البيانات يمنع الوصول إليه من التطبيق، لكن واجهة Forge المتاحة في هذا المشروع لا تعرض حاليًا عملية حذف موثقة للكائن نفسه؛ قد تبقى نسخة يتيمة في تخزين الكائنات حتى تتوفر عملية حذف رسمية.
 - لا يمكن اعتماد النشر قبل توفير بيانات OAuth وForge وقاعدة البيانات والتحقق من migrations على نسخة قاعدة بيانات تجريبية.
 - لا تعتبر نتيجة البناء وحدها اختبارًا بصريًا أو وظيفيًا؛ يجب مراجعة المسارات الأساسية على الهاتف وسطح المكتب بعد التشغيل.
+
+> **Build/run location:** build and deploy from `/home/sandbox/sf/sf` on the real disk. Do not build from `/workspace` (S3-backed volume: node dies with Bus error) or `/dev/shm` (tmpfs counts as RAM: npm install OOM-kills on a 2 GB box).
