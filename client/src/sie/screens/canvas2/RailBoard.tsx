@@ -382,6 +382,7 @@ export function RailBoard({
 
                     {card.kind === "end" ? (
                       <div className="flowEnd">
+                        <span className="endCheck" aria-hidden="true">✓</span>
                         <b>خلصت النهاردة</b>
                         <i>{durationAr(totalMin)}</i>
                       </div>

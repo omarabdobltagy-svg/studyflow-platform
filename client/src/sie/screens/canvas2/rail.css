@@ -203,3 +203,8 @@
 .railRoot .arrowFill.now{fill:#FF8A45}
 .railRoot .arrowFill.done{fill:#7ED88C}
 .railRoot .railInner{padding-left:20px}
+.railRoot .flowCard.end{border-style:solid;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.03)}
+.railRoot .endCheck{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;margin:0 auto 8px;
+  background:rgba(72,160,80,.16);border:1px solid rgba(72,160,80,.55);color:#7ED88C;font-size:13px}
+.railRoot .flowEnd b{color:#E9ECEF;font-size:12px}
+.railRoot .flowEnd i{color:#8A9099;font-size:10px}
