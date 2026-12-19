@@ -1,17 +1,16 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
-import { durationAr, tasksAr } from "../../copy/format";
+import { durationAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "./CanvasBoard";
-import "./rail.css";
+import "./ref.css";
 
 /**
- * المحور — the day's line, for a tablet and a desktop.
+ * المحور — خط اليوم, wide screens.
  *
- * Ported from the reference file: same classes, same sizes, same glass cards,
- * same beam of a rail under the cards with a stem down to every node. Only the
- * numbers and the words inside the cards are ours: they come from the same
- * snapshot the rest of the app reads.
+ * This is a one-to-one port of the reference file (rail/index.html): the same
+ * markup, the same class names, the same CSS and the same wire-drawing code.
+ * Only the contents come from the app: the steps, the numbers, the subjects.
  */
 
 const KIND_WORD: Record<string, string> = {
@@ -27,30 +26,22 @@ function kindWord(node: CanvasNode): string {
   return "درس";
 }
 
-/** The reference's own public-domain covers, one per subject. */
-const COVER: Record<string, { src: string; caption: string }> = {
-  "اللغة العربية": { src: "/mehwar/img/ar-cand-a.jpg", caption: "ديوان الحماسة · ١٩٠٧" },
-  "اللغة الإنجليزية": { src: "/mehwar/img/en-milton.jpg", caption: "Paradise Lost · ١٦٦٧" },
-  "التاريخ": { src: "/mehwar/img/hero-1919.jpg", caption: "ثورة ١٩١٩" },
-  "البرمجة والذكاء الاصطناعي": { src: "/mehwar/img/cs-eniac.jpg", caption: "ENIAC · ١٩٤٦" },
+/** The reference's public-domain covers, one per subject. Nothing invented. */
+const COVER: Record<string, string> = {
+  "اللغة العربية": "/mehwar/img/ar-cand-a.jpg",
+  "اللغة الإنجليزية": "/mehwar/img/en-milton.jpg",
+  "التاريخ": "/mehwar/img/hero-1919.jpg",
+  "البرمجة والذكاء الاصطناعي": "/mehwar/img/cs-eniac.jpg",
 };
 
-function coverFor(subjectName: string) {
-  return COVER[subjectName] ?? { src: "/mehwar/img/hero-1919.jpg", caption: "" };
+function coverFor(subjectName: string): string | null {
+  return COVER[subjectName] ?? null;
 }
 
 function daysBetween(fromIso: string, toIso: string): number {
   const a = new Date(`${fromIso}T00:00:00Z`).getTime();
   const b = new Date(`${toIso}T00:00:00Z`).getTime();
   return Math.round((b - a) / 86400000);
-}
-
-function daysLeftAr(days: number): string {
-  if (days === 0) return "النهاردة";
-  if (days === 1) return "فاضل يوم";
-  if (days === 2) return "فاضل يومين";
-  if (days <= 10) return `فاضل ${arDigits(days)} أيام`;
-  return `فاضل ${arDigits(days)} يوم`;
 }
 
 export interface Prerequisite {
@@ -96,423 +87,445 @@ export function RailBoard({
   const done = nodes.filter((node) => node.status === "done");
   const open = nodes.filter((node) => node.status !== "done");
   const active = open[0] ?? null;
-  const ahead = open.slice(1, 4);
   const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const share = nodes.length > 0 ? Math.round((done.length / nodes.length) * 100) : 0;
-  const coveredPct = coverage.total > 0 ? Math.round((coverage.covered / coverage.total) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
 
-
-  /* Right to left: what is finished, the step he is on, the three after it, and
-     the end of the day. The cards are staggered so the line between them has a
-     curve to draw. */
-  const cards = useMemo(() => {
+  const slots = useMemo(() => {
     const out: Array<{
       key: string;
-      kind: "done" | "hero" | "next" | "end";
-      dy: number;
-      w: number;
+      kind: "done" | "now" | "next" | "end";
+      stagger: string;
+      width: number;
+      thumb: number;
       title: string;
       subject: string;
       letter: string;
       minutes: number;
-      caption: string;
-      meta: string;
-      cover: { src: string; caption: string };
-      started?: boolean;
-      estimateMin?: number;
+      kindLabel: string;
+      wire: string;
+      image: string | null;
+      captionTop: string;
+      captionBottom: string;
     }> = [];
 
-    const doneNodes = done.slice(-1);
-    doneNodes.forEach((node) => {
+    const lastDone = done[done.length - 1];
+    if (lastDone) {
       out.push({
-        key: node.id,
+        key: lastDone.id,
         kind: "done",
-        dy: 245,
-        w: 190,
-        title: node.title,
-        subject: subjectShortName(node.subjectName),
-        letter: subjectLetter(node.subjectName),
-        minutes: Math.max(15, node.estimateMin),
-        caption: node.title,
-        meta: `${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`,
-        cover: coverFor(node.subjectName),
+        stagger: "dn",
+        width: 178,
+        thumb: 72,
+        title: lastDone.title,
+        subject: subjectShortName(lastDone.subjectName),
+        letter: subjectLetter(lastDone.subjectName),
+        minutes: Math.max(15, lastDone.estimateMin),
+        kindLabel: kindWord(lastDone),
+        wire: arDigits(Math.max(15, lastDone.estimateMin)) + " دقايق",
+        image: coverFor(lastDone.subjectName),
+        captionTop: "خلصت",
+        captionBottom: `${subjectShortName(lastDone.subjectName)} · ${arDigits(Math.max(15, lastDone.estimateMin))} دقيقة`,
       });
-    });
+    }
 
     if (active) {
       out.push({
         key: active.id,
-        kind: "hero",
-        dy: 105,
-        w: 380,
+        kind: "now",
+        stagger: "up2",
+        width: 330,
+        thumb: 150,
         title: active.title,
         subject: subjectShortName(active.subjectName),
         letter: subjectLetter(active.subjectName),
         minutes: Math.max(15, active.estimateMin),
-        caption: active.title,
-        meta: `${kindWord(active)} · ${arDigits(Math.max(15, active.estimateMin))} دقيقة`,
-        cover: coverFor(active.subjectName),
-        started: active.started,
-        estimateMin: active.estimateMin,
+        kindLabel: kindWord(active),
+        wire: "بعدها",
+        image: coverFor(active.subjectName),
+        captionTop: "دلوقتي",
+        captionBottom: `${subjectShortName(active.subjectName)} · ${arDigits(Math.max(15, active.estimateMin))} دقيقة`,
       });
     }
 
-    const spots = [
-      { dy: 30, w: 190 },
-      { dy: 220, w: 175 },
-      { dy: 120, w: 165 },
-      { dy: 195, w: 155 },
-    ];
-    open.slice(1, 5).forEach((node, index) => {
-      const spot = spots[index] ?? spots[2];
+    const widths = [172, 162, 154];
+    const thumbs = [70, 66, 64];
+    const staggers = ["up", "dn2", "up2"];
+    open.slice(1, 4).forEach((node, index) => {
       out.push({
         key: node.id,
         kind: "next",
-        dy: spot.dy,
-        w: spot.w,
+        stagger: staggers[index] ?? "up",
+        width: widths[index] ?? 154,
+        thumb: thumbs[index] ?? 64,
         title: node.title,
         subject: subjectShortName(node.subjectName),
         letter: subjectLetter(node.subjectName),
         minutes: Math.max(15, node.estimateMin),
-        caption: node.title,
-        meta: `${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`,
-        cover: coverFor(node.subjectName),
+        kindLabel: kindWord(node),
+        wire: "١ درس",
+        image: coverFor(node.subjectName),
+        captionTop: "بعد كده",
+        captionBottom: `${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`,
       });
     });
 
     out.push({
       key: "end",
       kind: "end",
-      dy: 230,
-      w: 120,
+      stagger: "dn",
+      width: 104,
+      thumb: 0,
       title: "خلصت النهاردة",
       subject: "",
       letter: "",
       minutes: 0,
-      caption: "خلصت النهاردة",
-      meta: durationAr(totalMin),
-      cover: { src: "", caption: "" },
+      kindLabel: "",
+      wire: "",
+      image: null,
+      captionTop: "",
+      captionBottom: "",
     });
     return out;
-  }, [done, open, active, totalMin]);
+  }, [done, open, active]);
 
-  /* The cards keep their own size. On a narrow window the track scrolls
-     sideways instead of shrinking them, so nothing is ever clipped or scaled.
-     The links are drawn from where the cards actually land. */
-  const railRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const [geo, setGeo] = useState<Record<string, { l: number; t: number; w: number; h: number }>>({});
-  const [railH, setRailH] = useState(0);
-  const lastGeo = useRef("");
-  const [zoom, setZoom] = useState(1);
-
-  useLayoutEffect(() => {
-    const inner = railRef.current;
-    if (!inner) return;
-    const measure = () => {
-      const base = inner.getBoundingClientRect();
-      const next: Record<string, { l: number; t: number; w: number; h: number }> = {};
-      let bottom = 0;
-      cards.forEach((card) => {
-        const el = cardRefs.current[card.key];
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        next[card.key] = { l: r.left - base.left, t: r.top - base.top, w: r.width, h: r.height };
-        bottom = Math.max(bottom, r.bottom - base.top);
-      });
-      const stamp = JSON.stringify(next);
-      if (stamp !== lastGeo.current) {
-        lastGeo.current = stamp;
-        setGeo(next);
-      }
-      setRailH(Math.ceil(bottom) + 10);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(inner);
-    window.addEventListener("resize", measure);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", measure);
-    };
-  }, [cards]);
-
-  const links = useMemo(() => {
-    const out: Array<{ id: string; d: string; kind: "done" | "now" | "next"; label: string }> = [];
-    const placed = cards
-      .filter((card) => geo[card.key])
-      .map((card) => ({ card, box: geo[card.key] }))
-      .sort((a, b) => b.box.l - a.box.l);
-    for (let i = 0; i < placed.length - 1; i += 1) {
-      const from = placed[i];
-      const to = placed[i + 1];
-      const x1 = from.box.l;
-      const y1 = from.box.t + from.box.h * 0.42;
-      const x2 = to.box.l + to.box.w;
-      const y2 = to.box.t + to.box.h * 0.42;
-      const reach = Math.max(28, (x1 - x2) * 0.55);
-      const d = `M ${x1} ${y1} C ${x1 - reach} ${y1}, ${x2 + reach} ${y2}, ${x2} ${y2}`;
-      const kind = from.card.kind === "done" ? "done" : from.card.kind === "hero" ? "now" : "next";
-      out.push({ id: `${from.card.key}_${to.card.key}`, d, kind, label: "بعدها" });
-    }
-    return out;
-  }, [cards, geo]);
-
-  /* The pill sits on the exact middle of the drawn line, measured from the
-     path itself rather than guessed from its ends. */
+  /* The wires: the reference's own draw() — measured from the cards, redrawn on
+     resize and whenever the steps change. */
+  const stageRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
-  const [labelAt, setLabelAt] = useState<Record<string, { x: number; y: number }>>({});
+
   useLayoutEffect(() => {
-    const svg = svgRef.current;
-    if (!svg) return;
-    const next: Record<string, { x: number; y: number }> = {};
-    links.forEach((link) => {
-      const path = svg.querySelector<SVGPathElement>(`path[data-link="${link.id}"]`);
-      if (!path) return;
-      const len = path.getTotalLength();
-      const pt = path.getPointAtLength(len / 2);
-      next[link.id] = { x: pt.x, y: pt.y };
-    });
-    const stamp = JSON.stringify(next);
-    setLabelAt((prev) => (JSON.stringify(prev) === stamp ? prev : next));
-  }, [links]);
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (name: string, attrs: Record<string, string>) => {
+      const el = document.createElementNS(NS, name);
+      Object.keys(attrs).forEach((k) => el.setAttribute(k, attrs[k]));
+      return el;
+    };
+    const draw = () => {
+      const svg = svgRef.current;
+      const inner = stageRef.current;
+      const scroller = scrollerRef.current;
+      if (!svg || !inner || !scroller) return;
+      const box = inner.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      const defs = make("defs", {});
+      [
+        ["ag", "#7ED88C"],
+        ["ao", "#FF8A45"],
+        ["aw", "rgba(255,255,255,.45)"],
+      ].forEach(([id, fill]) => {
+        const mk = make("marker", {
+          id,
+          viewBox: "0 0 10 10",
+          refX: "8.4",
+          refY: "5",
+          markerWidth: "6.5",
+          markerHeight: "6.5",
+          orient: "auto",
+        });
+        mk.appendChild(make("path", { d: "M 0 1.2 L 9 5 L 0 8.8 z", fill }));
+        defs.appendChild(mk);
+      });
+      const fg = make("filter", { id: "wg", x: "-70%", y: "-250%", width: "240%", height: "600%" });
+      fg.appendChild(make("feGaussianBlur", { stdDeviation: "7" }));
+      defs.appendChild(fg);
+      svg.appendChild(defs);
+
+      const list = Array.from(inner.querySelectorAll<HTMLElement>(".slot"));
+      for (let i = 0; i < list.length - 1; i += 1) {
+        const ca = list[i].querySelector<HTMLElement>(".card");
+        const cb = list[i + 1].querySelector<HTMLElement>(".card");
+        if (!ca || !cb) continue;
+        const a = ca.getBoundingClientRect();
+        const b = cb.getBoundingClientRect();
+        const x1 = a.left - box.left;
+        const y1 = a.top - box.top + a.height / 2;
+        const x2 = b.right - box.left + 3;
+        const y2 = b.top - box.top + b.height / 2;
+        const isDone = list[i].classList.contains("done");
+        const isNow = list[i].classList.contains("now");
+        const glowC = isDone ? "#48A050" : isNow ? "#E65518" : "rgba(255,255,255,.10)";
+        const coreC = isDone ? "#7ED88C" : isNow ? "#FF8A45" : "rgba(255,255,255,.45)";
+        const marker = isDone ? "url(#ag)" : isNow ? "url(#ao)" : "url(#aw)";
+        const dx = (x1 - x2) * 0.55;
+        const d = `M ${x1} ${y1} C ${x1 - dx} ${y1}, ${x2 + dx} ${y2}, ${x2} ${y2}`;
+        svg.appendChild(
+          make("path", {
+            d,
+            fill: "none",
+            stroke: glowC,
+            "stroke-width": isDone || isNow ? "18" : "9",
+            "stroke-linecap": "round",
+            opacity: isDone || isNow ? "0.55" : "0.5",
+            filter: "url(#wg)",
+          }),
+        );
+        const p = make("path", {
+          d,
+          fill: "none",
+          stroke: coreC,
+          "stroke-width": isDone || isNow ? "3" : "1.5",
+          "stroke-linecap": "round",
+          "marker-end": marker,
+        });
+        if (!isDone && !isNow) p.setAttribute("stroke-dasharray", "1.5 5.5");
+        svg.appendChild(p);
+
+        const lab = list[i].getAttribute("data-wire");
+        if (lab && (isDone || isNow)) {
+          const len = (p as SVGPathElement).getTotalLength();
+          const mid = (p as SVGPathElement).getPointAtLength(len * 0.5);
+          const g = make("g", {});
+          const tw = lab.length * 5.4 + 16;
+          g.appendChild(
+            make("rect", {
+              x: String(mid.x - tw / 2),
+              y: String(mid.y - 20),
+              width: String(tw),
+              height: "18",
+              rx: "9",
+              fill: "rgba(8,10,12,.95)",
+              stroke: isDone ? "rgba(126,216,140,.4)" : "rgba(255,138,69,.4)",
+              "stroke-width": "1",
+            }),
+          );
+          const t = make("text", {
+            x: String(mid.x),
+            y: String(mid.y - 7),
+            "text-anchor": "middle",
+            fill: isDone ? "#9FE3AA" : "#FFB48F",
+            "font-size": "9",
+            "font-family": "var(--font-ar)",
+          });
+          t.textContent = lab;
+          g.appendChild(t);
+          svg.appendChild(g);
+        }
+      }
+    };
+    const center = () => {
+      const sc = scrollerRef.current;
+      const cur = stageRef.current?.querySelector<HTMLElement>(".slot.now");
+      if (!sc || !cur) return;
+      sc.scrollLeft = cur.offsetLeft - (sc.clientWidth - cur.offsetWidth) / 2 + 60;
+    };
+    const all = () => {
+      draw();
+      center();
+    };
+    all();
+    const timers = [80, 350, 800].map((ms) => window.setTimeout(all, ms));
+    window.addEventListener("resize", all);
+    return () => {
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("resize", all);
+    };
+  }, [slots]);
 
   return (
     <div className="railRoot">
-      <div className="frame">
-        <header className="top2">
-          <div className="brand2">
-            <b>محور</b>
-            <span>MEHWAR</span>
+      <div className="app">
+        <header className="topbar">
+          <div className="tb-r">
+            <div className="brand">
+              <b>محور</b>
+              <span>MEHWAR</span>
+            </div>
+            <div className="crumb">
+              <i>‹</i> محور <i>›</i> <b>خط النهاردة</b>
+            </div>
           </div>
-          <div className="date2">
-            <button type="button" aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
+          <div className="tb-c">
+            <button type="button" className="icobtn" aria-label="اليوم اللي فات" onClick={() => onShiftDay(-1)}>
               ‹
             </button>
-            <div className="pill2">{arDigits(formatArabicDateParts(dateIso).full)}</div>
-            <button type="button" aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
+            <div className="pill">{arDigits(formatArabicDateParts(dateIso).full)}</div>
+            <button type="button" className="icobtn" aria-label="اليوم الجاي" onClick={() => onShiftDay(1)}>
               ›
             </button>
           </div>
-          <nav className="crumb" aria-label="المسار">
-            <span>محور</span>
-            <i>›</i>
-            <b>خط النهاردة</b>
-          </nav>
-          <div className="t2-left">
-            <button type="button" className="addStep" onClick={onAdd}>
+          <div className="tb-l">
+            <button type="button" className="addbtn" onClick={onAdd}>
               + خطوة
             </button>
-            <span className="avatar" aria-hidden="true">
-              ع
-            </span>
+            <div className="avat">ع</div>
           </div>
         </header>
 
         <div className="stage">
-          <aside className="side" aria-label="التنقل">
-            <a className="ico on" href="/horizon" aria-label="خط اليوم" aria-current="page">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 13h3l3-6 3 6h5" /></svg>
-            </a>
-            <a className="ico" href="/week" aria-label="الأسبوع">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="3" /><path d="M3 8h14M7 2v4M13 2v4" /></svg>
-            </a>
-            <a className="ico" href="/progress" aria-label="التقدم">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15V9M8 15V5M13 15v-4M18 15V7" /></svg>
-            </a>
-            <a className="ico" href="/teachers" aria-label="المدرسين">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3" /><path d="M4 17c0-3 2.7-5 6-5s6 2 6 5" /></svg>
-            </a>
-            <a className="ico" href="/exams" aria-label="الامتحانات">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3h8v14l-4-3-4 3z" /></svg>
-            </a>
-            <span className="sideSep" aria-hidden="true" />
-            <a className="ico bottom" href="/settings" aria-label="الإعدادات">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="2.6" /><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" /></svg>
-            </a>
+          <aside className="rail">
+            <div className="ri">⌂</div>
+            <div className="ri on">≡</div>
+            <div className="ri">▤</div>
+            <div className="ri">◔</div>
+            <div className="ri">✳</div>
+            <div className="sp" />
+            <div className="sep" />
+            <div className="ri">⚙</div>
           </aside>
 
           <div className="canvas">
-            <div className="railTrack">
-              <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined, transform: zoom === 1 ? undefined : `scale(${zoom})`, transformOrigin: "center right" }}>
-                <svg className="railSvg" ref={svgRef} aria-hidden="true">
-                  <defs>
-                    <filter id="wglow" x="-70%" y="-250%" width="240%" height="600%">
-                      <feGaussianBlur stdDeviation="7" />
-                    </filter>
-                    {["done", "now", "next"].map((kind) => (
-                      <marker
-                        key={kind}
-                        id={`arw-${kind}`}
-                        viewBox="0 0 10 10"
-                        refX="8.5"
-                        refY="5"
-                        markerWidth="7"
-                        markerHeight="7"
-                        orient="auto"
-                      >
-                        <path d="M0 1 L9 5 L0 9 Z" className={`arrowFill ${kind}`} />
-                      </marker>
-                    ))}
-                  </defs>
-                  {links.map((link) => (
-                    <g key={link.id}>
-                      <path d={link.d} className={`flowGlow ${link.kind}`} />
-                      <path
-                        d={link.d}
-                        data-link={link.id}
-                        className={`flowCore ${link.kind}`}
-                        markerEnd={link.kind === "next" ? undefined : `url(#arw-${link.kind})`}
-                      />
-                    </g>
-                  ))}
-                </svg>
-
-                {cards.map((card) => (
-                  <div
-                    key={card.key}
-                    className={`slide ${card.kind}`}
-                    style={{ width: card.w, marginTop: card.dy }}
-                    ref={(el) => {
-                      cardRefs.current[card.key] = el;
-                    }}
-                  >
-                    <span className="ghost3" aria-hidden="true" />
-                    <div className={`flowCard ${card.kind}`}>
-                      {card.kind === "hero" ? (
-                        <figure className="thumb">
-                          <img src={card.cover.src} alt="" />
-                          <span className="now-tag">{card.started ? "قيد التغطية" : "دلوقتي"}</span>
-                          <figcaption>{card.cover.caption}</figcaption>
-                        </figure>
-                      ) : card.kind === "done" || card.kind === "next" ? (
-                        <figure className="thumb small">
-                          <img src={card.cover.src} alt="" />
-                          <figcaption>{card.cover.caption}</figcaption>
-                        </figure>
+            <div className="scroller" ref={scrollerRef}>
+              <div className="inner" ref={stageRef}>
+                <svg className="wires" ref={svgRef} />
+                <div className="track">
+                  {slots.map((slot) => (
+                    <div key={slot.key} className={`slot ${slot.kind} ${slot.stagger}`} data-wire={slot.wire}>
+                      {slot.kind !== "end" ? (
+                        <>
+                          <div className="ghost g1" />
+                          <div className="ghost g2" />
+                          <div className="ghost g3" />
+                        </>
                       ) : null}
-
-                      {card.kind === "end" ? (
-                        <div className="flowEnd">
-                          <span className="endCheck" aria-hidden="true">✓</span>
-                          <b>خلصت النهاردة</b>
-                          <i>{durationAr(totalMin)}</i>
-                        </div>
-                      ) : (
-                        <div className="cardBody">
-                          <div className="card-top">
-                            <span className={`mark ${card.kind === "hero" ? "on" : ""}`}>
-                              {card.kind === "done" ? "✓" : card.letter}
-                            </span>
-                            <h2>{card.title}</h2>
-                            {card.kind === "hero" ? (
+                      <div className="card" style={{ width: slot.width }}>
+                        {slot.kind === "end" ? (
+                          <div>
+                            <b>
+                              خلصت
+                              <br />
+                              النهاردة
+                            </b>
+                            <i>{durationAr(totalMin)}</i>
+                          </div>
+                        ) : slot.kind === "now" ? (
+                          <>
+                            {slot.image ? (
+                              <div className="thumb" style={{ height: slot.thumb, borderRadius: "20px 20px 0 0" }}>
+                                <img src={slot.image} alt="" />
+                                <span className="nowtag">دلوقتي</span>
+                              </div>
+                            ) : (
+                              <div className="thumb" style={{ height: slot.thumb, borderRadius: "20px 20px 0 0" }}>
+                                <span className="nowtag">دلوقتي</span>
+                              </div>
+                            )}
+                            <div className="pad">
+                              <div className="hd">
+                                <span className="ic">{slot.letter}</span>
+                                <h2>{slot.title}</h2>
+                              </div>
+                              <div className="rows">
+                                <div className="row">
+                                  <span className="k">المادة</span>
+                                  <span className="v">{slot.subject}</span>
+                                </div>
+                                <div className="row">
+                                  <span className="k">النوع</span>
+                                  <span className="v">{slot.kindLabel}</span>
+                                </div>
+                                <div className="row">
+                                  <span className="k">المدة</span>
+                                  <span className="v">{`${arDigits(slot.minutes)} دقيقة`}</span>
+                                </div>
+                              </div>
                               <button
                                 type="button"
-                                className="chev"
-                                aria-label={`خيارات: ${card.title}`}
-                                onClick={() => active && onManage(active)}
+                                className="cta"
+                                onClick={() => active && onComplete(active.id, active.estimateMin)}
                               >
-                                ⌄
+                                {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
                               </button>
-                            ) : null}
-                          </div>
-                          <div className="rows">
-                            <div className="row">
-                              <span className="k">المادة</span>
-                              <span className="v">{card.subject}</span>
                             </div>
-                            <div className="row">
-                              <span className="k">المدة</span>
-                              <span className="v">{`${arDigits(card.minutes)} دقيقة`}</span>
+                          </>
+                        ) : (
+                          <div className="pad">
+                            <div className="hd">
+                              <span className="ic">{slot.letter}</span>
+                              <h2>{slot.title}</h2>
+                              {slot.kind === "done" ? <span className="chk">✓</span> : null}
+                            </div>
+                            {slot.image ? (
+                              <div className="thumb" style={{ height: slot.thumb, marginTop: 9 }}>
+                                <img src={slot.image} alt="" />
+                              </div>
+                            ) : (
+                              <div className="thumb" style={{ height: slot.thumb, marginTop: 9 }} />
+                            )}
+                            <div className="rows">
+                              {slot.kind === "done" ? (
+                                <div className="row">
+                                  <span className="k">المادة</span>
+                                  <span className="v">{slot.subject}</span>
+                                </div>
+                              ) : (
+                                <div className="row">
+                                  <span className="k">المدة</span>
+                                  <span className="v">{`${arDigits(slot.minutes)} دقيقة`}</span>
+                                </div>
+                              )}
                             </div>
                           </div>
-                          {card.kind === "hero" ? (
-                            <button
-                              type="button"
-                              className="cta"
-                              onClick={() => active && onComplete(active.id, active.estimateMin)}
-                            >
-                              {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
-                            </button>
-                          ) : null}
+                        )}
+                      </div>
+                      {slot.kind !== "end" ? (
+                        <div className="cap">
+                          <b>{slot.captionTop}</b>
+                          {slot.captionBottom}
                         </div>
-                      )}
+                      ) : null}
                     </div>
-                    <span className="flowMeta">{card.meta}</span>
-                  </div>
-                ))}
-
-                {links.map((link) =>
-                  labelAt[link.id] ? (
-                    <span
-                      key={`l_${link.id}`}
-                      className={`flowLabel ${link.kind}`}
-                      style={{ left: labelAt[link.id].x, top: labelAt[link.id].y }}
-                    >
-                      {link.label}
-                    </span>
-                  ) : null,
-                )}
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div className="tools" role="toolbar" aria-label="أدوات اللوحة">
-              <button type="button" aria-label="تكبير" onClick={() => setZoom((z) => Math.min(1.6, +(z + 0.1).toFixed(2)))}>+</button>
-              <button type="button" aria-label="تصغير" onClick={() => setZoom((z) => Math.max(0.7, +(z - 0.1).toFixed(2)))}>−</button>
-              <button
-                type="button"
-                aria-label="ملء الشاشة"
-                onClick={() => {
-                  if (document.fullscreenElement) void document.exitFullscreen();
-                  else void document.documentElement.requestFullscreen?.();
-                }}
-              >
-                ⤢
-              </button>
-              <span className="tsep" aria-hidden="true" />
-              <button type="button" aria-label="إعادة الضبط" onClick={() => setZoom(1)}>◫</button>
-              <button type="button" aria-label="تحديث" onClick={() => window.location.reload()}>↺</button>
-              <button type="button" aria-label="خيارات الخطوة" onClick={() => active && onManage(active)}>⋯</button>
+            <div className="toolbar">
+              <div className="tb on">+</div>
+              <div className="tb">−</div>
+              <div className="tb">⤢</div>
+              <div className="tsep" />
+              <div className="tb">◫</div>
+              <div className="tb">↺</div>
+              <div className="tb">⋯</div>
             </div>
           </div>
 
-          <aside className="panel" aria-label="إيه اللي بعده">
-            <div className="pHead">
-              <b>إيه اللي بعده؟</b>
-              <span>{`${arDigits(open.length)} خطوات فاضلة النهاردة · ${durationAr(open.reduce((s, n) => s + Math.max(15, n.estimateMin), 0))}`}</span>
+          <aside className="panel">
+            <div className="ph">
+              <h3>إيه اللي بعده؟</h3>
+              <p>{`${arDigits(open.length)} خطوات فاضلة النهاردة · ${durationAr(
+                open.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
+              )}`}</p>
             </div>
-            <div className="pStats">
-              <div className="ps">
-                <b>{arDigits(nodes.length)}</b>
-                <i>خطوات</i>
+            <div className="pstats">
+              <div>
+                <div className="n">{arDigits(nodes.length)}</div>
+                <div className="l">خطوات</div>
               </div>
-              <div className="ps">
-                <b className="g">{`${arDigits(share)}%`}</b>
-                <i>مكتمل</i>
+              <div>
+                <div className="n g">{`${arDigits(share)}%`}</div>
+                <div className="l">مكتمل</div>
               </div>
-              <div className="ps">
-                <b>{exam ? arDigits(examDays) : "—"}</b>
-                <i>أيام للامتحان</i>
+              <div>
+                <div className="n">{exam ? arDigits(examDays) : "—"}</div>
+                <div className="l">أيام للامتحان</div>
               </div>
             </div>
-            <div className="pList">
+            <div className="plist">
               {open.slice(1, 6).map((node, index) => (
-                <div key={node.id} className={`pRow ${index === 0 ? "first" : ""}`}>
-                  <span className="pMark">{subjectLetter(node.subjectName)}</span>
-                  <div className="pText">
+                <div key={node.id} className={`pitem ${index === 0 ? "t1" : ""}`}>
+                  <div className="pi">{subjectLetter(node.subjectName)}</div>
+                  <div className="pt">
                     <b>{node.title}</b>
-                    <i>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</i>
+                    <span>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
                   </div>
-                  <button type="button" className="pGo" aria-label={`ابدأ ${node.title}`} onClick={() => onComplete(node.id, node.estimateMin)}>
-                    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg>
+                  <button
+                    type="button"
+                    className="go"
+                    aria-label={`افتح ${node.title}`}
+                    onClick={() => onManage({ id: node.id, title: node.title })}
+                  >
+                    ‹
                   </button>
                 </div>
               ))}
             </div>
-            <div className="pFoot">
-              <b>تغطية المنهج</b>
-              <span>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</span>
+            <div className="pfoot">
+              <span>تغطية المنهج</span>
+              <b>{`${arDigits(coverage.covered)} من ${arDigits(coverage.total)} محاضرة`}</b>
             </div>
           </aside>
         </div>
