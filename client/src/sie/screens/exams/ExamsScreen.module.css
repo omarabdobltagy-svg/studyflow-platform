@@ -299,12 +299,12 @@
     padding-inline-start: var(--s-4);
   }
 
-  /* The block fills the column it now owns instead of hugging its own text
-     and leaving the rest of the column empty. */
+  /* The block hugs its own text: empty white beside it reads as layout, empty
+     grey inside it reads as missing content. */
   .dateBlock {
-    width: auto;
-    max-width: none;
-    align-self: stretch;
+    width: fit-content;
+    max-width: 320px;
+    align-self: flex-start;
   }
 
   .scopeBlock {

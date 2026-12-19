@@ -400,18 +400,7 @@
 
   .row,
   .memoryRow {
-    justify-content: flex-start;
-    gap: var(--s-4);
-    flex-wrap: wrap;
     padding: 11px 0;
-  }
-
-  .rowText {
-    flex: 0 1 auto;
-  }
-
-  .rowValue {
-    flex: 0 0 auto;
   }
 }
 
