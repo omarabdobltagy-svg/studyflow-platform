@@ -4,7 +4,8 @@ import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { STUDY_PLATFORMS } from "@shared/platforms";
 import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
-import { HorizonCanvas, type CanvasNode, type CanvasSubject, type CanvasWeekDay } from "../canvas2/HorizonCanvas";
+import { CanvasBoard, type CanvasNode, type CanvasSubject, type CanvasWeekDay } from "../canvas2/CanvasBoard";
+import { RailBoard } from "../canvas2/RailBoard";
 
 /**
  * المحور — the board, full bleed.
@@ -171,6 +172,21 @@ export default function PlanScreen() {
     [snapshot],
   );
 
+  /* The phone keeps the board it already has; a tablet and a desktop get the
+     track. Same day, same snapshot, two shapes. */
+  const [wideScreen, setWideScreen] = useState(() => (typeof window === "undefined" ? true : window.innerWidth > 640));
+  useEffect(() => {
+    const onResize = () => setWideScreen(window.innerWidth > 640);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  /* A step that needs a lesson he has not covered yet says so, once, in front
+     of the first node. The snapshot the client receives carries no lesson
+     prerequisite link yet, so there is nothing to draw: the block appears only
+     when the data proves it, and an empty tag is never drawn. */
+  const blocker = null as { title: string; dateLabel: string | null; nodeId: string | null } | null;
+
   const [addOpen, setAddOpen] = useState(false);
   const [menuNode, setMenuNode] = useState<{ id: string; title: string } | null>(null);
 
@@ -202,7 +218,28 @@ export default function PlanScreen() {
 
   return (
     <>
-      <HorizonCanvas
+      {wideScreen ? (
+        <RailBoard
+          dateIso={dateIso}
+          todayIso={snapshot.todayIso}
+          hasPlan={hasPlan}
+          nodes={nodes}
+          tomorrow={tomorrow}
+          subjects={subjects}
+          exam={exam}
+          weekDays={weekDays}
+          platform={platform}
+          coverage={coverage}
+          updatedAt={snapshot.plan.generatedAt}
+          blocker={blocker}
+          onComplete={(nodeId, minutes) => actions.completeNode.mutate({ nodeId, actualMin: minutes })}
+          onReopen={(nodeId) => actions.reopenNode.mutate({ nodeId })}
+          onManage={(node) => setMenuNode({ id: node.id, title: node.title })}
+          onAdd={() => setAddOpen(true)}
+          onShiftDay={(delta) => setLocation(delta === 0 ? "/horizon" : `/horizon?date=${addDays(dateIso, delta)}`)}
+        />
+      ) : (
+      <CanvasBoard
         dateIso={dateIso}
         todayIso={snapshot.todayIso}
         hasPlan={hasPlan}
@@ -220,6 +257,7 @@ export default function PlanScreen() {
         onAdd={() => setAddOpen(true)}
         onShiftDay={(delta) => setLocation(delta === 0 ? "/horizon" : `/horizon?date=${addDays(dateIso, delta)}`)}
       />
+      )}
 
       <AddTaskSheet
         open={addOpen}
