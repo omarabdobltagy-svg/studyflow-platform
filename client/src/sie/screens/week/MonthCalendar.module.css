@@ -911,3 +911,11 @@
     gap: 2px;
   }
 }
+
+/* The key under the grid: what a dot is, and what «+2» means. */
+.gridKey {
+  margin: 6px 2px 0;
+  font-size: 11px;
+  color: var(--text-faint);
+  text-align: end;
+}

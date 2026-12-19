@@ -279,6 +279,12 @@ export function MonthCalendar({
 
       )}
 
+      {/* «+2» was a number with no key: it means two more items than the three
+          dots the cell has room for. */}
+      <p className={styles.gridKey}>
+        كل نقطة مهمة · <bdi dir="ltr">+2</bdi> يعني فيه مهمتين كمان في اليوم
+      </p>
+
       <section className={styles.agenda} aria-label="خطة اليوم المختار" ref={agendaRef} data-entrance="true">
         <div className={styles.agendaHead}>
           <h3 className={styles.agendaTitle}>{formatArabicDateParts(selectedIso).full}</h3>
