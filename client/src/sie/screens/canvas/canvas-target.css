@@ -531,7 +531,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line,.mw-open,.mw-slots,.mw-slot{display:contents}
   .mw-track,.mw-track-done,.mw-stop,.mw-cap{display:none}
   .mw-line .mw-mini{display:block}
-  .mw-doc-node{display:none}
+  .mw-doc-node{display:none!important}
 }
 /* ---------------- one line ---------------- */
 /* Below the artboard width the day is a stacked document, so the wrappers step
@@ -989,7 +989,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    becomes two columns of steps. The line between cards is a single path, so it
    is not drawn between parallel columns; the card carries its own state and its
    lock instead. */
-@media (min-width:768px) and (max-width:1279px){
+@media (min-width:1025px) and (max-width:1279px){
   .mw-stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
     gap:18px 20px;align-items:start;padding-inline:20px}
   .mw-canvas-head,.mw-m-chips,.mw-head-actions{grid-column:1 / -1}
