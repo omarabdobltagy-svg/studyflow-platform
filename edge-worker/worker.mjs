@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a1afabc7160730c9eb0b4903f763cbb9790bc597";
+var BUILD_COMMIT = "4ed94c8b47803967461784d9d067bdef10d07539";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "No add button on the plan, equal small cards, the row centred in the canvas";
-var BUILD_AT = "2026-12-19T03:39:45.580Z";
+var BUILD_SUBJECT = "One card on the canvas: the open step, over a line of stops with their captions";
+var BUILD_AT = "2026-12-19T03:40:29.906Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
