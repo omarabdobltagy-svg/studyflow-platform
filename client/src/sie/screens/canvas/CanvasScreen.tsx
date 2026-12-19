@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { lessonsAr, num, pct } from "../../copy/format";
@@ -270,24 +270,19 @@ function buildCards(
     card.locked = index > 0 && cards[index - 1].nodeState !== "done";
   });
 
-  const count = String(cards.length + (doc ? 1 : 0));
-  const layout = LAYOUTS[count] ?? LAYOUTS["1"];
-  cards.forEach((card) => {
-    const slot = layout[card.variant as "ar" | "cs" | "hero"];
-    if (slot) {
-      card.x = slot[0];
-      card.y = slot[1];
-    } else {
-      card.x = layout.hero[0];
-      card.y = layout.hero[1];
-    }
-    const sparse = cards.length + (doc ? 1 : 0) <= 2;
-    card.w = card.variant === "hero" ? (sparse ? 360 : 296) : card.variant === "ar" ? 212 : 208;
+  /* The day is one line now: the current step is the biggest card and the
+     steps after it step down in size. They are placed by the row itself, so no
+     card carries a position of its own any more. */
+  cards.forEach((card, index) => {
+    card.w = index === 0 ? 330 : index === 1 ? 252 : 214;
+    card.x = 0;
+    card.y = 0;
   });
   if (doc) {
-    const slot = layout.doc ?? [700, 588];
-    doc.x = slot[0];
-    doc.y = slot[1];
+    /* The source document hangs under the line, to the left of the current
+       step, out of the way of the cards. */
+    doc.x = 300;
+    doc.y = 596;
   }
   return { cards, doc };
 }
@@ -300,12 +295,10 @@ type BeamState = "active" | "normal" | "neutral";
 
 type BeamDef = { from: string; fs: Side; ft: number; to: string; ts: Side; tt: number; state: BeamState };
 
+/* The steps are joined by one straight line along their axis; the only drawn
+   curve left is the one from the current step down to its source document. */
 const BEAMS: BeamDef[] = [
-  { from: "#mw-c-ar", fs: "right", ft: 0.58, to: "#mw-c-hero", ts: "left", tt: 0.38, state: "active" },
-  { from: "#mw-c-cs", fs: "right", ft: 0.3, to: "#mw-c-hero", ts: "left", tt: 0.8, state: "normal" },
-  { from: "#mw-c-ar", fs: "bottom", ft: 0.8, to: "#mw-c-cs", ts: "top", tt: 0.26, state: "neutral" },
-  { from: "#mw-c-hero", fs: "bottom", ft: 0.68, to: "#mw-c-en", ts: "top", tt: 0.42, state: "normal" },
-  { from: "#mw-c-en", fs: "left", ft: 0.36, to: "#mw-c-cs", ts: "right", tt: 0.8, state: "neutral" },
+  { from: "#mw-c-hero", fs: "bottom", ft: 0.46, to: "#mw-c-en", ts: "top", tt: 0.5, state: "normal" },
 ];
 
 function anchor(el: Element, side: Side, t: number, host: DOMRect) {
@@ -432,6 +425,8 @@ export function CanvasScreen() {
   const stageRef = useRef<HTMLDivElement>(null);
   const beamsRef = useRef<SVGSVGElement>(null);
   const chartRef = useRef<SVGSVGElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const isoRef = useRef<SVGSVGElement>(null);
   const [scale, setScale] = useState(1);
   const [isPhone, setIsPhone] = useState(() => typeof window !== "undefined" && window.innerWidth < 1280);
@@ -497,6 +492,31 @@ export function CanvasScreen() {
   );
   const subjectOfHero = hero?.rows[0]?.v ?? null;
 
+  /* The line opens on the current step: the row slides so that card sits in
+     the middle of the canvas, and the solid part of the line runs from the
+     start of the row up to it, the dashed part on from there. */
+  useLayoutEffect(() => {
+    const line = lineRef.current;
+    const row = rowRef.current;
+    if (!line || !row) return;
+    const place = () => {
+      const current = row.querySelector<HTMLElement>("#mw-c-hero");
+      if (!current) return;
+      const centre = current.offsetLeft + current.offsetWidth / 2;
+      row.style.transform = `translateX(${Math.round(line.clientWidth / 2 - centre)}px)`;
+      const done = row.querySelector<HTMLElement>(".mw-line-done");
+      if (done) done.style.width = `${Math.round(row.scrollWidth - centre)}px`;
+    };
+    place();
+    const timer = window.setTimeout(place, 140);
+    window.addEventListener("resize", place);
+    if (document.fonts?.ready) document.fonts.ready.then(place).catch(() => {});
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", place);
+    };
+  }, [cards.length]);
+
   /* scale the fixed 1180 x 820 stage to the viewport, like the target */
   useEffect(() => {
     const fit = () => {
@@ -519,25 +539,24 @@ export function CanvasScreen() {
          left an empty band above and below it on a large screen, which is the
          one thing the field must not have. The dock floats over the bottom edge
          the way it does on every other screen. */
-      const bottomStrip = 0;
       const fitWidth = window.innerWidth / 1180;
-      const fitHeight = (window.innerHeight - bottomStrip) / 820;
+      const fitHeight = window.innerHeight / 820;
       /* Fitting the whole artboard inside the window leaves two empty bands on
          a portrait tablet, one above the field and one below it, and the screen
          reads as if it is not filling anything. Below the artboard's own width
          the field is scaled to cover the window instead: it fills one dimension
          completely and the other is panned. Desktop, where the whole composition
          fits, keeps the fit scale. */
-      const covering = window.innerWidth >= 1180;
-      const s = covering ? Math.min(fitWidth, fitHeight) : Math.min(1, Math.max(fitWidth, fitHeight));
-      const next = Number(Math.min(s, 1).toFixed(4));
+      const next = Number(Math.min(fitWidth, fitHeight, 1).toFixed(4));
       setScale(next);
       /* measured and rejected: stretching the field to the portrait tablet's
          height only stretches the two side panels, and they end up hollow, with
          a long empty run under the rail list and under the nav rows. The
          composition cannot fill that height without reflowing the cards, which
          is the model change that lost the plan. Left at 820 on purpose. */
-      setFieldH(820);
+      /* The field is the window's height, so the day's line fills it instead of
+         sitting in an 820px box with dead bands above and below. */
+      setFieldH(Math.max(700, window.innerHeight));
     };
     fit();
     window.addEventListener("resize", fit);
@@ -1002,6 +1021,12 @@ export function CanvasScreen() {
           </button>
           </div>
 
+          <div className="mw-line" ref={lineRef}>
+          <div className="mw-row" ref={rowRef}>
+          <div className="mw-line-bar" aria-hidden="true">
+            <i className="mw-line-done" />
+            <i className="mw-line-next" />
+          </div>
           {cards.map((card, index) => (
             <React.Fragment key={card.id}>
             <article
@@ -1056,7 +1081,7 @@ export function CanvasScreen() {
                   from: { x: rect.x, y: rect.y, w: rect.width, h: rect.height },
                 });
               }}
-              style={{ "--x": `${card.x}px`, "--y": `${card.y}px`, "--w": `${card.w}px`, order: index * 2 + 1 } as React.CSSProperties}
+              style={{ "--w": `${card.w}px`, order: index * 2 + 1 } as React.CSSProperties}
             >
               {/* The card belongs to a folder, and on a narrow screen the card
                   is the whole width: the folder is a visible row with a name,
@@ -1130,6 +1155,8 @@ export function CanvasScreen() {
             )}
             </React.Fragment>
           ))}
+          </div>
+          </div>
 
           {doc ? (
             <div className="mw-stack-link mw-l-3" style={{ order: cards.length * 2 }} aria-hidden="true" />
