@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "d9a44e7b41fe236d235e21ccd57e4525ac118ea2";
+var BUILD_COMMIT = "f8e9cd57c1675817b62328f15bb409ba2f4983aa";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The tablet header stacks from the right and the phone chips stay on the phone";
-var BUILD_AT = "2026-12-19T05:01:46.508Z";
+var BUILD_SUBJECT = "The page fits the window and the card content is not pushed to its floor";
+var BUILD_AT = "2026-12-19T05:58:22.018Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
