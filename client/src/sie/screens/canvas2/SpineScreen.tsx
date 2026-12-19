@@ -33,6 +33,15 @@ function clockAr(iso: string): string {
   return `${arDigits(twelve)}:${arDigits(mm)} ${suffix}`;
 }
 
+/** «س ح ن ث ر خ ج» — the first letter of the day, under its own column. */
+const DAY_LETTER: Record<number, string> = { 6: "س", 0: "ح", 1: "ن", 2: "ث", 3: "ر", 4: "خ", 5: "ج" };
+
+function dayLetter(iso: string): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  return DAY_LETTER[date.getUTCDay()] ?? "";
+}
+
 export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const { data: snapshot, isLoading, isError, error } = useBootstrap();
   const actions = useCoreActions();
@@ -162,16 +171,22 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
 
       <div className={styles.body} data-body>
         <aside className={styles.leftPanel} data-left-panel>
-          <section className={styles.panel}>
+          <section className={styles.panel} data-week-panel>
             <h2 className={styles.panelTitle}>نشاط الأسبوع</h2>
+            <p className={styles.weekTotal}>{`${arDigits(week.reduce((sum, day) => sum + day.minutes, 0))} دقيقة`}</p>
             <span className={styles.bars} aria-hidden="true">
               {week.map((day) => (
-                <span key={day.date} className={styles.barCol} data-today={day.date === snapshot.todayIso ? "true" : undefined}>
-                  <span className={styles.bar} style={{ height: `${Math.max(4, Math.round((day.minutes / weekMax) * 100))}%` }} />
-                </span>
+                <React.Fragment key={day.date}>
+                  <span
+                    className={styles.bar}
+                    data-today={day.date === snapshot.todayIso ? "true" : undefined}
+                    style={{ height: `${Math.max(6, Math.round((day.minutes / weekMax) * 100))}%` }}
+                  />
+                  <span className={styles.barDay}>{dayLetter(day.date)}</span>
+                </React.Fragment>
               ))}
             </span>
-            <p className={styles.panelMeta}>{`${arDigits(week.reduce((sum, day) => sum + day.minutes, 0))} دقيقة في آخر ٧ أيام`}</p>
+            <p className={styles.panelMeta}>آخر ٧ أيام</p>
           </section>
         </aside>
 

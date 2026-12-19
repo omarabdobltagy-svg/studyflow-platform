@@ -122,7 +122,14 @@ export function Station({
       ) : (
         <>
           <div className={styles.row}>
-            <h3 className={styles.smallTitle}>{node.title}</h3>
+            <h3
+              className={styles.smallTitle}
+              /* a Latin title in an RTL line is cut from its first letter: it gets
+                 the whole line to itself and is never ellipsised */
+              data-latin={/[A-Za-z]/.test(node.title) && !/[\u0600-\u06FF]/.test(node.title) ? "true" : undefined}
+            >
+              {node.title}
+            </h3>
             <span className={styles.smallMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
           </div>
         </>

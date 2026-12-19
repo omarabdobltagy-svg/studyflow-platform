@@ -77,6 +77,22 @@
   text-overflow: ellipsis;
 }
 
+/* the row keeps its 56px height on a phone; on a wide screen the title may take
+   a second line instead of losing its first letters */
+@media (min-width: 820px) {
+  .smallTitle {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .smallTitle[data-latin="true"] {
+    text-overflow: clip;
+  }
+}
+
 .smallMeta {
   flex: 0 0 auto;
   padding: 4px 10px;

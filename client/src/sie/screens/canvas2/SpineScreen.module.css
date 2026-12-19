@@ -178,28 +178,39 @@
   color: rgba(238, 233, 225, 0.55);
 }
 
-.bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 74px;
+.weekTotal {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #f2f5f8;
 }
 
-.barCol {
-  display: flex;
-  flex: 1 1 0;
-  align-items: flex-end;
-  height: 100%;
+/* seven equal columns: the bar on a fixed track, the day's letter under it */
+.bars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: 96px 14px;
+  align-items: end;
+  gap: 4px 6px;
+  width: 100%;
 }
 
 .bar {
   width: 100%;
+  min-height: 6px;
   border-radius: 6px 6px 2px 2px;
-  background: rgba(230, 85, 24, 0.5);
+  background: #2a2420;
 }
 
-.barCol[data-today="true"] .bar {
+.bar[data-today="true"] {
   background: #e65518;
+}
+
+.barDay {
+  font-size: 9px;
+  line-height: 1;
+  text-align: center;
+  color: rgba(238, 233, 225, 0.5);
 }
 
 .tree {
@@ -348,15 +359,9 @@
   /* a card that carries the column's height: the chart keeps a chart's size and
      the meta line sits on the card's floor, so the card reads as a panel and not
      as a dead field of ground */
-  .leftPanel .panel {
-    justify-content: space-between;
-  }
-
-  .leftPanel .bars {
-    flex: 1 1 auto;
-    min-height: 120px;
-    max-height: 260px;
-    margin-block: auto;
+  .leftPanel > .panel {
+    align-self: start;
+    max-height: 240px;
   }
 
   /* the three cards share the column's height instead of stacking at the top */
