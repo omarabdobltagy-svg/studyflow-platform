@@ -1284,3 +1284,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     justify-content:flex-start!important;width:100%!important}
   .mw-canvas-head > .mw-head-actions{margin:0!important;position:static!important;inset:auto!important}
 }
+
+/* The stage holds only the head and the line: no grid of its own, so no old
+   column template can trap the card in a 360px column. */
+@media (min-width:641px){
+  .mw-stage{display:block!important;width:100%!important;max-width:none!important}
+  .mw-line{display:block!important;width:100%!important;max-width:none!important}
+  .mw-card--hero{width:100%!important;max-width:none!important}
+}
