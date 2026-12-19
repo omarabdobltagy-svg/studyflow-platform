@@ -33,8 +33,8 @@ function kindWord(node: CanvasNode): string {
 }
 
 /** «تدريب · برمجة» — a row label short enough for the panel, never cut. */
-function rowLabel(node: CanvasNode): string {
-  return `${kindWord(node)} · ${subjectShortName(node.subjectName)}`;
+function rowLabel(node: CanvasNode, stationNo: number): string {
+  return `${kindWord(node)} · ${subjectShortName(node.subjectName)} · ${arDigits(stationNo)}`;
 }
 
 /** «١٠:١٥ ص» — the hour the plan was last rebuilt, in Cairo time. */
@@ -191,9 +191,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           </section>
           <section className={styles.panel} data-steps-panel>
             <ul className={styles.stepsList}>
-              {nodes.map((node) => (
+              {nodes.map((node, index) => (
                 <li key={node.id} className={styles.stepRow} data-active={node.id === nodes[activeIndex]?.id ? "true" : undefined}>
-                  <span className={styles.stepTitle}>{rowLabel(node)}</span>
+                  <span className={styles.stepTitle}>{rowLabel(node, index + 1)}</span>
                   <span className={styles.stepMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
                   <span className={styles.stepChevron} aria-hidden="true">‹</span>
                 </li>
