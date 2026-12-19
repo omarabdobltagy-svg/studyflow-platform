@@ -76,7 +76,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const [missNote, setMissNote] = useState<string | null>(null);
   /* The toast after a completion carries its own undo: the step is one tap
      away from where it was. */
-  const [undoNode, setUndoNode] = useState<CanvasNode | null>(null);
+  /* The toast only needs the step's id and its name: the sheet hands over its
+     own node type, and the undo is the same reopen call for both. */
+  const [undoNode, setUndoNode] = useState<{ id: string; title: string } | null>(null);
   const [sheetNode, setSheetNode] = useState<CanvasNode | null>(null);
 
   const days = snapshot?.plan.days ?? [];
