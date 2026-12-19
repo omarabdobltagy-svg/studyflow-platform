@@ -1,0 +1,67 @@
+/* One vertical line: a 2px track, a filled part up to the active station, and a
+   connector between every two stations that carries the hop's own text. */
+.spine {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 24px 12px 32px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.line {
+  position: absolute;
+  top: 24px;
+  bottom: 32px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+}
+
+.fill {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: #e65518;
+  border-radius: 2px;
+  max-height: calc(100% - 56px);
+}
+
+.slot {
+  position: relative;
+  z-index: 1;
+  padding-inline: 26px;
+}
+
+.slotActive {
+  padding-block: 4px;
+}
+
+.link {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  margin-block: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #0b0908;
+  font-size: 10.5px;
+  color: rgba(238, 233, 225, 0.6);
+  white-space: nowrap;
+}
+
+.count {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-start: 50%;
+  transform: translateX(50%);
+  font-size: 10px;
+  color: rgba(238, 233, 225, 0.4);
+}
