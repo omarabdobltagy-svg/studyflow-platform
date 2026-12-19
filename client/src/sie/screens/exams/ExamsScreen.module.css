@@ -191,11 +191,21 @@
 .paperRow {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
   padding: 7px 0;
   border-top: 1px solid var(--edge);
   font-size: 12.5px;
+  min-width: 0;
+}
+
+/* At 360 the subject name and its date could not share one line, and the date
+   was pushed out of the card (73px past the left edge). Wrapping keeps both
+   inside. */
+.paperRow > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* The student's own exam date: an ordinary date field, quiet, under the date
