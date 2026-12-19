@@ -268,11 +268,11 @@ export function HorizonCanvas({
               </filter>
             </defs>
             <g className={styles.wireQuiet}>
-              <path d="M 740 400 C 740 445, 722 425, 722 470" />
-              <path d="M 415 400 C 415 445, 398 425, 398 470" />
+              <path d="M 770 400 C 770 448, 720 428, 720 470" />
+              <path d="M 410 360 C 410 412, 410 400, 410 430" />
             </g>
             <g className={styles.wireLive} filter="url(#wireGlow)">
-              <path d="M 580 268 C 566 268, 552 258, 540 258" />
+              <path d="M 620 262 C 594 262, 548 262, 520 262" />
             </g>
           </svg>
           <span className={`${styles.wireLabel} ${styles.wireLabelA}`}>بعدها</span>
