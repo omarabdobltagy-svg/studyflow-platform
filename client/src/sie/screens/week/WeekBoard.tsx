@@ -3,7 +3,6 @@ import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { Check } from "lucide-react";
 import { subjectToken } from "../../design/subjectTone";
 import { subjectShortName } from "../../copy/subjects";
-import { SubjectMark } from "../../design/SubjectMark";
 import styles from "./WeekBoard.module.css";
 
 /**
@@ -133,7 +132,11 @@ export function WeekBoard({
                     }}
                   >
                     <span className={styles.itemHead}>
-                      <SubjectMark name={node.subjectName} size={18} />
+                      <span
+                        className={styles.itemDot}
+                        style={{ background: subjectToken(node.subjectName) }}
+                        aria-hidden="true"
+                      />
                       <span className={styles.itemSubject}>{shortSubject(node.subjectName)}</span>
                       <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
                     </span>
