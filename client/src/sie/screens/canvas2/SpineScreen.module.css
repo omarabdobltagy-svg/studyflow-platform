@@ -292,8 +292,6 @@
   font-size: 12.5px;
   font-weight: 600;
   color: rgba(242, 245, 248, 0.9);
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 

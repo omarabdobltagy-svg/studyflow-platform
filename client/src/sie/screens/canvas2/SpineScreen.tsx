@@ -3,6 +3,7 @@ import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
+import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
@@ -16,6 +17,25 @@ import styles from "./SpineScreen.module.css";
  * between every two stations. The panels are closed on a phone: the line is the
  * screen, and the numbers on it come from the snapshot, not from the layout.
  */
+
+/** The word a station's row carries instead of its full lesson title. */
+const KIND_WORD: Record<string, string> = {
+  lesson: "درس",
+  review: "مراجعة",
+  practice: "تدريب",
+  exam: "امتحان",
+  buffer: "احتياطي",
+};
+
+function kindWord(node: CanvasNode): string {
+  if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
+  return "درس";
+}
+
+/** «تدريب · برمجة» — a row label short enough for the panel, never cut. */
+function rowLabel(node: CanvasNode): string {
+  return `${kindWord(node)} · ${subjectShortName(node.subjectName)}`;
+}
 
 /** «١٠:١٥ ص» — the hour the plan was last rebuilt, in Cairo time. */
 function clockAr(iso: string): string {
@@ -76,12 +96,10 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     [day],
   );
 
-  /* The station he is on: the one the plan says is running, otherwise the first
-     one that is not finished. A day where everything is done opens on the last
-     station instead of on nothing. */
+  /* The station he is on, picked exactly as the wide canvas picks it: the first
+     one that is not finished, and a finished day opens on its last station
+     instead of on nothing. One rule for every width. */
   const activeIndex = useMemo(() => {
-    const running = nodes.findIndex((node) => node.status === "active");
-    if (running >= 0) return running;
     const open = nodes.findIndex((node) => node.status !== "done");
     if (open >= 0) return open;
     return Math.max(0, nodes.length - 1);
@@ -175,7 +193,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             <ul className={styles.stepsList}>
               {nodes.map((node) => (
                 <li key={node.id} className={styles.stepRow} data-active={node.id === nodes[activeIndex]?.id ? "true" : undefined}>
-                  <span className={styles.stepTitle}>{node.title}</span>
+                  <span className={styles.stepTitle}>{rowLabel(node)}</span>
                   <span className={styles.stepMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
                   <span className={styles.stepChevron} aria-hidden="true">‹</span>
                 </li>
