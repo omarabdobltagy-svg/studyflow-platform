@@ -190,3 +190,16 @@
 .railRoot .flowLabel{height:20px;display:inline-flex;align-items:center;font-size:10px;
   background:rgba(8,10,12,.95);border:1px solid rgba(255,255,255,.10);color:#B9BFC7;border-radius:999px}
 .railRoot .flowCard.end{border-color:rgba(255,255,255,.16)}
+
+/* The beam, exactly: a soft wide glow underneath, a light thin core on top. */
+.railRoot .flowGlow{fill:none;stroke-linecap:round;stroke-width:14;opacity:.45;filter:url(#wglow)}
+.railRoot .flowGlow.now{stroke:#E65518}
+.railRoot .flowGlow.done{stroke:#48A050}
+.railRoot .flowGlow.next{stroke:rgba(255,255,255,.10);stroke-width:8}
+.railRoot .flowCore{fill:none;stroke-linecap:round;stroke-width:2.6}
+.railRoot .flowCore.now{stroke:#FF8A45}
+.railRoot .flowCore.done{stroke:#7ED88C}
+.railRoot .flowCore.next{stroke:rgba(255,255,255,.45);stroke-width:1.4;stroke-dasharray:1.5 5.5}
+.railRoot .arrowFill.now{fill:#FF8A45}
+.railRoot .arrowFill.done{fill:#7ED88C}
+.railRoot .railInner{padding-left:20px}

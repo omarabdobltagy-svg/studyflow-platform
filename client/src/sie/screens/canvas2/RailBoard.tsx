@@ -185,7 +185,7 @@ export function RailBoard({
       key: "end",
       kind: "end",
       dy: 230,
-      w: 110,
+      w: 120,
       title: "خلصت النهاردة",
       subject: "",
       letter: "",
@@ -325,29 +325,32 @@ export function RailBoard({
             <div className="railInner" ref={railRef} style={{ minHeight: railH || undefined }}>
               <svg className="railSvg" ref={svgRef} aria-hidden="true">
                 <defs>
+                  <filter id="wglow" x="-70%" y="-250%" width="240%" height="600%">
+                    <feGaussianBlur stdDeviation="7" />
+                  </filter>
                   {["done", "now", "next"].map((kind) => (
                     <marker
                       key={kind}
-                      id={`arrow_${kind}`}
+                      id={`arw-${kind}`}
                       viewBox="0 0 10 10"
-                      refX="9"
+                      refX="8.5"
                       refY="5"
                       markerWidth="7"
                       markerHeight="7"
-                      orient="auto-start-reverse"
+                      orient="auto"
                     >
-                      <path d="M 0 0 L 10 5 L 0 10 z" className={`arrowFill ${kind}`} />
+                      <path d="M0 1 L9 5 L0 9 Z" className={`arrowFill ${kind}`} />
                     </marker>
                   ))}
                 </defs>
                 {links.map((link) => (
                   <g key={link.id}>
-                    <path d={link.d} className={`flowLinkGlow ${link.kind}`} />
+                    <path d={link.d} className={`flowGlow ${link.kind}`} />
                     <path
                       d={link.d}
                       data-link={link.id}
-                      className={`flowLink ${link.kind}`}
-                      markerEnd={`url(#arrow_${link.kind})`}
+                      className={`flowCore ${link.kind}`}
+                      markerEnd={link.kind === "next" ? undefined : `url(#arw-${link.kind})`}
                     />
                   </g>
                 ))}
