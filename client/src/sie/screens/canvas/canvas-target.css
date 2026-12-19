@@ -1502,10 +1502,14 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    right edge and scrolls left, each card 300x92 with an orange link in the gap
    to the card before it. The open lesson keeps the top of the screen. */
 @media (min-width:641px) and (max-width:1279px){
-  /* the strip's content is wider than the screen, so both boxes have to be told
-     their width comes from the screen and not from their content */
+  /* the strip's content is wider than the screen, so every box between the
+     screen and the strip has to take its width from the screen, not from the
+     strip: the grid column, the stage, and the line */
+  .mw-app{grid-template-columns:minmax(0,1fr)!important}
+  .mw-stage{width:100%!important;max-width:100%!important;min-width:0!important}
   .mw-line{height:auto!important;min-height:0!important;padding:12px 0 16px!important;
-    width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+    width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;
+    flex:0 0 100%!important}
   .mw-open{position:static!important;width:100%!important;margin:0 0 16px!important}
   .mw-stops{position:static!important;display:flex!important;flex-direction:row!important;
     align-items:flex-start!important;gap:14px!important;height:auto!important;direction:rtl!important;
