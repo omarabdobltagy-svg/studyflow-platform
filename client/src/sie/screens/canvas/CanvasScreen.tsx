@@ -1382,7 +1382,7 @@ export function CanvasScreen() {
             </div>
             <div className="mw-coverage-num">
               <span className="mw-big mw-big-frac">
-                {num(coverage.covered)} <em>من</em> {num(coverage.total)}
+                {num(coverage.total)} <em>من</em> {num(coverage.covered)}
               </span>
               <span className="mw-pct-ico">
                 <Icon name="arrow" />

@@ -1275,3 +1275,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-app{grid-template-columns:1fr!important;grid-template-areas:"stage" "rail"!important}
   .mw-panel.mw-nav{position:static!important}
 }
+
+/* the stage column is the width of the stage: nothing inside keeps its own */
+@media (min-width:641px){
+  .mw-line,.mw-canvas-head,.mw-card--hero{width:100%!important;max-width:none!important}
+  .mw-line .mw-card{width:100%!important;max-width:none!important}
+  .mw-canvas-head{display:flex!important;align-items:flex-end!important;gap:16px!important;
+    justify-content:flex-start!important;width:100%!important}
+  .mw-canvas-head > .mw-head-actions{margin:0!important;position:static!important;inset:auto!important}
+}
