@@ -60,3 +60,50 @@
 @media (max-width:1100px){.railRoot .app{padding:0 22px}.railRoot .node.hero{width:330px}.railRoot .node.hero .card-top h2{font-size:15.5px}.railRoot .node.done{width:160px}.railRoot .node.next.w1{width:180px}.railRoot .node.next.w2{width:170px}.railRoot .node.next.w3{width:160px}.railRoot .node.end{width:100px;height:100px}.railRoot .stat .n{font-size:27px}.railRoot .stat{padding:0 16px}.railRoot .dh-right h1{font-size:25px}.railRoot .strip{grid-template-columns:repeat(2,1fr)}}.railRoot .chev{margin-inline-start:auto;width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:8px;background:transparent;color:#6B727B;font:inherit;font-size:12px;line-height:1;cursor:pointer}
 .railRoot .link{align-self:flex-start;margin-top:auto;padding:0;border:0;background:none;color:#6B727B;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer}
 .railRoot .glow{width:1500px;height:920px;top:-280px;right:-8%;background:radial-gradient(ellipse at center, rgba(230,85,24,.15), rgba(230,85,24,.055) 44%, transparent 72%)}
+
+/* ---- the line: cards on a canvas, joined by curved links ---- */
+.railRoot .band{display:flex;align-items:center;justify-content:center}
+.railRoot .flowWrap{position:relative;width:100%;display:flex;justify-content:center}
+.railRoot .flow{position:relative;transform-origin:top center}
+.railRoot .flowSvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.railRoot .flowLink{fill:none;stroke-width:1.6;stroke-linecap:round}
+.railRoot .flowLink.done{stroke:#48A050;stroke-width:2;filter:drop-shadow(0 0 6px rgba(72,160,80,.55))}
+.railRoot .flowLink.now{stroke:var(--accent);stroke-width:2;filter:drop-shadow(0 0 6px rgba(230,85,24,.5))}
+.railRoot .flowLink.next{stroke:rgba(255,255,255,.22);stroke-dasharray:5 5}
+.railRoot .arrowFill.done{fill:#48A050}
+.railRoot .arrowFill.now{fill:var(--accent)}
+.railRoot .arrowFill.next{fill:rgba(255,255,255,.3)}
+.railRoot .flowLabel{position:absolute;padding:2px 8px;border-radius:999px;font-size:9.5px;color:#8A9099;
+  background:rgba(12,14,16,.92);border:1px solid var(--line);white-space:nowrap}
+.railRoot .flowSlot{position:absolute}
+.railRoot .flowCard{position:relative;display:flex;flex-direction:column;gap:8px;padding:13px 14px;
+  border-radius:18px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  backdrop-filter:blur(18px) saturate(115%);-webkit-backdrop-filter:blur(18px) saturate(115%);
+  box-shadow:0 26px 60px -16px rgba(0,0,0,.9),0 2px 8px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.055);
+  overflow:hidden}
+.railRoot .flowCard::before,.railRoot .flowCard::after{content:"";position:absolute;inset:0;border-radius:18px;
+  border:1px solid rgba(255,255,255,.085);pointer-events:none}
+.railRoot .flowCard::before{transform:translate(8px,8px);opacity:.55}
+.railRoot .flowCard::after{transform:translate(16px,16px);opacity:.3}
+.railRoot .flowCard.hero{border-color:rgba(230,85,24,.55);
+  background:linear-gradient(180deg,rgba(230,85,24,.92),rgba(196,66,16,.92));
+  box-shadow:0 0 0 1px rgba(230,85,24,.18),0 30px 80px -24px rgba(230,85,24,.5)}
+.railRoot .flowCard.done{border-color:rgba(72,160,80,.35);background:linear-gradient(180deg,rgba(30,58,40,.55),rgba(18,34,24,.55));
+  box-shadow:0 0 0 1px rgba(72,160,80,.12),0 24px 60px -24px rgba(0,0,0,.9)}
+.railRoot .flowCard.end{border-style:dashed;border-color:#2C3036;background:transparent;display:grid;place-items:center;text-align:center;padding:10px;box-shadow:none}
+.railRoot .flowEnd b{display:block;font-size:11.5px;font-weight:500;color:#8A9099;line-height:1.5}
+.railRoot .flowEnd i{display:block;font-size:9.5px;color:#4E545B;font-style:normal;margin-top:4px}
+.railRoot .flowMedia{margin:0;position:relative;height:186px;margin:-13px -14px 4px;overflow:hidden}
+.railRoot .flowMedia.small{height:74px}
+.railRoot .flowMedia img{width:100%;height:100%;object-fit:cover;display:block}
+.railRoot .flowMedia::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,12,14,.92),rgba(10,12,14,.05) 62%)}
+.railRoot .flowMedia figcaption{position:absolute;left:10px;bottom:8px;z-index:2;font-size:9.5px;color:#C7CBD2}
+.railRoot .flowCard.hero .card-top h2{color:#fff;font-size:19px}
+.railRoot .flowCard.hero .rows .k,.railRoot .flowCard.hero .rows .v{color:rgba(255,255,255,.92)}
+.railRoot .flowCard.hero .cta{background:#fff;color:#0b0908;border:0;height:46px;border-radius:11px;font:inherit;
+  font-size:15px;font-weight:700;margin-top:auto;cursor:pointer}
+.railRoot .flowCaption{display:block;margin-top:26px;font-size:11.5px;color:#8A9099;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.railRoot .flowMeta{display:block;margin-top:2px;font-size:9.5px;color:#4E545B}
+.railRoot .flowSlot:nth-child(1) .flowCaption{margin-top:22px}

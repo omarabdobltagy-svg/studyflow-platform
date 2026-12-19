@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, tasksAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
@@ -13,6 +13,9 @@ import "./rail.css";
  * numbers and the words inside the cards are ours: they come from the same
  * snapshot the rest of the app reads.
  */
+
+const W = 1420;
+const H = 620;
 
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
@@ -102,18 +105,149 @@ export function RailBoard({
   const coveredPct = coverage.total > 0 ? Math.round((coverage.covered / coverage.total) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
 
-  const trackRef = useRef<HTMLDivElement>(null);
-  const heroRef = useRef<HTMLElement>(null);
-
-  /* The line opens with the hero in the middle of the band. */
+  /* One design space, scaled to the window: the whole day has to fit, so the
+     composition is measured once and the whole board is scaled rather than the
+     cards being squeezed. */
+  const [scale, setScale] = React.useState(1);
+  const wrapRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const track = trackRef.current;
-    const hero = heroRef.current;
-    if (!track || !hero) return;
-    const trackRect = track.getBoundingClientRect();
-    const heroRect = hero.getBoundingClientRect();
-    track.scrollLeft += heroRect.left + heroRect.width / 2 - (trackRect.left + trackRect.width / 2);
-  }, [active?.id]);
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const measure = () => setScale(Math.min(1, wrap.clientWidth / W));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  /* Right to left: what is finished, the step he is on, the three after it, and
+     the end of the day. The cards are staggered so the line between them has a
+     curve to draw. */
+  const cards = useMemo(() => {
+    const out: Array<{
+      key: string;
+      kind: "done" | "hero" | "next" | "end";
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      title: string;
+      subject: string;
+      letter: string;
+      minutes: number;
+      caption: string;
+      meta: string;
+      cover: { src: string; caption: string };
+      started?: boolean;
+      estimateMin?: number;
+    }> = [];
+
+    const doneNodes = done.slice(-1);
+    doneNodes.forEach((node) => {
+      out.push({
+        key: node.id,
+        kind: "done",
+        x: 1225,
+        y: 300,
+        w: 190,
+        h: 210,
+        title: node.title,
+        subject: subjectShortName(node.subjectName),
+        letter: subjectLetter(node.subjectName),
+        minutes: Math.max(15, node.estimateMin),
+        caption: node.title,
+        meta: `${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`,
+        cover: coverFor(node.subjectName),
+      });
+    });
+
+    if (active) {
+      out.push({
+        key: active.id,
+        kind: "hero",
+        x: 760,
+        y: 100,
+        w: 420,
+        h: 470,
+        title: active.title,
+        subject: subjectShortName(active.subjectName),
+        letter: subjectLetter(active.subjectName),
+        minutes: Math.max(15, active.estimateMin),
+        caption: active.title,
+        meta: `${kindWord(active)} · ${arDigits(Math.max(15, active.estimateMin))} دقيقة`,
+        cover: coverFor(active.subjectName),
+        started: active.started,
+        estimateMin: active.estimateMin,
+      });
+    }
+
+    const spots = [
+      { x: 530, y: 165, w: 205, h: 245 },
+      { x: 300, y: 330, w: 190, h: 230 },
+      { x: 90, y: 235, w: 180, h: 215 },
+    ];
+    open.slice(1, 4).forEach((node, index) => {
+      const spot = spots[index] ?? spots[2];
+      out.push({
+        key: node.id,
+        kind: "next",
+        x: spot.x,
+        y: spot.y,
+        w: spot.w,
+        h: spot.h,
+        title: node.title,
+        subject: subjectShortName(node.subjectName),
+        letter: subjectLetter(node.subjectName),
+        minutes: Math.max(15, node.estimateMin),
+        caption: node.title,
+        meta: `${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`,
+        cover: coverFor(node.subjectName),
+      });
+    });
+
+    out.push({
+      key: "end",
+      kind: "end",
+      x: 10,
+      y: 375,
+      w: 95,
+      h: 95,
+      title: "خلصت النهاردة",
+      subject: "",
+      letter: "",
+      minutes: 0,
+      caption: "خلصت النهاردة",
+      meta: durationAr(totalMin),
+      cover: { src: "", caption: "" },
+    });
+    return out;
+  }, [done, open, active, totalMin]);
+
+  /* The line: from the left edge of each card to the right edge of the one
+     after it, curved, with the relation written on it. */
+  const links = useMemo(() => {
+    const out: Array<{ id: string; d: string; kind: "done" | "now" | "next"; label: string; lx: number; ly: number }> = [];
+    const ordered = [...cards].sort((a, b) => b.x - a.x);
+    for (let i = 0; i < ordered.length - 1; i += 1) {
+      const from = ordered[i];
+      const to = ordered[i + 1];
+      const x1 = from.x;
+      const y1 = from.y + from.h * 0.45;
+      const x2 = to.x + to.w;
+      const y2 = to.y + to.h * 0.35;
+      const mid = (x1 + x2) / 2;
+      const d = `M ${x1} ${y1} C ${mid + 20} ${y1}, ${mid - 20} ${y2}, ${x2} ${y2}`;
+      const kind = from.kind === "done" ? "done" : from.kind === "hero" ? "now" : "next";
+      out.push({
+        id: `${from.key}_${to.key}`,
+        d,
+        kind,
+        label: from.kind === "done" ? "بعدها" : "بعدها",
+        lx: mid - 18,
+        ly: (y1 + y2) / 2 - 9,
+      });
+    }
+    return out;
+  }, [cards]);
 
   return (
     <div className="railRoot">
@@ -159,114 +293,109 @@ export function RailBoard({
         </section>
 
         <section className="band">
-          <div className="lane">
-            <div className="glow" />
-            <div className="rail" style={{ ["--p" as string]: `${share}%` }} />
-            <div className="track" ref={trackRef}>
-              {done.map((node) => (
-                <article key={node.id} className="node done">
-                  <div className="card-top">
-                    <span className="mark">✓</span>
-                    <h2>{node.title}</h2>
-                    <span className="dotst g" />
-                  </div>
-                  <figure className="media">
-                    <img src={coverFor(node.subjectName).src} alt="" />
-                    <figcaption>{coverFor(node.subjectName).caption}</figcaption>
-                  </figure>
-                  <div className="rows">
-                    <div className="row">
-                      <span className="k">المادة</span>
-                      <span className="v">{subjectShortName(node.subjectName)}</span>
-                    </div>
-                  </div>
-                  <button type="button" className="link" onClick={() => onReopen(node.id)}>
-                    رجّعها
-                  </button>
-                </article>
-              ))}
-
-              {!hasPlan ? (
-                <article className="node end">
-                  <div>
-                    <b>مفيش خطة في اليوم ده</b>
-                    <i>ارجع للنهاردة</i>
-                  </div>
-                </article>
-              ) : null}
-
-              {active ? (
-                <article className="node hero" ref={heroRef}>
-                  <figure className="media">
-                    <img src={coverFor(active.subjectName).src} alt="" />
-                    <span className="now-tag">{active.started ? "قيد التغطية" : "دلوقتي"}</span>
-                    <figcaption>{coverFor(active.subjectName).caption}</figcaption>
-                  </figure>
-                  <div className="card-top">
-                    <span className="mark on">{subjectLetter(active.subjectName)}</span>
-                    <h2>{active.title}</h2>
-                    <button
-                      type="button"
-                      className="chev"
-                      aria-label={`خيارات: ${active.title}`}
-                      onClick={() => onManage(active)}
+          <div className="flowWrap" ref={wrapRef}>
+            <div className="flow" style={{ width: W, height: H, transform: `scale(${scale})` }}>
+              <svg className="flowSvg" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+                <defs>
+                  {["done", "now", "next"].map((kind) => (
+                    <marker
+                      key={kind}
+                      id={`arrow_${kind}`}
+                      viewBox="0 0 10 10"
+                      refX="9"
+                      refY="5"
+                      markerWidth="7"
+                      markerHeight="7"
+                      orient="auto-start-reverse"
                     >
-                      ⌄
-                    </button>
-                  </div>
-                  <div className="rows">
-                    <div className="row">
-                      <span className="k">المادة</span>
-                      <span className="v">{subjectShortName(active.subjectName)}</span>
-                    </div>
-                    <div className="row">
-                      <span className="k">النوع</span>
-                      <span className="v">{kindWord(active)}</span>
-                    </div>
-                    <div className="row">
-                      <span className="k">المدة</span>
-                      <span className="v">{`${arDigits(Math.max(15, active.estimateMin))} دقيقة`}</span>
-                    </div>
-                    {blocker ? (
-                      <div className="row">
-                        <span className="k">قبلها</span>
-                        <span className="v">{blocker.title}</span>
-                      </div>
-                    ) : null}
-                  </div>
-                  <button type="button" className="cta" onClick={() => onComplete(active.id, active.estimateMin)}>
-                    {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
-                  </button>
-                </article>
-              ) : null}
+                      <path d="M 0 0 L 10 5 L 0 10 z" className={`arrowFill ${kind}`} />
+                    </marker>
+                  ))}
+                </defs>
+                {links.map((link) => (
+                  <path
+                    key={link.id}
+                    d={link.d}
+                    className={`flowLink ${link.kind}`}
+                    markerEnd={`url(#arrow_${link.kind})`}
+                  />
+                ))}
+              </svg>
 
-              {ahead.map((node, index) => (
-                <article key={node.id} className={`node next ${["w1", "w2", "w3"][index] ?? ""}`}>
-                  <div className="card-top">
-                    <span className="mark">{subjectLetter(node.subjectName)}</span>
-                    <h2>{node.title}</h2>
+              {cards.map((card) => (
+                <div key={card.key} className="flowSlot" style={{ left: card.x, top: card.y, width: card.w }}>
+                  <div className={`flowCard ${card.kind}`} style={{ height: card.h }}>
+                    {card.kind === "hero" ? (
+                      <figure className="flowMedia">
+                        <img src={card.cover.src} alt="" />
+                        <span className="now-tag">{card.started ? "قيد التغطية" : "دلوقتي"}</span>
+                        <figcaption>{card.cover.caption}</figcaption>
+                      </figure>
+                    ) : card.kind === "done" || card.kind === "next" ? (
+                      <figure className="flowMedia small">
+                        <img src={card.cover.src} alt="" />
+                        <figcaption>{card.cover.caption}</figcaption>
+                      </figure>
+                    ) : null}
+
+                    {card.kind === "end" ? (
+                      <div className="flowEnd">
+                        <b>خلصت النهاردة</b>
+                        <i>{durationAr(totalMin)}</i>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="card-top">
+                          <span className={`mark ${card.kind === "hero" ? "on" : ""}`}>
+                            {card.kind === "done" ? "✓" : card.letter}
+                          </span>
+                          <h2>{card.title}</h2>
+                          {card.kind === "hero" ? (
+                            <button
+                              type="button"
+                              className="chev"
+                              aria-label={`خيارات: ${card.title}`}
+                              onClick={() => active && onManage(active)}
+                            >
+                              ⌄
+                            </button>
+                          ) : null}
+                        </div>
+                        <div className="rows">
+                          <div className="row">
+                            <span className="k">المادة</span>
+                            <span className="v">{card.subject}</span>
+                          </div>
+                          <div className="row">
+                            <span className="k">المدة</span>
+                            <span className="v">{`${arDigits(card.minutes)} دقيقة`}</span>
+                          </div>
+                        </div>
+                        {card.kind === "hero" ? (
+                          <button
+                            type="button"
+                            className="cta"
+                            onClick={() => active && onComplete(active.id, active.estimateMin)}
+                          >
+                            {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
+                          </button>
+                        ) : null}
+                      </>
+                    )}
                   </div>
-                  <figure className="media">
-                    <img src={coverFor(node.subjectName).src} alt="" />
-                    <figcaption>{coverFor(node.subjectName).caption}</figcaption>
-                  </figure>
-                  <div className="rows">
-                    <div className="row">
-                      <span className="k">المدة</span>
-                      <span className="v">{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
-                    </div>
-                  </div>
-                </article>
+                  <span className="flowCaption">{card.caption}</span>
+                  <span className="flowMeta">{card.meta}</span>
+                </div>
               ))}
 
-              <article className="node end">
-                <div>
-                  <b>خلصت النهاردة</b>
-                  <i>{durationAr(totalMin)}</i>
-                </div>
-              </article>
+              {links.map((link) =>
+                link.label ? (
+                  <span key={`l_${link.id}`} className={`flowLabel ${link.kind}`} style={{ left: link.lx, top: link.ly }}>
+                    {link.label}
+                  </span>
+                ) : null,
+              )}
             </div>
-            <div className="mask" />
           </div>
         </section>
 
