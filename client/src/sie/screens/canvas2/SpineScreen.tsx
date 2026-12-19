@@ -1,6 +1,5 @@
 import React, { useMemo } from "react";
 import { Link, useSearch } from "wouter";
-import { BarChart3, CalendarDays, Compass, GraduationCap, Settings } from "lucide-react";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { arDigits } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
@@ -33,14 +32,6 @@ function clockAr(iso: string): string {
   const twelve = hour % 12 === 0 ? 12 : hour % 12;
   return `${arDigits(twelve)}:${arDigits(mm)} ${suffix}`;
 }
-
-const DOCK = [
-  { to: "/settings", label: "الإعدادات", icon: Settings },
-  { to: "/teachers", label: "المدرسين", icon: GraduationCap },
-  { to: "/progress", label: "التقدم", icon: BarChart3 },
-  { to: "/week", label: "الأسبوع", icon: CalendarDays },
-  { to: "/horizon", label: "محور", icon: Compass },
-];
 
 export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const { data: snapshot, isLoading, isError, error } = useBootstrap();
@@ -110,6 +101,16 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     return out;
   }, [nodes, snapshot]);
 
+  const week = useMemo(() => {
+    const recorded = snapshot?.progress.daily14 ?? [];
+    return recorded.slice(-7).map((day) => ({ date: day.date, minutes: Math.max(0, day.actualMin ?? 0) }));
+  }, [snapshot]);
+  const weekMax = Math.max(1, ...week.map((day) => day.minutes));
+  const subjects = snapshot?.progress.bySubject ?? [];
+  const coveredLessons = subjects.reduce((sum, row) => sum + (row.coveredLessons ?? 0), 0);
+  const totalLessons = subjects.reduce((sum, row) => sum + (row.totalLessons ?? 0), 0);
+  const coveredPct = totalLessons > 0 ? Math.round((coveredLessons / totalLessons) * 100) : 0;
+
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;
   const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
@@ -142,6 +143,22 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         <p className={styles.meta}>{meta}</p>
       </header>
 
+      <div className={styles.body} data-body>
+        <aside className={styles.leftPanel} data-left-panel>
+          <section className={styles.panel}>
+            <h2 className={styles.panelTitle}>نشاط الأسبوع</h2>
+            <span className={styles.bars} aria-hidden="true">
+              {week.map((day) => (
+                <span key={day.date} className={styles.barCol} data-today={day.date === snapshot.todayIso ? "true" : undefined}>
+                  <span className={styles.bar} style={{ height: `${Math.max(4, Math.round((day.minutes / weekMax) * 100))}%` }} />
+                </span>
+              ))}
+            </span>
+            <p className={styles.panelMeta}>{`${arDigits(week.reduce((sum, day) => sum + day.minutes, 0))} دقيقة في آخر ٧ أيام`}</p>
+          </section>
+        </aside>
+
+        <div className={styles.center} data-center>
       <div className={styles.scroll} data-scroll>
         <div className={styles.spineWrap} data-spine-wrap>
           {nodes.length > 0 ? (
@@ -167,24 +184,29 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         </div>
       </div>
 
-      <nav className={styles.dock} aria-label="التنقل">
-        {DOCK.map((item) => {
-          const Icon = item.icon;
-          const active = item.to === "/horizon";
-          return (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={styles.dockItem}
-              data-active={active ? "true" : undefined}
-              aria-current={active ? "page" : undefined}
-            >
-              <Icon size={20} strokeWidth={1.8} aria-hidden="true" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+        </div>
+
+        <aside className={styles.rightPanel} data-right-panel>
+          <section className={styles.panel}>
+            <h2 className={styles.panelTitle}>المسار</h2>
+            <ul className={styles.tree}>
+              {subjects.map((row) => (
+                <li key={row.subjectName} className={styles.treeRow} data-on={row.subjectName === nodes[activeIndex]?.subjectName ? "true" : undefined}>
+                  <span className={styles.treeName}>{row.subjectName}</span>
+                  <span className={styles.treeCount}>{`${arDigits(row.coveredLessons ?? 0)}/${arDigits(row.totalLessons ?? 0)}`}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className={styles.panel}>
+            <h2 className={styles.panelTitle}>تغطية المنهج</h2>
+            <p className={styles.coverageNum}>{`${arDigits(coveredPct)}%`}</p>
+            <span className={styles.coverageTrack} aria-hidden="true">
+              <span className={styles.coverageFill} style={{ width: `${coveredPct}%` }} />
+            </span>
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }

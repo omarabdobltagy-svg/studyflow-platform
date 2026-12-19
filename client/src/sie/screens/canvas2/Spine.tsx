@@ -31,7 +31,7 @@ export function Spine({
 
   /* on a phone the line is taller than the screen: open on the station he is on */
   useEffect(() => {
-    const centre = () => activeRef.current?.scrollIntoView({ block: "center" });
+    const centre = () => activeRef.current?.scrollIntoView({ block: "start" });
     centre();
     /* a photo or a font landing after the first paint moves the line, so the
        station is centred again once the page has settled */
@@ -48,12 +48,13 @@ export function Spine({
       {nodes.map((node, index) => (
         <React.Fragment key={node.id}>
           {index > 0 ? (
-            <div className={styles.link} data-testid="spine-link">
+            <div className={styles.link} data-testid="spine-link" style={{ animationDelay: `${index * 60}ms` }}>
               {isDone(nodes[index - 1]) ? "تم" : index === activeIndex ? "قيد التنفيذ" : `التالي · ${durationAr(Math.max(15, node.estimateMin))}`}
             </div>
           ) : null}
           <div
             className={`${styles.slot}${index === activeIndex ? ` ${styles.slotActive}` : ""}`}
+            style={{ animationDelay: `${index * 60}ms` }}
             ref={index === activeIndex ? activeRef : undefined}
           >
             <Station

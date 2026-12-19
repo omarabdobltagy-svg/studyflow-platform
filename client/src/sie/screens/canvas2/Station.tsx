@@ -58,6 +58,7 @@ export function Station({
   const done = node.status === "done" || node.status === "تم";
   const photo = active ? photoForLesson(node.subjectName, node.title) : null;
   return (
+    <>
     <article
       className={`${styles.station}${active ? ` ${styles.active}` : ""}${done ? ` ${styles.done}` : ""}`}
       data-testid="station"
@@ -73,6 +74,7 @@ export function Station({
             <span className={styles.photoWrap}>
               <img className={styles.photo} src={photo.src} alt={photo.alt} loading="lazy" />
               <span className={styles.photoFade} aria-hidden="true" />
+              <span className={styles.chip}>{`${node.subjectName} · ${kindWord(node)}`}</span>
             </span>
           ) : null}
           <h2 className={styles.title}>{node.title}</h2>
@@ -108,16 +110,6 @@ export function Station({
               </div>
             ) : null}
           </dl>
-          {branches && branches.length > 0 ? (
-            <div className={styles.branches} data-branches>
-              {branches.map((branch, i) => (
-                <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-done={branch.done ? "true" : undefined}>
-                  <span className={styles.branchIcon} aria-hidden="true">{BRANCH_ICON[branch.kind] ?? "•"}</span>
-                  {branch.title}
-                </span>
-              ))}
-            </div>
-          ) : null}
           <div className={styles.actions}>
             <button type="button" className={styles.primary} onClick={onComplete}>
               خلصت
@@ -129,21 +121,27 @@ export function Station({
         </>
       ) : (
         <>
-          <h3 className={styles.smallTitle}>{node.title}</h3>
-          <span className={styles.smallMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
-          {branches && branches.length > 0 ? (
-            <div className={styles.branches} data-branches>
-              {branches.map((branch, i) => (
-                <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-done={branch.done ? "true" : undefined}>
-                  <span className={styles.branchIcon} aria-hidden="true">{BRANCH_ICON[branch.kind] ?? "•"}</span>
-                  {branch.title}
-                </span>
-              ))}
-            </div>
-          ) : null}
+          <div className={styles.row}>
+            <h3 className={styles.smallTitle}>{node.title}</h3>
+            <span className={styles.smallMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
+          </div>
         </>
       )}
     </article>
+    {branches && branches.length > 0 ? (
+      <div className={styles.branchWrap} data-branches>
+        <span className={styles.branchLine} aria-hidden="true" />
+        <div className={styles.branches}>
+          {branches.map((branch, i) => (
+            <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-done={branch.done ? "true" : undefined}>
+              <span className={styles.branchIcon} aria-hidden="true">{BRANCH_ICON[branch.kind] ?? "•"}</span>
+              {branch.title}
+            </span>
+          ))}
+        </div>
+      </div>
+    ) : null}
+    </>
   );
 }
 

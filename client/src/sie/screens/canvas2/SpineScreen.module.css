@@ -20,6 +20,8 @@
   flex-direction: column;
   height: 100dvh;
   min-height: 100dvh;
+  /* the app floats its own dock over the bottom edge: the line stops above it */
+  padding-bottom: 96px;
   overflow: hidden;
   background-color: var(--hz-ground);
   background-image: radial-gradient(rgba(238, 233, 225, 0.09) 1px, transparent 1px);
@@ -55,6 +57,9 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
+  /* the line continues under the fold: the last few pixels fade instead of
+     ending in a cut card */
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 40px), transparent 100%);
 }
 
 .scroll::-webkit-scrollbar {
@@ -128,4 +133,175 @@
   color: var(--hz-signal);
   background: rgba(230, 85, 24, 0.12);
   font-weight: 700;
+}
+
+/* ---- the wide screen: the same line, with the week and the path beside it ---- */
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.center {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.leftPanel,
+.rightPanel {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: #131110;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(238, 233, 225, 0.72);
+}
+
+.panelMeta {
+  margin: 0;
+  font-size: 10.5px;
+  color: rgba(238, 233, 225, 0.55);
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 74px;
+}
+
+.barCol {
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 6px 6px 2px 2px;
+  background: rgba(230, 85, 24, 0.5);
+}
+
+.barCol[data-today="true"] .bar {
+  background: #e65518;
+}
+
+.tree {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  color: rgba(242, 245, 248, 0.86);
+}
+
+.treeRow[data-on="true"] {
+  border: 1px solid rgba(230, 85, 24, 0.55);
+  background: rgba(230, 85, 24, 0.08);
+}
+
+.treeCount {
+  font-size: 10.5px;
+  color: rgba(238, 233, 225, 0.55);
+}
+
+.coverageNum {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f2f5f8;
+}
+
+.coverageTrack {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+
+.coverageFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #e65518;
+}
+
+@media (min-width: 820px) {
+  .screen {
+    --hz-left: 205px;
+    --hz-right: 205px;
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: var(--hz-left) minmax(0, 1fr) var(--hz-right);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 24px;
+    padding-inline: 16px;
+    align-items: stretch;
+  }
+
+  .leftPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    grid-column: 3;
+    padding-top: 8px;
+  }
+
+  .rightPanel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    grid-column: 1;
+    padding-top: 8px;
+  }
+
+  .center {
+    grid-column: 2;
+    height: 100%;
+    min-height: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .screen {
+    --hz-left: 240px;
+    --hz-right: 230px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .screen {
+    --hz-left: 280px;
+    --hz-right: 260px;
+  }
 }
