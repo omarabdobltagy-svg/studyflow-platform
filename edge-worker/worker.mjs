@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e17d430ae953ed252ac26918b6cf40ab9e945359";
+var BUILD_COMMIT = "9e68ae8869c203e80643f6fe9195d40b1979f30f";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = 'Revert "The stage is an LTR grid with named areas, so the rail can never flip sides"';
-var BUILD_AT = "2026-12-19T04:22:08.089Z";
+var BUILD_SUBJECT = "Head and line get their own grid rows; the rail is a sticky column on the LTR axis";
+var BUILD_AT = "2026-12-19T04:22:35.446Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
