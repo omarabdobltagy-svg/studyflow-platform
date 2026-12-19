@@ -172,7 +172,12 @@ export async function handleCoreHttp(
       }
     }
     const readState = async () => {
-      const loaded = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      /* The demo is rebuilt from its own seed on every request: no stored state
+         is read, so the plan cannot drift between a first visit and a reload,
+         and nothing a visitor taps can move it. */
+      const loaded = req.demo
+        ? createScenarioState("normal")
+        : await loadOrSeed(store, req.studentKey, scenarioQuery);
       if (!asOf || !loaded.currentPlan) return loaded;
       const view = structuredClone(loaded);
       view.todayIso = asOf;
