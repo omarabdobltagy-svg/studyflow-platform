@@ -227,7 +227,7 @@
 
 .dateHint {
   position: absolute;
-  inset-inline-start: 10px;
+  inset-inline-start: 34px;
   top: 50%;
   transform: translateY(-50%);
   font-size: 12px;
