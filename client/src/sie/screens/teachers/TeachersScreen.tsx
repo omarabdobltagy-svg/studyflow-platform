@@ -30,6 +30,11 @@ export default function TeachersScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const [saving, setSaving] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  /* The lecture the control is pointed at, per platform. Only the target is
+     remembered; whether it is marked still comes from the snapshot, so a press
+     twice in a row is a real undo and the label never claims a state the
+     write does not have. */
+  const [picked, setPicked] = useState<Record<string, string>>({});
 
   const cards = useMemo(() => {
     const facts = snapshot?.platformFacts;
@@ -79,13 +84,20 @@ export default function TeachersScreen() {
       const lastMarked =
         [...markable].reverse().find((lecture) => marked.has(lecture.lessonId ?? "")) ?? null;
 
+      /* One lecture per card, and the same one after the press: the control's
+         state is that lecture's mark, so pressing it again undoes the press
+         instead of marking the one before it. */
+      const pickedLecture = markable.find((lecture) => lecture.lessonId === picked[platform.key]) ?? null;
+      const target = pickedLecture ?? lastMarked ?? nextLecture;
+      const targetMarked = Boolean(target && marked.has(target.lessonId ?? ""));
+
       /* What the plan says he covered in this subject. This is the number the
          button moves, because the core writes a lesson, not a platform row. */
       const covered = coveredNow;
 
-      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked };
+      return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked };
     });
-  }, [snapshot]);
+  }, [snapshot, picked]);
 
   const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
@@ -119,7 +131,7 @@ export default function TeachersScreen() {
         <div className={styles.t2wrap}>
           {failure ? <p className={styles.t2error}>{failure}</p> : null}
           <ul className={styles.t2list}>
-            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked }) => (
+            {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, target, targetMarked }) => (
               <li key={platform.key} className={styles.t2card}>
                 <div className={styles.t2head}>
                   <span className={styles.t2teacher}>{platform.teacherAr}</span>
@@ -188,23 +200,21 @@ export default function TeachersScreen() {
                     <span className={styles.t2nolink}>
                       الإجراءات مقفولة في الحساب التجريبي
                     </span>
-                  ) : lastMarked || nextLecture ? (
+                  ) : target ? (
                     <button
                       type="button"
                       className={styles.t2mark}
-                      data-marked={lastMarked ? "true" : "false"}
-                      aria-pressed={Boolean(lastMarked)}
+                      data-marked={targetMarked ? "true" : "false"}
+                      aria-pressed={targetMarked}
                       disabled={saving === platform.key}
                       onClick={() => {
-                        if (lastMarked) {
-                          void markSeen(platform.key, lastMarked.lessonId ?? lastMarked.id, false);
-                        } else if (nextLecture) {
-                          void markSeen(platform.key, nextLecture.lessonId ?? nextLecture.id, true);
-                        }
+                        const lectureId = target.lessonId ?? target.id;
+                        setPicked((current) => ({ ...current, [platform.key]: lectureId }));
+                        void markSeen(platform.key, lectureId, !targetMarked);
                       }}
                     >
                       <span className={styles.markBox} aria-hidden="true">
-                        {lastMarked ? "✓" : ""}
+                        {targetMarked ? "✓" : ""}
                       </span>
                       {saving === platform.key ? "بيتحفظ…" : "خلصته"}
                     </button>
