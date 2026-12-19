@@ -299,6 +299,14 @@
     padding-inline-start: var(--s-4);
   }
 
+  /* The block fills the column it now owns instead of hugging its own text
+     and leaving the rest of the column empty. */
+  .dateBlock {
+    width: auto;
+    max-width: none;
+    align-self: stretch;
+  }
+
   .scopeBlock {
     padding-top: var(--s-4);
     border-top: 1px solid var(--line);
