@@ -282,7 +282,7 @@ function buildCards(
     /* The source document hangs under the line, to the left of the current
        step, out of the way of the cards. */
     doc.x = 300;
-    doc.y = 596;
+    doc.y = 126;
   }
   return { cards, doc };
 }
@@ -297,9 +297,7 @@ type BeamDef = { from: string; fs: Side; ft: number; to: string; ts: Side; tt: n
 
 /* The steps are joined by one straight line along their axis; the only drawn
    curve left is the one from the current step down to its source document. */
-const BEAMS: BeamDef[] = [
-  { from: "#mw-c-hero", fs: "bottom", ft: 0.46, to: "#mw-c-en", ts: "top", tt: 0.5, state: "normal" },
-];
+const BEAMS: BeamDef[] = [];
 
 function anchor(el: Element, side: Side, t: number, host: DOMRect) {
   const r = el.getBoundingClientRect();
@@ -1131,7 +1129,7 @@ export function CanvasScreen() {
           <div className="mw-line">
             <div className="mw-slots">
               {steps.map((step) => (
-                <div className="mw-slot" key={step.id}>
+                <div className="mw-slot" key={step.id} data-open={openModel && step.id === openModel.id ? "1" : undefined}>
                   {openModel && step.id === openModel.id ? (
                     renderCard(openModel)
                   ) : (
@@ -1158,6 +1156,7 @@ export function CanvasScreen() {
                   className="mw-stop"
                   key={step.id}
                   data-state={index === nowIndex ? "now" : step.status === "done" ? "done" : "next"}
+                  data-open={index === nowIndex ? "1" : undefined}
                 />
               ))}
             </div>
@@ -1167,6 +1166,7 @@ export function CanvasScreen() {
                   className="mw-cap"
                   key={step.id}
                   data-state={index === nowIndex ? "now" : step.status === "done" ? "done" : "next"}
+                  data-open={index === nowIndex ? "1" : undefined}
                 >
                   <b>{index === nowIndex ? "دلوقتي" : step.status === "done" ? "خلصت" : "بعد كده"}</b>
                   <i>{`${num(index + 1)} من ${num(steps.length)}`}</i>
