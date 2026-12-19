@@ -526,7 +526,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   /* The canvas between the two panels holds the whole day at once: one rule,
      a stop under every step, and the open step given twice the width. */
   .mw-line{display:flex;flex-direction:column;justify-content:flex-end;
-    position:absolute;left:284px;right:252px;top:104px;bottom:112px;z-index:2}
+    position:absolute;left:284px;right:252px;top:104px;bottom:180px;z-index:2}
   .mw-slots{display:flex;align-items:flex-end}
   .mw-slot{display:flex;flex:1 1 0;min-width:0;flex-direction:column;
     align-items:center;justify-content:flex-end}
