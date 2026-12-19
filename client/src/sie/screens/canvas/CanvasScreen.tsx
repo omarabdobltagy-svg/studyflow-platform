@@ -855,9 +855,13 @@ export function CanvasScreen() {
               <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تصغير" onClick={() => pz.zoomBy(1 / 1.15)}>
                 <span aria-hidden="true">−</span>
               </button>
-              <span className="mw-zoom-pct" aria-live="polite">
-                {`${pz.zoomPct}%`}
-              </span>
+              {/* At natural size the reset button already reads 100%; a second
+                  identical figure beside it said nothing. */}
+              {pz.zoomPct !== 100 ? (
+                <span className="mw-zoom-pct" aria-live="polite">
+                  {`${pz.zoomPct}%`}
+                </span>
+              ) : null}
               <button type="button" className="mw-head-btn mw-zoom-btn" aria-label="تكبير" onClick={() => pz.zoomBy(1.15)}>
                 <span aria-hidden="true">+</span>
               </button>

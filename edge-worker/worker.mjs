@@ -21316,10 +21316,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a5bab8179fc95c223edb41ce008a5b214b76c29b";
+var BUILD_COMMIT = "c1bd4c06b03b1f976952e41de6462d20a0b498e3";
 var BUILD_BRANCH = "feature/integration";
-var BUILD_SUBJECT = "The dock returns to /horizon, the week chart clears its label, lessons count in Arabic";
-var BUILD_AT = "2026-12-19T03:18:10.266Z";
+var BUILD_SUBJECT = "The field never scales past its own size, so the dock clears the last node";
+var BUILD_AT = "2026-12-19T03:18:57.431Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
