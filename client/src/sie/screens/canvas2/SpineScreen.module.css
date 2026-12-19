@@ -500,7 +500,7 @@
 /* The canvas does not sit inside AppShell, so it carries the guest badge too. */
 .demoBadge {
   position: fixed;
-  inset-inline-start: 50%;
+  left: 50%;
   transform: translateX(-50%);
   bottom: 96px;
   z-index: 30;
