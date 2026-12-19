@@ -110,3 +110,4 @@
 .railRoot .flowCaption{display:none}
 .railRoot .flowMeta{margin-top:8px;text-align:center}
 .railRoot .flowLabel{font-size:9px;padding:1px 6px}
+.railRoot .flowCard.hero .card-top h2{font-size:17px;line-height:1.45;overflow-wrap:anywhere;padding-inline-end:2px}
