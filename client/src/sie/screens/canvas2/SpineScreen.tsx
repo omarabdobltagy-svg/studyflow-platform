@@ -128,6 +128,8 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const coveredPct = totalLessons > 0 ? Math.round((coveredLessons / totalLessons) * 100) : 0;
 
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const doneCount = nodes.filter((node) => node.status === "done" || node.status === "تم").length;
+  const donePct = nodes.length > 0 ? Math.round((doneCount / nodes.length) * 100) : 0;
   const meta = snapshot
     ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${arDigits(totalMin)} دقيقة · آخر تحديث ${clockAr(snapshot.plan.generatedAt)}`
     : "";
@@ -231,6 +233,14 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               </p>
             </section>
           ) : null}
+          <section className={styles.panel} data-today-panel>
+            <h2 className={styles.panelTitle}>النهاردة</h2>
+            <p className={styles.coverageNum}>{`${arDigits(doneCount)}/${arDigits(nodes.length)}`}</p>
+            <span className={styles.coverageTrack} aria-hidden="true">
+              <span className={styles.coverageFill} style={{ width: `${donePct}%` }} />
+            </span>
+            <p className={styles.panelMeta}>{`${arDigits(totalMin)} دقيقة مخططة`}</p>
+          </section>
         </aside>
       </div>
     </div>
