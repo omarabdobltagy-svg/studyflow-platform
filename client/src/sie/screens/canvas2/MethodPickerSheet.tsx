@@ -61,7 +61,7 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
                 <span className={styles.name}>{row.nameAr}</span>
                 <span className={styles.minutes}>{`${row.baseMinutes} د`}</span>
               </span>
-              <span className={styles.oneLine}>{row.oneLineAr}</span>
+              <span className={styles.oneLine}>{row.evidence ?? ""}</span>
               <span className={styles.meta}>{`${row.stepCount} خطوات`}{current ? " · دي اللي شغالة" : ""}</span>
             </button>
           );

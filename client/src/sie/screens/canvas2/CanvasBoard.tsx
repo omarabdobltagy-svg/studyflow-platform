@@ -45,6 +45,13 @@ export interface CanvasNode {
     confidence: "confirmed" | "probable";
     steps: { id: string; order: number; label: string; hint: string; minutes: number; done: boolean; doneAt: string | null }[];
     libraryVersion: number;
+    variant?: "full" | "quick";
+    fullMinutes?: number;
+    quickMinutes?: number;
+    availableMinutes?: number;
+    isCustom?: boolean;
+    nameEn?: string;
+    author?: string;
   } | null;
 }
 

@@ -23642,7 +23642,7 @@ function selectBestSourceForLessons(params) {
     }
     return {
       chosen: null,
-      /* No question, no blocked state: with «مش فاهم» gone there is nothing a
+      /* No question, no blocked state: with the miss button gone there is nothing a
          student could do about a needs_explanation row, so a new account was
          born with a task it could never move. The lesson is still the task. */
       needsExplanationQuestion: false,
@@ -25439,6 +25439,163 @@ async function handlePlatformsHttp(req, store) {
   return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
 }
 
+// core/ai/methods.ts
+var METHOD_LIBRARY_VERSION = 1;
+var METHODS = [
+  {
+    id: "sq3r",
+    nameAr: "SQ3R \u0645\u0628\u0633\u0651\u0637\u0629",
+    oneLineAr: "\u0627\u0642\u0644\u0628\u060C \u062D\u0648\u0651\u0644 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0644\u0623\u0633\u0626\u0644\u0629\u060C \u0627\u0642\u0631\u0627 \u0648\u0625\u0646\u062A \u0628\u062A\u062F\u0648\u0651\u0631 \u0639\u0644\u0649 \u0627\u0644\u0625\u062C\u0627\u0628\u0629\u060C \u0627\u0642\u0641\u0644 \u0627\u0644\u0643\u062A\u0627\u0628 \u0648\u0627\u0643\u062A\u0628\u060C \u0635\u062D\u0651\u062D\u060C \u0631\u0627\u062C\u0639 \u0628\u0639\u062F \u064A\u0648\u0645.",
+    subjectKinds: ["narrative"],
+    nodeKinds: ["lesson"],
+    energyCost: 2,
+    baseMinutes: 45,
+    steps: [
+      { order: 1, label: "\u0627\u0642\u0644\u0628 \u0635\u0641\u062D\u0627\u062A \u0627\u0644\u062F\u0631\u0633 \u0663 \u062F\u0642\u0627\u064A\u0642", hint: "\u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0648\u0627\u0644\u0635\u0648\u0631 \u0648\u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E \u0648\u0627\u0644\u062E\u0631\u0627\u064A\u0637 \u0628\u0633\u060C \u0645\u0646 \u063A\u064A\u0631 \u0642\u0631\u0627\u0621\u0629", minutes: 3 },
+      { order: 2, label: "\u062D\u0648\u0651\u0644 \u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u0644\u0633\u0624\u0627\u0644", hint: "\xAB\u0644\u064A\u0647 \u0642\u0627\u0645\u062A \u0627\u0644\u062B\u0648\u0631\u0629\u061F\xBB \u0623\u062D\u0633\u0646 \u0645\u0646 \xAB\u0627\u0644\u062B\u0648\u0631\u0629\xBB", minutes: 5 },
+      { order: 3, label: "\u0627\u0642\u0631\u0627 \u0648\u0625\u0646\u062A \u0628\u062A\u062F\u0648\u0651\u0631 \u0639\u0644\u0649 \u0627\u0644\u0625\u062C\u0627\u0628\u0629", hint: "\u0639\u0644\u0651\u0645 \u0639\u0644\u0649 \u0623\u064A \u062C\u0645\u0644\u0629 \u0641\u064A\u0647\u0627 \u0633\u0628\u0628 \u0623\u0648 \u0646\u062A\u064A\u062C\u0629", minutes: 12 },
+      { order: 4, label: "\u0627\u0642\u0641\u0644 \u0627\u0644\u0643\u062A\u0627\u0628 \u0648\u0627\u0643\u062A\u0628 \u0627\u0644\u0644\u064A \u0641\u0647\u0645\u062A\u0647", hint: "\u0627\u0644\u0623\u0633\u0628\u0627\u0628 \u0648\u0627\u0644\u0646\u062A\u0627\u0626\u062C \u0648\u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E \u0628\u062A\u0631\u062A\u064A\u0628\u0647\u0627\u060C \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0628\u0635", minutes: 10 },
+      { order: 5, label: "\u0627\u0641\u062A\u062D \u0627\u0644\u0643\u062A\u0627\u0628 \u0648\u0635\u062D\u0651\u062D \u0627\u0644\u0646\u0627\u0642\u0635", hint: "\u0639\u0644\u0651\u0645 \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0646\u0633\u064A\u062A\u0647\u060C \u062F\u0647 \u0627\u0644\u0644\u064A \u0647\u062A\u0631\u0627\u062C\u0639\u0647", minutes: 5 },
+      { order: 6, label: "\u0631\u0627\u062C\u0639 \u0628\u0639\u062F \u064A\u0648\u0645 \u0628\u0633\u0624\u0627\u0644 \u0627\u0645\u062A\u062D\u0627\u0646", hint: "\u062C\u0627\u0648\u0628 \u0633\u0624\u0627\u0644 \u0645\u0646 \u0627\u0645\u062A\u062D\u0627\u0646 \u0642\u062F\u064A\u0645 \u0628\u0627\u0644\u0643\u062A\u0627\u0628\u0629\u060C \u0628\u0639\u062F\u064A\u0646 \u0642\u0627\u0631\u0646", minutes: 10 }
+    ],
+    evidenceAr: "\u0627\u0644\u06403R \u0641\u064A SQ3R (\u0642\u0631\u0627\u0621\u0629\u060C \u062A\u0633\u0645\u064A\u0639\u060C \u0645\u0631\u0627\u062C\u0639\u0629) \u0639\u0644\u064A\u0647\u0627 \u062F\u0644\u064A\u0644 (McDaniel, Howard & Einstein 2009)\u061B \u0627\u0644\u0637\u0642\u0633 \u0627\u0644\u0643\u0627\u0645\u0644 \u062F\u0644\u064A\u0644\u0647 \u0623\u0636\u0639\u0641 (Jairam & Kiewra 2013).",
+    avoidWhenAr: "\u0645\u0627\u062F\u0629 \u062A\u0637\u0628\u064A\u0642\u064A\u0629 \u0632\u064A \u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0623\u0648 \u0627\u0644\u0646\u062D\u0648\u060C \u0623\u0648 \u0648\u0642\u062A \u0623\u0642\u0644 \u0645\u0646 \u0663\u0660 \u062F\u0642\u064A\u0642\u0629."
+  },
+  {
+    id: "rule-examples-recall",
+    nameAr: "\u0642\u0627\u0639\u062F\u0629 \u2192 \u0623\u0645\u062B\u0644\u0629 \u2192 \u0627\u0633\u062A\u0631\u062C\u0627\u0639",
+    oneLineAr: "\u0627\u0642\u0631\u0627 \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0648\u0645\u062B\u0627\u0644\u0647\u0627\u060C \u0627\u0639\u0645\u0644 \u0623\u0645\u062B\u0644\u0629 \u0645\u0646 \u0639\u0646\u062F\u0643\u060C \u0627\u0642\u0641\u0644 \u0648\u062D\u0644 \u0623\u0633\u0626\u0644\u0629\u060C \u0635\u062D\u0651\u062D \u0627\u0644\u063A\u0644\u0637\u060C \u0631\u0627\u062C\u0639\u0647 \u0628\u0639\u062F \u064A\u0648\u0645.",
+    subjectKinds: ["applied-language"],
+    nodeKinds: ["lesson", "practice"],
+    energyCost: 2,
+    baseMinutes: 35,
+    steps: [
+      { order: 1, label: "\u0627\u0642\u0631\u0627 \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0648\u0627\u0644\u0645\u062B\u0627\u0644 \u0628\u062A\u0627\u0639\u0647\u0627", hint: "\u0627\u0641\u0647\u0645 \u0644\u064A\u0647 \u0627\u0644\u0645\u062B\u0627\u0644 \u0637\u0644\u0639 \u0643\u062F\u0647\u060C \u0645\u0634 \u062A\u062D\u0641\u0638 \u0646\u0635 \u0627\u0644\u0642\u0627\u0639\u062F\u0629", minutes: 5 },
+      { order: 2, label: "\u0627\u0639\u0645\u0644 \u0663 \u0623\u0645\u062B\u0644\u0629 \u0645\u0646 \u0639\u0646\u062F\u0643", hint: "\u062C\u0645\u0644 \u0645\u0646 \u0643\u0644\u0627\u0645\u0643 \u0627\u0644\u064A\u0648\u0645\u064A \u0639\u0644\u0649 \u0646\u0641\u0633 \u0627\u0644\u0642\u0627\u0639\u062F\u0629", minutes: 7 },
+      { order: 3, label: "\u0627\u0642\u0641\u0644 \u0627\u0644\u0643\u062A\u0627\u0628 \u0648\u062D\u0644 \u0661\u0660 \u0623\u0633\u0626\u0644\u0629", hint: "\u0644\u0648 \u0645\u0634 \u0639\u0627\u0631\u0641 \u0633\u064A\u0628\u0647\u0627 \u0641\u0627\u0636\u064A\u0629 \u0648\u0645\u062A\u0631\u062C\u0639\u0634 \u0644\u0644\u0643\u062A\u0627\u0628", minutes: 10 },
+      { order: 4, label: "\u0635\u062D\u0651\u062D \u0648\u0639\u0644\u0651\u0645 \u0627\u0644\u0644\u064A \u063A\u0644\u0637\u062A \u0641\u064A\u0647", hint: "\u0627\u0644\u063A\u0644\u0637 \u0647\u0648 \u0627\u0644\u0644\u064A \u0647\u062A\u0631\u0627\u062C\u0639\u0647\u060C \u0645\u0634 \u0627\u0644\u0644\u064A \u0639\u0631\u0641\u062A \u062D\u0644\u0647", minutes: 5 },
+      { order: 5, label: "\u0627\u0634\u0631\u062D \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0628\u0635\u0648\u062A\u0643 \u062F\u0642\u064A\u0642\u0629", hint: "\u0645\u0646 \u063A\u064A\u0631 \u0648\u0631\u0642\u061B \u0644\u0648 \u0648\u0642\u0641\u062A \u064A\u0628\u0642\u0649 \u062F\u064A \u0627\u0644\u062D\u062A\u0629 \u0627\u0644\u0646\u0627\u0642\u0635\u0629", minutes: 3 },
+      { order: 6, label: "\u0631\u0627\u062C\u0639 \u0627\u0644\u063A\u0644\u0637 \u0628\u0639\u062F \u064A\u0648\u0645", hint: "\u0627\u0641\u062A\u062D \u0628\u0633 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u0644\u064A \u063A\u0644\u0637\u062A \u0641\u064A\u0647\u0627 \u0648\u062D\u0644\u0647\u0627 \u062A\u0627\u0646\u064A", minutes: 5 }
+    ],
+    evidenceAr: "\u0627\u0644\u0627\u062E\u062A\u0628\u0627\u0631 \u0627\u0644\u0630\u0627\u062A\u064A \u0648\u0627\u0644\u0634\u0631\u062D \u0627\u0644\u0630\u0627\u062A\u064A \u0645\u0646 \u0623\u0642\u0648\u0649 \u0627\u0644\u0637\u0631\u0642 (Dunlosky et al. 2013\u061B Roediger & Karpicke 2006)\u060C \u0648\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0645\u0646 \u0623\u0636\u0639\u0641\u0647\u0627.",
+    avoidWhenAr: "\u0648\u0642\u062A \u0623\u0642\u0644 \u0645\u0646 \u0662\u0660 \u062F\u0642\u064A\u0642\u0629\u060C \u0623\u0648 \u0637\u0627\u0642\u0629 \u0648\u0627\u0637\u064A\u0629 \u062C\u062F\u064B\u0627."
+  },
+  {
+    id: "cards-spaced",
+    nameAr: "\u0643\u0631\u0648\u062A \u0645\u062A\u0628\u0627\u0639\u062F\u0629",
+    oneLineAr: "\u0637\u0644\u0651\u0639 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0645\u0634 \u0639\u0627\u0631\u0641\u0647\u0627\u060C \u0627\u0639\u0645\u0644 \u0643\u0627\u0631\u062A \u0644\u0643\u0644 \u0648\u0627\u062D\u062F\u0629\u060C \u0627\u062E\u062A\u0628\u0631 \u0646\u0641\u0633\u0643 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0642\u0644\u0628\u060C \u0648\u0631\u062C\u0651\u0639 \u0627\u0644\u063A\u0644\u0637 \u0628\u0643\u0631\u0629 \u0648\u0627\u0644\u0635\u062D \u0628\u0639\u062F \u0663 \u0623\u064A\u0627\u0645.",
+    subjectKinds: ["language-vocab"],
+    nodeKinds: ["lesson", "review"],
+    energyCost: 1,
+    baseMinutes: 30,
+    steps: [
+      { order: 1, label: "\u0637\u0644\u0651\u0639 \u0661\u0660 \u0643\u0644\u0645\u0627\u062A \u0645\u0646 \u0627\u0644\u062F\u0631\u0633", hint: "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0645\u0634 \u0639\u0627\u0631\u0641\u0647\u0627 \u0628\u0633\u0631\u0639\u0629\u060C \u0645\u0646 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0623\u0648 \u0627\u0644\u0645\u0644\u0632\u0645\u0629", minutes: 5 },
+      { order: 2, label: "\u0627\u0639\u0645\u0644 \u0643\u0627\u0631\u062A \u0644\u0643\u0644 \u0643\u0644\u0645\u0629", hint: "\u0627\u0644\u0643\u0644\u0645\u0629 \u0642\u062F\u0627\u0645\u060C \u0648\u0627\u0644\u0645\u0639\u0646\u0649 \u0648\u062C\u0645\u0644\u0629 \u0645\u0646 \u0627\u0644\u062F\u0631\u0633 \u0648\u0631\u0627", minutes: 8 },
+      { order: 3, label: "\u0627\u062E\u062A\u0628\u0631 \u0646\u0641\u0633\u0643 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0642\u0644\u0628", hint: "\u0634\u0648\u0641 \u0627\u0644\u0643\u0644\u0645\u0629\u060C \u0642\u0648\u0644 \u0627\u0644\u0645\u0639\u0646\u0649 \u0628\u0635\u0648\u062A\u060C \u0628\u0639\u062F\u064A\u0646 \u0627\u0642\u0644\u0628", minutes: 5 },
+      { order: 4, label: "\u0627\u0644\u063A\u0644\u0637 \u0628\u0643\u0631\u0629 \u0648\u0627\u0644\u0635\u062D \u0628\u0639\u062F \u0663 \u0623\u064A\u0627\u0645", hint: "\u0627\u0643\u062A\u0628 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0639\u0644\u0649 \u0627\u0644\u0643\u0627\u0631\u062A \u0639\u0634\u0627\u0646 \u062A\u0639\u0631\u0641 \u062A\u0631\u062C\u0651\u0639\u0647 \u0625\u0645\u062A\u0649", minutes: 2 },
+      { order: 5, label: "\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u062F\u0631\u0633: \u0661\u0660 \u062C\u0645\u0644", hint: "\u0627\u0642\u0631\u0627 \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629\u060C \u0648\u0627\u0644\u0628\u0627\u0642\u064A \u062D\u0644", minutes: 10 }
+    ],
+    evidenceAr: "\u0627\u0644\u062A\u0643\u0631\u0627\u0631 \u0627\u0644\u0645\u062A\u0628\u0627\u0639\u062F \u0648\u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u0646 \u0623\u0639\u0644\u0649 \u0627\u0644\u0637\u0631\u0642 \u0641\u0627\u064A\u062F\u0629 (Dunlosky et al. 2013\u061B Cepeda et al. 2006).",
+    avoidWhenAr: "\u0645\u0627\u062F\u0629 \u0645\u0641\u064A\u0647\u0627\u0634 \u0645\u0641\u0631\u062F\u0627\u062A\u060C \u0623\u0648 \u0645\u0631\u0627\u062C\u0639\u0629 \u0644\u064A\u0644\u0629 \u0627\u0645\u062A\u062D\u0627\u0646 \u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u062F\u0631\u064A\u0628 \u0639\u0644\u0649 \u0623\u0633\u0626\u0644\u0629."
+  },
+  {
+    id: "worked-fading",
+    nameAr: "\u0645\u062B\u0627\u0644 \u0634\u063A\u0627\u0644 \u2192 \u0639\u062F\u0651\u0644 \u2192 \u0627\u0643\u062A\u0628 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0628\u0635",
+    oneLineAr: "\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u062B\u0627\u0644\u060C \u063A\u064A\u0651\u0631 \u0641\u064A\u0647 \u0648\u062A\u0648\u0642\u0651\u0639 \u0627\u0644\u0646\u0627\u062A\u062C\u060C \u0631\u062A\u0651\u0628 \u062D\u0644 \u0645\u062A\u0644\u062E\u0628\u0637\u060C \u0627\u0643\u062A\u0628 \u0627\u0644\u062D\u0644 \u0644\u0648\u062D\u062F\u0643\u060C \u0627\u0634\u0631\u062D\u0647 \u0633\u0637\u0631 \u0628\u0633\u0637\u0631\u060C \u0648\u0627\u0643\u062A\u0628\u0647 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u064A\u0648\u0645.",
+    subjectKinds: ["programming"],
+    nodeKinds: ["lesson", "practice"],
+    energyCost: 3,
+    baseMinutes: 48,
+    steps: [
+      { order: 1, label: "\u0634\u063A\u0651\u0644 \u0627\u0644\u0643\u0648\u062F \u0627\u0644\u0645\u062B\u0627\u0644", hint: "\u063A\u064A\u0651\u0631 \u0627\u0644\u0645\u062F\u062E\u0644\u0627\u062A \u0648\u0634\u0648\u0641 \u0627\u0644\u0646\u0627\u062A\u062C \u0628\u064A\u062A\u063A\u064A\u0631 \u0625\u0632\u0627\u064A", minutes: 5 },
+      { order: 2, label: "\u063A\u064A\u0651\u0631 \u0633\u0637\u0631 \u0648\u062A\u0648\u0642\u0651\u0639 \u0627\u0644\u0646\u0627\u062A\u062C", hint: "\u0627\u0643\u062A\u0628 \u062A\u0648\u0642\u0639\u0643 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0634\u063A\u0651\u0644\u060C \u0628\u0639\u062F\u064A\u0646 \u0642\u0627\u0631\u0646", minutes: 5 },
+      { order: 3, label: "\u0631\u062A\u0651\u0628 \u0643\u0648\u062F \u0645\u062A\u0644\u062E\u0628\u0637", hint: "\u0623\u0633\u0637\u0631 \u0645\u0646 \u0627\u0644\u062D\u0644 \u0645\u0628\u0639\u062A\u0631\u0629\u060C \u0631\u062A\u0651\u0628\u0647\u0627 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0643\u062A\u0628 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631", minutes: 8 },
+      { order: 4, label: "\u0627\u0643\u062A\u0628 \u0627\u0644\u062D\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0628\u0635", hint: "\u0627\u0642\u0641\u0644 \u0627\u0644\u0645\u062B\u0627\u0644 \u0648\u0627\u0644\u0645\u0644\u0632\u0645\u0629 \u0648\u0627\u0643\u062A\u0628 \u0627\u0644\u062F\u0627\u0644\u0629 \u0644\u0648\u062D\u062F\u0643", minutes: 15 },
+      { order: 5, label: "\u0627\u0634\u0631\u062D \u0627\u0644\u0643\u0648\u062F \u0633\u0637\u0631 \u0628\u0633\u0637\u0631", hint: "\u0644\u064A\u0647 \u0627\u0644\u0633\u0637\u0631 \u062F\u0647 \u0645\u0648\u062C\u0648\u062F\u061F \u0644\u0648 \u0645\u0634 \u0639\u0627\u0631\u0641\u060C \u062F\u0647 \u0627\u0644\u0644\u064A \u062A\u0631\u0627\u062C\u0639\u0647", minutes: 5 },
+      { order: 6, label: "\u0628\u0639\u062F \u064A\u0648\u0645 \u0627\u0643\u062A\u0628\u0647 \u062A\u0627\u0646\u064A", hint: "\u0646\u0641\u0633 \u0627\u0644\u0645\u0633\u0623\u0644\u0629 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0633\u0627\u0639\u062F\u0629\u060C \u0648\u0642\u0627\u0631\u0646 \u0628\u0627\u0644\u062D\u0644", minutes: 10 }
+    ],
+    evidenceAr: "\u0627\u0644\u062A\u0644\u0627\u0634\u064A \u0627\u0644\u062A\u062F\u0631\u064A\u062C\u064A \u0644\u0644\u0623\u0645\u062B\u0644\u0629 \u0627\u0644\u0645\u062D\u0644\u0648\u0644\u0629 (worked-example fading) \u0648\u0627\u0644\u0645\u0633\u0627\u0626\u0644 \u0627\u0644\u0646\u0627\u0642\u0635\u0629 (Parsons problems) \u0628\u064A\u0642\u0644\u0644\u0648\u0627 \u0627\u0644\u062D\u0645\u0644 \u0627\u0644\u0625\u062F\u0631\u0627\u0643\u064A \u0648\u0628\u064A\u0628\u0646\u0648\u0627 \u062D\u0644 \u0645\u0633\u062A\u0642\u0644 (Sweller & Kalyuga\u061B Parsons & Haden).",
+    avoidWhenAr: "\u0637\u0627\u0642\u0629 \u0648\u0627\u0637\u064A\u0629 \u062C\u062F\u064B\u0627\u060C \u0623\u0648 \u0645\u0641\u064A\u0634 \u0645\u062B\u0627\u0644 \u0645\u062D\u0644\u0648\u0644 \u062C\u0627\u0647\u0632 \u0644\u0644\u062F\u0631\u0633."
+  },
+  {
+    id: "blind-recall",
+    nameAr: "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0623\u0639\u0645\u0649",
+    oneLineAr: "\u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0641\u062A\u062D \u0623\u064A \u062D\u0627\u062C\u0629: \u0627\u0643\u062A\u0628 \u0643\u0644 \u0627\u0644\u0644\u064A \u0641\u0627\u0643\u0631\u0647\u060C \u0627\u0641\u062A\u062D \u0648\u0635\u062D\u0651\u062D\u060C \u0639\u0644\u0651\u0645 \u0627\u0644\u0646\u0627\u0642\u0635\u060C \u0648\u062D\u0644 \u0665 \u0623\u0633\u0626\u0644\u0629 \u0639\u0644\u064A\u0647.",
+    subjectKinds: ["any"],
+    nodeKinds: ["review", "lesson"],
+    energyCost: 2,
+    baseMinutes: 25,
+    steps: [
+      { order: 1, label: "\u0627\u0643\u062A\u0628 \u0643\u0644 \u0627\u0644\u0644\u064A \u0641\u0627\u0643\u0631\u0647", hint: "\u0665 \u062F\u0642\u0627\u064A\u0642 \u0645\u062A\u0648\u0627\u0635\u0644\u064A\u0646\u060C \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0641\u062A\u062D \u0623\u064A \u062D\u0627\u062C\u0629", minutes: 5 },
+      { order: 2, label: "\u0627\u0641\u062A\u062D \u0627\u0644\u062F\u0631\u0633 \u0648\u0635\u062D\u0651\u062D", hint: "\u0639\u0644\u0651\u0645 \u0628\u0627\u0644\u0623\u062D\u0645\u0631 \u0643\u0644 \u062D\u0627\u062C\u0629 \u0646\u0633\u064A\u062A\u0647\u0627 \u0623\u0648 \u0643\u062A\u0628\u062A\u0647\u0627 \u063A\u0644\u0637", minutes: 6 },
+      { order: 3, label: "\u0627\u0643\u062A\u0628 \u0627\u0644\u0646\u0627\u0642\u0635 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0646\u0642\u0644", hint: "\u0627\u0642\u0641\u0644 \u062A\u0627\u0646\u064A \u0648\u0627\u0643\u062A\u0628\u0647 \u0645\u0646 \u062F\u0645\u0627\u063A\u0643\u060C \u0645\u0634 \u0646\u0633\u062E", minutes: 6 },
+      { order: 4, label: "\u062D\u0644 \u0665 \u0623\u0633\u0626\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0646\u0627\u0642\u0635", hint: "\u0623\u0633\u0626\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u062D\u062A\u062A \u0627\u0644\u0644\u064A \u0646\u0633\u064A\u062A\u0647\u0627 \u0628\u0633", minutes: 8 }
+    ],
+    evidenceAr: "\u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0642\u0628\u0644 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u064A\u062B\u0628\u062A \u0623\u062D\u0633\u0646 (testing effect)\u060C \u0648\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0628\u062A\u062D\u0633\u0651\u0633\u0643 \u0625\u0646\u0643 \u0639\u0627\u0631\u0641 \u0648\u0625\u0646\u062A \u0645\u0634 \u0639\u0627\u0631\u0641 (Roediger & Karpicke 2006).",
+    avoidWhenAr: "\u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0634\u0648\u0641 \u0627\u0644\u062F\u0631\u0633 \u2014 \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u062D\u062A\u0627\u062C \u062A\u0639\u0631\u0651\u0636 \u0633\u0627\u0628\u0642."
+  },
+  {
+    id: "interleaved-drill",
+    nameAr: "\u062A\u062F\u0631\u064A\u0628 \u0645\u062A\u062F\u0627\u062E\u0644",
+    oneLineAr: "\u062A\u062F\u0631\u064A\u0628 \u0639\u0644\u0649 \u0623\u0646\u0648\u0627\u0639 \u0645\u0633\u0627\u0626\u0644 \u0645\u062E\u062A\u0644\u0641\u0629 \u0628\u0627\u0644\u062A\u0628\u0627\u062F\u0644\u060C \u0645\u0634 \u0646\u0648\u0639 \u0648\u0627\u062D\u062F \u0648\u0631\u0627 \u0628\u0639\u0636\u0647\u060C \u0645\u0639 \u062A\u0635\u062D\u064A\u062D \u0641\u0648\u0631\u064A.",
+    subjectKinds: ["math", "programming"],
+    nodeKinds: ["practice", "review"],
+    energyCost: 3,
+    baseMinutes: 40,
+    steps: [
+      { order: 1, label: "\u0642\u0633\u0651\u0645 \u0627\u0644\u062A\u062F\u0631\u064A\u0628 \u0663 \u0623\u0646\u0648\u0627\u0639", hint: "\u0627\u062E\u062A\u0627\u0631 \u0663 \u0623\u0646\u0648\u0627\u0639 \u0645\u0633\u0627\u0626\u0644 \u0645\u0646 \u0627\u0644\u062F\u0631\u0633 \u0623\u0648 \u0627\u0644\u0648\u062D\u062F\u0629", minutes: 3 },
+      { order: 2, label: "\u062D\u0644 \u0662 \u0645\u0646 \u0643\u0644 \u0646\u0648\u0639 \u0628\u0627\u0644\u062A\u0628\u0627\u062F\u0644", hint: "\u0645\u062A\u062E\u0644\u0651\u0635\u0634 \u0646\u0648\u0639 \u0643\u0627\u0645\u0644 \u0648\u0631\u0627 \u0628\u0639\u0636\u0647\u061B \u0628\u062F\u0651\u0644 \u0643\u0644 \u0645\u0633\u0623\u0644\u062A\u064A\u0646", minutes: 18 },
+      { order: 3, label: "\u0635\u062D\u0651\u062D \u0641\u0648\u0631\u064B\u0627 \u0648\u0639\u0644\u0651\u0645 \u0633\u0628\u0628 \u0627\u0644\u063A\u0644\u0637", hint: "\u0627\u0644\u0633\u0628\u0628 \u0623\u0647\u0645 \u0645\u0646 \u0627\u0644\u0625\u062C\u0627\u0628\u0629: \u0642\u0631\u0627\u0621\u0629 \u063A\u0644\u0637\u061F \u0642\u0627\u0639\u062F\u0629 \u0646\u0627\u0642\u0635\u0629\u061F", minutes: 9 },
+      { order: 4, label: "\u0623\u0639\u062F \u0627\u0644\u0646\u0648\u0639 \u0627\u0644\u0644\u064A \u063A\u0644\u0637\u062A \u0641\u064A\u0647 \u0623\u0643\u062A\u0631", hint: "\u0663 \u0645\u0633\u0627\u0626\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0648\u0639 \u062F\u0647 \u0628\u0633\u060C \u0622\u062E\u0631 \u0627\u0644\u062C\u0644\u0633\u0629", minutes: 10 }
+    ],
+    evidenceAr: "\u0627\u0644\u062A\u062F\u0627\u062E\u0644 \u0628\u064A\u0646 \u0627\u0644\u0623\u0646\u0648\u0627\u0639 \u0628\u064A\u062A\u0641\u0648\u0642 \u0639\u0644\u0649 \u0627\u0644\u062A\u062F\u0631\u064A\u0628 \u0627\u0644\u0645\u0631\u0643\u0651\u0632 \u0641\u064A \u0627\u0644\u0631\u064A\u0627\u0636\u064A\u0627\u062A \u0648\u0627\u0644\u0645\u0633\u0627\u0626\u0644 \u0627\u0644\u0645\u062A\u0634\u0627\u0628\u0647\u0629 (Rohrer & Taylor 2007).",
+    avoidWhenAr: "\u0644\u0633\u0647 \u0628\u062A\u062A\u0639\u0644\u0645 \u0646\u0648\u0639 \u0648\u0627\u062D\u062F \u0644\u0623\u0648\u0644 \u0645\u0631\u0629 \u2014 \u0627\u0644\u062A\u062F\u0627\u062E\u0644 \u0628\u0639\u062F \u0645\u0627 \u062A\u0639\u0631\u0641 \u0627\u0644\u0623\u0633\u0627\u0633."
+  },
+  {
+    id: "feynman",
+    nameAr: "\u0627\u0634\u0631\u062D \u0628\u0635\u0648\u062A\u0643",
+    oneLineAr: "\u0627\u0634\u0631\u062D \u0627\u0644\u062F\u0631\u0633 \u0628\u0635\u0648\u062A\u0643 \u0643\u0623\u0646\u0643 \u0628\u062A\u0634\u0631\u062D \u0644\u0632\u0645\u064A\u0644\u060C \u0648\u0643\u0644 \u062D\u062A\u0629 \u0648\u0642\u0641\u062A \u0641\u064A\u0647\u0627 \u0647\u064A \u0627\u0644\u0644\u064A \u062A\u0631\u062C\u0639 \u0644\u0647\u0627.",
+    subjectKinds: ["any"],
+    nodeKinds: ["lesson", "review"],
+    energyCost: 2,
+    baseMinutes: 20,
+    steps: [
+      { order: 1, label: "\u0627\u0634\u0631\u062D \u0627\u0644\u062F\u0631\u0633 \u0628\u0635\u0648\u062A\u0643 \u062F\u0642\u064A\u0642\u062A\u064A\u0646", hint: "\u0645\u0646 \u063A\u064A\u0631 \u0648\u0631\u0642 \u0648\u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0628\u0635 \u0644\u0644\u062F\u0631\u0633", minutes: 2 },
+      { order: 2, label: "\u0639\u0644\u0651\u0645 \u0627\u0644\u062D\u062A\u062A \u0627\u0644\u0644\u064A \u0648\u0642\u0641\u062A \u0641\u064A\u0647\u0627", hint: "\u0643\u0644 \u0648\u0642\u0641\u0629 = \u0641\u062C\u0648\u0629\u060C \u0627\u0643\u062A\u0628\u0647\u0627 \u0641\u064A \u0633\u0637\u0631", minutes: 3 },
+      { order: 3, label: "\u0627\u0631\u062C\u0639 \u0644\u0644\u062F\u0631\u0633 \u0639\u0644\u0649 \u0627\u0644\u0641\u062C\u0648\u0627\u062A \u0628\u0633", hint: "\u0645\u062A\u0642\u0631\u0627\u0634 \u0627\u0644\u062F\u0631\u0633 \u0643\u0644\u0647\u060C \u0627\u0644\u062D\u062A\u062A \u0627\u0644\u0644\u064A \u0648\u0642\u0641\u062A \u0641\u064A\u0647\u0627 \u0628\u0633", minutes: 8 },
+      { order: 4, label: "\u0627\u0634\u0631\u062D \u062A\u0627\u0646\u064A \u0645\u0646 \u063A\u064A\u0631 \u0648\u0642\u0641\u0629", hint: "\u0646\u0641\u0633 \u0627\u0644\u0634\u0631\u062D\u060C \u0627\u0644\u0645\u0631\u0629 \u062F\u064A \u0644\u0627\u0632\u0645 \u062A\u062E\u0644\u0635\u0647 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0642\u0641", minutes: 3 },
+      { order: 5, label: "\u0627\u0643\u062A\u0628 \u0627\u0644\u0634\u0631\u062D \u0641\u064A \u0665 \u0633\u0637\u0648\u0631", hint: "\u062F\u0647 \u0627\u0644\u0645\u0644\u062E\u0635 \u0627\u0644\u0644\u064A \u0647\u062A\u0631\u0627\u062C\u0639\u0647 \u0642\u0628\u0644 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646", minutes: 4 }
+    ],
+    evidenceAr: "\u0627\u0644\u0634\u0631\u062D \u0627\u0644\u0630\u0627\u062A\u064A (self-explanation) \u0645\u0646 \u0627\u0644\u0637\u0631\u0642 \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \u062F\u0644\u064A\u0644 \u0641\u064A \u0627\u0644\u0641\u0647\u0645 \u0648\u0627\u0644\u0627\u062D\u062A\u0641\u0627\u0638 (Dunlosky et al. 2013).",
+    avoidWhenAr: "\u0648\u0642\u062A \u0637\u0648\u064A\u0644 \u0645\u062A\u0627\u062D \u0648\u0645\u062D\u062A\u0627\u062C \u062A\u063A\u0637\u064A\u0629 \u062F\u0631\u0633 \u062C\u062F\u064A\u062F."
+  },
+  {
+    id: "quick-scan",
+    nameAr: "\u0645\u0633\u062D \u0633\u0631\u064A\u0639 + \u0623\u0633\u0626\u0644\u0629",
+    oneLineAr: "\u0648\u0642\u062A \u0636\u064A\u0642: \u0627\u0645\u0633\u062D \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629\u060C \u0627\u0642\u0631\u0627 \u0627\u0644\u062D\u062A\u062A \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \u0623\u0633\u0626\u0644\u0629 \u0628\u0633\u060C \u0648\u062C\u0627\u0648\u0628.",
+    subjectKinds: ["any"],
+    nodeKinds: ["lesson", "review"],
+    energyCost: 1,
+    baseMinutes: 15,
+    steps: [
+      { order: 1, label: "\u0627\u0645\u0633\u062D \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0648\u0627\u0644\u0623\u0633\u0626\u0644\u0629", hint: "\u0663 \u062F\u0642\u0627\u064A\u0642: \u0639\u0646\u0627\u0648\u064A\u0646\u060C \u0643\u0644\u0645\u0627\u062A \u0645\u0641\u062A\u0627\u062D\u064A\u0629\u060C \u0648\u0623\u064A \u0623\u0633\u0626\u0644\u0629 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u062F\u0631\u0633", minutes: 3 },
+      { order: 2, label: "\u0627\u0642\u0631\u0627 \u0627\u0644\u062D\u062A\u062A \u0627\u0644\u0644\u064A \u0639\u0644\u064A\u0647\u0627 \u0623\u0633\u0626\u0644\u0629 \u0628\u0633", hint: "\u0645\u062A\u0642\u0631\u0627\u0634 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628\u061B \u0627\u0642\u0631\u0627 \u0627\u0644\u0644\u064A \u0647\u064A\u062A\u0633\u0623\u0644 \u0639\u0646\u0647", minutes: 7 },
+      { order: 3, label: "\u062C\u0627\u0648\u0628 \u0627\u0644\u0623\u0633\u0626\u0644\u0629 \u0628\u0627\u0644\u0643\u062A\u0627\u0628\u0629", hint: "\u0625\u062C\u0627\u0628\u0627\u062A \u0642\u0635\u064A\u0631\u0629\u060C \u0633\u0637\u0631 \u0644\u0643\u0644 \u0633\u0624\u0627\u0644", minutes: 5 }
+    ],
+    evidenceAr: "\u0637\u0631\u064A\u0642\u0629 \u0625\u0646\u0642\u0627\u0630 \u0644\u0644\u0648\u0642\u062A \u0627\u0644\u0636\u064A\u0642 \u0645\u0634 \u0637\u0631\u064A\u0642\u0629 \u062A\u0639\u0644\u0651\u0645 \u0643\u0627\u0645\u0644\u0629 \u2014 \u0628\u062A\u062D\u0645\u064A \u0645\u0646 \u0635\u0641\u0631 \u062A\u063A\u0637\u064A\u0629\u060C \u0645\u0634 \u0628\u062A\u063A\u0646\u064A \u0639\u0646 \u062C\u0644\u0633\u0629 \u0643\u0627\u0645\u0644\u0629.",
+    avoidWhenAr: "\u0644\u0648 \u0641\u064A\u0647 \u0648\u0642\u062A \u0643\u0627\u0641\u064A \u0623\u0648 \u0627\u0644\u062F\u0631\u0633 \u062C\u062F\u064A\u062F \u062A\u0645\u0627\u0645\u064B\u0627."
+  }
+];
+function getMethod(id) {
+  for (const m of METHODS) if (m.id === id) return m;
+  return null;
+}
+function methodsFor(nodeKind, subjectKind) {
+  return METHODS.filter(
+    (m) => m.nodeKinds.indexOf(nodeKind) >= 0 && (m.subjectKinds.indexOf("any") >= 0 || m.subjectKinds.indexOf(subjectKind) >= 0)
+  );
+}
+
 // core/reasonGuard.ts
 var FABRICATED_MARKERS = [/%/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
 function hasFabricatedNumber(text, allowedNumbers) {
@@ -25718,6 +25875,31 @@ var CoreEventSchema = external_exports.discriminatedUnion("type", [
     })
   }),
   external_exports.object({
+    type: external_exports.literal("student.method_chosen"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      methodId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.method_step_toggled"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      stepId: external_exports.string().min(1),
+      done: external_exports.boolean()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.energy_checkin"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      level: external_exports.union([external_exports.literal(1), external_exports.literal(2), external_exports.literal(3)]),
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
+    })
+  }),
+  external_exports.object({
     type: external_exports.literal("student.absent"),
     idempotencyKey: external_exports.string().min(1),
     payload: external_exports.object({
@@ -25985,6 +26167,332 @@ var OMAR_PLATFORM_FACTS = {
   },
   history: { lectures: 5, noteAr: "\u0645\u0646 \u0643\u0644\u0627\u0645 \u0639\u0645\u0631 \u0646\u0641\u0633\u0647\u060C \u0645\u0634 \u0645\u0646 \u0645\u0646\u0635\u0629" }
 };
+
+// core/ai/select.ts
+var INTENSITY_FACTOR = {
+  1: 0.6,
+  2: 0.75,
+  3: 1,
+  4: 1.15,
+  5: 1.3,
+  6: 1.5
+};
+var STUDY_WINDOW_HOURS = {
+  morning: { start: 6, end: 12 },
+  afternoon: { start: 12, end: 18 },
+  night: { start: 18, end: 24 }
+};
+function minutesLeftInWindow(studyWindow, nowHour, nowMinute = 0) {
+  const w = STUDY_WINDOW_HOURS[studyWindow];
+  if (!w) return 0;
+  const now = nowHour * 60 + nowMinute;
+  const start = w.start * 60;
+  const end = w.end * 60;
+  if (now < start || now >= end) return 0;
+  return end - now;
+}
+function timeLeftToday(input2) {
+  const factor = INTENSITY_FACTOR[input2.intensity] || 1;
+  return Math.max(0, Math.round(input2.capMin * factor) - input2.minutesStudiedToday);
+}
+function examInDaysFor(exams, subjectName, todayIso) {
+  if (!subjectName) return null;
+  const today = Date.parse(todayIso + "T00:00:00Z");
+  if (!Number.isFinite(today)) return null;
+  let best = null;
+  for (const ex of exams) {
+    if (!ex || ex.subjectName !== subjectName) continue;
+    if (!ex.dateIso) continue;
+    const t = Date.parse(ex.dateIso + "T00:00:00Z");
+    if (!Number.isFinite(t)) continue;
+    const days = Math.round((t - today) / 864e5);
+    if (days < 0) continue;
+    if (best === null || days < best) best = days;
+  }
+  return best;
+}
+function deriveEnergy(input2) {
+  if (input2.checkin === 1 || input2.checkin === 2 || input2.checkin === 3) {
+    return { energy: input2.checkin, from: "checkin", whyAr: "\u0639\u0644\u0649 \u062D\u0633\u0628 \u0627\u0644\u0644\u064A \u0642\u0644\u062A\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629." };
+  }
+  const reasons = [];
+  let e = 2;
+  const bigBacklog = input2.overdueCount >= 5 || input2.backlogMinutes > Math.max(120, input2.capMin * 3);
+  if (bigBacklog) {
+    e -= 1;
+    reasons.push("\u0627\u0644\u062A\u0631\u0627\u0643\u0645 \u0643\u0628\u064A\u0631");
+  }
+  if (input2.minutesLeftInWindow > 0 && input2.minutesLeftInWindow < 45) {
+    e -= 1;
+    reasons.push("\u0622\u062E\u0631 \u0648\u0642\u062A \u0627\u0644\u0646\u0627\u0641\u0630\u0629");
+  }
+  if (input2.hour >= 23 || input2.hour < 5) {
+    e -= 1;
+    reasons.push("\u0648\u0642\u062A \u0645\u062A\u0623\u062E\u0631 \u062C\u062F\u064B\u0627");
+  }
+  if (input2.minutesStudiedToday > 0 && input2.minutesStudiedToday < input2.capMin * 0.5 && input2.hour >= 6 && input2.hour < 20) {
+    e += 1;
+    reasons.push("\u0628\u062F\u0623\u062A \u0628\u062F\u0631\u064A \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629");
+  }
+  const energy = Math.max(1, Math.min(3, e));
+  return {
+    energy,
+    from: "derived",
+    whyAr: reasons.length ? "\u0627\u0633\u062A\u0646\u062A\u062C\u0646\u0627\u0647\u0627 \u0645\u0646: " + reasons.join(" + ") + "." : "\u0645\u0641\u064A\u0634 \u0625\u0634\u0627\u0631\u0629 \u0642\u0648\u064A\u0629\u060C \u0641\u0641\u062A\u0631\u0636\u0646\u0627\u0647\u0627 \u0645\u062A\u0648\u0633\u0637\u0629."
+  };
+}
+function subjectKindOf(subjectId, subjectNameAr) {
+  const id = (subjectId || "").toUpperCase();
+  if (id.indexOf("PROG") === 0 || id.indexOf("CS_") === 0) return "programming";
+  if (id.indexOf("MATH") === 0 || id.indexOf("STAT") === 0) return "math";
+  if (id.indexOf("HIS") === 0 || id.indexOf("GEO") === 0 || id.indexOf("PHIL") === 0) return "narrative";
+  if (id.indexOf("ARB") === 0) return "applied-language";
+  if (id.indexOf("ENG") === 0) return "language-vocab";
+  const n = subjectNameAr || "";
+  if (n.indexOf("\u0628\u0631\u0645\u062C") >= 0) return "programming";
+  if (n.indexOf("\u0631\u064A\u0627\u0636") >= 0) return "math";
+  if (n.indexOf("\u062A\u0627\u0631\u064A\u062E") >= 0 || n.indexOf("\u062C\u063A\u0631\u0627\u0641") >= 0) return "narrative";
+  if (n.indexOf("\u0639\u0631\u0628") >= 0) return "applied-language";
+  if (n.indexOf("\u0625\u0646\u062C\u0644\u064A\u0632") >= 0 || n.indexOf("\u0627\u0646\u062C\u0644\u064A\u0632") >= 0) return "language-vocab";
+  return "any";
+}
+var NODE_KINDS = ["lesson", "practice", "review", "exam", "buffer"];
+function buildSignals(input2) {
+  const today = input2.todayIso;
+  const minutesStudiedToday = (input2.daily14.find((d) => d.date === today) || { actualMin: 0 }).actualMin || 0;
+  const timeLeft = timeLeftToday({
+    capMin: input2.settings.capMin,
+    intensity: input2.settings.intensity,
+    minutesStudiedToday
+  });
+  const leftInWindow = minutesLeftInWindow(
+    input2.settings.studyWindow,
+    input2.nowHour,
+    input2.nowMinute || 0
+  );
+  const energyOut = deriveEnergy({
+    checkin: input2.settings.energyByDate ? input2.settings.energyByDate[today] : null,
+    capMin: input2.settings.capMin,
+    backlogMinutes: input2.backlog.totalMinutes,
+    overdueCount: input2.backlog.overdueCount,
+    minutesLeftInWindow: leftInWindow,
+    minutesStudiedToday,
+    hour: input2.nowHour
+  });
+  const marked = input2.markedLessonIds || [];
+  const lessonMarked = (input2.node.lessonIds || []).some((id) => marked.indexOf(id) >= 0);
+  let exposure = "unknown";
+  if (input2.node.source && input2.node.source.watchState === "watched") exposure = "seen";
+  else if (input2.node.started || input2.node.startedPercent !== null && input2.node.startedPercent !== void 0)
+    exposure = "seen";
+  else if (lessonMarked) exposure = "seen";
+  else if (!input2.node.source) exposure = "first";
+  const kind = NODE_KINDS.indexOf(input2.node.kind) >= 0 ? input2.node.kind : "lesson";
+  return {
+    signals: {
+      energy: energyOut.energy,
+      energyFrom: energyOut.from,
+      backlogMinutes: input2.backlog.totalMinutes || 0,
+      overdueCount: input2.backlog.overdueCount || 0,
+      timeLeftMin: timeLeft,
+      nodeEstimateMin: input2.node.estimateMin ?? null,
+      minutesLeftInWindow: leftInWindow,
+      subjectKind: subjectKindOf(input2.node.subjectId || "", input2.node.subjectName || ""),
+      nodeKind: kind,
+      examInDays: examInDaysFor(input2.exams, input2.node.subjectName, today),
+      exposure,
+      effectiveness: input2.effectiveness || {}
+    },
+    energyWhyAr: energyOut.whyAr
+  };
+}
+var RETRIEVAL_FIRST = ["blind-recall", "interleaved-drill", "cards-spaced"];
+var RETRIEVAL_ONLY = ["blind-recall", "interleaved-drill"];
+var INPUT_FIRST = ["sq3r", "worked-fading", "rule-examples-recall", "cards-spaced"];
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+function ar(n) {
+  return String(n).replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[Number(d)]);
+}
+function daysAr(days) {
+  if (days <= 0) return "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629";
+  if (days === 1) return "\u0628\u0643\u0631\u0629";
+  if (days === 2) return "\u0628\u0639\u062F \u064A\u0648\u0645\u064A\u0646";
+  return `\u0628\u0639\u062F ${ar(days)} \u064A\u0648\u0645`;
+}
+function scoreMethod(m, s) {
+  const parts = [];
+  const energyFit = clamp(30 - 10 * Math.abs(m.energyCost - s.energy), 0, 30);
+  parts.push({
+    criterion: "energyFit",
+    label: "\u0645\u0637\u0627\u0628\u0642\u0629 \u0627\u0644\u0637\u0627\u0642\u0629",
+    points: energyFit,
+    max: 30,
+    noteAr: m.energyCost === s.energy ? "\u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u062A\u0631\u0643\u064A\u0628 \u0627\u0644\u0644\u064A \u0645\u062D\u062A\u0627\u062C\u0627\u0647 = \u0637\u0627\u0642\u062A\u0643." : m.energyCost > s.energy ? "\u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u0631\u0643\u064A\u0632 \u0623\u0639\u0644\u0649 \u0645\u0646 \u0637\u0627\u0642\u062A\u0643 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629." : "\u0623\u062E\u0641 \u0645\u0646 \u0637\u0627\u0642\u062A\u0643 \u2014 \u0645\u0645\u0643\u0646 \u062A\u0633\u062A\u063A\u0644 \u0627\u0644\u0628\u0627\u0642\u064A \u0641\u064A \u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629."
+  });
+  const budget = Math.min(
+    s.timeLeftMin > 0 ? s.timeLeftMin : m.baseMinutes,
+    s.nodeEstimateMin && s.nodeEstimateMin > 0 ? s.nodeEstimateMin : m.baseMinutes
+  );
+  let timeFit = 0;
+  if (budget >= m.baseMinutes && budget <= m.baseMinutes * 1.6) timeFit = 20;
+  else if (budget > m.baseMinutes * 1.6) timeFit = 14;
+  else timeFit = 20 - clamp((m.baseMinutes - budget) / 5 * 2, 0, 20);
+  parts.push({
+    criterion: "timeFit",
+    label: "\u0645\u0637\u0627\u0628\u0642\u0629 \u0627\u0644\u0648\u0642\u062A",
+    points: Math.round(timeFit),
+    max: 20,
+    noteAr: budget < m.baseMinutes ? "\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0623\u0637\u0648\u0644 \u0645\u0646 \u0648\u0642\u062A \u0627\u0644\u0643\u0627\u0631\u062A." : budget > m.baseMinutes * 1.6 ? "\u0641\u064A\u0647 \u0648\u0642\u062A \u0632\u064A\u0627\u062F\u0629 \u2014 \u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0623\u0642\u0635\u0631 \u0645\u0646 \u0627\u0644\u0645\u062A\u0627\u062D." : "\u0627\u0644\u0645\u062F\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D."
+  });
+  let exam = 4;
+  const retrieval = RETRIEVAL_FIRST.indexOf(m.id) >= 0;
+  if (s.examInDays !== null) {
+    if (s.examInDays <= 3) exam = retrieval ? 20 : 5;
+    else if (s.examInDays <= 14) exam = retrieval ? 12 : 8;
+    else exam = 4;
+  }
+  parts.push({
+    criterion: "examProximity",
+    label: "\u0642\u0631\u0628 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646",
+    points: exam,
+    max: 20,
+    noteAr: s.examInDays === null ? "\u0645\u0641\u064A\u0634 \u0627\u0645\u062A\u062D\u0627\u0646 \u0642\u0631\u064A\u0628 \u0645\u0633\u062C\u0651\u0644 \u0644\u0644\u0645\u0627\u062F\u0629." : s.examInDays <= 3 ? "\u0627\u0645\u062A\u062D\u0627\u0646 \u0642\u0631\u064A\u0628: \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0623\u0646\u0641\u0639 \u0645\u0646 \u0627\u0644\u0634\u0631\u062D \u0627\u0644\u062C\u062F\u064A\u062F." : "\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0644\u0633\u0647 \u0628\u0639\u064A\u062F."
+  });
+  const inputFirst = INPUT_FIRST.indexOf(m.id) >= 0;
+  const retrievalOnly = RETRIEVAL_ONLY.indexOf(m.id) >= 0;
+  let exposureFit = 7;
+  if (s.exposure === "seen") exposureFit = retrievalOnly ? 15 : inputFirst ? 6 : 7;
+  else exposureFit = retrievalOnly ? 0 : inputFirst ? 15 : 7;
+  parts.push({
+    criterion: "exposureFit",
+    label: "\u0623\u0648\u0644 \u0645\u0631\u0629 \u0648\u0644\u0627 \u0645\u0631\u0627\u062C\u0639\u0629",
+    points: exposureFit,
+    max: 15,
+    noteAr: s.exposure === "first" ? "\u0623\u0648\u0644 \u062A\u0639\u0631\u0651\u0636 \u0644\u0644\u062F\u0631\u0633\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0644\u0627\u0632\u0645 \u062A\u0628\u062F\u0623 \u0628\u0645\u062B\u0627\u0644 \u0623\u0648 \u0646\u0635." : s.exposure === "seen" ? "\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0633 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0623\u0646\u0641\u0639." : "\u0645\u0634 \u0639\u0627\u0631\u0641\u064A\u0646 \u0625\u0630\u0627 \u0643\u0646\u062A \u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0633 \u0648\u0644\u0627 \u0644\u0623."
+  });
+  const subjectSpecific = m.subjectKinds.indexOf("any") < 0 && m.subjectKinds.indexOf(s.subjectKind) >= 0;
+  parts.push({
+    criterion: "subjectFit",
+    label: "\u0645\u0637\u0627\u0628\u0642\u0629 \u0627\u0644\u0645\u0627\u062F\u0629",
+    points: subjectSpecific ? 8 : 0,
+    max: 8,
+    noteAr: subjectSpecific ? "\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u062F\u064A \u0645\u0643\u062A\u0648\u0628\u0629 \u0644\u0646\u0648\u0639 \u0627\u0644\u0645\u0627\u062F\u0629 \u062F\u0647." : "\u0637\u0631\u064A\u0642\u0629 \u0639\u0627\u0645\u0629 \u0645\u0634 \u0645\u062E\u0635\u0648\u0635\u0629 \u0644\u0644\u0645\u0627\u062F\u0629."
+  });
+  let backlogFit = 6;
+  const bigBacklog = s.overdueCount >= 5 || s.backlogMinutes > 180;
+  if (bigBacklog) backlogFit = m.baseMinutes <= 25 ? 10 : 3;
+  parts.push({
+    criterion: "backlogFit",
+    label: "\u0627\u0644\u062A\u0631\u0627\u0643\u0645",
+    points: backlogFit,
+    max: 10,
+    noteAr: bigBacklog ? "\u062A\u0631\u0627\u0643\u0645 \u0643\u0628\u064A\u0631 \u2014 \u0627\u0644\u0637\u0631\u0642 \u0627\u0644\u0642\u0635\u064A\u0631\u0629 \u0628\u062A\u062E\u0644\u0651\u0635 \u062D\u0627\u062C\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629." : "\u0627\u0644\u062A\u0631\u0627\u0643\u0645 \u062A\u062D\u062A \u0627\u0644\u0633\u064A\u0637\u0631\u0629."
+  });
+  const eff = typeof s.effectiveness[m.id] === "number" ? s.effectiveness[m.id] : 0.5;
+  const effPoints = Math.round(clamp(eff, 0, 1) * 15);
+  parts.push({
+    criterion: "effectiveness",
+    label: "\u0628\u062A\u062E\u0644\u0635\u0647\u0627 \u0641\u0639\u0644\u064B\u0627",
+    points: effPoints,
+    max: 15,
+    noteAr: eff >= 0.7 ? "\u0637\u0631\u064A\u0642\u0629 \u0628\u062A\u0643\u0645\u0651\u0644\u0647\u0627 \u0639\u0627\u062F\u0629\u064B." : eff <= 0.3 ? "\u062C\u0631\u0651\u0628\u062A\u0647\u0627 \u0642\u0628\u0644 \u0643\u062F\u0647 \u0648\u0648\u0642\u0641\u062A \u0641\u064A \u0646\u0635\u0647\u0627." : "\u0645\u0641\u064A\u0634 \u062A\u0627\u0631\u064A\u062E \u0643\u0627\u0641\u064A \u0639\u0646\u0647\u0627."
+  });
+  const total = parts.reduce((a, p) => a + p.points, 0);
+  return { methodId: m.id, nameAr: m.nameAr, total, parts };
+}
+function buildWhyAr(m, s, second) {
+  const bits = [];
+  const bigBacklog = s.overdueCount >= 5 || s.backlogMinutes > 180;
+  if (s.energy === 1) bits.push("\u0637\u0627\u0642\u062A\u0643 \u0648\u0627\u0637\u064A\u0629");
+  if (bigBacklog) bits.push("\u0648\u0641\u064A\u0647 \u062A\u0631\u0627\u0643\u0645");
+  if (s.timeLeftMin < m.baseMinutes) bits.push(`\u0648\u0641\u0627\u0636\u0644 ${ar(s.timeLeftMin)} \u062F\u0642\u064A\u0642\u0629`);
+  let why = "";
+  if (bits.length) {
+    why = bits.join(" ") + `\u060C \u0641\u0627\u062E\u062A\u0631\u0646\u0627 \xAB${m.nameAr}\xBB (${ar(m.baseMinutes)} \u062F\u0642\u064A\u0642\u0629)`;
+  } else if (s.examInDays !== null && s.examInDays <= 14 && RETRIEVAL_FIRST.indexOf(m.id) >= 0) {
+    why = `\u0627\u0645\u062A\u062D\u0627\u0646 ${daysAr(s.examInDays)}\u060C \u0648\xAB${m.nameAr}\xBB \u0628\u064A\u0631\u0627\u062C\u0639 \u0628\u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0645\u0634 \u0628\u0627\u0644\u0642\u0631\u0627\u0621\u0629`;
+  } else if (s.exposure === "first" && INPUT_FIRST.indexOf(m.id) >= 0) {
+    why = `\u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0630\u0627\u0643\u0631 \u0627\u0644\u062F\u0631\u0633\u060C \u0648\xAB${m.nameAr}\xBB \u0628\u064A\u0628\u062F\u0623 \u0628\u0645\u062B\u0627\u0644/\u0646\u0635 \u0642\u0628\u0644 \u0645\u0627 \u062A\u062E\u062A\u0628\u0631 \u0646\u0641\u0633\u0643`;
+  } else if (m.subjectKinds.indexOf("any") < 0 && m.subjectKinds.indexOf(s.subjectKind) >= 0) {
+    why = `\xAB${m.nameAr}\xBB \u0645\u062E\u0635\u0648\u0635\u0629 \u0644\u0644\u0645\u0627\u062F\u0629 \u062F\u064A\u060C \u0648\u0645\u062A\u0638\u0628\u0637\u0629 \u0639\u0644\u0649 \u0648\u0642\u062A\u0643 \u0648\u0637\u0627\u0642\u062A\u0643 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629`;
+  } else {
+    why = `\xAB${m.nameAr}\xBB \u0623\u0646\u0633\u0628 \u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0627\u062F\u0629 \u0641\u064A \u0627\u0644\u0648\u0642\u062A \u0648\u0627\u0644\u0637\u0627\u0642\u0629 \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0643 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629`;
+  }
+  if (second) why += ` \u2014 \u0623\u0642\u0631\u0628 \u0628\u062F\u064A\u0644 \xAB${second.nameAr}\xBB`;
+  return why + ".";
+}
+function selectMethod(input2) {
+  const s = input2.signals;
+  if (input2.override) {
+    const m = getMethod(input2.override.methodId);
+    if (m) {
+      return {
+        methodId: m.id,
+        nameAr: m.nameAr,
+        whyAr: "\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0644\u064A \u0627\u062E\u062A\u0631\u062A\u0647\u0627 \u0628\u0625\u064A\u062F\u0643.",
+        confidence: "confirmed",
+        score: 0,
+        runnerUp: null,
+        candidates: [],
+        signals: s
+      };
+    }
+  }
+  let pool = methodsFor(input2.nodeKind, s.subjectKind);
+  if (pool.length === 0) pool = methodsFor(input2.nodeKind, "any");
+  if (pool.length === 0) pool = METHODS.slice();
+  const rescueAllowed = s.timeLeftMin < 30 || s.overdueCount >= 5 || s.backlogMinutes > 180 || s.minutesLeftInWindow > 0 && s.minutesLeftInWindow < 60 || s.nodeEstimateMin !== void 0 && s.nodeEstimateMin !== null && s.nodeEstimateMin < 30;
+  if (!rescueAllowed) pool = pool.filter((m) => m.id !== "quick-scan");
+  if (pool.length === 0) pool = METHODS.slice();
+  const scored = pool.map((m) => scoreMethod(m, s)).sort((a, b) => {
+    if (b.total !== a.total) return b.total - a.total;
+    return METHODS.indexOf(getMethod(a.methodId)) - METHODS.indexOf(getMethod(b.methodId));
+  });
+  const best = scored[0];
+  const second = scored.length > 1 ? scored[1] : null;
+  const method = getMethod(best.methodId);
+  const margin = second ? best.total - second.total : 999;
+  return {
+    methodId: method.id,
+    nameAr: method.nameAr,
+    whyAr: buildWhyAr(method, s, second),
+    // فرق ١٠ نقط أو أكتر = واثق. أقل = probable (والواجهة بتقول «ممكن نغيّرها»)
+    confidence: margin >= 10 ? "confirmed" : "probable",
+    score: best.total,
+    runnerUp: second ? { methodId: second.methodId, nameAr: second.nameAr, score: second.total } : null,
+    candidates: scored,
+    signals: s
+  };
+}
+function buildNodeMethod(selection, opts = {}) {
+  const m = getMethod(selection.methodId);
+  const now = opts.now || (/* @__PURE__ */ new Date()).toISOString();
+  const previous = opts.keepDone || [];
+  return {
+    methodId: m.id,
+    nameAr: m.nameAr,
+    source: opts.source || "ai",
+    chosenAt: now,
+    whyAr: selection.whyAr,
+    confidence: selection.confidence,
+    steps: m.steps.map((st, i) => {
+      const old = previous.find((p) => p.order === st.order && p.label === st.label);
+      return {
+        id: `${m.id}_${st.order}`,
+        order: st.order,
+        label: st.label,
+        hint: st.hint,
+        minutes: st.minutes,
+        done: old ? old.done : false,
+        doneAt: old ? old.doneAt : null
+      };
+    }),
+    signals: selection.signals,
+    libraryVersion: METHOD_LIBRARY_VERSION
+  };
+}
 
 // core/engine.ts
 function branchForLesson(labels, title) {
@@ -26451,7 +26959,48 @@ function applyCoreEvent(state, rawEvent) {
   let emittedDecision;
   let emittedQuestion;
   let suppressReplanCard = false;
-  if (event.type === "teacher.announcement") {
+  let directChange;
+  const studentEditUndo = () => new Date(Date.now() + 30 * 60 * 1e3).toISOString();
+  if (event.type === "student.method_chosen") {
+    const { nodeId, methodId } = event.payload;
+    const def = getMethod(methodId);
+    if (!def) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628\u0629", 404);
+    let found;
+    for (const day of state.currentPlan.days) {
+      found = day.nodes.find((n) => n.id === nodeId);
+      if (found) break;
+    }
+    if (!found) throw new CoreBoundaryError("\u0627\u0644\u0643\u0627\u0631\u062A \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u0645\u0634 \u0641\u064A \u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629", 404);
+    if (found.status === "done") throw new CoreBoundaryError("\u0627\u0644\u0643\u0627\u0631\u062A \u062F\u0647 \u062E\u0644\u0635 \u2014 \u0645\u0634 \u0628\u0646\u063A\u064A\u0651\u0631 \u0637\u0631\u064A\u0642\u0629 \u0634\u063A\u0644 \u062E\u0644\u0635", 422);
+    state.nodeMethods = state.nodeMethods ?? {};
+    state.nodeMethods[nodeId] = {
+      methodId: def.id,
+      source: "student",
+      chosenAt: (/* @__PURE__ */ new Date()).toISOString(),
+      whyAr: "\u0627\u062E\u062A\u0631\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643."
+    };
+    if (state.methodStepTicks) delete state.methodStepTicks[nodeId];
+    directChange = {
+      id: `method_${nodeId}_${Date.now()}`,
+      at: (/* @__PURE__ */ new Date()).toISOString(),
+      summary: `\u063A\u064A\u0651\u0631\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${found.title}\xBB \u0644\u0640\xAB${def.nameAr}\xBB`,
+      reason: "\u0627\u062E\u062A\u064A\u0627\u0631\u0643 \u0625\u0646\u062A\u060C \u0645\u0634 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0645\u062D\u0631\u0643.",
+      autonomous: false,
+      undoUntil: studentEditUndo(),
+      nodeId
+    };
+  } else if (event.type === "student.method_step_toggled") {
+    const { nodeId, stepId, done } = event.payload;
+    state.methodStepTicks = state.methodStepTicks ?? {};
+    const forNode = state.methodStepTicks[nodeId] ?? {};
+    forNode[stepId] = { done, doneAt: done ? (/* @__PURE__ */ new Date()).toISOString() : null };
+    state.methodStepTicks[nodeId] = forNode;
+  } else if (event.type === "student.energy_checkin") {
+    const date5 = event.payload.date || state.todayIso;
+    state.student.energyByDate = { ...state.student.energyByDate ?? {}, [date5]: event.payload.level };
+    const energyQ = state.questions.find((q) => q.kind === "energy_checkin" && q.targetId === date5);
+    if (energyQ) energyQ.answeredChoiceId = String(event.payload.level);
+  } else if (event.type === "teacher.announcement") {
     const { announcementId, rawText, teacherId, subjectId, choiceId } = event.payload;
     if (choiceId && announcementId) {
       const ann = state.announcements.find((a) => a.id === announcementId);
@@ -27298,7 +27847,7 @@ function applyCoreEvent(state, rawEvent) {
       autonomous: emittedDecision.authority === "autonomous",
       undoUntil: emittedDecision.undoUntil,
       nodeId: emittedDecision.nodeId
-    } : void 0,
+    } : directChange,
     question: emittedQuestion,
     deduped: false
   };
@@ -27601,7 +28150,92 @@ function computeBootstrapSnapshot(state, viewer) {
     subjects: roadmapSubjects,
     exams: roadmapExams
   };
-  const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
+  const storedQuestion = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
+  const energyToday = state.student.energyByDate?.[state.todayIso];
+  const energyQuestion = !storedQuestion && !energyToday ? {
+    id: `q_energy_${state.todayIso}`,
+    kind: "energy_checkin",
+    targetId: state.todayIso,
+    text: "\u0637\u0627\u0642\u062A\u0643 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0625\u064A\u0647\u061F",
+    contextLabel: "\u0639\u0634\u0627\u0646 \u0646\u062E\u062A\u0627\u0631 \u0637\u0631\u064A\u0642\u0629 \u062A\u0646\u0627\u0633\u0628 \u064A\u0648\u0645\u0643",
+    choices: [
+      { id: "1", label: "\u0648\u0627\u0637\u064A\u0629" },
+      { id: "2", label: "\u0645\u062A\u0648\u0633\u0637\u0629" },
+      { id: "3", label: "\u0639\u0627\u0644\u064A\u0629" }
+    ],
+    askedAt: (/* @__PURE__ */ new Date()).toISOString()
+  } : null;
+  const pendingQuestionObj = storedQuestion ?? energyQuestion;
+  const nowCairo = new Date((/* @__PURE__ */ new Date()).toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
+  const methodContext = {
+    todayIso: state.todayIso,
+    nowHour: nowCairo.getHours(),
+    nowMinute: nowCairo.getMinutes(),
+    settings: {
+      capMin: typeof state.student.dailyMinuteCap === "number" ? state.student.dailyMinuteCap : 150,
+      intensity: Number(state.student.planIntensity) || 3,
+      studyWindow: state.student.studyWindow
+    },
+    backlog: { overdueCount: backlog.overdueCount, totalMinutes: backlog.totalMinutes },
+    daily14: daily14.map((d) => ({ date: d.date, actualMin: d.actualMin })),
+    exams: state.exams.map((exam) => ({ subjectName: exam.subjectName, dateIso: exam.date })),
+    markedLessonIds: state.lessonStates ? Object.entries(state.lessonStates).filter(([, value]) => Boolean(value?.started) || Boolean(value?.covered)).map(([id]) => id) : []
+  };
+  const methodForNode = (node2, source) => {
+    const chosen = state.nodeMethods?.[node2.id];
+    const chosenDef = chosen ? getMethod(chosen.methodId) : null;
+    if (chosen && chosenDef) {
+      const fixed = {
+        methodId: chosenDef.id,
+        nameAr: chosenDef.nameAr,
+        source: "student",
+        chosenAt: chosen.chosenAt,
+        whyAr: chosen.whyAr,
+        confidence: "confirmed",
+        steps: chosenDef.steps.map((st) => ({
+          id: `${chosenDef.id}_${st.order}`,
+          order: st.order,
+          label: st.label,
+          hint: st.hint,
+          minutes: st.minutes,
+          done: false,
+          doneAt: null
+        })),
+        signals: null,
+        libraryVersion: METHOD_LIBRARY_VERSION
+      };
+      const fixedTicks = state.methodStepTicks?.[node2.id];
+      return fixedTicks ? {
+        ...fixed,
+        steps: fixed.steps.map(
+          (step) => fixedTicks[step.id] ? { ...step, done: fixedTicks[step.id].done, doneAt: fixedTicks[step.id].doneAt } : step
+        )
+      } : fixed;
+    }
+    const built = buildSignals({
+      ...methodContext,
+      node: {
+        kind: node2.kind,
+        subjectId: node2.subjectId,
+        subjectName: node2.subjectName,
+        started: node2.status !== "done" && node2.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
+        startedPercent: null,
+        source: source ? { watchState: source.watchState ?? null } : null,
+        lessonIds: node2.linkedLessonIds
+      }
+    });
+    const selection = selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals });
+    const picked = buildNodeMethod(selection);
+    const alternatives = methodsFor(built.signals.nodeKind, built.signals.subjectKind).filter((m) => m.id !== picked.methodId).slice(0, 3).map((m) => ({ methodId: m.id, nameAr: m.nameAr, minutes: m.baseMinutes }));
+    const withAlts = { ...picked, alternatives };
+    const ticks = state.methodStepTicks?.[node2.id];
+    return ticks ? {
+      ...withAlts,
+      steps: withAlts.steps.map(
+        (step) => ticks[step.id] ? { ...step, done: ticks[step.id].done, doneAt: ticks[step.id].doneAt } : step
+      )
+    } : withAlts;
+  };
   return {
     isSeed: state.isSeed,
     markedLessonIds: Object.values(state.lessonStates).filter((lesson) => lesson.covered).map((lesson) => lesson.lessonId),
@@ -27663,6 +28297,7 @@ function computeBootstrapSnapshot(state, viewer) {
             status: node2.status,
             started: node2.status !== "done" && node2.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
             startedPercent: node2.status === "done" ? null : node2.linkedLessonIds.map((id) => state.lessonStates[id]?.startedPercent).find((value) => typeof value === "number") ?? null,
+            method: methodForNode(node2, sourceObj),
             reason: {
               text: guardReason(
                 node2.reason,
@@ -27810,6 +28445,7 @@ function computeBootstrapSnapshot(state, viewer) {
     },
     pendingQuestion: pendingQuestionObj ? {
       id: pendingQuestionObj.id,
+      kind: pendingQuestionObj.kind,
       text: pendingQuestionObj.text,
       contextLabel: pendingQuestionObj.contextLabel,
       choices: pendingQuestionObj.choices
@@ -27819,6 +28455,7 @@ function computeBootstrapSnapshot(state, viewer) {
       capMin: state.student.dailyMinuteCap,
       intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
+      energyByDate: state.student.energyByDate ?? {},
       navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,
       interviewStep: state.student.interviewStep,
@@ -28326,6 +28963,74 @@ async function handleCoreHttp(req, store) {
         body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null }
       };
     }
+    if (method === "GET" && (path === "/methods" || path === "/methods/")) {
+      return {
+        status: 200,
+        body: {
+          libraryVersion: METHOD_LIBRARY_VERSION,
+          methods: METHODS.map((m) => ({
+            id: m.id,
+            nameAr: m.nameAr,
+            oneLineAr: m.oneLineAr,
+            baseMinutes: m.baseMinutes,
+            subjectKinds: m.subjectKinds,
+            nodeKinds: m.nodeKinds,
+            energyCost: m.energyCost,
+            stepCount: m.steps.length
+          }))
+        }
+      };
+    }
+    if (method === "POST" && path.startsWith("/nodes/") && path.endsWith("/method")) {
+      const nodeId = decodeURIComponent(path.slice("/nodes/".length, -"/method".length));
+      const bodyObj = req.body ?? {};
+      if (!bodyObj.methodId) return { status: 400, body: { errorAr: "\u0627\u062E\u062A\u0627\u0631 \u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0623\u0648\u0644" } };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.method_chosen",
+        idempotencyKey: bodyObj.idempotencyKey || `method_${nodeId}_${bodyObj.methodId}_${Date.now()}`,
+        payload: { nodeId, methodId: bodyObj.methodId }
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null }
+      };
+    }
+    if (method === "POST" && path.startsWith("/nodes/") && path.includes("/steps/") && path.endsWith("/toggle")) {
+      const rest = path.slice("/nodes/".length, -"/toggle".length);
+      const cut = rest.indexOf("/steps/");
+      const nodeId = decodeURIComponent(rest.slice(0, cut));
+      const stepId = decodeURIComponent(rest.slice(cut + "/steps/".length));
+      const bodyObj = req.body ?? {};
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.method_step_toggled",
+        idempotencyKey: bodyObj.idempotencyKey || `step_${nodeId}_${stepId}_${bodyObj.done ? 1 : 0}_${Date.now()}`,
+        payload: { nodeId, stepId, done: Boolean(bodyObj.done) }
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer) }
+      };
+    }
+    if (method === "POST" && (path === "/energy-checkin" || path === "/energy-checkin/")) {
+      const bodyObj = req.body ?? {};
+      const level = Number(bodyObj.level);
+      if (![1, 2, 3].includes(level)) return { status: 400, body: { errorAr: "\u0627\u0644\u0637\u0627\u0642\u0629 \u0644\u0627\u0632\u0645 \u0661 \u0623\u0648 \u0662 \u0623\u0648 \u0663" } };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.energy_checkin",
+        idempotencyKey: bodyObj.idempotencyKey || `energy_${state.todayIso}_${level}_${Date.now()}`,
+        payload: { level, date: bodyObj.date }
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer) }
+      };
+    }
     if (method === "POST" && path === "/plan/replan") {
       const bodyObj = req.body ?? {};
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
@@ -28491,10 +29196,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "aca403d36ac825cdaa5ba7b170375eb318b5f3c8";
+var BUILD_COMMIT = "3cf44bf7cb6b85478d356e3d55621c255022f0cb";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "canvas: the field keeps the percentage on screen";
-var BUILD_AT = "2026-12-20T02:40:25.365Z";
+var BUILD_SUBJECT = "the brand lesson reads billboards and shelves, not shop fronts";
+var BUILD_AT = "2026-12-20T07:16:03.429Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
@@ -30412,6 +31117,8 @@ async function prepareStaleBriefs(env, limit) {
   }
   return prepared;
 }
+var RETIRED_HOST = "studyflow-nextgen.studyflow-omar.workers.dev";
+var SUCCESSOR = "https://mehwar-omar.studyflow-omar.workers.dev";
 var sie_worker_default = {
   /**
    * The nightly pass: one run over every account, in batches, before the day
@@ -30883,6 +31590,14 @@ var sie_worker_default = {
       );
     }
     if (env.ASSETS) {
+      if (url2.pathname === "/sw.js" || url2.pathname === "/manifest.webmanifest") {
+        const res = await env.ASSETS.fetch(request);
+        const headers = new Headers(res.headers);
+        headers.set("cache-control", "no-store, no-cache, must-revalidate, max-age=0");
+        headers.set("cdn-cache-control", "no-store");
+        headers.set("cloudflare-cdn-cache-control", "no-store");
+        return new Response(res.body, { status: res.status, headers });
+      }
       const assetRes = await env.ASSETS.fetch(request);
       if (url2.pathname.startsWith("/assets/") && assetRes.headers.get("content-type")?.includes("text/html")) {
         return new Response("", { status: 404, headers: { "cache-control": "no-store" } });
@@ -30896,6 +31611,15 @@ var sie_worker_default = {
         headers.set("expires", "0");
         const path = url2.pathname.length > 1 ? url2.pathname.replace(/\/$/, "") : url2.pathname;
         const known = SPA_ROUTES.has(path);
+        if (url2.hostname === RETIRED_HOST) {
+          const html = await assetRes.text();
+          const moved = html.replace(
+            "<head>",
+            `<head>
+    <meta http-equiv="refresh" content="0;url=${SUCCESSOR}${path}${url2.search}">`
+          );
+          return new Response(moved, { status: known ? assetRes.status : 404, headers });
+        }
         return new Response(assetRes.body, { status: known ? assetRes.status : 404, headers });
       }
       return assetRes;

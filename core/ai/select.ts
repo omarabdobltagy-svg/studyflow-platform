@@ -61,6 +61,12 @@ export interface NodeMethodStep {
 export interface NodeMethod {
   methodId: string;
   nameAr: string;
+  nameEn?: string;
+  author?: string;
+  /** النسخة المعروضة: كاملة أو مضغوطة. */
+  variant?: "full" | "quick";
+  fullMinutes?: number;
+  quickMinutes?: number;
   /** "ai" = المحرك اختارها (الافتراضي)، "student" = الطالب غيّرها بإيده */
   source: "ai" | "student";
   chosenAt: string;
@@ -652,11 +658,13 @@ export function alternativesFor(
 
 export function buildNodeMethod(
   selection: SelectionResult,
-  opts: { source?: "ai" | "student"; now?: string; keepDone?: NodeMethodStep[] } = {},
+  opts: { source?: "ai" | "student"; now?: string; keepDone?: NodeMethodStep[]; variant?: "full" | "quick" } = {},
 ): NodeMethod {
   const m = getMethod(selection.methodId)!;
   const now = opts.now || new Date().toISOString();
   const previous = opts.keepDone || [];
+  const variant = opts.variant ?? "full";
+  const picked = variant === "quick" ? m.quickSteps : m.steps;
   return {
     methodId: m.id,
     nameAr: m.nameAr,
@@ -664,7 +672,12 @@ export function buildNodeMethod(
     chosenAt: now,
     whyAr: selection.whyAr,
     confidence: selection.confidence,
-    steps: m.steps.map((st, i) => {
+    variant,
+    fullMinutes: m.baseMinutes,
+    quickMinutes: m.quickMinutes,
+    nameEn: m.nameEn,
+    author: m.author,
+    steps: picked.map((st) => {
       const old = previous.find((p) => p.order === st.order && p.label === st.label);
       return {
         id: `${m.id}_${st.order}`,

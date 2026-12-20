@@ -24,7 +24,7 @@ Scored strictly from rendered PNG captures in `overrides/artifacts/sie-review/` 
 | # | Screen / Sheet | Route / Trigger | Round 4 | Round 5 | Visual Notes | Gate |
 |---|---|---|---:|---:|---|---|
 | 1 | `Workflow` (`/`) | `/` | 97 | **97/100** | Calm monochrome/paper dot matrix, single vermilion CTA (`ابدأ`), 4-line `ReasonLine`, crisp `15 د` connector, desktop 2-col rail, clean `empty`/`dayDone`/`backlog`/`error`/`loading`/`offline` states | **PASS** |
-| 2 | `NodeOpen` | `?node=...` | 97 | **97/100** | Bottom sheet (`360px`) & RTL-end drawer (`1280px`), inset `ليه؟` card, lesson chips, dark-ink `خلصت` CTA on vermilion accent, balanced `مش فاهم` / `بعدين`, `ليه المصدر ده؟` link | **PASS** |
+| 2 | `NodeOpen` | `?node=...` | 97 | **97/100** | Bottom sheet (`360px`) & RTL-end drawer (`1280px`), inset `ليه؟` card, lesson chips, dark-ink `خلصت` CTA on vermilion accent, `بعدين` as a quiet second action, `ليه المصدر ده؟` link | **PASS** |
 | 3 | `Why` | `?why=...` | 92 | **97/100** | Clear `.barTrack` boundary accurately showing `المختار 28/30` (93.3% orange) vs `البديل 30/30` (100% grey) from right to left, crisp `98 من 100` header, balanced excluded-source wrapping | **PASS** |
 | 4 | `Question` | `?q=...` | 97 | **97/100** | High-contrast single clarifying prompt card (`نقطة محتاجة تأكيد واحد`), source provenance caption, calm 3-option choices + quiet dismiss | **PASS** |
 | 5 | `Week` | `/week` | 86 | **97/100** | Stacked day+date headers across all 7 days, pixel-aligned 7-column desktop grid, RTL base+flex day-budget bars, consistent budget caption (`ضمن هامش المرونة` / `في حدود الميزانية`), non-breaking `الجزء 1/2` | **PASS** |

@@ -1,23 +1,13 @@
 /**
- * edge-worker/ai/methods.ts
+ * مكتبة طرق المذاكرة — ٩ طرق حقيقية بأسمائها ومصادرها.
  *
- * مكتبة طرق المذاكرة — داتا واحدة للسيرفر والكلاينت.
- *
- * Drop-in: انسخ الملف زي ما هو لـ edge-worker/ai/methods.ts واستورده في
- * sie-worker.ts. مفيش أي dependencies.
- *
- * القاعدة: الـAI (أو المحرك الحتمي) **بيختار** من المكتبة دي، وميعملش خطوات
- * من عنده. لو محتاج يفصّل خطوة على الدرس (م٢) بيغيّر `label`/`hint` بس،
- * وممنوع يزوّد أو يشيل خطوة.
+ * مولّدة من mahwar-methods-library (version 1) ومطابقة له في الأسماء والخطوات
+ * والدقايق. كل طريقة لها نسختين: كاملة (٤ خطوات) ومضغوطة (٣ خطوات، ٥–١٠ دقايق).
+ * مفيش خطوة بتسمّي ملزمة أو كتاب أو درس.
  */
 
-export type SubjectKind =
-  | "narrative"        // تاريخ، جغرافيا، نصوص أدبية
-  | "applied-language" // نحو، بلاغة، قواعد
-  | "language-vocab"   // مفردات ولغة أجنبية
-  | "programming"      // برمجة وذكاء اصطناعي
-  | "math"             // رياضيات
-  | "any";
+/** الأنواع اللي بيستخدمها المحرك؛ النوع التفصيلي بيتحدد في select.ts. */
+export type SubjectKind = string;
 
 export type PlanNodeKind = "lesson" | "practice" | "review" | "exam" | "buffer";
 
@@ -31,183 +21,615 @@ export interface MethodStepDef {
 export interface MethodDef {
   id: string;
   nameAr: string;
-  oneLineAr: string;
+  nameEn: string;
+  author: string;
+  evidence: string;
   subjectKinds: SubjectKind[];
   nodeKinds: PlanNodeKind[];
-  /** 1 = واطية، 2 = متوسطة، 3 = عالية */
   energyCost: 1 | 2 | 3;
   baseMinutes: number;
   steps: MethodStepDef[];
-  evidenceAr: string;
-  avoidWhenAr: string;
+  /** النسخة المضغوطة: ٣ خطوات، ٥–١٠ دقايق. */
+  quickMinutes: number;
+  quickSteps: MethodStepDef[];
 }
 
-export const METHOD_LIBRARY_VERSION = 1;
+export const METHOD_LIBRARY_VERSION = 2;
 
 export const METHODS: MethodDef[] = [
   {
-    id: "sq3r",
-    nameAr: "SQ3R مبسّطة",
-    oneLineAr:
-      "اقلب، حوّل العناوين لأسئلة، اقرا وإنت بتدوّر على الإجابة، اقفل الكتاب واكتب، صحّح، راجع بعد يوم.",
-    subjectKinds: ["narrative"],
-    nodeKinds: ["lesson"],
-    energyCost: 2,
-    baseMinutes: 45,
-    steps: [
-      { order: 1, label: "اقلب صفحات الدرس ٣ دقايق", hint: "العناوين والصور والتواريخ والخرايط بس، من غير قراءة", minutes: 3 },
-      { order: 2, label: "حوّل كل عنوان لسؤال", hint: "«ليه قامت الثورة؟» أحسن من «الثورة»", minutes: 5 },
-      { order: 3, label: "اقرا وإنت بتدوّر على الإجابة", hint: "علّم على أي جملة فيها سبب أو نتيجة", minutes: 12 },
-      { order: 4, label: "اقفل الكتاب واكتب اللي فهمته", hint: "الأسباب والنتائج والتواريخ بترتيبها، من غير ما تبص", minutes: 10 },
-      { order: 5, label: "افتح الكتاب وصحّح الناقص", hint: "علّم على اللي نسيته، ده اللي هتراجعه", minutes: 5 },
-      { order: 6, label: "راجع بعد يوم بسؤال امتحان", hint: "جاوب سؤال من امتحان قديم بالكتابة، بعدين قارن", minutes: 10 },
+    "id": "sq3r",
+    "nameAr": "SQ3R — اقلب، اسأل، اقرا، سمّع، راجع",
+    "nameEn": "SQ3R",
+    "author": "Francis P. Robinson",
+    "evidence": "ضعيف كطقس كامل (Jairam & Kiewra 2014 لقّت SOAR بتغلّبه)، لكن جزئية «اقفل وسمّع» هي اللي عليها دليل (McDaniel et al. 2009).",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr:
-      "الـ3R في SQ3R (قراءة، تسميع، مراجعة) عليها دليل (McDaniel, Howard & Einstein 2009)؛ الطقس الكامل دليله أضعف (Jairam & Kiewra 2013).",
-    avoidWhenAr: "مادة تطبيقية زي البرمجة أو النحو، أو وقت أقل من ٣٠ دقيقة.",
+    "nodeKinds": [
+      "lesson"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 30,
+    "steps": [
+      {
+        "order": 1,
+        "label": "اقلب الفصل وحدد عناوينه",
+        "hint": "اقلب صفحات الدرس واقرا العناوين والملخص بس، من غير قراءة كاملة",
+        "minutes": 3
+      },
+      {
+        "order": 2,
+        "label": "حوّل كل عنوان لسؤال",
+        "hint": "خد كل عنوان واكتبه في صورة سؤال بسيط",
+        "minutes": 4
+      },
+      {
+        "order": 3,
+        "label": "اقرا وإنت بتدوّر على الإجابة",
+        "hint": "اقرا القسم وإنت بتدور على إجابة السؤال اللي كتبته، مش قراءة سطر ورا سطر",
+        "minutes": 15
+      },
+      {
+        "order": 4,
+        "label": "اقفل وسمّع وراجع",
+        "hint": "ابعد عن المصدر وسمّع الإجابة بكلامك، وبعدين افتح وراجع الناقص",
+        "minutes": 8
+      }
+    ],
+    "quickMinutes": 9,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "اقرا العناوين والأسئلة",
+        "hint": "مرور سريع على عناوين الدرس وأي أسئلة موجودة",
+        "minutes": 2
+      },
+      {
+        "order": 2,
+        "label": "اقفل واكتب اللي فهمته",
+        "hint": "من غير ما تبص، اكتب النقط الكبيرة بكلامك",
+        "minutes": 4
+      },
+      {
+        "order": 3,
+        "label": "افتح وراجع الناقص",
+        "hint": "قارن اللي كتبته بالمصدر وعلّم اللي نسيته",
+        "minutes": 3
+      }
+    ]
   },
   {
-    id: "rule-examples-recall",
-    nameAr: "قاعدة → أمثلة → استرجاع",
-    oneLineAr:
-      "اقرا القاعدة ومثالها، اعمل أمثلة من عندك، اقفل وحل أسئلة، صحّح الغلط، راجعه بعد يوم.",
-    subjectKinds: ["applied-language"],
-    nodeKinds: ["lesson", "practice"],
-    energyCost: 2,
-    baseMinutes: 35,
-    steps: [
-      { order: 1, label: "اقرا القاعدة والمثال بتاعها", hint: "افهم ليه المثال طلع كده، مش تحفظ نص القاعدة", minutes: 5 },
-      { order: 2, label: "اعمل ٣ أمثلة من عندك", hint: "جمل من كلامك اليومي على نفس القاعدة", minutes: 7 },
-      { order: 3, label: "اقفل الكتاب وحل ١٠ أسئلة", hint: "لو مش عارف سيبها فاضية ومترجعش للكتاب", minutes: 10 },
-      { order: 4, label: "صحّح وعلّم اللي غلطت فيه", hint: "الغلط هو اللي هتراجعه، مش اللي عرفت حله", minutes: 5 },
-      { order: 5, label: "اشرح القاعدة بصوتك دقيقة", hint: "من غير ورق؛ لو وقفت يبقى دي الحتة الناقصة", minutes: 3 },
-      { order: 6, label: "راجع الغلط بعد يوم", hint: "افتح بس الأسئلة اللي غلطت فيها وحلها تاني", minutes: 5 },
+    "id": "pq4r",
+    "nameAr": "PQ4R — اتفرج، اسأل، اقرا، اربط، سمّع، راجع",
+    "nameEn": "PQ4R",
+    "author": "E. L. Thomas و H. A. Robinson",
+    "evidence": "نسخة SQ3R + خطوة ربط؛ نفس مستوى الدليل: النظام ككل مش مدعوم بقوة، لكن الاسترجاع والمراجعة المتباعدة جواه هما المفيدين.",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr:
-      "الاختبار الذاتي والشرح الذاتي من أقوى الطرق (Dunlosky et al. 2013؛ Roediger & Karpicke 2006)، وإعادة القراءة من أضعفها.",
-    avoidWhenAr: "وقت أقل من ٢٠ دقيقة، أو طاقة واطية جدًا.",
+    "nodeKinds": [
+      "lesson"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 35,
+    "steps": [
+      {
+        "order": 1,
+        "label": "اتفرج على الفصل كله",
+        "hint": "عناوين وصور ومقدمة وخلاصة، عشان تعرف الدرس بيتكلم عن إيه قبل ما تبدأ",
+        "minutes": 4
+      },
+      {
+        "order": 2,
+        "label": "حوّل العناوين لأسئلة",
+        "hint": "كل عنوان يتحول لسؤال، وحدد إيه اللي متوقع تتعلمه",
+        "minutes": 4
+      },
+      {
+        "order": 3,
+        "label": "اقرا واربط باللي تعرفه",
+        "hint": "اقرا وإنت بتسأل نفسك: ده بيربط بإيه في اللي درسته قبل كده؟",
+        "minutes": 18
+      },
+      {
+        "order": 4,
+        "label": "اقفل وسمّع وراجع",
+        "hint": "سمّع الأفكار الرئيسية بكلامك، وبعدين راجع واختبر نفسك",
+        "minutes": 9
+      }
+    ],
+    "quickMinutes": 10,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "اتفرج على العناوين",
+        "hint": "عناوين وصور وخلاصة بس",
+        "minutes": 2
+      },
+      {
+        "order": 2,
+        "label": "سمّع اللي فهمته",
+        "hint": "من غير المصدر، قول الأفكار الرئيسية بصوتك",
+        "minutes": 5
+      },
+      {
+        "order": 3,
+        "label": "اربط وراجع الناقص",
+        "hint": "اربط الدرس باللي قبله وافتح راجع اللي نسيته",
+        "minutes": 3
+      }
+    ]
   },
   {
-    id: "cards-spaced",
-    nameAr: "كروت متباعدة",
-    oneLineAr:
-      "طلّع الكلمات اللي مش عارفها، اعمل كارت لكل واحدة، اختبر نفسك قبل ما تقلب، ورجّع الغلط بكرة والصح بعد ٣ أيام.",
-    subjectKinds: ["language-vocab"],
-    nodeKinds: ["lesson", "review"],
-    energyCost: 1,
-    baseMinutes: 30,
-    steps: [
-      { order: 1, label: "طلّع ١٠ كلمات من الدرس", hint: "الكلمات اللي مش عارفها بسرعة، من الفيديو أو الملزمة", minutes: 5 },
-      { order: 2, label: "اعمل كارت لكل كلمة", hint: "الكلمة قدام، والمعنى وجملة من الدرس ورا", minutes: 8 },
-      { order: 3, label: "اختبر نفسك قبل ما تقلب", hint: "شوف الكلمة، قول المعنى بصوت، بعدين اقلب", minutes: 5 },
-      { order: 4, label: "الغلط بكرة والصح بعد ٣ أيام", hint: "اكتب التاريخ على الكارت عشان تعرف ترجّعه إمتى", minutes: 2 },
-      { order: 5, label: "قاعدة الدرس: ١٠ جمل", hint: "اقرا القاعدة مرة واحدة، والباقي حل", minutes: 10 },
+    "id": "cornell",
+    "nameAr": "كورنيل — ملاحظات بعمود أسئلة",
+    "nameEn": "Cornell Notes",
+    "author": "Walter Pauk",
+    "evidence": "مفيش دليل قوي على كورنيل كمنظومة، لكن عمود الأسئلة والمراجعة الأسبوعية بيشتغلوا كاسترجاع.",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr: "التكرار المتباعد والاسترجاع من أعلى الطرق فايدة (Dunlosky et al. 2013؛ Cepeda et al. 2006).",
-    avoidWhenAr: "مادة مفيهاش مفردات، أو مراجعة ليلة امتحان محتاجة تدريب على أسئلة.",
+    "nodeKinds": [
+      "lesson"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 30,
+    "steps": [
+      {
+        "order": 1,
+        "label": "قسّم الورقة بعمودين",
+        "hint": "عمود ضيق للأسئلة وعمود كبير للملاحظات ومساحة تحت للخلاصة",
+        "minutes": 2
+      },
+      {
+        "order": 2,
+        "label": "اكتب الملاحظات أثناء الشرح",
+        "hint": "نقط قصيرة في العمود الكبير، مش نقل كلام",
+        "minutes": 15
+      },
+      {
+        "order": 3,
+        "label": "حوّل الملاحظات لأسئلة",
+        "hint": "كل ملاحظة تتحول لسؤال أو كلمة مفتاحية في العمود الضيق",
+        "minutes": 5
+      },
+      {
+        "order": 4,
+        "label": "غطّي وجاوب وراجع",
+        "hint": "غطّي العمود الكبير وجاوب من الأسئلة بصوتك، وراجعهم آخر الأسبوع",
+        "minutes": 8
+      }
+    ],
+    "quickMinutes": 9,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "حوّل ملاحظاتك لأسئلة",
+        "hint": "من الملاحظات اللي عندك، اكتب ٥ أسئلة في الهامش",
+        "minutes": 3
+      },
+      {
+        "order": 2,
+        "label": "غطّي وجاوب بصوتك",
+        "hint": "غطّي الملاحظات وجاوب من الأسئلة بس",
+        "minutes": 4
+      },
+      {
+        "order": 3,
+        "label": "راجع الناقص",
+        "hint": "افتح وعلّم اللي معرفتش تجاوبه",
+        "minutes": 2
+      }
+    ]
   },
   {
-    id: "worked-fading",
-    nameAr: "مثال شغال → عدّل → اكتب من غير ما تبص",
-    oneLineAr:
-      "شغّل المثال، غيّر فيه وتوقّع الناتج، رتّب حل متلخبط، اكتب الحل لوحدك، اشرحه سطر بسطر، واكتبه تاني بعد يوم.",
-    subjectKinds: ["programming"],
-    nodeKinds: ["lesson", "practice"],
-    energyCost: 3,
-    baseMinutes: 48,
-    steps: [
-      { order: 1, label: "شغّل الكود المثال", hint: "غيّر المدخلات وشوف الناتج بيتغير إزاي", minutes: 5 },
-      { order: 2, label: "غيّر سطر وتوقّع الناتج", hint: "اكتب توقعك قبل ما تشغّل، بعدين قارن", minutes: 5 },
-      { order: 3, label: "رتّب كود متلخبط", hint: "أسطر من الحل مبعترة، رتّبها من غير ما تكتب من الصفر", minutes: 8 },
-      { order: 4, label: "اكتب الحل من غير ما تبص", hint: "اقفل المثال والملزمة واكتب الدالة لوحدك", minutes: 15 },
-      { order: 5, label: "اشرح الكود سطر بسطر", hint: "ليه السطر ده موجود؟ لو مش عارف، ده اللي تراجعه", minutes: 5 },
-      { order: 6, label: "بعد يوم اكتبه تاني", hint: "نفس المسألة من غير مساعدة، وقارن بالحل", minutes: 10 },
+    "id": "feynman",
+    "nameAr": "فاينمان — اشرحه كأنك بتشرح لطفل",
+    "nameEn": "Feynman Technique",
+    "author": "منسوبة لريتشارد فاينمان",
+    "evidence": "الطريقة نفسها مش متجربة كاسم، لكن اللي جواها (الشرح الذاتي) عليه دليل: meta-analysis بمتوسط أثر ٠.٥٥ (Bisra et al. 2018).",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr:
-      "التلاشي التدريجي للأمثلة المحلولة (worked-example fading) والمسائل الناقصة (Parsons problems) بيقللوا الحمل الإدراكي وبيبنوا حل مستقل (Sweller & Kalyuga؛ Parsons & Haden).",
-    avoidWhenAr: "طاقة واطية جدًا، أو مفيش مثال محلول جاهز للدرس.",
+    "nodeKinds": [
+      "lesson",
+      "review"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 17,
+    "steps": [
+      {
+        "order": 1,
+        "label": "اكتب الموضوع في ورقة",
+        "hint": "اسم الدرس أو المفهوم في نص ورقة فاضية، وحدد إيه اللي المفروض تفهمه",
+        "minutes": 1
+      },
+      {
+        "order": 2,
+        "label": "اشرحه بكلامك بصوت عالي",
+        "hint": "اشرحه كأن اللي قدامك مش دارس حاجة، من غير ما تبص للمصدر",
+        "minutes": 6
+      },
+      {
+        "order": 3,
+        "label": "علّم الحتت اللي وقفت فيها",
+        "hint": "كل مكان اتلخبطت فيه أو استخدمت كلام كبير، علّمه",
+        "minutes": 4
+      },
+      {
+        "order": 4,
+        "label": "ارجع وبسّط بمثال",
+        "hint": "افتح المصدر للحتت دي بس، واكتب الشرح تاني أبسط ومعاه مثال",
+        "minutes": 6
+      }
+    ],
+    "quickMinutes": 6,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "اشرح المفهوم دقيقتين",
+        "hint": "بصوت عالي، من غير ورق ولا مصدر",
+        "minutes": 2
+      },
+      {
+        "order": 2,
+        "label": "علّم اللي وقفت فيه",
+        "hint": "اكتب اسم الحتة اللي مش عرفت تكملها",
+        "minutes": 1
+      },
+      {
+        "order": 3,
+        "label": "افتح وبسّطها بمثال",
+        "hint": "اقرا الحتة دي بس وارجع اشرحها بمثال",
+        "minutes": 3
+      }
+    ]
   },
   {
-    id: "blind-recall",
-    nameAr: "استرجاع أعمى",
-    oneLineAr: "من غير ما تفتح أي حاجة: اكتب كل اللي فاكره، افتح وصحّح، علّم الناقص، وحل ٥ أسئلة عليه.",
-    subjectKinds: ["any"],
-    nodeKinds: ["review", "lesson"],
-    energyCost: 2,
-    baseMinutes: 25,
-    steps: [
-      { order: 1, label: "اكتب كل اللي فاكره", hint: "٥ دقايق متواصلين، من غير ما تفتح أي حاجة", minutes: 5 },
-      { order: 2, label: "افتح الدرس وصحّح", hint: "علّم بالأحمر كل حاجة نسيتها أو كتبتها غلط", minutes: 6 },
-      { order: 3, label: "اكتب الناقص من غير ما تنقل", hint: "اقفل تاني واكتبه من دماغك، مش نسخ", minutes: 6 },
-      { order: 4, label: "حل ٥ أسئلة على الناقص", hint: "أسئلة على الحتت اللي نسيتها بس", minutes: 8 },
+    "id": "active_recall",
+    "nameAr": "الاسترجاع النشط",
+    "nameEn": "Active Recall / Retrieval Practice",
+    "author": "Henry Roediger و Jeffrey Karpicke",
+    "evidence": "أقوى طريقة في الأدلة: الاختبار الذاتي بيحسّن الاسترجاع أكتر من إعادة القراءة (Dunlosky 2013: فايدة عالية).",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr:
-      "الاسترجاع قبل إعادة القراءة بيثبت أحسن (testing effect)، وإعادة القراءة بتحسّسك إنك عارف وإنت مش عارف (Roediger & Karpicke 2006).",
-    avoidWhenAr: "أول مرة تشوف الدرس — الاسترجاع محتاج تعرّض سابق.",
+    "nodeKinds": [
+      "review"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 20,
+    "steps": [
+      {
+        "order": 1,
+        "label": "اقرا الجزء مرة واحدة",
+        "hint": "مرة واحدة بس، من غير تخطيط ولا تلخيص",
+        "minutes": 5
+      },
+      {
+        "order": 2,
+        "label": "اقفل واكتب كل اللي فاكره",
+        "hint": "ورقة فاضية: كل حاجة افتكرتها من الجزء، بالترتيب أو من غير ترتيب",
+        "minutes": 6
+      },
+      {
+        "order": 3,
+        "label": "افتح وصحح الناقص",
+        "hint": "قارن بالمصدر وعلّم اللي نسيته أو غلطت فيه",
+        "minutes": 4
+      },
+      {
+        "order": 4,
+        "label": "استرجع تاني من غير قراءة",
+        "hint": "اقفل تاني واكتب اللي كان ناقص، من غير ما تقرا الجزء",
+        "minutes": 5
+      }
+    ],
+    "quickMinutes": 7,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "اقفل واكتب اللي فاكره",
+        "hint": "٣ دقايق كتابة متواصلة من الذاكرة",
+        "minutes": 3
+      },
+      {
+        "order": 2,
+        "label": "افتح وصحح",
+        "hint": "علّم الناقص والغلط بس",
+        "minutes": 2
+      },
+      {
+        "order": 3,
+        "label": "اكتب الناقص تاني",
+        "hint": "من غير ما تبص، اكتب اللي علّمته",
+        "minutes": 2
+      }
+    ]
   },
   {
-    id: "interleaved-drill",
-    nameAr: "تدريب متداخل",
-    oneLineAr: "تدريب على أنواع مسائل مختلفة بالتبادل، مش نوع واحد ورا بعضه، مع تصحيح فوري.",
-    subjectKinds: ["math", "programming"],
-    nodeKinds: ["practice", "review"],
-    energyCost: 3,
-    baseMinutes: 40,
-    steps: [
-      { order: 1, label: "قسّم التدريب ٣ أنواع", hint: "اختار ٣ أنواع مسائل من الدرس أو الوحدة", minutes: 3 },
-      { order: 2, label: "حل ٢ من كل نوع بالتبادل", hint: "متخلّصش نوع كامل ورا بعضه؛ بدّل كل مسألتين", minutes: 18 },
-      { order: 3, label: "صحّح فورًا وعلّم سبب الغلط", hint: "السبب أهم من الإجابة: قراءة غلط؟ قاعدة ناقصة؟", minutes: 9 },
-      { order: 4, label: "أعد النوع اللي غلطت فيه أكتر", hint: "٣ مسائل على النوع ده بس، آخر الجلسة", minutes: 10 },
+    "id": "spaced",
+    "nameAr": "التكرار المتباعد",
+    "nameEn": "Spaced Repetition",
+    "author": "Hermann Ebbinghaus (١٨٨٥) — وتجميع Cepeda et al.",
+    "evidence": "فايدة عالية في تقييم Dunlosky 2013؛ وفي تعلم اللغة التانية عليه meta-analysis (Kim & Webb 2022).",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr:
-      "التداخل بين الأنواع بيتفوق على التدريب المركّز في الرياضيات والمسائل المتشابهة (Rohrer & Taylor 2007).",
-    avoidWhenAr: "لسه بتتعلم نوع واحد لأول مرة — التداخل بعد ما تعرف الأساس.",
+    "nodeKinds": [
+      "review"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 22,
+    "steps": [
+      {
+        "order": 1,
+        "label": "حدد اللي محتاج حفظ",
+        "hint": "تعريفات، تواريخ، كلمات، قواعد — من غير ما تخلطهم بالفهم",
+        "minutes": 4
+      },
+      {
+        "order": 2,
+        "label": "اعمل بطاقة لكل عنصر",
+        "hint": "قدام: السؤال أو الكلمة. ورا: الإجابة + مثال واحد",
+        "minutes": 8
+      },
+      {
+        "order": 3,
+        "label": "استرجع النهاردة وبكرة",
+        "hint": "اختبر نفسك قبل ما تقلب، النهاردة وبعد يوم",
+        "minutes": 6
+      },
+      {
+        "order": 4,
+        "label": "الغلط يرجع أسرع",
+        "hint": "اللي غلطت فيه يرجع بعد يومين، والصح بعد أسبوع",
+        "minutes": 4
+      }
+    ],
+    "quickMinutes": 6,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "اختار ٥ عناصر",
+        "hint": "أصعب ٥ حاجات مش فاكرها",
+        "minutes": 1
+      },
+      {
+        "order": 2,
+        "label": "استرجعهم من الذاكرة",
+        "hint": "جاوب قبل ما تبص، وصحح",
+        "minutes": 4
+      },
+      {
+        "order": 3,
+        "label": "حدد ميعاد الرجوع",
+        "hint": "الغلط بكرة، والصح بعد ٣ أيام",
+        "minutes": 1
+      }
+    ]
   },
   {
-    id: "feynman",
-    nameAr: "اشرح بصوتك",
-    oneLineAr: "اشرح الدرس بصوتك كأنك بتشرح لزميل، وكل حتة وقفت فيها هي اللي ترجع لها.",
-    subjectKinds: ["any"],
-    nodeKinds: ["lesson", "review"],
-    energyCost: 2,
-    baseMinutes: 20,
-    steps: [
-      { order: 1, label: "اشرح الدرس بصوتك دقيقتين", hint: "من غير ورق ومن غير ما تبص للدرس", minutes: 2 },
-      { order: 2, label: "علّم الحتت اللي وقفت فيها", hint: "كل وقفة = فجوة، اكتبها في سطر", minutes: 3 },
-      { order: 3, label: "ارجع للدرس على الفجوات بس", hint: "متقراش الدرس كله، الحتت اللي وقفت فيها بس", minutes: 8 },
-      { order: 4, label: "اشرح تاني من غير وقفة", hint: "نفس الشرح، المرة دي لازم تخلصه من غير ما تقف", minutes: 3 },
-      { order: 5, label: "اكتب الشرح في ٥ سطور", hint: "ده الملخص اللي هتراجعه قبل الامتحان", minutes: 4 },
+    "id": "mind_map",
+    "nameAr": "الخريطة الذهنية",
+    "nameEn": "Mind Map",
+    "author": "Tony Buzan",
+    "evidence": "مفيش دليل قوي إنها بتحسّن الحفظ أكتر من الاسترجاع، لكنها مفيدة لهيكلة المعلومات وربطها.",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr: "الشرح الذاتي (self-explanation) من الطرق اللي عليها دليل في الفهم والاحتفاظ (Dunlosky et al. 2013).",
-    avoidWhenAr: "وقت طويل متاح ومحتاج تغطية درس جديد.",
+    "nodeKinds": [
+      "lesson",
+      "review"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 27,
+    "steps": [
+      {
+        "order": 1,
+        "label": "حط الموضوع في النص",
+        "hint": "كلمة أو رسمة للموضوع في نص ورقة كبيرة",
+        "minutes": 1
+      },
+      {
+        "order": 2,
+        "label": "طلّع الفروع الرئيسية",
+        "hint": "٣–٦ فروع بكلمة واحدة على كل خط، والخطوط منحنية وبتتخن عند المركز",
+        "minutes": 8
+      },
+      {
+        "order": 3,
+        "label": "فرّع التفاصيل ولوّن",
+        "hint": "تحت كل فرع التفاصيل، وكل فرع بلون واحد ورمز",
+        "minutes": 10
+      },
+      {
+        "order": 4,
+        "label": "اقفل وارسمها من دماغك",
+        "hint": "ورقة فاضية، ارسم الخريطة من الذاكرة وقارن",
+        "minutes": 8
+      }
+    ],
+    "quickMinutes": 9,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "ارسم ٣ فروع بس",
+        "hint": "الموضوع في النص و٣ فروع رئيسية بكلمة واحدة",
+        "minutes": 3
+      },
+      {
+        "order": 2,
+        "label": "حط التفاصيل تحتهم",
+        "hint": "أهم ٣ حاجات تحت كل فرع",
+        "minutes": 3
+      },
+      {
+        "order": 3,
+        "label": "اقفل وارسم تاني",
+        "hint": "من الذاكرة على ورقة فاضية",
+        "minutes": 3
+      }
+    ]
   },
   {
-    id: "quick-scan",
-    nameAr: "مسح سريع + أسئلة",
-    oneLineAr: "وقت ضيق: امسح العناوين والأسئلة، اقرا الحتت اللي عليها أسئلة بس، وجاوب.",
-    subjectKinds: ["any"],
-    nodeKinds: ["lesson", "review"],
-    energyCost: 1,
-    baseMinutes: 15,
-    steps: [
-      { order: 1, label: "امسح العناوين والأسئلة", hint: "٣ دقايق: عناوين، كلمات مفتاحية، وأي أسئلة في آخر الدرس", minutes: 3 },
-      { order: 2, label: "اقرا الحتت اللي عليها أسئلة بس", hint: "متقراش بالترتيب؛ اقرا اللي هيتسأل عنه", minutes: 7 },
-      { order: 3, label: "جاوب الأسئلة بالكتابة", hint: "إجابات قصيرة، سطر لكل سؤال", minutes: 5 },
+    "id": "interleaving",
+    "nameAr": "الخلط بين الأنواع",
+    "nameEn": "Interleaving",
+    "author": "Doug Rohrer و Kelli Taylor",
+    "evidence": "الخلط بيحسّن الأداء بعد فترة أكتر من التجميع حسب النوع (Rohrer & Taylor 2007)، وتقييمه متوسط عند Dunlosky.",
+    "subjectKinds": [
+      "any"
     ],
-    evidenceAr: "طريقة إنقاذ للوقت الضيق مش طريقة تعلّم كاملة — بتحمي من صفر تغطية، مش بتغني عن جلسة كاملة.",
-    avoidWhenAr: "لو فيه وقت كافي أو الدرس جديد تمامًا.",
+    "nodeKinds": [
+      "review"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 27,
+    "steps": [
+      {
+        "order": 1,
+        "label": "لمّ مسائل من نوعين",
+        "hint": "اختار مسائل من درسين أو نوعين مختلفين",
+        "minutes": 2
+      },
+      {
+        "order": 2,
+        "label": "اخلطهم في جلسة واحدة",
+        "hint": "حلهم بالتبادل، مش نوع كامل وبعده التاني",
+        "minutes": 15
+      },
+      {
+        "order": 3,
+        "label": "اكتب نوع كل مسألة الأول",
+        "hint": "قبل ما تحل، اكتب نوعها وإزاي هتفرقها عن التانية",
+        "minutes": 5
+      },
+      {
+        "order": 4,
+        "label": "قارن غلطك بين الأنواع",
+        "hint": "إيه النوع اللي بتغلط فيه أكتر؟ ده اللي تراجعه",
+        "minutes": 5
+      }
+    ],
+    "quickMinutes": 10,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "٦ مسائل من نوعين",
+        "hint": "٣ من نوع و٣ من نوع تاني",
+        "minutes": 1
+      },
+      {
+        "order": 2,
+        "label": "حلهم بالتبادل",
+        "hint": "واحد من ده وواحد من ده، ومتجمّعش",
+        "minutes": 6
+      },
+      {
+        "order": 3,
+        "label": "اكتب نوع اللي غلطت فيه",
+        "hint": "النوع اللي غلطت فيه أكتر",
+        "minutes": 3
+      }
+    ]
+  },
+  {
+    "id": "elaboration",
+    "nameAr": "الأسئلة السببية",
+    "nameEn": "Elaborative Interrogation",
+    "author": "تقييم Dunlosky et al.",
+    "evidence": "فايدة متوسطة (Dunlosky 2013)؛ أقوى لما السؤال «ليه» محدد ومش عام.",
+    "subjectKinds": [
+      "any"
+    ],
+    "nodeKinds": [
+      "lesson",
+      "review"
+    ],
+    "energyCost": 2,
+    "baseMinutes": 22,
+    "steps": [
+      {
+        "order": 1,
+        "label": "خد ٥ معلومات أساسية",
+        "hint": "أهم ٥ جمل أو معلومة في الدرس، مش كل حاجة",
+        "minutes": 2
+      },
+      {
+        "order": 2,
+        "label": "اسأل ليه ومش العكس",
+        "hint": "ليه المعلومة دي صح؟ وإيه اللي كان هيحصل لو العكس؟",
+        "minutes": 10
+      },
+      {
+        "order": 3,
+        "label": "جاوب من غير المصدر",
+        "hint": "اكتب إجابتك بكلامك، من غير ما تبص",
+        "minutes": 6
+      },
+      {
+        "order": 4,
+        "label": "قارن وصحح",
+        "hint": "افتح المصدر وقارن إجابتك، وصحح اللي ناقص",
+        "minutes": 4
+      }
+    ],
+    "quickMinutes": 8,
+    "quickSteps": [
+      {
+        "order": 1,
+        "label": "اختار ٣ معلومات",
+        "hint": "أصعب ٣ حاجات في الدرس",
+        "minutes": 1
+      },
+      {
+        "order": 2,
+        "label": "اسأل ليه لكل واحدة",
+        "hint": "اكتب سؤال «ليه» وإجابتك في سطر",
+        "minutes": 4
+      },
+      {
+        "order": 3,
+        "label": "افتح وقارن",
+        "hint": "صحح من المصدر",
+        "minutes": 3
+      }
+    ]
   },
 ];
 
 export function getMethod(id: string): MethodDef | null {
-  for (const m of METHODS) if (m.id === id) return m;
-  return null;
+  return METHODS.find((m) => m.id === id) ?? null;
 }
 
-export function methodsFor(nodeKind: PlanNodeKind, subjectKind: SubjectKind): MethodDef[] {
-  return METHODS.filter(
-    (m) =>
-      m.nodeKinds.indexOf(nodeKind) >= 0 &&
-      (m.subjectKinds.indexOf("any") >= 0 || m.subjectKinds.indexOf(subjectKind) >= 0),
-  );
+export function methodsFor(nodeKind: PlanNodeKind, _subjectKind: SubjectKind): MethodDef[] {
+  return METHODS.filter((m) => m.nodeKinds.includes(nodeKind));
+}
+
+/**
+ * جدول الاختيار من المكتبة: المادة + نوع الدرس.
+ * الافتراضي عند عدم التطابق: الاسترجاع النشط، لأنه أنفع طريقة عامة.
+ */
+const BY_SUBJECT: Record<string, { lesson?: string; review?: string }> = {
+  "التاريخ": { lesson: "sq3r", review: "active_recall" },
+  "اللغة العربية": { lesson: "pq4r", review: "elaboration" },
+  "اللغة الإنجليزية": { lesson: "cornell", review: "spaced" },
+  "البرمجة والذكاء الاصطناعي": { lesson: "feynman", review: "interleaving" },
+};
+
+/**
+ * The method the platform picks when he has not chosen one.
+ * Retrieval and spacing carry the strongest evidence, so a review defaults to
+ * them even when the subject table names something weaker.
+ */
+export function pickMethodId(subjectName: string | null | undefined, nodeKind: PlanNodeKind): string {
+  if (nodeKind === "practice") return "active_recall";
+  const row = BY_SUBJECT[(subjectName ?? "").trim()];
+  if (nodeKind === "review") {
+    if (row?.review === "spaced") return "spaced";
+    return "active_recall";
+  }
+  return row?.lesson ?? "active_recall";
 }

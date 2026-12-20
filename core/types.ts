@@ -443,6 +443,8 @@ export interface StoredNodeMethod {
   source: "student";
   chosenAt: string;
   whyAr: string;
+  /** كاملة أو مضغوطة: اختياره هو، وبيتغيّر بالسويتش. */
+  variant?: "full" | "quick";
 }
 
 /** One step he ticked, kept per node so a new method starts clean. */
@@ -500,6 +502,7 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
     payload: z.object({
       nodeId: z.string().min(1),
       methodId: z.string().min(1),
+      variant: z.enum(["full", "quick"]).optional(),
     }),
   }),
   z.object({

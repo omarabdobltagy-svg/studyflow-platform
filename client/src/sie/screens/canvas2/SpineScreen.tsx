@@ -384,6 +384,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               onOpen={(node) => setSheetNode(node)}
               branches={branches}
               onToggleStep={(nodeId, stepId, done) => actions.toggleMethodStep.mutate({ nodeId, stepId, done })}
+              onVariant={(nodeId, methodId, variant) => actions.setNodeMethod.mutate({ nodeId, methodId, variant })}
               onChangeMethod={(node) => setMethodNode(node)}
               methodBusy={actions.toggleMethodStep.isPending || actions.setNodeMethod.isPending}
             />

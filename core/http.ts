@@ -525,12 +525,16 @@ export async function handleCoreHttp(
           methods: METHODS.map((m) => ({
             id: m.id,
             nameAr: m.nameAr,
-            oneLineAr: m.oneLineAr,
+            nameEn: m.nameEn,
+            author: m.author,
+            evidence: m.evidence,
             baseMinutes: m.baseMinutes,
+            quickMinutes: m.quickMinutes,
             subjectKinds: m.subjectKinds,
             nodeKinds: m.nodeKinds,
             energyCost: m.energyCost,
             stepCount: m.steps.length,
+            quickStepCount: m.quickSteps.length,
           })),
         },
       };
@@ -538,13 +542,13 @@ export async function handleCoreHttp(
 
     if (method === "POST" && path.startsWith("/nodes/") && path.endsWith("/method")) {
       const nodeId = decodeURIComponent(path.slice("/nodes/".length, -"/method".length));
-      const bodyObj = (req.body ?? {}) as { methodId?: string; idempotencyKey?: string };
+      const bodyObj = (req.body ?? {}) as { methodId?: string; variant?: "full" | "quick"; idempotencyKey?: string };
       if (!bodyObj.methodId) return { status: 400, body: { errorAr: "اختار طريقة الأول" } };
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       const res = applyCoreEvent(state, {
         type: "student.method_chosen",
         idempotencyKey: bodyObj.idempotencyKey || `method_${nodeId}_${bodyObj.methodId}_${Date.now()}`,
-        payload: { nodeId, methodId: bodyObj.methodId },
+        payload: { nodeId, methodId: bodyObj.methodId, variant: bodyObj.variant },
       });
       await store.save(req.studentKey, res.state);
       return {

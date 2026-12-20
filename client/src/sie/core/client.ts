@@ -15,7 +15,7 @@ export interface CoreApiClient {
   getBootstrap(scenario?: string): Promise<CoreBootstrapSnapshot>;
   completeNode(nodeId: string, idempotencyKey: string, actualMin?: number): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   toggleMethodStep(nodeId: string, stepId: string, done: boolean, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
-  setNodeMethod(nodeId: string, methodId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  setNodeMethod(nodeId: string, methodId: string, idempotencyKey: string, variant?: "full" | "quick"): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   checkinEnergy(level: 1 | 2 | 3, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   listMethods(): Promise<{ libraryVersion: number; methods: MethodRow[] }>;
   setExamDate(examId: string, date: string | null, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
@@ -105,12 +105,16 @@ function markDemoNode(snap: CoreBootstrapSnapshot, nodeId: string, done: boolean
 export type MethodRow = {
   id: string;
   nameAr: string;
-  oneLineAr: string;
+  nameEn?: string;
+  author?: string;
+  evidence?: string;
   baseMinutes: number;
+  quickMinutes?: number;
   subjectKinds: string[];
   nodeKinds: string[];
   energyCost: number;
   stepCount: number;
+  quickStepCount?: number;
 };
 
 /** Put this device's own marks back on top of a snapshot the server sent. */
@@ -360,10 +364,10 @@ export const coreApiClient: CoreApiClient = {
     return res;
   },
 
-  async setNodeMethod(nodeId, methodId, idempotencyKey) {
+  async setNodeMethod(nodeId, methodId, idempotencyKey, variant) {
     const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
       `/nodes/${encodeURIComponent(nodeId)}/method`,
-      { method: "POST", body: JSON.stringify({ methodId, idempotencyKey }) },
+      { method: "POST", body: JSON.stringify(variant ? { methodId, idempotencyKey, variant } : { methodId, idempotencyKey }) },
     );
     saveLastKnownSnapshot(res.snapshot);
     return res;

@@ -139,8 +139,8 @@ export function useCoreActions() {
   });
 
   const setNodeMethod = useMutation({
-    mutationFn: ({ nodeId, methodId }: { nodeId: string; methodId: string }) =>
-      coreApiClient.setNodeMethod(nodeId, methodId, makeIdemKey()),
+    mutationFn: ({ nodeId, methodId, variant }: { nodeId: string; methodId: string; variant?: "full" | "quick" }) =>
+      coreApiClient.setNodeMethod(nodeId, methodId, makeIdemKey(), variant),
     onSuccess: (res) => setSnapshot(res.snapshot),
   });
 

@@ -19,6 +19,13 @@ export type MethodShape = {
   whyAr: string;
   confidence: "confirmed" | "probable";
   steps: MethodStep[];
+  /** Which of the method's two sizes is on: the long one, or the compressed one. */
+  variant?: "full" | "quick";
+  fullMinutes?: number;
+  quickMinutes?: number;
+  /** Minutes the day has left, so an oversized method can offer «اضغطها». */
+  availableMinutes?: number;
+  isCustom?: boolean;
 };
 
 const AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
@@ -36,12 +43,14 @@ export function MethodPanel({
   busy,
   onToggle,
   onChange,
+  onVariant,
   collapsedCount = 3,
 }: {
   method: MethodShape;
   busy?: boolean;
   onToggle?: (stepId: string, done: boolean) => void;
   onChange?: () => void;
+  onVariant?: (variant: "full" | "quick") => void;
   collapsedCount?: number;
 }) {
   const [all, setAll] = React.useState(false);
@@ -61,6 +70,38 @@ export function MethodPanel({
       </header>
       <p className={styles.method}>{method.nameAr}</p>
       <p className={styles.why} data-why>{method.whyAr}</p>
+      {/* كاملة أو مضغوطة: his call, written on the server like the method itself. */}
+      {onVariant && method.quickMinutes ? (
+        <div className={styles.variant} role="group" aria-label="حجم الطريقة" data-variant-switch>
+          <button
+            type="button"
+            className={styles.variantBtn}
+            data-on={method.variant === "quick" ? undefined : "true"}
+            disabled={busy}
+            onClick={() => onVariant("full")}
+          >
+            {`كاملة — ${num(method.fullMinutes ?? method.steps.reduce((sum, s) => sum + s.minutes, 0))} د`}
+          </button>
+          <button
+            type="button"
+            className={styles.variantBtn}
+            data-on={method.variant === "quick" ? "true" : undefined}
+            disabled={busy}
+            onClick={() => onVariant("quick")}
+          >
+            {`مضغوطة — ${num(method.quickMinutes)} دقايق`}
+          </button>
+        </div>
+      ) : null}
+      {onVariant &&
+      method.variant !== "quick" &&
+      (method.fullMinutes ?? 0) > 0 &&
+      (method.availableMinutes ?? 0) > 0 &&
+      (method.fullMinutes ?? 0) > (method.availableMinutes ?? 0) ? (
+        <button type="button" className={styles.squeeze} data-squeeze disabled={busy} onClick={() => onVariant("quick")}>
+          {`اضغطها — وقتك فاضل ${num(method.availableMinutes ?? 0)} دقايق`}
+        </button>
+      ) : null}
       <span className={styles.track} aria-hidden="true">
         <span className={styles.fill} style={{ width: `${percent}%` }} />
       </span>

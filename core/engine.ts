@@ -710,7 +710,7 @@ export function applyCoreEvent(
   const studentEditUndo = () => new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
   if (event.type === "student.method_chosen") {
-    const { nodeId, methodId } = event.payload;
+    const { nodeId, methodId, variant } = event.payload;
     const def = getMethod(methodId);
     if (!def) throw new CoreBoundaryError("الطريقة المطلوبة مش في المكتبة", 404);
     let found: PlanNode | undefined;
@@ -725,7 +725,8 @@ export function applyCoreEvent(
       methodId: def.id,
       source: "student",
       chosenAt: new Date().toISOString(),
-      whyAr: "اخترتها بنفسك.",
+      whyAr: variant === "quick" ? "اخترتها بنفسك، ومضغوطة على وقتك." : "اخترتها بنفسك.",
+      variant: variant ?? "full",
     };
     /* Another method's ticks are another method's work: the session starts clean. */
     if (state.methodStepTicks) delete state.methodStepTicks[nodeId];
@@ -1867,7 +1868,7 @@ import {
   buildSignals,
   selectMethod,
 } from "./ai/select";
-import { getMethod, METHOD_LIBRARY_VERSION, methodsFor } from "./ai/methods";
+import { getMethod, METHOD_LIBRARY_VERSION, methodsFor, pickMethodId } from "./ai/methods";
 
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
   const yearMap = computeYearMap(state);
@@ -2154,70 +2155,54 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
           .map(([id]) => id)
       : [],
   };
+  /* الدقايق الفاضلة النهاردة: بتحدد النسخة الكاملة ولا المضغوطة. */
+  const todayNodes = state.currentPlan.days[0]?.nodes ?? [];
+  const remainingTodayMin = todayNodes
+    .filter((n) => n.status !== "done")
+    .reduce((sum, n) => sum + Math.max(0, n.estimatedMinutes ?? 0), 0);
+
   const methodForNode = (node: PlanNode, source: { watchState?: string | null } | null) => {
-    /* A method he chose himself outranks anything the engine picks, and its
-       steps start clean: another method's ticks are not this method's work. */
     const chosen = state.nodeMethods?.[node.id];
-    const chosenDef = chosen ? getMethod(chosen.methodId) : null;
-    if (chosen && chosenDef) {
-      const fixed = {
-        methodId: chosenDef.id,
-        nameAr: chosenDef.nameAr,
-        source: "student" as const,
-        chosenAt: chosen.chosenAt,
-        whyAr: chosen.whyAr,
-        confidence: "confirmed" as const,
-        steps: chosenDef.steps.map((st) => ({
-          id: `${chosenDef.id}_${st.order}`,
+    const methodId = chosen?.methodId ?? pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1]);
+    const def = getMethod(methodId) ?? getMethod("active_recall");
+    if (!def) return null;
+    const variant: "full" | "quick" = chosen?.variant ?? (remainingTodayMin > 0 && remainingTodayMin < 10 ? "quick" : "full");
+    const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
+    const ticks = state.methodStepTicks?.[node.id] ?? {};
+    const why =
+      chosen?.whyAr ||
+      (node.kind === "review"
+        ? `مراجعة: «${def.nameAr}» هي الأنسب للاسترجاع${variant === "quick" ? "، ومضغوطة لأن وقتك أقل من ١٠ دقايق" : ""}.`
+        : `محاضرة: «${def.nameAr}» مناسبة لمادة ${node.subjectName ?? "الدروس"}${variant === "quick" ? "، ومضغوطة لأن وقتك أقل من ١٠ دقايق" : ""}.`);
+    return {
+      methodId: def.id,
+      nameAr: def.nameAr,
+      nameEn: def.nameEn,
+      author: def.author,
+      source: chosen ? ("student" as const) : ("ai" as const),
+      chosenAt: chosen?.chosenAt ?? new Date().toISOString(),
+      whyAr: why,
+      confidence: chosen ? ("confirmed" as const) : ("probable" as const),
+      variant,
+      fullMinutes: def.baseMinutes,
+      quickMinutes: def.quickMinutes,
+      availableMinutes: remainingTodayMin,
+      steps: stepsDef.map((st) => {
+        const id = `${def.id}_${variant}_${st.order}`;
+        const tick = ticks[id];
+        return {
+          id,
           order: st.order,
           label: st.label,
           hint: st.hint,
           minutes: st.minutes,
-          done: false,
-          doneAt: null as string | null,
-        })),
-        signals: null,
-        libraryVersion: METHOD_LIBRARY_VERSION,
-      };
-      const fixedTicks = state.methodStepTicks?.[node.id];
-      return fixedTicks
-        ? {
-            ...fixed,
-            steps: fixed.steps.map((step) =>
-              fixedTicks[step.id] ? { ...step, done: fixedTicks[step.id].done, doneAt: fixedTicks[step.id].doneAt } : step,
-            ),
-          }
-        : fixed;
-    }
-    const built = buildSignals({
-      ...methodContext,
-      node: {
-        kind: node.kind,
-        subjectId: node.subjectId,
-        subjectName: node.subjectName,
-        started: node.status !== "done" && node.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
-        startedPercent: null,
-        source: source ? { watchState: source.watchState ?? null } : null,
-        lessonIds: node.linkedLessonIds,
-      },
-    });
-    const selection = selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals });
-    const picked = buildNodeMethod(selection);
-    /* The picker prints these as they are: the client never scores a method. */
-    const alternatives = methodsFor(built.signals.nodeKind, built.signals.subjectKind)
-      .filter((m) => m.id !== picked.methodId)
-      .slice(0, 3)
-      .map((m) => ({ methodId: m.id, nameAr: m.nameAr, minutes: m.baseMinutes }));
-    const withAlts = { ...picked, alternatives };
-    const ticks = state.methodStepTicks?.[node.id];
-    return ticks
-      ? {
-          ...withAlts,
-          steps: withAlts.steps.map((step) =>
-            ticks[step.id] ? { ...step, done: ticks[step.id].done, doneAt: ticks[step.id].doneAt } : step,
-          ),
-        }
-      : withAlts;
+          done: tick ? tick.done : false,
+          doneAt: tick ? tick.doneAt : null,
+        };
+      }),
+      signals: null,
+      libraryVersion: METHOD_LIBRARY_VERSION,
+    };
   };
 
   return {
