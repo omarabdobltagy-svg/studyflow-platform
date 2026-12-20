@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "10ab10e3638dafc23c8a3c5ea29489858c8c6b0d";
+var BUILD_COMMIT = "2798ffe23032e43f31d2920b9d4b704ac604ad61";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "canvas: the field is centred between the panels; the coverage surface is drawn in columns";
-var BUILD_AT = "2026-12-20T02:36:37.177Z";
+var BUILD_SUBJECT = "canvas: the centring padding goes on the inline end, where the rail is";
+var BUILD_AT = "2026-12-20T02:37:20.559Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
