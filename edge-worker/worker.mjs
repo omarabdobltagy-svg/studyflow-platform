@@ -31438,10 +31438,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "ea1f47422e80da8ee75122fe93b121de3e148e4e";
+var BUILD_COMMIT = "070b5041c1322f2a8f354236287b48bbe4e2d8f8";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(type): load IBM Plex Sans Arabic; 20 \u062F\u0631\u0648\u0633 -> 20 \u062F\u0631\u0633 via arCount";
-var BUILD_AT = "2026-12-20T13:45:37.970Z";
+var BUILD_SUBJECT = "fix(copy): lesson counter on the canvas tree and exam sub-line";
+var BUILD_AT = "2026-12-20T13:46:47.316Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
