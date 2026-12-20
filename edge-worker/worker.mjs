@@ -26082,7 +26082,7 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       await stateStore.set(userStateKey, fresh);
     }
     await clearDeviceDraft(stateStore, req.guestStudentKey);
-    const token = await signAuthSessionToken(record2.id, req.authSecret);
+    const token = await signAuthSessionToken(record2.id, req.authSecret, void 0, record2.sessionEpoch ?? 0);
     return {
       status: 201,
       body: { viewer: toViewer(record2) },
@@ -26132,7 +26132,7 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
         migrated.student.displayName = account.displayName;
         await stateStore.set(userStateKey, migrated);
         await clearDeviceDraft(stateStore, req.guestStudentKey);
-        const adoptedToken = await signAuthSessionToken(account.id, req.authSecret);
+        const adoptedToken = await signAuthSessionToken(account.id, req.authSecret, void 0, account.sessionEpoch ?? 0);
         return {
           status: 200,
           body: { viewer: toViewer(account) },
@@ -26145,7 +26145,7 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       fresh.student.navPosition = "top";
       await stateStore.set(userStateKey, fresh);
     }
-    const token = await signAuthSessionToken(account.id, req.authSecret);
+    const token = await signAuthSessionToken(account.id, req.authSecret, void 0, account.sessionEpoch ?? 0);
     return {
       status: 200,
       body: { viewer: toViewer(account) },
@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "03ddf16b03d49754931b95fad9f3e3255cc17e4a";
+var BUILD_COMMIT = "10dd19ad9c7a3831d97afcc07bf620b06fd0e3b9";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(auth): route change-password and change-email to the recovery module (they were 404)";
-var BUILD_AT = "2026-12-20T14:13:35.843Z";
+var BUILD_SUBJECT = "fix(auth): login signs the token with the account's current session epoch";
+var BUILD_AT = "2026-12-20T14:20:06.816Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
