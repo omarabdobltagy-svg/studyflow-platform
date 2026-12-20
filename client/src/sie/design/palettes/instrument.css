@@ -3,12 +3,12 @@
 
    Cool, precise, near-black. Every boundary is a real hairline, and Signal orange is functional: it marks what is done, what is running and what to press. Nothing is orange for decoration.
 
-   Scoped by data-palette + data-theme, so the same block paints :root (the
+   Scoped by data-palette + data-mode, so the same block paints :root (the
    default) and any element that asks for this palette — the Settings swatch
    does exactly that. Adding a palette is this file plus one entry in
    design/palettes.ts.
    ========================================================================= */
-[data-palette="instrument"][data-theme="dark"] {
+[data-palette="instrument"][data-mode="dark"] {
   /* ---- ground ---- */
   --bg: #08090B;
   --bg-deep: #050608;
@@ -115,7 +115,7 @@
   --editorial-glow: radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.16), transparent 55%), linear-gradient(155deg, #0D0F12 0%, #08090B 65%, #0B0D10 100%);
 }
 
-[data-palette="instrument"][data-theme="light"] {
+[data-palette="instrument"][data-mode="light"] {
   /* ---- ground ---- */
   --bg: #EEF1F3;
   --bg-deep: #E2E7EA;

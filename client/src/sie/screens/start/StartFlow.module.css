@@ -74,7 +74,7 @@
    smudge rather than a line: the unselected cards and chips had no readable
    outline there. The palette's own contrast block cannot reach these local
    roles, so they are raised here. */
-:global([data-theme="contrast"]) .shell {
+:global([data-mode="contrast"]) .shell {
   --rule: color-mix(in srgb, var(--text) 34%, transparent);
   --rule-strong: color-mix(in srgb, var(--text) 58%, transparent);
 }
@@ -1010,7 +1010,7 @@
 
 /* Contrast mode's job is legibility, so an unselected card's edge is not the
    same 10% rule it is in dark. This theme only; dark and light are untouched. */
-:global([data-theme="contrast"]) .optionCard {
+:global([data-mode="contrast"]) .optionCard {
   border-color: var(--rule-strong);
   border-width: 1.5px;
 }

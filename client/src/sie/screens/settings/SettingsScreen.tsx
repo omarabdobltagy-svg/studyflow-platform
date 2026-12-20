@@ -691,7 +691,7 @@ export function SettingsScreen() {
                   /* The swatch paints itself from the palette it is offering,
                      in the brightness the app is in right now. */
                   data-palette={entry.id}
-                  data-theme={theme === "contrast" ? "dark" : theme}
+                  data-mode={theme === "contrast" ? "dark" : theme}
                   onClick={() => setPalette(entry.id as SiePalette)}
                 >
                   <span className={styles.paletteSwatch} aria-hidden="true">

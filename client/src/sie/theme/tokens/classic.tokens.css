@@ -1,0 +1,43 @@
+/* =========================================================================
+   classic — the theme the product ships today, expressed in the theme contract.
+
+   Every value here is an alias of the token the existing components already
+   read, which is the point: the shell and any themed component can ask for
+   --theme-text-primary and get exactly the pixel --text would have given them.
+   Nothing in this file introduces a colour of its own, so switching classic on
+   cannot change the screen.
+   ========================================================================= */
+:root[data-theme="classic"] {
+  /* ---- ground ---- */
+  --theme-bg-canvas: var(--bg);
+  --theme-bg-surface: var(--surface);
+  --theme-bg-surface-high: var(--surface-high);
+  --theme-bg-surface-hover: var(--surface-high);
+
+  /* ---- boundaries: one hairline colour, the palette decides its weight ---- */
+  --theme-border-hairline: var(--edge);
+  --theme-border-strong: var(--edge-strong);
+
+  /* ---- type ---- */
+  --theme-text-primary: var(--text);
+  --theme-text-secondary: var(--text-muted);
+  --theme-text-muted: var(--text-faint);
+
+  /* ---- meaning ---- */
+  --theme-accent-signal: var(--signal);
+  --theme-accent-signal-soft: var(--accent-soft);
+  --theme-accent-ink: var(--accent-ink);
+  --theme-semantic-status: var(--status);
+  --theme-semantic-now: var(--now);
+  --theme-semantic-danger: var(--wine);
+
+  /* ---- fills ---- */
+  --theme-fill: var(--fill);
+  --theme-wash-1: var(--wash-1);
+  --theme-wash-2: var(--wash-2);
+
+  /* ---- no glass: the classic surface is opaque ---- */
+  --theme-glass-backdrop: none;
+  --theme-glass-bg: var(--surface);
+  --theme-glass-border: var(--edge);
+}

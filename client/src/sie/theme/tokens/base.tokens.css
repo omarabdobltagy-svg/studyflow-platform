@@ -1,0 +1,51 @@
+/* =========================================================================
+   Theme base tokens — the scale every theme shares.
+
+   Nothing here paints anything by itself: these are the numbers (space, size,
+   radius, time, depth) that a shell or a themed component reads. Each one is
+   mapped from the token the product already uses, so a theme that reads
+   --theme-* and a component that reads --r-sm land on the same pixel.
+   ========================================================================= */
+:root {
+  /* ---- space ---- */
+  --theme-space-page-x: var(--page-x);
+  --theme-space-2: var(--s-2);
+  --theme-space-3: var(--s-3);
+  --theme-space-4: var(--s-4);
+  --theme-space-5: var(--s-5);
+  --theme-space-section: 28px;
+  --theme-space-row-y: 14px;
+
+  /* ---- radius ---- */
+  --theme-radius-control: var(--r-sm);
+  --theme-radius-card: var(--r-card);
+  --theme-radius-node: var(--r-node);
+  --theme-radius-editorial: var(--r-editorial);
+  --theme-radius-pill: var(--r-pill);
+  --theme-radius-sheet: var(--r-editorial);
+
+  /* ---- type ---- */
+  --theme-font-ar: var(--font-ar);
+  --theme-font-num: var(--font-num);
+  --theme-leading-ar: 1.55;
+  --theme-line-clamp: 2;
+
+  /* ---- motion: GPU properties only (transform, opacity) ---- */
+  --theme-dur-micro: var(--dur-micro);
+  --theme-dur-fast: var(--dur-state);
+  --theme-dur-morph: var(--dur-node);
+  --theme-dur-screen: var(--dur-screen);
+  --theme-ease-spring: var(--ease-enter);
+  --theme-ease-std: var(--ease-std);
+
+  /* ---- depth: one ladder, so two surfaces never fight over who is on top ---- */
+  --theme-z-dock: 40;
+  --theme-z-sheet: 60;
+  --theme-z-orb: 50;
+  --theme-z-toast: 80;
+
+  /* ---- shell geometry: classic uses the values it already has ---- */
+  --theme-dock-height: 64px;
+  --theme-dock-bottom-offset: max(12px, env(safe-area-inset-bottom));
+  --theme-content-bottom-pad: calc(var(--theme-dock-height) + var(--theme-dock-bottom-offset) + 24px);
+}

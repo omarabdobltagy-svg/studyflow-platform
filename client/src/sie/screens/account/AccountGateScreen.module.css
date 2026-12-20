@@ -532,7 +532,7 @@
    from the text colour, so the palette's contrast edge never reaches them: on
    black they were 10% white, about 1.3:1. Raised here the same way the start
    screen raises its own. */
-:global([data-theme="contrast"]) .page {
+:global([data-mode="contrast"]) .page {
   --rule: color-mix(in srgb, var(--text) 34%, transparent);
   --rule-strong: color-mix(in srgb, var(--text) 58%, transparent);
 }

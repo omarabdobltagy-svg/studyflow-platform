@@ -43,7 +43,7 @@
   color: var(--obsidian);
 }
 
-:global([data-theme="light"]) .editorialCta {
+:global([data-mode="light"]) .editorialCta {
   background-color: var(--ink);
   color: var(--sand-high);
 }
