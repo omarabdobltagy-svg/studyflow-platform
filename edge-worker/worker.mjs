@@ -24278,6 +24278,8 @@ function buildDeterministicPlan(params) {
       dayLabel: formatDayLabelAr(date5, todayIso),
       capMin: cap,
       loadMin: nodes.reduce((s, n) => s + n.estimatedMinutes, 0),
+      /* هدف اليوم بعدد المهام جنب سقف الوقت: اللي يخلص الأول يوقف اليوم. */
+      goalSteps: nodes.length,
       nodes,
       isBuffer,
       examIds: examsOnDay.map((e) => e.id)
@@ -30649,10 +30651,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "53011e828479feae0e6d1b1d425763913e860464";
+var BUILD_COMMIT = "9b398d2d58a2cc5523e321b9da83e57294cd6398";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(engine): a mixed plan mode, a per-lesson actual-minutes record, and the tasks block with state and minutes";
-var BUILD_AT = "2026-12-20T11:01:41.053Z";
+var BUILD_SUBJECT = "feat(planner): each day carries its task goal beside its minute cap";
+var BUILD_AT = "2026-12-20T11:02:24.986Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
