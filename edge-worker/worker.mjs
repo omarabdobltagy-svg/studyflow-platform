@@ -25206,7 +25206,8 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
     await accountStore.create(record2);
     const userStateKey = `user:${record2.id}`;
     const guestState = req.guestStudentKey ? await stateStore.get(req.guestStudentKey) : null;
-    if (guestState && !guestState.isSeed) {
+    const guestAnswered = Boolean(guestState && guestState.student?.interviewCompleted);
+    if (guestState && (!guestState.isSeed || guestAnswered)) {
       const migrated = structuredClone(guestState);
       migrated.student.id = record2.id;
       migrated.student.displayName = record2.displayName;
@@ -25263,6 +25264,19 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
     const userStateKey = `user:${account.id}`;
     const existingState = await stateStore.get(userStateKey);
     if (!existingState) {
+      const guestState = req.guestStudentKey ? await stateStore.get(req.guestStudentKey) : null;
+      if (guestState && (guestState.student?.interviewCompleted || !guestState.isSeed)) {
+        const migrated = structuredClone(guestState);
+        migrated.student.id = account.id;
+        migrated.student.displayName = account.displayName;
+        await stateStore.set(userStateKey, migrated);
+        const adoptedToken = await signAuthSessionToken(account.id, req.authSecret);
+        return {
+          status: 200,
+          body: { viewer: toViewer(account) },
+          setCookie: buildAuthCookieHeader(adoptedToken, secure)
+        };
+      }
       const fresh = createScenarioState("normal");
       fresh.student.id = account.id;
       fresh.student.displayName = account.displayName;
@@ -30611,10 +30625,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "f1e06d0963d90564c3b441d3cdfb8b68c1a4481c";
+var BUILD_COMMIT = "e95a949e35068b35f9fc3557b77f16c1da817833";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(nav): the assistant is reachable from More, and onboarding numerals are Arabic";
-var BUILD_AT = "2026-12-20T10:25:15.132Z";
+var BUILD_SUBJECT = "fix(onboarding): the guest's own plan moves to the account with him";
+var BUILD_AT = "2026-12-20T10:26:27.524Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
