@@ -75,8 +75,8 @@ export function Spine({
            مفيش ساعة على العقدة في الداتا، فمفيش وقت مخترع. */
         const pill = missed
           ? `${arDigits(index + 1)}- فجوة`
-          : done && state === "now"
-            ? `${arDigits(index + 1)}- مكتمل`
+          : done && state !== "now"
+            ? `${arDigits(index + 1)}- تم ✓`
             : done
               ? `${arDigits(index + 1)}- تم ✓`
               : state === "now"
@@ -111,7 +111,7 @@ export function Spine({
                 {whenTail}
               </span>
               <span className={styles.node} aria-hidden="true">
-                {done ? "✓" : arDigits(index + 1)}
+                {done && state !== "now" ? "✓" : arDigits(index + 1)}
               </span>
               <span className={styles.pill} data-state={pillState}>
                 {pill}

@@ -624,3 +624,14 @@
   background: radial-gradient(60% 100% at 50% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
   filter: blur(2px);
 }
+
+/* آخر صف ساتلايتس ما ينزلش تحت الدوك عند سكرول صفر. */
+.spineWrap { padding-bottom: calc(var(--dock-h, 76px) + 40px); }
+
+/* وصف الدرس سطرين وينتهي بثلاث نقط، مش سطر مقطوع في نصه. */
+.descClamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
