@@ -32,10 +32,12 @@ describe("teacher watch registry", () => {
     const historyTeachers = TEACHER_WATCH_SOURCES.filter(
       (source) => source.subjectId === "HIS_G2_BAC" && source.role === "teacher",
     );
-    // Ahmed Adel is the teacher Omar actually studies with; Gomaa El Sayed is a
-    // second channel he can follow, never the card that stands for the subject.
-    expect(historyTeachers.map((source) => source.teacherId)).toEqual(["T_HIS_AHMED_ADEL"]);
-    expect(getTeacherWatchSource("T_HIS_GOMAA_EL_SAYED")?.role).toBe("additional_source");
+    /* Gomaa El Sayed is the teacher Omar actually studies history with — his
+       own words: «تاريخ أنا باخد مع جمعة السيد». Ahmed Adel is a second channel
+       he can follow, never the card that stands for the subject. The registry
+       says so; an older test had the two the other way round. */
+    expect(historyTeachers.map((source) => source.teacherId)).toEqual(["T_HIS_GOMAA_EL_SAYED"]);
+    expect(getTeacherWatchSource("T_HIS_AHMED_ADEL")?.role).toBe("additional_source");
   });
 
   it("cleans a YouTube title for display without touching the link", () => {
