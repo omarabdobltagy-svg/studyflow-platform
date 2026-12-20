@@ -4,6 +4,7 @@ import { ARABIC_BRANCHES, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
 import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from "./seed/omar-progress";
+import { dayCapMinutes, trimDay } from "./ai/energy-effects";
 import type {
   CapOption,
   Comparison,
@@ -226,6 +227,8 @@ export function buildDeterministicPlan(params: {
   pinnedFirstNodeSubjectId?: string;
   /** The lesson he is on today. It is planned first, whatever catalog order says. */
   todayFocusLessonId?: string;
+  /** طاقة كل يوم: بتحدد طول اليوم نفسه، مش بس الطريقة. */
+  energyByDate?: Record<string, number>;
   /**
    * Scenario-only: keep the Arabic book texts schedulable. Arabic now schedules
    * its thirteen lectures, and the texts are coverage; the two review-selection
@@ -844,6 +847,37 @@ export function buildDeterministicPlan(params: {
       } else if (node.status === "active") {
         node.status = "upcoming";
       }
+    }
+  }
+
+  /* الطاقة = طول اليوم كمان، مش الطريقة بس. اليوم اللي طاقته معروفة بيتقصّر
+     على سقفه، والكروت اللي مادخلتش بتتنقل لبكرة بسبب مسجّل — والطالب يشوفها. */
+  const energyMap = params.energyByDate ?? {};
+  for (let i = 0; i < days.length; i += 1) {
+    const day = days[i];
+    const energy = energyMap[day.date];
+    if (!energy) continue;
+    const dayCap = dayCapMinutes({ energy: energy as 1 | 2 | 3, capMin: day.capMin });
+    if (day.loadMin <= dayCap) {
+      day.capMin = dayCap;
+      continue;
+    }
+    const trimmed = trimDay(day.nodes as unknown as never[], dayCap);
+    const kept = trimmed.kept as unknown as PlanNode[];
+    const moved = trimmed.moved as unknown as PlanNode[];
+    day.nodes = kept;
+    day.capMin = dayCap;
+    day.loadMin = kept.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
+    const next = days[i + 1];
+    if (next && moved.length > 0) {
+      const carried = moved.map((node) => ({
+        ...node,
+        dueDate: next.date,
+        reason: "اتنقلت لبكرة: طاقة النهاردة محدودة، فاليوم اتقصّر على وقته.",
+        reasonRuleId: "RULE_ENERGY_TRIMMED",
+      })) as PlanNode[];
+      next.nodes = [...carried, ...next.nodes];
+      next.loadMin = next.nodes.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
     }
   }
 

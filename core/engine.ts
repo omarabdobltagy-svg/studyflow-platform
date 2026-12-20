@@ -260,6 +260,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
     student: state.student,
+    energyByDate: state.student.energyByDate ?? {},
     lessonStates: state.lessonStates,
     sources: state.sources,
     exams: state.exams,
@@ -547,6 +548,7 @@ export function seedStarterPlan(state: CoreState): boolean {
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
     student: state.student,
+    energyByDate: state.student.energyByDate ?? {},
     lessonStates: state.lessonStates,
     sources: state.sources,
     exams: state.exams,
@@ -598,6 +600,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
     student: state.student,
+    energyByDate: state.student.energyByDate ?? {},
     lessonStates: state.lessonStates,
     sources: state.sources,
     exams: state.exams,
@@ -819,6 +822,7 @@ export function applyCoreEvent(
         const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
         const built = buildDeterministicPlan({
           student: state.student,
+          energyByDate: state.student.energyByDate ?? {},
           lessonStates: state.lessonStates,
           sources: state.sources,
           exams: state.exams,
@@ -918,6 +922,7 @@ export function applyCoreEvent(
         const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
         const built = buildDeterministicPlan({
           student: state.student,
+          energyByDate: state.student.energyByDate ?? {},
           lessonStates: state.lessonStates,
           sources: state.sources,
           exams: state.exams,
@@ -950,6 +955,7 @@ export function applyCoreEvent(
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -1015,6 +1021,7 @@ export function applyCoreEvent(
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -1170,6 +1177,7 @@ export function applyCoreEvent(
       const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
       const built = buildDeterministicPlan({
         student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
         lessonStates: state.lessonStates,
         sources: state.sources,
         exams: state.exams,
@@ -1245,6 +1253,7 @@ export function applyCoreEvent(
       const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
       const built = buildDeterministicPlan({
         student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
         lessonStates: state.lessonStates,
         sources: state.sources,
         exams: state.exams,
@@ -1350,6 +1359,7 @@ export function applyCoreEvent(
       pinnedDates[targetNode.linkedLessonIds[0]] = tomorrowIso;
       const built = buildDeterministicPlan({
         student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
         lessonStates: state.lessonStates,
         sources: state.sources,
         exams: state.exams,
@@ -1376,6 +1386,7 @@ export function applyCoreEvent(
 
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -1588,6 +1599,7 @@ export function applyCoreEvent(
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -1682,6 +1694,7 @@ export function applyCoreEvent(
       : completedToday.filter((n) => !n.linkedLessonIds.includes(lessonId));
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -1802,6 +1815,7 @@ export function switchSettingsAndReplan(
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
