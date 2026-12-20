@@ -435,3 +435,23 @@
   padding-block: 6px;
   opacity: 0.72;
 }
+
+/* The line runs behind the cards, so it vanished wherever a card sat on it.
+   The cards step back 30px from the marker column: the line is visible from the
+   first station to the last, and the rail still ties each marker to its card. */
+.row > article,
+.slot > article {
+  margin-inline-end: 30px;
+}
+
+.row::after,
+.slot::after {
+  inset-inline-end: 4px;
+  width: 30px;
+}
+
+.slotActive::after,
+.row[data-path-state="now"]::after {
+  inset-inline-end: 6px;
+  width: 28px;
+}
