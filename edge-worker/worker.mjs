@@ -29788,6 +29788,9 @@ function computeBootstrapSnapshot(state, viewer) {
       capMin: state.student.dailyMinuteCap,
       /* أرقام الطاقة من نفس الدالة اللي المحرك بيقصّ بيها اليوم، عشان الخيار
          يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
+      /* كل مهام المنهج للمواد المسجّلة — الكتالوج كامل، مش اللي بيدخل الخطة
+         النهاردة: الشاشة الأولى بتوعد الطالب بمنهجه كله. */
+      curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId)).length,
       energyOptions: [1, 2, 3].map((level) => ({
         level,
         minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) })
@@ -30653,10 +30656,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "3bd515f29d1b4295c9e9ba686d5d81795f66f762";
+var BUILD_COMMIT = "35ed72aa20c9fb56c921086e7bda9dbe7a533288";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): the choice screen fits the viewport";
-var BUILD_AT = "2026-12-20T11:07:39.796Z";
+var BUILD_SUBJECT = "fix(onboarding): the task count comes from the full catalogue, not the starter plan";
+var BUILD_AT = "2026-12-20T11:08:52.395Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
