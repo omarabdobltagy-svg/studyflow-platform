@@ -29291,7 +29291,7 @@ function computeBootstrapSnapshot(state, viewer) {
       subjectName: e.subjectName,
       title: `\u0627\u0645\u062A\u062D\u0627\u0646 ${e.subjectName}`,
       date: e.date,
-      dateLabel: e.dateLabel,
+      dateLabel: arNum(e.dateLabel),
       confirmed: e.confirmed && e.confidence >= 60,
       dateStatus: e.confirmed && e.confidence >= 60 ? "confirmed" : "unconfirmed",
       confidence: toUIConfidence(e.confidence, e.source),
@@ -29531,7 +29531,7 @@ function computeBootstrapSnapshot(state, viewer) {
       origin: e.dateSource === "\u0623\u062F\u062E\u0644\u0647 \u0627\u0644\u0637\u0627\u0644\u0628" ? "student" : e.confirmed && e.confidence >= 60 && Boolean(e.date) ? "official" : /منصة|المنصة|platform/i.test(`${e.source} ${e.dateSource}`) ? "platform" : "expected",
       dateIso: e.date,
       subjectName: e.subjectName,
-      dateLabel: e.dateLabel,
+      dateLabel: arNum(e.dateLabel),
       hasExactDate: Boolean(e.date),
       dateStatus: e.confirmed && e.confidence >= 60 ? "confirmed" : "unconfirmed",
       confirmed: e.confirmed && e.confidence >= 60,
@@ -30475,10 +30475,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "1722f8e8e62cc68381bf00ee5de661c3bed1a7ee";
+var BUILD_COMMIT = "07ca20ee858792d63be81d0465c7e662b9894235";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix202: \u0623\u0631\u0642\u0627\u0645 \u0639\u0631\u0628\u064A\u0629 \u0641\u064A \u0639\u0646\u0627\u0648\u064A\u0646 \u0627\u0644\u062F\u0631\u0648\u0633 (\u0648\u0642\u062A \u0627\u0644\u0639\u0631\u0636) \u0648\u0646\u0637\u0627\u0642 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646";
-var BUILD_AT = "2026-12-20T09:28:26.675Z";
+var BUILD_SUBJECT = "fix203: \u0644\u0650\u064A\u0628\u0644 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u064A\u062A\u062D\u0648\u0651\u0644 \u0644\u0623\u0631\u0642\u0627\u0645 \u0639\u0631\u0628\u064A\u0629 \u0648\u0642\u062A \u0627\u0644\u0642\u0631\u0627\u0621\u0629";
+var BUILD_AT = "2026-12-20T09:29:32.308Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
