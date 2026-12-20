@@ -273,7 +273,7 @@ const API_TIMEOUT_MS = 15_000;
    is the one that needs the most room: forty-five seconds, not thirty. */
 /* الخطة ٨ ثواني مش ٤٥: طلب معلّق بيخلي الطالب قدام skeleton أبدي،
    والرسالة بعد ٨ ثواني أرحم من ٤٥. */
-const BOOTSTRAP_TIMEOUT_MS = 8_000;
+const BOOTSTRAP_TIMEOUT_MS = 4_000;
 
 function timeoutSignal(ms = API_TIMEOUT_MS): AbortSignal | undefined {
   try {
@@ -292,7 +292,7 @@ function takeEarlyBootstrap(): Promise<CoreBootstrapSnapshot | null> | null {
   /* الطلب اللي بدأ من الـHTML ممكن يعلّق من غير ما يفشل (شبكة بتقطع في نص
      الطلب). من غير مهلة هنا، الشاشة تفضل skeleton للأبد — وده أسوأ من رسالة
      خطأ. بعد ٨ ثواني بنعتبرها فشل ونقول للطالب. */
-  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000));
+  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
   return Promise.race([
     pending.then((value) => {
       const body = value as { snapshot?: CoreBootstrapSnapshot } | null;
@@ -388,7 +388,7 @@ export const coreApiClient: CoreApiClient = {
       if (early) {
         body = await early;
         if (!body) {
-          console.error("[boot] bootstrap did not answer within 8s");
+          console.error("[boot] bootstrap did not answer within 4s");
           throw new Error("مش قادرين نحمّل الخطة دلوقتي — جرّب تاني");
         }
       } else {
@@ -407,6 +407,18 @@ export const coreApiClient: CoreApiClient = {
       saveLastKnownSnapshot(snap);
       return snap;
     } catch (err) {
+      /* A session that the server no longer accepts is not a network problem:
+         retrying it is what turns a stale cookie into a dead screen. Clear it
+         and send him to sign in, once. */
+      if ((err as { status?: number }).status === 401) {
+        try {
+          document.cookie = "sie_session=; Max-Age=0; path=/";
+        } catch {
+          /* nothing to clear */
+        }
+        if (!location.pathname.startsWith("/welcome")) location.assign("/welcome?expired=1");
+        throw err;
+      }
       // The app opens from the home screen with no network, so an unreachable
       // server is the normal case there, not an error to show. navigator.onLine
       // is not enough on its own: it stays true on a captive portal or a dead
