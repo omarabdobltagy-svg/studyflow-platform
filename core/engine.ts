@@ -2255,6 +2255,10 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
   const roadmap: RoadmapSnapshot = {
     overallCompleted,
     overallTotal,
+    /* رقم واحد للشاشة وللمساعد: نفس الفلتر اللي بيحسب curriculumTaskCount. */
+    curriculumTaskCount: CATALOG_LESSONS.filter(
+      (lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId) && !lesson.coverageOnly,
+    ).length,
     overallPct: overallTotal > 0 ? Math.round((overallCompleted / overallTotal) * 100) : 0,
     subjects: roadmapSubjects,
     exams: roadmapExams,

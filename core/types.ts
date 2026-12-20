@@ -833,6 +833,12 @@ export interface RoadmapExamItem {
 export interface RoadmapSnapshot {
   overallCompleted: number;
   overallTotal: number;
+  /**
+   * نفس رقم `settings.curriculumTaskCount` بالحرف: كل مهام المنهج للمواد
+   * المسجّلة. موجود هنا كمان عشان أي قارئ للـroadmap يلاقيه جنب الإجمالي
+   * بدل ما يقرا الإجمالي لوحده ويطلع برقم تاني.
+   */
+  curriculumTaskCount?: number;
   overallPct: number;
   subjects: RoadmapSubjectFolder[];
   exams: RoadmapExamItem[];
