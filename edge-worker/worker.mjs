@@ -28201,6 +28201,26 @@ function applyCoreEvent(state, rawEvent) {
   } else if (event.type === "student.energy_checkin") {
     const date5 = event.payload.date || state.todayIso;
     state.student.energyByDate = { ...state.student.energyByDate ?? {}, [date5]: event.payload.level };
+    {
+      const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+      const builtEnergy = buildDeterministicPlan({
+        student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
+        lessonStates: state.lessonStates,
+        sources: state.sources,
+        exams: state.exams,
+        todayIso: state.todayIso,
+        nextVersion: state.currentPlan.version + 1,
+        existingCompletedToday: completedToday,
+        existingPinnedDates: pinnedDates,
+        thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+        isSeed: state.isSeed,
+        todayFocusLessonId: state.todayFocus?.lessonId,
+        scheduleCoverageOnly: state.scenarioName === "review_seen" || state.scenarioName === "review_unseen" || state.scenarioName === "not_understood",
+        homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
+      });
+      state.currentPlan = builtEnergy.plan;
+    }
     const energyQ = state.questions.find((q) => q.kind === "energy_checkin" && q.targetId === date5);
     if (energyQ) energyQ.answeredChoiceId = String(event.payload.level);
   } else if (event.type === "teacher.announcement") {
@@ -30553,10 +30573,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c0fc50e20fbb1b66370d3b3c44f88c096913c25a";
+var BUILD_COMMIT = "639eca0d63f8650e6bc3070b2c3bf5ac025cab03";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): trim reads the real estimate field so low energy actually shortens the day";
-var BUILD_AT = "2026-12-20T09:40:44.941Z";
+var BUILD_SUBJECT = "fix(energy): check-in rebuilds the plan so the day actually changes";
+var BUILD_AT = "2026-12-20T09:42:32.704Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
