@@ -21948,8 +21948,8 @@ function currencyCode2(_params) {
   return _stringFormat(ZodCustomStringFormat, "currency_code", currencyCode, _params);
 }
 function hash(alg, params) {
-  const enc2 = params?.enc ?? "hex";
-  const format = `${alg}_${enc2}`;
+  const enc3 = params?.enc ?? "hex";
+  const format = `${alg}_${enc3}`;
   const regex = regexes_exports[format];
   if (!regex)
     throw new Error(`Unrecognized hash format: ${format}`);
@@ -25922,9 +25922,9 @@ async function importHmacKey(secret) {
     ["sign"]
   );
 }
-async function signAuthSessionToken(userId, secret, ttlSec = AUTH_TOKEN_TTL_SEC) {
+async function signAuthSessionToken(userId, secret, ttlSec = AUTH_TOKEN_TTL_SEC, sessionEpoch = 0) {
   const nowSec = Math.floor(Date.now() / 1e3);
-  const payload = { sub: userId, iat: nowSec, exp: nowSec + ttlSec };
+  const payload = { sub: userId, iat: nowSec, exp: nowSec + ttlSec, ep: sessionEpoch };
   const payloadB64 = toBase64Url(enc.encode(JSON.stringify(payload)));
   const key = await importHmacKey(secret);
   const sig = await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(payloadB64));
@@ -25947,7 +25947,7 @@ async function verifyAuthSessionToken(token, secret) {
     const nowSec = Math.floor(Date.now() / 1e3);
     if (typeof parsed.sub !== "string" || !parsed.sub) return null;
     if (typeof parsed.exp !== "number" || parsed.exp <= nowSec) return null;
-    return { userId: parsed.sub };
+    return { userId: parsed.sub, sessionEpoch: typeof parsed.ep === "number" ? parsed.ep : 0 };
   } catch {
     return null;
   }
@@ -25972,7 +25972,11 @@ function toViewer(record2) {
     userId: record2.id,
     identifierMasked: maskIdentifier(record2.identifierNormalized, record2.identifierKind),
     displayName: record2.displayName,
-    testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record2.identifierNormalized)
+    identifierKind: record2.identifierKind,
+    testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record2.identifierNormalized),
+    /* A phone account has no address to prove; an email account says so only
+       after the link is opened. */
+    emailVerified: record2.identifierKind === "phone" ? true : Boolean(record2.emailVerifiedAt)
   };
 }
 async function resolveAuthViewer(params) {
@@ -25982,6 +25986,7 @@ async function resolveAuthViewer(params) {
   if (!verified) return unauthenticatedViewer();
   const account = await params.accountStore.findById(verified.userId);
   if (!account) return unauthenticatedViewer();
+  if ((account.sessionEpoch ?? 0) !== verified.sessionEpoch) return unauthenticatedViewer();
   return toViewer(account);
 }
 async function clearDeviceDraft(stateStore, guestKey) {
@@ -31506,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "832d4d1cda2713d452ca655b5321e785531c5f0d";
-var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(launch): delete-account screen + endpoint, no plan inherited by a new account";
-var BUILD_AT = "2026-12-20T13:52:13.193Z";
+var BUILD_COMMIT = "393aa3926783addf0ba261b2894de7e084a8ce29";
+var BUILD_BRANCH = "mehwar/account-recovery";
+var BUILD_SUBJECT = "feat(account): change password, recovery email, email change (held: needs migrations 0008+0009)";
+var BUILD_AT = "2026-12-20T13:57:33.144Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32314,7 +32319,10 @@ function toRecord(row) {
     passwordSaltHex: row.password_salt_hex,
     passwordHashHex: row.password_hash_hex,
     createdAt: row.created_at,
-    updatedAt: row.updated_at
+    updatedAt: row.updated_at,
+    sessionEpoch: row.session_epoch ?? 0,
+    emailVerifiedAt: row.email_verified_at ?? null,
+    recoveryEmail: row.recovery_email ?? null
   };
 }
 function createD1AccountStore(db) {
@@ -32326,6 +32334,14 @@ function createD1AccountStore(db) {
     async findById(userId) {
       const row = await db.prepare("SELECT * FROM accounts WHERE id = ?1").bind(userId).first();
       return row ? toRecord(row) : null;
+    },
+    async findByRecoveryEmail(normalized) {
+      try {
+        const row = await db.prepare("SELECT * FROM accounts WHERE recovery_email = ?1").bind(normalized).first();
+        return row ? toRecord(row) : null;
+      } catch {
+        return null;
+      }
     },
     async create(record2) {
       await db.prepare(
@@ -33576,6 +33592,371 @@ function createD1LoginThrottle(db) {
   };
 }
 
+// edge-worker/account-recovery.ts
+var RESET_TTL_MIN = 60;
+var VERIFY_TTL_MIN = 24 * 60;
+var MAX_PER_HOUR = 3;
+var RESET_FROM_FALLBACK = "onboarding@resend.dev";
+var GENERIC_SENT_AR = "\u0644\u0648 \u0641\u064A\u0647 \u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u062F\u0647\u060C \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0639\u064A\u064A\u0646 \u0647\u064A\u0648\u0635\u0644\u0643 \u0641\u064A \u062E\u0644\u0627\u0644 \u062F\u0642\u0627\u064A\u0642. \u0628\u0635 \u0641\u064A \u0627\u0644\u0640Spam \u0643\u0645\u0627\u0646.";
+var UNAVAILABLE_AR = "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0628\u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0641\u0639\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A. \u0643\u0644\u0645\u0646\u0627 \u0648\u0625\u062D\u0646\u0627 \u0646\u0638\u0628\u0637\u0647\u0627 \u0645\u0639\u0627\u0643.";
+var enc2 = new TextEncoder();
+function bytesToHex2(bytes) {
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, "0");
+  return out;
+}
+async function sha256Hex2(value) {
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", enc2.encode(value));
+  return bytesToHex2(new Uint8Array(digest));
+}
+function newToken() {
+  return bytesToHex2(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+}
+function isoInMinutes(minutes) {
+  return new Date(Date.now() + minutes * 6e4).toISOString();
+}
+function bodyOf(req) {
+  return typeof req.body === "object" && req.body !== null ? req.body : {};
+}
+function pathOf(req) {
+  return req.path.replace(/^\/api\/core/, "");
+}
+async function sendEmail(env, to, subject, html) {
+  const key = env.RESEND_API_KEY;
+  if (!key) return "unavailable";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: env.RESET_FROM || RESET_FROM_FALLBACK,
+        to: [to],
+        subject,
+        html
+      })
+    });
+    return res.ok ? "sent" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+function emailShell(title, lines, actionLabel, actionUrl) {
+  const paragraphs = lines.map(
+    (line) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.9;color:#3B3733;">${line}</p>`
+  ).join("");
+  return `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title}</title></head>
+<body style="margin:0;padding:28px 18px;background:#F4EFE8;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;">
+  <div style="max-width:520px;margin:0 auto;background:#FFFDFA;border:1px solid #E7DFD3;border-radius:16px;padding:28px 24px;">
+    <p style="margin:0 0 20px;font-size:12px;letter-spacing:.14em;color:#9A8F80;">MEHWAR</p>
+    <h1 style="margin:0 0 18px;font-size:21px;line-height:1.5;color:#1C1916;">${title}</h1>
+    ${paragraphs}
+    <a href="${actionUrl}" style="display:inline-block;margin:8px 0 18px;padding:13px 22px;border-radius:999px;background:#1C1916;color:#FFFDFA;font-size:15px;font-weight:600;text-decoration:none;">${actionLabel}</a>
+    <p style="margin:0;font-size:13px;line-height:1.9;color:#8C8377;">\u0644\u0648 \u0627\u0644\u0632\u0631\u0627\u0631 \u0645\u0634 \u0634\u063A\u0627\u0644\u060C \u0627\u0646\u0633\u062E \u0627\u0644\u0631\u0627\u0628\u0637 \u062F\u0647:<br><span style="word-break:break-all;color:#5C544A;">${actionUrl}</span></p>
+  </div>
+  <p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.8;color:#9A8F80;text-align:center;">\u0645\u0650\u062D\u0648\u0631 \u2014 \u0646\u0638\u0627\u0645 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629</p>
+</body></html>`;
+}
+async function countRecent(db, table, accountId) {
+  const since = new Date(Date.now() - 60 * 6e4).toISOString();
+  const row = await db.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE account_id = ?1 AND created_at >= ?2`).bind(accountId, since).first();
+  return Number(row?.n ?? 0);
+}
+async function sendVerificationEmail(env, accounts, identifier, origin) {
+  const idRes = normalizeAuthIdentifier(identifier);
+  if (!idRes.ok || idRes.kind !== "email") return "unavailable";
+  const account = await accounts.findByIdentifier(idRes.normalized);
+  if (!account) return "unavailable";
+  return sendVerificationTo(env, account.id, idRes.normalized, origin);
+}
+async function sendVerificationTo(env, accountId, email3, origin) {
+  if (!env.DB) return "unavailable";
+  const recent = await countRecent(env.DB, "email_verifications", accountId);
+  if (recent >= MAX_PER_HOUR) return "sent";
+  const token = newToken();
+  const tokenHash = await sha256Hex2(token);
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  await env.DB.prepare("DELETE FROM email_verifications WHERE account_id = ?1").bind(accountId).run();
+  await env.DB.prepare(
+    `INSERT INTO email_verifications (token_hash, account_id, email, created_at, expires_at, used_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, NULL)`
+  ).bind(tokenHash, accountId, email3, now, isoInMinutes(VERIFY_TTL_MIN)).run();
+  const url2 = `${origin}/verify-email?token=${encodeURIComponent(token)}`;
+  return sendEmail(
+    env,
+    email3,
+    "\u0623\u0643\u062F \u0628\u0631\u064A\u062F\u0643 \u0641\u064A \u0645\u0650\u062D\u0648\u0631",
+    emailShell(
+      "\u0628\u0631\u064A\u062F\u0643 \u0645\u062D\u062A\u0627\u062C \u062A\u0623\u0643\u064A\u062F",
+      [
+        "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u0627\u0631 \u062F\u0647 \u0639\u0634\u0627\u0646 \u0646\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647 \u0628\u062A\u0627\u0639\u0643. \u0628\u0639\u062F\u0647\u0627 \u0644\u0648 \u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631\u060C \u0627\u0644\u0631\u0627\u0628\u0637 \u0647\u064A\u0648\u0635\u0644\u0643 \u0639\u0644\u064A\u0647 \u0639\u0644\u0649 \u0637\u0648\u0644.",
+        "\u0627\u0644\u0631\u0627\u0628\u0637 \u0635\u0627\u0644\u062D \u0644\u0645\u062F\u0629 \u064A\u0648\u0645 \u0643\u0627\u0645\u0644."
+      ],
+      "\u0623\u0643\u062F \u0628\u0631\u064A\u062F\u064A",
+      url2
+    )
+  );
+}
+async function handleRecoveryHttp(req, accounts, env) {
+  const path = pathOf(req);
+  const method = req.method.toUpperCase();
+  if (!env.DB) {
+    return { status: 503, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u2014 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" } };
+  }
+  const db = env.DB;
+  if (method === "POST" && path === "/auth/forgot-password") {
+    const body = bodyOf(req);
+    const idRes = normalizeAuthIdentifier(typeof body.identifier === "string" ? body.identifier : "");
+    if (!idRes.ok || idRes.kind !== "email") {
+      return { status: 200, body: { ok: true, delivery: env.RESEND_API_KEY ? "sent" : "unavailable", messageAr: env.RESEND_API_KEY ? GENERIC_SENT_AR : UNAVAILABLE_AR } };
+    }
+    let account = await accounts.findByIdentifier(idRes.normalized);
+    if (!account && accounts.findByRecoveryEmail) {
+      account = await accounts.findByRecoveryEmail(idRes.normalized);
+    }
+    const target = account ? account.identifierKind === "email" ? account.identifierNormalized : account.recoveryEmail ?? null : null;
+    if (account && target) {
+      const recent = await countRecent(db, "password_resets", account.id);
+      if (recent < MAX_PER_HOUR) {
+        const token = newToken();
+        const tokenHash = await sha256Hex2(token);
+        const now = (/* @__PURE__ */ new Date()).toISOString();
+        await db.prepare("DELETE FROM password_resets WHERE account_id = ?1").bind(account.id).run();
+        await db.prepare(
+          `INSERT INTO password_resets (token_hash, account_id, created_at, expires_at, used_at)
+           VALUES (?1, ?2, ?3, ?4, NULL)`
+        ).bind(tokenHash, account.id, now, isoInMinutes(RESET_TTL_MIN)).run();
+        const url2 = `${req.origin}/reset-password?token=${encodeURIComponent(token)}`;
+        const delivery2 = await sendEmail(
+          env,
+          target,
+          "\u0625\u0639\u0627\u062F\u0629 \u062A\u0639\u064A\u064A\u0646 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0641\u064A \u0645\u0650\u062D\u0648\u0631",
+          emailShell(
+            "\u0643\u0644\u0645\u0629 \u0633\u0631 \u062C\u062F\u064A\u062F\u0629",
+            [
+              `\u0648\u0635\u0644\u0646\u0627 \u0637\u0644\u0628 \u0625\u0646 \u062D\u062F \u064A\u063A\u064A\u0651\u0631 \u0643\u0644\u0645\u0629 \u0633\u0631 \u062D\u0633\u0627\u0628 \u0645\u0650\u062D\u0648\u0631 \u0628\u062A\u0627\u0639 <b dir="ltr">${maskIdentifier(target, "email")}</b>.`,
+              "\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0632\u0631\u0627\u0631 \u0639\u0634\u0627\u0646 \u062A\u062D\u0637 \u0643\u0644\u0645\u0629 \u0633\u0631 \u062C\u062F\u064A\u062F\u0629. \u0627\u0644\u0631\u0627\u0628\u0637 \u0635\u0627\u0644\u062D \u0644\u0645\u062F\u0629 \u0633\u0627\u0639\u0629\u060C \u0648\u0628\u064A\u0634\u062A\u063A\u0644 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629.",
+              "\u0644\u0648 \u0645\u0634 \u0627\u0646\u062A \u0627\u0644\u0644\u064A \u0637\u0644\u0628\u062A\u060C \u0627\u062A\u062C\u0627\u0647\u0644 \u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u062F\u0647 \u2014 \u062D\u0633\u0627\u0628\u0643 \u0645\u0634 \u0647\u064A\u062A\u063A\u064A\u0631."
+            ],
+            "\u0643\u0644\u0645\u0629 \u0633\u0631 \u062C\u062F\u064A\u062F\u0629",
+            url2
+          )
+        );
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            delivery: delivery2,
+            messageAr: delivery2 === "unavailable" ? UNAVAILABLE_AR : GENERIC_SENT_AR
+          }
+        };
+      }
+    }
+    const delivery = env.RESEND_API_KEY ? "sent" : "unavailable";
+    return { status: 200, body: { ok: true, delivery, messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : GENERIC_SENT_AR } };
+  }
+  if (method === "GET" && path === "/auth/reset-password") {
+    const token = new URLSearchParams(req.search).get("token") ?? "";
+    if (!token) return { status: 200, body: { valid: false } };
+    const tokenHash = await sha256Hex2(token);
+    const row = await db.prepare("SELECT * FROM password_resets WHERE token_hash = ?1").bind(tokenHash).first();
+    if (!row || row.used_at || row.expires_at <= (/* @__PURE__ */ new Date()).toISOString()) {
+      return { status: 200, body: { valid: false } };
+    }
+    const account = await accounts.findById(row.account_id);
+    if (!account) return { status: 200, body: { valid: false } };
+    return {
+      status: 200,
+      body: {
+        valid: true,
+        masked: maskIdentifier(account.identifierNormalized, account.identifierKind),
+        displayName: account.displayName
+      }
+    };
+  }
+  if (method === "POST" && path === "/auth/reset-password") {
+    const body = bodyOf(req);
+    const token = typeof body.token === "string" ? body.token : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 8) {
+      return { status: 400, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0644\u0627\u0632\u0645 \u062A\u0643\u0648\u0646 8 \u062D\u0631\u0648\u0641 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" } };
+    }
+    if (password.length > 128) {
+      return { status: 400, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0637\u0648\u064A\u0644\u0629 \u0632\u064A\u0627\u062F\u0629 \u0639\u0646 \u0627\u0644\u0644\u0627\u0632\u0645" } };
+    }
+    if (!token) return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0627\u0628\u0637 \u0646\u0627\u0642\u0635 \u2014 \u0627\u0641\u062A\u062D\u0647 \u0645\u0646 \u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u062A\u0627\u0646\u064A" } };
+    const tokenHash = await sha256Hex2(token);
+    const row = await db.prepare("SELECT * FROM password_resets WHERE token_hash = ?1").bind(tokenHash).first();
+    if (!row || row.used_at || row.expires_at <= (/* @__PURE__ */ new Date()).toISOString()) {
+      return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0627\u0628\u0637 \u062F\u0647 \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0647 \u0623\u0648 \u0627\u062A\u0633\u062A\u062E\u062F\u0645 \u0642\u0628\u0644 \u0643\u062F\u0647. \u0627\u0637\u0644\u0628 \u0631\u0627\u0628\u0637 \u062C\u062F\u064A\u062F." } };
+    }
+    const account = await accounts.findById(row.account_id);
+    if (!account) {
+      return { status: 400, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+    }
+    const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const nextEpoch = (account.sessionEpoch ?? 0) + 1;
+    await db.prepare(
+      `UPDATE accounts
+           SET password_salt_hex = ?2, password_hash_hex = ?3, session_epoch = ?4, updated_at = ?5
+         WHERE id = ?1`
+    ).bind(account.id, saltHex, hashHex, nextEpoch, now).run();
+    await db.prepare("UPDATE password_resets SET used_at = ?2 WHERE token_hash = ?1").bind(tokenHash, now).run();
+    await db.prepare("DELETE FROM password_resets WHERE account_id = ?1").bind(account.id).run();
+    const sessionToken = await signAuthSessionToken(account.id, req.authSecret, void 0, nextEpoch);
+    return {
+      status: 200,
+      body: { ok: true },
+      setCookie: buildAuthCookieHeader(sessionToken, req.isSecureRequest)
+    };
+  }
+  if (method === "POST" && path === "/auth/verify-email") {
+    const body = bodyOf(req);
+    const token = typeof body.token === "string" ? body.token : "";
+    if (!token) return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0627\u0628\u0637 \u0646\u0627\u0642\u0635 \u2014 \u0627\u0641\u062A\u062D\u0647 \u0645\u0646 \u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u062A\u0627\u0646\u064A" } };
+    const tokenHash = await sha256Hex2(token);
+    const row = await db.prepare("SELECT * FROM email_verifications WHERE token_hash = ?1").bind(tokenHash).first();
+    if (!row) return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0627\u0628\u0637 \u062F\u0647 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637 \u2014 \u0627\u0637\u0644\u0628 \u0648\u0627\u062D\u062F \u062C\u062F\u064A\u062F \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A." } };
+    if (row.used_at) {
+      const account2 = await accounts.findById(row.account_id);
+      if (account2?.emailVerifiedAt) return { status: 200, body: { ok: true, already: true } };
+      return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0627\u0628\u0637 \u062F\u0647 \u0627\u062A\u0633\u062A\u062E\u062F\u0645 \u0642\u0628\u0644 \u0643\u062F\u0647 \u2014 \u0627\u0637\u0644\u0628 \u0648\u0627\u062D\u062F \u062C\u062F\u064A\u062F." } };
+    }
+    if (row.expires_at <= (/* @__PURE__ */ new Date()).toISOString()) {
+      return { status: 400, body: { errorAr: "\u0627\u0644\u0631\u0627\u0628\u0637 \u062F\u0647 \u0627\u0646\u062A\u0647\u062A \u0635\u0644\u0627\u062D\u064A\u062A\u0647 \u2014 \u0627\u0637\u0644\u0628 \u0648\u0627\u062D\u062F \u062C\u062F\u064A\u062F \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A." } };
+    }
+    const account = await accounts.findById(row.account_id);
+    if (!account) return { status: 400, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    await db.prepare("UPDATE email_verifications SET used_at = ?2 WHERE token_hash = ?1").bind(tokenHash, now).run();
+    if (account.identifierKind === "phone") {
+      await db.prepare("UPDATE accounts SET recovery_email = ?2, email_verified_at = ?3, updated_at = ?3 WHERE id = ?1").bind(account.id, row.email, now).run();
+    } else if (account.identifierKind === "email" && account.identifierNormalized !== row.email) {
+      await db.prepare(
+        "UPDATE accounts SET identifier_normalized = ?2, pending_email = NULL, email_verified_at = ?3, updated_at = ?3 WHERE id = ?1"
+      ).bind(account.id, row.email, now).run();
+    } else {
+      await db.prepare("UPDATE accounts SET email_verified_at = ?2, updated_at = ?2 WHERE id = ?1").bind(account.id, now).run();
+    }
+    return { status: 200, body: { ok: true, email: row.email } };
+  }
+  if (method === "POST" && path === "/auth/change-email") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    const body = bodyOf(req);
+    const password = typeof body.password === "string" ? body.password : "";
+    const emailRes = normalizeAuthIdentifier(typeof body.email === "string" ? body.email : "");
+    if (!emailRes.ok || emailRes.kind !== "email") {
+      return { status: 400, body: { errorAr: "\u0627\u0643\u062A\u0628 \u0628\u0631\u064A\u062F \u0625\u0644\u0643\u062A\u0631\u0648\u0646\u064A \u0645\u0638\u0628\u0648\u0637" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+    const valid = password ? await verifyPasswordPbkdf2(password, account.passwordSaltHex, account.passwordHashHex) : false;
+    if (!valid) {
+      return { status: 401, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629" } };
+    }
+    if (account.identifierKind === "email" && account.identifierNormalized === emailRes.normalized) {
+      return { status: 200, body: { ok: true, same: true, delivery: "sent", messageAr: "\u062F\u0647 \u0646\u0641\u0633 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0644\u064A \u0641\u064A \u062D\u0633\u0627\u0628\u0643." } };
+    }
+    const taken = await accounts.findByIdentifier(emailRes.normalized);
+    if (taken && taken.id !== account.id) {
+      return { status: 409, body: { errorAr: "\u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647 \u0645\u0633\u062A\u062E\u062F\u0645 \u0641\u064A \u062D\u0633\u0627\u0628 \u062A\u0627\u0646\u064A" } };
+    }
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    if (account.identifierKind === "phone") {
+      await db.prepare("UPDATE accounts SET recovery_email = ?2, email_verified_at = NULL, updated_at = ?3 WHERE id = ?1").bind(account.id, emailRes.normalized, now).run();
+    } else {
+      await db.prepare(
+        "UPDATE accounts SET pending_email = ?2, updated_at = ?3 WHERE id = ?1"
+      ).bind(account.id, emailRes.normalized, now).run().catch(async () => {
+        await db.prepare("UPDATE accounts SET recovery_email = ?2, updated_at = ?3 WHERE id = ?1").bind(account.id, emailRes.normalized, now).run();
+      });
+    }
+    const delivery = await sendVerificationTo(env, account.id, emailRes.normalized, req.origin);
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        delivery,
+        messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : account.identifierKind === "phone" ? "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u064A\u0647\u060C \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0647\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u064A\u0647." : "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u062C\u062F\u064A\u062F. \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u064A\u062A\u062D\u0648\u0644 \u0628\u0639\u062F \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0627\u0628\u0637."
+      }
+    };
+  }
+  if (method === "POST" && path === "/auth/change-password") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    const body = bodyOf(req);
+    const current = typeof body.currentPassword === "string" ? body.currentPassword : "";
+    const next = typeof body.newPassword === "string" ? body.newPassword : "";
+    if (next.length < 8) {
+      return { status: 400, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062C\u062F\u064A\u062F\u0629 \u0644\u0627\u0632\u0645 \u062A\u0643\u0648\u0646 8 \u062D\u0631\u0648\u0641 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644" } };
+    }
+    if (next.length > 128) {
+      return { status: 400, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0637\u0648\u064A\u0644\u0629 \u0632\u064A\u0627\u062F\u0629 \u0639\u0646 \u0627\u0644\u0644\u0627\u0632\u0645" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+    const valid = current ? await verifyPasswordPbkdf2(current, account.passwordSaltHex, account.passwordHashHex) : false;
+    if (!valid) {
+      return { status: 401, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062D\u0627\u0644\u064A\u0629 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629" } };
+    }
+    const { saltHex, hashHex } = await hashPasswordPbkdf2(next);
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const nextEpoch = (account.sessionEpoch ?? 0) + 1;
+    await db.prepare(
+      `UPDATE accounts
+           SET password_salt_hex = ?2, password_hash_hex = ?3, session_epoch = ?4, updated_at = ?5
+         WHERE id = ?1`
+    ).bind(account.id, saltHex, hashHex, nextEpoch, now).run();
+    const sessionToken = await signAuthSessionToken(account.id, req.authSecret, void 0, nextEpoch);
+    return {
+      status: 200,
+      body: { ok: true },
+      setCookie: buildAuthCookieHeader(sessionToken, req.isSecureRequest)
+    };
+  }
+  if (method === "POST" && path === "/auth/resend-verification") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+    if (account.identifierKind !== "email") {
+      return { status: 400, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0639\u0644\u0649 \u0631\u0642\u0645 \u0645\u0648\u0628\u0627\u064A\u0644\u060C \u0645\u0641\u064A\u0634 \u0628\u0631\u064A\u062F \u0646\u062A\u0623\u0643\u062F\u0647." } };
+    }
+    if (account.emailVerifiedAt) {
+      return { status: 200, body: { ok: true, already: true, delivery: "sent" } };
+    }
+    const delivery = await sendVerificationEmail(env, accounts, account.identifierNormalized, req.origin);
+    if (delivery === "unavailable") {
+      return { status: 200, body: { ok: false, delivery, messageAr: UNAVAILABLE_AR } };
+    }
+    return {
+      status: 200,
+      body: { ok: true, delivery, messageAr: "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u0627\u0644\u062A\u0623\u0643\u064A\u062F \u062A\u0627\u0646\u064A. \u0628\u0635 \u0641\u064A \u0627\u0644\u0640Spam \u0644\u0648 \u0645\u0634 \u0644\u0627\u0642\u064A\u0647." }
+    };
+  }
+  return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
+}
+
 // edge-worker/sie-worker.ts
 var isolateCache = /* @__PURE__ */ new Map();
 var bootstrapCache = /* @__PURE__ */ new Map();
@@ -33943,6 +34324,30 @@ var sie_worker_default = {
         if (!accountStore) {
           return jsonResponse2({ errorAr: "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u2014 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" }, 503, setCookies);
         }
+        const recoveryPaths = /* @__PURE__ */ new Set([
+          "/api/core/auth/forgot-password",
+          "/api/core/auth/reset-password",
+          "/api/core/auth/verify-email",
+          "/api/core/auth/resend-verification"
+        ]);
+        if (recoveryPaths.has(url2.pathname)) {
+          const recovery = await handleRecoveryHttp(
+            {
+              method,
+              path: url2.pathname,
+              search: url2.search.replace(/^\?/, ""),
+              body,
+              cookies,
+              authSecret,
+              origin: url2.origin,
+              isSecureRequest: isHttps
+            },
+            accountStore,
+            { DB: env.DB, RESEND_API_KEY: env.RESEND_API_KEY, RESET_FROM: env.RESET_FROM }
+          );
+          if (recovery.setCookie) setCookies.push(recovery.setCookie);
+          return jsonResponse2(recovery.body, recovery.status, setCookies);
+        }
         const res2 = await handleAuthHttp(
           {
             method,
@@ -33994,6 +34399,20 @@ var sie_worker_default = {
           } : void 0
         );
         if (res2.setCookie) setCookies.push(res2.setCookie);
+        if (res2.status === 201) {
+          const created = typeof body === "object" && body !== null ? body.identifier : void 0;
+          if (typeof created === "string") {
+            try {
+              await sendVerificationEmail(
+                { DB: env.DB, RESEND_API_KEY: env.RESEND_API_KEY, RESET_FROM: env.RESET_FROM },
+                accountStore,
+                created,
+                url2.origin
+              );
+            } catch {
+            }
+          }
+        }
         return jsonResponse2(res2.body, res2.status, setCookies);
       }
       const tViewer0 = performance.now();
@@ -34332,6 +34751,9 @@ var sie_worker_default = {
       "/follow",
       "/account",
       "/account/delete",
+      "/account/forgot",
+      "/reset-password",
+      "/verify-email",
       "/platforms",
       "/settings",
       "/teachers"
