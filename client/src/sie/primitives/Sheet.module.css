@@ -21,6 +21,7 @@
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom);
   overflow: hidden;
+  overscroll-behavior: contain;
 }
 
 .content:focus {
@@ -54,6 +55,11 @@
 }
 
 .body {
+  /* الشيت بيسكرول نفسه: من غير `flex: 1` و`min-height: 0` الجسم بيكبر على
+     قد المحتوى، الأب بيقصّه، وعجلة الماوس بتروح للصفحة اللي وراه. */
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
   padding: var(--s-5);
   /* الدوك ٧٦px + هواية: آخر خطوة في الشيت لازم تطلع كاملة فوقه */
   padding-block-end: calc(160px + env(safe-area-inset-bottom, 0px));
