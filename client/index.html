@@ -221,15 +221,21 @@
          بطيئة الباندل بيتأخر ثواني ورا الخطوط، ومش معقول الطالب يستنى الاثنين
          ورا بعض. الكومبوننت بياخد نفس الطلب الجاهز ده بدل ما يعمله تاني. */
       try {
+        var bootCtrl = new AbortController();
+        setTimeout(function () { try { bootCtrl.abort(); } catch (e) {} }, 8000);
         window.__sieBoot = fetch("/api/core/bootstrap", {
           credentials: "include",
           headers: { accept: "application/json" },
+          signal: bootCtrl.signal,
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .catch(function () { return null; });
+        var authCtrl = new AbortController();
+        setTimeout(function () { try { authCtrl.abort(); } catch (e) {} }, 8000);
         window.__sieAuth = fetch("/api/core/auth/me", {
           credentials: "include",
           headers: { accept: "application/json" },
+          signal: authCtrl.signal,
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .catch(function () { return null; });

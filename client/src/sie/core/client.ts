@@ -287,11 +287,18 @@ function takeEarlyBootstrap(): Promise<CoreBootstrapSnapshot | null> | null {
   const pending = w.__sieBoot;
   if (!pending) return null;
   w.__sieBoot = null;
-  return pending.then((value) => {
-    const body = value as { snapshot?: CoreBootstrapSnapshot } | null;
-    if (!body) return null;
-    return (body.snapshot ?? (body as CoreBootstrapSnapshot)) || null;
-  });
+  /* الطلب اللي بدأ من الـHTML ممكن يعلّق من غير ما يفشل (شبكة بتقطع في نص
+     الطلب). من غير مهلة هنا، الشاشة تفضل skeleton للأبد — وده أسوأ من رسالة
+     خطأ. بعد ٤ ثواني بنسيب الطلب ده وبنعمل طلب عادي بمهلته. */
+  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+  return Promise.race([
+    pending.then((value) => {
+      const body = value as { snapshot?: CoreBootstrapSnapshot } | null;
+      if (!body) return null;
+      return (body.snapshot ?? (body as CoreBootstrapSnapshot)) || null;
+    }),
+    deadline,
+  ]);
 }
 
 function isTimeout(err: unknown): boolean {

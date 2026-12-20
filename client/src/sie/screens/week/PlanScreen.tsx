@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { bootMark } from "../../../lib/bootMarks";
 import { STUDY_PLATFORMS } from "@shared/platforms";
 import { addDays } from "./calendarGrid";
 import { AddTaskSheet, TaskMenuSheet, type DayOption, type LessonPick } from "./TaskSheets";
@@ -228,7 +229,12 @@ export default function PlanScreen() {
     }, 140);
   };
 
+  const renderedOnce = React.useRef(false);
   const tomorrowIso = addDays(snapshot?.todayIso ?? dateIso, 1);
+  if (snapshot && !renderedOnce.current) {
+    renderedOnce.current = true;
+    bootMark("render");
+  }
 
   if (isLoading) {
     /* شاشة فاضية لحد ما الخطة توصل = تطبيق ميت. الشكل نفسه، باهت: نفس
