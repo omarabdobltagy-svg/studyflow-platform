@@ -75,12 +75,15 @@ export function Spine({
            مفيش ساعة على العقدة في الداتا، فمفيش وقت مخترع. */
         const pill = missed
           ? `${arDigits(index + 1)}- فجوة`
-          : done
-            ? `${arDigits(index + 1)}- تم ✓`
-            : state === "now"
-              ? `${arDigits(index + 1)}- قيد التنفيذ`
-              : `${arDigits(index + 1)}- الخطة التالية`;
+          : done && state === "now"
+            ? `${arDigits(index + 1)}- مكتمل`
+            : done
+              ? `${arDigits(index + 1)}- تم ✓`
+              : state === "now"
+                ? `${arDigits(index + 1)}- قيد التنفيذ`
+                : `${arDigits(index + 1)}- الخطة التالية`;
         const when = done ? "تم" : state === "now" ? "قيد التنفيذ" : "التالي";
+        const pillState = missed ? "gap" : done ? "done" : state === "now" ? "now" : "next";
         const whenTail =
           node.estimateMin > 0 && !done ? ` · ${durationAr(node.estimateMin)}` : "";
         const gateLocked = index > 0 && !isDone(nodes[index - 1]);
@@ -110,7 +113,7 @@ export function Spine({
               <span className={styles.node} aria-hidden="true">
                 {done ? "✓" : arDigits(index + 1)}
               </span>
-              <span className={styles.pill} data-state={missed ? "gap" : state}>
+              <span className={styles.pill} data-state={pillState}>
                 {pill}
               </span>
               {state === "now" ? (
