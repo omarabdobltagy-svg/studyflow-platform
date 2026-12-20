@@ -28046,6 +28046,9 @@ function seedStarterPlan(state) {
     homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
   });
   if (built.plan.days.length === 0) return false;
+  if (!state.student.interviewCompleted && built.plan.days.length > 1) {
+    built.plan.days = built.plan.days.slice(0, 1);
+  }
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;
   state.currentPlan.generatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -30636,10 +30639,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "f99ca3458a7620910305b0867c456b522b81f9e5";
+var BUILD_COMMIT = "699ee609f6174b1130b1b41fef4ab87223827a61";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(seed): a new visitor starts empty; the energy choice shows the minutes it buys";
-var BUILD_AT = "2026-12-20T10:55:52.234Z";
+var BUILD_SUBJECT = "fix(canvas): room for the dock under the steps, one starter day before the answers, and a probe on the energy numbers";
+var BUILD_AT = "2026-12-20T10:58:03.803Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
