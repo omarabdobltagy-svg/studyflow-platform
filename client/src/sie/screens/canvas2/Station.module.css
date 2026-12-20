@@ -428,9 +428,7 @@
   .sides {
     display: block;
     position: absolute;
-    inset-block: 0;
-    inset-inline-start: -12px;
-    width: 0;
+    inset: 0;
     pointer-events: none;
     z-index: 2;
   }
@@ -438,32 +436,63 @@
   .side {
     position: absolute;
     top: calc(22px + var(--i, 0) * 74px);
-    inset-inline-start: -196px;
     width: 184px;
     display: flex;
     align-items: center;
-    gap: 0;
   }
 
-  /* the curve out of the card: a line from the card edge to the branch card */
-  .side::after {
-    content: "";
+  /* Between 1024 and 1439 the panels leave 671px: a 184px branch on both sides
+     would reach into them, so the branch gives up 34px. */
+  @media (max-width: 1439px) {
+    .side {
+      width: 150px;
+    }
+  }
+
+  /* Two on one side, one on the other: the card stays in the middle of the
+     field instead of being pushed against one edge. */
+  .side:nth-child(odd) {
+    right: calc(100% + 20px);
+  }
+
+  .side:nth-child(even) {
+    left: calc(100% + 20px);
+  }
+
+  .sideCurve {
     position: absolute;
-    inset-inline-end: -28px;
-    top: 50%;
-    width: 28px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.18);
+    width: 20px;
+    height: 24px;
+    color: rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+  }
+
+  .side:nth-child(odd) .sideCurve {
+    left: calc(100% + 2px);
+    top: calc(50% - 20px);
+  }
+
+  .side:nth-child(even) .sideCurve {
+    right: calc(100% + 2px);
+    top: calc(50% - 20px);
+    transform: scaleX(-1);
   }
 
   .sideDot {
     position: absolute;
-    inset-inline-end: -30px;
     top: calc(50% - 3px);
     width: 6px;
     height: 6px;
     transform: rotate(45deg);
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.3);
+  }
+
+  .side:nth-child(odd) .sideDot {
+    left: calc(100% + 1px);
+  }
+
+  .side:nth-child(even) .sideDot {
+    right: calc(100% + 1px);
   }
 
   .sideCard {
@@ -478,26 +507,10 @@
     box-shadow: 0 8px 20px color-mix(in srgb, var(--shadow-tint) 24%, transparent);
   }
 
-  .sideIcon {
-    font-size: 11px;
-    color: var(--text-muted);
-  }
-
-  .sideTitle {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.35;
-  }
-
-  .sideMeta {
-    font-size: 10px;
-    color: var(--text-faint);
-  }
-
-  .side[data-done="true"] .sideCard {
-    border-color: var(--accent);
-  }
+  .sideIcon { font-size: 11px; color: var(--text-muted); }
+  .sideTitle { font-size: 11.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .sideMeta { font-size: 10px; color: var(--text-faint); }
+  .side[data-done="true"] .sideCard { border-color: var(--accent); }
 }
 
 /* From the desktop the branches are the children, and the row of chips under

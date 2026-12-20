@@ -59,19 +59,19 @@
 /* The connector hangs from the card above and is gone before it reaches the
    words: strong at the card, nothing at the label. It is painted below the
    stations, so it can never cross a card's own text. */
-.link::after {
+/* The connector belongs to the gap under the words and above the circle: it is
+   solid at the circle and gone before it reaches «التالي». Nothing is drawn
+   above the words, and nothing can reach a card. */
+.slot::before {
   content: "";
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
   width: 2px;
-  /* The whole gap from the words down to the circle; the circle is opaque and
-     covers any overshoot, so the line is strong under the label and gone by the
-     time it reaches the number. Nothing is drawn above the words. */
-  height: 120px;
+  height: 104px;
   border-radius: 2px;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 88%);
   pointer-events: none;
 }
 
