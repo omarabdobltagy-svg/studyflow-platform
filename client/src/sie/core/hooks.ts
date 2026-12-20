@@ -59,10 +59,10 @@ export function useBootstrap() {
     /* التنقل بين الشاشات مش سبب لنداء جديد: دقيقة كاملة بنفس الخطة، وأي
        كتابة بتحدّث الكاش فورًا بـsetQueryData. */
     staleTime: 60_000,
-    /* Three tries with growing gaps before the screen admits it failed:
-       1s, 3s, 7s. A single blip on a mobile network never reaches the student. */
-    retry: 3,
-    retryDelay: (attempt: number) => [1000, 3000, 7000][attempt] ?? 7000,
+    /* الطلب نفسه ليه سقف ٨ ثواني ومحاولة تانية جواه، فإعادة react-query
+       بتضاعف الانتظار بدل ما تساعده: الطالب بيقعد قدام skeleton بدل ما يشوف
+       «جرّب تاني». محاولة واحدة بس، وبعدها الشاشة بتقول الحقيقة. */
+    retry: 0,
   });
 
   return query;
