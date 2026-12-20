@@ -7,6 +7,7 @@ import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
+import { videoFor } from "./lessonVideos";
 import { Spine } from "./Spine";
 import { NodeSheet } from "./NodeSheet";
 import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
@@ -152,15 +153,13 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const branches = useMemo(() => {
     const out = new Map<string, BranchItem[]>();
     for (const node of nodes) {
-      const source = (node as { source?: { label?: string; teacherName?: string; platform?: string } }).source;
-      if (!source) continue;
-      const platform = (source.platform ?? "").toLowerCase();
-      const kind = platform === "youtube" || platform === "video" ? "video" : platform === "drive" || platform === "pdf" ? "file" : "link";
+      const video = videoFor(node.id);
+      if (!video) continue;
       out.set(node.id, [
         {
-          kind,
-          title: source.label || source.teacherName || "مصدر الدرس",
-          sub: source.teacherName || platform,
+          kind: "video",
+          title: video.channel,
+          sub: "يوتيوب · فيديو الشرح",
           done: false,
         },
       ]);

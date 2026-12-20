@@ -10,6 +10,7 @@ import { useCanvasPanZoom } from "./useCanvasPanZoom";
 import { CardSheet, type OpenCard } from "./CardSheet";
 import { Spine } from "../canvas2/Spine";
 import type { BranchItem } from "../canvas2/Station";
+import { videoFor } from "../canvas2/lessonVideos";
 import type { CanvasNode } from "../canvas2/CanvasBoard";
 
 /* ------------------------------------------------------------------ */
@@ -1333,15 +1334,13 @@ export function CanvasScreen() {
   const branches = useMemo(() => {
     const out = new Map<string, BranchItem[]>();
     for (const node of spineNodes) {
-      const source = node.source;
-      if (!source) continue;
-      const platform = (source.platform ?? "").toLowerCase();
-      const kind = platform === "youtube" || platform === "video" ? "video" : platform === "drive" || platform === "pdf" ? "file" : "link";
+      const video = videoFor(node.id);
+      if (!video) continue;
       out.set(node.id, [
         {
-          kind,
-          title: source.label || source.teacherName || "مصدر الدرس",
-          sub: source.teacherName || platform,
+          kind: "video",
+          title: video.channel,
+          sub: "يوتيوب · فيديو الشرح",
           done: false,
         },
       ]);
