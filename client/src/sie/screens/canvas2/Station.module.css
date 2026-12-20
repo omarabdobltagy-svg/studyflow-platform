@@ -499,3 +499,11 @@
     border-color: var(--accent);
   }
 }
+
+/* From the desktop the branches are the children, and the row of chips under
+   the card is the same three things said twice. */
+@media (min-width: 1024px) {
+  .branchWrap {
+    display: none;
+  }
+}
