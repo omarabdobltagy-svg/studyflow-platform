@@ -160,11 +160,14 @@
      happened to rest just above the pill into something that read as disabled
      («افتح المنصة» on the teachers screen). The band is now about one text line
      tall, so only the last few pixels of a card fade. */
-  height: calc(var(--dock-h, 76px) + 14px + 18px);
+  /* The band stops at the dock's own top edge: it used to reach 18px above it
+     and paint those pixels opaque, so the last row of a card that ended exactly
+     at the dock read as cut in half. */
+  height: calc(var(--dock-h, 76px) + 4px);
   pointer-events: none;
   background-color: var(--bg);
-  -webkit-mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 72%, transparent 100%);
-  mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 88%, transparent 100%);
+  mask-image: linear-gradient(to top, var(--mask-ink) 0%, var(--mask-ink) 88%, transparent 100%);
 }
 
 /* Tablet: a phone-width pill floating in the middle of a 1024 screen reads as
