@@ -397,7 +397,7 @@ export const STUDY_WINDOW_VERSION = 1;
 export function stampStudyWindow(state: CoreState): boolean {
   if (state.scenarioName !== "normal") return false;
   if (state.studyWindowVersion === STUDY_WINDOW_VERSION) return false;
-  state.student.planMode = "time";
+  state.student.planMode = "mix";
   state.student.dailyMinuteCap = 150;
   state.student.effectiveCapMinutes = 150;
   state.studyWindowVersion = STUDY_WINDOW_VERSION;
@@ -1119,6 +1119,15 @@ export function applyCoreEvent(
     }
     const dur = actualMin ?? targetNode.estimatedMinutes;
     state.actualSessionDurationsMin.push(dur);
+    /* الوقت الفعلي بيتسجل على الدرس نفسه، عشان التقدير يتعلم من جلساته هو
+       مش من رقم نظري. متوسط متحرك: مجموع الدقايق ÷ عدد المرات. */
+    for (const lessonId of targetNode.linkedLessonIds ?? []) {
+      const prev = state.student.lessonActualMin?.[lessonId] ?? { total: 0, count: 0 };
+      state.student.lessonActualMin = {
+        ...(state.student.lessonActualMin ?? {}),
+        [lessonId]: { total: prev.total + Math.max(1, Math.round(dur)), count: prev.count + 1 },
+      };
+    }
 
     // A node that names no lesson still covers one: the lesson its label names,
     // or the first uncovered lesson of its subject. Without this a plan whose

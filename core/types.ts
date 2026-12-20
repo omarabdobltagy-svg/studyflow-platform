@@ -5,7 +5,7 @@ import type { CustomMethodDef } from "./ai/custom";
 export type ConfidenceTier = "confirmed" | "probable" | "unconfirmed" | "rejected";
 export type UIConfidence = Exclude<ConfidenceTier, "rejected">;
 
-export type PlanMode = "time" | "task";
+export type PlanMode = "time" | "task" | "mix";
 export const CAP_OPTIONS = [30, 45, 60, 90, 120, 150, "variable", "shifts", "split", "after_school", "weekend"] as const;
 export type CapOption = (typeof CAP_OPTIONS)[number];
 
@@ -59,6 +59,9 @@ export interface StudentSnapshot {
 export type NavDockPosition = "top" | "bottom";
 
 export interface Student extends Provenance {
+  /** متوسط الوقت الفعلي لكل درس، من جلساته هو: منه يتعلّم التقدير. */
+  lessonActualMin?: Record<string, { total: number; count: number }>;
+
   id: string;
   displayName?: string;
   navPosition?: NavDockPosition;
@@ -425,6 +428,8 @@ export interface PlanDay {
   dayLabel: string;
   capMin: number;
   loadMin: number;
+  /** هدف اليوم بعدد الخطوات: اللي يخلص الأول (الهدف أو السقف) يوقف اليوم. */
+  goalSteps?: number;
   nodes: PlanNode[];
   isBuffer: boolean;
   examIds: string[];

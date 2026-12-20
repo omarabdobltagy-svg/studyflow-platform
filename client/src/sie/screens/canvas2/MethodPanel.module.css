@@ -380,3 +380,103 @@
 .panel {
   margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
 }
+
+/* مهام النهاردة: اللي خلص فوق بعلامة، والحالية مميزة، واللي جاي باهتة. */
+.tasks {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--r-card);
+  background-color: var(--tone-1);
+}
+
+.task[data-task-state="now"] {
+  border-color: var(--accent-line);
+  background-color: var(--accent-soft);
+}
+
+.task[data-task-state="next"] {
+  opacity: 0.62;
+}
+
+.task[data-task-state="done"] .taskLabel {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.taskBadge {
+  color: var(--accent-ink);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.taskBody {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.taskLabel {
+  color: var(--text);
+  font-size: var(--fs-body, 15px);
+  line-height: 1.6;
+}
+
+.taskHint {
+  color: var(--text-muted);
+  font-size: var(--fs-small, 14px);
+  line-height: 1.7;
+}
+
+.taskMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  white-space: nowrap;
+}
+
+.taskMin {
+  color: var(--text-faint);
+  font-size: var(--fs-meta, 12px);
+  font-variant-numeric: tabular-nums;
+}
+
+.taskState {
+  color: var(--text-faint);
+  font-size: 11px;
+}
+
+.task[data-task-state="now"] .taskState {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.taskDone {
+  grid-column: 2 / -1;
+  justify-self: start;
+  margin-top: 6px;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  padding: 7px 16px;
+  background-color: var(--accent-ink);
+  color: var(--accent-on, #0b0b0d);
+  font-family: var(--font-ar);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}

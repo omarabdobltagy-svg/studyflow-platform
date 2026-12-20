@@ -57,7 +57,7 @@ export function MethodPanel({
   onChange?: () => void;
   collapsedCount?: number;
 }) {
-  const activeRef = React.useRef<HTMLDivElement>(null);
+  const activeRef = React.useRef<HTMLLIElement>(null);
   const steps = method.steps;
   if (steps.length === 0) return null;
   const total = steps.length;
@@ -91,7 +91,7 @@ export function MethodPanel({
   return (
     <section className={styles.panel} data-method-panel aria-label={`طريقة المذاكرة: ${method.nameAr}`}>
       <header className={styles.head}>
-        <span className={styles.title}>خطوات المذاكرة</span>
+        <span className={styles.title}>مهام النهاردة</span>
         <span className={styles.count}>{`${num(doneCount)} / ${num(total)}`}</span>
       </header>
       <p className={styles.method}>{method.nameAr}</p>
@@ -108,38 +108,45 @@ export function MethodPanel({
         </button>
       ) : null}
 
-      {activeStep ? (
-        <div className={styles.stepCard} ref={activeRef} data-active-step>
-          <p className={styles.stepLabel} data-step-label>{activeStep.label}</p>
-          {activeStep.hint ? <p className={styles.stepHint}>{activeStep.hint}</p> : null}
-          <div className={styles.stepFoot}>
-            <span className={styles.stepMin}>{activeStep.minutes ? `${num(activeStep.minutes)} دقيقة` : ""}</span>
-            <button
-              type="button"
-              className={styles.stepDone}
-              onClick={completeStep}
-              disabled={busy}
-              data-step-done
+      <ol className={styles.tasks} data-task-list>
+        {steps.map((step) => {
+          const state = step.done ? "done" : step.id === activeStep?.id ? "now" : "next";
+          return (
+            <li
+              key={step.id}
+              className={styles.task}
+              data-task-state={state}
+              data-task-id={step.id}
+              ref={state === "now" ? activeRef : undefined}
             >
-              خلصت دي
-            </button>
-          </div>
-        </div>
-      ) : (
-        <p className={styles.allDone}>خلصت كل خطوات الطريقة دي.</p>
-      )}
-
-      {upcoming.length > 0 ? (
-        <ol className={styles.upcoming}>
-          {upcoming.map((step) => (
-            <li key={step.id} className={styles.upcomingRow}>
-              <span className={styles.upcomingNum} aria-hidden="true">{num(step.order)}</span>
-              <span className={styles.upcomingText}>{step.label}</span>
-              <span className={styles.min}>{step.minutes ? `${num(step.minutes)} د` : ""}</span>
+              <span className={styles.taskBadge} aria-hidden="true">
+                {state === "done" ? "✓" : state === "now" ? "•" : ""}
+              </span>
+              <span className={styles.taskBody}>
+                <span className={styles.taskLabel}>{step.label}</span>
+                {state === "now" && step.hint ? <span className={styles.taskHint}>{step.hint}</span> : null}
+              </span>
+              <span className={styles.taskMeta}>
+                {step.minutes ? <span className={styles.taskMin}>{`${num(step.minutes)} د`}</span> : null}
+                <span className={styles.taskState}>
+                  {state === "done" ? "خلصت" : state === "now" ? "دلوقتي" : "جاية"}
+                </span>
+              </span>
+              {state === "now" && onToggle ? (
+                <button
+                  type="button"
+                  className={styles.taskDone}
+                  disabled={busy}
+                  onClick={completeStep}
+                  data-step-done
+                >
+                  خلصتها
+                </button>
+              ) : null}
             </li>
-          ))}
-        </ol>
-      ) : null}
+          );
+        })}
+      </ol>
 
       {method.sourceShort ? (
         <p className={styles.source} data-source>
