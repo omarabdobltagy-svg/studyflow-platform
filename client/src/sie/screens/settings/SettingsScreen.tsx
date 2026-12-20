@@ -12,7 +12,7 @@ import {
   setNotifyHour,
   type NotifyState,
 } from "../../core/notify";
-import { resendVerificationEmail, signOut } from "../../core/auth";
+import { AuthError, changeEmail, changePassword, resendVerificationEmail, signOut } from "../../core/auth";
 import { useSieTheme, type SieTheme } from "../../design/theme";
 import { PALETTES, type SiePalette } from "../../design/palettes";
 import { useSieMetric, type SieMetric } from "../../design/metric";
@@ -188,6 +188,56 @@ export function SettingsScreen() {
     }
   }
 
+  /* حساب على موبايل مالوش بريد = مفيش رابط استرجاع يوصله. البريد بيتضاف من
+     هنا، والعنوان بيتحول بس بعد ما يتأكد من الرابط. */
+  async function saveEmail() {
+    const address = mailAddress.trim();
+    if (!address.includes("@")) {
+      setMailError("اكتب بريد إلكتروني مظبوط.");
+      return;
+    }
+    setMailBusy(true);
+    setMailError(null);
+    try {
+      const res = await changeEmail(mailPassword, address);
+      setMailOpen(false);
+      setMailPassword("");
+      setMailAddress("");
+      setMailNote(res.messageAr ?? "بعتنا رابط تأكيد على البريد. افتحه عشان يتحفظ.");
+    } catch (err) {
+      setMailError(err instanceof AuthError ? err.message : "حصل خطأ — جرّب تاني");
+    } finally {
+      setMailBusy(false);
+    }
+  }
+
+  /* تغيير كلمة السر من جوه الحساب: الباسورد الحالي مطلوب، وباقي الأجهزة
+     بتخرج بعد التغيير، والجهاز ده بيفضل داخل. */
+  async function savePassword() {
+    if (pwNext.length < 8) {
+      setPwError("كلمة المرور الجديدة لازم تكون 8 حروف أو أرقام على الأقل.");
+      return;
+    }
+    if (pwNext !== pwRepeat) {
+      setPwError("الكلمتين مش زي بعض — اكتبهم تاني.");
+      return;
+    }
+    setPwBusy(true);
+    setPwError(null);
+    try {
+      await changePassword(pwCurrent, pwNext);
+      setPwOpen(false);
+      setPwCurrent("");
+      setPwNext("");
+      setPwRepeat("");
+      setPwNote("اتغيرت كلمة السر، وباقي الأجهزة خرجت من حسابك.");
+    } catch (err) {
+      setPwError(err instanceof AuthError ? err.message : "حصل خطأ — جرّب تاني");
+    } finally {
+      setPwBusy(false);
+    }
+  }
+
   const sessionLabel = (() => {
     if (!viewer) return "جاري التحقق";
     if (viewer.mode === "server" || viewer.mode === "offline") {
@@ -210,6 +260,19 @@ export function SettingsScreen() {
   const [linkCode, setLinkCode] = useState<string | null>(null);
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pwCurrent, setPwCurrent] = useState("");
+  const [pwNext, setPwNext] = useState("");
+  const [pwRepeat, setPwRepeat] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwNote, setPwNote] = useState<string | null>(null);
+  const [mailOpen, setMailOpen] = useState(false);
+  const [mailPassword, setMailPassword] = useState("");
+  const [mailAddress, setMailAddress] = useState("");
+  const [mailBusy, setMailBusy] = useState(false);
+  const [mailError, setMailError] = useState<string | null>(null);
+  const [mailNote, setMailNote] = useState<string | null>(null);
 
   // The read-only token is a fact on the server, not a local flag: the row shows
   // what the server says, and the token itself is shown once and then forgotten.
@@ -468,6 +531,41 @@ export function SettingsScreen() {
                   {verifyBusy ? "..." : "ابعت الرابط تاني"}
                 </button>
               </div>
+            ) : null}
+            {viewer?.authenticated ? (
+              <button type="button" className={styles.row} onClick={() => setMailOpen(true)}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>
+                    {viewer.identifierKind === "phone" ? "بريد للاسترجاع" : "تغيير البريد"}
+                  </span>
+                  <span className={styles.rowHint}>
+                    {mailNote ??
+                      (viewer.identifierKind === "phone"
+                        ? "حسابك على رقم موبايل — ضيف بريد عشان تقدر ترجّع كلمة السر لو نسيتها"
+                        : "بيتغيّر بعد ما تدوس على رابط التأكيد اللي هيوصلك")}
+                  </span>
+                </span>
+                <span className={styles.rowValue}>
+                  <span className={styles.caret} aria-hidden="true">
+                    ›
+                  </span>
+                </span>
+              </button>
+            ) : null}
+            {viewer?.authenticated ? (
+              <button type="button" className={styles.row} onClick={() => setPwOpen(true)}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>كلمة المرور</span>
+                  <span className={styles.rowHint}>
+                    {pwNote ?? "غيّرها لو حد شافها، وباقي الأجهزة هتخرج"}
+                  </span>
+                </span>
+                <span className={styles.rowValue}>
+                  <span className={styles.caret} aria-hidden="true">
+                    ›
+                  </span>
+                </span>
+              </button>
             ) : null}
             {/* A row that only explains a code nobody can get is a dead end:
                 the button makes the code, and the code, the bot and a copy
@@ -840,6 +938,130 @@ export function SettingsScreen() {
             </button>
           </div>
         </section>
+
+        <Sheet
+          open={mailOpen}
+          onOpenChange={(o) => {
+            setMailOpen(o);
+            if (!o) {
+              setMailError(null);
+              setMailPassword("");
+              setMailAddress("");
+            }
+          }}
+          title={viewer?.identifierKind === "phone" ? "بريد للاسترجاع" : "تغيير البريد"}
+          description="هنبعت رابط تأكيد على العنوان الجديد. الحساب بيتحول عليه بعد ما تدوس على الرابط، مش قبله."
+          accent="none"
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <input
+              className={styles.pwInput}
+              type="email"
+              dir="ltr"
+              autoComplete="email"
+              inputMode="email"
+              placeholder="name@example.com"
+              value={mailAddress}
+              onChange={(event) => {
+                setMailAddress(event.target.value);
+                setMailError(null);
+              }}
+            />
+            <input
+              className={styles.pwInput}
+              type="password"
+              autoComplete="current-password"
+              placeholder="كلمة المرور بتاعتك"
+              value={mailPassword}
+              onChange={(event) => {
+                setMailPassword(event.target.value);
+                setMailError(null);
+              }}
+            />
+            {mailError && (
+              <p className="t-body" role="alert" style={{ color: "var(--wine)", margin: 0 }}>
+                {mailError}
+              </p>
+            )}
+            <Button
+              type="button"
+              variant="editorialCta"
+              fullWidth
+              loading={mailBusy}
+              disabled={mailBusy || !mailPassword || !mailAddress}
+              onClick={() => void saveEmail()}
+            >
+              ابعت رابط التأكيد
+            </Button>
+          </div>
+        </Sheet>
+
+        <Sheet
+          open={pwOpen}
+          onOpenChange={(o) => {
+            setPwOpen(o);
+            if (!o) {
+              setPwError(null);
+              setPwCurrent("");
+              setPwNext("");
+              setPwRepeat("");
+            }
+          }}
+          title="كلمة المرور"
+          description="اكتب الحالية، وبعدها الجديدة مرتين. باقي الأجهزة هتخرج، والجهاز ده هيفضل داخل."
+          accent="none"
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <input
+              className={styles.pwInput}
+              type="password"
+              autoComplete="current-password"
+              placeholder="كلمة المرور الحالية"
+              value={pwCurrent}
+              onChange={(event) => {
+                setPwCurrent(event.target.value);
+                setPwError(null);
+              }}
+            />
+            <input
+              className={styles.pwInput}
+              type="password"
+              autoComplete="new-password"
+              placeholder="كلمة المرور الجديدة (8 حروف على الأقل)"
+              value={pwNext}
+              onChange={(event) => {
+                setPwNext(event.target.value);
+                setPwError(null);
+              }}
+            />
+            <input
+              className={styles.pwInput}
+              type="password"
+              autoComplete="new-password"
+              placeholder="الجديدة تاني"
+              value={pwRepeat}
+              onChange={(event) => {
+                setPwRepeat(event.target.value);
+                setPwError(null);
+              }}
+            />
+            {pwError && (
+              <p className="t-body" role="alert" style={{ color: "var(--wine)", margin: 0 }}>
+                {pwError}
+              </p>
+            )}
+            <Button
+              type="button"
+              variant="editorialCta"
+              fullWidth
+              loading={pwBusy}
+              disabled={pwBusy || !pwCurrent || !pwNext}
+              onClick={() => void savePassword()}
+            >
+              احفظ كلمة السر الجديدة
+            </Button>
+          </div>
+        </Sheet>
 
         <Sheet
           open={Boolean(confirmDeleteId)}

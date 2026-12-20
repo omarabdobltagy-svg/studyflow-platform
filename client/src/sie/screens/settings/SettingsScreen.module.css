@@ -418,3 +418,28 @@
   border-radius: 999px;
   z-index: 1;
 }
+
+/* حقول كلمة المرور في الشيت: نفس شكل باقي الحقول في التطبيق. */
+.pwInput {
+  width: 100%;
+  height: 50px;
+  padding-inline: 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  outline: none;
+  color: var(--text);
+  background-color: var(--fill);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.pwInput::placeholder {
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.pwInput:focus {
+  border-color: var(--edge-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 7%, transparent);
+}

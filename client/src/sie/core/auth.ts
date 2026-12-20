@@ -26,6 +26,8 @@ export interface Viewer {
   userId: string | null;
   identifierMasked: string | null;
   displayName: string | null;
+  /** Whether the account signs in with a phone number or an address. */
+  identifierKind?: "phone" | "email";
   /** Where this session lives. Optional so an older payload still parses. */
   mode?: SessionMode;
   /** Whether the build that answered has an account store behind it. */
@@ -393,6 +395,35 @@ export async function resetPassword(token: string, password: string): Promise<vo
   clearLocalAccount();
   exitGuestMode();
   forgetDeviceDrafts();
+}
+
+/**
+ * Changing the password from inside the account.
+ *
+ * The old password is asked for because the session alone is not the student:
+ * a phone left open on a desk is not a reason to lose the account. Every other
+ * device is signed out when this succeeds; this one stays.
+ */
+/**
+ * Adding the address a phone account can be reached on, or moving an email
+ * account to a new one. Either way the new address is proved first: the account
+ * only moves after the link in it is opened.
+ */
+export async function changeEmail(
+  password: string,
+  email: string,
+): Promise<{ ok: boolean; same?: boolean; delivery?: string; messageAr?: string }> {
+  return call("/auth/change-email", {
+    method: "POST",
+    body: JSON.stringify({ password, email }),
+  });
+}
+
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await call("/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
 }
 
 export async function verifyEmailToken(

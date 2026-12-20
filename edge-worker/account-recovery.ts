@@ -5,6 +5,7 @@ import {
   normalizeAuthIdentifier,
   resolveAuthViewer,
   signAuthSessionToken,
+  verifyPasswordPbkdf2,
   type AuthAccountStore,
 } from "../core/auth";
 import type { D1Like } from "./d1-store";
@@ -184,12 +185,26 @@ export async function sendVerificationEmail(
 ): Promise<Delivery> {
   const idRes = normalizeAuthIdentifier(identifier);
   if (!idRes.ok || idRes.kind !== "email") return "unavailable";
-  if (!env.DB) return "unavailable";
   const account = await accounts.findByIdentifier(idRes.normalized);
   if (!account) return "unavailable";
-  if (account.emailVerifiedAt) return "sent";
+  return sendVerificationTo(env, account.id, idRes.normalized, origin);
+}
 
-  const recent = await countRecent(env.DB, "email_verifications", account.id);
+/**
+ * Sends the link for one account to one address. Split out because the address
+ * being proved is not always the one the account signs in with: a phone account
+ * is proving the address it just added, and an email account is proving the
+ * address it wants to move to.
+ */
+export async function sendVerificationTo(
+  env: RecoveryEnv,
+  accountId: string,
+  email: string,
+  origin: string,
+): Promise<Delivery> {
+  if (!env.DB) return "unavailable";
+
+  const recent = await countRecent(env.DB, "email_verifications", accountId);
   if (recent >= MAX_PER_HOUR) return "sent";
 
   const token = newToken();
@@ -197,18 +212,18 @@ export async function sendVerificationEmail(
   const now = new Date().toISOString();
   /* One live link at a time: asking again replaces the old one, so a link that
      was forwarded by mistake stops working. */
-  await env.DB.prepare("DELETE FROM email_verifications WHERE account_id = ?1").bind(account.id).run();
+  await env.DB.prepare("DELETE FROM email_verifications WHERE account_id = ?1").bind(accountId).run();
   await env.DB.prepare(
     `INSERT INTO email_verifications (token_hash, account_id, email, created_at, expires_at, used_at)
      VALUES (?1, ?2, ?3, ?4, ?5, NULL)`,
   )
-    .bind(tokenHash, account.id, idRes.normalized, now, isoInMinutes(VERIFY_TTL_MIN))
+    .bind(tokenHash, accountId, email, now, isoInMinutes(VERIFY_TTL_MIN))
     .run();
 
   const url = `${origin}/verify-email?token=${encodeURIComponent(token)}`;
   return sendEmail(
     env,
-    idRes.normalized,
+    email,
     "أكد بريدك في مِحور",
     emailShell(
       "بريدك محتاج تأكيد",
@@ -247,8 +262,20 @@ export async function handleRecoveryHttp(
       return { status: 200, body: { ok: true, delivery: env.RESEND_API_KEY ? "sent" : "unavailable", messageAr: env.RESEND_API_KEY ? GENERIC_SENT_AR : UNAVAILABLE_AR } };
     }
 
-    const account = await accounts.findByIdentifier(idRes.normalized);
-    if (account) {
+    /* حساب الموبايل بيتلاقى بالبريد اللي ضافه للاسترجاع، مش بالرقم اللي
+       بيدخل بيه. من غيره كان الرقم بيسجّل ومش بيرجع تاني. */
+    let account = await accounts.findByIdentifier(idRes.normalized);
+    if (!account && accounts.findByRecoveryEmail) {
+      account = await accounts.findByRecoveryEmail(idRes.normalized);
+    }
+    /* عنوان الحساب اللي الرابط بيروح عليه: بريد الحساب لو الحساب على بريد،
+       أو بريد الاسترجاع لو الحساب على موبايل. */
+    const target = account
+      ? account.identifierKind === "email"
+        ? account.identifierNormalized
+        : account.recoveryEmail ?? null
+      : null;
+    if (account && target) {
       const recent = await countRecent(db, "password_resets", account.id);
       if (recent < MAX_PER_HOUR) {
         const token = newToken();
@@ -265,12 +292,12 @@ export async function handleRecoveryHttp(
         const url = `${req.origin}/reset-password?token=${encodeURIComponent(token)}`;
         const delivery = await sendEmail(
           env,
-          idRes.normalized,
+          target,
           "إعادة تعيين كلمة السر في مِحور",
           emailShell(
             "كلمة سر جديدة",
             [
-              `وصلنا طلب إن حد يغيّر كلمة سر حساب مِحور بتاع <b dir="ltr">${maskIdentifier(account.identifierNormalized, "email")}</b>.`,
+              `وصلنا طلب إن حد يغيّر كلمة سر حساب مِحور بتاع <b dir="ltr">${maskIdentifier(target, "email")}</b>.`,
               "دوس على الزرار عشان تحط كلمة سر جديدة. الرابط صالح لمدة ساعة، وبيشتغل مرة واحدة.",
               "لو مش انت اللي طلبت، اتجاهل الإيميل ده — حسابك مش هيتغير.",
             ],
@@ -393,8 +420,145 @@ export async function handleRecoveryHttp(
 
     const now = new Date().toISOString();
     await db.prepare("UPDATE email_verifications SET used_at = ?2 WHERE token_hash = ?1").bind(tokenHash, now).run();
-    await db.prepare("UPDATE accounts SET email_verified_at = ?2, updated_at = ?2 WHERE id = ?1").bind(account.id, now).run();
+    /* A phone account keeps its number as the way in and files the address as
+       the way back; an email account is its address, now proved. */
+    if (account.identifierKind === "phone") {
+      await db
+        .prepare("UPDATE accounts SET recovery_email = ?2, email_verified_at = ?3, updated_at = ?3 WHERE id = ?1")
+        .bind(account.id, row.email, now)
+        .run();
+    } else if (account.identifierKind === "email" && account.identifierNormalized !== row.email) {
+      /* The new address answered: only now does the account move to it. */
+      await db
+        .prepare(
+          "UPDATE accounts SET identifier_normalized = ?2, pending_email = NULL, email_verified_at = ?3, updated_at = ?3 WHERE id = ?1",
+        )
+        .bind(account.id, row.email, now)
+        .run();
+    } else {
+      await db.prepare("UPDATE accounts SET email_verified_at = ?2, updated_at = ?2 WHERE id = ?1").bind(account.id, now).run();
+    }
     return { status: 200, body: { ok: true, email: row.email } };
+  }
+
+  /* -- تغيير البريد، أو إضافة بريد لحساب موبايل -- */
+  if (method === "POST" && path === "/auth/change-email") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts,
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "لازم تسجل دخول الأول" } };
+    }
+    const body = bodyOf(req);
+    const password = typeof body.password === "string" ? body.password : "";
+    const emailRes = normalizeAuthIdentifier(typeof body.email === "string" ? body.email : "");
+    if (!emailRes.ok || emailRes.kind !== "email") {
+      return { status: 400, body: { errorAr: "اكتب بريد إلكتروني مظبوط" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "الحساب ده مش موجود" } };
+    const valid = password ? await verifyPasswordPbkdf2(password, account.passwordSaltHex, account.passwordHashHex) : false;
+    if (!valid) {
+      return { status: 401, body: { errorAr: "كلمة المرور مش مظبوطة" } };
+    }
+    if (account.identifierKind === "email" && account.identifierNormalized === emailRes.normalized) {
+      return { status: 200, body: { ok: true, same: true, delivery: "sent", messageAr: "ده نفس البريد اللي في حسابك." } };
+    }
+    const taken = await accounts.findByIdentifier(emailRes.normalized);
+    if (taken && taken.id !== account.id) {
+      return { status: 409, body: { errorAr: "البريد ده مستخدم في حساب تاني" } };
+    }
+
+    const now = new Date().toISOString();
+    if (account.identifierKind === "phone") {
+      /* The number stays the way in; the address is filed and then proved. */
+      await db
+        .prepare("UPDATE accounts SET recovery_email = ?2, email_verified_at = NULL, updated_at = ?3 WHERE id = ?1")
+        .bind(account.id, emailRes.normalized, now)
+        .run();
+    } else {
+      /* An email account is its address: it moves only after the new one is
+         proved, so a typo cannot lock the student out of his own account. */
+      await db
+        .prepare(
+          "UPDATE accounts SET pending_email = ?2, updated_at = ?3 WHERE id = ?1",
+        )
+        .bind(account.id, emailRes.normalized, now)
+        .run()
+        .catch(async () => {
+          /* No pending_email column yet: keep the old address and file the new
+             one as the recovery address instead of half-moving the account. */
+          await db
+            .prepare("UPDATE accounts SET recovery_email = ?2, updated_at = ?3 WHERE id = ?1")
+            .bind(account.id, emailRes.normalized, now)
+            .run();
+        });
+    }
+
+    const delivery = await sendVerificationTo(env, account.id, emailRes.normalized, req.origin);
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        delivery,
+        messageAr:
+          delivery === "unavailable"
+            ? UNAVAILABLE_AR
+            : account.identifierKind === "phone"
+              ? "بعتنا رابط تأكيد على البريد ده. أول ما تدوس عليه، الاسترجاع هيشتغل عليه."
+              : "بعتنا رابط تأكيد على البريد الجديد. العنوان بيتحول بعد ما تدوس على الرابط.",
+      },
+    };
+  }
+
+  /* -- تغيير كلمة السر وانت داخل -- */
+  if (method === "POST" && path === "/auth/change-password") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts,
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "لازم تسجل دخول الأول" } };
+    }
+    const body = bodyOf(req);
+    const current = typeof body.currentPassword === "string" ? body.currentPassword : "";
+    const next = typeof body.newPassword === "string" ? body.newPassword : "";
+    if (next.length < 8) {
+      return { status: 400, body: { errorAr: "كلمة المرور الجديدة لازم تكون 8 حروف أو أرقام على الأقل" } };
+    }
+    if (next.length > 128) {
+      return { status: 400, body: { errorAr: "كلمة المرور طويلة زيادة عن اللازم" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "الحساب ده مش موجود" } };
+    const valid = current ? await verifyPasswordPbkdf2(current, account.passwordSaltHex, account.passwordHashHex) : false;
+    if (!valid) {
+      return { status: 401, body: { errorAr: "كلمة المرور الحالية مش مظبوطة" } };
+    }
+
+    const { saltHex, hashHex } = await hashPasswordPbkdf2(next);
+    const now = new Date().toISOString();
+    const nextEpoch = (account.sessionEpoch ?? 0) + 1;
+    await db
+      .prepare(
+        `UPDATE accounts
+           SET password_salt_hex = ?2, password_hash_hex = ?3, session_epoch = ?4, updated_at = ?5
+         WHERE id = ?1`,
+      )
+      .bind(account.id, saltHex, hashHex, nextEpoch, now)
+      .run();
+
+    /* Every other device is signed out by the epoch bump; this one keeps
+       working with a cookie signed on the new generation. */
+    const sessionToken = await signAuthSessionToken(account.id, req.authSecret, undefined, nextEpoch);
+    return {
+      status: 200,
+      body: { ok: true },
+      setCookie: buildAuthCookieHeader(sessionToken, req.isSecureRequest),
+    };
   }
 
   /* -- ابعت الرابط تاني، من جوه التطبيق -- */
