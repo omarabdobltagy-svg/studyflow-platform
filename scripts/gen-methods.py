@@ -46,6 +46,12 @@ export interface MethodDef {
   sourceShort: string;
   /** إمتى تستخدمها، بالعربي وبس — ده اللي بيتعرض في القايمة. */
   whenToUse: string;
+  /** مواد v5: أسماء أنواع مش «any». */
+  v5SubjectKinds?: string[];
+  /** إمتى تتجنبها — بيتبعت للـAPI ومش بيتعرض كسطر. */
+  avoidWhenAr?: string;
+  /** عدد الخطوات في النسختين، من الملف. */
+  stepsCount?: { full: number; quick: number };
 }
 
 export const METHOD_LIBRARY_VERSION = 4;
@@ -80,10 +86,12 @@ for m in d["methods"]:
     obj = {
         "id": m["id"], "nameAr": m["nameAr"], "nameEn": m["nameEn"], "author": m["author"],
         "evidence": m["evidence"], "subjectKinds": ["any"],
-        "nodeKinds": [NODE[t] for t in m["lessonTypes"]], "energyCost": energy.get(m["id"], 2),
+        "nodeKinds": [NODE[t] for t in m["lessonTypes"]], "energyCost": int(m.get("energyCost", 2)),
         "baseMinutes": m["full"]["minutes"], "steps": steps,
         "quickMinutes": m["quick"]["minutes"], "quickSteps": qsteps, "whyMatrix": m["whyMatrix"],
         "sourceShort": source_short(m), "whenToUse": m.get("whenToUse", ""),
+        "v5SubjectKinds": m.get("subjectKinds", []),
+        "avoidWhenAr": m.get("avoidWhenAr", ""), "stepsCount": m.get("stepsCount"),
     }
     out.append(json.dumps(obj, ensure_ascii=False, indent=2) + ",")
 out.append("];\n")
@@ -99,8 +107,11 @@ export function methodsFor(nodeKind: PlanNodeKind, _subjectKind: SubjectKind): M
 
 /** جدول التفضيل من الملف: المادة + نوع الدرس. */
 const BY_SUBJECT: Record<string, { lecture?: string; review?: string }> = ''')
-subj = {k: {"lecture": v.get("lecture"), "review": v.get("review")} for k, v in sel["subjectDefaults"].items()}
+defaults = sel.get("subjectDefaults") or {}
+subj = {k: {"lecture": v.get("lecture"), "review": v.get("review")} for k, v in defaults.items()}
 out.append(json.dumps(subj, ensure_ascii=False, indent=2) + ";\n")
+out.append("\n/** جدول الاختيار من الملف (v5): subjectKind × نوع الدرس → أساسية وبدائل. */\nexport const CHOICE_TABLE = " + json.dumps(d["selector"]["choiceTable"], ensure_ascii=False, indent=2) + ";\n")
+out.append("\nexport const KIND_DEFAULTS: Record<string, string> = " + json.dumps(d["selector"].get("kindResolution", {}).get("defaults", {}), ensure_ascii=False, indent=2) + ";\n")
 out.append('''
 /**
  * The method the platform picks when he has not chosen one.

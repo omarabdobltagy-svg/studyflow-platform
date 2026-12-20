@@ -42,6 +42,12 @@ export interface MethodDef {
   sourceShort: string;
   /** إمتى تستخدمها، بالعربي وبس — ده اللي بيتعرض في القايمة. */
   whenToUse: string;
+  /** مواد v5: أسماء أنواع مش «any». */
+  v5SubjectKinds?: string[];
+  /** إمتى تتجنبها — بيتبعت للـAPI ومش بيتعرض كسطر. */
+  avoidWhenAr?: string;
+  /** عدد الخطوات في النسختين، من الملف. */
+  stepsCount?: { full: number; quick: number };
 }
 
 export const METHOD_LIBRARY_VERSION = 4;
@@ -117,7 +123,18 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "Robinson 1946",
-  "whenToUse": "أول مرة تذاكر درسًا من مصدر مكتوب طويل، أو درسًا يحتاج فهمًا لا حفظًا"
+  "whenToUse": "أول مرة تذاكر درسًا من مصدر مكتوب طويل، أو درسًا يحتاج فهمًا لا حفظًا",
+  "v5SubjectKinds": [
+    "history",
+    "arabic-text",
+    "english-text",
+    "science"
+  ],
+  "avoidWhenAr": "متستخدمهاش في درس قواعد أو مسائل؛ دي محتاجة حل وتمرين مش قراءة.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "pq4r",
@@ -131,7 +148,7 @@ export const METHODS: MethodDef[] = [
   "nodeKinds": [
     "lesson"
   ],
-  "energyCost": 2,
+  "energyCost": 3,
   "baseMinutes": 35,
   "steps": [
     {
@@ -189,7 +206,17 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "Thomas & Robinson 1972",
-  "whenToUse": "درس جديد يبني على معرفة سابقة، أو منهج متسلسل"
+  "whenToUse": "درس جديد يبني على معرفة سابقة، أو منهج متسلسل",
+  "v5SubjectKinds": [
+    "history",
+    "science",
+    "arabic-text"
+  ],
+  "avoidWhenAr": "متستخدمهاش في النحو والبلاغة ولا في الكلمات؛ دي ملهاش نص تقرا فيه وتربط.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "cornell",
@@ -261,7 +288,19 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "Pauk",
-  "whenToUse": "أثناء المحاضرة أو الفيديو، أو عندما تكون الملاحظات موجودة وتحتاج تحويلها إلى مادة مراجعة"
+  "whenToUse": "أثناء المحاضرة أو الفيديو، أو عندما تكون الملاحظات موجودة وتحتاج تحويلها إلى مادة مراجعة",
+  "v5SubjectKinds": [
+    "history",
+    "science",
+    "arabic-text",
+    "english-text",
+    "programming"
+  ],
+  "avoidWhenAr": "مش طريقة مذاكرة لقواعد أو كلمات؛ دي محتاجة تدريب مش تدوين ملاحظات.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "feynman",
@@ -276,7 +315,7 @@ export const METHODS: MethodDef[] = [
     "lesson",
     "review"
   ],
-  "energyCost": 2,
+  "energyCost": 3,
   "baseMinutes": 17,
   "steps": [
     {
@@ -340,7 +379,18 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "ريتشارد فاينمان",
-  "whenToUse": "مفهوم صعب أو مجرد، أو عندما تشعر أنك تفهم ولا تستطيع الشرح"
+  "whenToUse": "مفهوم صعب أو مجرد، أو عندما تشعر أنك تفهم ولا تستطيع الشرح",
+  "v5SubjectKinds": [
+    "programming",
+    "science",
+    "math",
+    "arabic-rhetoric"
+  ],
+  "avoidWhenAr": "مش للحفظ الصرف زي الكلمات والتواريخ؛ دي محتاجة تكرار مش شرح.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "active_recall",
@@ -352,6 +402,7 @@ export const METHODS: MethodDef[] = [
     "any"
   ],
   "nodeKinds": [
+    "lesson",
     "review"
   ],
   "energyCost": 2,
@@ -409,10 +460,24 @@ export const METHODS: MethodDef[] = [
       "اللغة العربية": "القواعد بتتلخبط بين الدروس؛ الكتابة من دماغك بتوريك القاعدة اللي اتلخبطت فيها.",
       "اللغة الإنجليزية": "الكلمات والقواعد بتتشابه؛ الاسترجاع بيوريك اللي ثبت فعلًا واللي لسه بيتلخبط.",
       "البرمجة والذكاء الاصطناعي": "المصطلحات وخطوات الحل بتتنسى؛ الاسترجاع بيختبرك من غير أي مساعدة."
+    },
+    "lecture": {
+      "التاريخ": "المحاضرة اللي سمعتها النهاردة محتاجة تتسحب من دماغك بدري، وإلا هتفضل مجرد كلام سمعته.",
+      "اللغة العربية": "بعد المحاضرة، الكتابة من دماغك بتوريك القاعدة اللي فهمتها واللي لسه مقلوبة.",
+      "اللغة الإنجليزية": "بعد المحاضرة، الاسترجاع بيثبت الكلمات والقواعد قبل ما الدرس الجاي يزود فوقهم.",
+      "البرمجة والذكاء الاصطناعي": "بعد المحاضرة، الاسترجاع بيوريك الفكرة اللي فهمتها واللي لسه مش قادر تعيدها."
     }
   },
   "sourceShort": "Roediger & Karpicke 2006",
-  "whenToUse": "مراجعة أي مادة سبقت دراستها، أو قبل امتحان"
+  "whenToUse": "مراجعة أي مادة سبقت دراستها، أو قبل امتحان",
+  "v5SubjectKinds": [
+    "all"
+  ],
+  "avoidWhenAr": "مش أول مرة تشوف الدرس؛ لازم تكون قرأته أو سمعته مرة على الأقل.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "spaced",
@@ -424,9 +489,10 @@ export const METHODS: MethodDef[] = [
     "any"
   ],
   "nodeKinds": [
+    "lesson",
     "review"
   ],
-  "energyCost": 2,
+  "energyCost": 1,
   "baseMinutes": 22,
   "steps": [
     {
@@ -481,10 +547,30 @@ export const METHODS: MethodDef[] = [
       "اللغة العربية": "القاعدة اللي شفتها مرة واحدة بتنسى؛ التكرار على فترات بيثبتها وإنت داخل درس جديد.",
       "اللغة الإنجليزية": "الكلمات محتاجة تقابلها كذا مرة على فترات، وإلا بتضيع بعد أسبوع.",
       "البرمجة والذكاء الاصطناعي": "المصطلحات والخطوات بتتنسى بين الدروس؛ الرجوع على فترات بيثبتها."
+    },
+    "lecture": {
+      "التاريخ": "المحاضرة فيها تواريخ وأسماء؛ أول ما تخلصها تثبتهم ببطاقات بدل ما تسيبهم للامتحان.",
+      "اللغة العربية": "المحاضرة فيها قواعد ومصطلحات؛ البطاقات بتثبتها وإنت ماشي بدل ما تتراكم.",
+      "اللغة الإنجليزية": "محاضرة الكلمات لازم تتثبت في نفس اليوم، وإلا بتضيع قبل الدرس الجاي.",
+      "البرمجة والذكاء الاصطناعي": "المصطلحات اللي سمعتها في المحاضرة بتنسى؛ بطاقة لكل مصطلح بتحل ده."
     }
   },
   "sourceShort": "Ebbinghaus 1885",
-  "whenToUse": "كل ما يُنسى: كلمات إنجليزية، تواريخ، مصطلحات، قواعد"
+  "whenToUse": "كل ما يُنسى: كلمات إنجليزية، تواريخ، مصطلحات، قواعد",
+  "v5SubjectKinds": [
+    "english-vocab",
+    "english-grammar",
+    "arabic-grammar",
+    "history",
+    "science",
+    "math",
+    "programming"
+  ],
+  "avoidWhenAr": "مش للفهم؛ لو المطلوب تفهم فكرة جديدة، دي مش بتفهم.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "mind_map",
@@ -499,7 +585,7 @@ export const METHODS: MethodDef[] = [
     "lesson",
     "review"
   ],
-  "energyCost": 2,
+  "energyCost": 1,
   "baseMinutes": 27,
   "steps": [
     {
@@ -563,7 +649,20 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "Buzan 1993",
-  "whenToUse": "درس فيه ترتيب أو أسباب ونتائج أو تصنيفات، أو عندما تتوه التفاصيل"
+  "whenToUse": "درس فيه ترتيب أو أسباب ونتائج أو تصنيفات، أو عندما تتوه التفاصيل",
+  "v5SubjectKinds": [
+    "history",
+    "science",
+    "programming",
+    "arabic-text",
+    "arabic-grammar",
+    "english-grammar"
+  ],
+  "avoidWhenAr": "مش للحفظ الصرف ولا للتدريب على أسئلة؛ دي بتنظم مش بتثبت.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "interleaving",
@@ -577,7 +676,7 @@ export const METHODS: MethodDef[] = [
   "nodeKinds": [
     "review"
   ],
-  "energyCost": 2,
+  "energyCost": 3,
   "baseMinutes": 27,
   "steps": [
     {
@@ -635,7 +734,19 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "Rohrer & Taylor 2007",
-  "whenToUse": "مواد فيها أنواع مسائل متشابهة: نحو، قواعد إنجليزية، مسائل برمجة"
+  "whenToUse": "مواد فيها أنواع مسائل متشابهة: نحو، قواعد إنجليزية، مسائل برمجة",
+  "v5SubjectKinds": [
+    "arabic-grammar",
+    "english-grammar",
+    "arabic-rhetoric",
+    "math",
+    "programming"
+  ],
+  "avoidWhenAr": "مش أول مرة تتعلم فيها نوع جديد؛ لازم تكون اتدربت على كل نوع لوحده الأول.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 {
   "id": "elaboration",
@@ -650,7 +761,7 @@ export const METHODS: MethodDef[] = [
     "lesson",
     "review"
   ],
-  "energyCost": 2,
+  "energyCost": 3,
   "baseMinutes": 22,
   "steps": [
     {
@@ -714,7 +825,21 @@ export const METHODS: MethodDef[] = [
     }
   },
   "sourceShort": "Dunlosky et al 2013",
-  "whenToUse": "درس فيه قواعد أو أسباب، أو عندما تشعر أنك تحفظ دون فهم"
+  "whenToUse": "درس فيه قواعد أو أسباب، أو عندما تشعر أنك تحفظ دون فهم",
+  "v5SubjectKinds": [
+    "history",
+    "science",
+    "arabic-grammar",
+    "arabic-rhetoric",
+    "english-grammar",
+    "math",
+    "programming"
+  ],
+  "avoidWhenAr": "مش للعناصر اللي ملهاش تفسير؛ الكلمة أو التاريخ المفرد مفيش فيه لماذا.",
+  "stepsCount": {
+    "full": 4,
+    "quick": 3
+  }
 },
 ];
 
@@ -729,23 +854,219 @@ export function methodsFor(nodeKind: PlanNodeKind, _subjectKind: SubjectKind): M
 
 /** جدول التفضيل من الملف: المادة + نوع الدرس. */
 const BY_SUBJECT: Record<string, { lecture?: string; review?: string }> = 
-{
-  "التاريخ": {
-    "lecture": "sq3r",
-    "review": "active_recall"
+{};
+
+
+/** جدول الاختيار من الملف (v5): subjectKind × نوع الدرس → أساسية وبدائل. */
+export const CHOICE_TABLE = [
+  {
+    "subjectKind": "arabic-text",
+    "lecture": {
+      "primary": "sq3r",
+      "alternates": [
+        "pq4r",
+        "cornell"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": [
+        "mind_map"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   },
-  "اللغة العربية": {
-    "lecture": "pq4r",
-    "review": "elaboration"
+  {
+    "subjectKind": "arabic-grammar",
+    "lecture": {
+      "primary": "elaboration",
+      "alternates": [
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   },
-  "اللغة الإنجليزية": {
-    "lecture": "cornell",
-    "review": "spaced"
+  {
+    "subjectKind": "arabic-rhetoric",
+    "lecture": {
+      "primary": "feynman",
+      "alternates": [
+        "elaboration"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "elaboration"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   },
-  "البرمجة والذكاء الاصطناعي": {
-    "lecture": "feynman",
-    "review": "interleaving"
+  {
+    "subjectKind": "english-vocab",
+    "lecture": {
+      "primary": "spaced",
+      "alternates": [
+        "active_recall"
+      ]
+    },
+    "review": {
+      "primary": "spaced",
+      "alternates": [
+        "active_recall"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "english-grammar",
+    "lecture": {
+      "primary": "elaboration",
+      "alternates": [
+        "mind_map",
+        "spaced"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "english-text",
+    "lecture": {
+      "primary": "sq3r",
+      "alternates": [
+        "cornell"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": []
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "history",
+    "lecture": {
+      "primary": "sq3r",
+      "alternates": [
+        "pq4r",
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": [
+        "spaced",
+        "mind_map"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "programming",
+    "lecture": {
+      "primary": "feynman",
+      "alternates": [
+        "cornell",
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "math",
+    "lecture": {
+      "primary": "elaboration",
+      "alternates": [
+        "feynman"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "science",
+    "lecture": {
+      "primary": "feynman",
+      "alternates": [
+        "pq4r",
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": [
+        "spaced",
+        "mind_map"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   }
+];
+
+
+export const KIND_DEFAULTS: Record<string, string> = {
+  "اللغة العربية": "arabic-text",
+  "اللغة الإنجليزية": "english-text",
+  "التاريخ": "history",
+  "البرمجة والذكاء الاصطناعي": "programming"
 };
 
 

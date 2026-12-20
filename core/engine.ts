@@ -1910,7 +1910,31 @@ import {
   buildSignals,
   selectMethod,
 } from "./ai/select";
-import { getMethod, METHOD_LIBRARY_VERSION, lessonTypeOf, methodWhyAr, methodsFor, pickMethodId } from "./ai/methods";
+import { CHOICE_TABLE, KIND_DEFAULTS, METHODS, getMethod, METHOD_LIBRARY_VERSION, lessonTypeOf, methodWhyAr, methodsFor, pickMethodId } from "./ai/methods";
+import { selectFromTable } from "./ai/select-from-table";
+
+/** المكتبة بصيغة v5 اللي المحرك بيقراها: نفس الداتا، شكل واحد للجدول. */
+const V5_LIBRARY = {
+  methods: METHODS.map((m) => ({
+    id: m.id,
+    nameAr: m.nameAr,
+    nameEn: m.nameEn,
+    energyCost: m.energyCost,
+    subjectKinds: m.v5SubjectKinds ?? m.subjectKinds,
+    full: { minutes: m.baseMinutes, steps: m.steps },
+    quick: { minutes: m.quickMinutes, steps: m.quickSteps },
+    stepsCount: m.stepsCount,
+    whyMatrix: m.whyMatrix,
+    avoidWhenAr: m.avoidWhenAr,
+    evidence: m.evidence,
+    whenToUse: m.whenToUse,
+  })),
+  selector: {
+    version: 5,
+    choiceTable: CHOICE_TABLE,
+    kindResolution: { defaults: KIND_DEFAULTS },
+  },
+};
 import { CUSTOM_METHOD_CAP, compressCustomSteps, customTotalMinutes, normalizeCustomName, normalizeCustomSteps, pickCustomFor } from "./ai/custom";
 
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
@@ -2214,94 +2238,96 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const chosen = state.nodeMethods?.[node.id];
     /* اختار «غير محدد»: مفيش لوحة خطوات على الكارت ده. */
     if (chosen?.methodId === "none") return null;
-    /* His own method outranks the library: the newest one he wrote for this
-       subject and kind is the default, and an explicit pick beats both. */
+
+    /* طريقتُه هو بتقدّم على المكتبة، وأي اختيار صريح بيقدّم على الاتنين. */
     const customMethods = state.customMethods ?? [];
     const ownDefault = pickCustomFor(customMethods, node.subjectName, node.kind);
-    const resolveMethod = (methodId: string | null | undefined) => {
-      if (!methodId) return null;
-      const own = customMethods.find((m) => m.id === methodId);
-      if (own) {
-        const total = customTotalMinutes(own);
-        const quick = Math.max(own.steps.length, Math.min(total, 10));
-        return {
-          id: own.id,
-          nameAr: own.nameAr,
-          nameEn: undefined as string | undefined,
-          author: undefined as string | undefined,
-          baseMinutes: total,
-          quickMinutes: quick,
-          steps: own.steps,
-          quickSteps: compressCustomSteps(own.steps, quick),
-          custom: true,
-        };
-      }
-      const lib = getMethod(methodId);
-      if (!lib) return null;
-      return {
-        id: lib.id,
-        nameAr: lib.nameAr,
-        nameEn: lib.nameEn as string | undefined,
-        author: lib.author as string | undefined,
-        baseMinutes: lib.baseMinutes,
-        quickMinutes: lib.quickMinutes,
-        steps: lib.steps,
-        quickSteps: lib.quickSteps,
-        custom: false,
-      };
-    };
-    const def =
-      resolveMethod(chosen?.methodId) ??
-      resolveMethod(ownDefault?.id) ??
-      resolveMethod(pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1])) ??
-      resolveMethod("active_recall");
-    if (!def) return null;
-    /* الحجم قرار المنصة، مش الطالب: الوقت الفاضل من اليوم ونوع الدرس.
-       أقل من ١٠ دقايق ← مضغوطة، والمراجعة مضغوطة لو فاضل أقل من ٢٠. */
-    const variant: "full" | "quick" =
-      remainingTodayMin < 10 || (node.kind === "review" && remainingTodayMin < 20) ? "quick" : "full";
-    const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
+    const resolveCustom = (methodId: string) => customMethods.find((m) => m.id === methodId) ?? null;
+
+    const energy = ((state.student.energyByDate?.[state.todayIso] ?? 2) as 1 | 2 | 3) || 2;
+    const minutesForMethod = Math.max(
+      5,
+      Math.min(node.estimatedMinutes ?? 30, remainingTodayMin > 0 ? remainingTodayMin : node.estimatedMinutes ?? 30),
+    );
+    /* v5: الاختيار من choiceTable بتاعة المكتبة نفسها، مش من جدول مكتوب هنا. */
+    const selection = selectFromTable(V5_LIBRARY, {
+      nodeKind: node.kind,
+      title: node.title,
+      subjectId: node.subjectId,
+      subjectName: node.subjectName,
+      unitName: node.lessonLabels?.[0] ?? null,
+      minutes: minutesForMethod,
+      energy,
+    });
+
     const ticks = state.methodStepTicks?.[node.id] ?? {};
-    /* «اخترتها بنفسك» is only true when he picked another method: switching
-       only the size keeps the engine's own sentence about why this method. */
-    /* The line says what the method does in this lesson, not its own name again.
-       A method he wrote himself gets its own sentence, because there is no
-       whyMatrix behind it. */
-    const why = def.custom
+    const own = chosen?.methodId ? resolveCustom(chosen.methodId) : ownDefault;
+    const libId = own ? null : chosen?.methodId ?? selection.methodId;
+    const lib = libId ? getMethod(libId) : null;
+
+    /* مفيش طريقة: واجب، أو مفيش تطابق — والكارت بيفضل من غير لوحة. */
+    if (!own && !lib) return null;
+
+    const variant: "full" | "quick" = own
+      ? (selection.variant ?? "full")
+      : chosen
+        ? selection.variant ?? "full"
+        : selection.variant ?? "full";
+
+    const stepsSource = own
+      ? own.steps
+      : lib
+        ? (variant === "quick" ? lib.quickSteps : lib.steps)
+        : selection.steps;
+
+    const whyAr = own
       ? `دي طريقتك إنت لـ${node.subjectName ?? "الدرس"}: الخطوات اللي تحت هي اللي كتبتها، وبتمشي عليها بالترتيب.`
-      : methodWhyAr(getMethod(def.id), lessonTypeOf(node.kind), node.subjectName);
-    /* سطر القرار: المنصة اختارت الحجم، وبتقول ليه — مش مفتاح في إيده. */
-    const decisionAr = def.custom
+      : lib
+        ? methodWhyAr(lib, lessonTypeOf(node.kind), node.subjectName)
+        : selection.whyAr;
+
+    const decisionAr = own || !lib
       ? undefined
       : variant === "quick"
         ? remainingTodayMin > 0
           ? `معاك ${arMinutes(remainingTodayMin)}، فالطريقة مضغوطة.`
           : `مفيش وقت فاضل من يومك، فالطريقة مضغوطة.`
         : `فاضل من يومك ${arMinutes(remainingTodayMin)}، فالطريقة كاملة.`;
+
+    const methodId = own ? own.id : lib!.id;
+
     return {
-      methodId: def.id,
-      nameAr: def.nameAr,
-      nameEn: def.nameEn,
-      author: def.author,
+      methodId,
+      nameAr: own ? own.nameAr : lib!.nameAr,
+      nameEn: own ? undefined : lib!.nameEn,
+      author: own ? undefined : lib!.author,
       source: chosen ? ("student" as const) : ("ai" as const),
       chosenAt: chosen?.chosenAt ?? new Date().toISOString(),
-      whyAr: why,
+      whyAr,
       confidence: chosen ? ("confirmed" as const) : ("probable" as const),
       variant,
-      fullMinutes: def.baseMinutes,
-      quickMinutes: def.quickMinutes,
+      fullMinutes: own ? own.steps.reduce((s, x) => s + x.minutes, 0) : lib!.baseMinutes,
+      quickMinutes: own ? Math.min(10, own.steps.reduce((s, x) => s + x.minutes, 0)) : lib!.quickMinutes,
       availableMinutes: remainingTodayMin,
       decisionAr,
-      isCustom: def.custom,
-      sourceShort: def.custom ? undefined : getMethod(def.id)?.sourceShort,
-      steps: stepsDef.map((st) => {
-        const id = `${def.id}_${variant}_${st.order}`;
+      isCustom: Boolean(own),
+      sourceShort: own ? undefined : lib!.sourceShort,
+      subjectKind: selection.subjectKind,
+      lessonType: selection.lessonType,
+      spacedFollowUp: own ? false : selection.spacedFollowUp,
+      /* بدائل حقيقية من نفس خلية الجدول، مفلترة بالطاقة — عشان «غيّر الطريقة»
+         يبقى ليه معنى. */
+      alternates: own
+        ? []
+        : selection.alternates.map((alt) => ({ methodId: alt.methodId, nameAr: alt.nameAr, minutes: alt.minutes, energyCost: alt.energyCost })),
+      steps: stepsSource.map((st, index) => {
+        const id = `${methodId}_${variant}_${st.order ?? index + 1}`;
         const tick = ticks[id];
         return {
           id,
-          order: st.order,
+          order: st.order ?? index + 1,
           label: st.label,
-          hint: st.hint,
+          hint: (st as { hint?: string }).hint ?? (st as { action?: string }).action ?? "",
           minutes: st.minutes,
           done: tick ? tick.done : false,
           doneAt: tick ? tick.doneAt : null,
