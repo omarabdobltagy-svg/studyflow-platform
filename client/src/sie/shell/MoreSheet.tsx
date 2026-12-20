@@ -62,12 +62,9 @@ export function MoreSheet({
       desc: "خطة السنة الدراسية",
       icon: <Layers size={21} strokeWidth={1.7} />,
     },
-    {
-      href: "/ai",
-      title: "المساعد",
-      desc: "اسأل عن خطتك، أو ارفع خطتك وهو يقارنها ويعدّلها",
-      icon: <MessageCircleQuestion size={21} strokeWidth={1.7} />,
-    },
+    /* المساعد لسه مش في القايمة: الراوت /ai شغال بالـURL، والبند بيظهر لما
+       عمر يوافق بعد ما الشاشة تتحقق على اللايف. */
+
     {
       href: "/progress",
       title: AR.nav.progress,

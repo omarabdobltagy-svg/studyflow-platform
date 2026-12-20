@@ -242,7 +242,7 @@ export function WeekScreen() {
             is an offer on the plan, not a wall in front of it. */}
         {snapshot && !snapshot.settings.interviewCompleted ? (
           <div className={styles.setupBanner}>
-            <span>الخطة دي مبنية على اللي عندك — كمّل الإعداد عشان تبقى أدق.</span>
+            <span>الخطة دي مبنية على اللي عندك — كل ما تكمّل بياناتك، تبقى أدق.</span>
             <button type="button" onClick={() => setLocation("/welcome")}>
               كمّل الإعداد
             </button>
