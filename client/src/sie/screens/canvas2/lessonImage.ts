@@ -145,7 +145,7 @@ async function looksLikePhoto(url: string): Promise<boolean> {
         /* A photo has many colours, or — a scanned page — a wide tonal spread.
            A flat drawing has neither. A bright, evenly lit graphic is refused. */
         const photographic = seen.size >= 400 || spread >= 26;
-        done(photographic && meanLum / 255 <= 0.72);
+        done(photographic && meanLum / 255 <= 0.86);
       } catch {
         done(true);
       }
