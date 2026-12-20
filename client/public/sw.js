@@ -105,6 +105,9 @@ async function readAssetList(shellResponse) {
 }
 
 async function putTolerant(cache, url) {
+  // /api/* عمره ما يدخل الكاش، حتى لو قايمة الأصول غلطت: خطة قديمة بتتلبّس
+  // شكل خطة النهاردة أسوأ من شاشة خطأ.
+  if (new URL(url, self.location.origin).pathname.startsWith("/api/")) return;
   try {
     const res = await fetch(url, { cache: "reload" });
     if (res && res.ok) await cache.put(url, res);

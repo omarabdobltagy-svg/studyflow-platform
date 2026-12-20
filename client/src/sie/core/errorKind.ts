@@ -69,3 +69,15 @@ export function classifyError(err: unknown, online = true): ErrorKind {
   }
   return "server_error";
 }
+
+/**
+ * قرار شاشة البداية: هل نعرض النسخة المحفوظة؟
+ * الـ`offline` بس — ٤٢٩ و٥xx معناهم إن السيرفر رد، وعرض خطة قديمة وقتها
+ * بيخلي الطالب يشتغل على خطة مش خطته.
+ */
+export function bootstrapDecision(
+  kind: ErrorKind,
+  hasCached: boolean,
+): { useCached: boolean; failure: Failure } {
+  return { useCached: kind === "offline" && hasCached, failure: failureFor(kind) };
+}

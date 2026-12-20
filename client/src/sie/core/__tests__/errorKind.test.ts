@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classify, classifyError, failureFor } from "../errorKind";
+import { bootstrapDecision, classify, classifyError, failureFor } from "../errorKind";
 
 describe("classify", () => {
   it("429 is rate limited, never offline", () => {
@@ -44,5 +44,33 @@ describe("failureFor", () => {
       expect(f.message.length).toBeGreaterThan(10);
       expect(f.action.length).toBeGreaterThan(2);
     });
+  });
+});
+
+describe("bootstrapDecision — النسخة المحفوظة في offline بس", () => {
+  it("offline ومعانا نسخة محفوظة: نعرضها", () => {
+    const d = bootstrapDecision("offline", true);
+    expect(d.useCached).toBe(true);
+    expect(d.failure.canShowCached).toBe(true);
+  });
+
+  it("offline ومفيش نسخة محفوظة: منعرضش حاجة", () => {
+    expect(bootstrapDecision("offline", false).useCached).toBe(false);
+  });
+
+  it("429 ومعانا نسخة محفوظة: مش نعرضها، والرسالة مش «مفيش اتصال»", () => {
+    const d = bootstrapDecision("rate_limited", true);
+    expect(d.useCached).toBe(false);
+    expect(d.failure.message).not.toMatch(/اتصال|نت/);
+  });
+
+  it("5xx ومعانا نسخة محفوظة: مش نعرضها", () => {
+    expect(bootstrapDecision("server_error", true).useCached).toBe(false);
+  });
+
+  it("auth: زرار الدخول، ومفيش نسخة محفوظة", () => {
+    const d = bootstrapDecision("auth", true);
+    expect(d.useCached).toBe(false);
+    expect(d.failure.action).toBe("تسجيل الدخول");
   });
 });

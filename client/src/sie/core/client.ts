@@ -1,4 +1,5 @@
 import { isDemoMode } from "./demo";
+import { bootstrapDecision, classifyError, type ErrorKind, type Failure } from "./errorKind";
 import type {
   CapOption,
   Comparison,
@@ -43,6 +44,38 @@ export interface CoreApiClient {
   moveTask(nodeId: string, date: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   deleteTask(nodeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   setDevScenario(scenario: string): Promise<CoreBootstrapSnapshot>;
+}
+
+/**
+ * فشل الطلب بشكل تفهمه الشاشة: النوع، والرسالة بالعامية، ونص الزرار.
+ * الشاشة مش بتحتاج تعرف كود HTTP ولا تقرأ نص الخطأ.
+ */
+export class ApiFailureError extends Error {
+  readonly kind: ErrorKind;
+  readonly action: string;
+  readonly canShowCached: boolean;
+  readonly autoRetry: boolean;
+
+  constructor(failure: Failure) {
+    super(failure.message);
+    this.name = "ApiFailureError";
+    this.kind = failure.kind;
+    this.action = failure.action;
+    this.canShowCached = failure.canShowCached;
+    this.autoRetry = failure.autoRetry;
+  }
+}
+
+/** تفاصيل الفشل لو الخطأ من النوع اللي بنصنّفه، وإلا `null`. */
+export function failureOf(err: unknown): Failure | null {
+  if (!(err instanceof ApiFailureError)) return null;
+  return {
+    kind: err.kind,
+    message: err.message,
+    action: err.action,
+    canShowCached: err.canShowCached,
+    autoRetry: err.autoRetry,
+  };
 }
 
 export function saveLastKnownSnapshot(snap: CoreBootstrapSnapshot): void {
@@ -344,9 +377,14 @@ async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): 
     // and both let the plan saved on this device stand in.
     if (isTimeout(err) || err instanceof TypeError) {
       /* The screen shows what failed: the request's own path, so a repeat is
-         diagnosable without the console. */
+         diagnosable without the console. A timeout is a `TypeError` with
+         status 0 on purpose: the server never answered, which is the same
+         thing to the student as no connection, and it is what lets the plan
+         saved on this device stand in. */
       const detail = `الطلب: ${path} · محاولة ${new Date().toLocaleTimeString("ar-EG")}`;
-      throw new Error(`مش قادرين نوصل للسيرفر دلوقتي — جرّب تاني|${detail}`);
+      const timeoutErr = new TypeError(`مش قادرين نوصل للسيرفر دلوقتي — جرّب تاني|${detail}`);
+      (timeoutErr as { status?: number }).status = 0;
+      throw timeoutErr;
     }
     throw err;
   }
@@ -362,7 +400,10 @@ async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): 
       typeof parsed === "object" && parsed !== null && "error" in parsed
         ? String((parsed as { error: unknown }).error)
         : `خطأ ${res.status}`;
-    throw new Error(msg);
+    /* الكود بيروح مع الخطأ، وإلا كل فشل بيبقى شبه التاني ومفيش تصنيف. */
+    const httpErr = new Error(msg);
+    (httpErr as { status?: number }).status = res.status;
+    throw httpErr;
   }
   return parsed as T;
 }
@@ -426,11 +467,14 @@ export const coreApiClient: CoreApiClient = {
       // server is the normal case there, not an error to show. navigator.onLine
       // is not enough on its own: it stays true on a captive portal or a dead
       // connection, which is exactly when the saved plan is all there is.
-      if (isUnreachableServer(err) || (typeof navigator !== "undefined" && !navigator.onLine)) {
-        const cached = loadLastKnownSnapshot();
-        if (cached) return { ...cached, plan: { ...cached.plan, lastKnown: true } };
-      }
-      throw err;
+      /* النسخة المحفوظة في `offline` بس. ٤٢٩ و٥xx معناهم إن السيرفر رد،
+         وعرض خطة قديمة وقتها بيخلي الطالب يشتغل على خطة مش خطته. */
+      const online = typeof navigator === "undefined" ? true : navigator.onLine;
+      const kind = classifyError(err, online);
+      const cached = loadLastKnownSnapshot();
+      const { useCached, failure } = bootstrapDecision(kind, Boolean(cached));
+      if (useCached && cached) return { ...cached, plan: { ...cached.plan, lastKnown: true } };
+      throw new ApiFailureError(failure);
     }
   },
 
