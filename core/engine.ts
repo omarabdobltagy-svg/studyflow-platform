@@ -794,6 +794,31 @@ export function applyCoreEvent(
   } else if (event.type === "student.energy_checkin") {
     const date = event.payload.date || state.todayIso;
     state.student.energyByDate = { ...(state.student.energyByDate ?? {}), [date]: event.payload.level };
+    /* الطاقة بتغيّر طول اليوم نفسه، فاليوم لازم يتبني تاني — من غير كده
+       الرقم بيتحفظ والخطة بتفضل زي ما هي والزرار بيبان ميت. */
+    {
+      const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
+      const builtEnergy = buildDeterministicPlan({
+        student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
+        lessonStates: state.lessonStates,
+        sources: state.sources,
+        exams: state.exams,
+        todayIso: state.todayIso,
+        nextVersion: state.currentPlan.version + 1,
+        existingCompletedToday: completedToday,
+        existingPinnedDates: pinnedDates,
+        thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
+        isSeed: state.isSeed,
+        todayFocusLessonId: state.todayFocus?.lessonId,
+        scheduleCoverageOnly:
+          state.scenarioName === "review_seen" ||
+          state.scenarioName === "review_unseen" ||
+          state.scenarioName === "not_understood",
+        homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
+      });
+      state.currentPlan = builtEnergy.plan;
+    }
     const energyQ = state.questions.find((q) => q.kind === "energy_checkin" && q.targetId === date);
     if (energyQ) energyQ.answeredChoiceId = String(event.payload.level);
   } else if (event.type === "teacher.announcement") {
