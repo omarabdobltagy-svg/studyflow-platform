@@ -1,4 +1,5 @@
 import React from "react";
+import { countAr, MINUTE_FORMS } from "../../copy/format";
 import { gsap, EASE } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import styles from "./MethodPanel.module.css";
@@ -138,7 +139,7 @@ export function MethodPanel({
                 {/* المدة والحالة كلام عادي تحت العنوان، مش عمود على الجنب:
                     «د ٤» و«خلصت» في عمود منفصل مكانوش مفهومين. */}
                 <span className={styles.taskLine}>
-                  {step.minutes ? `${num(step.minutes)} دقايق` : null}
+                  {step.minutes ? countAr(step.minutes, MINUTE_FORMS) : null}
                   {step.minutes ? " · " : null}
                   {state === "done" ? "خلصتها" : state === "now" ? "دلوقتي" : "لسه"}
                 </span>

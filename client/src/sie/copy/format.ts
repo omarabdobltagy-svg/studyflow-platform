@@ -90,8 +90,27 @@ export function lessonsAr(count: number): string {
 /** A count of tasks in the words Arabic actually uses for that number. */
 export function tasksAr(count: number): string {
   const n = Math.abs(Math.round(count));
-  if (n === 1) return "مهمة واحدة";
-  if (n === 2) return "مهمتين";
-  if (n >= 3 && n <= 10) return `${num(n)} مهام`;
-  return `${num(n)} مهمة`;
+  if (n === 1) return TASK_FORMS.one;
+  if (n === 2) return TASK_FORMS.two;
+  if (n >= 3 && n <= 10) return `${num(n)} ${TASK_FORMS.few}`;
+  return `${num(n)} ${TASK_FORMS.many}`;
 }
+
+/**
+ * A count in Arabic words, the only way the app speaks one.
+ *
+ * 1 is singular («دقيقة»), 2 is dual («دقيقتين»), 3 to 10 take the plural
+ * («٥ دقايق»), and 11 and up take the singular accusative («١١ دقيقة»). Every
+ * screen calls this: a number written by hand next to a fixed noun produced
+ * «١ دقايق» and «٢ دروس».
+ */
+export function countAr(count: number, forms: { one: string; two: string; few: string; many: string }): string {
+  const n = Math.abs(Math.round(count));
+  if (n === 1) return forms.one;
+  if (n === 2) return forms.two;
+  if (n >= 3 && n <= 10) return `${num(n)} ${forms.few}`;
+  return `${num(n)} ${forms.many}`;
+}
+
+export const MINUTE_FORMS = { one: "دقيقة", two: "دقيقتين", few: "دقايق", many: "دقيقة" };
+export const TASK_FORMS = { one: "مهمة واحدة", two: "مهمتين", few: "مهام", many: "مهمة" };
