@@ -259,6 +259,7 @@ export function buildDeterministicPlan(params: {
 
   const cap = resolveNumericCap(student.dailyMinuteCap);
   const maxAllowedDailyMin = Math.min(Math.floor(cap * 1.25), cap + 15);
+
   const mode = student.planMode;
   const enrolledSet = new Set(student.enrolledSubjectIds);
 
@@ -687,6 +688,16 @@ export function buildDeterministicPlan(params: {
      a week the student never sees. */
   const deferredExtra = new Map<string, number>();
 
+  /* الهدف اليومي = ٨٥٪ من السقف، وبيطلع بس لو المنهج مش هيلحق قبل أقرب
+     امتحان. السقف المعروض للطالب يفضل زي ما هو. */
+  /* السقف سقف مش هدف: بنحزم ٨٥٪ من السقف ونسيب الباقي مساحة للدين — إلا لو
+     المنهج مش هيلحق قبل أقرب امتحان، ساعتها بنضغط بالقدر اللي محتاجه فعلاً. */
+  const pendingMinutes = finalNodesQueue.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
+  const examWindowDays = maxExamOffset >= 1 ? maxExamOffset + 1 : 0;
+  const neededPerDay = examWindowDays > 0 ? Math.ceil(pendingMinutes / examWindowDays) : 0;
+  const dayBudget = Math.min(maxAllowedDailyMin, Math.min(cap, Math.max(Math.round(cap * 0.85), neededPerDay)));
+
+
   // Place manually pinned items onto their exact days first (respecting student.rescheduled)
   const unpinned: PlanNode[] = [];
   for (const node of finalNodesQueue) {
@@ -806,8 +817,8 @@ export function buildDeterministicPlan(params: {
       const proposedLoad = day.loadMin + node.estimatedMinutes;
       const extra = deferredExtra.get(day.date) ?? 0;
       const hardCap = (day.nodes.filter((n) => n.status !== "done").length === 0
-        ? Math.max(maxAllowedDailyMin, cap)
-        : maxAllowedDailyMin) + extra;
+        ? Math.max(dayBudget, cap)
+        : dayBudget) + extra;
       if (proposedLoad > hardCap) continue;
       if (day.isBuffer) continue;
       const lessonCap = extra > 0 ? 4 : 3;
@@ -825,7 +836,7 @@ export function buildDeterministicPlan(params: {
 
     // If unplaced inside 7-day window because of tight caps, place in next non-buffer day after tail
     if (!placed) {
-      const tailIdx = days.findIndex((d, idx) => idx >= cursor && !d.isBuffer && d.loadMin + node.estimatedMinutes <= maxAllowedDailyMin);
+      const tailIdx = days.findIndex((d, idx) => idx >= cursor && !d.isBuffer && d.loadMin + node.estimatedMinutes <= dayBudget);
       if (tailIdx >= 0) {
         node.dueDate = days[tailIdx].date;
         days[tailIdx].nodes.push(node);

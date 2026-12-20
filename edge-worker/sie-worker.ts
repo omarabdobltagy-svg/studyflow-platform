@@ -66,6 +66,23 @@ interface WorkerEnv {
 }
 
 const isolateCache = new Map<string, CoreState>();
+
+/* كل تنقل بين الشاشات بيطلب bootstrap كامل (٢٣٤ كيلو مفكوك). نفس الحساب
+   ونفس الحالة = نفس الرد، فبنحتفظ بيه في الميموري وبنسقطه أول أي كتابة
+   (خلصت، طاقة، إعدادات) عشان الأرقام تفضل صح. */
+const bootstrapCache = new Map<string, { body: string; epoch: number }>();
+let coreWriteEpoch = 0;
+const BOOTSTRAP_CACHE_MAX = 200;
+
+function cachedJsonResponse(body: string, setCookies: string[], cache: "hit" | "miss"): Response {
+  const headers = new Headers({
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-bootstrap-cache": cache,
+  });
+  for (const cookie of setCookies) headers.append("set-cookie", cookie);
+  return new Response(body, { status: 200, headers });
+}
 const DEV_SECRET = "sie-dev-secret-not-for-production";
 
 function parseCookies(cookieHeader: string): Record<string, string> {
@@ -906,6 +923,16 @@ export default {
         }
       }
 
+      const isBootstrapRead =
+        method === "GET" && (url.pathname === "/api/core/bootstrap" || url.pathname === "/api/core/bootstrap/");
+      const bootstrapKey = `${viewer.userId ?? `guest:${sid}`}|${isDemo ? 1 : 0}`;
+      if (isBootstrapRead) {
+        const hit = bootstrapCache.get(bootstrapKey);
+        if (hit && hit.epoch === coreWriteEpoch) {
+          return cachedJsonResponse(hit.body, setCookies, "hit");
+        }
+      }
+
       const res = await handleCoreHttp(
         {
           method,
@@ -925,6 +952,15 @@ export default {
         res.body && typeof res.body === "object" && !Array.isArray(res.body)
           ? { ...(res.body as Record<string, unknown>), viewer }
           : res.body;
+      if (method !== "GET" && method !== "HEAD" && res.status < 400) {
+        coreWriteEpoch += 1;
+      }
+      if (isBootstrapRead && res.status === 200) {
+        if (bootstrapCache.size >= BOOTSTRAP_CACHE_MAX) bootstrapCache.clear();
+        const serialized = JSON.stringify(bodyOut);
+        bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
+        return cachedJsonResponse(serialized, setCookies, "miss");
+      }
       return jsonResponse(bodyOut, res.status, setCookies);
     }
 
