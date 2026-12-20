@@ -32,7 +32,10 @@
 
 .header {
   flex: 0 0 auto;
-  padding: 14px 20px 6px;
+  /* §8: هيدر ٨٨px على ٣٩٠. */
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 12px 20px 10px;
   text-align: start;
   /* بلوك عنوان، مش شريط ملزوق: الملزوق كان بيدفن أول محطة تحته وهو بيسكرول. */
   position: relative;

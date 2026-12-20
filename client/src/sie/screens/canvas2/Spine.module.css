@@ -1,251 +1,198 @@
 /* ============================================================================
-   خريطة النهاردة على ٣٩٠×٨٤٤.
-   الأرقام من الـspec: العمود عند x=346 وعرضه ٢px · العقدة ٣٢×٣٢ مركزها على
-   العمود · المسافة بين المراكز ٩٦px · الكارت ٣٢٠px · الساتلايت ١١٠×٧٢ ·
-   السطر الجاي ٤٨px · زرار «خلصت» ٤٤×٢٠٠ · الماسة ٢٠px.
+   خريطة النهاردة — على MEHWAR-CANVAS-SPEC-v1 §3 و§8 (٣٩٠×٨٤٤).
+   العمود عند 50% على الموبايل · الكارت ٣٤٢ (100% − 48) متمركز على العمود ·
+   البادج ٢٨ على الحد العلوي للكارت · الفجوة من الكارت للبادج اللي بعده ٤٤ ·
+   السطر المطوي ٥٦ · الساتلايت ٤٤ · الهيدر ٨٨.
    ============================================================================ */
 .map {
-  --col-x: 346px;   /* مركز العمود من يسار الشاشة */
-  --node: 32px;
-  --row: 48px;
+  --spine-x: 50%;
+  --gutter: 24px;
+  --badge: 28px;
+  --card-r: 18px;
+  --row-h: 56px;
+  --gap: 44px;
+  --overlap: 16px;
   position: relative;
-  display: block;
   margin: 0;
-  padding: 12px 0 0;
+  padding: 0;
   list-style: none;
-  min-height: 100%;
 }
 
-/* العمود: خط رأسي واحد، متدرّج برتقالي→شفاف، خلف كل حاجة. */
+/* العمود: خط واحد ٢px، متدرّج، وورا الكروت المعتمة (§4.1). */
 .map::before {
   content: "";
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc(var(--col-x) - 1px);
+  left: calc(var(--spine-x) - 1px);
   width: 2px;
-  background: linear-gradient(to bottom, var(--accent) 0%, color-mix(in srgb, var(--accent) 45%, transparent) 45%, transparent 100%);
+  background: linear-gradient(to bottom,
+    var(--done, #5BA187) 0%,
+    var(--done, #5BA187) 22%,
+    var(--accent) 38%,
+    var(--idle, #3A342F) 62%,
+    color-mix(in srgb, var(--idle, #3A342F) 30%, transparent) 100%);
   z-index: 0;
-}
-
-/* أرضية نقط بمنظور. */
-.map::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.06;
-  background-image: radial-gradient(circle, var(--text) 1px, transparent 1px);
-  background-size: 22px 22px;
-  mask-image: radial-gradient(120% 80% at 50% 30%, #000 0%, transparent 78%);
-  -webkit-mask-image: radial-gradient(120% 80% at 50% 30%, #000 0%, transparent 78%);
 }
 
 .station {
   position: relative;
   z-index: 1;
-  min-height: 96px;
-  padding-left: 12px;
-  box-sizing: border-box;
+  padding-bottom: var(--gap);
 }
+.station:last-of-type { padding-bottom: 0; }
 
-/* العقدة: ٣٢×٣٢ ومركزها على العمود بالحرف. */
+/* البادج: ٢٨px، مركزه على العمود، وفوق الحد العلوي للكارت. */
 .node {
   position: absolute;
-  top: 8px;
-  left: calc(var(--col-x) - var(--node) / 2);
-  width: var(--node);
-  height: var(--node);
+  left: calc(var(--spine-x) - var(--badge) / 2);
+  width: var(--badge);
+  height: var(--badge);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
   font-size: 13px;
+  font-weight: 600;
   line-height: 1;
-  border: 1px solid var(--line);
+  z-index: 4;
+  border: 1px solid var(--card-line, rgba(255, 255, 255, .12));
   background: var(--bg);
-  color: var(--text-muted);
-  z-index: 3;
+  color: var(--ink-muted, #8A8178);
 }
-.station[data-state="done"] .node {
-  border-color: var(--ok);
-  color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 16%, var(--bg));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 14%, transparent);
+/* النشطة: البادج على الحد العلوي بالظبط (top = 0، والكارت يبدأ بعده بـ١٦). */
+.station[data-state="now"] > .node,
+.station[data-state="done"] > .node { top: 0; }
+/* المطوية: البادج في نص السطر (٥٦px) — الكارت والبادج جسم واحد. */
+.station[data-state="next"] > .node { top: calc(var(--row-h) / 2 - var(--badge) / 2); }
+
+.station[data-state="done"] > .node {
+  border-color: var(--done, #5BA187);
+  color: var(--done, #5BA187);
+  background: color-mix(in srgb, var(--done, #5BA187) 14%, var(--bg));
 }
-.station[data-state="now"] .node {
+.station[data-state="now"] > .node {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--signal-fg, var(--bg));
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
+  color: var(--bg);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-/* البيل: ١١px، تحت العقدة بمسافة. */
-.pill {
-  position: absolute;
-  top: 44px;
-  left: calc(var(--col-x) - 4px);
-  transform: translateX(-100%);
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 11px;
-  line-height: 1;
-  white-space: nowrap;
-  border: 1px solid var(--line);
-  color: var(--text-muted);
-  background: var(--bg);
-  z-index: 3;
+/* الكارت: عرضه ١٠٠% − ٤٨، متمركز على العمود، وأوله بعد البادج بـ١٦. */
+.cardSlot {
+  position: relative;
+  margin: var(--overlap) var(--gutter) 0;
+  border-radius: var(--card-r);
 }
-.pill[data-state="now"] { color: var(--accent); border-color: var(--accent-line); }
-.pill[data-state="done"] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
-.pill[data-state="gap"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+.wire { display: none; }
 
-/* السطر الجاي: ٤٨px، من غير خلفية كارت. */
+/* السطر المطوي: ٥٦px، من غير خلفية كارت. */
 .line {
   display: grid;
-  gap: 2px;
-  min-height: var(--row);
   align-content: center;
-  max-width: calc(var(--col-x) - var(--node) - 44px);
+  gap: 3px;
+  min-height: var(--row-h);
+  padding-inline: var(--gutter);
+  text-align: center;
 }
 .lineTitle {
   font-size: 15px;
   line-height: 1.3;
-  color: var(--text);
+  color: var(--ink, #EDECEC);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .lineMeta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   font-size: 11px;
   line-height: 1.3;
-  color: var(--text-muted);
+  color: var(--ink-muted, #8A8178);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* الكارت النشط: ٣٢٠px، والـconnector منحني من حافته للعقدة. */
-.cardSlot {
-  position: relative;
-  width: 320px;
-  margin-top: 40px;
-  /* الكارت شمال العمود، والعقدة تفضل بره الكارت. */
-  margin-left: 8px;
-}
-.wire {
-  position: absolute;
-  top: -40px;
-  left: 320px;
-  width: 40px;
-  height: 40px;
-  overflow: visible;
-  z-index: 2;
-  pointer-events: none;
-}
-.wire path {
-  fill: none;
-  stroke: var(--accent-line);
-  stroke-width: 1.5;
-  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 45%, transparent));
-}
-
-/* زرار «خلصت»: ٤٤px ارتفاع و٢٠٠px عرض، متمركز. */
-.cardSlot > div:last-child {
-  display: flex;
-  justify-content: center;
-}
-.cardSlot button[class*="primary"] {
-  height: 44px;
-  width: 200px;
-  flex: 0 0 200px;
-}
-
-/* الساتلايتس: ١١٠×٧٢ على وصلات منحنية. */
-.sats {
-  list-style: none;
-  margin: 18px 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: center;
-}
-.sat {
-  position: relative;
-  width: 110px;
-  height: 72px;
-  box-sizing: border-box;
-  padding: 10px 9px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  overflow: hidden;
-}
-.sat[data-done="true"] { border-color: color-mix(in srgb, var(--ok) 38%, transparent); }
-/* الوصلة المنحنية من الكارت للساتلايت. */
-.sat::before {
-  content: "";
-  position: absolute;
-  top: -10px;
-  inset-inline-start: 18px;
-  width: 26px;
-  height: 10px;
-  border-inline-start: 1px solid var(--accent-line);
-  border-top: 1px solid var(--accent-line);
-  border-start-start-radius: 12px;
-}
-.satDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-.sat[data-done="true"] .satDot { background: var(--ok); }
-.satTitle {
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-.satCount { font-size: 10.5px; line-height: 1; color: var(--text-muted); }
-
-/* البيل في سطر السطر نفسه، مش عايم تحت العقدة. */
+.pill,
 .pillInline {
   display: inline-flex;
   align-items: center;
-  height: 18px;
-  padding: 0 7px;
-  margin-inline-end: 6px;
+  height: 20px;
+  padding: 0 8px;
   border-radius: 999px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-line, rgba(255, 255, 255, .12));
   font-size: 11px;
   line-height: 1;
-  color: var(--text-muted);
+  white-space: nowrap;
+  color: var(--ink-muted, #8A8178);
   background: var(--bg);
 }
-.pillInline[data-state="gap"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+/* النشطة: البيل عايم تحت البادج. */
+.station[data-state="now"] > .pill {
+  position: absolute;
+  top: calc(var(--badge) + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.station[data-state="now"] > .pill[data-state="now"] { color: var(--accent); border-color: var(--accent-line); }
+.pill[data-state="done"], .pillInline[data-state="done"] { color: var(--done, #5BA187); border-color: color-mix(in srgb, var(--done, #5BA187) 40%, transparent); }
+.pill[data-state="gap"], .pillInline[data-state="gap"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
 
-/* بوابة الواجب: عنصر واحد — ماسة ٢٠px وسطر تحتها. */
+/* الساتلايتس: pill ٤٤ على الموبايل (§8.1)، مسافة ٤٠ من الكارت. */
+.sats {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.sat {
+  position: relative;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--card-line, rgba(255, 255, 255, .1));
+  background: var(--card, #17130F);
+}
+.sat[data-done="true"] { border-color: color-mix(in srgb, var(--done, #5BA187) 40%, transparent); }
+/* الوصلة المنحنية من الكارت للساتلايت (fan، §4.2). */
+.sat::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 60%, transparent), var(--accent-line));
+}
+.satDot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.sat[data-done="true"] .satDot { background: var(--done, #5BA187); }
+.satTitle {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink, #EDECEC);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.satCount { font-size: 11px; line-height: 1; color: var(--ink-muted, #8A8178); }
+
+/* بوابة الواجب: ماسة ٢٠ وسطر واحد تحتها، على العمود. */
 .gate {
   position: relative;
   z-index: 1;
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding-block: 6px;
-  margin-left: calc(var(--col-x) - 104px);
-  width: 96px;
+  padding-bottom: var(--gap);
 }
 .gateDiamond {
   width: 20px;
@@ -254,27 +201,21 @@
   border-radius: 3px;
   border: 1px solid var(--accent-line);
   background: color-mix(in srgb, var(--accent) 22%, var(--bg));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 .gate[data-gate="locked"] .gateDiamond {
-  border-color: var(--line);
+  border-color: var(--card-line, rgba(255, 255, 255, .12));
   background: var(--bg);
   box-shadow: none;
-  opacity: .6;
+  opacity: .55;
 }
-.gateLabel {
-  font-size: 10px;
-  line-height: 1.2;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
+.gateLabel { font-size: 10.5px; line-height: 1.2; color: var(--ink-muted, #8A8178); }
 
-/* الملخّص آخر حاجة، وفوق الدوك. */
 .summary {
   position: relative;
   z-index: 1;
-  margin: 8px 0 0;
-  padding-left: 12px;
-  font-size: 11.5px;
-  color: var(--text-muted);
+  padding: 12px 0 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-muted, #8A8178);
 }

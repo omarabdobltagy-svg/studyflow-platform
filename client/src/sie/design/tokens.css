@@ -146,6 +146,14 @@
      text-ghost the smallest letterspaced labels (never below 8.5px) ---- */
   /* حالة «خلصت» على المسار: أخضر هادي، مش البرتقالي. */
   --ok: #3FBF7F;
+  /* من MEHWAR-CANVAS-SPEC-v1 §1: حالة «خلصت» أخضر الريفيرنس، والعمود الخامل
+     دفئ رمادي، وحبر ونص هادي وكارت بحدوده. */
+  --done: #5BA187;
+  --idle: #3A342F;
+  --ink: #EDECEC;
+  --ink-muted: #8A8178;
+  --card: #17130F;
+  --card-line: rgba(255, 255, 255, 0.10);
   --text: #FFFFFF;
   --text-2: #F4F4F4;
   --text-muted: #D8D8D8;
