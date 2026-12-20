@@ -29973,7 +29973,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
       await store.save(studentKey, state);
     return state;
   }
-  const fresh = createScenarioState("normal");
+  const fresh = createScenarioState("empty");
   await store.save(studentKey, fresh);
   return fresh;
 }
@@ -30636,10 +30636,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e4e5782565b91c9e17571fc69a8906b7b71225a2";
+var BUILD_COMMIT = "f99ca3458a7620910305b0867c456b522b81f9e5";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(canvas): the study steps are instructions with a real press, and the energy choice shows its minutes";
-var BUILD_AT = "2026-12-20T10:54:22.863Z";
+var BUILD_SUBJECT = "fix(seed): a new visitor starts empty; the energy choice shows the minutes it buys";
+var BUILD_AT = "2026-12-20T10:55:52.234Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
