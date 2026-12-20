@@ -1892,11 +1892,16 @@ export function CanvasScreen() {
               <h4>رؤى</h4>
             </div>
             <p>
+              {/* A sentence template with an empty slot reads as a bug: on a new
+                  account there is no top subject and no peak day, so the card
+                  says that in its own words instead of printing «كان ،». */}
               {metric === "task"
-                ? `أكتر مادة اتقدّمت فيها: ${topTaskRow.subjectName}، ${lessonsAr(topTaskRow.coveredLessons)}. وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
-                : week.length > 0
-                  ? `أعلى يوم في مذاكرتك كان ${durationAr(peakMinutes)}، وإجمالي الأسبوع ${durationAr(weekMinutes)} على ${(() => { const n = week.filter((d) => (d.actualMin || 0) > 0).length; return n === 1 ? "يوم واحد" : n === 2 ? "يومين" : `${num(n)} أيام`; })()}.`
-                  : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
+                ? topTaskRow && coverage.covered > 0
+                  ? `أكتر مادة اتقدّمت فيها: ${topTaskRow.subjectName}، ${lessonsAr(topTaskRow.coveredLessons)}. وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
+                  : "لسه مفيش مهام متغطية. أول مهمة تخلصها وهتبدأ تشوف أرقامك هنا."
+                : weekMinutes > 0
+                  ? `أعلى يوم في مذاكرتك كان ${durationAr(peakMinutes)}، وإجمالي الأسبوع ${durationAr(weekMinutes)} على ${(() => { const n = week.filter((d) => (d.actualMin || 0) > 0).length; return n === 0 ? "ولا يوم" : n === 1 ? "يوم واحد" : n === 2 ? "يومين" : `${num(n)} أيام`; })()}.`
+                  : "لسه مفيش دقايق مسجّلة الأسبوع ده. أول جلسة مذاكرة وهتبدأ تشوف أرقامك."}
             </p>
             {/* مفيش صور في كارت رؤى: صورة كتاب من الويب مش معناها حاجة هنا. */}
           </div>
