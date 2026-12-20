@@ -129,7 +129,7 @@ export function MethodPanel({
                 {state === "now" && step.hint ? <span className={styles.taskHint}>{step.hint}</span> : null}
               </span>
               <span className={styles.taskMeta}>
-                {step.minutes ? <span className={styles.taskMin}>{`${num(step.minutes)} د`}</span> : null}
+                {step.minutes ? <span className={styles.taskMin}>{`${num(step.minutes)} دقايق`}</span> : null}
                 <span className={styles.taskState}>
                   {state === "done" ? "خلصت" : state === "now" ? "دلوقتي" : "جاية"}
                 </span>

@@ -442,28 +442,45 @@
   line-height: 1.7;
 }
 
+/* عمود واحد: المدة فوق والحالة تحتها، بنفس الخط ونفس المسافة في كل صف —
+   كانوا كتلتين بأوزان وأحجام مختلفة. */
 .taskMeta {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 2px;
+  gap: 3px;
   white-space: nowrap;
+  line-height: 1.25;
 }
 
 .taskMin {
-  color: var(--text-faint);
+  color: var(--text-muted);
   font-size: var(--fs-meta, 12px);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .taskState {
   color: var(--text-faint);
   font-size: 11px;
+  font-weight: 400;
+}
+
+/* تلات حالات بتلات أشكال: خلصت = باهتة، دلوقتي = برتقالي، جاية = أخفت. */
+.task[data-task-state="done"] .taskState {
+  color: var(--text-faint);
+  font-weight: 500;
 }
 
 .task[data-task-state="now"] .taskState {
   color: var(--accent-ink);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.task[data-task-state="next"] .taskState {
+  color: var(--text-faint);
+  font-weight: 400;
+  opacity: 0.72;
 }
 
 .taskDone {
