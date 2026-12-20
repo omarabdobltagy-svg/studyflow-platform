@@ -101,7 +101,17 @@ export function useCoreActions() {
     onError: (_err, _vars, ctx) => {
       if (ctx?.prev) qc.setQueryData(key, ctx.prev);
     },
-    onSuccess: (res) => {
+    onSuccess: (res, vars) => {
+      /* Success is the server's answer and the change in the data, not the
+         click. A 2xx that leaves the node exactly as it was is a failure the
+         student must hear about, not a green toast. */
+      const saved = res.snapshot.plan.days.some((day) =>
+        day.nodes.some((n) => n.id === vars.nodeId && n.status === "done"),
+      );
+      if (!saved) {
+        qc.invalidateQueries({ queryKey: key });
+        throw new Error("complete-not-saved");
+      }
       setSnapshot(res.snapshot);
     },
   });
