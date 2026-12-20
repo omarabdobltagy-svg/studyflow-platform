@@ -2346,11 +2346,15 @@ body {
   .mw-stage{max-width:720px!important;margin:0 auto!important}
 }
 
-
 /* ============================================================================
-   ≥١٢٨٠: نفس تجربة ١١٨٠ بالحرف — التطبيق محصور عند ١١٨٠ ومتوسّط، والفراغ
-   الزيادة يروح برّه التطبيق مش جواه. قاعدة واحدة، مفيش قواعد أعمدة جديدة.
+   ≥١٢٨٠: الحشو ٢٨٤px اللي كان على شمال المسرح بيتشال، والكارت ياخد ٤٢٠px
+   (٥٢٠ من ١٤٤٠). قاعدة الـ1024 بتاعة الأعمدة ما بتلمسش — الأعمدة تتقلب لما
+   الأبناء ياخدوا grid-column صريحة، وده مش بيحصل هنا.
    ============================================================================ */
 @media (min-width:1280px){
-  .mw-app{max-width:1180px;margin-inline:auto}
+  .mw-spine-slot{padding-inline-end:0!important}
+  .mw-spine-slot [class*="_spine_"]{max-width:min(420px,100%)!important}
+}
+@media (min-width:1440px){
+  .mw-spine-slot [class*="_spine_"]{max-width:min(520px,100%)!important}
 }
