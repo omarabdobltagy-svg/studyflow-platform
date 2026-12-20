@@ -340,7 +340,7 @@ describe("subject curriculum layouts", () => {
       expect(topics.map(choice => choice.lessonNumber)).toEqual([unitNumber + ".1", unitNumber + ".2", unitNumber + ".3", unitNumber + ".4"]);
       expect(topics.every(choice => Boolean(choice.title.trim()))).toBe(true);
       expect(vocabulary).toHaveLength(1);
-      expect(vocabulary[0]).toMatchObject({ title: "Vocabulary", lessonNumber: "1", unitNumber });
+      expect(vocabulary[0]).toMatchObject({ title: `مفردات الوحدة ${unitNumber} — ${unit!.unitTitle}`, lessonNumber: "1", unitNumber });
       expect(grammar).toHaveLength(expectedGrammarCounts[unitNumber - 1]);
       expect(grammar.map(choice => choice.lessonNumber)).toEqual(
         unitNumber === 1 ? ["2", "4 & 5"] : grammar.map((_choice, index) => String(index + 2))
@@ -388,7 +388,7 @@ describe("subject curriculum layouts", () => {
     expect(branches.find(branch => branch.branchId === "ENG_STORY")?.choices).toHaveLength(10);
     expect(branches.find(branch => branch.branchId === "ENG_STORY")?.choices[0].title).toBe("A Dream of Adventure");
     expect(branches.find(branch => branch.branchId === "ENG_VOCABULARY")?.choices[0]).toMatchObject({
-      nodeId: "ENG_VOCABULARY_U1", title: "Vocabulary", lessonNumber: "1", lessonType: "vocabulary", unitNumber: 1,
+      nodeId: "ENG_VOCABULARY_U1", title: "مفردات الوحدة 1 — Living Well in a Complex World", lessonNumber: "1", lessonType: "vocabulary", unitNumber: 1,
     });
     expect(branches.find(branch => branch.branchId === "ENG_GRAMMAR")?.choices.slice(0, 3).map(choice => ({
       nodeId: choice.nodeId, title: choice.title, lessonNumber: choice.lessonNumber, unitNumber: choice.unitNumber,
@@ -413,7 +413,7 @@ describe("subject curriculum layouts", () => {
   it("shows the English lesson number and skill type in progress picker descriptions", () => {
     const vocabulary = getSIECheckpointProgressOptions("ENG1_G2_BAC", "ENG_VOCABULARY");
     const grammar = getSIECheckpointProgressOptions("ENG1_G2_BAC", "ENG_GRAMMAR");
-    expect(vocabulary[0].description).toContain("Lesson 1 · Vocabulary");
+    expect(vocabulary[0].description).toContain("الوحدة 1: Living Well in a Complex World");
     expect(vocabulary[0].description).toContain("الوحدة 1");
     expect(grammar[0].description).toContain("Lesson 2 · Grammar");
     expect(grammar[0].description).toContain("الوحدة 1");

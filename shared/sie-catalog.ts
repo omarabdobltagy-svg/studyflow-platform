@@ -1247,7 +1247,7 @@ export function getSIECheckpointChoiceTypeLabel(choice: SIECheckpointChoice): st
 function getSIECheckpointSequenceLabel(choice: SIECheckpointChoice): string {
   const sequence = choice.lessonNumber?.trim();
   if (!sequence) return "";
-  if (choice.branchId === "ENG_VOCABULARY") return `Lesson ${sequence} · Vocabulary`;
+  if (choice.branchId === "ENG_VOCABULARY") return "";
   if (choice.branchId === "ENG_GRAMMAR") return `Lesson ${sequence} · Grammar`;
   if (/^\d+(?:\.\d+)?$/.test(sequence)) {
     if (choice.lessonType === "topic") return `Lesson ${sequence}`;
@@ -1341,7 +1341,7 @@ export function getSIECheckpointBranches(subjectId: string): SIECheckpointBranch
     const vocabularyChoices = unitCatalog.map(unit => ({
       // Keep the legacy ID so already-saved vocabulary progress is still recognized.
       nodeId: `ENG_VOCABULARY_U${unit.unitNumber}`,
-      title: "Vocabulary",
+      title: `مفردات الوحدة ${unit.unitNumber} — ${unit.unitTitle}`,
       note: "مفردات وتعابير الوحدة",
       unitTitle: unit.unitTitle,
       unitNumber: unit.unitNumber,
