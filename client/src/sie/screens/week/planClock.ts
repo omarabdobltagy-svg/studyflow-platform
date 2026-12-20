@@ -40,7 +40,9 @@ export function durationLabel(
  */
 export function nodeStateLabel(status: string): string {
   if (status === "done") return "خلصت";
-  if (status === "active") return "لسه";
+  /* «لسه» اتحجزت لـupcoming: الاتنين كانوا نفس الكلمة، فالحالة النشطة
+     ماكانتش تتفرّق عن اللي جاي. */
+  if (status === "active") return "دلوقتي";
   if (status === "needs_explanation") return "محتاج توضيح";
   if (status === "overdue") return "فات ميعاده";
   return "لسه";
