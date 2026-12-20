@@ -2434,3 +2434,9 @@ body {
 @media (max-width:640px){
   .cardActions,[class*="_cardActions_"]{max-width:100%!important}
 }
+
+/* ٦٤١–١٢٧٩: المسار في وسط العمود، مش مزحوم على اليمين */
+@media (min-width:641px) and (max-width:1279px){
+  [class*="_path_"]{max-width:520px!important;margin-inline:auto!important}
+  [class*="_spineWrap_"]{justify-content:center!important}
+}
