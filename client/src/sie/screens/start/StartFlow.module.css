@@ -1028,3 +1028,41 @@
   font-size: var(--fs-sm, 14px);
   color: var(--muted);
 }
+
+/* Tablet and up: the plan is the content of the page, so it takes the width it
+   can use instead of a phone column in the middle of a 1024 screen. */
+@media (min-width: 900px) {
+  .stepBody,
+  .footerInner {
+    max-width: 800px;
+  }
+
+  .days {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+/* Phone: the CTA keeps its own row, and the two quiet links sit under it —
+   they were sharing one row with it and colliding at the bottom edge. */
+@media (max-width: 560px) {
+  .footerInner {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .nextWrap {
+    order: 1;
+    width: 100%;
+  }
+
+  .backButton {
+    order: 2;
+  }
+
+  .skipLink {
+    order: 3;
+    margin-inline-start: auto;
+  }
+}

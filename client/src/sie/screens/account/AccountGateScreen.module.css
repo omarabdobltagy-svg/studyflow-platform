@@ -30,21 +30,25 @@
 
 .main {
   width: 100%;
-  max-width: 1200px;
   flex: 1;
   margin-inline: auto;
   padding-block: clamp(12px, 2.4vh, 28px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(360px, 456px);
-  align-items: start;
-  gap: clamp(48px, 7vw, 112px);
+  /* One column, headline first: on a phone the two-column grid put the title
+     and the step counter below the form, off the bottom of the screen. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(18px, 3vh, 32px);
+  max-width: 620px;
+  margin-inline: auto;
 }
 
 .intro {
   max-width: 520px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
 }
 
 .eyebrow {
