@@ -776,7 +776,7 @@ export function WeekActivity({
               ))}
             </div>
             <p className="mw-act-foot">
-              {zero ? "لسه مفيش جلسات مسجلة" : `${durationAr(total)} مسجلة من ${durationAr(plannedTotal)} مخططة`}
+              {zero || total <= 0 ? "لسه مفيش وقت مسجل" : `${durationAr(total)} مسجلة من ${durationAr(plannedTotal)} مخططة`}
             </p>
           </div>
         ) : (
@@ -1838,7 +1838,7 @@ export function CanvasScreen() {
                 {metric === "task" || weekActual > 0 ? (
                   <>
                     <span className="mw-n">{num(metric === "task" ? coverage.covered : weekMinutes)}</span>
-                    <span className="mw-n-lbl">{metric === "task" ? "مهمة مكتملة" : "ساعة"}</span>
+                    <span className="mw-n-lbl">{metric === "task" ? "مهمة مكتملة" : "دقيقة"}</span>
                   </>
                 ) : null}
               </div>
@@ -1885,7 +1885,7 @@ export function CanvasScreen() {
               {metric === "task"
                 ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${lessonsAr(topTaskRow.coveredLessons)}، وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
                 : week.length > 0
-                  ? `أعلى يوم في مذاكرتك كان ${durationAr(peakMinutes)}، وإجمالي الأسبوع ${durationAr(weekMinutes)} على ${num(week.filter((d) => (d.actualMin || 0) > 0).length)} أيام.`
+                  ? `أعلى يوم في مذاكرتك كان ${durationAr(peakMinutes)}، وإجمالي الأسبوع ${durationAr(weekMinutes)} على ${(() => { const n = week.filter((d) => (d.actualMin || 0) > 0).length; return n === 1 ? "يوم واحد" : n === 2 ? "يومين" : `${num(n)} أيام`; })()}.`
                   : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
             </p>
             {/* مفيش صور في كارت رؤى: صورة كتاب من الويب مش معناها حاجة هنا. */}
