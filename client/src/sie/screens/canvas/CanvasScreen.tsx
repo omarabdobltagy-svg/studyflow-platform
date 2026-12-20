@@ -1398,20 +1398,23 @@ export function CanvasScreen() {
           <div className="mw-coverage">
             <h3>تغطية المنهج</h3>
             <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
-            {/* A plain bar: the isometric drawing read as a broken chart next to
-                a "137 من 8" figure, and it carried no information the bar lacks. */}
-            <div className="mw-cov-bar">
-              <span style={{ width: `${Math.max(0, Math.min(100, coverage.pct))}%` }} />
+            {/* The field is the card's subject, not a decoration: a plane in
+                perspective, a grid, and a dot for every covered lesson. */}
+            <div className="mw-cov3d" aria-hidden="true">
+              <div className="mw-cov3d-plane">
+                <span className="mw-cov3d-grid" />
+                {[0, 1, 2, 3, 4, 5, 6].map((dot) => (
+                  <span key={dot} className="mw-cov3d-dot" data-i={dot} />
+                ))}
+              </div>
             </div>
             <div className="mw-coverage-num">
-              <span className="mw-big mw-big-frac">
-                {num(coverage.covered)} <em>من</em> {num(coverage.total)}
-              </span>
-              <span className="mw-pct-ico">
-                <Icon name="arrow" />
+              <span className="mw-big">{arPct(coverage.pct)}</span>
+              <span className="mw-cov-frac">
+                {num(coverage.covered)} <em>من</em> {num(coverage.total)} درس
               </span>
             </div>
-            <p className="mw-coverage-sub">درس متغطي · تغطية {arPct(coverage.pct)}</p>
+            <p className="mw-coverage-sub">تغطية المنهج بأدلة مسجلة</p>
           </div>
 
           <div className="mw-nav-foot">
@@ -1437,22 +1440,12 @@ export function CanvasScreen() {
                 عرض السجل الكامل
               </a>
             </div>
-            <div className="mw-chart-wrap">
-              <svg className="mw-chart" ref={chartRef} viewBox="0 0 240 96" preserveAspectRatio="none" />
-              <div className="mw-chart-peak">
-                <span className="mw-peak-num">{num(metric === "task" ? peakDay.v : peakMinutes)}</span>
-                <span className="mw-peak-lbl">{metric === "task" ? `${peakDay.label} · دروس` : "أعلى يوم"}</span>
-              </div>
-            </div>
-            <div className="mw-chart-axis">
-              {metric === "task"
-                ? taskBars.map((bar) => (
-                    <span key={bar.date} data-today={bar.isToday ? "1" : undefined}>
-                      {bar.label}
-                    </span>
-                  ))
-                : week.map((day) => <span key={day.date}>{weekdayShort(day.date)}</span>)}
-            </div>
+            {/* The chart drew the week's plan as bars and called it activity:
+                the snapshot carries no date per finished step, so there is no
+                real per-day history to draw. One line says what is true. */}
+            <p className="mw-chart-line">
+              {`النهاردة ${num(doneNodes.length)} من ${num(today?.nodes.length ?? 0)} · فاضل ${num(remainingMin)} دقيقة على خطة النهاردة`}
+            </p>
 
             <div className="mw-numrow">
               <div className="mw-numrow-main">
