@@ -4,6 +4,7 @@ import { Skeleton } from "../primitives";
 import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { consumeProfileReminder } from "../core/profileProgress";
+import { ProfileBadge } from "../screens/profile/ProfileBadge";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { loadLastKnownSnapshot } from "../core/client";
 import { PlanSkeleton } from "./PlanSkeleton";
@@ -91,6 +92,7 @@ const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const ProfileScreen = lazyScreen(() => import("../screens/profile/ProfileScreen"));
+const ProfileGapsScreen = lazyScreen(() => import("../screens/profile/ProfileGapsScreen"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
 const SettingsScreen = lazyScreen(() => import("../screens/settings/SettingsScreen"));
 const PlatformsScreen = lazyScreen(() => import("../screens/platforms/PlatformsScreen"));
@@ -197,7 +199,7 @@ function DockLayer() {
      under it. Its own controls sit on the canvas. */
   /* «المساعد» بياخد الشاشة كلها: الكومبوزر تحت، والدوك مشترك معاه على نفس
      الحتة. */
-  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/platforms", "/curriculum", "/", "/ai"];
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
     path === "/week"
@@ -211,7 +213,14 @@ function DockLayer() {
             : path === "/" || path === "/horizon"
               ? "canvas"
               : "more";
-  return <CommandDock active={active} calendarLabel={calendarLabel} />;
+  return (
+    <>
+      {/* The profile is never a wall, but it is never silent either: while it is
+          incomplete this notice sits on the app and leads to the missing step. */}
+      <ProfileBadge />
+      <CommandDock active={active} calendarLabel={calendarLabel} />
+    </>
+  );
 }
 
 export function SieRoutes() {
@@ -242,6 +251,7 @@ export function SieRoutes() {
             journey, not a second onboarding nobody lands on. */}
         <Route path="/onboarding" component={OnboardingWizard} />
         <Route path="/profile" component={ProfileScreen} />
+        <Route path="/profile/gaps" component={ProfileGapsScreen} />
         <Route path="/start" component={StartFlow} />
         {/* The old artboard was a second canvas reachable only by URL, and it
             looked nothing like the product. One canvas: the plan. */}

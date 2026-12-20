@@ -10,6 +10,8 @@ const KEY = "sie:profile-step:v1";
 
 export type ProfileStepState = {
   done: boolean;
+  /** الفجوات اتظبطت مرة واحدة على الأقل. */
+  gapsDone?: boolean;
   pending: boolean;
   reminded: boolean;
   skipAt: number;
@@ -24,6 +26,7 @@ export function readProfileStep(): ProfileStepState {
     const parsed = JSON.parse(raw) as Partial<ProfileStepState>;
     return {
       done: Boolean(parsed.done),
+      gapsDone: Boolean(parsed.gapsDone),
       pending: Boolean(parsed.pending),
       reminded: Boolean(parsed.reminded),
       skipAt: Number(parsed.skipAt) || 0,

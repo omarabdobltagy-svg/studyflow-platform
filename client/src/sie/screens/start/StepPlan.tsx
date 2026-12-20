@@ -1,7 +1,8 @@
 import { arDigits, arTitle } from "../../copy/ar";
 import React from "react";
 import { PencilLine } from "lucide-react";
-import { buildWeekPlan, countNounForm, countPhrase, resolveSubjects, type StartDraft } from "./flow";
+import { buildWeekPlan, countPhrase, resolveSubjects, type StartDraft } from "./flow";
+import { hoursAr } from "../../copy/ar";
 import styles from "./StartFlow.module.css";
 
 const KIND_LABELS: Record<string, string> = {
@@ -61,26 +62,17 @@ export function StepPlan({
       ) : null}
       <div className={styles.summaryCard}>
         {preview ? null : (
-        <div className={styles.statRow}>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{arDigits(plan.items.length)}</span>
-            <span className={styles.statLabel}>
-              {countNounForm(plan.items.length, "بند في الأسبوع", "بندين في الأسبوع", "بنود في الأسبوع", "بند في الأسبوع")}
+          <p className={styles.statSentence}>
+            <span>{countPhrase(plan.items.length, "بند واحد في الأسبوع", "بندين في الأسبوع", "بنود في الأسبوع", "بند في الأسبوع")}</span>
+            <span className={styles.statDot} aria-hidden="true">·</span>
+            <span>{hoursAr(plan.totalMinutes)}</span>
+            <span className={styles.statDot} aria-hidden="true">·</span>
+            <span>
+              {plan.missingCount > 0
+                ? `ناقص من شغلك ${countPhrase(plan.missingCount, "حاجة واحدة", "حاجتين", "حاجات", "حاجة")}`
+                : "مفيش نواقص وراك"}
             </span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{arDigits(Math.round(plan.totalMinutes / 60))}</span>
-            <span className={styles.statLabel}>
-              {countNounForm(Math.round(plan.totalMinutes / 60), "ساعة تقريبًا", "ساعتين تقريبًا", "ساعات تقريبًا", "ساعة تقريبًا")}
-            </span>
-          </div>
-          <div className={styles.stat}>
-            <span className={styles.statValue}>{arDigits(plan.missingCount)}</span>
-            <span className={styles.statLabel}>
-              {countNounForm(plan.missingCount, "ناقص من شغلك", "ناقصين من شغلك", "نواقص من شغلك", "ناقص من شغلك")}
-            </span>
-          </div>
-        </div>
+          </p>
         )}
         <p className={styles.planNote}>{plan.paceNote}</p>
         <p className={styles.planReason}>

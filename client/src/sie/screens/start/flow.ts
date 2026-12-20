@@ -16,13 +16,15 @@ import { addCairoCalendarDays, getCairoDateKey } from "../../../lib/cairo-calend
  * a name or a phone number: the account form owns those, and a field is asked
  * once.
  */
-export const FLOW_STEP_COUNT = 4;
+export const FLOW_STEP_COUNT = 3;
 export const FLOW_STORAGE_KEY = "sie:start:flow:v1";
 
 export type FlowSystemId = SIESystemId | "OTHER";
 export type GradeYearId = "G1" | "G2" | "G3";
 export type LecturePart = "video" | "file" | "homework" | "external";
 export type LectureState = { video: boolean; file: boolean; homework: boolean; external: boolean };
+
+export type BranchStand = { lastReachedNodeId: string | null; gaps: string[] };
 
 export type SubjectProgress = {
   unknown: boolean;
@@ -32,12 +34,22 @@ export type SubjectProgress = {
 
 export type StartDraft = {
   step: number;
+  /**
+   * أين يقف في كل فرع: آخر درس وصله، والفجوات اللي عدّاها ولم يتقنها.
+   * ده الموديل اللي الأونبوردنج بيسلّمه للمحرك — مفيش «وضع» ولا «متأخر».
+   */
+  branchStand: Record<string, BranchStand>;
   systemId: FlowSystemId | "";
   gradeYear: GradeYearId | "";
   trackId: string;
   trackText: string;
   electiveChoice: Record<string, string>;
   customSubjects: string[];
+  /** The teacher each subject is actually studied with; empty means «بعدين». */
+  teacherBySubject: Record<string, string>;
+  /** How many days a week he studies, and how long a day he can hold. */
+  studyDays: number;
+  dayMinutes: number;
   progress: Record<string, SubjectProgress>;
   studentName: string;
   phone: string;
@@ -83,12 +95,16 @@ export const emptyProgress: SubjectProgress = { unknown: false, lectures: {}, cu
 
 export const emptyDraft: StartDraft = {
   step: 1,
+  branchStand: {},
   systemId: "",
   gradeYear: "",
   trackId: "",
   trackText: "",
   electiveChoice: {},
   customSubjects: [],
+  teacherBySubject: {},
+  studyDays: 5,
+  dayMinutes: 60,
   progress: {},
   studentName: "",
   phone: "",
@@ -104,9 +120,13 @@ export function readDraft(): StartDraft {
     return {
       ...emptyDraft,
       ...parsed,
-      step: Math.min(Math.max(Number(parsed.step) || 1, 1), 3),
+      step: Math.min(Math.max(Number(parsed.step) || 1, 1), 2),
+      branchStand: parsed.branchStand ?? {},
       electiveChoice: parsed.electiveChoice ?? {},
       customSubjects: parsed.customSubjects ?? [],
+      teacherBySubject: parsed.teacherBySubject ?? {},
+      studyDays: Number(parsed.studyDays) || 5,
+      dayMinutes: Number(parsed.dayMinutes) || 60,
       progress: parsed.progress ?? {},
     };
   } catch {
@@ -162,7 +182,11 @@ export function resolveSubjects(draft: StartDraft): FlowSubject[] {
   const electives: FlowSubject[] = [];
   getSIEElectiveGroups(track.trackId).forEach((group, index) => {
     const chosen = draft.electiveChoice[String(index)];
-    const subject = group.find((item) => item.subjectId === chosen);
+    /* الشاشة بتكتب `id` والمادة بتتقرا بـ`subjectId` — بنطابق الاتنين عشان
+       مادة التخصص ماتسقطش من الخطة. */
+    const subject = group.find(
+      (item) => item.subjectId === chosen || (item as unknown as { id?: string }).id === chosen,
+    );
     if (!subject) return;
     electives.push({
       key: subject.subjectId,
@@ -234,15 +258,8 @@ export function stepIssues(draft: StartDraft, step: number): string[] {
     }
   }
 
-  if (step === 2) {
-    const subjects = resolveSubjects(draft);
-    if (subjects.length === 0) issues.push("اختار مادة واحدة على الأقل.");
-    const unanswered = subjects.filter((subject) => !isProgressAnswered(progressFor(draft, subject.key), subject));
-    if (unanswered.length > 0) {
-      issues.push(`علّم اللي خلصته في ${unanswered[0].name}، أو اختار «مش عارف».`);
-    }
-  }
-
+  /* الخطوة ٢ هي الخطة نفسها، مفيش أسئلة فيها. «واقف فين» في إكمال الملف،
+     وكل فرع فيها اختياري. */
   return issues;
 }
 

@@ -11,7 +11,8 @@ import { coreApiClient } from "../../core/client";
 import { markProfileDone, markProfileSkipped } from "../../core/profileProgress";
 import { journeyLabel } from "../start/steps";
 import { arDigits } from "../../copy/ar";
-import { EMAIL_RE, PHONE_RE, readDraft, resolveSubjects, saveDraft, type StartDraft } from "../start/flow";
+import { EMAIL_RE, PHONE_RE, readDraft, saveDraft, type StartDraft } from "../start/flow";
+import { StepWhere } from "../start/StepWhere";
 import styles from "./ProfileScreen.module.css";
 
 type TeacherChoice = { teacherId: string };
@@ -31,12 +32,13 @@ export default function ProfileScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
   const { data: viewer } = useViewer();
 
-  const draft = useMemo<StartDraft>(() => (typeof window === "undefined" ? ({} as StartDraft) : readDraft()), []);
-  const subjects = useMemo(() => resolveSubjects(draft), [draft]);
+  const [draft, setDraft] = useState<StartDraft>(() =>
+    typeof window === "undefined" ? ({} as StartDraft) : readDraft(),
+  );
+  const patch = (next: Partial<StartDraft>) => setDraft((current) => ({ ...current, ...next }));
 
   const [guardianPhone, setGuardianPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [teachers, setTeachers] = useState<Record<string, string>>({});
   const [issues, setIssues] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -58,7 +60,7 @@ export default function ProfileScreen() {
         };
         if (stored.guardianPhone) setGuardianPhone(stored.guardianPhone);
         if (stored.email) setEmail(stored.email);
-        if (stored.teachers) setTeachers(stored.teachers);
+        if (stored.teachers) patch({ teacherBySubject: stored.teachers });
       })
       .catch(() => undefined);
     return () => {
@@ -85,7 +87,7 @@ export default function ProfileScreen() {
       studentName: draft.studentName || viewer?.displayName || "",
       guardianPhone: guardianPhone.trim(),
       email: email.trim(),
-      teachers,
+      teachers: draft.teacherBySubject,
     };
     try {
       /* The guardian number, the email and the teacher of each subject are
@@ -117,8 +119,8 @@ export default function ProfileScreen() {
           {/* الرقم في الهيدر فوق، من عدّاد الرحلة الواحد — مفيش رقم تاني هنا. */}
           <h1 className={styles.title}>خلّي محور يفيدك أكتر</h1>
           <p className={styles.sub}>
-            حسابك محفوظ. الحاجات اللي تحت هي اللي بتخلّي الخطة أدق والتذكير يوصل في وقته —
-            وكلها بتتحفظ في ملفك، وتقدر تعدّلها بعدين من الإعدادات.
+            دي آخر خطوة، وفيها كل حاجة تخلّي محور يفيدك أكتر: المتابعة، المدرسين، والإعدادات
+            التفصيلية. كلها بتتحفظ في ملفك، وتقدر ترجع تعدّلها في أي وقت.
           </p>
 
           <section className={styles.section}>
@@ -155,44 +157,8 @@ export default function ProfileScreen() {
             </div>
           </section>
 
-          <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>مدرّسك في كل مادة</h2>
-            <p className={styles.sectionSub}>
-              المدرس هو مصدر إعلانات المحاضرات والمراجعات. لو مش عارف، سيبها «مش محدد».
-            </p>
-            {subjects.length === 0 ? (
-              <p className={styles.hint}>مفيش مواد محفوظة لسه — تقدر ترجع للأسئلة السريعة في أي وقت.</p>
-            ) : (
-              <div className={styles.subjectList}>
-                {subjects.map((subject) => {
-                  const options =
-                    subject.catalogId && draft.systemId && draft.systemId !== "OTHER"
-                      ? getSIETeachersForSubject(subject.catalogId, draft.systemId as SIESystemId)
-                      : [];
-                  return (
-                    <div key={subject.key} className={styles.subjectRow}>
-                      <span className={styles.subjectName}>{subject.name}</span>
-                      <select
-                        className={styles.select}
-                        aria-label={`مدرس ${subject.name}`}
-                        value={teachers[subject.key] ?? ""}
-                        onChange={(event) =>
-                          setTeachers((current) => ({ ...current, [subject.key]: event.target.value }))
-                        }
-                      >
-                        <option value="">مش محدد</option>
-                        {options.map((teacher) => (
-                          <option key={teacher.teacherId} value={teacher.teacherId}>
-                            {teacher.nameAr}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
+          {/* المدرسين و«واقف فين» والأيام: خطوة إكمال الملف نفسها. */}
+          <StepWhere draft={draft} patch={patch} kicker="أكمل ملفك" />
 
           {issues.length > 0 && (
             <p className={styles.issueLine} role="alert">

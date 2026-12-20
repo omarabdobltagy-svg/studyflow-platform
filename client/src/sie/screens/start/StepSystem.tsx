@@ -101,7 +101,16 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
                   role="radio"
                   aria-checked={active}
                   className={[styles.optionCard, active ? styles.optionCardActive : ""].filter(Boolean).join(" ")}
-                  onClick={() => patch({ trackId: track.trackId, electiveChoice: {}, progress: {} })}
+                  onClick={() => {
+                    patch({ trackId: track.trackId, electiveChoice: {}, progress: {} });
+                    /* الشعبة اللي ليها مادة تخصص: السؤال بيتفتح تحتها على طول،
+                       والطالب بيتودّى عليه — مش يعدّي عليه وهو مش شايفه. */
+                    requestAnimationFrame(() => {
+                      window.setTimeout(() => {
+                        document.getElementById("elective-section")?.scrollIntoView({ block: "center", behavior: "smooth" });
+                      }, 60);
+                    });
+                  }}
                 >
                   <span className={styles.optionTitle}>{track.nameAr}</span>
                   {track.note && <span className={styles.optionNote}>{track.note}</span>}
@@ -127,7 +136,7 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
         requiredElectiveGroups(draft).map((group, index) => {
           const chosenId = Object.values(draft.electiveChoice).find((id) => group.some((subject) => subject.id === id)) ?? "";
           return (
-            <div className={styles.section} key={`elective-${index}`}>
+            <div className={styles.section} id="elective-section" key={`elective-${index}`}>
               <span className={styles.label}>مادة تخصصك</span>
               <div className={styles.chipRow} role="radiogroup" aria-label="مادة تخصصك">
                 {group.map((subject) => {

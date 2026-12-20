@@ -6,7 +6,6 @@ import { MehwarLockup } from "../../design/MehwarLockup";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button } from "../../primitives";
 import { StepPlan, type PlanPreview } from "./StepPlan";
-import { StepProgress } from "./StepProgress";
 import { StepSystem } from "./StepSystem";
 import {
   clearDraft,
@@ -26,7 +25,9 @@ import styles from "./StartFlow.module.css";
 
 /* The three screens this flow owns. The journey's own counter (welcome,
    details, account, profile, settings) is a different, longer number. */
-const FLOW_SCREENS = 3;
+/* الخطوة ٢ = النظام والسنة والشعبة ومادة التخصص، وبعدها الحساب مباشرة.
+   المدرسين و«واقف فين» والأيام انتقلوا لخطوة إكمال الملف. */
+const FLOW_SCREENS = 2;
 /* أول أسبوع من الخطة الحقيقية بيتعرض، والباقي بيتقال عدده. */
 const PREVIEW_DAYS = 7;
 
@@ -86,7 +87,7 @@ export default function StartFlow() {
   const issues = skipProgress ? [] : stepIssues(draft, draft.step);
   /* The plan is the last thing this flow shows: it is the value the visitor
      came for, and it comes before the account, never after it. */
-  const isLast = draft.step === 3;
+  const isLast = draft.step === 2;
 
   function patch(next: Partial<StartDraft>) {
     setDraft((current) => ({ ...current, ...next }));
@@ -215,6 +216,7 @@ export default function StartFlow() {
 
         <div
           className={styles.progress}
+          dir="rtl"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={FLOW_SCREENS}
@@ -233,8 +235,7 @@ export default function StartFlow() {
         <main ref={bodyRef} className={styles.body}>
           <div className={styles.stepBody}>
             {draft.step === 1 && <StepSystem draft={draft} patch={patch} />}
-            {draft.step === 2 && <StepProgress draft={draft} patch={patch} />}
-            {draft.step === 3 && <StepPlan draft={draft} preview={preview} onEdit={() => patch({ step: 2 })} />}
+            {draft.step === 2 && <StepPlan draft={draft} preview={preview} onEdit={() => patch({ step: 1 })} />}
           </div>
         </main>
 
@@ -248,7 +249,7 @@ export default function StartFlow() {
             {/* The questions are an offer, not a gate: a student who came to
                 study today leaves them here and finds them in الإعدادات. The
                 answers given so far are already saved, so nothing is lost. */}
-            {draft.step === 2 ? (
+            {draft.step === 1 ? (
               /* «عدّي للخطة» مش موجود للشعبة اللي ليها مادة تخصص: السكيب كان
                  بيسيب الطالب بمنهج ناقص. باقي الشعب بتعدّي عادي. */
               missingElectiveGroup(draft) || requiredElectiveGroups(draft).length > 0 ? null : (
@@ -309,5 +310,11 @@ function buildProfile(draft: StartDraft) {
     electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
     customSubjects: draft.customSubjects,
     progress: draft.progress,
+    /* أين يقف في كل فرع: { lastReachedNodeId, gaps } — ده اللي المحرك بيقراه
+       بدل أي «وضع». المدرسين وأيام الأسبوع ووقت اليوم بيسافروا معاه. */
+    branchStand: draft.branchStand,
+    teacherBySubject: draft.teacherBySubject,
+    studyDays: draft.studyDays,
+    dayMinutes: draft.dayMinutes,
   };
 }
