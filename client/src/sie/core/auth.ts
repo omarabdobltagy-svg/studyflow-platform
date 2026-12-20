@@ -395,6 +395,20 @@ export async function resetPassword(token: string, password: string): Promise<vo
   forgetDeviceDrafts();
 }
 
+/**
+ * Changing the password from inside the account.
+ *
+ * The old password is asked for because the session alone is not the student:
+ * a phone left open on a desk is not a reason to lose the account. Every other
+ * device is signed out when this succeeds; this one stays.
+ */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await call("/auth/change-password", {
+    method: "POST",
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+}
+
 export async function verifyEmailToken(
   token: string,
 ): Promise<{ ok: boolean; already?: boolean; email?: string }> {

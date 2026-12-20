@@ -5,6 +5,7 @@ import {
   normalizeAuthIdentifier,
   resolveAuthViewer,
   signAuthSessionToken,
+  verifyPasswordPbkdf2,
   type AuthAccountStore,
 } from "../core/auth";
 import type { D1Like } from "./d1-store";
@@ -395,6 +396,54 @@ export async function handleRecoveryHttp(
     await db.prepare("UPDATE email_verifications SET used_at = ?2 WHERE token_hash = ?1").bind(tokenHash, now).run();
     await db.prepare("UPDATE accounts SET email_verified_at = ?2, updated_at = ?2 WHERE id = ?1").bind(account.id, now).run();
     return { status: 200, body: { ok: true, email: row.email } };
+  }
+
+  /* -- تغيير كلمة السر وانت داخل -- */
+  if (method === "POST" && path === "/auth/change-password") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts,
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "لازم تسجل دخول الأول" } };
+    }
+    const body = bodyOf(req);
+    const current = typeof body.currentPassword === "string" ? body.currentPassword : "";
+    const next = typeof body.newPassword === "string" ? body.newPassword : "";
+    if (next.length < 8) {
+      return { status: 400, body: { errorAr: "كلمة المرور الجديدة لازم تكون 8 حروف أو أرقام على الأقل" } };
+    }
+    if (next.length > 128) {
+      return { status: 400, body: { errorAr: "كلمة المرور طويلة زيادة عن اللازم" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "الحساب ده مش موجود" } };
+    const valid = current ? await verifyPasswordPbkdf2(current, account.passwordSaltHex, account.passwordHashHex) : false;
+    if (!valid) {
+      return { status: 401, body: { errorAr: "كلمة المرور الحالية مش مظبوطة" } };
+    }
+
+    const { saltHex, hashHex } = await hashPasswordPbkdf2(next);
+    const now = new Date().toISOString();
+    const nextEpoch = (account.sessionEpoch ?? 0) + 1;
+    await db
+      .prepare(
+        `UPDATE accounts
+           SET password_salt_hex = ?2, password_hash_hex = ?3, session_epoch = ?4, updated_at = ?5
+         WHERE id = ?1`,
+      )
+      .bind(account.id, saltHex, hashHex, nextEpoch, now)
+      .run();
+
+    /* Every other device is signed out by the epoch bump; this one keeps
+       working with a cookie signed on the new generation. */
+    const sessionToken = await signAuthSessionToken(account.id, req.authSecret, undefined, nextEpoch);
+    return {
+      status: 200,
+      body: { ok: true },
+      setCookie: buildAuthCookieHeader(sessionToken, req.isSecureRequest),
+    };
   }
 
   /* -- ابعت الرابط تاني، من جوه التطبيق -- */
