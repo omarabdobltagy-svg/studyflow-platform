@@ -1868,7 +1868,7 @@ import {
   buildSignals,
   selectMethod,
 } from "./ai/select";
-import { getMethod, METHOD_LIBRARY_VERSION, methodsFor, pickMethodId } from "./ai/methods";
+import { getMethod, METHOD_LIBRARY_VERSION, lessonTypeOf, methodWhyAr, methodsFor, pickMethodId } from "./ai/methods";
 
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
   const yearMap = computeYearMap(state);
@@ -2171,20 +2171,16 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const ticks = state.methodStepTicks?.[node.id] ?? {};
     /* «اخترتها بنفسك» is only true when he picked another method: switching
        only the size keeps the engine's own sentence about why this method. */
-    const enginePickId = pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1]);
     /* «مضغوطة» is said for the reason it is actually on: his own tap, or a day
        with less than ten minutes left. */
     const quickNote =
       variant === "quick"
         ? chosen?.variant === "quick"
-          ? "، ومضغوطة على قد وقتك"
-          : "، ومضغوطة لأن وقتك أقل من ١٠ دقايق"
+          ? " ومضغوطة على قد وقتك."
+          : " ومضغوطة لأن وقتك أقل من ١٠ دقايق."
         : "";
-    const why =
-      (chosen && chosen.methodId !== enginePickId ? chosen.whyAr : null) ||
-      (node.kind === "review"
-        ? `مراجعة: «${def.nameAr}» هي الأنسب للاسترجاع${quickNote}.`
-        : `محاضرة: «${def.nameAr}» مناسبة لمادة ${node.subjectName ?? "الدروس"}${quickNote}.`);
+    /* The line says what the method does in this lesson, not its own name again. */
+    const why = `${methodWhyAr(def, lessonTypeOf(node.kind), node.subjectName)}${quickNote}`;
     return {
       methodId: def.id,
       nameAr: def.nameAr,

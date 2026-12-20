@@ -28295,7 +28295,8 @@ function computeBootstrapSnapshot(state, viewer) {
     const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
     const ticks = state.methodStepTicks?.[node2.id] ?? {};
     const enginePickId = pickMethodId(node2.subjectName, node2.kind);
-    const why = (chosen && chosen.methodId !== enginePickId ? chosen.whyAr : null) || (node2.kind === "review" ? `\u0645\u0631\u0627\u062C\u0639\u0629: \xAB${def.nameAr}\xBB \u0647\u064A \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639${variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : ""}.` : `\u0645\u062D\u0627\u0636\u0631\u0629: \xAB${def.nameAr}\xBB \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0645\u0627\u062F\u0629 ${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0648\u0633"}${variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : ""}.`);
+    const quickNote = variant === "quick" ? chosen?.variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0639\u0644\u0649 \u0642\u062F \u0648\u0642\u062A\u0643" : "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : "";
+    const why = (chosen && chosen.methodId !== enginePickId ? chosen.whyAr : null) || (node2.kind === "review" ? `\u0645\u0631\u0627\u062C\u0639\u0629: \xAB${def.nameAr}\xBB \u0647\u064A \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639${quickNote}.` : `\u0645\u062D\u0627\u0636\u0631\u0629: \xAB${def.nameAr}\xBB \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0645\u0627\u062F\u0629 ${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0648\u0633"}${quickNote}.`);
     return {
       methodId: def.id,
       nameAr: def.nameAr,
@@ -29290,10 +29291,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "83e2483a5f7ea02df7fd9f33359bf475b7bad9e6";
+var BUILD_COMMIT = "e940df80444c48686a718e3d2aa441b6a5763fb1";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix140: \u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0645\u0636\u063A\u0648\u0637 \u0645\u0628\u064A\u063A\u064A\u0651\u0631\u0634 \u062C\u0645\u0644\u0629 \xAB\u0644\u064A\u0647\xBB";
-var BUILD_AT = "2026-12-20T07:23:33.027Z";
+var BUILD_SUBJECT = "fix141: \u062C\u0645\u0644\u0629 \xAB\u0645\u0636\u063A\u0648\u0637\u0629\xBB \u0628\u062A\u0642\u0648\u0644 \u0633\u0628\u0628\u0647\u0627 \u0627\u0644\u062D\u0642\u064A\u0642\u064A";
+var BUILD_AT = "2026-12-20T07:24:41.589Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
