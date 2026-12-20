@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { durationAr } from "../../copy/format";
 import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { hoursAr } from "../../copy/ar";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
@@ -139,7 +140,7 @@ export function RailBoard({
         wire: lastDone.estimateMin > 0 ? arDigits(lastDone.estimateMin) + " دقايق" : "خلصت",
         image: coverFor(lastDone.subjectName),
         captionTop: "خلصت",
-        captionBottom: `${subjectShortName(lastDone.subjectName)}${lastDone.estimateMin > 0 ? ` · ${arDigits(lastDone.estimateMin)} دقيقة` : ""}`,
+        captionBottom: `${subjectShortName(lastDone.subjectName)}${lastDone.estimateMin > 0 ? ` · ${durationAr(lastDone.estimateMin)}` : ""}`,
       });
     }
 
@@ -158,7 +159,7 @@ export function RailBoard({
         wire: "بعدها",
         image: coverFor(active.subjectName),
         captionTop: "دلوقتي",
-        captionBottom: `${subjectShortName(active.subjectName)}${active.estimateMin > 0 ? ` · ${arDigits(active.estimateMin)} دقيقة` : ""}`,
+        captionBottom: `${subjectShortName(active.subjectName)}${active.estimateMin > 0 ? ` · ${durationAr(active.estimateMin)}` : ""}`,
       });
     }
 
@@ -180,7 +181,7 @@ export function RailBoard({
         wire: "١ درس",
         image: coverFor(node.subjectName),
         captionTop: "بعد كده",
-        captionBottom: `${subjectShortName(node.subjectName)}${node.estimateMin > 0 ? ` · ${arDigits(node.estimateMin)} دقيقة` : ""}`,
+        captionBottom: `${subjectShortName(node.subjectName)}${node.estimateMin > 0 ? ` · ${durationAr(node.estimateMin)}` : ""}`,
       });
     });
 
@@ -432,7 +433,7 @@ export function RailBoard({
                                 </div>
                                 <div className="row">
                                   <span className="k">المدة</span>
-                                  <span className="v">{`${arDigits(slot.minutes)} دقيقة`}</span>
+                                  <span className="v">{durationAr(slot.minutes)}</span>
                                 </div>
                               </div>
                               <button
@@ -467,7 +468,7 @@ export function RailBoard({
                               ) : (
                                 <div className="row">
                                   <span className="k">المدة</span>
-                                  <span className="v">{`${arDigits(slot.minutes)} دقيقة`}</span>
+                                  <span className="v">{durationAr(slot.minutes)}</span>
                                 </div>
                               )}
                             </div>

@@ -80,7 +80,7 @@ export const CANVAS_W = 1180;
 export const CANVAS_H = 900;
 
 const KIND_WORD: Record<string, string> = {
-  lesson: "درس",
+  lesson: "مهمة",
   review: "مراجعة",
   practice: "تدريب",
   exam: "امتحان",
@@ -89,7 +89,7 @@ const KIND_WORD: Record<string, string> = {
 
 function kindWord(node: CanvasNode): string {
   if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
-  return "درس";
+  return "مهمة";
 }
 
 /** «4:12 م» — the hour the plan was last rebuilt, in Cairo time. */
@@ -175,7 +175,7 @@ function TaskNode({
         </div>
         <div className={styles.ctl}>
           <span className={styles.ctlLabel}>المدة</span>
-          <span className={styles.ctlValue}>{`${arDigits((node.estimateMin > 0 ? node.estimateMin : 0))} دقيقة`}</span>
+          <span className={styles.ctlValue}>{durationAr(node.estimateMin > 0 ? node.estimateMin : 0)}</span>
         </div>
       </div>
       {/[A-Za-z]/.test(node.title) ? (

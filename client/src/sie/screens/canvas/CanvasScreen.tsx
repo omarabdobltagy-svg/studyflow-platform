@@ -776,7 +776,7 @@ export function WeekActivity({
               ))}
             </div>
             <p className="mw-act-foot">
-              {zero ? "لسه مفيش جلسات مسجلة" : `${num(total)} دقيقة مسجلة من ${num(plannedTotal)} مخططة`}
+              {zero ? "لسه مفيش جلسات مسجلة" : `${durationAr(total)} مسجلة من ${durationAr(plannedTotal)} مخططة`}
             </p>
           </div>
         ) : (
