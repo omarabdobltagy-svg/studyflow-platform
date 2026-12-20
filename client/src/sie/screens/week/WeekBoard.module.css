@@ -36,8 +36,13 @@
   background: var(--surface);
 }
 
-.row[data-today] .item {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+/* The colour sits on the day itself: the name, the number and «النهاردة» in a
+   small tinted chip. Tinting the items instead filled the row with one orange
+   block and the day's two cards read as a single wide card. */
+.row[data-today] .dayCell {
+  padding: 3px 5px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
 }
 
 .row[data-bare] {
