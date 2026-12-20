@@ -423,9 +423,10 @@ const Icon: React.FC<{ name: string; className?: string }> = ({ name, className 
 /* Screen                                                             */
 /* ------------------------------------------------------------------ */
 /**
- * The curriculum as one field. Every line is a lesson; the few he has covered
- * are the only things that light up. At four percent the field is meant to look
- * almost empty — that is the reading, before any number.
+ * The curriculum as one volume: three stacked grids in perspective, and the
+ * lines off the top one rising to a single point. Nothing is marked on the
+ * surface. The only thing that moves is the height of that point: at four
+ * percent the peak barely rises, and it climbs as he covers more.
  */
 function CoverageField({ covered, total }: { covered: number; total: number }) {
   const [phase, setPhase] = useState(0);
@@ -447,43 +448,68 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
 
   const W = 240;
   const H = 265;
-  const N = 30;
   const cx = W / 2;
-  const amp = 18;
-  const spanX = 150;
-  const spanZ = 92;
+  const N = 24;
+  const halfW = 96;
+  const halfD = 30;
+  const baseY = 216;
 
-  const project = (x: number, z: number) => {
-    const gx = (x / N - 0.5) * 2;
-    const gz = (z / N - 0.5) * 2;
-    const y = Math.sin(gx * 1.3 + phase) * Math.cos(gz * 1.1 - phase * 0.45) * amp;
-    return { x: cx + gx * spanX + gz * 14, y: 131 + gz * spanZ - y - Math.abs(gx) * 7 };
+  const cov = total > 0 ? Math.min(1, covered / total) : 0;
+  const rise = 0.2 + 0.7 * Math.sqrt(cov);
+
+  const cos = Math.cos(phase);
+  const sin = Math.sin(phase);
+  /* A turn of the plane about its vertical axis, then the flat projection:
+     x keeps its width, z is squashed into depth. */
+  const at = (gx: number, gz: number, y0: number, s: number) => {
+    const rx = gx * cos - gz * sin;
+    const rz = gx * sin + gz * cos;
+    return { x: cx + rx * halfW * s, y: y0 + rz * halfD * s };
   };
 
-  /* Every row and every column of the field: 30 x 30 lessons, drawn thin. */
-  const grid: string[] = [];
-  for (let i = 0; i <= N; i++) {
-    const row: string[] = [];
-    const col: string[] = [];
-    for (let j = 0; j <= N; j++) {
-      const a = project(i, j);
-      row.push(`${j === 0 ? "M" : "L"}${a.x.toFixed(1)} ${a.y.toFixed(1)}`);
-      const b = project(j, i);
-      col.push(`${j === 0 ? "M" : "L"}${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
-    }
-    grid.push(row.join(" "));
-    grid.push(col.join(" "));
-  }
+  /* Bottom layer widest and faintest, top narrowest and clearest. */
+  const layers = [
+    { dy: 0, s: 1, outer: 0.07, inner: 0.1 },
+    { dy: -28, s: 0.8, outer: 0.09, inner: 0.12 },
+    { dy: -56, s: 0.62, outer: 0.11, inner: 0.15 },
+  ];
 
-  /* The covered lessons: the first few along one path, so the marks read as a
-     beginning rather than as scattered pins. */
-  const lit = Math.max(1, Math.min(12, covered));
-  const path = Array.from({ length: lit }, (_, i) => {
-    const t = i / Math.max(1, lit - 1);
-    const x = 5 + t * 12;
-    const z = 7 + Math.sin(t * 2.4) * 5 + t * 6;
-    return project(x, z);
-  });
+  const draw = (y0: number, s: number) => {
+    const inner: string[] = [];
+    const outer: string[] = [];
+    for (let i = 0; i <= N; i++) {
+      const g = -1 + (2 * i) / N;
+      const bucket = Math.abs(g) <= 0.42 ? inner : outer;
+      const a = at(g, -1, y0, s);
+      const b = at(g, 1, y0, s);
+      bucket.push(`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
+      const c = at(-1, g, y0, s);
+      const d = at(1, g, y0, s);
+      bucket.push(`M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${d.x.toFixed(1)} ${d.y.toFixed(1)}`);
+    }
+    return { inner: inner.join(""), outer: outer.join("") };
+  };
+
+  const topY = baseY - 56;
+  const topS = 0.62;
+  const apexY = topY - rise * (topY - 18);
+
+  /* Every line off the rim of the top plane climbs to the point. */
+  const rim: string[] = [];
+  const rimInner: string[] = [];
+  for (let i = 0; i <= N; i++) {
+    const g = -1 + (2 * i) / N;
+    const edge = Math.abs(g) <= 0.45 ? rimInner : rim;
+    for (const [px, pz] of [
+      [g, -1],
+      [1, g],
+      [g, 1],
+      [-1, g],
+    ] as const) {
+      const p = at(px, pz, topY, topS);
+      edge.push(`M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${cx} ${apexY.toFixed(1)}`);
+    }
+  }
 
   return (
     <svg
@@ -493,22 +519,27 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
       aria-label={`تغطية المنهج ${covered} من ${total} درس`}
     >
       <defs>
-        <radialGradient id="covGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffa06a" stopOpacity="0.5" />
-          <stop offset="40%" stopColor="#e65518" stopOpacity="0.12" />
-          <stop offset="100%" stopColor="#e65518" stopOpacity="0" />
+        <radialGradient id="covApex" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff7a33" stopOpacity="0.5" />
+          <stop offset="45%" stopColor="#f4621b" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#f4621b" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {grid.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
-      ))}
-      {path.map((pt, i) => (
-        <g key={i} stroke="none">
-          <circle cx={pt.x} cy={pt.y} r="9" fill="url(#covGlow)" stroke="none" />
-          <circle cx={pt.x} cy={pt.y} r="3.4" fill="#ff9a63" fillOpacity="0.16" stroke="none" />
-          <circle cx={pt.x} cy={pt.y} r="2" fill="#ffb184" stroke="none" />
-        </g>
-      ))}
+      {layers.map((l, i) => {
+        const d = draw(baseY + l.dy, l.s);
+        return (
+          <g key={i} fill="none" stroke="#fff" strokeWidth="0.5">
+            <path d={d.outer} strokeOpacity={l.outer} />
+            <path d={d.inner} strokeOpacity={l.inner} />
+          </g>
+        );
+      })}
+      <g fill="none" stroke="#fff" strokeWidth="0.5">
+        <path d={rim.join("")} strokeOpacity={0.07} />
+        <path d={rimInner.join("")} strokeOpacity={0.11} />
+      </g>
+      <circle cx={cx} cy={apexY} r="15" fill="url(#covApex)" stroke="none" />
+      <circle cx={cx} cy={apexY} r="5" fill="#f4621b" stroke="none" />
     </svg>
   );
 }
@@ -1494,6 +1525,9 @@ export function CanvasScreen() {
             <CoverageField covered={coverage.covered} total={coverage.total} />
             <div className="mw-coverage-num">
               <span className="mw-big">{arPct(coverage.pct)}</span>
+              <svg className="mw-pct-arrow" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4.5 11.5 L11.5 4.5 M6.2 4.5 H11.5 V9.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
               <span className="mw-cov-frac">
                 {num(coverage.covered)} <em>من</em> {num(coverage.total)} درس
               </span>
