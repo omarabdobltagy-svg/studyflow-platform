@@ -29,3 +29,10 @@ textarea,
   position: relative;
   z-index: 1;
 }
+
+/* الهيدر بيفضل ثابت في كل الشاشات على ١٠٢٤+: كان `static` جوه `_main` اللي
+   عليه transform، فالـsticky كان بيتحسب جوه صندوق متحرك ومش بيمسك. */
+@media (min-width:1024px){
+  [class*="_pageHead_"]{position:sticky!important;top:0!important;z-index:30!important}
+  [class*="_main_"]{transform:none!important}
+}
