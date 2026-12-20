@@ -1,7 +1,7 @@
 import React from "react";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
-import { nextThumbnail, thumbnailFor, videoFor } from "./lessonVideos";
+import { videoFor } from "./lessonVideos";
 import { studyMethodFor, tickedFor, toggleTicked, type StudyStep } from "./studySteps";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./Station.module.css";
@@ -22,10 +22,122 @@ export type BranchItem = {
 const BRANCH_WORD: Record<string, string> = { quiz: "تدريب", homework: "واجب", video: "فيديو", file: "ملف" };
 
 /** Which of the reference's three shapes a branch takes. */
-function branchType(kind: string): "pill" | "document" | "checklist" {
+function branchType(kind: string): "pill" | "document" | "checklist" | "steps" {
   if (kind === "file") return "document";
   if (kind === "quiz") return "checklist";
+  /* The study steps are a panel of their own, not a compressed branch. */
+  if (kind === "study") return "steps";
   return "pill";
+}
+
+
+/** «٢ من ٦» in Arabic-Indic digits, the way the rest of the card counts. */
+const AR = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
+const num = (value: string | number) => String(value).replace(/[0-9]/g, (d) => AR[Number(d)]);
+
+/**
+ * The study steps as a panel, not a squeezed list: a numbered row per step, the
+ * one he is on open with its hint, a rail that fills as he goes, and the rest
+ * behind «+N خطوات» inside the same panel.
+ */
+function StepsPanel({ steps, nodeId }: { steps: StudyStep[]; nodeId: string }) {
+  const [ticked, setTicked] = React.useState<number[]>(() => tickedFor(nodeId));
+  const [all, setAll] = React.useState(false);
+  if (steps.length === 0) return null;
+  const total = steps.length;
+  const doneCount = steps.filter((step) => ticked.includes(step.order)).length;
+  const activeOrder = steps.find((step) => !ticked.includes(step.order))?.order ?? null;
+  const shown = all ? steps : steps.slice(0, 3);
+  const hidden = Math.max(0, total - shown.length);
+  const percent = Math.round((doneCount / total) * 100);
+  return (
+    <span className={styles.stepsPanel}>
+      <span className={styles.stepsHead}>
+        <span className={styles.stepsTitle}>خطوات المذاكرة</span>
+        <span className={styles.stepsCount}>{`${num(Math.min(doneCount + 1, total))} من ${num(total)}`}</span>
+      </span>
+      <span className={styles.stepsTrack} aria-hidden="true">
+        <span className={styles.stepsFill} style={{ width: `${percent}%` }} />
+      </span>
+      <span className={styles.stepsList}>
+        {shown.map((step) => {
+          const done = ticked.includes(step.order);
+          const isActive = step.order === activeOrder;
+          return (
+            <label
+              key={step.order}
+              className={styles.stepRow}
+              data-done={done ? "true" : undefined}
+              data-active={isActive ? "true" : undefined}
+            >
+              <span className={styles.stepNum} aria-hidden="true">{num(step.order)}</span>
+              <span className={styles.stepText}>
+                <span className={styles.stepLabel} data-done={done ? "true" : undefined}>{step.label}</span>
+                {isActive && step.hint ? <span className={styles.stepHint}>{step.hint}</span> : null}
+              </span>
+              <span className={styles.stepMin}>{step.minutes ? `${num(step.minutes)} د` : ""}</span>
+              <input
+                type="checkbox"
+                className={styles.stepBox}
+                checked={done}
+                onChange={() => setTicked(toggleTicked(nodeId, step.order))}
+              />
+            </label>
+          );
+        })}
+      </span>
+      {hidden > 0 ? (
+        <button type="button" className={styles.stepsMore} onClick={() => setAll(true)}>
+          {`+${num(hidden)} خطوات`}
+        </button>
+      ) : null}
+      {all && total > 3 ? (
+        <button type="button" className={styles.stepsMore} onClick={() => setAll(false)}>
+          اقفل الخطوات
+        </button>
+      ) : null}
+    </span>
+  );
+}
+
+/**
+ * The card's picture is drawn, never fetched: a gradient in the subject's own
+ * colour, the subject's name set large, and a pattern whose angle and spacing
+ * come from the node's id, so two lessons never look the same.
+ */
+const TONE: { test: RegExp; tone: string }[] = [
+  { test: /تاريخ/, tone: "history" },
+  { test: /عربي|عربية/, tone: "arabic" },
+  { test: /إنجليز|انجليز|english/i, tone: "english" },
+  { test: /برمج|program|code|cs/i, tone: "code" },
+];
+
+function hashOf(text: string): number {
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  return Math.abs(hash);
+}
+
+function ArtPlate({ node }: { node: CanvasNode }) {
+  const name = node.subjectName ?? "";
+  const tone = TONE.find((entry) => entry.test.test(name))?.tone ?? "neutral";
+  const seed = hashOf(node.id || name);
+  return (
+    <span
+      className={styles.artPlate}
+      data-tone={tone}
+      style={{
+        ["--ang" as string]: `${(seed % 5) * 11 - 22}deg`,
+        ["--gap" as string]: `${9 + (seed % 4) * 3}px`,
+        ["--off" as string]: `${seed % 14}px`,
+        ["--shift" as string]: `${(seed >> 3) % 40}%`,
+      }}
+      aria-hidden="true"
+    >
+      <span className={styles.artName}>{arNum(name)}</span>
+      <span className={styles.artKind}>{arNum(kindWord(node))}</span>
+    </span>
+  );
 }
 
 /** One branch, in whichever of the three shapes its kind takes. */
@@ -35,53 +147,7 @@ function BranchShape({ branch, nodeId }: { branch: BranchItem; nodeId: string })
   const [ticked, setTicked] = React.useState<number[]>(() => tickedFor(nodeId));
   const [all, setAll] = React.useState(false);
   if (branch.kind === "study") {
-    const steps = branch.steps ?? [];
-    if (steps.length === 0) return null;
-    const activeOrder = steps.find((step) => !ticked.includes(step.order))?.order ?? null;
-    const shown = all ? steps : steps.slice(0, 3);
-    return (
-      <span className={styles.studyCard}>
-        <span className={styles.studyHead}>
-          {/* The branch says what it is, not the method's whole sentence: the
-              method itself is the card's own line, and the badge says where he
-              is in it. */}
-          <span className={styles.studyTitle}>خطوات المذاكرة</span>
-          <span className={styles.studyBadge}>
-            {`${arDigits(Math.min(ticked.length + 1, steps.length))} من ${arDigits(steps.length)}`}
-          </span>
-        </span>
-        <span className={styles.studyList}>
-          {shown.map((step) => {
-            const done = ticked.includes(step.order);
-            return (
-              <label key={step.order} className={styles.studyItem} data-active={step.order === activeOrder ? "true" : undefined}>
-                <input
-                  type="checkbox"
-                  checked={done}
-                  onChange={() => setTicked(toggleTicked(nodeId, step.order))}
-                />
-                <span className={styles.studyText}>
-                  <span className={styles.studyLabel} data-done={done ? "true" : undefined} title={step.label}>
-                    {step.label}
-                  </span>
-                  <span className={styles.studyMeta}>
-                    {step.minutes ? `${arDigits(step.minutes)} د` : ""}
-                  </span>
-                  {step.order === activeOrder && step.hint ? (
-                    <span className={styles.studyHint}>{step.hint}</span>
-                  ) : null}
-                </span>
-              </label>
-            );
-          })}
-        </span>
-        {steps.length > 3 ? (
-          <button type="button" className={styles.studyMore} onClick={() => setAll((value) => !value)}>
-            {all ? "أقل" : `+${arDigits(steps.length - 3)} خطوات`}
-          </button>
-        ) : null}
-      </span>
-    );
+    return <StepsPanel steps={branch.steps ?? []} nodeId={nodeId} />;
   }
   const type = branchType(branch.kind);
   if (type === "document") {
@@ -198,9 +264,6 @@ export function Station({
 }) {
   const sidesRef = React.useRef<HTMLSpanElement>(null);
   const video = videoFor(node.id);
-  /* The lesson's own video frame. A frame that will not load steps down to the
-     next size, and then to the plate — never a broken box. */
-  const [frame, setFrame] = React.useState<string | null>(() => thumbnailFor(node.id));
   const [wires, setWires] = React.useState<{ d: string; sx: number; sy: number; ex: number; ey: number }[]>([]);
   /* The branches centre themselves on the card's middle: two on one side and
      one on the other line up around the same centre line. */
@@ -394,25 +457,8 @@ export function Station({
               {`${arNum(index)} | ${chipWord}`}
             </span>
           </div>
-          {/* The lesson's own video frame when the catalogue has one; otherwise
-              the deliberate stand-in — the subject's name set as a plate. A
-              picture of a different lesson is never used to fill the gap. */}
-          {frame ? (
-            <span className={styles.artPhoto}>
-              <img
-                src={frame}
-                alt=""
-                loading="lazy"
-                onError={() => setFrame((current) => nextThumbnail(current))}
-              />
-              <span className={styles.artPhotoFade} aria-hidden="true" />
-            </span>
-          ) : (
-            <span className={styles.artPlate} aria-hidden="true">
-              <span className={styles.artName}>{arNum(node.subjectName ?? "")}</span>
-              <span className={styles.artKind}>{arNum(kindWord(node))}</span>
-            </span>
-          )}
+          {/* No picture from the web, ever: the card draws its own plate. */}
+          <ArtPlate node={node} />
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>
