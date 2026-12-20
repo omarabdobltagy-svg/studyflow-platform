@@ -5,6 +5,7 @@
  * الدروس اللي في نفس الـroadmap، والأيام من التاريخ اللي الطالب اختاره.
  */
 import type { CoreBootstrapSnapshot } from "@core/types";
+import { arDigits } from "../../copy/ar";
 
 export type PlanModeKey = "tasks" | "time" | "both";
 
@@ -70,12 +71,22 @@ export function formatMinutes(minutes: number | null): string {
   if (!minutes) return "—";
   const hours = Math.floor(minutes / 60);
   const rest = Math.round(minutes % 60);
-  if (hours === 0) return `${rest} دقيقة`;
-  if (rest === 0) return hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${hours} ساعات`;
-  return `${hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${hours} ساعات`} و${rest} دقيقة`;
+  if (hours === 0) return `${arDigits(rest)} دقيقة`;
+  const hoursAr = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${arDigits(hours)} ساعات`;
+  if (rest === 0) return hoursAr;
+  return `${hoursAr} و${arDigits(rest)} دقيقة`;
 }
 
 export function formatDayCount(days: number | null): string {
   if (days === null) return "—";
-  return `${days}`;
+  return arDigits(days);
+}
+
+/** «مهمة واحدة» / «مهمتين» / «٤ مهام» — العربي مش بجمع واحد. */
+export function formatTaskCount(count: number | null): string {
+  if (count === null) return "—";
+  if (count === 1) return "مهمة واحدة";
+  if (count === 2) return "مهمتين";
+  if (count <= 10) return `${arDigits(count)} مهام`;
+  return `${arDigits(count)} مهمة`;
 }

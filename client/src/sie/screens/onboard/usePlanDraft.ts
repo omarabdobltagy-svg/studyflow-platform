@@ -61,5 +61,7 @@ export function usePlanDraft() {
 /** تاريخين تقريبيين + تقويم مفتوح — مفيش تاريخ رسمي في الكود. */
 export function approximateExams(todayIso: string): { may: string; june: string } {
   const year = Number(todayIso.slice(0, 4));
-  return { may: `${year + 1}-05-15`, june: `${year + 1}-06-15` };
+  /* أسوأ حالة: أول يوم في المدى. لو الامتحان جه بدري والخطة على يونيو،
+     الخطة كلها تبقى متأخرة شهر. */
+  return { may: `${year + 1}-05-01`, june: `${year + 1}-06-15` };
 }

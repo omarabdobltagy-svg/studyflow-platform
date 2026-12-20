@@ -4,7 +4,7 @@ import { MehwarLockup } from "../../design/MehwarLockup";
 import { arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { approximateExams, usePlanDraft } from "./usePlanDraft";
-import { MODE_LABELS, formatMinutes, planNumbers, type PlanModeKey } from "./planMath";
+import { MODE_LABELS, formatMinutes, formatTaskCount, planNumbers, type PlanModeKey } from "./planMath";
 import styles from "./Choice.module.css";
 
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -85,9 +85,9 @@ export default function ChoiceScreen() {
   const modeResult = (mode: PlanModeKey): string => {
     const items = numbers.itemsPerDay;
     const minutes = numbers.minutesPerDay;
-    if (mode === "tasks") return items ? `${arDigits(items)} خطوات في اليوم` : "—";
+    if (mode === "tasks") return items ? `${formatTaskCount(items)} في اليوم` : "—";
     if (mode === "time") return formatMinutes(minutes);
-    return `${items ? arDigits(items) : "—"} · ${formatMinutes(minutes)}`;
+    return `${items ? formatTaskCount(items) : "—"} · ${formatMinutes(minutes)}`;
   };
 
   return (
@@ -98,7 +98,7 @@ export default function ChoiceScreen() {
 
       <main className={styles.body}>
         <h1 className={styles.title}>امتحانك إمتى؟</h1>
-        <p className={styles.sub}>الموعد الرسمي لسه ما اتعلنش. اختار تقدير، أو حط تاريخك بنفسك.</p>
+        <p className={styles.sub}>الموعد الرسمي لسه ما اتعلنش. حدد تاريخك من التقويم، وكل الأرقام بتتحسب منه.</p>
 
         <div className={styles.rangeCard} data-exam-range>
           <span className={styles.rangeText}>
@@ -153,7 +153,7 @@ export default function ChoiceScreen() {
               </span>
               <span className={styles.modeWhy}>
                 {mode === "tasks"
-                  ? "كل يوم عدد خطوات، وخلصها وقت ما تخلص."
+                  ? "كل يوم عدد مهام، وخلصها وقت ما تخلص."
                   : mode === "time"
                     ? "كل يوم عدد ساعات، والساعة تخلص."
                     : "الوقت كحد أقصى، والمهام هدف — اللي يخلص الأول يوقف اليوم."}
@@ -176,7 +176,7 @@ export default function ChoiceScreen() {
             <span className={styles.eqValue}>{modeResult(draft.mode)}</span>
           </div>
         </div>
-        <p className={styles.logic}>لو خلّصت الخطوات بدري، يومك خلص. ولو الوقت خلص، الباقي يروح لبكرة.</p>
+        <p className={styles.logic}>لو خلّصت المهام بدري، يومك خلص. ولو الوقت خلص، الباقي يروح لبكرة.</p>
       </main>
 
       <footer className={styles.footer}>
