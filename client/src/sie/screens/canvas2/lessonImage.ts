@@ -27,8 +27,8 @@ const LESSON_RULES: { test: RegExp; categories: string[]; words: RegExp }[] = [
   },
   {
     test: /brand|marketing|إعلان|تسويق|social|media/i,
-    categories: ["Category:Advertising", "Category:Billboards", "Category:Social media"],
-    words: /advert|billboard|marketing|brand|poster|social|media|sign/i,
+    categories: ["Category:Brand management", "Category:Retail", "Category:Shop windows"],
+    words: /brand|retail|shop|store|window|product|market|display/i,
   },
   {
     test: /machine learning|تعلم الآلي|neural|شبكات عصبية|بيانات/i,
@@ -59,14 +59,14 @@ const SUBJECT_RULES: {
   {
     test: /إنجليز|انجليز|english|literature/i,
     subject: "english",
-    categories: ["Category:Social media", "Category:Smartphones", "Category:English language"],
-    words: /social|media|smartphone|phone|instagram|facebook|twitter|english|book|page/i,
+    categories: ["Category:Retail", "Category:Shop windows", "Category:Smartphones"],
+    words: /retail|shop|store|window|smartphone|phone|product|display|market/i,
   },
   {
     test: /برمج|حاسب|تكنولوج|شبك|بيانات|خوارزم|code|cs/i,
     subject: "code",
-    categories: ["Category:Source code", "Category:Machine learning", "Category:Artificial neural networks"],
-    words: /code|program|source|machine learning|neural|data|software|algorithm/i,
+    categories: ["Category:Computer programming", "Category:Source code", "Category:Server rooms"],
+    words: /code|program|source|server|computer|software|algorithm|terminal/i,
   },
 ];
 
@@ -82,9 +82,14 @@ function ruleFor(node: { subjectName?: string | null; title?: string | null }) {
 const USED = new Set<string>();
 const CACHE = new Map<string, string | null>();
 
-function acceptable(mime: string | undefined, width: number | undefined): boolean {
+/** A photograph, not a drawing: vector art, diagrams and logos are refused. */
+const DRAWING = /diagram|logo|icon|chart|graph|scheme|clipart|drawing|illustration|vector|svg|map\b|poster|flag|coat of arms/i;
+
+function acceptable(mime: string | undefined, width: number | undefined, name: string): boolean {
   if (!mime || !/^image\/(jpeg|png|webp)$/.test(mime)) return false;
-  return (width ?? 0) >= 600;
+  if ((width ?? 0) < 600) return false;
+  if (DRAWING.test(name)) return false;
+  return true;
 }
 
 type Page = { title?: string; imageinfo?: { thumburl?: string; url?: string; mime?: string; width?: number }[] };
@@ -136,8 +141,9 @@ export async function imageFor(node: { id: string; subjectName?: string | null; 
       const pages = await fromCategory(category);
       for (const page of pages) {
         const info = page.imageinfo?.[0];
-        if (!info || !acceptable(info.mime, info.width)) continue;
+        if (!info) continue;
         const name = page.title ?? "";
+        if (!acceptable(info.mime, info.width, name)) continue;
         if (!rule.words.test(name)) continue;
         const url = info.thumburl ?? info.url;
         if (!url) continue;

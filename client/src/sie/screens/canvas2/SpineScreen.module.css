@@ -791,3 +791,15 @@
   border-color: #e65518;
   color: #ffb08a;
 }
+
+/* The dock is 108px and floats: every column keeps a strip under its last item
+   so nothing is ever read through the dock. */
+.scroll {
+  padding-bottom: 140px;
+}
+
+@media (max-width: 767px) {
+  .screen {
+    padding-bottom: 140px;
+  }
+}
