@@ -174,7 +174,7 @@ function openedClock(iso: string): string {
 
 function kindWord(node: CanvasNode): string {
   if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
-  return "درس";
+  return "مهمة";
 }
 
 /**

@@ -15,7 +15,7 @@ import "./ref.css";
  */
 
 const KIND_WORD: Record<string, string> = {
-  lesson: "درس",
+  lesson: "مهمة",
   review: "مراجعة",
   practice: "تدريب",
   exam: "امتحان",
@@ -24,7 +24,7 @@ const KIND_WORD: Record<string, string> = {
 
 function kindWord(node: CanvasNode): string {
   if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
-  return "درس";
+  return "مهمة";
 }
 
 /** The reference's public-domain covers, one per subject. Nothing invented. */

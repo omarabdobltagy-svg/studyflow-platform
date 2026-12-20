@@ -25,13 +25,13 @@ function arParts(n: number): string {
   return `${num(n)} قسم`;
 }
 
-/** «درس واحد / درسان / ٣ دروس / ٢٠ درس» — the same counter the rest of the app uses. */
+/** «مهمة واحدة / مهمتين / ٣ مهام / ٢٠ مهمة» — the plan counts tasks, not book lessons. */
 function arLessonCount(n: number): string {
-  if (n === 0) return "٠ درس";
-  if (n === 1) return "درس واحد";
-  if (n === 2) return "درسان";
-  if (n >= 3 && n <= 10) return `${num(n)} دروس`;
-  return `${num(n)} درس`;
+  if (n === 0) return "٠ مهمة";
+  if (n === 1) return "مهمة واحدة";
+  if (n === 2) return "مهمتين";
+  if (n >= 3 && n <= 10) return `${num(n)} مهام`;
+  return `${num(n)} مهمة`;
 }
 
 function arPct(value: number): string {

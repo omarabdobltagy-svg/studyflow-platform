@@ -21,7 +21,7 @@ export interface SheetNode {
 import styles from "./NodeSheet.module.css";
 
 const KIND_WORD: Record<string, string> = {
-  lesson: "درس",
+  lesson: "مهمة",
   review: "مراجعة",
   practice: "تدريب",
   exam: "امتحان",

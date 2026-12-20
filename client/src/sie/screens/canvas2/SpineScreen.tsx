@@ -41,7 +41,7 @@ function useMinWidth(px: number): boolean {
 
 /** The word a station's row carries instead of its full lesson title. */
 const KIND_WORD: Record<string, string> = {
-  lesson: "درس",
+  lesson: "مهمة",
   review: "مراجعة",
   practice: "تدريب",
   exam: "امتحان",
@@ -50,7 +50,7 @@ const KIND_WORD: Record<string, string> = {
 
 function kindWord(node: CanvasNode): string {
   if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
-  return "درس";
+  return "مهمة";
 }
 
 /** «تدريب · برمجة» — a row label short enough for the panel, never cut. */
@@ -519,7 +519,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                 </div>
                 <div className={styles.covNum}>
                   <span className={styles.covPct}>{`${arDigits(coveredPct)}%`}</span>
-                  <span className={styles.covFrac}>{`${arDigits(coveredLessons)} من ${arDigits(totalLessons)} درس`}</span>
+                  <span className={styles.covFrac}>{`${arDigits(coveredLessons)} من ${arDigits(totalLessons)} مهمة`}</span>
                 </div>
                 <p className={styles.covSub}>تغطية المنهج بأدلة مسجلة</p>
               </>
