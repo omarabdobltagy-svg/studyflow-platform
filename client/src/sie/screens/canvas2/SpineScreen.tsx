@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
+import { MethodPickerSheet } from "./MethodPickerSheet";
 import { isDemoMode } from "../../core/demo";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
-import { studyMethodFor } from "./studySteps";
 import { Spine } from "./Spine";
 import { NodeSheet } from "./NodeSheet";
 import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
@@ -98,6 +98,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
      own node type, and the undo is the same reopen call for both. */
   const [undoNode, setUndoNode] = useState<{ id: string; title: string } | null>(null);
   const [sheetNode, setSheetNode] = useState<CanvasNode | null>(null);
+  const [methodNode, setMethodNode] = useState<CanvasNode | null>(null);
 
   const days = snapshot?.plan.days ?? [];
   const wanted = new URLSearchParams(search).get("date");
@@ -119,6 +120,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
            it as its description, so it travels with the node. */
         reason: node.reason ? { text: node.reason.text } : null,
         dueDate: node.dueDate,
+        method: node.method ?? null,
         source: node.source
           ? {
               label: node.source.label,
@@ -150,18 +152,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     return Math.max(0, nodes.length - 1);
   }, [nodes, pickedId]);
 
-  /* A branch is a real source the step is tied to: the teacher's channel, the
-     lecture's own file. The plan carries one per step, and nothing else — a
-     branch that repeats «فيديو الشرح» on every lesson is furniture. */
-  const branches = useMemo(() => {
-    const out = new Map<string, BranchItem[]>();
-    for (const node of nodes) {
-      const method = studyMethodFor(node.subjectName);
-      if (!method) continue;
-      out.set(node.id, [{ kind: "study", title: method.method, steps: method.steps }]);
-    }
-    return out;
-  }, [nodes]);
+  /* The study steps are not a branch any more: the server sends them on the
+     node itself, and the card draws them as its own panel. */
+  const branches = useMemo(() => new Map<string, BranchItem[]>(), []);
 
   const week = useMemo(() => {
     const recorded = snapshot?.progress.daily14 ?? [];
@@ -367,6 +360,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               missedIds={missedIds}
               onOpen={(node) => setSheetNode(node)}
               branches={branches}
+              onToggleStep={(nodeId, stepId, done) => actions.toggleMethodStep.mutate({ nodeId, stepId, done })}
+              onChangeMethod={(node) => setMethodNode(node)}
+              methodBusy={actions.toggleMethodStep.isPending || actions.setNodeMethod.isPending}
             />
           ) : (
             <div className={styles.empty}>
@@ -382,6 +378,8 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
       </div>
 
         </div>
+
+        <MethodPickerSheet node={methodNode} onClose={() => setMethodNode(null)} />
 
         <aside className={styles.rightPanel} data-right-panel id="hz-right-panel" data-open={drawer === "right" ? "true" : undefined}>
           <button type="button" className={styles.drawerClose} aria-label="إغلاق" onClick={() => setDrawer(null)}>

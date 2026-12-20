@@ -2,7 +2,7 @@ import React from "react";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { videoFor } from "./lessonVideos";
-import { studyMethodFor, tickedFor, toggleTicked, type StudyStep } from "./studySteps";
+import { imageFor } from "./lessonImage";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./Station.module.css";
 
@@ -13,8 +13,8 @@ export type BranchItem = {
   sub?: string;
   done?: boolean;
   hot?: boolean;
-  /** kind "study": the subject's own method, one checklist entry per step. */
-  steps?: StudyStep[];
+  /** kind "study" is retired: the steps live on the node, not on a branch. */
+  steps?: never;
 };
 
 
@@ -40,13 +40,23 @@ const num = (value: string | number) => String(value).replace(/[0-9]/g, (d) => A
  * one he is on open with its hint, a rail that fills as he goes, and the rest
  * behind «+N خطوات» inside the same panel.
  */
-function StepsPanel({ steps, nodeId }: { steps: StudyStep[]; nodeId: string }) {
-  const [ticked, setTicked] = React.useState<number[]>(() => tickedFor(nodeId));
+function StepsPanel({
+  method,
+  onToggle,
+  onChange,
+  busy,
+}: {
+  method: NonNullable<CanvasNode["method"]>;
+  onToggle?: (stepId: string, done: boolean) => void;
+  onChange?: () => void;
+  busy?: boolean;
+}) {
   const [all, setAll] = React.useState(false);
+  const steps = method.steps;
   if (steps.length === 0) return null;
   const total = steps.length;
-  const doneCount = steps.filter((step) => ticked.includes(step.order)).length;
-  const activeOrder = steps.find((step) => !ticked.includes(step.order))?.order ?? null;
+  const doneCount = steps.filter((step) => step.done).length;
+  const activeStep = steps.find((step) => !step.done) ?? null;
   const shown = all ? steps : steps.slice(0, 3);
   const hidden = Math.max(0, total - shown.length);
   const percent = Math.round((doneCount / total) * 100);
@@ -59,30 +69,39 @@ function StepsPanel({ steps, nodeId }: { steps: StudyStep[]; nodeId: string }) {
       <span className={styles.stepsTrack} aria-hidden="true">
         <span className={styles.stepsFill} style={{ width: `${percent}%` }} />
       </span>
+      {onChange ? (
+        <button type="button" className={styles.stepsChange} onClick={onChange} disabled={busy}>
+          {`غيّر الطريقة · ${method.nameAr}`}
+        </button>
+      ) : null}
       <span className={styles.stepsList}>
         {shown.map((step) => {
-          const done = ticked.includes(step.order);
-          const isActive = step.order === activeOrder;
+          const isActive = activeStep?.id === step.id;
           return (
-            <label
-              key={step.order}
+            <span
+              key={step.id}
               className={styles.stepRow}
-              data-done={done ? "true" : undefined}
+              data-done={step.done ? "true" : undefined}
               data-active={isActive ? "true" : undefined}
             >
-              <span className={styles.stepNum} aria-hidden="true">{num(step.order)}</span>
+              <span className={styles.stepNum} aria-hidden="true">
+                {step.done ? "✓" : num(step.order)}
+              </span>
               <span className={styles.stepText}>
-                <span className={styles.stepLabel} data-done={done ? "true" : undefined}>{step.label}</span>
+                <span className={styles.stepLabel} data-done={step.done ? "true" : undefined}>{step.label}</span>
                 {isActive && step.hint ? <span className={styles.stepHint}>{step.hint}</span> : null}
               </span>
               <span className={styles.stepMin}>{step.minutes ? `${num(step.minutes)} د` : ""}</span>
-              <input
-                type="checkbox"
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={step.done}
+                aria-label={step.label}
                 className={styles.stepBox}
-                checked={done}
-                onChange={() => setTicked(toggleTicked(nodeId, step.order))}
+                disabled={busy}
+                onClick={() => onToggle?.(step.id, !step.done)}
               />
-            </label>
+            </span>
           );
         })}
       </span>
@@ -97,6 +116,39 @@ function StepsPanel({ steps, nodeId }: { steps: StudyStep[]; nodeId: string }) {
         </button>
       ) : null}
     </span>
+  );
+}
+
+/**
+ * The card's picture: one about the lesson, from a free source, with the plate
+ * as the fallback. A picture that fails to load is not a broken box — the card
+ * swaps to the plate on the spot.
+ */
+function CardMedia({ node, children }: { node: CanvasNode; children: React.ReactNode }) {
+  const [src, setSrc] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    imageFor(node)
+      .then((url) => {
+        if (live) setSrc(url);
+      })
+      .catch(() => {
+        if (live) setSrc(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [node.id]);
+  return (
+    <div className={styles.artMedia} data-image={src ? "true" : undefined}>
+      {src ? (
+        <img className={styles.artImg} src={src} alt="" loading="lazy" onError={() => setSrc(null)} />
+      ) : (
+        <ArtPlate node={node} />
+      )}
+      {src ? <span className={styles.artShade} aria-hidden="true" /> : null}
+      <div className={styles.artOverlay}>{children}</div>
+    </div>
   );
 }
 
@@ -141,14 +193,7 @@ function ArtPlate({ node }: { node: CanvasNode }) {
 }
 
 /** One branch, in whichever of the three shapes its kind takes. */
-function BranchShape({ branch, nodeId }: { branch: BranchItem; nodeId: string }) {
-  /* A study step is ticked on this device and stays ticked; the first step not
-     ticked is the one he is on, and only it carries its hint. */
-  const [ticked, setTicked] = React.useState<number[]>(() => tickedFor(nodeId));
-  const [all, setAll] = React.useState(false);
-  if (branch.kind === "study") {
-    return <StepsPanel steps={branch.steps ?? []} nodeId={nodeId} />;
-  }
+function BranchShape({ branch }: { branch: BranchItem }) {
   const type = branchType(branch.kind);
   if (type === "document") {
     return (
@@ -249,6 +294,9 @@ export function Station({
   branches,
   next,
   afterAction,
+  onToggleStep,
+  onChangeMethod,
+  methodBusy,
 }: {
   node: CanvasNode;
   index: number;
@@ -261,6 +309,10 @@ export function Station({
   next?: boolean;
   /** «التالي · ٢٠ دقيقة» — the hop out of this station, said under its button. */
   afterAction?: string | null;
+  /** Ticking a study step writes it on the server, so every device agrees. */
+  onToggleStep?: (nodeId: string, stepId: string, done: boolean) => void;
+  onChangeMethod?: (node: CanvasNode) => void;
+  methodBusy?: boolean;
 }) {
   const sidesRef = React.useRef<HTMLSpanElement>(null);
   const video = videoFor(node.id);
@@ -269,7 +321,6 @@ export function Station({
      one on the other line up around the same centre line. */
   /* The study steps are a panel under the card, not a squeezed branch in the
      column: the column keeps the real children (video, quiz, homework, file). */
-  const studyBranch = (branches ?? []).find((branch) => branch.kind === "study") ?? null;
   const sideBranches = (branches ?? []).filter((branch) => branch.kind !== "study");
   const sideCount = Math.min(6, sideBranches.length);
   /* Branches alternate sides, and each side spreads its own over the card's
@@ -431,7 +482,7 @@ export function Station({
                   ["--pct" as string]: sideK(i),
                 }}
               >
-                <BranchShape branch={branch} nodeId={node.id} />
+                <BranchShape branch={branch} />
               </span>
             );
           })}
@@ -451,18 +502,18 @@ export function Station({
       ) : null}
       {active ? (
         <>
-          <div className={styles.head}>
-            <div className={styles.headText}>
-              <h2 className={styles.title}>{arNum(node.title)}</h2>
-              <p className={styles.subject}>{arNum(node.subjectName ?? "")}</p>
+          <CardMedia node={node}>
+            <div className={styles.head}>
+              <div className={styles.headText}>
+                <h2 className={styles.title}>{arNum(node.title)}</h2>
+                <p className={styles.subject}>{arNum(node.subjectName ?? "")}</p>
+              </div>
+              <span className={styles.stateChip} aria-hidden="true">
+                <span className={styles.dot} />
+                {`${arNum(index)} | ${chipWord}`}
+              </span>
             </div>
-            <span className={styles.stateChip} aria-hidden="true">
-              <span className={styles.dot} />
-              {`${arNum(index)} | ${chipWord}`}
-            </span>
-          </div>
-          {/* No picture from the web, ever: the card draws its own plate. */}
-          <ArtPlate node={node} />
+          </CardMedia>
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>
@@ -545,9 +596,14 @@ export function Station({
     ) : null}
     {/* The steps, as a panel of their own under the card: wide enough for a
         number, a one-line label, its minutes and a box on one row. */}
-    {active && studyBranch ? (
+    {active && node.method && node.method.steps.length > 0 ? (
       <div className={styles.stepsWrap}>
-        <StepsPanel steps={studyBranch.steps ?? []} nodeId={node.id} />
+        <StepsPanel
+          method={node.method}
+          busy={methodBusy}
+          onToggle={(stepId, done) => onToggleStep?.(node.id, stepId, done)}
+          onChange={onChangeMethod ? () => onChangeMethod(node) : undefined}
+        />
       </div>
     ) : null}
     {/* The next hop is said right after the button, before the branches: it is
@@ -561,7 +617,7 @@ export function Station({
         <div className={styles.branches}>
           {sideBranches.map((branch, i) => (
             <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-type={branchType(branch.kind)} data-done={branch.done ? "true" : undefined}>
-              <BranchShape branch={branch} nodeId={node.id} />
+              <BranchShape branch={branch} />
             </span>
           ))}
         </div>

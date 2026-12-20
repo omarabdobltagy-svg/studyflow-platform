@@ -10,7 +10,6 @@ import { useCanvasPanZoom } from "./useCanvasPanZoom";
 import { CardSheet, type OpenCard } from "./CardSheet";
 import { Spine } from "../canvas2/Spine";
 import type { BranchItem } from "../canvas2/Station";
-import { studyMethodFor } from "../canvas2/studySteps";
 import type { CanvasNode } from "../canvas2/CanvasBoard";
 
 /* ------------------------------------------------------------------ */
@@ -1331,15 +1330,9 @@ export function CanvasScreen() {
      per step — the teacher's channel, the lecture's file — and nothing else: a
      branch that repeats «فيديو الشرح» on every lesson is furniture, not a
      source. No source, no branches. */
-  const branches = useMemo(() => {
-    const out = new Map<string, BranchItem[]>();
-    for (const node of spineNodes) {
-      const method = studyMethodFor(node.subjectName);
-      if (!method) continue;
-      out.set(node.id, [{ kind: "study", title: method.method, steps: method.steps }]);
-    }
-    return out;
-  }, [spineNodes]);
+  /* The study steps are the card's own panel now, sent by the server on the
+     node itself: nothing here makes a branch out of them. */
+  const branches = useMemo(() => new Map<string, BranchItem[]>(), []);
   const [openId, setOpenId] = useState<string | null>(null);
   const openModel =
     (openId ? cards.find((card) => card.id === openId) : null) ??

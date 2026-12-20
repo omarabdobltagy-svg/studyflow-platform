@@ -749,3 +749,14 @@
     display: none;
   }
 }
+
+/* The dock floats over the canvas on a phone: the last thing on the line has to
+   be able to scroll clear of it, or the card's own chips sit under the dock. */
+@media (max-width: 767px) {
+  .scroll {
+    padding-bottom: 108px;
+  }
+  .spineWrap {
+    padding-bottom: 12px;
+  }
+}

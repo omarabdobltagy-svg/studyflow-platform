@@ -849,6 +849,17 @@ export interface CoreBootstrapSnapshot {
         subjectName: string;
         lessonLabels: string[];
         estimateMin: number;
+        /** How to study this card, chosen by the engine or by him. */
+        method?: {
+          methodId: string;
+          nameAr: string;
+          source: "ai" | "student";
+          chosenAt: string;
+          whyAr: string;
+          confidence: "confirmed" | "probable";
+          steps: { id: string; order: number; label: string; hint: string; minutes: number; done: boolean; doneAt: string | null }[];
+          libraryVersion: number;
+        } | null;
         partIndex?: number;
         partTotal?: number;
         dueDate: string;

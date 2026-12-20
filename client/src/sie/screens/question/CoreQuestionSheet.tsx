@@ -13,13 +13,20 @@ export function CoreQuestionSheet({
   snapshot: CoreBootstrapSnapshot | undefined;
   onClose: () => void;
 }) {
-  const { answerQuestion } = useCoreActions();
+  const { answerQuestion, checkinEnergy } = useCoreActions();
   const q = snapshot?.pendingQuestion && (!questionId || snapshot.pendingQuestion.id === questionId)
     ? snapshot.pendingQuestion
     : snapshot?.pendingQuestion;
 
   const choose = async (choiceId: string) => {
     if (!q) {
+      onClose();
+      return;
+    }
+    /* The energy check is his own record, not an answer to a plan question:
+       it is written on the server so every device knows how today feels. */
+    if (q.kind === "energy_checkin") {
+      await checkinEnergy.mutateAsync({ level: Number(choiceId) as 1 | 2 | 3 });
       onClose();
       return;
     }
@@ -33,7 +40,7 @@ export function CoreQuestionSheet({
       onOpenChange={(o) => {
         if (!o) onClose();
       }}
-      title={AR.coreQuestion.title}
+      title={q?.kind === "energy_checkin" ? "طاقتك النهاردة" : AR.coreQuestion.title}
       description={q?.contextLabel ?? AR.coreQuestion.title}
       accent="signal"
     >
@@ -49,7 +56,7 @@ export function CoreQuestionSheet({
                 key={c.id}
                 variant={idx === 0 ? "primary" : "secondary"}
                 fullWidth
-                loading={answerQuestion.isPending}
+                loading={answerQuestion.isPending || checkinEnergy.isPending}
                 onClick={() => choose(c.id)}
               >
                 {c.label}

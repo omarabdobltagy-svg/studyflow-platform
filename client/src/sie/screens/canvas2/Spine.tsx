@@ -23,6 +23,9 @@ export function Spine({
   onOpen,
   branches,
   centre = true,
+  onToggleStep,
+  onChangeMethod,
+  methodBusy,
 }: {
   nodes: CanvasNode[];
   activeIndex: number;
@@ -33,6 +36,9 @@ export function Spine({
   branches?: Map<string, BranchItem[]>;
   /** Open on the station he is on. The canvas keeps its own scroll, so it does not. */
   centre?: boolean;
+  onToggleStep?: (nodeId: string, stepId: string, done: boolean) => void;
+  onChangeMethod?: (node: CanvasNode) => void;
+  methodBusy?: boolean;
 }) {
   const activeRef = useRef<HTMLDivElement>(null);
 
@@ -67,6 +73,9 @@ export function Spine({
               missed={missedIds?.includes(node.id)}
               onOpen={onOpen ? () => onOpen(node) : undefined}
               branches={branches?.get(node.id)}
+              onToggleStep={onToggleStep}
+              onChangeMethod={onChangeMethod}
+              methodBusy={methodBusy}
               afterAction={
                 index === activeIndex && index + 1 < nodes.length
                   ? isDone(node)

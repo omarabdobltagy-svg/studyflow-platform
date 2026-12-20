@@ -14,6 +14,10 @@ const LAST_KNOWN_KEY = "sie-last-known-snapshot";
 export interface CoreApiClient {
   getBootstrap(scenario?: string): Promise<CoreBootstrapSnapshot>;
   completeNode(nodeId: string, idempotencyKey: string, actualMin?: number): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  toggleMethodStep(nodeId: string, stepId: string, done: boolean, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  setNodeMethod(nodeId: string, methodId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
+  checkinEnergy(level: 1 | 2 | 3, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  listMethods(): Promise<{ libraryVersion: number; methods: MethodRow[] }>;
   setExamDate(examId: string, date: string | null, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   reopenNode(nodeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   markMissedOrNotUnderstood(nodeId: string, cause: MissCause, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; question: CoreBootstrapSnapshot["pendingQuestion"] }>;
@@ -96,6 +100,18 @@ function markDemoNode(snap: CoreBootstrapSnapshot, nodeId: string, done: boolean
   progress[day] = forDay;
   writeDemoProgress(progress);
 }
+
+/** One row of the method library, as GET /methods returns it. */
+export type MethodRow = {
+  id: string;
+  nameAr: string;
+  oneLineAr: string;
+  baseMinutes: number;
+  subjectKinds: string[];
+  nodeKinds: string[];
+  energyCost: number;
+  stepCount: number;
+};
 
 /** Put this device's own marks back on top of a snapshot the server sent. */
 export function applyDemoProgress(snap: CoreBootstrapSnapshot): CoreBootstrapSnapshot {
@@ -233,7 +249,11 @@ function isTimeout(err: unknown): boolean {
 }
 
 async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): Promise<T> {
-  if (isDemoMode() && (init?.method ?? "GET").toUpperCase() !== "GET") {
+  /* A ticked step, a chosen method and today's energy are the student's own
+     record, so even the demo keeps them on the server: the guest store is
+     per-device anyway, and a reload must not undo them. */
+  const writesThrough = /\/(steps\/[^/]+\/toggle|method|energy-checkin)$/.test(path);
+  if (isDemoMode() && (init?.method ?? "GET").toUpperCase() !== "GET" && !writesThrough) {
     return demoAnswer<T>(path);
   }
   let res: Response;
@@ -328,6 +348,38 @@ export const coreApiClient: CoreApiClient = {
     );
     saveLastKnownSnapshot(res.snapshot);
     return res;
+  },
+
+  /* ---- the method layer: his ticks, his method, his energy ---- */
+  async toggleMethodStep(nodeId, stepId, done, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      `/nodes/${encodeURIComponent(nodeId)}/steps/${encodeURIComponent(stepId)}/toggle`,
+      { method: "POST", body: JSON.stringify({ done, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async setNodeMethod(nodeId, methodId, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
+      `/nodes/${encodeURIComponent(nodeId)}/method`,
+      { method: "POST", body: JSON.stringify({ methodId, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async checkinEnergy(level, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      "/energy-checkin",
+      { method: "POST", body: JSON.stringify({ level, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async listMethods() {
+    return reqJson<{ libraryVersion: number; methods: MethodRow[] }>("/methods");
   },
 
   async markMissedOrNotUnderstood(nodeId, cause, idempotencyKey) {

@@ -147,7 +147,7 @@ export function PipelineScreen() {
   }, [hintsOpen]);
 
   const today = snapshot?.plan?.days?.[0];
-  const nodes: PlanNode[] = useMemo(() => today?.nodes ?? [], [today]);
+  const nodes = useMemo(() => (today?.nodes ?? []) as unknown as PlanNode[], [today]);
   const doneCount = nodes.filter((node) => node.status === "done").length;
   const activeIndex = nodes.findIndex((node) => node.status !== "done");
   const remaining = nodes.length - doneCount;

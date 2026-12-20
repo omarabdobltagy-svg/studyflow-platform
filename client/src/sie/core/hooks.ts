@@ -97,6 +97,58 @@ export function useCoreActions() {
     },
   });
 
+  /* Ticking a study step: applied on the card at once, then written on the
+     server, so a second device sees the same tick. */
+  const toggleMethodStep = useMutation({
+    mutationFn: ({ nodeId, stepId, done }: { nodeId: string; stepId: string; done: boolean }) =>
+      coreApiClient.toggleMethodStep(nodeId, stepId, done, makeIdemKey()),
+    onMutate: async ({ nodeId, stepId, done }) => {
+      await qc.cancelQueries({ queryKey: key });
+      const prev = qc.getQueryData<CoreBootstrapSnapshot>(key);
+      if (prev) {
+        const next: CoreBootstrapSnapshot = {
+          ...prev,
+          plan: {
+            ...prev.plan,
+            days: prev.plan.days.map((d) => ({
+              ...d,
+              nodes: d.nodes.map((n) =>
+                n.id === nodeId && n.method
+                  ? {
+                      ...n,
+                      method: {
+                        ...n.method,
+                        steps: n.method.steps.map((st) =>
+                          st.id === stepId ? { ...st, done, doneAt: done ? new Date().toISOString() : null } : st,
+                        ),
+                      },
+                    }
+                  : n,
+              ),
+            })),
+          },
+        };
+        qc.setQueryData(key, next);
+      }
+      return { prev };
+    },
+    onError: (_err, _vars, ctx) => {
+      if (ctx?.prev) qc.setQueryData(key, ctx.prev);
+    },
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const setNodeMethod = useMutation({
+    mutationFn: ({ nodeId, methodId }: { nodeId: string; methodId: string }) =>
+      coreApiClient.setNodeMethod(nodeId, methodId, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
+  const checkinEnergy = useMutation({
+    mutationFn: ({ level }: { level: 1 | 2 | 3 }) => coreApiClient.checkinEnergy(level, makeIdemKey()),
+    onSuccess: (res) => setSnapshot(res.snapshot),
+  });
+
   const setExamDate = useMutation({
     mutationFn: ({ examId, date }: { examId: string; date: string | null }) =>
       coreApiClient.setExamDate(examId, date, makeIdemKey()),
@@ -208,6 +260,9 @@ export function useCoreActions() {
     moveTask,
     deleteTask,
     completeNode,
+    toggleMethodStep,
+    setNodeMethod,
+    checkinEnergy,
     reopenNode,
     setExamDate,
     markMissed,

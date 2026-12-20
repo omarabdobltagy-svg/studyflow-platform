@@ -1,0 +1,59 @@
+.list {
+  display: grid;
+  gap: 10px;
+}
+
+.note {
+  font-size: 13px;
+  color: #a9b0b8;
+}
+
+.row {
+  display: grid;
+  gap: 5px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(22, 26, 32, 0.9);
+  text-align: start;
+  cursor: pointer;
+}
+
+.row:hover {
+  border-color: rgba(230, 85, 24, 0.55);
+}
+
+.row[data-current="true"] {
+  border-color: #e65518;
+  background: rgba(230, 85, 24, 0.08);
+}
+
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #f4f6f8;
+}
+
+.minutes {
+  font-size: 11.5px;
+  color: #ffb08a;
+  white-space: nowrap;
+}
+
+.oneLine {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b7bec6;
+}
+
+.meta {
+  font-size: 11px;
+  color: #8a8078;
+}

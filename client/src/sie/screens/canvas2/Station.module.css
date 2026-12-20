@@ -2078,3 +2078,126 @@
     max-width: 100%;
   }
 }
+
+/* ==========================================================================
+   The card's picture, and the round step box.
+   ========================================================================== */
+
+.artMedia {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 168px;
+  margin: -16px -16px 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  background: #14181e;
+}
+
+.artImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* A dark wash from the bottom up, so the title sits on the picture and reads. */
+.artShade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(9, 11, 14, 0.1) 0%, rgba(9, 11, 14, 0.35) 45%, rgba(9, 11, 14, 0.92) 100%),
+    linear-gradient(90deg, rgba(9, 11, 14, 0.55) 0%, rgba(9, 11, 14, 0) 70%);
+  pointer-events: none;
+}
+
+.artOverlay {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 12px 16px 10px;
+}
+
+.artMedia .head {
+  align-items: flex-end;
+}
+
+.artMedia .title {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+.artMedia .subject {
+  color: #e7ebef;
+}
+
+/* A picture that is still loading leaves the plate in place: never a hole. */
+.artMedia[data-image="true"] .artPlate {
+  display: none;
+}
+
+/* The step box is a circle: a thin neutral ring, filled with the accent when it
+   is ticked, with a short pop as the check lands. */
+.stepBox {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 3px 0 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.stepBox:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.stepBox[aria-checked="true"] {
+  border-color: #e65518;
+  background: #e65518;
+  animation: stepPop 0.24s ease-out;
+}
+
+.stepBox[aria-checked="true"]::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 2.5px;
+  width: 5px;
+  height: 9px;
+  border: solid #0b0908;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@keyframes stepPop {
+  0% { transform: scale(0.82); }
+  60% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+/* «غيّر الطريقة» — one quiet line under the count. */
+.stepsChange {
+  justify-self: start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #ffb08a;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+}
+
+.stepsChange:hover {
+  color: #ffd2b8;
+}
+
+/* The number badge is a dot on the rail once the step is done. */
+.stepRow[data-done="true"] .stepNum {
+  font-size: 11px;
+}

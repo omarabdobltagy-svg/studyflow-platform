@@ -35,6 +35,17 @@ export interface CanvasNode {
   reason?: { text: string } | null;
   /** The day the step is planned for. */
   dueDate?: string | null;
+  /** How to study this card, as the server computed or as he chose it. */
+  method?: {
+    methodId: string;
+    nameAr: string;
+    source: "ai" | "student";
+    chosenAt: string;
+    whyAr: string;
+    confidence: "confirmed" | "probable";
+    steps: { id: string; order: number; label: string; hint: string; minutes: number; done: boolean; doneAt: string | null }[];
+    libraryVersion: number;
+  } | null;
 }
 
 export interface CanvasSubject {
