@@ -24400,11 +24400,15 @@ function buildDeterministicPlan(params) {
     }
   }
   const energyMap = params.energyByDate ?? {};
+  const unscheduled = [];
+  const capOf = (day) => {
+    const energy = energyMap[day.date];
+    return energy ? dayCapMinutes({ energy, capMin: day.capMin }) : day.capMin;
+  };
+  const relabel = (offset) => offset === 1 ? "\u0627\u062A\u0646\u0642\u0644\u062A \u0644\u0628\u0643\u0631\u0629: \u0637\u0627\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629\u060C \u0641\u0627\u0644\u064A\u0648\u0645 \u0627\u062A\u0642\u0635\u0651\u0631 \u0639\u0644\u0649 \u0648\u0642\u062A\u0647." : offset === 2 ? "\u0627\u062A\u0646\u0642\u0644\u062A \u0644\u0628\u0639\u062F \u0628\u0643\u0631\u0629: \u0637\u0627\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629\u060C \u0648\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0648\u0628\u0643\u0631\u0629 \u0645\u0644\u064A\u0627\u0646\u064A\u0646." : `\u0627\u062A\u0646\u0642\u0644\u062A \u0644\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647 \u0628\u0640${offset} \u0623\u064A\u0627\u0645: \u0637\u0627\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629 \u0648\u0627\u0644\u0623\u064A\u0627\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644 \u0643\u062F\u0647 \u0645\u0644\u064A\u0627\u0646\u0629.`;
   for (let i = 0; i < days.length; i += 1) {
     const day = days[i];
-    const energy = energyMap[day.date];
-    if (!energy) continue;
-    const dayCap = dayCapMinutes({ energy, capMin: day.capMin });
+    const dayCap = capOf(day);
     if (day.loadMin <= dayCap) {
       day.capMin = dayCap;
       continue;
@@ -24417,16 +24421,25 @@ function buildDeterministicPlan(params) {
     day.nodes = kept;
     day.capMin = dayCap;
     day.loadMin = kept.reduce((sum, node2) => sum + (node2.estimatedMinutes || 0), 0);
-    const next = days[i + 1];
-    if (next && moved.length > 0) {
-      const carried = moved.map((node2) => ({
-        ...node2,
-        dueDate: next.date,
-        reason: "\u0627\u062A\u0646\u0642\u0644\u062A \u0644\u0628\u0643\u0631\u0629: \u0637\u0627\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629\u060C \u0641\u0627\u0644\u064A\u0648\u0645 \u0627\u062A\u0642\u0635\u0651\u0631 \u0639\u0644\u0649 \u0648\u0642\u062A\u0647.",
-        reasonRuleId: "RULE_ENERGY_TRIMMED"
-      }));
-      next.nodes = [...carried, ...next.nodes];
-      next.loadMin = next.nodes.reduce((sum, node2) => sum + (node2.estimatedMinutes || 0), 0);
+    for (const node2 of moved) {
+      const minutes = node2.estimatedMinutes || 0;
+      let placed = false;
+      for (let j = i + 1; j < days.length; j += 1) {
+        const target = days[j];
+        const targetCap = capOf(target);
+        if (target.loadMin + minutes <= targetCap) {
+          target.nodes = [
+            { ...node2, dueDate: target.date, reason: relabel(j - i), reasonRuleId: "RULE_ENERGY_TRIMMED" },
+            ...target.nodes
+          ];
+          target.loadMin += minutes;
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        unscheduled.push({ id: node2.id, title: node2.title, minutes, fromDate: day.date });
+      }
     }
   }
   return {
@@ -24438,6 +24451,7 @@ function buildDeterministicPlan(params) {
          finished is dropped from the plan: a lesson that is done must never come
          back tomorrow as fresh work, whatever route put it in the queue. */
       days: orderDaysHardestFirst(dedupeDays(days)),
+      energyUnscheduled: unscheduled,
       droppedNodeTitles
     },
     comparisons,
@@ -30573,10 +30587,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "639eca0d63f8650e6bc3070b2c3bf5ac025cab03";
+var BUILD_COMMIT = "ad40e0cbbe746ddf5acf68be55b58e5760219b28";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(energy): check-in rebuilds the plan so the day actually changes";
-var BUILD_AT = "2026-12-20T09:42:32.704Z";
+var BUILD_SUBJECT = "fix(plan): energy debt spreads to days with room instead of stacking tomorrow";
+var BUILD_AT = "2026-12-20T09:43:53.498Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
