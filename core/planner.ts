@@ -862,9 +862,11 @@ export function buildDeterministicPlan(params: {
       day.capMin = dayCap;
       continue;
     }
-    const trimmed = trimDay(day.nodes as unknown as never[], dayCap);
-    const kept = trimmed.kept as unknown as PlanNode[];
-    const moved = trimmed.moved as unknown as PlanNode[];
+    const probe = day.nodes.map((node) => ({ ...node, estimateMin: node.estimatedMinutes }));
+    const trimmed = trimDay(probe, dayCap);
+    const keptIds = new Set(trimmed.kept.map((node) => node.id));
+    const kept = day.nodes.filter((node) => keptIds.has(node.id));
+    const moved = day.nodes.filter((node) => !keptIds.has(node.id));
     day.nodes = kept;
     day.capMin = dayCap;
     day.loadMin = kept.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
