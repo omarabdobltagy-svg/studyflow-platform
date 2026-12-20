@@ -795,11 +795,14 @@
 /* The dock is 108px and floats: every column keeps a strip under its last item
    so nothing is ever read through the dock. */
 .scroll {
-  padding-bottom: 140px;
+  padding-bottom: 208px;
 }
 
 @media (max-width: 767px) {
   .screen {
-    padding-bottom: 140px;
+    padding-bottom: 208px;
+  }
+  .scroll {
+    padding-bottom: 208px;
   }
 }
