@@ -88,6 +88,24 @@ function frame(payload: unknown): string {
  * every screen reads, so the assistant and the app can never hold two different
  * plans.
  */
+type ExamRow = {
+  id?: string;
+  subjectName?: string;
+  date?: string | null;
+  dateLabel?: string | null;
+  confirmed?: boolean | null;
+  daysLeft?: number | null;
+};
+
+/* The block speaks Arabic; an enum that reaches the reply reads as a leaked
+   token, so the window is translated before it is sent. */
+const AR_STUDY_WINDOW: Record<string, string> = {
+  morning: "الصبح",
+  afternoon: "بعد الضهر",
+  evening: "بالليل",
+  night: "بالليل",
+};
+
 export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
   if (!snapshot) return "مفيش خطة محفوظة للحساب ده لسه.";
   const today = snapshot.todayIso;
@@ -106,14 +124,27 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
      showed — two numbers for one question is how a student stops trusting
      both. */
   const roadmap = snapshot.roadmap;
+  /* The exam list the exams and year screens draw is `roadmap.exams`: it is the
+     one carrying real dates. The top-level `exams` array is a thinner copy, and
+     reading it left the model telling the student no exam had a date. */
+  const examRows = (((roadmap as unknown as { exams?: ExamRow[] } | undefined)?.exams ?? []) as ExamRow[]);
+  /* What the student actually ticked off lives in `progress.bySubject`; the
+     roadmap's own completed count lags behind it, and quoting the stale one told
+     the student he had finished nothing. */
+  const covered = new Map(
+    (snapshot.progress?.bySubject ?? []).map((row) => [row.subjectName, row.coveredLessons] as const),
+  );
   const subjects = (roadmap?.subjects ?? []).map((folder) => {
-    const exam = snapshot.exams.find((entry) => entry.subjectName === folder.subjectName && entry.hasExactDate) ?? null;
+    const exam = examRows.find((entry) => entry.subjectName === folder.subjectName) ?? null;
+    const done = covered.get(folder.subjectName);
     return {
       subject: folder.subjectName,
-      done: folder.completedCount,
+      done: typeof done === "number" ? done : folder.completedCount,
       total: folder.totalCount,
-      examDate: exam?.dateIso ?? null,
-      examDays: daysTo(exam?.dateIso ?? null),
+      examDate: exam?.date ?? null,
+      examDateLabel: exam?.dateLabel ?? null,
+      examConfirmed: exam?.confirmed ?? null,
+      examDays: daysTo(exam?.date ?? null),
     };
   });
   /* رقم واحد للمهام، ومعاه نسخة الكتالوج اللي اتقاس عليها. */
@@ -127,7 +158,12 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
         ? roadmap.overallTotal
         : null;
   const revision = (snapshot.settings as { catalogRevision?: string } | undefined)?.catalogRevision ?? null;
-  const lessonsDone = typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
+  const marked = (snapshot as unknown as { markedLessonIds?: string[] }).markedLessonIds;
+  const lessonsDone = Array.isArray(marked)
+    ? marked.length
+    : typeof roadmap?.overallCompleted === "number"
+      ? roadmap.overallCompleted
+      : null;
   const subjectsCount = subjects.length || null;
 
   /* No minutes reach the model at all. A number in the payload is a number the
@@ -160,15 +196,15 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
         mode: snapshot.plan.mode,
         settings: {
           intensity: snapshot.settings.intensity,
-          studyWindow: snapshot.settings.studyWindow,
+          studyWindow: AR_STUDY_WINDOW[snapshot.settings.studyWindow] ?? null,
         },
         subjects,
-        exams: snapshot.exams.map((exam) => ({
+        exams: examRows.map((exam) => ({
           examId: exam.id,
           subject: exam.subjectName,
-          dateIso: exam.dateIso,
-          dateLabel: exam.dateLabel,
-          confirmed: exam.confirmed,
+          dateIso: exam.date ?? null,
+          dateLabel: exam.dateLabel ?? null,
+          confirmed: exam.confirmed ?? null,
         })),
         todayPlan,
         week,
@@ -226,6 +262,16 @@ export function systemPromptFor(snapshot: CoreBootstrapSnapshot | null, mode: "c
 اللي تعرفه عن الطالب وخططته (ده المصدر الوحيد للأرقام):
 - ممنوع أي تعليق على شخص الطالب أو أخلاقه أو اجتهاده. اتكلم عن المهمة بس. ممنوع: «شيل الكسل» · «ركز» · «شد حيلك» · «لسه مذاكرتش» · «قدامك شغل كتير».
 ${planContextFor(snapshot)}
+
+الوصول للعالم:
+- لو الطالب بعت لينك، افتحه واقرا اللي فيه، ورد على اللي هو عايزه منه. متقولش «مش قادر أفتح لينكات».
+- لو السؤال عن حاجة بتتغير (مواعيد، أسعار، أخبار، امتحانات، نتايج، إعلانات، مباريات)، ابحث في الويب بدل ما تجاوب من معرفتك.
+- فيديو يوتيوب: لخّص اللي اتقال فيه فعلاً من الفيديو نفسه. لو مش قادر توصله، قول كده صريح ومتخمنش محتواه من العنوان.
+- أي معلومة جبتها من لينك أو من بحث، اذكر مصدرها في سطر في آخر الرد: اللينك اللي الطالب بعته، أو اسم المصدر ولينكه. مفيش تلخيص من غير مصدر.
+
+قواعد الخصوصية الداخلية:
+- ممنوع تكتب أي معرّف أو كود أو اسم حقل داخلي في نص الرد: لا أكواد كتالوج، ولا معرّفات امتحانات، ولا أسماء حقول زي (night) أو (task). دي حاجات داخلية مش للطالب.
+- لما تحتاج تشاور على مادة أو امتحان، استخدم اسمه بالعربي: «البرمجة والذكاء الاصطناعي»، «الإنجليزية»، «٢٢ – ٢٧ مايو ٢٠٢٧».
 
 قواعد مكافحة الاختراع (دي أهم من أي حاجة تانية):
 - أي رقم أو معرّف أو إيميل أو مفتاح أو اسم أو تاريخ تكتبه لازم يكون موجود **حرفيًا** في البلوك اللي فوق أو في رسالة الطالب. ممنوع تولّد واحد من عندك، وممنوع تكمّل معرّف ناقص.
@@ -310,7 +356,23 @@ function attachmentBlock(attachments: ChatAttachmentInput[]): string {
 
 /* ------------------------------------------------------------------ gemini */
 
-type GeminiPart = { text: string } | { inlineData: { mimeType: string; data: string } };
+type GeminiPart =
+  | { text: string }
+  | { inlineData: { mimeType: string; data: string } }
+  | { fileData: { fileUri: string } };
+
+/* A public YouTube link the student pasted. The model reads the video itself
+   (the URL goes straight to Gemini); nothing is downloaded here, and nothing
+   is guessed from the title. */
+const YOUTUBE_URL = /https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?[^\s]*v=[\w-]{6,}|youtu\.be\/[\w-]{6,})/;
+
+function youtubeUrlIn(req: NormalizedRequest): string | null {
+  const lastUser = [...req.turns].reverse().find((turn) => turn.role === "user");
+  if (!lastUser) return null;
+  const match = YOUTUBE_URL.exec(lastUser.text);
+  if (!match) return null;
+  return match[0].replace(/[).,]+$/, "");
+}
 
 function geminiContents(req: NormalizedRequest): { role: string; parts: GeminiPart[] }[] {
   const contents = req.turns.map((turn) => ({
@@ -452,23 +514,50 @@ async function streamFromGemini(
   const model = chatModelFor(env);
   const startedAt = Date.now();
   const debug = env.DEBUG_AI === "1";
-  const body = {
+  const videoUrl = req.mode === "chat" ? youtubeUrlIn(req) : null;
+  const contents = geminiContents(req);
+  if (videoUrl) {
+    const last = contents[contents.length - 1];
+    last.parts.push({ fileData: { fileUri: videoUrl } });
+  }
+  /* Search and page-reading run inside Gemini: the Worker makes one call, and
+     Google does the fetching. Both are free inside the monthly allowance, and a
+     page counts as input tokens only. */
+  const withTools = req.mode !== "summary";
+  const buildBody = (rich: boolean) => ({
     systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
-    contents: geminiContents(req),
+    contents,
+    ...(rich ? { tools: [{ googleSearch: {} }, { urlContext: {} }] } : {}),
     generationConfig: {
       temperature: req.mode === "plan" ? 0.35 : req.mode === "summary" ? 0.2 : 0.7,
       maxOutputTokens: req.mode === "summary" ? 700 : 2400,
+      ...(rich && videoUrl ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}),
     },
-  };
-  const upstream = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
-    {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(body),
-      signal,
-    },
-  );
+  });
+  let body = buildBody(withTools);
+  const call = (payload: unknown) =>
+    fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(payload),
+        signal,
+      },
+    );
+  let upstream = await call(body);
+  /* A tool the model does not take yet must not take the whole chat down: the
+     student gets an answer without search rather than an error. */
+  if (upstream.status === 400 && (withTools || videoUrl)) {
+    const detail = await upstream.text().catch(() => "");
+    console.log("chat: tools refused", detail.slice(0, 300));
+    if (videoUrl) {
+      const last = contents[contents.length - 1];
+      last.parts = last.parts.filter((part) => !("fileData" in part));
+    }
+    body = buildBody(false);
+    upstream = await call(body);
+  }
 
   if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
