@@ -53,6 +53,8 @@ interface WorkerEnv {
   GEMINI_MODEL?: string;
   /** The model the chat page asks. One setting, so a stronger one is config. */
   CHAT_MODEL?: string;
+  /** "1" streams the raw model reply head for diagnosis. Off by default. */
+  DEBUG_AI?: string;
   AI_MODEL?: string;
   /** Web Push: the public half ships to the browser, the private half is a secret. */
   VAPID_PUBLIC_KEY?: string;

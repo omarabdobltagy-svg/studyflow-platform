@@ -1559,8 +1559,12 @@ for (const branch of ARABIC_BRANCHES) {
       // demo pill over his own plan.
       origin: "official",
       source: "\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629",
-      confidence: "compiled",
-      createdAt: BASE_CREATED,
+      /* Lesson extends Provenance: confidence is a 0..100 number and the
+         stamp is created_at. «compiled» and createdAt left every one of these
+         eighteen lessons with no created_at and a confidence that compared
+         false against every tier, so the plan read them as rejected content. */
+      confidence: 95,
+      created_at: BASE_CREATED,
       version: 1
     });
   });
@@ -30466,10 +30470,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "732f0672152e26fb5312b08416bad3a0f4eb1dfb";
+var BUILD_COMMIT = "05e84a7a88546e5c9d0067d62819af4f31e8160b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix190: \u0623\u0631\u0642\u0627\u0645 \u0633\u0637\u0631 \u0627\u0644\u0645\u0633\u0627\u0631 \u0639\u0631\u0628\u064A\u0629 \u0632\u064A \u0628\u0627\u0642\u064A \u0627\u0644\u0634\u0627\u0634\u0627\u062A";
-var BUILD_AT = "2026-12-20T08:40:01.100Z";
+var BUILD_SUBJECT = "fix195: \u0635\u064A\u0627\u063A\u0629 /week + \u0628\u0646\u062F \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0645\u062E\u0641\u064A + \u0645\u0633\u0627\u062D\u0629 \u0627\u0644\u062F\u0648\u0643 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644";
+var BUILD_AT = "2026-12-20T09:04:10.481Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -30935,39 +30939,73 @@ ${block}` });
   }
   return contents;
 }
-function geminiStreamReader(upstream) {
+var FINISH_AR = {
+  SAFETY: "\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062F\u064A \u0627\u062A\u0645\u0646\u0639\u062A\u060C \u062C\u0631\u0651\u0628 \u062A\u0635\u064A\u063A\u0647\u0627 \u0628\u0634\u0643\u0644 \u062A\u0627\u0646\u064A.",
+  BLOCKLIST: "\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062F\u064A \u0627\u062A\u0645\u0646\u0639\u062A\u060C \u062C\u0631\u0651\u0628 \u062A\u0635\u064A\u063A\u0647\u0627 \u0628\u0634\u0643\u0644 \u062A\u0627\u0646\u064A.",
+  PROHIBITED_CONTENT: "\u0627\u0644\u0631\u0633\u0627\u0644\u0629 \u062F\u064A \u0627\u062A\u0645\u0646\u0639\u062A\u060C \u062C\u0631\u0651\u0628 \u062A\u0635\u064A\u063A\u0647\u0627 \u0628\u0634\u0643\u0644 \u062A\u0627\u0646\u064A.",
+  MAX_TOKENS: "\u0627\u0644\u0631\u062F \u0637\u0648\u064A\u0644 \u0623\u0648\u064A \u0648\u0627\u062A\u0642\u0637\u0639\u060C \u0642\u0633\u0651\u0645 \u0633\u0624\u0627\u0644\u0643 \u0639\u0644\u0649 \u0645\u0631\u062A\u064A\u0646.",
+  RECITATION: "\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u0643\u062A\u0628 \u0627\u0644\u0631\u062F \u062F\u0647\u060C \u062C\u0631\u0651\u0628 \u062A\u0635\u064A\u063A\u0647 \u0628\u0637\u0631\u064A\u0642\u0629 \u062A\u0627\u0646\u064A\u0629.",
+  OTHER: "\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0648\u0623\u0646\u0627 \u0628\u0643\u062A\u0628 \u0627\u0644\u0631\u062F\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A."
+};
+var EMPTY_REPLY_AR = "\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0648\u0623\u0646\u0627 \u0628\u0643\u062A\u0628 \u0627\u0644\u0631\u062F\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.";
+function geminiEventReader(upstream, debug) {
   const decoder = new TextDecoder();
   let buffer = "";
+  let raw = "";
+  let chars = 0;
+  let finishReason;
+  let upstreamError;
   return new ReadableStream({
     async start(controller) {
       const reader = upstream.getReader();
+      const handleFrame = (frameText) => {
+        for (const line of frameText.split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(payload);
+            if (parsed.error?.message) upstreamError = parsed.error.message;
+            const candidate = parsed.candidates?.[0];
+            if (candidate?.finishReason) finishReason = candidate.finishReason;
+            const parts = candidate?.content?.parts ?? [];
+            for (const part of parts) {
+              if (typeof part?.text === "string" && part.text) {
+                chars += part.text.length;
+                controller.enqueue({ text: part.text });
+              }
+            }
+          } catch {
+          }
+        }
+      };
       try {
         for (; ; ) {
           const { value, done } = await reader.read();
           if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          const chunk = decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+          raw = (raw + chunk).slice(0, 4e3);
+          buffer += chunk;
           let cut = buffer.indexOf("\n\n");
           while (cut !== -1) {
-            const frameText = buffer.slice(0, cut);
+            handleFrame(buffer.slice(0, cut));
             buffer = buffer.slice(cut + 2);
-            for (const line of frameText.split("\n")) {
-              if (!line.startsWith("data:")) continue;
-              const payload = line.slice(5).trim();
-              if (!payload || payload === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(payload);
-                const parts = parsed.candidates?.[0]?.content?.parts ?? [];
-                for (const part of parts) {
-                  if (typeof part?.text === "string" && part.text) controller.enqueue(part.text);
-                }
-              } catch {
-              }
-            }
             cut = buffer.indexOf("\n\n");
           }
         }
+        if (buffer.trim()) handleFrame(buffer);
       } finally {
         reader.releaseLock();
+        if (!chars) {
+          console.log(
+            "chat: empty reply",
+            JSON.stringify({ finishReason, upstreamError: upstreamError?.slice(0, 300), rawHead: raw.slice(0, 500) })
+          );
+          controller.enqueue({
+            errorAr: upstreamError ? EMPTY_REPLY_AR : finishReason && FINISH_AR[finishReason] || EMPTY_REPLY_AR
+          });
+          if (debug) controller.enqueue({ debugRaw: raw.slice(0, 500) });
+        }
         controller.close();
       }
     }
@@ -30976,14 +31014,14 @@ function geminiStreamReader(upstream) {
 async function streamFromGemini(req, snapshot, env, signal) {
   const key = env.GEMINI_API_KEY;
   const model = chatModelFor(env);
+  const debug = env.DEBUG_AI === "1";
   const body = {
     systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
     contents: geminiContents(req),
     generationConfig: {
       temperature: req.mode === "plan" ? 0.35 : req.mode === "summary" ? 0.2 : 0.7,
       maxOutputTokens: req.mode === "summary" ? 700 : 2400
-    },
-    safetySettings: []
+    }
   };
   const upstream = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
@@ -30996,28 +31034,34 @@ async function streamFromGemini(req, snapshot, env, signal) {
   );
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
+    console.log("chat: upstream refused", upstream.status, detail.slice(0, 300));
     return new Response(
-      frame({ errorAr: upstream.status === 429 ? "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0643\u062A\u064A\u0631 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." : "\u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0634 \u0631\u0627\u062F \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629." }) + frame({ done: true, model, detail: detail.slice(0, 200) }),
+      frame({
+        errorAr: upstream.status === 429 ? "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0643\u062A\u064A\u0631 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0631\u062F \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629."
+      }) + frame({ done: true, model, ...debug ? { detail: detail.slice(0, 300) } : {} }),
       { status: 200, headers: sseHeaders() }
     );
   }
-  const deltas = geminiStreamReader(upstream.body);
+  const events = geminiEventReader(upstream.body, debug);
   const stream = new ReadableStream({
     async start(controller) {
       const encoder2 = new TextEncoder();
-      const reader = deltas.getReader();
+      const reader = events.getReader();
       let sent = 0;
       try {
         for (; ; ) {
           const { value, done } = await reader.read();
           if (done) break;
-          if (!value) continue;
-          sent += value.length;
-          controller.enqueue(encoder2.encode(frame({ delta: value })));
+          if (value.text) {
+            sent += value.text.length;
+            controller.enqueue(encoder2.encode(frame({ delta: value.text })));
+          }
+          if (value.errorAr) controller.enqueue(encoder2.encode(frame({ errorAr: value.errorAr })));
+          if (value.debugRaw) controller.enqueue(encoder2.encode(frame({ raw: value.debugRaw })));
         }
         controller.enqueue(encoder2.encode(frame({ done: true, model, chars: sent })));
       } catch {
-        controller.enqueue(encoder2.encode(frame({ errorAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0622\u062E\u0631 \u0627\u0644\u0631\u062F." })));
+        controller.enqueue(encoder2.encode(frame({ errorAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0622\u062E\u0631 \u0627\u0644\u0631\u062F\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A." })));
       } finally {
         controller.close();
       }

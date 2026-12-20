@@ -2447,3 +2447,21 @@ body {
   [class*="_scroll_"]{padding-bottom:132px!important}
   [class*="_spineWrap_"]{padding-bottom:12px!important}
 }
+
+/* ١٠٢٤+ : الصفحة هي اللي تسكرول. حاوية واحدة بس في السلسلة — الهيدر والرايل
+   والدوك ثابتين، والمحتوى بياخد ارتفاعه الطبيعي، فالسحب على أي حاجة بيحرك
+   الصفحة. (الحاوية الداخلية كانت بتخلي السحب على الهيدر ميت.) */
+@media (min-width:1024px){
+  /* الحاوية اللي كانت بتقفل السكرول: `_screen` عندها height:100dvh + overflow:hidden.
+     من غير ما تتفتح، الصفحة عمرها ما هتسكرول مهما عملنا تحت. */
+  [class*="_screen_"]{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+  [class*="_center_"],[class*="_body_"]{height:auto!important;min-height:0!important}
+  /* نفس الحكاية في نسخة الكانفس الواسعة (١٢٨٠+): الغلاف هو اللي بيقفل السكرول. */
+  [class*="_wideOnly_"]{height:auto!important;min-height:100dvh!important;overflow:visible!important}
+  [class*="_stage_"],[class*="_grid_"]{height:auto!important;min-height:0!important}
+  .mw-body,[class*="mw-body"]{overflow:visible!important;height:auto!important;min-height:0!important}
+  [class*="_scroll_"]{overflow:visible!important;height:auto!important}
+  .mw-stage{height:auto!important;min-height:0!important}
+  .mw-canvas-head{position:sticky!important;top:0!important;z-index:25}
+  .mw-side,[class*="_side_"]{position:sticky!important;top:0!important;align-self:start!important;max-height:calc(100dvh - 24px);overflow-y:auto}
+}

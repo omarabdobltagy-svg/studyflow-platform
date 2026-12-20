@@ -18,6 +18,8 @@ import type { CoreBootstrapSnapshot } from "../core/types";
 
 export interface ChatModelEnv {
   GEMINI_API_KEY?: string;
+  /** "1" puts the raw reply head into the stream for diagnosis. Off by default. */
+  DEBUG_AI?: string;
   GEMINI_MODEL?: string;
   /** One setting, so a stronger model is a config change and not a code change. */
   CHAT_MODEL?: string;
@@ -288,49 +290,104 @@ function geminiContents(req: NormalizedRequest): { role: string; parts: GeminiPa
 }
 
 /**
- * Gemini's stream, read as text deltas.
+ * Gemini's stream, read as events.
  *
- * The frame boundary is a blank line and the payload is one `data:` line; a
- * chunk can end anywhere inside either, so the parser keeps the tail until the
- * next chunk completes it. A malformed frame is skipped, not fatal: one bad
- * line should not end an answer the student is already reading.
+ * The frame separator is a blank line and the wire may use CRLF. A parser that
+ * only splits on "\n\n" reads nothing at all when the separator is "\r\n\r\n",
+ * and the answer arrives empty with no error — which is exactly what shipped
+ * once. So the buffer is normalised, the tail is kept until the next chunk
+ * completes it, and the finish reason travels out with the text instead of
+ * being dropped.
  */
-function geminiStreamReader(upstream: ReadableStream<Uint8Array>): ReadableStream<string> {
+interface GeminiEvent {
+  text?: string;
+  /** What the student reads when nothing came out. Never a technical name. */
+  errorAr?: string;
+  /** Only with DEBUG_AI=1: the raw head of the reply, for diagnosis. */
+  debugRaw?: string;
+}
+
+/* One sentence per cause, written for the student: what to do, not what broke. */
+const FINISH_AR: Record<string, string> = {
+  SAFETY: "الرسالة دي اتمنعت، جرّب تصيغها بشكل تاني.",
+  BLOCKLIST: "الرسالة دي اتمنعت، جرّب تصيغها بشكل تاني.",
+  PROHIBITED_CONTENT: "الرسالة دي اتمنعت، جرّب تصيغها بشكل تاني.",
+  MAX_TOKENS: "الرد طويل أوي واتقطع، قسّم سؤالك على مرتين.",
+  RECITATION: "مقدرتش أكتب الرد ده، جرّب تصيغه بطريقة تانية.",
+  OTHER: "حصلت مشكلة وأنا بكتب الرد، جرّب تاني.",
+};
+const EMPTY_REPLY_AR = "حصلت مشكلة وأنا بكتب الرد، جرّب تاني.";
+
+function geminiEventReader(
+  upstream: ReadableStream<Uint8Array>,
+  debug: boolean,
+): ReadableStream<GeminiEvent> {
   const decoder = new TextDecoder();
   let buffer = "";
-  return new ReadableStream<string>({
+  let raw = "";
+  let chars = 0;
+  let finishReason: string | undefined;
+  let upstreamError: string | undefined;
+
+  return new ReadableStream<GeminiEvent>({
     async start(controller) {
       const reader = upstream.getReader();
+
+      const handleFrame = (frameText: string) => {
+        for (const line of frameText.split("\n")) {
+          if (!line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (!payload || payload === "[DONE]") continue;
+          try {
+            const parsed = JSON.parse(payload) as {
+              candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+              error?: { message?: string };
+            };
+            if (parsed.error?.message) upstreamError = parsed.error.message;
+            const candidate = parsed.candidates?.[0];
+            if (candidate?.finishReason) finishReason = candidate.finishReason;
+            const parts = candidate?.content?.parts ?? [];
+            for (const part of parts) {
+              if (typeof part?.text === "string" && part.text) {
+                chars += part.text.length;
+                controller.enqueue({ text: part.text });
+              }
+            }
+          } catch {
+            /* one unreadable frame is skipped, the answer continues */
+          }
+        }
+      };
+
       try {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
-          buffer += decoder.decode(value, { stream: true });
+          const chunk = decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+          raw = (raw + chunk).slice(0, 4000);
+          buffer += chunk;
           let cut = buffer.indexOf("\n\n");
           while (cut !== -1) {
-            const frameText = buffer.slice(0, cut);
+            handleFrame(buffer.slice(0, cut));
             buffer = buffer.slice(cut + 2);
-            for (const line of frameText.split("\n")) {
-              if (!line.startsWith("data:")) continue;
-              const payload = line.slice(5).trim();
-              if (!payload || payload === "[DONE]") continue;
-              try {
-                const parsed = JSON.parse(payload) as {
-                  candidates?: { content?: { parts?: { text?: string }[] } }[];
-                };
-                const parts = parsed.candidates?.[0]?.content?.parts ?? [];
-                for (const part of parts) {
-                  if (typeof part?.text === "string" && part.text) controller.enqueue(part.text);
-                }
-              } catch {
-                /* one unreadable frame is skipped, the answer continues */
-              }
-            }
             cut = buffer.indexOf("\n\n");
           }
         }
+        if (buffer.trim()) handleFrame(buffer);
       } finally {
         reader.releaseLock();
+        if (!chars) {
+          /* The operator gets the whole story in the log; the student gets one
+             sentence that tells him what to do next. */
+          console.log(
+            "chat: empty reply",
+            JSON.stringify({ finishReason, upstreamError: upstreamError?.slice(0, 300), rawHead: raw.slice(0, 500) }),
+          );
+          controller.enqueue({
+            errorAr: upstreamError ? EMPTY_REPLY_AR : (finishReason && FINISH_AR[finishReason]) || EMPTY_REPLY_AR,
+          });
+          if (debug) controller.enqueue({ debugRaw: raw.slice(0, 500) });
+        }
         controller.close();
       }
     },
@@ -345,6 +402,7 @@ async function streamFromGemini(
 ): Promise<Response> {
   const key = env.GEMINI_API_KEY as string;
   const model = chatModelFor(env);
+  const debug = env.DEBUG_AI === "1";
   const body = {
     systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
     contents: geminiContents(req),
@@ -352,7 +410,6 @@ async function streamFromGemini(
       temperature: req.mode === "plan" ? 0.35 : req.mode === "summary" ? 0.2 : 0.7,
       maxOutputTokens: req.mode === "summary" ? 700 : 2400,
     },
-    safetySettings: [],
   };
   const upstream = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
@@ -366,30 +423,38 @@ async function streamFromGemini(
 
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
+    console.log("chat: upstream refused", upstream.status, detail.slice(0, 300));
     return new Response(
-      frame({ errorAr: upstream.status === 429 ? "الطلبات كتير على الموديل دلوقتي. استنى دقيقة وجرب تاني." : "الموديل مش راد دلوقتي. جرب تاني بعد شوية." }) +
-        frame({ done: true, model, detail: detail.slice(0, 200) }),
+      frame({
+        errorAr:
+          upstream.status === 429
+            ? "الطلبات كتير دلوقتي، استنى دقيقة وجرب تاني."
+            : "مش قادر أرد دلوقتي، جرّب تاني بعد شوية.",
+      }) + frame({ done: true, model, ...(debug ? { detail: detail.slice(0, 300) } : {}) }),
       { status: 200, headers: sseHeaders() },
     );
   }
 
-  const deltas = geminiStreamReader(upstream.body);
+  const events = geminiEventReader(upstream.body, debug);
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const encoder = new TextEncoder();
-      const reader = deltas.getReader();
+      const reader = events.getReader();
       let sent = 0;
       try {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
-          if (!value) continue;
-          sent += value.length;
-          controller.enqueue(encoder.encode(frame({ delta: value })));
+          if (value.text) {
+            sent += value.text.length;
+            controller.enqueue(encoder.encode(frame({ delta: value.text })));
+          }
+          if (value.errorAr) controller.enqueue(encoder.encode(frame({ errorAr: value.errorAr })));
+          if (value.debugRaw) controller.enqueue(encoder.encode(frame({ raw: value.debugRaw })));
         }
         controller.enqueue(encoder.encode(frame({ done: true, model, chars: sent })));
       } catch {
-        controller.enqueue(encoder.encode(frame({ errorAr: "الاتصال اتقطع قبل آخر الرد." })));
+        controller.enqueue(encoder.encode(frame({ errorAr: "الاتصال اتقطع قبل آخر الرد، جرّب تاني." })));
       } finally {
         controller.close();
       }
