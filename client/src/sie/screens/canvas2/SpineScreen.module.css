@@ -837,7 +837,7 @@
 .skelMeta,
 .skelCard {
   display: block;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 14px;
   animation: hz-pulse 1.6s ease-in-out infinite;
 }
@@ -861,9 +861,9 @@
   height: 96px;
 }
 @keyframes hz-pulse {
-  0%, 100% { opacity: 0.05; }
-  50% { opacity: 0.09; }
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 0.9; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skelTitle, .skelMeta, .skelCard { animation: none; opacity: 0.06; }
+  .skelTitle, .skelMeta, .skelCard { animation: none; opacity: 0.6; }
 }

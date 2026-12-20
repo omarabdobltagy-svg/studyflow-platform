@@ -183,7 +183,7 @@
           grid-template-columns:232px 1fr 248px;gap:18px;padding:18px;box-sizing:border-box;
           font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
         @media (max-width:1023px){#boot-skel{grid-template-columns:1fr;padding:14px}}
-        #boot-skel [data-b]{background:rgba(255,255,255,.05);border-radius:14px;
+        #boot-skel [data-b]{background:rgba(255,255,255,.1);border-radius:14px;
           animation:boot-pulse 1.6s ease-in-out infinite}
         #boot-skel .bs-head{grid-column:1/-1;height:56px;border-radius:0 0 18px 18px}
         #boot-skel .bs-col{display:grid;gap:10px;align-content:start}
@@ -191,8 +191,8 @@
         #boot-skel .bs-card{height:96px}
         #boot-skel .bs-big{height:220px}
         #boot-skel .bs-mini{height:86px}
-        @keyframes boot-pulse{0%,100%{opacity:.05}50%{opacity:.09}}
-        @media (prefers-reduced-motion:reduce){#boot-skel [data-b]{animation:none;opacity:.06}}
+        @keyframes boot-pulse{0%,100%{opacity:.5}50%{opacity:.9}}
+        @media (prefers-reduced-motion:reduce){#boot-skel [data-b]{animation:none;opacity:.6}}
       </style>
       <div id="boot-skel" aria-hidden="true">
         <div class="bs-head" data-b></div>
