@@ -637,3 +637,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* المحطات متتضغطش عشان تدخل في الشاشة: الطول بيزيد والصفحة بتسكرول. */
+.path > li { flex: 0 0 auto; }
