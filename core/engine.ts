@@ -1,3 +1,4 @@
+import { formatDayLabelAr } from "./planner";
 import { fallbackReason, guardReason } from "./reasonGuard";
 import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
 import { computeFollowThrough } from "./followthrough";
@@ -2358,7 +2359,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       lastKnown: false,
       days: state.currentPlan.days.map((day) => ({
         date: day.date,
-        dayLabel: day.dayLabel,
+        /* الليبل بيتحسب وقت القراءة، مش محفوظ مع الخطة: الخطة المخزّنة كانت
+           شايلة ليبلات بأرقام لاتينية من بيلد قديم. */
+        dayLabel: formatDayLabelAr(day.date, state.todayIso),
         capMin: day.capMin,
         loadMin: day.loadMin,
         isBuffer: day.isBuffer,
