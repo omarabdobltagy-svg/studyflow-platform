@@ -574,7 +574,13 @@ export default {
 
       /* The demo is its own account: a full plan seeded once per visitor, kept
          in the guest store (never D1), and read-only. */
-      const isDemo = query.demo === "1" || cookies["sie_demo"] === "1";
+      /* الديمو للزوار بس. حساب مسجّل دخوله مايتعاملش أبداً كديمو حتى لو
+         الكوكي لسه موجود من جلسة زائر قديمة — ده اللي كان بيخلي حساب جديد
+         يرجع snapshot الـseed («٥ دروس متعلّمة» من غير ما يفتحها) ويمنع الحفظ. */
+      const isDemo = !viewer.authenticated && (query.demo === "1" || cookies["sie_demo"] === "1");
+      if (viewer.authenticated && cookies["sie_demo"]) {
+        setCookies.push(`sie_demo=; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=0`);
+      }
       /* The demo plan belongs to this device for this day: the sid cookie is
          the device (a year, not a session), so a refresh shows the same week
          and a new day builds a new one, while two visitors never share a
