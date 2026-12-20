@@ -8,7 +8,8 @@ import { AppShell, useSheetParams } from "../../shell/AppShell";
 import { MonthCalendar, type CalendarDay } from "./MonthCalendar";
 
 import { AR_CARD, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
-import { durationAr, tasksAr } from "../../copy/format";
+import { tasksAr } from "../../copy/format";
+import { hoursAr } from "../../copy/ar";
 import { weekOf } from "./calendarGrid";
 import { WeekAgenda } from "./WeekAgenda";
 import { WeekBoard } from "./WeekBoard";
@@ -124,7 +125,7 @@ export function WeekScreen() {
       count += day.nodes.length;
       minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
     }
-    return { count, load: durationAr(minutes), minutes };
+    return { count, load: hoursAr(minutes), minutes };
   }, [weekDates, byDate]);
 
   const weekDays = useMemo(

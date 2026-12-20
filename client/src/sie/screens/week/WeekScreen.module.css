@@ -423,52 +423,53 @@
   cursor: pointer;
 }
 
-/* Two rows: the two arrows and the date pill take the first, and the switch
-   takes the second on its own. On one line the switch sat against the forward
-   arrow and squeezed the pill until the month was the part that got cut. */
+/* One box, five parts: [>] [التقويم · ١٩ — ٢٥ ديسمبر] [<] [أسبوع | شهر].
+   It used to be separate controls with their own backgrounds in a plain flex
+   row, and on a 1280 landscape that row was wider than its column: the switch
+   spilled out of the frame and its own label was cut. One capsule that holds
+   every part cannot spill, because the frame is the container. The only part
+   allowed to shrink is the date, and it shortens with an ellipsis rather than
+   cutting a word. */
 .calHead {
-  /* One line at every width: the arrows, the date, and the switch. Stacked,
-     the switch was a fourth control above the first day and pushed the week
-     down the screen. */
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 2px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  overflow: hidden;
 }
 
-.calHead > .navBtn:first-of-type {
-  grid-area: back;
-}
-
-.calHead > .navBtn:last-of-type {
-  grid-area: next;
-}
-
-.calHead > .datePill {
-  grid-area: pill;
-}
-
+.calHead > .navBtn,
 .calHead > [role="radiogroup"] {
-  grid-area: seg;
-  justify-self: start;
+  flex: 0 0 auto;
 }
 
-/* The switch rides the date row, so it gives up its own frame and its 44px
-   targets: three small words on one line instead of a third control block. */
+/* The switch rides the date row: no second frame, no second border. */
 .calHead [role="radiogroup"] {
-  flex: 0 0 auto;
   flex-wrap: nowrap;
   padding: 0;
   gap: 2px;
   border: 0;
   background: none;
+  align-self: center;
+  width: auto;
 }
 
+/* A shrinking option is a cut word. The two labels are two short words; they
+   keep their own width and the date gives way instead. */
 .calHead [role="radiogroup"] > button {
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: auto;
   min-height: 32px;
+  height: 32px;
   padding-inline: 10px;
   font-size: 12px;
-  border-radius: var(--r-pill);
+  white-space: nowrap;
+  border-radius: 999px;
 }
 
 .calHead [role="radiogroup"] button[data-state="checked"] {
@@ -479,47 +480,45 @@
   color: #0b0908;
 }
 
-/* On a wide screen the three controls sit on one line and the date pill is as
-   wide as its own words: stretched, it was a 1000px empty bar with the date
-   stuck at its right end. */
-@media (min-width: 820px) {
-  .calHead {
-    gap: 10px;
-  }
-
-  .calHead > .datePill {
-    flex: 0 0 auto;
-  }
-}
-
+/* Both arrows are the same box: 34px by 34px, one icon size, inside the
+   capsule. */
 .navBtn {
   position: relative;
-  min-width: 44px;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  min-width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  background-color: transparent;
   color: var(--text);
   cursor: pointer;
 }
 
+.navBtn:hover {
+  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+/* The date is the part that gives way: it takes what is left inside the
+   capsule and shortens with an ellipsis, so the frame never grows. */
 .datePill {
   position: relative;
   min-width: 0;
   flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  padding: 7px 13px;
+  height: 34px;
+  padding: 0 10px;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 8%, transparent);
+  background-color: transparent;
   color: var(--text);
   cursor: pointer;
+  overflow: hidden;
 }
 
 /* The pill never cuts its own label: no ellipsis, no hidden overflow. The
@@ -529,6 +528,8 @@
   font-weight: 700;
   white-space: nowrap;
   min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dateInput {
@@ -767,21 +768,28 @@
   }
 }
 
-/* 320: the switch takes its own line, so both arrows and the whole month stay
-   on the row above it. A 360 screen keeps the single row. */
+/* 320: the capsule stays one box. Nothing wraps and nothing leaves the frame;
+   the date gives way first, then the two switch words tighten. */
 @media (max-width: 339px) {
   .calHead {
-    flex-wrap: wrap;
+    gap: 0;
+    padding: 3px;
   }
 
-  .calHead [role="radiogroup"] {
-    order: 3;
-    flex: 0 0 auto;
-    justify-content: flex-start;
+  .navBtn {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+  }
+
+  .datePill {
+    height: 30px;
+    padding: 0 6px;
+    gap: 5px;
   }
 }
 
-/* The arrow is 32px tall by design; its tap target is 44. */
+/* The arrow is 34px tall by design; its tap target is 46. */
 .navBtn::after {
   content: "";
   position: absolute;

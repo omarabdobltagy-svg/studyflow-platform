@@ -6,7 +6,7 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { cascadeIn } from "../../motion/folderMorph";
 import { subjectToken } from "../../design/subjectTone";
-import { durationAr } from "../../copy/format";
+import { hoursAr } from "../../copy/ar";
 import { SubjectMark } from "../../design/SubjectMark";
 import { Check } from "lucide-react";
 import { useSieMetric } from "../../design/metric";
@@ -146,7 +146,7 @@ export function MonthCalendar({
         minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
       }
     }
-    return { count, hours: durationAr(minutes) };
+    return { count, hours: hoursAr(minutes) };
   }, [matrix, byDate]);
 
   const move = (delta: number) => {
@@ -299,7 +299,7 @@ export function MonthCalendar({
           <span className={styles.agendaMeta}>
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
-              : `${tasksAr(selectedDay.nodes.length)} · ${durationAr(
+              : `${tasksAr(selectedDay.nodes.length)} · ${hoursAr(
                   selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
                 )}`}
           </span>

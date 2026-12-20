@@ -4,6 +4,7 @@ import { ErrorState, Skeleton } from "../../primitives";
 import { useBootstrap } from "../../core/hooks";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, num } from "../../copy/format";
+import { hoursAr } from "../../copy/ar";
 import styles from "./ProgressScreen.module.css";
 
 /**
@@ -132,7 +133,7 @@ export default function ProgressScreen() {
                 a timer that produced the number, and the timer is not what did. */}
             <span className={styles.p2heroMeta}>
               {/* نفس الرقم بكلمة تقول مصدره: ده المنجز، مش المخطط. */}
-              {durationAr(subjectTotals.equivalent)} منجزة من {durationAr(subjectTotals.planMin)} في المنهج كله
+              {hoursAr(subjectTotals.equivalent)} منجزة من {hoursAr(subjectTotals.planMin)} في المنهج كله
             </span>
             {/* The same 5 of 137 the number says, as a bar that uses the card's
                 width instead of leaving 900px of white beside a word. */}

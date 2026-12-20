@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { AR } from "../../copy/ar";
 import { durationAr, num } from "../../copy/format";
+import { hoursAr } from "../../copy/ar";
 import { fetchProgressInsight } from "../../core/aiClient";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -131,7 +132,7 @@ export function AiProgressSection() {
                   has no time in it at all, and saying a fraction of a minute
                   reads as a measurement nobody made. */}
               <span className={styles.statValue}>
-                {facts.minutes.planned > 0 ? durationAr(facts.minutes.planned) : "لسه مفيش وقت"}
+                {facts.minutes.planned > 0 ? hoursAr(facts.minutes.planned) : "لسه مفيش وقت"}
               </span>
               <span className={styles.statLabel}>في خطتك</span>
             </span>

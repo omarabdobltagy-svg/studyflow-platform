@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowUpLeft, Maximize2, Minimize2, Plus } from "lucide-react";
 import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { durationAr, num, tasksAr } from "../../copy/format";
+import { hoursAr } from "../../copy/ar";
 import { subjectLetter, subjectShortName, findSubject } from "../../copy/subjects";
 import { subjectToken } from "../../design/subjectTone";
 import styles from "./CanvasBoard.module.css";
@@ -381,7 +382,7 @@ export function CanvasBoard({
                 <ArrowUpLeft size={11} strokeWidth={2} aria-hidden="true" />
               </span>
               <span className={styles.railValue}>{tasksAr(nodes.length)}</span>
-              <span className={styles.railMeta}>{durationAr(leftMin)} فاضلة</span>
+              <span className={styles.railMeta}>{hoursAr(leftMin)} فاضلة</span>
             </Link>
           </aside>
 
@@ -450,7 +451,7 @@ export function CanvasBoard({
               <span className={styles.railMeta}>
                 {tomorrow.total === 0
                   ? "تحب تحط فيه حاجة؟"
-                  : `${formatArabicDateParts(tomorrow.iso).weekday} · ${tasksAr(tomorrow.total)} · ${durationAr(tomorrow.minutes)}`}
+                  : `${formatArabicDateParts(tomorrow.iso).weekday} · ${tasksAr(tomorrow.total)} · ${hoursAr(tomorrow.minutes)}`}
               </span>
             </Link>
           </aside>
@@ -559,7 +560,7 @@ export function CanvasBoard({
         </div>
         <h1 className={styles.title}>المحور</h1>
         <p className={styles.stat}>
-          {`${tasksAr(nodes.length)} · ${durationAr(leftMin)} فاضلة`}
+          {`${tasksAr(nodes.length)} · ${hoursAr(leftMin)} فاضلة`}
         </p>
       </header>
       <button

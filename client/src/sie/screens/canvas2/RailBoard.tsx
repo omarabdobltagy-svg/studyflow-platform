@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
-import { durationAr } from "../../copy/format";
+import { hoursAr } from "../../copy/ar";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "./CanvasBoard";
 import "./ref.css";
@@ -402,7 +402,7 @@ export function RailBoard({
                               <br />
                               النهاردة
                             </b>
-                            <i>{durationAr(totalMin)}</i>
+                            <i>{hoursAr(totalMin)}</i>
                           </div>
                         ) : slot.kind === "now" ? (
                           <>
@@ -500,7 +500,7 @@ export function RailBoard({
           <aside className="panel">
             <div className="ph">
               <h3>إيه اللي بعده؟</h3>
-              <p>{`${arDigits(open.length)} مهام فاضلة النهاردة · ${durationAr(
+              <p>{`${arDigits(open.length)} مهام فاضلة النهاردة · ${hoursAr(
                 open.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
               )}`}</p>
             </div>
