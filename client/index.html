@@ -1,6 +1,102 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark" data-palette="instrument">
   <head>
+    <script>
+      (function () {
+        // A deployed app must not stay pinned to an old service worker.
+        //
+        // Chrome checks sw.js for a new version at most once a day, and a phone
+        // that keeps the app open can sit on a shell from days ago: the screens
+        // it draws are the old ones, no matter how often the page is refreshed.
+        // So this runs before any module, on every load:
+        //   1. ?reset-sw=1 is the escape hatch: drop every registration and
+        //      cache, then land on a clean app. This is the link to send when a
+        //      device is stuck again.
+        //   2. Ask the browser to check for a new worker now, instead of waiting
+        //      for its own 24-hour timer.
+        //   3. When a new worker takes over, reload once so the page runs the
+        //      files that worker belongs to.
+        var RESET = "reset-sw";
+        var RELOADED = "sie:sw-reload";
+
+        function hasResetFlag() {
+          try {
+            return new URL(window.location.href).searchParams.get(RESET) === "1";
+          } catch (_) {
+            return false;
+          }
+        }
+
+        if (hasResetFlag()) {
+          // Never let this run twice, and never leave the flag in the URL of the
+          // page the student lands on.
+          var clean = new URL(window.location.href);
+          clean.searchParams.delete(RESET);
+          try {
+            window.history.replaceState(null, "", clean.pathname + clean.search + clean.hash);
+          } catch (_) {}
+          var done = function () {
+            window.location.replace("/");
+          };
+          try {
+            var jobs = [];
+            if (window.caches && caches.keys) {
+              jobs.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(
+                    keys.map(function (key) {
+                      return caches.delete(key);
+                    }),
+                  );
+                }),
+              );
+            }
+            if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+              jobs.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(
+                    regs.map(function (reg) {
+                      return reg.unregister();
+                    }),
+                  );
+                }),
+              );
+            }
+            Promise.all(jobs).then(done, done);
+          } catch (_) {
+            done();
+          }
+          return;
+        }
+
+        if (!("serviceWorker" in navigator)) return;
+
+        // A worker that takes over mid-visit must not reload a page that is
+        // already running the build it was asked for: only a change counts.
+        var hadController = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (!hadController) {
+            hadController = true;
+            return;
+          }
+          try {
+            // One reload per change. A loop would come back in under a second,
+            // so anything inside this window is the same takeover.
+            var last = Number(sessionStorage.getItem(RELOADED) || 0);
+            if (Date.now() - last < 15000) return;
+            sessionStorage.setItem(RELOADED, String(Date.now()));
+          } catch (_) {}
+          window.location.reload();
+        });
+
+        // Ask now, not in 24 hours.
+        try {
+          navigator.serviceWorker.getRegistration().then(function (reg) {
+            if (reg) reg.update().catch(function () {});
+          }, function () {});
+        } catch (_) {}
+      })();
+    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- One theme-color per theme. The value below is the dark ground; the

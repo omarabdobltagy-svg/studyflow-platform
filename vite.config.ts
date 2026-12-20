@@ -178,11 +178,25 @@ const enableManusPlugins = Boolean(
   process.env.OAUTH_SERVER_URL?.trim() && process.env.VITE_APP_ID?.trim(),
 );
 
+/* The commit lands on <html data-build="...">, so a screenshot says which build
+   drew it without asking the device. */
+function buildStampPlugin(): Plugin {
+  const commit = buildCommit();
+  return {
+    name: "mehwar-build-stamp",
+    transformIndexHtml(html: string) {
+      if (!commit) return html;
+      return html.replace("<html ", `<html data-build="${commit}" `);
+    },
+  };
+}
+
 const plugins = [
   react(),
   tailwindcss(),
   jsxLocPlugin(),
   pwaAssetListPlugin(),
+  buildStampPlugin(),
   ...(enableManusPlugins ? [vitePluginManusRuntime(), vitePluginManusDebugCollector()] : []),
 ];
 
