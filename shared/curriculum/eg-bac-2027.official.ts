@@ -289,7 +289,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
           },
           {
             "lessonNumber": "3",
-            "title": "ثورة 23 يوليو والتحولات الكبرى في مصر",
+            "title": "ثورة ٢٣ يوليو والتحولات الكبرى في مصر",
             "page": 73,
             "kind": "reading"
           },
@@ -771,7 +771,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "title": "Climate Change",
             "topics": [
               "The Climate Crisis",
-              "Renewable Energy — Powering,"
+              "Renewable Energy – Powering a Sustainable Future"
             ]
           },
           {
@@ -837,7 +837,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "title": "What Passion Leaves Behind",
             "topics": [
               "Leaving Your Mark",
-              "Time Well Spent: Balancing Passion"
+              "Time Well Spent: Balancing Passion and Priorities"
             ]
           }
         ]
@@ -909,7 +909,7 @@ export const OFFICIAL_BOOKS: OfficialBook[] = [
             "title": "The Price We Don’t Count",
             "topics": [
               "True Price of Fast Fashion",
-              "Rethinking What We Buy:"
+              "Rethinking What We Buy: A Community Response"
             ]
           }
         ]
