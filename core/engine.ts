@@ -2703,6 +2703,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       capMin: state.student.dailyMinuteCap,
       /* أرقام الطاقة من نفس الدالة اللي المحرك بيقصّ بيها اليوم، عشان الخيار
          يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
+      /* كل مهام المنهج للمواد المسجّلة — الكتالوج كامل، مش اللي بيدخل الخطة
+         النهاردة: الشاشة الأولى بتوعد الطالب بمنهجه كله. */
+      curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId)).length,
       energyOptions: ([1, 2, 3] as const).map((level) => ({
         level,
         minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) }),

@@ -17,7 +17,8 @@ export const MODE_LABELS: Record<PlanModeKey, string> = {
 
 /** بنود المنهج = نفس العدّ اللي الخطة بتتوزّع عليه. */
 export function curriculumItemCount(snapshot: CoreBootstrapSnapshot | undefined): number | null {
-  const total = snapshot?.roadmap?.overallTotal;
+  /* الكتالوج كامل للمواد المسجّلة، مش اللي دخل خطة النهاردة. */
+  const total = (snapshot?.settings as { curriculumTaskCount?: number } | undefined)?.curriculumTaskCount;
   return typeof total === "number" && total > 0 ? total : null;
 }
 
