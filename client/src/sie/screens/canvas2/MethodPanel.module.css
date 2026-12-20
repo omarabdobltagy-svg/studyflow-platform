@@ -54,18 +54,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* خط الفصل والتقدم: بنفس عرض باقي عناصر اللوحة بالحرف (block في grid بياخد
+   عرض المحتوى كله)، وطرف مسطح مش مدوّر، عشان يتقري خط واحد مش خط ناقص. */
 .track {
   display: block;
-  height: 3px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.09);
+  width: 100%;
+  height: 2px;
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
 .fill {
   display: block;
   height: 100%;
-  border-radius: 99px;
+  border-radius: 0;
   background: linear-gradient(90deg, #e65518 0%, #ffb08a 100%);
   transition: width 0.3s ease;
 }

@@ -114,6 +114,24 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
           </div>
           {isLoading ? <p className={styles.note}>بنجيب الطرق…</p> : null}
           {!isLoading && rows.length === 0 ? <p className={styles.note}>مفيش طرق تناسب الكارت ده.</p> : null}
+          {/* «غير محدد»: مفيش طريقة — الكارت بيفضل لوحده و«خلصت» تحته. */}
+          <button
+            type="button"
+            className={styles.row}
+            data-current={node?.methodChoice === "none" ? "true" : undefined}
+            disabled={setNodeMethod.isPending}
+            onClick={() => {
+              if (!node) return;
+              pick("none");
+            }}
+            data-method-none
+          >
+            <span className={styles.rowHead}>
+              <span className={styles.name}>غير محدد</span>
+            </span>
+            <span className={styles.oneLine} dir="rtl">من غير خطوات — لو مش عايز طريقة على الكارت ده</span>
+            <span className={styles.meta}>{node?.methodChoice === "none" ? "دي اللي شغالة" : "مفيش خطوات"}</span>
+          </button>
           {rows.map((row) => {
             const current = node?.method?.methodId === row.id;
             return (

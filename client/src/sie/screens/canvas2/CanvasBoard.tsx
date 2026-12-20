@@ -35,6 +35,8 @@ export interface CanvasNode {
   reason?: { text: string } | null;
   /** The day the step is planned for. */
   dueDate?: string | null;
+  /** اللي اختاره بنفسه على الكارت ده، أو null لو المنصة هي اللي اختارت. */
+  methodChoice?: string | null;
   /** How to study this card, as the server computed or as he chose it. */
   method?: {
     methodId: string;

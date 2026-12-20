@@ -713,7 +713,9 @@ export function applyCoreEvent(
     const { nodeId, methodId, variant } = event.payload;
     const own = (state.customMethods ?? []).find((m) => m.id === methodId);
     const def = getMethod(methodId);
-    if (!def && !own) throw new CoreBoundaryError("الطريقة المطلوبة مش في المكتبة", 404);
+    /* «غير محدد» اختيار زي أي اختيار: الكارت بيفضل من غير لوحة خطوات. */
+    const none = methodId === "none";
+    if (!def && !own && !none) throw new CoreBoundaryError("الطريقة المطلوبة مش في المكتبة", 404);
     let found: PlanNode | undefined;
     for (const day of state.currentPlan.days) {
       found = day.nodes.find((n) => n.id === nodeId);
@@ -723,7 +725,7 @@ export function applyCoreEvent(
     if (found.status === "done") throw new CoreBoundaryError("الكارت ده خلص — مش بنغيّر طريقة شغل خلص", 422);
     state.nodeMethods = state.nodeMethods ?? {};
     state.nodeMethods[nodeId] = {
-      methodId: own ? own.id : def!.id,
+      methodId: none ? "none" : own ? own.id : def!.id,
       source: "student",
       chosenAt: new Date().toISOString(),
       whyAr: variant === "quick" ? "اخترتها بنفسك، ومضغوطة على وقتك." : "اخترتها بنفسك.",
@@ -734,7 +736,9 @@ export function applyCoreEvent(
     directChange = {
       id: `method_${nodeId}_${Date.now()}`,
       at: new Date().toISOString(),
-      summary: `غيّرنا طريقة «${found.title}» لـ«${own ? own.nameAr : def!.nameAr}»`,
+      summary: none
+        ? `شلنا طريقة «${found.title}» — من غير خطوات`
+        : `غيّرنا طريقة «${found.title}» لـ«${own ? own.nameAr : def!.nameAr}»`,
       reason: "اختيارك إنت، مش اختيار المحرك.",
       autonomous: false,
       undoUntil: studentEditUndo(),
@@ -2208,6 +2212,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   const methodForNode = (node: PlanNode, source: { watchState?: string | null } | null) => {
     const chosen = state.nodeMethods?.[node.id];
+    /* اختار «غير محدد»: مفيش لوحة خطوات على الكارت ده. */
+    if (chosen?.methodId === "none") return null;
     /* His own method outranks the library: the newest one he wrote for this
        subject and kind is the default, and an explicit pick beats both. */
     const customMethods = state.customMethods ?? [];
@@ -2382,6 +2388,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                     .map((id) => state.lessonStates[id]?.startedPercent)
                     .find((value) => typeof value === "number") ?? null),
             method: methodForNode(node, sourceObj),
+            methodChoice: state.nodeMethods?.[node.id]?.methodId ?? null,
             reason: {
               text: guardReason(
                 node.reason,
