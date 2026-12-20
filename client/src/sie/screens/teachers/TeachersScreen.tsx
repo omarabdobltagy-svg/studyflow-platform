@@ -159,6 +159,20 @@ export default function TeachersScreen() {
         />
       ) : (
         <div className={styles.t2wrap}>
+          {/* أول سطر بيقول الصفحة دي بتعمل إيه: مش شبكة كروت محتاجة تفسير. */}
+          <p className={styles.t2intro}>
+            {cards.length === 0
+              ? "لسه مفيش مدرسين متوصلين."
+              : "مدرسينك اللي بتذاكر منهم — وآخر حاجة نزلت لكل واحد."}
+          </p>
+          {cards.length === 0 ? (
+            <div className={styles.t2empty}>
+              <p>اختار مدرسينك مرة واحدة، وبعدها كل جديد عندهم بيظهر هنا لوحده.</p>
+              <a className={styles.t2emptyBtn} href="/platforms">
+                اختار مدرسينك
+              </a>
+            </div>
+          ) : null}
           {failure ? <p className={styles.t2error}>{failure}</p> : null}
           <ul className={styles.t2list}>
             {cards.map(({ platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, target, targetMarked, stepMarked }) => (
