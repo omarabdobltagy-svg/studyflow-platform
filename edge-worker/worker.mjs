@@ -31422,10 +31422,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "b0644724896018ba533c7c5240679962481061ad";
+var BUILD_COMMIT = "86a8bd4af7f441ea4bd9ed206b5fe9e3f54f3f8e";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(planner): carry over unfinished steps, read intensity and study window, one budget source";
-var BUILD_AT = "2026-12-20T13:26:46.487Z";
+var BUILD_SUBJECT = "fix(catalog): every vocabulary lesson carries its own unit name";
+var BUILD_AT = "2026-12-20T13:28:45.670Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
