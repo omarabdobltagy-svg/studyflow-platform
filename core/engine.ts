@@ -2621,9 +2621,16 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             unitName:
               node.unitName ??
               CATALOG_LESSONS.find((l) => l.id === node.linkedLessonIds?.[0])?.chapterTitle ??
-              CATALOG_LESSONS.find(
-                (l) => l.titleAr.trim() === (node.lessonLabels?.[0] ?? "").trim(),
-              )?.chapterTitle ??
+              CATALOG_LESSONS.find((l) => {
+                const label = (node.lessonLabels?.[0] ?? "").trim();
+                if (!label) return false;
+                /* الخطة بتسمّي الدرس «الفرع: الدرس» والكتالوج بيسمّي الدرس
+                   لوحده، فالمطابقة بالشكلين. */
+                return (
+                  l.titleAr.trim() === label ||
+                  label === `${l.chapterTitle.trim()}: ${l.titleAr.trim()}`
+                );
+              })?.chapterTitle ??
               null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
