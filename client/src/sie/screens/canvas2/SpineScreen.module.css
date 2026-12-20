@@ -806,3 +806,14 @@
     padding-bottom: 208px;
   }
 }
+
+/* On a phone the column is taller than the window and the line inside it no
+   longer scrolls on its own: the screen scrolls, so the last step and the dock
+   never sit on top of each other. */
+@media (max-width: 767px) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+}
