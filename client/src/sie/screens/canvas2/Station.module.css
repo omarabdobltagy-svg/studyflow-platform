@@ -200,35 +200,59 @@
   overflow: hidden;
 }
 
+/* صف chips واحد (المادة · الوحدة · المصادر) — مش جدول ٣ صفوف (§٧:٣٦). */
 .facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 12px;
-  row-gap: 8px;
-  margin: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
   padding: 0;
+  min-width: 0;
 }
 
 .fact {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   min-width: 0;
 }
 
 .fact dt {
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1;
   color: #b9afa6;
 }
 
 .fact dd {
   margin: 0;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 11px;
+  line-height: 1.2;
+  font-weight: 500;
   color: #f2f5f8;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+/* الوحدة هي اللي بتطول: تاخد سطرين من غير «...» والصف ياخد ارتفاعه. */
+.fact:nth-child(2) {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 22px;
+  padding-block: 4px;
+}
+.fact:nth-child(2) dd {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .actions {

@@ -108,14 +108,14 @@
 }
 .wire { display: none; }
 /* الكارت بعرض الخانة بالظبط — من غير هوامش داخلية من الستيشن. */
-.cardSlot > article {
+.cardSlot article {
   width: 100%;
   margin-inline: 0;
   max-height: none;
 }
 /* الزرار ٢٠٠×٤٤ في نص الكارت (§٧:٣٦)، مش بعرض الكارت. */
 /* selector بكلاسين + attribute عشان يتغلّب على `.cardActions .primary`. */
-.cardSlot > article button[type="button"] {
+.cardSlot article button[type="button"] {
   flex: 0 0 auto;
   width: 200px;
   height: 44px;
@@ -135,6 +135,7 @@
   text-align: right;
 }
 .lineTitle {
+  text-align: right;
   font-size: 14px;
   line-height: 1.3;
   color: var(--ink, #EDECEC);
@@ -241,7 +242,8 @@
   height: 16px;
   border-radius: 50%;
   border: 1.5px solid color-mix(in srgb, var(--ink-muted, #8A8178) 60%, transparent);
-  background: transparent;
+  /* زي بادج المحطة: خلفية سطح صلبة، فالعمود بيتقطع عند الدايرة ويرجع تحتها. */
+  background: var(--bg, #0B0908);
   display: grid;
   place-items: center;
   color: color-mix(in srgb, var(--ink-muted, #8A8178) 75%, transparent);
@@ -421,6 +423,18 @@
     top: 17px;
     width: 10px;
     height: 10px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--ink-muted, #8A8178);
+  }
+  .sat[data-state="done"] .satDot {
+    background: var(--done, #5BA187);
+    border-color: var(--done, #5BA187);
+  }
+  .sat[data-state="now"] .satDot {
+    background: var(--accent);
+    border: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   .satTitle { font-size: 13px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .satCount { font-size: 11px; line-height: 1.2; }
@@ -440,6 +454,7 @@
   text-align: right;
 }
 .lineNowTitle {
+  text-align: right;
   font-size: 14px;
   line-height: 1.35;
   font-weight: 700;
@@ -456,4 +471,61 @@
 }
 @media (max-width: 380px) {
   .lineNowTitle { font-size: 13px; }
+}
+
+/* ---------------------------------------------------------------------------
+   التابلت (§8): الكارت ٤٢٠، والخطوات بلاطات ١٦٠×٧٢ على شماله، على وصلات
+   منحنية من حافة الكارت. البلاطات مطلقة فمش بتتمدّد الكارت.
+   --------------------------------------------------------------------------- */
+.cardBody { width: 100%; }
+.fans { display: none; }
+
+@media (min-width: 700px) {
+  .cardSlot { width: 420px; margin-right: 0; }
+  .cardBody { width: 420px; }
+  .sats {
+    position: absolute;
+    left: calc(100% + 56px);
+    top: 50%;
+    transform: translateY(-50%);
+    width: 160px;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .sat {
+    width: 160px;
+    height: 72px;
+    padding: 8px;
+    border-radius: 14px;
+    border: 1px solid var(--card-line, rgba(255, 255, 255, .1));
+    background: var(--card, #17130F);
+    display: grid;
+    align-content: center;
+    gap: 4px;
+    text-align: right;
+  }
+  .satDot { display: none; }
+  .satTitle {
+    font-size: 13px;
+    line-height: 1.25;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .satCount { font-size: 11px; line-height: 1.2; }
+  .fans {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .fans path { fill: none; stroke-width: 1.5; stroke-linecap: round; }
 }

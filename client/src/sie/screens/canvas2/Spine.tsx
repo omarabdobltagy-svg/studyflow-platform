@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { durationAr } from "../../copy/format";
 import { arDigits, arTitle } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
+import { fanPath } from "./pathLayout";
 import styles from "./Spine.module.css";
 
 function isDone(node: CanvasNode): boolean {
@@ -43,6 +44,38 @@ export function Spine({
   todayIso?: string;
 }) {
   const activeRef = useRef<HTMLLIElement>(null);
+  /* التابلت: البلاطات على شمال الكارت، والوصلات منحنية من حافة الكارت. */
+  const slotRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const satsRef = useRef<HTMLUListElement>(null);
+  const [fans, setFans] = useState<{ d: string; x1: number; y1: number; x2: number; y2: number }[]>([]);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const slot = slotRef.current?.getBoundingClientRect();
+      const card = cardRef.current?.getBoundingClientRect();
+      const list = satsRef.current;
+      if (!slot || !card || !list || list.children.length === 0) {
+        setFans((prev) => (prev.length ? [] : prev));
+        return;
+      }
+      /* على الموبايل مفيش بلاطات ولا وصلات: المسار المتفرّع هو اللي بيرسم. */
+      if (window.innerWidth < 700) {
+        setFans((prev) => (prev.length ? [] : prev));
+        return;
+      }
+      const anchor = { x: card.right - slot.left, y: card.top - slot.top + card.height / 2 };
+      const next = [...list.children].map((el) => {
+        const r = el.getBoundingClientRect();
+        const to = { x: r.left - slot.left, y: r.top - slot.top + r.height / 2 };
+        return { d: fanPath(anchor, to), x1: anchor.x, y1: anchor.y, x2: to.x, y2: to.y };
+      });
+      setFans(next);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [activeIndex, nodes.length]);
   /* السطر بيتكتب مرة واحدة: جنب أقرب عقدة جاية مقفولة. */
   const firstLockedGate = nodes.findIndex((_, i) => i > 0 && !isDone(nodes[i - 1]));
 
@@ -69,6 +102,8 @@ export function Spine({
         const peek = Boolean(node.dueDate && todayIso && node.dueDate > todayIso);
         const steps = node.method?.steps ?? [];
         const stepsDone = steps.filter((step) => step.done).length;
+        /* الخطوة اللي هو فيها: أول واحدة لسه ما خلصتش. */
+        const currentStepId = steps.find((step) => !step.done)?.id;
         const num = arDigits(index + 1);
         /* البيل من غير رقم (§٧:٣٣): الرقم على العقدة، والكلمة على البيل. */
         const pill = peek
@@ -121,19 +156,21 @@ export function Spine({
               {/* المحطة النشطة: العنوان سطرين مع البيل فوق الكارت، مش بادج فوق النص. */}
               {state !== "now" ? null : (
                 <span className={styles.lineNow}>
+                  {/* البيل جوّه سطر العنوان نفسه: ملزوق بآخر كلمة، مفيش فراغ. */}
                   <span className={styles.lineNowTitle} id={`path-t-${node.id}`}>
                     <bdi>{arTitle(node.title)}</bdi>
-                  </span>
-                  <span className={styles.pillInline} data-state={missed ? "gap" : state}>
-                    {pill}
+                    <span className={styles.pillInline} data-state={missed ? "gap" : state}>
+                      {pill}
+                    </span>
                   </span>
                 </span>
               )}
               {state === "now" ? (
-                <div className={styles.cardSlot}>
+                <div className={styles.cardSlot} ref={slotRef}>
                   <svg className={styles.wire} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                     <path d="M0 20 C 18 20, 22 6, 40 6" />
                   </svg>
+                  <div className={styles.cardBody} ref={cardRef}>
                   <Station
                     node={node}
                     index={index + 1}
@@ -150,10 +187,41 @@ export function Spine({
                     headless
                     afterAction={null}
                   />
+                  </div>
+                  {fans.length > 0 ? (
+                    /* وصلات منحنية: كاملة عند الكارت، شفافة عند البلاطة. */
+                    <svg className={styles.fans} aria-hidden="true">
+                      <defs>
+                        {fans.map((f, i) => (
+                          <linearGradient
+                            key={`g${i}`}
+                            id={`spine-fan-${i}`}
+                            gradientUnits="userSpaceOnUse"
+                            x1={f.x1}
+                            y1={f.y1}
+                            x2={f.x2}
+                            y2={f.y2}
+                          >
+                            <stop offset="0%" stopColor="var(--accent-line)" stopOpacity="1" />
+                            <stop offset="62%" stopColor="var(--accent-line)" stopOpacity="0.75" />
+                            <stop offset="100%" stopColor="var(--accent-line)" stopOpacity="0" />
+                          </linearGradient>
+                        ))}
+                      </defs>
+                      {fans.map((f, i) => (
+                        <path key={i} d={f.d} stroke={`url(#spine-fan-${i})`} />
+                      ))}
+                    </svg>
+                  ) : null}
                   {steps.length > 0 ? (
-                    <ul className={styles.sats} data-satellites role="group" aria-label="خطوات المذاكرة">
+                    <ul className={styles.sats} data-satellites role="group" aria-label="خطوات المذاكرة" ref={satsRef}>
                       {steps.slice(0, 4).map((step) => (
-                        <li key={step.id} className={styles.sat} data-done={step.done ? "true" : undefined}>
+                        <li
+                          key={step.id}
+                          className={styles.sat}
+                          data-done={step.done ? "true" : undefined}
+                          data-state={step.done ? "done" : step.id === currentStepId ? "now" : "later"}
+                        >
                           <span className={styles.satDot} aria-hidden="true" />
                           <span className={styles.satTitle}>{step.label}</span>
                           <span className={styles.satCount}>
