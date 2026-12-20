@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "0b8f0e13f58a8113d211888ce4bd5eee8f15df82";
+var BUILD_COMMIT = "3cfbd53c184f356c0319a2d5137509d42e61ef99";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(sticky): force the canvas title back to absolute; rails win inset";
-var BUILD_AT = "2026-12-20T10:01:56.540Z";
+var BUILD_SUBJECT = "fix(sticky): the 1024 rails stick like the 1366 ones";
+var BUILD_AT = "2026-12-20T10:03:08.545Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
