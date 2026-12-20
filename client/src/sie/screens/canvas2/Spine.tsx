@@ -191,7 +191,6 @@ export function Spine({
               ref={state === "now" ? activeRef : undefined}
               data-path-state={state}
               role="treeitem"
-              tabIndex={state === "now" ? 0 : -1}
               aria-level={1}
               aria-posinset={index + 1}
               aria-setsize={nodes.length}
@@ -217,7 +216,13 @@ export function Spine({
                   <svg className={styles.wire} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                     <path d="M0 20 C 18 20, 22 6, 40 6" />
                   </svg>
-                  <div className={styles.cardBody} ref={cardRef}>
+                  <div
+                    className={styles.cardBody}
+                    ref={cardRef}
+                    tabIndex={0}
+                    role="group"
+                    aria-label={node.title}
+                  >
                   <Station
                     node={node}
                     index={index + 1}
