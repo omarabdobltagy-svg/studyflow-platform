@@ -620,18 +620,20 @@
   justify-content: space-around;
 }
 
-/* A laptop is not a desktop: between 1024 and 1279 the branches are the point,
-   so the activity panel steps aside and the path keeps 200px. */
-@media (min-width: 1024px) and (max-width: 1279px) {
+/* A tablet keeps all three columns: the activity panel was never the problem —
+   it was empty. It comes back at 200px, the path keeps 200px, and the canvas
+   takes the rest: on 1024 that is 624px, which holds a 240px card and a 120px
+   branch on each side with 44px of air. */
+@media (min-width: 900px) and (max-width: 1279px) {
   .screen {
-    --hz-left: 0px;
+    --hz-left: 200px;
     --hz-right: 200px;
   }
   .leftPanel {
-    display: none;
+    display: flex;
   }
   .header {
-    width: calc(100% - (32px + var(--hz-right) + 24px));
+    width: calc(100% - (32px + var(--hz-right) + var(--hz-left) + 48px));
   }
 }
 

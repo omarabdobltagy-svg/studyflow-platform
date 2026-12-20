@@ -1570,10 +1570,11 @@
     width: 150px;
   }
 }
-/* The tablet keeps 140: below that the source's own name is cut mid-word. */
-@media (min-width: 1024px) and (max-width: 1279px) {
+/* The tablet keeps 120: the three columns share 1024, and the row is 240 +
+   2 x (44 + 120) = 568 inside a 624 canvas. */
+@media (min-width: 900px) and (max-width: 1279px) {
   .side {
-    width: 140px;
+    width: 120px;
   }
 }
 
