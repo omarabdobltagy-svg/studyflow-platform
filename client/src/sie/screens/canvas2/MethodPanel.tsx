@@ -68,8 +68,16 @@ export function MethodPanel({
 
   /* الضغطة بتعمل حاجة: الخطوة الحالية بتطلع بحركة، واللي بعدها بتاخد مكانها.
      مفيش سطر «تم» — الحالة نفسها هي اللي بتتغير على الشاشة. */
+  /* One step, one write. A tap that arrives while the step is animating out
+     used to send a second toggle for the same step: the server answered both
+     and the network carried a duplicate. The step id is the lock, and the
+     effect below releases it when the next step takes its place. */
+  const sending = React.useRef<string | null>(null);
+
   function completeStep() {
     if (!activeStep || !onToggle) return;
+    if (sending.current === activeStep.id) return;
+    sending.current = activeStep.id;
     const el = activeRef.current;
     if (!el || prefersReducedMotion()) {
       onToggle(activeStep.id, true);
@@ -83,6 +91,7 @@ export function MethodPanel({
 
   /* الخطوة اللي وصلت بتدخل من تحت، عشان العين تلحقها. */
   React.useEffect(() => {
+    sending.current = null;
     const el = activeRef.current;
     if (!el || prefersReducedMotion()) return;
     gsap.fromTo(el, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: EASE.enter, clearProps: "transform,opacity" });
