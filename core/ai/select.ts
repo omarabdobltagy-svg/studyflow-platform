@@ -34,6 +34,8 @@ export interface MethodSignals {
   overdueCount: number;
   /** دقايق فاضلة النهاردة = capMin*intensity − minutesStudiedToday (أقل حاجة ٠) */
   timeLeftMin: number;
+  /** المدة المخططة للكارت نفسه (node.estimateMin) — الميزانية = min(timeLeftMin, nodeEstimateMin) */
+  nodeEstimateMin?: number | null;
   /** دقايق فاضلة لحد آخر studyWindow */
   minutesLeftInWindow: number;
   subjectKind: SubjectKind;
@@ -75,6 +77,7 @@ export interface ScorePart {
     | "timeFit"
     | "examProximity"
     | "exposureFit"
+    | "subjectFit"
     | "backlogFit"
     | "effectiveness";
   label: string;
@@ -220,9 +223,15 @@ export function deriveEnergy(input: {
     e -= 1;
     reasons.push("التراكم كبير");
   }
-  if (input.minutesLeftInWindow < 45) {
+  // تنبيه: الخصم ده بس وإحنا جوّه النافذة وآخرها. لو إحنا برّا النافذة أصلًا
+  // (مثلًا الطالب بيفتح الصبح ونافذته بالليل) مش معناها إن طاقته واطية.
+  if (input.minutesLeftInWindow > 0 && input.minutesLeftInWindow < 45) {
     e -= 1;
-    reasons.push("الوقت المتاح قليل");
+    reasons.push("آخر وقت النافذة");
+  }
+  if (input.hour >= 23 || input.hour < 5) {
+    e -= 1;
+    reasons.push("وقت متأخر جدًا");
   }
   if (
     input.minutesStudiedToday > 0 &&
@@ -295,6 +304,7 @@ export interface SnapshotSignalsInput {
     subjectName?: string | null;
     started?: boolean;
     startedPercent?: number | null;
+    estimateMin?: number | null;
     source?: { watchState?: string | null } | null;
     lessonIds?: string[];
   };
@@ -356,6 +366,7 @@ export function buildSignals(input: SnapshotSignalsInput): {
       backlogMinutes: input.backlog.totalMinutes || 0,
       overdueCount: input.backlog.overdueCount || 0,
       timeLeftMin: timeLeft,
+      nodeEstimateMin: input.node.estimateMin ?? null,
       minutesLeftInWindow: leftInWindow,
       subjectKind: subjectKindOf(input.node.subjectId || "", input.node.subjectName || ""),
       nodeKind: kind,
@@ -372,6 +383,7 @@ export function buildSignals(input: SnapshotSignalsInput): {
 /* -------------------------------------------------------------------------- */
 
 const RETRIEVAL_FIRST = ["blind-recall", "interleaved-drill", "cards-spaced"];
+const RETRIEVAL_ONLY = ["blind-recall", "interleaved-drill"];
 const INPUT_FIRST = ["sq3r", "worked-fading", "rule-examples-recall", "cards-spaced"];
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -408,20 +420,29 @@ function scoreMethod(m: MethodDef, s: MethodSignals): CandidateScore {
           : "أخف من طاقتك — ممكن تستغل الباقي في حاجة تانية.",
   });
 
-  // ٢٠ — مطابقة الوقت: جوّه النافذة [baseMinutes, baseMinutes×1.6] = فل
+  // ٢٠ — مطابقة الوقت على ميزانية الكارت: budget = min(timeLeftMin, nodeEstimateMin)
+  // الطريقة اللي أطول من الميزانية بتخصم بقوة (مش هتخلص)، واللي أقصر بكتير بتخصم شوية
+  // (وقت مهدور) — لكن الفرق الكبير في الاتجاهين مش متساوي، عشان نمنع «مسح سريع» تكسب
+  // لمجرد إنها أقصر طريقة.
+  const budget = Math.min(
+    s.timeLeftMin > 0 ? s.timeLeftMin : m.baseMinutes,
+    s.nodeEstimateMin && s.nodeEstimateMin > 0 ? s.nodeEstimateMin : m.baseMinutes,
+  );
   let timeFit = 0;
-  if (s.timeLeftMin >= m.baseMinutes && s.timeLeftMin <= m.baseMinutes * 1.6) timeFit = 20;
-  else if (s.timeLeftMin > m.baseMinutes * 1.6) timeFit = 20 - clamp((s.timeLeftMin - m.baseMinutes * 1.6) / 5, 0, 12);
-  else timeFit = 20 - clamp(((m.baseMinutes - s.timeLeftMin) / 5) * 2, 0, 20);
+  if (budget >= m.baseMinutes && budget <= m.baseMinutes * 1.6) timeFit = 20;
+  else if (budget > m.baseMinutes * 1.6) timeFit = 14; // فيه وقت زيادة: مش مشكلة، بس مش مثالي
+  else timeFit = 20 - clamp(((m.baseMinutes - budget) / 5) * 2, 0, 20);
   parts.push({
     criterion: "timeFit",
     label: "مطابقة الوقت",
     points: Math.round(timeFit),
     max: 20,
     noteAr:
-      s.timeLeftMin < m.baseMinutes
-        ? "الوقت الفاضل أقل من مدة الطريقة."
-        : "المدة مناسبة للوقت الفاضل.",
+      budget < m.baseMinutes
+        ? "الطريقة أطول من وقت الكارت."
+        : budget > m.baseMinutes * 1.6
+          ? "فيه وقت زيادة — الطريقة أقصر من المتاح."
+          : "المدة مناسبة للوقت المتاح.",
   });
 
   // ٢٠ — قرب الامتحان: الاسترجاع بياخد الوزن لما الامتحان يقرب
@@ -445,11 +466,13 @@ function scoreMethod(m: MethodDef, s: MethodSignals): CandidateScore {
           : "الامتحان لسه بعيد.",
   });
 
-  // ١٥ — التعرّض: أول مرة → طرق بتبدأ بمثال/نص؛ اتشاف → استرجاع
+  // ١٥ — التعرّض: أول مرة → طرق بتبدأ بمثال/نص؛ اتشاف → استرجاع.
+  // قاعدة مهمة: الاسترجاع الأعمى على مادة مشوفتهاش = صفر فايدة، فبياخد ٠ لو exposure مش "seen".
   const inputFirst = INPUT_FIRST.indexOf(m.id) >= 0;
+  const retrievalOnly = RETRIEVAL_ONLY.indexOf(m.id) >= 0;
   let exposureFit = 7;
-  if (s.exposure === "first") exposureFit = inputFirst ? 15 : 0;
-  else if (s.exposure === "seen") exposureFit = retrieval ? 15 : 6;
+  if (s.exposure === "seen") exposureFit = retrievalOnly ? 15 : inputFirst ? 6 : 7;
+  else exposureFit = retrievalOnly ? 0 : inputFirst ? 15 : 7;
   parts.push({
     criterion: "exposureFit",
     label: "أول مرة ولا مراجعة",
@@ -461,6 +484,18 @@ function scoreMethod(m: MethodDef, s: MethodSignals): CandidateScore {
         : s.exposure === "seen"
           ? "شفت الدرس قبل كده، فالاسترجاع أنفع."
           : "مش عارفين إذا كنت شفت الدرس ولا لأ.",
+  });
+
+  // ٨ — مطابقة المادة: الطريقة المكتوبة للمادة دي بالاسم بتاخد زيادة.
+  // ده اللي بيمنع طريقة عامة (اشرح بصوتك) تغلب طريقة مخصوصة (كروت متباعدة) في الإنجليزي.
+  const subjectSpecific =
+    m.subjectKinds.indexOf("any") < 0 && m.subjectKinds.indexOf(s.subjectKind) >= 0;
+  parts.push({
+    criterion: "subjectFit",
+    label: "مطابقة المادة",
+    points: subjectSpecific ? 8 : 0,
+    max: 8,
+    noteAr: subjectSpecific ? "الطريقة دي مكتوبة لنوع المادة ده." : "طريقة عامة مش مخصوصة للمادة.",
   });
 
   // ١٠ — ضغط التراكم: تراكم كبير → طرق قصيرة
@@ -514,6 +549,8 @@ function buildWhyAr(m: MethodDef, s: MethodSignals, second: CandidateScore | nul
     why = `امتحان ${daysAr(s.examInDays)}، و«${m.nameAr}» بيراجع بالاسترجاع مش بالقراءة`;
   } else if (s.exposure === "first" && INPUT_FIRST.indexOf(m.id) >= 0) {
     why = `أول مرة تذاكر الدرس، و«${m.nameAr}» بيبدأ بمثال/نص قبل ما تختبر نفسك`;
+  } else if (m.subjectKinds.indexOf("any") < 0 && m.subjectKinds.indexOf(s.subjectKind) >= 0) {
+    why = `«${m.nameAr}» مخصوصة للمادة دي، ومتظبطة على وقتك وطاقتك النهاردة`;
   } else {
     why = `«${m.nameAr}» أنسب لطريقة المادة في الوقت والطاقة اللي عندك النهاردة`;
   }
@@ -555,15 +592,24 @@ export function selectMethod(input: {
   if (pool.length === 0) pool = methodsFor(input.nodeKind, "any");
   if (pool.length === 0) pool = METHODS.slice();
 
+  // «مسح سريع» طريقة إنقاذ، مش منافسة: مسموحة بس لما الوقت ضيّق أو التراكم كبير.
+  // من غير البوابة دي بتكسب أي تعادل لأنها الأرخص طاقةً — وده غلط (شوف مراجعة العقد
+  // الخمسة في 01-METHOD-API-AND-PICKER.md).
+  const rescueAllowed =
+    s.timeLeftMin < 30 ||
+    s.overdueCount >= 5 ||
+    s.backlogMinutes > 180 ||
+    (s.minutesLeftInWindow > 0 && s.minutesLeftInWindow < 60) ||
+    (s.nodeEstimateMin !== undefined && s.nodeEstimateMin !== null && s.nodeEstimateMin < 30);
+  if (!rescueAllowed) pool = pool.filter((m) => m.id !== "quick-scan");
+  if (pool.length === 0) pool = METHODS.slice();
+
   const scored = pool
     .map((m) => scoreMethod(m, s))
     .sort((a, b) => {
       if (b.total !== a.total) return b.total - a.total;
-      // كسر التعادل: الأخف طاقةً الأول، بعدين ترتيب المكتبة (ثابت)
-      const ma = getMethod(a.methodId)!;
-      const mb = getMethod(b.methodId)!;
-      if (ma.energyCost !== mb.energyCost) return ma.energyCost - mb.energyCost;
-      return METHODS.indexOf(ma) - METHODS.indexOf(mb);
+      // كسر التعادل: ترتيب المكتبة (ثابت وحتمي). «مسح سريع» آخر واحدة فبتخسر التعادل.
+      return METHODS.indexOf(getMethod(a.methodId)!) - METHODS.indexOf(getMethod(b.methodId)!);
     });
 
   const best = scored[0];
@@ -582,6 +628,22 @@ export function selectMethod(input: {
     candidates: scored,
     signals: s,
   };
+}
+
+/** أفضل بدائل للمختارة — تتخزن في `node.method.alternatives` عشان الشيت ميحسبش حاجة. */
+export function alternativesFor(
+  selection: SelectionResult,
+  limit = 3,
+): { methodId: string; nameAr: string; minutes: number; score: number }[] {
+  return selection.candidates
+    .filter((c) => c.methodId !== selection.methodId)
+    .slice(0, limit)
+    .map((c) => ({
+      methodId: c.methodId,
+      nameAr: c.nameAr,
+      minutes: (getMethod(c.methodId) || { baseMinutes: 0 }).baseMinutes,
+      score: c.total,
+    }));
 }
 
 /* -------------------------------------------------------------------------- */
