@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "60de7409d1c84a76b2db3c07295686d4898af1b3";
+var BUILD_COMMIT = "da0aa6767a84427894c45d4c7cc6375a5eebd8c0";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(onboarding): sign-in comes after the plan, profile after the account";
-var BUILD_AT = "2026-12-20T10:12:48.984Z";
+var BUILD_SUBJECT = "chore(perf): boot marks on every step, skeleton blocks named bs-skeleton";
+var BUILD_AT = "2026-12-20T10:14:04.880Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
