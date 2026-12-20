@@ -294,6 +294,11 @@ export default function ChatScreen() {
           : chat,
       ),
     }));
+    /* The thread follows the reply as it grows. Without this the text was only
+       scrolled to the bottom when a whole message was added, so the end of a
+       reply sat below the fold until the student scrolled by hand. */
+    const node = threadRef.current;
+    if (node && pinnedRef.current) node.scrollTop = node.scrollHeight;
     if (shownRef.current < target.length) {
       rafRef.current = requestAnimationFrame(() => paint(chatId, messageId));
     }
