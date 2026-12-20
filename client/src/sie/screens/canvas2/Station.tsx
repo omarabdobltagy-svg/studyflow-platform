@@ -61,14 +61,20 @@ function CardMedia({ node, children }: { node: CanvasNode; children: React.React
       live = false;
     };
   }, [node.id]);
-  return (
-    <div className={styles.artMedia} data-image={src ? "true" : undefined}>
-      {src ? (
-        <img className={styles.artImg} src={src} alt="" loading="lazy" onError={() => setSrc(null)} />
-      ) : (
+  /* No photograph: the head keeps its place and the plate sits under it as its
+     own band — never two boxes fighting over one row. */
+  if (!src) {
+    return (
+      <>
+        {children}
         <ArtPlate node={node} />
-      )}
-      {src ? <span className={styles.artShade} aria-hidden="true" /> : null}
+      </>
+    );
+  }
+  return (
+    <div className={styles.artMedia} data-image="true">
+      <img className={styles.artImg} src={src} alt="" loading="lazy" onError={() => setSrc(null)} />
+      <span className={styles.artShade} aria-hidden="true" />
       <div className={styles.artOverlay}>{children}</div>
     </div>
   );
