@@ -1753,3 +1753,19 @@
 .videoMin {
   color: rgba(139, 147, 161, 1);
 }
+
+/* A single branch sits on the card's outer side at the card's middle, so the
+   card keeps its width and the method is a column beside it. */
+@media (min-width: 1024px) {
+  .sides[data-single="true"] .side {
+    left: calc(100% + 44px);
+    right: auto;
+    top: 50%;
+    width: 150px;
+  }
+}
+@media (min-width: 1280px) {
+  .sides[data-single="true"] .side {
+    width: 170px;
+  }
+}

@@ -171,7 +171,7 @@
    has to keep a name, so the card gives way first: 260 card + 2 x (44 + 140). */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .spine {
-    max-width: 240px;
+    max-width: 300px;
   }
 }
 

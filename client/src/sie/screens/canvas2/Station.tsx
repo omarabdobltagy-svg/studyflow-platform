@@ -331,7 +331,15 @@ export function Station({
           draws them: a curve out of the card's edge to a small card. Below 768
           there is no room and no branches at all. */}
       {active && branches && branches.length > 0 ? (
-        <span className={styles.sides} data-sides aria-hidden="true" ref={sidesRef}>
+        <span
+          className={styles.sides}
+          data-sides
+          /* One branch takes one side: with the method beside the card there is
+             no second column to balance, and the card keeps its width. */
+          data-single={branches.slice(0, 6).length === 1 ? "true" : undefined}
+          aria-hidden="true"
+          ref={sidesRef}
+        >
           {branches.slice(0, 6).map((branch, i) => {
             /* Three shapes, never three of one: a file is a document card, a
                quiz is a checklist row with a real checkbox, everything else is
