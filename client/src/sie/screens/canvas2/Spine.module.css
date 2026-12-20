@@ -538,7 +538,32 @@
     overflow: visible;
     pointer-events: none;
   }
-  .fans path { fill: none; stroke-width: 1.5; stroke-linecap: round; }
+  .fans path { fill: none; stroke-linecap: round; }
+  /* الفرع لونه لون العمود، مش برتقالي — عشان ما يتلخبطش مع المسار الرئيسي. */
+  .branchLead,
+  .rail,
+  .stub {
+    stroke: var(--ink-muted, #8A8178);
+    stroke-width: 1;
+  }
+  .railDot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1px solid var(--ink-muted, #8A8178);
+    pointer-events: none;
+  }
+  .railDot[data-state="done"] {
+    background: var(--done, #5BA187);
+    border-color: var(--done, #5BA187);
+  }
+  .railDot[data-state="now"] {
+    background: var(--accent);
+    border: 0;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
 }
 
 /* البيل سطر لوحده فوق العنوان: ١٠px، على اليمين، في كل محطة. */

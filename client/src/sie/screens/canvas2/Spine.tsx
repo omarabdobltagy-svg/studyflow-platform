@@ -48,37 +48,47 @@ export function Spine({
   const slotRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const satsRef = useRef<HTMLUListElement>(null);
-  const [fans, setFans] = useState<{ d: string; x1: number; y1: number; x2: number; y2: number }[]>([]);
+  /* فرع التابلت: elbow من بادج المحطة النشطة لريل رأسي، والبلاطات بتتعلّق منه. */
+  const [branch, setBranch] = useState<{
+    lead: string; rail: string; stubs: string[];
+    railX: number; railTop: number; railBottom: number;
+    dots: { y: number; state: string }[]; tileLeft: number;
+  } | null>(null);
 
   useLayoutEffect(() => {
     const measure = () => {
       const slot = slotRef.current?.getBoundingClientRect();
-      const card = cardRef.current?.getBoundingClientRect();
       const list = satsRef.current;
-      if (!slot || !card || !list || list.children.length === 0) {
-        setFans((prev) => (prev.length ? [] : prev));
+      const badge = document.querySelector('[data-path] > li[data-state="now"] span[class*="node"]');
+      if (!slot || !list || list.children.length === 0 || !badge) {
+        setBranch((prev) => (prev ? null : prev));
         return;
       }
-      /* على الموبايل مفيش بلاطات ولا وصلات: المسار المتفرّع هو اللي بيرسم. */
+      /* على الموبايل مفيش بلاطات ولا فرع: المسار المتفرّع هو اللي بيرسم. */
       if (window.innerWidth < 700) {
-        setFans((prev) => (prev.length ? [] : prev));
+        setBranch((prev) => (prev ? null : prev));
         return;
       }
-      /* العمود نفسه: مركز البادج النشط — الوصلة بتبدأ منه وبتقف عنده. */
-      const node = document.querySelector('[data-path] > li[data-state="now"] span[class*="node"]');
-      const nodeRect = node?.getBoundingClientRect();
-      const spineX = nodeRect ? nodeRect.left + nodeRect.width / 2 - slot.left : card.right - slot.left;
-      const next = [...list.children].map((el) => {
-        const r = el.getBoundingClientRect();
-        const top = r.top - slot.top;
-        const bottom = top + r.height;
-        /* نقطة البداية على العمود، جوه شريط البلاطة — مش نقطة واحدة للكل. */
-        const startY = Math.min(Math.max(card.top - slot.top + card.height / 2, top + 6), bottom - 6);
-        const from = { x: spineX, y: startY };
-        const to = { x: r.left - slot.left, y: top + r.height / 2 };
-        return { d: elbowPath(from, to), x1: from.x, y1: from.y, x2: to.x, y2: to.y };
+      const b = badge.getBoundingClientRect();
+      const spineX = b.left + b.width / 2 - slot.left;
+      const badgeY = b.top + b.height / 2 - slot.top;
+      const railX = spineX + 26;
+      const tiles = [...list.children].map((el) => el.getBoundingClientRect());
+      const centers = tiles.map((r) => r.top - slot.top + r.height / 2);
+      const railTop = badgeY;
+      const railBottom = Math.max(...centers);
+      setBranch({
+        /* elbow واحد من البادج لليمين لحد الريل. */
+        lead: `M ${spineX},${badgeY} L ${railX},${badgeY}`,
+        rail: `M ${railX},${railTop} L ${railX},${railBottom}`,
+        stubs: centers.map((y, i) => `M ${railX},${y} L ${tiles[i].left - slot.left},${y}`),
+        railX, railTop, railBottom,
+        dots: centers.map((y, i) => ({
+          y,
+          state: list.children[i]?.getAttribute("data-state") ?? "later",
+        })),
+        tileLeft: tiles[0].left - slot.left,
       });
-      setFans(next);
     };
     measure();
     /* القياس الأول بيسبق استقرار الخطوط: نعيده بعد أول frame وبعد تحميل الخط. */
@@ -203,33 +213,51 @@ export function Spine({
                     afterAction={null}
                   />
                   </div>
-                  {fans.length > 0 ? (
-                    /* وصلات منحنية: كاملة عند الكارت، شفافة عند البلاطة. */
-                    <svg className={styles.fans} aria-hidden="true">
-                      <defs>
-                        {fans.map((f, i) => (
+                  {branch ? (
+                    <>
+                      {/* فرع المحطة النشطة: elbow + ريل رأسي + stub لكل بلاطة. */}
+                      <svg className={styles.fans} aria-hidden="true">
+                        <defs>
                           <linearGradient
-                            key={`g${i}`}
-                            id={`spine-fan-${i}`}
+                            id="spine-rail-fade"
                             gradientUnits="userSpaceOnUse"
-                            x1={f.x1}
-                            y1={f.y1}
-                            x2={f.x2}
-                            y2={f.y2}
+                            x1={branch.railX}
+                            y1={branch.railTop}
+                            x2={branch.railX}
+                            y2={branch.railBottom}
                           >
-                            <stop offset="0%" stopColor="var(--accent-line)" stopOpacity="1" />
-                            <stop offset="62%" stopColor="var(--accent-line)" stopOpacity="0.75" />
-                            <stop offset="100%" stopColor="var(--accent-line)" stopOpacity="0" />
+                            <stop offset="0%" stopColor="var(--ink-muted)" stopOpacity="0.9" />
+                            <stop offset="70%" stopColor="var(--ink-muted)" stopOpacity="0.55" />
+                            <stop offset="100%" stopColor="var(--ink-muted)" stopOpacity="0.12" />
                           </linearGradient>
+                        </defs>
+                        <path className={styles.branchLead} d={branch.lead} />
+                        <path className={styles.rail} d={branch.rail} stroke="url(#spine-rail-fade)" />
+                        {branch.stubs.map((d, i) => (
+                          <path key={i} className={styles.stub} d={d} />
                         ))}
-                      </defs>
-                      {fans.map((f, i) => (
-                        <path key={i} d={f.d} stroke={`url(#spine-fan-${i})`} />
+                      </svg>
+                      {branch.dots.map((dot, i) => (
+                        <span
+                          key={`d${i}`}
+                          className={styles.railDot}
+                          data-state={dot.state}
+                          style={{ left: branch.railX - 4, top: dot.y - 4 }}
+                          aria-hidden="true"
+                        />
                       ))}
-                    </svg>
+                    </>
                   ) : null}
                   {steps.length > 0 ? (
-                    <ul className={styles.sats} data-satellites role="group" aria-label="خطوات المذاكرة" ref={satsRef}>
+                    <ul
+                      className={styles.sats}
+                      data-satellites
+                      role="group"
+                      aria-label="خطوات المذاكرة"
+                      ref={satsRef}
+                      /* البلاطات بتتعلّق من الريل: موضعها من القياس، مش من عرض الخانة. */
+                      style={branch ? { left: branch.tileLeft } : undefined}
+                    >
                       {steps.slice(0, 4).map((step) => (
                         <li
                           key={step.id}
