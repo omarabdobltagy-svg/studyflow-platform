@@ -1233,7 +1233,10 @@ export function CanvasScreen() {
   /* The old rubber-band drag that snapped back on release is gone: the
      viewport in useCanvasPanZoom pans with real bounds and momentum. */
 
-  const weekMinutes = week.reduce((sum, day) => sum + Math.max(day.actualMin, day.estimatedMin), 0);
+  /* Study is what he actually did. An estimate is a plan, and a plan is
+     never allowed to stand in the sentence where the student's own record is
+     being described. */
+  const weekMinutes = week.reduce((sum, day) => sum + Math.max(0, day.actualMin || 0), 0);
   /* Minutes the student actually sat for: the only ones worth printing. */
   const weekActual = week.reduce((sum, day) => sum + Math.max(0, day.actualMin ?? 0), 0);
   const taskRows = coverage.rows.filter((row) => row.coveredLessons > 0);
@@ -1241,7 +1244,7 @@ export function CanvasScreen() {
     (best, row) => (row.coveredLessons > best.coveredLessons ? row : best),
     taskRows[0] ?? { subjectName: "—", coveredLessons: 0 },
   );
-  const peakMinutes = week.reduce((best, day) => Math.max(best, Math.max(day.actualMin, day.estimatedMin)), 0);
+  const peakMinutes = week.reduce((best, day) => Math.max(best, Math.max(0, day.actualMin || 0)), 0);
   const rows = coverage.rows;
   const activeSubject = subjectOfHero ?? rows[0]?.subjectName ?? null;
 
@@ -1882,7 +1885,7 @@ export function CanvasScreen() {
               {metric === "task"
                 ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${lessonsAr(topTaskRow.coveredLessons)}، وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
                 : week.length > 0
-                  ? `أعلى يوم في مذاكرتك كان ${num(peakMinutes)} دقيقة، وإجمالي الأسبوع ${num(weekMinutes)} دقيقة على ${num(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
+                  ? `أعلى يوم في مذاكرتك كان ${durationAr(peakMinutes)}، وإجمالي الأسبوع ${durationAr(weekMinutes)} على ${num(week.filter((d) => (d.actualMin || 0) > 0).length)} أيام.`
                   : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
             </p>
             {/* مفيش صور في كارت رؤى: صورة كتاب من الويب مش معناها حاجة هنا. */}
