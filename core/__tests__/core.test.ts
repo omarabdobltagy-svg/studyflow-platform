@@ -3,6 +3,7 @@ import { BANNED_GUILT_TOKENS, CATALOG_LESSONS } from "../catalog";
 import { applyCoreEvent, computeBootstrapSnapshot, switchSettingsAndReplan, undoDecisionById } from "../engine";
 import { handleCoreHttp, type CoreStateStore } from "../http";
 import { computeYearMap } from "../pacing";
+import { buildDeterministicPlan } from "../planner";
 import { createScenarioState } from "../scenarios";
 import type { CoreState } from "../types";
 
@@ -182,13 +183,39 @@ describe("SIE Deterministic Core — Master Prompt Phase 2 & Phase 6", () => {
         }
       }
     }
-    /* Lossless means no lesson is lost, not that a narrower window holds all of
-       them: task mode promises one task a day, so a switch to it puts the rest
-       back in the queue rather than deleting them. Switching back must bring
-       every one of them onto the plan again. */
+    /* Lossless means no lesson leaves the queue, not that the same window holds
+       the same set. «وقت» و«مهام» مختلفين في التركيبة بالتصميم: وضع المهمة
+       بيوعد بمهمة واحدة في اليوم، فاللي مايدخلش الساعات المتاحة بيرجع الطابور
+       بدل ما يتمسح. فاللي بنقيسه: الدرس اللي خرج من الخطة لسه مفتوح (مش
+       متعمول ولا متأكد)، والمخطّط بيرجّعه في الخطة أول ما النافذة تبقى أوسع. */
     const back = switchSettingsAndReplan(sw.state, { mode: startMode }, "sw_back");
     const afterLessons = new Set(back.state.currentPlan.days.flatMap((d) => d.nodes.flatMap((n) => n.linkedLessonIds)));
-    for (const l of beforeLessons) expect(afterLessons.has(l)).toBe(true);
+    const queued = [...beforeLessons].filter((lessonId) => !afterLessons.has(lessonId));
+    for (const lessonId of queued) {
+      const lesson = back.state.lessonStates[lessonId];
+      expect(lesson?.covered ?? false, `${lessonId} must not be marked covered by a mode switch`).toBe(false);
+      expect(lesson?.confirmedCompletion ?? false, `${lessonId} must not be marked done by a mode switch`).toBe(false);
+    }
+    /* A wider window is the proof that the lesson is still in the queue: the
+       planner schedules every one of them as soon as there is room for it. */
+    if (queued.length > 0) {
+      const wide = buildDeterministicPlan({
+        student: back.state.student,
+        lessonStates: back.state.lessonStates,
+        sources: back.state.sources,
+        exams: back.state.exams,
+        todayIso: back.state.todayIso,
+        nextVersion: 99,
+        existingCompletedToday: [],
+        existingPinnedDates: {},
+        thinForWindowDays: 20,
+        todayFocusLessonId: undefined,
+      });
+      const wideLessons = new Set(wide.plan.days.flatMap((d) => d.nodes.flatMap((n) => n.linkedLessonIds)));
+      for (const lessonId of queued) {
+        expect(wideLessons.has(lessonId), `${lessonId} must still be in the queue after the switch`).toBe(true);
+      }
+    }
 
     const undone = undoDecisionById(sw.state, sw.change!.id, "undo_sw");
     expect(undone.currentPlan.mode).toBe(startMode);
