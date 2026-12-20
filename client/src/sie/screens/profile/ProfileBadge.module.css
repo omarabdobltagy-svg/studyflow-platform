@@ -1,20 +1,29 @@
 .badge {
+  /* One strip at every width. It was a fixed pill that grew to 298x131 on a
+     1280 screen because the hint line wrapped, and it covered the plan. 44px,
+     one line, never taller, and it sits above the dock instead of over it. */
   position: fixed;
-  inset-inline-start: var(--s-5);
-  inset-block-end: calc(var(--s-6) + env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 12px;
+  inset-block-end: calc(var(--dock-h, 76px) + 12px);
   z-index: 40;
   display: inline-flex;
   align-items: center;
-  gap: var(--s-2);
-  min-height: 44px;
-  padding-inline: var(--s-4);
-  border-radius: var(--r-pill);
+  gap: 8px;
+  height: 44px;
+  max-height: 44px;
+  max-width: min(420px, calc(100vw - 24px));
+  padding-inline: 12px;
+  border-radius: 12px;
   border: 1px solid var(--signal, #e2661f);
   background-color: var(--surface, #1b1f23);
   color: var(--text, #f5f3f0);
-  font-size: 14px;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.28);
+  font-size: 12.5px;
+  box-shadow: none;
   cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
 }
 
 .badge:hover {
@@ -22,8 +31,8 @@
 }
 
 .hint {
-  color: var(--text-muted, #9a9a9a);
-  font-size: 12px;
+  /* The second line is what made the strip 131px tall. */
+  display: none;
 }
 
 /* On a phone the badge is a thin strip in the layout, not a card floating over
