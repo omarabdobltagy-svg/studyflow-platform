@@ -2260,11 +2260,14 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
           targetId: state.todayIso,
           text: "طاقتك النهاردة إيه؟",
           contextLabel: "عشان نختار طريقة تناسب يومك",
-          choices: [
-            { id: "1", label: "واطية" },
-            { id: "2", label: "متوسطة" },
-            { id: "3", label: "عالية" },
-          ],
+          /* الخيار بيقول نتيجته بالرقم: «عالية» لوحدها مش معلومة. الرقم من
+             نفس دالة القص اللي المحرك بيقصّ بيها اليوم. */
+          choices: (["1", "2", "3"] as const).map((id) => ({
+            id,
+            label: `${id === "1" ? "واطية" : id === "2" ? "متوسطة" : "عالية"} · ${arNum(
+              String(dayCapMinutes({ energy: Number(id) as 1 | 2 | 3, capMin: resolveNumericCap(state.student.dailyMinuteCap) })),
+            )} دقيقة`,
+          })),
           askedAt: new Date().toISOString(),
         }
       : null;

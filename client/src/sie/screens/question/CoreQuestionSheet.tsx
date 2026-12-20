@@ -78,11 +78,8 @@ export function CoreQuestionSheet({
             {q.choices.map((c, idx) => {
               /* «عالية» لوحدها مش معلومة: الرقم جنبها هو اللي بيقول نتيجتها،
                  ومن نفس قاعدة المحرك (settings.energyOptions). */
-              const minutes =
-                q.kind === "energy_checkin"
-                  ? (snapshot?.settings as { energyOptions?: { level: number; minutes: number }[] })
-                      .energyOptions?.find((option) => String(option.level) === c.id)?.minutes
-                  : undefined;
+              /* الرقم بقى جوه نص الخيار من السيرفر، فمفيش حساب هنا. */
+              const minutes: number | undefined = undefined;
               return (
                 <Button
                   key={c.id}
