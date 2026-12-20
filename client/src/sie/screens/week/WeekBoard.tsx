@@ -1,5 +1,5 @@
 import React from "react";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { arDigits, arText, formatArabicDateParts } from "../../copy/ar";
 import { Check } from "lucide-react";
 import { subjectToken } from "../../design/subjectTone";
 import { subjectShortName } from "../../copy/subjects";
@@ -37,7 +37,8 @@ function shortSubject(name: string): string {
 /** «Renewable Energy — Powering,» arrives cut in the plan itself. A dangling
  *  comma or dash at the end of a card is noise, so it goes. */
 function cleanTitle(title: string): string {
-  return title.replace(/[\s،,—–-]+$/u, "");
+  /* الأرقام في عنوان الدرس بتتعرض عربي-هندي، والداتا نفسها ماتلمسش. */
+  return arText(title.replace(/[\s،,—–-]+$/u, ""));
 }
 
 export function WeekBoard({

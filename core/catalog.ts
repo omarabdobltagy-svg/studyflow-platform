@@ -671,7 +671,7 @@ export const INITIAL_EXAMS: Exam[] = [
     subjectName: "اللغة الإنجليزية",
     lessonIds: unitLessonIds("ENG1_G2_BAC", [1, 2, 3, 4]),
     date: "2027-05-22",
-    dateLabel: "22 – 27 مايو 2027",
+    dateLabel: "٢٢ – ٢٧ مايو ٢٠٢٧",
     confirmed: false,
     dateSource: "خريطة وزارة التربية والتعليم 2026-2027: امتحانات الترم الثاني 22–27 مايو 2027، والعام الدراسي ينتهي 24 يونيو 2027",
     source: "الخريطة الزمنية للوزارة 2026-2027",

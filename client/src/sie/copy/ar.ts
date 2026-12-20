@@ -463,3 +463,9 @@ export const AR_LESSON = {
 } as const;
 
 export const AR_CARD = { zero: "ولا كارت", one: "كارت واحد", two: "كارتين", few: "كروت", many: "كارت" };
+
+/** أرقام عربية-هندية جوه أي نص (عنوان درس، لِيبل، اسم مادة). التحويل وقت
+    العرض بس — الداتا والبحث بيفضلوا بالأرقام اللاتينية. */
+export function arText(text: string): string {
+  return text.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+}
