@@ -66,66 +66,99 @@ export function Spine({
         </span>
       </li>
       {nodes.map((node, index) => {
-        const state = isDone(node) && index < activeIndex ? "done" : index === activeIndex ? "now" : "next";
-        if (state === "now") {
-          return (
-            <li
-              key={node.id}
-              className={`${styles.slot} ${styles.slotActive}`}
-              ref={activeRef}
-              data-path-state="now"
-            >
-              <span className={styles.node} aria-hidden="true" />
-              <Station
-                node={node}
-                index={index + 1}
-                active
-                next={false}
-                onComplete={onComplete ? () => onComplete(node) : undefined}
-                onMiss={onMiss ? () => onMiss(node) : undefined}
-                missed={missedIds?.includes(node.id)}
-                onOpen={onOpen ? () => onOpen(node) : undefined}
-                branches={branches?.get(node.id)}
-                onToggleStep={onToggleStep}
-                onChangeMethod={onChangeMethod}
-                methodBusy={methodBusy}
-                afterAction={
-                  index + 1 < nodes.length && nodes[index + 1].estimateMin > 0
-                    ? `التالي · ${durationAr(nodes[index + 1].estimateMin)}`
-                    : null
-                }
-              />
-            </li>
-          );
-        }
-        const method = node.method;
+        const done = isDone(node);
+        const state = done && index < activeIndex ? "done" : index === activeIndex ? "now" : "next";
+        const missed = missedIds?.includes(node.id) ?? false;
+        const steps = node.method?.steps ?? [];
+        const stepsDone = steps.filter((step) => step.done).length;
+        /* البيل بيقول حالة العقدة بكلمة واحدة من الحالات اللي المحرك بيعرفها.
+           مفيش ساعة على العقدة في الداتا، فمفيش وقت مخترع. */
+        const pill = missed
+          ? `${arDigits(index + 1)}- فجوة`
+          : done
+            ? `${arDigits(index + 1)}- تم ✓`
+            : state === "now"
+              ? `${arDigits(index + 1)}- قيد التنفيذ`
+              : `${arDigits(index + 1)}- الخطة التالية`;
+        const when = done ? "تم" : state === "now" ? "قيد التنفيذ" : "التالي";
+        const whenTail =
+          node.estimateMin > 0 && !done ? ` · ${durationAr(node.estimateMin)}` : "";
+        const gateLocked = index > 0 && !isDone(nodes[index - 1]);
         return (
-          <li key={node.id} className={styles.row} data-path-state={state}>
-            <span className={styles.node} aria-hidden="true" />
-            {state === "done" ? (
-              <>
-                <span className={styles.tick} aria-hidden="true">✓</span>
+          <React.Fragment key={node.id}>
+            {index > 0 ? (
+              <li
+                className={`${styles.gate}${gateLocked ? " " + styles.gateLocked : ""}`}
+                data-gate={gateLocked ? "locked" : "open"}
+                aria-hidden="true"
+              >
+                <span className={styles.gateDiamond} />
+                <span className={styles.gateLabel}>
+                  {gateLocked ? "بوابة الواجب · مقفولة" : "بوابة الواجب · مفتوحة"}
+                </span>
+              </li>
+            ) : null}
+            <li
+              className={`${styles.slot} ${state === "now" ? styles.slotActive : styles.row} ${styles["st-" + state]}`}
+              ref={state === "now" ? activeRef : undefined}
+              data-path-state={state}
+            >
+              <span className={styles.timeLabel}>
+                {when}
+                {whenTail}
+              </span>
+              <span className={styles.node} aria-hidden="true">
+                {done ? "✓" : arDigits(index + 1)}
+              </span>
+              <span className={styles.pill} data-state={missed ? "gap" : state}>
+                {pill}
+              </span>
+              {state === "now" ? (
+                <>
+                  <Station
+                    node={node}
+                    index={index + 1}
+                    active
+                    next={false}
+                    onComplete={onComplete ? () => onComplete(node) : undefined}
+                    onMiss={onMiss ? () => onMiss(node) : undefined}
+                    missed={missed}
+                    onOpen={onOpen ? () => onOpen(node) : undefined}
+                    branches={branches?.get(node.id)}
+                    onToggleStep={onToggleStep}
+                    onChangeMethod={onChangeMethod}
+                    methodBusy={methodBusy}
+                    afterAction={null}
+                  />
+                  {steps.length > 0 ? (
+                    <ul className={styles.satGrid} data-satellites>
+                      {steps.map((step) => (
+                        <li key={step.id} className={styles.sat} data-done={step.done ? "true" : undefined}>
+                          <span className={styles.satWire} aria-hidden="true" />
+                          <span className={styles.satTitle}>{step.label}</span>
+                          <span className={styles.satCount}>
+                            {step.done ? "تم ✓" : step.minutes > 0 ? durationAr(step.minutes) : ""}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {steps.length > 0 ? (
+                    <p className={styles.satMeta} data-sat-meta>
+                      {`${arDigits(stepsDone)} من ${arDigits(steps.length)} خطوات خلصت`}
+                    </p>
+                  ) : null}
+                </>
+              ) : (
                 <span className={styles.rowText}>
                   <span className={styles.rowTitle}>{arTitle(node.title)}</span>
-                  <span className={styles.rowMeta}>{`${node.subjectName ?? ""} · خلصت`}</span>
+                  <span className={styles.rowMeta}>
+                    {`${node.subjectName ?? ""}${done ? " · مكتمل" : node.method?.nameAr ? ` · ${node.method.nameAr}` : ""}`}
+                  </span>
                 </span>
-              </>
-            ) : (
-              <span className={styles.rowText}>
-                <span className={styles.rowTitle}>{arTitle(node.title)}</span>
-                <span className={styles.rowMeta}>
-                  {`${node.subjectName ?? ""} · ${method?.nameAr ?? "من غير طريقة"}`}
-                  {method
-                    ? ` · ${arDigits(method.steps.length)} مهام${
-                        (method.fullMinutes ?? node.estimateMin) > 0
-                          ? ` · ${durationAr(method.fullMinutes ?? node.estimateMin)}`
-                          : ""
-                      }`
-                    : ""}
-                </span>
-              </span>
-            )}
-          </li>
+              )}
+            </li>
+          </React.Fragment>
         );
       })}
     </ol>

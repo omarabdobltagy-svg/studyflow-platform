@@ -144,6 +144,8 @@
      text-muted labels, keys, secondary copy
      text-faint meta, captions, out-of-month days
      text-ghost the smallest letterspaced labels (never below 8.5px) ---- */
+  /* حالة «خلصت» على المسار: أخضر هادي، مش البرتقالي. */
+  --ok: #3FBF7F;
   --text: #FFFFFF;
   --text-2: #F4F4F4;
   --text-muted: #D8D8D8;

@@ -455,3 +455,172 @@
   inset-inline-end: 6px;
   width: 28px;
 }
+
+/* ============================================================================
+   الخريطة: العقدة على الخط، والبيل جنبها، والتوقيت فوقها، والساتلايتس تحت
+   الكارت النشط. كل لون من توكن، وكل رقم من الداتا.
+   ============================================================================ */
+.path {
+  position: relative;
+  counter-reset: station;
+}
+
+/* التوقيت على الخط فوق كل عقدة. */
+.timeLabel {
+  position: absolute;
+  inset-inline-start: 0;
+  top: -18px;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* العقدة المرقّمة: ١٦×١٦ على الخط، والخضرا للخلصان. */
+.node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  font-size: 9px;
+  line-height: 1;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-muted);
+  z-index: 2;
+}
+
+.st-done .node {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 22%, var(--bg));
+  color: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+
+.st-now .node {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--signal-fg, var(--bg));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* البيل: كلمة واحدة تقول حالة العقدة. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  background: var(--surface);
+}
+.pill[data-state="now"] { color: var(--accent); border-color: var(--accent-line); }
+.pill[data-state="done"] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
+.pill[data-state="gap"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+
+/* بوابة الواجب بين المحطات: ماسية على الخط، ومقفولة لحد ما اللي قبلها يخلص. */
+.gate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-inline-start: 2px;
+  min-height: 26px;
+}
+.gateDiamond {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  border: 1px solid var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.gateLabel { font-size: 10.5px; line-height: 1; color: var(--text-muted); }
+.gateLocked .gateDiamond {
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: none;
+  opacity: .55;
+}
+.gateLocked .gateLabel { opacity: .7; }
+
+/* خطوات المذاكرة كساتلايتس: كارت لكل خطوة، ٢ في الصف. */
+.satGrid {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.sat {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 10px 10px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+}
+.sat[data-done="true"] {
+  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
+}
+/* الخط المنحني القصير من الكارت للساتلايت: قوس من فوق الكارت. */
+.satWire {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: -10px;
+  width: 22px;
+  height: 10px;
+  border-inline-start: 1px solid var(--accent-line);
+  border-top: 1px solid var(--accent-line);
+  border-start-start-radius: 10px;
+  opacity: .7;
+}
+.satTitle {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.satCount { font-size: 11px; line-height: 1; color: var(--text-muted); }
+.satMeta {
+  margin: 8px 0 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* أرضية شبكية بمنظور + توهج مركزي تحت الكارت النشط، بـCSS خالص. */
+.spineWrap { position: relative; }
+.spineWrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(120% 70% at 50% 40%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(120% 70% at 50% 40%, #000 0%, transparent 75%);
+  opacity: .5;
+  z-index: 0;
+}
+.spineWrap > * { position: relative; z-index: 1; }
+.slotActive::after {
+  content: "";
+  position: absolute;
+  inset-inline: 8%;
+  bottom: -26px;
+  height: 60px;
+  pointer-events: none;
+  background: radial-gradient(60% 100% at 50% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
+  filter: blur(2px);
+}

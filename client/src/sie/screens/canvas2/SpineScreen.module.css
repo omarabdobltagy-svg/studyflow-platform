@@ -34,10 +34,8 @@
   flex: 0 0 auto;
   padding: 14px 20px 6px;
   text-align: start;
-  /* الهيدر بيفضل فوق: الأسلاف مبقتش بتقصّ المحور الأفقي، فـsticky بقى شغال. */
-  position: sticky;
-  top: 0;
-  z-index: 30;
+  /* بلوك عنوان، مش شريط ملزوق: الملزوق كان بيدفن أول محطة تحته وهو بيسكرول. */
+  position: relative;
   background: var(--bg);
 }
 
