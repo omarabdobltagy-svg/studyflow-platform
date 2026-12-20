@@ -186,7 +186,24 @@ const plugins = [
   ...(enableManusPlugins ? [vitePluginManusRuntime(), vitePluginManusDebugCollector()] : []),
 ];
 
+/* The commit this bundle is built from, inlined as __BUILD_COMMIT__ so the page
+   can tell whether the server has moved on. stamp-build.mjs writes the file this
+   reads, and the build order (stamp, build, stamp) keeps it equal to the value
+   /build.json will report for the same deploy. */
+function buildCommit(): string {
+  try {
+    const src = fs.readFileSync(path.join(PROJECT_ROOT, "edge-worker", "build-info.ts"), "utf8");
+    const m = /BUILD_COMMIT\s*=\s*"([^"]*)"/.exec(src);
+    return m ? m[1] : "";
+  } catch {
+    return "";
+  }
+}
+
 export default defineConfig({
+  define: {
+    __BUILD_COMMIT__: JSON.stringify(buildCommit()),
+  },
   plugins,
   resolve: {
     alias: {

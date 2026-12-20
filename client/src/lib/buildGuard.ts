@@ -1,56 +1,105 @@
 /**
- * One belt for a stale page.
+ * A page that notices a new build by itself.
  *
- * The shell names the exact hashed bundles of its build, so a page that is
- * still running an older entry is a page that will ask for files the deploy
- * removed. Once per load the app compares the entry it is running with the one
- * the server is serving now: a difference reloads once, and if the difference
- * survives the reload (an edge copy that will not move) it says so instead of
- * reloading forever.
+ * Omar keeps the tab open for hours and every deploy lands behind a refresh he
+ * has to do by hand, which stalls the whole review loop. So the page asks the
+ * server, every 45 seconds, which commit it is serving, and compares that with
+ * the commit this bundle was built from (inlined at build time as
+ * `__BUILD_COMMIT__`, the same value `/build.json` reports). A different commit
+ * reloads the page once.
+ *
+ * Four rules keep it from being a nuisance:
+ *   1. Nothing happens for the first 20 seconds after load.
+ *   2. A failed read is silence, and the next try waits the full interval.
+ *   3. A reload never lands while he is typing in a field.
+ *   4. One reload per new commit: the commit is remembered in sessionStorage, so
+ *      a bundle that somehow keeps being served old cannot loop.
+ *
+ * It draws nothing. There is no banner and no button.
  */
-const TRIED = "sie-build-guard";
+const POLL_MS = 45_000;
+const GRACE_MS = 20_000;
+const RELOADED = "sie-build-reloaded";
 
-function entryOf(html: string): string | null {
-  const m = /assets\/index-[A-Za-z0-9_-]+\.js/.exec(html);
-  return m ? m[0] : null;
+declare const __BUILD_COMMIT__: string;
+
+function runningCommit(): string {
+  return typeof __BUILD_COMMIT__ === "string" ? __BUILD_COMMIT__ : "";
 }
 
-function runningEntry(): string | null {
-  const el = document.querySelector('script[type="module"][src*="/assets/index-"]');
-  const src = el?.getAttribute("src");
-  if (!src) return null;
-  const m = /assets\/index-[A-Za-z0-9_-]+\.js/.exec(src);
-  return m ? m[0] : null;
+/* Deep in a field: a reload here would eat what he is typing. */
+function inField(): boolean {
+  const el = document.activeElement as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  return el.isContentEditable === true;
 }
 
-function showBar(): void {
-  if (document.getElementById("sie-new-build")) return;
-  const bar = document.createElement("button");
-  bar.id = "sie-new-build";
-  bar.type = "button";
-  bar.textContent = "فيه نسخة جديدة — اضغط تحديث";
-  bar.style.cssText =
-    "position:fixed;inset-inline:0;bottom:0;z-index:2147483000;width:100%;padding:12px;border:0;" +
-    "background:#f4621b;color:#0b0908;font:600 13px/1.2 system-ui;cursor:pointer";
-  bar.addEventListener("click", () => window.location.reload());
-  document.body.appendChild(bar);
+function reloadedFor(commit: string): boolean {
+  try {
+    return sessionStorage.getItem(RELOADED) === commit;
+  } catch {
+    return false;
+  }
+}
+
+function rememberReload(commit: string): void {
+  try {
+    sessionStorage.setItem(RELOADED, commit);
+  } catch {
+    /* private mode: the in-memory flag below still holds this page's line */
+  }
 }
 
 export function guardBuild(): void {
-  if (typeof window === "undefined" || !("fetch" in window)) return;
-  const running = runningEntry();
+  if (typeof window === "undefined" || typeof fetch !== "function") return;
+  const running = runningCommit();
+  // A build with no stamp (a dev server) has nothing to compare against.
   if (!running) return;
-  void fetch("/", { cache: "reload" })
-    .then((res) => (res.ok ? res.text() : ""))
-    .then((html) => {
-      const served = entryOf(html);
-      if (!served || served === running) return;
-      if (sessionStorage.getItem(TRIED) === served) {
-        showBar();
+
+  let timer = 0;
+  let busy = false;
+
+  const schedule = (wait: number) => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(check, wait);
+  };
+
+  const check = async () => {
+    if (busy) return;
+    busy = true;
+    let served: string | null = null;
+    try {
+      const res = await fetch("/build.json", { cache: "no-store" });
+      if (res.ok) {
+        const data: unknown = await res.json();
+        const commit = data && typeof data === "object" ? (data as { commit?: unknown }).commit : null;
+        if (typeof commit === "string" && commit) served = commit;
+      }
+    } catch {
+      served = null;
+    }
+    busy = false;
+
+    // A read that failed says nothing about the build. Wait the full interval.
+    if (served && served !== running) {
+      if (inField()) {
+        schedule(POLL_MS);
         return;
       }
-      sessionStorage.setItem(TRIED, served);
+      if (reloadedFor(served)) {
+        // Already reloaded onto this commit and still running the old bundle:
+        // stop chasing it rather than reload in a loop.
+        schedule(POLL_MS);
+        return;
+      }
+      rememberReload(served);
       window.location.reload();
-    })
-    .catch(() => undefined);
+      return;
+    }
+    schedule(POLL_MS);
+  };
+
+  schedule(GRACE_MS);
 }
