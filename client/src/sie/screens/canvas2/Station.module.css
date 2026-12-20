@@ -2305,3 +2305,20 @@
     max-width: min(720px, 100% - 48px);
   }
 }
+
+/* The steps are a panel he opens: a quiet row on the card, not 800px of height. */
+.stepsToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: var(--text-muted, #d8d8d8);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
