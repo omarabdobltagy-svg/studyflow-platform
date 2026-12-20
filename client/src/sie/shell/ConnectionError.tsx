@@ -18,7 +18,7 @@ function BrandRow() {
   );
 }
 
-export function ConnectionError({ onRetry }: { onRetry: () => void }) {
+export function ConnectionError({ onRetry, detail }: { onRetry: () => void; detail?: string | null }) {
   return (
     <div className={styles.wrap}>
       <BrandRow />
@@ -29,6 +29,7 @@ export function ConnectionError({ onRetry }: { onRetry: () => void }) {
             جرّب تاني
           </Button>
           <p className={styles.note}>الشغل بتاعك محفوظ</p>
+          {detail ? <p className={styles.detail} data-conn-detail>{detail}</p> : null}
         </section>
       </div>
     </div>

@@ -110,13 +110,19 @@ function RouteFallback() {
  * a setting buried three taps deep.
  */
 function RequireAccount({ children }: { children: React.ReactNode }) {
-  const { data: viewer, isLoading, isError, refetch } = useViewer();
+  const { data: viewer, isLoading, isError, error, refetch } = useViewer();
   const [location] = useLocation();
   const isOpen =
     location === "/account" || location === "/start" || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
-  if (isError) return <ConnectionError onRetry={() => void refetch()} />;
+  if (isError)
+    return (
+      <ConnectionError
+        onRetry={() => void refetch()}
+        detail={error instanceof Error ? error.message.split("|")[1] ?? null : null}
+      />
+    );
   if (!isOpenSession(viewer)) return <Redirect to="/account" />;
   /* Signing in lands on the screen itself. The platform step used to interrupt
      here, so every session opened on a setup page before the student saw

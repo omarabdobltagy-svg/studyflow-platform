@@ -53,7 +53,10 @@ export function useBootstrap() {
       return coreApiClient.getBootstrap(scenario);
     },
     staleTime: 10_000,
-    retry: 1,
+    /* Three tries with growing gaps before the screen admits it failed:
+       1s, 3s, 7s. A single blip on a mobile network never reaches the student. */
+    retry: 3,
+    retryDelay: (attempt: number) => [1000, 3000, 7000][attempt] ?? 7000,
   });
 
   return query;

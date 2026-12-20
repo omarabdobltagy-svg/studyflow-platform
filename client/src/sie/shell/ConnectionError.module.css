@@ -112,3 +112,14 @@
   letter-spacing: 0.32em;
   color: var(--text-muted);
 }
+
+/* سطر التشخيص: اسم الطلب ووقت المحاولة، صغير وتحت كل حاجة. */
+.detail {
+  margin: 10px 0 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: #6f6a64;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: center;
+}

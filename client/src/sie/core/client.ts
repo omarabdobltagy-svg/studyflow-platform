@@ -266,11 +266,14 @@ function isUnreachableServer(err: unknown): boolean {
    request and nothing the student can do about it. Twelve seconds is far more
    than a healthy call needs (the live ones answer in 0.1–0.3s) and short enough
    that a stuck one turns into a real error the screen can show. */
-const API_TIMEOUT_MS = 12_000;
+const API_TIMEOUT_MS = 30_000;
+/* The plan is the biggest answer the app asks for, and on a slow mobile line it
+   is the one that needs the most room: forty-five seconds, not thirty. */
+const BOOTSTRAP_TIMEOUT_MS = 45_000;
 
-function timeoutSignal(): AbortSignal | undefined {
+function timeoutSignal(ms = API_TIMEOUT_MS): AbortSignal | undefined {
   try {
-    return AbortSignal.timeout(API_TIMEOUT_MS);
+    return AbortSignal.timeout(ms);
   } catch {
     return undefined;
   }
@@ -298,7 +301,7 @@ async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): 
         "Content-Type": "application/json",
         ...(init?.headers ?? {}),
       },
-      signal: timeoutSignal(),
+      signal: timeoutSignal(/\/bootstrap$/.test(path) ? BOOTSTRAP_TIMEOUT_MS : API_TIMEOUT_MS),
       ...init,
     });
   } catch (err) {
@@ -306,7 +309,10 @@ async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): 
     // server did not answer. Both become the sentence the screens already use,
     // and both let the plan saved on this device stand in.
     if (isTimeout(err) || err instanceof TypeError) {
-      throw new Error("مش قادرين نوصل للسيرفر دلوقتي — جرّب تاني");
+      /* The screen shows what failed: the request's own path, so a repeat is
+         diagnosable without the console. */
+      const detail = `الطلب: ${path} · محاولة ${new Date().toLocaleTimeString("ar-EG")}`;
+      throw new Error(`مش قادرين نوصل للسيرفر دلوقتي — جرّب تاني|${detail}`);
     }
     throw err;
   }
