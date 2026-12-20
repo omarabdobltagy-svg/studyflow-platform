@@ -21,7 +21,7 @@
 .active {
   border-color: #e65518;
   background-color: #2a1408;
-  background-image: linear-gradient(180deg, #3a1a0a 0%, #1a0d05 100%);
+  background-image: radial-gradient(120% 100% at 50% 0%, #3d1d0b 0%, #2a1408 46%, #150a04 100%);
   min-height: 0;
   max-height: none;
   padding: 16px;
@@ -287,27 +287,18 @@
   gap: 8px;
 }
 
+/* Under the card the branch is the same shape as beside it, one size down: the
+   chip is only the box that holds it. */
 .branch {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
   max-width: 100%;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(230, 85, 24, 0.35);
-  background: rgba(230, 85, 24, 0.08);
-  color: rgba(242, 245, 248, 0.9);
-  font-size: 11px;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.branch[data-done="true"] {
-  border-color: rgba(255, 255, 255, 0.14);
-  background: transparent;
-  color: rgba(238, 233, 225, 0.6);
+.branch .sidePill,
+.branch .sideDoc,
+.branch .sideCheck {
+  max-width: 240px;
 }
 
 .branchIcon {
@@ -546,93 +537,101 @@
   width: 300px;
   max-width: 100%;
   height: 265px;
-  padding: 14px;
-  gap: 8px;
+  padding: 16px;
+  gap: 4px;
   justify-content: flex-start;
   border-radius: 18px;
-  border-color: rgba(230, 85, 24, 0.85);
-  box-shadow: 0 0 0 1px rgba(230, 85, 24, 0.45), 0 0 26px rgba(230, 85, 24, 0.16);
+  border-color: rgba(230, 85, 24, 0.5);
+  box-shadow: 0 0 0 1px rgba(230, 85, 24, 0.16), 0 0 22px rgba(230, 85, 24, 0.09);
 }
 
 .active .num {
-  width: 26px;
+  width: 28px;
   height: 26px;
   top: -13px;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 
 .stateChip {
   position: absolute;
-  top: -13px;
-  inset-inline-end: 14px;
+  top: -10px;
+  inset-inline-start: 12px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 3px 9px;
-  border-radius: 8px;
+  padding: 1px 8px;
+  border-radius: 7px;
   background: rgba(230, 85, 24, 0.16);
   border: 1px solid rgba(230, 85, 24, 0.5);
   color: #ffb08a;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .stateChip::before {
   content: "";
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: #e65518;
 }
 
 .active .photoWrap {
   aspect-ratio: auto;
-  height: 58px;
+  margin-inline: 10px;
+  height: 38px;
   border-radius: 10px;
   flex: 0 0 auto;
 }
 
 .active .chip {
-  inset-inline-start: auto;
-  inset-inline-end: 8px;
+  inset-inline-end: auto;
+  inset-inline-start: 8px;
   bottom: 6px;
   padding: 2px 7px;
   border-radius: 6px;
-  font-size: 11px;
-  max-width: 70%;
-  overflow: hidden;
+  font-size: 10px;
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .active .title {
-  font-size: 17px;
-  line-height: 1.35;
-  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin: 6px 0 0;
+  color: rgba(224, 211, 197, 0.78);
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .active .facts {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 1px;
 }
 
 .active .fact {
   flex-direction: row;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 8px;
 }
 
 .active .fact dt {
   flex: 0 0 auto;
   font-size: 11px;
+  color: rgba(238, 233, 225, 0.42);
 }
 
 .active .fact dd {
-  font-size: 12.5px;
-  font-weight: 600;
+  flex: 1 1 auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(238, 233, 225, 0.7);
   text-align: start;
   min-width: 0;
 }
@@ -646,30 +645,29 @@
 
 .desc {
   margin: 0;
-  font-size: 11px;
-  line-height: 1.6;
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.75;
+  text-align: start;
   color: rgba(238, 233, 225, 0.62);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
   flex: 0 0 auto;
 }
 
 .tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  justify-content: center;
+  gap: 5px;
   margin-top: auto;
 }
 
 .tag {
-  padding: 3px 9px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 11px;
-  color: rgba(242, 245, 248, 0.9);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 10.5px;
+  color: rgba(238, 233, 225, 0.6);
   white-space: nowrap;
 }
 
@@ -688,4 +686,709 @@
   flex: 1 1 auto;
   min-height: 38px;
   font-size: 13px;
+}
+
+/* The card is a warm near-black; orange lives on the border, the number and
+   the dot only. Every text colour is set on the element, never inherited. */
+.active {
+  background-color: #1c1411;
+  background-image: none;
+}
+.active .title {
+  color: #fff8f4;
+}
+.active .fact dt {
+  color: #7c736c;
+}
+.active .fact dd {
+  color: #c8c3be;
+}
+.active .desc {
+  color: #c6bdb8;
+  text-wrap: pretty;
+}
+.active .tag {
+  color: #d4ccc9;
+  border-color: #3a3330;
+  background: transparent;
+}
+.active .photoFade {
+  background: none;
+}
+
+/* ---- the wire -----------------------------------------------------------
+   A curve leaves the branch card, stops on the card's border, and a small
+   glowing dot marks where it lands — mid-height, never inside the card. */
+@media (min-width: 1024px) {
+  .wire {
+    position: absolute;
+    width: 16px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .wireLeft {
+    left: -16px;
+  }
+  .wireRight {
+    right: -16px;
+    transform: scaleX(-1);
+  }
+  .wireDot {
+    position: absolute;
+    top: calc(140px - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #e65518;
+    box-shadow: 0 0 10px rgba(230, 85, 24, 0.85);
+    pointer-events: none;
+  }
+  .wireDot[data-at="left"] {
+    left: -3px;
+  }
+  .wireDot[data-at="right"] {
+    right: -3px;
+  }
+}
+
+/* ---- the card's own rhythm ----------------------------------------------
+   One gap between every block, grid rows 22px, picture 22% of the height. */
+.active {
+  padding: 14px;
+  gap: 7px;
+  height: 280px;
+}
+.active .title {
+  margin: 0;
+}
+.active .photoWrap {
+  height: 58px;
+}
+.active .fact {
+  min-height: 22px;
+  align-items: center;
+}
+.active .chip {
+  padding: 2px 6px;
+  font-size: 9.5px;
+}
+
+/* ===== the active card, taken from the MEHWAR reference file ===== */
+.active {
+  width: 100%;
+  max-width: 430px;
+  height: auto;
+  max-height: none;
+  min-height: 0;
+  padding: 20px;
+  gap: 12px;
+  justify-content: flex-start;
+  border-radius: 16px;
+  border: 1px solid rgba(242, 101, 34, 0.65);
+  background-color: #12151a;
+  background-image: linear-gradient(180deg, rgba(22, 26, 32, 0.92) 0%, rgba(18, 21, 26, 0.96) 100%);
+  box-shadow: 0 0 0 1px rgba(242, 101, 34, 0.25), 0 12px 40px -10px rgba(230, 85, 24, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.active .num {
+  width: 28px;
+  height: 28px;
+  top: -14px;
+  border-radius: 999px;
+  background: #12151a;
+  border: 1px solid #f26522;
+  color: #f26522;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 0 16px rgba(242, 101, 34, 0.45);
+}
+.active .head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+.active .headText {
+  min-width: 0;
+}
+.active .title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f8f9fa;
+  text-align: start;
+  margin: 0;
+}
+.active .subject {
+  font-size: 12px;
+  color: #8b93a1;
+  margin: 2px 0 0;
+  text-align: start;
+}
+.active .stateChip {
+  position: static;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(230, 85, 24, 0.2);
+  border: 1px solid rgba(242, 101, 34, 0.4);
+  color: #f26522;
+  font-size: 11px;
+  font-weight: 500;
+}
+.active .stateChip::before {
+  content: none;
+}
+.active .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #f26522;
+  display: inline-block;
+}
+.active .photoWrap {
+  margin-inline: 0;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+}
+.active .facts {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: rgba(9, 11, 14, 0.55);
+  overflow: hidden;
+  gap: 0;
+}
+.active .fact {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  padding: 8px 12px;
+  gap: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.active .fact:first-child {
+  border-top: 0;
+}
+.active .fact dt {
+  font-size: 12px;
+  color: #8b93a1;
+}
+.active .fact dd {
+  flex: 0 1 auto;
+  font-size: 12px;
+  font-weight: 500;
+  color: #f8f9fa;
+  text-align: end;
+}
+.active .desc {
+  margin: 0;
+  max-width: 100%;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(248, 249, 250, 0.8);
+  text-align: start;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 12px;
+}
+.active .rule {
+  display: none;
+}
+.active .tags {
+  justify-content: flex-start;
+  gap: 6px;
+  margin-top: 0;
+}
+.active .tag {
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #8b93a1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.active .tag:last-child {
+  background: rgba(230, 85, 24, 0.15);
+  color: #f26522;
+  border-color: rgba(230, 85, 24, 0.3);
+}
+
+/* The reference's rhythm, measured: one 12px gap, a 2.47:1 picture, 28px rows. */
+.active .head {
+  padding-top: 0;
+}
+.active .photoWrap {
+  aspect-ratio: 2.47 / 1;
+}
+.active .fact {
+  min-height: 28px;
+  padding: 4px 12px;
+}
+.active .title {
+  text-wrap: balance;
+}
+
+/* The measured wire overlay: it may draw outside the card, so it is never
+   clipped and never catches a pointer. */
+.wires {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* One action under the card, as wide as the card. */
+.active ~ .cardActions {
+  width: 100%;
+}
+
+/* The branches sit 44px off the card's border, the way the reference measures
+   it, and centre themselves on the card's own middle. */
+@media (min-width: 1024px) {
+  .side:nth-child(odd) {
+    right: calc(100% + 45px);
+  }
+  .side:nth-child(even) {
+    left: calc(100% + 45px);
+  }
+  .side {
+    top: calc(50% + var(--k, 0) * 74px - 32px);
+  }
+}
+
+/* A step that is not the active one is the same card, one size down: header,
+   state chip and its three tags — no picture, no table, no paragraph. */
+.station:not(.active) {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+  min-height: 0;
+  max-height: none;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #12151a;
+  background-image: linear-gradient(180deg, rgba(22, 26, 32, 0.92) 0%, rgba(18, 21, 26, 0.96) 100%);
+  text-align: start;
+}
+.miniHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.miniText {
+  min-width: 0;
+}
+.miniTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #f8f9fa;
+}
+.miniSubject {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #8b93a1;
+}
+.miniChip {
+  flex: none;
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.miniChip[data-state="done"] {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.miniChip[data-state="next"] {
+  color: #f26522;
+  background: rgba(230, 85, 24, 0.1);
+  border: 1px solid rgba(230, 85, 24, 0.25);
+}
+.miniChip[data-state="later"] {
+  color: #8b93a1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.miniTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.miniTags .tag {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #8b93a1;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.miniTags .tag:last-child {
+  background: rgba(230, 85, 24, 0.15);
+  color: #f26522;
+  border-color: rgba(230, 85, 24, 0.3);
+}
+
+/* Inside the mini card: the same ladder as the big one. */
+.station:not(.active) {
+  gap: 12px;
+}
+.cardActions {
+  margin-top: 16px;
+}
+
+/* The tags stay on one row so every mini card keeps the same rhythm. */
+.miniTags {
+  flex-wrap: nowrap;
+}
+.miniTags .tag {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The short tag keeps its words; the long ones share what is left. */
+.miniTags .tag:first-child {
+  flex: 0 0 auto;
+  max-width: 46%;
+}
+.miniTags .tag:not(:first-child) {
+  flex: 1 1 0;
+}
+
+/* The branches keep clear of both rails: 132 wide leaves 44 off the card and
+   room to breathe on each side, and the title never runs past two lines. */
+@media (min-width: 1024px) {
+  .side {
+    width: 120px;
+  }
+  .sideTitle {
+    display: block;
+    width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* A branch wears the lesson's picture: a strip of it, the type in the corner,
+   the title under it — the big card's family, one size down. */
+@media (min-width: 1024px) {
+  .sideCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #14171c;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+  .sideMedia {
+    position: relative;
+    display: block;
+    height: 46px;
+    overflow: hidden;
+  }
+  .sidePhoto {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.85) brightness(0.8);
+  }
+  .sideShade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 12, 15, 0.1) 0%, rgba(12, 14, 18, 0.92) 100%);
+  }
+  .sideType {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    font-size: 9px;
+    line-height: 1;
+    color: #f8f4ef;
+    background: rgba(10, 12, 15, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .sideBody {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 8px 8px;
+  }
+  .sideIcon {
+    display: none;
+  }
+  /* The one the payload marks as the heavy item carries the big card's glow;
+     a finished one goes green; the rest stay quiet. */
+  .sideCard[data-hot="true"] {
+    border-color: rgba(242, 101, 34, 0.55);
+    box-shadow: 0 0 0 1px rgba(242, 101, 34, 0.2), 0 6px 20px rgba(242, 101, 34, 0.22);
+  }
+  .side[data-done="true"] .sideCard {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
+  }
+  /* The taller card needs more air between branches. */
+  .side {
+    top: calc(50% + var(--k, 0) * 96px - 42px);
+  }
+}
+
+/* The card's own box is the only width that counts: the body can never be
+   wider than the shell, or the last letter of every line gets cut. */
+@media (min-width: 1024px) {
+  .sideCard {
+    width: 120px;
+    max-width: 120px;
+    box-sizing: border-box;
+  }
+  .sideBody {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .sideMedia {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+/* A branch takes its height from what is inside it, and its picture is a real
+   frame rather than a thin strip, so the three crops read as three pictures. */
+@media (min-width: 1024px) {
+  .sideCard {
+    height: auto;
+    min-height: 0;
+    /* the shell is as solid as the big card; only the glow is quiet */
+    border-color: rgba(255, 255, 255, 0.12);
+    background-image: linear-gradient(180deg, rgba(24, 28, 34, 0.94) 0%, rgba(19, 22, 27, 0.96) 100%);
+  }
+  .sideMedia {
+    height: auto;
+    aspect-ratio: 1.7 / 1;
+  }
+  .sideDots {
+    display: none;
+  }
+  /* the taller cards need a wider beat so two never touch */
+  .side {
+    top: calc(50% + var(--k, 0) * 124px - 58px);
+  }
+}
+@media (min-width: 1024px) {
+  /* 127px cards need 132 between centres */
+  .side {
+    top: calc(50% + var(--k, 0) * 132px - 62px);
+  }
+}
+
+/* The picture is the point: the shade only covers the foot of the frame. */
+@media (min-width: 1024px) {
+  .sidePhoto {
+    filter: saturate(0.95) brightness(0.98);
+  }
+  .sideShade {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 12, 15, 0) 0%,
+      rgba(10, 12, 15, 0) 58%,
+      rgba(12, 14, 18, 0.55) 82%,
+      rgba(12, 14, 18, 0.9) 100%
+    );
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * The three branch shapes, from the reference: a pill by default, a document
+ * card for a file, a checklist row for a quiz. No branch wears a picture.
+ * ------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .side {
+    width: 150px;
+  }
+
+  /* A pill hugs its name and sits on the card's side; a document or a checklist
+     is a card and takes the column's width. */
+  .sidePill {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .side:nth-child(odd) {
+    justify-content: flex-start;
+  }
+
+  .side:nth-child(even) {
+    justify-content: flex-end;
+  }
+}
+
+/* The pulse that walks the live wire. */
+.pulse {
+  stroke-dasharray: 6 18;
+  animation: sideDashFlow 2.2s linear infinite;
+}
+
+@keyframes sideDashFlow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sidePill,
+.sideDoc,
+.sideCheck {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(22, 26, 32, 0.92) 0%, rgba(18, 21, 26, 0.96) 100%);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+}
+
+.sideDoc,
+.sideCheck {
+  width: 100%;
+}
+
+.sidePill:hover,
+.sideDoc:hover,
+.sideCheck:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Default: a dot and a name. */
+.sidePill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+.sidePillText {
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgba(248, 249, 250, 0.9);
+  overflow-wrap: anywhere;
+}
+
+.sideDot {
+  position: static;
+  flex: 0 0 auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  transform: none;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.sideDot[data-state="done"] {
+  background: #10b981;
+}
+
+.sideDot[data-state="active"] {
+  background: #f26522;
+  box-shadow: 0 0 8px #f26522;
+}
+
+/* A file: the mini document, its name, what it is. */
+.sideDoc {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.sideDocArt {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sideDocText {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.sideDocTitle {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f8f9fa;
+  overflow-wrap: anywhere;
+}
+
+.sideDocSub {
+  font-size: 10.5px;
+  color: rgba(139, 147, 161, 1);
+}
+
+/* A quiz: a real checkbox showing the real state, and its name. */
+.sideCheck {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.sideCheckHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sideCheckTitle {
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #f8f9fa;
+  overflow-wrap: anywhere;
+}
+
+.sideCheckRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10.5px;
+  color: rgba(139, 147, 161, 1);
+}
+
+.sideCheckRow input {
+  width: 13px;
+  height: 13px;
+  accent-color: #f26522;
+}
+
+.sideCheckRow [data-checked="true"] {
+  text-decoration: line-through;
+  color: rgba(139, 147, 161, 0.7);
 }

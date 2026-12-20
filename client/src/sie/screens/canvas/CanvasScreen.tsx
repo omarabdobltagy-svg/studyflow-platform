@@ -642,19 +642,14 @@ export function WeekActivity({
   const [tab, setTab] = useState<"done" | "plan">("done");
   /* Both tabs read the same seven days: the plan's week. Minutes come from the
      day's own record, and a day with no record is zero, not missing. */
-  const weekDates = (days.length ? days.slice(0, 7).map((d) => d.date) : daily.map((d) => d.date)) ?? [];
+  /* The window is the seven days the record actually covers, ending today. The
+     plan's own days start today, so a session recorded on Thursday fell outside
+     the chart and the week looked empty while 42 minutes sat in the record. */
+  const weekDates = daily.length ? daily.slice(-7).map((d) => d.date) : days.slice(0, 7).map((d) => d.date);
   const byDate = new Map(daily.map((d) => [d.date, d]));
-  /* The planned minutes are the plan's own load for that day, so a day the
-     record has not reached yet still shows what it expects. */
-  const plannedOf = (i: number) => {
-    const day = days[i];
-    if (!day) return 0;
-    const load = day.loadMin ?? day.nodes.reduce((a, n) => a + (n.estimateMin ?? 0), 0);
-    return load > 0 ? load : (byDate.get(day.date)?.estimatedMin ?? 0);
-  };
-  const week: Day[] = weekDates.map((date, i) => ({
+  const week: Day[] = weekDates.map((date) => ({
     date,
-    estimatedMin: plannedOf(i),
+    estimatedMin: byDate.get(date)?.estimatedMin ?? 0,
     actualMin: byDate.get(date)?.actualMin ?? 0,
   }));
   const total = week.reduce((a, d) => a + d.actualMin, 0);
@@ -843,6 +838,10 @@ export function CanvasScreen() {
   const [isIn, setIsIn] = useState(false);
   const [sheet, setSheet] = useState<"" | "nav" | "rail">("");
   const [openSubject, setOpenSubject] = useState<string | null>(null);
+  /* The tree is a control, not a table of contents: a row takes the canvas to
+     that subject's step. Until a row is tapped the line stays on the step he is
+     actually on. */
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   /* A card opens on tap, from the card's own rect. Before this the artboard's
      cards were static markup and a tap did nothing on any device. */
   const [openCard, setOpenCard] = useState<{ card: OpenCard; from: { x: number; y: number; w: number; h: number } } | null>(null);
@@ -1230,6 +1229,8 @@ export function CanvasScreen() {
      viewport in useCanvasPanZoom pans with real bounds and momentum. */
 
   const weekMinutes = week.reduce((sum, day) => sum + Math.max(day.actualMin, day.estimatedMin), 0);
+  /* Minutes the student actually sat for: the only ones worth printing. */
+  const weekActual = week.reduce((sum, day) => sum + Math.max(0, day.actualMin ?? 0), 0);
   const taskRows = coverage.rows.filter((row) => row.coveredLessons > 0);
   const topTaskRow = taskRows.reduce(
     (best, row) => (row.coveredLessons > best.coveredLessons ? row : best),
@@ -1238,6 +1239,17 @@ export function CanvasScreen() {
   const peakMinutes = week.reduce((best, day) => Math.max(best, Math.max(day.actualMin, day.estimatedMin)), 0);
   const rows = coverage.rows;
   const activeSubject = subjectOfHero ?? rows[0]?.subjectName ?? null;
+
+  /* A tapped row moves the line, and the line is brought to the screen: the
+     card he asked for is centred instead of off the bottom of the canvas. */
+  useEffect(() => {
+    if (pickedIndex === null) return;
+    const box = spineBoxRef.current;
+    const card = box?.querySelector('[data-station="active"]');
+    /* The chosen card is brought to the middle of the canvas: a row that moves
+       the line to a card nobody can see has not moved anything. */
+    card?.scrollIntoView({ block: "center", behavior: "smooth" });
+  }, [pickedIndex]);
   const nearestExam = snapshot?.exams[0] ?? null;
   const tomorrow = snapshot?.plan.days[1];
 
@@ -1278,6 +1290,10 @@ export function CanvasScreen() {
     [today],
   );
   const nowIndex = steps.findIndex((step) => step.status !== "done");
+  /* What the canvas is showing: the step he is on, or the one the tree took him
+     to. A stale pick (the plan changed under it) falls back to the live step. */
+  const shownIndex = pickedIndex !== null && pickedIndex >= 0 && pickedIndex < steps.length ? pickedIndex : nowIndex >= 0 ? nowIndex : 0;
+  const shownSubject = steps[shownIndex]?.subject ?? null;
 
   /* The line's own model: the same steps, carrying what a station draws. */
   const spineNodes = useMemo<CanvasNode[]>(
@@ -1293,6 +1309,10 @@ export function CanvasScreen() {
           kind: node?.kind,
           started: node?.started,
           lessonLabels: node?.lessonLabels,
+          /* The plan's own sentence and the due date travel to the card too:
+             the wide board must say what the phone says. */
+          reason: node?.reason ? { text: node.reason.text } : null,
+          dueDate: node?.dueDate,
           source: node?.source
             ? {
                 label: node.source.label,
@@ -1471,14 +1491,6 @@ export function CanvasScreen() {
                   >
                     خلصت
                   </button>
-                  <button
-                    type="button"
-                    className="mw-card-miss"
-                    disabled={actions.markMissed.isPending}
-                    onClick={() => void actions.markMissed.mutateAsync({ nodeId: card.id, cause: "not_understood" })}
-                  >
-                    مش فاهم
-                  </button>
                 </div>
               )}
               </div>
@@ -1631,13 +1643,6 @@ export function CanvasScreen() {
                 {num(remainingMin)} د
               </span>
             </div>
-            <div className="mw-meta-line">
-              <span>{openNodes.length === 1 ? "خطوة واحدة مفتوحة" : openNodes.length === 2 ? "خطوتين مفتوحتين" : `${lessonsAr(openNodes.length)} مفتوحة`}</span>
-              <i />
-              <span>{doneNodes.length === 1 ? "درس واحد خلص" : `${lessonsAr(doneNodes.length)} خلصت`}</span>
-              <i />
-              <span>تغطية {arPct(coverage.pct)} من المنهج</span>
-            </div>
 
           </header>
           <div className="mw-head-actions">
@@ -1684,7 +1689,7 @@ export function CanvasScreen() {
             {spineNodes.length > 0 ? (
               <Spine
                 nodes={spineNodes}
-                activeIndex={nowIndex >= 0 ? nowIndex : 0}
+                activeIndex={shownIndex}
                 onComplete={(node) =>
                   actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) })
                 }
@@ -1715,23 +1720,44 @@ export function CanvasScreen() {
               const lessons = (today?.nodes ?? []).filter((node) => node.subjectName === row.subjectName);
               return (
                 <div key={row.subjectName}>
-                  <div
-                    className={`mw-tree-row${open ? " mw-is-open" : ""}${row.subjectName === activeSubject ? " mw-is-active" : ""}`}
-                    onClick={() => setOpenSubject(open ? null : row.subjectName)}
+                  <button
+                    type="button"
+                    className={`mw-tree-row${open ? " mw-is-open" : ""}${row.subjectName === shownSubject ? " mw-is-active" : ""}`}
+                    aria-pressed={row.subjectName === shownSubject}
+                    onClick={() => {
+                      setOpenSubject(open ? null : row.subjectName);
+                      /* The row moves the canvas to this subject's first step:
+                         a row that only expands is a row that does nothing. */
+                      const at = steps.findIndex((step) => step.subject === row.subjectName);
+                      if (at >= 0) setPickedIndex(at);
+                    }}
                   >
                     <Icon name="folder" className="mw-tr-ico" />
                     <span>{row.subjectName}</span>
-                    <em>{num(row.coveredLessons)}</em>
-                  </div>
+                    {/* A number on its own reads as a badge; with its noun it
+                        reads as a fact. */}
+                    {row.coveredLessons > 0 ? (
+                      <span className="mw-tr-count">· {num(row.coveredLessons)} دروس</span>
+                    ) : null}
+                  </button>
                   {open ? (
                     <div className="mw-tree-sub">
                       {lessons.length > 0 ? (
                         lessons.map((lesson) => (
-                          <div className="mw-tree-row" key={lesson.id}>
+                          <button
+                            type="button"
+                            className="mw-tree-row"
+                            key={lesson.id}
+                            aria-pressed={steps[shownIndex]?.id === lesson.id}
+                            onClick={() => {
+                              const at = steps.findIndex((step) => step.id === lesson.id);
+                              if (at >= 0) setPickedIndex(at);
+                            }}
+                          >
                             <span className="mw-elbow" />
                             <Icon name="doc" className="mw-tr-ico" />
                             <span>{lesson.title}</span>
-                          </div>
+                          </button>
                         ))
                       ) : (
                         <div className="mw-tree-row">
@@ -1780,16 +1806,6 @@ export function CanvasScreen() {
                 >
                   خلصت
                 </button>
-                <button
-                  type="button"
-                  className="mw-sess-miss"
-                  disabled={actions.markMissed.isPending}
-                  onClick={() =>
-                    void actions.markMissed.mutateAsync({ nodeId: heroNode.id, cause: "not_understood" })
-                  }
-                >
-                  مش فاهم
-                </button>
               </div>
             ) : null}
           </div>
@@ -1823,7 +1839,14 @@ export function CanvasScreen() {
         </aside>
 
         {/* ------------------------------- rail (left) ------------------------------- */}
+        {/* No recorded minutes, no panel: a bordered column with nothing in it
+            is an empty frame, and an empty frame says less than nothing. */}
+        {weekActual > 0 ? (
         <aside className="mw-panel mw-rail" id="mw-rail-panel">
+          {/* No recorded minutes, no activity card: a header over an empty
+              grid says less than nothing. The rail keeps what is real. */}
+          {weekActual > 0 ? (
+            <>
           <div className="mw-rail-head">
             <h3>نشاط الأسبوع</h3>
           </div>
@@ -1832,12 +1855,20 @@ export function CanvasScreen() {
 
             {/* Minutes recorded per day against the minutes the plan expects;
                 the second tab is the same week split by subject. */}
-            <WeekActivity days={snapshot?.plan.days ?? []} daily={(snapshot?.progress.daily14 ?? []) as Day[]} />
+            {/* No recorded minutes, no chart: an empty grid says less than no
+                grid at all. The panel keeps the counts that are real. */}
+            {week.some((day) => (day.actualMin ?? 0) > 0) ? (
+              <WeekActivity days={snapshot?.plan.days ?? []} daily={(snapshot?.progress.daily14 ?? []) as Day[]} />
+            ) : null}
 
             <div className="mw-numrow">
               <div className="mw-numrow-main">
-                <span className="mw-n">{num(metric === "task" ? coverage.covered : weekMinutes)}</span>
-                <span className="mw-n-lbl">{metric === "task" ? "درس مكتمل" : "دقيقة"}</span>
+                {metric === "task" || weekActual > 0 ? (
+                  <>
+                    <span className="mw-n">{num(metric === "task" ? coverage.covered : weekMinutes)}</span>
+                    <span className="mw-n-lbl">{metric === "task" ? "درس مكتمل" : "دقيقة"}</span>
+                  </>
+                ) : null}
               </div>
               <div className="mw-indics">
                 <div className="mw-indic">
@@ -1853,6 +1884,8 @@ export function CanvasScreen() {
               </div>
             </div>
           </div>
+            </>
+          ) : null}
 
           <div className="mw-acc">
             {accordion.slice(0, 4).map((row) => (
@@ -1887,6 +1920,7 @@ export function CanvasScreen() {
           </div>
           <div className="mw-rail-grip" />
         </aside>
+        ) : null}
 
 
 

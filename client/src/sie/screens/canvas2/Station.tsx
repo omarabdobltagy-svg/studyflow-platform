@@ -6,20 +6,84 @@ import { photoForLesson } from "../canvas/canvasPhotos";
 import styles from "./Station.module.css";
 
 /** A real child of the step: the lecture's own quiz, homework, video or file. */
-export type BranchItem = { kind: string; title: string; done?: boolean };
+export type BranchItem = { kind: string; title: string; done?: boolean; hot?: boolean };
 
-const BRANCH_ICON: Record<string, string> = { quiz: "◍", homework: "✎", video: "▶", file: "▤" };
 
 /** What the branch is, in one word, under its name. */
 const BRANCH_WORD: Record<string, string> = { quiz: "تدريب", homework: "واجب", video: "فيديو", file: "ملف" };
 
+/** Which of the reference's three shapes a branch takes. */
+function branchType(kind: string): "pill" | "document" | "checklist" {
+  if (kind === "file") return "document";
+  if (kind === "quiz") return "checklist";
+  return "pill";
+}
+
+/** One branch, in whichever of the three shapes its kind takes. */
+function BranchShape({ branch }: { branch: BranchItem }) {
+  const type = branchType(branch.kind);
+  if (type === "document") {
+    return (
+      <span className={styles.sideDoc}>
+        <MiniDoc />
+        <span className={styles.sideDocText}>
+          <span className={styles.sideDocTitle}>{branch.title}</span>
+          <span className={styles.sideDocSub}>{BRANCH_WORD[branch.kind] ?? "مصدر"}</span>
+        </span>
+      </span>
+    );
+  }
+  if (type === "checklist") {
+    return (
+      <span className={styles.sideCheck}>
+        <span className={styles.sideCheckHead}>
+          <span className={styles.sideDot} data-state={branch.done ? "done" : "idle"} />
+          <span className={styles.sideCheckTitle}>{branch.title}</span>
+        </span>
+        <label className={styles.sideCheckRow}>
+          <input type="checkbox" checked={Boolean(branch.done)} disabled readOnly />
+          <span data-checked={branch.done ? "true" : undefined}>{BRANCH_WORD[branch.kind] ?? "تدريب"}</span>
+        </label>
+      </span>
+    );
+  }
+  return (
+    <span className={styles.sidePill} data-hot={branch.hot ? "true" : undefined}>
+      <span className={styles.sideDot} data-state={branch.done ? "done" : "idle"} />
+      <span className={styles.sidePillText}>{branch.title}</span>
+    </span>
+  );
+}
+
+/** The reference's own mini document, drawn at the branch's scale. */
+function MiniDoc() {
+  return (
+    <svg viewBox="0 0 64 52" className={styles.sideDocArt} aria-hidden="true">
+      <rect width="64" height="52" fill="#1C1915" />
+      <rect x="8" y="6" width="32" height="40" rx="2" fill="#C9B79C" opacity="0.22" />
+      <rect x="24" y="10" width="32" height="36" rx="2" fill="#D8C8B0" opacity="0.16" stroke="#D8C8B0" strokeOpacity="0.3" strokeWidth="0.8" />
+      <g stroke="#E5DAC8" strokeOpacity="0.5" strokeWidth="1.2">
+        <line x1="29" y1="18" x2="50" y2="18" />
+        <line x1="29" y1="24" x2="48" y2="24" />
+        <line x1="29" y1="30" x2="46" y2="30" />
+        <line x1="29" y1="36" x2="42" y2="36" />
+      </g>
+    </svg>
+  );
+}
+
 const KIND_WORD: Record<string, string> = {
-  lesson: "درس",
+  lesson: "محاضرة",
   review: "مراجعة",
-  practice: "تدريب",
+  practice: "واجب",
   exam: "امتحان",
   buffer: "احتياطي",
 };
+
+
+/** The card prints its numbers Arabic-Indic, the way the reference draws them. */
+const AR_DIGIT = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
+const arNum = (value: string | number) => String(value).replace(/[0-9]/g, (d) => AR_DIGIT[Number(d)]);
 
 /** «٣:٤٠ م» — when the platform says the lecture was opened, in Cairo time. */
 function openedClock(iso: string): string {
@@ -52,6 +116,7 @@ export function Station({
   missed,
   onOpen,
   branches,
+  next,
 }: {
   node: CanvasNode;
   index: number;
@@ -61,19 +126,111 @@ export function Station({
   missed?: boolean;
   onOpen?: () => void;
   branches?: BranchItem[];
+  next?: boolean;
 }) {
+  const sidesRef = React.useRef<HTMLSpanElement>(null);
+  const [wires, setWires] = React.useState<{ d: string; sx: number; sy: number; ex: number; ey: number }[]>([]);
+  /* The branches centre themselves on the card's middle: two on one side and
+     one on the other line up around the same centre line. */
+  const sideCount = Math.min(4, branches?.length ?? 0);
+  /* The whole group centres on the card's middle, so no branch drifts further
+     than about 110px from it and two branches never sit on top of each other. */
+  const sideK = (i: number) => i - (sideCount - 1) / 2;
+
   const done = node.status === "done" || node.status === "تم";
+  /* The chip is the node's own state, never a fixed word: a step that has not
+     started must not claim to be running. */
+  /* One cubic per branch, measured after layout: it starts at the card's
+     border at mid-height, ends on the branch card's own border, and bends at
+     the horizontal midpoint between the two — the reference's own curve. */
+  React.useLayoutEffect(() => {
+    const host = sidesRef.current;
+    if (!host) return;
+    const draw = () => {
+      const card = host.getBoundingClientRect();
+      const items = Array.from(host.querySelectorAll<HTMLElement>("[data-side]"));
+      setWires(
+        items.map((el) => {
+          /* The wire ends on the shape, not on the column that holds it: a pill
+             hugs its name, so the column's edge can be 60px of empty space. */
+          const shape = (el.firstElementChild as HTMLElement | null) ?? el;
+          const r = shape.getBoundingClientRect();
+          const onLeft = r.right <= card.left + 8;
+          const sx = onLeft ? 0 : card.width;
+          const sy = card.height / 2;
+          const ex = onLeft ? r.right - card.left : r.left - card.left;
+          const ey = r.top - card.top + r.height / 2;
+          const cx = (sx + ex) / 2;
+          return { d: `M ${sx} ${sy} C ${cx} ${sy}, ${cx} ${ey}, ${ex} ${ey}`, sx, sy, ex, ey };
+        }),
+      );
+    };
+    draw();
+    const timer = window.setTimeout(draw, 300);
+    window.addEventListener("resize", draw);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("resize", draw);
+    };
+  }, [active, branches?.length]);
+
+  const chipWord = done
+    ? "خلصت"
+    : node.status === "active" || node.status === "in_progress" || node.started
+      ? "قيد التنفيذ"
+      : "لم يبدأ";
   /* Everything the card prints comes off the node: no counts are made up. */
   const reason = (node as { reason?: { text?: string } }).reason?.text ?? null;
-  const linked = branches && branches.length > 0
-    ? `${arDigits(branches.length)} مرتبط`
+  /* What is attached, said in full: how many, of what, and that they are
+     linked. A bare «٣ مرتبط» says nothing, and an empty list says so. */
+  const SOURCE_NOUN: Record<string, { one: string; two: string; few: string; many: string }> = {
+    file: { one: "وثيقة واحدة", two: "وثيقتان", few: "وثائق", many: "وثيقة" },
+    video: { one: "فيديو واحد", two: "فيديوهان", few: "فيديوهات", many: "فيديو" },
+    quiz: { one: "تدريب واحد", two: "تدريبان", few: "تدريبات", many: "تدريب" },
+    homework: { one: "واجب واحد", two: "واجبان", few: "واجبات", many: "واجب" },
+  };
+  const linkedCount = branches?.length ?? 0;
+  const kinds = new Set((branches ?? []).map((branch) => branch.kind));
+  const noun = kinds.size === 1 ? SOURCE_NOUN[[...kinds][0]] ?? null : null;
+  const linked = linkedCount > 0
+    ? linkedCount === 1
+      ? `${noun ? noun.one : "مصدر واحد"} مرتبط`
+      : linkedCount === 2
+        ? `${noun ? noun.two : "مصدران"} مرتبطان`
+        : `${arDigits(linkedCount)} ${noun ? (linkedCount <= 10 ? noun.few : noun.many) : "مصادر"} مرتبطة`
     : node.source
       ? node.source.teacherName || node.source.label
-      : null;
+      : "مفيش مصادر مرتبطة";
   const dayLabel = node.dueDate
     ? new Date(`${node.dueDate}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "long" })
     : null;
-  const photo = active ? photoForLesson(node.subjectName, node.title) : null;
+  /* What the card says under the rule: the lesson's own description when the
+     catalogue carries one, else the plan's reason, else one sentence built
+     only from fields the payload really has. */
+  const catalogue = (node as { description?: string; summary?: string; lessonDescription?: string });
+  const catalogueText = catalogue.description || catalogue.summary || catalogue.lessonDescription || null;
+  /* No description in the data, no paragraph: a card that fills the gap with a
+     sentence of its own is a card inventing what the lesson says. */
+  const descText = catalogueText || reason;
+  /* The third tag never invents a day: without a due date it prints a real
+     state the payload always carries, so the row keeps its three chips. */
+  /* Three tags, three different meanings: the subject, the unit and what the
+     work is. No two tags share a word; on a clash the third one takes another
+     real field instead of repeating. */
+  const labelParts = node.lessonLabels && node.lessonLabels[0] ? node.lessonLabels[0].split(/[\u2014\u2013-]/) : [];
+  const unitTag = (labelParts.length > 1 ? labelParts[labelParts.length - 1] : labelParts[0] || "").trim() || kindWord(node);
+  const words = (t: string) => t.split(/\s+/).filter(Boolean);
+  const shares = (a: string, b: string) => words(a).some((w) => words(b).includes(w));
+  let thirdTag = dayLabel ? `${kindWord(node)} ${dayLabel}` : kindWord(node);
+  if (shares(thirdTag, unitTag) || shares(thirdTag, node.subjectName || "")) {
+    thirdTag = linked || durationAr(Math.max(15, node.estimateMin));
+  }
+  const picked = active ? photoForLesson(node.subjectName, node.title) : null;
+  /* The chip under the photo is a caption, so it prints the photo's own line,
+     shortened to its leading phrase: a whole phrase, never a cut with «...». */
+  const photo = picked
+    ? { src: picked.src, alt: picked.alt, caption: (picked.alt.split(" في ")[0] || picked.alt).split(" ").slice(0, 2).join(" ") }
+    : null;
   return (
     <>
     <article
@@ -105,71 +262,90 @@ export function Station({
       data-branches={branches && branches.length > 0 ? "true" : undefined}
     >
       <span className={styles.num} data-num aria-hidden="true">
-        {arDigits(index)}
+        {active ? arNum(index) : arDigits(index)}
       </span>
       {/* The step's own children, hung beside the card the way the reference
           draws them: a curve out of the card's edge to a small card. Below 768
           there is no room and no branches at all. */}
       {active && branches && branches.length > 0 ? (
-        <span className={styles.sides} data-sides aria-hidden="true">
-          {branches.slice(0, 4).map((branch, i) => (
-            <span key={`${branch.kind}-${i}`} className={styles.side} data-side data-done={branch.done ? "true" : undefined} style={{ ["--i" as string]: i }}>
-              {/* The connector is a curve out of the card's edge, not a stub. */}
-              <svg className={styles.sideCurve} viewBox="0 0 22 24" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M1 22 C 9 22, 13 2, 21 2" fill="none" stroke="currentColor" strokeWidth="1" />
-              </svg>
-              <span className={styles.sideDot} />
-              <span className={styles.sideCard}>
-                <span className={styles.sideIcon}>{BRANCH_ICON[branch.kind] ?? "•"}</span>
-                <span className={styles.sideTitle}>{branch.title}</span>
-                <span className={styles.sideMeta}>{BRANCH_WORD[branch.kind] ?? "فرع"}</span>
-                {/* Three marks, one per stage; the ones the platform already
-                    reports as done are filled. No invented numbers. */}
-                <span className={styles.sideDots} aria-hidden="true">
-                  {[0, 1, 2].map((dot) => (
-                    <span key={dot} className={styles.sideDotMark} data-on={branch.done ? "true" : undefined} />
-                  ))}
-                </span>
+        <span className={styles.sides} data-sides aria-hidden="true" ref={sidesRef}>
+          {branches.slice(0, 4).map((branch, i) => {
+            /* Three shapes, never three of one: a file is a document card, a
+               quiz is a checklist row with a real checkbox, everything else is
+               the default pill. No branch wears a picture. */
+            const type = branchType(branch.kind);
+            return (
+              <span
+                key={`${branch.kind}-${i}`}
+                className={styles.side}
+                data-side
+                data-type={type}
+                data-done={branch.done ? "true" : undefined}
+                style={{
+                  ["--i" as string]: i,
+                  ["--k" as string]: sideK(i),
+                }}
+              >
+                <BranchShape branch={branch} />
               </span>
-            </span>
-          ))}
+            );
+          })}
+          <svg className={styles.wires} aria-hidden="true">
+            {wires.map((w, i) => (
+              <g key={i}>
+                <path d={w.d} fill="none" stroke="#f26522" strokeWidth={1.75} opacity="0.9" />
+                {/* The pulse that walks the live wire, the way the reference
+                    animates its active connectors. */}
+                <path d={w.d} fill="none" stroke="#ffd2b8" strokeWidth={1.5} strokeLinecap="round" className={styles.pulse} />
+                <circle cx={w.sx} cy={w.sy} r={3} fill="#f26522" />
+                <circle cx={w.ex} cy={w.ey} r={2.5} fill="#f26522" />
+              </g>
+            ))}
+          </svg>
         </span>
       ) : null}
       {active ? (
         <>
-          <span className={styles.stateChip} aria-hidden="true">قيد التنفيذ</span>
-          <h2 className={styles.title}>{node.title}</h2>
+          <div className={styles.head}>
+            <div className={styles.headText}>
+              <h2 className={styles.title}>{arNum(node.title)}</h2>
+              <p className={styles.subject}>{arNum(node.subjectName ?? "")}</p>
+            </div>
+            <span className={styles.stateChip} aria-hidden="true">
+              <span className={styles.dot} />
+              {`${arNum(index)} | ${chipWord}`}
+            </span>
+          </div>
           {photo ? (
             <span className={styles.photoWrap}>
               <img className={styles.photo} src={photo.src} alt={photo.alt} loading="lazy" />
               <span className={styles.photoFade} aria-hidden="true" />
-              <span className={styles.chip}>{photo.alt}</span>
+              <span className={styles.chip}>{photo.caption}</span>
             </span>
           ) : null}
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>
-              <dd>{node.subjectName}</dd>
+              <dd>{arNum(node.subjectName ?? "")}</dd>
             </div>
             {node.lessonLabels && node.lessonLabels[0] ? (
               <div className={styles.fact}>
                 <dt>الوحدة</dt>
-                <dd>{node.lessonLabels[0]}</dd>
+                <dd>{arNum(node.lessonLabels[0])}</dd>
               </div>
             ) : null}
-            {linked ? (
+            {linkedCount > 0 || node.source ? (
               <div className={styles.fact}>
                 <dt>المصادر</dt>
-                <dd>{linked}</dd>
+                <dd>{arNum(linked)}</dd>
               </div>
             ) : null}
           </dl>
-          <span className={styles.rule} aria-hidden="true" />
-          {reason ? <p className={styles.desc}>{reason}</p> : null}
+          {descText ? <p className={styles.desc}>{arNum(descText)}</p> : null}
           <div className={styles.tags}>
-            <span className={styles.tag}>{node.subjectName}</span>
-            <span className={styles.tag}>{`${kindWord(node)} ${arDigits(index)}`}</span>
-            {dayLabel ? <span className={styles.tag}>{dayLabel}</span> : null}
+            <span className={styles.tag}>{arNum(node.subjectName ?? "")}</span>
+            <span className={styles.tag}>{arNum(unitTag)}</span>
+            <span className={styles.tag}>{arNum(thirdTag)}</span>
           </div>
           {missed ? (
             <p className={styles.missChip} role="status">
@@ -179,16 +355,29 @@ export function Station({
         </>
       ) : (
         <>
-          <div className={styles.row}>
-            <h3
-              className={styles.smallTitle}
+          <div className={styles.miniHead}>
+            <div className={styles.miniText}>
+              <h3
+                className={styles.miniTitle}
               /* a Latin title in an RTL line is cut from its first letter: it gets
                  the whole line to itself and is never ellipsised */
-              data-latin={/[A-Za-z]/.test(node.title) && !/[\u0600-\u06FF]/.test(node.title) ? "true" : undefined}
+                data-latin={/[A-Za-z]/.test(node.title) && !/[\u0600-\u06FF]/.test(node.title) ? "true" : undefined}
+              >
+                {arNum(node.title)}
+              </h3>
+              <p className={styles.miniSubject}>{arNum(node.subjectName ?? "")}</p>
+            </div>
+            <span
+              className={styles.miniChip}
+              data-state={done ? "done" : next ? "next" : "later"}
             >
-              {node.title}
-            </h3>
-            <span className={styles.smallMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
+              {`${arNum(index)} | ${done ? "تم ✓" : next ? "الخطوة التالية" : "لاحقاً"}`}
+            </span>
+          </div>
+          <div className={styles.miniTags}>
+            <span className={styles.tag}>{arNum(node.subjectName ?? "")}</span>
+            <span className={styles.tag}>{arNum(unitTag)}</span>
+            <span className={styles.tag}>{arNum(thirdTag)}</span>
           </div>
         </>
       )}
@@ -198,9 +387,6 @@ export function Station({
         <button type="button" className={styles.primary} onClick={onComplete}>
           خلصت
         </button>
-        <button type="button" className={styles.ghost} onClick={onMiss}>
-          مش فاهم
-        </button>
       </div>
     ) : null}
     {branches && branches.length > 0 ? (
@@ -208,9 +394,8 @@ export function Station({
         <span className={styles.branchLine} aria-hidden="true" />
         <div className={styles.branches}>
           {branches.map((branch, i) => (
-            <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-done={branch.done ? "true" : undefined}>
-              <span className={styles.branchIcon} aria-hidden="true">{BRANCH_ICON[branch.kind] ?? "•"}</span>
-              {branch.title}
+            <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-type={branchType(branch.kind)} data-done={branch.done ? "true" : undefined}>
+              <BranchShape branch={branch} />
             </span>
           ))}
         </div>
