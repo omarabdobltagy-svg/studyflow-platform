@@ -49,7 +49,8 @@
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.5;
-  color: #9fd2b0;
+  /* دافي ومحايد زي باقي النصوص الثانوية: مفيش أخضر في الشاشة. */
+  color: #a9b0b8;
   font-variant-numeric: tabular-nums;
 }
 
