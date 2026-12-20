@@ -113,7 +113,7 @@
     svg.style.cssText = `position:absolute;inset:0;width:100%;height:${layout.worldH}px;z-index:0;pointer-events:none`;
     const defs = document.createElementNS(svgNS, "defs");
     svg.appendChild(defs);
-    const addFade = (id, x1, y1, x2, y2, cls, soft) => {
+    const addFade = (id, x1, y1, x2, y2, cls, stops) => {
       const g = document.createElementNS(svgNS, "linearGradient");
       g.setAttribute("id", id);
       g.setAttribute("gradientUnits", "userSpaceOnUse");
@@ -121,10 +121,10 @@
       g.setAttribute("y1", String(y1));
       g.setAttribute("x2", String(x2));
       g.setAttribute("y2", String(y2));
-      soft.forEach((off, k) => {
+      stops.forEach(([off, op]) => {
         const s = document.createElementNS(svgNS, "stop");
         s.setAttribute("offset", `${off}%`);
-        s.setAttribute("stop-opacity", String([0, 1, 1, 0][k]));
+        s.setAttribute("stop-opacity", String(op));
         s.setAttribute("class", cls);
         g.appendChild(s);
       });
@@ -138,17 +138,26 @@
       p.style.animationDelay = `${Math.min(idx, 6) * 60}ms`;
       const ys = [...seg.d.matchAll(/(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[2]));
       if (ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > 1) {
-        const gid = `spineFade${idx}`;
-        addFade(
-          gid,
-          SPINE_X,
-          Math.min(...ys),
-          SPINE_X,
-          Math.max(...ys),
-          seg.i <= nowIndex ? "stop-done" : "stop-muted",
-          [0, 18, 82, 100]
-        );
-        p.setAttribute("stroke", `url(#${gid})`);
+        const firstSeg = idx === 0;
+        const lastSeg = idx === layout.segments.length - 1;
+        if (firstSeg || lastSeg) {
+          const gid = `spineFade${idx}`;
+          const stops = [];
+          if (firstSeg) stops.push([0, 0], [14, 1]);
+          if (lastSeg) stops.push([86, 1], [100, 0]);
+          if (!firstSeg) stops.unshift([0, 1]);
+          if (!lastSeg) stops.push([100, 1]);
+          addFade(
+            gid,
+            SPINE_X,
+            Math.min(...ys),
+            SPINE_X,
+            Math.max(...ys),
+            seg.i <= nowIndex ? "stop-done" : "stop-muted",
+            stops
+          );
+          p.setAttribute("stroke", `url(#${gid})`);
+        }
       }
       svg.appendChild(p);
     });
@@ -220,7 +229,7 @@
           p2.setAttribute("class", "fan");
           p2.style.animationDelay = `${120 + k * 60}ms`;
           const fgid = `fanFade${k}`;
-          addFade(fgid, CARD_X + cardW, anchorY, satX, top + tileH / 2, "stop-accent", [0, 55, 100, 100]);
+          addFade(fgid, CARD_X + cardW, anchorY, satX, top + tileH / 2, "stop-accent", [[0, 1], [62, 0.75], [100, 0]]);
           p2.setAttribute("stroke", `url(#${fgid})`);
           svg.appendChild(p2);
         });
@@ -236,7 +245,7 @@
         );
         line.setAttribute("class", "branch");
         line.setAttribute("pathLength", "1");
-        addFade(`branchFade`, branchX, cardTop + cardH, SPINE_X, lastDot + 20, "stop-muted", [0, 70, 100, 100]);
+        addFade(`branchFade`, branchX, cardTop + cardH, SPINE_X, lastDot + 20, "stop-muted", [[0, 1], [78, 0.8], [100, 0]]);
         line.setAttribute("stroke", "url(#branchFade)");
         svg.appendChild(line);
         steps.forEach((st, k) => {
