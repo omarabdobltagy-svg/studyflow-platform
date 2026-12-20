@@ -840,9 +840,9 @@
   }
 
   .weekWrap > *:last-child {
-    /* The board takes what is left and spreads its seven rows over it. */
+    /* The board takes what is left; the rows themselves grow to fill it, so
+       the space inside a row grows and the gaps stay equal. */
     flex: 1 1 auto;
-    justify-content: space-between;
   }
 
   .setupBanner {
@@ -861,5 +861,20 @@
 
   .weekTotal {
     font-size: 11.5px;
+  }
+}
+
+/* 800×1280 portrait, the same tablet turned: the week fills down to the dock
+   here too. The page head is one row at this width, so the chrome above the
+   week is 62px, not 140. */
+@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
+  .weekWrap {
+    min-height: calc(100dvh - 62px - var(--dock-h, 76px) - 24px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(-1 * (40px + 88px - 24px));
+    padding-bottom: 0;
+  }
+
+  .weekWrap > *:last-child {
+    flex: 1 1 auto;
   }
 }

@@ -416,7 +416,7 @@ export function BoardScreen() {
                         <h2 className={styles.cardTitle}>{arDigits(node.title)}</h2>
                         {clock || node.status === "done" ? (
                           <p className={styles.cardMeta}>
-                            {clock ? `${arDigits(node.estimateMin ?? 0)} دقيقة` : ""}
+                            {clock && (node.estimateMin ?? 0) > 0 ? `${arDigits(node.estimateMin ?? 0)} دقيقة` : ""}
                             {node.status === "done" ? `${clock ? " · " : ""}خلصت` : ""}
                           </p>
                         ) : null}

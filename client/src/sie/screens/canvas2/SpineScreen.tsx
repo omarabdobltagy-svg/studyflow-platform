@@ -177,9 +177,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const drawerMode = !useMinWidth(1024);
   const leftOpen = drawer === "left";
   const rightOpen = drawer === "right";
-  const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const subjectCount = snapshot?.progress.bySubject?.length ?? 0;
+  /* One task without a real duration and the header reports the count only. */
+  const allTimed = nodes.length > 0 && nodes.every((node) => node.estimateMin > 0);
+  const totalMin = nodes.reduce((sum, node) => sum + (node.estimateMin > 0 ? node.estimateMin : 0), 0);
   const meta = snapshot
-    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} مهام · ${hoursAr(totalMin)} متوقعة`
+    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} مهام${allTimed ? ` · ${hoursAr(totalMin)} متوقعة` : ""}`
     : "";
 
   if (isLoading) {
@@ -358,7 +361,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                   }}
                 >
                   <span className={styles.stepTitle}>{rowLabel(node, index + 1)}</span>
-                  <span className={styles.stepMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
+                  {node.estimateMin > 0 ? (
+                    <span className={styles.stepMeta}>{durationAr(node.estimateMin)}</span>
+                  ) : null}
                   <span className={styles.stepChevron} aria-hidden="true">‹</span>
                 </li>
               ))}
@@ -395,7 +400,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           }}
           completing={actions.completeNode.isPending}
           onComplete={(node) => {
-            actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
+            actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) });
             setSheetNode(null);
             setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
             setUndoNode(node);
@@ -426,7 +431,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                   setUndoNode(null);
                   return;
                 }
-                actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
+                actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) });
                 setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
                 setUndoNode(node);
               }}

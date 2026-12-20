@@ -80,7 +80,13 @@ export function NodeOpenSheet({
         if (!o) onClose();
       }}
       title={node ? node.title : AR.nodeOpen.title}
-      description={node ? `${node.subjectName} — ${node.estimateMin} ${AR.workflow.minutesFull}` : AR.nodeOpen.openLinkNote}
+      description={
+        node
+          ? node.estimateMin > 0
+            ? `${node.subjectName} — ${arDigits(node.estimateMin)} ${AR.workflow.minutesFull}`
+            : node.subjectName
+          : AR.nodeOpen.openLinkNote
+      }
       accent="signal"
     >
       {!node ? (

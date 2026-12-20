@@ -67,10 +67,14 @@ export function NodeSheet({
           <dt>النوع</dt>
           <dd>{KIND_WORD[node.kind ?? ""] ?? "خطوة"}</dd>
         </div>
-        <div className={styles.fact}>
-          <dt>المدة</dt>
-          <dd>{durationAr(Math.max(15, node.estimateMin))}</dd>
-        </div>
+        {/* No duration from the platform, no duration row: the fact is simply
+            not there, not a dash and not a zero. */}
+        {node.estimateMin > 0 ? (
+          <div className={styles.fact}>
+            <dt>المدة</dt>
+            <dd>{durationAr(node.estimateMin)}</dd>
+          </div>
+        ) : null}
         <div className={styles.fact}>
           <dt>الحالة</dt>
           <dd>{done ? "خلصت" : active ? "مفتوحة دلوقتي" : "لسه ما بدأتش"}</dd>

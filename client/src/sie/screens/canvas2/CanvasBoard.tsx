@@ -175,7 +175,7 @@ function TaskNode({
         </div>
         <div className={styles.ctl}>
           <span className={styles.ctlLabel}>المدة</span>
-          <span className={styles.ctlValue}>{`${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
+          <span className={styles.ctlValue}>{`${arDigits((node.estimateMin > 0 ? node.estimateMin : 0))} دقيقة`}</span>
         </div>
       </div>
       {/[A-Za-z]/.test(node.title) ? (
@@ -213,7 +213,7 @@ export function CanvasBoard({
   /** Whether the plan holds anything for the day being shown. */
   hasPlan: boolean;
   nodes: CanvasNode[];
-  tomorrow: { iso: string; total: number; minutes: number; firstTitle: string | null };
+  tomorrow: { iso: string; total: number; minutes: number; allTimed?: boolean; firstTitle: string | null };
   subjects: CanvasSubject[];
   exam: { title: string; date: string } | null;
   weekDays: CanvasWeekDay[];
@@ -229,7 +229,8 @@ export function CanvasBoard({
   const open = nodes.filter((node) => node.status !== "done");
   const done = nodes.filter((node) => node.status === "done");
   const active = open[0] ?? null;
-  const leftMin = open.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const allTimed = open.length > 0 && open.every((node) => node.estimateMin > 0);
+  const leftMin = open.reduce((sum, node) => sum + (node.estimateMin > 0 ? node.estimateMin : 0), 0);
   const coveredPct = coverage.total > 0 ? Math.round((coverage.covered / coverage.total) * 100) : 0;
   const arc = 2 * Math.PI * 26;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
@@ -382,7 +383,7 @@ export function CanvasBoard({
                 <ArrowUpLeft size={11} strokeWidth={2} aria-hidden="true" />
               </span>
               <span className={styles.railValue}>{tasksAr(nodes.length)}</span>
-              <span className={styles.railMeta}>{hoursAr(leftMin)} فاضلة</span>
+              {allTimed ? <span className={styles.railMeta}>{hoursAr(leftMin)} فاضلة</span> : null}
             </Link>
           </aside>
 
@@ -451,7 +452,7 @@ export function CanvasBoard({
               <span className={styles.railMeta}>
                 {tomorrow.total === 0
                   ? "تحب تحط فيه حاجة؟"
-                  : `${formatArabicDateParts(tomorrow.iso).weekday} · ${tasksAr(tomorrow.total)} · ${hoursAr(tomorrow.minutes)}`}
+                  : `${formatArabicDateParts(tomorrow.iso).weekday} · ${tasksAr(tomorrow.total)}${tomorrow.allTimed ? ` · ${hoursAr(tomorrow.minutes)}` : ""}`}
               </span>
             </Link>
           </aside>
@@ -496,7 +497,7 @@ export function CanvasBoard({
               node={open[1]}
               variant="B"
               num={arDigits(2)}
-              when={`التالي · ${durationAr(Math.max(15, open[1].estimateMin))}`}
+              when={open[1].estimateMin > 0 ? `التالي · ${durationAr(open[1].estimateMin)}` : "التالي"}
               onComplete={() => onComplete(open[1].id, open[1].estimateMin)}
               onManage={() => onManage(open[1])}
             />
@@ -507,7 +508,7 @@ export function CanvasBoard({
               node={open[2]}
               variant="C"
               num={arDigits(3)}
-              when={`التالي · ${durationAr(Math.max(15, open[2].estimateMin))}`}
+              when={open[2].estimateMin > 0 ? `التالي · ${durationAr(open[2].estimateMin)}` : "التالي"}
               onComplete={() => onComplete(open[2].id, open[2].estimateMin)}
               onManage={() => onManage(open[2])}
             />
@@ -518,7 +519,7 @@ export function CanvasBoard({
               node={open[3]}
               variant="D"
               num={arDigits(4)}
-              when={`التالي · ${durationAr(Math.max(15, open[3].estimateMin))}`}
+              when={open[3].estimateMin > 0 ? `التالي · ${durationAr(open[3].estimateMin)}` : "التالي"}
               onComplete={() => onComplete(open[3].id, open[3].estimateMin)}
               onManage={() => onManage(open[3])}
             />
@@ -560,7 +561,7 @@ export function CanvasBoard({
         </div>
         <h1 className={styles.title}>المحور</h1>
         <p className={styles.stat}>
-          {`${tasksAr(nodes.length)} · ${hoursAr(leftMin)} فاضلة`}
+          {allTimed ? `${tasksAr(nodes.length)} · ${hoursAr(leftMin)} فاضلة` : tasksAr(nodes.length)}
         </p>
       </header>
       <button

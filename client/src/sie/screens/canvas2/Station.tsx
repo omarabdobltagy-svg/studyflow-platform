@@ -320,7 +320,7 @@ export function Station({
   const shares = (a: string, b: string) => words(a).some((w) => words(b).includes(w));
   let thirdTag = dayLabel ? `${kindWord(node)} ${dayLabel}` : kindWord(node);
   if (shares(thirdTag, unitTag) || shares(thirdTag, node.subjectName || "")) {
-    thirdTag = linked || durationAr(Math.max(15, node.estimateMin));
+    thirdTag = linked || (node.estimateMin > 0 ? durationAr(node.estimateMin) : "");
   }
   return (
     <>

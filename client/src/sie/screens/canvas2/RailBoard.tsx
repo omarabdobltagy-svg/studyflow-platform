@@ -87,7 +87,7 @@ export function RailBoard({
   const done = nodes.filter((node) => node.status === "done");
   const open = nodes.filter((node) => node.status !== "done");
   const active = open[0] ?? null;
-  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const totalMin = nodes.reduce((sum, node) => sum + (node.estimateMin > 0 ? node.estimateMin : 0), 0);
   const share = nodes.length > 0 ? Math.round((done.length / nodes.length) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
 
@@ -134,12 +134,12 @@ export function RailBoard({
         title: lastDone.title,
         subject: subjectShortName(lastDone.subjectName),
         letter: subjectLetter(lastDone.subjectName),
-        minutes: Math.max(15, lastDone.estimateMin),
+        minutes: (lastDone.estimateMin > 0 ? lastDone.estimateMin : 0),
         kindLabel: kindWord(lastDone),
-        wire: arDigits(Math.max(15, lastDone.estimateMin)) + " دقايق",
+        wire: lastDone.estimateMin > 0 ? arDigits(lastDone.estimateMin) + " دقايق" : "خلصت",
         image: coverFor(lastDone.subjectName),
         captionTop: "خلصت",
-        captionBottom: `${subjectShortName(lastDone.subjectName)} · ${arDigits(Math.max(15, lastDone.estimateMin))} دقيقة`,
+        captionBottom: `${subjectShortName(lastDone.subjectName)}${lastDone.estimateMin > 0 ? ` · ${arDigits(lastDone.estimateMin)} دقيقة` : ""}`,
       });
     }
 
@@ -153,12 +153,12 @@ export function RailBoard({
         title: active.title,
         subject: subjectShortName(active.subjectName),
         letter: subjectLetter(active.subjectName),
-        minutes: Math.max(15, active.estimateMin),
+        minutes: (active.estimateMin > 0 ? active.estimateMin : 0),
         kindLabel: kindWord(active),
         wire: "بعدها",
         image: coverFor(active.subjectName),
         captionTop: "دلوقتي",
-        captionBottom: `${subjectShortName(active.subjectName)} · ${arDigits(Math.max(15, active.estimateMin))} دقيقة`,
+        captionBottom: `${subjectShortName(active.subjectName)}${active.estimateMin > 0 ? ` · ${arDigits(active.estimateMin)} دقيقة` : ""}`,
       });
     }
 
@@ -175,12 +175,12 @@ export function RailBoard({
         title: node.title,
         subject: subjectShortName(node.subjectName),
         letter: subjectLetter(node.subjectName),
-        minutes: Math.max(15, node.estimateMin),
+        minutes: (node.estimateMin > 0 ? node.estimateMin : 0),
         kindLabel: kindWord(node),
         wire: "١ درس",
         image: coverFor(node.subjectName),
         captionTop: "بعد كده",
-        captionBottom: `${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`,
+        captionBottom: `${subjectShortName(node.subjectName)}${node.estimateMin > 0 ? ` · ${arDigits(node.estimateMin)} دقيقة` : ""}`,
       });
     });
 
@@ -500,9 +500,11 @@ export function RailBoard({
           <aside className="panel">
             <div className="ph">
               <h3>إيه اللي بعده؟</h3>
-              <p>{`${arDigits(open.length)} مهام فاضلة النهاردة · ${hoursAr(
-                open.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
-              )}`}</p>
+              <p>{`${arDigits(open.length)} مهام فاضلة النهاردة${
+                open.length > 0 && open.every((node) => node.estimateMin > 0)
+                  ? ` · ${hoursAr(open.reduce((sum, node) => sum + node.estimateMin, 0))}`
+                  : ""
+              }`}</p>
             </div>
             <div className="pstats">
               <div>
@@ -524,7 +526,7 @@ export function RailBoard({
                   <div className="pi">{subjectLetter(node.subjectName)}</div>
                   <div className="pt">
                     <b>{arTitle(node.title)}</b>
-                    <span>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
+                    <span>{`${subjectShortName(node.subjectName)}${node.estimateMin > 0 ? ` · ${arDigits(node.estimateMin)} دقيقة` : ""}`}</span>
                   </div>
                   <button
                     type="button"

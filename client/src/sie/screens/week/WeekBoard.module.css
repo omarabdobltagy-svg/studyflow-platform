@@ -420,3 +420,15 @@
     font-size: 14px;
   }
 }
+
+/* The week fills the screen: the rows grow, the gaps stay 6. Equal gaps with
+   taller rows read as one table; wide gaps read as loose strips. */
+@media (min-width: 768px) {
+  .row {
+    flex: 1 1 auto;
+  }
+
+  .row[data-bare] {
+    flex: 0 0 auto;
+  }
+}

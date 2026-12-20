@@ -52,13 +52,17 @@ export function Spine({
   }, [activeIndex, nodes.length, centre]);
 
   const doneCount = nodes.filter(isDone).length;
+  /* «فاضل ساعة ونص» is a claim about every open task on the screen. */
+  const leftTimed = nodes.filter((n) => !isDone(n)).every((n) => n.estimateMin > 0);
 
   return (
     <ol className={styles.path} data-path>
       <li className={styles.summary} data-path-summary>
         <span className={styles.summaryCount}>{`${arDigits(doneCount)} من ${arDigits(nodes.length)} مواد`}</span>
         <span className={styles.summaryTime}>
-          {`فاضل ${durationAr(nodes.filter((n) => !isDone(n)).reduce((sum, n) => sum + Math.max(0, n.estimateMin), 0))}`}
+          {leftTimed
+            ? `فاضل ${durationAr(nodes.filter((n) => !isDone(n)).reduce((sum, n) => sum + (n.estimateMin > 0 ? n.estimateMin : 0), 0))}`
+            : null}
         </span>
       </li>
       {nodes.map((node, index) => {
@@ -85,7 +89,11 @@ export function Spine({
                 onToggleStep={onToggleStep}
                 onChangeMethod={onChangeMethod}
                 methodBusy={methodBusy}
-                afterAction={index + 1 < nodes.length ? `التالي · ${durationAr(Math.max(15, nodes[index + 1].estimateMin))}` : null}
+                afterAction={
+                  index + 1 < nodes.length && nodes[index + 1].estimateMin > 0
+                    ? `التالي · ${durationAr(nodes[index + 1].estimateMin)}`
+                    : null
+                }
               />
             </li>
           );
@@ -107,7 +115,13 @@ export function Spine({
                 <span className={styles.rowTitle}>{arTitle(node.title)}</span>
                 <span className={styles.rowMeta}>
                   {`${node.subjectName ?? ""} · ${method?.nameAr ?? "من غير طريقة"}`}
-                  {method ? ` · ${arDigits(method.steps.length)} خطوات · ${durationAr(Math.max(5, method.fullMinutes ?? node.estimateMin))}` : ""}
+                  {method
+                    ? ` · ${arDigits(method.steps.length)} خطوات${
+                        (method.fullMinutes ?? node.estimateMin) > 0
+                          ? ` · ${durationAr(method.fullMinutes ?? node.estimateMin)}`
+                          : ""
+                      }`
+                    : ""}
                 </span>
               </span>
             )}

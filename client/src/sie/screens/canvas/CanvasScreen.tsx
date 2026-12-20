@@ -1287,7 +1287,7 @@ export function CanvasScreen() {
         id: node.id,
         title: node.title,
         subject: node.subjectName,
-        minutes: Math.max(0, node.estimateMin),
+        minutes: (node.estimateMin > 0 ? node.estimateMin : 0),
         status: node.status,
         index,
       })),
@@ -1686,7 +1686,7 @@ export function CanvasScreen() {
                 nodes={spineNodes}
                 activeIndex={shownIndex}
                 onComplete={(node) =>
-                  actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) })
+                  actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) })
                 }
                 onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
                 branches={branches}
