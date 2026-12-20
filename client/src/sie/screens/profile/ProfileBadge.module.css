@@ -4,7 +4,7 @@
      one line, never taller, and it sits above the dock instead of over it. */
   position: fixed;
   inset-inline-start: 12px;
-  inset-block-end: calc(var(--dock-h, 76px) + 12px);
+  inset-block-end: calc(var(--dock-h, 108px) + 10px);
   z-index: 40;
   display: inline-flex;
   align-items: center;
@@ -43,7 +43,7 @@
        own place in the layout and pins only while the plan scrolls under it. */
     position: sticky;
     inset-inline: auto;
-    inset-block-end: calc(var(--dock-h, 76px) + 12px);
+    inset-block-end: calc(var(--dock-h, 108px) + 10px);
     margin: 0 12px;
     width: calc(100% - 24px);
     max-width: 100%;
