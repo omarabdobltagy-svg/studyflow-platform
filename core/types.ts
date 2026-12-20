@@ -735,6 +735,9 @@ export interface AuthViewerInfo {
   userId: string | null;
   identifierMasked: string | null;
   displayName: string | null;
+  /** A qa.* account: the only viewer allowed to read a snapshot «asOf» a date.
+      The auth layer has always set it (core/auth.ts:355); the type had not. */
+  testAccount?: boolean;
 }
 
 export interface BacklogSummary {
