@@ -31191,10 +31191,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "162f5e6912f931d92e0e857a6913c6478e9c8b7a";
+var BUILD_COMMIT = "2b8e0eaa3be0ede5cb09717b87120f06b941b0f5";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(time): a task shows the platform's own minutes or no time at all";
-var BUILD_AT = "2026-12-20T12:17:44.135Z";
+var BUILD_SUBJECT = "fix(time): no invented minutes on the canvas, and the week fills portrait too";
+var BUILD_AT = "2026-12-20T12:19:19.350Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
