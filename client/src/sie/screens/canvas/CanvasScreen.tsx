@@ -682,11 +682,22 @@ function WeekActivity({
   const zero = total === 0;
 
   /* The plan side: the same week as bars split by subject. */
-  const subjects = [...new Set(days.flatMap((d) => d.nodes.map((n) => n.subjectName)))];
-  /* Palette A: one orange, four depths, and one grey if a fifth subject needs
-     telling apart. Nothing else on the screen carries a hue. */
-  const palette = ["#f97316", "#ea580c", "#c2410c", "#9a3412", "#525252"];
-  const color = (name: string) => palette[Math.max(0, subjects.indexOf(name)) % palette.length];
+  /* One fixed order, bottom to top, so a subject keeps its shade and its place
+     in every column: programming at the foot, Arabic at the top. */
+  const ORDER = ["البرمجة والذكاء الاصطناعي", "التاريخ", "اللغة الإنجليزية", "اللغة العربية"];
+  const subjects = [...new Set(days.flatMap((d) => d.nodes.map((n) => n.subjectName)))].sort((a, b) => {
+    const ia = ORDER.indexOf(a);
+    const ib = ORDER.indexOf(b);
+    return (ia < 0 ? ORDER.length : ia) - (ib < 0 ? ORDER.length : ib);
+  });
+  /* Palette A, widened: four depths of the one orange, far enough apart that the
+     eye tells them apart at bar size. Nothing else on the screen carries a hue. */
+  const palette = ["#ffbe8e", "#f97316", "#b8460f", "#6b2c0d"];
+  const rank = (name: string) => {
+    const i = ORDER.indexOf(name);
+    return i >= 0 ? i : ORDER.length + Math.max(0, subjects.indexOf(name));
+  };
+  const color = (name: string) => palette[rank(name) % palette.length];
   const rows = days.slice(0, 7).map((d) => {
     const t = d.nodes.length;
     const done = d.nodes.filter((n) => n.status === "done").length;
