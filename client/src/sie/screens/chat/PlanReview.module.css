@@ -1,0 +1,193 @@
+/* The proposal card: warm surfaces, one hairline per row, orange only where a
+   decision is. */
+
+.plan {
+  border: 1px solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--edge-soft);
+}
+
+.head b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.head span {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.op {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--edge-soft);
+  transition: opacity var(--dur-state) var(--ease-std);
+}
+
+.op[data-state="reject"] {
+  opacity: 0.55;
+}
+
+.label {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.value {
+  font-size: 14px;
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.value s {
+  color: var(--text-faint);
+  font-weight: 400;
+  text-decoration: line-through;
+}
+
+.value em {
+  font-style: normal;
+  color: var(--accent-ink);
+}
+
+.arrow {
+  padding-inline: 6px;
+  color: var(--text-faint);
+}
+
+.why {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pill {
+  min-height: 38px;
+  padding: 0 15px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-ar);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.pillOn {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-weight: 500;
+}
+
+/* ---- recommendations ---- */
+.recs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 14px;
+}
+
+.recsHead {
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.rec {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.recBar {
+  width: 3px;
+  border-radius: 2px;
+  align-self: stretch;
+  background: var(--amber);
+}
+
+/* High is the brand's own orange, medium the amber that already exists in the
+   palette. A third hue would be a colour the product does not own. */
+.rec[data-severity="high"] .recBar {
+  background: var(--signal);
+}
+
+.rec[data-severity="low"] .recBar {
+  background: var(--edge-strong);
+}
+
+.recTitle {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+
+.recText {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.75;
+}
+
+/* ---- the bar that writes ---- */
+.applyBar {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 6px 14px 0;
+}
+
+.applyBtn {
+  width: 100%;
+  height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--signal);
+  color: var(--action-fg, #0b0908);
+  font-family: var(--font-ar);
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(230, 85, 24, 0.28);
+}
+
+.applyBtn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.applyNote {
+  padding: 7px 4px 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.applied {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  text-align: center;
+}

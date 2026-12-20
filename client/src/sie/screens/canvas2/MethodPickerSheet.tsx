@@ -84,7 +84,7 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
                         {row.nameAr}
                         <span className={styles.ownBadge}>طريقتي</span>
                       </span>
-                      <span className={styles.minutes}>{`${num(row.minutes)} د`}</span>
+                      <span className={styles.minutes}>{`${num(row.minutes)} دقيقة`}</span>
                     </span>
                     <span className={styles.meta}>
                       {`${num(row.stepCount)} خطوات`}
@@ -151,7 +151,7 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
               >
                 <span className={styles.rowHead}>
                   <span className={styles.name}>{row.nameAr}</span>
-                  <span className={styles.minutes}>{`${row.baseMinutes} د`}</span>
+                  <span className={styles.minutes}>{`${row.baseMinutes} دقيقة`}</span>
                 </span>
                 {/* إمتى تستخدمها بالعربي وبس: مفيش أسماء دراسات لاتيني في القايمة. */}
                 <span className={styles.oneLine} dir="rtl">{row.whenToUse ?? ""}</span>

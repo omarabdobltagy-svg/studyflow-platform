@@ -473,7 +473,7 @@ export function Station({
               <span className={styles.videoIcon} aria-hidden="true">▶</span>
               <span className={styles.videoChannel}>{video.channel}</span>
               {video.durationSec ? (
-                <span className={styles.videoMin}>{`${arDigits(Math.round(video.durationSec / 60))} د`}</span>
+                <span className={styles.videoMin}>{`${arDigits(Math.round(video.durationSec / 60))} دقيقة`}</span>
               ) : null}
             </a>
           ) : null}

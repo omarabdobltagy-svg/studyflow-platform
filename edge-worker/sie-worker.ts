@@ -12,6 +12,7 @@ import { BRIEF_MODEL, DEFAULT_AI_MODEL, runBrief, type AiRunner, type BriefInput
 import { PENDING_NOTE_AR, fingerprintOf, planFingerprint, type AnalysisCache } from "../core/aiCache";
 import { createD1AnalysisCache } from "./ai-cache-d1";
 import { computeProgressFacts, runProgressInsight, type ProgressFacts } from "../core/aiProgress";
+import { handleChatHttp } from "./chat-api";
 import type { CoreState } from "../core/types";
 import { appendLog, movedSteps } from "../core/agent";
 import { rollStateToToday } from "../core/engine";
@@ -50,6 +51,8 @@ interface WorkerEnv {
      reading alive instead of dropping the screen back to raw facts. */
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** The model the chat page asks. One setting, so a stronger one is config. */
+  CHAT_MODEL?: string;
   AI_MODEL?: string;
   /** Web Push: the public half ships to the browser, the private half is a secret. */
   VAPID_PUBLIC_KEY?: string;
@@ -626,6 +629,25 @@ export default {
         const headers = new Headers(pushRes.headers);
         for (const cookie of setCookies) headers.append("set-cookie", cookie);
         return new Response(pushRes.body, { status: pushRes.status, headers });
+      }
+
+      // ---- the student's own conversation with the model ----
+      // Streams, so the answer is read while it is written. It answers from the
+      // same snapshot every screen reads, and it writes nothing.
+      if (method === "POST" && url.pathname === "/api/core/ai/chat") {
+        if (!viewer.userId) {
+          return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        }
+        const chatState = await userStore.load(storeKey);
+        const chatSnapshot = chatState ? computeBootstrapSnapshot(chatState, viewer) : null;
+        const chatRes = await handleChatHttp({
+          body,
+          env,
+          snapshot: chatSnapshot,
+          signal: request.signal,
+        });
+        for (const cookie of setCookies) chatRes.headers.append("set-cookie", cookie);
+        return chatRes;
       }
 
       // ---- the model reads the week and says how to take it ----

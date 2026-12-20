@@ -1,0 +1,898 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  FileText,
+  List,
+  Pin,
+  Plus,
+  Sparkles,
+  Target,
+  TrendingUp,
+  X,
+} from "lucide-react";
+import { arDigits } from "../../copy/ar";
+import { useBootstrap } from "../../core/hooks";
+import {
+  newMessageId,
+  splitPlanBlock,
+  streamChat,
+  type ChatAttachmentPayload,
+  type ChatMessage,
+} from "../../core/chatClient";
+import { extractFile, sizeLabel, type ExtractedFile } from "../../core/fileText";
+import { Composer } from "./Composer";
+import { MessageBody } from "./MessageBody";
+import { PlanApplyBar, PlanReview } from "./PlanReview";
+import { applyPlanOps, type ApplyOutcome } from "./applyPlanOps";
+import styles from "./ChatScreen.module.css";
+
+/**
+ * «المساعد» — the default conversation is the memory, and the other chats feed it.
+ *
+ * There is one long conversation that never closes and never gets deleted: it
+ * is the student's memory, and the page always opens where he stopped. A new
+ * chat is a real chat — it has a title, it sits in the list, he can keep
+ * working in it and read it later — but it is temporary as memory: when it is
+ * closed (he starts another one, or presses «خلصت»), the model writes its
+ * summary, that summary appears as a visible line inside the default
+ * conversation, and the chat stays in the list marked «اتلخّص» without feeding
+ * the memory any more.
+ *
+ * What the model is told is the accumulated summaries plus the last few turns —
+ * never a raw archive. Nothing closes on a timer: a thought is not interrupted
+ * because a minute went by.
+ */
+
+/** The default conversation: pinned, permanent, the memory. */
+const MAIN_ID = "main";
+/** How many turns of the default conversation stay verbatim. The rest is summary. */
+const MEMORY_TURNS = 12;
+/** A hard ceiling on those turns in characters: one plan proposal is five
+    ordinary replies, so a count alone does not bound the request. */
+const RECENT_CHAR_BUDGET = 8000;
+/** The summary is one growing line; past this it stops being a summary. */
+const SUMMARY_CHAR_BUDGET = 2500;
+/** The request budget, in estimated tokens. The fallback model's window is
+    8k, and that is the window that decides — the primary model's is wide, so
+    sizing on it would break exactly when the key falls over. */
+const SEND_TOKEN_BUDGET = 6000;
+const STORE_KEY = "sie:chat:v3";
+const LEGACY_KEY = "sie:chat:v2";
+
+interface Chat {
+  id: string;
+  title: string;
+  createdAt: number;
+  updatedAt: number;
+  /** Folded into the default conversation: still readable, no longer memory. */
+  summarized: boolean;
+  messages: ChatMessage[];
+}
+
+interface ChatStore {
+  chats: Chat[];
+  activeId: string;
+}
+
+function newMainChat(): Chat {
+  const now = Date.now();
+  return { id: MAIN_ID, title: "المحادثة الأساسية", createdAt: now, updatedAt: now, summarized: false, messages: [] };
+}
+
+function loadStore(): ChatStore {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as ChatStore;
+      if (Array.isArray(parsed.chats) && parsed.chats.length) {
+        const chats = parsed.chats.map((chat) => ({
+          ...chat,
+          messages: Array.isArray(chat.messages) ? chat.messages.map((m) => ({ ...m, streaming: false })) : [],
+        }));
+        const main = chats.find((chat) => chat.id === MAIN_ID) ?? newMainChat();
+        return {
+          chats: [main, ...chats.filter((chat) => chat.id !== MAIN_ID)],
+          activeId: parsed.activeId && chats.some((chat) => chat.id === parsed.activeId) ? parsed.activeId : MAIN_ID,
+        };
+      }
+    }
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    if (legacy) {
+      const parsed = JSON.parse(legacy) as { summary?: string | null; messages?: ChatMessage[]; branch?: ChatMessage[] | null };
+      const carried: ChatMessage[] = [];
+      if (typeof parsed.summary === "string" && parsed.summary.trim()) {
+        carried.push({ id: newMessageId("s"), role: "assistant", kind: "summary", text: parsed.summary, at: Date.now() });
+      }
+      carried.push(...(parsed.messages ?? []), ...(parsed.branch ?? []));
+      return { chats: [{ ...newMainChat(), messages: carried }], activeId: MAIN_ID };
+    }
+  } catch {
+    /* an unreadable store is a fresh start, not a broken page */
+  }
+  return { chats: [newMainChat()], activeId: MAIN_ID };
+}
+
+function saveStore(store: ChatStore) {
+  try {
+    localStorage.setItem(
+      STORE_KEY,
+      JSON.stringify({
+        activeId: store.activeId,
+        chats: store.chats.map((chat) =>
+          chat.id === MAIN_ID
+            ? { ...chat, messages: trimMain(chat.messages) }
+            : chat,
+        ),
+      }),
+    );
+  } catch {
+    /* a refused store is not worth a broken screen */
+  }
+}
+
+function charsOf(message: ChatMessage): number {
+  const names = message.attachments?.reduce((total, file) => total + file.name.length, 0) ?? 0;
+  return message.text.length + names;
+}
+
+/**
+ * The last few turns, bounded twice: by count and by characters.
+ *
+ * The oldest whole message goes first and nothing is ever cut mid-sentence:
+ * half a proposal read by the model is worse than not sending it.
+ */
+function recentWithinBudget(messages: ChatMessage[]): ChatMessage[] {
+  const turns = messages.filter((message) => message.kind !== "summary").slice(-MEMORY_TURNS);
+  const kept: ChatMessage[] = [];
+  let total = 0;
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    const chars = charsOf(turns[index]);
+    if (kept.length > 0 && total + chars > RECENT_CHAR_BUDGET) break;
+    kept.unshift(turns[index]);
+    total += chars;
+  }
+  return kept;
+}
+
+/** One summary (the merged one) plus the last few turns. */
+function trimMain(messages: ChatMessage[]): ChatMessage[] {
+  const summaries = messages.filter((message) => message.kind === "summary").slice(-1);
+  return [...summaries, ...recentWithinBudget(messages)];
+}
+
+function estimateTokens(text: string): number {
+  /* Arabic tokenises heavier than English; dividing by two is the safe side. */
+  return Math.ceil(text.length / 2);
+}
+
+/**
+ * What actually goes to the model: the summary, then as many recent turns as
+ * the request budget allows. If even one turn does not fit, the summary goes
+ * alone — the conversation keeps working, the memory carries it.
+ */
+function buildRequest(summary: string, turns: ChatMessage[]): { role: "user" | "assistant"; text: string }[] {
+  const memory = summary ? `ذاكرة المحادثة الأساسية:\n${summary}` : "";
+  const picked = turns
+    .filter((message) => message.text.trim().length > 0)
+    .map((message) => ({ role: message.role as "user" | "assistant", text: message.text }));
+  const cost = (list: { text: string }[]) =>
+    estimateTokens(memory) + list.reduce((total, turn) => total + estimateTokens(turn.text), 0);
+  while (picked.length > 1 && cost(picked) > SEND_TOKEN_BUDGET) picked.shift();
+  const base = memory ? [{ role: "user" as const, text: memory }] : [];
+  if (cost(picked) > SEND_TOKEN_BUDGET) return base;
+  return [...base, ...picked];
+}
+
+function memoryText(messages: ChatMessage[]): string {
+  return messages
+    .filter((message) => message.kind === "summary")
+    .map((message) => message.text.trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function daysWord(days: number): string {
+  if (days === 1) return "يوم";
+  if (days === 2) return "يومين";
+  if (days >= 3 && days <= 10) return "أيام";
+  return "يوم";
+}
+
+export default function ChatScreen() {
+  const { data: snapshot } = useBootstrap();
+  const queryClient = useQueryClient();
+
+  const [store, setStore] = useState<ChatStore>(() => loadStore());
+  const [listOpen, setListOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [attachments, setAttachments] = useState<ExtractedFile[]>([]);
+  const [extracting, setExtracting] = useState(false);
+  const [planMode, setPlanMode] = useState(false);
+  const [streaming, setStreaming] = useState(false);
+  const [folding, setFolding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [applying, setApplying] = useState(false);
+  const [flashId, setFlashId] = useState<string | null>(null);
+
+  const threadRef = useRef<HTMLElement>(null);
+  const pinnedRef = useRef(true);
+  const controllerRef = useRef<AbortController | null>(null);
+  const attachRef = useRef<() => void>(() => undefined);
+  const planCardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    saveStore(store);
+  }, [store]);
+
+  const active = useMemo(
+    () => store.chats.find((chat) => chat.id === store.activeId) ?? store.chats[0],
+    [store],
+  );
+  const isMain = active.id === MAIN_ID;
+  const visible = useMemo(
+    () => (isMain ? trimMain(active.messages) : active.messages),
+    [active.messages, isMain],
+  );
+
+  const patchChat = useCallback((id: string, patch: (chat: Chat) => Chat) => {
+    setStore((previous) => ({
+      ...previous,
+      chats: previous.chats.map((chat) => (chat.id === id ? patch(chat) : chat)),
+    }));
+  }, []);
+
+  const appendTo = useCallback(
+    (id: string, messages: ChatMessage[]) => {
+      patchChat(id, (chat) => ({ ...chat, messages: [...chat.messages, ...messages], updatedAt: Date.now() }));
+    },
+    [patchChat],
+  );
+
+  const patchMessage = useCallback(
+    (id: string, messageId: string, patch: Partial<ChatMessage>) => {
+      patchChat(id, (chat) => ({
+        ...chat,
+        messages: chat.messages.map((message) => (message.id === messageId ? { ...message, ...patch } : message)),
+      }));
+    },
+    [patchChat],
+  );
+
+  const scrollToBottom = useCallback((smooth = false) => {
+    const node = threadRef.current;
+    if (!node) return;
+    node.scrollTo({ top: node.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  }, []);
+
+  useEffect(() => {
+    pinnedRef.current = true;
+    scrollToBottom();
+  }, [store.activeId, scrollToBottom]);
+
+  useEffect(() => {
+    if (pinnedRef.current) scrollToBottom();
+  }, [visible.length, scrollToBottom]);
+
+  const onThreadScroll = () => {
+    const node = threadRef.current;
+    if (!node) return;
+    pinnedRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 140;
+  };
+
+  /* خطوات النهاردة زي ما بتترسم بالظبط، ودقايقها مجموعها منها. */
+  const todayNodes = useMemo(() => {
+    const day = snapshot?.plan.days.find((d) => d.date === snapshot.todayIso) ?? null;
+    return day?.nodes ?? [];
+  }, [snapshot]);
+  const todayMinutes = useMemo(
+    () => todayNodes.reduce((sum, node) => sum + Math.max(0, node.estimateMin), 0),
+    [todayNodes],
+  );
+
+  const facts = useMemo(() => {
+    if (!snapshot) return null;
+    const subjects = snapshot.progress.bySubject.filter((row) => row.totalLessons > 0);
+    const today = snapshot.plan.days.find((day) => day.date === snapshot.todayIso) ?? null;
+    const dated = snapshot.exams
+      .filter((exam) => exam.hasExactDate && exam.dateIso)
+      .sort((a, b) => (a.dateIso as string).localeCompare(b.dateIso as string));
+    const nextDated = dated.find((exam) => (exam.dateIso as string) >= snapshot.todayIso) ?? dated[0] ?? null;
+    const approx = snapshot.exams.find((exam) => !exam.hasExactDate) ?? null;
+    const daysTo = nextDated?.dateIso
+      ? Math.round(
+          (Date.parse(`${nextDated.dateIso}T00:00:00Z`) - Date.parse(`${snapshot.todayIso}T00:00:00Z`)) / 86_400_000,
+        )
+      : null;
+    return { subjects, today, nextDated, approx, daysTo };
+  }, [snapshot]);
+
+  const pickFiles = useCallback(async (files: FileList | null) => {
+    if (!files || !files.length) return;
+    setExtracting(true);
+    setError(null);
+    const accepted: ExtractedFile[] = [];
+    const failures: string[] = [];
+    for (const file of Array.from(files).slice(0, 4)) {
+      try {
+        accepted.push(await extractFile(file));
+      } catch (failure) {
+        failures.push((failure as Error).message);
+      }
+    }
+    setAttachments((previous) => [...previous, ...accepted].slice(0, 4));
+    if (failures.length) setError(failures[0]);
+    setExtracting(false);
+  }, []);
+
+  const send = useCallback(
+    async (override?: string) => {
+      const text = (override ?? input).trim();
+      if (streaming || folding) return;
+      if (!text && !attachments.length) return;
+
+      const chatId = active.id;
+      const userMessage: ChatMessage = {
+        id: newMessageId("u"),
+        role: "user",
+        text,
+        at: Date.now(),
+        attachments: attachments.map((file) => file.meta),
+        mode: planMode ? "plan" : "chat",
+      };
+      const assistantId = newMessageId("a");
+      const assistantMessage: ChatMessage = {
+        id: assistantId,
+        role: "assistant",
+        text: "",
+        at: Date.now(),
+        streaming: true,
+        mode: planMode ? "plan" : "chat",
+      };
+
+      const memory = isMain ? memoryText(active.messages) : "";
+      const history = buildRequest(memory, [...visible, userMessage]);
+
+      const payloads: ChatAttachmentPayload[] = attachments.map((file) => file.payload);
+
+      appendTo(chatId, [userMessage, assistantMessage]);
+      // A new chat names itself from the first thing he says in it.
+      if (!isMain && active.messages.length === 0 && text) {
+        patchChat(chatId, (chat) => ({ ...chat, title: text.slice(0, 48) }));
+      }
+      setInput("");
+      setAttachments([]);
+      setError(null);
+      setStreaming(true);
+      setPlanMode(false);
+      pinnedRef.current = true;
+
+      const controller = new AbortController();
+      controllerRef.current = controller;
+
+      const outcome = await streamChat({
+        messages: history,
+        attachments: payloads,
+        mode: userMessage.mode === "plan" ? "plan" : "chat",
+        signal: controller.signal,
+        onDelta: (delta) =>
+          setStore((previous) => ({
+            ...previous,
+            chats: previous.chats.map((chat) =>
+              chat.id === chatId
+                ? {
+                    ...chat,
+                    messages: chat.messages.map((message) =>
+                      message.id === assistantId ? { ...message, text: message.text + delta } : message,
+                    ),
+                  }
+                : chat,
+            ),
+          })),
+        onModel: (model) => patchMessage(chatId, assistantId, { model }),
+      });
+
+      controllerRef.current = null;
+      setStreaming(false);
+
+      if (!outcome.ok) {
+        patchMessage(chatId, assistantId, { streaming: false, error: outcome.errorAr ?? null });
+        return;
+      }
+      // The plan block is parsed from the finished text: half a JSON block is
+      // not a proposal.
+      setStore((previous) => ({
+        ...previous,
+        chats: previous.chats.map((chat) =>
+          chat.id !== chatId
+            ? chat
+            : {
+                ...chat,
+                messages: chat.messages.map((message) => {
+                  if (message.id !== assistantId) return message;
+                  const split = splitPlanBlock(message.text);
+                  const decisions: Record<number, "accept" | "reject"> = {};
+                  split.ops.forEach((_op, index) => {
+                    decisions[index] = "accept";
+                  });
+                  return {
+                    ...message,
+                    text: split.prose,
+                    ops: split.ops,
+                    recommendations: split.recommendations,
+                    decisions,
+                    streaming: false,
+                  };
+                }),
+              },
+        ),
+      }));
+    },
+    [active, appendTo, attachments, folding, input, isMain, patchChat, patchMessage, planMode, streaming, visible],
+  );
+
+  const stop = useCallback(() => {
+    controllerRef.current?.abort();
+    controllerRef.current = null;
+    setStreaming(false);
+  }, []);
+
+  /**
+   * Closing a temporary chat: its summary lands inside the default conversation
+   * as a visible line, and the chat itself stays in the list, marked.
+   */
+  const foldChat = useCallback(
+    async (chatId: string) => {
+      const chat = store.chats.find((entry) => entry.id === chatId);
+      if (!chat || chat.id === MAIN_ID || folding) return;
+      const said = chat.messages.filter((message) => message.kind !== "summary" && message.text.trim().length > 0);
+      if (!said.length) {
+        patchChat(chatId, (entry) => ({ ...entry, summarized: true }));
+        return;
+      }
+      setFolding(true);
+      const main = store.chats.find((entry) => entry.id === MAIN_ID) ?? newMainChat();
+
+      let summaryText = "";
+      const outcome = await streamChat({
+        messages: buildRequest("", said),
+        attachments: [],
+        mode: "summary",
+        summary: memoryText(main.messages) || undefined,
+        signal: new AbortController().signal,
+        onDelta: (delta) => {
+          summaryText += delta;
+        },
+      });
+      setFolding(false);
+      if (!outcome.ok || !summaryText.trim()) return;
+
+      /* One summary, not a pile: the merged one replaces what came before it,
+         and it is cut at the last line that fits instead of mid-sentence. */
+      let merged = summaryText.trim();
+      if (merged.length > SUMMARY_CHAR_BUDGET) {
+        const cut = merged.slice(0, SUMMARY_CHAR_BUDGET);
+        const boundary = Math.max(cut.lastIndexOf("\n"), cut.lastIndexOf("."), cut.lastIndexOf("،"));
+        merged = (boundary > SUMMARY_CHAR_BUDGET * 0.6 ? cut.slice(0, boundary) : cut).trim();
+      }
+      const line: ChatMessage = {
+        id: newMessageId("s"),
+        role: "assistant",
+        kind: "summary",
+        text: merged,
+        at: Date.now(),
+      };
+      setStore((previous) => ({
+        ...previous,
+        chats: previous.chats.map((entry) => {
+          if (entry.id === MAIN_ID) {
+            const kept = entry.messages.filter((message) => message.kind !== "summary");
+            return { ...entry, messages: [...kept, line], updatedAt: Date.now() };
+          }
+          if (entry.id === chatId) return { ...entry, summarized: true };
+          return entry;
+        }),
+      }));
+      setFlashId(line.id);
+      window.setTimeout(() => setFlashId(null), 2600);
+    },
+    [folding, patchChat, store.chats],
+  );
+
+  const startChat = useCallback(async () => {
+    if (folding) return;
+    if (!isMain && active.messages.length > 0 && !active.summarized) {
+      await foldChat(active.id);
+    }
+    stop();
+    const now = Date.now();
+    const chat: Chat = {
+      id: newMessageId("c"),
+      title: "محادثة جديدة",
+      createdAt: now,
+      updatedAt: now,
+      summarized: false,
+      messages: [],
+    };
+    setStore((previous) => ({ chats: [previous.chats[0], chat, ...previous.chats.slice(1)], activeId: chat.id }));
+    setListOpen(false);
+    setPlanMode(false);
+    setError(null);
+  }, [active.id, active.messages.length, active.summarized, foldChat, folding, isMain, stop]);
+
+  const openChat = useCallback((id: string) => {
+    stop();
+    setStore((previous) => ({ ...previous, activeId: id }));
+    setListOpen(false);
+    setError(null);
+  }, [stop]);
+
+  const pendingPlan = useMemo(() => {
+    for (let index = visible.length - 1; index >= 0; index -= 1) {
+      const message = visible[index];
+      if (message.role !== "assistant") continue;
+      if (!message.ops || !message.ops.length) continue;
+      if (message.applied) continue;
+      return message;
+    }
+    return null;
+  }, [visible]);
+
+  const acceptedCount = pendingPlan
+    ? (pendingPlan.ops ?? []).filter((_op, index) => (pendingPlan.decisions ?? {})[index] !== "reject").length
+    : 0;
+
+  const decide = useCallback(
+    (messageId: string, index: number, decision: "accept" | "reject") => {
+      patchChat(active.id, (chat) => ({
+        ...chat,
+        messages: chat.messages.map((message) =>
+          message.id === messageId
+            ? { ...message, decisions: { ...(message.decisions ?? {}), [index]: decision } }
+            : message,
+        ),
+      }));
+    },
+    [active.id, patchChat],
+  );
+
+  const apply = useCallback(async () => {
+    if (!pendingPlan || !snapshot || applying) return;
+    setApplying(true);
+    let outcome: ApplyOutcome;
+    try {
+      outcome = await applyPlanOps({ ops: pendingPlan.ops ?? [], decisions: pendingPlan.decisions ?? {}, snapshot });
+    } catch {
+      outcome = { applied: 0, failed: ["الخطة"] };
+    }
+    setApplying(false);
+    patchMessage(active.id, pendingPlan.id, { applied: outcome });
+    await queryClient.invalidateQueries({ queryKey: ["sie", "bootstrap"] });
+  }, [active.id, applying, patchMessage, pendingPlan, queryClient, snapshot]);
+
+  useEffect(() => {
+    if (!pendingPlan) return;
+    const card = planCardRef.current;
+    if (!card) return;
+    const timer = window.setTimeout(() => card.scrollIntoView({ block: "start", behavior: "smooth" }), 120);
+    return () => window.clearTimeout(timer);
+  }, [pendingPlan?.id]);
+
+  const empty = visible.length === 0;
+  const others = store.chats.filter((chat) => chat.id !== MAIN_ID);
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.head}>
+        <Link to="/horizon" className={styles.back} aria-label="رجوع للمحور">
+          <ArrowRight size={20} strokeWidth={1.8} aria-hidden="true" />
+        </Link>
+        <div className={styles.titles}>
+          <h1>{isMain ? "المساعد" : active.title}</h1>
+          <p className={styles.sub}>
+            <span className={styles.dot} data-live={streaming || folding ? "true" : undefined} aria-hidden="true" />
+            {folding ? "بيلخّص المحادثة…" : streaming ? "بيكتب…" : isMain ? "المحادثة الأساسية — ذاكرتك" : "محادثة مؤقتة"}
+          </p>
+        </div>
+        <button type="button" className={styles.iconBtn} onClick={() => setListOpen(true)} aria-label="المحادثات">
+          <List size={19} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+        <button type="button" className={styles.iconBtn} onClick={() => void startChat()} aria-label="محادثة جديدة">
+          <Plus size={19} strokeWidth={1.7} aria-hidden="true" />
+        </button>
+      </header>
+
+      <main className={styles.thread} ref={threadRef} onScroll={onThreadScroll}>
+        <div className={styles.col}>
+          {!isMain && (
+            <div className={styles.branchBar}>
+              <span>محادثة مؤقتة — لما تقفلها هتتلخّص في المحادثة الأساسية وتفضل مقروءة هنا</span>
+              <button
+                type="button"
+                className={styles.branchDone}
+                onClick={() => void foldChat(active.id)}
+                disabled={folding || active.summarized}
+              >
+                <Check size={15} strokeWidth={2} aria-hidden="true" />
+                {active.summarized ? "اتلخّصت" : folding ? "بيلخّص…" : "خلصت"}
+              </button>
+            </div>
+          )}
+
+          {empty ? (
+            <div className={styles.empty}>
+              <div className={styles.hero}>
+                <h2>إيه اللي محتاجه دلوقتي؟</h2>
+                <p>
+                  {facts ? (
+                    <>
+                      أنا شايف خطتك: <b>{arDigits(facts.subjects.length)} مواد</b>
+                      {facts.nextDated?.dateIso && facts.daysTo !== null ? (
+                        <>
+                          ، أقرب امتحان{" "}
+                          <b>
+                            {facts.nextDated.subjectName} بعد {arDigits(facts.daysTo)} {daysWord(facts.daysTo)}
+                          </b>
+                        </>
+                      ) : facts.approx ? (
+                        <>
+                          ، أقرب امتحان{" "}
+                          <b>
+                            {facts.approx.subjectName} — {facts.approx.dateLabel} (تقديري)
+                          </b>
+                        </>
+                      ) : null}
+                      {facts.today && facts.today.nodes.length > 0 ? (
+                        <>
+                          ، والنهارده <b>{arDigits(facts.today.nodes.length)} خطوات</b> بسقف{" "}
+                          <b>{arDigits(facts.today.capMin)} دقيقة</b>
+                        </>
+                      ) : null}
+                      .
+                    </>
+                  ) : (
+                    "اسألني عن خطتك، أو ارفع خطتك وأنا أقارنها بخطة المنصة."
+                  )}
+                </p>
+              </div>
+
+              <div className={styles.cards}>
+                <button
+                  type="button"
+                  className={`${styles.card} ${styles.cardPrimary}`}
+                  onClick={() => {
+                    setPlanMode(true);
+                    attachRef.current();
+                  }}
+                >
+                  <FileText className={styles.cardIcon} size={19} strokeWidth={1.7} aria-hidden="true" />
+                  <span>
+                    <span className={styles.cardTitle}>دي خطتي — عدّلها</span>
+                    <span className={styles.cardDesc}>ارفع ملف أو اكتبها، وأنا أقارنها بخطة المنصة وأقولك الفرق</span>
+                  </span>
+                </button>
+                <button type="button" className={styles.card} onClick={() => void send("أذاكر إيه النهاردة؟")}>
+                  <Target className={styles.cardIcon} size={19} strokeWidth={1.7} aria-hidden="true" />
+                  <span>
+                    <span className={styles.cardTitle}>أذاكر إيه النهاردة؟</span>
+                    <span className={styles.cardDesc}>
+                      {facts?.today
+                        ? `${arDigits(facts.today.nodes.length)} خطوات · ${arDigits(facts.today.capMin)} دقيقة`
+                        : "خطوات النهاردة من خطتك"}
+                    </span>
+                  </span>
+                </button>
+                <button type="button" className={styles.card} onClick={() => void send("أنا متأخر في إيه؟")}>
+                  <TrendingUp className={styles.cardIcon} size={19} strokeWidth={1.7} aria-hidden="true" />
+                  <span>
+                    <span className={styles.cardTitle}>أنا متأخر في إيه؟</span>
+                    <span className={styles.cardDesc}>المواد اللي ورا المنهج، وأقربها للامتحان</span>
+                  </span>
+                </button>
+                <button type="button" className={styles.card} onClick={() => void send("امتحاني امتى؟")}>
+                  <CalendarDays className={styles.cardIcon} size={19} strokeWidth={1.7} aria-hidden="true" />
+                  <span>
+                    <span className={styles.cardTitle}>امتحاني امتى؟</span>
+                    <span className={styles.cardDesc}>التواريخ المؤكدة والتقديرية، والفرق بينهم</span>
+                  </span>
+                </button>
+              </div>
+
+              {facts?.today && todayNodes.length > 0 && (
+                <div className={styles.today}>
+                  {/* كل الخطوات بتترسم، والإجمالي بيتجمع منها هي نفسها — مش رقم
+                      تاني بيتحسب في مكان مختلف، ولا صفوف بتتشال من غير ما تتقال. */}
+                  <div className={styles.todayHead}>
+                    <span>النهاردة في خطتك</span>
+                    <span>
+                      {arDigits(todayNodes.length)} خطوات · {arDigits(todayMinutes)} دقيقة
+                    </span>
+                  </div>
+                  {todayNodes.map((node) => (
+                    <div key={node.id} className={styles.todayRow}>
+                      <span className={styles.todayMark} aria-hidden="true" />
+                      <span className={styles.todayTitle}>{node.title}</span>
+                      <span className={styles.todayMin}>{`${arDigits(node.estimateMin)} دقيقة`}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            visible.map((message) => {
+              if (message.kind === "summary") {
+                return (
+                  <div key={message.id} className={styles.summary} data-flash={flashId === message.id ? "true" : undefined}>
+                    <div className={styles.summaryHead}>
+                      <span>ملخص محادثة اتلخّصت</span>
+                      <span>دخل ذاكرة المحادثة الأساسية</span>
+                    </div>
+                    <p>{message.text}</p>
+                  </div>
+                );
+              }
+              if (message.role === "user") {
+                return (
+                  <div key={message.id} className={styles.userMessage}>
+                    <div className={styles.bubble}>
+                      {message.text ? <span>{message.text}</span> : null}
+                      {message.attachments?.map((file, fileIndex) => (
+                        <span key={fileIndex} className={styles.attachment}>
+                          <FileText size={15} strokeWidth={1.7} aria-hidden="true" />
+                          <b>{file.name}</b>
+                          <span className={styles.attachmentSize}>{sizeLabel(file.size)}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              const hasPlan = Boolean(
+                (message.ops && message.ops.length) || (message.recommendations && message.recommendations.length),
+              );
+              return (
+                <div key={message.id} className={styles.aiMessage}>
+                  <div className={styles.who}>
+                    <span className={styles.whoMark}>مِحور</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{message.streaming ? "بيكتب…" : "دلوقتي"}</span>
+                  </div>
+                  {message.text ? (
+                    <div>
+                      <MessageBody text={message.text} />
+                      {message.streaming && <span className={styles.cursor} aria-hidden="true" />}
+                    </div>
+                  ) : message.streaming ? (
+                    <div className={styles.thinking}>
+                      <span className={styles.cursor} aria-hidden="true" />
+                    </div>
+                  ) : null}
+
+                  {message.error && (
+                    <div className={styles.errorBox}>
+                      <span>{message.error}</span>
+                      <button type="button" className={styles.retry} onClick={() => void send()}>
+                        جرّب تاني
+                      </button>
+                    </div>
+                  )}
+
+                  {hasPlan && snapshot && !message.streaming && (
+                    <div ref={message.id === pendingPlan?.id ? planCardRef : undefined}>
+                      <PlanReview
+                        ops={message.ops ?? []}
+                        recommendations={message.recommendations ?? []}
+                        decisions={message.decisions ?? {}}
+                        onDecide={(opIndex, decision) => decide(message.id, opIndex, decision)}
+                        snapshot={snapshot}
+                      />
+                    </div>
+                  )}
+
+                  {message.applied && (
+                    <div className={styles.appliedLine}>
+                      <Sparkles size={14} strokeWidth={1.7} aria-hidden="true" />
+                      <span>
+                        {message.applied.failed.length === 0
+                          ? `اتطبّق ${arDigits(message.applied.applied)} تعديل على خطتك`
+                          : `اتطبّق ${arDigits(message.applied.applied)} · فشل: ${message.applied.failed.join("، ")}`}
+                      </span>
+                      <Link to="/horizon" className={styles.appliedLink}>
+                        شوف الخطة
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </main>
+
+      <div className={styles.footer}>
+        {pendingPlan && !pendingPlan.streaming && (
+          <PlanApplyBar
+            count={acceptedCount}
+            applying={applying}
+            applied={pendingPlan.applied ?? null}
+            onApply={() => void apply()}
+          />
+        )}
+        <Composer
+          value={input}
+          onChange={setInput}
+          attachments={attachments}
+          extracting={extracting}
+          onPick={(files) => void pickFiles(files)}
+          onRemove={(index) => setAttachments((previous) => previous.filter((_file, at) => at !== index))}
+          planMode={planMode}
+          onTogglePlanMode={() => setPlanMode((previous) => !previous)}
+          streaming={streaming}
+          onSend={() => void send()}
+          onStop={stop}
+          errorAr={error}
+          onDismissError={() => setError(null)}
+          attachRef={attachRef}
+        />
+      </div>
+
+      {listOpen && (
+        <div className={styles.sheetLayer} role="dialog" aria-modal="true" aria-label="المحادثات">
+          <button type="button" className={styles.sheetScrim} onClick={() => setListOpen(false)} aria-label="اقفل" />
+          <div className={styles.sheet}>
+            <div className={styles.sheetHead}>
+              <b>المحادثات</b>
+              <button type="button" className={styles.iconBtn} onClick={() => setListOpen(false)} aria-label="اقفل">
+                <X size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </div>
+            <div className={styles.sheetList}>
+              <button
+                type="button"
+                className={styles.chatRow}
+                data-active={active.id === MAIN_ID ? "true" : undefined}
+                onClick={() => openChat(MAIN_ID)}
+              >
+                <span className={styles.chatPin} aria-hidden="true">
+                  <Pin size={14} strokeWidth={1.8} />
+                </span>
+                <span className={styles.chatMain}>
+                  <span className={styles.chatTitle}>المحادثة الأساسية</span>
+                  <span className={styles.chatMeta}>
+                    ذاكرتك · {arDigits(trimMain(active.id === MAIN_ID ? active.messages : store.chats[0].messages).length)} رسالة
+                  </span>
+                </span>
+              </button>
+              {others.map((chat) => (
+                <button
+                  key={chat.id}
+                  type="button"
+                  className={styles.chatRow}
+                  data-active={active.id === chat.id ? "true" : undefined}
+                  onClick={() => openChat(chat.id)}
+                >
+                  <span className={styles.chatMain}>
+                    <span className={styles.chatTitle}>{chat.title}</span>
+                    <span className={styles.chatMeta}>
+                      {arDigits(chat.messages.length)} رسالة
+                      {chat.summarized ? " · اتلخّص" : ""}
+                    </span>
+                  </span>
+                  {chat.summarized && <span className={styles.chatBadge}>اتلخّص</span>}
+                </button>
+              ))}
+              {others.length === 0 && <div className={styles.sheetEmpty}>مفيش محادثات تانية — أي محادثة تفتحها هتظهر هنا.</div>}
+            </div>
+            <button type="button" className={styles.sheetNew} onClick={() => void startChat()}>
+              <Plus size={16} strokeWidth={1.8} aria-hidden="true" />
+              محادثة جديدة
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

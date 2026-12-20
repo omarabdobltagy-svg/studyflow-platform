@@ -63,6 +63,12 @@ export function MoreSheet({
       icon: <Layers size={21} strokeWidth={1.7} />,
     },
     {
+      href: "/ai",
+      title: "المساعد",
+      desc: "اسأل عن خطتك، أو ارفع خطتك وهو يقارنها ويعدّلها",
+      icon: <MessageCircleQuestion size={21} strokeWidth={1.7} />,
+    },
+    {
       href: "/progress",
       title: AR.nav.progress,
       desc: AR.nav.navItems.progressDesc,

@@ -94,7 +94,7 @@ export function MethodPanel({
                 <span className={styles.label} data-done={step.done ? "true" : undefined}>{step.label}</span>
                 {isActive && step.hint ? <span className={styles.hint}>{step.hint}</span> : null}
               </span>
-              <span className={styles.min}>{step.minutes ? `${num(step.minutes)} د` : ""}</span>
+              <span className={styles.min}>{step.minutes ? `${num(step.minutes)} دقيقة` : ""}</span>
               <button
                 type="button"
                 role="checkbox"

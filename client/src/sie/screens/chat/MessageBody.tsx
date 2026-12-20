@@ -1,0 +1,100 @@
+import React from "react";
+import styles from "./ChatScreen.module.css";
+
+/**
+ * The model's answer, read as the student would read it.
+ *
+ * A chat that prints raw markdown at a student is a chat that looks like a
+ * terminal. This renders the small set of things a study answer actually uses —
+ * paragraphs, a short list, a bolded number, a quoted line — and nothing else,
+ * because anything richer would be the model deciding the layout.
+ */
+
+type Inline = { text: string; bold?: boolean; code?: boolean; italic?: boolean };
+
+function inlineSegments(line: string): Inline[] {
+  const segments: Inline[] = [];
+  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\*[^*\n]+\*)/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(line))) {
+    if (match.index > last) segments.push({ text: line.slice(last, match.index) });
+    const token = match[0];
+    if (token.startsWith("**")) segments.push({ text: token.slice(2, -2), bold: true });
+    else if (token.startsWith("`")) segments.push({ text: token.slice(1, -1), code: true });
+    else segments.push({ text: token.slice(1, -1), italic: true });
+    last = match.index + token.length;
+  }
+  if (last < line.length) segments.push({ text: line.slice(last) });
+  return segments;
+}
+
+function renderLine(line: string, key: number): React.ReactNode {
+  return (
+    <React.Fragment key={key}>
+      {inlineSegments(line).map((segment, index) =>
+        segment.bold ? (
+          <strong key={index}>{segment.text}</strong>
+        ) : segment.code ? (
+          <code key={index} className={styles.code}>
+            {segment.text}
+          </code>
+        ) : segment.italic ? (
+          <em key={index}>{segment.text}</em>
+        ) : (
+          <React.Fragment key={index}>{segment.text}</React.Fragment>
+        ),
+      )}
+    </React.Fragment>
+  );
+}
+
+export function MessageBody({ text }: { text: string }) {
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <div className={styles.body}>
+      {blocks.map((block, blockIndex) => {
+        const lines = block.split("\n").filter((line) => line.trim().length > 0);
+        if (!lines.length) return null;
+
+        const isList = lines.every((line) => /^\s*([-•*]|\d+\.)\s+/.test(line));
+        if (isList) {
+          const ordered = /^\s*\d+\./.test(lines[0]);
+          const items = lines.map((line, index) => (
+            <li key={index}>{renderLine(line.replace(/^\s*([-•*]|\d+\.)\s+/, ""), index)}</li>
+          ));
+          return ordered ? <ol key={blockIndex}>{items}</ol> : <ul key={blockIndex}>{items}</ul>;
+        }
+
+        if (lines.length === 1 && /^#{1,3}\s/.test(lines[0])) {
+          return (
+            <p key={blockIndex} className={styles.heading}>
+              {renderLine(lines[0].replace(/^#{1,3}\s/, ""), 0)}
+            </p>
+          );
+        }
+
+        if (lines.every((line) => line.startsWith(">"))) {
+          return (
+            <blockquote key={blockIndex}>
+              {lines.map((line, index) => (
+                <p key={index}>{renderLine(line.replace(/^>\s?/, ""), index)}</p>
+              ))}
+            </blockquote>
+          );
+        }
+
+        return (
+          <p key={blockIndex}>
+            {lines.map((line, index) => (
+              <React.Fragment key={index}>
+                {index > 0 ? <br /> : null}
+                {renderLine(line, index)}
+              </React.Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}

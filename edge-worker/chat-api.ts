@@ -1,0 +1,503 @@
+import type { CoreBootstrapSnapshot } from "../core/types";
+
+/**
+ * The student's own conversation with the model.
+ *
+ * Two shapes of the same request:
+ *   mode "chat" — a question about his plan, answered from the plan itself.
+ *   mode "plan" — he hands over a plan of his own (text or a file), and the
+ *                 model compares it with the plan the platform built, says
+ *                 what differs, and ends with one machine block of proposed
+ *                 changes. Nothing is written here: the screen shows each
+ *                 change with an accept control, and the student's tap is what
+ *                 applies it through the endpoints that already own the plan.
+ *
+ * The reply streams. A student who waits twenty seconds for a first word
+ * closes the page; one who watches the answer arrive stays to the end.
+ */
+
+export interface ChatModelEnv {
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+  /** One setting, so a stronger model is a config change and not a code change. */
+  CHAT_MODEL?: string;
+  CF_AI_TOKEN?: string;
+  CF_ACCOUNT_ID?: string;
+  AI?: {
+    run(model: string, options: { messages: { role: string; content: string }[]; max_tokens?: number }): Promise<unknown>;
+  };
+}
+
+export const DEFAULT_CHAT_MODEL = "gemini-3.5-flash-lite";
+
+/** The model this deployment asks. Never written anywhere else. */
+export function chatModelFor(env: ChatModelEnv): string {
+  return env.CHAT_MODEL || env.GEMINI_MODEL || DEFAULT_CHAT_MODEL;
+}
+
+export interface ChatAttachmentInput {
+  name: string;
+  /** "text" carries the extracted words; "pdf" and "image" carry the file itself. */
+  kind: "text" | "pdf" | "image";
+  text?: string;
+  dataBase64?: string;
+  mimeType?: string;
+}
+
+export interface ChatTurnInput {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface ChatRequestBody {
+  messages?: ChatTurnInput[];
+  attachments?: ChatAttachmentInput[];
+  /** "summary" closes a temporary branch: it is folded into the long conversation. */
+  mode?: "chat" | "plan" | "summary";
+  /** The summary the long conversation already carries, when a branch is folded in. */
+  summary?: string;
+}
+
+const MAX_TURNS = 24;
+const MAX_TURN_CHARS = 4000;
+const MAX_ATTACHMENTS = 4;
+const MAX_ATTACHMENT_CHARS = 60_000;
+const MAX_PDF_BYTES = 6_000_000;
+
+const MODEL_OFF_AR = "المساعد مش متاح دلوقتي — مفتاح الموديل مش متظبط على السيرفر.";
+
+function sseHeaders(): Headers {
+  return new Headers({
+    "content-type": "text/event-stream; charset=utf-8",
+    "cache-control": "no-store, no-transform",
+    connection: "keep-alive",
+    "x-accel-buffering": "no",
+  });
+}
+
+function frame(payload: unknown): string {
+  return `data: ${JSON.stringify(payload)}\n\n`;
+}
+
+/* ------------------------------------------------------------------ context */
+
+/**
+ * What the model is allowed to know about him. Built from the same snapshot
+ * every screen reads, so the assistant and the app can never hold two different
+ * plans.
+ */
+export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
+  if (!snapshot) return "مفيش خطة محفوظة للحساب ده لسه.";
+  const today = snapshot.todayIso;
+  const daysTo = (iso: string | null): number | null => {
+    if (!iso) return null;
+    const from = Date.parse(`${today}T00:00:00Z`);
+    const to = Date.parse(`${iso}T00:00:00Z`);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+    return Math.round((to - from) / 86_400_000);
+  };
+  const subjects = snapshot.progress.bySubject.map((row) => {
+    const exam = snapshot.exams.find((entry) => entry.subjectName === row.subjectName && entry.hasExactDate) ?? null;
+    return {
+      subject: row.subjectName,
+      covered: row.coveredLessons,
+      total: row.totalLessons,
+      examDate: exam?.dateIso ?? null,
+      examDays: daysTo(exam?.dateIso ?? null),
+      minutesPlanned: row.estimatedMin,
+    };
+  });
+  const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node) => ({
+    title: node.title,
+    subject: node.subjectName,
+    minutes: node.estimateMin,
+    kind: String(node.kind),
+    status: node.status,
+  }));
+  const week = snapshot.plan.days.slice(0, 7).map((day) => ({
+    date: day.date,
+    cap: day.capMin,
+    load: day.loadMin,
+    steps: day.nodes.length,
+  }));
+  return JSON.stringify(
+    {
+      today,
+      mode: snapshot.plan.mode,
+      settings: {
+        capMin: snapshot.settings.capMin,
+        intensity: snapshot.settings.intensity,
+        studyWindow: snapshot.settings.studyWindow,
+      },
+      subjects,
+      exams: snapshot.exams.map((exam) => ({
+        examId: exam.id,
+        subject: exam.subjectName,
+        dateIso: exam.dateIso,
+        dateLabel: exam.dateLabel,
+        confirmed: exam.confirmed,
+      })),
+      todayPlan,
+      week,
+      backlogSteps: snapshot.backlog?.total ?? null,
+    },
+    null,
+    1,
+  );
+}
+
+const OPS_CONTRACT = `لو الطالب بعت خطته (وضع «خطتي»)، بعد كلامك حط بلوك واحد بس في آخر الرد بالشكل ده بالحرف:
+
+\`\`\`json
+{
+  "ops": [
+    { "op": "exam_date", "examId": "<من قايمة exams فوق>", "dateIso": "YYYY-MM-DD", "why": "سطر واحد بالعربي" },
+    { "op": "cap", "capMin": 45, "why": "سطر واحد" },
+    { "op": "intensity", "intensity": 1, "why": "سطر واحد" },
+    { "op": "mode", "mode": "task", "why": "سطر واحد" }
+  ],
+  "recommendations": [
+    { "title": "عنوان قصير", "text": "اللي شايفه غلط في خطته وليه، بالعربي", "severity": "high" }
+  ]
+}
+\`\`\`
+
+قواعد البلوك:
+- capMin من {30, 45, 60, 90, 120, 150} بالظبط. intensity من 1 لـ6. mode إما task أو time.
+- examId لازم يكون موجود حرفيًا في قايمة exams اللي فوق. لو مش موجود، متحطش العملية.
+- متحطش عملية مش في القايمة دي. مفيش تعديل تاني غير الأربعة دول.
+- لو محتاج معلومة من الطالب قبل ما تعدّل (مثلاً تاريخ امتحان مش عارفه)، حطها في recommendations كسؤال، ومتحطهاش في ops.
+- recommendations دي رأيك في خطته: 2 لـ4 عناصر، كل واحد محدد. مفيش كلام عام.
+- لو مفيش تغييرات مقترحة، خلي ops فاضية [] وسيب recommendations تتكلم.
+- الكلام العادي بتاعك قبل البلوك، مش جواه.`;
+
+export function systemPromptFor(snapshot: CoreBootstrapSnapshot | null, mode: "chat" | "plan" | "summary"): string {
+  if (mode === "summary") {
+    return `انت بتلخص محادثة بين طالب ومساعد دراسي، عشان المحادثة الطويلة تفضل قصيرة والذاكرة تفضل موجودة.
+
+اكتب ملخص عربي مضغوط، ٣ لـ٦ سطور، بالأسلوب ده:
+- اللي الطالب عايزه أو قرره (بالنسبة لخطته: تعديلات وافق عليها، تواريخ، أسئلة اتسألت).
+- اللي اتقال ومحتاج يفضل فاكره.
+- من غير مقدمات، من غير «الطالب سأل عن…» المتكررة، ومن غير رأي جديد.
+
+لو فيه ملخص قديم، ادمجه: الملخص الجديد لازم يشمل القديم في سطر أو سطرين + الجديد. متكررش نفس المعلومة مرتين. متزيدش عن ٦ سطور.
+
+الحد الأقصى ٢٥٠٠ حرف. لو القديم + الجديد أطول من كده، ادمج واختصر — الأولوية للقرارات والتواريخ اللي لسه سارية، وسيب التفاصيل اللي اتقفلت.`;
+  }
+  const base = `انت «مِحور» — المساعد الشخصي جوه تطبيق مِحور، لطالب في تانية بكالوريا (نظام البكالوريا المصرية، مسار هندسة/حاسبات).
+
+طريقة كلامك: مصري طبيعي، مباشر، من غير مقدمات ولا مجاملة ولا كلام تنمية بشرية. جمل قصيرة، وأرقام محددة. قول رأيك بصراحة لو شايف إن خطته غلط.
+
+اللي تعرفه عن الطالب وخططته (ده المصدر الوحيد للأرقام):
+${planContextFor(snapshot)}
+
+قواعد صارمة:
+- أي رقم تقوله لازم يكون من اللي فوق. لو مش موجود، قول «مش عندي الرقم ده» واسأل عنه بدل ما تخترع.
+- انت مش بتغيّر الخطة. انت بتقترح، والطالب هو اللي بيوافق.
+- الرد الافتراضي قصير: ٣–٦ جمل أو نقاط. لو الطالب طلب تفصيل، فصّل.
+- متكلمش عن تصميم ولا ألوان ولا كود. انت مساعد مذاكرة.
+- سؤال توضيحي واحد كتير، ومش إلا لو من غيره الإجابة هتكون تخمين.`;
+
+  if (mode !== "plan") return base;
+  return `${base}
+
+الطالب بعتلك خطة من عنده (ملف أو كلام) وبيقول «دي خطتي». اعمل بالترتيب ده:
+1. اقرا خطته، وقول في سطرين فهمك ليها: بتمشي على إيه، وإيه اللي فيها.
+2. **الفرق** بين خطته وخطة المنصة: تاريخ الامتحانات، عدد الدروس/المحاضرات، الدقايق اليومية، الترتيب، والمواد اللي ناقصة. مقارنة محددة، بأرقام من السياق.
+3. **التعديل** اللي تقترحه على خطته عشان تبقى قابلة للتنفيذ مع خطة المنصة.
+4. **توصياتك** على اللي شايفه غلط في خطته — ده الجزء المهم، متسيبوش.
+
+${OPS_CONTRACT}`;
+}
+
+/* ------------------------------------------------------------------ request */
+
+interface NormalizedRequest {
+  turns: ChatTurnInput[];
+  attachments: ChatAttachmentInput[];
+  mode: "chat" | "plan" | "summary";
+}
+
+function normalize(body: unknown): NormalizedRequest {
+  const raw = (body ?? {}) as ChatRequestBody;
+  const turns = Array.isArray(raw.messages)
+    ? raw.messages
+        .filter((turn) => turn && (turn.role === "user" || turn.role === "assistant") && typeof turn.text === "string")
+        .slice(-MAX_TURNS)
+        .map((turn) => ({ role: turn.role, text: turn.text.slice(0, MAX_TURN_CHARS) }))
+    : [];
+  const attachments = Array.isArray(raw.attachments)
+    ? raw.attachments
+        .filter((item) => item && typeof item.name === "string")
+        .slice(0, MAX_ATTACHMENTS)
+        .map((item) => ({
+          name: item.name.slice(0, 120),
+          kind:
+            item.kind === "pdf" ? ("pdf" as const) : item.kind === "image" ? ("image" as const) : ("text" as const),
+          text: typeof item.text === "string" ? item.text.slice(0, MAX_ATTACHMENT_CHARS) : undefined,
+          dataBase64: typeof item.dataBase64 === "string" ? item.dataBase64 : undefined,
+          mimeType: typeof item.mimeType === "string" ? item.mimeType.slice(0, 60) : undefined,
+        }))
+    : [];
+  const mode = raw.mode === "plan" ? "plan" : raw.mode === "summary" ? "summary" : "chat";
+  /* Folding a branch in: the summary the conversation already carries comes
+     first, so the new one merges into it instead of replacing what the student
+     said last week. */
+  const carried = typeof raw.summary === "string" ? raw.summary.trim().slice(0, MAX_ATTACHMENT_CHARS) : "";
+  if (mode === "summary" && carried) {
+    turns.unshift({ role: "user", text: `الملخص القديم للمحادثة:\n${carried}` });
+  }
+  return { turns, attachments, mode };
+}
+
+function attachmentBlock(attachments: ChatAttachmentInput[]): string {
+  const texts = attachments.filter((item) => item.kind === "text" && item.text);
+  if (!texts.length) return "";
+  return texts
+    .map((item) => `--- ملف: ${item.name} ---\n${item.text}`)
+    .join("\n\n");
+}
+
+/* ------------------------------------------------------------------ gemini */
+
+type GeminiPart = { text: string } | { inlineData: { mimeType: string; data: string } };
+
+function geminiContents(req: NormalizedRequest): { role: string; parts: GeminiPart[] }[] {
+  const contents = req.turns.map((turn) => ({
+    role: turn.role === "assistant" ? "model" : "user",
+    parts: [{ text: turn.text }] as GeminiPart[],
+  }));
+  const block = attachmentBlock(req.attachments);
+  const files = req.attachments.filter((item) => (item.kind === "pdf" || item.kind === "image") && item.dataBase64);
+  if (block || files.length) {
+    const target = contents.length && contents[contents.length - 1].role === "user" ? contents[contents.length - 1] : null;
+    const extra: GeminiPart[] = [];
+    if (block) extra.push({ text: `\n\n${block}` });
+    for (const file of files) {
+      extra.push({
+        inlineData: {
+          mimeType: file.kind === "pdf" ? "application/pdf" : file.mimeType || "image/jpeg",
+          data: file.dataBase64 as string,
+        },
+      });
+    }
+    if (target) target.parts.push(...extra);
+    else contents.push({ role: "user", parts: extra });
+  }
+  return contents;
+}
+
+/**
+ * Gemini's stream, read as text deltas.
+ *
+ * The frame boundary is a blank line and the payload is one `data:` line; a
+ * chunk can end anywhere inside either, so the parser keeps the tail until the
+ * next chunk completes it. A malformed frame is skipped, not fatal: one bad
+ * line should not end an answer the student is already reading.
+ */
+function geminiStreamReader(upstream: ReadableStream<Uint8Array>): ReadableStream<string> {
+  const decoder = new TextDecoder();
+  let buffer = "";
+  return new ReadableStream<string>({
+    async start(controller) {
+      const reader = upstream.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let cut = buffer.indexOf("\n\n");
+          while (cut !== -1) {
+            const frameText = buffer.slice(0, cut);
+            buffer = buffer.slice(cut + 2);
+            for (const line of frameText.split("\n")) {
+              if (!line.startsWith("data:")) continue;
+              const payload = line.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(payload) as {
+                  candidates?: { content?: { parts?: { text?: string }[] } }[];
+                };
+                const parts = parsed.candidates?.[0]?.content?.parts ?? [];
+                for (const part of parts) {
+                  if (typeof part?.text === "string" && part.text) controller.enqueue(part.text);
+                }
+              } catch {
+                /* one unreadable frame is skipped, the answer continues */
+              }
+            }
+            cut = buffer.indexOf("\n\n");
+          }
+        }
+      } finally {
+        reader.releaseLock();
+        controller.close();
+      }
+    },
+  });
+}
+
+async function streamFromGemini(
+  req: NormalizedRequest,
+  snapshot: CoreBootstrapSnapshot | null,
+  env: ChatModelEnv,
+  signal: AbortSignal | undefined,
+): Promise<Response> {
+  const key = env.GEMINI_API_KEY as string;
+  const model = chatModelFor(env);
+  const body = {
+    systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
+    contents: geminiContents(req),
+    generationConfig: {
+      temperature: req.mode === "plan" ? 0.35 : req.mode === "summary" ? 0.2 : 0.7,
+      maxOutputTokens: req.mode === "summary" ? 700 : 2400,
+    },
+    safetySettings: [],
+  };
+  const upstream = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+      signal,
+    },
+  );
+
+  if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => "");
+    return new Response(
+      frame({ errorAr: upstream.status === 429 ? "الطلبات كتير على الموديل دلوقتي. استنى دقيقة وجرب تاني." : "الموديل مش راد دلوقتي. جرب تاني بعد شوية." }) +
+        frame({ done: true, model, detail: detail.slice(0, 200) }),
+      { status: 200, headers: sseHeaders() },
+    );
+  }
+
+  const deltas = geminiStreamReader(upstream.body);
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const encoder = new TextEncoder();
+      const reader = deltas.getReader();
+      let sent = 0;
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          sent += value.length;
+          controller.enqueue(encoder.encode(frame({ delta: value })));
+        }
+        controller.enqueue(encoder.encode(frame({ done: true, model, chars: sent })));
+      } catch {
+        controller.enqueue(encoder.encode(frame({ errorAr: "الاتصال اتقطع قبل آخر الرد." })));
+      } finally {
+        controller.close();
+      }
+    },
+  });
+  return new Response(stream, { status: 200, headers: sseHeaders() });
+}
+
+/* ------------------------------------------------------------------ fallback */
+
+/**
+ * No Google key: Workers AI answers instead. It cannot stream, so the whole
+ * answer arrives as one delta and the screen says so rather than pretending a
+ * typing effect it does not have.
+ */
+async function respondWithWorkersAi(
+  req: NormalizedRequest,
+  snapshot: CoreBootstrapSnapshot | null,
+  env: ChatModelEnv,
+): Promise<Response> {
+  const unreadable = req.attachments.filter((item) => item.kind === "pdf" || item.kind === "image");
+  if (unreadable.length) {
+    return new Response(
+      frame({
+        errorAr:
+          "الملف ده مش هيتقرا دلوقتي (الموديل الاحتياطي مش بيقرا PDF ولا صور). حوّله نص أو ابعت صورة للصفحة، أو اسأل من غير الملف.",
+      }) + frame({ done: true, model: null }),
+      { status: 200, headers: sseHeaders() },
+    );
+  }
+  const model = env.CHAT_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const messages = [
+    { role: "system", content: systemPromptFor(snapshot, req.mode) },
+    ...req.turns.map((turn) => ({ role: turn.role, content: turn.text })),
+  ];
+  const block = attachmentBlock(req.attachments);
+  if (block) messages.push({ role: "user", content: block });
+
+  let text = "";
+  try {
+    let raw: unknown;
+    if (env.CF_AI_TOKEN && env.CF_ACCOUNT_ID) {
+      const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/run/${model}`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${env.CF_AI_TOKEN}`, "content-type": "application/json" },
+        body: JSON.stringify({ messages, max_tokens: 1800 }),
+      });
+      raw = await res.json();
+    } else if (env.AI) {
+      raw = await env.AI.run(model, { messages, max_tokens: 1800 });
+    } else {
+      return new Response(frame({ errorAr: MODEL_OFF_AR }) + frame({ done: true, model: null }), {
+        status: 200,
+        headers: sseHeaders(),
+      });
+    }
+    const anyRaw = raw as { response?: unknown; result?: { response?: unknown } };
+    text =
+      typeof anyRaw?.response === "string"
+        ? anyRaw.response
+        : typeof anyRaw?.result?.response === "string"
+          ? anyRaw.result.response
+          : "";
+  } catch {
+    text = "";
+  }
+  const payload = text
+    ? frame({ delta: text }) + frame({ done: true, model, streamed: false })
+    : frame({ errorAr: "الموديل مش راد دلوقتي. جرب تاني بعد شوية." }) + frame({ done: true, model, streamed: false });
+  return new Response(payload, { status: 200, headers: sseHeaders() });
+}
+
+/* ------------------------------------------------------------------ handler */
+
+export async function handleChatHttp(input: {
+  body: unknown;
+  env: ChatModelEnv;
+  snapshot: CoreBootstrapSnapshot | null;
+  signal?: AbortSignal;
+}): Promise<Response> {
+  const req = normalize(input.body);
+  if (!req.turns.length) {
+    return new Response(frame({ errorAr: "مفيش رسالة تتبعت." }) + frame({ done: true }), {
+      status: 200,
+      headers: sseHeaders(),
+    });
+  }
+  for (const attachment of req.attachments) {
+    if ((attachment.kind === "pdf" || attachment.kind === "image") && attachment.dataBase64) {
+      const approx = Math.floor((attachment.dataBase64.length * 3) / 4);
+      if (approx > MAX_PDF_BYTES) {
+        return new Response(
+          frame({ errorAr: `الملف ${attachment.name} أكبر من المسموح (٦ ميجا).` }) + frame({ done: true }),
+          { status: 200, headers: sseHeaders() },
+        );
+      }
+    }
+  }
+
+  if (input.env.GEMINI_API_KEY) {
+    try {
+      return await streamFromGemini(req, input.snapshot, input.env, input.signal);
+    } catch {
+      return new Response(
+        frame({ errorAr: "مش قادر أوصل للموديل دلوقتي. جرب تاني." }) + frame({ done: true, model: null }),
+        { status: 200, headers: sseHeaders() },
+      );
+    }
+  }
+  return respondWithWorkersAi(req, input.snapshot, input.env);
+}

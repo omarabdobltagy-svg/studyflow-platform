@@ -30741,6 +30741,365 @@ async function runProgressInsight(runner, facts, question, options = {}) {
   }
 }
 
+// edge-worker/chat-api.ts
+var DEFAULT_CHAT_MODEL = "gemini-3.5-flash-lite";
+function chatModelFor(env) {
+  return env.CHAT_MODEL || env.GEMINI_MODEL || DEFAULT_CHAT_MODEL;
+}
+var MAX_TURNS = 24;
+var MAX_TURN_CHARS = 4e3;
+var MAX_ATTACHMENTS = 4;
+var MAX_ATTACHMENT_CHARS = 6e4;
+var MAX_PDF_BYTES = 6e6;
+var MODEL_OFF_AR = "\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u0645\u0641\u062A\u0627\u062D \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0634 \u0645\u062A\u0638\u0628\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631.";
+function sseHeaders() {
+  return new Headers({
+    "content-type": "text/event-stream; charset=utf-8",
+    "cache-control": "no-store, no-transform",
+    connection: "keep-alive",
+    "x-accel-buffering": "no"
+  });
+}
+function frame(payload) {
+  return `data: ${JSON.stringify(payload)}
+
+`;
+}
+function planContextFor(snapshot) {
+  if (!snapshot) return "\u0645\u0641\u064A\u0634 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.";
+  const today = snapshot.todayIso;
+  const daysTo = (iso) => {
+    if (!iso) return null;
+    const from = Date.parse(`${today}T00:00:00Z`);
+    const to = Date.parse(`${iso}T00:00:00Z`);
+    if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
+    return Math.round((to - from) / 864e5);
+  };
+  const subjects = snapshot.progress.bySubject.map((row) => {
+    const exam = snapshot.exams.find((entry) => entry.subjectName === row.subjectName && entry.hasExactDate) ?? null;
+    return {
+      subject: row.subjectName,
+      covered: row.coveredLessons,
+      total: row.totalLessons,
+      examDate: exam?.dateIso ?? null,
+      examDays: daysTo(exam?.dateIso ?? null),
+      minutesPlanned: row.estimatedMin
+    };
+  });
+  const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node2) => ({
+    title: node2.title,
+    subject: node2.subjectName,
+    minutes: node2.estimateMin,
+    kind: String(node2.kind),
+    status: node2.status
+  }));
+  const week = snapshot.plan.days.slice(0, 7).map((day) => ({
+    date: day.date,
+    cap: day.capMin,
+    load: day.loadMin,
+    steps: day.nodes.length
+  }));
+  return JSON.stringify(
+    {
+      today,
+      mode: snapshot.plan.mode,
+      settings: {
+        capMin: snapshot.settings.capMin,
+        intensity: snapshot.settings.intensity,
+        studyWindow: snapshot.settings.studyWindow
+      },
+      subjects,
+      exams: snapshot.exams.map((exam) => ({
+        examId: exam.id,
+        subject: exam.subjectName,
+        dateIso: exam.dateIso,
+        dateLabel: exam.dateLabel,
+        confirmed: exam.confirmed
+      })),
+      todayPlan,
+      week,
+      backlogSteps: snapshot.backlog?.total ?? null
+    },
+    null,
+    1
+  );
+}
+var OPS_CONTRACT = `\u0644\u0648 \u0627\u0644\u0637\u0627\u0644\u0628 \u0628\u0639\u062A \u062E\u0637\u062A\u0647 (\u0648\u0636\u0639 \xAB\u062E\u0637\u062A\u064A\xBB)\u060C \u0628\u0639\u062F \u0643\u0644\u0627\u0645\u0643 \u062D\u0637 \u0628\u0644\u0648\u0643 \u0648\u0627\u062D\u062F \u0628\u0633 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0631\u062F \u0628\u0627\u0644\u0634\u0643\u0644 \u062F\u0647 \u0628\u0627\u0644\u062D\u0631\u0641:
+
+\`\`\`json
+{
+  "ops": [
+    { "op": "exam_date", "examId": "<\u0645\u0646 \u0642\u0627\u064A\u0645\u0629 exams \u0641\u0648\u0642>", "dateIso": "YYYY-MM-DD", "why": "\u0633\u0637\u0631 \u0648\u0627\u062D\u062F \u0628\u0627\u0644\u0639\u0631\u0628\u064A" },
+    { "op": "cap", "capMin": 45, "why": "\u0633\u0637\u0631 \u0648\u0627\u062D\u062F" },
+    { "op": "intensity", "intensity": 1, "why": "\u0633\u0637\u0631 \u0648\u0627\u062D\u062F" },
+    { "op": "mode", "mode": "task", "why": "\u0633\u0637\u0631 \u0648\u0627\u062D\u062F" }
+  ],
+  "recommendations": [
+    { "title": "\u0639\u0646\u0648\u0627\u0646 \u0642\u0635\u064A\u0631", "text": "\u0627\u0644\u0644\u064A \u0634\u0627\u064A\u0641\u0647 \u063A\u0644\u0637 \u0641\u064A \u062E\u0637\u062A\u0647 \u0648\u0644\u064A\u0647\u060C \u0628\u0627\u0644\u0639\u0631\u0628\u064A", "severity": "high" }
+  ]
+}
+\`\`\`
+
+\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0628\u0644\u0648\u0643:
+- capMin \u0645\u0646 {30, 45, 60, 90, 120, 150} \u0628\u0627\u0644\u0638\u0628\u0637. intensity \u0645\u0646 1 \u0644\u06406. mode \u0625\u0645\u0627 task \u0623\u0648 time.
+- examId \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0645\u0648\u062C\u0648\u062F \u062D\u0631\u0641\u064A\u064B\u0627 \u0641\u064A \u0642\u0627\u064A\u0645\u0629 exams \u0627\u0644\u0644\u064A \u0641\u0648\u0642. \u0644\u0648 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u060C \u0645\u062A\u062D\u0637\u0634 \u0627\u0644\u0639\u0645\u0644\u064A\u0629.
+- \u0645\u062A\u062D\u0637\u0634 \u0639\u0645\u0644\u064A\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0642\u0627\u064A\u0645\u0629 \u062F\u064A. \u0645\u0641\u064A\u0634 \u062A\u0639\u062F\u064A\u0644 \u062A\u0627\u0646\u064A \u063A\u064A\u0631 \u0627\u0644\u0623\u0631\u0628\u0639\u0629 \u062F\u0648\u0644.
+- \u0644\u0648 \u0645\u062D\u062A\u0627\u062C \u0645\u0639\u0644\u0648\u0645\u0629 \u0645\u0646 \u0627\u0644\u0637\u0627\u0644\u0628 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0639\u062F\u0651\u0644 (\u0645\u062B\u0644\u0627\u064B \u062A\u0627\u0631\u064A\u062E \u0627\u0645\u062A\u062D\u0627\u0646 \u0645\u0634 \u0639\u0627\u0631\u0641\u0647)\u060C \u062D\u0637\u0647\u0627 \u0641\u064A recommendations \u0643\u0633\u0624\u0627\u0644\u060C \u0648\u0645\u062A\u062D\u0637\u0647\u0627\u0634 \u0641\u064A ops.
+- recommendations \u062F\u064A \u0631\u0623\u064A\u0643 \u0641\u064A \u062E\u0637\u062A\u0647: 2 \u0644\u06404 \u0639\u0646\u0627\u0635\u0631\u060C \u0643\u0644 \u0648\u0627\u062D\u062F \u0645\u062D\u062F\u062F. \u0645\u0641\u064A\u0634 \u0643\u0644\u0627\u0645 \u0639\u0627\u0645.
+- \u0644\u0648 \u0645\u0641\u064A\u0634 \u062A\u063A\u064A\u064A\u0631\u0627\u062A \u0645\u0642\u062A\u0631\u062D\u0629\u060C \u062E\u0644\u064A ops \u0641\u0627\u0636\u064A\u0629 [] \u0648\u0633\u064A\u0628 recommendations \u062A\u062A\u0643\u0644\u0645.
+- \u0627\u0644\u0643\u0644\u0627\u0645 \u0627\u0644\u0639\u0627\u062F\u064A \u0628\u062A\u0627\u0639\u0643 \u0642\u0628\u0644 \u0627\u0644\u0628\u0644\u0648\u0643\u060C \u0645\u0634 \u062C\u0648\u0627\u0647.`;
+function systemPromptFor(snapshot, mode) {
+  if (mode === "summary") {
+    return `\u0627\u0646\u062A \u0628\u062A\u0644\u062E\u0635 \u0645\u062D\u0627\u062F\u062B\u0629 \u0628\u064A\u0646 \u0637\u0627\u0644\u0628 \u0648\u0645\u0633\u0627\u0639\u062F \u062F\u0631\u0627\u0633\u064A\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629 \u0627\u0644\u0637\u0648\u064A\u0644\u0629 \u062A\u0641\u0636\u0644 \u0642\u0635\u064A\u0631\u0629 \u0648\u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u062A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F\u0629.
+
+\u0627\u0643\u062A\u0628 \u0645\u0644\u062E\u0635 \u0639\u0631\u0628\u064A \u0645\u0636\u063A\u0648\u0637\u060C \u0663 \u0644\u0640\u0666 \u0633\u0637\u0648\u0631\u060C \u0628\u0627\u0644\u0623\u0633\u0644\u0648\u0628 \u062F\u0647:
+- \u0627\u0644\u0644\u064A \u0627\u0644\u0637\u0627\u0644\u0628 \u0639\u0627\u064A\u0632\u0647 \u0623\u0648 \u0642\u0631\u0631\u0647 (\u0628\u0627\u0644\u0646\u0633\u0628\u0629 \u0644\u062E\u0637\u062A\u0647: \u062A\u0639\u062F\u064A\u0644\u0627\u062A \u0648\u0627\u0641\u0642 \u0639\u0644\u064A\u0647\u0627\u060C \u062A\u0648\u0627\u0631\u064A\u062E\u060C \u0623\u0633\u0626\u0644\u0629 \u0627\u062A\u0633\u0623\u0644\u062A).
+- \u0627\u0644\u0644\u064A \u0627\u062A\u0642\u0627\u0644 \u0648\u0645\u062D\u062A\u0627\u062C \u064A\u0641\u0636\u0644 \u0641\u0627\u0643\u0631\u0647.
+- \u0645\u0646 \u063A\u064A\u0631 \u0645\u0642\u062F\u0645\u0627\u062A\u060C \u0645\u0646 \u063A\u064A\u0631 \xAB\u0627\u0644\u0637\u0627\u0644\u0628 \u0633\u0623\u0644 \u0639\u0646\u2026\xBB \u0627\u0644\u0645\u062A\u0643\u0631\u0631\u0629\u060C \u0648\u0645\u0646 \u063A\u064A\u0631 \u0631\u0623\u064A \u062C\u062F\u064A\u062F.
+
+\u0644\u0648 \u0641\u064A\u0647 \u0645\u0644\u062E\u0635 \u0642\u062F\u064A\u0645\u060C \u0627\u062F\u0645\u062C\u0647: \u0627\u0644\u0645\u0644\u062E\u0635 \u0627\u0644\u062C\u062F\u064A\u062F \u0644\u0627\u0632\u0645 \u064A\u0634\u0645\u0644 \u0627\u0644\u0642\u062F\u064A\u0645 \u0641\u064A \u0633\u0637\u0631 \u0623\u0648 \u0633\u0637\u0631\u064A\u0646 + \u0627\u0644\u062C\u062F\u064A\u062F. \u0645\u062A\u0643\u0631\u0631\u0634 \u0646\u0641\u0633 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0629 \u0645\u0631\u062A\u064A\u0646. \u0645\u062A\u0632\u064A\u062F\u0634 \u0639\u0646 \u0666 \u0633\u0637\u0648\u0631.
+
+\u0627\u0644\u062D\u062F \u0627\u0644\u0623\u0642\u0635\u0649 \u0662\u0665\u0660\u0660 \u062D\u0631\u0641. \u0644\u0648 \u0627\u0644\u0642\u062F\u064A\u0645 + \u0627\u0644\u062C\u062F\u064A\u062F \u0623\u0637\u0648\u0644 \u0645\u0646 \u0643\u062F\u0647\u060C \u0627\u062F\u0645\u062C \u0648\u0627\u062E\u062A\u0635\u0631 \u2014 \u0627\u0644\u0623\u0648\u0644\u0648\u064A\u0629 \u0644\u0644\u0642\u0631\u0627\u0631\u0627\u062A \u0648\u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E \u0627\u0644\u0644\u064A \u0644\u0633\u0647 \u0633\u0627\u0631\u064A\u0629\u060C \u0648\u0633\u064A\u0628 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644 \u0627\u0644\u0644\u064A \u0627\u062A\u0642\u0641\u0644\u062A.`;
+  }
+  const base = `\u0627\u0646\u062A \xAB\u0645\u0650\u062D\u0648\u0631\xBB \u2014 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0634\u062E\u0635\u064A \u062C\u0648\u0647 \u062A\u0637\u0628\u064A\u0642 \u0645\u0650\u062D\u0648\u0631\u060C \u0644\u0637\u0627\u0644\u0628 \u0641\u064A \u062A\u0627\u0646\u064A\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 (\u0646\u0638\u0627\u0645 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0627\u0644\u0645\u0635\u0631\u064A\u0629\u060C \u0645\u0633\u0627\u0631 \u0647\u0646\u062F\u0633\u0629/\u062D\u0627\u0633\u0628\u0627\u062A).
+
+\u0637\u0631\u064A\u0642\u0629 \u0643\u0644\u0627\u0645\u0643: \u0645\u0635\u0631\u064A \u0637\u0628\u064A\u0639\u064A\u060C \u0645\u0628\u0627\u0634\u0631\u060C \u0645\u0646 \u063A\u064A\u0631 \u0645\u0642\u062F\u0645\u0627\u062A \u0648\u0644\u0627 \u0645\u062C\u0627\u0645\u0644\u0629 \u0648\u0644\u0627 \u0643\u0644\u0627\u0645 \u062A\u0646\u0645\u064A\u0629 \u0628\u0634\u0631\u064A\u0629. \u062C\u0645\u0644 \u0642\u0635\u064A\u0631\u0629\u060C \u0648\u0623\u0631\u0642\u0627\u0645 \u0645\u062D\u062F\u062F\u0629. \u0642\u0648\u0644 \u0631\u0623\u064A\u0643 \u0628\u0635\u0631\u0627\u062D\u0629 \u0644\u0648 \u0634\u0627\u064A\u0641 \u0625\u0646 \u062E\u0637\u062A\u0647 \u063A\u0644\u0637.
+
+\u0627\u0644\u0644\u064A \u062A\u0639\u0631\u0641\u0647 \u0639\u0646 \u0627\u0644\u0637\u0627\u0644\u0628 \u0648\u062E\u0637\u0637\u062A\u0647 (\u062F\u0647 \u0627\u0644\u0645\u0635\u062F\u0631 \u0627\u0644\u0648\u062D\u064A\u062F \u0644\u0644\u0623\u0631\u0642\u0627\u0645):
+${planContextFor(snapshot)}
+
+\u0642\u0648\u0627\u0639\u062F \u0635\u0627\u0631\u0645\u0629:
+- \u0623\u064A \u0631\u0642\u0645 \u062A\u0642\u0648\u0644\u0647 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0645\u0646 \u0627\u0644\u0644\u064A \u0641\u0648\u0642. \u0644\u0648 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u060C \u0642\u0648\u0644 \xAB\u0645\u0634 \u0639\u0646\u062F\u064A \u0627\u0644\u0631\u0642\u0645 \u062F\u0647\xBB \u0648\u0627\u0633\u0623\u0644 \u0639\u0646\u0647 \u0628\u062F\u0644 \u0645\u0627 \u062A\u062E\u062A\u0631\u0639.
+- \u0627\u0646\u062A \u0645\u0634 \u0628\u062A\u063A\u064A\u0651\u0631 \u0627\u0644\u062E\u0637\u0629. \u0627\u0646\u062A \u0628\u062A\u0642\u062A\u0631\u062D\u060C \u0648\u0627\u0644\u0637\u0627\u0644\u0628 \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u0648\u0627\u0641\u0642.
+- \u0627\u0644\u0631\u062F \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A \u0642\u0635\u064A\u0631: \u0663\u2013\u0666 \u062C\u0645\u0644 \u0623\u0648 \u0646\u0642\u0627\u0637. \u0644\u0648 \u0627\u0644\u0637\u0627\u0644\u0628 \u0637\u0644\u0628 \u062A\u0641\u0635\u064A\u0644\u060C \u0641\u0635\u0651\u0644.
+- \u0645\u062A\u0643\u0644\u0645\u0634 \u0639\u0646 \u062A\u0635\u0645\u064A\u0645 \u0648\u0644\u0627 \u0623\u0644\u0648\u0627\u0646 \u0648\u0644\u0627 \u0643\u0648\u062F. \u0627\u0646\u062A \u0645\u0633\u0627\u0639\u062F \u0645\u0630\u0627\u0643\u0631\u0629.
+- \u0633\u0624\u0627\u0644 \u062A\u0648\u0636\u064A\u062D\u064A \u0648\u0627\u062D\u062F \u0643\u062A\u064A\u0631\u060C \u0648\u0645\u0634 \u0625\u0644\u0627 \u0644\u0648 \u0645\u0646 \u063A\u064A\u0631\u0647 \u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0647\u062A\u0643\u0648\u0646 \u062A\u062E\u0645\u064A\u0646.`;
+  if (mode !== "plan") return base;
+  return `${base}
+
+\u0627\u0644\u0637\u0627\u0644\u0628 \u0628\u0639\u062A\u0644\u0643 \u062E\u0637\u0629 \u0645\u0646 \u0639\u0646\u062F\u0647 (\u0645\u0644\u0641 \u0623\u0648 \u0643\u0644\u0627\u0645) \u0648\u0628\u064A\u0642\u0648\u0644 \xAB\u062F\u064A \u062E\u0637\u062A\u064A\xBB. \u0627\u0639\u0645\u0644 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u062F\u0647:
+1. \u0627\u0642\u0631\u0627 \u062E\u0637\u062A\u0647\u060C \u0648\u0642\u0648\u0644 \u0641\u064A \u0633\u0637\u0631\u064A\u0646 \u0641\u0647\u0645\u0643 \u0644\u064A\u0647\u0627: \u0628\u062A\u0645\u0634\u064A \u0639\u0644\u0649 \u0625\u064A\u0647\u060C \u0648\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0641\u064A\u0647\u0627.
+2. **\u0627\u0644\u0641\u0631\u0642** \u0628\u064A\u0646 \u062E\u0637\u062A\u0647 \u0648\u062E\u0637\u0629 \u0627\u0644\u0645\u0646\u0635\u0629: \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A\u060C \u0639\u062F\u062F \u0627\u0644\u062F\u0631\u0648\u0633/\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0627\u062A\u060C \u0627\u0644\u062F\u0642\u0627\u064A\u0642 \u0627\u0644\u064A\u0648\u0645\u064A\u0629\u060C \u0627\u0644\u062A\u0631\u062A\u064A\u0628\u060C \u0648\u0627\u0644\u0645\u0648\u0627\u062F \u0627\u0644\u0644\u064A \u0646\u0627\u0642\u0635\u0629. \u0645\u0642\u0627\u0631\u0646\u0629 \u0645\u062D\u062F\u062F\u0629\u060C \u0628\u0623\u0631\u0642\u0627\u0645 \u0645\u0646 \u0627\u0644\u0633\u064A\u0627\u0642.
+3. **\u0627\u0644\u062A\u0639\u062F\u064A\u0644** \u0627\u0644\u0644\u064A \u062A\u0642\u062A\u0631\u062D\u0647 \u0639\u0644\u0649 \u062E\u0637\u062A\u0647 \u0639\u0634\u0627\u0646 \u062A\u0628\u0642\u0649 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u062A\u0646\u0641\u064A\u0630 \u0645\u0639 \u062E\u0637\u0629 \u0627\u0644\u0645\u0646\u0635\u0629.
+4. **\u062A\u0648\u0635\u064A\u0627\u062A\u0643** \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0634\u0627\u064A\u0641\u0647 \u063A\u0644\u0637 \u0641\u064A \u062E\u0637\u062A\u0647 \u2014 \u062F\u0647 \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0645\u0647\u0645\u060C \u0645\u062A\u0633\u064A\u0628\u0648\u0634.
+
+${OPS_CONTRACT}`;
+}
+function normalize(body) {
+  const raw = body ?? {};
+  const turns = Array.isArray(raw.messages) ? raw.messages.filter((turn) => turn && (turn.role === "user" || turn.role === "assistant") && typeof turn.text === "string").slice(-MAX_TURNS).map((turn) => ({ role: turn.role, text: turn.text.slice(0, MAX_TURN_CHARS) })) : [];
+  const attachments = Array.isArray(raw.attachments) ? raw.attachments.filter((item2) => item2 && typeof item2.name === "string").slice(0, MAX_ATTACHMENTS).map((item2) => ({
+    name: item2.name.slice(0, 120),
+    kind: item2.kind === "pdf" ? "pdf" : item2.kind === "image" ? "image" : "text",
+    text: typeof item2.text === "string" ? item2.text.slice(0, MAX_ATTACHMENT_CHARS) : void 0,
+    dataBase64: typeof item2.dataBase64 === "string" ? item2.dataBase64 : void 0,
+    mimeType: typeof item2.mimeType === "string" ? item2.mimeType.slice(0, 60) : void 0
+  })) : [];
+  const mode = raw.mode === "plan" ? "plan" : raw.mode === "summary" ? "summary" : "chat";
+  const carried = typeof raw.summary === "string" ? raw.summary.trim().slice(0, MAX_ATTACHMENT_CHARS) : "";
+  if (mode === "summary" && carried) {
+    turns.unshift({ role: "user", text: `\u0627\u0644\u0645\u0644\u062E\u0635 \u0627\u0644\u0642\u062F\u064A\u0645 \u0644\u0644\u0645\u062D\u0627\u062F\u062B\u0629:
+${carried}` });
+  }
+  return { turns, attachments, mode };
+}
+function attachmentBlock(attachments) {
+  const texts = attachments.filter((item2) => item2.kind === "text" && item2.text);
+  if (!texts.length) return "";
+  return texts.map((item2) => `--- \u0645\u0644\u0641: ${item2.name} ---
+${item2.text}`).join("\n\n");
+}
+function geminiContents(req) {
+  const contents = req.turns.map((turn) => ({
+    role: turn.role === "assistant" ? "model" : "user",
+    parts: [{ text: turn.text }]
+  }));
+  const block = attachmentBlock(req.attachments);
+  const files = req.attachments.filter((item2) => (item2.kind === "pdf" || item2.kind === "image") && item2.dataBase64);
+  if (block || files.length) {
+    const target = contents.length && contents[contents.length - 1].role === "user" ? contents[contents.length - 1] : null;
+    const extra = [];
+    if (block) extra.push({ text: `
+
+${block}` });
+    for (const file2 of files) {
+      extra.push({
+        inlineData: {
+          mimeType: file2.kind === "pdf" ? "application/pdf" : file2.mimeType || "image/jpeg",
+          data: file2.dataBase64
+        }
+      });
+    }
+    if (target) target.parts.push(...extra);
+    else contents.push({ role: "user", parts: extra });
+  }
+  return contents;
+}
+function geminiStreamReader(upstream) {
+  const decoder = new TextDecoder();
+  let buffer = "";
+  return new ReadableStream({
+    async start(controller) {
+      const reader = upstream.getReader();
+      try {
+        for (; ; ) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          let cut = buffer.indexOf("\n\n");
+          while (cut !== -1) {
+            const frameText = buffer.slice(0, cut);
+            buffer = buffer.slice(cut + 2);
+            for (const line of frameText.split("\n")) {
+              if (!line.startsWith("data:")) continue;
+              const payload = line.slice(5).trim();
+              if (!payload || payload === "[DONE]") continue;
+              try {
+                const parsed = JSON.parse(payload);
+                const parts = parsed.candidates?.[0]?.content?.parts ?? [];
+                for (const part of parts) {
+                  if (typeof part?.text === "string" && part.text) controller.enqueue(part.text);
+                }
+              } catch {
+              }
+            }
+            cut = buffer.indexOf("\n\n");
+          }
+        }
+      } finally {
+        reader.releaseLock();
+        controller.close();
+      }
+    }
+  });
+}
+async function streamFromGemini(req, snapshot, env, signal) {
+  const key = env.GEMINI_API_KEY;
+  const model = chatModelFor(env);
+  const body = {
+    systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
+    contents: geminiContents(req),
+    generationConfig: {
+      temperature: req.mode === "plan" ? 0.35 : req.mode === "summary" ? 0.2 : 0.7,
+      maxOutputTokens: req.mode === "summary" ? 700 : 2400
+    },
+    safetySettings: []
+  };
+  const upstream = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify(body),
+      signal
+    }
+  );
+  if (!upstream.ok || !upstream.body) {
+    const detail = await upstream.text().catch(() => "");
+    return new Response(
+      frame({ errorAr: upstream.status === 429 ? "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0643\u062A\u064A\u0631 \u0639\u0644\u0649 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." : "\u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0634 \u0631\u0627\u062F \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629." }) + frame({ done: true, model, detail: detail.slice(0, 200) }),
+      { status: 200, headers: sseHeaders() }
+    );
+  }
+  const deltas = geminiStreamReader(upstream.body);
+  const stream = new ReadableStream({
+    async start(controller) {
+      const encoder2 = new TextEncoder();
+      const reader = deltas.getReader();
+      let sent = 0;
+      try {
+        for (; ; ) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          sent += value.length;
+          controller.enqueue(encoder2.encode(frame({ delta: value })));
+        }
+        controller.enqueue(encoder2.encode(frame({ done: true, model, chars: sent })));
+      } catch {
+        controller.enqueue(encoder2.encode(frame({ errorAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0622\u062E\u0631 \u0627\u0644\u0631\u062F." })));
+      } finally {
+        controller.close();
+      }
+    }
+  });
+  return new Response(stream, { status: 200, headers: sseHeaders() });
+}
+async function respondWithWorkersAi(req, snapshot, env) {
+  const unreadable = req.attachments.filter((item2) => item2.kind === "pdf" || item2.kind === "image");
+  if (unreadable.length) {
+    return new Response(
+      frame({
+        errorAr: "\u0627\u0644\u0645\u0644\u0641 \u062F\u0647 \u0645\u0634 \u0647\u064A\u062A\u0642\u0631\u0627 \u062F\u0644\u0648\u0642\u062A\u064A (\u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A \u0645\u0634 \u0628\u064A\u0642\u0631\u0627 PDF \u0648\u0644\u0627 \u0635\u0648\u0631). \u062D\u0648\u0651\u0644\u0647 \u0646\u0635 \u0623\u0648 \u0627\u0628\u0639\u062A \u0635\u0648\u0631\u0629 \u0644\u0644\u0635\u0641\u062D\u0629\u060C \u0623\u0648 \u0627\u0633\u0623\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0627\u0644\u0645\u0644\u0641."
+      }) + frame({ done: true, model: null }),
+      { status: 200, headers: sseHeaders() }
+    );
+  }
+  const model = env.CHAT_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const messages = [
+    { role: "system", content: systemPromptFor(snapshot, req.mode) },
+    ...req.turns.map((turn) => ({ role: turn.role, content: turn.text }))
+  ];
+  const block = attachmentBlock(req.attachments);
+  if (block) messages.push({ role: "user", content: block });
+  let text = "";
+  try {
+    let raw;
+    if (env.CF_AI_TOKEN && env.CF_ACCOUNT_ID) {
+      const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/ai/run/${model}`, {
+        method: "POST",
+        headers: { authorization: `Bearer ${env.CF_AI_TOKEN}`, "content-type": "application/json" },
+        body: JSON.stringify({ messages, max_tokens: 1800 })
+      });
+      raw = await res.json();
+    } else if (env.AI) {
+      raw = await env.AI.run(model, { messages, max_tokens: 1800 });
+    } else {
+      return new Response(frame({ errorAr: MODEL_OFF_AR }) + frame({ done: true, model: null }), {
+        status: 200,
+        headers: sseHeaders()
+      });
+    }
+    const anyRaw = raw;
+    text = typeof anyRaw?.response === "string" ? anyRaw.response : typeof anyRaw?.result?.response === "string" ? anyRaw.result.response : "";
+  } catch {
+    text = "";
+  }
+  const payload = text ? frame({ delta: text }) + frame({ done: true, model, streamed: false }) : frame({ errorAr: "\u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0634 \u0631\u0627\u062F \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629." }) + frame({ done: true, model, streamed: false });
+  return new Response(payload, { status: 200, headers: sseHeaders() });
+}
+async function handleChatHttp(input2) {
+  const req = normalize(input2.body);
+  if (!req.turns.length) {
+    return new Response(frame({ errorAr: "\u0645\u0641\u064A\u0634 \u0631\u0633\u0627\u0644\u0629 \u062A\u062A\u0628\u0639\u062A." }) + frame({ done: true }), {
+      status: 200,
+      headers: sseHeaders()
+    });
+  }
+  for (const attachment of req.attachments) {
+    if ((attachment.kind === "pdf" || attachment.kind === "image") && attachment.dataBase64) {
+      const approx = Math.floor(attachment.dataBase64.length * 3 / 4);
+      if (approx > MAX_PDF_BYTES) {
+        return new Response(
+          frame({ errorAr: `\u0627\u0644\u0645\u0644\u0641 ${attachment.name} \u0623\u0643\u0628\u0631 \u0645\u0646 \u0627\u0644\u0645\u0633\u0645\u0648\u062D (\u0666 \u0645\u064A\u062C\u0627).` }) + frame({ done: true }),
+          { status: 200, headers: sseHeaders() }
+        );
+      }
+    }
+  }
+  if (input2.env.GEMINI_API_KEY) {
+    try {
+      return await streamFromGemini(req, input2.snapshot, input2.env, input2.signal);
+    } catch {
+      return new Response(
+        frame({ errorAr: "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0648\u0635\u0644 \u0644\u0644\u0645\u0648\u062F\u064A\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0628 \u062A\u0627\u0646\u064A." }) + frame({ done: true, model: null }),
+        { status: 200, headers: sseHeaders() }
+      );
+    }
+  }
+  return respondWithWorkersAi(req, input2.snapshot, input2.env);
+}
+
 // edge-worker/d1-store.ts
 function toRecord(row) {
   return {
@@ -32403,6 +32762,21 @@ var sie_worker_default = {
         const headers = new Headers(pushRes.headers);
         for (const cookie of setCookies) headers.append("set-cookie", cookie);
         return new Response(pushRes.body, { status: pushRes.status, headers });
+      }
+      if (method === "POST" && url2.pathname === "/api/core/ai/chat") {
+        if (!viewer.userId) {
+          return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
+        }
+        const chatState = await userStore.load(storeKey);
+        const chatSnapshot = chatState ? computeBootstrapSnapshot(chatState, viewer) : null;
+        const chatRes = await handleChatHttp({
+          body,
+          env,
+          snapshot: chatSnapshot,
+          signal: request.signal
+        });
+        for (const cookie of setCookies) chatRes.headers.append("set-cookie", cookie);
+        return chatRes;
       }
       if (method === "POST" && url2.pathname === "/api/core/ai/brief") {
         if (!viewer.userId) {

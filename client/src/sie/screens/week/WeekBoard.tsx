@@ -146,7 +146,7 @@ export function WeekBoard({
                         aria-hidden="true"
                       />
                       <span className={styles.itemSubject}>{shortSubject(node.subjectName)}</span>
-                      <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} د`}</span>
+                      <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} دقيقة`}</span>
                     </span>
                     <span className={styles.itemTopic} dir="auto">{cleanTitle(node.title)}</span>
                   </button>
