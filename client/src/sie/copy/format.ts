@@ -61,7 +61,9 @@ export function durationAr(minutes: number): string {
   if (total < 1) return "";
   if (total < 60) {
     const minutesWord = total === 1 ? "دقيقة" : total === 2 ? "دقيقتين" : total <= 10 ? "دقايق" : "دقيقة";
-    return total === 1 || total === 2 ? minutesWord : `${num(total)} ${minutesWord}`;
+    if (total === 1) return "دقيقة واحدة";
+    if (total === 2) return "دقيقتين";
+    return `${num(total)} ${minutesWord}`;
   }
   /* To the nearest quarter of an hour: 4:55 is «٥ ساعات», 3:40 is «٣ ساعات
      وتلات أرباع», 3:45 is the same. */
@@ -76,11 +78,13 @@ export function durationAr(minutes: number): string {
 
 /** A count of lessons, with the same 3–10 plural rule as the rest of the copy. */
 export function lessonsAr(count: number): string {
+  /* One word for the unit everywhere in the app: مهمة. «درس» is the book's own
+     lesson, not the unit the plan counts in. */
   const n = Math.abs(Math.round(count));
-  if (n === 1) return "درس واحد";
-  if (n === 2) return "درسين";
-  if (n >= 3 && n <= 10) return `${num(n)} دروس`;
-  return `${num(n)} درس`;
+  if (n === 1) return "مهمة واحدة";
+  if (n === 2) return "مهمتين";
+  if (n >= 3 && n <= 10) return `${num(n)} مهام`;
+  return `${num(n)} مهمة`;
 }
 
 /** A count of tasks in the words Arabic actually uses for that number. */
