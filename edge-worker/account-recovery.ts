@@ -1,0 +1,429 @@
+import {
+  buildAuthCookieHeader,
+  hashPasswordPbkdf2,
+  maskIdentifier,
+  normalizeAuthIdentifier,
+  resolveAuthViewer,
+  signAuthSessionToken,
+  type AuthAccountStore,
+} from "../core/auth";
+import type { D1Like } from "./d1-store";
+
+/**
+ * What a student can do about the account itself when he cannot get in.
+ *
+ * Two flows, one sender: «نسيت كلمة السر» (a link that opens a page where a new
+ * password is set) and «أكد بريدك» (a link that proves the address is his, so a
+ * later reset can reach him at all). Both are built the same way, because both
+ * are the same kind of thing: a short-lived single-use token, stored as a hash,
+ * sent by email.
+ *
+ * Nothing here tells a stranger whether an address has an account. A request
+ * for an address nobody registered answers exactly like one that was sent, and
+ * the one thing that is said out loud, that email sending is not switched on
+ * for this deployment, is a fact about the deployment, not about the account.
+ */
+
+const RESET_TTL_MIN = 60;
+const VERIFY_TTL_MIN = 24 * 60;
+const MAX_PER_HOUR = 3;
+const RESET_FROM_FALLBACK = "onboarding@resend.dev";
+
+const GENERIC_SENT_AR =
+  "لو فيه حساب بالعنوان ده، رابط إعادة التعيين هيوصلك في خلال دقايق. بص في الـSpam كمان.";
+const UNAVAILABLE_AR =
+  "استرجاع كلمة السر بالإيميل لسه مش متفعّل على النسخة دي. كلمنا وإحنا نظبطها معاك.";
+
+export interface RecoveryEnv {
+  DB?: D1Like;
+  RESEND_API_KEY?: string;
+  RESET_FROM?: string;
+}
+
+export interface RecoveryRequest {
+  method: string;
+  /** Full pathname, e.g. /api/core/auth/forgot-password. */
+  path: string;
+  /** The query string, without the leading "?", for GET requests. */
+  search: string;
+  body: unknown;
+  cookies: Record<string, string>;
+  authSecret: string;
+  /** The address the student is talking to us on, for the link in the email. */
+  origin: string;
+  isSecureRequest: boolean;
+}
+
+export interface RecoveryResponse {
+  status: number;
+  body: unknown;
+  setCookie?: string;
+}
+
+const enc = new TextEncoder();
+
+function bytesToHex(bytes: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < bytes.length; i++) out += bytes[i]!.toString(16).padStart(2, "0");
+  return out;
+}
+
+/** The token itself never touches the database: only this does. */
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", enc.encode(value));
+  return bytesToHex(new Uint8Array(digest));
+}
+
+function newToken(): string {
+  return bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(32)));
+}
+
+function isoInMinutes(minutes: number): string {
+  return new Date(Date.now() + minutes * 60_000).toISOString();
+}
+
+function bodyOf(req: RecoveryRequest): Record<string, unknown> {
+  return typeof req.body === "object" && req.body !== null ? (req.body as Record<string, unknown>) : {};
+}
+
+function pathOf(req: RecoveryRequest): string {
+  return req.path.replace(/^\/api\/core/, "");
+}
+
+/* ---- email ---------------------------------------------------------------- */
+
+type Delivery = "sent" | "unavailable" | "failed";
+
+async function sendEmail(
+  env: RecoveryEnv,
+  to: string,
+  subject: string,
+  html: string,
+): Promise<Delivery> {
+  const key = env.RESEND_API_KEY;
+  /* No key is not a failure: the flow is built and switched off until the key
+     exists, and the screen says so in one calm sentence. */
+  if (!key) return "unavailable";
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: env.RESET_FROM || RESET_FROM_FALLBACK,
+        to: [to],
+        subject,
+        html,
+      }),
+    });
+    return res.ok ? "sent" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+/** The shell every MEHWAR email uses: one column, right to left, no images. */
+function emailShell(title: string, lines: string[], actionLabel: string, actionUrl: string): string {
+  const paragraphs = lines
+    .map(
+      (line) =>
+        `<p style="margin:0 0 14px;font-size:15px;line-height:1.9;color:#3B3733;">${line}</p>`,
+    )
+    .join("");
+  return `<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${title}</title></head>
+<body style="margin:0;padding:28px 18px;background:#F4EFE8;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;">
+  <div style="max-width:520px;margin:0 auto;background:#FFFDFA;border:1px solid #E7DFD3;border-radius:16px;padding:28px 24px;">
+    <p style="margin:0 0 20px;font-size:12px;letter-spacing:.14em;color:#9A8F80;">MEHWAR</p>
+    <h1 style="margin:0 0 18px;font-size:21px;line-height:1.5;color:#1C1916;">${title}</h1>
+    ${paragraphs}
+    <a href="${actionUrl}" style="display:inline-block;margin:8px 0 18px;padding:13px 22px;border-radius:999px;background:#1C1916;color:#FFFDFA;font-size:15px;font-weight:600;text-decoration:none;">${actionLabel}</a>
+    <p style="margin:0;font-size:13px;line-height:1.9;color:#8C8377;">لو الزرار مش شغال، انسخ الرابط ده:<br><span style="word-break:break-all;color:#5C544A;">${actionUrl}</span></p>
+  </div>
+  <p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.8;color:#9A8F80;text-align:center;">مِحور — نظام تشغيل المذاكرة</p>
+</body></html>`;
+}
+
+/* ---- tokens --------------------------------------------------------------- */
+
+interface ResetRow {
+  token_hash: string;
+  account_id: string;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+}
+
+interface VerifyRow {
+  token_hash: string;
+  account_id: string;
+  email: string;
+  created_at: string;
+  expires_at: string;
+  used_at: string | null;
+}
+
+async function countRecent(db: D1Like, table: "password_resets" | "email_verifications", accountId: string): Promise<number> {
+  const since = new Date(Date.now() - 60 * 60_000).toISOString();
+  const row = await db
+    .prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE account_id = ?1 AND created_at >= ?2`)
+    .bind(accountId, since)
+    .first<{ n: number }>();
+  return Number(row?.n ?? 0);
+}
+
+/**
+ * Sends the verification link for an account, or reports that this deployment
+ * cannot send yet. Exported because sign-up calls it: a new email account is
+ * unverified until the link is opened, and the email is what makes that true.
+ */
+export async function sendVerificationEmail(
+  env: RecoveryEnv,
+  accounts: AuthAccountStore,
+  identifier: string,
+  origin: string,
+): Promise<Delivery> {
+  const idRes = normalizeAuthIdentifier(identifier);
+  if (!idRes.ok || idRes.kind !== "email") return "unavailable";
+  if (!env.DB) return "unavailable";
+  const account = await accounts.findByIdentifier(idRes.normalized);
+  if (!account) return "unavailable";
+  if (account.emailVerifiedAt) return "sent";
+
+  const recent = await countRecent(env.DB, "email_verifications", account.id);
+  if (recent >= MAX_PER_HOUR) return "sent";
+
+  const token = newToken();
+  const tokenHash = await sha256Hex(token);
+  const now = new Date().toISOString();
+  /* One live link at a time: asking again replaces the old one, so a link that
+     was forwarded by mistake stops working. */
+  await env.DB.prepare("DELETE FROM email_verifications WHERE account_id = ?1").bind(account.id).run();
+  await env.DB.prepare(
+    `INSERT INTO email_verifications (token_hash, account_id, email, created_at, expires_at, used_at)
+     VALUES (?1, ?2, ?3, ?4, ?5, NULL)`,
+  )
+    .bind(tokenHash, account.id, idRes.normalized, now, isoInMinutes(VERIFY_TTL_MIN))
+    .run();
+
+  const url = `${origin}/verify-email?token=${encodeURIComponent(token)}`;
+  return sendEmail(
+    env,
+    idRes.normalized,
+    "أكد بريدك في مِحور",
+    emailShell(
+      "بريدك محتاج تأكيد",
+      [
+        "دوس على الزرار ده عشان نتأكد إن البريد ده بتاعك. بعدها لو نسيت كلمة السر، الرابط هيوصلك عليه على طول.",
+        "الرابط صالح لمدة يوم كامل.",
+      ],
+      "أكد بريدي",
+      url,
+    ),
+  );
+}
+
+/* ---- the handler ---------------------------------------------------------- */
+
+export async function handleRecoveryHttp(
+  req: RecoveryRequest,
+  accounts: AuthAccountStore,
+  env: RecoveryEnv,
+): Promise<RecoveryResponse> {
+  const path = pathOf(req);
+  const method = req.method.toUpperCase();
+
+  if (!env.DB) {
+    return { status: 503, body: { errorAr: "الحساب مش متاح على النسخة دي — قاعدة البيانات مش مربوطة" } };
+  }
+  const db = env.DB;
+
+  /* -- نسيت كلمة السر: ask for a link -- */
+  if (method === "POST" && path === "/auth/forgot-password") {
+    const body = bodyOf(req);
+    const idRes = normalizeAuthIdentifier(typeof body.identifier === "string" ? body.identifier : "");
+    /* A malformed identifier answers like a known one: the shape of the reply
+       is not a place to learn who has an account. */
+    if (!idRes.ok || idRes.kind !== "email") {
+      return { status: 200, body: { ok: true, delivery: env.RESEND_API_KEY ? "sent" : "unavailable", messageAr: env.RESEND_API_KEY ? GENERIC_SENT_AR : UNAVAILABLE_AR } };
+    }
+
+    const account = await accounts.findByIdentifier(idRes.normalized);
+    if (account) {
+      const recent = await countRecent(db, "password_resets", account.id);
+      if (recent < MAX_PER_HOUR) {
+        const token = newToken();
+        const tokenHash = await sha256Hex(token);
+        const now = new Date().toISOString();
+        await db.prepare("DELETE FROM password_resets WHERE account_id = ?1").bind(account.id).run();
+        await db.prepare(
+          `INSERT INTO password_resets (token_hash, account_id, created_at, expires_at, used_at)
+           VALUES (?1, ?2, ?3, ?4, NULL)`,
+        )
+          .bind(tokenHash, account.id, now, isoInMinutes(RESET_TTL_MIN))
+          .run();
+
+        const url = `${req.origin}/reset-password?token=${encodeURIComponent(token)}`;
+        const delivery = await sendEmail(
+          env,
+          idRes.normalized,
+          "إعادة تعيين كلمة السر في مِحور",
+          emailShell(
+            "كلمة سر جديدة",
+            [
+              `وصلنا طلب إن حد يغيّر كلمة سر حساب مِحور بتاع <b dir="ltr">${maskIdentifier(account.identifierNormalized, "email")}</b>.`,
+              "دوس على الزرار عشان تحط كلمة سر جديدة. الرابط صالح لمدة ساعة، وبيشتغل مرة واحدة.",
+              "لو مش انت اللي طلبت، اتجاهل الإيميل ده — حسابك مش هيتغير.",
+            ],
+            "كلمة سر جديدة",
+            url,
+          ),
+        );
+        return {
+          status: 200,
+          body: {
+            ok: true,
+            delivery,
+            messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : GENERIC_SENT_AR,
+          },
+        };
+      }
+    }
+
+    const delivery = env.RESEND_API_KEY ? "sent" : "unavailable";
+    return { status: 200, body: { ok: true, delivery, messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : GENERIC_SENT_AR } };
+  }
+
+  /* -- the reset page asks whether its link is still good -- */
+  if (method === "GET" && path === "/auth/reset-password") {
+    const token = new URLSearchParams(req.search).get("token") ?? "";
+    if (!token) return { status: 200, body: { valid: false } };
+    const tokenHash = await sha256Hex(token);
+    const row = await db
+      .prepare("SELECT * FROM password_resets WHERE token_hash = ?1")
+      .bind(tokenHash)
+      .first<ResetRow>();
+    if (!row || row.used_at || row.expires_at <= new Date().toISOString()) {
+      return { status: 200, body: { valid: false } };
+    }
+    const account = await accounts.findById(row.account_id);
+    if (!account) return { status: 200, body: { valid: false } };
+    return {
+      status: 200,
+      body: {
+        valid: true,
+        masked: maskIdentifier(account.identifierNormalized, account.identifierKind),
+        displayName: account.displayName,
+      },
+    };
+  }
+
+  /* -- the reset page sends the new password -- */
+  if (method === "POST" && path === "/auth/reset-password") {
+    const body = bodyOf(req);
+    const token = typeof body.token === "string" ? body.token : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 8) {
+      return { status: 400, body: { errorAr: "كلمة المرور لازم تكون 8 حروف أو أرقام على الأقل" } };
+    }
+    if (password.length > 128) {
+      return { status: 400, body: { errorAr: "كلمة المرور طويلة زيادة عن اللازم" } };
+    }
+    if (!token) return { status: 400, body: { errorAr: "الرابط ناقص — افتحه من الإيميل تاني" } };
+
+    const tokenHash = await sha256Hex(token);
+    const row = await db
+      .prepare("SELECT * FROM password_resets WHERE token_hash = ?1")
+      .bind(tokenHash)
+      .first<ResetRow>();
+    if (!row || row.used_at || row.expires_at <= new Date().toISOString()) {
+      return { status: 400, body: { errorAr: "الرابط ده انتهت صلاحيته أو اتستخدم قبل كده. اطلب رابط جديد." } };
+    }
+    const account = await accounts.findById(row.account_id);
+    if (!account) {
+      return { status: 400, body: { errorAr: "الحساب ده مش موجود" } };
+    }
+
+    const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
+    const now = new Date().toISOString();
+    const nextEpoch = (account.sessionEpoch ?? 0) + 1;
+    await db
+      .prepare(
+        `UPDATE accounts
+           SET password_salt_hex = ?2, password_hash_hex = ?3, session_epoch = ?4, updated_at = ?5
+         WHERE id = ?1`,
+      )
+      .bind(account.id, saltHex, hashHex, nextEpoch, now)
+      .run();
+    await db.prepare("UPDATE password_resets SET used_at = ?2 WHERE token_hash = ?1").bind(tokenHash, now).run();
+    /* Every other live link for this account dies with the password it was
+       meant to replace. */
+    await db.prepare("DELETE FROM password_resets WHERE account_id = ?1").bind(account.id).run();
+
+    /* The student who just set the password is signed in on this device; every
+       other device is signed out by the epoch bump. */
+    const sessionToken = await signAuthSessionToken(account.id, req.authSecret, undefined, nextEpoch);
+    return {
+      status: 200,
+      body: { ok: true },
+      setCookie: buildAuthCookieHeader(sessionToken, req.isSecureRequest),
+    };
+  }
+
+  /* -- تأكيد البريد: the page opens with the token -- */
+  if (method === "POST" && path === "/auth/verify-email") {
+    const body = bodyOf(req);
+    const token = typeof body.token === "string" ? body.token : "";
+    if (!token) return { status: 400, body: { errorAr: "الرابط ناقص — افتحه من الإيميل تاني" } };
+    const tokenHash = await sha256Hex(token);
+    const row = await db
+      .prepare("SELECT * FROM email_verifications WHERE token_hash = ?1")
+      .bind(tokenHash)
+      .first<VerifyRow>();
+    if (!row) return { status: 400, body: { errorAr: "الرابط ده مش مظبوط — اطلب واحد جديد من الإعدادات." } };
+    if (row.used_at) {
+      const account = await accounts.findById(row.account_id);
+      if (account?.emailVerifiedAt) return { status: 200, body: { ok: true, already: true } };
+      return { status: 400, body: { errorAr: "الرابط ده اتستخدم قبل كده — اطلب واحد جديد." } };
+    }
+    if (row.expires_at <= new Date().toISOString()) {
+      return { status: 400, body: { errorAr: "الرابط ده انتهت صلاحيته — اطلب واحد جديد من الإعدادات." } };
+    }
+    const account = await accounts.findById(row.account_id);
+    if (!account) return { status: 400, body: { errorAr: "الحساب ده مش موجود" } };
+
+    const now = new Date().toISOString();
+    await db.prepare("UPDATE email_verifications SET used_at = ?2 WHERE token_hash = ?1").bind(tokenHash, now).run();
+    await db.prepare("UPDATE accounts SET email_verified_at = ?2, updated_at = ?2 WHERE id = ?1").bind(account.id, now).run();
+    return { status: 200, body: { ok: true, email: row.email } };
+  }
+
+  /* -- ابعت الرابط تاني، من جوه التطبيق -- */
+  if (method === "POST" && path === "/auth/resend-verification") {
+    const viewer = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore: accounts,
+    });
+    if (!viewer.authenticated || !viewer.userId) {
+      return { status: 401, body: { errorAr: "لازم تسجل دخول الأول" } };
+    }
+    const account = await accounts.findById(viewer.userId);
+    if (!account) return { status: 401, body: { errorAr: "الحساب ده مش موجود" } };
+    if (account.identifierKind !== "email") {
+      return { status: 400, body: { errorAr: "الحساب ده على رقم موبايل، مفيش بريد نتأكده." } };
+    }
+    if (account.emailVerifiedAt) {
+      return { status: 200, body: { ok: true, already: true, delivery: "sent" } };
+    }
+    const delivery = await sendVerificationEmail(env, accounts, account.identifierNormalized, req.origin);
+    if (delivery === "unavailable") {
+      return { status: 200, body: { ok: false, delivery, messageAr: UNAVAILABLE_AR } };
+    }
+    return {
+      status: 200,
+      body: { ok: true, delivery, messageAr: "بعتنا رابط التأكيد تاني. بص في الـSpam لو مش لاقيه." },
+    };
+  }
+
+  return { status: 404, body: { errorAr: "مسار الحساب غير موجود" } };
+}

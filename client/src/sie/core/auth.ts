@@ -36,6 +36,11 @@ export interface Viewer {
    * this device knows.
    */
   platformsStepDone?: boolean;
+  /**
+   * Whether the address is proved to be the student's. Undefined on a build
+   * that does not answer with it; a phone account answers true.
+   */
+  emailVerified?: boolean;
 }
 
 export class AuthError extends Error {
@@ -346,6 +351,66 @@ export async function deleteAccount(password: string): Promise<void> {
   exitGuestMode();
   clearDeviceVault();
   forgetDeviceDrafts();
+}
+
+/* ---- what a student can do about the account itself ---------------------- */
+
+export interface ResetRequestResult {
+  delivery: "sent" | "unavailable" | "failed";
+  messageAr: string;
+}
+
+/**
+ * «نسيت كلمة السر» — asks the server for a link.
+ *
+ * The answer says nothing about whether the address has an account: it says
+ * whether this deployment can send email at all, which is the same fact for
+ * everybody.
+ */
+export async function requestPasswordReset(identifier: string): Promise<ResetRequestResult> {
+  return call<ResetRequestResult>("/auth/forgot-password", {
+    method: "POST",
+    body: JSON.stringify({ identifier }),
+  });
+}
+
+/** Is the link in this URL still good, and whose account is it? */
+export async function checkResetToken(
+  token: string,
+): Promise<{ valid: boolean; masked?: string; displayName?: string | null }> {
+  return call(`/auth/reset-password?token=${encodeURIComponent(token)}`, { method: "GET" });
+}
+
+/**
+ * Sets the new password. The server signs this device in with a new session
+ * generation, so every other device that was signed in is signed out.
+ */
+export async function resetPassword(token: string, password: string): Promise<void> {
+  await call("/auth/reset-password", {
+    method: "POST",
+    body: JSON.stringify({ token, password }),
+  });
+  clearLocalAccount();
+  exitGuestMode();
+  forgetDeviceDrafts();
+}
+
+export async function verifyEmailToken(
+  token: string,
+): Promise<{ ok: boolean; already?: boolean; email?: string }> {
+  return call("/auth/verify-email", {
+    method: "POST",
+    body: JSON.stringify({ token }),
+  });
+}
+
+export async function resendVerificationEmail(): Promise<{
+  ok: boolean;
+  already?: boolean;
+  delivery?: string;
+  messageAr?: string;
+}> {
+  return call("/auth/resend-verification", { method: "POST" });
 }
 
 /** True when the app should be usable without an account on this device. */

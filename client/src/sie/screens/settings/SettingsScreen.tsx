@@ -12,7 +12,7 @@ import {
   setNotifyHour,
   type NotifyState,
 } from "../../core/notify";
-import { signOut } from "../../core/auth";
+import { resendVerificationEmail, signOut } from "../../core/auth";
 import { useSieTheme, type SieTheme } from "../../design/theme";
 import { PALETTES, type SiePalette } from "../../design/palettes";
 import { useSieMetric, type SieMetric } from "../../design/metric";
@@ -170,6 +170,24 @@ export function SettingsScreen() {
     },
   });
 
+  /* رابط تأكيد البريد بيتبعت من هنا، ولو الإرسال مش متفعّل على النسخة دي
+     الرسالة بتقول كده بهدوء بدل ما الطالب يستنى إيميل مش هيجي. */
+  async function resendVerification() {
+    setVerifyBusy(true);
+    setVerifyNote(null);
+    try {
+      const res = await resendVerificationEmail();
+      setVerifyNote(
+        res.messageAr ??
+          (res.ok ? "بعتنا رابط التأكيد. بص في الـSpam لو مش لاقيه." : "مش قادرين نبعت دلوقتي — جرّب بعد شوية."),
+      );
+    } catch {
+      setVerifyNote("مش قادرين نبعت دلوقتي — جرّب بعد شوية.");
+    } finally {
+      setVerifyBusy(false);
+    }
+  }
+
   const sessionLabel = (() => {
     if (!viewer) return "جاري التحقق";
     if (viewer.mode === "server" || viewer.mode === "offline") {
@@ -190,6 +208,8 @@ export function SettingsScreen() {
   const [freshToken, setFreshToken] = useState<string | null>(null);
   const [tokenBusy, setTokenBusy] = useState(false);
   const [linkCode, setLinkCode] = useState<string | null>(null);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyNote, setVerifyNote] = useState<string | null>(null);
 
   // The read-only token is a fact on the server, not a local flag: the row shows
   // what the server says, and the token itself is shown once and then forgotten.
@@ -429,6 +449,26 @@ export function SettingsScreen() {
               </span>
               <span className={styles.rowValue} dir="ltr">{viewer?.identifierMasked ?? "—"}</span>
             </div>
+            {/* بريد مش متأكد = رابط استرجاع كلمة السر مش مضمون يوصله. الصف
+                بيقعد لحد ما يتأكد، ومش بيقفل حاجة في التطبيق. */}
+            {viewer?.authenticated && viewer.emailVerified === false ? (
+              <div className={styles.row}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>البريد مش متأكد</span>
+                  <span className={styles.rowHint}>
+                    {verifyNote ?? "افتح الرابط اللي بعتناه على بريدك — لو نسيت كلمة السر، ده اللي هيوصّلك"}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  className={styles.telegramBtn}
+                  onClick={() => void resendVerification()}
+                  disabled={verifyBusy}
+                >
+                  {verifyBusy ? "..." : "ابعت الرابط تاني"}
+                </button>
+              </div>
+            ) : null}
             {/* A row that only explains a code nobody can get is a dead end:
                 the button makes the code, and the code, the bot and a copy
                 button sit right under it. */}
