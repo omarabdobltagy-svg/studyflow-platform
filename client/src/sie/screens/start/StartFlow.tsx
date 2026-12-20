@@ -13,6 +13,8 @@ import {
   emptyDraft,
   readDraft,
   resolveSubjects,
+  missingElectiveGroup,
+  requiredElectiveGroups,
   saveDraft,
   stepIssues,
   type StartDraft,
@@ -247,17 +249,21 @@ export default function StartFlow() {
                 study today leaves them here and finds them in الإعدادات. The
                 answers given so far are already saved, so nothing is lost. */}
             {draft.step === 2 ? (
-              <button
-                type="button"
-                className={styles.skipLink}
-                onClick={() => {
-                  setSkipProgress(true);
-                  patch({ step: 3 });
-                  bodyRef.current?.scrollTo({ top: 0 });
-                }}
-              >
-                عدّي للخطة
-              </button>
+              /* «عدّي للخطة» مش موجود للشعبة اللي ليها مادة تخصص: السكيب كان
+                 بيسيب الطالب بمنهج ناقص. باقي الشعب بتعدّي عادي. */
+              missingElectiveGroup(draft) || requiredElectiveGroups(draft).length > 0 ? null : (
+                <button
+                  type="button"
+                  className={styles.skipLink}
+                  onClick={() => {
+                    setSkipProgress(true);
+                    patch({ step: 3 });
+                    bodyRef.current?.scrollTo({ top: 0 });
+                  }}
+                >
+                  عدّي للخطة
+                </button>
+              )
             ) : (
               <button type="button" className={styles.skipLink} onClick={leaveForToday}>
                 كمّل بعدين

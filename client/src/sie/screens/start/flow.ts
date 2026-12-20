@@ -176,6 +176,28 @@ export function resolveSubjects(draft: StartDraft): FlowSubject[] {
   return [...required, ...electives];
 }
 
+/**
+ * A track that names an elective group expects exactly one of them: the
+ * ministry structure is three core subjects plus the track's own specialization.
+ * A student who leaves it unchosen studies a curriculum with a hole in it, so the
+ * track step does not close without it.
+ */
+export function requiredElectiveGroups(draft: StartDraft): { id: string; nameAr: string }[][] {
+  if (!draft.trackId) return [];
+  return getSIEElectiveGroups(draft.trackId)
+    .filter((group) => group.length > 1)
+    .map((group) => group.map((subject) => ({ id: subject.subjectId, nameAr: subject.nameAr })));
+}
+
+/** The elective the track still expects and has not been given, if any. */
+export function missingElectiveGroup(draft: StartDraft): { id: string; nameAr: string }[] | null {
+  for (const group of requiredElectiveGroups(draft)) {
+    const chosen = Object.values(draft.electiveChoice).some((id) => group.some((subject) => subject.id === id));
+    if (!chosen) return group;
+  }
+  return null;
+}
+
 export function progressFor(draft: StartDraft, key: string): SubjectProgress {
   return draft.progress[key] ?? emptyProgress;
 }
@@ -207,6 +229,8 @@ export function stepIssues(draft: StartDraft, step: number): string[] {
       if (draft.trackText.trim().length < 2) issues.push("اكتب اسم الشعبة أو المسار.");
     } else if (draft.systemId && !draft.trackId) {
       issues.push("اختار شعبتك.");
+    } else if (draft.trackId && missingElectiveGroup(draft)) {
+      issues.push("اختار مادة تخصصك — الشعبة دي فيها مادة اختيارية.");
     }
   }
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { GRADE_YEARS, SYSTEM_OPTIONS, catalogTracks, type StartDraft } from "./flow";
+import { GRADE_YEARS, SYSTEM_OPTIONS, catalogTracks, requiredElectiveGroups, type StartDraft } from "./flow";
 import styles from "./StartFlow.module.css";
 
 export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: Partial<StartDraft>) => void }) {
@@ -120,6 +120,43 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
       ) : (
         <p className={styles.hint}>اختار نظامك الأول عشان نعرض الشعب المتاحة.</p>
       )}
+
+      {/* مادة التخصص بتتسأل هنا، تحت الشعبة اللي طلبتها، مش في خطوة تانية:
+          سؤال واحد إجباري على نفس الشاشة، عشان المنهج ما يطلعش ناقص. */}
+      {draft.trackId &&
+        requiredElectiveGroups(draft).map((group, index) => {
+          const chosenId = Object.values(draft.electiveChoice).find((id) => group.some((subject) => subject.id === id)) ?? "";
+          return (
+            <div className={styles.section} key={`elective-${index}`}>
+              <span className={styles.label}>مادة تخصصك</span>
+              <div className={styles.chipRow} role="radiogroup" aria-label="مادة تخصصك">
+                {group.map((subject) => {
+                  const active = chosenId === subject.id;
+                  return (
+                    <button
+                      key={subject.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      className={[styles.chip, active ? styles.chipActive : ""].filter(Boolean).join(" ")}
+                      onClick={() => patch({ electiveChoice: { ...draft.electiveChoice, [String(index)]: subject.id } })}
+                    >
+                      {active && (
+                        <span className={styles.chipCheck} aria-hidden="true">
+                          <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M2.5 6.4 5 8.9 9.5 3.6" />
+                          </svg>
+                        </span>
+                      )}
+                      {subject.nameAr}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className={styles.hint}>الشعبة دي فيها مادة تخصص واحدة — اختارها عشان خطتك تبقى كاملة.</p>
+            </div>
+          );
+        })}
     </section>
   );
 }
