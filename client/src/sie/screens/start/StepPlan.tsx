@@ -45,7 +45,8 @@ export function StepPlan({
   return (
     <section className={styles.step} data-entrance="true">
       <p className={styles.kicker}>خطتك</p>
-      <h1 className={styles.title}>دي خطتك لأول أسبوع</h1>
+      {/* العنوان بيمشي على طول الخطة اللي تحتيه: خطة ٢١ يوم مش "أول أسبوع". */}
+      <h1 className={styles.title}>{preview ? "دي خطتك" : "دي خطتك لأول أسبوع"}</h1>
       <p className={styles.sub}>
         مبنية على إجاباتك: {countPhrase(subjects.length, "مادة واحدة", "مادتين", "مواد", "مادة")}
         {plan.missingCount > 0
