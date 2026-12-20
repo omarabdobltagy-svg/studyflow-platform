@@ -447,18 +447,16 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     return () => window.cancelAnimationFrame(raf);
   }, [reduced]);
 
-  const W = 248;
-  const H = 176;
+  /* The bell as it was built: its own width, its own height, its own tilt. */
+  const W = 240;
+  const H = 172;
   const cx = W / 2;
-  const apexY = 20;
-  const Hc = 121;
-  /* Base 224 wide over a 121 funnel: 1.85, the reference's proportion. */
-  const R = 112;
-  /* The camera is low: the base ellipse is almost a flat line. */
-  const k = 0.08;
-  const MER = 56;
-  /* The surface closes to a point at the top: no neck, no plateau. */
-  const NECK = 0;
+  const apexY = 22;
+  const Hc = 88;
+  const R = 100;
+  const k = 0.28;
+  const MER = 32;
+  const NECK = 0.02;
 
   /* A rounded-square section, so a turn of the surface reads on screen: the
      rings narrow and widen instead of sitting still. */
@@ -468,12 +466,8 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     return 1 / Math.pow(Math.pow(c, 2.5) + Math.pow(s, 2.5), 1 / 2.5);
   };
 
-  /* One equation, no table: the radius opens as t^1.5, so t=0 is a point and
-     the body keeps opening all the way to the foot. */
-  const prof = (t: number) => Math.pow(Math.max(0, Math.min(1, t)), 1.5);
-
   /* One radius for the rings and the meridians alike: same centre, same tilt. */
-  const radiusAt = (t: number, a: number, R0: number) => R0 * prof(t) * shape(a + phase);
+  const radiusAt = (t: number, a: number, R0: number) => R0 * Math.pow(t, 1.5) * shape(a + phase);
   const at = (t: number, a: number, y0: number, R0: number) => {
     const th = a + phase;
     const r = radiusAt(t, a, R0);
@@ -504,18 +498,22 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     { y0: apexY + 16, R0: R * 1.04, op: 0.4 },
     { y0: apexY, R0: R, op: 1 },
   ];
-  /* Rings only low down, and faint: above half they read as a lampshade. */
+  /* The rings the bell had. The last one is drawn apart, because its edge has
+     to dissolve rather than cut. */
   const rings = [
-    { t: 0.12, op: 0.1 },
-    { t: 0.24, op: 0.09 },
-    { t: 0.36, op: 0.08 },
-    { t: 0.48, op: 0.07 },
+    { t: 0.2, op: 0.06 },
+    { t: 0.32, op: 0.08 },
+    { t: 0.44, op: 0.1 },
+    { t: 0.55, op: 0.15 },
+    { t: 0.66, op: 0.12 },
+    { t: 0.78, op: 0.1 },
+    { t: 0.88, op: 0.08 },
   ];
 
   const mer = Array.from({ length: MER }, (_, i) => (i / MER) * Math.PI * 2);
 
-  /* The body, not just its lines: the silhouette down the left, around the
-     base, and back up the right. */
+  /* The body, not just its lines: down one side, around the base ring, and back
+     up the other, so the fill closes on the same curve the base is drawn with. */
   const body = (y0: number, R0: number) => {
     const aL = Math.PI - phase;
     const aR = -phase;
@@ -537,9 +535,6 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     }
     return `${pts.join("")}Z`;
   };
-
-  const band = (from: number, to: number, y0: number, R0: number) =>
-    mer.map((a) => meridian(a, y0, R0, from, to, 4)).join("");
 
   return (
     <svg
@@ -584,22 +579,18 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
         <g key={li} opacity={l.op}>
           <path d={body(l.y0, l.R0)} fill="url(#covBody)" stroke="none" />
           <circle cx={cx} cy={l.y0 + 2} r={Hc * 0.6} fill="url(#covLight)" stroke="none" />
-          <g fill="none" stroke="#fff" strokeWidth="0.6">
-            <path d={band(0.7, 1, l.y0, l.R0)} strokeOpacity={0.08} />
-            <path d={band(0.35, 0.7, l.y0, l.R0)} strokeOpacity={0.14} />
-            <path d={band(0.05, 0.35, l.y0, l.R0)} strokeOpacity={0.22} />
-            {/* The last 5% above the apex stays faint, so the meeting point is
-                not a dark knot. */}
-            <path d={band(0, 0.05, l.y0, l.R0)} strokeOpacity={0.06} />
+          <g fill="none" stroke="#fff" strokeWidth="0.7">
+            <path d={mer.map((a) => meridian(a, l.y0, l.R0, 0.5, 1, 5)).join("")} strokeOpacity={0.13} />
+            <path d={mer.map((a) => meridian(a, l.y0, l.R0, NECK, 0.5, 5)).join("")} strokeOpacity={0.075} />
             {rings.map((r) => (
               <path key={r.t} d={ring(r.t, l.y0, l.R0)} strokeOpacity={r.op} />
             ))}
-            <path d={ring(1, l.y0, l.R0)} stroke="url(#covEdge)" strokeOpacity={0.16} />
+            <path d={ring(1, l.y0, l.R0)} stroke="url(#covEdge)" strokeOpacity={0.07} />
           </g>
         </g>
       ))}
-      <circle cx={cx} cy={apexY} r="14" fill="url(#covApex)" stroke="none" />
-      <circle cx={cx} cy={apexY} r="2.5" fill="#f4621b" stroke="none" />
+      <circle cx={cx} cy={apexY + 2} r="20" fill="url(#covApex)" stroke="none" />
+      <circle cx={cx} cy={apexY + 2} r="6" fill="#f4621b" stroke="none" />
     </svg>
   );
 }
