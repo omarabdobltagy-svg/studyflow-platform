@@ -268,10 +268,12 @@ function isUnreachableServer(err: unknown): boolean {
    request and nothing the student can do about it. Twelve seconds is far more
    than a healthy call needs (the live ones answer in 0.1–0.3s) and short enough
    that a stuck one turns into a real error the screen can show. */
-const API_TIMEOUT_MS = 30_000;
+const API_TIMEOUT_MS = 15_000;
 /* The plan is the biggest answer the app asks for, and on a slow mobile line it
    is the one that needs the most room: forty-five seconds, not thirty. */
-const BOOTSTRAP_TIMEOUT_MS = 45_000;
+/* الخطة ٨ ثواني مش ٤٥: طلب معلّق بيخلي الطالب قدام skeleton أبدي،
+   والرسالة بعد ٨ ثواني أرحم من ٤٥. */
+const BOOTSTRAP_TIMEOUT_MS = 8_000;
 
 function timeoutSignal(ms = API_TIMEOUT_MS): AbortSignal | undefined {
   try {

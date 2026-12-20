@@ -240,7 +240,7 @@ export default function PlanScreen() {
     /* شاشة فاضية لحد ما الخطة توصل = تطبيق ميت. الشكل نفسه، باهت: نفس
        الأعمدة ونفس ارتفاعات الكروت، فمفيش قفزة لما البيانات تجي. */
     return (
-      <div className={styles.skelScreen} aria-busy="true">
+      <div className={styles.skelScreen + " bs-skeleton"} aria-busy="true" data-skeleton>
         <span className={styles.skelHead} data-skeleton />
         <div className={styles.skelCol}>
           <span className={styles.skelCard} data-skeleton />
