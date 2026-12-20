@@ -164,6 +164,12 @@ function hashOf(text: string): number {
 /** The lesson's picture, once per card per session. A miss is remembered too. */
 export async function imageFor(node: { id: string; subjectName?: string | null; title?: string | null }): Promise<string | null> {
   if (CACHE.has(node.id)) return CACHE.get(node.id) ?? null;
+  /* Only two subjects have a picture that passed review: Arabic and History.
+     Everywhere else the card draws its plate — a photo is the exception. */
+  if (!/عربي|عربية|تاريخ/.test(node.subjectName ?? "")) {
+    CACHE.set(node.id, null);
+    return null;
+  }
 
   /* 1. The curated photo for this subject, when the lesson is not about
      something more specific than its subject. */

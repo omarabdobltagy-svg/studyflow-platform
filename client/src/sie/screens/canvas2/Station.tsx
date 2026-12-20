@@ -244,6 +244,9 @@ export function Station({
   /* The study steps are a panel under the card, not a squeezed branch in the
      column: the column keeps the real children (video, quiz, homework, file). */
   const sideBranches = (branches ?? []).filter((branch) => branch.kind !== "study");
+  /* A homework is solved, not studied by a method: no picture, no steps, no
+     method switch on it. Those belong to lessons and revisions. */
+  const studiable = node.kind === "lesson" || node.kind === "review" || node.kind === "lecture";
   const sideCount = Math.min(6, sideBranches.length);
   /* Branches alternate sides, and each side spreads its own over the card's
      height: two on a side sit at 33% and 67%, one sits in the middle. */
@@ -424,7 +427,7 @@ export function Station({
       ) : null}
       {active ? (
         <>
-          <CardMedia node={node}>
+          {studiable ? <CardMedia node={node}>
             <div className={styles.head}>
               <div className={styles.headText}>
                 <h2 className={styles.title}>{arNum(node.title)}</h2>
@@ -435,7 +438,7 @@ export function Station({
                 {`${arNum(index)} | ${chipWord}`}
               </span>
             </div>
-          </CardMedia>
+          </CardMedia> : null}
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>
@@ -511,7 +514,7 @@ export function Station({
     </article>
     {/* The steps, as a panel of their own under the card: wide enough for a
         number, a one-line label, its minutes and a box on one row. */}
-    {active && node.method && node.method.steps.length > 0 ? (
+    {active && studiable && node.method && node.method.steps.length > 0 ? (
       <div className={styles.stepsWrap}>
         <MethodPanel
           method={node.method}
