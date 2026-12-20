@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "f70a76028012458e64949270484ed0a598d118af";
+var BUILD_COMMIT = "540afd87f8e3365a572b04706b2d88df9c99cedf";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(auth): a signed-in account never wears the demo badge";
-var BUILD_AT = "2026-12-20T12:42:03.844Z";
+var BUILD_SUBJECT = "fix(method): one tap sends one step toggle";
+var BUILD_AT = "2026-12-20T12:55:59.878Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
