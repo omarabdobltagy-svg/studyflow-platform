@@ -277,3 +277,100 @@
   color: #8a8078;
   unicode-bidi: plaintext;
 }
+
+/* الخطوة الحالية: جملة أمر واحدة كبيرة، والضغطة عليها بتطلّعها وبتجيب اللي بعدها. */
+.stepCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-card);
+  background-color: var(--accent-soft);
+  overflow: hidden;
+}
+
+.stepLabel {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-h3, 18px);
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.stepHint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-small, 14px);
+  line-height: 1.7;
+}
+
+.stepFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.stepMin {
+  color: var(--text-faint);
+  font-size: var(--fs-meta, 12px);
+}
+
+.stepDone {
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  padding: 8px 18px;
+  background-color: var(--accent-ink);
+  color: var(--accent-on, #0b0b0d);
+  font-family: var(--font-ar);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stepDone:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.allDone {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-small, 14px);
+}
+
+.upcoming {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.upcomingRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: var(--fs-small, 14px);
+}
+
+.upcomingNum {
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.upcomingText {
+  flex: 1 1 auto;
+  line-height: 1.6;
+}
+
+.count {
+  color: var(--text-faint);
+  font-size: var(--fs-meta, 12px);
+  font-variant-numeric: tabular-nums;
+}

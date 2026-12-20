@@ -1,3 +1,4 @@
+import { dayCapMinutes } from "./ai/energy-effects";
 import { formatDayLabelAr, arNum } from "./planner";
 import { fallbackReason, guardReason } from "./reasonGuard";
 import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
@@ -2681,6 +2682,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     settings: {
       mode: state.student.planMode,
       capMin: state.student.dailyMinuteCap,
+      /* أرقام الطاقة من نفس الدالة اللي المحرك بيقصّ بيها اليوم، عشان الخيار
+         يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
+      energyOptions: ([1, 2, 3] as const).map((level) => ({
+        level,
+        minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) }),
+      })),
       intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
       energyByDate: state.student.energyByDate ?? {},

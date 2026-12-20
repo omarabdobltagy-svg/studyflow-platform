@@ -867,3 +867,10 @@
 @media (prefers-reduced-motion: reduce) {
   .skelTitle, .skelMeta, .skelCard { animation: none; opacity: 0.6; }
 }
+
+.energyMin {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--text-faint);
+}

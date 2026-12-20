@@ -1034,6 +1034,8 @@ export interface CoreBootstrapSnapshot {
     mode: PlanMode;
     capMin: CapOption;
     intensity: PlanIntensity;
+    /** Minutes each energy level gives the day, from the planner's own rule. */
+    energyOptions?: { level: 1 | 2 | 3; minutes: number }[];
     studyWindow: StudyWindow;
     energyByDate: Record<string, 1 | 2 | 3>;
     navPosition: NavDockPosition;

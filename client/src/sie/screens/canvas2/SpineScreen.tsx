@@ -11,6 +11,7 @@ import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
 import { NodeSheet } from "./NodeSheet";
 import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
+import { num } from "../../copy/format";
 import styles from "./SpineScreen.module.css";
 
 /**
@@ -234,7 +235,11 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               { level: 1 as const, label: "واطية" },
               { level: 2 as const, label: "متوسطة" },
               { level: 3 as const, label: "عالية" },
-            ]).map((choice) => (
+            ]).map((choice) => {
+              /* الرقم من نفس قاعدة المحرك (settings.energyOptions)، مش تقدير. */
+              const minutes = (snapshot.settings as { energyOptions?: { level: number; minutes: number }[] })
+                .energyOptions?.find((option) => option.level === choice.level)?.minutes;
+              return (
               <button
                 key={choice.level}
                 type="button"
@@ -248,8 +253,10 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                 }}
               >
                 {choice.label}
+                {typeof minutes === "number" ? <span className={styles.energyMin}>{`${num(minutes)} دقيقة`}</span> : null}
               </button>
-            ))}
+              );
+            })}
           </div>
         ) : null}
         {/* The two drawers' handles: the panels are off-canvas below 1024, and
