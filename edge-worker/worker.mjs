@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "10dd19ad9c7a3831d97afcc07bf620b06fd0e3b9";
+var BUILD_COMMIT = "4633ef90bfa75d83c5e72dd18b71d70c71922a15";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(auth): login signs the token with the account's current session epoch";
-var BUILD_AT = "2026-12-20T14:20:06.816Z";
+var BUILD_SUBJECT = "fix(canvas): \u0631\u0624\u0649 says the empty state in words instead of a template with no value";
+var BUILD_AT = "2026-12-20T14:21:59.666Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
