@@ -326,6 +326,8 @@ export function Station({
           : undefined
       }
       data-branches={branches && branches.length > 0 ? "true" : undefined}
+      /* One branch beside the card: the pair is what centres, not the card. */
+      data-side-single={branches && branches.length === 1 ? "true" : undefined}
     >
       {/* The step's own children, hung beside the card the way the reference
           draws them: a curve out of the card's edge to a small card. Below 768

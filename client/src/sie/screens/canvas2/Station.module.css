@@ -1769,3 +1769,18 @@
     width: 170px;
   }
 }
+
+/* With one branch the card and the branch are one row: the card steps back by
+   half of the branch column so the pair sits centred in the canvas, and the
+   branch never reaches a panel. `translate` composes with the entrance
+   animation's `transform`, which a transform here would have overridden. */
+@media (min-width: 1024px) {
+  .station[data-side-single="true"] {
+    translate: -97px 0;
+  }
+}
+@media (min-width: 1280px) {
+  .station[data-side-single="true"] {
+    translate: -107px 0;
+  }
+}
