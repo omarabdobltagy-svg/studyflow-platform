@@ -115,7 +115,7 @@ async function fromCategory(category: string): Promise<Page[]> {
  * run (no canvas, a tainted draw) lets the picture through rather than blocking
  * the card.
  */
-async function looksLikePhoto(url: string): Promise<boolean> {
+async function looksLikePhoto(url: string, strictBrightness = true): Promise<boolean> {
   if (typeof document === "undefined") return true;
   return new Promise<boolean>((resolve) => {
     const img = new Image();
@@ -145,7 +145,10 @@ async function looksLikePhoto(url: string): Promise<boolean> {
         /* A photo has many colours, or — a scanned page — a wide tonal spread.
            A flat drawing has neither. A bright, evenly lit graphic is refused. */
         const photographic = seen.size >= 400 || spread >= 26;
-        done(photographic && meanLum / 255 <= 0.86);
+        /* A scanned manuscript is a bright, pale page and still a photograph:
+           for the calligraphy and manuscript categories the brightness gate is
+           off, and only the "is it a drawing" test stays. */
+        done(photographic && (!strictBrightness || meanLum / 255 <= 0.86));
       } catch {
         done(true);
       }
@@ -209,7 +212,8 @@ export async function imageFor(node: { id: string; subjectName?: string | null; 
       for (let step = 0; step < candidates.length && step < 5; step += 1) {
         const pick = candidates[(start + step) % candidates.length];
         if (USED.has(pick.url)) continue;
-        if (!(await looksLikePhoto(pick.url))) continue;
+        const strict = !/calligraphy|manuscript/i.test(category);
+        if (!(await looksLikePhoto(pick.url, strict))) continue;
         found = pick.url;
         USED.add(pick.url);
         break;
