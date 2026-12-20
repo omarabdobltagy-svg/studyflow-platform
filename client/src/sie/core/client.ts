@@ -281,6 +281,19 @@ function timeoutSignal(ms = API_TIMEOUT_MS): AbortSignal | undefined {
   }
 }
 
+/** طلب الخطة اللي بدأ من الـHTML قبل الباندل: بياخده أول كومبوننت يطلبه. */
+function takeEarlyBootstrap(): Promise<CoreBootstrapSnapshot | null> | null {
+  const w = window as unknown as { __sieBoot?: Promise<unknown> | null };
+  const pending = w.__sieBoot;
+  if (!pending) return null;
+  w.__sieBoot = null;
+  return pending.then((value) => {
+    const body = value as { snapshot?: CoreBootstrapSnapshot } | null;
+    if (!body) return null;
+    return (body.snapshot ?? (body as CoreBootstrapSnapshot)) || null;
+  });
+}
+
 function isTimeout(err: unknown): boolean {
   return (
     err instanceof DOMException && (err.name === "TimeoutError" || err.name === "AbortError")
@@ -357,8 +370,12 @@ export const coreApiClient: CoreApiClient = {
       throw new Error("أنت غير متصل حاليًا");
     }
     try {
+      /* الطلب اللي بدأ من الـHTML (لو موجود) بيتاخد مرة واحدة بس، وبعده
+         المسار العادي. أي كتابة بتتخطّاه زي ما بتتخطى الكاش. */
+      const early = takeEarlyBootstrap();
+      const fromEarly = early ? await early : null;
       const snap = applyDemoProgress(
-        await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario),
+        fromEarly ?? (await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario)),
       );
       saveLastKnownSnapshot(snap);
       return snap;

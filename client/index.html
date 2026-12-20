@@ -216,6 +216,19 @@
         </div>
       </div>
     </div>
+    <script>
+      /* طلب الخطة بيبدأ من الـHTML نفسه، قبل ما الباندل ينزل أصلاً: على شبكة
+         بطيئة الباندل بيتأخر ثواني ورا الخطوط، ومش معقول الطالب يستنى الاثنين
+         ورا بعض. الكومبوننت بياخد نفس الطلب الجاهز ده بدل ما يعمله تاني. */
+      try {
+        window.__sieBoot = fetch("/api/core/bootstrap", {
+          credentials: "include",
+          headers: { accept: "application/json" },
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
     <script>
       // A deploy renames the hashed bundles. If this HTML is an older copy, the
