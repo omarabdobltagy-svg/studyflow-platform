@@ -30475,10 +30475,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "3728fbfe2fd3ef9748cbf225e9d15a2d035ef10e";
+var BUILD_COMMIT = "cefdd359d83a86860187a6de3256561e21bbab96";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix207: \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0647\u064A\u062F\u0631 \u0627\u0644\u062B\u0627\u0628\u062A \u0641\u064A \u0633\u062A\u0627\u064A\u0644\u0634\u064A\u062A \u0639\u0627\u0645 (\u0643\u0627\u0646\u062A \u0641\u064A \u0645\u0644\u0641 \u0627\u0644\u0643\u0627\u0646\u0641\u0633 \u0628\u0633)";
-var BUILD_AT = "2026-12-20T09:35:21.811Z";
+var BUILD_SUBJECT = "fix208: \u0627\u0644\u062F\u064A\u0645\u0648 \u0644\u0644\u0632\u0648\u0627\u0631 \u0628\u0633 \u2014 \u062D\u0633\u0627\u0628 \u0645\u0633\u062C\u0651\u0644 \u0645\u0627\u064A\u0631\u062C\u0639\u0634 seed \u0648\u0644\u0627 \u064A\u0645\u0646\u0639 \u0627\u0644\u062D\u0641\u0638";
+var BUILD_AT = "2026-12-20T09:37:59.308Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32781,7 +32781,10 @@ var sie_worker_default = {
         return jsonResponse2(res2.body, res2.status, setCookies);
       }
       const viewer = accountStore ? await resolveAuthViewer({ cookies, authSecret, accountStore }) : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
-      const isDemo = query.demo === "1" || cookies["sie_demo"] === "1";
+      const isDemo = !viewer.authenticated && (query.demo === "1" || cookies["sie_demo"] === "1");
+      if (viewer.authenticated && cookies["sie_demo"]) {
+        setCookies.push(`sie_demo=; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=0`);
+      }
       const storeKey = viewer.userId ? `user:${viewer.userId}` : isDemo ? `demo:${cairoTodayIso()}:${sid}` : query.scenario ? `${sid}::sc::${query.scenario}` : sid;
       if (isDemo) {
         setCookies.push(`sie_demo=1; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=86400`);
