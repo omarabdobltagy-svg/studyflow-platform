@@ -626,7 +626,7 @@
 }
 
 /* آخر صف ساتلايتس ما ينزلش تحت الدوك عند سكرول صفر. */
-.spineWrap { padding-bottom: calc(var(--dock-h, 76px) + 40px); }
+.spineWrap { padding-bottom: calc(var(--dock-h, 76px) + 132px); }
 
 /* وصف الدرس سطرين وينتهي بثلاث نقط، مش سطر مقطوع في نصه. */
 .descClamp {
