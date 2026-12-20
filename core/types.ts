@@ -435,6 +435,8 @@ export interface PlanVersion {
   mode: PlanMode;
   generatedAt: string;
   days: PlanDay[];
+  /** اللي مش هيلحق قبل آخر الخطة بسبب طاقة يوم اتقصّر — بيقولها للطالب صريح. */
+  energyUnscheduled?: { id: string; title: string; minutes: number; fromDate: string }[];
   droppedNodeTitles: string[];
 }
 

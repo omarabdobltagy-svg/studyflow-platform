@@ -853,11 +853,21 @@ export function buildDeterministicPlan(params: {
   /* الطاقة = طول اليوم كمان، مش الطريقة بس. اليوم اللي طاقته معروفة بيتقصّر
      على سقفه، والكروت اللي مادخلتش بتتنقل لبكرة بسبب مسجّل — والطالب يشوفها. */
   const energyMap = params.energyByDate ?? {};
+  const unscheduled: { id: string; title: string; minutes: number; fromDate: string }[] = [];
+  const capOf = (day: PlanDay) => {
+    const energy = energyMap[day.date];
+    return energy ? dayCapMinutes({ energy: energy as 1 | 2 | 3, capMin: day.capMin }) : day.capMin;
+  };
+  const relabel = (offset: number) =>
+    offset === 1
+      ? "اتنقلت لبكرة: طاقة النهاردة محدودة، فاليوم اتقصّر على وقته."
+      : offset === 2
+        ? "اتنقلت لبعد بكرة: طاقة النهاردة محدودة، والنهاردة وبكرة مليانين."
+        : `اتنقلت لليوم اللي بعده بـ${offset} أيام: طاقة النهاردة محدودة والأيام اللي قبل كده مليانة.`;
+
   for (let i = 0; i < days.length; i += 1) {
     const day = days[i];
-    const energy = energyMap[day.date];
-    if (!energy) continue;
-    const dayCap = dayCapMinutes({ energy: energy as 1 | 2 | 3, capMin: day.capMin });
+    const dayCap = capOf(day);
     if (day.loadMin <= dayCap) {
       day.capMin = dayCap;
       continue;
@@ -870,16 +880,31 @@ export function buildDeterministicPlan(params: {
     day.nodes = kept;
     day.capMin = dayCap;
     day.loadMin = kept.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
-    const next = days[i + 1];
-    if (next && moved.length > 0) {
-      const carried = moved.map((node) => ({
-        ...node,
-        dueDate: next.date,
-        reason: "اتنقلت لبكرة: طاقة النهاردة محدودة، فاليوم اتقصّر على وقته.",
-        reasonRuleId: "RULE_ENERGY_TRIMMED",
-      })) as PlanNode[];
-      next.nodes = [...carried, ...next.nodes];
-      next.loadMin = next.nodes.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
+
+    /* الدين بيتوزّع، مايتراكمش. كل يوم جاي بياخد لحد سقفه بس، والباقي
+       بيكمّل للي بعده — ويوم مستحيل مش بيتبني في سر الطالب. */
+    for (const node of moved) {
+      const minutes = node.estimatedMinutes || 0;
+      let placed = false;
+      for (let j = i + 1; j < days.length; j += 1) {
+        const target = days[j];
+        const targetCap = capOf(target);
+        if (target.loadMin + minutes <= targetCap) {
+          target.nodes = [
+            { ...node, dueDate: target.date, reason: relabel(j - i), reasonRuleId: "RULE_ENERGY_TRIMMED" } as PlanNode,
+            ...target.nodes,
+          ];
+          target.loadMin += minutes;
+          placed = true;
+          break;
+        }
+      }
+      /* مفيش يوم فيه مكان لحد آخر الخطة: مش بنحطّ ٢٤٠ دقيقة على يوم سقفه
+         ١٥٠، ومش بنخبّي الحاجة في آخر الخطة. البند بيخرج من الخطة ويتقال
+         للطالب صريح — الصدق أرحم من يوم مستحيل. */
+      if (!placed) {
+        unscheduled.push({ id: node.id, title: node.title, minutes, fromDate: day.date });
+      }
     }
   }
 
@@ -892,6 +917,7 @@ export function buildDeterministicPlan(params: {
          finished is dropped from the plan: a lesson that is done must never come
          back tomorrow as fresh work, whatever route put it in the queue. */
       days: orderDaysHardestFirst(dedupeDays(days)),
+      energyUnscheduled: unscheduled,
       droppedNodeTitles,
     },
     comparisons,
