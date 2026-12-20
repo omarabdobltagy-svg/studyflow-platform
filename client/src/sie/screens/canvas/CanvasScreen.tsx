@@ -423,11 +423,11 @@ const Icon: React.FC<{ name: string; className?: string }> = ({ name, className 
 /* Screen                                                             */
 /* ------------------------------------------------------------------ */
 /**
- * The coverage field: a curved surface in perspective, a column on each covered
- * lesson, and the dot on the column's top. Drawn, not decorated — the height of
- * a column is the lesson it stands for, and the whole thing turns slowly.
+ * The curriculum as one field. Every line is a lesson; the few he has covered
+ * are the only things that light up. At four percent the field is meant to look
+ * almost empty — that is the reading, before any number.
  */
-function CoverageField({ pct }: { pct: number }) {
+function CoverageField({ covered, total }: { covered: number; total: number }) {
   const [phase, setPhase] = useState(0);
   const reduced =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -446,42 +446,43 @@ function CoverageField({ pct }: { pct: number }) {
   }, [reduced]);
 
   const W = 240;
-  const H = 150;
-  const N = 18;
+  const H = 190;
+  const N = 30;
   const cx = W / 2;
-  const amp = 12;
-  const spanX = 96;
-  const spanZ = 44;
+  const amp = 10;
+  const spanX = 104;
+  const spanZ = 52;
 
   const project = (x: number, z: number) => {
     const gx = (x / N - 0.5) * 2;
     const gz = (z / N - 0.5) * 2;
-    const y = Math.sin(gx * 2.2 + phase) * Math.cos(gz * 1.7 - phase * 0.6) * amp;
-    return { x: cx + gx * spanX + gz * 12, y: 92 + gz * spanZ - y - Math.abs(gx) * 6 };
+    const y = Math.sin(gx * 1.3 + phase) * Math.cos(gz * 1.1 - phase * 0.45) * amp;
+    return { x: cx + gx * spanX + gz * 10, y: 118 + gz * spanZ - y - Math.abs(gx) * 5 };
   };
 
-  const lines: string[] = [];
-  for (let i = 0; i <= N; i += 2) {
+  /* Every row and every column of the field: 30 × 30 lessons, drawn thin. */
+  const grid: string[] = [];
+  for (let i = 0; i <= N; i++) {
     const row: string[] = [];
-    for (let j = 0; j <= N; j += 2) {
-      const pt = project(i, j);
-      row.push(`${j === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
-    }
-    lines.push(row.join(" "));
     const col: string[] = [];
-    for (let j = 0; j <= N; j += 2) {
-      const pt = project(j, i);
-      col.push(`${j === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+    for (let j = 0; j <= N; j++) {
+      const a = project(i, j);
+      row.push(`${j === 0 ? "M" : "L"}${a.x.toFixed(1)} ${a.y.toFixed(1)}`);
+      const b = project(j, i);
+      col.push(`${j === 0 ? "M" : "L"}${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
     }
-    lines.push(col.join(" "));
+    grid.push(row.join(" "));
+    grid.push(col.join(" "));
   }
 
-  const columns = [
-    [4, 5], [9, 3], [14, 7], [6, 12], [12, 13], [16, 11], [3, 9],
-  ].map(([x, z], i) => {
-    const base = project(x, z);
-    const h = 26 + i * 7 + Math.max(0, pct) * 0.5;
-    return { x: base.x, y: base.y, top: base.y - h, i };
+  /* The covered lessons: the first few along one path, so the marks read as a
+     beginning rather than as scattered pins. */
+  const lit = Math.max(1, Math.min(12, covered));
+  const path = Array.from({ length: lit }, (_, i) => {
+    const t = i / Math.max(1, lit - 1);
+    const x = 5 + t * 12;
+    const z = 7 + Math.sin(t * 2.4) * 5 + t * 6;
+    return project(x, z);
   });
 
   return (
@@ -489,22 +490,30 @@ function CoverageField({ pct }: { pct: number }) {
       className="mw-cov3d-svg"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`تغطية المنهج ${Math.round(pct)} بالمئة`}
+      aria-label={`تغطية المنهج ${covered} من ${total} درس`}
     >
       <defs>
         <radialGradient id="covGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff7a3c" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="#ff8a4c" stopOpacity="0.55" />
+          <stop offset="45%" stopColor="#e65518" stopOpacity="0.18" />
           <stop offset="100%" stopColor="#e65518" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {lines.map((d, i) => (
-        <path key={i} d={d} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="0.8" />
+      {grid.map((d, i) => (
+        <path key={i} d={d} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.5" />
       ))}
-      {columns.map((col) => (
-        <g key={col.i}>
-          <line x1={col.x} y1={col.y} x2={col.x} y2={col.top} stroke="rgba(230,85,24,0.55)" strokeWidth="1.4" />
-          <circle cx={col.x} cy={col.top} r="7" fill="url(#covGlow)" />
-          <circle cx={col.x} cy={col.top} r="2.1" fill="#ff8a4c" />
+      {path.length > 1 ? (
+        <path
+          d={path.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ")}
+          fill="none"
+          stroke="rgba(230,85,24,0.35)"
+          strokeWidth="0.8"
+        />
+      ) : null}
+      {path.map((pt, i) => (
+        <g key={i}>
+          <circle cx={pt.x} cy={pt.y} r="13" fill="url(#covGlow)" />
+          <circle cx={pt.x} cy={pt.y} r="1.6" fill="#ff9a63" />
         </g>
       ))}
     </svg>
@@ -1489,7 +1498,7 @@ export function CanvasScreen() {
             <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
             {/* The field is the card's subject, not a decoration: a plane in
                 perspective, a grid, and a dot for every covered lesson. */}
-            <CoverageField pct={coverage.pct} />
+            <CoverageField covered={coverage.covered} total={coverage.total} />
             <div className="mw-coverage-num">
               <span className="mw-big">{arPct(coverage.pct)}</span>
               <span className="mw-cov-frac">
