@@ -1732,7 +1732,9 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
    panels (620). The padding moves the centring region to 308..932. */
 @media (min-width: 1024px) {
   .mw-spine-slot {
-    padding-inline-start: 284px;
+    /* RTL: the start edge is the right, and the rail floats over the left of
+       the slot, so the padding goes on the inline end. */
+    padding-inline-end: 284px;
   }
 }
 
