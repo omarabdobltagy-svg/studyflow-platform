@@ -1049,6 +1049,8 @@ export interface CoreBootstrapSnapshot {
     mode: PlanMode;
     capMin: CapOption;
     intensity: PlanIntensity;
+    /** نسخة الكتالوج اللي كل رقم محسوب عليها. */
+    catalogRevision?: string;
     /** كل مهام المنهج للمواد المسجّلة، من الكتالوج كامل. */
     curriculumTaskCount?: number;
     /** Minutes each energy level gives the day, from the planner's own rule. */

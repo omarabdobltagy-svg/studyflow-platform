@@ -2705,6 +2705,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
          يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
       /* كل مهام المنهج للمواد المسجّلة — الكتالوج كامل، مش اللي بيدخل الخطة
          النهاردة: الشاشة الأولى بتوعد الطالب بمنهجه كله. */
+      /* نسخة الكتالوج اللي الأرقام محسوبة عليها: الرد لازم يقول مصدره وتاريخه. */
+      catalogRevision: CURRICULUM_VERSION,
       curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId) && !lesson.coverageOnly).length,
       energyOptions: ([1, 2, 3] as const).map((level) => ({
         level,
