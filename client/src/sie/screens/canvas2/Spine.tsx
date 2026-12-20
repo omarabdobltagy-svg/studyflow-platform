@@ -53,7 +53,13 @@ export function Spine({
   }, [activeIndex, nodes.length, centre]);
 
   return (
-    <ol className={styles.map} data-path>
+    <ol
+      className={styles.map}
+      data-path
+      role="tree"
+      aria-label="خطة النهاردة"
+      aria-orientation="vertical"
+    >
       {nodes.map((node, index) => {
         const done = isDone(node);
         const missed = missedIds?.includes(node.id) ?? false;
@@ -88,8 +94,15 @@ export function Spine({
               data-peek={peek ? "true" : undefined}
               ref={state === "now" ? activeRef : undefined}
               data-path-state={state}
+              role="treeitem"
+              aria-level={1}
+              aria-posinset={index + 1}
+              aria-setsize={nodes.length}
+              aria-expanded={state === "now" ? true : undefined}
+              aria-labelledby={`path-t-${node.id}`}
+              aria-describedby={`path-m-${node.id}`}
             >
-              <span className={styles.node}>{done && state !== "now" ? "✓" : num}</span>
+              <span className={styles.node} aria-hidden="true">{done && state !== "now" ? "✓" : num}</span>
               {state !== "now" ? null : (
                 <span className={styles.pill} data-state={missed ? "gap" : state}>
                   {pill}
@@ -116,7 +129,7 @@ export function Spine({
                     afterAction={null}
                   />
                   {steps.length > 0 ? (
-                    <ul className={styles.sats} data-satellites>
+                    <ul className={styles.sats} data-satellites role="group" aria-label="خطوات المذاكرة">
                       {steps.slice(0, 4).map((step) => (
                         <li key={step.id} className={styles.sat} data-done={step.done ? "true" : undefined}>
                           <span className={styles.satDot} aria-hidden="true" />
@@ -131,8 +144,8 @@ export function Spine({
                 </div>
               ) : (
                 <span className={styles.line}>
-                  <span className={styles.lineTitle}>{arTitle(node.title)}</span>
-                  <span className={styles.lineMeta}>
+                  <span className={styles.lineTitle} id={`path-t-${node.id}`}>{arTitle(node.title)}</span>
+                  <span className={styles.lineMeta} id={`path-m-${node.id}`}>
                     <span className={styles.pillInline} data-state={missed ? "gap" : state}>
                       {pill}
                     </span>

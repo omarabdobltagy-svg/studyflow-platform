@@ -219,3 +219,40 @@
   font-size: 11px;
   color: var(--ink-muted, #8A8178);
 }
+
+/* ---------------------------------------------------------------------------
+   §10: الحركة. الحالات بتتلون في ٢٠٠ms، والساتلايتس بتطلع بـstagger ٤٠ms،
+   وأي حاجة بتحرّك الـlayout (ارتفاع/سكرول) ممنوعة.
+   --------------------------------------------------------------------------- */
+.node,
+.pill,
+.pillInline {
+  transition: border-color var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1)),
+    background-color var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1)),
+    color var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1)),
+    box-shadow var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1));
+}
+
+.sat {
+  animation: satIn var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1)) both;
+}
+.sat:nth-child(1) { animation-delay: 0ms; }
+.sat:nth-child(2) { animation-delay: var(--stagger, 40ms); }
+.sat:nth-child(3) { animation-delay: calc(var(--stagger, 40ms) * 2); }
+.sat:nth-child(4) { animation-delay: calc(var(--stagger, 40ms) * 3); }
+
+@keyframes satIn {
+  from { opacity: 0; transform: translateY(2px) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* §10.4: احترام تقليل الحركة — صفر حركة، والحالة تفضل مقروءة. */
+@media (prefers-reduced-motion: reduce) {
+  .node,
+  .pill,
+  .pillInline,
+  .sat {
+    transition: none !important;
+    animation: none !important;
+  }
+}

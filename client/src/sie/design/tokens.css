@@ -149,9 +149,16 @@
   /* من MEHWAR-CANVAS-SPEC-v1 §1: حالة «خلصت» أخضر الريفيرنس، والعمود الخامل
      دفئ رمادي، وحبر ونص هادي وكارت بحدوده. */
   --done: #5BA187;
+  /* §10.1: مدد الحركة. */
+  --d-fast: 140ms;
+  --d-base: 220ms;
+  --d-slow: 320ms;
+  --d-expand: 280ms;
+  --stagger: 40ms;
+  --ease-std: cubic-bezier(.2, .8, .2, 1);
   --idle: #3A342F;
   --ink: #EDECEC;
-  --ink-muted: #8A8178;
+  --ink-muted: #9A9086; /* §11.3: ‎#8A8178 على #17130F = ~4.0:1، والحد 4.5 */
   --card: #17130F;
   --card-line: rgba(255, 255, 255, 0.10);
   --text: #FFFFFF;
