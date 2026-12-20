@@ -441,22 +441,18 @@
     align-items: center;
   }
 
-  /* Between 1024 and 1439 the panels leave 671px: a 184px branch on both sides
-     would reach into them, so the branch gives up 34px. */
-  @media (max-width: 1439px) {
-    .side {
-      width: 150px;
-    }
+  .side {
+    width: 150px;
   }
 
   /* Two on one side, one on the other: the card stays in the middle of the
      field instead of being pushed against one edge. */
   .side:nth-child(odd) {
-    right: calc(100% + 20px);
+    right: calc(100% + 16px);
   }
 
   .side:nth-child(even) {
-    left: calc(100% + 20px);
+    left: calc(100% + 16px);
   }
 
   .sideCurve {
@@ -518,5 +514,29 @@
 @media (min-width: 1024px) {
   .branchWrap {
     display: none;
+  }
+}
+
+.sideDots {
+  display: none;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+@media (min-width: 1024px) {
+  .sideDots {
+    display: flex;
+  }
+
+  .sideDotMark {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .sideDotMark[data-on="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
   }
 }

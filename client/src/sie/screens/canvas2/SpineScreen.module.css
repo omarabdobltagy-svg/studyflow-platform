@@ -393,10 +393,14 @@
     grid-column: 2;
     grid-row: 1;
     min-height: 0;
-    /* the line sits in the middle of the field between the two panels: the
-       branches hang on both sides of it now, so it cannot hug one edge */
-    display: flex;
-    justify-content: center;
+  }
+
+  /* The line sits in the middle of the field between the two panels: the
+     branches hang on both sides of it now, so it cannot hug one edge. */
+  .spineWrap {
+    max-width: 671px;
+    margin-inline: auto;
+    align-items: center;
   }
 
   /* the column is bounded by the window, not by its content: the line scrolls

@@ -446,21 +446,21 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
   }, [reduced]);
 
   const W = 240;
-  const H = 190;
+  const H = 265;
   const N = 30;
   const cx = W / 2;
-  const amp = 10;
-  const spanX = 104;
-  const spanZ = 52;
+  const amp = 16;
+  const spanX = 150;
+  const spanZ = 78;
 
   const project = (x: number, z: number) => {
     const gx = (x / N - 0.5) * 2;
     const gz = (z / N - 0.5) * 2;
     const y = Math.sin(gx * 1.3 + phase) * Math.cos(gz * 1.1 - phase * 0.45) * amp;
-    return { x: cx + gx * spanX + gz * 10, y: 118 + gz * spanZ - y - Math.abs(gx) * 5 };
+    return { x: cx + gx * spanX + gz * 14, y: 131 + gz * spanZ - y - Math.abs(gx) * 9 };
   };
 
-  /* Every row and every column of the field: 30 × 30 lessons, drawn thin. */
+  /* Every row and every column of the field: 30 x 30 lessons, drawn thin. */
   const grid: string[] = [];
   for (let i = 0; i <= N; i++) {
     const row: string[] = [];
@@ -494,8 +494,8 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     >
       <defs>
         <radialGradient id="covGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff8a4c" stopOpacity="0.55" />
-          <stop offset="45%" stopColor="#e65518" stopOpacity="0.18" />
+          <stop offset="0%" stopColor="#ffa06a" stopOpacity="0.42" />
+          <stop offset="40%" stopColor="#e65518" stopOpacity="0.12" />
           <stop offset="100%" stopColor="#e65518" stopOpacity="0" />
         </radialGradient>
       </defs>
@@ -506,14 +506,14 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
         <path
           d={path.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`).join(" ")}
           fill="none"
-          stroke="rgba(230,85,24,0.35)"
-          strokeWidth="0.8"
+          stroke="rgba(230,85,24,0.30)"
+          strokeWidth="0.7"
         />
       ) : null}
       {path.map((pt, i) => (
-        <g key={i}>
-          <circle cx={pt.x} cy={pt.y} r="13" fill="url(#covGlow)" />
-          <circle cx={pt.x} cy={pt.y} r="1.6" fill="#ff9a63" />
+        <g key={i} stroke="none">
+          <circle cx={pt.x} cy={pt.y} r="7" fill="url(#covGlow)" stroke="none" />
+          <circle cx={pt.x} cy={pt.y} r="1.7" fill="#ffa06a" stroke="none" />
         </g>
       ))}
     </svg>

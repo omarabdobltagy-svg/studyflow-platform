@@ -227,6 +227,9 @@
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
+    /* the dock is fixed over the bottom 80px: without this the last card could
+       never scroll clear of it, so its own number stayed under the bar */
+    padding-bottom: 118px;
   }
 
   .wideOnly::-webkit-scrollbar {

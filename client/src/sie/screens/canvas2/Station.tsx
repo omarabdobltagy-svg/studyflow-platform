@@ -113,6 +113,13 @@ export function Station({
                 <span className={styles.sideIcon}>{BRANCH_ICON[branch.kind] ?? "•"}</span>
                 <span className={styles.sideTitle}>{branch.title}</span>
                 <span className={styles.sideMeta}>{BRANCH_WORD[branch.kind] ?? "فرع"}</span>
+                {/* Three marks, one per stage; the ones the platform already
+                    reports as done are filled. No invented numbers. */}
+                <span className={styles.sideDots} aria-hidden="true">
+                  {[0, 1, 2].map((dot) => (
+                    <span key={dot} className={styles.sideDotMark} data-on={branch.done ? "true" : undefined} />
+                  ))}
+                </span>
               </span>
             </span>
           ))}

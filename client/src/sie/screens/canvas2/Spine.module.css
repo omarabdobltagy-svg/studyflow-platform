@@ -165,3 +165,11 @@
     padding-block: 0;
   }
 }
+
+/* Between the two panels the field is 671 wide: a 300 card and a 150 branch on
+   each side fit with 16px of air and never reach a panel. */
+@media (min-width: 1024px) {
+  .spine {
+    max-width: 300px;
+  }
+}
