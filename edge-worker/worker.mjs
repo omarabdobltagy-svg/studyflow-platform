@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "818a8bdc6d6887c309f2791d4c06510c129bd683";
+var BUILD_COMMIT = "665b7be8685baf5eb3f585e8906ba94eef3cd252";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "revert(week): the path attempt broke the board; back to the working layout";
-var BUILD_AT = "2026-12-20T13:16:20.234Z";
+var BUILD_SUBJECT = "fix(chat): the catalog id never reaches the model";
+var BUILD_AT = "2026-12-20T13:18:00.727Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31486,7 +31486,6 @@ function planContextFor(snapshot) {
   });
   const carried = roadmap?.curriculumTaskCount;
   const lessonsTotal = typeof carried === "number" && carried > 0 ? carried : typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0 ? roadmap.overallTotal : null;
-  const revision = snapshot.settings?.catalogRevision ?? null;
   const marked = snapshot.markedLessonIds;
   const lessonsDone = Array.isArray(marked) ? marked.length : typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
   const subjectsCount = subjects.length || null;
@@ -31500,7 +31499,7 @@ function planContextFor(snapshot) {
     date: day.date,
     steps: day.nodes.length
   }));
-  const headline = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 \u0645\u0634 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 (\u0645\u062A\u0642\u0648\u0644\u0634 \u0631\u0642\u0645 \u0645\u0646 \u0639\u0646\u062F\u0643)." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u0639\u0644\u0651\u0645\u0647 \u0627\u0644\u0637\u0627\u0644\u0628 \u062E\u0644\u0627\u0635 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjectsCount ?? 0}${revision ? ` \u2014 \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C ${revision}` : ""}.`;
+  const headline = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 \u0645\u0634 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 (\u0645\u062A\u0642\u0648\u0644\u0634 \u0631\u0642\u0645 \u0645\u0646 \u0639\u0646\u062F\u0643)." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u0639\u0644\u0651\u0645\u0647 \u0627\u0644\u0637\u0627\u0644\u0628 \u062E\u0644\u0627\u0635 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjectsCount ?? 0}.`;
   return headline + "\n" + JSON.stringify(
     {
       today,
