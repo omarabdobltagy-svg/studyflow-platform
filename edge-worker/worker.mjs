@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "b8b9ffe2d4ae629847f9ef0147c4080561eb22be";
+var BUILD_COMMIT = "03ddf16b03d49754931b95fad9f3e3255cc17e4a";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "revert(canvas): the muted grey and orange were already above 4.5:1; badge clears the measured dock";
-var BUILD_AT = "2026-12-20T14:12:25.028Z";
+var BUILD_SUBJECT = "fix(auth): route change-password and change-email to the recovery module (they were 404)";
+var BUILD_AT = "2026-12-20T14:13:35.843Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34328,7 +34328,11 @@ var sie_worker_default = {
           "/api/core/auth/forgot-password",
           "/api/core/auth/reset-password",
           "/api/core/auth/verify-email",
-          "/api/core/auth/resend-verification"
+          "/api/core/auth/resend-verification",
+          /* (5) and (6) live in the same module but were never added to this
+             list, so the screens posted into a 404. */
+          "/api/core/auth/change-password",
+          "/api/core/auth/change-email"
         ]);
         if (recoveryPaths.has(url2.pathname)) {
           const recovery = await handleRecoveryHttp(
