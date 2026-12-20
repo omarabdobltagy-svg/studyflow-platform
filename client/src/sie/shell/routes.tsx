@@ -84,6 +84,11 @@ const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGat
 /* حذف الحساب على شاشته، مش صف جوه الإعدادات: الإجراء الوحيد اللي مش بيتراجع
    محتاج شرح قبله وقفلين، مكانهش وسط صفوف. */
 const DeleteAccountScreen = lazyScreen(() => import("../screens/account/DeleteAccountScreen"));
+/* الاسترجاع وتأكيد البريد بيوصلوا من لينك في إيميل، فشاشاتهم بتفتح من غير
+   جلسة، وبيتحققوا من التوكن بنفسهم. */
+const ForgotPasswordScreen = lazyScreen(() => import("../screens/account/ForgotPasswordScreen"));
+const ResetPasswordScreen = lazyScreen(() => import("../screens/account/ResetPasswordScreen"));
+const VerifyEmailScreen = lazyScreen(() => import("../screens/account/VerifyEmailScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const ChoiceScreen = lazyScreen(() => import("../screens/onboard/ChoiceScreen"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
@@ -135,8 +140,11 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   /* آخر نسخة محفوظة على الجهاز: بتمنع شاشة خطأ كاملة على أبليكيشن دراسة. */
   const cachedPlan = React.useMemo(() => loadLastKnownSnapshot(), []);
-  const isOpen =
-    location === "/account" || location === "/start" || location.startsWith("/welcome");
+  /* الشاشات اللي بتفتح من غير جلسة: البوابة، وبداية الإعداد، والترحيب،
+     والشاشتين اللي بيوصلوا من لينك في إيميل (استرجاع كلمة السر وتأكيد
+     البريد). دول بالظبط اللي بيدخلهم طالب مش قادر يدخل حسابه. */
+  const openRoutes = ["/account", "/account/forgot", "/start", "/reset-password", "/verify-email"];
+  const isOpen = openRoutes.includes(location) || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
   /* لو فيه خطة محفوظة على الجهاز، الطالب بيشوف شغله مش شاشة خطأ: شريط صغير
@@ -269,6 +277,11 @@ export function SieRoutes() {
         <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
         <Route path="/account/delete" component={DeleteAccountScreen} />
+        <Route path="/account/forgot" component={ForgotPasswordScreen} />
+        {/* The two the email opens: reachable while signed out, because a
+            student who cannot get in is exactly who needs them. */}
+        <Route path="/reset-password" component={ResetPasswordScreen} />
+        <Route path="/verify-email" component={VerifyEmailScreen} />
         <Route path="/platforms" component={PlatformsScreen} />
         <Route path="/settings" component={SettingsScreen} />
         <Route path="/teachers" component={TeachersScreen} />

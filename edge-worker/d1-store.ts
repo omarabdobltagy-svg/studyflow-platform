@@ -36,6 +36,10 @@ interface AccountRow {
   password_hash_hex: string;
   created_at: string;
   updated_at: string;
+  /* Added by 0008; a database that has not run it yet answers undefined, which
+     is the same as "generation zero, never verified". */
+  session_epoch?: number;
+  email_verified_at?: string | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -48,6 +52,8 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     passwordHashHex: row.password_hash_hex,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    sessionEpoch: row.session_epoch ?? 0,
+    emailVerifiedAt: row.email_verified_at ?? null,
   };
 }
 

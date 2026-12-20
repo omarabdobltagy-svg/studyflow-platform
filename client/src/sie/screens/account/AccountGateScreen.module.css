@@ -293,6 +293,20 @@
   background: var(--wine);
 }
 
+.forgotLink {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  color: var(--text-muted);
+  background: none;
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
 .notice {
   display: flex;
   align-items: flex-start;
@@ -391,6 +405,10 @@
 
 @media (hover: hover) and (pointer: fine) {
   .modeButton:not(.modeActive):hover {
+    color: var(--text);
+  }
+
+  .forgotLink:hover {
     color: var(--text);
   }
 

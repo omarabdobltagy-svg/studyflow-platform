@@ -380,6 +380,16 @@ export default function AccountGateScreen() {
                     {errors.password}
                   </p>
                 )}
+                {/* الدخول هو اللي محتاج الرابط، فاللينك بيقعد تحته على طول. */}
+                {!isRegister && (
+                  <button
+                    type="button"
+                    className={styles.forgotLink}
+                    onClick={() => setLocation("/account/forgot")}
+                  >
+                    نسيت كلمة السر؟
+                  </button>
+                )}
               </div>
 
               {formError && (

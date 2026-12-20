@@ -109,6 +109,12 @@ export interface AuthViewer {
    * writes the moved date anywhere.
    */
   testAccount?: boolean;
+  /**
+   * Whether the address behind this account is proved to be the student's.
+   * A phone account has no address to prove, so it answers true; an email
+   * account answers false until the link is opened.
+   */
+  emailVerified?: boolean;
 }
 
 export interface AuthAccountRecord {
@@ -120,6 +126,14 @@ export interface AuthAccountRecord {
   passwordHashHex: string;
   createdAt: string;
   updatedAt: string;
+  /**
+   * Session generation. A password reset bumps it, and every cookie signed
+   * before that stops being accepted: the phone that forgot the password and
+   * the phone that stole it are not the same phone.
+   */
+  sessionEpoch?: number;
+  /** When the student opened the link that proved the address is his. */
+  emailVerifiedAt?: string | null;
 }
 
 export interface AuthAccountStore {
@@ -301,16 +315,24 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
   );
 }
 
-export async function signAuthSessionToken(userId: string, secret: string, ttlSec = AUTH_TOKEN_TTL_SEC): Promise<string> {
+export async function signAuthSessionToken(
+  userId: string,
+  secret: string,
+  ttlSec = AUTH_TOKEN_TTL_SEC,
+  sessionEpoch = 0,
+): Promise<string> {
   const nowSec = Math.floor(Date.now() / 1000);
-  const payload = { sub: userId, iat: nowSec, exp: nowSec + ttlSec };
+  const payload = { sub: userId, iat: nowSec, exp: nowSec + ttlSec, ep: sessionEpoch };
   const payloadB64 = toBase64Url(enc.encode(JSON.stringify(payload)));
   const key = await importHmacKey(secret);
   const sig = await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(payloadB64));
   return `${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
 }
 
-export async function verifyAuthSessionToken(token: string, secret: string): Promise<{ userId: string } | null> {
+export async function verifyAuthSessionToken(
+  token: string,
+  secret: string,
+): Promise<{ userId: string; sessionEpoch: number } | null> {
   const dotIdx = token.indexOf(".");
   if (dotIdx <= 0) return null;
   const payloadB64 = token.slice(0, dotIdx);
@@ -325,11 +347,13 @@ export async function verifyAuthSessionToken(token: string, secret: string): Pro
   const rawBytes = fromBase64Url(payloadB64);
   if (!rawBytes) return null;
   try {
-    const parsed = JSON.parse(dec.decode(rawBytes)) as { sub?: unknown; exp?: unknown };
+    const parsed = JSON.parse(dec.decode(rawBytes)) as { sub?: unknown; exp?: unknown; ep?: unknown };
     const nowSec = Math.floor(Date.now() / 1000);
     if (typeof parsed.sub !== "string" || !parsed.sub) return null;
     if (typeof parsed.exp !== "number" || parsed.exp <= nowSec) return null;
-    return { userId: parsed.sub };
+    /* A cookie minted before this field existed carries no generation, which
+       is generation zero: the same one every account starts on. */
+    return { userId: parsed.sub, sessionEpoch: typeof parsed.ep === "number" ? parsed.ep : 0 };
   } catch {
     return null;
   }
@@ -359,6 +383,9 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     identifierMasked: maskIdentifier(record.identifierNormalized, record.identifierKind),
     displayName: record.displayName,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
+    /* A phone account has no address to prove; an email account says so only
+       after the link is opened. */
+    emailVerified: record.identifierKind === "phone" ? true : Boolean(record.emailVerifiedAt),
   };
 }
 
@@ -373,6 +400,9 @@ export async function resolveAuthViewer(params: {
   if (!verified) return unauthenticatedViewer();
   const account = await params.accountStore.findById(verified.userId);
   if (!account) return unauthenticatedViewer();
+  /* A password reset moved the account to a new session generation: every
+     cookie signed before it is an old key to the same door. */
+  if ((account.sessionEpoch ?? 0) !== verified.sessionEpoch) return unauthenticatedViewer();
   return toViewer(account);
 }
 

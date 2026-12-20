@@ -25,6 +25,7 @@ import { handlePushHttp, runReminderPass } from "./push-api";
 import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-api";
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
+import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -69,6 +70,13 @@ interface WorkerEnv {
   /** The bot's token from BotFather, and the secret Telegram signs each call with. */
   TELEGRAM_BOT_TOKEN?: string;
   TELEGRAM_WEBHOOK_SECRET?: string;
+  /**
+   * Account email. The key is a worker secret; the sender is a var so it can
+   * move off the shared test address the day a domain is verified. With no key
+   * the two email flows are built and switched off, and say so politely.
+   */
+  RESEND_API_KEY?: string;
+  RESET_FROM?: string;
 }
 
 const isolateCache = new Map<string, CoreState>();
@@ -551,6 +559,31 @@ export default {
         if (!accountStore) {
           return jsonResponse({ errorAr: "تسجيل الدخول مش متاح على النسخة دي — قاعدة البيانات مش مربوطة" }, 503, setCookies);
         }
+        /* الاسترجاع وتأكيد البريد إيميلات وتوكنات، فمكانهم ملفهم. */
+        const recoveryPaths = new Set([
+          "/api/core/auth/forgot-password",
+          "/api/core/auth/reset-password",
+          "/api/core/auth/verify-email",
+          "/api/core/auth/resend-verification",
+        ]);
+        if (recoveryPaths.has(url.pathname)) {
+          const recovery = await handleRecoveryHttp(
+            {
+              method,
+              path: url.pathname,
+              search: url.search.replace(/^\?/, ""),
+              body,
+              cookies,
+              authSecret,
+              origin: url.origin,
+              isSecureRequest: isHttps,
+            },
+            accountStore,
+            { DB: env.DB, RESEND_API_KEY: env.RESEND_API_KEY, RESET_FROM: env.RESET_FROM },
+          );
+          if (recovery.setCookie) setCookies.push(recovery.setCookie);
+          return jsonResponse(recovery.body, recovery.status, setCookies);
+        }
         const res = await handleAuthHttp(
           {
             method,
@@ -607,6 +640,24 @@ export default {
             : undefined,
         );
         if (res.setCookie) setCookies.push(res.setCookie);
+        /* حساب جديد على إيميل بيبدأ غير مؤكد: الرابط هو اللي بيثبت إن العنوان
+           بتاعه، وبيتبعت هنا بعد ما الحساب بقى موجود فعلاً. لو الإرسال وقع،
+           الحساب بيفضل شغال — وبيطلب رابط تاني من الإعدادات. */
+        if (res.status === 201) {
+          const created = typeof body === "object" && body !== null ? (body as { identifier?: unknown }).identifier : undefined;
+          if (typeof created === "string") {
+            try {
+              await sendVerificationEmail(
+                { DB: env.DB, RESEND_API_KEY: env.RESEND_API_KEY, RESET_FROM: env.RESET_FROM },
+                accountStore,
+                created,
+                url.origin,
+              );
+            } catch {
+              /* an email that did not go must not fail a sign-up that did */
+            }
+          }
+        }
         return jsonResponse(res.body, res.status, setCookies);
       }
 
@@ -1057,6 +1108,9 @@ export default {
       "/follow",
       "/account",
       "/account/delete",
+      "/account/forgot",
+      "/reset-password",
+      "/verify-email",
       "/platforms",
       "/settings",
       "/teachers",
