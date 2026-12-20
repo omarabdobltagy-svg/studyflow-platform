@@ -787,6 +787,15 @@
     padding: 0 6px;
     gap: 5px;
   }
+
+  /* Every part shrinks together: a 30px row with a 34px switch in it is a
+     switch hanging out of the capsule. */
+  .calHead [role="radiogroup"] > button {
+    min-height: 30px;
+    height: 30px;
+    padding-inline: 8px;
+    font-size: 11.5px;
+  }
 }
 
 /* The arrow is 34px tall by design; its tap target is 46. */
