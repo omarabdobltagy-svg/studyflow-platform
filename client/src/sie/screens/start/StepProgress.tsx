@@ -4,7 +4,6 @@ import {
   EXTERNAL_LABEL,
   PART_LABELS,
   countPhrase,
-  electiveGroupsFor,
   frontierLecture,
   inferFromPosition,
   lectureStateOf,
@@ -37,7 +36,6 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
   const [collecting, setCollecting] = useState(true);
   const [fixing, setFixing] = useState<Record<string, boolean>>({});
   const subjects = resolveSubjects(draft);
-  const groups = draft.systemId !== "OTHER" && draft.trackId ? electiveGroupsFor(draft.trackId) : [];
 
   useEffect(() => {
     const timer = window.setTimeout(() => setCollecting(false), 900);
@@ -77,31 +75,6 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
             : "ملقيناش نشاط مسجّل على المنصة للحساب ده. حدد وقوفك بضغطة، والباقي بنستنتجه — بما فيه اللي خدته من بره والواجبات."}
         </span>
       </div>
-
-      {groups.map((group, index) =>
-        group.length > 1 ? (
-          <div className={styles.section} key={`group-${index}`}>
-            <span className={styles.label}>المادة الاختيارية</span>
-            <div className={styles.chipRow} role="radiogroup" aria-label="المادة الاختيارية">
-              {group.map((subject) => {
-                const active = draft.electiveChoice[String(index)] === subject.subjectId;
-                return (
-                  <button
-                    key={subject.subjectId}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={[styles.chip, active ? styles.chipActive : ""].filter(Boolean).join(" ")}
-                    onClick={() => patch({ electiveChoice: { ...draft.electiveChoice, [String(index)]: subject.subjectId } })}
-                  >
-                    {subject.nameAr}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        ) : null,
-      )}
 
       {draft.systemId === "OTHER" && (
         <div className={styles.section}>
