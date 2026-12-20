@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9326caea255d86d41d1189484bad9cfb6cd95378";
+var BUILD_COMMIT = "9eb15f63c4d21a8fa5d8890d50fcf265b4099a44";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(boot): a plan request that never answers fails at eight seconds, out loud";
-var BUILD_AT = "2026-12-20T10:21:11.603Z";
+var BUILD_SUBJECT = "fix(boot): the plan query stops retrying what already has its own ceiling";
+var BUILD_AT = "2026-12-20T10:21:57.534Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
