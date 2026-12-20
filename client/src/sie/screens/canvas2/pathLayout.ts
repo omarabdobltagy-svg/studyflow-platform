@@ -18,6 +18,22 @@ export function fanPath(s: Pt, t: Pt, curvature = 0.25): string {
   return `M ${s.x},${s.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${t.x},${t.y}`;
 }
 
+/**
+ * §8: وصلة البلاطة — elbow مش قوس.
+ * تخرج من العمود رأسيًا، تلف بزاوية ١٢px، وتوصل للبلاطة أفقيًا.
+ * كل نقط فيها بين `from.y` و`to.y`، فالوصلة عمرها ما تطلع برة شريط البلاطة.
+ */
+export function elbowPath(from: Pt, to: Pt, radius = 12): string {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const dir = dx >= 0 ? 1 : -1;
+  if (Math.abs(dy) < 0.5) return `M ${from.x},${from.y} L ${to.x},${to.y}`;
+  const sgn = dy > 0 ? 1 : -1;
+  const r = Math.min(radius, Math.abs(dy), Math.abs(dx));
+  const kneeY = to.y - sgn * r;
+  return `M ${from.x},${from.y} L ${from.x},${kneeY} Q ${from.x},${to.y} ${from.x + dir * r},${to.y} L ${to.x},${to.y}`;
+}
+
 /** §4.1: قطعة العمود تقف قبل البادج بنصف قطره. */
 export function spineSegment(x: number, y0: number, y1: number, badgeR = 16): string {
   return `M ${x},${y0} L ${x},${y1 - badgeR}`;

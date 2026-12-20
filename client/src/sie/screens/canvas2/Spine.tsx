@@ -3,7 +3,7 @@ import { durationAr } from "../../copy/format";
 import { arDigits, arTitle } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
-import { fanPath } from "./pathLayout";
+import { elbowPath } from "./pathLayout";
 import styles from "./Spine.module.css";
 
 function isDone(node: CanvasNode): boolean {
@@ -64,17 +64,32 @@ export function Spine({
         setFans((prev) => (prev.length ? [] : prev));
         return;
       }
-      const anchor = { x: card.right - slot.left, y: card.top - slot.top + card.height / 2 };
+      /* العمود نفسه: مركز البادج النشط — الوصلة بتبدأ منه وبتقف عنده. */
+      const node = document.querySelector('[data-path] > li[data-state="now"] span[class*="node"]');
+      const nodeRect = node?.getBoundingClientRect();
+      const spineX = nodeRect ? nodeRect.left + nodeRect.width / 2 - slot.left : card.right - slot.left;
       const next = [...list.children].map((el) => {
         const r = el.getBoundingClientRect();
-        const to = { x: r.left - slot.left, y: r.top - slot.top + r.height / 2 };
-        return { d: fanPath(anchor, to), x1: anchor.x, y1: anchor.y, x2: to.x, y2: to.y };
+        const top = r.top - slot.top;
+        const bottom = top + r.height;
+        /* نقطة البداية على العمود، جوه شريط البلاطة — مش نقطة واحدة للكل. */
+        const startY = Math.min(Math.max(card.top - slot.top + card.height / 2, top + 6), bottom - 6);
+        const from = { x: spineX, y: startY };
+        const to = { x: r.left - slot.left, y: top + r.height / 2 };
+        return { d: elbowPath(from, to), x1: from.x, y1: from.y, x2: to.x, y2: to.y };
       });
       setFans(next);
     };
     measure();
+    /* القياس الأول بيسبق استقرار الخطوط: نعيده بعد أول frame وبعد تحميل الخط. */
+    const raf = requestAnimationFrame(measure);
+    const later = window.setTimeout(measure, 300);
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(later);
+      window.removeEventListener("resize", measure);
+    };
   }, [activeIndex, nodes.length]);
   /* السطر بيتكتب مرة واحدة: جنب أقرب عقدة جاية مقفولة. */
   const firstLockedGate = nodes.findIndex((_, i) => i > 0 && !isDone(nodes[i - 1]));
