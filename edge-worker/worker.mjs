@@ -30466,10 +30466,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e6b2e0cbd7b8511bf7ba5c5623c53e9f10ecda35";
+var BUILD_COMMIT = "ce46784f2ace2a72199bbdd838f5d2f57e173909";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix187: \u0627\u0644\u063A\u0627\u0645\u0642 \u0627\u0641\u062A\u0631\u0627\u0636\u064A \u0641\u064A index.html \u0643\u0645\u0627\u0646";
-var BUILD_AT = "2026-12-20T08:32:49.734Z";
+var BUILD_SUBJECT = "fix188: \u0627\u0644\u062F\u0631\u062C \u0627\u0644\u0645\u0642\u0641\u0648\u0644 \u064A\u062E\u0631\u062C \u0645\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 (visibility + inert + aria-hidden)";
+var BUILD_AT = "2026-12-20T08:34:01.223Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {

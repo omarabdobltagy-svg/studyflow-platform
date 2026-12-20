@@ -777,6 +777,10 @@
 .active {
   width: 100%;
   max-width: 430px;
+  /* A block capped by max-width in a 520 slot keeps its start edge in RTL, so
+     the card sat 90px off the column's centre (45 on screen). Centring it in
+     the slot is what puts the card — and the «خلصت» bar inside it — on the line. */
+  margin-inline: auto;
   height: auto;
   max-height: none;
   min-height: 0;
