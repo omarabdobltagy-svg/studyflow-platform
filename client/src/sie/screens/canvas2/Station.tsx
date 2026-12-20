@@ -222,7 +222,6 @@ export function Station({
   next,
   afterAction,
   onToggleStep,
-  onVariant,
   onChangeMethod,
   methodBusy,
 }: {
@@ -239,7 +238,6 @@ export function Station({
   afterAction?: string | null;
   /** Ticking a study step writes it on the server, so every device agrees. */
   onToggleStep?: (nodeId: string, stepId: string, done: boolean) => void;
-  onVariant?: (nodeId: string, methodId: string, variant: "full" | "quick") => void;
   onChangeMethod?: (node: CanvasNode) => void;
   methodBusy?: boolean;
 }) {
@@ -527,7 +525,6 @@ export function Station({
           method={node.method}
           busy={methodBusy}
           onToggle={(stepId, done) => onToggleStep?.(node.id, stepId, done)}
-          onVariant={onVariant ? (variant) => onVariant(node.id, node.method!.methodId, variant) : undefined}
           onChange={onChangeMethod ? () => onChangeMethod(node) : undefined}
         />
       </div>

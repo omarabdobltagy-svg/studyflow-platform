@@ -62,7 +62,6 @@ export function CardSheet({
   onMiss,
   pending,
   onToggleStep,
-  onVariant,
   onChangeMethod,
 }: {
   card: OpenCard;
@@ -88,7 +87,6 @@ export function CardSheet({
   onMiss?: (nodeId: string) => Promise<unknown> | void;
   pending?: boolean;
   onToggleStep?: (stepId: string, done: boolean) => void;
-  onVariant?: (variant: "full" | "quick") => void;
   onChangeMethod?: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
@@ -247,7 +245,6 @@ export function CardSheet({
                 method={node.method}
                 busy={pending}
                 onToggle={onToggleStep}
-                onVariant={onVariant}
                 onChange={onChangeMethod}
               />
             </div>

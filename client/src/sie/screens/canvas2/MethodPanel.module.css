@@ -43,57 +43,14 @@
   color: #a9b0b8;
 }
 
-/* كاملة / مضغوطة — two sizes of the same method, side by side. */
-.variant {
-  display: flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  width: fit-content;
-}
-
-.variantBtn {
-  padding: 5px 10px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: #a9b0b8;
+/* سطر القرار: المنصة اختارت الحجم وبتقول سببه في سطر واحد. */
+.decision {
+  margin: 0;
   font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #9fd2b0;
   font-variant-numeric: tabular-nums;
-}
-
-.variantBtn[data-on="true"] {
-  background: rgba(230, 85, 24, 0.18);
-  color: #ffd2b8;
-  box-shadow: inset 0 0 0 1px rgba(230, 85, 24, 0.45);
-}
-
-.variantBtn:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-/* «اضغطها»: the steps are longer than what is left of the day. */
-.squeeze {
-  justify-self: start;
-  padding: 5px 11px;
-  border-radius: 99px;
-  border: 1px solid rgba(230, 85, 24, 0.55);
-  background: rgba(230, 85, 24, 0.12);
-  color: #ffd2b8;
-  font-size: 11.5px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.squeeze:hover {
-  background: rgba(230, 85, 24, 0.2);
 }
 
 .track {

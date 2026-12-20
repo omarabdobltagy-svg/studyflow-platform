@@ -24,7 +24,6 @@ export function Spine({
   branches,
   centre = true,
   onToggleStep,
-  onVariant,
   onChangeMethod,
   methodBusy,
 }: {
@@ -38,7 +37,6 @@ export function Spine({
   /** Open on the station he is on. The canvas keeps its own scroll, so it does not. */
   centre?: boolean;
   onToggleStep?: (nodeId: string, stepId: string, done: boolean) => void;
-  onVariant?: (nodeId: string, methodId: string, variant: "full" | "quick") => void;
   onChangeMethod?: (node: CanvasNode) => void;
   methodBusy?: boolean;
 }) {
@@ -76,7 +74,6 @@ export function Spine({
               onOpen={onOpen ? () => onOpen(node) : undefined}
               branches={branches?.get(node.id)}
               onToggleStep={onToggleStep}
-              onVariant={onVariant}
               onChangeMethod={onChangeMethod}
               methodBusy={methodBusy}
               afterAction={

@@ -1690,7 +1690,6 @@ export function CanvasScreen() {
                 branches={branches}
                 centre={false}
                 onToggleStep={(nodeId, stepId, done) => actions.toggleMethodStep.mutate({ nodeId, stepId, done })}
-                onVariant={(nodeId, methodId, variant) => actions.setNodeMethod.mutate({ nodeId, methodId, variant })}
                 onChangeMethod={(node) => setMethodNode({ ...node, method: node.method ?? null })}
                 methodBusy={actions.toggleMethodStep.isPending || actions.setNodeMethod.isPending}
               />
@@ -1933,10 +1932,6 @@ export function CanvasScreen() {
             onToggleStep={(stepId, done) => {
               const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
               if (found) actions.toggleMethodStep.mutate({ nodeId: found.id, stepId, done });
-            }}
-            onVariant={(variant) => {
-              const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
-              if (found?.method) actions.setNodeMethod.mutate({ nodeId: found.id, methodId: found.method.methodId, variant });
             }}
             onChangeMethod={() => {
               const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
