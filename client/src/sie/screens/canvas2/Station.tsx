@@ -490,6 +490,15 @@ export function Station({
           </div>
         </>
       )}
+      {/* The action belongs to the station, not to the line: outside the card
+          it read as a button floating between two stops and it broke the line. */}
+      {active && (onComplete || onMiss) ? (
+        <div className={styles.cardActions}>
+          <button type="button" className={styles.primary} onClick={onComplete}>
+            خلصت
+          </button>
+        </div>
+      ) : null}
     </article>
     {/* The steps, as a panel of their own under the card: wide enough for a
         number, a one-line label, its minutes and a box on one row. */}
@@ -515,13 +524,6 @@ export function Station({
             onChange={onChangeMethod ? () => onChangeMethod(node) : undefined}
           />
         ) : null}
-      </div>
-    ) : null}
-    {active && (onComplete || onMiss) ? (
-      <div className={styles.cardActions}>
-        <button type="button" className={styles.primary} onClick={onComplete}>
-          خلصت
-        </button>
       </div>
     ) : null}
     {/* The next hop is said right after the button, before the branches: it is
