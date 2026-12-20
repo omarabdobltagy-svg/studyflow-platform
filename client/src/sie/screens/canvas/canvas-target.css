@@ -2395,3 +2395,9 @@ body {
 
 /* رقم التغطية في وسط الكارت بدل ما يلزق في حده */
 .mw-coverage-num{justify-content:center!important;padding-inline:6px!important}
+
+/* المسرح مش حاوية سكرول: كان `overflow-y:auto` بياكل سحب الإصبع جوه نفسه
+   (مش عنده حاجة يسكرولها) فالصفحة مش بتتحرك على التابلت. */
+@media (min-width:1024px){
+  .mw-spine-slot{overflow:visible!important}
+}
