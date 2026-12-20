@@ -2616,9 +2616,14 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             lessonLabels: node.lessonLabels,
             /* اسم الوحدة الحقيقي من الكتالوج. الخطط المحفوظة قبل الإضافة دي
                مفيهاش الحقل، فبينزل null والشاشة بترجع لسلوكها القديم. */
+            /* الخطط القديمة (والخطة اللي بناها الـAI) بتيجي بلا `linkedLessonIds`،
+               فالمطابقة بالعنوان هي اللي بتلاقي الوحدة. */
             unitName:
               node.unitName ??
               CATALOG_LESSONS.find((l) => l.id === node.linkedLessonIds?.[0])?.chapterTitle ??
+              CATALOG_LESSONS.find(
+                (l) => l.titleAr.trim() === (node.lessonLabels?.[0] ?? "").trim(),
+              )?.chapterTitle ??
               null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
