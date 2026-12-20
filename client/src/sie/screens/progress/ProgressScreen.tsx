@@ -131,7 +131,8 @@ export default function ProgressScreen() {
             {/* The time is the same coverage, said in minutes: «مسجّلة» promised
                 a timer that produced the number, and the timer is not what did. */}
             <span className={styles.p2heroMeta}>
-              يعادل {durationAr(subjectTotals.equivalent)} من {durationAr(subjectTotals.planMin)} في المنهج كله
+              {/* نفس الرقم بكلمة تقول مصدره: ده المنجز، مش المخطط. */}
+              {durationAr(subjectTotals.equivalent)} منجزة من {durationAr(subjectTotals.planMin)} في المنهج كله
             </span>
             {/* The same 5 of 137 the number says, as a bar that uses the card's
                 width instead of leaving 900px of white beside a word. */}

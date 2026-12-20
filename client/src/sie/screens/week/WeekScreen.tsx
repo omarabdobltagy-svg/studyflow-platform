@@ -335,7 +335,9 @@ export function WeekScreen() {
                 {/* A count and a spelled-out duration in one line read as two
                     different kinds of number. Both are numerals here, each
                     with its own unit. */}
-                <span>{weekTotals.load}</span>
+                {/* «١٥ ساعة» لوحدها مش بتقول مخططة ولا منجزة. الأسبوع بيحكي
+                    عن الخطة، فالكلمة مع الرقم. */}
+                <span>{`${weekTotals.load} مخططة`}</span>
               </>
             )}
           </p>
