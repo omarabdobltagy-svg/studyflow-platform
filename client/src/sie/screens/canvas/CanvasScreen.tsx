@@ -25,6 +25,14 @@ function arParts(n: number): string {
   return `${num(n)} قسم`;
 }
 
+/** «درس واحد / درسان / ٣ دروس / ٢٠ درس» — the same counter the rest of the app uses. */
+function arLessonCount(n: number): string {
+  if (n === 1) return "درس واحد";
+  if (n === 2) return "درسان";
+  if (n >= 3 && n <= 10) return `${num(n)} دروس`;
+  return `${num(n)} درس`;
+}
+
 function arPct(value: number): string {
   return pct(value);
 }
@@ -1269,7 +1277,7 @@ export function CanvasScreen() {
      an exam goes to the exams list, platform lectures to the teachers page, and
      the two plan rows to the week. */
   const accordion: Array<{ title: string; sub: string; to: string }> = [
-    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${num(nearestExam.lessonsInScope.length)} دروس`, to: "#/exams" } : null,
+    nearestExam ? { title: `امتحان ${nearestExam.subjectName}`, sub: `${nearestExam.dateLabel} · ${arLessonCount(nearestExam.lessonsInScope.length)}`, to: "#/exams" } : null,
     snapshot?.progress.programLectures && snapshot.progress.programLectures.total > 0
       ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة`, to: "#/teachers" }
       : null,
@@ -1738,7 +1746,7 @@ export function CanvasScreen() {
                     {/* A number on its own reads as a badge; with its noun it
                         reads as a fact. */}
                     {row.coveredLessons > 0 ? (
-                      <span className="mw-tr-count">· {num(row.coveredLessons)} دروس</span>
+                      <span className="mw-tr-count">· {arLessonCount(row.coveredLessons)}</span>
                     ) : null}
                   </button>
                   {open ? (
