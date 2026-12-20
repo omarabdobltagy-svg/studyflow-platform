@@ -31191,10 +31191,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "2b8e0eaa3be0ede5cb09717b87120f06b941b0f5";
+var BUILD_COMMIT = "bc8631b406bda2a589c0484481a6486f8c6ccca7";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(time): no invented minutes on the canvas, and the week fills portrait too";
-var BUILD_AT = "2026-12-20T12:19:19.350Z";
+var BUILD_SUBJECT = "fix(chat): the model never sees a minute it could quote back";
+var BUILD_AT = "2026-12-20T12:20:02.217Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31519,14 +31519,11 @@ function planContextFor(snapshot) {
   const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node2) => ({
     title: node2.title,
     subject: node2.subjectName,
-    minutes: node2.estimateMin,
     kind: String(node2.kind),
     status: node2.status
   }));
   const week = snapshot.plan.days.slice(0, 7).map((day) => ({
     date: day.date,
-    cap: day.capMin,
-    load: day.loadMin,
     steps: day.nodes.length
   }));
   const headline = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 \u0645\u0634 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 (\u0645\u062A\u0642\u0648\u0644\u0634 \u0631\u0642\u0645 \u0645\u0646 \u0639\u0646\u062F\u0643)." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u062E\u0644\u0635\u0647 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjectsCount ?? 0}${revision ? ` \u2014 \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C ${revision}` : ""}.`;
@@ -31536,7 +31533,6 @@ function planContextFor(snapshot) {
       curriculum: { tasksTotal: lessonsTotal, tasksDone: lessonsDone, subjectsCount },
       mode: snapshot.plan.mode,
       settings: {
-        capMin: snapshot.settings.capMin,
         intensity: snapshot.settings.intensity,
         studyWindow: snapshot.settings.studyWindow
       },
