@@ -25512,7 +25512,18 @@ var METHODS = [
       }
     },
     "sourceShort": "Robinson 1946",
-    "whenToUse": "\u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0630\u0627\u0643\u0631 \u062F\u0631\u0633\u064B\u0627 \u0645\u0646 \u0645\u0635\u062F\u0631 \u0645\u0643\u062A\u0648\u0628 \u0637\u0648\u064A\u0644\u060C \u0623\u0648 \u062F\u0631\u0633\u064B\u0627 \u064A\u062D\u062A\u0627\u062C \u0641\u0647\u0645\u064B\u0627 \u0644\u0627 \u062D\u0641\u0638\u064B\u0627"
+    "whenToUse": "\u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0630\u0627\u0643\u0631 \u062F\u0631\u0633\u064B\u0627 \u0645\u0646 \u0645\u0635\u062F\u0631 \u0645\u0643\u062A\u0648\u0628 \u0637\u0648\u064A\u0644\u060C \u0623\u0648 \u062F\u0631\u0633\u064B\u0627 \u064A\u062D\u062A\u0627\u062C \u0641\u0647\u0645\u064B\u0627 \u0644\u0627 \u062D\u0641\u0638\u064B\u0627",
+    "v5SubjectKinds": [
+      "history",
+      "arabic-text",
+      "english-text",
+      "science"
+    ],
+    "avoidWhenAr": "\u0645\u062A\u0633\u062A\u062E\u062F\u0645\u0647\u0627\u0634 \u0641\u064A \u062F\u0631\u0633 \u0642\u0648\u0627\u0639\u062F \u0623\u0648 \u0645\u0633\u0627\u0626\u0644\u061B \u062F\u064A \u0645\u062D\u062A\u0627\u062C\u0629 \u062D\u0644 \u0648\u062A\u0645\u0631\u064A\u0646 \u0645\u0634 \u0642\u0631\u0627\u0621\u0629.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "pq4r",
@@ -25526,7 +25537,7 @@ var METHODS = [
     "nodeKinds": [
       "lesson"
     ],
-    "energyCost": 2,
+    "energyCost": 3,
     "baseMinutes": 35,
     "steps": [
       {
@@ -25584,7 +25595,17 @@ var METHODS = [
       }
     },
     "sourceShort": "Thomas & Robinson 1972",
-    "whenToUse": "\u062F\u0631\u0633 \u062C\u062F\u064A\u062F \u064A\u0628\u0646\u064A \u0639\u0644\u0649 \u0645\u0639\u0631\u0641\u0629 \u0633\u0627\u0628\u0642\u0629\u060C \u0623\u0648 \u0645\u0646\u0647\u062C \u0645\u062A\u0633\u0644\u0633\u0644"
+    "whenToUse": "\u062F\u0631\u0633 \u062C\u062F\u064A\u062F \u064A\u0628\u0646\u064A \u0639\u0644\u0649 \u0645\u0639\u0631\u0641\u0629 \u0633\u0627\u0628\u0642\u0629\u060C \u0623\u0648 \u0645\u0646\u0647\u062C \u0645\u062A\u0633\u0644\u0633\u0644",
+    "v5SubjectKinds": [
+      "history",
+      "science",
+      "arabic-text"
+    ],
+    "avoidWhenAr": "\u0645\u062A\u0633\u062A\u062E\u062F\u0645\u0647\u0627\u0634 \u0641\u064A \u0627\u0644\u0646\u062D\u0648 \u0648\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u0648\u0644\u0627 \u0641\u064A \u0627\u0644\u0643\u0644\u0645\u0627\u062A\u061B \u062F\u064A \u0645\u0644\u0647\u0627\u0634 \u0646\u0635 \u062A\u0642\u0631\u0627 \u0641\u064A\u0647 \u0648\u062A\u0631\u0628\u0637.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "cornell",
@@ -25656,7 +25677,19 @@ var METHODS = [
       }
     },
     "sourceShort": "Pauk",
-    "whenToUse": "\u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0623\u0648 \u0627\u0644\u0641\u064A\u062F\u064A\u0648\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u0643\u0648\u0646 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0645\u0648\u062C\u0648\u062F\u0629 \u0648\u062A\u062D\u062A\u0627\u062C \u062A\u062D\u0648\u064A\u0644\u0647\u0627 \u0625\u0644\u0649 \u0645\u0627\u062F\u0629 \u0645\u0631\u0627\u062C\u0639\u0629"
+    "whenToUse": "\u0623\u062B\u0646\u0627\u0621 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0623\u0648 \u0627\u0644\u0641\u064A\u062F\u064A\u0648\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u0643\u0648\u0646 \u0627\u0644\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0645\u0648\u062C\u0648\u062F\u0629 \u0648\u062A\u062D\u062A\u0627\u062C \u062A\u062D\u0648\u064A\u0644\u0647\u0627 \u0625\u0644\u0649 \u0645\u0627\u062F\u0629 \u0645\u0631\u0627\u062C\u0639\u0629",
+    "v5SubjectKinds": [
+      "history",
+      "science",
+      "arabic-text",
+      "english-text",
+      "programming"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0637\u0631\u064A\u0642\u0629 \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0642\u0648\u0627\u0639\u062F \u0623\u0648 \u0643\u0644\u0645\u0627\u062A\u061B \u062F\u064A \u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u062F\u0631\u064A\u0628 \u0645\u0634 \u062A\u062F\u0648\u064A\u0646 \u0645\u0644\u0627\u062D\u0638\u0627\u062A.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "feynman",
@@ -25671,7 +25704,7 @@ var METHODS = [
       "lesson",
       "review"
     ],
-    "energyCost": 2,
+    "energyCost": 3,
     "baseMinutes": 17,
     "steps": [
       {
@@ -25735,7 +25768,18 @@ var METHODS = [
       }
     },
     "sourceShort": "\u0631\u064A\u062A\u0634\u0627\u0631\u062F \u0641\u0627\u064A\u0646\u0645\u0627\u0646",
-    "whenToUse": "\u0645\u0641\u0647\u0648\u0645 \u0635\u0639\u0628 \u0623\u0648 \u0645\u062C\u0631\u062F\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u0634\u0639\u0631 \u0623\u0646\u0643 \u062A\u0641\u0647\u0645 \u0648\u0644\u0627 \u062A\u0633\u062A\u0637\u064A\u0639 \u0627\u0644\u0634\u0631\u062D"
+    "whenToUse": "\u0645\u0641\u0647\u0648\u0645 \u0635\u0639\u0628 \u0623\u0648 \u0645\u062C\u0631\u062F\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u0634\u0639\u0631 \u0623\u0646\u0643 \u062A\u0641\u0647\u0645 \u0648\u0644\u0627 \u062A\u0633\u062A\u0637\u064A\u0639 \u0627\u0644\u0634\u0631\u062D",
+    "v5SubjectKinds": [
+      "programming",
+      "science",
+      "math",
+      "arabic-rhetoric"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0644\u0644\u062D\u0641\u0638 \u0627\u0644\u0635\u0631\u0641 \u0632\u064A \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E\u061B \u062F\u064A \u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u0643\u0631\u0627\u0631 \u0645\u0634 \u0634\u0631\u062D.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "active_recall",
@@ -25747,6 +25791,7 @@ var METHODS = [
       "any"
     ],
     "nodeKinds": [
+      "lesson",
       "review"
     ],
     "energyCost": 2,
@@ -25804,10 +25849,24 @@ var METHODS = [
         "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629": "\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0628\u062A\u062A\u0644\u062E\u0628\u0637 \u0628\u064A\u0646 \u0627\u0644\u062F\u0631\u0648\u0633\u061B \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0645\u0646 \u062F\u0645\u0627\u063A\u0643 \u0628\u062A\u0648\u0631\u064A\u0643 \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0644\u064A \u0627\u062A\u0644\u062E\u0628\u0637\u062A \u0641\u064A\u0647\u0627.",
         "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629": "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0628\u062A\u062A\u0634\u0627\u0628\u0647\u061B \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0628\u064A\u0648\u0631\u064A\u0643 \u0627\u0644\u0644\u064A \u062B\u0628\u062A \u0641\u0639\u0644\u064B\u0627 \u0648\u0627\u0644\u0644\u064A \u0644\u0633\u0647 \u0628\u064A\u062A\u0644\u062E\u0628\u0637.",
         "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A": "\u0627\u0644\u0645\u0635\u0637\u0644\u062D\u0627\u062A \u0648\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u062D\u0644 \u0628\u062A\u062A\u0646\u0633\u0649\u061B \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0628\u064A\u062E\u062A\u0628\u0631\u0643 \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0645\u0633\u0627\u0639\u062F\u0629."
+      },
+      "lecture": {
+        "\u0627\u0644\u062A\u0627\u0631\u064A\u062E": "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0644\u064A \u0633\u0645\u0639\u062A\u0647\u0627 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u062A\u0633\u062D\u0628 \u0645\u0646 \u062F\u0645\u0627\u063A\u0643 \u0628\u062F\u0631\u064A\u060C \u0648\u0625\u0644\u0627 \u0647\u062A\u0641\u0636\u0644 \u0645\u062C\u0631\u062F \u0643\u0644\u0627\u0645 \u0633\u0645\u0639\u062A\u0647.",
+        "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629": "\u0628\u0639\u062F \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629\u060C \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0645\u0646 \u062F\u0645\u0627\u063A\u0643 \u0628\u062A\u0648\u0631\u064A\u0643 \u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0644\u064A \u0641\u0647\u0645\u062A\u0647\u0627 \u0648\u0627\u0644\u0644\u064A \u0644\u0633\u0647 \u0645\u0642\u0644\u0648\u0628\u0629.",
+        "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629": "\u0628\u0639\u062F \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629\u060C \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0628\u064A\u062B\u0628\u062A \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0642\u0648\u0627\u0639\u062F \u0642\u0628\u0644 \u0645\u0627 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062C\u0627\u064A \u064A\u0632\u0648\u062F \u0641\u0648\u0642\u0647\u0645.",
+        "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A": "\u0628\u0639\u062F \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629\u060C \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0628\u064A\u0648\u0631\u064A\u0643 \u0627\u0644\u0641\u0643\u0631\u0629 \u0627\u0644\u0644\u064A \u0641\u0647\u0645\u062A\u0647\u0627 \u0648\u0627\u0644\u0644\u064A \u0644\u0633\u0647 \u0645\u0634 \u0642\u0627\u062F\u0631 \u062A\u0639\u064A\u062F\u0647\u0627."
       }
     },
     "sourceShort": "Roediger & Karpicke 2006",
-    "whenToUse": "\u0645\u0631\u0627\u062C\u0639\u0629 \u0623\u064A \u0645\u0627\u062F\u0629 \u0633\u0628\u0642\u062A \u062F\u0631\u0627\u0633\u062A\u0647\u0627\u060C \u0623\u0648 \u0642\u0628\u0644 \u0627\u0645\u062A\u062D\u0627\u0646"
+    "whenToUse": "\u0645\u0631\u0627\u062C\u0639\u0629 \u0623\u064A \u0645\u0627\u062F\u0629 \u0633\u0628\u0642\u062A \u062F\u0631\u0627\u0633\u062A\u0647\u0627\u060C \u0623\u0648 \u0642\u0628\u0644 \u0627\u0645\u062A\u062D\u0627\u0646",
+    "v5SubjectKinds": [
+      "all"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0634\u0648\u0641 \u0627\u0644\u062F\u0631\u0633\u061B \u0644\u0627\u0632\u0645 \u062A\u0643\u0648\u0646 \u0642\u0631\u0623\u062A\u0647 \u0623\u0648 \u0633\u0645\u0639\u062A\u0647 \u0645\u0631\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "spaced",
@@ -25819,9 +25878,10 @@ var METHODS = [
       "any"
     ],
     "nodeKinds": [
+      "lesson",
       "review"
     ],
-    "energyCost": 2,
+    "energyCost": 1,
     "baseMinutes": 22,
     "steps": [
       {
@@ -25876,10 +25936,30 @@ var METHODS = [
         "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629": "\u0627\u0644\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0644\u064A \u0634\u0641\u062A\u0647\u0627 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u062A\u0646\u0633\u0649\u061B \u0627\u0644\u062A\u0643\u0631\u0627\u0631 \u0639\u0644\u0649 \u0641\u062A\u0631\u0627\u062A \u0628\u064A\u062B\u0628\u062A\u0647\u0627 \u0648\u0625\u0646\u062A \u062F\u0627\u062E\u0644 \u062F\u0631\u0633 \u062C\u062F\u064A\u062F.",
         "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629": "\u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0645\u062D\u062A\u0627\u062C\u0629 \u062A\u0642\u0627\u0628\u0644\u0647\u0627 \u0643\u0630\u0627 \u0645\u0631\u0629 \u0639\u0644\u0649 \u0641\u062A\u0631\u0627\u062A\u060C \u0648\u0625\u0644\u0627 \u0628\u062A\u0636\u064A\u0639 \u0628\u0639\u062F \u0623\u0633\u0628\u0648\u0639.",
         "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A": "\u0627\u0644\u0645\u0635\u0637\u0644\u062D\u0627\u062A \u0648\u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u062A\u062A\u0646\u0633\u0649 \u0628\u064A\u0646 \u0627\u0644\u062F\u0631\u0648\u0633\u061B \u0627\u0644\u0631\u062C\u0648\u0639 \u0639\u0644\u0649 \u0641\u062A\u0631\u0627\u062A \u0628\u064A\u062B\u0628\u062A\u0647\u0627."
+      },
+      "lecture": {
+        "\u0627\u0644\u062A\u0627\u0631\u064A\u062E": "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0641\u064A\u0647\u0627 \u062A\u0648\u0627\u0631\u064A\u062E \u0648\u0623\u0633\u0645\u0627\u0621\u061B \u0623\u0648\u0644 \u0645\u0627 \u062A\u062E\u0644\u0635\u0647\u0627 \u062A\u062B\u0628\u062A\u0647\u0645 \u0628\u0628\u0637\u0627\u0642\u0627\u062A \u0628\u062F\u0644 \u0645\u0627 \u062A\u0633\u064A\u0628\u0647\u0645 \u0644\u0644\u0627\u0645\u062A\u062D\u0627\u0646.",
+        "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629": "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0641\u064A\u0647\u0627 \u0642\u0648\u0627\u0639\u062F \u0648\u0645\u0635\u0637\u0644\u062D\u0627\u062A\u061B \u0627\u0644\u0628\u0637\u0627\u0642\u0627\u062A \u0628\u062A\u062B\u0628\u062A\u0647\u0627 \u0648\u0625\u0646\u062A \u0645\u0627\u0634\u064A \u0628\u062F\u0644 \u0645\u0627 \u062A\u062A\u0631\u0627\u0643\u0645.",
+        "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629": "\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0644\u0627\u0632\u0645 \u062A\u062A\u062B\u0628\u062A \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u064A\u0648\u0645\u060C \u0648\u0625\u0644\u0627 \u0628\u062A\u0636\u064A\u0639 \u0642\u0628\u0644 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062C\u0627\u064A.",
+        "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A": "\u0627\u0644\u0645\u0635\u0637\u0644\u062D\u0627\u062A \u0627\u0644\u0644\u064A \u0633\u0645\u0639\u062A\u0647\u0627 \u0641\u064A \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0628\u062A\u0646\u0633\u0649\u061B \u0628\u0637\u0627\u0642\u0629 \u0644\u0643\u0644 \u0645\u0635\u0637\u0644\u062D \u0628\u062A\u062D\u0644 \u062F\u0647."
       }
     },
     "sourceShort": "Ebbinghaus 1885",
-    "whenToUse": "\u0643\u0644 \u0645\u0627 \u064A\u064F\u0646\u0633\u0649: \u0643\u0644\u0645\u0627\u062A \u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629\u060C \u062A\u0648\u0627\u0631\u064A\u062E\u060C \u0645\u0635\u0637\u0644\u062D\u0627\u062A\u060C \u0642\u0648\u0627\u0639\u062F"
+    "whenToUse": "\u0643\u0644 \u0645\u0627 \u064A\u064F\u0646\u0633\u0649: \u0643\u0644\u0645\u0627\u062A \u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629\u060C \u062A\u0648\u0627\u0631\u064A\u062E\u060C \u0645\u0635\u0637\u0644\u062D\u0627\u062A\u060C \u0642\u0648\u0627\u0639\u062F",
+    "v5SubjectKinds": [
+      "english-vocab",
+      "english-grammar",
+      "arabic-grammar",
+      "history",
+      "science",
+      "math",
+      "programming"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0644\u0644\u0641\u0647\u0645\u061B \u0644\u0648 \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u062A\u0641\u0647\u0645 \u0641\u0643\u0631\u0629 \u062C\u062F\u064A\u062F\u0629\u060C \u062F\u064A \u0645\u0634 \u0628\u062A\u0641\u0647\u0645.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "mind_map",
@@ -25894,7 +25974,7 @@ var METHODS = [
       "lesson",
       "review"
     ],
-    "energyCost": 2,
+    "energyCost": 1,
     "baseMinutes": 27,
     "steps": [
       {
@@ -25958,7 +26038,20 @@ var METHODS = [
       }
     },
     "sourceShort": "Buzan 1993",
-    "whenToUse": "\u062F\u0631\u0633 \u0641\u064A\u0647 \u062A\u0631\u062A\u064A\u0628 \u0623\u0648 \u0623\u0633\u0628\u0627\u0628 \u0648\u0646\u062A\u0627\u0626\u062C \u0623\u0648 \u062A\u0635\u0646\u064A\u0641\u0627\u062A\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u062A\u0648\u0647 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644"
+    "whenToUse": "\u062F\u0631\u0633 \u0641\u064A\u0647 \u062A\u0631\u062A\u064A\u0628 \u0623\u0648 \u0623\u0633\u0628\u0627\u0628 \u0648\u0646\u062A\u0627\u0626\u062C \u0623\u0648 \u062A\u0635\u0646\u064A\u0641\u0627\u062A\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u062A\u0648\u0647 \u0627\u0644\u062A\u0641\u0627\u0635\u064A\u0644",
+    "v5SubjectKinds": [
+      "history",
+      "science",
+      "programming",
+      "arabic-text",
+      "arabic-grammar",
+      "english-grammar"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0644\u0644\u062D\u0641\u0638 \u0627\u0644\u0635\u0631\u0641 \u0648\u0644\u0627 \u0644\u0644\u062A\u062F\u0631\u064A\u0628 \u0639\u0644\u0649 \u0623\u0633\u0626\u0644\u0629\u061B \u062F\u064A \u0628\u062A\u0646\u0638\u0645 \u0645\u0634 \u0628\u062A\u062B\u0628\u062A.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "interleaving",
@@ -25972,7 +26065,7 @@ var METHODS = [
     "nodeKinds": [
       "review"
     ],
-    "energyCost": 2,
+    "energyCost": 3,
     "baseMinutes": 27,
     "steps": [
       {
@@ -26030,7 +26123,19 @@ var METHODS = [
       }
     },
     "sourceShort": "Rohrer & Taylor 2007",
-    "whenToUse": "\u0645\u0648\u0627\u062F \u0641\u064A\u0647\u0627 \u0623\u0646\u0648\u0627\u0639 \u0645\u0633\u0627\u0626\u0644 \u0645\u062A\u0634\u0627\u0628\u0647\u0629: \u0646\u062D\u0648\u060C \u0642\u0648\u0627\u0639\u062F \u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629\u060C \u0645\u0633\u0627\u0626\u0644 \u0628\u0631\u0645\u062C\u0629"
+    "whenToUse": "\u0645\u0648\u0627\u062F \u0641\u064A\u0647\u0627 \u0623\u0646\u0648\u0627\u0639 \u0645\u0633\u0627\u0626\u0644 \u0645\u062A\u0634\u0627\u0628\u0647\u0629: \u0646\u062D\u0648\u060C \u0642\u0648\u0627\u0639\u062F \u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629\u060C \u0645\u0633\u0627\u0626\u0644 \u0628\u0631\u0645\u062C\u0629",
+    "v5SubjectKinds": [
+      "arabic-grammar",
+      "english-grammar",
+      "arabic-rhetoric",
+      "math",
+      "programming"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u062A\u0639\u0644\u0645 \u0641\u064A\u0647\u0627 \u0646\u0648\u0639 \u062C\u062F\u064A\u062F\u061B \u0644\u0627\u0632\u0645 \u062A\u0643\u0648\u0646 \u0627\u062A\u062F\u0631\u0628\u062A \u0639\u0644\u0649 \u0643\u0644 \u0646\u0648\u0639 \u0644\u0648\u062D\u062F\u0647 \u0627\u0644\u0623\u0648\u0644.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   },
   {
     "id": "elaboration",
@@ -26045,7 +26150,7 @@ var METHODS = [
       "lesson",
       "review"
     ],
-    "energyCost": 2,
+    "energyCost": 3,
     "baseMinutes": 22,
     "steps": [
       {
@@ -26109,29 +26214,234 @@ var METHODS = [
       }
     },
     "sourceShort": "Dunlosky et al 2013",
-    "whenToUse": "\u062F\u0631\u0633 \u0641\u064A\u0647 \u0642\u0648\u0627\u0639\u062F \u0623\u0648 \u0623\u0633\u0628\u0627\u0628\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u0634\u0639\u0631 \u0623\u0646\u0643 \u062A\u062D\u0641\u0638 \u062F\u0648\u0646 \u0641\u0647\u0645"
+    "whenToUse": "\u062F\u0631\u0633 \u0641\u064A\u0647 \u0642\u0648\u0627\u0639\u062F \u0623\u0648 \u0623\u0633\u0628\u0627\u0628\u060C \u0623\u0648 \u0639\u0646\u062F\u0645\u0627 \u062A\u0634\u0639\u0631 \u0623\u0646\u0643 \u062A\u062D\u0641\u0638 \u062F\u0648\u0646 \u0641\u0647\u0645",
+    "v5SubjectKinds": [
+      "history",
+      "science",
+      "arabic-grammar",
+      "arabic-rhetoric",
+      "english-grammar",
+      "math",
+      "programming"
+    ],
+    "avoidWhenAr": "\u0645\u0634 \u0644\u0644\u0639\u0646\u0627\u0635\u0631 \u0627\u0644\u0644\u064A \u0645\u0644\u0647\u0627\u0634 \u062A\u0641\u0633\u064A\u0631\u061B \u0627\u0644\u0643\u0644\u0645\u0629 \u0623\u0648 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0645\u0641\u0631\u062F \u0645\u0641\u064A\u0634 \u0641\u064A\u0647 \u0644\u0645\u0627\u0630\u0627.",
+    "stepsCount": {
+      "full": 4,
+      "quick": 3
+    }
   }
 ];
 function getMethod(id) {
   return METHODS.find((m) => m.id === id) ?? null;
 }
-var BY_SUBJECT = {
-  "\u0627\u0644\u062A\u0627\u0631\u064A\u062E": {
-    "lecture": "sq3r",
-    "review": "active_recall"
+var BY_SUBJECT = {};
+var CHOICE_TABLE = [
+  {
+    "subjectKind": "arabic-text",
+    "lecture": {
+      "primary": "sq3r",
+      "alternates": [
+        "pq4r",
+        "cornell"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": [
+        "mind_map"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   },
-  "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629": {
-    "lecture": "pq4r",
-    "review": "elaboration"
+  {
+    "subjectKind": "arabic-grammar",
+    "lecture": {
+      "primary": "elaboration",
+      "alternates": [
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   },
-  "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629": {
-    "lecture": "cornell",
-    "review": "spaced"
+  {
+    "subjectKind": "arabic-rhetoric",
+    "lecture": {
+      "primary": "feynman",
+      "alternates": [
+        "elaboration"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "elaboration"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   },
-  "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A": {
-    "lecture": "feynman",
-    "review": "interleaving"
+  {
+    "subjectKind": "english-vocab",
+    "lecture": {
+      "primary": "spaced",
+      "alternates": [
+        "active_recall"
+      ]
+    },
+    "review": {
+      "primary": "spaced",
+      "alternates": [
+        "active_recall"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "english-grammar",
+    "lecture": {
+      "primary": "elaboration",
+      "alternates": [
+        "mind_map",
+        "spaced"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "english-text",
+    "lecture": {
+      "primary": "sq3r",
+      "alternates": [
+        "cornell"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": []
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "history",
+    "lecture": {
+      "primary": "sq3r",
+      "alternates": [
+        "pq4r",
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": [
+        "spaced",
+        "mind_map"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "programming",
+    "lecture": {
+      "primary": "feynman",
+      "alternates": [
+        "cornell",
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "math",
+    "lecture": {
+      "primary": "elaboration",
+      "alternates": [
+        "feynman"
+      ]
+    },
+    "review": {
+      "primary": "interleaving",
+      "alternates": [
+        "active_recall",
+        "spaced"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
+  },
+  {
+    "subjectKind": "science",
+    "lecture": {
+      "primary": "feynman",
+      "alternates": [
+        "pq4r",
+        "mind_map"
+      ]
+    },
+    "review": {
+      "primary": "active_recall",
+      "alternates": [
+        "spaced",
+        "mind_map"
+      ]
+    },
+    "homework": {
+      "primary": null,
+      "alternates": []
+    }
   }
+];
+var KIND_DEFAULTS = {
+  "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0639\u0631\u0628\u064A\u0629": "arabic-text",
+  "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629": "english-text",
+  "\u0627\u0644\u062A\u0627\u0631\u064A\u062E": "history",
+  "\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A": "programming"
 };
 function pickMethodId(subjectName, nodeKind) {
   if (nodeKind === "practice") return "active_recall";
@@ -27122,6 +27432,157 @@ var OMAR_PLATFORM_FACTS = {
   },
   history: { lectures: 5, noteAr: "\u0645\u0646 \u0643\u0644\u0627\u0645 \u0639\u0645\u0631 \u0646\u0641\u0633\u0647\u060C \u0645\u0634 \u0645\u0646 \u0645\u0646\u0635\u0629" }
 };
+
+// core/ai/select-from-table.ts
+function resolveSubjectKind(input2) {
+  const title = `${input2.lessonTitle || ""} ${input2.unitName || ""}`;
+  const subject = (input2.subjectName || "").trim();
+  const id = (input2.subjectId || "").toUpperCase();
+  const isArabic = /عرب/.test(subject) || id.indexOf("ARB") === 0;
+  const isEnglish = /إنجليز|انجليز/.test(subject) || id.indexOf("ENG") === 0;
+  if (isArabic) {
+    if (/نحو|إعراب|اعراب|صرف/.test(title)) return "arabic-grammar";
+    if (/بلاغة|تشبيه|استعارة|كناية|مجاز|بديع/.test(title)) return "arabic-rhetoric";
+    return "arabic-text";
+  }
+  if (isEnglish) {
+    if (/كلمات|مفردات|vocab|vocabulary/i.test(title)) return "english-vocab";
+    if (/قواعد|grammar|tense|passive|conditionals?/i.test(title)) return "english-grammar";
+    return "english-text";
+  }
+  if (/تاريخ/.test(subject) || id.indexOf("HIS") === 0) return "history";
+  if (/برمج/.test(subject) || id.indexOf("PROG") === 0) return "programming";
+  if (/رياض/.test(subject) || id.indexOf("MATH") === 0) return "math";
+  if (/علوم|فيزياء|كيمياء|أحياء/.test(subject)) return "science";
+  const d = input2.defaults || {};
+  if (d[subject]) return d[subject];
+  return "history";
+}
+function resolveLessonType(nodeKind, title) {
+  const t = title || "";
+  if (nodeKind === "practice") return /واجب|homework|assignment/i.test(t) ? "homework" : "review";
+  if (nodeKind === "review" || nodeKind === "exam") return "review";
+  if (nodeKind === "buffer") return "review";
+  return "lecture";
+}
+function energyLimit(energy) {
+  return energy;
+}
+function selectFromTable(library, input2) {
+  const subjectKind = resolveSubjectKind({
+    subjectId: input2.subjectId,
+    subjectName: input2.subjectName,
+    lessonTitle: input2.title,
+    unitName: input2.unitName,
+    defaults: library.selector.kindResolution?.defaults
+  });
+  const lessonType = resolveLessonType(input2.nodeKind, input2.title);
+  const byId = (id) => {
+    if (!id) return null;
+    for (const m of library.methods) if (m.id === id) return m;
+    return null;
+  };
+  if (lessonType === "homework") {
+    return {
+      methodId: null,
+      nameAr: null,
+      variant: null,
+      minutes: null,
+      steps: [],
+      stepsCount: 0,
+      whyAr: "\u0627\u0644\u0648\u0627\u062C\u0628 \u0645\u0634 \u062C\u0644\u0633\u0629 \u0645\u0630\u0627\u0643\u0631\u0629 \u2014 \u0628\u064A\u062A\u062D\u0644 \u0639\u0644\u0649 \u0645\u0646\u0635\u0629 \u0627\u0644\u0645\u062F\u0631\u0633\u060C \u0648\u0627\u0644\u0643\u0627\u0631\u062A \u062F\u0647 \u0644\u0644\u062A\u0630\u0643\u064A\u0631 \u0648\u0627\u0644\u062A\u0646\u0641\u064A\u0630 \u0628\u0633.",
+      spacedFollowUp: false,
+      alternates: [],
+      droppedByEnergy: null,
+      lessonType,
+      subjectKind
+    };
+  }
+  const row = library.selector.choiceTable.find((r) => r.subjectKind === subjectKind) || library.selector.choiceTable.find((r) => r.subjectKind === "history") || null;
+  const cell = row ? row[lessonType] : { primary: null, alternates: [] };
+  const limit = energyLimit(input2.energy);
+  const accepted = (id) => {
+    const m = byId(id);
+    if (!m) return null;
+    return m.energyCost <= limit ? m : null;
+  };
+  let chosen = accepted(cell.primary);
+  let droppedByEnergy = null;
+  if (!chosen && cell.primary && byId(cell.primary)) {
+    droppedByEnergy = cell.primary;
+  }
+  if (!chosen) {
+    for (const alt of cell.alternates || []) {
+      chosen = accepted(alt);
+      if (chosen) break;
+    }
+  }
+  if (!chosen) {
+    const ar = byId("active_recall");
+    if (ar && ar.energyCost <= limit) chosen = ar;
+    else {
+      const affordable = library.methods.filter((m) => m.energyCost <= limit).sort((a, b) => a.energyCost - b.energyCost);
+      chosen = affordable[0] || ar || library.methods[0] || null;
+    }
+  }
+  if (!chosen) {
+    return {
+      methodId: null,
+      nameAr: null,
+      variant: null,
+      minutes: null,
+      steps: [],
+      stepsCount: 0,
+      whyAr: "\u0645\u0641\u064A\u0634 \u0637\u0631\u064A\u0642\u0629 \u0645\u0646\u0627\u0633\u0628\u0629 \u0645\u062A\u0627\u062D\u0629.",
+      spacedFollowUp: false,
+      alternates: [],
+      droppedByEnergy,
+      lessonType,
+      subjectKind
+    };
+  }
+  const variant = input2.minutes < 10 ? "quick" : "full";
+  const pack = variant === "quick" ? chosen.quick : chosen.full;
+  const spacedFollowUp = input2.minutes > 25;
+  const whyFromMatrix = chosen.whyMatrix && chosen.whyMatrix[lessonType] && (chosen.whyMatrix[lessonType][input2.subjectName || ""] || chosen.whyMatrix[lessonType][subjectKind]);
+  const whyAr = whyFromMatrix ? String(whyFromMatrix) : spacedFollowUp ? `\xAB${chosen.nameAr}\xBB \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0645\u0627\u062F\u0629 \u062F\u064A\u060C \u0648\u0627\u0644\u062C\u0644\u0633\u0629 \u0643\u0627\u0645\u0644\u0629 (${pack.minutes} \u062F\u0642\u064A\u0642\u0629) \u0648\u0645\u0639\u0627\u0647\u0627 \u0631\u062C\u0639\u0629 \u0628\u0643\u0631\u0629.` : `\xAB${chosen.nameAr}\xBB \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0644\u0645\u0627\u062F\u0629 \u062F\u064A \u0641\u064A \u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0643.`;
+  const alternates = [];
+  const candidates = [cell.primary, ...cell.alternates || []];
+  for (const id of candidates) {
+    if (!id || id === chosen.id) continue;
+    const m = accepted(id);
+    if (!m) continue;
+    if (alternates.some((a) => a.methodId === m.id)) continue;
+    alternates.push({
+      methodId: m.id,
+      nameAr: m.nameAr,
+      minutes: m.full.minutes,
+      energyCost: m.energyCost
+    });
+    if (alternates.length >= 3) break;
+  }
+  if (alternates.length === 0) {
+    const affordable = library.methods.filter((m) => m.energyCost <= limit && m.id !== chosen.id).sort((a, b) => a.energyCost - b.energyCost);
+    for (const m of affordable) {
+      alternates.push({ methodId: m.id, nameAr: m.nameAr, minutes: m.full.minutes, energyCost: m.energyCost });
+      if (alternates.length >= 3) break;
+    }
+  }
+  return {
+    methodId: chosen.id,
+    nameAr: chosen.nameAr,
+    variant,
+    minutes: pack.minutes,
+    steps: pack.steps,
+    stepsCount: chosen.stepsCount && chosen.stepsCount[variant] || pack.steps.length,
+    whyAr,
+    spacedFollowUp,
+    alternates,
+    droppedByEnergy,
+    lessonType,
+    subjectKind
+  };
+}
 
 // core/engine.ts
 function branchForLesson(labels, title) {
@@ -28626,6 +29087,27 @@ function undoDecisionById(state, changeId, idempotencyKey) {
   };
   return state;
 }
+var V5_LIBRARY = {
+  methods: METHODS.map((m) => ({
+    id: m.id,
+    nameAr: m.nameAr,
+    nameEn: m.nameEn,
+    energyCost: m.energyCost,
+    subjectKinds: m.v5SubjectKinds ?? m.subjectKinds,
+    full: { minutes: m.baseMinutes, steps: m.steps },
+    quick: { minutes: m.quickMinutes, steps: m.quickSteps },
+    stepsCount: m.stepsCount,
+    whyMatrix: m.whyMatrix,
+    avoidWhenAr: m.avoidWhenAr,
+    evidence: m.evidence,
+    whenToUse: m.whenToUse
+  })),
+  selector: {
+    version: 5,
+    choiceTable: CHOICE_TABLE,
+    kindResolution: { defaults: KIND_DEFAULTS }
+  }
+};
 function computeBootstrapSnapshot(state, viewer) {
   const yearMap = computeYearMap(state);
   const viewerVal = viewer ?? {
@@ -28860,69 +29342,61 @@ function computeBootstrapSnapshot(state, viewer) {
     if (chosen?.methodId === "none") return null;
     const customMethods = state.customMethods ?? [];
     const ownDefault = pickCustomFor(customMethods, node2.subjectName, node2.kind);
-    const resolveMethod = (methodId) => {
-      if (!methodId) return null;
-      const own2 = customMethods.find((m) => m.id === methodId);
-      if (own2) {
-        const total = customTotalMinutes(own2);
-        const quick = Math.max(own2.steps.length, Math.min(total, 10));
-        return {
-          id: own2.id,
-          nameAr: own2.nameAr,
-          nameEn: void 0,
-          author: void 0,
-          baseMinutes: total,
-          quickMinutes: quick,
-          steps: own2.steps,
-          quickSteps: compressCustomSteps(own2.steps, quick),
-          custom: true
-        };
-      }
-      const lib = getMethod(methodId);
-      if (!lib) return null;
-      return {
-        id: lib.id,
-        nameAr: lib.nameAr,
-        nameEn: lib.nameEn,
-        author: lib.author,
-        baseMinutes: lib.baseMinutes,
-        quickMinutes: lib.quickMinutes,
-        steps: lib.steps,
-        quickSteps: lib.quickSteps,
-        custom: false
-      };
-    };
-    const def = resolveMethod(chosen?.methodId) ?? resolveMethod(ownDefault?.id) ?? resolveMethod(pickMethodId(node2.subjectName, node2.kind)) ?? resolveMethod("active_recall");
-    if (!def) return null;
-    const variant = remainingTodayMin < 10 || node2.kind === "review" && remainingTodayMin < 20 ? "quick" : "full";
-    const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
+    const resolveCustom = (methodId2) => customMethods.find((m) => m.id === methodId2) ?? null;
+    const energy = (state.student.energyByDate?.[state.todayIso] ?? 2) || 2;
+    const minutesForMethod = Math.max(
+      5,
+      Math.min(node2.estimatedMinutes ?? 30, remainingTodayMin > 0 ? remainingTodayMin : node2.estimatedMinutes ?? 30)
+    );
+    const selection = selectFromTable(V5_LIBRARY, {
+      nodeKind: node2.kind,
+      title: node2.title,
+      subjectId: node2.subjectId,
+      subjectName: node2.subjectName,
+      unitName: node2.lessonLabels?.[0] ?? null,
+      minutes: minutesForMethod,
+      energy
+    });
     const ticks = state.methodStepTicks?.[node2.id] ?? {};
-    const why = def.custom ? `\u062F\u064A \u0637\u0631\u064A\u0642\u062A\u0643 \u0625\u0646\u062A \u0644\u0640${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0633"}: \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u064A \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647\u0627\u060C \u0648\u0628\u062A\u0645\u0634\u064A \u0639\u0644\u064A\u0647\u0627 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628.` : methodWhyAr(getMethod(def.id), lessonTypeOf(node2.kind), node2.subjectName);
-    const decisionAr = def.custom ? void 0 : variant === "quick" ? remainingTodayMin > 0 ? `\u0645\u0639\u0627\u0643 ${arMinutes(remainingTodayMin)}\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0636\u063A\u0648\u0637\u0629.` : `\u0645\u0641\u064A\u0634 \u0648\u0642\u062A \u0641\u0627\u0636\u0644 \u0645\u0646 \u064A\u0648\u0645\u0643\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0636\u063A\u0648\u0637\u0629.` : `\u0641\u0627\u0636\u0644 \u0645\u0646 \u064A\u0648\u0645\u0643 ${arMinutes(remainingTodayMin)}\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0643\u0627\u0645\u0644\u0629.`;
+    const own2 = chosen?.methodId ? resolveCustom(chosen.methodId) : ownDefault;
+    const libId = own2 ? null : chosen?.methodId ?? selection.methodId;
+    const lib = libId ? getMethod(libId) : null;
+    if (!own2 && !lib) return null;
+    const variant = own2 ? selection.variant ?? "full" : chosen ? selection.variant ?? "full" : selection.variant ?? "full";
+    const stepsSource = own2 ? own2.steps : lib ? variant === "quick" ? lib.quickSteps : lib.steps : selection.steps;
+    const whyAr = own2 ? `\u062F\u064A \u0637\u0631\u064A\u0642\u062A\u0643 \u0625\u0646\u062A \u0644\u0640${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0633"}: \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u064A \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647\u0627\u060C \u0648\u0628\u062A\u0645\u0634\u064A \u0639\u0644\u064A\u0647\u0627 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628.` : lib ? methodWhyAr(lib, lessonTypeOf(node2.kind), node2.subjectName) : selection.whyAr;
+    const decisionAr = own2 || !lib ? void 0 : variant === "quick" ? remainingTodayMin > 0 ? `\u0645\u0639\u0627\u0643 ${arMinutes(remainingTodayMin)}\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0636\u063A\u0648\u0637\u0629.` : `\u0645\u0641\u064A\u0634 \u0648\u0642\u062A \u0641\u0627\u0636\u0644 \u0645\u0646 \u064A\u0648\u0645\u0643\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0636\u063A\u0648\u0637\u0629.` : `\u0641\u0627\u0636\u0644 \u0645\u0646 \u064A\u0648\u0645\u0643 ${arMinutes(remainingTodayMin)}\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0643\u0627\u0645\u0644\u0629.`;
+    const methodId = own2 ? own2.id : lib.id;
     return {
-      methodId: def.id,
-      nameAr: def.nameAr,
-      nameEn: def.nameEn,
-      author: def.author,
+      methodId,
+      nameAr: own2 ? own2.nameAr : lib.nameAr,
+      nameEn: own2 ? void 0 : lib.nameEn,
+      author: own2 ? void 0 : lib.author,
       source: chosen ? "student" : "ai",
       chosenAt: chosen?.chosenAt ?? (/* @__PURE__ */ new Date()).toISOString(),
-      whyAr: why,
+      whyAr,
       confidence: chosen ? "confirmed" : "probable",
       variant,
-      fullMinutes: def.baseMinutes,
-      quickMinutes: def.quickMinutes,
+      fullMinutes: own2 ? own2.steps.reduce((s, x) => s + x.minutes, 0) : lib.baseMinutes,
+      quickMinutes: own2 ? Math.min(10, own2.steps.reduce((s, x) => s + x.minutes, 0)) : lib.quickMinutes,
       availableMinutes: remainingTodayMin,
       decisionAr,
-      isCustom: def.custom,
-      sourceShort: def.custom ? void 0 : getMethod(def.id)?.sourceShort,
-      steps: stepsDef.map((st) => {
-        const id = `${def.id}_${variant}_${st.order}`;
+      isCustom: Boolean(own2),
+      sourceShort: own2 ? void 0 : lib.sourceShort,
+      subjectKind: selection.subjectKind,
+      lessonType: selection.lessonType,
+      spacedFollowUp: own2 ? false : selection.spacedFollowUp,
+      /* بدائل حقيقية من نفس خلية الجدول، مفلترة بالطاقة — عشان «غيّر الطريقة»
+         يبقى ليه معنى. */
+      alternates: own2 ? [] : selection.alternates.map((alt) => ({ methodId: alt.methodId, nameAr: alt.nameAr, minutes: alt.minutes, energyCost: alt.energyCost })),
+      steps: stepsSource.map((st, index) => {
+        const id = `${methodId}_${variant}_${st.order ?? index + 1}`;
         const tick = ticks[id];
         return {
           id,
-          order: st.order,
+          order: st.order ?? index + 1,
           label: st.label,
-          hint: st.hint,
+          hint: st.hint ?? st.action ?? "",
           minutes: st.minutes,
           done: tick ? tick.done : false,
           doneAt: tick ? tick.doneAt : null
@@ -29688,7 +30162,9 @@ async function handleCoreHttp(req, store) {
             sourceShort: m.sourceShort,
             baseMinutes: m.baseMinutes,
             quickMinutes: m.quickMinutes,
-            subjectKinds: m.subjectKinds,
+            subjectKinds: m.v5SubjectKinds ?? m.subjectKinds,
+            avoidWhenAr: m.avoidWhenAr,
+            stepsCount: m.stepsCount,
             nodeKinds: m.nodeKinds,
             energyCost: m.energyCost,
             stepCount: m.steps.length,
@@ -29990,10 +30466,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "5c37bcfc8c725be0d5be8a6cb70432002a4899e9";
+var BUILD_COMMIT = "647bd01dd96c592c441d4c3c9cc20548bc4086ab";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix170: \u0627\u0644\u0635\u0641\u062D\u0629 \u0643\u0644\u0647\u0627 \u0628\u062A\u0633\u0643\u0631\u0648\u0644 \u0641\u0648\u0642 \u0661\u0660\u0662\u0664 \u2014 \u0627\u0644\u0643\u0627\u0631\u062A \u0623\u0648\u0644 \u062D\u0627\u062C\u0629 \u0648\u0627\u0644\u0644\u0648\u062D\u0629 \u062A\u0648\u0635\u0644 \u0641\u0648\u0642 \u0627\u0644\u0646\u0627\u0641\u0628\u0627\u0631";
-var BUILD_AT = "2026-12-20T08:07:22.976Z";
+var BUILD_SUBJECT = "fix171: \u0645\u0643\u062A\u0628\u0629 v5 \u2014 \u0627\u0644\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0646 choiceTable\u060C \u0628\u062F\u0627\u0626\u0644 \u062D\u0642\u064A\u0642\u064A\u0629\u060C \u0648\u0648\u0627\u062C\u0628 \u0645\u0646 \u063A\u064A\u0631 \u0637\u0631\u064A\u0642\u0629";
+var BUILD_AT = "2026-12-20T08:09:13.407Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {

@@ -4,6 +4,7 @@ import { Skeleton } from "../primitives";
 import { useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
+import { loadLastKnownSnapshot } from "../core/client";
 import { CommandDock, type DockNavKey } from "../primitives";
 
 /**
@@ -112,11 +113,15 @@ function RouteFallback() {
 function RequireAccount({ children }: { children: React.ReactNode }) {
   const { data: viewer, isLoading, isError, error, refetch } = useViewer();
   const [location] = useLocation();
+  /* آخر نسخة محفوظة على الجهاز: بتمنع شاشة خطأ كاملة على أبليكيشن دراسة. */
+  const cachedPlan = React.useMemo(() => loadLastKnownSnapshot(), []);
   const isOpen =
     location === "/account" || location === "/start" || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
-  if (isError)
+  /* لو فيه خطة محفوظة على الجهاز، الطالب بيشوف شغله مش شاشة خطأ: شريط صغير
+     «بنجدد…» فوق، والشاشة بتكمل من آخر نسخة. */
+  if (isError && !cachedPlan)
     return (
       <ConnectionError
         onRetry={() => void refetch()}
@@ -127,7 +132,32 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   /* Signing in lands on the screen itself. The platform step used to interrupt
      here, so every session opened on a setup page before the student saw
      anything; connecting a platform is offered from settings instead. */
-  return <>{children}</>;
+  return (
+    <>
+      {isError && cachedPlan ? (
+        <div
+          data-offline-bar
+          style={{
+            position: "fixed",
+            insetInline: 0,
+            top: 0,
+            zIndex: 60,
+            padding: "6px 12px",
+            textAlign: "center",
+            fontSize: 12,
+            fontWeight: 700,
+            color: "#ffd2b8",
+            background: "rgba(230, 85, 24, 0.16)",
+            borderBottom: "1px solid rgba(230, 85, 24, 0.35)",
+            backdropFilter: "blur(8px)",
+          }}
+        >
+          بنجدد… بنعرض آخر نسخة محفوظة على جهازك
+        </div>
+      ) : null}
+      {children}
+    </>
+  );
 }
 
 /**

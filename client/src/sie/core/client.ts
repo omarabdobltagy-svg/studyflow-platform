@@ -116,6 +116,8 @@ export type MethodRow = {
   evidence?: string;
   whenToUse?: string;
   sourceShort?: string;
+  avoidWhenAr?: string;
+  stepsCount?: { full: number; quick: number };
   baseMinutes: number;
   quickMinutes?: number;
   subjectKinds: string[];

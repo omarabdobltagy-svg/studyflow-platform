@@ -155,7 +155,11 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
                 </span>
                 {/* إمتى تستخدمها بالعربي وبس: مفيش أسماء دراسات لاتيني في القايمة. */}
                 <span className={styles.oneLine} dir="rtl">{row.whenToUse ?? ""}</span>
-                <span className={styles.meta}>{`${row.stepCount} خطوات`}{current ? " · دي اللي شغالة" : ""}</span>
+                <span className={styles.meta}>
+                  {`${num(row.stepsCount?.full ?? row.stepCount)} خطوات`}
+                  {row.stepsCount ? ` (${num(row.stepsCount.quick)} مضغوطة)` : ""}
+                  {current ? " · دي اللي شغالة" : ""}
+                </span>
               </button>
             );
           })}
