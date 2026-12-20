@@ -2360,3 +2360,11 @@ body {
 }
 
 
+
+/* ≥١٠٢٤: الصفحة كلها بتسكرول (مش العمود الأوسط)، والنافبار بيفضل ثابت.
+   أول حاجة عند scrollTop 0 هي الهيدر والكارت، وآخر حاجة لوحة الخطوات بتوصل
+   فوق النافبار بفضل الحشو السفلي. */
+@media (min-width:1024px){
+  .mw-body{overflow-y:auto!important;overflow-x:hidden!important;max-height:100dvh;min-height:0!important}
+  .mw-app{padding-bottom:calc(76px + 24px + 120px)!important;min-height:0!important}
+}
