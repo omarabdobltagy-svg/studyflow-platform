@@ -43,6 +43,8 @@ export function Spine({
   todayIso?: string;
 }) {
   const activeRef = useRef<HTMLLIElement>(null);
+  /* السطر بيتكتب مرة واحدة: جنب أقرب عقدة جاية مقفولة. */
+  const firstLockedGate = nodes.findIndex((_, i) => i > 0 && !isDone(nodes[i - 1]));
 
   useEffect(() => {
     if (!centre) return;
@@ -68,24 +70,37 @@ export function Spine({
         const steps = node.method?.steps ?? [];
         const stepsDone = steps.filter((step) => step.done).length;
         const num = arDigits(index + 1);
+        /* البيل من غير رقم (§٧:٣٣): الرقم على العقدة، والكلمة على البيل. */
         const pill = peek
-          ? `${num}- بكرة`
+          ? "بكرة"
           : missed
-            ? `${num}- فجوة`
+            ? "فجوة"
             : state === "now"
-              ? `${num}- قيد التنفيذ`
+              ? "قيد التنفيذ"
               : done
-                ? `${num}- تم ✓`
-                : `${num}- الخطة التالية`;
+                ? "تم ✓"
+                : "الخطة التالية";
         const gateLocked = index > 0 && !isDone(nodes[index - 1]);
         return (
           <React.Fragment key={node.id}>
             {index > 0 ? (
+              /* عقدة دائرية على المسار: قفل ٨px لما تكون مقفولة، صح لما تفتح. */
               <li className={styles.gate} data-gate={gateLocked ? "locked" : "open"} aria-hidden="true">
-                <span className={styles.gateDiamond} />
-                <span className={styles.gateLabel}>
-                  {gateLocked ? "بوابة الواجب مقفولة" : "بوابة الواجب مفتوحة"}
+                <span className={styles.gateNode}>
+                  {gateLocked ? (
+                    <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
+                      <path d="M2.3 3.5V2.7a1.7 1.7 0 0 1 3.4 0v.8" fill="none" stroke="currentColor" strokeWidth="1" />
+                      <rect x="1.5" y="3.4" width="5" height="3.7" rx="1.1" fill="currentColor" />
+                    </svg>
+                  ) : (
+                    <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
+                      <path d="M1.5 4.1 3.2 5.8 6.5 2.4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
                 </span>
+                {index === firstLockedGate ? (
+                  <span className={styles.gateLabel}>بوابة الواجب مقفولة</span>
+                ) : null}
               </li>
             ) : null}
             <li
@@ -103,9 +118,15 @@ export function Spine({
               aria-describedby={`path-m-${node.id}`}
             >
               <span className={styles.node} aria-hidden="true">{done && state !== "now" ? "✓" : num}</span>
+              {/* المحطة النشطة: العنوان سطرين مع البيل فوق الكارت، مش بادج فوق النص. */}
               {state !== "now" ? null : (
-                <span className={styles.pill} data-state={missed ? "gap" : state}>
-                  {pill}
+                <span className={styles.lineNow}>
+                  <span className={styles.lineNowTitle} id={`path-t-${node.id}`}>
+                    <bdi>{arTitle(node.title)}</bdi>
+                  </span>
+                  <span className={styles.pillInline} data-state={missed ? "gap" : state}>
+                    {pill}
+                  </span>
                 </span>
               )}
               {state === "now" ? (
@@ -126,6 +147,7 @@ export function Spine({
                     onToggleStep={onToggleStep}
                     onChangeMethod={onChangeMethod}
                     methodBusy={methodBusy}
+                    headless
                     afterAction={null}
                   />
                   {steps.length > 0 ? (
@@ -143,13 +165,16 @@ export function Spine({
                   ) : null}
                 </div>
               ) : (
+                /* محطة مطوية: سطر واحد ٤٨ — العنوان يمين والبيل على شماله،
+                   والاتنين بيقفوا قبل العمود فمفيش نص تحته (§٧:٣٦). */
                 <span className={styles.line}>
-                  <span className={styles.lineTitle} id={`path-t-${node.id}`}>{arTitle(node.title)}</span>
+                  {/* <bdi> بيعزل اتجاه العنوان: عنوان لاتيني في سطر عربي
+                      كان بيتقص من أول حرف. */}
+                  <span className={styles.lineTitle} id={`path-t-${node.id}`}><bdi>{arTitle(node.title)}</bdi></span>
                   <span className={styles.lineMeta} id={`path-m-${node.id}`}>
                     <span className={styles.pillInline} data-state={missed ? "gap" : state}>
                       {pill}
                     </span>
-                    {node.subjectName ?? ""}
                   </span>
                 </span>
               )}

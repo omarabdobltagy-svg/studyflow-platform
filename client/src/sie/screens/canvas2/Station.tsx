@@ -196,6 +196,7 @@ export function Station({
   onToggleStep,
   onChangeMethod,
   methodBusy,
+  headless,
 }: {
   node: CanvasNode;
   index: number;
@@ -212,6 +213,8 @@ export function Station({
   onToggleStep?: (nodeId: string, stepId: string, done: boolean) => void;
   onChangeMethod?: (node: CanvasNode) => void;
   methodBusy?: boolean;
+  /** العنوان بيتكتب برة الكارت (فوقه مع البيل)، فالكارت مايكرّرش نفسه. */
+  headless?: boolean;
 }) {
   /* The method's steps are a panel he opens, not part of the path's height. */
   const [stepsOpen, setStepsOpen] = React.useState(false);
@@ -414,7 +417,7 @@ export function Station({
       ) : null}
       {active ? (
         <>
-          {studiable ? <CardMedia node={node}>
+          {studiable && !headless ? <CardMedia node={node}>
             <div className={styles.head}>
               <div className={styles.headText}>
                 <h2 className={styles.title}>{arNum(node.title)}</h2>
@@ -499,6 +502,10 @@ export function Station({
             خلصت
           </button>
         </div>
+      ) : null}
+      {/* عدد الخطوات سطر صغير تحت الزرار، جوه الكارت (§٧:٣٦). */}
+      {active && (node.method?.steps?.length ?? 0) > 0 ? (
+        <p className={styles.taskCount}>{`${arDigits(node.method?.steps?.length ?? 0)} مهام`}</p>
       ) : null}
     </article>
     {/* The next hop is said right after the button, before the branches: it is
