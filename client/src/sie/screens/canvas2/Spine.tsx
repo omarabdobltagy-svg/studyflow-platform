@@ -107,7 +107,7 @@ export function Spine({
                 <span className={styles.rowTitle}>{node.title}</span>
                 <span className={styles.rowMeta}>
                   {`${node.subjectName ?? ""} · ${method?.nameAr ?? "من غير طريقة"}`}
-                  {method ? ` · ${method.steps.length} خطوات · ${durationAr(Math.max(5, method.fullMinutes ?? node.estimateMin))}` : ""}
+                  {method ? ` · ${arDigits(method.steps.length)} خطوات · ${durationAr(Math.max(5, method.fullMinutes ?? node.estimateMin))}` : ""}
                 </span>
               </span>
             )}
