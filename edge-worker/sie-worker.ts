@@ -565,6 +565,10 @@ export default {
           "/api/core/auth/reset-password",
           "/api/core/auth/verify-email",
           "/api/core/auth/resend-verification",
+          /* (5) and (6) live in the same module but were never added to this
+             list, so the screens posted into a 404. */
+          "/api/core/auth/change-password",
+          "/api/core/auth/change-email",
         ]);
         if (recoveryPaths.has(url.pathname)) {
           const recovery = await handleRecoveryHttp(
