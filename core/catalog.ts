@@ -572,7 +572,6 @@ for (const branch of ARABIC_BRANCHES) {
       order: 9000 + index,
       prerequisites: [],
       sourceIds: [],
-      coverageOnly: true,
       // From the book's own index and his list, not made up: without this every
       // lesson of the account reads as demo content and a real student sees the
       // demo pill over his own plan.
