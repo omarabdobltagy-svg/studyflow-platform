@@ -2401,3 +2401,10 @@ body {
 @media (min-width:1024px){
   .mw-spine-slot{overflow:visible!important}
 }
+
+/* ≥١٠٢٤: حاوية سكرول واحدة بس — الصفحة. أي أب تاني بـoverflow:auto بياكل
+   سحب الإصبع جوه نفسه (مفيش عنده حاجة يسكرولها) فالصفحة مش بتتحرك. */
+@media (min-width:1024px){
+  .mw-stage,.mw-spine-slot,[class*="_wideOnly_"],[class*="_narrowOnly_"]{overflow:visible!important;overflow-y:visible!important}
+  .mw-body{overflow-y:auto!important}
+}
