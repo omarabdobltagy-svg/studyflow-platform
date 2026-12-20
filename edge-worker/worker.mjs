@@ -31042,10 +31042,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "4a7fe5b4894776d85dabdd40f93fac0b9b68e4e9";
+var BUILD_COMMIT = "6247d8fd7dad9c26835ac83b660a6831faa683a3";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(catalog): every Arabic skill attached to the lessons that teach it";
-var BUILD_AT = "2026-12-20T11:32:47.238Z";
+var BUILD_SUBJECT = "fix(ai): pace the reply, move the store to v4, and give up on a silent stream after twenty seconds";
+var BUILD_AT = "2026-12-20T11:33:27.606Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
