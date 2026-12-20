@@ -27,11 +27,13 @@
   left: calc(var(--spine-x) - 1px);
   width: 2px;
   background: linear-gradient(to bottom,
-    var(--done, #5BA187) 0%,
+    transparent 0%,
+    var(--done, #5BA187) 5%,
     var(--done, #5BA187) 22%,
     var(--accent) 38%,
     var(--idle, #3A342F) 62%,
-    color-mix(in srgb, var(--idle, #3A342F) 30%, transparent) 100%);
+    var(--idle, #3A342F) 94%,
+    transparent 100%);
   z-index: 0;
 }
 
@@ -75,7 +77,19 @@
   border-color: var(--accent);
   background: var(--accent);
   color: var(--bg);
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+/* الهالة: الأكسنت بيسيح في الخلفية، مفيش حد حاد حوالين العقدة النشطة. */
+.station[data-state="now"] > .node::after {
+  content: "";
+  position: absolute;
+  inset: -56px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 50%,
+    color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+    color-mix(in srgb, var(--accent) 12%, transparent) 38%,
+    transparent 72%);
 }
 
 /* الكارت: عرضه ١٠٠% − ٤٨، متمركز على العمود، وأوله بعد البادج بـ١٦. */
@@ -171,7 +185,7 @@
   left: 50%;
   width: 2px;
   height: 18px;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 60%, transparent), var(--accent-line));
+  background: linear-gradient(to bottom, var(--accent-line), transparent);
 }
 .satDot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .sat[data-done="true"] .satDot { background: var(--done, #5BA187); }
@@ -200,13 +214,10 @@
   transform: rotate(45deg);
   border-radius: 3px;
   border: 1px solid var(--accent-line);
-  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 30%, transparent);
+  background: transparent;
 }
 .gate[data-gate="locked"] .gateDiamond {
   border-color: var(--card-line, rgba(255, 255, 255, .12));
-  background: var(--bg);
-  box-shadow: none;
   opacity: .55;
 }
 .gateLabel { font-size: 10.5px; line-height: 1.2; color: var(--ink-muted, #8A8178); }
@@ -246,13 +257,55 @@
   to   { opacity: 1; transform: none; }
 }
 
+
+/* ---------------------------------------------------------------------------
+   §10.4: الحركة كلها جوه no-preference. الـpulse بـtransform، ورسم المسار
+   بـclip-path — مفيش حاجة بتحرّك الـlayout، ومفيش تدرّج بيتحسب كل frame.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .station[data-state="now"] > .node {
+    animation: breathe 3s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  /* المسار بيترسم من فوق لتحت لما الشاشة تفتح. */
+  .map::before {
+    animation: drawSpine 400ms cubic-bezier(.2, .8, .2, 1) both;
+  }
+  @keyframes drawSpine {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  /* الكارت: المحتوى بيطلع ور بعضه. */
+  .cardSlot { animation: riseIn 320ms cubic-bezier(.2, .8, .2, 1) both; }
+  .cardSlot .chip { animation: riseIn 300ms cubic-bezier(.2, .8, .2, 1) 60ms both; }
+  .cardSlot .desc { animation: riseIn 300ms cubic-bezier(.2, .8, .2, 1) 100ms both; }
+  .cardSlot .cardActions { animation: riseIn 300ms cubic-bezier(.2, .8, .2, 1) 140ms both; }
+  .cardSlot .sats { animation: riseIn 300ms cubic-bezier(.2, .8, .2, 1) 180ms both; }
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
 /* §10.4: احترام تقليل الحركة — صفر حركة، والحالة تفضل مقروءة. */
 @media (prefers-reduced-motion: reduce) {
   .node,
+  .node::after,
   .pill,
   .pillInline,
-  .sat {
+  .sat,
+  .cardSlot,
+  .cardSlot .chip,
+  .cardSlot .desc,
+  .cardSlot .cardActions,
+  .cardSlot .sats {
     transition: none !important;
     animation: none !important;
   }
+  .map::before { animation: none !important; clip-path: none !important; }
 }
