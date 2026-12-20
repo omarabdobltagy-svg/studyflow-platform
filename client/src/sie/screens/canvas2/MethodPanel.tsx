@@ -64,9 +64,9 @@ export function MethodPanel({
   const percent = Math.round((doneCount / total) * 100);
   return (
     <section className={styles.panel} data-method-panel aria-label={`طريقة المذاكرة: ${method.nameAr}`}>
+      {/* مفيش عدّاد هنا: «١ من ٤» كان بيتقري كعدد خطوات غلط، وشريط التقدم تحت كفاية. */}
       <header className={styles.head}>
         <span className={styles.title}>خطوات المذاكرة</span>
-        <span className={styles.count}>{`${num(Math.min(doneCount + 1, total))} من ${num(total)}`}</span>
       </header>
       <p className={styles.method}>{method.nameAr}</p>
       <p className={styles.why} data-why>{method.whyAr}</p>

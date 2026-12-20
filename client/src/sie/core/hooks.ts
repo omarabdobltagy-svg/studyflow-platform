@@ -144,6 +144,34 @@ export function useCoreActions() {
     onSuccess: (res) => setSnapshot(res.snapshot),
   });
 
+  /* طريقتك إنت: بتتحفظ على السيرفر، ومحتواها كله من كلامه. */
+  const saveCustomMethod = useMutation({
+    mutationFn: (input: {
+      id?: string;
+      nameAr: string;
+      steps: { label: string; hint?: string; minutes?: number }[];
+      subjectKinds?: string[];
+      nodeKinds?: string[];
+    }) => coreApiClient.saveCustomMethod(input, makeIdemKey()),
+    onSuccess: (res) => {
+      setSnapshot(res.snapshot);
+      void qc.invalidateQueries({ queryKey: ["sie", "methods"] });
+    },
+  });
+
+  const deleteCustomMethod = useMutation({
+    mutationFn: ({ methodId }: { methodId: string }) => coreApiClient.deleteCustomMethod(methodId),
+    onSuccess: (res) => {
+      setSnapshot(res.snapshot);
+      void qc.invalidateQueries({ queryKey: ["sie", "methods"] });
+    },
+  });
+
+  const draftMethod = useMutation({
+    mutationFn: (input: { descriptionAr?: string; subjectName?: string; minutes?: number; nodeKind?: string }) =>
+      coreApiClient.draftMethod(input),
+  });
+
   const checkinEnergy = useMutation({
     mutationFn: ({ level }: { level: 1 | 2 | 3 }) => coreApiClient.checkinEnergy(level, makeIdemKey()),
     onSuccess: (res) => setSnapshot(res.snapshot),
@@ -263,6 +291,9 @@ export function useCoreActions() {
     toggleMethodStep,
     setNodeMethod,
     checkinEnergy,
+    saveCustomMethod,
+    deleteCustomMethod,
+    draftMethod,
     reopenNode,
     setExamDate,
     markMissed,
