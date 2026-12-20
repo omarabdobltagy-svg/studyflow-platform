@@ -952,7 +952,20 @@ var OMAR_ARB_LECTURES = [
   { index: 9, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062A\u0627\u0633\u0639\u0629", topics: [], textIds: [] },
   { index: 10, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0639\u0627\u0634\u0631\u0629", topics: [], textIds: [] },
   { index: 11, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062D\u0627\u062F\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] },
-  { index: 12, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] }
+  { index: 12, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] },
+  /* المحاضرتان اللي فهرس المنصة بيسميهم ١٣ و١٤: مواضيعهم من الفهرس نفسه. */
+  {
+    index: 13,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 \u0639\u0634\u0631\u0629",
+    topics: ["\u0646\u0635: \u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646", "\u062A\u0639\u0628\u064A\u0631: \u0643\u062A\u0627\u0628\u0629 \u0641\u0642\u0631\u0629 \u0627\u0633\u062A\u0647\u0644\u0627\u0644\u064A\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0645\u062A\u062F\u0629", "\u0646\u062D\u0648: \u0627\u0644\u0639\u0637\u0641"],
+    textIds: ["ARB_U3_L3"]
+  },
+  {
+    index: 14,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629 \u0639\u0634\u0631\u0629",
+    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0639\u0644\u0627\u0642\u0627\u062A \u0628\u064A\u0646 \u0627\u0644\u062C\u0645\u0644", "\u062A\u0639\u0628\u064A\u0631: \u0643\u062A\u0627\u0628\u0629 \u0641\u0642\u0631\u0629 \u062A\u062D\u0644\u064A\u0644\u064A\u0629", "\u0642\u0635\u0629: \u0634\u0645\u0633 \u0648\u0644\u064A\u0644"],
+    textIds: ["ARB_G2_BAC_STORY_5"]
+  }
 ];
 
 // core/arabic-branches.ts
@@ -1343,6 +1356,31 @@ function skillTitlesForLessons(lessonIds) {
     }
   }
   return out;
+}
+
+// core/arabic-lecture-map.ts
+var LECTURES_BY_LESSON = {
+  ARB_U1_L1: [2, 3],
+  ARB_U1_L2: [4],
+  ARB_G2_BAC_STORY_1: [4],
+  ARB_U1_L3: [5],
+  ARB_U2_L1: [6],
+  ARB_G2_BAC_STORY_2: [6],
+  ARB_U2_L2: [7],
+  ARB_G2_BAC_STORY_3: [8],
+  ARB_U2_L3: [9],
+  ARB_G2_BAC_STORY_4: [10],
+  ARB_U3_L1: [11],
+  ARB_U3_L2: [12],
+  ARB_U3_L3: [13],
+  ARB_G2_BAC_STORY_5: [14]
+};
+function lectureNumbersForLessons(lessonIds) {
+  const seen = /* @__PURE__ */ new Set();
+  for (const lessonId of lessonIds) {
+    for (const number4 of LECTURES_BY_LESSON[lessonId] ?? []) seen.add(number4);
+  }
+  return [...seen].sort((a, b) => a - b);
 }
 
 // core/catalog.ts
@@ -1929,6 +1967,8 @@ for (const branch of ARABIC_BRANCHES) {
 for (const lesson of CATALOG_LESSONS) {
   const skillIds = SKILLS_BY_LESSON[lesson.id];
   if (skillIds && skillIds.length > 0) lesson.skillIds = skillIds;
+  const lectureNumbers = LECTURES_BY_LESSON[lesson.id];
+  if (lectureNumbers && lectureNumbers.length > 0) lesson.lectureNumbers = lectureNumbers;
 }
 var SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
 var keptLessons = CATALOG_LESSONS.filter(
@@ -29991,6 +30031,13 @@ function computeBootstrapSnapshot(state, viewer) {
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
             skillTitles: skillTitlesForLessons(node2.linkedLessonIds),
+            /* المحاضرات اللي بتغطي دروس المهمة. درس ملوش محاضرة بيطلع بقايمة
+               فاضية، والشاشة بتقول «ذاكر من الكتاب» بدل خانة فاضية. */
+            resources: lectureNumbersForLessons(node2.linkedLessonIds).map((number4) => ({
+              kind: "lecture",
+              title: OMAR_ARB_LECTURES.find((lecture) => lecture.index === number4)?.label ?? `\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 ${number4}`,
+              teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D"
+            })),
             estimateMin: node2.estimatedMinutes,
             partIndex: node2.partIndex,
             partTotal: node2.partTotal,
@@ -31042,10 +31089,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "de8c9ece9f95866112349e425ef3961ba67eb140";
+var BUILD_COMMIT = "e64d3422d28bf7644b84725b154cea84e99e86e9";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(start): the specialization is asked once, on the track screen";
-var BUILD_AT = "2026-12-20T11:36:50.500Z";
+var BUILD_SUBJECT = "feat(catalog): the two later lectures, and every task names the lecture that covers it";
+var BUILD_AT = "2026-12-20T11:38:52.820Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
