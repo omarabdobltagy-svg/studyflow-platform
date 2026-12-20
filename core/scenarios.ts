@@ -353,6 +353,10 @@ function buildScenarioState(scenario: ScenarioId, todayIso: string): CoreState {
     todayIso,
     nextVersion: 1,
     thinForWindowDays,
+    /* One account, one rule. The first plan and every rebuild after it have to
+       be built by the same function with the same flags: a settings change was
+       rebuilding the demo plan with a different seed rule and losing lessons. */
+    isSeed: true,
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : undefined,
     homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     scheduleCoverageOnly:

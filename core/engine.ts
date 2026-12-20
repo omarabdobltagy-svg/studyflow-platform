@@ -87,6 +87,19 @@ export class CoreBoundaryError extends Error {
   }
 }
 
+/**
+ * The Arabic name of an enrolled subject. The catalogue carries the four core
+ * subjects; the SIE list carries every subject a student can pick, including the
+ * ones whose index is not loaded. A raw id is never shown as a subject name.
+ */
+function subjectNameAr(subjectId: string): string {
+  return (
+    CATALOG_SUBJECTS.find((s) => s.id === subjectId)?.nameAr ??
+    SIE_SUBJECTS.find((s) => s.subjectId === subjectId)?.nameAr ??
+    subjectId
+  );
+}
+
 function toUIConfidence(score: number, source: string): "confirmed" | "probable" | "unconfirmed" {
   const t = confidenceTier(score, source);
   return t === "rejected" ? "unconfirmed" : t;
@@ -2190,7 +2203,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const act = sessionMinutesBySubject.get(subId) ?? 0;
     const catalogTotal = catalogLessonCount(subId);
     return {
-      subjectName: sub?.nameAr ?? subId,
+      subjectName: subjectNameAr(subId),
       coveredLessons: cov,
       totalLessons: lessons.length,
       catalogTotalLessons: catalogTotal,
@@ -2285,7 +2298,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const totalCount = schedulable.length;
     return {
       subjectId: subId,
-      subjectName: sub?.nameAr ?? subId,
+      subjectName: subjectNameAr(subId),
       completedCount: schedulableCompleted,
       totalCount,
       pct: totalCount > 0 ? Math.round((schedulableCompleted / totalCount) * 100) : 0,
@@ -2547,6 +2560,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
       /* The plan's own statement of the debt: what earlier days left open and
          this plan is carrying. The board reads it instead of recounting. */
+      emptySubjects: state.currentPlan.emptySubjects ?? [],
       carryOver: state.currentPlan.carryOver ?? {
         count: 0,
         minutes: 0,
@@ -2874,7 +2888,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         const allForSub = CATALOG_TEACHERS.filter((t) => t.subjectId === subId && t.approved);
         return {
           subjectId: subId,
-          subjectName: sub?.nameAr ?? subId,
+          subjectName: subjectNameAr(subId),
           teacherName: currentTeacher?.nameAr ?? "",
           availableTeachers: allForSub.map((t) => ({ name: t.nameAr, brand: t.brandName || null })),
         };

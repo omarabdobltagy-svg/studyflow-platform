@@ -503,6 +503,12 @@ export interface PlanVersion {
   days: PlanDay[];
   /** What the earlier days left undone and this plan is carrying. */
   carryOver?: PlanCarryOver;
+  /**
+   * Subjects the student is enrolled in that have no lesson to plan at all:
+   * their index was never loaded. Named on the plan so a screen can say so
+   * instead of drawing an empty branch.
+   */
+  emptySubjects?: string[];
   /** اللي مش هيلحق قبل آخر الخطة بسبب طاقة يوم اتقصّر — بيقولها للطالب صريح. */
   energyUnscheduled?: { id: string; title: string; minutes: number; fromDate: string }[];
   droppedNodeTitles: string[];
@@ -1005,6 +1011,8 @@ export interface CoreBootstrapSnapshot {
     lastKnown: boolean;
     /** What the earlier days left undone and this plan is carrying. */
     carryOver?: PlanCarryOver;
+    /** Enrolled subjects with no lesson to plan: their index is not loaded. */
+    emptySubjects?: string[];
     /** اللي مش هيلحق بسبب طاقة يوم اتقصّر — بالاسم، عشان الطالب يشوفه. */
     energyUnscheduled?: { id: string; title: string; minutes: number; fromDate: string }[];
   };

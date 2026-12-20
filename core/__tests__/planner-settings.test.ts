@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATALOG_LESSONS } from "../catalog";
-import { collectCarryOver, refreshEffectiveCap, rollStateToToday } from "../engine";
+import { collectCarryOver, computeBootstrapSnapshot, refreshEffectiveCap, rollStateToToday } from "../engine";
 import { handleCoreHttp } from "../http";
 import { addDaysIso, buildDeterministicPlan, missingPrerequisite, STUDY_WINDOW_SPAN } from "../planner";
 import { createScenarioState } from "../scenarios";
@@ -353,5 +353,35 @@ describe("the as-of view is the same rule as the real roll", () => {
     expect((body.plan.carryOver?.count ?? 0)).toBeGreaterThan(0);
     /* The stored state was not touched: the view is a clone. */
     expect(map.get("test_student")!.todayIso).toBe(today);
+  });
+});
+
+describe("a subject with no lesson never enters the plan", () => {
+  it("is skipped before a single item is built, and named on the plan", () => {
+    const state = createScenarioState("normal");
+    state.student.enrolledSubjectIds = [
+      ...state.student.enrolledSubjectIds,
+      "CHEM_G2_BAC_PENDING",
+      "PHY_G2_BAC_PENDING",
+    ];
+    const plan = planFor(state).plan;
+    const subjectsInPlan = new Set(plan.days.flatMap((day) => day.nodes.map((node) => node.subjectId)));
+    expect(subjectsInPlan.has("CHEM_G2_BAC_PENDING")).toBe(false);
+    expect(subjectsInPlan.has("PHY_G2_BAC_PENDING")).toBe(false);
+    expect(plan.emptySubjects ?? []).toEqual(
+      expect.arrayContaining(["CHEM_G2_BAC_PENDING", "PHY_G2_BAC_PENDING"]),
+    );
+    /* The subjects that do have lessons are not named as empty. */
+    expect(plan.emptySubjects ?? []).not.toContain("HIS_G2_BAC");
+  });
+
+  it("shows its Arabic name, not its id, on the roadmap and in the settings", () => {
+    const state = createScenarioState("normal");
+    state.student.enrolledSubjectIds = [...state.student.enrolledSubjectIds, "CHEM_G2_BAC_PENDING"];
+    const snapshot = computeBootstrapSnapshot(state);
+    const roadmapNames = (snapshot.roadmap?.subjects ?? []).map((subject) => subject.subjectName);
+    expect(roadmapNames).toContain("الكيمياء");
+    expect(roadmapNames).not.toContain("CHEM_G2_BAC_PENDING");
+    expect(snapshot.settings.teachers.map((teacher) => teacher.subjectName)).toContain("الكيمياء");
   });
 });

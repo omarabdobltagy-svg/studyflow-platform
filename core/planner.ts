@@ -418,10 +418,25 @@ export function buildDeterministicPlan(params: {
   });
 
   const branchLessonIds = new Set(branchLessons.map((lesson) => lesson.id));
+  /* A subject can be enrolled and still have nothing to plan: its branch index
+     was never loaded (the physics and chemistry rows in the SIE list carry
+     `curriculumAvailable: false`), so it contributes no lesson at all. That is
+     decided here, before a single item is built, instead of being filtered out
+     of the board afterwards: a subject with no lessons never enters the plan's
+     subject rotation, and its id is named on the plan so a screen can say the
+     index is not loaded rather than showing an empty branch. */
+  const lessonsBySubject = new Map<string, number>();
+  for (const lesson of [...CATALOG_LESSONS, ...branchLessons]) {
+    if (!enrolledSet.has(lesson.subjectId)) continue;
+    if (excludedSubjects.has(lesson.subjectId)) continue;
+    lessonsBySubject.set(lesson.subjectId, (lessonsBySubject.get(lesson.subjectId) ?? 0) + 1);
+  }
+  const emptySubjectIds = [...enrolledSet].filter((subjectId) => (lessonsBySubject.get(subjectId) ?? 0) === 0);
   const allCandidateLessons = [...CATALOG_LESSONS, ...branchLessons]
     .filter(
       (l) =>
         enrolledSet.has(l.subjectId) &&
+        (lessonsBySubject.get(l.subjectId) ?? 0) > 0 &&
         !excludedSubjects.has(l.subjectId) &&
         !excluded.has(l.id) &&
         /* The Arabic catalogue stays out: only the branch items above speak for
@@ -1215,6 +1230,7 @@ export function buildDeterministicPlan(params: {
       generatedAt: new Date().toISOString(),
       days: orderedDays,
       carryOver: carryOverSummary,
+      emptySubjects: emptySubjectIds,
       energyUnscheduled: unscheduled,
       droppedNodeTitles,
     },
