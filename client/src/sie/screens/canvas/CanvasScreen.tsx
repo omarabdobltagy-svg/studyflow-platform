@@ -1913,13 +1913,7 @@ export function CanvasScreen() {
                   ? `أعلى يوم في مذاكرتك كان ${num(peakMinutes)} دقيقة، وإجمالي الأسبوع ${num(weekMinutes)} دقيقة على ${num(week.filter((d) => Math.max(d.actualMin, d.estimatedMin) > 0).length)} أيام.`
                   : "لسه مفيش دقايق مسجّلة الأسبوع ده."}
             </p>
-            {thumbs.length > 0 ? (
-              <div className="mw-thumbs">
-                {thumbs.map((photo) => (
-                  <img key={photo.src + photo.caption} src={photo.src} alt="" />
-                ))}
-              </div>
-            ) : null}
+            {/* مفيش صور في كارت رؤى: صورة كتاب من الويب مش معناها حاجة هنا. */}
           </div>
           <div className="mw-rail-grip" />
         </aside>

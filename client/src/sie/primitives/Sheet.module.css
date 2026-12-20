@@ -55,7 +55,8 @@
 
 .body {
   padding: var(--s-5);
-  padding-block-end: calc(104px + env(safe-area-inset-bottom, 0px));
+  /* الدوك ٧٦px + هواية: آخر خطوة في الشيت لازم تطلع كاملة فوقه */
+  padding-block-end: calc(160px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
