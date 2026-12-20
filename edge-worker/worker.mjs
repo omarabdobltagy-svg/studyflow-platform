@@ -29788,6 +29788,8 @@ function computeBootstrapSnapshot(state, viewer) {
          يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
       /* كل مهام المنهج للمواد المسجّلة — الكتالوج كامل، مش اللي بيدخل الخطة
          النهاردة: الشاشة الأولى بتوعد الطالب بمنهجه كله. */
+      /* نسخة الكتالوج اللي الأرقام محسوبة عليها: الرد لازم يقول مصدره وتاريخه. */
+      catalogRevision: CURRICULUM_VERSION,
       curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId) && !lesson.coverageOnly).length,
       energyOptions: [1, 2, 3].map((level) => ({
         level,
@@ -30654,10 +30656,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "54923228b3e8aaf0a5d678b66e3640b690ae7cc2";
+var BUILD_COMMIT = "55352dd788089f3d001ec63e928ddc17b03e7fc0";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(ai): the thread follows the reply while it is being written (v8)";
-var BUILD_AT = "2026-12-20T11:21:23.881Z";
+var BUILD_SUBJECT = "feat(ai): every curriculum number travels with the catalogue revision it came from";
+var BUILD_AT = "2026-12-20T11:22:20.848Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
