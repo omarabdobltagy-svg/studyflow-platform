@@ -222,6 +222,7 @@ export function SieRoutes() {
             second home reachable only from the logo, so it goes. */}
         <Route path="/"><Redirect to="/horizon" /></Route>
         <Route path="/pipeline"><Redirect to="/horizon" /></Route>
+        <Route path="/plan"><Redirect to="/horizon" /></Route>
         <Route path="/week" component={WeekScreen} />
         <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />
