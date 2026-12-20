@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "aa4c3068fdfb3bc55663c05a4eeaf168f2cb6a29";
+var BUILD_COMMIT = "943ff7110863ad9210340556f42911a0231b84ee";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(copy): one plural helper, and every count speaks through it";
-var BUILD_AT = "2026-12-20T13:06:26.919Z";
+var BUILD_SUBJECT = "feat(chat): v17 \u2014 the assistant can look things up, and its facts come from the roadmap";
+var BUILD_AT = "2026-12-20T13:09:47.945Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31450,6 +31450,12 @@ function frame(payload) {
 
 `;
 }
+var AR_STUDY_WINDOW = {
+  morning: "\u0627\u0644\u0635\u0628\u062D",
+  afternoon: "\u0628\u0639\u062F \u0627\u0644\u0636\u0647\u0631",
+  evening: "\u0628\u0627\u0644\u0644\u064A\u0644",
+  night: "\u0628\u0627\u0644\u0644\u064A\u0644"
+};
 function planContextFor(snapshot) {
   if (!snapshot) return "\u0645\u0641\u064A\u0634 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.";
   const today = snapshot.todayIso;
@@ -31461,20 +31467,28 @@ function planContextFor(snapshot) {
     return Math.round((to - from) / 864e5);
   };
   const roadmap = snapshot.roadmap;
+  const examRows = roadmap?.exams ?? [];
+  const covered = new Map(
+    (snapshot.progress?.bySubject ?? []).map((row) => [row.subjectName, row.coveredLessons])
+  );
   const subjects = (roadmap?.subjects ?? []).map((folder) => {
-    const exam = snapshot.exams.find((entry) => entry.subjectName === folder.subjectName && entry.hasExactDate) ?? null;
+    const exam = examRows.find((entry) => entry.subjectName === folder.subjectName) ?? null;
+    const done = covered.get(folder.subjectName);
     return {
       subject: folder.subjectName,
-      done: folder.completedCount,
+      done: typeof done === "number" ? done : folder.completedCount,
       total: folder.totalCount,
-      examDate: exam?.dateIso ?? null,
-      examDays: daysTo(exam?.dateIso ?? null)
+      examDate: exam?.date ?? null,
+      examDateLabel: exam?.dateLabel ?? null,
+      examConfirmed: exam?.confirmed ?? null,
+      examDays: daysTo(exam?.date ?? null)
     };
   });
   const carried = roadmap?.curriculumTaskCount;
   const lessonsTotal = typeof carried === "number" && carried > 0 ? carried : typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0 ? roadmap.overallTotal : null;
   const revision = snapshot.settings?.catalogRevision ?? null;
-  const lessonsDone = typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
+  const marked = snapshot.markedLessonIds;
+  const lessonsDone = Array.isArray(marked) ? marked.length : typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
   const subjectsCount = subjects.length || null;
   const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node2) => ({
     title: node2.title,
@@ -31494,15 +31508,15 @@ function planContextFor(snapshot) {
       mode: snapshot.plan.mode,
       settings: {
         intensity: snapshot.settings.intensity,
-        studyWindow: snapshot.settings.studyWindow
+        studyWindow: AR_STUDY_WINDOW[snapshot.settings.studyWindow] ?? null
       },
       subjects,
-      exams: snapshot.exams.map((exam) => ({
+      exams: examRows.map((exam) => ({
         examId: exam.id,
         subject: exam.subjectName,
-        dateIso: exam.dateIso,
-        dateLabel: exam.dateLabel,
-        confirmed: exam.confirmed
+        dateIso: exam.date ?? null,
+        dateLabel: exam.dateLabel ?? null,
+        confirmed: exam.confirmed ?? null
       })),
       todayPlan,
       week,
@@ -31558,6 +31572,16 @@ function systemPromptFor(snapshot, mode) {
 - \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u062A\u0639\u0644\u064A\u0642 \u0639\u0644\u0649 \u0634\u062E\u0635 \u0627\u0644\u0637\u0627\u0644\u0628 \u0623\u0648 \u0623\u062E\u0644\u0627\u0642\u0647 \u0623\u0648 \u0627\u062C\u062A\u0647\u0627\u062F\u0647. \u0627\u062A\u0643\u0644\u0645 \u0639\u0646 \u0627\u0644\u0645\u0647\u0645\u0629 \u0628\u0633. \u0645\u0645\u0646\u0648\u0639: \xAB\u0634\u064A\u0644 \u0627\u0644\u0643\u0633\u0644\xBB \xB7 \xAB\u0631\u0643\u0632\xBB \xB7 \xAB\u0634\u062F \u062D\u064A\u0644\u0643\xBB \xB7 \xAB\u0644\u0633\u0647 \u0645\u0630\u0627\u0643\u0631\u062A\u0634\xBB \xB7 \xAB\u0642\u062F\u0627\u0645\u0643 \u0634\u063A\u0644 \u0643\u062A\u064A\u0631\xBB.
 ${planContextFor(snapshot)}
 
+\u0627\u0644\u0648\u0635\u0648\u0644 \u0644\u0644\u0639\u0627\u0644\u0645:
+- \u0644\u0648 \u0627\u0644\u0637\u0627\u0644\u0628 \u0628\u0639\u062A \u0644\u064A\u0646\u0643\u060C \u0627\u0641\u062A\u062D\u0647 \u0648\u0627\u0642\u0631\u0627 \u0627\u0644\u0644\u064A \u0641\u064A\u0647\u060C \u0648\u0631\u062F \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0647\u0648 \u0639\u0627\u064A\u0632\u0647 \u0645\u0646\u0647. \u0645\u062A\u0642\u0648\u0644\u0634 \xAB\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0641\u062A\u062D \u0644\u064A\u0646\u0643\u0627\u062A\xBB.
+- \u0644\u0648 \u0627\u0644\u0633\u0624\u0627\u0644 \u0639\u0646 \u062D\u0627\u062C\u0629 \u0628\u062A\u062A\u063A\u064A\u0631 (\u0645\u0648\u0627\u0639\u064A\u062F\u060C \u0623\u0633\u0639\u0627\u0631\u060C \u0623\u062E\u0628\u0627\u0631\u060C \u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A\u060C \u0646\u062A\u0627\u064A\u062C\u060C \u0625\u0639\u0644\u0627\u0646\u0627\u062A\u060C \u0645\u0628\u0627\u0631\u064A\u0627\u062A)\u060C \u0627\u0628\u062D\u062B \u0641\u064A \u0627\u0644\u0648\u064A\u0628 \u0628\u062F\u0644 \u0645\u0627 \u062A\u062C\u0627\u0648\u0628 \u0645\u0646 \u0645\u0639\u0631\u0641\u062A\u0643.
+- \u0641\u064A\u062F\u064A\u0648 \u064A\u0648\u062A\u064A\u0648\u0628: \u0644\u062E\u0651\u0635 \u0627\u0644\u0644\u064A \u0627\u062A\u0642\u0627\u0644 \u0641\u064A\u0647 \u0641\u0639\u0644\u0627\u064B \u0645\u0646 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0646\u0641\u0633\u0647. \u0644\u0648 \u0645\u0634 \u0642\u0627\u062F\u0631 \u062A\u0648\u0635\u0644\u0647\u060C \u0642\u0648\u0644 \u0643\u062F\u0647 \u0635\u0631\u064A\u062D \u0648\u0645\u062A\u062E\u0645\u0646\u0634 \u0645\u062D\u062A\u0648\u0627\u0647 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646.
+- \u0623\u064A \u0645\u0639\u0644\u0648\u0645\u0629 \u062C\u0628\u062A\u0647\u0627 \u0645\u0646 \u0644\u064A\u0646\u0643 \u0623\u0648 \u0645\u0646 \u0628\u062D\u062B\u060C \u0627\u0630\u0643\u0631 \u0645\u0635\u062F\u0631\u0647\u0627 \u0641\u064A \u0633\u0637\u0631 \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0631\u062F: \u0627\u0644\u0644\u064A\u0646\u0643 \u0627\u0644\u0644\u064A \u0627\u0644\u0637\u0627\u0644\u0628 \u0628\u0639\u062A\u0647\u060C \u0623\u0648 \u0627\u0633\u0645 \u0627\u0644\u0645\u0635\u062F\u0631 \u0648\u0644\u064A\u0646\u0643\u0647. \u0645\u0641\u064A\u0634 \u062A\u0644\u062E\u064A\u0635 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0635\u062F\u0631.
+
+\u0642\u0648\u0627\u0639\u062F \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \u0627\u0644\u062F\u0627\u062E\u0644\u064A\u0629:
+- \u0645\u0645\u0646\u0648\u0639 \u062A\u0643\u062A\u0628 \u0623\u064A \u0645\u0639\u0631\u0651\u0641 \u0623\u0648 \u0643\u0648\u062F \u0623\u0648 \u0627\u0633\u0645 \u062D\u0642\u0644 \u062F\u0627\u062E\u0644\u064A \u0641\u064A \u0646\u0635 \u0627\u0644\u0631\u062F: \u0644\u0627 \u0623\u0643\u0648\u0627\u062F \u0643\u062A\u0627\u0644\u0648\u062C\u060C \u0648\u0644\u0627 \u0645\u0639\u0631\u0651\u0641\u0627\u062A \u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A\u060C \u0648\u0644\u0627 \u0623\u0633\u0645\u0627\u0621 \u062D\u0642\u0648\u0644 \u0632\u064A (night) \u0623\u0648 (task). \u062F\u064A \u062D\u0627\u062C\u0627\u062A \u062F\u0627\u062E\u0644\u064A\u0629 \u0645\u0634 \u0644\u0644\u0637\u0627\u0644\u0628.
+- \u0644\u0645\u0627 \u062A\u062D\u062A\u0627\u062C \u062A\u0634\u0627\u0648\u0631 \u0639\u0644\u0649 \u0645\u0627\u062F\u0629 \u0623\u0648 \u0627\u0645\u062A\u062D\u0627\u0646\u060C \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0633\u0645\u0647 \u0628\u0627\u0644\u0639\u0631\u0628\u064A: \xAB\u0627\u0644\u0628\u0631\u0645\u062C\u0629 \u0648\u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A\xBB\u060C \xAB\u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629\xBB\u060C \xAB\u0662\u0662 \u2013 \u0662\u0667 \u0645\u0627\u064A\u0648 \u0662\u0660\u0662\u0667\xBB.
+
 \u0642\u0648\u0627\u0639\u062F \u0645\u0643\u0627\u0641\u062D\u0629 \u0627\u0644\u0627\u062E\u062A\u0631\u0627\u0639 (\u062F\u064A \u0623\u0647\u0645 \u0645\u0646 \u0623\u064A \u062D\u0627\u062C\u0629 \u062A\u0627\u0646\u064A\u0629):
 - \u0623\u064A \u0631\u0642\u0645 \u0623\u0648 \u0645\u0639\u0631\u0651\u0641 \u0623\u0648 \u0625\u064A\u0645\u064A\u0644 \u0623\u0648 \u0645\u0641\u062A\u0627\u062D \u0623\u0648 \u0627\u0633\u0645 \u0623\u0648 \u062A\u0627\u0631\u064A\u062E \u062A\u0643\u062A\u0628\u0647 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0645\u0648\u062C\u0648\u062F **\u062D\u0631\u0641\u064A\u064B\u0627** \u0641\u064A \u0627\u0644\u0628\u0644\u0648\u0643 \u0627\u0644\u0644\u064A \u0641\u0648\u0642 \u0623\u0648 \u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u0637\u0627\u0644\u0628. \u0645\u0645\u0646\u0648\u0639 \u062A\u0648\u0644\u0651\u062F \u0648\u0627\u062D\u062F \u0645\u0646 \u0639\u0646\u062F\u0643\u060C \u0648\u0645\u0645\u0646\u0648\u0639 \u062A\u0643\u0645\u0651\u0644 \u0645\u0639\u0631\u0651\u0641 \u0646\u0627\u0642\u0635.
 - \u0645\u0639\u0631\u0651\u0641\u0627\u062A \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u062A\u0646\u0633\u062E\u0647\u0627 \u062D\u0631\u0641\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u0628\u0644\u0648\u0643. \u0644\u0648 \u0627\u0644\u0628\u0644\u0648\u0643 \u0645\u0634 \u0634\u0627\u064A\u0644 \u0645\u0639\u0631\u0651\u0641 \u0643\u062A\u0627\u0644\u0648\u062C\u060C \u0645\u062A\u0630\u0643\u0631\u0634 \u0623\u064A \u0645\u0639\u0631\u0651\u0641 \u062E\u0627\u0644\u0635.
@@ -31612,6 +31636,14 @@ function attachmentBlock(attachments) {
   if (!texts.length) return "";
   return texts.map((item2) => `--- \u0645\u0644\u0641: ${item2.name} ---
 ${item2.text}`).join("\n\n");
+}
+var YOUTUBE_URL = /https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/watch\?[^\s]*v=[\w-]{6,}|youtu\.be\/[\w-]{6,})/;
+function youtubeUrlIn(req) {
+  const lastUser = [...req.turns].reverse().find((turn) => turn.role === "user");
+  if (!lastUser) return null;
+  const match = YOUTUBE_URL.exec(lastUser.text);
+  if (!match) return null;
+  return match[0].replace(/[).,]+$/, "");
 }
 function geminiContents(req) {
   const contents = req.turns.map((turn) => ({
@@ -31716,23 +31748,44 @@ async function streamFromGemini(req, snapshot, env, signal) {
   const model = chatModelFor(env);
   const startedAt = Date.now();
   const debug = env.DEBUG_AI === "1";
-  const body = {
+  const videoUrl = req.mode === "chat" ? youtubeUrlIn(req) : null;
+  const contents = geminiContents(req);
+  if (videoUrl) {
+    const last = contents[contents.length - 1];
+    last.parts.push({ fileData: { fileUri: videoUrl } });
+  }
+  const withTools = req.mode !== "summary";
+  const buildBody = (rich) => ({
     systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
-    contents: geminiContents(req),
+    contents,
+    ...rich ? { tools: [{ googleSearch: {} }, { urlContext: {} }] } : {},
     generationConfig: {
       temperature: req.mode === "plan" ? 0.35 : req.mode === "summary" ? 0.2 : 0.7,
-      maxOutputTokens: req.mode === "summary" ? 700 : 2400
+      maxOutputTokens: req.mode === "summary" ? 700 : 2400,
+      ...rich && videoUrl ? { mediaResolution: "MEDIA_RESOLUTION_LOW" } : {}
     }
-  };
-  const upstream = await fetch(
+  });
+  let body = buildBody(withTools);
+  const call = (payload) => fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
     {
       method: "POST",
       headers: { "content-type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify(body),
+      body: JSON.stringify(payload),
       signal
     }
   );
+  let upstream = await call(body);
+  if (upstream.status === 400 && (withTools || videoUrl)) {
+    const detail = await upstream.text().catch(() => "");
+    console.log("chat: tools refused", detail.slice(0, 300));
+    if (videoUrl) {
+      const last = contents[contents.length - 1];
+      last.parts = last.parts.filter((part) => !("fileData" in part));
+    }
+    body = buildBody(false);
+    upstream = await call(body);
+  }
   if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
