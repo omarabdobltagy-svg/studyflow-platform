@@ -62,17 +62,10 @@
 /* The connector belongs to the gap under the words and above the circle: it is
    solid at the circle and gone before it reaches «التالي». Nothing is drawn
    above the words, and nothing can reach a card. */
+/* The reference draws nothing between two cards: the gap is the only connector,
+   so this stub is gone. */
 .slot::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 2px;
-  height: 104px;
-  border-radius: 2px;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 88%);
-  pointer-events: none;
+  content: none;
 }
 
 .link {
