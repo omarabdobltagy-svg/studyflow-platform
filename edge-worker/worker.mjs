@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9c1e18041d04577f82d7ec77b3a4ee4bb24455fa";
+var BUILD_COMMIT = "f1e06d0963d90564c3b441d3cdfb8b68c1a4481c";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): every number in the five steps reads as an Arabic numeral";
-var BUILD_AT = "2026-12-20T10:24:08.429Z";
+var BUILD_SUBJECT = "fix(nav): the assistant is reachable from More, and onboarding numerals are Arabic";
+var BUILD_AT = "2026-12-20T10:25:15.132Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
