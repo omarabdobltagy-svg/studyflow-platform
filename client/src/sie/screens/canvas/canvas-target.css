@@ -1275,6 +1275,19 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-panel.mw-nav{position:static!important}
 }
 
+/* ---- من ١٢٨٠ وطالع: النافبار في عمود التطبيق، فالمسرح مبقى له عمود واحد.
+   قبل كده كان المسرح نفسه شبكة بعمودين (1fr + 300px) وبيسحب ٣٠٠px لنفسه،
+   فالكارت كان بياخد ١٩٣px والفراغ في النص ميت. ---- */
+@media (min-width:1280px){
+  /* العمود الشمال كان فاضي (مفيش محتوى له في الشاشة دي) فبياكل ٣٦٨px فراغ ميت */
+  .mw-app{grid-template-columns:minmax(0,1fr) minmax(280px,320px)!important;
+    grid-template-areas:"stage rail"!important;column-gap:24px!important}
+  .mw-stage{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}
+  .mw-stage > .mw-canvas-head{grid-column:1!important}
+  .mw-stage > .mw-line{grid-column:1!important}
+  .mw-card--hero{max-width:none!important}
+}
+
 /* the stage column is the width of the stage: nothing inside keeps its own */
 @media (min-width:641px){
   .mw-line,.mw-canvas-head,.mw-card--hero{width:100%!important;max-width:none!important}
