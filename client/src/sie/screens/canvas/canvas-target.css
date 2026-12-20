@@ -2517,7 +2517,9 @@ body {
    الشاشة فوق الكروت وشفاف — فبيرجع لطبيعته. */
 .mw-canvas-head {
   position: absolute !important;
-  background: transparent !important;
+  /* معتم: النص اللي تحت العنوان كان بيبان من وراه. بيفضل absolute وبيسكرول
+     مع الصفحة — التنقّل الثابت هو الدوك، مش العنوان. */
+  background: #08090B !important;
 }
 
 /* الرايلين: sticky بـ`top: 0` وارتفاع يسمح له يلزق، والأب مش بيقصّ. */
@@ -2565,4 +2567,12 @@ body {
   max-height: none !important;
   min-height: 100dvh;
   overflow: visible !important;
+}
+
+/* العنوان المعتم واخد ١٢٦ بكسل فوق القايمة، والقايمة بتبدأ تحته: مفيش سطر
+   مدفون تحت الخلفية ومفيش نص بيعدّي من وراها. */
+@media (min-width: 1024px) {
+  .mw-spine-slot {
+    padding-top: 126px !important;
+  }
 }
