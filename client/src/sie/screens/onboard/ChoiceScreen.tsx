@@ -1,0 +1,189 @@
+import React from "react";
+import { useLocation } from "wouter";
+import { MehwarLockup } from "../../design/MehwarLockup";
+import { arDigits } from "../../copy/ar";
+import { useBootstrap } from "../../core/hooks";
+import { approximateExams, usePlanDraft } from "./usePlanDraft";
+import { MODE_LABELS, formatMinutes, planNumbers, type PlanModeKey } from "./planMath";
+import styles from "./Choice.module.css";
+
+const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+function monthLabel(iso: string): string {
+  const [y, m] = iso.split("-").map(Number);
+  return `${AR_MONTHS[(m ?? 1) - 1]} ${arDigits(y)}`;
+}
+
+/** تقويم مبني بالإيد: ممنوع أي widget من المتصفح. */
+function Calendar({ value, onPick }: { value: string | null; onPick: (iso: string) => void }) {
+  const initial = value ? new Date(`${value}T00:00:00Z`) : new Date();
+  const [cursor, setCursor] = React.useState({ year: initial.getUTCFullYear(), month: initial.getUTCMonth() });
+  const first = new Date(Date.UTC(cursor.year, cursor.month, 1));
+  const startWeekday = first.getUTCDay();
+  const daysInMonth = new Date(Date.UTC(cursor.year, cursor.month + 1, 0)).getUTCDate();
+  const cells: Array<number | null> = [
+    ...Array.from({ length: startWeekday }, () => null),
+    ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
+  ];
+  const shift = (delta: number) => {
+    const next = new Date(Date.UTC(cursor.year, cursor.month + delta, 1));
+    setCursor({ year: next.getUTCFullYear(), month: next.getUTCMonth() });
+  };
+  return (
+    <div className={styles.calendar} data-calendar>
+      <div className={styles.calHead}>
+        <span className={styles.calMonth}>{`${AR_MONTHS[cursor.month]} ${arDigits(cursor.year)}`}</span>
+        <div className={styles.calNav}>
+          <button type="button" aria-label="الشهر اللي فات" onClick={() => shift(-1)}>›</button>
+          <button type="button" aria-label="الشهر اللي جاي" onClick={() => shift(1)}>‹</button>
+        </div>
+      </div>
+      <div className={styles.calGrid}>
+        {AR_DAYS.map((day) => (
+          <span key={day} className={styles.calDow}>{day.slice(0, 3)}</span>
+        ))}
+        {cells.map((day, index) => {
+          if (day === null) return <span key={`e${index}`} />;
+          const iso = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+          const selected = value === iso;
+          return (
+            <button
+              key={iso}
+              type="button"
+              className={[styles.calDay, selected ? styles.calDayOn : ""].filter(Boolean).join(" ")}
+              aria-pressed={selected}
+              onClick={() => onPick(iso)}
+            >
+              {arDigits(day)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export default function ChoiceScreen() {
+  const [, navigate] = useLocation();
+  const { data: snapshot } = useBootstrap();
+  const { draft, patch } = usePlanDraft();
+  const todayIso = snapshot?.todayIso ?? new Date().toISOString().slice(0, 10);
+  const exams = approximateExams(todayIso);
+  const [openCal, setOpenCal] = React.useState(false);
+  const [picked, setPicked] = React.useState<string | null>(draft.examIso);
+
+  /* مفيش تاريخ مختار: بنحسب على أول يوم في المدى، والسطر تحت بيقول إنه تقديري. */
+  const examIso = picked ?? exams.may;
+  const numbers = planNumbers(snapshot, examIso, draft.studyDays.length);
+
+  const chooseExam = (iso: string, approximate: boolean) => {
+    setPicked(iso);
+    patch({ examIso: iso, examApproximate: approximate });
+  };
+
+  const modeResult = (mode: PlanModeKey): string => {
+    const items = numbers.itemsPerDay;
+    const minutes = numbers.minutesPerDay;
+    if (mode === "tasks") return items ? `${arDigits(items)} خطوات في اليوم` : "—";
+    if (mode === "time") return formatMinutes(minutes);
+    return `${items ? arDigits(items) : "—"} · ${formatMinutes(minutes)}`;
+  };
+
+  return (
+    <div className={styles.page} dir="rtl">
+      <header className={styles.top}>
+        <MehwarLockup size="sm" compactMobile />
+      </header>
+
+      <main className={styles.body}>
+        <h1 className={styles.title}>امتحانك إمتى؟</h1>
+        <p className={styles.sub}>الموعد الرسمي لسه ما اتعلنش. اختار تقدير، أو حط تاريخك بنفسك.</p>
+
+        <div className={styles.rangeCard} data-exam-range>
+          <span className={styles.rangeText}>
+            {`الامتحان بين ${monthLabel(exams.may)} و${monthLabel(exams.june)} — الميعاد الرسمي لسه ما اتعلنش`}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          className={[styles.opt, styles.optDashed, styles.pickBtn].join(" ")}
+          onClick={() => setOpenCal((current) => !current)}
+          aria-expanded={openCal}
+        >
+          <span className={styles.optMain}>حدد التاريخ بنفسك</span>
+          <span className={styles.optSub}>
+            {picked ? monthLabel(picked) : "من التقويم — مايو أو يونيو"}
+          </span>
+          <span className={styles.chev}>‹</span>
+        </button>
+
+        <p className={styles.warn}>
+          <span className={styles.warnDot} aria-hidden="true" />
+          الموعد الرسمي لسه ما اتعلنش — ده تقدير، وبتغيّره في أي وقت.
+        </p>
+
+        {openCal ? (
+          <div className={styles.calWrap}>
+            <Calendar
+              value={picked}
+              onPick={(iso) => {
+                chooseExam(iso, false);
+                setOpenCal(false);
+              }}
+            />
+          </div>
+        ) : null}
+
+        <p className={styles.seclabel}>وخطتك تكون إزاي؟</p>
+        <div className={styles.modes}>
+          {(["tasks", "time", "both"] as PlanModeKey[]).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={[styles.mode, draft.mode === mode ? styles.modeOn : ""].filter(Boolean).join(" ")}
+              aria-pressed={draft.mode === mode}
+              onClick={() => patch({ mode })}
+            >
+              <span className={styles.modeTop}>
+                <span className={styles.modeName}>{MODE_LABELS[mode]}</span>
+                {mode === "both" ? <span className={styles.def}>الافتراضي</span> : null}
+                <span className={styles.modeValue}>{modeResult(mode)}</span>
+              </span>
+              <span className={styles.modeWhy}>
+                {mode === "tasks"
+                  ? "كل يوم عدد خطوات، وخلصها وقت ما تخلص."
+                  : mode === "time"
+                    ? "كل يوم عدد ساعات، والساعة تخلص."
+                    : "الوقت كحد أقصى، والمهام هدف — اللي يخلص الأول يوقف اليوم."}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.eq}>
+          <div className={styles.eqRow}>
+            <span>بنود المنهج</span>
+            <span className={styles.n}>{numbers.items ? arDigits(numbers.items) : "—"}</span>
+          </div>
+          <div className={styles.eqRow}>
+            <span>÷ الأيام اللي فاضلة</span>
+            <span className={styles.n}>{numbers.days ? arDigits(numbers.days) : "—"}</span>
+          </div>
+          <div className={[styles.eqRow, styles.eqRes].join(" ")}>
+            <span>= كل يوم</span>
+            <span className={styles.eqValue}>{modeResult(draft.mode)}</span>
+          </div>
+        </div>
+        <p className={styles.logic}>لو خلّصت الخطوات بدري، يومك خلص. ولو الوقت خلص، الباقي يروح لبكرة.</p>
+      </main>
+
+      <footer className={styles.footer}>
+        <button type="button" className={styles.cta} onClick={() => navigate("/start")}>
+          يلا نبنيها
+        </button>
+      </footer>
+    </div>
+  );
+}

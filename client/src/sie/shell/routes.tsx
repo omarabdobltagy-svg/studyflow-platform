@@ -81,6 +81,7 @@ const ChatScreen = lazyScreen(() => import("../screens/chat/ChatScreen"));
 const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewScreen"));
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
+const ChoiceScreen = lazyScreen(() => import("../screens/onboard/ChoiceScreen"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 /* /canvas keeps the screen it had before the plan moved to one line, so the
    two can be compared side by side. */
@@ -234,7 +235,7 @@ export function SieRoutes() {
         {/* «المساعد»: صفحة الكلام مع الـAI. كانت بتحوّل على «التقدّم»، وبقت
             شاشتها هي. الراوت نفسه موجود في SPA_ROUTES في الـworker. */}
         <Route path="/ai" component={ChatScreen} />
-        <Route path="/welcome" component={InterviewScreen} />
+        <Route path="/welcome" component={ChoiceScreen} />
         <Route path="/curriculum" component={CurriculumScreen} />
         {/* The deep setup: teacher and lecture times per subject. Reached from
             the profile step and from settings, so it is a step of the same

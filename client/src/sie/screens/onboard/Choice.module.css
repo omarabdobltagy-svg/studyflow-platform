@@ -1,0 +1,371 @@
+/* شاشة الاختيار: التاريخ + النمط + المعادلة. خلفية واحدة، برتقالي واحد. */
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: #08090b;
+  color: #f4f1eb;
+  padding: 0 20px;
+}
+
+.top {
+  padding: 18px 0 6px;
+}
+
+.body {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 704px;
+  margin-inline: auto;
+  padding-bottom: 8px;
+}
+
+.title {
+  margin: 6px 0 0;
+  font-size: 32px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.sub {
+  margin: 8px 0 0;
+  color: #9b968e;
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.opts {
+  margin-top: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.optOn {
+  border-color: rgba(230, 85, 24, 0.5);
+  background: linear-gradient(rgba(230, 85, 24, 0.14), rgba(230, 85, 24, 0.035));
+  box-shadow: 0 12px 30px -18px rgba(230, 85, 24, 0.85);
+}
+
+.optDashed {
+  border-style: dashed;
+}
+
+.optMain {
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.optSub {
+  color: #66625c;
+  font-size: 11px;
+}
+
+.tagEst {
+  margin-inline-start: auto;
+  color: #d9a227;
+  border: 1px solid rgba(217, 162, 39, 0.3);
+  background: rgba(217, 162, 39, 0.07);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.optOn .tagEst {
+  color: #ff9c6b;
+  border-color: rgba(230, 85, 24, 0.35);
+  background: rgba(230, 85, 24, 0.12);
+}
+
+.chev {
+  margin-inline-start: auto;
+  color: #66625c;
+  font-size: 14px;
+}
+
+.warn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 9px 0 0;
+  color: #9b968e;
+  font-size: 10.5px;
+  line-height: 1.7;
+}
+
+.warnDot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #d9a227;
+  flex: 0 0 auto;
+}
+
+.calWrap {
+  margin-top: 10px;
+}
+
+.calendar {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  padding: 13px 12px 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.calHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.calMonth {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calNav {
+  display: flex;
+  gap: 6px;
+}
+
+.calNav button {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: #9b968e;
+  cursor: pointer;
+}
+
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+
+.calDow {
+  color: #66625c;
+  font-size: 9.5px;
+}
+
+.calDay {
+  height: 42px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f4f1eb;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.calDayOn {
+  background: #e65518;
+  box-shadow: 0 8px 22px -10px rgba(230, 85, 24, 0.95);
+}
+
+.seclabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: #66625c;
+  font-size: 11px;
+}
+
+.seclabel::before {
+  content: "";
+  width: 13px;
+  height: 1px;
+  background: #66625c;
+}
+
+.modes {
+  margin-top: 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mode {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.modeOn {
+  border-color: rgba(230, 85, 24, 0.5);
+  background: linear-gradient(rgba(230, 85, 24, 0.13), rgba(230, 85, 24, 0.03));
+  box-shadow: 0 12px 30px -20px rgba(230, 85, 24, 0.9);
+}
+
+.modeTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modeName {
+  color: #9b968e;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modeOn .modeName {
+  color: #f4f1eb;
+}
+
+.modeValue {
+  margin-inline-start: auto;
+  color: #66625c;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.modeOn .modeValue {
+  color: #ff7c3f;
+}
+
+.modeWhy {
+  color: #66625c;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.modeOn .modeWhy {
+  color: #a89a92;
+}
+
+.def {
+  color: #e65518;
+  border: 1px solid rgba(230, 85, 24, 0.35);
+  background: rgba(230, 85, 24, 0.1);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.eq {
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  opacity: 0.92;
+}
+
+.eqRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  color: #9b968e;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.eqRow:last-child {
+  border-bottom: 0;
+}
+
+.eqRes {
+  background: rgba(230, 85, 24, 0.07);
+  box-shadow: inset 2px 0 0 #e65518;
+  color: #f4f1eb;
+}
+
+.eqValue {
+  color: #fff;
+  font-size: 16.5px;
+  font-weight: 600;
+}
+
+.n {
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.logic {
+  margin: 8px 0 0;
+  color: #66625c;
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.footer {
+  margin-top: auto;
+  width: 100%;
+  max-width: 704px;
+  margin-inline: auto;
+  padding: 10px 0 calc(14px + env(safe-area-inset-bottom, 0px));
+}
+
+.cta {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #e65518;
+  color: #0b0b0d;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 900px) {
+  .body,
+  .footer {
+    max-width: 704px;
+  }
+}
+
+/* المدى واحد، مش خيارين: الامتحان بين الشهرين، والتاريخ بيتحدد من التقويم. */
+.rangeCard {
+  margin-top: 13px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(230, 85, 24, 0.35);
+  background: linear-gradient(rgba(230, 85, 24, 0.12), rgba(230, 85, 24, 0.03));
+  box-shadow: 0 12px 30px -20px rgba(230, 85, 24, 0.85);
+}
+
+.rangeText {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.pickBtn {
+  margin-top: 6px;
+  width: 100%;
+}
