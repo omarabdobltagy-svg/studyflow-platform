@@ -16,6 +16,8 @@ import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { DataSurface } from "./DataSurface";
+import { journeyLabel } from "../start/steps";
+import { MehwarLockup } from "../../design/MehwarLockup";
 import styles from "./OnboardingWizard.module.css";
 
 const DRAFT_KEY = "sie:onboarding:draft:v1";
@@ -220,7 +222,7 @@ function Wheel({ label, values, selected, onSelect }: WheelProps) {
             onClick={() => onSelect(entry.value)}
             aria-pressed={entry.value === selected}
           >
-            {entry.label}
+            {arDigits(entry.label)}
           </button>
         ))}
       </div>
@@ -581,10 +583,13 @@ export function OnboardingWizard() {
           <ArrowRight size={18} strokeWidth={1.9} />
           <span>{step === 0 ? "رجوع" : "السابق"}</span>
         </button>
+        <MehwarLockup size="sm" compactMobile />
         <div className={styles.headerMeta}>
-          <span className={styles.headerKicker}>تهيئة ملفك الدراسي</span>
+          {/* الرحلة خمس خطوات، ودي الخامسة: الرقم من عدّاد الرحلة الواحد،
+              والعدّاد الداخلي بقى «جزء» مش «خطوة» عشان ميقولش ٦ خطوات. */}
+          <span className={styles.headerKicker}>{journeyLabel("settings")}</span>
           <span className={styles.headerStep}>
-            خطوة {arDigits(step + 1)} من {arDigits(STEPS.length)}
+            جزء {arDigits(step + 1)} من {arDigits(STEPS.length)}
           </span>
         </div>
       </header>
