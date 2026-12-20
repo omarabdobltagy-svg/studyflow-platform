@@ -495,32 +495,6 @@ export function Station({
         </div>
       ) : null}
     </article>
-    {/* The steps, as a panel of their own under the card: wide enough for a
-        number, a one-line label, its minutes and a box on one row. */}
-    {/* The steps used to sit open under the active card, which made one station
-        1089px tall: a single card filled the screen and the path stopped reading
-        as a path. They are a panel he opens now, so the line stays four stations
-        deep and the steps are one tap away. */}
-    {active && studiable && node.method && node.method.steps.length > 0 ? (
-      <div className={styles.stepsWrap}>
-        <button
-          type="button"
-          className={styles.stepsToggle}
-          aria-expanded={stepsOpen}
-          onClick={() => setStepsOpen((open) => !open)}
-        >
-          {stepsOpen ? "اخفي الخطوات" : `${arDigits(node.method.steps.length)} خطوات`}
-        </button>
-        {stepsOpen ? (
-          <MethodPanel
-            method={node.method}
-            busy={methodBusy}
-            onToggle={(stepId, done) => onToggleStep?.(node.id, stepId, done)}
-            onChange={onChangeMethod ? () => onChangeMethod(node) : undefined}
-          />
-        ) : null}
-      </div>
-    ) : null}
     {/* The next hop is said right after the button, before the branches: it is
         what comes after this step, not the last thing on the page. */}
     {active && afterAction ? (
