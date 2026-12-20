@@ -63,15 +63,16 @@
   var GUTTER = 16;
   var HEAD_GAP = 12;
   var RING_ROOM = 160;
-  var TAB_CARD_W = Math.min(520, Math.max(280, 2 * (VIEW_W - SPINE_X - RING_ROOM)));
-  var CARD_X = PHONE ? GUTTER : SPINE_X - TAB_CARD_W / 2;
+  var TAB_CARD_W = 420;
+  var CENTERED_X = SPINE_X - TAB_CARD_W / 2;
+  var CARD_X = PHONE ? GUTTER : CENTERED_X + TAB_CARD_W + 56 + RING_ROOM + 16 <= VIEW_W ? CENTERED_X : GUTTER;
   var tk = {
     spineX: SPINE_X,
     cardW: PHONE ? SPINE_X - GUTTER - 16 : TAB_CARD_W,
     badge: BADGE,
     /* الكارت بيبدأ عند الحد العلوي للبادج، فالـoverlap سالب بمقدار نصف البادج. */
     overlap: -(BADGE / 2),
-    gap: 68,
+    gap: VIEW_H > 1200 ? 72 : VIEW_H > 1e3 ? 60 : 44,
     rowH: 56,
     headerH: HEADER_H
   };
@@ -79,9 +80,15 @@
   var nowIndex = STATIONS.findIndex((s) => s.state === "now");
   var headH = STATIONS.map((st) => st.state === "now" ? 68 : 48);
   var cardH = 220;
-  var TILE = 88;
-  var stackH = (n) => n ? n * TILE + (n - 1) * 12 : 0;
-  var satBlock = (n) => PHONE ? n ? 16 + n * 44 + 20 : 0 : n ? Math.max(0, Math.round((stackH(n) - cardH) / 2)) + 16 : 0;
+  var TILE_W = 160;
+  var TILE_H = 72;
+  var stackH = (n) => n ? n * TILE_H + (n - 1) * 12 : 0;
+  var satBlock = (n) => {
+    if (!n) return 0;
+    if (PHONE) return 16 + n * 44 + 20;
+    const stackTop = Math.max(8, Math.round(cardH / 2 - stackH(n) / 2));
+    return Math.max(0, stackTop + stackH(n) - cardH) + 16;
+  };
   function items() {
     return STATIONS.map((s, i) => ({
       id: s.id,
@@ -89,8 +96,10 @@
       cardH: s.state === "now" ? headH[i] + 10 + cardH + satBlock(s.sats?.length ?? 0) : 0
     }));
   }
+  var topShift = 0;
   function render() {
     root.innerHTML = "";
+    tk.headerH = HEADER_H + topShift;
     const layout = layoutPath(items(), tk);
     draw(layout);
     return layout;
@@ -145,22 +154,25 @@
       root.appendChild(el);
       const steps = STATIONS[nowIndex].sats ?? [];
       if (steps.length && !PHONE) {
-        const tile = TILE;
+        const tileW = TILE_W;
+        const tileH = TILE_H;
         const sideGap = VIEW_W >= 1280 ? 64 : 56;
         const satX = CARD_X + cardW + sideGap;
         const ports = steps.map(
-          (_, k) => steps.length === 2 ? 0.38 + 0.22 * k : 0.5 + (k - (steps.length - 1) / 2) * ((TILE + 12) / cardH)
+          (_, k) => steps.length === 2 ? 0.38 + 0.22 * k : 0.5 + (k - (steps.length - 1) / 2) * ((tileH + 12) / cardH)
         );
+        const anchorY = cardTop + Math.round(cardH * 0.5);
+        const stackTop = Math.max(cardTop + 8, Math.round(cardTop + cardH / 2 - stackH(steps.length) / 2));
         steps.forEach((st, k) => {
           const portY = cardTop + Math.round(cardH * ports[k]);
-          const top = portY - tile / 2;
+          const top = stackTop + k * (tileH + 12);
           const el2 = document.createElement("div");
           el2.className = "tile" + (st.done ? " tile-done" : "");
-          el2.style.cssText = `left:${satX}px;top:${top}px;width:${tile}px;height:${tile}px`;
+          el2.style.cssText = `left:${satX}px;top:${top}px;width:${tileW}px;height:${tileH}px`;
           el2.innerHTML = `<span class="tile-title">${st.title}</span><span class="tile-count">${st.count}</span>`;
           root.appendChild(el2);
           const p2 = document.createElementNS(svgNS, "path");
-          p2.setAttribute("d", fanPath({ x: CARD_X + cardW, y: portY }, { x: satX, y: portY }));
+          p2.setAttribute("d", fanPath({ x: CARD_X + cardW, y: anchorY }, { x: satX, y: top + tileH / 2 }));
           p2.setAttribute("class", "fan");
           svg.appendChild(p2);
         });
@@ -221,4 +233,10 @@
     }
   }
   if (changed) render();
+  var laid = layoutPath(items(), tk);
+  var spare = VIEW_H - laid.worldH;
+  if (spare > 80) {
+    topShift = Math.round(spare / 2);
+    render();
+  }
 })();
