@@ -267,7 +267,11 @@ export function Station({
   const [wires, setWires] = React.useState<{ d: string; sx: number; sy: number; ex: number; ey: number }[]>([]);
   /* The branches centre themselves on the card's middle: two on one side and
      one on the other line up around the same centre line. */
-  const sideCount = Math.min(6, branches?.length ?? 0);
+  /* The study steps are a panel under the card, not a squeezed branch in the
+     column: the column keeps the real children (video, quiz, homework, file). */
+  const studyBranch = (branches ?? []).find((branch) => branch.kind === "study") ?? null;
+  const sideBranches = (branches ?? []).filter((branch) => branch.kind !== "study");
+  const sideCount = Math.min(6, sideBranches.length);
   /* Branches alternate sides, and each side spreads its own over the card's
      height: two on a side sit at 33% and 67%, one sits in the middle. */
   const sideK = (i: number) => {
@@ -312,7 +316,7 @@ export function Station({
       window.clearTimeout(timer);
       window.removeEventListener("resize", draw);
     };
-  }, [active, branches?.length]);
+  }, [active, sideBranches.length]);
 
   const chipWord = done
     ? "خلصت"
@@ -393,24 +397,24 @@ export function Station({
             }
           : undefined
       }
-      data-branches={branches && branches.length > 0 ? "true" : undefined}
+      data-branches={sideBranches.length > 0 ? "true" : undefined}
       /* One branch beside the card: the pair is what centres, not the card. */
-      data-side-single={branches && branches.length === 1 ? "true" : undefined}
+      data-side-single={sideBranches.length === 1 ? "true" : undefined}
     >
       {/* The step's own children, hung beside the card the way the reference
           draws them: a curve out of the card's edge to a small card. Below 768
           there is no room and no branches at all. */}
-      {active && branches && branches.length > 0 ? (
+      {active && sideBranches.length > 0 ? (
         <span
           className={styles.sides}
           data-sides
           /* One branch takes one side: with the method beside the card there is
              no second column to balance, and the card keeps its width. */
-          data-single={branches.slice(0, 6).length === 1 ? "true" : undefined}
+          data-single={sideBranches.slice(0, 6).length === 1 ? "true" : undefined}
           aria-hidden="true"
           ref={sidesRef}
         >
-          {branches.slice(0, 6).map((branch, i) => {
+          {sideBranches.slice(0, 6).map((branch, i) => {
             /* Three shapes, never three of one: a file is a document card, a
                quiz is a checklist row with a real checkbox, everything else is
                the default pill. No branch wears a picture. */
@@ -539,16 +543,23 @@ export function Station({
         </button>
       </div>
     ) : null}
+    {/* The steps, as a panel of their own under the card: wide enough for a
+        number, a one-line label, its minutes and a box on one row. */}
+    {active && studyBranch ? (
+      <div className={styles.stepsWrap}>
+        <StepsPanel steps={studyBranch.steps ?? []} nodeId={node.id} />
+      </div>
+    ) : null}
     {/* The next hop is said right after the button, before the branches: it is
         what comes after this step, not the last thing on the page. */}
     {active && afterAction ? (
       <p className={styles.hopLabel} data-hop>{afterAction}</p>
     ) : null}
-    {branches && branches.length > 0 ? (
+    {sideBranches.length > 0 ? (
       <div className={styles.branchWrap} data-branches data-inactive={active ? undefined : "true"}>
         <span className={styles.branchLine} aria-hidden="true" />
         <div className={styles.branches}>
-          {branches.map((branch, i) => (
+          {sideBranches.map((branch, i) => (
             <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-type={branchType(branch.kind)} data-done={branch.done ? "true" : undefined}>
               <BranchShape branch={branch} nodeId={node.id} />
             </span>

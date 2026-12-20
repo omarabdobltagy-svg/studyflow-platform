@@ -2055,17 +2055,18 @@
   color: #ffd2b8;
 }
 
-/* The panel takes a panel's width; the card keeps its own. */
-.side[data-type="steps"],
-.branch[data-type="steps"] {
-  width: 288px !important;
-  max-width: 288px !important;
+
+
+/* The steps panel sits under the card, as wide as a panel needs to be and no
+   wider: 320 on a desktop, the whole column on a phone. */
+.stepsWrap {
+  width: 100%;
+  max-width: 320px;
+  margin: 10px auto 0;
 }
 
 @media (max-width: 767px) {
-  .side[data-type="steps"],
-  .branch[data-type="steps"] {
-    width: 100% !important;
-    max-width: 100% !important;
+  .stepsWrap {
+    max-width: 100%;
   }
 }
