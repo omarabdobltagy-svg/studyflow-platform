@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "6499a4a1d7a0fa66d05b601acf5adafde3cf472a";
+var BUILD_COMMIT = "eb4d63a2fcfecf20b6fe827786550a06807f93e2";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "canvas: the drawer rounds its inner edge, the one the page sees";
-var BUILD_AT = "2026-12-20T02:24:27.742Z";
+var BUILD_SUBJECT = "canvas: the active step hangs its branches beside the card from 820 up";
+var BUILD_AT = "2026-12-20T02:26:59.858Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
