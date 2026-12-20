@@ -142,6 +142,34 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     [day],
   );
 
+  /* محطة بكرة على المسار: العرض بس. من غير كارت ومن غير أي فعل، والـ
+     activeIndex مش بيتحسب عليها، فالنهاردة تفضل هي اللي شغالة. */
+  const peekNodes = useMemo<CanvasNode[]>(() => {
+    const today = snapshot?.todayIso ?? day?.date ?? "";
+    const out: CanvasNode[] = [];
+    for (const later of days) {
+      if (later.date <= today) continue;
+      for (const node of later.nodes ?? []) {
+        out.push({
+          id: node.id,
+          title: node.title,
+          subjectName: node.subjectName,
+          estimateMin: node.estimateMin,
+          status: "upcoming",
+          kind: node.kind,
+          lessonLabels: node.lessonLabels,
+          unitName: node.unitName,
+          reason: null,
+          dueDate: later.date,
+          method: null,
+          source: null,
+        } as CanvasNode);
+        if (out.length >= 2) return out;
+      }
+    }
+    return out;
+  }, [days, day?.date, snapshot?.todayIso]);
+
   /* The station he is on, picked exactly as the wide canvas picks it: the first
      one that is not finished, and a finished day opens on its last station
      instead of on nothing. One rule for every width. */
@@ -443,7 +471,8 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         <div className={styles.spineWrap} data-spine-wrap>
           {nodes.length > 0 ? (
             <Spine
-              nodes={nodes}
+              nodes={[...nodes, ...peekNodes]}
+              todayIso={snapshot?.todayIso ?? day?.date ?? ""}
               activeIndex={activeIndex}
               /* The card's own button carries the same toast as the sheet: the
                  step he pressed is the step the note names, and it can be put

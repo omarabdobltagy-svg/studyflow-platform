@@ -28,8 +28,10 @@ export function Spine({
   onToggleStep,
   onChangeMethod,
   methodBusy,
+  todayIso = "",
 }: {
   nodes: CanvasNode[];
+  todayIso?: string;
   activeIndex: number;
   onComplete?: (node: CanvasNode) => void;
   onMiss?: (node: CanvasNode) => void;
@@ -78,14 +80,17 @@ export function Spine({
         const stepsDone = steps.filter((step) => step.done).length;
         /* البيل بيقول حالة العقدة بكلمة واحدة من الحالات اللي المحرك بيعرفها.
            مفيش ساعة على العقدة في الداتا، فمفيش وقت مخترع. */
-        const pill = missed
+        const peek = Boolean(node.dueDate && todayIso && node.dueDate > todayIso);
+        const pill = peek
+          ? `${arDigits(index + 1)}- بكرة`
+          : missed
           ? `${arDigits(index + 1)}- فجوة`
           : state === "now"
             ? `${arDigits(index + 1)}- قيد التنفيذ`
             : done
               ? `${arDigits(index + 1)}- تم ✓`
               : `${arDigits(index + 1)}- الخطة التالية`;
-        const when = done ? "تم" : state === "now" ? "قيد التنفيذ" : "التالي";
+        const when = peek ? "بكرة" : done ? "تم" : state === "now" ? "قيد التنفيذ" : "التالي";
         const pillState = missed ? "gap" : done ? "done" : state === "now" ? "now" : "next";
         const whenTail =
           node.estimateMin > 0 && !done ? ` · ${durationAr(node.estimateMin)}` : "";
