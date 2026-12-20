@@ -146,7 +146,7 @@ export function InterviewScreen() {
               <div className={styles.overviewCard}>
                 <div className={styles.overviewHeader}>
                   <span className={styles.overviewKicker}>ملفك الدراسي</span>
-                  <span className={styles.overviewIndex}>MEHWAR / 01</span>
+                  <span className={styles.overviewIndex}>MEHWAR / ٠١</span>
                 </div>
 
                 <div className={styles.overviewTitle}>
@@ -161,7 +161,7 @@ export function InterviewScreen() {
 
                 <div className={styles.featureList}>
                   <div className={styles.featureItem}>
-                    <span className={styles.featureNumber}>01</span>
+                    <span className={styles.featureNumber}>٠١</span>
                     <div>
                       <strong>نظامك وسنتك الدراسية</strong>
                       <span>تحديد الإطار الدراسي والمسار الصحيح</span>
@@ -169,7 +169,7 @@ export function InterviewScreen() {
                   </div>
 
                   <div className={styles.featureItem}>
-                    <span className={styles.featureNumber}>02</span>
+                    <span className={styles.featureNumber}>٠٢</span>
                     <div>
                       <strong>موادك ومدرّسوك</strong>
                       <span>ربط كل مادة بمصدرها وطريقة دراستها</span>
@@ -177,7 +177,7 @@ export function InterviewScreen() {
                   </div>
 
                   <div className={styles.featureItem}>
-                    <span className={styles.featureNumber}>03</span>
+                    <span className={styles.featureNumber}>٠٣</span>
                     <div>
                       <strong>مكانك الحالي في المنهج</strong>
                       <span>تسجيل نقطة البداية دون افتراضات</span>

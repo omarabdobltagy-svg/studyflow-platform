@@ -6,6 +6,8 @@
  * reads it from here, so no screen can claim to be the fourth of three: the
  * questions inside the details step are questions, not steps.
  */
+import { arDigits } from "../../copy/ar";
+
 export const JOURNEY = [
   "الترحيب",
   "التفاصيل السريعة",
@@ -26,10 +28,10 @@ const POSITION: Record<JourneyKey, number> = {
 
 export function journeyLabel(key: JourneyKey): string {
   const index = POSITION[key];
-  return `الخطوة ${index} من ${JOURNEY.length} · ${JOURNEY[index - 1]}`;
+  return `الخطوة ${arDigits(index)} من ${arDigits(JOURNEY.length)} · ${JOURNEY[index - 1]}`;
 }
 
 export function journeyKicker(key: JourneyKey): string {
   const index = POSITION[key];
-  return `الخطوة ${index} من ${JOURNEY.length}`;
+  return `الخطوة ${arDigits(index)} من ${arDigits(JOURNEY.length)}`;
 }

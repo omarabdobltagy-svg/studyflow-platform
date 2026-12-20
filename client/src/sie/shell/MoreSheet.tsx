@@ -8,6 +8,7 @@ import {
   Layers,
   MessageCircleQuestion,
   SlidersHorizontal,
+  Sparkles,
   TrendingUp,
 } from "lucide-react";
 import { useLocation } from "wouter";
@@ -62,8 +63,12 @@ export function MoreSheet({
       desc: "خطة السنة الدراسية",
       icon: <Layers size={21} strokeWidth={1.7} />,
     },
-    /* المساعد لسه مش في القايمة: الراوت /ai شغال بالـURL، والبند بيظهر لما
-       عمر يوافق بعد ما الشاشة تتحقق على اللايف. */
+    {
+      href: "/ai",
+      title: "المساعد",
+      desc: "اسأل عن خطتك، وعدّلها بالكلام أو بصورة من خطتك",
+      icon: <Sparkles size={21} strokeWidth={1.7} />,
+    },
 
     {
       href: "/progress",
