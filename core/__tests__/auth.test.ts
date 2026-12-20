@@ -147,7 +147,7 @@ describe("account routes", () => {
     expect(body.errorAr).toContain("استنى");
   });
 
-  it("starts a new account on starter data whose content is the ministry's own books", async () => {
+  it("starts a new account empty, not on the previous device's seed plan", async () => {
     const accounts = memoryAccounts();
     const states = memoryState();
 
@@ -160,13 +160,15 @@ describe("account routes", () => {
     const viewer = (created.body as { viewer: { userId: string } }).viewer;
 
     const state = states.map.get(`user:${viewer.userId}`)!;
-    expect(state.isSeed).toBe(true);
+    /* قرار مانعات الإطلاق: الحساب الجديد بيفتح فاضي على شاشة بناء الخطة، مش
+       على خطة seed متوارثة من الجهاز اللي قبله. */
+    expect(state.isSeed).toBe(false);
     const snapshot = computeBootstrapSnapshot(state, {
       authenticated: true,
       userId: viewer.userId,
       identifierMasked: null,
       displayName: null,
     });
-    expect(snapshot.dataOrigin).toBe("official");
+    expect(snapshot.plan.days.flatMap((day) => day.nodes)).toHaveLength(0);
   });
 });
