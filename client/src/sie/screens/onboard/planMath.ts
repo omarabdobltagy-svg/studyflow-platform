@@ -5,7 +5,7 @@
  * الدروس اللي في نفس الـroadmap، والأيام من التاريخ اللي الطالب اختاره.
  */
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { arDigits } from "../../copy/ar";
+import { arDigits, hoursAr } from "../../copy/ar";
 
 export type PlanModeKey = "tasks" | "time" | "both";
 
@@ -69,15 +69,16 @@ export function planNumbers(
   return { items, days, studyDays, minutesPerItem, itemsPerDay, minutesPerDay };
 }
 
-/** «٣ ساعات و١٠ دقايق» — ساعات ودقايق، مش رقم عشري. */
+/**
+ * مجموع اليوم بالساعة، مش بالدقيقة: «ساعة وربع» · «ساعة وتلت» · «ساعة ونص».
+ * القاعدة في copy/ar.ts، والـformat القديم كان بيكتب «ساعة و٢٠ دقيقة» — ممنوع.
+ * مدة أصغر من ساعة تفضل بالدقايق، لأن دي مهمة واحدة مش مجموع يوم.
+ */
 export function formatMinutes(minutes: number | null): string {
   if (!minutes) return "—";
-  const hours = Math.floor(minutes / 60);
-  const rest = Math.round(minutes % 60);
-  if (hours === 0) return `${arDigits(rest)} دقيقة`;
-  const hoursAr = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${arDigits(hours)} ساعات`;
-  if (rest === 0) return hoursAr;
-  return `${hoursAr} و${arDigits(rest)} دقيقة`;
+  const total = Math.round(minutes);
+  if (total >= 60) return hoursAr(total);
+  return `${arDigits(total)} دقيقة`;
 }
 
 export function formatDayCount(days: number | null): string {

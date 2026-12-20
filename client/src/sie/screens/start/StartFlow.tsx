@@ -6,7 +6,7 @@ import { MehwarLockup } from "../../design/MehwarLockup";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button } from "../../primitives";
 import { StepPlan, type PlanPreview } from "./StepPlan";
-import { StepProgress } from "./StepProgress";
+import { StepWhere } from "./StepWhere";
 import { StepSystem } from "./StepSystem";
 import {
   clearDraft,
@@ -215,6 +215,7 @@ export default function StartFlow() {
 
         <div
           className={styles.progress}
+          dir="rtl"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={FLOW_SCREENS}
@@ -233,7 +234,7 @@ export default function StartFlow() {
         <main ref={bodyRef} className={styles.body}>
           <div className={styles.stepBody}>
             {draft.step === 1 && <StepSystem draft={draft} patch={patch} />}
-            {draft.step === 2 && <StepProgress draft={draft} patch={patch} />}
+            {draft.step === 2 && <StepWhere draft={draft} patch={patch} />}
             {draft.step === 3 && <StepPlan draft={draft} preview={preview} onEdit={() => patch({ step: 2 })} />}
           </div>
         </main>
@@ -309,5 +310,11 @@ function buildProfile(draft: StartDraft) {
     electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
     customSubjects: draft.customSubjects,
     progress: draft.progress,
+    /* أين يقف في كل فرع: { lastReachedNodeId, gaps } — ده اللي المحرك بيقراه
+       بدل أي «وضع». المدرسين وأيام الأسبوع ووقت اليوم بيسافروا معاه. */
+    branchStand: draft.branchStand,
+    teacherBySubject: draft.teacherBySubject,
+    studyDays: draft.studyDays,
+    dayMinutes: draft.dayMinutes,
   };
 }
