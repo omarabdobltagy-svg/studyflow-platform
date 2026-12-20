@@ -509,7 +509,7 @@ export function Station({
           aria-expanded={stepsOpen}
           onClick={() => setStepsOpen((open) => !open)}
         >
-          {stepsOpen ? "اخفي الخطوات" : `خطوات الطريقة · ${arDigits(node.method.steps.length)}`}
+          {stepsOpen ? "اخفي الخطوات" : `${arDigits(node.method.steps.length)} خطوات — الطريقة`}
         </button>
         {stepsOpen ? (
           <MethodPanel
