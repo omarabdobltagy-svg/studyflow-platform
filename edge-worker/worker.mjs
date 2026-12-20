@@ -28294,7 +28294,8 @@ function computeBootstrapSnapshot(state, viewer) {
     const variant = chosen?.variant ?? (remainingTodayMin > 0 && remainingTodayMin < 10 ? "quick" : "full");
     const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
     const ticks = state.methodStepTicks?.[node2.id] ?? {};
-    const why = chosen?.whyAr || (node2.kind === "review" ? `\u0645\u0631\u0627\u062C\u0639\u0629: \xAB${def.nameAr}\xBB \u0647\u064A \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639${variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : ""}.` : `\u0645\u062D\u0627\u0636\u0631\u0629: \xAB${def.nameAr}\xBB \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0645\u0627\u062F\u0629 ${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0648\u0633"}${variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : ""}.`);
+    const enginePickId = pickMethodId(node2.subjectName, node2.kind);
+    const why = (chosen && chosen.methodId !== enginePickId ? chosen.whyAr : null) || (node2.kind === "review" ? `\u0645\u0631\u0627\u062C\u0639\u0629: \xAB${def.nameAr}\xBB \u0647\u064A \u0627\u0644\u0623\u0646\u0633\u0628 \u0644\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639${variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : ""}.` : `\u0645\u062D\u0627\u0636\u0631\u0629: \xAB${def.nameAr}\xBB \u0645\u0646\u0627\u0633\u0628\u0629 \u0644\u0645\u0627\u062F\u0629 ${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0648\u0633"}${variant === "quick" ? "\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642" : ""}.`);
     return {
       methodId: def.id,
       nameAr: def.nameAr,
@@ -29289,10 +29290,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "cf7e134fd70231da713bd563d390080138270864";
+var BUILD_COMMIT = "83e2483a5f7ea02df7fd9f33359bf475b7bad9e6";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix139: \u0645\u0643\u062A\u0628\u0629 \u0669 \u0637\u0631\u0642 \u0643\u0627\u0645\u0644\u0629/\u0645\u0636\u063A\u0648\u0637\u0629\u060C \u0648\u0645\u0641\u062A\u0627\u062D \u0627\u0644\u062D\u062C\u0645 \u062C\u0648\u0647 \u0627\u0644\u0628\u0627\u0646\u0644";
-var BUILD_AT = "2026-12-20T07:21:29.692Z";
+var BUILD_SUBJECT = "fix140: \u0627\u0644\u062D\u062C\u0645 \u0627\u0644\u0645\u0636\u063A\u0648\u0637 \u0645\u0628\u064A\u063A\u064A\u0651\u0631\u0634 \u062C\u0645\u0644\u0629 \xAB\u0644\u064A\u0647\xBB";
+var BUILD_AT = "2026-12-20T07:23:33.027Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({

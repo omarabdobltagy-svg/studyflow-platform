@@ -2172,11 +2172,19 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     /* «اخترتها بنفسك» is only true when he picked another method: switching
        only the size keeps the engine's own sentence about why this method. */
     const enginePickId = pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1]);
+    /* «مضغوطة» is said for the reason it is actually on: his own tap, or a day
+       with less than ten minutes left. */
+    const quickNote =
+      variant === "quick"
+        ? chosen?.variant === "quick"
+          ? "، ومضغوطة على قد وقتك"
+          : "، ومضغوطة لأن وقتك أقل من ١٠ دقايق"
+        : "";
     const why =
       (chosen && chosen.methodId !== enginePickId ? chosen.whyAr : null) ||
       (node.kind === "review"
-        ? `مراجعة: «${def.nameAr}» هي الأنسب للاسترجاع${variant === "quick" ? "، ومضغوطة لأن وقتك أقل من ١٠ دقايق" : ""}.`
-        : `محاضرة: «${def.nameAr}» مناسبة لمادة ${node.subjectName ?? "الدروس"}${variant === "quick" ? "، ومضغوطة لأن وقتك أقل من ١٠ دقايق" : ""}.`);
+        ? `مراجعة: «${def.nameAr}» هي الأنسب للاسترجاع${quickNote}.`
+        : `محاضرة: «${def.nameAr}» مناسبة لمادة ${node.subjectName ?? "الدروس"}${quickNote}.`);
     return {
       methodId: def.id,
       nameAr: def.nameAr,
