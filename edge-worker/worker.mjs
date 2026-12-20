@@ -31438,10 +31438,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "bbdaac43268d878b3b86c8cdf5ec31689a626b4a";
+var BUILD_COMMIT = "8c78b453d802726443b8265c9b8e3d2ecac77f74";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(planner): empty subjects never reach the plan, and one seed rule for every rebuild";
-var BUILD_AT = "2026-12-20T13:35:11.281Z";
+var BUILD_SUBJECT = "fix(profile): the badge is a 44px strip in the layout, and it can be put away";
+var BUILD_AT = "2026-12-20T13:38:45.928Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
