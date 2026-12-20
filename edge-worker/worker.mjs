@@ -1550,7 +1550,6 @@ for (const branch of ARABIC_BRANCHES) {
       order: 9e3 + index,
       prerequisites: [],
       sourceIds: [],
-      coverageOnly: true,
       // From the book's own index and his list, not made up: without this every
       // lesson of the account reads as demo content and a real student sees the
       // demo pill over his own plan.
@@ -30655,10 +30654,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "bc3c5d0e09fcf12f033a430560b14a8df6058271";
+var BUILD_COMMIT = "94c8c994a0b27b4f5a2276bbab5925216f43a51c";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(catalog): the Arabic book is the curriculum; the lecture is its explanation";
-var BUILD_AT = "2026-12-20T11:09:59.584Z";
+var BUILD_SUBJECT = "fix(catalog): the Arabic branches are tasks, not coverage";
+var BUILD_AT = "2026-12-20T11:10:48.753Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
