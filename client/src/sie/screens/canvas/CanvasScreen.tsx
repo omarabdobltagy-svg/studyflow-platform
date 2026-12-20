@@ -422,6 +422,95 @@ const Icon: React.FC<{ name: string; className?: string }> = ({ name, className 
 /* ------------------------------------------------------------------ */
 /* Screen                                                             */
 /* ------------------------------------------------------------------ */
+/**
+ * The coverage field: a curved surface in perspective, a column on each covered
+ * lesson, and the dot on the column's top. Drawn, not decorated — the height of
+ * a column is the lesson it stands for, and the whole thing turns slowly.
+ */
+function CoverageField({ pct }: { pct: number }) {
+  const [phase, setPhase] = useState(0);
+  const reduced =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  useEffect(() => {
+    if (reduced) return;
+    let raf = 0;
+    let start = 0;
+    const tick = (now: number) => {
+      if (!start) start = now;
+      setPhase(((now - start) / 26000) * Math.PI * 2);
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [reduced]);
+
+  const W = 240;
+  const H = 150;
+  const N = 18;
+  const cx = W / 2;
+  const amp = 12;
+  const spanX = 96;
+  const spanZ = 44;
+
+  const project = (x: number, z: number) => {
+    const gx = (x / N - 0.5) * 2;
+    const gz = (z / N - 0.5) * 2;
+    const y = Math.sin(gx * 2.2 + phase) * Math.cos(gz * 1.7 - phase * 0.6) * amp;
+    return { x: cx + gx * spanX + gz * 12, y: 92 + gz * spanZ - y - Math.abs(gx) * 6 };
+  };
+
+  const lines: string[] = [];
+  for (let i = 0; i <= N; i += 2) {
+    const row: string[] = [];
+    for (let j = 0; j <= N; j += 2) {
+      const pt = project(i, j);
+      row.push(`${j === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+    }
+    lines.push(row.join(" "));
+    const col: string[] = [];
+    for (let j = 0; j <= N; j += 2) {
+      const pt = project(j, i);
+      col.push(`${j === 0 ? "M" : "L"}${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`);
+    }
+    lines.push(col.join(" "));
+  }
+
+  const columns = [
+    [4, 5], [9, 3], [14, 7], [6, 12], [12, 13], [16, 11], [3, 9],
+  ].map(([x, z], i) => {
+    const base = project(x, z);
+    const h = 26 + i * 7 + Math.max(0, pct) * 0.5;
+    return { x: base.x, y: base.y, top: base.y - h, i };
+  });
+
+  return (
+    <svg
+      className="mw-cov3d-svg"
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label={`تغطية المنهج ${Math.round(pct)} بالمئة`}
+    >
+      <defs>
+        <radialGradient id="covGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff7a3c" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#e65518" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {lines.map((d, i) => (
+        <path key={i} d={d} fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="0.8" />
+      ))}
+      {columns.map((col) => (
+        <g key={col.i}>
+          <line x1={col.x} y1={col.y} x2={col.x} y2={col.top} stroke="rgba(230,85,24,0.55)" strokeWidth="1.4" />
+          <circle cx={col.x} cy={col.top} r="7" fill="url(#covGlow)" />
+          <circle cx={col.x} cy={col.top} r="2.1" fill="#ff8a4c" />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 export function CanvasScreen() {
   const { data: snapshot } = useBootstrap();
   const { metric } = useSieMetric();
@@ -1400,14 +1489,7 @@ export function CanvasScreen() {
             <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
             {/* The field is the card's subject, not a decoration: a plane in
                 perspective, a grid, and a dot for every covered lesson. */}
-            <div className="mw-cov3d" aria-hidden="true">
-              <div className="mw-cov3d-plane">
-                <span className="mw-cov3d-grid" />
-                {[0, 1, 2, 3, 4, 5, 6].map((dot) => (
-                  <span key={dot} className="mw-cov3d-dot" data-i={dot} />
-                ))}
-              </div>
-            </div>
+            <CoverageField pct={coverage.pct} />
             <div className="mw-coverage-num">
               <span className="mw-big">{arPct(coverage.pct)}</span>
               <span className="mw-cov-frac">

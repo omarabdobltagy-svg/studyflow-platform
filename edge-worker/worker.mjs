@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e19bb32e3b701c932e54be4b766b322630a64dd6";
+var BUILD_COMMIT = "7ba1c72a0075b6a735fe4d91e509cba2276116b3";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "canvas: the week line tells the truth, and the coverage field is 3D again";
-var BUILD_AT = "2026-12-20T02:34:24.321Z";
+var BUILD_SUBJECT = "canvas: the log link keeps its three words on one line";
+var BUILD_AT = "2026-12-20T02:35:58.288Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
