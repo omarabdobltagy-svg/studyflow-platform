@@ -30594,10 +30594,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "30e10cd6d6fc4051c1805f6342bfc94cc49a39de";
+var BUILD_COMMIT = "e3a779ed27bd44fd1796fe8f74136e203294ceab";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(cache): a write tells the next bootstrap to skip the isolate cache";
-var BUILD_AT = "2026-12-20T09:49:07.942Z";
+var BUILD_SUBJECT = "chore(perf): phase timings on every core response";
+var BUILD_AT = "2026-12-20T09:49:54.064Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32911,7 +32911,9 @@ var sie_worker_default = {
         if (res2.setCookie) setCookies.push(res2.setCookie);
         return jsonResponse2(res2.body, res2.status, setCookies);
       }
+      const tViewer0 = performance.now();
       const viewer = accountStore ? await resolveAuthViewer({ cookies, authSecret, accountStore }) : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
+      const tViewer1 = performance.now();
       const isDemo = !viewer.authenticated && (query.demo === "1" || cookies["sie_demo"] === "1");
       if (viewer.authenticated && cookies["sie_demo"]) {
         setCookies.push(`sie_demo=; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=0`);
@@ -33178,6 +33180,7 @@ var sie_worker_default = {
           return cachedJsonResponse(hit.body, setCookies, "hit");
         }
       }
+      const tCore0 = performance.now();
       const res = await handleCoreHttp(
         {
           method,
@@ -33192,6 +33195,7 @@ var sie_worker_default = {
         },
         viewer.userId ? userStore : guestStore
       );
+      const tCore1 = performance.now();
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;
       if (method !== "GET" && method !== "HEAD" && res.status < 400) {
         coreWriteEpoch += 1;
@@ -33202,7 +33206,12 @@ var sie_worker_default = {
         bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
         return cachedJsonResponse(serialized, setCookies, "miss");
       }
-      return jsonResponse2(bodyOut, res.status, setCookies);
+      const timed = jsonResponse2(bodyOut, res.status, setCookies);
+      timed.headers.set(
+        "x-sie-timing",
+        `viewer=${Math.round(tViewer1 - tViewer0)};core=${Math.round(tCore1 - tCore0)};total=${Math.round(performance.now() - tViewer0)}`
+      );
+      return timed;
     }
     const SPA_ROUTES = /* @__PURE__ */ new Set([
       "/",
