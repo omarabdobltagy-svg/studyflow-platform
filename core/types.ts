@@ -264,6 +264,14 @@ export interface ManualTask {
   doneAt?: string | null;
 }
 
+/** وسيلة شرح مربوطة بالمهمة: محاضرة بسطتهالك، فيديو، ملف. */
+export interface PlanResource {
+  kind: "lecture" | "video" | "file";
+  title: string;
+  teacherName?: string | null;
+  url?: string | null;
+}
+
 export interface PlanNode extends Provenance {
   id: string;
   /** The plan only ever estimates; a real class time has to be stated as one. */
@@ -286,6 +294,8 @@ export interface PlanNode extends Provenance {
   rejectedSourceIds?: string[];
   comparison?: Comparison;
   optionalDepth?: boolean;
+  /** موجودة وفاضية لحد ما بيانات المحاضرات توصل؛ الشاشة مش بتعرضها فاضية. */
+  resources?: PlanResource[];
 }
 
 export interface Evidence extends Provenance {
