@@ -31527,10 +31527,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "38c44031f996b767f89250009dcc704440a0810e";
+var BUILD_COMMIT = "9a5355f109cc15359ba19e246117f87bcf4e10a5";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(path): the pill sits under the title, clear of the column number";
-var BUILD_AT = "2026-12-20T17:18:46.979Z";
+var BUILD_SUBJECT = "feat(path): rebuild the day map from the spec - one column, 32px nodes, 320px active card, 110x72 satellites";
+var BUILD_AT = "2026-12-20T17:22:00.859Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
