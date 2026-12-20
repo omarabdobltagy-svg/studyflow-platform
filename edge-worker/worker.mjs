@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "da0aa6767a84427894c45d4c7cc6375a5eebd8c0";
+var BUILD_COMMIT = "798c7d6a1792c040378a8d9211d35f534176f8c7";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "chore(perf): boot marks on every step, skeleton blocks named bs-skeleton";
-var BUILD_AT = "2026-12-20T10:14:04.880Z";
+var BUILD_SUBJECT = "feat(routes): /plan is an alias of the plan screen, not a 404";
+var BUILD_AT = "2026-12-20T10:15:14.139Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
