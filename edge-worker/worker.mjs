@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "943ff7110863ad9210340556f42911a0231b84ee";
+var BUILD_COMMIT = "a060e09fabc65bbc5c6b14c9e310f2bc3e65a23d";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(chat): v17 \u2014 the assistant can look things up, and its facts come from the roadmap";
-var BUILD_AT = "2026-12-20T13:09:47.945Z";
+var BUILD_SUBJECT = "fix(chat): the assistant says \xAB\u0639\u0644\u0651\u0645\u0647 \u0627\u0644\u0637\u0627\u0644\u0628\xBB not \xAB\u062E\u0644\u0635\u0647\xBB";
+var BUILD_AT = "2026-12-20T13:10:21.785Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31500,7 +31500,7 @@ function planContextFor(snapshot) {
     date: day.date,
     steps: day.nodes.length
   }));
-  const headline = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 \u0645\u0634 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 (\u0645\u062A\u0642\u0648\u0644\u0634 \u0631\u0642\u0645 \u0645\u0646 \u0639\u0646\u062F\u0643)." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u062E\u0644\u0635\u0647 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjectsCount ?? 0}${revision ? ` \u2014 \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C ${revision}` : ""}.`;
+  const headline = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 \u0645\u0634 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 (\u0645\u062A\u0642\u0648\u0644\u0634 \u0631\u0642\u0645 \u0645\u0646 \u0639\u0646\u062F\u0643)." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u0645\u0647\u0627\u0645 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u0639\u0644\u0651\u0645\u0647 \u0627\u0644\u0637\u0627\u0644\u0628 \u062E\u0644\u0627\u0635 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjectsCount ?? 0}${revision ? ` \u2014 \u0645\u062D\u0633\u0648\u0628\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C ${revision}` : ""}.`;
   return headline + "\n" + JSON.stringify(
     {
       today,
