@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e077205b3448b6c6050837f916caefac6eccaaaf";
+var BUILD_COMMIT = "a96dbad5a755034542fa89cfe583b4902349b65f";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(boot): a hung plan request fails visibly instead of a skeleton forever";
-var BUILD_AT = "2026-12-20T10:19:28.665Z";
+var BUILD_SUBJECT = "fix(boot): an eight second ceiling on the plan request, named skeleton classes";
+var BUILD_AT = "2026-12-20T10:20:17.642Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
