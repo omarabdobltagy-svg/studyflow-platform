@@ -926,7 +926,10 @@ export default {
       const isBootstrapRead =
         method === "GET" && (url.pathname === "/api/core/bootstrap" || url.pathname === "/api/core/bootstrap/");
       const bootstrapKey = `${viewer.userId ?? `guest:${sid}`}|${isDemo ? 1 : 0}`;
-      if (isBootstrapRead) {
+      /* العميل بيقول إنه لسه كاتب حاجة: الكاش بتاع الـisolate ده ممكن يكون
+         قديم لو الكتابة راحت isolate تاني، فالرد بيتحسب من جديد. */
+      const afterWrite = (request.headers.get("x-sie-after-write") || "") === "1";
+      if (isBootstrapRead && !afterWrite) {
         const hit = bootstrapCache.get(bootstrapKey);
         if (hit && hit.epoch === coreWriteEpoch) {
           return cachedJsonResponse(hit.body, setCookies, "hit");

@@ -287,6 +287,10 @@ function isTimeout(err: unknown): boolean {
   );
 }
 
+/* بعد أي كتابة، أول bootstrap لازم ييجي من السيرفر مش من الكاش: الكاش في
+   الميموري جوه الـisolate، وكتابة من isolate تاني مش بتوصله. */
+let wroteSinceBootstrap = false;
+
 async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): Promise<T> {
   /* A ticked step, a chosen method and today's energy are the student's own
      record, so even the demo keeps them on the server: the guest store is
@@ -295,12 +299,18 @@ async function reqJson<T>(path: string, init?: RequestInit, scenario?: string): 
   if (isDemoMode() && (init?.method ?? "GET").toUpperCase() !== "GET" && !writesThrough) {
     return demoAnswer<T>(path);
   }
+  const method = (init?.method ?? "GET").toUpperCase();
+  const isBootstrap = /\/bootstrap$/.test(path) && method === "GET";
+  const freshAfterWrite = isBootstrap && wroteSinceBootstrap;
+  if (method !== "GET") wroteSinceBootstrap = true;
+  if (isBootstrap) wroteSinceBootstrap = false;
   let res: Response;
   try {
     res = await fetch(buildUrl(path, scenario), {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
+        ...(freshAfterWrite ? { "x-sie-after-write": "1" } : {}),
         ...(init?.headers ?? {}),
       },
       signal: timeoutSignal(/\/bootstrap$/.test(path) ? BOOTSTRAP_TIMEOUT_MS : API_TIMEOUT_MS),
