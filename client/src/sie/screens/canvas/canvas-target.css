@@ -2483,3 +2483,10 @@ body {
   .mw-body{height:auto!important;max-height:none!important}
   .mw-app{height:auto!important;min-height:0!important;max-height:none!important}
 }
+
+/* الهيدر بيفضل ثابت على ١٠٢٤+: قبل كده كان `static` جوه `_main` اللي عليه
+   transform، فالـsticky كان بيتحسب جوه صندوق متحرك ومش بيمسك. */
+@media (min-width:1024px){
+  [class*="_pageHead_"]{position:sticky!important;top:0!important;z-index:30!important}
+  [class*="_main_"]{transform:none!important}
+}
