@@ -233,32 +233,45 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         {snapshot?.pendingQuestion?.kind === "energy_checkin" ? (
           <div className={styles.energyBar} data-energy-bar>
             <span className={styles.energyAsk}>طاقتك النهاردة؟</span>
-            {([
-              { level: 1 as const, label: "واطية" },
-              { level: 2 as const, label: "متوسطة" },
-              { level: 3 as const, label: "عالية" },
-            ]).map((choice) => {
-              /* الرقم من نفس قاعدة المحرك (settings.energyOptions)، مش تقدير. */
-              const minutes = (snapshot.settings as { energyOptions?: { level: number; minutes: number }[] })
-                .energyOptions?.find((option) => option.level === choice.level)?.minutes;
-              return (
-              <button
-                key={choice.level}
-                type="button"
-                className={styles.energyChip}
-                disabled={actions.checkinEnergy.isPending}
-                onClick={() => {
-                  setEnergyError(null);
-                  actions.checkinEnergy.mutateAsync({ level: choice.level }).catch((err: unknown) => {
-                    setEnergyError(err instanceof Error ? err.message.split("|")[0] : "مش قادرين نحفظ طاقتك دلوقتي");
-                  });
-                }}
-              >
-                {choice.label}
-                {typeof minutes === "number" ? <span className={styles.energyMin}>{`${num(minutes)} دقيقة`}</span> : null}
-              </button>
-              );
-            })}
+            {(() => {
+              const options = (snapshot.settings as { energyOptions?: { level: number; minutes: number }[] })
+                .energyOptions ?? [];
+              /* النسبة من نفس أرقام المحرك: دقايق الاختيار على أطول اختيار.
+                 مقرّبة لأقرب ١٠ عشان تتقرا: ٤٠٪ / ٧٠٪ / ١٠٠٪. */
+              const ceiling = Math.max(...options.map((option) => option.minutes), 1);
+              return ([
+                { level: 1 as const, label: "واطية" },
+                { level: 2 as const, label: "متوسطة" },
+                { level: 3 as const, label: "عالية" },
+              ]).map((choice) => {
+                const minutes = options.find((option) => option.level === choice.level)?.minutes;
+                const pct = typeof minutes === "number" ? Math.round((minutes / ceiling) * 10) * 10 : null;
+                return (
+                  <button
+                    key={choice.level}
+                    type="button"
+                    className={styles.energyChip}
+                    disabled={actions.checkinEnergy.isPending}
+                    onClick={() => {
+                      setEnergyError(null);
+                      actions.checkinEnergy.mutateAsync({ level: choice.level }).catch((err: unknown) => {
+                        setEnergyError(err instanceof Error ? err.message.split("|")[0] : "مش قادرين نحفظ طاقتك دلوقتي");
+                      });
+                    }}
+                  >
+                    {/* النسبة هي أول حاجة العين تشوفها، والدقايق جنبها بخط أصغر. */}
+                    <span className={styles.energyPct}>{pct === null ? "—" : `${num(pct)}٪`}</span>
+                    <span className={styles.energyTrack} aria-hidden="true">
+                      <span className={styles.energyFill} style={{ width: `${pct ?? 0}%` }} />
+                    </span>
+                    <span className={styles.energyWord}>{choice.label}</span>
+                    {typeof minutes === "number" ? (
+                      <span className={styles.energyMin}>{`${num(minutes)} دقيقة`}</span>
+                    ) : null}
+                  </button>
+                );
+              });
+            })()}
           </div>
         ) : null}
         {/* The two drawers' handles: the panels are off-canvas below 1024, and

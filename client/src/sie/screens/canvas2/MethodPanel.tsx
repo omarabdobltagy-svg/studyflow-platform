@@ -126,13 +126,14 @@ export function MethodPanel({
               </span>
               <span className={styles.taskBody}>
                 <span className={styles.taskLabel}>{step.label}</span>
-                {state === "now" && step.hint ? <span className={styles.taskHint}>{step.hint}</span> : null}
-              </span>
-              <span className={styles.taskMeta}>
-                {step.minutes ? <span className={styles.taskMin}>{`${num(step.minutes)} دقايق`}</span> : null}
-                <span className={styles.taskState}>
-                  {state === "done" ? "خلصت" : state === "now" ? "دلوقتي" : "جاية"}
+                {/* المدة والحالة كلام عادي تحت العنوان، مش عمود على الجنب:
+                    «د ٤» و«خلصت» في عمود منفصل مكانوش مفهومين. */}
+                <span className={styles.taskLine}>
+                  {step.minutes ? `${num(step.minutes)} دقايق` : null}
+                  {step.minutes ? " · " : null}
+                  {state === "done" ? "خلصتها" : state === "now" ? "دلوقتي" : "لسه"}
                 </span>
+                {state === "now" && step.hint ? <span className={styles.taskHint}>{step.hint}</span> : null}
               </span>
               {state === "now" && onToggle ? (
                 <button

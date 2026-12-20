@@ -396,7 +396,7 @@
 
 .task {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr);
   align-items: start;
   gap: 8px;
   padding: 10px 12px;
@@ -445,15 +445,24 @@
   line-height: 1.7;
 }
 
-/* عمود واحد: المدة فوق والحالة تحتها، بنفس الخط ونفس المسافة في كل صف —
-   كانوا كتلتين بأوزان وأحجام مختلفة. */
-.taskMeta {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 3px;
-  white-space: nowrap;
-  line-height: 1.25;
+/* سطر واحد تحت العنوان: «٤ دقايق · دلوقتي». */
+.taskLine {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: var(--fs-meta, 12px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.task[data-task-state="now"] .taskLine {
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.task[data-task-state="next"] .taskLine {
+  color: var(--text-faint);
+  font-weight: 400;
 }
 
 .taskMin {

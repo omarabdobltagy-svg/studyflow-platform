@@ -46,38 +46,10 @@ const num = (value: string | number) => String(value).replace(/[0-9]/g, (d) => A
  * as the fallback. A picture that fails to load is not a broken box — the card
  * swaps to the plate on the spot.
  */
-function CardMedia({ node, children }: { node: CanvasNode; children: React.ReactNode }) {
-  const [src, setSrc] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    let live = true;
-    imageFor(node)
-      .then((url) => {
-        if (live) setSrc(url);
-      })
-      .catch(() => {
-        if (live) setSrc(null);
-      });
-    return () => {
-      live = false;
-    };
-  }, [node.id]);
-  /* No photograph: the head keeps its place and the plate sits under it as its
-     own band — never two boxes fighting over one row. */
-  if (!src) {
-    return (
-      <>
-        {children}
-        <ArtPlate node={node} />
-      </>
-    );
-  }
-  return (
-    <div className={styles.artMedia} data-image="true">
-      <img className={styles.artImg} src={src} alt="" loading="lazy" onError={() => setSrc(null)} />
-      <span className={styles.artShade} aria-hidden="true" />
-      <div className={styles.artOverlay}>{children}</div>
-    </div>
-  );
+function CardMedia({ children }: { node: CanvasNode; children: React.ReactNode }) {
+  /* مفيش صورة على الكارت: الصور اللي كانت بتيجي من بحث حر ملهاش علاقة بالدرس
+     وبتشوّش العنوان. الكارت لون مسطح، والعنوان على خلفية صلبة. */
+  return <>{children}</>;
 }
 
 /**
