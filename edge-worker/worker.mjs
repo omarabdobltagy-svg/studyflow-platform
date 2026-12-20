@@ -27915,7 +27915,7 @@ var STUDY_WINDOW_VERSION = 1;
 function stampStudyWindow(state) {
   if (state.scenarioName !== "normal") return false;
   if (state.studyWindowVersion === STUDY_WINDOW_VERSION) return false;
-  state.student.planMode = "time";
+  state.student.planMode = "mix";
   state.student.dailyMinuteCap = 150;
   state.student.effectiveCapMinutes = 150;
   state.studyWindowVersion = STUDY_WINDOW_VERSION;
@@ -28517,6 +28517,13 @@ function applyCoreEvent(state, rawEvent) {
     }
     const dur = actualMin ?? targetNode.estimatedMinutes;
     state.actualSessionDurationsMin.push(dur);
+    for (const lessonId of targetNode.linkedLessonIds ?? []) {
+      const prev = state.student.lessonActualMin?.[lessonId] ?? { total: 0, count: 0 };
+      state.student.lessonActualMin = {
+        ...state.student.lessonActualMin ?? {},
+        [lessonId]: { total: prev.total + Math.max(1, Math.round(dur)), count: prev.count + 1 }
+      };
+    }
     const completedLessonIds = targetNode.linkedLessonIds.filter(
       (lid) => CATALOG_LESSONS.some((l) => l.id === lid)
     );
@@ -30642,10 +30649,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "71c781cb849fb36e8b0cb31e0e44127d6197ecc6";
+var BUILD_COMMIT = "53011e828479feae0e6d1b1d425763913e860464";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(energy): the choice carries its minutes from the server, not from the screen";
-var BUILD_AT = "2026-12-20T10:59:45.627Z";
+var BUILD_SUBJECT = "feat(engine): a mixed plan mode, a per-lesson actual-minutes record, and the tasks block with state and minutes";
+var BUILD_AT = "2026-12-20T11:01:41.053Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
