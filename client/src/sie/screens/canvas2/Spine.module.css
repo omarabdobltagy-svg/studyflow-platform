@@ -558,8 +558,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  /* ٢٤px على الأقل بين آخر كارت وحافة الدوك. */
-  margin-bottom: 28px;
 }
 .sat {
   position: relative;
@@ -628,7 +626,7 @@
 }
 
 /* آخر صف ساتلايتس ما ينزلش تحت الدوك عند سكرول صفر. */
-.spineWrap { padding-bottom: calc(var(--dock-h, 76px) + 132px); }
+.spineWrap { padding-bottom: calc(var(--dock-h, 76px) + 24px); }
 
 /* وصف الدرس سطرين وينتهي بثلاث نقط، مش سطر مقطوع في نصه. */
 .descClamp {
