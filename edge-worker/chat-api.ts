@@ -122,9 +122,16 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
     load: day.loadMin,
     steps: day.nodes.length,
   }));
-  const lessonsTotal = subjects.reduce((total, row) => total + row.total, 0);
-  const lessonsDone = subjects.reduce((total, row) => total + row.covered, 0);
-  return `أرقام المنهج الكلية: إجمالي الدروس ${lessonsTotal}، اللي خلصه ${lessonsDone}، عدد المواد ${subjects.length}.\n` + JSON.stringify(
+  /* رقم واحد للمنهج، ومن نفس المصدر اللي الشاشات بتقرا منه (roadmap)، مش
+     مجموع بنحسبه هنا: `progress.bySubject` بيعدّ الدروس بطريقة تانية، فكان
+     بيطلع رقم تالت غير اللي في الشاشة وغير اللي في الخطة. */
+  const lessonsTotal = snapshot.roadmap?.overallTotal ?? null;
+  const lessonsDone = snapshot.roadmap?.overallCompleted ?? null;
+  const totalLine =
+    lessonsTotal === null
+      ? "أرقام المنهج الكلية: لسه مش عندي إجمالي دروس المنهج للحساب ده."
+      : `أرقام المنهج الكلية: إجمالي الدروس ${lessonsTotal}، اللي خلصه ${lessonsDone ?? 0}، عدد المواد ${subjects.length}.`;
+  return `${totalLine}\n` + JSON.stringify(
     {
       today,
       curriculum: { lessonsTotal, lessonsDone, subjectsCount: subjects.length },
@@ -198,7 +205,7 @@ ${planContextFor(snapshot)}
 
 قواعد الأرقام (دي أهم حاجة، ومفيش استثناء):
 - أي رقم عن المنهج أو التقدم أو المواعيد لازم تاخده **حرفيًا** من البلوك اللي فوق. ممنوع تحسبه، تجمعه، تقرّبه، أو تقدّره.
-- إجمالي دروس المنهج مكتوب صريح في أول البلوك (lessonsTotal). لو الطالب سأل «كام درس في المنهج» جاوبه بالرقم ده، مش بمجموع تحسبه انت.
+- إجمالي دروس المنهج مكتوب صريح في أول البلوك (lessonsTotal)، ومن نفس مصدر الشاشات. لو الطالب سأل «كام درس في المنهج» جاوبه بالرقم ده بالحرف، مش بمجموع تحسبه انت. لو البلوك قال «لسه مش عندي إجمالي دروس المنهج» قول له إن الرقم لسه مش متاح، ومتخترعش رقم.
 - لو الرقم مش موجود في البلوك: قول «مش عندي الرقم ده» واسأل عنه. ممنوع تخمين رقم.
 - اكتب كل الأرقام بالأرقام العربية-الهندية (٠١٢٣٤٥٦٧٨٩)، حتى في التواريخ والنسب والدقايق.
 - انت مش بتغيّر الخطة. انت بتقترح، والطالب هو اللي بيوافق.
