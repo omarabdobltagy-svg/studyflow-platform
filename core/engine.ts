@@ -1,4 +1,4 @@
-import { formatDayLabelAr } from "./planner";
+import { formatDayLabelAr, arNum } from "./planner";
 import { fallbackReason, guardReason } from "./reasonGuard";
 import { MAX_SILENT_STEPS, appendLog, movedSteps, type AgentLogEntry } from "./agent";
 import { computeFollowThrough } from "./followthrough";
@@ -2161,7 +2161,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         subjectName: e.subjectName,
         title: `امتحان ${e.subjectName}`,
         date: e.date,
-        dateLabel: e.dateLabel,
+        dateLabel: arNum(e.dateLabel),
         confirmed: e.confirmed && e.confidence >= 60,
         dateStatus: e.confirmed && e.confidence >= 60 ? "confirmed" : "unconfirmed",
         confidence: toUIConfidence(e.confidence, e.source),
@@ -2484,7 +2484,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               : "expected") as "official" | "platform" | "expected" | "student",
         dateIso: e.date,
         subjectName: e.subjectName,
-        dateLabel: e.dateLabel,
+        dateLabel: arNum(e.dateLabel),
         hasExactDate: Boolean(e.date),
         dateStatus: e.confirmed && e.confidence >= 60 ? ("confirmed" as const) : ("unconfirmed" as const),
         confirmed: e.confirmed && e.confidence >= 60,
