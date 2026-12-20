@@ -48,7 +48,7 @@ export interface MethodDef {
   whenToUse: string;
 }
 
-export const METHOD_LIBRARY_VERSION = 3;
+export const METHOD_LIBRARY_VERSION = 4;
 
 export const METHODS: MethodDef[] = [''']
 energy = {"sq3r":2,"pq4r":2,"cornell":2,"feynman":2,"active_recall":2,"spaced":2,"mind_map":2,"interleaving":2,"elaboration":2}
