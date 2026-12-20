@@ -2,8 +2,8 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  /* Nothing may scroll sideways: a row wraps or shrinks instead. */
-  overflow-x: clip;
+  /* مفيش overflow على الغلاف: أي قصّ هنا بيقتل `position: sticky` للهيدر.
+     القص الأفقي على الأغلفة اللي جوه المحتوى. */
 }
 
 .main {

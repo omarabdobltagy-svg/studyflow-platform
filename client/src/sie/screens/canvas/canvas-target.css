@@ -2499,3 +2499,9 @@ body {
 [class*="_page_"] {
   overflow-x: visible !important;
 }
+
+/* الرايلين `sticky` بـ`top: auto` مالهمش أي أثر: لازم top صريح. */
+.mw-panel.mw-nav,
+.mw-panel.mw-rail {
+  top: 0 !important;
+}
