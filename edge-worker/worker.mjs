@@ -24537,7 +24537,7 @@ function makeBaseStudent(overrides = {}) {
     dailyMinuteCap: 150,
     effectiveCapMinutes: 150,
     planIntensity: 3,
-    planMode: "time",
+    planMode: "mix",
     studyWindow: "night",
     timezone: "Africa/Cairo",
     constraints: [
@@ -29587,6 +29587,8 @@ function computeBootstrapSnapshot(state, viewer) {
         dayLabel: formatDayLabelAr(day.date, state.todayIso),
         capMin: day.capMin,
         loadMin: day.loadMin,
+        /* هدف المهام جنب سقف الوقت: اللي يخلص الأول يوقف اليوم. */
+        goalSteps: day.goalSteps ?? day.nodes.length,
         isBuffer: day.isBuffer,
         examIds: day.examIds,
         nodes: day.nodes.map((node2) => {
@@ -30651,10 +30653,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9b398d2d58a2cc5523e321b9da83e57294cd6398";
+var BUILD_COMMIT = "c64612823c7a58f03b8b0185c9a09d65e9cebea9";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(planner): each day carries its task goal beside its minute cap";
-var BUILD_AT = "2026-12-20T11:02:24.986Z";
+var BUILD_SUBJECT = "feat(plan): the day ships its task goal, and a new student starts on the mix";
+var BUILD_AT = "2026-12-20T11:03:19.102Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
