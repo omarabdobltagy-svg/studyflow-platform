@@ -556,6 +556,10 @@ export async function handleCoreHttp(
             energyCost: m.energyCost,
             stepCount: m.steps.length,
             quickStepCount: m.quickSteps.length,
+            /* مصدر واحد للخطوات: نفس اللي اللوحة بتعرضه، عشان الشيت يعرف
+               العدد قبل الاختيار بدل ما يخمّن. */
+            steps: m.steps,
+            quickSteps: m.quickSteps,
           })),
         },
       };
