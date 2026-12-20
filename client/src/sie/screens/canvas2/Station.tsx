@@ -417,10 +417,6 @@ export function Station({
                 <h2 className={styles.title}>{arNum(node.title)}</h2>
                 <p className={styles.subject}>{arNum(node.subjectName ?? "")}</p>
               </div>
-              <span className={styles.stateChip} aria-hidden="true">
-                <span className={styles.dot} />
-                {`${arNum(index)} | ${chipWord}`}
-              </span>
             </div>
           </CardMedia> : null}
           <dl className={styles.facts} data-facts>
