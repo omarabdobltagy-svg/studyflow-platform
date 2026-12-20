@@ -24409,9 +24409,11 @@ function buildDeterministicPlan(params) {
       day.capMin = dayCap;
       continue;
     }
-    const trimmed = trimDay(day.nodes, dayCap);
-    const kept = trimmed.kept;
-    const moved = trimmed.moved;
+    const probe = day.nodes.map((node2) => ({ ...node2, estimateMin: node2.estimatedMinutes }));
+    const trimmed = trimDay(probe, dayCap);
+    const keptIds = new Set(trimmed.kept.map((node2) => node2.id));
+    const kept = day.nodes.filter((node2) => keptIds.has(node2.id));
+    const moved = day.nodes.filter((node2) => !keptIds.has(node2.id));
     day.nodes = kept;
     day.capMin = dayCap;
     day.loadMin = kept.reduce((sum, node2) => sum + (node2.estimatedMinutes || 0), 0);
@@ -30551,10 +30553,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c4f105332be2fb2a25162eb0947daefeed489b6b";
+var BUILD_COMMIT = "c0fc50e20fbb1b66370d3b3c44f88c096913c25a";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): energy shortens the day itself \u2014 cap, trim, move overflow to tomorrow";
-var BUILD_AT = "2026-12-20T09:39:52.237Z";
+var BUILD_SUBJECT = "fix(plan): trim reads the real estimate field so low energy actually shortens the day";
+var BUILD_AT = "2026-12-20T09:40:44.941Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
