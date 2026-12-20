@@ -461,7 +461,10 @@ export async function handleAuthHttp(
     /* خطة الزائر بتتنقل معاه حتى لو حالته «seed»: لو خلّص أسئلة الإعداد،
        الخطة اللي شافها على الشاشة هي خطته، مش خطة تجريبية تتشال. */
     const guestAnswered = Boolean(guestState && guestState.student?.interviewCompleted);
-    if (guestState && (!guestState.isSeed || guestAnswered)) {
+    /* اللي بينتقل هو شغل الطالب، مش العرض اللي شافه: حالة الزائر الافتراضية
+       (عمر، ٣١ درس متعَلَّم، محاضرات مسجّلة) كانت بتتنقل للحساب الجديد، فيفتح
+       حسابه ويلاقي نشاط مالوش وجود. الزائر بينتقل بس لو خلّص الأسئلة. */
+    if (guestState && guestAnswered) {
       const migrated = structuredClone(guestState);
       migrated.student.id = record.id;
       migrated.student.displayName = record.displayName;
