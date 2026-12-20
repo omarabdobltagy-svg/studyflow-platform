@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "28924a20b99735fc5a6334e5066e218cdec36b8d";
+var BUILD_COMMIT = "dca098ddda43f6b30ef594a45eb9acf34972a736";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "perf(boot): a layout skeleton at first paint instead of an empty body";
-var BUILD_AT = "2026-12-20T10:07:27.461Z";
+var BUILD_SUBJECT = "perf(server): load the plan while the session is verified, not after";
+var BUILD_AT = "2026-12-20T10:08:27.314Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32929,7 +32929,11 @@ var sie_worker_default = {
         return jsonResponse2(res2.body, res2.status, setCookies);
       }
       const tViewer0 = performance.now();
+      const sessionToken = cookies[AUTH_COOKIE_NAME];
+      const peeked = sessionToken ? await verifyAuthSessionToken(sessionToken, authSecret) : null;
+      const prefetchedState = peeked?.userId && accountStore ? userStore.load(`user:${peeked.userId}`).catch(() => null) : null;
       const viewer = accountStore ? await resolveAuthViewer({ cookies, authSecret, accountStore }) : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
+      const preloadedState = prefetchedState && viewer.authenticated && viewer.userId && peeked?.userId === viewer.userId ? await prefetchedState : null;
       const tViewer1 = performance.now();
       const isDemo = !viewer.authenticated && (query.demo === "1" || cookies["sie_demo"] === "1");
       if (viewer.authenticated && cookies["sie_demo"]) {
@@ -33200,6 +33204,10 @@ var sie_worker_default = {
         }
       }
       const tCore0 = performance.now();
+      const storeForRequest = preloadedState && viewer.userId ? {
+        load: async (key) => key === `user:${viewer.userId}` ? preloadedState : userStore.load(key),
+        save: (key, state) => userStore.save(key, state)
+      } : viewer.userId ? userStore : guestStore;
       const res = await handleCoreHttp(
         {
           method,
@@ -33212,7 +33220,7 @@ var sie_worker_default = {
           aiRunner: aiRunner(env),
           aiModel: env.AI_MODEL
         },
-        viewer.userId ? userStore : guestStore
+        storeForRequest
       );
       const tCore1 = performance.now();
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;
