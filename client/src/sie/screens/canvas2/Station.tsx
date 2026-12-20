@@ -63,6 +63,16 @@ export function Station({
   branches?: BranchItem[];
 }) {
   const done = node.status === "done" || node.status === "تم";
+  /* Everything the card prints comes off the node: no counts are made up. */
+  const reason = (node as { reason?: { text?: string } }).reason?.text ?? null;
+  const linked = branches && branches.length > 0
+    ? `${arDigits(branches.length)} مرتبط`
+    : node.source
+      ? node.source.teacherName || node.source.label
+      : null;
+  const dayLabel = node.dueDate
+    ? new Date(`${node.dueDate}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "long" })
+    : null;
   const photo = active ? photoForLesson(node.subjectName, node.title) : null;
   return (
     <>
@@ -127,53 +137,39 @@ export function Station({
       ) : null}
       {active ? (
         <>
+          <span className={styles.stateChip} aria-hidden="true">قيد التنفيذ</span>
+          <h2 className={styles.title}>{node.title}</h2>
           {photo ? (
             <span className={styles.photoWrap}>
               <img className={styles.photo} src={photo.src} alt={photo.alt} loading="lazy" />
               <span className={styles.photoFade} aria-hidden="true" />
-              <span className={styles.chip}>{`${node.subjectName} · ${kindWord(node)}`}</span>
+              <span className={styles.chip}>{photo.alt}</span>
             </span>
           ) : null}
-          <h2 className={styles.title}>{node.title}</h2>
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>
               <dd>{node.subjectName}</dd>
             </div>
-            <div className={styles.fact}>
-              <dt>النوع</dt>
-              <dd>{kindWord(node)}</dd>
-            </div>
-            <div className={styles.fact}>
-              <dt>المدة</dt>
-              <dd>{durationAr(Math.max(15, node.estimateMin))}</dd>
-            </div>
-            {node.source ? (
-              <div className={styles.fact}>
-                <dt>المصدر</dt>
-                <dd>{node.source.teacherName || node.source.label}</dd>
-              </div>
-            ) : null}
-            {node.lessonLabels && node.lessonLabels[0] && node.lessonLabels[0] !== node.title ? (
+            {node.lessonLabels && node.lessonLabels[0] ? (
               <div className={styles.fact}>
                 <dt>الوحدة</dt>
                 <dd>{node.lessonLabels[0]}</dd>
               </div>
             ) : null}
-            {node.source?.openedAt ? (
+            {linked ? (
               <div className={styles.fact}>
-                <dt>فتحت المحاضرة</dt>
-                <dd>{openedClock(node.source.openedAt)}</dd>
+                <dt>المصادر</dt>
+                <dd>{linked}</dd>
               </div>
             ) : null}
           </dl>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={onComplete}>
-              خلصت
-            </button>
-            <button type="button" className={styles.ghost} onClick={onMiss}>
-              مش فاهم
-            </button>
+          <span className={styles.rule} aria-hidden="true" />
+          {reason ? <p className={styles.desc}>{reason}</p> : null}
+          <div className={styles.tags}>
+            <span className={styles.tag}>{node.subjectName}</span>
+            <span className={styles.tag}>{`${kindWord(node)} ${arDigits(index)}`}</span>
+            {dayLabel ? <span className={styles.tag}>{dayLabel}</span> : null}
           </div>
           {missed ? (
             <p className={styles.missChip} role="status">
@@ -197,6 +193,16 @@ export function Station({
         </>
       )}
     </article>
+    {active && (onComplete || onMiss) ? (
+      <div className={styles.cardActions}>
+        <button type="button" className={styles.primary} onClick={onComplete}>
+          خلصت
+        </button>
+        <button type="button" className={styles.ghost} onClick={onMiss}>
+          مش فاهم
+        </button>
+      </div>
+    ) : null}
     {branches && branches.length > 0 ? (
       <div className={styles.branchWrap} data-branches data-inactive={active ? undefined : "true"}>
         <span className={styles.branchLine} aria-hidden="true" />

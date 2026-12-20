@@ -114,6 +114,10 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         kind: node.kind,
         started: node.started,
         lessonLabels: node.lessonLabels,
+        /* The plan's own sentence about why this step is here: the card prints
+           it as its description, so it travels with the node. */
+        reason: node.reason ? { text: node.reason.text } : null,
+        dueDate: node.dueDate,
         source: node.source
           ? {
               label: node.source.label,

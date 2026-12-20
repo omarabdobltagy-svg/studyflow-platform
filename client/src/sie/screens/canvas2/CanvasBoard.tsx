@@ -31,6 +31,10 @@ export interface CanvasNode {
   lessonLabels?: string[];
   /** The platform record behind the step: who teaches it, and when it was opened. */
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
+  /** The plan's own sentence about why this step is here. */
+  reason?: { text: string } | null;
+  /** The day the step is planned for. */
+  dueDate?: string | null;
 }
 
 export interface CanvasSubject {
