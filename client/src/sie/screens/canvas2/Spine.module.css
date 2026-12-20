@@ -1,513 +1,92 @@
-/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
-   من اللون الباهت والعلامة ✓. */
-/* One vertical line: a 2px track, a filled part up to the active station, and a
-   connector between every two stations that carries the hop's own text. */
-.spine {
+/* ============================================================================
+   خريطة النهاردة على ٣٩٠×٨٤٤.
+   الأرقام من الـspec: العمود عند x=346 وعرضه ٢px · العقدة ٣٢×٣٢ مركزها على
+   العمود · المسافة بين المراكز ٩٦px · الكارت ٣٢٠px · الساتلايت ١١٠×٧٢ ·
+   السطر الجاي ٤٨px · زرار «خلصت» ٤٤×٢٠٠ · الماسة ٢٠px.
+   ============================================================================ */
+.map {
+  --col-x: 346px;   /* مركز العمود من يسار الشاشة */
+  --node: 32px;
+  --row: 48px;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  /* the number circle of the first station hangs above its card: the spine keeps
-     that much headroom so the circle is never cut by the edge of the scroll */
-  padding: 20px 0 0;
-  width: 100%;
-  max-width: 328px;
-  margin: 0 auto;
+  display: block;
+  margin: 0;
+  padding: 12px 0 0;
+  list-style: none;
+  min-height: 100%;
 }
 
-.line {
+/* العمود: خط رأسي واحد، متدرّج برتقالي→شفاف، خلف كل حاجة. */
+.map::before {
+  content: "";
   position: absolute;
-  top: 24px;
-  bottom: 32px;
-  left: 50%;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--col-x) - 1px);
   width: 2px;
-  transform: translateX(-50%);
-  /* No drawn track: every step now carries its own short connector, so the
-     line comes out of the background at the circle instead of running as one
-     continuous stroke from the top of the screen to the bottom. */
-  background: transparent;
-  border-radius: 2px;
+  background: linear-gradient(to bottom, var(--accent) 0%, color-mix(in srgb, var(--accent) 45%, transparent) 45%, transparent 100%);
+  z-index: 0;
 }
 
-.fill {
-  mask-image: linear-gradient(to bottom, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
+/* أرضية نقط بمنظور. */
+.map::after {
+  content: "";
   position: absolute;
-  top: 24px;
-  left: 50%;
-  width: 2px;
-  transform: translateX(-50%);
-  background: #e65518;
-  border-radius: 2px;
-  max-height: calc(100% - 56px);
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.06;
+  background-image: radial-gradient(circle, var(--text) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(120% 80% at 50% 30%, #000 0%, transparent 78%);
+  -webkit-mask-image: radial-gradient(120% 80% at 50% 30%, #000 0%, transparent 78%);
 }
 
-.slot {
+.station {
   position: relative;
   z-index: 1;
-  padding-inline: 0;
+  min-height: 96px;
+  padding-left: 12px;
+  box-sizing: border-box;
 }
 
-
-.slotActive {
-  padding-block: 4px;
-  scroll-margin-top: 16px;
-}
-
-.link[data-now="true"] {
-  display: none;
-}
-
-/* The connector hangs from the card above and is gone before it reaches the
-   words: strong at the card, nothing at the label. It is painted below the
-   stations, so it can never cross a card's own text. */
-/* The connector belongs to the gap under the words and above the circle: it is
-   solid at the circle and gone before it reaches «التالي». Nothing is drawn
-   above the words, and nothing can reach a card. */
-/* The reference draws nothing between two cards: the gap is the only connector,
-   so this stub is gone. */
-.slot::before {
-  content: none;
-}
-
-.link {
-  position: relative;
-  /* Under the stations: the connector hangs from the card above, and a label
-     painted over a card would draw a line across its text. */
-  z-index: 0;
-  align-self: center;
-  margin-block: 2px 18px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: #0a0908;
-  font-size: 11px;
-  color: rgba(238, 233, 225, 0.62);
-  white-space: nowrap;
-}
-
-.count {
-  position: absolute;
-  bottom: 4px;
-  inset-inline-start: 50%;
-  transform: translateX(50%);
-  font-size: 11px;
-  color: rgba(238, 233, 225, 0.4);
-}
-
-/* ---- the entrance: the line draws, then the stations arrive one by one ---- */
-@keyframes spineDraw {
-  from { transform: translateX(-50%) scaleY(0); }
-  to { transform: translateX(-50%) scaleY(1); }
-}
-
-@keyframes spineRise {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-.line {
-  /* the line does not stop at the first or the last station: it fades into the
-     ground at both ends, so it reads as continuing behind the screen */
-  mask-image: linear-gradient(to bottom, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%);
-  transform-origin: top;
-  animation: spineDraw 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.slot {
-  animation: spineRise 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.link {
-  animation: spineRise 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .line,
-  .slot,
-  .link {
-    animation: none;
-  }
-}
-
-/* Wide: the column keeps its measure instead of stretching with the window. */
-@media (min-width: 1440px) {
-  .spine {
-    max-width: 368px;
-  }
-}
-
-/* Wide: the hop label sits tight under the station it follows, so the window
-   holds four stations. */
-@media (min-width: 820px) {
-  .link {
-    margin-block: 0 12px;
-    padding: 0 6px;
-  }
-
-  .link[data-now="true"] {
-    display: block;
-    margin-block: 0 4px;
-  }
-
-  /* 12px under the branch chips, then 20px under the hop label */
-  .slotActive + .link {
-    margin-block: 12px 20px;
-  }
-
-
-
-  .slotActive {
-    padding-block: 0;
-  }
-}
-
-/* Between the two panels the field is 671 wide: a 300 card and a 150 branch on
-   each side fit with 16px of air and never reach a panel. */
-@media (min-width: 1024px) {
-  .spine {
-    max-width: 300px;
-  }
-}
-
-/* The tablet hides the left panel, so the field is wider there — but the branch
-   has to keep a name, so the card gives way first: 260 card + 2 x (44 + 140). */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .spine {
-    max-width: 300px;
-  }
-}
-
-/* One spacing ladder for the whole column: 4 / 8 / 12 / 16 / 24 / 32 / 48.
-   A step group is 48px apart on a wide window and 40px on a phone, the pill
-   sits 12px above its card, and the actions clear the card by 16. */
-@media (min-width: 820px) {
-  .link {
-    margin-block: 12px;
-  }
-  .slotActive + .link {
-    margin-block: 12px;
-  }
-  .slot {
-    padding-block: 0;
-  }
-}
-
-/* Phone rhythm: a step group is 40px apart (space-y-10) and the pill keeps
-   its 12px off the cards, so the label box stops adding padding of its own. */
-@media (max-width: 819px) {
-  .link {
-    margin-block: 8px;
-    padding: 0;
-    line-height: 24px;
-  }
-}
-
-/* Below 820 the branches sit under the card inside the station's own flow, and a
-   continuous line would run straight through them. The line lives between
-   stations instead: it starts after the branches and ends at the next card. */
-@media (max-width: 819px) {
-  .line,
-  .fill {
-    display: none;
-  }
-  .link {
-    position: relative;
-  }
-
-}
-
-/* The reference stacks the rows with space-y-10 / md:space-y-12, and draws no
-   line between them: 40px on a phone, 48px from 768 up. */
-.spine > * + * {
-  margin-top: 40px;
-}
-@media (min-width: 768px) {
-  .spine > * + * {
-    margin-top: 48px;
-  }
-}
-
-/* ---- مسار النهاردة: خط واحد والمادة عقدة عليه ---- */
-.path {
-  position: relative;
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0 0 0 0;
-  list-style: none;
-  width: 100%;
-}
-
-/* الخط الرأسي المتصل بين العقد */
-.path::before {
-  content: "";
-  position: absolute;
-  inset-block: 18px;
-  inset-inline-end: 9px;
-  width: 2px;
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(230, 85, 24, 0.45) 45%, rgba(255, 255, 255, 0.06));
-}
-
-.summary {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 26px 6px 0;
-  font-size: 11.5px;
-  color: #a9b0b8;
-}
-
-.summaryCount {
-  font-weight: 700;
-  color: #e6eaee;
-}
-
-.summaryTime {
-  font-variant-numeric: tabular-nums;
-}
-
-.row,
-.slot {
-  position: relative;
-  padding-inline-start: 0;
-  padding-inline-end: 26px;
-}
-
+/* العقدة: ٣٢×٣٢ ومركزها على العمود بالحرف. */
 .node {
   position: absolute;
-  inset-inline-end: 4px;
-  top: 18px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #16191e;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-}
-
-.row[data-path-state="done"] .node {
-  background: #e65518;
-  border-color: #e65518;
-}
-
-.slotActive .node,
-.row[data-path-state="now"] .node {
-  background: #e65518;
-  border-color: #ffb08a;
-  box-shadow: 0 0 0 4px rgba(230, 85, 24, 0.18);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  padding-inline-end: 26px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(20, 23, 28, 0.7);
-}
-
-.row[data-path-state="done"] {
-  padding-block: 8px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.row[data-path-state="next"] {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.tick {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: rgba(230, 85, 24, 0.16);
-  color: #ffb08a;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.rowText {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.rowTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: #eef1f4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.row[data-path-state="done"] .rowTitle {
-  color: #9aa1a9;
-}
-
-.rowMeta {
-  font-size: 11px;
-  color: #8a8078;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.slotActive {
-  padding-inline-end: 0;
-}
-
-/* ---- The path has to read as a path -------------------------------------
-   A 1px hairline with a dot beside a card is a divider, not a route. The line
-   is 3px, every station is a real marker, a short rail ties each marker to its
-   card, and the rows are tight enough that four stations fit on one tablet
-   screen instead of two. */
-.spine > * + * {
-  margin-top: 8px;
-}
-
-.line {
-  width: 3px !important;
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(230, 85, 24, 0.25), rgba(230, 85, 24, 0.75));
-}
-
-.row,
-.slot {
-  padding-inline-end: 34px;
-}
-
-/* the marker: 10px on a waiting station, 16px with a ring on the one he is on */
-.node {
-  inset-inline-end: 0;
-  top: 20px;
-  width: 10px;
-  height: 10px;
-  border-width: 2px;
-}
-
-.slotActive .node,
-.row[data-path-state="now"] .node {
-  inset-inline-end: -3px;
-  width: 16px;
-  height: 16px;
-  border-width: 3px;
-  box-shadow: 0 0 0 6px rgba(230, 85, 24, 0.16);
-}
-
-/* the rail from the marker to the card: without it the dot floats */
-.row::after,
-.slot::after {
-  content: "";
-  position: absolute;
-  inset-inline-end: 14px;
-  top: 24px;
-  width: 20px;
-  height: 2px;
-  background: rgba(230, 85, 24, 0.55);
-  border-radius: 2px;
-}
-
-.slotActive::after,
-.row[data-path-state="now"]::after {
-  top: 27px;
-  inset-inline-end: 16px;
-  width: 18px;
-  height: 3px;
-  background: #e65518;
-}
-
-/* waiting stations are compact rows, not cards: title, subject, length */
-.row {
-  min-height: 64px;
-  padding: 8px 12px;
-  padding-inline-end: 34px;
-  border-radius: 12px;
-}
-
-.row[data-path-state="done"] {
-  min-height: 44px;
-  padding-block: 6px;
-  opacity: 0.72;
-}
-
-/* The line runs behind the cards, so it vanished wherever a card sat on it.
-   The cards step back 30px from the marker column: the line is visible from the
-   first station to the last, and the rail still ties each marker to its card. */
-.row > article,
-.slot > article {
-  margin-inline-end: 30px;
-}
-
-.row::after,
-.slot::after {
-  inset-inline-end: 4px;
-  width: 30px;
-}
-
-.slotActive::after,
-.row[data-path-state="now"]::after {
-  inset-inline-end: 6px;
-  width: 28px;
-}
-
-/* ============================================================================
-   الخريطة: العقدة على الخط، والبيل جنبها، والتوقيت فوقها، والساتلايتس تحت
-   الكارت النشط. كل لون من توكن، وكل رقم من الداتا.
-   ============================================================================ */
-.path {
-  position: relative;
-  counter-reset: station;
-}
-
-/* التوقيت على الخط فوق كل عقدة. */
-.timeLabel {
-  position: absolute;
-  inset-inline-start: 0;
-  top: -18px;
-  font-size: 11px;
-  line-height: 1;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* العقدة المرقّمة: ١٦×١٦ على الخط، والخضرا للخلصان. */
-.node {
+  top: 8px;
+  left: calc(var(--col-x) - var(--node) / 2);
+  width: var(--node);
+  height: var(--node);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
   border-radius: 50%;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1;
   border: 1px solid var(--line);
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text-muted);
-  z-index: 2;
+  z-index: 3;
 }
-
-.st-done .node {
+.station[data-state="done"] .node {
   border-color: var(--ok);
-  background: color-mix(in srgb, var(--ok) 22%, var(--bg));
   color: var(--ok);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 18%, transparent);
+  background: color-mix(in srgb, var(--ok) 16%, var(--bg));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 14%, transparent);
 }
-
-.st-now .node {
+.station[data-state="now"] .node {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--signal-fg, var(--bg));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
-/* البيل: كلمة واحدة تقول حالة العقدة. */
+/* البيل: ١١px، تحت العقدة بمسافة. */
 .pill {
+  position: absolute;
+  top: 44px;
+  left: calc(var(--col-x) - 4px);
+  transform: translateX(-100%);
   display: inline-flex;
   align-items: center;
   height: 20px;
@@ -518,161 +97,30 @@
   white-space: nowrap;
   border: 1px solid var(--line);
   color: var(--text-muted);
-  background: var(--surface);
+  background: var(--bg);
+  z-index: 3;
 }
 .pill[data-state="now"] { color: var(--accent); border-color: var(--accent-line); }
 .pill[data-state="done"] { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 35%, transparent); }
 .pill[data-state="gap"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
 
-/* بوابة الواجب بين المحطات: ماسية على الخط، ومقفولة لحد ما اللي قبلها يخلص. */
-.gate {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-inline-start: 2px;
-  min-height: 26px;
-}
-.gateDiamond {
-  width: 12px;
-  height: 12px;
-  transform: rotate(45deg);
-  border-radius: 2px;
-  border: 1px solid var(--accent-line);
-  background: color-mix(in srgb, var(--accent) 18%, var(--bg));
-  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent);
-}
-.gateLabel { font-size: 10.5px; line-height: 1; color: var(--text-muted); }
-.gateLocked .gateDiamond {
-  border-color: var(--line);
-  background: var(--surface);
-  box-shadow: none;
-  opacity: .55;
-}
-.gateLocked .gateLabel { opacity: .7; }
-
-/* خطوات المذاكرة كساتلايتس: كارت لكل خطوة، ٢ في الصف. */
-.satGrid {
-  list-style: none;
-  margin: 10px 0 0;
-  padding: 0;
+/* السطر الجاي: ٤٨px، من غير خلفية كارت. */
+.line {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 2px;
+  min-height: var(--row);
+  align-content: center;
+  max-width: calc(var(--col-x) - var(--node) - 28px);
 }
-.sat {
-  position: relative;
-  display: grid;
-  gap: 4px;
-  padding: 10px 10px 9px;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  min-width: 0;
-}
-.sat[data-done="true"] {
-  border-color: color-mix(in srgb, var(--ok) 35%, transparent);
-}
-/* الخط المنحني القصير من الكارت للساتلايت: قوس من فوق الكارت. */
-.satWire {
-  position: absolute;
-  inset-inline-start: 14px;
-  top: -10px;
-  width: 22px;
-  height: 10px;
-  border-inline-start: 1px solid var(--accent-line);
-  border-top: 1px solid var(--accent-line);
-  border-start-start-radius: 10px;
-  opacity: .7;
-}
-.satTitle {
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-.satCount { font-size: 11px; line-height: 1; color: var(--text-muted); }
-.satMeta {
-  margin: 8px 0 0;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-/* أرضية شبكية بمنظور + توهج مركزي تحت الكارت النشط، بـCSS خالص. */
-.spineWrap { position: relative; }
-.spineWrap::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(120% 70% at 50% 40%, #000 0%, transparent 75%);
-  -webkit-mask-image: radial-gradient(120% 70% at 50% 40%, #000 0%, transparent 75%);
-  opacity: .5;
-  z-index: 0;
-}
-.spineWrap > * { position: relative; z-index: 1; }
-.slotActive::after {
-  content: "";
-  position: absolute;
-  inset-inline: 8%;
-  bottom: -26px;
-  height: 60px;
-  pointer-events: none;
-  background: radial-gradient(60% 100% at 50% 50%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%);
-  filter: blur(2px);
-}
-
-/* آخر صف ساتلايتس ما ينزلش تحت الدوك عند سكرول صفر. */
-.spineWrap { padding-bottom: calc(var(--dock-h, 76px) + 24px); }
-
-/* وصف الدرس سطرين وينتهي بثلاث نقط، مش سطر مقطوع في نصه. */
-.descClamp {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* المحطات متتضغطش عشان تدخل في الشاشة: الطول بيزيد والصفحة بتسكرول. */
-.path > li { flex: 0 0 auto; }
-
-/* ---------------------------------------------------------------------------
-   المحطات الجاية عقد خفيفة على العمود، مش كروت: من غير خلفية، من غير شرطة،
-   وارتفاعها ٥٦px كحد أقصى. العمود هو اللي شايلها.
-   --------------------------------------------------------------------------- */
-.row,
-.row[data-path-state="next"],
-.row[data-path-state="done"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 8px;
-  row-gap: 2px;
-  max-height: 56px;
-  min-height: 0;
-  padding: 6px 0 6px 0;
-  padding-inline-end: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-/* الشرطة البرتقالية جوه الكارت ضوضاء. */
-.row .tick { display: none; }
-
-.row .rowText { display: grid; gap: 2px; min-width: 0; }
-.row .rowTitle {
-  font-size: 13.5px;
-  line-height: 1.35;
+.lineTitle {
+  font-size: 15px;
+  line-height: 1.3;
   color: var(--text);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.row .rowMeta {
+.lineMeta {
   font-size: 11px;
   line-height: 1.3;
   color: var(--text-muted);
@@ -681,20 +129,133 @@
   white-space: nowrap;
 }
 
-/* البيل جنب العنوان في نفس السطر. */
-.row .pill { grid-column: 2; grid-row: 1; align-self: center; }
-
-/* البيل والعنوان في سطر واحد، والرقم على العمود بعيد عنهم. */
-.row { padding-inline-start: 26px; }
-.row .node {
-  inset-inline-end: auto;
-  inset-inline-start: 0;
-  top: 50%;
-  transform: translateY(-50%);
+/* الكارت النشط: ٣٢٠px، والـconnector منحني من حافته للعقدة. */
+.cardSlot {
+  position: relative;
+  width: 320px;
+  margin-top: 40px;
+  margin-left: calc(var(--col-x) - var(--node) / 2 - 320px);
 }
-.row .pill {
-  grid-column: auto;
-  grid-row: auto;
-  justify-self: start;
-  margin-top: 2px;
+.wire {
+  position: absolute;
+  top: -40px;
+  left: 320px;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  z-index: 2;
+  pointer-events: none;
+}
+.wire path {
+  fill: none;
+  stroke: var(--accent-line);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+
+/* زرار «خلصت»: ٤٤px ارتفاع و٢٠٠px عرض، متمركز. */
+.cardSlot [class*="complete"],
+.cardSlot button[class*="action"] {
+  height: 44px !important;
+  width: 200px !important;
+  margin-inline: auto !important;
+  display: block;
+}
+
+/* الساتلايتس: ١١٠×٧٢ على وصلات منحنية. */
+.sats {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+.sat {
+  position: relative;
+  width: 110px;
+  height: 72px;
+  box-sizing: border-box;
+  padding: 10px 9px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  overflow: hidden;
+}
+.sat[data-done="true"] { border-color: color-mix(in srgb, var(--ok) 38%, transparent); }
+/* الوصلة المنحنية من الكارت للساتلايت. */
+.sat::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  inset-inline-start: 18px;
+  width: 26px;
+  height: 10px;
+  border-inline-start: 1px solid var(--accent-line);
+  border-top: 1px solid var(--accent-line);
+  border-start-start-radius: 12px;
+}
+.satDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.sat[data-done="true"] .satDot { background: var(--ok); }
+.satTitle {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.satCount { font-size: 10.5px; line-height: 1; color: var(--text-muted); }
+
+/* بوابة الواجب: عنصر واحد — ماسة ٢٠px وسطر تحتها. */
+.gate {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-block: 6px;
+  margin-left: calc(var(--col-x) - 40px);
+  width: 80px;
+}
+.gateDiamond {
+  width: 20px;
+  height: 20px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  border: 1px solid var(--accent-line);
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.gate[data-gate="locked"] .gateDiamond {
+  border-color: var(--line);
+  background: var(--bg);
+  box-shadow: none;
+  opacity: .6;
+}
+.gateLabel {
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* الملخّص آخر حاجة، وفوق الدوك. */
+.summary {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 0;
+  padding-left: 12px;
+  font-size: 11.5px;
+  color: var(--text-muted);
 }
