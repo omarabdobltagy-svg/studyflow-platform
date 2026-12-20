@@ -173,3 +173,52 @@
     max-width: 300px;
   }
 }
+
+/* One spacing ladder for the whole column: 4 / 8 / 12 / 16 / 24 / 32 / 48.
+   A step group is 48px apart on a wide window and 40px on a phone, the pill
+   sits 12px above its card, and the actions clear the card by 16. */
+@media (min-width: 820px) {
+  .link {
+    margin-block: 12px;
+  }
+  .slotActive + .link {
+    margin-block: 12px;
+  }
+  .slot {
+    padding-block: 0;
+  }
+}
+
+/* Phone rhythm: a step group is 40px apart (space-y-10) and the pill keeps
+   its 12px off the cards, so the label box stops adding padding of its own. */
+@media (max-width: 819px) {
+  .link {
+    margin-block: 8px;
+    padding: 0;
+    line-height: 24px;
+  }
+}
+
+/* Below 820 the branches sit under the card inside the station's own flow, and a
+   continuous line would run straight through them. The line lives between
+   stations instead: it starts after the branches and ends at the next card. */
+@media (max-width: 819px) {
+  .line,
+  .fill {
+    display: none;
+  }
+  .link {
+    position: relative;
+  }
+  .link::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -14px;
+    bottom: -14px;
+    width: 1px;
+    transform: translateX(-50%);
+    background: rgba(242, 101, 34, 0.45);
+    z-index: -1;
+  }
+}

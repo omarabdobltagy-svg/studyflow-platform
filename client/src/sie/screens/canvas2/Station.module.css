@@ -1224,8 +1224,11 @@
  * card for a file, a checklist row for a quiz. No branch wears a picture.
  * ------------------------------------------------------------------------- */
 @media (min-width: 1024px) {
+  /* The row is the card plus one branch column on each side: 300 + 2 x (45 + 110)
+     = 610, which fits inside the canvas at 1280 and keeps every branch off the
+     panel. */
   .side {
-    width: 150px;
+    width: 110px;
   }
 
   /* A pill hugs its name and sits on the card's side; a document or a checklist
