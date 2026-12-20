@@ -2520,12 +2520,34 @@ body {
 /* ---------- sticky: الشكل النهائي ---------- */
 
 /* عنوان الكانفس اتولد `absolute` جوه اللوحة. لما بقى sticky بقى يقف في نص
-   الشاشة فوق الكروت وشفاف — فبيرجع لطبيعته. */
-.mw-canvas-head {
-  position: absolute !important;
-  /* معتم: النص اللي تحت العنوان كان بيبان من وراه. بيفضل absolute وبيسكرول
-     مع الصفحة — التنقّل الثابت هو الدوك، مش العنوان. */
-  background: #08090B !important;
+   الشاشة فوق الكروت وشفاف — فبيرجع لطبيعته.
+   القاعدة دي كانت مفتوحة على كل المقاسات، فهي اللي كانت بتلغي الـsticky على
+   ١٠٢٤+ وتخلي العنوان يتمرّر برة الشاشة (rect.top = −٨٧٤). محصورة تحت ١٢٨٠
+   دلوقتي: تحت كده اللوحة متسكّلة والهيدر بيسكرول معاها، وفوق كده الهيدر
+   بيلزق في أول الشاشة. */
+@media (max-width: 1279px) {
+  .mw-canvas-head {
+    position: absolute !important;
+    background: var(--bg) !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  /* الهيدر وأزراره في الـflow، ملزوقين في أول الشاشة: زرار «تركيز» و«خلصت»
+     كانوا `absolute` جوه `.mw-stage` فكانوا بيظهروا في آخر الصفحة (y628–665)
+     بدل ما يبقوا في الهيدر. */
+  .mw-canvas-head {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 30 !important;
+    background: var(--bg) !important;
+  }
+  .mw-head-actions {
+    position: static !important;
+    transform: none !important;
+    margin-top: 9px !important;
+    justify-content: flex-start !important;
+  }
 }
 
 /* الرايلين: sticky بـ`top: 0` وارتفاع يسمح له يلزق، والأب مش بيقصّ. */
