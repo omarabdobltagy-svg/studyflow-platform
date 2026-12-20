@@ -42,8 +42,13 @@ function BranchShape({ branch, nodeId }: { branch: BranchItem; nodeId: string })
     return (
       <span className={styles.studyCard}>
         <span className={styles.studyHead}>
-          <span className={styles.studyTitle} title={branch.title}>{branch.title}</span>
-          <span className={styles.studyBadge}>{`${arDigits(ticked.length)} من ${arDigits(steps.length)}`}</span>
+          {/* The branch says what it is, not the method's whole sentence: the
+              method itself is the card's own line, and the badge says where he
+              is in it. */}
+          <span className={styles.studyTitle}>خطوات المذاكرة</span>
+          <span className={styles.studyBadge}>
+            {`${arDigits(Math.min(ticked.length + 1, steps.length))} من ${arDigits(steps.length)}`}
+          </span>
         </span>
         <span className={styles.studyList}>
           {shown.map((step) => {

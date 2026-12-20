@@ -2218,3 +2218,19 @@ button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
   overflow-y: auto !important;
   overscroll-behavior: contain;
 }
+
+/* Nothing scrolls sideways: the page, the canvas and every column are bounded by
+   the window, and a column that is squeezed shrinks instead of pushing the
+   layout past the edge. */
+html,
+body {
+  overflow-x: hidden;
+}
+
+.mw-body,
+.mw-app,
+.mw-stage,
+.mw-spine-slot {
+  max-width: 100%;
+  min-width: 0;
+}

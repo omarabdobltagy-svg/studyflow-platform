@@ -1784,3 +1784,17 @@
     translate: -107px 0;
   }
 }
+
+/* The study box needs air: the steps were packed against its edges. */
+.studyCard {
+  gap: 10px;
+  padding: 14px 13px;
+}
+
+.studyList {
+  gap: 9px;
+}
+
+.studyItem {
+  gap: 9px;
+}
