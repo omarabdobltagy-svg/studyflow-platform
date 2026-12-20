@@ -30625,10 +30625,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9d38f4c620801c6aa286d7cd75816e6a05fe7931";
+var BUILD_COMMIT = "6125fbbfa76407f768789c8344196f04f3bee103";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): the preview shows the engine's real days, not a local guess";
-var BUILD_AT = "2026-12-20T10:30:03.024Z";
+var BUILD_SUBJECT = "fix(onboarding): the heading matches the length of the plan under it";
+var BUILD_AT = "2026-12-20T10:32:06.425Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
