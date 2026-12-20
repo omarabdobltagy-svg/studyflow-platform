@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c260bde4e5b13a7e5846736e5df3bb8b4a5dba06";
+var BUILD_COMMIT = "bc7f03f81fddfff141020347d8256ad12fcad193";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(layout): the canvas app stops reserving a screen of dead space";
-var BUILD_AT = "2026-12-20T10:04:41.503Z";
+var BUILD_SUBJECT = "fix(layout): the canvas app grows with the page instead of stopping at 100vh";
+var BUILD_AT = "2026-12-20T10:05:06.093Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
