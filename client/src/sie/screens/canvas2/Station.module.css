@@ -428,35 +428,37 @@
   .sides {
     display: block;
     position: absolute;
-    inset: 0;
+    inset-block: 0;
+    inset-inline-start: -12px;
+    width: 0;
     pointer-events: none;
     z-index: 2;
   }
 
-  /* Physical sides, not logical ones: the card sits between two panels and the
-     branches hang to its left, where the gap is. */
   .side {
     position: absolute;
-    right: calc(100% + 18px);
     top: calc(22px + var(--i, 0) * 74px);
+    inset-inline-start: -196px;
     width: 184px;
     display: flex;
     align-items: center;
+    gap: 0;
   }
 
+  /* the curve out of the card: a line from the card edge to the branch card */
   .side::after {
     content: "";
     position: absolute;
-    left: 100%;
+    inset-inline-end: -28px;
     top: 50%;
-    width: 18px;
+    width: 28px;
     height: 1px;
     background: rgba(255, 255, 255, 0.18);
   }
 
   .sideDot {
     position: absolute;
-    left: calc(100% + 15px);
+    inset-inline-end: -30px;
     top: calc(50% - 3px);
     width: 6px;
     height: 6px;
@@ -476,14 +478,24 @@
     box-shadow: 0 8px 20px color-mix(in srgb, var(--shadow-tint) 24%, transparent);
   }
 
-  .sideIcon { font-size: 11px; color: var(--text-muted); }
-  .sideTitle { font-size: 11.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
-  .sideMeta { font-size: 10px; color: var(--text-faint); }
-  .side[data-done="true"] .sideCard { border-color: var(--accent); }
-}
+  .sideIcon {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
 
-/* At 820 the two side panels leave 28px between the card and the edge: a
-    branch does not fit there, and a branch on top of a card is worse than no
-    branch. The desktop gets them; the tablet keeps the line alone. */
+  .sideTitle {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
 
+  .sideMeta {
+    font-size: 10px;
+    color: var(--text-faint);
+  }
+
+  .side[data-done="true"] .sideCard {
+    border-color: var(--accent);
+  }
 }
