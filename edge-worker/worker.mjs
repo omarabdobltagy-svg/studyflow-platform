@@ -29904,8 +29904,29 @@ function computeBootstrapSnapshot(state, viewer) {
   const todayNodes = state.currentPlan.days[0]?.nodes ?? [];
   const remainingTodayMin = todayNodes.filter((n) => n.status !== "done").reduce((sum, n) => sum + Math.max(0, n.estimatedMinutes ?? 0), 0);
   const arMinutes = (value) => {
-    const digits = String(Math.max(0, Math.round(value))).replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[Number(d)]);
-    return Number(value) === 1 || Number(value) === 2 ? `${digits} \u062F\u0642\u064A\u0642\u062A\u064A\u0646` : Number(value) >= 3 && Number(value) <= 10 ? `${digits} \u062F\u0642\u0627\u064A\u0642` : `${digits} \u062F\u0642\u064A\u0642\u0629`;
+    const digits = (n) => String(n).replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[Number(d)]);
+    const total = Math.max(0, Math.round(value));
+    const whole = Math.floor(total / 60);
+    const rest = total - whole * 60;
+    const steps = [
+      { at: 0, word: "" },
+      { at: 15, word: "\u0648\u0631\u0628\u0639" },
+      { at: 20, word: "\u0648\u062A\u0644\u062A" },
+      { at: 30, word: "\u0648\u0646\u0635" },
+      { at: 45, word: "\u0648\u062A\u0644\u0627\u062A \u0623\u0631\u0628\u0627\u0639" }
+    ];
+    const nearest = steps.reduce((best, step) => Math.abs(step.at - rest) < Math.abs(best.at - rest) ? step : best, steps[0]);
+    const carry = whole + (nearest.at === 0 && rest >= 53 ? 1 : 0);
+    const word = nearest.at === 0 && rest >= 53 ? "" : nearest.word;
+    if (carry === 0) {
+      if (word === "\u0648\u0631\u0628\u0639") return "\u0631\u0628\u0639 \u0633\u0627\u0639\u0629";
+      if (word === "\u0648\u062A\u0644\u062A") return "\u062A\u0644\u062A \u0633\u0627\u0639\u0629";
+      if (word === "\u0648\u0646\u0635") return "\u0646\u0635 \u0633\u0627\u0639\u0629";
+      if (word === "\u0648\u062A\u0644\u0627\u062A \u0623\u0631\u0628\u0627\u0639") return "\u062A\u0644\u0627\u062A \u0623\u0631\u0628\u0627\u0639 \u0627\u0644\u0633\u0627\u0639\u0629";
+      return "\u0635\u0641\u0631";
+    }
+    const head = carry === 1 ? "\u0633\u0627\u0639\u0629" : carry === 2 ? "\u0633\u0627\u0639\u062A\u064A\u0646" : carry <= 10 ? `${digits(carry)} \u0633\u0627\u0639\u0627\u062A` : `${digits(carry)} \u0633\u0627\u0639\u0629`;
+    return word ? `${head} ${word}` : head;
   };
   const methodForNode = (node2, source) => {
     const chosen = state.nodeMethods?.[node2.id];
@@ -31095,10 +31116,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e6c96e20a78028b00912e595af2749ee6a3e5e55";
+var BUILD_COMMIT = "e193fe489242e7ee40f4175a1bfa203c8a96ea1d";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(type): no strikethrough on Arabic \u2014 a done row is dimmed and ticked";
-var BUILD_AT = "2026-12-20T12:01:37.566Z";
+var BUILD_SUBJECT = "feat(copy): a day is said in hours \u2014 \u0633\u0627\u0639\u0629 \u0648\u0631\u0628\u0639, \u0633\u0627\u0639\u0629 \u0648\u062A\u0644\u062A \u2014 and a task stays in minutes";
+var BUILD_AT = "2026-12-20T12:03:03.234Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
