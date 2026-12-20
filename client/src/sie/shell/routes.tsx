@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from "react";
 import { Redirect, Route, Switch, useLocation, useSearch } from "wouter";
 import { Skeleton } from "../primitives";
-import { useViewer } from "../core/hooks";
+import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { loadLastKnownSnapshot } from "../core/client";
@@ -114,6 +114,10 @@ function RouteFallback() {
  */
 function RequireAccount({ children }: { children: React.ReactNode }) {
   const { data: viewer, isLoading, isError, error, refetch } = useViewer();
+  /* الخطة بتبدأ تتحمّل في نفس لحظة سؤال «مين الطالب» بدل ما تستنى ردّه:
+     الطلبان مستقلان، وكان كل صفحة بتدفع مجموعهما (٩٤ + ١٧٥ مللي) بدل
+     أطولهم. react-query بيوحّد الطلب مع طلب الشاشة اللي جوه. */
+  useBootstrap();
   const [location] = useLocation();
   /* آخر نسخة محفوظة على الجهاز: بتمنع شاشة خطأ كاملة على أبليكيشن دراسة. */
   const cachedPlan = React.useMemo(() => loadLastKnownSnapshot(), []);
