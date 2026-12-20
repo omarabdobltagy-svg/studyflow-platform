@@ -30594,10 +30594,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e3a779ed27bd44fd1796fe8f74136e203294ceab";
+var BUILD_COMMIT = "e027cd457fb423344d35eff28af999e771c668c1";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "chore(perf): phase timings on every core response";
-var BUILD_AT = "2026-12-20T09:49:54.064Z";
+var BUILD_SUBJECT = "perf(client): bootstrap stale for a minute; timings on auth and bootstrap";
+var BUILD_AT = "2026-12-20T09:50:30.628Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33162,7 +33162,9 @@ var sie_worker_default = {
             },
             createD1PlatformStore(env.DB)
           );
-          return jsonResponse2(res2.body, res2.status, setCookies);
+          const authOut = jsonResponse2(res2.body, res2.status, setCookies);
+          authOut.headers.set("x-sie-timing", `auth=${Math.round(performance.now() - tAuth0)}`);
+          return authOut;
         } catch {
           return jsonResponse2(
             { errorAr: "\u0645\u062E\u0632\u0646 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0645\u0634 \u062C\u0627\u0647\u0632 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u2014 \u0645\u062D\u062A\u0627\u062C \u062A\u0634\u063A\u064A\u0644 \u062A\u0631\u062D\u064A\u0644 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A (0002)" },
@@ -33204,7 +33206,12 @@ var sie_worker_default = {
         if (bootstrapCache.size >= BOOTSTRAP_CACHE_MAX) bootstrapCache.clear();
         const serialized = JSON.stringify(bodyOut);
         bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
-        return cachedJsonResponse(serialized, setCookies, "miss");
+        const cachedOut = cachedJsonResponse(serialized, setCookies, "miss");
+        cachedOut.headers.set(
+          "x-sie-timing",
+          `viewer=${Math.round(tViewer1 - tViewer0)};core=${Math.round(tCore1 - tCore0)};total=${Math.round(performance.now() - tViewer0)}`
+        );
+        return cachedOut;
       }
       const timed = jsonResponse2(bodyOut, res.status, setCookies);
       timed.headers.set(
