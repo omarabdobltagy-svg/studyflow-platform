@@ -1281,7 +1281,7 @@ export function CanvasScreen() {
     snapshot?.progress.programLectures && snapshot.progress.programLectures.total > 0
       ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة`, to: "#/teachers" }
       : null,
-    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}`, to: "#/week" } : null,
+    tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${lessonsAr(tomorrow.nodes.length)} · ${tomorrow.dayLabel}`, to: "#/week" } : null,
     snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد`, to: "#/year" } : null,
   ].filter(Boolean) as Array<{ title: string; sub: string; to: string }>;
 
@@ -1855,10 +1855,10 @@ export function CanvasScreen() {
                   <span className="mw-pip mw-pip-w" />
                   <span className="mw-i-lbl">
                     {openNodes.length === 0
-                      ? "مفيش خطوات مفتوحة"
+                      ? "مفيش مهام مفتوحة"
                       : openNodes.length === 1
                         ? "خطوة مفتوحة"
-                        : "خطوات مفتوحة"}
+                        : "مهام مفتوحة"}
                   </span>
                   {openNodes.length === 0 ? null : <span className="mw-i-val">{num(openNodes.length)}</span>}
                 </div>
@@ -1891,7 +1891,7 @@ export function CanvasScreen() {
             </div>
             <p>
               {metric === "task"
-                ? `أكتر مادة اتقدّمت فيها ${topTaskRow.subjectName} بـ${lessonsAr(topTaskRow.coveredLessons)}، وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
+                ? `أكتر مادة اتقدّمت فيها: ${topTaskRow.subjectName}، ${lessonsAr(topTaskRow.coveredLessons)}. وإجمالي ${lessonsAr(coverage.covered)} من ${num(coverage.total)}.`
                 : week.length > 0
                   ? `أعلى يوم في مذاكرتك كان ${durationAr(peakMinutes)}، وإجمالي الأسبوع ${durationAr(weekMinutes)} على ${(() => { const n = week.filter((d) => (d.actualMin || 0) > 0).length; return n === 1 ? "يوم واحد" : n === 2 ? "يومين" : `${num(n)} أيام`; })()}.`
                   : "لسه مفيش دقايق مسجّلة الأسبوع ده."}

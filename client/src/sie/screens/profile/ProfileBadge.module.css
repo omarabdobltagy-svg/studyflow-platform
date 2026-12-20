@@ -74,3 +74,11 @@
   color: var(--text-muted);
   cursor: pointer;
 }
+
+/* The warning mark sat at ~60px inside a 44px strip: it spilled out of the
+   pill on both sides. It is a mark inside the line, not a graphic. */
+.badge svg {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+}
