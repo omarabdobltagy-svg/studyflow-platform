@@ -46,29 +46,6 @@
   padding-inline: 0;
 }
 
-/* The connector a station owns: solid at its circle, gone by the time it meets
-   the card above. Each step emerges from the background instead of being
-   joined to the next by one line. */
-.slot::before {
-  content: "";
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 2px;
-  /* Long enough to reach past the card above: the card is opaque and covers
-     whatever overshoots, so the part that shows is always the fade, never a
-     solid stub with a hard end. */
-  height: 96px;
-  border-radius: 2px;
-  background: linear-gradient(
-    to top,
-    rgba(255, 255, 255, 0.22) 0%,
-    rgba(255, 255, 255, 0.1) 42%,
-    rgba(255, 255, 255, 0) 78%
-  );
-  pointer-events: none;
-}
 
 .slotActive {
   padding-block: 4px;
@@ -79,11 +56,27 @@
   display: none;
 }
 
+/* The connector hangs from the card above and is gone before it reaches the
+   words: strong at the card, nothing at the label. It is painted below the
+   stations, so it can never cross a card's own text. */
+.link::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 34px;
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
 .link {
   position: relative;
-  /* The label paints over the connector: the line stops at the words instead of
-     running through them. */
-  z-index: 2;
+  /* Under the stations: the connector hangs from the card above, and a label
+     painted over a card would draw a line across its text. */
+  z-index: 0;
   align-self: center;
   margin-block: 2px 18px;
   padding: 2px 6px;
