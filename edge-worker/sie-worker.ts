@@ -323,6 +323,11 @@ async function prepareStaleBriefs(env: WorkerEnv, limit: number): Promise<number
   return prepared;
 }
 
+/* The address this build is retiring, and the one it hands over to. The same
+   worker is deployed to both; only the host decides whether the page is moved. */
+const RETIRED_HOST = "studyflow-nextgen.studyflow-omar.workers.dev";
+const SUCCESSOR = "https://mehwar-omar.studyflow-omar.workers.dev";
+
 export default {
   /**
    * The nightly pass: one run over every account, in batches, before the day
@@ -969,6 +974,19 @@ export default {
         headers.set("expires", "0");
         const path = url.pathname.length > 1 ? url.pathname.replace(/\/$/, "") : url.pathname;
         const known = SPA_ROUTES.has(path);
+        /* The old address is retired: a device there can be pinned to a service
+           worker that answers navigations from its own cache, so it may never
+           run this code again. A browser that does reach the server is moved to
+           the new address, which has no worker and no cache. Same build, same
+           bindings: only the host changes. */
+        if (url.hostname === RETIRED_HOST) {
+          const html = await assetRes.text();
+          const moved = html.replace(
+            "<head>",
+            `<head>\n    <meta http-equiv="refresh" content="0;url=${SUCCESSOR}${path}${url.search}">`,
+          );
+          return new Response(moved, { status: known ? assetRes.status : 404, headers });
+        }
         return new Response(assetRes.body, { status: known ? assetRes.status : 404, headers });
       }
       return assetRes;

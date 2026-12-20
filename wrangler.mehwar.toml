@@ -1,0 +1,43 @@
+# The same build as studyflow-nextgen, under a second name and therefore a
+# second origin: a fresh origin has no service worker and no cache, so the first
+# visit is the current build. Generated from wrangler.toml; keep them in step.
+name = "mehwar-omar"
+main = "./edge-worker/worker.mjs"
+compatibility_date = "2026-12-08"
+[assets]
+directory = "dist/public"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# Every request goes through the worker so a missing hashed asset answers 404
+# instead of the SPA fallback's HTML, and the HTML shell is never reused across
+# deploys. The worker passes everything that is not /api/* on to the assets.
+run_worker_first = true
+[[kv_namespaces]]
+binding = "PREVIEW_KV"
+id = "2a89c3f6381740f993d054115b4eccf5"
+
+# The plan and the accounts live in D1 on the studyflow-omar account.
+# Locally (`wrangler dev --local`) this is a real SQLite database under .wrangler,
+# so sign-up, sign-in and the per-user plan run exactly as they do in production.
+[[d1_databases]]
+binding = "DB"
+database_name = "sie-auth"
+database_id = "310db759-0b7d-4bd5-ad02-4cd3475e9c47"
+migrations_dir = "migrations"
+
+# AUTH_SECRET is a worker secret (wrangler secret put), never a var in this file.
+
+# Workers AI on the same account: the free allowance, no card, no key from the
+# student. The planner's reading of the week comes from here.
+[ai]
+binding = "AI"
+
+# No cron on this copy: the retired worker keeps the two clocks, and two workers
+# ringing the same student is two reminders for one lesson.
+
+# Web Push. The public key is the application's identity to the push service and
+# ships to the browser; the private half is a Worker secret (VAPID_PRIVATE_JWK)
+# and never appears in this file.
+[vars]
+VAPID_PUBLIC_KEY = "BJa_moArxSUp03zER575wm_L4lwpd6AwFJbdK4L4NjQpzbL3sQAQUJPvnOT39xqm7-UGN3qR7As9e5evRmAdDOU"
+VAPID_SUBJECT = "mailto:hello@mehwar.app"
