@@ -156,12 +156,12 @@ export function Spine({
               {/* المحطة النشطة: العنوان سطرين مع البيل فوق الكارت، مش بادج فوق النص. */}
               {state !== "now" ? null : (
                 <span className={styles.lineNow}>
-                  {/* البيل جوّه سطر العنوان نفسه: ملزوق بآخر كلمة، مفيش فراغ. */}
+                  {/* قاعدة واحدة لكل محطة: البيل سطر لوحده فوق العنوان، يمين. */}
+                  <span className={styles.pillInline} data-state={missed ? "gap" : state}>
+                    {pill}
+                  </span>
                   <span className={styles.lineNowTitle} id={`path-t-${node.id}`}>
                     <bdi>{arTitle(node.title)}</bdi>
-                    <span className={styles.pillInline} data-state={missed ? "gap" : state}>
-                      {pill}
-                    </span>
                   </span>
                 </span>
               )}
@@ -236,14 +236,13 @@ export function Spine({
                 /* محطة مطوية: سطر واحد ٤٨ — العنوان يمين والبيل على شماله،
                    والاتنين بيقفوا قبل العمود فمفيش نص تحته (§٧:٣٦). */
                 <span className={styles.line}>
-                  {/* <bdi> بيعزل اتجاه العنوان: عنوان لاتيني في سطر عربي
-                      كان بيتقص من أول حرف. */}
-                  <span className={styles.lineTitle} id={`path-t-${node.id}`}><bdi>{arTitle(node.title)}</bdi></span>
+                  {/* قاعدة واحدة: البيل سطر لوحده فوق العنوان، يمين، ١٠px. */}
                   <span className={styles.lineMeta} id={`path-m-${node.id}`}>
                     <span className={styles.pillInline} data-state={missed ? "gap" : state}>
                       {pill}
                     </span>
                   </span>
+                  <span className={styles.lineTitle} id={`path-t-${node.id}`}><bdi>{arTitle(node.title)}</bdi></span>
                 </span>
               )}
             </li>

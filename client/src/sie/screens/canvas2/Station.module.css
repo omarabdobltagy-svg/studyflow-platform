@@ -2370,3 +2370,96 @@
 }
 
 .head { padding-top: 20px; }
+
+/* ---------------------------------------------------------------------------
+   §٧:٣٦ — الكارت النشط: المادة · الوحدة · المصادر صف chips واحد، مش جدول.
+   القواعد دي في آخر الملف عشان تغلب `.active .facts` اللي فوق.
+   --------------------------------------------------------------------------- */
+.active .facts {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  margin-top: 10px;
+}
+
+.active .fact,
+.active .fact:first-child {
+  flex: 0 0 auto;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  min-height: 0;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+}
+
+.active .fact dt {
+  font-size: 11px;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+.active .fact dd {
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* الوحدة هي اللي بتطول: تاخد سطرين من غير «...» والصف ياخد ارتفاعه. */
+.active .fact:nth-child(2) {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 22px;
+  padding-block: 4px;
+}
+.active .fact:nth-child(2) dd {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* chips: نصها بس، والوحدة الطويلة تاخد سطر كامل لوحدها. */
+.facts { flex-wrap: wrap; }
+.fact { padding: 0 9px; }
+/* الوحدة الطويلة: chip بعرض الصف كله، نصها بيلتف من غير قص. */
+.fact[data-long] {
+  flex: 0 0 100%;
+  order: 1;
+  display: flex;
+  height: auto;
+  min-height: 22px;
+  padding-block: 4px;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: right;
+}
+
+/* الوحدة الطويلة تاخد صف كامل — بأسبقية أعلى من `.active .fact:nth-child(2)`. */
+.active .facts { flex-wrap: wrap; }
+.active .fact[data-long] {
+  flex: 0 0 100%;
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: auto;
+  min-height: 22px;
+  padding: 4px 9px;
+  white-space: normal;
+  line-height: 1.3;
+  text-align: right;
+}

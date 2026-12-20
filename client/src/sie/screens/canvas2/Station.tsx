@@ -425,26 +425,18 @@ export function Station({
               </div>
             </div>
           </CardMedia> : null}
-          <dl className={styles.facts} data-facts>
-            <div className={styles.fact}>
-              <dt>المادة</dt>
-              <dd>{arNum(node.subjectName ?? "")}</dd>
-            </div>
+          {/* صف chips واحد: كل chip نصها بس، بلا label (§٧:٣٦). */}
+          <ul className={styles.facts} data-facts>
+            <li className={styles.fact}>{arNum(node.subjectName ?? "")}</li>
             {node.unitName || node.lessonLabels?.[0] ? (
-              <div className={styles.fact}>
-                <dt>الوحدة</dt>
-                {/* الوحدة من الكتالوج. الخانة دي كانت بتحط أول ليبل، والليبل
-                    هو عنوان الدرس، فالسطرين كانوا نفس الكلمة. */}
-                <dd>{arNum(node.unitName || node.lessonLabels?.[0] || "")}</dd>
-              </div>
+              <li className={styles.fact} data-long>
+                {arNum(node.unitName || node.lessonLabels?.[0] || "")}
+              </li>
             ) : null}
             {linkedCount > 0 || node.source ? (
-              <div className={styles.fact}>
-                <dt>المصادر</dt>
-                <dd>{arNum(linked)}</dd>
-              </div>
+              <li className={styles.fact}>{arNum(linked)}</li>
             ) : null}
-          </dl>
+          </ul>
           {descText ? <p className={styles.desc}>{arNum(descText)}</p> : null}
           {video ? (
             <a
