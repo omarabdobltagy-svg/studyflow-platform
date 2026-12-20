@@ -179,7 +179,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const rightOpen = drawer === "right";
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
-    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${hoursAr(totalMin)} متوقعة`
+    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} مهام · ${hoursAr(totalMin)} متوقعة`
     : "";
 
   if (isLoading) {

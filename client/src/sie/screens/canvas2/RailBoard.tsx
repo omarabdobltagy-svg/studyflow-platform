@@ -500,14 +500,14 @@ export function RailBoard({
           <aside className="panel">
             <div className="ph">
               <h3>إيه اللي بعده؟</h3>
-              <p>{`${arDigits(open.length)} خطوات فاضلة النهاردة · ${durationAr(
+              <p>{`${arDigits(open.length)} مهام فاضلة النهاردة · ${durationAr(
                 open.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
               )}`}</p>
             </div>
             <div className="pstats">
               <div>
                 <div className="n">{arDigits(nodes.length)}</div>
-                <div className="l">خطوات</div>
+                <div className="l">مهام</div>
               </div>
               <div>
                 <div className="n g">{`${arDigits(share)}%`}</div>
