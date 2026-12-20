@@ -1,6 +1,6 @@
 import React from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { AR } from "../../copy/ar";
+import { AR, arDigits } from "../../copy/ar";
 import { useCoreActions } from "../../core/hooks";
 import { Button, Card, Sheet } from "../../primitives";
 
@@ -70,17 +70,26 @@ export function CoreQuestionSheet({
           </Card>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--s-2)" }}>
-            {q.choices.map((c, idx) => (
-              <Button
-                key={c.id}
-                variant={idx === 0 ? "primary" : "secondary"}
-                fullWidth
-                loading={answerQuestion.isPending || checkinEnergy.isPending}
-                onClick={() => choose(c.id)}
-              >
-                {c.label}
-              </Button>
-            ))}
+            {q.choices.map((c, idx) => {
+              /* «عالية» لوحدها مش معلومة: الرقم جنبها هو اللي بيقول نتيجتها،
+                 ومن نفس قاعدة المحرك (settings.energyOptions). */
+              const minutes =
+                q.kind === "energy_checkin"
+                  ? (snapshot?.settings as { energyOptions?: { level: number; minutes: number }[] })
+                      .energyOptions?.find((option) => String(option.level) === c.id)?.minutes
+                  : undefined;
+              return (
+                <Button
+                  key={c.id}
+                  variant={idx === 0 ? "primary" : "secondary"}
+                  fullWidth
+                  loading={answerQuestion.isPending || checkinEnergy.isPending}
+                  onClick={() => choose(c.id)}
+                >
+                  {typeof minutes === "number" ? `${c.label} · ${arDigits(minutes)} دقيقة` : c.label}
+                </Button>
+              );
+            })}
             <Button variant="quiet" fullWidth onClick={() => choose("unsure")}>
               {AR.coreQuestion.dismiss}
             </Button>

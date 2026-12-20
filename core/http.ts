@@ -144,7 +144,9 @@ export async function loadOrSeed(
       await store.save(studentKey, state);
     return state;
   }
-  const fresh = createScenarioState("normal");
+  /* زائر جديد بيبدأ فاضي: «normal» هي حالة عرض فيها محاضرات عمر ونشاطه،
+     ولو بدأت بيها كل زائر، الحساب الجديد بيورث النشاط ده مع أول تسجيل. */
+  const fresh = createScenarioState("empty");
   await store.save(studentKey, fresh);
   return fresh;
 }
