@@ -572,7 +572,7 @@ export async function handleAuthHttp(
     /* The device's draft now belongs to this account and to nobody else. */
     await clearDeviceDraft(stateStore, req.guestStudentKey);
 
-    const token = await signAuthSessionToken(record.id, req.authSecret);
+    const token = await signAuthSessionToken(record.id, req.authSecret, undefined, record.sessionEpoch ?? 0);
     return {
       status: 201,
       body: { viewer: toViewer(record) },
@@ -628,7 +628,7 @@ export async function handleAuthHttp(
         await stateStore.set(userStateKey, migrated);
         /* Same rule as sign-up: the draft is this account's now. */
         await clearDeviceDraft(stateStore, req.guestStudentKey);
-        const adoptedToken = await signAuthSessionToken(account.id, req.authSecret);
+        const adoptedToken = await signAuthSessionToken(account.id, req.authSecret, undefined, account.sessionEpoch ?? 0);
         return {
           status: 200,
           body: { viewer: toViewer(account) },
@@ -644,7 +644,7 @@ export async function handleAuthHttp(
       await stateStore.set(userStateKey, fresh);
     }
 
-    const token = await signAuthSessionToken(account.id, req.authSecret);
+    const token = await signAuthSessionToken(account.id, req.authSecret, undefined, account.sessionEpoch ?? 0);
     return {
       status: 200,
       body: { viewer: toViewer(account) },
