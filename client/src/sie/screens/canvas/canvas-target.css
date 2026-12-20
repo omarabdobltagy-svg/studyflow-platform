@@ -2366,7 +2366,7 @@ body {
   .mw-stage{
     min-height:0;
     /* الشاشة ناقص الرأس وناقص النافبار (٧٦) والهواية، فالعمود مبيقفش تحته */
-    max-height:calc(100dvh - 210px);
+    max-height:calc(100dvh - 260px);
     overflow-y:auto;
     scrollbar-width:none;
     /* النافبار ٧٦px + ٢٤px هواية + مساحة اللوحة اللي تحت الكارت */
