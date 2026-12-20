@@ -164,7 +164,7 @@ export default function ChoiceScreen() {
 
         <div className={styles.eq}>
           <div className={styles.eqRow}>
-            <span>بنود المنهج</span>
+            <span>مهام المنهج</span>
             <span className={styles.n}>{numbers.items ? arDigits(numbers.items) : "—"}</span>
           </div>
           <div className={styles.eqRow}>
