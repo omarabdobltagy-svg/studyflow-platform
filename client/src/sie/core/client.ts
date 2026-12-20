@@ -273,7 +273,7 @@ const API_TIMEOUT_MS = 15_000;
    is the one that needs the most room: forty-five seconds, not thirty. */
 /* الخطة ٨ ثواني مش ٤٥: طلب معلّق بيخلي الطالب قدام skeleton أبدي،
    والرسالة بعد ٨ ثواني أرحم من ٤٥. */
-const BOOTSTRAP_TIMEOUT_MS = 4_000;
+const BOOTSTRAP_TIMEOUT_MS = 15_000;
 
 function timeoutSignal(ms = API_TIMEOUT_MS): AbortSignal | undefined {
   try {
@@ -292,7 +292,7 @@ function takeEarlyBootstrap(): Promise<CoreBootstrapSnapshot | null> | null {
   /* الطلب اللي بدأ من الـHTML ممكن يعلّق من غير ما يفشل (شبكة بتقطع في نص
      الطلب). من غير مهلة هنا، الشاشة تفضل skeleton للأبد — وده أسوأ من رسالة
      خطأ. بعد ٨ ثواني بنعتبرها فشل ونقول للطالب. */
-  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 15_000));
   return Promise.race([
     pending.then((value) => {
       const body = value as { snapshot?: CoreBootstrapSnapshot } | null;
@@ -388,7 +388,7 @@ export const coreApiClient: CoreApiClient = {
       if (early) {
         body = await early;
         if (!body) {
-          console.error("[boot] bootstrap did not answer within 4s");
+          console.error("[boot] bootstrap did not answer within 15s");
           throw new Error("مش قادرين نحمّل الخطة دلوقتي — جرّب تاني");
         }
       } else {
@@ -398,8 +398,11 @@ export const coreApiClient: CoreApiClient = {
           /* محاولة تانية واحدة على الشبكة البطيئة أو ٥xx — مش على ٤xx. */
           const status = (firstErr as { status?: number }).status ?? 0;
           console.error("[boot] bootstrap failed", status || firstErr);
+          /* Only an unreachable server or a 5xx is worth a second ask. A 401 or
+             a 404 is the server's own answer and repeating it just wastes the
+             student's time. One retry, a second apart. */
           if (status !== 0 && status < 500) throw firstErr;
-          await new Promise((r) => setTimeout(r, 600));
+          await new Promise((r) => setTimeout(r, 1000));
           body = await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario);
         }
       }
