@@ -2490,3 +2490,18 @@ body {
   [class*="_pageHead_"]{position:sticky!important;top:0!important;z-index:30!important}
   [class*="_main_"]{transform:none!important}
 }
+
+/* ---------------------------------------------------------------------------
+   sticky بيفضل شغال بس لو مفيش سلف بيقصّ المحور الأفقي.
+   `overflow-x: clip` على html/body/الحاوية الداخلية بيخلي الهيدر يتمرّر مع
+   الصفحة (rect.top بينزل بالسالب). القص بيتحرك للعناصر اللي جوه المحتوى، مش
+   الأسلاف — والتحقق: rect.top = 0 عند آخر سكرول، وصفر سكرول أفقي.
+   --------------------------------------------------------------------------- */
+html,
+body {
+  overflow-x: visible !important;
+}
+
+[class*="_page_"] {
+  overflow-x: visible !important;
+}
