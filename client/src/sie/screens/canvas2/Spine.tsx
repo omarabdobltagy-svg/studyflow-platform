@@ -60,9 +60,14 @@ export function Spine({
       <li className={styles.summary} data-path-summary>
         <span className={styles.summaryCount}>{`${arDigits(doneCount)} من ${arDigits(nodes.length)} مواد`}</span>
         <span className={styles.summaryTime}>
-          {leftTimed
-            ? `فاضل ${durationAr(nodes.filter((n) => !isDone(n)).reduce((sum, n) => sum + (n.estimateMin > 0 ? n.estimateMin : 0), 0))}`
-            : null}
+          {/* «فاضل» لوحدها من غير رقم بتبان كلمة سايبة على الشاشة: السطر
+              بيتكتب بس لما يبقى فيه وقت فعلي. */}
+          {(() => {
+            const leftMin = nodes
+              .filter((n) => !isDone(n))
+              .reduce((sum, n) => sum + (n.estimateMin > 0 ? n.estimateMin : 0), 0);
+            return leftTimed && leftMin > 0 ? `فاضل ${durationAr(leftMin)}` : null;
+          })()}
         </span>
       </li>
       {nodes.map((node, index) => {
