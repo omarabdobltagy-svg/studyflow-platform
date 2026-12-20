@@ -856,16 +856,10 @@ export function buildDeterministicPlan(params: {
   const unscheduled: { id: string; title: string; minutes: number; fromDate: string }[] = [];
   /* النقل بيفضل جوه نافذة أقرب امتحان: يوم بعد الامتحان مش مكان لدين
      النهاردة، والبند اللي مفيش له مكان بيتقال للطالب بدل ما يتخبّى. */
-  const spreadWindowEnd = (() => {
-    const exam = params.exams
-    .map((exam) => exam.date)
-      .filter((date): date is string => typeof date === "string" && date.length > 0)
-      .filter((date) => date >= params.todayIso)
-      .sort()[0];
-    /* مفيش امتحان؟ النقل مابيعديش بعد بكرة: دين النهاردة مش حاجة تُدفن بعد
-       أسبوعين. اللي مش لاقي مكان بيتقال للطالب صريح. */
-    return exam ?? addDaysIso(params.todayIso, 2);
-  })();
+  /* النقل مابيعدّيش بعد بكرة، سواء فيه امتحان بعيد أو لأ: دين النهاردة مش
+     حاجة تُدفن بعد أسبوعين. اللي مش لاقي مكان في اليومين الجايين بيتقال
+     للطالب باسمه بدل ما يتخبّى. */
+  const spreadWindowEnd = addDaysIso(params.todayIso, 2);
   const capOf = (day: PlanDay) => {
     const energy = energyMap[day.date];
     return energy ? dayCapMinutes({ energy: energy as 1 | 2 | 3, capMin: day.capMin }) : day.capMin;
