@@ -877,5 +877,6 @@
 
   .weekWrap > *:last-child {
     flex: 1 1 auto;
+    justify-content: space-between;
   }
 }
