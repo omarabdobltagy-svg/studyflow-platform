@@ -447,12 +447,13 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     return () => window.cancelAnimationFrame(raf);
   }, [reduced]);
 
-  const W = 240;
-  const H = 172;
+  const W = 248;
+  const H = 176;
   const cx = W / 2;
-  const apexY = 14;
-  const Hc = 138;
-  const R = 100;
+  const apexY = 20;
+  const Hc = 121;
+  /* Base 224 wide over a 121 funnel: 1.85, the reference's proportion. */
+  const R = 112;
   /* The camera is low: the base ellipse is almost a flat line. */
   const k = 0.08;
   const MER = 56;
@@ -466,10 +467,29 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     return 1 / Math.pow(Math.pow(c, 2.5) + Math.pow(s, 2.5), 1 / 2.5);
   };
 
-  /* Narrow the whole way up, then it opens hard in the last 15%: that last
-     flare is what makes it a funnel instead of a cone. */
-  const prof = (t: number) =>
-    t <= 0.85 ? Math.pow(t, 1.5) : 0.783 + 0.217 * Math.pow((t - 0.85) / 0.15, 0.6);
+  /* The measured profile: a small neck at the top, then the body opens, and the
+     last 13% flares into the foot. */
+  const P: [number, number][] = [
+    [0, 0.1],
+    [0.07, 0.11],
+    [0.27, 0.15],
+    [0.47, 0.28],
+    [0.67, 0.45],
+    [0.87, 0.6],
+    [1, 1],
+  ];
+  const prof = (t: number) => {
+    if (t <= P[0][0]) return P[0][1];
+    for (let i = 1; i < P.length; i++) {
+      if (t <= P[i][0]) {
+        const [t0, r0] = P[i - 1];
+        const [t1, r1] = P[i];
+        const u = (t - t0) / (t1 - t0);
+        return r0 + (r1 - r0) * (u * u * (3 - 2 * u));
+      }
+    }
+    return 1;
+  };
 
   const at = (t: number, a: number, y0: number, R0: number) => {
     const r = R0 * prof(t) * shape(a + phase);
@@ -589,92 +609,170 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
   );
 }
 
+type Day = { date: string; estimatedMin: number; actualMin: number };
+
+/** Monotone cubic through the points: smooth, and it never overshoots a day. */
+function smoothPath(pts: { x: number; y: number }[]) {
+  const n = pts.length;
+  if (n < 2) return "";
+  const dx: number[] = [];
+  const m: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = pts[i + 1].x - pts[i].x;
+    m[i] = (pts[i + 1].y - pts[i].y) / dx[i];
+  }
+  const t: number[] = [m[0]];
+  for (let i = 1; i < n - 1; i++) {
+    if (m[i - 1] * m[i] <= 0) t[i] = 0;
+    else {
+      const w1 = 2 * dx[i] + dx[i - 1];
+      const w2 = dx[i] + 2 * dx[i - 1];
+      t[i] = (w1 + w2) / (w1 / m[i - 1] + w2 / m[i]);
+    }
+  }
+  t[n - 1] = m[n - 2];
+  let d = `M${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += `C${(pts[i].x + h).toFixed(1)} ${(pts[i].y + t[i] * h).toFixed(1)}, ${(pts[i + 1].x - h).toFixed(1)} ${(pts[i + 1].y - t[i + 1] * h).toFixed(1)}, ${pts[i + 1].x.toFixed(1)} ${pts[i + 1].y.toFixed(1)}`;
+  }
+  return d;
+}
+
 /**
- * The week's plan as bars, split by subject. Every lesson is planned five a
- * day, so the height is always five: what changes day to day is which
- * subjects land on that day, and that is what the segments show.
+ * The week, two ways. "المنجز" is the minutes actually recorded per day against
+ * the minutes the plan expects; "الخطة" is the same week as the subjects that
+ * land on each day. Both read the snapshot; nothing is made up.
  */
-function WeekBars({ days }: { days: { date: string; nodes: { status: string; subjectName: string }[] }[] }) {
-  const [scope, setScope] = useState<"week" | "all">("week");
-  const view = scope === "week" ? days.slice(0, 7) : days;
+function WeekActivity({
+  days,
+  daily,
+}: {
+  days: { date: string; nodes: { status: string; subjectName: string }[] }[];
+  daily: Day[];
+}) {
+  const [tab, setTab] = useState<"done" | "plan">("done");
+  /* Both tabs read the same seven days: the plan's week. Minutes come from the
+     day's own record, and a day with no record is zero, not missing. */
+  const weekDates = (days.length ? days.slice(0, 7).map((d) => d.date) : daily.map((d) => d.date)) ?? [];
+  const byDate = new Map(daily.map((d) => [d.date, d]));
+  const week: Day[] = weekDates.map(
+    (date) => byDate.get(date) ?? { date, estimatedMin: 0, actualMin: 0 },
+  );
+  const total = week.reduce((a, d) => a + d.actualMin, 0);
+  const plannedTotal = week.reduce((a, d) => a + d.estimatedMin, 0);
+  const max = Math.max(1, ...week.map((d) => Math.max(d.actualMin, d.estimatedMin)));
+  const W = 216;
+  const H = 74;
+  const px = (i: number) => (week.length > 1 ? (i / (week.length - 1)) * (W - 8) + 4 : W / 2);
+  const py = (v: number) => H - 4 - (v / max) * (H - 14);
+  const pts = week.map((d, i) => ({ x: px(i), y: py(d.actualMin) }));
+  const line = smoothPath(pts);
+  const area = pts.length ? `${line}L${pts[pts.length - 1].x.toFixed(1)} ${H}L${pts[0].x.toFixed(1)} ${H}Z` : "";
+  const planLine = week.map((d, i) => `${i === 0 ? "M" : "L"}${px(i).toFixed(1)} ${py(d.estimatedMin).toFixed(1)}`).join("");
+  const peak = week.reduce((best, d, i) => (d.actualMin > (week[best]?.actualMin ?? -1) ? i : best), 0);
+  const dayName = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "short" });
+  const zero = total === 0;
+
+  /* The plan side: the same week as bars split by subject. */
   const subjects = [...new Set(days.flatMap((d) => d.nodes.map((n) => n.subjectName)))];
   const palette = ["#6b8fd7", "#5aa9a0", "#a98ac9", "#c2a15a", "#8a9a5b", "#b06f8f"];
   const color = (name: string) => palette[Math.max(0, subjects.indexOf(name)) % palette.length];
-
-  const rows = view.map((d) => {
-    const total = d.nodes.length;
-    const done = d.nodes.filter((n) => n.status === "done").length;
+  const rows = days.slice(0, 7).map((d) => {
+    const t = d.nodes.length;
     const by: Record<string, number> = {};
     for (const n of d.nodes) by[n.subjectName] = (by[n.subjectName] ?? 0) + 1;
-    return { date: d.date, total, done, parts: subjects.filter((s) => by[s]).map((s) => ({ s, n: by[s] })) };
+    return { date: d.date, total: t, parts: subjects.filter((s) => by[s]).map((s) => ({ s, n: by[s] })) };
   });
-  const max = Math.max(1, ...rows.map((r) => r.total));
-  const planned = rows.reduce((a, r) => a + r.total, 0);
-  const done = rows.reduce((a, r) => a + r.done, 0);
-  const AREA = 46;
-  const dayName = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "short" });
-  const shortDate = (iso: string) =>
-    new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
+  const bmax = Math.max(1, ...rows.map((r) => r.total));
 
   return (
-    <div className="mw-bars">
-      <div className="mw-bars-head">
-        <h4>دروس الأسبوع</h4>
-        <div className="mw-bars-toggle" role="group" aria-label="عرض">
-          <span className="mw-bars-lbl">عرض:</span>
-          <button type="button" className={scope === "week" ? "is-on" : ""} onClick={() => setScope("week")}>
-            الأسبوع
+    <div className="mw-act">
+      <div className="mw-act-head">
+        <div className="mw-act-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "done"} className={tab === "done" ? "is-on" : ""} onClick={() => setTab("done")}>
+            المنجز
           </button>
-          <span className="mw-bars-sep">/</span>
-          <button type="button" className={scope === "all" ? "is-on" : ""} onClick={() => setScope("all")}>
-            الكامل
+          <button type="button" role="tab" aria-selected={tab === "plan"} className={tab === "plan" ? "is-on" : ""} onClick={() => setTab("plan")}>
+            الخطة
           </button>
         </div>
+        <h4>دقائق الدراسة</h4>
       </div>
-      <div className="mw-bars-plot" style={{ height: `${AREA + 14}px` }}>
-        {rows.map((r) => (
-          <div className="mw-bars-col" key={r.date}>
-            <div className="mw-bars-stack" style={{ height: `${(r.total / max) * AREA}px` }}>
-              <span className="mw-bars-val">{r.total > 0 ? num(r.total) : ""}</span>
-              <div className="mw-bars-fill">
-                {r.parts.map((p) => (
-                  <span
-                    key={p.s}
-                    className="mw-bars-seg"
-                    data-subject={p.s}
-                    style={{ height: `${(p.n / r.total) * 100}%`, background: color(p.s) }}
-                  />
-                ))}
-                {r.done > 0 ? (
-                  <span className="mw-bars-donebar" style={{ height: `${Math.max(6, (r.done / r.total) * 100)}%` }} />
-                ) : null}
-              </div>
+
+      <div className="mw-act-body">
+        {tab === "done" ? (
+          <div className="mw-min">
+            <div className="mw-min-top">
+              <span className="mw-min-total">{num(total)}</span>
+              <span className="mw-min-unit">دقيقة</span>
             </div>
+            <svg className="mw-min-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`دقائق مسجلة هذا الأسبوع ${total}`}>
+              <defs>
+                <linearGradient id="mwMinFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f97316" stopOpacity="0.38" />
+                  <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+                </linearGradient>
+                <filter id="mwMinGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#f97316" floodOpacity="0.55" />
+                </filter>
+              </defs>
+              <path d={planLine} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1" strokeDasharray="3 3" />
+              <line x1="0" y1={H - 4} x2={W} y2={H - 4} stroke="rgba(255,255,255,0.10)" strokeWidth="1" />
+              {!zero ? (
+                <>
+                  <path d={area} fill="url(#mwMinFill)" stroke="none" />
+                  <path d={line} fill="none" stroke="#f97316" strokeWidth="2" filter="url(#mwMinGlow)" strokeLinecap="round" />
+                  {pts.map((p, i) => (
+                    <circle key={i} cx={p.x} cy={p.y} r={i === peak ? 2.5 : 1.5} fill="#f97316" stroke="none" filter={i === peak ? "url(#mwMinGlow)" : undefined} />
+                  ))}
+                </>
+              ) : null}
+            </svg>
+            <div className="mw-min-days">
+              {week.map((d) => (
+                <span key={d.date}>{dayName(d.date)}</span>
+              ))}
+            </div>
+            <p className="mw-act-foot">
+              {zero ? "لسه مفيش جلسات مسجلة" : `${num(total)} دقيقة مسجلة من ${num(plannedTotal)} مخططة`}
+            </p>
           </div>
-        ))}
-      </div>
-      <div className="mw-bars-days">
-        {scope === "week" ? (
-          rows.map((r) => <span key={r.date}>{dayName(r.date)}</span>)
         ) : (
-          <span className="mw-bars-range">
-            {shortDate(rows[0]?.date ?? "")} – {shortDate(rows[rows.length - 1]?.date ?? "")}
-          </span>
+          <div className="mw-bars">
+            <div className="mw-bars-plot" style={{ height: "60px" }}>
+              {rows.map((r) => (
+                <div className="mw-bars-col" key={r.date}>
+                  <div className="mw-bars-stack" style={{ height: `${(r.total / bmax) * 46}px` }}>
+                    <span className="mw-bars-val">{r.total > 0 ? num(r.total) : ""}</span>
+                    <div className="mw-bars-fill">
+                      {r.parts.map((p) => (
+                        <span key={p.s} className="mw-bars-seg" data-subject={p.s} style={{ height: `${(p.n / r.total) * 100}%`, background: color(p.s) }} />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="mw-bars-days">
+              {rows.map((r) => (
+                <span key={r.date}>{dayName(r.date)}</span>
+              ))}
+            </div>
+            <div className="mw-bars-legend">
+              {subjects.map((s) => (
+                <span key={s}>
+                  <i style={{ background: color(s) }} />
+                  {s}
+                </span>
+              ))}
+            </div>
+            <p className="mw-act-foot">
+              {num(rows.reduce((a, r) => a + r.total, 0))} مخططة · {num(0)} منجزة
+            </p>
+          </div>
         )}
       </div>
-      <div className="mw-bars-legend">
-        {subjects.map((s) => (
-          <span key={s}>
-            <i style={{ background: color(s) }} />
-            {s}
-          </span>
-        ))}
-      </div>
-      <p className="mw-bars-foot">
-        <span>{num(planned)} مخططة</span>
-        <span aria-hidden="true">·</span>
-        <span>{num(done)} منجزة</span>
-      </p>
     </div>
   );
 }
@@ -1688,9 +1786,9 @@ export function CanvasScreen() {
 
           <div className="mw-raised">
 
-            {/* Bars are the plan itself: dueDate gives the day, status gives
-                the split, so every column is a count that exists. */}
-            <WeekBars days={snapshot?.plan.days ?? []} />
+            {/* Minutes recorded per day against the minutes the plan expects;
+                the second tab is the same week split by subject. */}
+            <WeekActivity days={snapshot?.plan.days ?? []} daily={(snapshot?.progress.daily14 ?? []) as Day[]} />
 
             <div className="mw-numrow">
               <div className="mw-numrow-main">

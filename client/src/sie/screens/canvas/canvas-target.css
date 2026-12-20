@@ -1942,3 +1942,114 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   border-radius: 3px 3px 0 0;
   background: rgba(255, 255, 255, 0.06);
 }
+
+/* Week card: one head with the two views, one fixed body height. */
+.mw-act {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mw-act-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mw-act-head h4 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0;
+  order: 2;
+}
+.mw-act-tabs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  order: 1;
+}
+.mw-act-tabs button {
+  background: none;
+  border: 0;
+  padding: 0 0 3px;
+  font: inherit;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  cursor: pointer;
+  border-bottom: 1.5px solid transparent;
+}
+.mw-act-tabs button.is-on {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.mw-act-body {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+.mw-min {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mw-min-top {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  justify-content: flex-start;
+  flex-direction: row-reverse;
+}
+.mw-min-total {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.mw-min-unit {
+  font-size: 10px;
+  color: var(--text-faint);
+}
+.mw-min-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.mw-min-days {
+  display: flex;
+  gap: 4px;
+}
+.mw-min-days span {
+  flex: 1 1 0;
+  text-align: center;
+  font-size: 9px;
+  color: var(--text-faint);
+}
+.mw-act-foot {
+  margin: 2px 0 0;
+  font-size: 10px;
+  color: var(--text-faint);
+  direction: rtl;
+}
+.mw-act-body {
+  height: 158px;
+  min-height: 0;
+}
+/* Title on the left, the two views on the right; the total never overflows. */
+.mw-act-head h4 {
+  order: 0;
+}
+.mw-act-tabs {
+  order: 1;
+}
+.mw-min-top {
+  flex-direction: row;
+  justify-content: flex-start;
+  max-width: 100%;
+  overflow: hidden;
+}
+.mw-min-total {
+  font-size: 24px;
+}
+.mw-min-top {
+  justify-content: flex-end;
+}
