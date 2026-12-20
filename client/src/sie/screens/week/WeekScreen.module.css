@@ -830,6 +830,19 @@
   .weekWrap {
     gap: 6px;
     padding-top: 2px;
+    /* The page ends at the dock, not 120px above it. The shell reserves
+       dock + 40 + 88 of bottom padding for the floating bar; on this screen
+       the week itself fills that space and the last row lands just above the
+       dock, so the week is a full table and not a stack with a dead band. */
+    min-height: calc(100dvh - 44px - var(--dock-h, 76px) - 30px - env(safe-area-inset-bottom, 0px));
+    margin-bottom: calc(-1 * (40px + 88px - 30px));
+    padding-bottom: 0;
+  }
+
+  .weekWrap > *:last-child {
+    /* The board takes what is left and spreads its seven rows over it. */
+    flex: 1 1 auto;
+    justify-content: space-between;
   }
 
   .setupBanner {
