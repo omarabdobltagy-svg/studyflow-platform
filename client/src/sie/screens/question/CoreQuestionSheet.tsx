@@ -48,6 +48,11 @@ export function CoreQuestionSheet({
     onClose();
   };
 
+  if (typeof window !== "undefined" && q?.kind === "energy_checkin") {
+    // TEMP: says whether the numbers reached the sheet at all.
+    console.log("energyOptions", (snapshot?.settings as { energyOptions?: unknown })?.energyOptions, "kind", q.kind, "choices", q.choices.map((c) => c.id).join(","));
+  }
+
   return (
     <Sheet
       open={Boolean(questionId)}

@@ -564,6 +564,11 @@ export function seedStarterPlan(state: CoreState): boolean {
     homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
   });
   if (built.plan.days.length === 0) return false;
+  /* Before he has answered anything, the account is his, not a plan: one day
+     says «هنا هتبدأ» without inventing ٨٤ خطوة over ٢١ يوم من مواد مش اختارها. */
+  if (!state.student.interviewCompleted && built.plan.days.length > 1) {
+    built.plan.days = built.plan.days.slice(0, 1);
+  }
   state.planHistory[nextVersion] = structuredClone(state.currentPlan);
   state.currentPlan = built.plan;
   state.currentPlan.generatedAt = new Date().toISOString();

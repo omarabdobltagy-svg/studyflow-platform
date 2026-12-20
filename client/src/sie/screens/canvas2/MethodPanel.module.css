@@ -374,3 +374,9 @@
   font-size: var(--fs-meta, 12px);
   font-variant-numeric: tabular-nums;
 }
+
+/* الدوك ثابت فوق آخر الشاشة، وزرار «خلصت دي» كان بيتقطع تحته:
+   مساحة تحته تساوي ارتفاعه + مسافة. */
+.panel {
+  margin-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
