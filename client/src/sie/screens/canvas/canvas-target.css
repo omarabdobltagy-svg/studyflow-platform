@@ -2414,3 +2414,8 @@ body {
   [class*="_screen_"]{overflow:visible!important;height:auto!important;min-height:100dvh!important}
   [class*="_body_"]{overflow:visible!important;height:auto!important;min-height:0!important}
 }
+
+/* الموبايل: حاوية السكرول الداخلية بتاكل الإصبع — الصفحة هي اللي تسكرول */
+@media (max-width:640px){
+  [class*="_spineWrap_"]{overflow:visible!important;height:auto!important}
+}
