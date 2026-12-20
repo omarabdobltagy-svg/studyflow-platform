@@ -4,6 +4,9 @@
   gap: var(--block-gap);
   width: 100%;
   min-width: 0;
+  /* The dock floats over the page at every width: the last card has to be
+     able to clear it, not sit under it. */
+  padding-bottom: calc(var(--dock-h, 76px) + 28px);
 }
 
 /* The last group's card ran under the floating dock with the page unable to

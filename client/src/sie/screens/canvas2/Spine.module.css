@@ -56,9 +56,17 @@
   left: 50%;
   transform: translateX(-50%);
   width: 2px;
-  height: 48px;
+  /* Long enough to reach past the card above: the card is opaque and covers
+     whatever overshoots, so the part that shows is always the fade, never a
+     solid stub with a hard end. */
+  height: 96px;
   border-radius: 2px;
-  background: linear-gradient(to top, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.1) 42%,
+    rgba(255, 255, 255, 0) 78%
+  );
   pointer-events: none;
 }
 
@@ -73,7 +81,9 @@
 
 .link {
   position: relative;
-  z-index: 1;
+  /* The label paints over the connector: the line stops at the words instead of
+     running through them. */
+  z-index: 2;
   align-self: center;
   margin-block: 2px 18px;
   padding: 2px 6px;

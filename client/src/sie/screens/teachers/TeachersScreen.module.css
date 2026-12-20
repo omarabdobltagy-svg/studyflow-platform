@@ -863,13 +863,39 @@
   color: #0b0908;
 }
 
-/* Two cards a row on a wide screen: one card per row left 60% of every card
-   white and pushed the fourth under the dock. */
-@media (min-width: 1100px) {
+/* Two cards a row from the tablet up: one card per row left 60% of every card
+   empty and pushed the fourth under the dock. */
+@media (min-width: 820px) {
   .t2list {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  /* A card is not a phone column in a big frame: the data reads down one side
+     and the actions stand on the other, so a 700px card is used, not half used. */
+  .t2card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 20px;
+    align-items: start;
+  }
+
+  .t2card > * {
+    grid-column: 1;
+  }
+
+  .t2actions {
+    grid-column: 2;
+    grid-row: 1 / span 12;
+    align-self: center;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .t2card > .t2fromStep,
+  .t2card > .t2fromStepNote {
+    grid-column: 2;
   }
 }
 
