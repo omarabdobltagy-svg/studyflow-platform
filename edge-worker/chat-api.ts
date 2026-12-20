@@ -184,7 +184,7 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
   const headline =
     lessonsTotal === null
       ? "أرقام المنهج الكلية: إجمالي المهام مش متاح في الحساب ده (متقولش رقم من عندك)."
-      : `أرقام المنهج الكلية: إجمالي المهام ${lessonsTotal}، اللي خلصه ${lessonsDone ?? 0}، عدد المواد ${subjectsCount ?? 0}${revision ? ` — محسوبة على الكتالوج ${revision}` : ""}.`;
+      : `أرقام المنهج الكلية: إجمالي المهام ${lessonsTotal}، اللي علّمه الطالب خلاص ${lessonsDone ?? 0}، عدد المواد ${subjectsCount ?? 0}${revision ? ` — محسوبة على الكتالوج ${revision}` : ""}.`;
 
   return (
     headline +
