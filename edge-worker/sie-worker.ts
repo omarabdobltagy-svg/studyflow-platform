@@ -561,8 +561,12 @@ export default {
           // The auth module works with a get/set pair; the plan store speaks
           // load/save. One adapter keeps both honest.
           {
-            get: (key: string) => userStore.load(key),
-            set: (key: string, state: CoreState) => userStore.save(key, state),
+            /* حالة الزائر بتتخزن في KV (أو كاش الـisolate) مش في D1، فقراءة
+               التسجيل كانت بتدور عليها في المكان الغلط وترجع null — وخطة
+               الزائر اللي شافها على الشاشة كانت بتضيع عند إنشاء الحساب. */
+            get: async (key: string) => (await userStore.load(key)) ?? (await guestStore.load(key)),
+            set: (key: string, state: CoreState) =>
+              key.startsWith("user:") ? userStore.save(key, state) : guestStore.save(key, state),
           },
           // Wrong-password counters survive an isolate restart by living in D1.
           env.DB ? createD1LoginThrottle(env.DB) : undefined,
