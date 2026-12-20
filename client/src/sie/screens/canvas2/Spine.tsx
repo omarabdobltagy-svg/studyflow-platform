@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { durationAr } from "../../copy/format";
+import { arDigits } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
 import styles from "./Spine.module.css";
@@ -55,7 +56,7 @@ export function Spine({
   return (
     <ol className={styles.path} data-path>
       <li className={styles.summary} data-path-summary>
-        <span className={styles.summaryCount}>{`${doneCount} من ${nodes.length} مواد`}</span>
+        <span className={styles.summaryCount}>{`${arDigits(doneCount)} من ${arDigits(nodes.length)} مواد`}</span>
         <span className={styles.summaryTime}>
           {`فاضل ${durationAr(nodes.filter((n) => !isDone(n)).reduce((sum, n) => sum + Math.max(0, n.estimateMin), 0))}`}
         </span>
