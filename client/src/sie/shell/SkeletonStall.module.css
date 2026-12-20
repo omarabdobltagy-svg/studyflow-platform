@@ -1,0 +1,38 @@
+/* A skeleton that can hang forever is a silent screen. Two clocks: at six
+   seconds it says it is still working, at twelve it says it could not reach
+   the server and offers the retry. Nothing here is invented: no percentage,
+   no countdown, no number the payload does not have. */
+.stall {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  margin-inline: auto;
+  width: max-content;
+  max-width: min(92vw, 420px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  z-index: 40;
+}
+.fail {
+  color: var(--text);
+  border-color: var(--edge-strong);
+}
+.btn {
+  font: inherit;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--accent-line);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}

@@ -9,6 +9,7 @@ import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "../canvas2/Canvas
 import { HorizonScreen } from "../canvas2/HorizonScreen";
 import { CanvasScreen } from "../canvas/CanvasScreen";
 import styles from "./PlanScreen.module.css";
+import { SkeletonStall } from "../../shell/SkeletonStall";
 
 /** Which screen is mounted. One of the two, never both: a hidden branch left
     interactive controls in the page at 0×0, and a screen reader or an
@@ -259,6 +260,7 @@ export default function PlanScreen() {
           <span className={styles.skelRow} data-skeleton />
           <span className={styles.skelRow} data-skeleton />
         </div>
+        <SkeletonStall />
       </div>
     );
   }
