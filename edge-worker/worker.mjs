@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c673c66edd2a2fc8b1f4ac7b2e4a0064ccbce829";
+var BUILD_COMMIT = "f569ad8be8b3844c3fd8c58917c072dda8b08c42";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "perf(plan): the plan screen shows its shape while loading instead of a black page";
-var BUILD_AT = "2026-12-20T10:10:09.764Z";
+var BUILD_SUBJECT = "perf(skeleton): plan routes show the plan's own shape while the viewer loads";
+var BUILD_AT = "2026-12-20T10:11:00.695Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
