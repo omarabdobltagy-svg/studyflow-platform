@@ -1360,21 +1360,20 @@ export function applyCoreEvent(
     // Rate limit 1 replan per subject per day unless student explicitly clicked "مش فاهم"
     const subId = targetNode.subjectId;
     if (cause === "not_understood") {
-      let flagged = 0;
       for (const lid of targetNode.linkedLessonIds) {
         const ls = state.lessonStates[lid];
         if (ls) {
           ls.needsExplanation = true;
-          flagged += 1;
           if (targetNode.selectedSourceId && !ls.failedSourceIds.includes(targetNode.selectedSourceId)) {
             ls.failedSourceIds.push(targetNode.selectedSourceId);
           }
         }
       }
-      /* A homework or review item has no lesson behind it, so flagging its
-         lessons flags nothing and «مش فاهم» would be a button that does
-         nothing. The item itself says it needs explaining instead, and stays
-         where it is: not understood is not an exit from the task. */
+      /* العنصر نفسه بيتعلّم «محتاج توضيح» في كل الحالات — مش بس لما مايكونش
+         وراه درس. الشرط القديم (`flagged === 0`) كان بيخلي «مش فاهم» على واجب
+         زرار من غير أثر: الواجب مالوش درس يتعلّم، فالعدّاد يفضل صفر... إلا إن
+         الريفريش بيعيد بناء الخطة، والعنصر بيرجع «upcoming». العنصر بيفضل في
+         مكانه: «مش فاهم» مش خروج من المهمة. */
 
       const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
       const built = buildDeterministicPlan({
@@ -1402,7 +1401,7 @@ export function applyCoreEvent(
       /* The plan was just rebuilt, so the flag is applied to the node in the new
          plan, not to the copy the rebuild threw away. A homework item with no
          lesson behind it would otherwise get a «مش فاهم» that does nothing. */
-      if (flagged === 0) {
+      {
         for (const day of state.currentPlan.days) {
           const again = day.nodes.find((n) => n.id === nodeId);
           if (!again) continue;
