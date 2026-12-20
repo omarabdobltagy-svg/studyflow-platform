@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "140cdad2b409075b23764dada6001fadd2a2b3ac";
+var BUILD_COMMIT = "1e3b0546a624f31acb67fb685e432b60563839f4";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(onboarding): three steps, branchStand with gaps, and the complete-your-profile badge";
-var BUILD_AT = "2026-12-20T13:11:37.556Z";
+var BUILD_SUBJECT = "feat(week): the week as one path \u2014 day nodes, colour on the card edge, a real state ring";
+var BUILD_AT = "2026-12-20T13:14:46.701Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
