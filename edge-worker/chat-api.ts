@@ -157,7 +157,9 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
       : typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0
         ? roadmap.overallTotal
         : null;
-  const revision = (snapshot.settings as { catalogRevision?: string } | undefined)?.catalogRevision ?? null;
+  /* The catalog id is never sent to the model. It leaked into answers as an
+     identifier the student could not use, so it is deleted here rather than
+     filtered out of the reply afterwards. */
   const marked = (snapshot as unknown as { markedLessonIds?: string[] }).markedLessonIds;
   const lessonsDone = Array.isArray(marked)
     ? marked.length
@@ -184,7 +186,7 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
   const headline =
     lessonsTotal === null
       ? "أرقام المنهج الكلية: إجمالي المهام مش متاح في الحساب ده (متقولش رقم من عندك)."
-      : `أرقام المنهج الكلية: إجمالي المهام ${lessonsTotal}، اللي علّمه الطالب خلاص ${lessonsDone ?? 0}، عدد المواد ${subjectsCount ?? 0}${revision ? ` — محسوبة على الكتالوج ${revision}` : ""}.`;
+      : `أرقام المنهج الكلية: إجمالي المهام ${lessonsTotal}، اللي علّمه الطالب خلاص ${lessonsDone ?? 0}، عدد المواد ${subjectsCount ?? 0}.`;
 
   return (
     headline +
