@@ -840,9 +840,10 @@
   }
 
   .weekWrap > *:last-child {
-    /* The board takes what is left; the rows themselves grow to fill it, so
-       the space inside a row grows and the gaps stay equal. */
+    /* The board takes what is left and shares it between the rows as one equal
+       gap: rows keep the height of their content. */
     flex: 1 1 auto;
+    justify-content: space-between;
   }
 
   .setupBanner {

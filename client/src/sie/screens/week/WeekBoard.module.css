@@ -424,11 +424,9 @@
 /* The week fills the screen: the rows grow, the gaps stay 6. Equal gaps with
    taller rows read as one table; wide gaps read as loose strips. */
 @media (min-width: 768px) {
+  /* The row is as tall as what is in it. The leftover height of the screen is
+     shared between the rows as one equal gap, never poured inside a card. */
   .row {
-    flex: 1 1 auto;
-  }
-
-  .row[data-bare] {
     flex: 0 0 auto;
   }
 }
@@ -437,11 +435,38 @@
    inside the card, not into a gap under it. */
 @media (min-width: 768px) {
   .items {
-    align-content: stretch;
+    align-content: start;
+  }
+}
+
+/* The week's own size on the tablet: the type grows a step so the leftover
+   height of the screen is a small gap, not a hole. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .row {
+    min-height: 66px;
+    padding: 7px 10px;
   }
 
   .item {
-    height: 100%;
-    justify-content: center;
+    padding: 6px 8px;
+    gap: 3px;
+  }
+
+  .itemSubject,
+  .itemMin {
+    font-size: 11px;
+  }
+
+  .itemTopic {
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+
+  .dayName {
+    font-size: 10.5px;
+  }
+
+  .dayDate {
+    font-size: 15px;
   }
 }

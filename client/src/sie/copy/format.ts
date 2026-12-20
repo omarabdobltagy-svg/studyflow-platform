@@ -49,24 +49,30 @@ export function clockTime(iso: string): string {
 }
 
 /**
- * A length of time in words, the way a person says it: «9 ساعات و9 دقايق», not
- * «9:09:00», which reads as a clock time. Minutes in, Arabic out.
+ * A length of time in words, the way a person says it.
+ *
+ * Under an hour it is minutes, exactly as the platform gave them: «٣٣ دقيقة».
+ * An hour or more is spoken in quarters and never mixes the two units in one
+ * sentence: «ساعة وربع» · «ساعتين» · «٣ ساعات وتلات أرباع». «٤ ساعات و٥٥ دقيقة»
+ * is not a thing anyone says.
  */
 export function durationAr(minutes: number): string {
   const total = Math.max(0, Math.round(minutes));
-  if (total < 1) return "أقل من دقيقة";
-  const hours = Math.floor(total / 60);
-  const rest = total % 60;
-  const hoursWord = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : hours >= 3 && hours <= 10 ? "ساعات" : "ساعة";
-  const minutesWord = rest === 1 ? "دقيقة" : rest === 2 ? "دقيقتين" : rest >= 3 && rest <= 10 ? "دقايق" : "دقيقة";
-  /* One and two carry their own word: «ساعتين», never «2 ساعتين». */
-  const hoursText = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : `${num(hours)} ${hoursWord}`;
-  const minutesText = rest === 1 ? "دقيقة" : rest === 2 ? "دقيقتين" : `${num(rest)} ${minutesWord}`;
-  if (hours === 0) return minutesText;
-  if (rest === 0) return hoursText;
-  return `${hoursText} و${minutesText}`;
+  if (total < 1) return "";
+  if (total < 60) {
+    const minutesWord = total === 1 ? "دقيقة" : total === 2 ? "دقيقتين" : total <= 10 ? "دقايق" : "دقيقة";
+    return total === 1 || total === 2 ? minutesWord : `${num(total)} ${minutesWord}`;
+  }
+  /* To the nearest quarter of an hour: 4:55 is «٥ ساعات», 3:40 is «٣ ساعات
+     وتلات أرباع», 3:45 is the same. */
+  const quarters = Math.round(total / 15);
+  const hours = Math.floor(quarters / 4);
+  const rest = (quarters % 4) * 15;
+  const word = rest === 15 ? "وربع" : rest === 30 ? "ونص" : rest === 45 ? "وتلات أرباع" : "";
+  const head = hours === 1 ? "ساعة" : hours === 2 ? "ساعتين" : hours <= 10 ? `${num(hours)} ساعات` : `${num(hours)} ساعة`;
+  if (!word) return head;
+  return `${head} ${word}`;
 }
-
 
 /** A count of lessons, with the same 3–10 plural rule as the rest of the copy. */
 export function lessonsAr(count: number): string {
