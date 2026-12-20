@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation } from "wouter";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, X } from "lucide-react";
 import { isProfileDone, readProfileStep } from "../../core/profileProgress";
 import styles from "./ProfileBadge.module.css";
 
@@ -13,9 +13,19 @@ import styles from "./ProfileBadge.module.css";
  * stays while the profile is incomplete and takes the student to the exact step
  * that is missing; it is announced (aria-live) instead of only drawn.
  */
+const DISMISS_KEY = "sie:profile-badge:dismissed";
+
 export function ProfileBadge() {
   const [, navigate] = useLocation();
+  const [hidden, setHidden] = React.useState(() => {
+    try {
+      return localStorage.getItem(DISMISS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const step = readProfileStep();
+  if (hidden) return null;
   /* بعد ما الملف يكمل، البادج بيودّي على الفجوات: العمق بيتعمل على مراحل. */
   if (step.done && step.gapsDone) return null;
   return (
@@ -29,6 +39,31 @@ export function ProfileBadge() {
       <CircleAlert size={16} strokeWidth={1.9} aria-hidden="true" />
       <span>أكمل ملفك</span>
       <span className={styles.hint}>بياناتك الناقصة بتضعّف الخطة</span>
+      {/* It can be put away. A notice that cannot be dismissed is a notice the
+          student learns to read around. */}
+      <span
+        role="button"
+        tabIndex={0}
+        aria-label="اخفاء التنبيه"
+        className={styles.close}
+        onClick={(event) => {
+          event.stopPropagation();
+          try {
+            localStorage.setItem(DISMISS_KEY, "1");
+          } catch {
+            /* storage blocked: it hides for this view */
+          }
+          setHidden(true);
+        }}
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          event.stopPropagation();
+          setHidden(true);
+        }}
+      >
+        <X size={14} strokeWidth={2} aria-hidden="true" />
+      </span>
     </button>
   );
 }

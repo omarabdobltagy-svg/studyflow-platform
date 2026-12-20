@@ -26,14 +26,37 @@
   font-size: 12px;
 }
 
+/* On a phone the badge is a thin strip in the layout, not a card floating over
+   the plan: 44px is the ceiling, and it covers nothing. */
 @media (max-width: 560px) {
   .badge {
-    inset-inline: var(--s-3);
-    inset-block-end: calc(84px + env(safe-area-inset-bottom, 0px));
-    justify-content: center;
+    position: static;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    height: 44px;
+    padding-inline: 12px;
+    justify-content: flex-start;
+    gap: 8px;
+    border-radius: 12px;
+    box-shadow: none;
+    font-size: 12.5px;
+    box-sizing: border-box;
   }
 
   .hint {
     display: none;
   }
+}
+
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  color: var(--text-muted);
+  cursor: pointer;
 }
