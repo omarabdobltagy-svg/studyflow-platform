@@ -1,40 +1,59 @@
 /**
  * A picture about the lesson, not about the teacher.
  *
- * Every term is built from the lesson's own subject and title, never from a
- * person, and every picture comes from a free source with no key: Wikimedia
- * Commons first, then the Arabic Wikipedia lead image. A miss returns null and
- * the card draws its own plate instead — a card never shows a broken image.
+ * Two sources, both checked against the subject before they are used:
+ *  1. the curated set the canvas already ships (`public/img/opt/`), one photo
+ *     per subject, hand-picked for the topic;
+ *  2. Wikimedia Commons, searched inside the subject's own categories, with a
+ *     relevance gate: a file is only accepted when its own name carries a word
+ *     from that subject's list.
+ * Nothing passes the gate? The card draws its plate. It never shows a random
+ * picture, a teacher's face, or a broken image.
  */
+import { photoForLesson } from "../canvas/canvasPhotos";
 
-/** One search phrase per lesson: the subject says what world, the title says what in it. */
-const BY_TITLE: { test: RegExp; term: string }[] = [
-  { test: /١٩١٩|1919|الاحتلال|مقاومة/, term: "Egyptian Revolution 1919" },
-  { test: /محمد علي/, term: "Muhammad Ali Pasha" },
-  { test: /الأسماء الخمسة|نحو|إعراب/, term: "Arabic calligraphy manuscript" },
-  { test: /خط|بلاغة|أدب/, term: "Arabic calligraphy" },
-  { test: /vocabulary|مفردات/, term: "London street" },
-  { test: /grammar|قواعد/, term: "English grammar book" },
-  { test: /ذكاء|AI|neural/, term: "Artificial neural network diagram" },
-  { test: /برمج|كود|code/, term: "Source code screenshot" },
+type Subject = "history" | "arabic" | "english" | "code" | "neutral";
+
+/** The subject's own categories on Commons, and the words a file must carry. */
+const SUBJECT_RULES: {
+  test: RegExp;
+  subject: Subject;
+  categories: string[];
+  words: RegExp;
+}[] = [
+  {
+    test: /تاريخ|حضارة|احتلال|ثورة|معاهدة/,
+    subject: "history",
+    categories: ["Category:History of Egypt", "Category:1919 Egyptian Revolution", "Category:Egyptian revolution of 1919"],
+    words: /egypt|1919|revolution|cairo|history|demonstration|protest/i,
+  },
+  {
+    test: /عربي|عربية|نحو|بلاغة|نصوص/,
+    subject: "arabic",
+    categories: ["Category:Arabic calligraphy", "Category:Arabic manuscripts"],
+    words: /arab|calligraph|manuscript|script|quran|folio/i,
+  },
+  {
+    test: /إنجليز|انجليز|english|literature/i,
+    subject: "english",
+    categories: ["Category:English language", "Category:Books in English"],
+    words: /english|book|page|london|england|literature|poem/i,
+  },
+  {
+    test: /برمج|حاسب|تكنولوج|شبك|بيانات|خوارزم|code|cs/i,
+    subject: "code",
+    categories: ["Category:Source code", "Category:Programming languages", "Category:Artificial neural networks"],
+    words: /code|program|computer|neural|software|source|algorithm/i,
+  },
 ];
 
-const BY_SUBJECT: { test: RegExp; term: string }[] = [
-  { test: /تاريخ/, term: "History of Egypt" },
-  { test: /عربي|عربية/, term: "Arabic manuscript" },
-  { test: /إنجليز|انجليز|english/i, term: "England countryside" },
-  { test: /برمج|program|code|cs/i, term: "Source code screenshot" },
-];
-
-export function imageTermFor(node: { subjectName?: string | null; title?: string | null }): string {
-  const title = node.title ?? "";
-  const subject = node.subjectName ?? "";
-  const byTitle = BY_TITLE.find((entry) => entry.test.test(title));
-  if (byTitle) return byTitle.term;
-  const bySubject = BY_SUBJECT.find((entry) => entry.test.test(subject));
-  return bySubject?.term ?? "Study desk";
+function ruleFor(node: { subjectName?: string | null; title?: string | null }) {
+  const hay = `${node.subjectName ?? ""} ${node.title ?? ""}`;
+  return SUBJECT_RULES.find((rule) => rule.test.test(hay)) ?? null;
 }
 
+/** A photo already used on another card is not reused: two lessons, two pictures. */
+const USED = new Set<string>();
 const CACHE = new Map<string, string | null>();
 
 function acceptable(mime: string | undefined, width: number | undefined): boolean {
@@ -42,51 +61,69 @@ function acceptable(mime: string | undefined, width: number | undefined): boolea
   return (width ?? 0) >= 600;
 }
 
-async function fromCommons(term: string): Promise<string | null> {
+type Page = { title?: string; imageinfo?: { thumburl?: string; url?: string; mime?: string; width?: number }[] };
+
+async function fromCategory(category: string): Promise<Page[]> {
   const url =
     "https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*" +
-    "&generator=search&gsrnamespace=6&gsrlimit=8" +
-    `&gsrsearch=${encodeURIComponent(`${term} filetype:bitmap`)}` +
-    "&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=800";
-  const res = await fetch(url);
-  if (!res.ok) return null;
-  const data = (await res.json()) as {
-    query?: { pages?: Record<string, { title?: string; imageinfo?: { thumburl?: string; url?: string; mime?: string; width?: number }[] }> };
-  };
-  const pages = Object.values(data.query?.pages ?? {});
-  for (const page of pages) {
-    const info = page.imageinfo?.[0];
-    if (!info) continue;
-    if (!acceptable(info.mime, info.width)) continue;
-    return info.thumburl ?? info.url ?? null;
+    `&generator=categorymembers&gcmtitle=${encodeURIComponent(category)}` +
+    "&gcmtype=file&gcmlimit=20&prop=imageinfo&iiprop=url|mime|size&iiurlwidth=800";
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return [];
+    const data = (await res.json()) as { query?: { pages?: Record<string, Page> } };
+    return Object.values(data.query?.pages ?? {});
+  } catch {
+    return [];
   }
-  return null;
 }
 
-async function fromWikipedia(term: string): Promise<string | null> {
-  const res = await fetch(`https://ar.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(term)}`);
-  if (!res.ok) return null;
-  const data = (await res.json()) as { thumbnail?: { source?: string; width?: number } };
-  return data.thumbnail?.source ?? null;
+function hashOf(text: string): number {
+  let hash = 0;
+  for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0;
+  return Math.abs(hash);
 }
 
 /** The lesson's picture, once per card per session. A miss is remembered too. */
 export async function imageFor(node: { id: string; subjectName?: string | null; title?: string | null }): Promise<string | null> {
   if (CACHE.has(node.id)) return CACHE.get(node.id) ?? null;
-  const term = imageTermFor(node);
-  let found: string | null = null;
-  try {
-    found = await fromCommons(term);
-  } catch {
-    found = null;
+
+  /* 1. The curated photo for this subject, if it is not already on another card. */
+  const curated = photoForLesson(node.subjectName ?? "", node.title ?? "");
+  if (curated && !USED.has(curated.src)) {
+    USED.add(curated.src);
+    CACHE.set(node.id, curated.src);
+    return curated.src;
   }
-  if (!found) {
-    try {
-      found = await fromWikipedia(term);
-    } catch {
-      found = null;
+
+  /* 2. Commons, inside the subject's own categories, with the gate on the name. */
+  const rule = ruleFor(node);
+  let found: string | null = null;
+  if (rule) {
+    const candidates: { url: string; name: string }[] = [];
+    for (const category of rule.categories) {
+      const pages = await fromCategory(category);
+      for (const page of pages) {
+        const info = page.imageinfo?.[0];
+        if (!info || !acceptable(info.mime, info.width)) continue;
+        const name = page.title ?? "";
+        if (!rule.words.test(name)) continue;
+        const url = info.thumburl ?? info.url;
+        if (!url) continue;
+        candidates.push({ url, name });
+      }
+      if (candidates.length >= 6) break;
+    }
+    if (candidates.length > 0) {
+      /* A stable pick per card, so the same lesson keeps its picture. */
+      const pick = candidates[hashOf(node.id) % candidates.length];
+      if (!USED.has(pick.url)) {
+        found = pick.url;
+        USED.add(pick.url);
+      }
     }
   }
+
   CACHE.set(node.id, found);
   return found;
 }
