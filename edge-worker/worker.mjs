@@ -24858,6 +24858,7 @@ function buildDeterministicPlan(params) {
   for (const item2 of keptItems) {
     const baseId = `node_${item2.group.map((l) => l.id).join("_")}`;
     const lessonsLabels = item2.group.map((l) => l.titleAr);
+    const unitName = CATALOG_LESSONS.find((l) => l.id === item2.group[0]?.id)?.chapterTitle ?? null;
     const chosenSource = item2.sourceId ? sources.find((s) => s.id === item2.sourceId) ?? null : null;
     if (mode === "time" && item2.minutes > cap) {
       const part1Min = cap;
@@ -24876,6 +24877,7 @@ function buildDeterministicPlan(params) {
         subjectName: item2.subjectName,
         linkedLessonIds: item2.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
+        unitName,
         estimatedMinutes: part1Min,
         partIndex: 1,
         partTotal: 2,
@@ -24900,6 +24902,7 @@ function buildDeterministicPlan(params) {
         subjectName: item2.subjectName,
         linkedLessonIds: item2.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
+        unitName,
         estimatedMinutes: Math.min(maxAllowedDailyMin, part2Min),
         partIndex: 2,
         partTotal: 2,
@@ -24935,6 +24938,7 @@ function buildDeterministicPlan(params) {
         subjectName: item2.subjectName,
         linkedLessonIds: item2.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
+        unitName,
         estimatedMinutes: item2.minutes,
         dueDate: item2.pinnedDate ?? todayIso,
         status: item2.status,
@@ -30451,6 +30455,9 @@ function computeBootstrapSnapshot(state, viewer) {
             subjectName: node2.subjectName,
             branch: branchForLesson(node2.lessonLabels, node2.title),
             lessonLabels: node2.lessonLabels,
+            /* اسم الوحدة الحقيقي من الكتالوج. الخطط المحفوظة قبل الإضافة دي
+               مفيهاش الحقل، فبينزل null والشاشة بترجع لسلوكها القديم. */
+            unitName: node2.unitName ?? CATALOG_LESSONS.find((l) => l.id === node2.linkedLessonIds?.[0])?.chapterTitle ?? null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
             skillTitles: skillTitlesForLessons(node2.linkedLessonIds),
@@ -31511,10 +31518,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "23004d074ecf9c0543b72cf7a0e097fd9e835441";
+var BUILD_COMMIT = "34f173c775f9af06e63947d6048db961849145a6";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(header): the focus and status controls live in the header, not at the end of the stage";
-var BUILD_AT = "2026-12-20T16:45:14.541Z";
+var BUILD_SUBJECT = "fix(station): the unit tag reads the catalogue's unit, not the lesson title";
+var BUILD_AT = "2026-12-20T16:47:10.832Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
