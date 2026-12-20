@@ -677,6 +677,8 @@ export function buildDeterministicPlan(params: {
       dayLabel: formatDayLabelAr(date, todayIso),
       capMin: cap,
       loadMin: nodes.reduce((s, n) => s + n.estimatedMinutes, 0),
+      /* هدف اليوم بعدد المهام جنب سقف الوقت: اللي يخلص الأول يوقف اليوم. */
+      goalSteps: nodes.length,
       nodes,
       isBuffer,
       examIds: examsOnDay.map((e) => e.id),
