@@ -15,11 +15,31 @@ import { enterGuestMode, exitGuestMode } from "./auth";
 
 const DEMO_KEY = "sie-demo-mode";
 
+/**
+ * Demo mode is a browsing state, not an account state.
+ *
+ * The flag lives in localStorage, so a device that once opened the demo kept
+ * saying «حساب تجريبي — البيانات دي مش بتاعتك» on every screen afterwards,
+ * even for a student signed into his own account. A signed-in session always
+ * wins: the flag is ignored, and the next login clears it.
+ */
 export function isDemoMode(): boolean {
   try {
-    return localStorage.getItem(DEMO_KEY) === "1";
+    if (localStorage.getItem(DEMO_KEY) !== "1") return false;
+    if (localStorage.getItem("sie-auth-token")) return false;
+    return true;
   } catch {
     return false;
+  }
+}
+
+/** Called on a successful sign-in: the demo state belongs to the visitor, not
+ *  to the account he just entered. */
+export function clearDemoMode(): void {
+  try {
+    localStorage.removeItem(DEMO_KEY);
+  } catch {
+    /* storage blocked: nothing was stored either */
   }
 }
 

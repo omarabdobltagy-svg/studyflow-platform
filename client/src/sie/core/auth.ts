@@ -16,6 +16,7 @@
  * - `signed_out`: the server answered and said "not signed in", so the gate.
  */
 
+import { clearDemoMode } from "./demo";
 import { clearDeviceVault } from "./deviceVault";
 import { bootMark } from "../../lib/bootMarks";
 
@@ -276,6 +277,8 @@ export async function signIn(identifier: string, password: string): Promise<View
   saveLastViewer(viewer);
   clearLocalAccount();
   exitGuestMode();
+  /* A real account never wears the demo badge: the visitor state ends here. */
+  clearDemoMode();
   return viewer;
 }
 
