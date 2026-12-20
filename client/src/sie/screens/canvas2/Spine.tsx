@@ -51,7 +51,7 @@ export function Spine({
   /* فرع التابلت: elbow من بادج المحطة النشطة لريل رأسي، والبلاطات بتتعلّق منه. */
   const [branch, setBranch] = useState<{
     lead: string; rail: string; stubs: string[];
-    railX: number; railTop: number; railBottom: number;
+    railX: number; railTop: number; railBottom: number; fadeStart: number;
     dots: { y: number; state: string }[]; tileLeft: number;
   } | null>(null);
 
@@ -73,6 +73,8 @@ export function Spine({
       const spineX = b.left + b.width / 2 - slot.left;
       const badgeY = b.top + b.height / 2 - slot.top;
       const railX = spineX + 26;
+      /* البلاطة على بُعد ١٢px من الريل بالظبط — الـstub ١٢px. */
+      const tileLeft = railX + 12;
       const tiles = [...list.children].map((el) => el.getBoundingClientRect());
       const centers = tiles.map((r) => r.top - slot.top + r.height / 2);
       const railTop = badgeY;
@@ -81,13 +83,15 @@ export function Spine({
         /* elbow واحد من البادج لليمين لحد الريل. */
         lead: `M ${spineX},${badgeY} L ${railX},${badgeY}`,
         rail: `M ${railX},${railTop} L ${railX},${railBottom}`,
-        stubs: centers.map((y, i) => `M ${railX},${y} L ${tiles[i].left - slot.left},${y}`),
+        stubs: centers.map((y) => `M ${railX},${y} L ${tileLeft},${y}`),
         railX, railTop, railBottom,
+        /* التلاشي على آخر ٣٠px بس. */
+        fadeStart: Math.max(0, 1 - 30 / Math.max(1, railBottom - railTop)),
         dots: centers.map((y, i) => ({
           y,
           state: list.children[i]?.getAttribute("data-state") ?? "later",
         })),
-        tileLeft: tiles[0].left - slot.left,
+        tileLeft,
       });
     };
     measure();
@@ -227,8 +231,8 @@ export function Spine({
                             y2={branch.railBottom}
                           >
                             <stop offset="0%" stopColor="var(--ink-muted)" stopOpacity="0.9" />
-                            <stop offset="70%" stopColor="var(--ink-muted)" stopOpacity="0.55" />
-                            <stop offset="100%" stopColor="var(--ink-muted)" stopOpacity="0.12" />
+                            <stop offset={`${branch.fadeStart * 100}%`} stopColor="var(--ink-muted)" stopOpacity="0.75" />
+                            <stop offset="100%" stopColor="var(--ink-muted)" stopOpacity="0" />
                           </linearGradient>
                         </defs>
                         <path className={styles.branchLead} d={branch.lead} />
