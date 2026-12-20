@@ -169,7 +169,7 @@
 
 /* The tablet hides the left panel, so the field is wider there — but the branch
    has to keep a name, so the card gives way first: 260 card + 2 x (44 + 140). */
-@media (min-width: 900px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .spine {
     max-width: 240px;
   }

@@ -135,6 +135,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
      one that is not finished, and a finished day opens on its last station
      instead of on nothing. One rule for every width. */
   const [pickedId, setPickedId] = useState<string | null>(null);
+  /* Below 1024 the two panels are drawers, the way the reference draws them: the
+     canvas keeps the whole width and a button opens each panel over it. */
+  const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
   const activeIndex = useMemo(() => {
     /* A row of «المسار» takes the canvas to that subject's step; until one is
        tapped the line stays on the step he is actually on. */
@@ -214,10 +217,38 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             حساب تجريبي — البيانات دي مش بتاعتك
           </p>
         ) : null}
+        {/* The two drawers' handles: the panels are off-canvas below 1024, and
+            these are the only way in. */}
+        <div className={styles.drawerBar}>
+          <button
+            type="button"
+            className={styles.drawerBtn}
+            aria-expanded={drawer === "right"}
+            aria-controls="hz-right-panel"
+            onClick={() => setDrawer(drawer === "right" ? null : "right")}
+          >
+            المسار
+          </button>
+          <button
+            type="button"
+            className={styles.drawerBtn}
+            aria-expanded={drawer === "left"}
+            aria-controls="hz-left-panel"
+            onClick={() => setDrawer(drawer === "left" ? null : "left")}
+          >
+            النشاط
+          </button>
+        </div>
       </header>
 
+      {drawer ? (
+        <div className={styles.drawerScrim} onClick={() => setDrawer(null)} aria-hidden="true" />
+      ) : null}
       <div className={styles.body} data-body>
-        <aside className={styles.leftPanel} data-left-panel>
+        <aside className={styles.leftPanel} data-left-panel id="hz-left-panel" data-open={drawer === "left" ? "true" : undefined}>
+          <button type="button" className={styles.drawerClose} aria-label="إغلاق" onClick={() => setDrawer(null)}>
+            ×
+          </button>
           <section className={styles.panel} data-week-panel>
             <h2 className={styles.panelTitle}>نشاط الأسبوع</h2>
             {compactCards ? (
@@ -359,7 +390,10 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
 
         </div>
 
-        <aside className={styles.rightPanel} data-right-panel>
+        <aside className={styles.rightPanel} data-right-panel id="hz-right-panel" data-open={drawer === "right" ? "true" : undefined}>
+          <button type="button" className={styles.drawerClose} aria-label="إغلاق" onClick={() => setDrawer(null)}>
+            ×
+          </button>
           <section className={styles.panel}>
             <h2 className={styles.panelTitle}>المسار</h2>
             <ul className={styles.tree}>

@@ -624,7 +624,7 @@
    it was empty. It comes back at 200px, the path keeps 200px, and the canvas
    takes the rest: on 1024 that is 624px, which holds a 240px card and a 120px
    branch on each side with 44px of air. */
-@media (min-width: 900px) and (max-width: 1279px) {
+@media (min-width: 1024px) and (max-width: 1279px) {
   .screen {
     --hz-left: 200px;
     --hz-right: 200px;
@@ -657,4 +657,95 @@
    promise the row never kept. */
 .stepRow {
   cursor: pointer;
+}
+
+/* ---------------------------------------------------------------------------
+ * Below 1024 the two panels are drawers, as the reference has them: fixed, 290px,
+ * off the screen edge, opened by a header button, closed by their own × or by
+ * the scrim. The canvas takes the whole width.
+ * ------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .drawerBar {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .drawerBtn {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #161a20;
+    color: #f8f9fa;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .drawerScrim {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .leftPanel,
+  .rightPanel {
+    display: flex;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 290px;
+    max-width: 86vw;
+    padding: 16px 14px 96px;
+    overflow-y: auto;
+    background: #12151a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .leftPanel {
+    left: 0;
+    transform: translateX(-100%);
+  }
+
+  .rightPanel {
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  .leftPanel[data-open="true"],
+  .rightPanel[data-open="true"] {
+    transform: translateX(0);
+  }
+
+  .drawerClose {
+    position: absolute;
+    top: 10px;
+    inset-inline-end: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #161a20;
+    color: #f8f9fa;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .body {
+    display: block;
+    padding-inline: 12px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .drawerBar,
+  .drawerScrim,
+  .drawerClose {
+    display: none;
+  }
 }
