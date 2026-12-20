@@ -1,3 +1,4 @@
+import { arDigits } from "../../copy/ar";
 import {
   getSIECheckpointProgressBranches,
   getSIEElectiveGroups,
@@ -352,7 +353,7 @@ function dayParts(dateKey: string) {
   const date = new Date(Date.UTC(year, month - 1, day, 12));
   return {
     weekday: WEEKDAYS[date.getUTCDay()] ?? "",
-    dayMonth: `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()] ?? ""}`,
+    dayMonth: `${arDigits(date.getUTCDate())} ${MONTHS[date.getUTCMonth()] ?? ""}`,
     isFriday: date.getUTCDay() === 5,
   };
 }

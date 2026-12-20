@@ -1,3 +1,4 @@
+import { arDigits } from "../../copy/ar";
 import React, { useRef } from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { useLocation } from "wouter";
@@ -232,7 +233,7 @@ export function ExamsScreen() {
               </div>
               <Pill variant="dashed">
                 {yearEnd.dateIso
-                  ? `${formatArabicDateParts(yearEnd.dateIso).dayMonth} ${yearEnd.dateIso.slice(0, 4)}`
+                  ? `${formatArabicDateParts(yearEnd.dateIso).dayMonth} ${arDigits(yearEnd.dateIso.slice(0, 4))}`
                   : "—"}
               </Pill>
             </div>
@@ -244,7 +245,7 @@ export function ExamsScreen() {
               <p className="t-body" style={{ marginTop: 8 }}>
                 <span style={{ color: "var(--text-muted)" }}>{AR.exams.yearEndWindow}: </span>
                 {yearEnd.dateIso
-                  ? `${formatArabicDateParts(yearEnd.dateIso).full} ${yearEnd.dateIso.slice(0, 4)}`
+                  ? `${formatArabicDateParts(yearEnd.dateIso).full} ${arDigits(yearEnd.dateIso.slice(0, 4))}`
                   : "—"}
 
               </p>
