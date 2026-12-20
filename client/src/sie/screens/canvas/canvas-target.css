@@ -2390,5 +2390,5 @@ body {
 /* الموبايل: آخر خطوة في لوحة الخطوات تطلع فوق الدوك */
 @media (max-width:640px){
   .mw-body{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))!important}
-  .mw-stage{padding-bottom:calc(150px + env(safe-area-inset-bottom, 0px))!important}
+  .mw-stage{padding-bottom:calc(230px + env(safe-area-inset-bottom, 0px))!important}
 }
