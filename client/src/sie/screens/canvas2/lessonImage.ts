@@ -131,16 +131,21 @@ async function looksLikePhoto(url: string): Promise<boolean> {
         ctx.drawImage(img, 0, 0, 64, 64);
         const { data } = ctx.getImageData(0, 0, 64, 64);
         const seen = new Set<number>();
-        let brightness = 0;
+        const lum: number[] = [];
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i];
           const g = data[i + 1];
           const b = data[i + 2];
           seen.add(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
-          brightness += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          lum.push(0.2126 * r + 0.7152 * g + 0.0722 * b);
         }
-        const mean = brightness / (data.length / 4) / 255;
-        done(seen.size >= 400 && mean <= 0.72);
+        const meanLum = lum.reduce((sum, v) => sum + v, 0) / lum.length;
+        const variance = lum.reduce((sum, v) => sum + (v - meanLum) ** 2, 0) / lum.length;
+        const spread = Math.sqrt(variance);
+        /* A photo has many colours, or — a scanned page — a wide tonal spread.
+           A flat drawing has neither. A bright, evenly lit graphic is refused. */
+        const photographic = seen.size >= 400 || spread >= 26;
+        done(photographic && meanLum / 255 <= 0.72);
       } catch {
         done(true);
       }
