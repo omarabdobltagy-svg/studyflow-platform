@@ -30,6 +30,8 @@ export interface CanvasNode {
   started?: boolean;
   /** The book's own labels for the lesson, when the plan carries them. */
   lessonLabels?: string[];
+  /** الوحدة اللي الدرس جواها، من الكتالوج. */
+  unitName?: string | null;
   /** مهارات الدروس اللي المهمة دي بتدرّسها. وسوم، مش خطوات. */
   skillTitles?: string[];
   /** محاضرات المستر اللي بتغطي المهمة. فاضية = مفيش محاضرة. */

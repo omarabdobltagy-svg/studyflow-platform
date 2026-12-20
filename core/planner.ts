@@ -715,6 +715,10 @@ export function buildDeterministicPlan(params: {
   for (const item of keptItems) {
     const baseId = `node_${item.group.map((l) => l.id).join("_")}`;
     const lessonsLabels = item.group.map((l) => l.titleAr);
+    /* اسم الوحدة من الكتالوج، مش اسم الدرس: الكارت كان بيكتب «الوحدة:» وتحتها
+       عنوان الدرس، فالوحدة والدرس كانوا نفس الكلمة. */
+    const unitName =
+      CATALOG_LESSONS.find((l) => l.id === item.group[0]?.id)?.chapterTitle ?? null;
     const chosenSource = item.sourceId ? sources.find((s) => s.id === item.sourceId) ?? null : null;
 
     if (mode === "time" && item.minutes > cap) {
@@ -735,6 +739,7 @@ export function buildDeterministicPlan(params: {
         subjectName: item.subjectName,
         linkedLessonIds: item.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
+        unitName,
         estimatedMinutes: part1Min,
         partIndex: 1,
         partTotal: 2,
@@ -759,6 +764,7 @@ export function buildDeterministicPlan(params: {
         subjectName: item.subjectName,
         linkedLessonIds: item.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
+        unitName,
         estimatedMinutes: Math.min(maxAllowedDailyMin, part2Min),
         partIndex: 2,
         partTotal: 2,
@@ -794,6 +800,7 @@ export function buildDeterministicPlan(params: {
         subjectName: item.subjectName,
         linkedLessonIds: item.group.map((l) => l.id),
         lessonLabels: lessonsLabels,
+        unitName,
         estimatedMinutes: item.minutes,
         dueDate: item.pinnedDate ?? todayIso,
         status: item.status,

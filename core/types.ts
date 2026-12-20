@@ -302,6 +302,8 @@ export interface PlanNode extends Provenance {
   subjectName: string;
   linkedLessonIds: string[];
   lessonLabels: string[];
+  /** الوحدة اللي الدرس جواها، من الكتالوج. مش اسم الدرس. */
+  unitName?: string | null;
   estimatedMinutes: number;
   partIndex?: number;
   partTotal?: number;
@@ -966,6 +968,8 @@ export interface CoreBootstrapSnapshot {
         title: string;
         subjectName: string;
         lessonLabels: string[];
+        /** الوحدة اللي الدرس جواها، من الكتالوج. مش اسم الدرس. */
+        unitName?: string | null;
         /** مهارات الدرس بالاسم، عشان الشاشة تعرضها جوه المهمة من غير ما تعرف الكتالوج. */
         skillTitles?: string[];
         /** محاضرات المستر اللي بتغطي المهمة. فاضية = مفيش محاضرة، والشاشة مش بتعرض خانة. */

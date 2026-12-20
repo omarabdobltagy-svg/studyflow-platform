@@ -1330,6 +1330,7 @@ export function CanvasScreen() {
           kind: node.kind,
           started: false,
           lessonLabels: node.lessonLabels,
+          unitName: node.unitName,
           reason: node.reason ? { text: node.reason.text } : null,
           dueDate: day.date,
           method: null,

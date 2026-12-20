@@ -317,7 +317,12 @@ export function Station({
      work is. No two tags share a word; on a clash the third one takes another
      real field instead of repeating. */
   const labelParts = node.lessonLabels && node.lessonLabels[0] ? node.lessonLabels[0].split(/[\u2014\u2013-]/) : [];
-  const unitTag = (labelParts.length > 1 ? labelParts[labelParts.length - 1] : labelParts[0] || "").trim() || kindWord(node);
+  /* الوحدة من الكتالوج لما تكون موجودة. السطر القديم كان بياخد آخر جزء من
+     عنوان الدرس، فالكارت كان بيكتب «الوحدة:» وتحتها اسم الدرس نفسه. */
+  const unitTag =
+    (node.unitName || "").trim() ||
+    (labelParts.length > 1 ? labelParts[labelParts.length - 1] : labelParts[0] || "").trim() ||
+    kindWord(node);
   const words = (t: string) => t.split(/\s+/).filter(Boolean);
   const shares = (a: string, b: string) => words(a).some((w) => words(b).includes(w));
   let thirdTag = dayLabel ? `${kindWord(node)} ${dayLabel}` : kindWord(node);

@@ -2614,6 +2614,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             subjectName: node.subjectName,
             branch: branchForLesson(node.lessonLabels, node.title),
             lessonLabels: node.lessonLabels,
+            /* اسم الوحدة الحقيقي من الكتالوج. الخطط المحفوظة قبل الإضافة دي
+               مفيهاش الحقل، فبينزل null والشاشة بترجع لسلوكها القديم. */
+            unitName:
+              node.unitName ??
+              CATALOG_LESSONS.find((l) => l.id === node.linkedLessonIds?.[0])?.chapterTitle ??
+              null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
             skillTitles: skillTitlesForLessons(node.linkedLessonIds),
