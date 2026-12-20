@@ -7,7 +7,6 @@ import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import {
   Card,
-  ConfidenceLabel,
   EmptyState,
   ErrorState,
   Pill,
@@ -38,7 +37,7 @@ function ExamCardItem({
         {/* An expected exam already sits under the «متوقع» heading: repeating
             it here printed the same word twice on one card, beside a confidence
             pill that says the same thing a third time. */}
-        {exam.origin !== "expected" ? (
+        {exam.origin === "official" || exam.origin === "platform" ? (
           <span className={styles.originTag} data-origin={exam.origin}>
             {exam.origin === "official" ? AR.exams.originOfficial : AR.exams.originPlatform}
           </span>
@@ -52,12 +51,10 @@ function ExamCardItem({
         <div className={styles.dateBlock}>
           <span className={styles.metaTick} aria-hidden="true" />
           <div className={styles.metaBody}>
+            {/* A date, or a dash: no «تقريبًا», no «متوقع», no guess dressed
+                as a fact. */}
             <p className={`t-body num ${styles.examDate}`}>
-              {exam.dateLabel}
-              {!exam.confirmed &&
-              !exam.dateLabel.includes("تقريب")
-                ? ` (${AR.exams.approxDate})`
-                : ""}
+              {exam.dateIso ? exam.dateLabel : "—"}
             </p>
             {exam.hasExactDate || exam.origin !== "expected" ? (
               <p
@@ -68,11 +65,7 @@ function ExamCardItem({
                 {AR.exams.sourceLabel}: {exam.dateSourceLabel}
               </p>
             ) : null}
-            {/* The type is the pill; the state is this line. Two pills plus the
-                group heading said the same thing three times. */}
-            <span className={styles.confidenceLine}>
-              <ConfidenceLabel confidence={exam.confidence} />
-            </span>
+
           </div>
         </div>
 
@@ -110,12 +103,6 @@ function ExamCardItem({
       ) : null}
       </div>
       </div>
-
-      {exam.origin === "expected" ? (
-        <p className="t-small" style={{ color: "var(--text-muted)" }}>
-          {AR.exams.expectedNoWeight}
-        </p>
-      ) : null}
 
       <div className={styles.scopeBlock}>
         <div className={styles.scopeHeading}>
@@ -158,9 +145,12 @@ export function ExamsScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
 
   const exams = snapshot?.exams ?? [];
-  const officialExams = exams.filter((exam) => exam.origin === "official");
+  /* An exam the plan guessed at is not a category on this screen any more: it
+     sits with the real ones, with no date, and he writes the date himself. */
+  const officialExams = exams.filter(
+    (exam) => exam.origin === "official" || exam.origin === "expected",
+  );
   const platformExams = exams.filter((exam) => exam.origin === "platform");
-  const expectedExams = exams.filter((exam) => exam.origin === "expected");
   const studentExams = exams.filter((exam) => exam.origin === "student");
   const yearEnd = snapshot?.yearEnd ?? null;
 
@@ -233,7 +223,6 @@ export function ExamsScreen() {
         {renderGroup("student", "من إدخالك", studentExams, "لسه مفيش امتحان كتبت تاريخه.", false)}
         {renderGroup("official", AR.exams.originOfficial, officialExams, AR.exams.emptyOriginOfficial, false)}
         {renderGroup("platform", AR.exams.originPlatform, platformExams, AR.exams.emptyOriginPlatform, false)}
-        {renderGroup("expected", AR.exams.originExpected, expectedExams, AR.exams.emptyOriginExpected, true, yearEnd ? 1 : 0)}
 
         {yearEnd ? (
           <section className={styles.groupSection} data-entrance="true" aria-label={AR.exams.yearEndGroup}>
@@ -257,7 +246,7 @@ export function ExamsScreen() {
                 {yearEnd.dateIso
                   ? `${formatArabicDateParts(yearEnd.dateIso).full} ${yearEnd.dateIso.slice(0, 4)}`
                   : "—"}
-                {!yearEnd.confirmed ? ` · ${AR.exams.yearEndNotConfirmed}` : ""}
+
               </p>
               <div className={styles.paperList} style={{ marginTop: 12 }}>
                 {yearEnd.papers.map((paper) => (
