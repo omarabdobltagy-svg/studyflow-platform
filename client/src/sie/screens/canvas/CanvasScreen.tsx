@@ -1312,6 +1312,35 @@ export function CanvasScreen() {
   const shownSubject = steps[shownIndex]?.subject ?? null;
 
   /* The line's own model: the same steps, carrying what a station draws. */
+  /* The path is not today only: a student has to see where he came from and
+     what is next. Today's nodes are the middle of the line; the next two days
+     add the upcoming stations after them. */
+  const upcomingNodes = useMemo<CanvasNode[]>(() => {
+    const days = snapshot?.plan.days ?? [];
+    const out: CanvasNode[] = [];
+    for (const day of days.slice(1, 3)) {
+      for (const node of day.nodes ?? []) {
+        if (out.length >= 3) break;
+        out.push({
+          id: node.id,
+          title: node.title,
+          subjectName: node.subjectName,
+          estimateMin: node.estimateMin > 0 ? node.estimateMin : 0,
+          status: "todo",
+          kind: node.kind,
+          started: false,
+          lessonLabels: node.lessonLabels,
+          reason: node.reason ? { text: node.reason.text } : null,
+          dueDate: day.date,
+          method: null,
+          source: null,
+        } as CanvasNode);
+      }
+      if (out.length >= 3) break;
+    }
+    return out;
+  }, [snapshot?.plan.days]);
+
   const spineNodes = useMemo<CanvasNode[]>(
     () =>
       steps.map((step) => {
@@ -1343,6 +1372,7 @@ export function CanvasScreen() {
       }),
     [steps, today],
   );
+  const pathNodes = useMemo<CanvasNode[]>(() => [...spineNodes, ...upcomingNodes], [spineNodes, upcomingNodes]);
 
   /* A branch is a real thing the lesson is tied to. The plan carries one source
      per step — the teacher's channel, the lecture's file — and nothing else: a
@@ -1696,7 +1726,7 @@ export function CanvasScreen() {
             <div ref={spineBoxRef} style={{ width: "100%" }}>
             {spineNodes.length > 0 ? (
               <Spine
-                nodes={spineNodes}
+                nodes={pathNodes}
                 activeIndex={shownIndex}
                 onComplete={(node) =>
                   actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) })
