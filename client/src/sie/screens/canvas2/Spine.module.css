@@ -90,7 +90,7 @@
 .line {
   display: grid;
   align-content: center;
-  gap: 3px;
+  gap: 5px;
   min-height: var(--row-h);
   padding-inline: var(--gutter);
   text-align: center;

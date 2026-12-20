@@ -2336,3 +2336,5 @@
 .cardActions .primary {
   min-height: 44px;
 }
+
+.head { padding-top: 20px; }
