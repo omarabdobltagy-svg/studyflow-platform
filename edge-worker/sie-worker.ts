@@ -86,6 +86,11 @@ const isolateCache = new Map<string, CoreState>();
    (خلصت، طاقة، إعدادات) عشان الأرقام تفضل صح. */
 const bootstrapCache = new Map<string, { body: string; epoch: number }>();
 let coreWriteEpoch = 0;
+/* إبطال الكاش لكل طالب لوحده. كان رقم عام على الـisolate: كتابة من أي طالب
+   (خلصت، طاقة، إعدادات) كانت بتضرب كاش كل الطلاب عليه، فمع طلاب حقيقيين
+   الـhit rate يميل للصفر وكل طلب يدفع التحقق وتسلسل ٩٨ كيلو من جديد. */
+const studentWriteEpoch = new Map<string, number>();
+const STUDENT_EPOCH_MAX = 5000;
 const BOOTSTRAP_CACHE_MAX = 200;
 
 function cachedJsonResponse(body: string, setCookies: string[], cache: "hit" | "miss"): Response {
@@ -1031,7 +1036,7 @@ export default {
       const afterWrite = (request.headers.get("x-sie-after-write") || "") === "1";
       if (isBootstrapRead && !afterWrite) {
         const hit = bootstrapCache.get(bootstrapKey);
-        if (hit && hit.epoch === coreWriteEpoch) {
+        if (hit && hit.epoch === (studentWriteEpoch.get(bootstrapKey) ?? 0)) {
           return cachedJsonResponse(hit.body, setCookies, "hit");
         }
       }
@@ -1070,11 +1075,17 @@ export default {
           : res.body;
       if (method !== "GET" && method !== "HEAD" && res.status < 400) {
         coreWriteEpoch += 1;
+        /* الطالب اللي كتب بس هو اللي كاشه بقى قديم. */
+        if (studentWriteEpoch.size >= STUDENT_EPOCH_MAX) studentWriteEpoch.clear();
+        studentWriteEpoch.set(bootstrapKey, coreWriteEpoch);
       }
       if (isBootstrapRead && res.status === 200) {
         if (bootstrapCache.size >= BOOTSTRAP_CACHE_MAX) bootstrapCache.clear();
         const serialized = JSON.stringify(bodyOut);
-        bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
+        bootstrapCache.set(bootstrapKey, {
+          body: serialized,
+          epoch: studentWriteEpoch.get(bootstrapKey) ?? 0,
+        });
         const cachedOut = cachedJsonResponse(serialized, setCookies, "miss");
         cachedOut.headers.set(
           "x-sie-timing",

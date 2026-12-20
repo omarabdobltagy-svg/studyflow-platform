@@ -266,12 +266,21 @@ export default function PlanScreen() {
   }
 
   if (isError || !snapshot) {
+    /* The failure used to be one bare line in the corner of an empty screen,
+       which reads as broken rather than as a state. It is a card in the middle
+       of the screen now: what happened, that it is not his fault, and a button
+       he can actually hit. */
     return (
-      <div style={{ minHeight: "100dvh", background: "#08090B", color: "#F2F5F8", padding: 24 }}>
-        <p>{error instanceof Error ? error.message : "ما قدرناش نحمّل الخطة دلوقتي"}</p>
-        <button type="button" onClick={() => void refetch()}>
-          جرّب تاني
-        </button>
+      <div className={styles.bootFail} role="alert" data-plan-error>
+        <div className={styles.bootFailCard}>
+          <p className={styles.bootFailTitle}>
+            {error instanceof Error && error.message ? error.message : "ما قدرناش نحمّل خطتك دلوقتي"}
+          </p>
+          <p className={styles.bootFailNote}>ده مش من عندك — جرّب تاني بعد شوية.</p>
+          <button type="button" className={styles.bootFailBtn} onClick={() => void refetch()}>
+            جرّب تاني
+          </button>
+        </div>
       </div>
     );
   }
