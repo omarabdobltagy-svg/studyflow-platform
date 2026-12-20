@@ -811,6 +811,12 @@ export default function ChatScreen() {
                     </div>
                   ) : null}
 
+                  {message.interrupted && !message.error && !message.streaming && (
+                    <div className={styles.interruptedLine}>
+                      <span>الرد اتقطع قبل ما يخلص. اللي وصل فوق زي ما هو.</span>
+                    </div>
+                  )}
+
                   {message.error && (
                     <div className={styles.errorBox}>
                       <span>{message.error}</span>
