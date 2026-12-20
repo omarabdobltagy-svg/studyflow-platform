@@ -71,7 +71,7 @@ function StepsPanel({
       </span>
       {onChange ? (
         <button type="button" className={styles.stepsChange} onClick={onChange} disabled={busy}>
-          {`غيّر الطريقة · ${method.nameAr}`}
+          غيّر الطريقة
         </button>
       ) : null}
       <span className={styles.stepsList}>
@@ -587,13 +587,6 @@ export function Station({
         </>
       )}
     </article>
-    {active && (onComplete || onMiss) ? (
-      <div className={styles.cardActions}>
-        <button type="button" className={styles.primary} onClick={onComplete}>
-          خلصت
-        </button>
-      </div>
-    ) : null}
     {/* The steps, as a panel of their own under the card: wide enough for a
         number, a one-line label, its minutes and a box on one row. */}
     {active && node.method && node.method.steps.length > 0 ? (
@@ -604,6 +597,13 @@ export function Station({
           onToggle={(stepId, done) => onToggleStep?.(node.id, stepId, done)}
           onChange={onChangeMethod ? () => onChangeMethod(node) : undefined}
         />
+      </div>
+    ) : null}
+    {active && (onComplete || onMiss) ? (
+      <div className={styles.cardActions}>
+        <button type="button" className={styles.primary} onClick={onComplete}>
+          خلصت
+        </button>
       </div>
     ) : null}
     {/* The next hop is said right after the button, before the branches: it is

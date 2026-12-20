@@ -15,15 +15,15 @@ const BY_TITLE: { test: RegExp; term: string }[] = [
   { test: /خط|بلاغة|أدب/, term: "Arabic calligraphy" },
   { test: /vocabulary|مفردات/, term: "London street" },
   { test: /grammar|قواعد/, term: "English grammar book" },
-  { test: /ذكاء|AI|neural/, term: "Artificial neural network" },
-  { test: /برمج|كود|code/, term: "Computer programming" },
+  { test: /ذكاء|AI|neural/, term: "Artificial neural network diagram" },
+  { test: /برمج|كود|code/, term: "Source code screenshot" },
 ];
 
 const BY_SUBJECT: { test: RegExp; term: string }[] = [
   { test: /تاريخ/, term: "History of Egypt" },
   { test: /عربي|عربية/, term: "Arabic manuscript" },
   { test: /إنجليز|انجليز|english/i, term: "England countryside" },
-  { test: /برمج|program|code|cs/i, term: "Computer programming" },
+  { test: /برمج|program|code|cs/i, term: "Source code screenshot" },
 ];
 
 export function imageTermFor(node: { subjectName?: string | null; title?: string | null }): string {
