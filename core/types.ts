@@ -874,6 +874,8 @@ export interface CapturedLectureGroup {
 }
 
 export interface CoreBootstrapSnapshot {
+  /** رقم واحد للمنهج: نفس اللي على شاشة المنهج، ونفس اللي في settings وroadmap. */
+  curriculumTaskCount?: number;
   isSeed: boolean;
   /** The lessons the state counts as covered, so a screen can show a mark that
    *  matches the coverage number instead of guessing from a platform list. */

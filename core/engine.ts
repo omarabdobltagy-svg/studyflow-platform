@@ -2438,6 +2438,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     viewer: viewerVal,
     backlog,
     roadmap,
+    /* نفس الرقم على السطح، عشان المساعد يقراه من مكان واحد بدل ما يقرا الإجمالي. */
+    curriculumTaskCount: roadmap.curriculumTaskCount ?? 0,
     capturedLectures: capturedLectureGroups(state),
     platformFacts: state.isSeed ? OMAR_PLATFORM_FACTS : undefined,
     plan: {

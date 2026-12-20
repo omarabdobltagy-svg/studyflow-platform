@@ -30,20 +30,39 @@ function inlineSegments(line: string): Inline[] {
   return segments;
 }
 
+/** A Latin token inside an Arabic line — a revision id, an address, a storage
+    key — is reordered by the bidi algorithm unless it is isolated, and then it
+    reads back scrambled. Wrapping the run keeps it as one left-to-right word. */
+const LATIN_RUN = /[A-Za-z][A-Za-z0-9_.@:#/-]*/g;
+
+function isolateLatin(text: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let match: RegExpExecArray | null;
+  LATIN_RUN.lastIndex = 0;
+  while ((match = LATIN_RUN.exec(text))) {
+    if (match.index > last) out.push(text.slice(last, match.index));
+    out.push(<bdi key={`bdi-${match.index}`}>{match[0]}</bdi>);
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 function renderLine(line: string, key: number): React.ReactNode {
   return (
     <React.Fragment key={key}>
       {inlineSegments(line).map((segment, index) =>
         segment.bold ? (
-          <strong key={index}>{segment.text}</strong>
+          <strong key={index}>{isolateLatin(segment.text)}</strong>
         ) : segment.code ? (
           <code key={index} className={styles.code}>
-            {segment.text}
+            {isolateLatin(segment.text)}
           </code>
         ) : segment.italic ? (
-          <em key={index}>{segment.text}</em>
+          <em key={index}>{isolateLatin(segment.text)}</em>
         ) : (
-          <React.Fragment key={index}>{segment.text}</React.Fragment>
+          <React.Fragment key={index}>{isolateLatin(segment.text)}</React.Fragment>
         ),
       )}
     </React.Fragment>

@@ -117,7 +117,15 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
     };
   });
   /* رقم واحد للمهام، ومعاه نسخة الكتالوج اللي اتقاس عليها. */
-  const lessonsTotal = typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0 ? roadmap.overallTotal : null;
+  /* الرقم اللي الشاشة بتطبعه هو اللي بيكسب: `curriculumTaskCount` هو نفس رقم
+     شاشة المنهج. إجمالي الـroadmap مصدر تاني لنفس السؤال، والمصدرين بيفترقوا. */
+  const carried = (roadmap as unknown as { curriculumTaskCount?: number } | undefined)?.curriculumTaskCount;
+  const lessonsTotal =
+    typeof carried === "number" && carried > 0
+      ? carried
+      : typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0
+        ? roadmap.overallTotal
+        : null;
   const revision = (snapshot.settings as { catalogRevision?: string } | undefined)?.catalogRevision ?? null;
   const lessonsDone = typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
   const subjectsCount = subjects.length || null;
@@ -138,7 +146,7 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
 
   const headline =
     lessonsTotal === null
-      ? "أرقام المنهج الكلية: إجمالي الدروس مش متاح في الحساب ده (متقولش رقم من عندك)."
+      ? "أرقام المنهج الكلية: إجمالي المهام مش متاح في الحساب ده (متقولش رقم من عندك)."
       : `أرقام المنهج الكلية: إجمالي المهام ${lessonsTotal}، اللي خلصه ${lessonsDone ?? 0}، عدد المواد ${subjectsCount ?? 0}${revision ? ` — محسوبة على الكتالوج ${revision}` : ""}.`;
 
   return (
@@ -147,7 +155,7 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
     JSON.stringify(
       {
         today,
-        curriculum: { lessonsTotal, lessonsDone, subjectsCount },
+        curriculum: { tasksTotal: lessonsTotal, tasksDone: lessonsDone, subjectsCount },
         mode: snapshot.plan.mode,
         settings: {
           capMin: snapshot.settings.capMin,
@@ -219,7 +227,9 @@ ${planContextFor(snapshot)}
 
 قواعد الأرقام (دي أهم حاجة، ومفيش استثناء):
 - أي رقم عن المنهج أو التقدم أو المواعيد لازم تاخده **حرفيًا** من البلوك اللي فوق. ممنوع تحسبه، تجمعه، تقرّبه، أو تقدّره.
-- إجمالي مهام المنهج مكتوب صريح في أول البلوك (lessonsTotal). لو الطالب سأل «كام مهمة في المنهج» جاوبه بالرقم ده، مش بمجموع تحسبه انت، واذكر معاه نسخة الكتالوج اللي في نفس السطر.
+- إجمالي مهام المنهج مكتوب صريح في أول البلوك (tasksTotal). لو الطالب سأل «كام مهمة في المنهج» جاوبه بالرقم ده، مش بمجموع تحسبه انت، واذكر معاه نسخة الكتالوج اللي في نفس السطر.
+- الوحدة الوحيدة للعد هي «مهمة» (والجمع «مهام») — نفس الكلمة اللي على شاشة المنهج. ممنوع «درس» أو «بند» أو «خطوة» للعدد الكلي.
+- أي إجمالي تكتبه لازم يكون **نفس** curriculum.tasksTotal من البلوك بالحرف. لو مش موجود، متكتبش رقم خالص.
 - لو الرقم مش موجود في البلوك أو مكتوب null: قول «مش عندي الرقم ده» واسأل عنه. ممنوع تخمين رقم، وممنوع تجمع أرقام المواد بنفسك عشان تطلع إجمالي.
 - اكتب كل الأرقام بالأرقام العربية-الهندية (٠١٢٣٤٥٦٧٨٩)، حتى في التواريخ والنسب والدقايق.
 - انت مش بتغيّر الخطة. انت بتقترح، والطالب هو اللي بيوافق.
