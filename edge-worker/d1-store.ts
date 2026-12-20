@@ -41,6 +41,7 @@ interface AccountRow {
   session_epoch?: number;
   email_verified_at?: string | null;
   recovery_email?: string | null;
+  pending_email?: string | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -56,6 +57,7 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     sessionEpoch: row.session_epoch ?? 0,
     emailVerifiedAt: row.email_verified_at ?? null,
     recoveryEmail: row.recovery_email ?? null,
+    pendingEmail: row.pending_email ?? null,
   };
 }
 

@@ -605,6 +605,15 @@ export function pruneUncapturedProgress(state: CoreState): { state: CoreState; p
 export function seedStarterPlan(state: CoreState): boolean {
   if (state.currentPlan.days.length > 0) return false;
   if (state.student.enrolledSubjectIds.length === 0) return false;
+  /*
+   * An account that has not been through the setup questions has no plan of its
+   * own, and building one from the catalogue is inventing a plan for a student
+   * nobody has asked yet: he signed up and found ٨٤ tasks over three weeks in
+   * subjects he never chose. It opens empty, and the setup builds the plan.
+   * The guard is here, not in the screen, because every read path goes through
+   * this function — a screen fix would only hide the plan, not stop making it.
+   */
+  if (!state.student.interviewCompleted) return false;
   const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({

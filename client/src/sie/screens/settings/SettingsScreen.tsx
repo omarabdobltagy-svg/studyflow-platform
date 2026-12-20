@@ -540,9 +540,13 @@ export function SettingsScreen() {
                   </span>
                   <span className={styles.rowHint}>
                     {mailNote ??
-                      (viewer.identifierKind === "phone"
-                        ? "حسابك على رقم موبايل — ضيف بريد عشان تقدر ترجّع كلمة السر لو نسيتها"
-                        : "بيتغيّر بعد ما تدوس على رابط التأكيد اللي هيوصلك")}
+                      (viewer.pendingEmailMasked
+                        ? `قيد التأكيد: ${viewer.pendingEmailMasked}`
+                        : viewer.recoveryEmailMasked
+                          ? `بريد الاسترجاع: ${viewer.recoveryEmailMasked}`
+                          : viewer.identifierKind === "phone"
+                            ? "حسابك على رقم موبايل — ضيف بريد عشان تقدر ترجّع كلمة السر لو نسيتها"
+                            : "بيتغيّر بعد ما تدوس على رابط التأكيد اللي هيوصلك")}
                   </span>
                 </span>
                 <span className={styles.rowValue}>
