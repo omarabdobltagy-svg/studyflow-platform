@@ -2213,3 +2213,30 @@
   word-break: normal;
   letter-spacing: normal;
 }
+
+/* The plate is one composition: the subject's name, centred, on its own colour
+   and pattern. No lesson title, no chip, no second line — and one fixed height
+   so every card on the line is the same shape. */
+.artPlate {
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  height: 96px;
+  padding: 0 18px;
+}
+
+.artPlate .artName {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #f4f6f8;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.artPlate .artKind {
+  display: none;
+}

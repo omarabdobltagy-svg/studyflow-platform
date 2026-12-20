@@ -109,7 +109,6 @@ function ArtPlate({ node }: { node: CanvasNode }) {
       aria-hidden="true"
     >
       <span className={styles.artName}>{arNum(name)}</span>
-      <span className={styles.artKind}>{arNum(kindWord(node))}</span>
     </span>
   );
 }
