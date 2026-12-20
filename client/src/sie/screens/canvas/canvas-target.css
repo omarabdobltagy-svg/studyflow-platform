@@ -2505,3 +2505,30 @@ body {
 .mw-panel.mw-rail {
   top: 0 !important;
 }
+
+/* ---------- sticky: الشكل النهائي ---------- */
+
+/* عنوان الكانفس اتولد `absolute` جوه اللوحة. لما بقى sticky بقى يقف في نص
+   الشاشة فوق الكروت وشفاف — فبيرجع لطبيعته. */
+.mw-canvas-head {
+  position: absolute;
+}
+
+/* الرايلين: sticky بـ`top: 0` وارتفاع يسمح له يلزق، والأب مش بيقصّ. */
+@media (min-width: 1024px) {
+  .mw-panel.mw-nav,
+  .mw-panel.mw-rail {
+    position: sticky !important;
+    top: 0 !important;
+    height: auto !important;
+    max-height: 100dvh !important;
+    align-self: flex-start !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* الفراغ الميت تحت آخر محتوى: الدوك ثابت، فمش محتاجين ٢٠٠ بكسل زيادة. */
+.main {
+  padding-bottom: calc(var(--dock-h, 76px) + 16px + env(safe-area-inset-bottom, 0px)) !important;
+}
