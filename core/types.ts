@@ -148,6 +148,8 @@ export interface Lesson extends Provenance {
    * الدرس، مش مهام: مبتتحسبش في عدّ الخطة.
    */
   skillIds?: string[];
+  /** أرقام محاضرات بسطتهالك اللي بتغطي الدرس ده. فاضي = مفيش محاضرة، ذاكر من الكتاب. */
+  lectureNumbers?: number[];
 }
 
 export interface Lecture extends Provenance {
@@ -908,6 +910,8 @@ export interface CoreBootstrapSnapshot {
         lessonLabels: string[];
         /** مهارات الدرس بالاسم، عشان الشاشة تعرضها جوه المهمة من غير ما تعرف الكتالوج. */
         skillTitles?: string[];
+        /** محاضرات المستر اللي بتغطي المهمة. فاضية = مفيش محاضرة، والشاشة مش بتعرض خانة. */
+        resources?: { kind: "lecture" | "video" | "file"; title: string; teacherName?: string | null }[];
         estimateMin: number;
         /** How to study this card, chosen by the engine or by him. */
         method?: {

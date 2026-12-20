@@ -7,6 +7,8 @@ import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION, INITIAL_EXAMS } from "./catalog";
 import { ARABIC_SKILLS, skillTitlesForLessons } from "./arabic-skills";
+import { lectureNumbersForLessons } from "./arabic-lecture-map";
+import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../shared/sie-catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -2489,6 +2491,13 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
             skillTitles: skillTitlesForLessons(node.linkedLessonIds),
+            /* المحاضرات اللي بتغطي دروس المهمة. درس ملوش محاضرة بيطلع بقايمة
+               فاضية، والشاشة بتقول «ذاكر من الكتاب» بدل خانة فاضية. */
+            resources: lectureNumbersForLessons(node.linkedLessonIds).map((number) => ({
+              kind: "lecture" as const,
+              title: OMAR_ARB_LECTURES.find((lecture) => lecture.index === number)?.label ?? `المحاضرة ${number}`,
+              teacherName: "أ. محمد صلاح",
+            })),
             estimateMin: node.estimatedMinutes,
             partIndex: node.partIndex,
             partTotal: node.partTotal,

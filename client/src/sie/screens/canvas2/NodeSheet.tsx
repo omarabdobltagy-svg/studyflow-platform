@@ -14,6 +14,8 @@ export interface SheetNode {
   lessonLabels?: string[] | null;
   /** مهارات الدروس اللي الخطوة دي بتدرّسها، بالاسم. */
   skillTitles?: string[] | null;
+  /** محاضرات المستر اللي بتغطي الخطوة. فاضية = مفيش محاضرة. */
+  resources?: { kind: string; title: string; teacherName?: string | null }[] | null;
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
 }
 import styles from "./NodeSheet.module.css";
@@ -80,6 +82,24 @@ export function NodeSheet({
           </div>
         ) : null}
       </dl>
+
+      {node.resources && node.resources.length > 0 ? (
+        <div className={styles.skills} data-node-lectures>
+          <p className={styles.skillsHead}>ومعاها محاضرة المستر</p>
+          <ul className={styles.skillList}>
+            {node.resources.map((resource) => (
+              <li key={resource.title} className={styles.skill}>
+                {arTitle(resource.title)}
+                {resource.teacherName ? ` · ${resource.teacherName}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : node.subjectName === "اللغة العربية" ? (
+        <div className={styles.skills} data-node-no-lecture>
+          <p className={styles.skillsHead}>مفيش محاضرة للدرس ده — ذاكر من الكتاب</p>
+        </div>
+      ) : null}
 
       {node.skillTitles && node.skillTitles.length > 0 ? (
         <div className={styles.skills} data-node-skills>

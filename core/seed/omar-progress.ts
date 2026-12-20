@@ -159,7 +159,7 @@ export const OMAR_OUTSTANDING_HOMEWORK: Array<{
 ];
 
 /**
- * بسطتهالك's thirteen lectures, in the platform's own naming. They are the unit
+ * بسطتهالك's fifteen lectures, in the platform's own naming. They are the unit
  * he actually opens; the book's eighteen texts are what those lectures cover.
  *
  * Only lecture seven's contents are known, from what he told us on 17 December:
@@ -186,4 +186,17 @@ export const OMAR_ARB_LECTURES: Array<{ index: number; label: string; topics: st
   { index: 10, label: "المحاضرة العاشرة", topics: [], textIds: [] },
   { index: 11, label: "المحاضرة الحادية عشرة", topics: [], textIds: [] },
   { index: 12, label: "المحاضرة الثانية عشرة", topics: [], textIds: [] },
+  /* المحاضرتان اللي فهرس المنصة بيسميهم ١٣ و١٤: مواضيعهم من الفهرس نفسه. */
+  {
+    index: 13,
+    label: "المحاضرة الثالثة عشرة",
+    topics: ["نص: يا أخي الإنسان", "تعبير: كتابة فقرة استهلالية", "بلاغة: الموسيقى والصورة الممتدة", "نحو: العطف"],
+    textIds: ["ARB_U3_L3"],
+  },
+  {
+    index: 14,
+    label: "المحاضرة الرابعة عشرة",
+    topics: ["بلاغة: العلاقات بين الجمل", "تعبير: كتابة فقرة تحليلية", "قصة: شمس وليل"],
+    textIds: ["ARB_G2_BAC_STORY_5"],
+  },
 ];

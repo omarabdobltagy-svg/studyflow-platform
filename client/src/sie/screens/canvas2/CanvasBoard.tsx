@@ -31,6 +31,8 @@ export interface CanvasNode {
   lessonLabels?: string[];
   /** مهارات الدروس اللي المهمة دي بتدرّسها. وسوم، مش خطوات. */
   skillTitles?: string[];
+  /** محاضرات المستر اللي بتغطي المهمة. فاضية = مفيش محاضرة. */
+  resources?: { kind: string; title: string; teacherName?: string | null }[];
   /** The platform record behind the step: who teaches it, and when it was opened. */
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
   /** The plan's own sentence about why this step is here. */

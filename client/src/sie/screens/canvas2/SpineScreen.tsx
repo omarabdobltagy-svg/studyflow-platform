@@ -119,6 +119,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         started: node.started,
         lessonLabels: node.lessonLabels,
         skillTitles: node.skillTitles,
+        resources: node.resources,
         /* The plan's own sentence about why this step is here: the card prints
            it as its description, so it travels with the node. */
         reason: node.reason ? { text: node.reason.text } : null,

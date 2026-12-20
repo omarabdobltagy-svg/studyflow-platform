@@ -3,6 +3,7 @@ import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
 import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
 import { ARABIC_BRANCHES } from "./arabic-branches";
 import { SKILLS_BY_LESSON } from "./arabic-skills";
+import { LECTURES_BY_LESSON } from "./arabic-lecture-map";
 
 const BASE_CREATED = "2026-09-15T08:00:00.000Z";
 /** Bumped when the lesson list changes shape, so a stored plan can be rebuilt. */
@@ -659,6 +660,8 @@ for (const branch of ARABIC_BRANCHES) {
 for (const lesson of CATALOG_LESSONS) {
   const skillIds = SKILLS_BY_LESSON[lesson.id];
   if (skillIds && skillIds.length > 0) lesson.skillIds = skillIds;
+  const lectureNumbers = LECTURES_BY_LESSON[lesson.id];
+  if (lectureNumbers && lectureNumbers.length > 0) lesson.lectureNumbers = lectureNumbers;
 }
 
 const SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
