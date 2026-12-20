@@ -130,37 +130,40 @@
       });
       defs.appendChild(g);
     };
-    layout.segments.forEach((seg, idx) => {
-      const p = document.createElementNS(svgNS, "path");
-      p.setAttribute("d", seg.d);
-      p.setAttribute("pathLength", "1");
-      p.setAttribute("class", "spine-line" + (seg.i <= nowIndex ? " done" : ""));
-      p.style.animationDelay = `${Math.min(idx, 6) * 60}ms`;
-      const ys = [...seg.d.matchAll(/(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[2]));
-      if (ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > 1) {
-        const firstSeg = idx === 0;
-        const lastSeg = idx === layout.segments.length - 1;
-        if (firstSeg || lastSeg) {
-          const gid = `spineFade${idx}`;
-          const stops = [];
-          if (firstSeg) stops.push([0, 0], [14, 1]);
-          if (lastSeg) stops.push([86, 1], [100, 0]);
-          if (!firstSeg) stops.unshift([0, 1]);
-          if (!lastSeg) stops.push([100, 1]);
-          addFade(
-            gid,
-            SPINE_X,
-            Math.min(...ys),
-            SPINE_X,
-            Math.max(...ys),
-            seg.i <= nowIndex ? "stop-done" : "stop-muted",
-            stops
-          );
-          p.setAttribute("stroke", `url(#${gid})`);
-        }
-      }
-      svg.appendChild(p);
-    });
+    const badgesForLine = layout.badges;
+    if (badgesForLine.length > 1) {
+      const y0 = badgesForLine[0].y;
+      const y1 = badgesForLine[badgesForLine.length - 1].y;
+      const line = document.createElementNS(svgNS, "path");
+      line.setAttribute("d", `M ${SPINE_X},${y0} L ${SPINE_X},${y1}`);
+      line.setAttribute("pathLength", "1");
+      line.setAttribute("class", "spine-line");
+      const gid = "spineLine";
+      const g = document.createElementNS(svgNS, "linearGradient");
+      g.setAttribute("id", gid);
+      g.setAttribute("gradientUnits", "userSpaceOnUse");
+      g.setAttribute("x1", String(SPINE_X));
+      g.setAttribute("y1", String(y0));
+      g.setAttribute("x2", String(SPINE_X));
+      g.setAttribute("y2", String(y1));
+      const split = nowIndex >= 0 ? (badgesForLine[nowIndex].y - y0) / Math.max(1, y1 - y0) : 0;
+      const stop = (off, op, cls) => {
+        const s2 = document.createElementNS(svgNS, "stop");
+        s2.setAttribute("offset", `${(off * 100).toFixed(2)}%`);
+        s2.setAttribute("stop-opacity", String(op));
+        s2.setAttribute("class", cls);
+        g.appendChild(s2);
+      };
+      stop(0, 0, "stop-done");
+      stop(0.05, 1, "stop-done");
+      stop(split, 1, "stop-done");
+      stop(split, 1, "stop-muted");
+      stop(0.95, 1, "stop-muted");
+      stop(1, 0, "stop-muted");
+      defs.appendChild(g);
+      line.style.stroke = `url(#${gid})`;
+      svg.appendChild(line);
+    }
     root.appendChild(svg);
     if (nowIndex >= 0) {
       const nb = layout.badges[nowIndex];
@@ -230,7 +233,7 @@
           p2.style.animationDelay = `${120 + k * 60}ms`;
           const fgid = `fanFade${k}`;
           addFade(fgid, CARD_X + cardW, anchorY, satX, top + tileH / 2, "stop-accent", [[0, 1], [62, 0.75], [100, 0]]);
-          p2.setAttribute("stroke", `url(#${fgid})`);
+          p2.style.stroke = `url(#${fgid})`;
           svg.appendChild(p2);
         });
       }
@@ -246,7 +249,7 @@
         line.setAttribute("class", "branch");
         line.setAttribute("pathLength", "1");
         addFade(`branchFade`, branchX, cardTop + cardH, SPINE_X, lastDot + 20, "stop-muted", [[0, 1], [78, 0.8], [100, 0]]);
-        line.setAttribute("stroke", "url(#branchFade)");
+        line.style.stroke = "url(#branchFade)";
         svg.appendChild(line);
         steps.forEach((st, k) => {
           const dotY = firstDot + k * 44;
