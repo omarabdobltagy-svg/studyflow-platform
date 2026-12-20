@@ -24,8 +24,6 @@ export type GradeYearId = "G1" | "G2" | "G3";
 export type LecturePart = "video" | "file" | "homework" | "external";
 export type LectureState = { video: boolean; file: boolean; homework: boolean; external: boolean };
 
-export type BranchStand = { lastReachedNodeId: string | null; gaps: string[] };
-
 export type SubjectProgress = {
   unknown: boolean;
   lectures: Record<string, LectureState>;
@@ -34,22 +32,12 @@ export type SubjectProgress = {
 
 export type StartDraft = {
   step: number;
-  /**
-   * أين يقف في كل فرع: آخر درس وصله، والفجوات اللي عدّاها ولم يتقنها.
-   * ده الموديل اللي الأونبوردنج بيسلّمه للمحرك — مفيش «وضع» ولا «متأخر».
-   */
-  branchStand: Record<string, BranchStand>;
   systemId: FlowSystemId | "";
   gradeYear: GradeYearId | "";
   trackId: string;
   trackText: string;
   electiveChoice: Record<string, string>;
   customSubjects: string[];
-  /** The teacher each subject is actually studied with; empty means «بعدين». */
-  teacherBySubject: Record<string, string>;
-  /** How many days a week he studies, and how long a day he can hold. */
-  studyDays: number;
-  dayMinutes: number;
   progress: Record<string, SubjectProgress>;
   studentName: string;
   phone: string;
@@ -95,16 +83,12 @@ export const emptyProgress: SubjectProgress = { unknown: false, lectures: {}, cu
 
 export const emptyDraft: StartDraft = {
   step: 1,
-  branchStand: {},
   systemId: "",
   gradeYear: "",
   trackId: "",
   trackText: "",
   electiveChoice: {},
   customSubjects: [],
-  teacherBySubject: {},
-  studyDays: 5,
-  dayMinutes: 60,
   progress: {},
   studentName: "",
   phone: "",
@@ -121,12 +105,8 @@ export function readDraft(): StartDraft {
       ...emptyDraft,
       ...parsed,
       step: Math.min(Math.max(Number(parsed.step) || 1, 1), 3),
-      branchStand: parsed.branchStand ?? {},
       electiveChoice: parsed.electiveChoice ?? {},
       customSubjects: parsed.customSubjects ?? [],
-      teacherBySubject: parsed.teacherBySubject ?? {},
-      studyDays: Number(parsed.studyDays) || 5,
-      dayMinutes: Number(parsed.dayMinutes) || 60,
       progress: parsed.progress ?? {},
     };
   } catch {

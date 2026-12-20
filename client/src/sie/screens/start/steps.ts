@@ -1,29 +1,33 @@
 /**
- * One counter for the whole journey, and the journey is three steps.
+ * One counter for the whole journey.
  *
- * Omar's correction (Dec 20): the account is not a step of its own — it is the
- * end of the quick details, and completing the profile is the same thing as
- * choosing the detailed settings. So: welcome → details + account → finish the
- * profile. Every screen reads its number from here, so no screen can claim to
- * be the fourth of three.
+ * The order Omar set: welcome → the quick details → the account → completing
+ * the profile → the detailed settings. Every screen that shows a step number
+ * reads it from here, so no screen can claim to be the fourth of three: the
+ * questions inside the details step are questions, not steps.
  */
 import { arDigits } from "../../copy/ar";
 
-export const JOURNEY = ["الترحيب", "التفاصيل والحساب", "إكمال الملف"] as const;
+export const JOURNEY = [
+  "الترحيب",
+  "التفاصيل السريعة",
+  "الحساب",
+  "إكمال الملف",
+  "التفاصيل التفصيلية",
+] as const;
 
 export type JourneyKey = "welcome" | "details" | "account" | "profile" | "settings";
 
 const POSITION: Record<JourneyKey, number> = {
   welcome: 1,
   details: 2,
-  account: 2,
-  profile: 3,
-  settings: 3,
+  account: 3,
+  profile: 4,
+  settings: 5,
 };
 
 export function journeyLabel(key: JourneyKey): string {
   const index = POSITION[key];
-  /* أرقام عربية: «الخطوة ٢ من ٣»، زي باقي الشاشة. */
   return `الخطوة ${arDigits(index)} من ${arDigits(JOURNEY.length)} · ${JOURNEY[index - 1]}`;
 }
 
