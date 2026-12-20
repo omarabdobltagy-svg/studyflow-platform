@@ -27,8 +27,8 @@ const LESSON_RULES: { test: RegExp; categories: string[]; words: RegExp }[] = [
   },
   {
     test: /brand|marketing|إعلان|تسويق|social|media/i,
-    categories: ["Category:Brand management", "Category:Retail", "Category:Shop windows"],
-    words: /brand|retail|shop|store|window|product|market|display/i,
+    categories: ["Category:Retail", "Category:Shop windows", "Category:Storefronts"],
+    words: /retail|shop|store|window|product|market|display|front/i,
   },
   {
     test: /machine learning|تعلم الآلي|neural|شبكات عصبية|بيانات/i,
@@ -83,7 +83,7 @@ const USED = new Set<string>();
 const CACHE = new Map<string, string | null>();
 
 /** A photograph, not a drawing: vector art, diagrams and logos are refused. */
-const DRAWING = /diagram|logo|icon|chart|graph|scheme|clipart|drawing|illustration|vector|svg|map\b|poster|flag|coat of arms/i;
+const DRAWING = /diagram|logo|icon|chart|graph|scheme|clipart|drawing|illustration|vector|svg|map\b|poster|flag|coat of arms|how much|talking|mentions|survey|statistic|trend|share of|analysis|infographic/i;
 
 function acceptable(mime: string | undefined, width: number | undefined, name: string): boolean {
   if (!mime || !/^image\/(jpeg|png|webp)$/.test(mime)) return false;
