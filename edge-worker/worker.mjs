@@ -31438,10 +31438,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "172cb33e82f2996a4b5503d0bdea48dcbfb4d17c";
+var BUILD_COMMIT = "15dafd06eb2c33669769902b298246568fb7bc17";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(profile): the strip rides above the dock on a phone";
-var BUILD_AT = "2026-12-20T13:39:32.147Z";
+var BUILD_SUBJECT = "fix(badge): 44px strip at every width, above the dock, hint hidden";
+var BUILD_AT = "2026-12-20T13:43:25.253Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
