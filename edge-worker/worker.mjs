@@ -29548,7 +29548,7 @@ function computeBootstrapSnapshot(state, viewer) {
       papers: state.student.enrolledSubjectIds.map((subId) => {
         const subjectName = CATALOG_SUBJECTS.find((sub) => sub.id === subId)?.nameAr ?? subId;
         const paper = state.exams.find((e) => e.type === "final" && e.subjectId === subId);
-        return { subjectName, dateLabel: paper?.dateLabel ?? null };
+        return { subjectName, dateLabel: paper?.dateLabel ? arNum(paper.dateLabel) : null };
       })
     },
     progress: {
@@ -30475,10 +30475,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "07ca20ee858792d63be81d0465c7e662b9894235";
+var BUILD_COMMIT = "e114ffde6495dc1b5fd63f1ed05f5b83edf860e5";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix203: \u0644\u0650\u064A\u0628\u0644 \u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u064A\u062A\u062D\u0648\u0651\u0644 \u0644\u0623\u0631\u0642\u0627\u0645 \u0639\u0631\u0628\u064A\u0629 \u0648\u0642\u062A \u0627\u0644\u0642\u0631\u0627\u0621\u0629";
-var BUILD_AT = "2026-12-20T09:29:32.308Z";
+var BUILD_SUBJECT = "fix204: \u0644\u0650\u064A\u0628\u0644 \u0648\u0631\u0642\u0629 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0628\u0623\u0631\u0642\u0627\u0645 \u0639\u0631\u0628\u064A\u0629";
+var BUILD_AT = "2026-12-20T09:30:29.452Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
