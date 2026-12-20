@@ -31116,10 +31116,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e193fe489242e7ee40f4175a1bfa203c8a96ea1d";
+var BUILD_COMMIT = "6bd14d17f986009f66e093a630b004bff60d6c6e";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(copy): a day is said in hours \u2014 \u0633\u0627\u0639\u0629 \u0648\u0631\u0628\u0639, \u0633\u0627\u0639\u0629 \u0648\u062A\u0644\u062A \u2014 and a task stays in minutes";
-var BUILD_AT = "2026-12-20T12:03:03.234Z";
+var BUILD_SUBJECT = "fix(copy): the day counts \u0645\u0647\u0627\u0645, never \u062E\u0637\u0648\u0627\u062A";
+var BUILD_AT = "2026-12-20T12:04:23.186Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
