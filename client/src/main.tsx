@@ -8,6 +8,9 @@ import { SieThemeProvider } from "./sie/design/theme";
 import { SieMetricProvider } from "./sie/design/metric";
 import { applyDemoFromUrl } from "./sie/core/demo";
 import { guardBuild } from "./lib/buildGuard";
+import { bootMark } from "./lib/bootMarks";
+
+bootMark("entry-exec");
 
 const queryClient = new QueryClient({
   defaultOptions: {

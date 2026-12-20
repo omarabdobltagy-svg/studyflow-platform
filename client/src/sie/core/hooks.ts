@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { CapOption, CoreBootstrapSnapshot, MissCause, PlanIntensity, PlanMode, StudyWindow } from "@core/types";
 import { fetchPlanBrief, type PlanBriefPayload } from "./aiClient";
 import { fetchViewer, type Viewer } from "./auth";
+import { bootMark } from "../../lib/bootMarks";
 import { coreApiClient, readDevQueryParam } from "./client";
 
 function makeIdemKey(): string {
@@ -50,7 +51,10 @@ export function useBootstrap() {
         // Hold in loading state intentionally for QA inspection of skeletons
         return new Promise<CoreBootstrapSnapshot>(() => {});
       }
-      return coreApiClient.getBootstrap(scenario);
+      bootMark("state-start");
+      const snap = await coreApiClient.getBootstrap(scenario);
+      bootMark("state-end");
+      return snap;
     },
     /* التنقل بين الشاشات مش سبب لنداء جديد: دقيقة كاملة بنفس الخطة، وأي
        كتابة بتحدّث الكاش فورًا بـsetQueryData. */

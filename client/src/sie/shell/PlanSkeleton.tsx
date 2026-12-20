@@ -8,7 +8,7 @@ import styles from "./PlanSkeleton.module.css";
  */
 export function PlanSkeleton() {
   return (
-    <div className={styles.screen} aria-busy="true" data-skeleton>
+    <div aria-busy="true" data-skeleton className={styles.screen + " bs-skeleton"}>
       <span className={styles.head} />
       <div className={styles.col}>
         <span className={styles.card} />

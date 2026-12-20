@@ -17,6 +17,7 @@
  */
 
 import { clearDeviceVault } from "./deviceVault";
+import { bootMark } from "../../lib/bootMarks";
 
 export type SessionMode = "server" | "device" | "guest" | "signed_out" | "offline";
 export interface Viewer {
@@ -210,8 +211,10 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
  * no account store (a 503), which is a fact the server itself states.
  */
 export async function fetchViewer(): Promise<Viewer> {
+  bootMark("auth-start");
   try {
     const out = await call<{ viewer?: Viewer; accountService?: string }>("/auth/me");
+    bootMark("auth-end");
     const server = out.viewer ?? ANON;
     if (server.authenticated) {
       const viewer: Viewer = { ...server, mode: "server", accountService: "available" };
