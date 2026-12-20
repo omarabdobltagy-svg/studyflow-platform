@@ -1576,3 +1576,30 @@
     width: 140px;
   }
 }
+
+/* The lesson's own video frame, 16:9, cropped to fill and never letterboxed. */
+.artPhoto {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 2px 0 12px;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: #101318;
+}
+
+.artPhoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artPhotoFade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 12, 15, 0) 55%, rgba(12, 14, 18, 0.55) 100%);
+  pointer-events: none;
+}

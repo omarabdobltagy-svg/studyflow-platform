@@ -1,6 +1,7 @@
 import React from "react";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
+import { nextThumbnail, thumbnailFor } from "./lessonVideos";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./Station.module.css";
 
@@ -134,6 +135,9 @@ export function Station({
   afterAction?: string | null;
 }) {
   const sidesRef = React.useRef<HTMLSpanElement>(null);
+  /* The lesson's own video frame. A frame that will not load steps down to the
+     next size, and then to the plate — never a broken box. */
+  const [frame, setFrame] = React.useState<string | null>(() => thumbnailFor(node.id));
   const [wires, setWires] = React.useState<{ d: string; sx: number; sy: number; ex: number; ey: number }[]>([]);
   /* The branches centre themselves on the card's middle: two on one side and
      one on the other line up around the same centre line. */
@@ -317,13 +321,25 @@ export function Station({
               {`${arNum(index)} | ${chipWord}`}
             </span>
           </div>
-          {/* The payload carries no picture for a lesson, and a photograph of
-              another lesson is a lie. This is the deliberate stand-in: the
-              subject's own name, set as the card's header plate. */}
-          <span className={styles.artPlate} aria-hidden="true">
-            <span className={styles.artName}>{arNum(node.subjectName ?? "")}</span>
-            <span className={styles.artKind}>{arNum(kindWord(node))}</span>
-          </span>
+          {/* The lesson's own video frame when the catalogue has one; otherwise
+              the deliberate stand-in — the subject's name set as a plate. A
+              picture of a different lesson is never used to fill the gap. */}
+          {frame ? (
+            <span className={styles.artPhoto}>
+              <img
+                src={frame}
+                alt=""
+                loading="lazy"
+                onError={() => setFrame((current) => nextThumbnail(current))}
+              />
+              <span className={styles.artPhotoFade} aria-hidden="true" />
+            </span>
+          ) : (
+            <span className={styles.artPlate} aria-hidden="true">
+              <span className={styles.artName}>{arNum(node.subjectName ?? "")}</span>
+              <span className={styles.artKind}>{arNum(kindWord(node))}</span>
+            </span>
+          )}
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>
