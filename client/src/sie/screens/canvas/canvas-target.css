@@ -2234,3 +2234,101 @@ body {
   max-width: 100%;
   min-width: 0;
 }
+
+/* ============================================================================
+   One layout above 1024: three columns in flow. No 1180 artboard, no scale.
+   The board is the middle column and the two panels are its neighbours; the
+   card and its steps stack in that column at every width.
+   ============================================================================ */
+@media (min-width:1024px){
+  .mw-body{
+    display:block!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    overflow:visible!important;
+    padding-bottom:0!important;
+  }
+  .mw-app{
+    display:grid!important;
+    grid-template-columns:minmax(240px,300px) minmax(0,1fr) minmax(240px,320px)!important;
+    align-items:start!important;
+    gap:24px!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    min-height:100dvh!important;
+    padding:24px 24px 132px!important;
+    margin:0!important;
+    transform:none!important;
+    overflow:visible!important;
+    direction:rtl!important;
+  }
+  .mw-panel.mw-nav{
+    grid-column:1!important;
+    grid-row:1!important;
+    position:sticky!important;
+    top:24px!important;
+    inset:auto!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    transform:none!important;
+  }
+  .mw-stage{
+    grid-column:2!important;
+    grid-row:1!important;
+    position:relative!important;
+    display:flex!important;
+    flex-direction:column!important;
+    gap:16px!important;
+    width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:0!important;
+  }
+  .mw-panel.mw-rail{
+    grid-column:3!important;
+    grid-row:1!important;
+    position:sticky!important;
+    top:24px!important;
+    inset:auto!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    transform:none!important;
+  }
+  .mw-canvas-head,
+  .mw-line{
+    position:static!important;
+    inset:auto!important;
+    left:auto!important;
+    right:auto!important;
+    top:auto!important;
+    bottom:auto!important;
+    width:100%!important;
+    max-width:none!important;
+    height:auto!important;
+    transform:none!important;
+  }
+  .mw-line{
+    display:flex!important;
+    flex-direction:column!important;
+    gap:16px!important;
+  }
+  .mw-line .mw-card,
+  .mw-card--hero{
+    position:relative!important;
+    left:auto!important;
+    top:auto!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+  .mw-grid-layer{position:fixed!important}
+  .mw-zoom,.mw-pz-hint{display:none!important}
+}
+
+/* The middle column keeps a reading width on a wide screen, centred. */
+@media (min-width:1440px){
+  .mw-app{grid-template-columns:minmax(280px,360px) minmax(0,1fr) minmax(280px,360px)!important}
+  .mw-stage{max-width:720px!important;margin:0 auto!important}
+}

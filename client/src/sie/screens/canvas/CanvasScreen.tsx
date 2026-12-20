@@ -1315,6 +1315,8 @@ export function CanvasScreen() {
              the wide board must say what the phone says. */
           reason: node?.reason ? { text: node.reason.text } : null,
           dueDate: node?.dueDate,
+          /* The wide board draws the same card as the phone, steps and all. */
+          method: node?.method ?? null,
           source: node?.source
             ? {
                 label: node.source.label,
@@ -1687,6 +1689,9 @@ export function CanvasScreen() {
                 onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
                 branches={branches}
                 centre={false}
+                onToggleStep={(nodeId, stepId, done) => actions.toggleMethodStep.mutate({ nodeId, stepId, done })}
+                onChangeMethod={(node) => setMethodNode({ id: node.id, estimateMin: node.estimateMin, method: node.method ?? null })}
+                methodBusy={actions.toggleMethodStep.isPending || actions.setNodeMethod.isPending}
               />
             ) : null}
             </div>

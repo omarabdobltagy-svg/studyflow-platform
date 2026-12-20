@@ -14,6 +14,24 @@ import { photoForLesson } from "../canvas/canvasPhotos";
 
 type Subject = "history" | "arabic" | "english" | "code" | "neutral";
 
+/**
+ * A lesson can be more specific than its subject: «Social Media and Self-Image»
+ * is not «a book page», and «أساسيات التعلم الآلي» is not «an old computer».
+ * These are checked before the subject's own rules.
+ */
+const LESSON_RULES: { test: RegExp; categories: string[]; words: RegExp }[] = [
+  {
+    test: /social media|selfie|سوشيال|سيلفي/i,
+    categories: ["Category:Social media", "Category:Selfies", "Category:Smartphones"],
+    words: /social|selfie|smartphone|phone|instagram|facebook|twitter|screen/i,
+  },
+  {
+    test: /machine learning|تعلم الآلي|neural|شبكات عصبية|بيانات/i,
+    categories: ["Category:Machine learning", "Category:Artificial neural networks", "Category:Data visualization"],
+    words: /machine learning|neural|data|learning|algorithm|network/i,
+  },
+];
+
 /** The subject's own categories on Commons, and the words a file must carry. */
 const SUBJECT_RULES: {
   test: RegExp;
@@ -48,7 +66,10 @@ const SUBJECT_RULES: {
 ];
 
 function ruleFor(node: { subjectName?: string | null; title?: string | null }) {
-  const hay = `${node.subjectName ?? ""} ${node.title ?? ""}`;
+  const title = node.title ?? "";
+  const hay = `${node.subjectName ?? ""} ${title}`;
+  const lesson = LESSON_RULES.find((rule) => rule.test.test(title));
+  if (lesson) return lesson;
   return SUBJECT_RULES.find((rule) => rule.test.test(hay)) ?? null;
 }
 
@@ -88,8 +109,10 @@ function hashOf(text: string): number {
 export async function imageFor(node: { id: string; subjectName?: string | null; title?: string | null }): Promise<string | null> {
   if (CACHE.has(node.id)) return CACHE.get(node.id) ?? null;
 
-  /* 1. The curated photo for this subject, if it is not already on another card. */
-  const curated = photoForLesson(node.subjectName ?? "", node.title ?? "");
+  /* 1. The curated photo for this subject, when the lesson is not about
+     something more specific than its subject. */
+  const specific = LESSON_RULES.some((rule) => rule.test.test(node.title ?? ""));
+  const curated = specific ? null : photoForLesson(node.subjectName ?? "", node.title ?? "");
   if (curated && !USED.has(curated.src)) {
     USED.add(curated.src);
     CACHE.set(node.id, curated.src);
