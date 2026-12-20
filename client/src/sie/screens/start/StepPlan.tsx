@@ -13,7 +13,16 @@ const KIND_LABELS: Record<string, string> = {
   external: "مراجعة خارجية",
 };
 
-export function StepPlan({ draft, onEdit }: { draft: StartDraft; onEdit: () => void }) {
+export function StepPlan({
+  draft,
+  preview,
+  onEdit,
+}: {
+  draft: StartDraft;
+  /** أرقام الخطة الحقيقية من المحرك — مش تقدير محلي. */
+  preview: { days: number; steps: number; minutes: number } | null;
+  onEdit: () => void;
+}) {
   const plan = buildWeekPlan(draft);
   const subjects = resolveSubjects(draft);
 
@@ -28,8 +37,13 @@ export function StepPlan({ draft, onEdit }: { draft: StartDraft; onEdit: () => v
           : "."}
       </p>
 
+      {preview ? (
+        <p className={styles.previewLine} data-plan-preview>
+          {`${arDigits(preview.days)} يوم · ${arDigits(preview.steps)} خطوة · ${arDigits(Math.round(preview.minutes / 60))} ساعة`}
+        </p>
+      ) : null}
       <div className={styles.summaryCard}>
-        <div className={styles.statRow}>
+        <div className={styles.statRow} hidden={Boolean(preview)}>
           <div className={styles.stat}>
             <span className={styles.statValue}>{arDigits(plan.items.length)}</span>
             <span className={styles.statLabel}>

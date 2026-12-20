@@ -1014,3 +1014,11 @@
   border-color: var(--rule-strong);
   border-width: 1.5px;
 }
+
+/* أرقام الخطة الحقيقية من المحرك، في سطر واحد مقروء. */
+.previewLine {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-h3, 18px);
+  font-weight: 600;
+  color: var(--text);
+}

@@ -104,18 +104,7 @@ export default function StartFlow() {
       /* The plan the flow just showed is the one the account keeps: it is saved
          before the account screen, and the sign-up carries it over instead of
          leaving the student on the demo plan. */
-      const subjects = resolveSubjects(draft);
-      const profile = {
-        studentName: draft.studentName,
-        phone: draft.phone,
-        systemId: draft.systemId,
-        gradeYear: draft.gradeYear,
-        trackId: draft.trackId,
-        subjectIds: subjects.map((subject) => subject.catalogId).filter((id): id is string => Boolean(id)),
-        electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
-        customSubjects: draft.customSubjects,
-        progress: draft.progress,
-      };
+      const profile = buildProfile(draft);
       setSaving(true);
       void coreApiClient
         .saveOnboarding(profile, `onb_${Date.now()}`)
@@ -133,6 +122,36 @@ export default function StartFlow() {
     setSkipProgress(false);
     bodyRef.current?.scrollTo({ top: 0 });
   }
+
+  /* المعاينة بتيجي من نفس المحرك اللي بيبني الخطة الحقيقية: بنحفظ الإجابات
+     هنا (على حالة الزائر) وبنقرا أرقام الخطة اللي رجعت. الحساب بعد كده
+     بياخد نفس الحالة، فالمعاينة والخطة رقم واحد مش رقمين. */
+  const [preview, setPreview] = React.useState<{ days: number; steps: number; minutes: number } | null>(null);
+  const previewFor = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (draft.step !== 3) return;
+    const profile = buildProfile(draft);
+    const fingerprint = JSON.stringify(profile);
+    if (previewFor.current === fingerprint) return;
+    previewFor.current = fingerprint;
+    let alive = true;
+    void coreApiClient
+      .saveOnboarding(profile, `prev_${Date.now()}`)
+      .then((res) => {
+        if (!alive) return;
+        const days = res.snapshot?.plan?.days ?? [];
+        const nodes = days.flatMap((day) => day.nodes);
+        setPreview({
+          days: days.length,
+          steps: nodes.length,
+          minutes: nodes.reduce((sum, node) => sum + (node.estimateMin || 0), 0),
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [draft]);
 
   function goBack() {
     if (draft.step === 1) {
@@ -198,7 +217,7 @@ export default function StartFlow() {
           <div className={styles.stepBody}>
             {draft.step === 1 && <StepSystem draft={draft} patch={patch} />}
             {draft.step === 2 && <StepProgress draft={draft} patch={patch} />}
-            {draft.step === 3 && <StepPlan draft={draft} onEdit={() => patch({ step: 2 })} />}
+            {draft.step === 3 && <StepPlan draft={draft} preview={preview} onEdit={() => patch({ step: 2 })} />}
           </div>
         </main>
 
@@ -254,4 +273,20 @@ export default function StartFlow() {
       </div>
     </ScreenFrame>
   );
+}
+
+/** إجابات الطالب بالشكل اللي المحرك بيقراه — مكان واحد للمعاينة وللحفظ. */
+function buildProfile(draft: StartDraft) {
+  const subjects = resolveSubjects(draft);
+  return {
+    studentName: draft.studentName,
+    phone: draft.phone,
+    systemId: draft.systemId,
+    gradeYear: draft.gradeYear,
+    trackId: draft.trackId,
+    subjectIds: subjects.map((subject) => subject.catalogId).filter((id): id is string => Boolean(id)),
+    electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
+    customSubjects: draft.customSubjects,
+    progress: draft.progress,
+  };
 }
