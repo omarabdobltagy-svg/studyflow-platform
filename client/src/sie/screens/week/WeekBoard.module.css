@@ -32,7 +32,7 @@
    from the six beside it. The row keeps its own edge; the items and the day
    number carry the accent. */
 .row[data-today] {
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-color: var(--line);
   background: var(--surface);
 }
 
