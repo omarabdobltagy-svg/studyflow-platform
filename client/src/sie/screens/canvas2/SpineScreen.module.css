@@ -703,7 +703,12 @@
     overflow-y: auto;
     background: #12151a;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0.3s;
+    /* Parked off-screen is not the same as gone: a closed drawer keeps its
+       links tabbable and its × in the accessibility tree. Hidden until open. */
+    visibility: hidden;
   }
 
   .leftPanel {
@@ -719,6 +724,10 @@
   .leftPanel[data-open="true"],
   .rightPanel[data-open="true"] {
     transform: translateX(0);
+    visibility: visible;
+    transition:
+      transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 0s;
   }
 
   .drawerClose {

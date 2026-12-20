@@ -167,6 +167,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const coveredPct = totalLessons > 0 ? Math.round((coveredLessons / totalLessons) * 100) : 0;
 
   const compactCards = useMinWidth(820);
+  /* Below 1024 the two panels are drawers. A closed drawer must leave the page
+     completely — not just slide off-screen where its links stay tabbable and
+     its × stays in the accessibility tree. */
+  const drawerMode = !useMinWidth(1024);
+  const leftOpen = drawer === "left";
+  const rightOpen = drawer === "right";
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
     ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${arDigits(totalMin)} دقيقة متوقعة`
@@ -254,7 +260,14 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         <div className={styles.drawerScrim} onClick={() => setDrawer(null)} aria-hidden="true" />
       ) : null}
       <div className={styles.body} data-body>
-        <aside className={styles.leftPanel} data-left-panel id="hz-left-panel" data-open={drawer === "left" ? "true" : undefined}>
+        <aside
+          className={styles.leftPanel}
+          data-left-panel
+          id="hz-left-panel"
+          data-open={leftOpen ? "true" : undefined}
+          inert={drawerMode && !leftOpen}
+          aria-hidden={drawerMode && !leftOpen ? true : undefined}
+        >
           <button type="button" className={styles.drawerClose} aria-label="إغلاق" onClick={() => setDrawer(null)}>
             ×
           </button>
@@ -404,7 +417,14 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
 
         <MethodPickerSheet node={methodNode} onClose={() => setMethodNode(null)} />
 
-        <aside className={styles.rightPanel} data-right-panel id="hz-right-panel" data-open={drawer === "right" ? "true" : undefined}>
+        <aside
+          className={styles.rightPanel}
+          data-right-panel
+          id="hz-right-panel"
+          data-open={rightOpen ? "true" : undefined}
+          inert={drawerMode && !rightOpen}
+          aria-hidden={drawerMode && !rightOpen ? true : undefined}
+        >
           <button type="button" className={styles.drawerClose} aria-label="إغلاق" onClick={() => setDrawer(null)}>
             ×
           </button>
