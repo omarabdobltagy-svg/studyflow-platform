@@ -70,6 +70,20 @@ export function CommandDock({
     };
   }, [active]);
 
+  /* The dock is the one thing every screen has to clear, and its height is not
+     a constant: the type floor moved it from 108 to 126. So it measures itself
+     and publishes --dock-h, instead of every padding guessing a number. */
+  useEffect(() => {
+    const el = dockRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const publish = () =>
+      document.documentElement.style.setProperty("--dock-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    publish();
+    const ro = new ResizeObserver(publish);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   // A desktop dock magnifies: the item under the pointer grows, its neighbours
   // a little less. One quickTo per item, cleaned up on unmount.
   useEffect(() => {
