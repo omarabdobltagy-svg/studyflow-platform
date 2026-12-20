@@ -104,6 +104,10 @@ export function Station({
         <span className={styles.sides} data-sides aria-hidden="true">
           {branches.slice(0, 4).map((branch, i) => (
             <span key={`${branch.kind}-${i}`} className={styles.side} data-side data-done={branch.done ? "true" : undefined} style={{ ["--i" as string]: i }}>
+              {/* The connector is a curve out of the card's edge, not a stub. */}
+              <svg className={styles.sideCurve} viewBox="0 0 22 24" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M1 22 C 9 22, 13 2, 21 2" fill="none" stroke="currentColor" strokeWidth="1" />
+              </svg>
               <span className={styles.sideDot} />
               <span className={styles.sideCard}>
                 <span className={styles.sideIcon}>{BRANCH_ICON[branch.kind] ?? "•"}</span>

@@ -79,7 +79,6 @@ const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 /* /canvas keeps the screen it had before the plan moved to one line, so the
    two can be compared side by side. */
-const CanvasOriginal = lazyScreen(() => import("../screens/canvas-original/CanvasOriginal"));
 const PlanScreen = lazyScreen(() => import("../screens/week/PlanScreen"));
 const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
@@ -181,7 +180,11 @@ export function SieRoutes() {
         <Route path="/curriculum" component={CurriculumScreen} />
         <Route path="/onboarding" component={OnboardingWizard} />
         <Route path="/start" component={StartFlow} />
-        <Route path="/canvas" component={CanvasOriginal} />
+        {/* The old artboard was a second canvas reachable only by URL, and it
+            looked nothing like the product. One canvas: the plan. */}
+        <Route path="/canvas">
+          <Redirect to="/horizon" />
+        </Route>
         {/* The term map: the plan laid on real dates. Reached from the week
             screen by a link, not from the dock, because the dock is his. */}
         {/* The plan as a map: steps as cards, the order drawn between them. The
