@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e23606889df139d177a1a859afb5684e659723a2";
+var BUILD_COMMIT = "59073999e337f1c5f60700796173275290bb65b1";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(rtl): week arrows point where the user is going; \u0645\u0647\u0627\u0645 not \u062E\u0637\u0648\u0627\u062A in settings";
-var BUILD_AT = "2026-12-20T14:03:18.669Z";
+var BUILD_SUBJECT = "fix(settings): the two telegram buttons no longer squeeze their label";
+var BUILD_AT = "2026-12-20T14:04:08.908Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
