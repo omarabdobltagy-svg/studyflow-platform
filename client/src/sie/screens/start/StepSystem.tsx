@@ -12,7 +12,7 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
 
   return (
     <section className={styles.step} data-entrance="true">
-      <p className={styles.kicker}>الخطوة الأولى</p>
+      <p className={styles.kicker}>السؤال الأول</p>
       <h1 className={styles.title}>إنت في نظام إيه؟</h1>
       <p className={styles.sub}>من هنا نعرف المواد والسنة والشعبة اللي هتبني عليها خطتك.</p>
 

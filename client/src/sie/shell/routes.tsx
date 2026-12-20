@@ -3,6 +3,7 @@ import { Redirect, Route, Switch, useLocation, useSearch } from "wouter";
 import { Skeleton } from "../primitives";
 import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
+import { consumeProfileReminder } from "../core/profileProgress";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { loadLastKnownSnapshot } from "../core/client";
 import { PlanSkeleton } from "./PlanSkeleton";
@@ -88,6 +89,7 @@ const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScre
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
 const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
+const ProfileScreen = lazyScreen(() => import("../screens/profile/ProfileScreen"));
 const CurriculumScreen = lazyScreen(() => import("../screens/curriculum/CurriculumScreen"));
 const SettingsScreen = lazyScreen(() => import("../screens/settings/SettingsScreen"));
 const PlatformsScreen = lazyScreen(() => import("../screens/platforms/PlatformsScreen"));
@@ -140,7 +142,12 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
         detail={error instanceof Error ? error.message.split("|")[1] ?? null : null}
       />
     );
-  if (!isOpenSession(viewer)) return <Redirect to="/account" />;
+  /* No account, no gate: a visitor who was never here is sent to the welcome
+     screen, not to a sign-in form he has no reason to want yet. */
+  if (!isOpenSession(viewer)) return <Redirect to="/welcome" />;
+  /* The profile step is offered once after signing in. Skipping it does not
+     lock anything; it is reminded once on a later visit, then left alone. */
+  if (viewer?.authenticated && consumeProfileReminder()) return <Redirect to="/profile" />;
   /* Signing in lands on the screen itself. The platform step used to interrupt
      here, so every session opened on a setup page before the student saw
      anything; connecting a platform is offered from settings instead. */
@@ -189,7 +196,7 @@ function DockLayer() {
      under it. Its own controls sit on the canvas. */
   /* «المساعد» بياخد الشاشة كلها: الكومبوزر تحت، والدوك مشترك معاه على نفس
      الحتة. */
-  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/platforms", "/curriculum", "/", "/ai"];
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/platforms", "/curriculum", "/", "/ai"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
     path === "/week"
@@ -228,7 +235,11 @@ export function SieRoutes() {
         <Route path="/ai" component={ChatScreen} />
         <Route path="/welcome" component={InterviewScreen} />
         <Route path="/curriculum" component={CurriculumScreen} />
+        {/* The deep setup: teacher and lecture times per subject. Reached from
+            the profile step and from settings, so it is a step of the same
+            journey, not a second onboarding nobody lands on. */}
         <Route path="/onboarding" component={OnboardingWizard} />
+        <Route path="/profile" component={ProfileScreen} />
         <Route path="/start" component={StartFlow} />
         {/* The old artboard was a second canvas reachable only by URL, and it
             looked nothing like the product. One canvas: the plan. */}

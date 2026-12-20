@@ -1025,6 +1025,7 @@ export default {
       "/welcome",
       "/curriculum",
       "/onboarding",
+      "/profile",
       "/start",
       "/canvas",
       "/horizon",

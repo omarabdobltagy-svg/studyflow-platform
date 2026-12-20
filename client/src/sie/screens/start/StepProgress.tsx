@@ -63,7 +63,7 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
 
   return (
     <section className={styles.step} data-entrance="true">
-      <p className={styles.kicker}>الخطوة التانية</p>
+      <p className={styles.kicker}>السؤال التاني</p>
       <h1 className={styles.title}>إنت واقف فين دلوقتي؟</h1>
       <p className={styles.sub}>
         بنقرا نشاطك من المنصة ونقولك إنت واقف فين. لو الاستنتاج غلط، صحّحه بضغطة واحدة والباقي بنستنتجه.

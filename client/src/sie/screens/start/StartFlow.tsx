@@ -5,12 +5,10 @@ import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button } from "../../primitives";
-import { StepIdentity } from "./StepIdentity";
 import { StepPlan } from "./StepPlan";
 import { StepProgress } from "./StepProgress";
 import { StepSystem } from "./StepSystem";
 import {
-  FLOW_STEP_COUNT,
   clearDraft,
   emptyDraft,
   readDraft,
@@ -20,8 +18,13 @@ import {
   type StartDraft,
 } from "./flow";
 import { coreApiClient } from "../../core/client";
+import { journeyLabel } from "./steps";
 import { useViewer } from "../../core/hooks";
 import styles from "./StartFlow.module.css";
+
+/* The three screens this flow owns. The journey's own counter (welcome,
+   details, account, profile, settings) is a different, longer number. */
+const FLOW_SCREENS = 3;
 
 export default function StartFlow() {
   const [, navigate] = useLocation();
@@ -72,8 +75,14 @@ export default function StartFlow() {
     setShowIssues(false);
   }, [draft.step]);
 
-  const issues = stepIssues(draft, draft.step);
-  const isLast = draft.step === 4;
+  /* The questions are an offer. Step two is the only one that asks about every
+     subject, and a student who does not want to answer now moves on to the plan
+     with what he has instead of being held at the door. */
+  const [skipProgress, setSkipProgress] = useState(false);
+  const issues = skipProgress ? [] : stepIssues(draft, draft.step);
+  /* The plan is the last thing this flow shows: it is the value the visitor
+     came for, and it comes before the account, never after it. */
+  const isLast = draft.step === 3;
 
   function patch(next: Partial<StartDraft>) {
     setDraft((current) => ({ ...current, ...next }));
@@ -114,12 +123,14 @@ export default function StartFlow() {
         .finally(() => {
           setSaving(false);
           /* Someone already signed in does not need the account screen again:
-             the answers are on the account, so the flow ends on the canvas. */
-          navigate(viewer?.authenticated ? "/" : "/account");
+             the answers are on the account, so the flow ends on the plan.
+             A visitor is sent to the account screen once, to keep the plan. */
+          navigate(viewer?.authenticated ? "/horizon" : "/account?from=flow");
         });
       return;
     }
     patch({ step: draft.step + 1 });
+    setSkipProgress(false);
     bodyRef.current?.scrollTo({ top: 0 });
   }
 
@@ -134,8 +145,10 @@ export default function StartFlow() {
 
   function leaveForToday() {
     /* Nothing to answer to get in: the draft is saved step by step, so this
-       only decides where the student lands now. */
-    navigate(viewer?.authenticated ? "/" : "/account");
+       only decides where the student lands now. A visitor keeps looking around
+       as a guest instead of being pushed into the account form. */
+    if (viewer?.authenticated || viewer?.mode === "guest") navigate("/horizon");
+    else navigate("/welcome");
   }
 
   function startOver() {
@@ -155,9 +168,7 @@ export default function StartFlow() {
         <header className={styles.topBar}>
           <MehwarLockup size="sm" compactMobile />
           <div className={styles.stepMeta}>
-            <span className={styles.stepCount}>
-              الخطوة <span className="num">{draft.step}</span> من <span className="num">{FLOW_STEP_COUNT}</span>
-            </span>
+            <span className={styles.stepCount}>{journeyLabel("details")}</span>
             {resumed && (
               <button type="button" className={styles.resetLink} onClick={startOver}>
                 ابدأ من جديد
@@ -170,11 +181,11 @@ export default function StartFlow() {
           className={styles.progress}
           role="progressbar"
           aria-valuemin={1}
-          aria-valuemax={FLOW_STEP_COUNT}
+          aria-valuemax={FLOW_SCREENS}
           aria-valuenow={draft.step}
           aria-label="تقدم إعداد الملف"
         >
-          {Array.from({ length: FLOW_STEP_COUNT }, (_, index) => (
+          {Array.from({ length: FLOW_SCREENS }, (_, index) => (
             <span
               key={index}
               className={[styles.progressSeg, index < draft.step ? styles.progressDone : ""].join(" ")}
@@ -187,8 +198,7 @@ export default function StartFlow() {
           <div className={styles.stepBody}>
             {draft.step === 1 && <StepSystem draft={draft} patch={patch} />}
             {draft.step === 2 && <StepProgress draft={draft} patch={patch} />}
-            {draft.step === 3 && <StepIdentity draft={draft} patch={patch} />}
-            {draft.step === 4 && <StepPlan draft={draft} onEdit={() => patch({ step: 2 })} />}
+            {draft.step === 3 && <StepPlan draft={draft} onEdit={() => patch({ step: 2 })} />}
           </div>
         </main>
 
@@ -202,9 +212,23 @@ export default function StartFlow() {
             {/* The questions are an offer, not a gate: a student who came to
                 study today leaves them here and finds them in الإعدادات. The
                 answers given so far are already saved, so nothing is lost. */}
-            <button type="button" className={styles.skipLink} onClick={leaveForToday}>
-              كمّل بعدين
-            </button>
+            {draft.step === 2 ? (
+              <button
+                type="button"
+                className={styles.skipLink}
+                onClick={() => {
+                  setSkipProgress(true);
+                  patch({ step: 3 });
+                  bodyRef.current?.scrollTo({ top: 0 });
+                }}
+              >
+                عدّي للخطة
+              </button>
+            ) : (
+              <button type="button" className={styles.skipLink} onClick={leaveForToday}>
+                كمّل بعدين
+              </button>
+            )}
 
             <div className={styles.nextWrap}>
               {showIssues && issues.length > 0 && (
@@ -221,7 +245,7 @@ export default function StartFlow() {
                   .filter(Boolean)
                   .join(" ")}
               >
-                {isLast ? "إنشاء حساب أو دخول" : "التالي"}
+                {isLast ? (viewer?.authenticated ? "احفظ الخطة" : "احفظ خطتك — إنشاء حساب") : "التالي"}
                 {isLast ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}
               </Button>
             </div>

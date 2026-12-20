@@ -3,6 +3,10 @@ import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, User
 import { Link, useLocation } from "wouter";
 import { AuthError, createLocalAccount, enterGuestMode, signIn, signUp } from "../../core/auth";
 import { enterDemoMode } from "../../core/demo";
+import { isProfileDone } from "../../core/profileProgress";
+import { journeyLabel } from "../start/steps";
+import { readDraft, resolveSubjects } from "../start/flow";
+import { coreApiClient } from "../../core/client";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
@@ -27,13 +31,48 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * through; that path now exists only for a build whose server has no account
  * store at all (503), and the screen says so out loud when it happens.
  */
+/**
+ * The visitor's own answers, written to the account he just made.
+ *
+ * Everything here came from the flow's draft; a sign-in never touches it, so a
+ * returning student's plan is never overwritten by an empty draft.
+ */
+async function carryGuestAnswersToAccount(displayName: string): Promise<void> {
+  const draft = readDraft();
+  const subjects = resolveSubjects(draft);
+  if (subjects.length === 0 && !draft.systemId) return;
+  const profile = {
+    studentName: displayName || draft.studentName,
+    phone: draft.phone,
+    systemId: draft.systemId,
+    gradeYear: draft.gradeYear,
+    trackId: draft.trackId,
+    subjectIds: subjects.map((subject) => subject.catalogId).filter((id): id is string => Boolean(id)),
+    electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
+    customSubjects: draft.customSubjects,
+    progress: draft.progress,
+  };
+  try {
+    await coreApiClient.saveOnboarding(profile, `carry_${Date.now()}`);
+    await coreApiClient.saveOnboardingDraft({ ...draft, ...profile } as unknown as Record<string, unknown>);
+  } catch {
+    /* The account still opens; the profile step writes the same answers again
+       with the guardian number, so nothing is lost by a failed carry. */
+  }
+}
+
 export default function AccountGateScreen() {
   const { theme, toggleTheme } = useSieTheme();
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
   const idBase = useId();
 
-  const [mode, setMode] = useState<AccountMode>("login");
+  /* Arriving from the plan means the visitor already built something worth
+     keeping, so the form opens on «إنشاء حساب». A returning student who came
+     for the gate itself opens on sign-in. */
+  const cameFromPlan =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("from") === "flow";
+  const [mode, setMode] = useState<AccountMode>(cameFromPlan ? "register" : "login");
   const [identifier, setIdentifier] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
@@ -114,13 +153,20 @@ export default function AccountGateScreen() {
     try {
       if (isRegister) {
         await signUp(identifier.trim(), password, displayName.trim());
+        /* The questions were answered before this account existed, so the
+           answers were stored under the visitor's session. They are sent again
+           now that the session is the account's own: the work done as a guest
+           becomes the plan of the account, not an empty one. Nothing is asked
+           a second time — this reads the draft the flow already saved. */
+        await carryGuestAnswersToAccount(displayName.trim());
       } else {
         await signIn(identifier.trim(), password);
       }
-      /* Only the server can say a sign-in succeeded. Getting here means it did,
-         and the student lands on the plan they just built. Connecting a platform
-         is an offer in «المزيد», not a gate in front of the app. */
-      window.location.assign("/week?view=day");
+      /* Only the server can say a sign-in succeeded. Getting here means it did.
+         A student who has not completed his profile lands on that step once;
+         everyone else goes straight to the plan. The gate is passed once, not
+         twice in the same journey. */
+      window.location.assign(isProfileDone() ? "/horizon" : "/profile");
     } catch (error) {
       if (error instanceof AuthError && error.status === 503) {
         // A build with no account store behind it: there is nothing to sign in
@@ -130,7 +176,7 @@ export default function AccountGateScreen() {
         setDeviceNote(
           "النسخة دي مش مربوطة بقاعدة بيانات، فالحساب بيتحفظ على الجهاز ده لوحده. أول ما الحساب يتوصل بالسيرفر هتسجل من جديد.",
         );
-        window.setTimeout(() => window.location.assign("/week?view=day"), 1600);
+        window.setTimeout(() => window.location.assign("/profile"), 1600);
         return;
       }
       if (error instanceof AuthError) {
@@ -166,29 +212,18 @@ export default function AccountGateScreen() {
           <section className={styles.intro} data-entrance="true">
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowDot} aria-hidden="true" />
-              مِحور · بوابة الحساب
+              مِحور · {journeyLabel("account")}
             </p>
 
             <h1 className={styles.headline}>
-              <span className={styles.headlineLine}>حسابك هو</span>{" "}
-              <span className={styles.headlineMuted}>مساحتك الدراسية.</span>
+              <span className={styles.headlineLine}>خطتك جاهزة —</span>{" "}
+              <span className={styles.headlineMuted}>محتاجة حساب يحفظها.</span>
             </h1>
 
             <p className={styles.description}>
-              سجّل دخولك تكمل من نفس المكان اللي وقفت فيه، وتربط منصات المدرسين اللي بتذاكر
-              عليها. أو اعمل حساب جديد يخلي ملفك الدراسي معاك على أي جهاز.
+              الخطوة اللي فاتت بنت خطتك فعلاً — الحساب بيحفظها على كل جهاز.
             </p>
 
-            <div className={styles.facts}>
-              <p className={styles.fact}>
-                <ShieldCheck size={17} strokeWidth={1.6} aria-hidden="true" />
-                <span>ملفك الدراسي منفصل عن بيانات الدخول.</span>
-              </p>
-              <p className={styles.fact}>
-                <UserRound size={17} strokeWidth={1.6} aria-hidden="true" />
-                <span>تقدر تبدأ كزائر من غير حساب.</span>
-              </p>
-            </div>
           </section>
 
           <section className={styles.panel} data-entrance="true" aria-labelledby={`${idBase}-title`}>
@@ -408,14 +443,16 @@ export default function AccountGateScreen() {
               fullWidth
               className={styles.guestButton}
               onClick={() => {
+                /* A guest is not sent back to the welcome screen he just came
+                   from: he goes to the plan, and the account stays an offer. */
                 enterGuestMode();
-                setLocation("/welcome");
+                setLocation("/horizon");
               }}
             >
-              المتابعة كزائر
+              كمّل كزائر
               <ArrowLeft size={17} strokeWidth={1.8} />
             </Button>
-            <p className={styles.guestHint}>تقدر تجهّز ملفك الدراسي من غير حساب.</p>
+            <p className={styles.guestHint}>الخطة بتتفتح كزائر — الحساب بيحفظها ويوصّل التذكير.</p>
           </section>
         </main>
 

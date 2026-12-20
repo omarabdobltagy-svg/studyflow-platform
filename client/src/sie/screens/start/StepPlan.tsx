@@ -18,7 +18,7 @@ export function StepPlan({ draft, onEdit }: { draft: StartDraft; onEdit: () => v
 
   return (
     <section className={styles.step} data-entrance="true">
-      <p className={styles.kicker}>الخطوة الرابعة</p>
+      <p className={styles.kicker}>خطتك</p>
       <h1 className={styles.title}>دي خطتك لأول أسبوع</h1>
       <p className={styles.sub}>
         مبنية على إجاباتك: {countPhrase(subjects.length, "مادة واحدة", "مادتين", "مواد", "مادة")}
