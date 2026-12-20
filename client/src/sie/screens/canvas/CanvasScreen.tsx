@@ -27,6 +27,7 @@ function arParts(n: number): string {
 
 /** «درس واحد / درسان / ٣ دروس / ٢٠ درس» — the same counter the rest of the app uses. */
 function arLessonCount(n: number): string {
+  if (n === 0) return "٠ درس";
   if (n === 1) return "درس واحد";
   if (n === 2) return "درسان";
   if (n >= 3 && n <= 10) return `${num(n)} دروس`;
@@ -1785,12 +1786,12 @@ export function CanvasScreen() {
 
           <div className="mw-coverage">
             <h3>تغطية المنهج</h3>
-            <p>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
+            <p>محسوبة من المهام اللي اتغطت بأدلة مسجلة.</p>
             {/* The field is the card's subject, not a decoration: a plane in
                 perspective, a grid, and a dot for every covered lesson. */}
             <CoverageField covered={coverage.covered} total={coverage.total} />
             <div className="mw-coverage-num">
-              <span className="mw-big">{arPct(coverage.pct)}</span>
+              <span className="mw-big">{arPct(coverage.total > 0 ? (coverage.covered / coverage.total) * 100 : 0)}</span>
               <svg className="mw-pct-arrow" viewBox="0 0 16 16" aria-hidden="true">
                 <path d="M4.5 11.5 L11.5 4.5 M6.2 4.5 H11.5 V9.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
