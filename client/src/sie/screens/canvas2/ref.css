@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 .railRoot{--paper:#F7F5F2; --accent:#E65518; --green:#48A050; --green-lit:#7ED88C;
   --line:rgba(255,255,255,.075); --line-soft:rgba(255,255,255,.05);
   --glass:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
@@ -102,7 +104,7 @@
   box-shadow:0 0 0 1px rgba(72,160,80,.4), 0 0 58px -4px rgba(72,160,80,.5),
     0 40px 80px -22px rgba(0,0,0,.96), inset 0 1px 0 rgba(255,255,255,.4),
     inset 0 -34px 56px -30px rgba(0,0,0,.55)}
-.railRoot .slot.done .hd h2{color:#F4FFF6;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.6)}
+.railRoot .slot.done .hd h2{color:#F4FFF6;}
 .railRoot .slot.done .ic{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.32);color:#EDFDF0}
 .railRoot .slot.done .chk{background:#fff;border-color:#fff;color:#1B6828}
 .railRoot .slot.done .row{background:rgba(0,0,0,.17);border-color:rgba(255,255,255,.16)}

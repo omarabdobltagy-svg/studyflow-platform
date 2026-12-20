@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 /* Month calendar: the grid is the hero, everything else supports it. */
 
 .wrap {
@@ -714,7 +716,6 @@
 }
 
 .agendaRow[data-done="true"] .rowTitle {
-  text-decoration: line-through;
   color: var(--text-muted);
 }
 

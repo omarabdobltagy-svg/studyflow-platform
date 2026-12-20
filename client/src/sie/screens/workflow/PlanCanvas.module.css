@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 .canvas {
   display: flex;
   flex-direction: column;
@@ -438,7 +440,6 @@
 
 .nodeDone .nodeTitle {
   color: var(--text-muted);
-  text-decoration: line-through;
   text-decoration-color: color-mix(in srgb, var(--text) 30%, transparent);
 }
 

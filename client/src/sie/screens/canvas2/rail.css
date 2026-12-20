@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 .railRoot{
   --paper:#F5F3F0; --pearl:#E0D1C5; --muted:#8A8A8E; --accent:#E65518; --green:#3FA76B;
   --line:rgba(255,255,255,.075); --line-soft:rgba(255,255,255,.05);
@@ -51,7 +53,7 @@
   border:1px solid rgba(230,85,24,.6);color:#FFD9C6;box-shadow:0 0 18px rgba(230,85,24,.35)}.railRoot .node.hero .card-top{padding:11px 3px 2px}.railRoot .node.hero .card-top h2{font-size:17px;line-height:1.34;letter-spacing:-.02em}.railRoot .node.hero .rows{margin-top:9px}.railRoot .cta{margin-top:12px;width:100%;height:46px;border-radius:11px;border:1px solid #FF7A3D;
   background:linear-gradient(180deg,#F26427,#D94A12);color:#fff;font-family:inherit;font-size:15px;font-weight:600;
   box-shadow:0 10px 26px -8px rgba(230,85,24,.75),inset 0 1px 0 rgba(255,255,255,.28);cursor:pointer}.railRoot .node.done{width:158px;opacity:.72;border-color:rgba(63,167,107,.22);
-  background:linear-gradient(180deg,rgba(63,167,107,.07),rgba(255,255,255,.018))}.railRoot .node.done .media{display:none}.railRoot .node.done .media img{filter:grayscale(.35) saturate(.8) brightness(.78)}.railRoot .node.done .card-top h2{font-size:12.5px;color:#9BA1A9;text-decoration:line-through;text-decoration-color:rgba(63,167,107,.75)}.railRoot .node.done .mark{background:rgba(63,167,107,.16);border-color:rgba(63,167,107,.35);color:#6FCF9B}.railRoot .node.done .row{background:rgba(255,255,255,.02)}.railRoot .node.done::before{background:linear-gradient(180deg,rgba(63,167,107,.6),rgba(63,167,107,.15))}.railRoot .node.done::after{background:var(--green);border-color:#5FD39B;
+  background:linear-gradient(180deg,rgba(63,167,107,.07),rgba(255,255,255,.018))}.railRoot .node.done .media{display:none}.railRoot .node.done .media img{filter:grayscale(.35) saturate(.8) brightness(.78)}.railRoot .node.done .card-top h2{font-size:12.5px;color:#9BA1A9;}.railRoot .node.done .mark{background:rgba(63,167,107,.16);border-color:rgba(63,167,107,.35);color:#6FCF9B}.railRoot .node.done .row{background:rgba(255,255,255,.02)}.railRoot .node.done::before{background:linear-gradient(180deg,rgba(63,167,107,.6),rgba(63,167,107,.15))}.railRoot .node.done::after{background:var(--green);border-color:#5FD39B;
   box-shadow:0 0 14px rgba(63,167,107,.85),0 0 30px rgba(63,167,107,.4)}.railRoot .node.next{transition:transform .2s var(--ease)}.railRoot .node.next.w1{width:200px}.railRoot .node.next.w2{width:186px;opacity:.9}.railRoot .node.next.w3{width:172px;opacity:.82}.railRoot .node.next .media{aspect-ratio:200/84}.railRoot .node.next .media img{filter:grayscale(.25) brightness(.8) saturate(.8)}.railRoot .node.next .card-top h2{font-size:12.5px;color:#B9BFC7}.railRoot .node.next.w2 .card-top h2, .railRoot .node.next.w3 .card-top h2{color:#9BA1A9}.railRoot .node.next .row{padding:6px 10px}.railRoot .node.next .row .v{font-size:10.5px;color:#A8AEB6}.railRoot .node.end{width:100px;height:100px;border-style:dashed;border-color:rgba(255,255,255,.10);
   background:rgba(255,255,255,.012);display:grid;place-items:center;text-align:center;padding:12px}.railRoot .node.end::after{display:none}.railRoot .node.end::before{background:rgba(255,255,255,.09)}.railRoot .node.end b{display:block;font-size:12px;font-weight:500;color:#8A9099;line-height:1.5}.railRoot .node.end i{display:block;font-size:10px;color:#565C64;font-style:normal;margin-top:5px}.railRoot .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:24px 0 22px}.railRoot .mini{display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:13px;
   border:1px solid var(--line);background:var(--glass);padding:13px 18px;
@@ -222,8 +224,8 @@
   box-shadow:0 0 0 1px rgba(72,160,80,.4),0 0 60px -4px rgba(72,160,80,.5),
     0 40px 80px -22px rgba(0,0,0,.96),inset 0 1px 0 rgba(255,255,255,.4),
     inset 0 -34px 56px -30px rgba(0,0,0,.55)}
-.railRoot .flowCard.done .card-top h2{color:#F4FFF6;text-decoration:line-through;
-  text-decoration-color:rgba(255,255,255,.6);text-decoration-thickness:1px}
+.railRoot .flowCard.done .card-top h2{color:#F4FFF6;
+  ;text-decoration-thickness:1px}
 .railRoot .flowCard.done .mark{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.45);color:#fff}
 .railRoot .flowCard.done .row{background:rgba(0,0,0,.17);border-color:rgba(255,255,255,.16)}
 .railRoot .flowCard.done .row .k,.railRoot .flowCard.done .row .v{color:#F4FFF6}

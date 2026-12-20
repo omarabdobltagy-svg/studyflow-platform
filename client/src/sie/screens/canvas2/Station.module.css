@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 /* A station on the vertical line.
    Spacing scale: 4 / 8 / 12 / 16 / 20 / 24. Nothing off the scale.
    Type: 22 active title · 14 station title · 11 duration and chips · 10 label · 13 value. */
@@ -1395,7 +1397,6 @@
 }
 
 .sideCheckRow [data-checked="true"] {
-  text-decoration: line-through;
   color: rgba(139, 147, 161, 0.7);
 }
 
@@ -1695,7 +1696,6 @@
 }
 
 .studyLabel[data-done="true"] {
-  text-decoration: line-through;
   color: rgba(139, 147, 161, 0.75);
 }
 
@@ -2022,7 +2022,6 @@
 
 .stepLabel[data-done="true"] {
   color: #8a8078;
-  text-decoration: line-through;
 }
 
 .stepHint {

@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 /* One vertical line: a 2px track, a filled part up to the active station, and a
    connector between every two stations that carries the hop's own text. */
 .spine {
@@ -346,8 +348,6 @@
 
 .row[data-path-state="done"] .rowTitle {
   color: #9aa1a9;
-  text-decoration: line-through;
-  text-decoration-color: rgba(230, 85, 24, 0.6);
 }
 
 .rowMeta {

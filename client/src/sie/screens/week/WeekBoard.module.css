@@ -1,3 +1,5 @@
+/* الشطب ممنوع على العربي: بيقطع الحروف ويخلّي الكلمة تبان مكررة. الحالة بتتقري
+   من اللون الباهت والعلامة ✓. */
 /* الأسبوع as a picture of the week: seven rows, one per day, each carrying the
    day's real items in their subject colours. Tokens only, so all three themes
    carry it. */
@@ -171,7 +173,6 @@
 .item[data-done] .itemSubject,
 .item[data-done] .itemTopic {
   color: var(--text-muted);
-  text-decoration: line-through;
 }
 
 .emptyLine {
