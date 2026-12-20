@@ -59,14 +59,17 @@
 /* The connector hangs from the card above and is gone before it reaches the
    words: strong at the card, nothing at the label. It is painted below the
    stations, so it can never cross a card's own text. */
-.link::before {
+.link::after {
   content: "";
   position: absolute;
-  bottom: 100%;
+  top: 100%;
   left: 50%;
   transform: translateX(-50%);
   width: 2px;
-  height: 34px;
+  /* The whole gap from the words down to the circle; the circle is opaque and
+     covers any overshoot, so the line is strong under the label and gone by the
+     time it reaches the number. Nothing is drawn above the words. */
+  height: 120px;
   border-radius: 2px;
   background: linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
