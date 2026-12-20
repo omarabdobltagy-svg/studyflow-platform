@@ -17,7 +17,13 @@ export interface CoreApiClient {
   toggleMethodStep(nodeId: string, stepId: string, done: boolean, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   setNodeMethod(nodeId: string, methodId: string, idempotencyKey: string, variant?: "full" | "quick"): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>;
   checkinEnergy(level: 1 | 2 | 3, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
-  listMethods(): Promise<{ libraryVersion: number; methods: MethodRow[] }>;
+  listMethods(): Promise<{ libraryVersion: number; methods: MethodRow[]; custom: CustomMethodRow[] }>;
+  saveCustomMethod(
+    input: { id?: string; nameAr: string; steps: { label: string; hint?: string; minutes?: number }[]; subjectKinds?: string[]; nodeKinds?: string[] },
+    idempotencyKey: string,
+  ): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; methodId: string }>;
+  deleteCustomMethod(methodId: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
+  draftMethod(input: { descriptionAr?: string; subjectName?: string; minutes?: number; nodeKind?: string }): Promise<MethodDraft>;
   setExamDate(examId: string, date: string | null, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   reopenNode(nodeId: string, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot }>;
   markMissedOrNotUnderstood(nodeId: string, cause: MissCause, idempotencyKey: string): Promise<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; question: CoreBootstrapSnapshot["pendingQuestion"] }>;
@@ -115,6 +121,28 @@ export type MethodRow = {
   energyCost: number;
   stepCount: number;
   quickStepCount?: number;
+  isCustom?: boolean;
+};
+
+/** A method he wrote himself, as GET /methods returns it under `custom`. */
+export type CustomMethodRow = {
+  id: string;
+  nameAr: string;
+  steps: { order: number; label: string; hint: string; minutes: number }[];
+  stepCount: number;
+  minutes: number;
+  subjectKinds: string[];
+  nodeKinds: string[];
+  isCustom: true;
+  updatedAt: string;
+};
+
+/** What the draft endpoint answers: his words, already in steps. */
+export type MethodDraft = {
+  nameAr: string;
+  steps: { label: string; hint?: string; minutes?: number }[];
+  generatedBy: "ai" | "local" | "library";
+  basedOn?: string;
 };
 
 /** Put this device's own marks back on top of a snapshot the server sent. */
@@ -383,7 +411,29 @@ export const coreApiClient: CoreApiClient = {
   },
 
   async listMethods() {
-    return reqJson<{ libraryVersion: number; methods: MethodRow[] }>("/methods");
+    return reqJson<{ libraryVersion: number; methods: MethodRow[]; custom: CustomMethodRow[] }>("/methods");
+  },
+
+  async saveCustomMethod(input, idempotencyKey) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null; methodId: string }>(
+      "/methods/custom",
+      { method: "POST", body: JSON.stringify({ ...input, idempotencyKey }) },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async deleteCustomMethod(methodId) {
+    const res = await reqJson<{ snapshot: CoreBootstrapSnapshot }>(
+      `/methods/custom/${encodeURIComponent(methodId)}`,
+      { method: "DELETE" },
+    );
+    saveLastKnownSnapshot(res.snapshot);
+    return res;
+  },
+
+  async draftMethod(input) {
+    return reqJson<MethodDraft>("/methods/draft", { method: "POST", body: JSON.stringify(input) });
   },
 
   async markMissedOrNotUnderstood(nodeId, cause, idempotencyKey) {

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import type { CustomMethodDef } from "./ai/custom";
+
 export type ConfidenceTier = "confirmed" | "probable" | "unconfirmed" | "rejected";
 export type UIConfidence = Exclude<ConfidenceTier, "rejected">;
 
@@ -506,6 +508,30 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
     }),
   }),
   z.object({
+    type: z.literal("student.custom_method_saved"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      method: z.object({
+        id: z.string().min(1),
+        nameAr: z.string().min(1),
+        steps: z.array(
+          z.object({
+            label: z.string().min(1),
+            hint: z.string().optional(),
+            minutes: z.number().optional(),
+          }),
+        ).min(1).max(4),
+        subjectKinds: z.array(z.string()).optional(),
+        nodeKinds: z.array(z.string()).optional(),
+      }),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.custom_method_deleted"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({ methodId: z.string().min(1) }),
+  }),
+  z.object({
     type: z.literal("student.method_step_toggled"),
     idempotencyKey: z.string().min(1),
     payload: z.object({
@@ -658,6 +684,8 @@ export interface CoreState {
   nodeMethods?: Record<string, StoredNodeMethod>;
   /** The steps he ticked, by node id then step id. */
   methodStepTicks?: Record<string, Record<string, MethodStepTick>>;
+  /** طرق المذاكرة اللي هو كتبها بنفسه، على السيرفر مش على الجهاز. */
+  customMethods?: CustomMethodDef[];
   sources: StudySource[];
   announcements: Announcement[];
   exams: Exam[];

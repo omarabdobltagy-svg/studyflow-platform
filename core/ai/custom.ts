@@ -151,3 +151,70 @@ export function draftFromLibrarySteps(steps: MethodStepDef[], budgetMinutes: num
     budgetMinutes,
   );
 }
+
+/**
+ * المسار التاني: بيحكي بالعامية، والمنصة بترجّعله خطوات مرتبة.
+ *
+ * بيتنادى على موديل المنصة نفسه؛ ولو الموديل رجّع كلام مش JSON أو اتأخر،
+ * اللي بيرجعله هو تقسيم كلامه زي ما هو (draftStepsFromText) — مفيش خطوة
+ * متألّفة من غير كلامه.
+ */
+export async function aiDraftSteps(
+  runner: { run: (model: string, options: { messages: { role: "system" | "user"; content: string }[]; max_tokens?: number }) => Promise<unknown> },
+  model: string,
+  input: { descriptionAr: string; minutes: number; subjectName?: string },
+): Promise<{ nameAr: string; steps: MethodStepDef[] } | null> {
+  const system = [
+    "إنت بتحوّل وصف طالب مصري لطريقة مذاكرة بصيغة JSON بس، من غير أي كلام حوالينها.",
+    "الشكل المطلوب: {\"nameAr\":\"اسم قصير للطريقة\",\"steps\":[{\"label\":\"الخطوة\",\"hint\":\"سطر توضيحي قصير\",\"minutes\":رقم}]}",
+    "قواعد: من خطوتين لـ٤ خطوات، مجموع الدقايق قريب من الوقت المتاح، ممنوع تذكر كتاب أو ملزمة أو اسم مدرس، واللغة مصرية بسيطة.",
+  ].join("\n");
+  const user = [
+    `الوقت المتاح: ${input.minutes} دقيقة.`,
+    input.subjectName ? `المادة: ${input.subjectName}.` : "",
+    `كلام الطالب: ${input.descriptionAr}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+  let raw: unknown;
+  try {
+    raw = await runner.run(model, {
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user },
+      ],
+      max_tokens: 700,
+    });
+  } catch {
+    return null;
+  }
+  const text = extractText(raw);
+  if (!text) return null;
+  const json = firstJsonObject(text);
+  if (!json) return null;
+  const steps = normalizeCustomSteps((json as { steps?: unknown }).steps);
+  if (!steps || steps.length < 1) return null;
+  return { nameAr: normalizeCustomName((json as { nameAr?: unknown }).nameAr, "طريقتك"), steps };
+}
+
+function extractText(raw: unknown): string | null {
+  if (typeof raw === "string") return raw;
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw as { response?: unknown; result?: { response?: unknown }; choices?: { message?: { content?: unknown } }[] };
+  if (typeof row.response === "string") return row.response;
+  if (typeof row.result?.response === "string") return row.result.response;
+  const choice = row.choices?.[0]?.message?.content;
+  return typeof choice === "string" ? choice : null;
+}
+
+function firstJsonObject(text: string): Record<string, unknown> | null {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(text.slice(start, end + 1));
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}

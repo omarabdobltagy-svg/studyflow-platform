@@ -711,8 +711,9 @@ export function applyCoreEvent(
 
   if (event.type === "student.method_chosen") {
     const { nodeId, methodId, variant } = event.payload;
+    const own = (state.customMethods ?? []).find((m) => m.id === methodId);
     const def = getMethod(methodId);
-    if (!def) throw new CoreBoundaryError("الطريقة المطلوبة مش في المكتبة", 404);
+    if (!def && !own) throw new CoreBoundaryError("الطريقة المطلوبة مش في المكتبة", 404);
     let found: PlanNode | undefined;
     for (const day of state.currentPlan.days) {
       found = day.nodes.find((n) => n.id === nodeId);
@@ -722,7 +723,7 @@ export function applyCoreEvent(
     if (found.status === "done") throw new CoreBoundaryError("الكارت ده خلص — مش بنغيّر طريقة شغل خلص", 422);
     state.nodeMethods = state.nodeMethods ?? {};
     state.nodeMethods[nodeId] = {
-      methodId: def.id,
+      methodId: own ? own.id : def!.id,
       source: "student",
       chosenAt: new Date().toISOString(),
       whyAr: variant === "quick" ? "اخترتها بنفسك، ومضغوطة على وقتك." : "اخترتها بنفسك.",
@@ -733,12 +734,49 @@ export function applyCoreEvent(
     directChange = {
       id: `method_${nodeId}_${Date.now()}`,
       at: new Date().toISOString(),
-      summary: `غيّرنا طريقة «${found.title}» لـ«${def.nameAr}»`,
+      summary: `غيّرنا طريقة «${found.title}» لـ«${own ? own.nameAr : def!.nameAr}»`,
       reason: "اختيارك إنت، مش اختيار المحرك.",
       autonomous: false,
       undoUntil: studentEditUndo(),
       nodeId,
     };
+  } else if (event.type === "student.custom_method_saved") {
+    const { method } = event.payload;
+    const steps = normalizeCustomSteps(method.steps);
+    if (!steps) throw new CoreBoundaryError("الطريقة محتاجة خطوة واحدة على الأقل، وأربع خطوات بالكتير", 400);
+    const now = new Date().toISOString();
+    const list = state.customMethods ?? [];
+    const existing = list.find((m) => m.id === method.id);
+    const saved = {
+      id: existing ? existing.id : method.id,
+      nameAr: normalizeCustomName(method.nameAr, "طريقتي"),
+      steps,
+      subjectKinds: (method.subjectKinds ?? []).map((s) => s.trim()).filter(Boolean).slice(0, 8),
+      nodeKinds: (method.nodeKinds ?? []).filter((k): k is "lesson" | "practice" | "review" | "exam" | "buffer" =>
+        ["lesson", "practice", "review", "exam", "buffer"].includes(k),
+      ),
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+    };
+    /* A method he just wrote stands in front of the library for its subject. */
+    state.customMethods = [saved, ...list.filter((m) => m.id !== saved.id)].slice(0, CUSTOM_METHOD_CAP);
+    directChange = {
+      id: `custom_method_${saved.id}_${Date.now()}`,
+      at: now,
+      summary: existing ? `عدّلنا طريقة «${saved.nameAr}»` : `أضفت طريقة «${saved.nameAr}»`,
+      reason: "طريقتك إنت، والسيرفر بيحفظها على حسابك.",
+      autonomous: false,
+      undoUntil: studentEditUndo(),
+      nodeId: undefined,
+    };
+  } else if (event.type === "student.custom_method_deleted") {
+    const { methodId } = event.payload;
+    const list = state.customMethods ?? [];
+    if (!list.some((m) => m.id === methodId)) throw new CoreBoundaryError("الطريقة دي مش موجودة", 404);
+    state.customMethods = list.filter((m) => m.id !== methodId);
+    for (const [nodeId, chosen] of Object.entries(state.nodeMethods ?? {})) {
+      if (chosen.methodId === methodId) delete state.nodeMethods![nodeId];
+    }
   } else if (event.type === "student.method_step_toggled") {
     const { nodeId, stepId, done } = event.payload;
     state.methodStepTicks = state.methodStepTicks ?? {};
@@ -1869,6 +1907,7 @@ import {
   selectMethod,
 } from "./ai/select";
 import { getMethod, METHOD_LIBRARY_VERSION, lessonTypeOf, methodWhyAr, methodsFor, pickMethodId } from "./ai/methods";
+import { CUSTOM_METHOD_CAP, compressCustomSteps, customTotalMinutes, normalizeCustomName, normalizeCustomSteps, pickCustomFor } from "./ai/custom";
 
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
   const yearMap = computeYearMap(state);
@@ -2161,26 +2200,79 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     .filter((n) => n.status !== "done")
     .reduce((sum, n) => sum + Math.max(0, n.estimatedMinutes ?? 0), 0);
 
+  /** ٤٥ → «٤٥ دقيقة»، ٥ → «٥ دقايق». */
+  const arMinutes = (value: number): string => {
+    const digits = String(Math.max(0, Math.round(value))).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+    return Number(value) === 1 || Number(value) === 2 ? `${digits} دقيقتين` : Number(value) >= 3 && Number(value) <= 10 ? `${digits} دقايق` : `${digits} دقيقة`;
+  };
+
   const methodForNode = (node: PlanNode, source: { watchState?: string | null } | null) => {
     const chosen = state.nodeMethods?.[node.id];
-    const methodId = chosen?.methodId ?? pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1]);
-    const def = getMethod(methodId) ?? getMethod("active_recall");
+    /* His own method outranks the library: the newest one he wrote for this
+       subject and kind is the default, and an explicit pick beats both. */
+    const customMethods = state.customMethods ?? [];
+    const ownDefault = pickCustomFor(customMethods, node.subjectName, node.kind);
+    const resolveMethod = (methodId: string | null | undefined) => {
+      if (!methodId) return null;
+      const own = customMethods.find((m) => m.id === methodId);
+      if (own) {
+        const total = customTotalMinutes(own);
+        const quick = Math.max(own.steps.length, Math.min(total, 10));
+        return {
+          id: own.id,
+          nameAr: own.nameAr,
+          nameEn: undefined as string | undefined,
+          author: undefined as string | undefined,
+          baseMinutes: total,
+          quickMinutes: quick,
+          steps: own.steps,
+          quickSteps: compressCustomSteps(own.steps, quick),
+          custom: true,
+        };
+      }
+      const lib = getMethod(methodId);
+      if (!lib) return null;
+      return {
+        id: lib.id,
+        nameAr: lib.nameAr,
+        nameEn: lib.nameEn as string | undefined,
+        author: lib.author as string | undefined,
+        baseMinutes: lib.baseMinutes,
+        quickMinutes: lib.quickMinutes,
+        steps: lib.steps,
+        quickSteps: lib.quickSteps,
+        custom: false,
+      };
+    };
+    const def =
+      resolveMethod(chosen?.methodId) ??
+      resolveMethod(ownDefault?.id) ??
+      resolveMethod(pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1])) ??
+      resolveMethod("active_recall");
     if (!def) return null;
-    const variant: "full" | "quick" = chosen?.variant ?? (remainingTodayMin > 0 && remainingTodayMin < 10 ? "quick" : "full");
+    /* الحجم قرار المنصة، مش الطالب: الوقت الفاضل من اليوم ونوع الدرس.
+       أقل من ١٠ دقايق ← مضغوطة، والمراجعة مضغوطة لو فاضل أقل من ٢٠. */
+    const variant: "full" | "quick" =
+      chosen?.variant ??
+      (remainingTodayMin < 10 || (node.kind === "review" && remainingTodayMin < 20) ? "quick" : "full");
     const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
     const ticks = state.methodStepTicks?.[node.id] ?? {};
     /* «اخترتها بنفسك» is only true when he picked another method: switching
        only the size keeps the engine's own sentence about why this method. */
-    /* «مضغوطة» is said for the reason it is actually on: his own tap, or a day
-       with less than ten minutes left. */
-    const quickNote =
-      variant === "quick"
-        ? chosen?.variant === "quick"
-          ? " ومضغوطة على قد وقتك."
-          : " ومضغوطة لأن وقتك أقل من ١٠ دقايق."
-        : "";
-    /* The line says what the method does in this lesson, not its own name again. */
-    const why = `${methodWhyAr(def, lessonTypeOf(node.kind), node.subjectName)}${quickNote}`;
+    /* The line says what the method does in this lesson, not its own name again.
+       A method he wrote himself gets its own sentence, because there is no
+       whyMatrix behind it. */
+    const why = def.custom
+      ? `دي طريقتك إنت لـ${node.subjectName ?? "الدرس"}: الخطوات اللي تحت هي اللي كتبتها، وبتمشي عليها بالترتيب.`
+      : methodWhyAr(getMethod(def.id), lessonTypeOf(node.kind), node.subjectName);
+    /* سطر القرار: المنصة اختارت الحجم، وبتقول ليه — مش مفتاح في إيده. */
+    const decisionAr = def.custom
+      ? undefined
+      : variant === "quick"
+        ? remainingTodayMin > 0
+          ? `معاك ${arMinutes(remainingTodayMin)}، فالطريقة مضغوطة.`
+          : `مفيش وقت فاضل من يومك، فالطريقة مضغوطة.`
+        : `فاضل من يومك ${arMinutes(remainingTodayMin)}، فالطريقة كاملة.`;
     return {
       methodId: def.id,
       nameAr: def.nameAr,
@@ -2194,6 +2286,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       fullMinutes: def.baseMinutes,
       quickMinutes: def.quickMinutes,
       availableMinutes: remainingTodayMin,
+      decisionAr,
+      isCustom: def.custom,
       steps: stepsDef.map((st) => {
         const id = `${def.id}_${variant}_${st.order}`;
         const tick = ticks[id];

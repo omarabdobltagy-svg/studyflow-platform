@@ -1,5 +1,8 @@
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { METHODS, METHOD_LIBRARY_VERSION } from "./ai/methods";
+import { CUSTOM_METHOD_CAP, aiDraftSteps, customTotalMinutes, draftFromLibrarySteps, draftStepsFromText, normalizeCustomSteps } from "./ai/custom";
+import { getMethod as getLibraryMethod, pickMethodId } from "./ai/methods";
+import { DEFAULT_AI_MODEL } from "./ai";
 import {
   CoreBoundaryError,
   applyCoreEvent,
@@ -41,6 +44,9 @@ export interface CoreHttpRequest {
   viewer?: AuthViewerInfo;
   /** The visitor opened the demo: a full plan, and nothing may be written. */
   demo?: boolean;
+  /** The platform's model, for the one place a method is drafted from his words. */
+  aiRunner?: { run: (model: string, options: { messages: { role: "system" | "user"; content: string }[]; max_tokens?: number }) => Promise<unknown> } | null;
+  aiModel?: string;
 }
 
 export interface CoreHttpResponse {
@@ -518,10 +524,23 @@ export async function handleCoreHttp(
 
     /* ---- the method layer: pick a method, tick a step, say your energy ---- */
     if (method === "GET" && (path === "/methods" || path === "/methods/")) {
+      const methodState = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const own = (methodState.customMethods ?? []).map((m) => ({
+        id: m.id,
+        nameAr: m.nameAr,
+        steps: m.steps,
+        stepCount: m.steps.length,
+        minutes: customTotalMinutes(m),
+        subjectKinds: m.subjectKinds,
+        nodeKinds: m.nodeKinds,
+        isCustom: true,
+        updatedAt: m.updatedAt,
+      }));
       return {
         status: 200,
         body: {
           libraryVersion: METHOD_LIBRARY_VERSION,
+          custom: own,
           methods: METHODS.map((m) => ({
             id: m.id,
             nameAr: m.nameAr,
@@ -538,6 +557,99 @@ export async function handleCoreHttp(
           })),
         },
       };
+    }
+
+    /* ---- طريقتك إنت: بيكتبها، بيحكيها، أو بيطلبها بضغطة ---- */
+    if (method === "POST" && (path === "/methods/draft" || path === "/methods/draft/")) {
+      const bodyObj = (req.body ?? {}) as {
+        descriptionAr?: string;
+        subjectName?: string;
+        minutes?: number;
+        nodeKind?: string;
+      };
+      const description = (bodyObj.descriptionAr ?? "").trim();
+      const minutes = Math.min(120, Math.max(5, Math.round(Number(bodyObj.minutes) || 20)));
+      const subjectName = (bodyObj.subjectName ?? "").trim();
+      if (description.length >= 3) {
+        const byModel = req.aiRunner
+          ? await aiDraftSteps(req.aiRunner, req.aiModel || DEFAULT_AI_MODEL, { descriptionAr: description, minutes, subjectName })
+          : null;
+        if (byModel) {
+          return { status: 200, body: { nameAr: byModel.nameAr, steps: byModel.steps, generatedBy: "ai" } };
+        }
+        const steps = draftStepsFromText(description, minutes);
+        if (steps.length === 0) {
+          return { status: 400, body: { errorAr: "مش قادر أطلع خطوات من الكلام ده — اكتبها إنت وأنا بحفظها" } };
+        }
+        return {
+          status: 200,
+          body: { nameAr: subjectName ? `طريقتك في ${subjectName}` : "طريقتك", steps, generatedBy: "local" },
+        };
+      }
+      /* بضغطة: المادة والوقت ونوع الدرس، والمنصة تقترح من المكتبة */
+      const nodeKind = bodyObj.nodeKind === "review" ? "review" : "lesson";
+      const lib = getLibraryMethod(pickMethodId(subjectName, nodeKind as Parameters<typeof pickMethodId>[1]));
+      if (!lib) return { status: 400, body: { errorAr: "محتاج مادة أو وقت الأول" } };
+      return {
+        status: 200,
+        body: {
+          nameAr: subjectName ? `طريقتك في ${subjectName}` : "طريقتك",
+          steps: draftFromLibrarySteps(lib.steps, minutes),
+          generatedBy: "library",
+          basedOn: lib.nameAr,
+        },
+      };
+    }
+
+    if (method === "POST" && (path === "/methods/custom" || path === "/methods/custom/")) {
+      const bodyObj = (req.body ?? {}) as {
+        id?: string;
+        nameAr?: string;
+        steps?: { label?: string; hint?: string; minutes?: number }[];
+        subjectKinds?: string[];
+        nodeKinds?: string[];
+        idempotencyKey?: string;
+      };
+      if (!normalizeCustomSteps(bodyObj.steps)) {
+        return { status: 400, body: { errorAr: "الطريقة محتاجة خطوة واحدة على الأقل، وأربع خطوات بالكتير" } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const list = state.customMethods ?? [];
+      const editing = bodyObj.id && list.some((m) => m.id === bodyObj.id);
+      if (!editing && list.length >= CUSTOM_METHOD_CAP) {
+        return { status: 422, body: { errorAr: `عندك ${CUSTOM_METHOD_CAP} طريقة — امسح واحدة الأول` } };
+      }
+      const id = editing ? bodyObj.id! : `own_${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
+      const res = applyCoreEvent(state, {
+        type: "student.custom_method_saved",
+        idempotencyKey: bodyObj.idempotencyKey || `custom_${id}_${Date.now()}`,
+        payload: {
+          method: {
+            id,
+            nameAr: (bodyObj.nameAr ?? "").trim() || "طريقتي",
+            steps: bodyObj.steps ?? [],
+            subjectKinds: bodyObj.subjectKinds ?? [],
+            nodeKinds: bodyObj.nodeKinds ?? [],
+          },
+        },
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null, methodId: id },
+      };
+    }
+
+    if (method === "DELETE" && path.startsWith("/methods/custom/")) {
+      const methodId = decodeURIComponent(path.slice("/methods/custom/".length));
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.custom_method_deleted",
+        idempotencyKey: `custom_del_${methodId}_${Date.now()}`,
+        payload: { methodId },
+      });
+      await store.save(req.studentKey, res.state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null } };
     }
 
     if (method === "POST" && path.startsWith("/nodes/") && path.endsWith("/method")) {

@@ -877,7 +877,17 @@ export default {
       }
 
       const res = await handleCoreHttp(
-        { method, path: url.pathname, query, body, studentKey: storeKey, viewer, demo: isDemo },
+        {
+          method,
+          path: url.pathname,
+          query,
+          body,
+          studentKey: storeKey,
+          viewer,
+          demo: isDemo,
+          aiRunner: aiRunner(env),
+          aiModel: env.AI_MODEL,
+        },
         viewer.userId ? userStore : guestStore,
       );
 

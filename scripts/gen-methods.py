@@ -1,0 +1,119 @@
+import json, sys
+path = sys.argv[1]
+d = json.load(open(path))
+NODE = {"lecture": "lesson", "review": "review"}
+out = ['''/**
+ * مكتبة طرق المذاكرة — ٩ طرق حقيقية بأسمائها ومصادرها.
+ *
+ * مولّدة من mahwar-methods-library (version 3) بـ scripts/gen-methods.py:
+ * الأسماء والخطوات والدقايق و«ليه الطريقة دي» كلها من الملف، مفيش نص مكتوب
+ * هنا بإيد. كل طريقة لها نسختين: كاملة (٤ خطوات) ومضغوطة (٣ خطوات، ٥–١٠ دقايق).
+ * مفيش خطوة بتسمّي ملزمة أو كتاب أو درس.
+ */
+
+/** الأنواع اللي بيستخدمها المحرك؛ النوع التفصيلي بيتحدد في select.ts. */
+export type SubjectKind = string;
+
+export type PlanNodeKind = "lesson" | "practice" | "review" | "exam" | "buffer";
+
+/** نوع الدرس في المكتبة: محاضرة أو مراجعة. */
+export type LessonType = "lecture" | "review";
+
+export interface MethodStepDef {
+  order: number;
+  label: string;
+  hint: string;
+  minutes: number;
+}
+
+export interface MethodDef {
+  id: string;
+  nameAr: string;
+  nameEn: string;
+  author: string;
+  evidence: string;
+  subjectKinds: SubjectKind[];
+  nodeKinds: PlanNodeKind[];
+  energyCost: 1 | 2 | 3;
+  baseMinutes: number;
+  steps: MethodStepDef[];
+  /** النسخة المضغوطة: ٣ خطوات، ٥–١٠ دقايق. */
+  quickMinutes: number;
+  quickSteps: MethodStepDef[];
+  /** سبب كل تركيبة: طريقة × نوع درس × مادة. */
+  whyMatrix: Record<string, Record<string, string>>;
+}
+
+export const METHOD_LIBRARY_VERSION = 3;
+
+export const METHODS: MethodDef[] = [''']
+energy = {"sq3r":2,"pq4r":2,"cornell":2,"feynman":2,"active_recall":2,"spaced":2,"mind_map":2,"interleaving":2,"elaboration":2}
+for m in d["methods"]:
+    steps = [{"order": s["order"], "label": s["label"], "hint": s["action"], "minutes": s["minutes"]} for s in m["full"]["steps"]]
+    qsteps = [{"order": s["order"], "label": s["label"], "hint": s["action"], "minutes": s["minutes"]} for s in m["quick"]["steps"]]
+    obj = {
+        "id": m["id"], "nameAr": m["nameAr"], "nameEn": m["nameEn"], "author": m["author"],
+        "evidence": m["evidence"], "subjectKinds": ["any"],
+        "nodeKinds": [NODE[t] for t in m["lessonTypes"]], "energyCost": energy.get(m["id"], 2),
+        "baseMinutes": m["full"]["minutes"], "steps": steps,
+        "quickMinutes": m["quick"]["minutes"], "quickSteps": qsteps, "whyMatrix": m["whyMatrix"],
+    }
+    out.append(json.dumps(obj, ensure_ascii=False, indent=2) + ",")
+out.append("];\n")
+sel = d["selector"]
+out.append('''
+export function getMethod(id: string): MethodDef | null {
+  return METHODS.find((m) => m.id === id) ?? null;
+}
+
+export function methodsFor(nodeKind: PlanNodeKind, _subjectKind: SubjectKind): MethodDef[] {
+  return METHODS.filter((m) => m.nodeKinds.includes(nodeKind));
+}
+
+/** جدول التفضيل من الملف: المادة + نوع الدرس. */
+const BY_SUBJECT: Record<string, { lecture?: string; review?: string }> = ''')
+subj = {k: {"lecture": v.get("lecture"), "review": v.get("review")} for k, v in sel["subjectDefaults"].items()}
+out.append(json.dumps(subj, ensure_ascii=False, indent=2) + ";\n")
+out.append('''
+/**
+ * The method the platform picks when he has not chosen one.
+ * Retrieval and spacing carry the strongest evidence, so a review defaults to
+ * them even when the subject table names something weaker.
+ */
+export function pickMethodId(subjectName: string | null | undefined, nodeKind: PlanNodeKind): string {
+  if (nodeKind === "practice") return "active_recall";
+  const row = BY_SUBJECT[(subjectName ?? "").trim()];
+  if (nodeKind === "review") return row?.review ?? "active_recall";
+  return row?.lecture ?? "active_recall";
+}
+
+/** نوع الدرس في لغة المكتبة: الدرس محاضرة، والمراجعة والتدريب مراجعة. */
+export function lessonTypeOf(nodeKind: string | null | undefined): LessonType {
+  return nodeKind === "review" || nodeKind === "practice" ? "review" : "lecture";
+}
+
+/**
+ * «ليه الطريقة دي» — من whyMatrix بتاعة الطريقة نفسها: النوع والمادة،
+ * وأقرب مادة لو التركيبة مش موجودة، وأخيرًا default.
+ */
+export function methodWhyAr(
+  def: MethodDef | null | undefined,
+  lessonType: LessonType,
+  subjectName: string | null | undefined,
+): string {
+  if (!def) return "";
+  const matrix = def.whyMatrix ?? {};
+  const row = matrix[lessonType] ?? matrix.lecture ?? matrix.review ?? {};
+  const subject = (subjectName ?? "").trim();
+  if (subject && row[subject]) return row[subject];
+  if (subject) {
+    const near = Object.keys(row).find((key) => subject.includes(key) || key.includes(subject));
+    if (near) return row[near];
+  }
+  if (row.default) return row.default;
+  const first = Object.values(row)[0];
+  return first ?? "";
+}
+''')
+open("core/ai/methods.ts", "w").write("\n".join(out))
+print("generated from", path, "version", d["meta"].get("version"))
