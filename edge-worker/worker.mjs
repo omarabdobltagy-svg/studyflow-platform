@@ -30629,10 +30629,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "6375aa8495b66922ce7e41fde7c76951a44da845";
+var BUILD_COMMIT = "eb0d41cc62ada6a85d526e50b12aeeca9d0c39e8";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(copy): lesson and unit titles print Arabic-Indic digits at render";
-var BUILD_AT = "2026-12-20T10:36:29.495Z";
+var BUILD_SUBJECT = "fix(onboarding): tablet width for the plan, headline above the account form, CTA row on phones";
+var BUILD_AT = "2026-12-20T10:38:02.993Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
