@@ -680,9 +680,10 @@ function WeekActivity({
   const color = (name: string) => palette[Math.max(0, subjects.indexOf(name)) % palette.length];
   const rows = days.slice(0, 7).map((d) => {
     const t = d.nodes.length;
+    const done = d.nodes.filter((n) => n.status === "done").length;
     const by: Record<string, number> = {};
     for (const n of d.nodes) by[n.subjectName] = (by[n.subjectName] ?? 0) + 1;
-    return { date: d.date, total: t, parts: subjects.filter((s) => by[s]).map((s) => ({ s, n: by[s] })) };
+    return { date: d.date, total: t, done, parts: subjects.filter((s) => by[s]).map((s) => ({ s, n: by[s] })) };
   });
   const bmax = Math.max(1, ...rows.map((r) => r.total));
 
@@ -749,6 +750,9 @@ function WeekActivity({
                       {r.parts.map((p) => (
                         <span key={p.s} className="mw-bars-seg" data-subject={p.s} style={{ height: `${(p.n / r.total) * 100}%`, background: color(p.s) }} />
                       ))}
+                      {r.done > 0 ? (
+                        <span className="mw-bars-donebar" style={{ height: `${Math.max(6, (r.done / r.total) * 100)}%` }} />
+                      ) : null}
                     </div>
                   </div>
                 </div>
@@ -768,7 +772,7 @@ function WeekActivity({
               ))}
             </div>
             <p className="mw-act-foot">
-              {num(rows.reduce((a, r) => a + r.total, 0))} مخططة · {num(0)} منجزة
+              {num(rows.reduce((a, r) => a + r.total, 0))} مخططة · {num(rows.reduce((a, r) => a + r.done, 0))} منجزة
             </p>
           </div>
         )}
