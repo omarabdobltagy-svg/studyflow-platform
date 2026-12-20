@@ -2368,3 +2368,16 @@ body {
   .mw-body{overflow-y:auto!important;overflow-x:hidden!important;max-height:100dvh;min-height:0!important}
   .mw-app{padding-bottom:calc(76px + 24px + 120px)!important;min-height:0!important}
 }
+
+/* رأس الصفحة: «النهاردة · ٤ مواد» سطر فوق العنوان، مش جنبه — كان بيتداخل مع
+   حروف العنوان ويبان كأنه مرسوم مرتين. */
+@media (min-width:641px){
+  .mw-canvas-head{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    gap:6px!important;
+  }
+  .mw-canvas-head .mw-eyebrow{margin-bottom:0!important}
+  .mw-canvas-head h1{line-height:1.1}
+}
