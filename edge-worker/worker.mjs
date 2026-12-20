@@ -24662,8 +24662,15 @@ function buildDeterministicPlan(params) {
     });
   });
   const branchLessonIds = new Set(branchLessons.map((lesson) => lesson.id));
+  const lessonsBySubject = /* @__PURE__ */ new Map();
+  for (const lesson of [...CATALOG_LESSONS, ...branchLessons]) {
+    if (!enrolledSet.has(lesson.subjectId)) continue;
+    if (excludedSubjects.has(lesson.subjectId)) continue;
+    lessonsBySubject.set(lesson.subjectId, (lessonsBySubject.get(lesson.subjectId) ?? 0) + 1);
+  }
+  const emptySubjectIds = [...enrolledSet].filter((subjectId) => (lessonsBySubject.get(subjectId) ?? 0) === 0);
   const allCandidateLessons = [...CATALOG_LESSONS, ...branchLessons].filter(
-    (l) => enrolledSet.has(l.subjectId) && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && /* The Arabic catalogue stays out: only the branch items above speak for
+    (l) => enrolledSet.has(l.subjectId) && (lessonsBySubject.get(l.subjectId) ?? 0) > 0 && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && /* The Arabic catalogue stays out: only the branch items above speak for
        Arabic, so a lesson that is neither a branch item nor another subject
        is not a candidate. */
     (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) && /* English unit one is behind him: the platform shows 33 of its 35 pages
@@ -25231,6 +25238,7 @@ function buildDeterministicPlan(params) {
       generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
       days: orderedDays,
       carryOver: carryOverSummary,
+      emptySubjects: emptySubjectIds,
       energyUnscheduled: unscheduled,
       droppedNodeTitles
     },
@@ -25577,6 +25585,10 @@ function buildScenarioState(scenario, todayIso) {
     todayIso,
     nextVersion: 1,
     thinForWindowDays,
+    /* One account, one rule. The first plan and every rebuild after it have to
+       be built by the same function with the same flags: a settings change was
+       rebuilding the demo plan with a different seed rule and losing lessons. */
+    isSeed: true,
     todayFocusLessonId: scenario === "normal" ? OMAR_TODAY_FOCUS.lessonId : void 0,
     homework: scenario === "normal" ? OMAR_OUTSTANDING_HOMEWORK : void 0,
     scheduleCoverageOnly: scenario === "review_seen" || scenario === "review_unseen" || scenario === "not_understood"
@@ -28375,6 +28387,9 @@ var CoreBoundaryError = class extends Error {
     this.status = status;
   }
 };
+function subjectNameAr(subjectId) {
+  return CATALOG_SUBJECTS.find((s) => s.id === subjectId)?.nameAr ?? SIE_SUBJECTS.find((s) => s.subjectId === subjectId)?.nameAr ?? subjectId;
+}
 function toUIConfidence(score, source) {
   const t = confidenceTier(score, source);
   return t === "rejected" ? "unconfirmed" : t;
@@ -30045,7 +30060,7 @@ function computeBootstrapSnapshot(state, viewer) {
     const act = sessionMinutesBySubject.get(subId) ?? 0;
     const catalogTotal = catalogLessonCount(subId);
     return {
-      subjectName: sub?.nameAr ?? subId,
+      subjectName: subjectNameAr(subId),
       coveredLessons: cov,
       totalLessons: lessons.length,
       catalogTotalLessons: catalogTotal,
@@ -30122,7 +30137,7 @@ function computeBootstrapSnapshot(state, viewer) {
     const totalCount = schedulable.length;
     return {
       subjectId: subId,
-      subjectName: sub?.nameAr ?? subId,
+      subjectName: subjectNameAr(subId),
       completedCount: schedulableCompleted,
       totalCount,
       pct: totalCount > 0 ? Math.round(schedulableCompleted / totalCount * 100) : 0,
@@ -30316,6 +30331,7 @@ function computeBootstrapSnapshot(state, viewer) {
       energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
       /* The plan's own statement of the debt: what earlier days left open and
          this plan is carrying. The board reads it instead of recounting. */
+      emptySubjects: state.currentPlan.emptySubjects ?? [],
       carryOver: state.currentPlan.carryOver ?? {
         count: 0,
         minutes: 0,
@@ -30587,7 +30603,7 @@ function computeBootstrapSnapshot(state, viewer) {
         const allForSub = CATALOG_TEACHERS.filter((t) => t.subjectId === subId && t.approved);
         return {
           subjectId: subId,
-          subjectName: sub?.nameAr ?? subId,
+          subjectName: subjectNameAr(subId),
           teacherName: currentTeacher?.nameAr ?? "",
           availableTeachers: allForSub.map((t) => ({ name: t.nameAr, brand: t.brandName || null }))
         };
@@ -31422,10 +31438,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "86a8bd4af7f441ea4bd9ed206b5fe9e3f54f3f8e";
+var BUILD_COMMIT = "bbdaac43268d878b3b86c8cdf5ec31689a626b4a";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(catalog): every vocabulary lesson carries its own unit name";
-var BUILD_AT = "2026-12-20T13:28:45.670Z";
+var BUILD_SUBJECT = "fix(planner): empty subjects never reach the plan, and one seed rule for every rebuild";
+var BUILD_AT = "2026-12-20T13:35:11.281Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
