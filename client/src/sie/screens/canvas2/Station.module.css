@@ -1502,3 +1502,46 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+/* The branch says its name on one line and what it is under it. A long name is
+   cut with an ellipsis, never wrapped onto three lines. */
+.sidePillText {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sidePillTitle {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(248, 249, 250, 0.92);
+}
+
+.sidePillSub {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  color: rgba(139, 147, 161, 1);
+}
+
+/* The branch column is as wide as the window can pay for: 200px once the canvas
+   has room for a 300px card and two of them, 150 at 1280, 110 at 1024. */
+@media (min-width: 1440px) {
+  .side {
+    width: 200px;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .side {
+    width: 150px;
+  }
+}

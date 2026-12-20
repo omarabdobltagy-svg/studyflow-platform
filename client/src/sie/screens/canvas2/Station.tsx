@@ -49,7 +49,10 @@ function BranchShape({ branch }: { branch: BranchItem }) {
   return (
     <span className={styles.sidePill} data-hot={branch.hot ? "true" : undefined}>
       <span className={styles.sideDot} data-state={branch.done ? "done" : "idle"} />
-      <span className={styles.sidePillText}>{branch.title}</span>
+      <span className={styles.sidePillText}>
+        <span className={styles.sidePillTitle} title={branch.title}>{branch.title}</span>
+        <span className={styles.sidePillSub}>{branch.sub ?? BRANCH_WORD[branch.kind] ?? "مصدر"}</span>
+      </span>
     </span>
   );
 }
@@ -134,7 +137,7 @@ export function Station({
   const [wires, setWires] = React.useState<{ d: string; sx: number; sy: number; ex: number; ey: number }[]>([]);
   /* The branches centre themselves on the card's middle: two on one side and
      one on the other line up around the same centre line. */
-  const sideCount = Math.min(4, branches?.length ?? 0);
+  const sideCount = Math.min(6, branches?.length ?? 0);
   /* Branches alternate sides, and each side spreads its own over the card's
      height: two on a side sit at 33% and 67%, one sits in the middle. */
   const sideK = (i: number) => {
@@ -267,7 +270,7 @@ export function Station({
           there is no room and no branches at all. */}
       {active && branches && branches.length > 0 ? (
         <span className={styles.sides} data-sides aria-hidden="true" ref={sidesRef}>
-          {branches.slice(0, 4).map((branch, i) => {
+          {branches.slice(0, 6).map((branch, i) => {
             /* Three shapes, never three of one: a file is a document card, a
                quiz is a checklist row with a real checkbox, everything else is
                the default pill. No branch wears a picture. */
