@@ -21,7 +21,10 @@
   left: 50%;
   width: 2px;
   transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.12);
+  /* No drawn track: every step now carries its own short connector, so the
+     line comes out of the background at the circle instead of running as one
+     continuous stroke from the top of the screen to the bottom. */
+  background: transparent;
   border-radius: 2px;
 }
 
@@ -41,6 +44,22 @@
   position: relative;
   z-index: 1;
   padding-inline: 0;
+}
+
+/* The connector a station owns: solid at its circle, gone by the time it meets
+   the card above. Each step emerges from the background instead of being
+   joined to the next by one line. */
+.slot::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 48px;
+  border-radius: 2px;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
 }
 
 .slotActive {
