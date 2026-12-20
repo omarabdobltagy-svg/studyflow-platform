@@ -29318,7 +29318,7 @@ function computeBootstrapSnapshot(state, viewer) {
   const examFactorActive = typeof daysToConfirmedExam === "number" && daysToConfirmedExam <= 14;
   const bySubject = state.student.enrolledSubjectIds.map((subId) => {
     const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
-    const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
+    const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId && !l.coverageOnly);
     const cov = lessons.filter((l) => state.lessonStates[l.id]?.covered).length;
     const est = state.currentPlan.days.reduce(
       (sum, day) => sum + day.nodes.filter((n) => n.subjectId === subId).reduce((s2, n) => s2 + n.estimatedMinutes, 0),
@@ -29392,6 +29392,10 @@ function computeBootstrapSnapshot(state, viewer) {
       });
     }
     const schedulable = lessons.filter((l) => !l.coverageOnly);
+    const schedulableCompleted = schedulable.filter((l) => {
+      const st = state.lessonStates[l.id];
+      return completionClaim(st) === "done";
+    }).length;
     const coverageOnly = lessons.filter((l) => l.coverageOnly);
     const coverageCompleted = coverageOnly.filter((l) => {
       const st = state.lessonStates[l.id];
@@ -29401,9 +29405,9 @@ function computeBootstrapSnapshot(state, viewer) {
     return {
       subjectId: subId,
       subjectName: sub?.nameAr ?? subId,
-      completedCount: subCompleted,
+      completedCount: schedulableCompleted,
       totalCount,
-      pct: totalCount > 0 ? Math.round(subCompleted / totalCount * 100) : 0,
+      pct: totalCount > 0 ? Math.round(schedulableCompleted / totalCount * 100) : 0,
       statedCount: subStated,
       coverageTotal: coverageOnly.length,
       coverageCompleted,
@@ -30625,10 +30629,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "517d5289b549f3ab246daf1e73d1583709627d43";
+var BUILD_COMMIT = "2f2b7a70a351a11cdbc6861edef694f9901c673d";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(ai): the lesson total comes from the roadmap, the same number the screens show";
-var BUILD_AT = "2026-12-20T10:33:22.227Z";
+var BUILD_SUBJECT = "fix(progress): one lesson count, the one the roadmap schedules";
+var BUILD_AT = "2026-12-20T10:34:14.180Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
