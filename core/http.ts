@@ -43,6 +43,13 @@ import { parseCapOption } from "./types";
 export interface CoreStateStore {
   load(studentKey: string): Promise<CoreState | null>;
   save(studentKey: string, state: CoreState): Promise<void>;
+  /*
+   * Drops one key. The guest draft needs it after a sign-up claims the work:
+   * a device that kept the draft handed the next account the previous
+   * student's plan. Optional so a store that only reads and writes still
+   * satisfies the type.
+   */
+  clear?(studentKey: string): Promise<void>;
 }
 
 export interface CoreHttpRequest {

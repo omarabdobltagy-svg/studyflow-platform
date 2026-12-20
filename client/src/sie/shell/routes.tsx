@@ -81,6 +81,9 @@ const ProgressScreen = lazyScreen(() => import("../screens/progress/ProgressScre
 const ChatScreen = lazyScreen(() => import("../screens/chat/ChatScreen"));
 const InterviewScreen = lazyScreen(() => import("../screens/interview/InterviewScreen"));
 const AccountGateScreen = lazyScreen(() => import("../screens/account/AccountGateScreen"));
+/* حذف الحساب على شاشته، مش صف جوه الإعدادات: الإجراء الوحيد اللي مش بيتراجع
+   محتاج شرح قبله وقفلين، مكانهش وسط صفوف. */
+const DeleteAccountScreen = lazyScreen(() => import("../screens/account/DeleteAccountScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
 const ChoiceScreen = lazyScreen(() => import("../screens/onboard/ChoiceScreen"));
 const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
@@ -265,6 +268,7 @@ export function SieRoutes() {
         <Route path="/horizon" component={PlanScreen} />
         <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
+        <Route path="/account/delete" component={DeleteAccountScreen} />
         <Route path="/platforms" component={PlatformsScreen} />
         <Route path="/settings" component={SettingsScreen} />
         <Route path="/teachers" component={TeachersScreen} />

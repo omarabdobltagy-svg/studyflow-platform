@@ -768,6 +768,20 @@ export function SettingsScreen() {
                 </span>
               </button>
             )}
+            {/* الحذف آخر صف في القسم، وشاشته هي اللي بتشرح وبتاخد التأكيد. */}
+            {viewer?.authenticated ? (
+              <button type="button" className={styles.row} onClick={() => setLocation("/account/delete")}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel}>امسح حسابي</span>
+                  <span className={styles.rowHint}>بيتشال نهائي: الخطة والمنصات والحساب</span>
+                </span>
+                <span className={styles.rowValue}>
+                  <span className={styles.caret} aria-hidden="true">
+                    ›
+                  </span>
+                </span>
+              </button>
+            ) : null}
           </div>
         </section>
 

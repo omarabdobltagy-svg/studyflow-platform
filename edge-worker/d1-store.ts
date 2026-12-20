@@ -1,6 +1,7 @@
 import type { AuthAccountRecord, AuthAccountStore } from "../core/auth";
 import type { CoreStateStore } from "../core/http";
 import type { CoreState } from "../core/types";
+import { createScenarioState } from "../core/scenarios";
 
 /**
  * D1 is the source of truth for accounts and for each signed-in student's plan.
@@ -109,6 +110,9 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
         .bind(studentKey, JSON.stringify(state), new Date().toISOString())
         .run();
     },
+    async clear(studentKey: string): Promise<void> {
+      await db.prepare("DELETE FROM states WHERE student_key = ?1").bind(studentKey).run();
+    },
   };
 }
 
@@ -121,7 +125,14 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
  * stored programme titles baked a count into the string.
  */
 export function createGuestStateStore(
-  kv: { get(key: string): Promise<string | null>; put(key: string, value: string): Promise<void> } | undefined,
+  kv:
+    | {
+        get(key: string): Promise<string | null>;
+        put(key: string, value: string): Promise<void>;
+        /* Real KV namespaces can delete; the narrow test doubles cannot. */
+        delete?(key: string): Promise<void>;
+      }
+    | undefined,
   isolateCache: Map<string, CoreState>,
 ): CoreStateStore {
   return {
@@ -151,5 +162,58 @@ export function createGuestStateStore(
         }
       }
     },
+    /* Both copies go: the isolate cache answers before KV does, so a clear
+       that only touched KV would still hand the old draft back. */
+    async clear(studentKey: string): Promise<void> {
+      isolateCache.delete(studentKey);
+      if (!kv) return;
+      try {
+        if (kv.delete) {
+          await kv.delete(`sie:v4:${studentKey}`);
+          return;
+        }
+        /* A KV binding without delete: overwrite instead of leaving the old
+           draft for the next cold start to find. */
+        await kv.put(`sie:v4:${studentKey}`, JSON.stringify(createScenarioState("empty")));
+      } catch {
+        /* the stored copy ages out with its own TTL */
+      }
+    },
   };
+}
+
+/**
+ * Everything an account owns, in the order that leaves nothing reachable.
+ *
+ * The account row goes last: until it is gone the student can still sign in,
+ * so a run that fails halfway leaves a working account with some empty tables
+ * rather than a student locked out of a half-deleted one. Tables a deployment
+ * has not migrated yet are skipped, not fatal.
+ */
+export async function deleteAccountData(
+  db: D1Like,
+  userId: string,
+  identifierNormalized: string,
+): Promise<void> {
+  const userKey = `user:${userId}`;
+  const owned: { sql: string; value: string }[] = [
+    { sql: "DELETE FROM states WHERE student_key = ?1", value: userKey },
+    { sql: "DELETE FROM platform_connections WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM platform_credentials WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM push_subscriptions WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM read_tokens WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM telegram_links WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM telegram_chats WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM ai_analysis WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM auth_login_attempts WHERE identifier_key = ?1", value: `login:${identifierNormalized}` },
+  ];
+  for (const statement of owned) {
+    try {
+      await db.prepare(statement.sql).bind(statement.value).run();
+    } catch {
+      /* not migrated here yet: nothing of the student's lives in it */
+    }
+  }
+  /* This one must land: it is what makes the account unreachable. */
+  await db.prepare("DELETE FROM accounts WHERE id = ?1").bind(userId).run();
 }

@@ -294,6 +294,25 @@ export async function signUp(identifier: string, password: string, displayName: 
   return viewer;
 }
 
+/**
+ * What this device kept about the student who just left.
+ *
+ * Two keys, and both of them are somebody else's plan the moment a second
+ * student uses the phone: the setup draft the flow saves (`FLOW_STORAGE_KEY` in
+ * screens/start/flow.ts) and the last plan cached for the offline screen
+ * (`LAST_KNOWN_KEY` in core/client.ts). Sign-out is the only place they are
+ * dropped, and a deleted account drops them too.
+ */
+const DEVICE_DRAFT_KEYS = ["sie:start:flow:v1", "sie-last-known-snapshot"];
+
+function forgetDeviceDrafts(): void {
+  try {
+    for (const key of DEVICE_DRAFT_KEYS) localStorage.removeItem(key);
+  } catch {
+    /* storage blocked: nothing was kept to clear */
+  }
+}
+
 export async function signOut(): Promise<void> {
   try {
     await call("/auth/logout", { method: "POST" });
@@ -303,7 +322,30 @@ export async function signOut(): Promise<void> {
     exitGuestMode();
     // A shared phone must not keep the previous student's platform passwords.
     clearDeviceVault();
+    /* ولا مسودّة إعداداته ولا خطته المحفوظة: الحساب اللي بعده على الجهاز ده
+       بيبدأ من أسئلة النظام/السنة/الشعبة، مش من إجابات اللي قبله. */
+    forgetDeviceDrafts();
   }
+}
+
+/**
+ * Deleting the account itself.
+ *
+ * The server asks for the password and the word DELETE before it removes
+ * anything; this side clears what the device kept only after the server said
+ * the account is gone, so a refused request never leaves the app looking
+ * signed out of an account that still exists.
+ */
+export async function deleteAccount(password: string): Promise<void> {
+  await call("/auth/delete-account", {
+    method: "POST",
+    body: JSON.stringify({ password, confirm: "DELETE" }),
+  });
+  clearLastViewer();
+  clearLocalAccount();
+  exitGuestMode();
+  clearDeviceVault();
+  forgetDeviceDrafts();
 }
 
 /** True when the app should be usable without an account on this device. */

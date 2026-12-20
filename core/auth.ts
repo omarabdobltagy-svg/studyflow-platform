@@ -131,6 +131,12 @@ export interface AuthAccountStore {
 export interface AuthStateStoreLike {
   get(studentKey: string): Promise<CoreState | null>;
   set(studentKey: string, state: CoreState): Promise<void>;
+  /*
+   * Drops a stored draft. Optional because a store that only speaks get/set
+   * still has to compile (the tests' in-memory store is one): a caller that
+   * has no delete writes an empty state instead.
+   */
+  clear?(studentKey: string): Promise<void>;
 }
 
 export interface AuthHttpRequest {
@@ -370,6 +376,36 @@ export async function resolveAuthViewer(params: {
   return toViewer(account);
 }
 
+/**
+ * A device draft belongs to the account that just claimed it.
+ *
+ * Sign-up carries the visitor's work into his new account, but the draft stayed
+ * behind on the device. The next student who made an account on the same phone
+ * opened it on the previous student's plan — his programme, his track, his 125
+ * tasks — without being asked a single question. Clearing the draft is what
+ * makes the next account start on the setup questions, which is the whole
+ * point of asking them.
+ *
+ * It runs after the migration, never before: the account that just signed up
+ * keeps everything the visitor answered.
+ */
+async function clearDeviceDraft(stateStore: AuthStateStoreLike, guestKey: string): Promise<void> {
+  if (!guestKey) return;
+  try {
+    if (stateStore.clear) {
+      await stateStore.clear(guestKey);
+      return;
+    }
+    /* No delete on this store: an empty draft is the next best thing, and it is
+       exactly where a new visitor would start anyway. */
+    const blank = createScenarioState("empty");
+    blank.isSeed = true;
+    await stateStore.set(guestKey, blank);
+  } catch {
+    /* A draft that will not clear must not fail the sign-up it followed. */
+  }
+}
+
 function generateUserId(): string {
   const uuid =
     typeof globalThis.crypto.randomUUID === "function"
@@ -392,6 +428,13 @@ export async function handleAuthHttp(
   /* Does this account already have a platform connected? Answered by the caller,
      which owns the platform store, so this handler needs no knowledge of it. */
   platformsConnected?: (userId: string) => Promise<boolean>,
+  /*
+   * Removes everything the account owns — its plan, its platforms, its push
+   * subscriptions, its tokens and the account row itself. The caller owns
+   * those tables, so the handler asks instead of knowing them; with no purge
+   * a delete request is refused rather than half-done.
+   */
+  purgeAccount?: (userId: string) => Promise<void>,
 ): Promise<AuthHttpResponse> {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
@@ -484,6 +527,9 @@ export async function handleAuthHttp(
       await stateStore.set(userStateKey, fresh);
     }
 
+    /* The device's draft now belongs to this account and to nobody else. */
+    await clearDeviceDraft(stateStore, req.guestStudentKey);
+
     const token = await signAuthSessionToken(record.id, req.authSecret);
     return {
       status: 201,
@@ -538,6 +584,8 @@ export async function handleAuthHttp(
         migrated.student.id = account.id;
         migrated.student.displayName = account.displayName;
         await stateStore.set(userStateKey, migrated);
+        /* Same rule as sign-up: the draft is this account's now. */
+        await clearDeviceDraft(stateStore, req.guestStudentKey);
         const adoptedToken = await signAuthSessionToken(account.id, req.authSecret);
         return {
           status: 200,
@@ -563,9 +611,83 @@ export async function handleAuthHttp(
   }
 
   if (method === "POST" && path === "/auth/logout") {
+    /* A signed-out phone keeps no draft: the next visitor starts on his own
+       answers, not on the plan of the student who just left. */
+    await clearDeviceDraft(stateStore, req.guestStudentKey);
     return {
       status: 200,
       body: { ok: true, viewer: unauthenticatedViewer() },
+      setCookie: buildClearAuthCookieHeader(secure),
+      clearAuthCookie: true,
+    };
+  }
+
+  /*
+   * Deleting the account itself.
+   *
+   * The password is asked for again even though the session already proves who
+   * is asking: the session lives on the phone, and this is the one action on
+   * the app that cannot be undone. The word the student types is the second
+   * guard — it is what separates "امسح" from a stray tap.
+   */
+  if (method === "POST" && path === "/auth/delete-account") {
+    const resolved = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore,
+    });
+    if (!resolved.authenticated || !resolved.userId) {
+      return { status: 401, body: { errorAr: "لازم تسجل دخول الأول" } };
+    }
+    if (!purgeAccount) {
+      return { status: 503, body: { errorAr: "مسح الحساب مش متاح على النسخة دي دلوقتي" } };
+    }
+
+    const bodyObj = typeof req.body === "object" && req.body !== null ? (req.body as Record<string, unknown>) : {};
+    const confirm = typeof bodyObj.confirm === "string" ? bodyObj.confirm.trim().toUpperCase() : "";
+    if (confirm !== "DELETE") {
+      return { status: 400, body: { errorAr: "اكتب كلمة DELETE في الخانة عشان نتأكد إنك قاصد" } };
+    }
+    const password = typeof bodyObj.password === "string" ? bodyObj.password : "";
+    if (!password) {
+      return { status: 400, body: { errorAr: "اكتب كلمة المرور الأول" } };
+    }
+
+    const account = await accountStore.findById(resolved.userId);
+    if (!account) {
+      return { status: 401, body: { errorAr: "الحساب ده مش موجود" } };
+    }
+
+    /* The same lockout as sign-in: a stolen cookie must not turn into a free
+       password oracle for the account it is sitting on. */
+    const throttleKey = `delete:${account.identifierNormalized}`;
+    const lockedSec = loginLockRemainingSec(await readAttempts(throttle, throttleKey), Date.now());
+    if (lockedSec > 0) {
+      const minutes = Math.max(1, Math.ceil(lockedSec / 60));
+      return {
+        status: 429,
+        body: { errorAr: `كلمة المرور اتكتبت غلط كذا مرة. استنى ${minutes} دقيقة وجرّب تاني.`, retryAfterSec: lockedSec },
+      };
+    }
+
+    const valid = await verifyPasswordPbkdf2(password, account.passwordSaltHex, account.passwordHashHex);
+    if (!valid) {
+      await noteFailure(throttle, throttleKey);
+      return { status: 401, body: { errorAr: "كلمة المرور مش مظبوطة — حسابك زي ما هو" } };
+    }
+    await clearFailures(throttle, throttleKey);
+
+    try {
+      await purgeAccount(account.id);
+    } catch {
+      /* Half a deletion is worse than none: say it failed instead of signing
+         the student out of an account that is still there. */
+      return { status: 500, body: { errorAr: "حصلت مشكلة وإحنا بنمسح — حسابك لسه موجود، جرّب تاني" } };
+    }
+
+    return {
+      status: 200,
+      body: { ok: true, deleted: true, viewer: unauthenticatedViewer() },
       setCookie: buildClearAuthCookieHeader(secure),
       clearAuthCookie: true,
     };

@@ -19,7 +19,7 @@ import type { CoreState } from "../core/types";
 import { appendLog, movedSteps } from "../core/agent";
 import { rollStateToToday } from "../core/engine";
 import { cairoTodayIso, createScenarioState } from "../core/scenarios";
-import { createD1AccountStore, createD1StateStore, createGuestStateStore, type D1Like } from "./d1-store";
+import { createD1AccountStore, createD1StateStore, createGuestStateStore, deleteAccountData, type D1Like } from "./d1-store";
 import { teacherWatchResponse } from "./teacher-watch-api";
 import { handlePushHttp, runReminderPass } from "./push-api";
 import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-api";
@@ -29,6 +29,10 @@ import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
+  /* A real KV namespace deletes. It is optional here so a local dev binding
+     that only stubs get/put still satisfies the type; the guest store then
+     overwrites the key instead. */
+  delete?(key: string): Promise<void>;
 }
 
 interface AssetsFetcherLike {
@@ -567,6 +571,15 @@ export default {
             get: async (key: string) => (await userStore.load(key)) ?? (await guestStore.load(key)),
             set: (key: string, state: CoreState) =>
               key.startsWith("user:") ? userStore.save(key, state) : guestStore.save(key, state),
+            /* Clearing follows the same rule as writing: a plan lives in D1, a
+               draft lives in KV and in the isolate cache. */
+            clear: async (key: string) => {
+              if (key.startsWith("user:")) {
+                await userStore.clear?.(key);
+                return;
+              }
+              await guestStore.clear?.(key);
+            },
           },
           // Wrong-password counters survive an isolate restart by living in D1.
           env.DB ? createD1LoginThrottle(env.DB) : undefined,
@@ -582,6 +595,14 @@ export default {
                 } catch {
                   return false;
                 }
+              }
+            : undefined,
+          // Deleting an account removes everything it owns, then the row itself.
+          env.DB
+            ? async (userId: string) => {
+                const db = env.DB!;
+                const account = accountStore ? await accountStore.findById(userId) : null;
+                await deleteAccountData(db, userId, account?.identifierNormalized ?? "");
               }
             : undefined,
         );
@@ -1035,6 +1056,7 @@ export default {
       "/horizon",
       "/follow",
       "/account",
+      "/account/delete",
       "/platforms",
       "/settings",
       "/teachers",
