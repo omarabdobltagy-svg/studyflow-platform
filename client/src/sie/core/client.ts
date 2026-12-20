@@ -291,8 +291,8 @@ function takeEarlyBootstrap(): Promise<CoreBootstrapSnapshot | null> | null {
   w.__sieBoot = null;
   /* الطلب اللي بدأ من الـHTML ممكن يعلّق من غير ما يفشل (شبكة بتقطع في نص
      الطلب). من غير مهلة هنا، الشاشة تفضل skeleton للأبد — وده أسوأ من رسالة
-     خطأ. بعد ٤ ثواني بنسيب الطلب ده وبنعمل طلب عادي بمهلته. */
-  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 4000));
+     خطأ. بعد ٨ ثواني بنعتبرها فشل ونقول للطالب. */
+  const deadline = new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000));
   return Promise.race([
     pending.then((value) => {
       const body = value as { snapshot?: CoreBootstrapSnapshot } | null;
@@ -381,11 +381,29 @@ export const coreApiClient: CoreApiClient = {
     try {
       /* الطلب اللي بدأ من الـHTML (لو موجود) بيتاخد مرة واحدة بس، وبعده
          المسار العادي. أي كتابة بتتخطّاه زي ما بتتخطى الكاش. */
+      /* الطلب اللي بدأ من الـHTML: لو خلص بناخده، ولو عدّت مهلته بنقول
+         للطالب على طول — إعادة الطلب هنا كانت بتضاعف الانتظار (٨+٨). */
       const early = takeEarlyBootstrap();
-      const fromEarly = early ? await early : null;
-      const snap = applyDemoProgress(
-        fromEarly ?? (await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario)),
-      );
+      let body: CoreBootstrapSnapshot | null = null;
+      if (early) {
+        body = await early;
+        if (!body) {
+          console.error("[boot] bootstrap did not answer within 8s");
+          throw new Error("مش قادرين نحمّل الخطة دلوقتي — جرّب تاني");
+        }
+      } else {
+        try {
+          body = await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario);
+        } catch (firstErr) {
+          /* محاولة تانية واحدة على الشبكة البطيئة أو ٥xx — مش على ٤xx. */
+          const status = (firstErr as { status?: number }).status ?? 0;
+          console.error("[boot] bootstrap failed", status || firstErr);
+          if (status !== 0 && status < 500) throw firstErr;
+          await new Promise((r) => setTimeout(r, 600));
+          body = await reqJson<CoreBootstrapSnapshot>("/bootstrap", { method: "GET" }, scenario);
+        }
+      }
+      const snap = applyDemoProgress(body);
       saveLastKnownSnapshot(snap);
       return snap;
     } catch (err) {
