@@ -2368,7 +2368,8 @@ body {
     max-height:calc(100dvh - 96px);
     overflow-y:auto;
     scrollbar-width:none;
-    padding-bottom:calc(76px + 24px);
+    /* النافبار ٧٦px + ٢٤px هواية + مساحة اللوحة اللي تحت الكارت */
+    padding-bottom:calc(76px + 24px + 150px);
   }
   .mw-stage::-webkit-scrollbar{width:0;height:0}
 }
