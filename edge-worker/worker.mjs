@@ -27594,7 +27594,8 @@ function applyCoreEvent(state, rawEvent) {
     const { nodeId, methodId, variant } = event.payload;
     const own2 = (state.customMethods ?? []).find((m) => m.id === methodId);
     const def = getMethod(methodId);
-    if (!def && !own2) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628\u0629", 404);
+    const none = methodId === "none";
+    if (!def && !own2 && !none) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628\u0629", 404);
     let found;
     for (const day of state.currentPlan.days) {
       found = day.nodes.find((n) => n.id === nodeId);
@@ -27604,7 +27605,7 @@ function applyCoreEvent(state, rawEvent) {
     if (found.status === "done") throw new CoreBoundaryError("\u0627\u0644\u0643\u0627\u0631\u062A \u062F\u0647 \u062E\u0644\u0635 \u2014 \u0645\u0634 \u0628\u0646\u063A\u064A\u0651\u0631 \u0637\u0631\u064A\u0642\u0629 \u0634\u063A\u0644 \u062E\u0644\u0635", 422);
     state.nodeMethods = state.nodeMethods ?? {};
     state.nodeMethods[nodeId] = {
-      methodId: own2 ? own2.id : def.id,
+      methodId: none ? "none" : own2 ? own2.id : def.id,
       source: "student",
       chosenAt: (/* @__PURE__ */ new Date()).toISOString(),
       whyAr: variant === "quick" ? "\u0627\u062E\u062A\u0631\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0639\u0644\u0649 \u0648\u0642\u062A\u0643." : "\u0627\u062E\u062A\u0631\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643.",
@@ -27614,7 +27615,7 @@ function applyCoreEvent(state, rawEvent) {
     directChange = {
       id: `method_${nodeId}_${Date.now()}`,
       at: (/* @__PURE__ */ new Date()).toISOString(),
-      summary: `\u063A\u064A\u0651\u0631\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${found.title}\xBB \u0644\u0640\xAB${own2 ? own2.nameAr : def.nameAr}\xBB`,
+      summary: none ? `\u0634\u0644\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${found.title}\xBB \u2014 \u0645\u0646 \u063A\u064A\u0631 \u062E\u0637\u0648\u0627\u062A` : `\u063A\u064A\u0651\u0631\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${found.title}\xBB \u0644\u0640\xAB${own2 ? own2.nameAr : def.nameAr}\xBB`,
       reason: "\u0627\u062E\u062A\u064A\u0627\u0631\u0643 \u0625\u0646\u062A\u060C \u0645\u0634 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0645\u062D\u0631\u0643.",
       autonomous: false,
       undoUntil: studentEditUndo(),
@@ -28856,6 +28857,7 @@ function computeBootstrapSnapshot(state, viewer) {
   };
   const methodForNode = (node2, source) => {
     const chosen = state.nodeMethods?.[node2.id];
+    if (chosen?.methodId === "none") return null;
     const customMethods = state.customMethods ?? [];
     const ownDefault = pickCustomFor(customMethods, node2.subjectName, node2.kind);
     const resolveMethod = (methodId) => {
@@ -28992,6 +28994,7 @@ function computeBootstrapSnapshot(state, viewer) {
             started: node2.status !== "done" && node2.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
             startedPercent: node2.status === "done" ? null : node2.linkedLessonIds.map((id) => state.lessonStates[id]?.startedPercent).find((value) => typeof value === "number") ?? null,
             method: methodForNode(node2, sourceObj),
+            methodChoice: state.nodeMethods?.[node2.id]?.methodId ?? null,
             reason: {
               text: guardReason(
                 node2.reason,
@@ -29983,10 +29986,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "fd362ec79eaa93bd28d1048e4e169e4daf4c4c3d";
+var BUILD_COMMIT = "77d7133d180964cdfbc818140d91734394f880a2";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix149: \u0645\u0643\u062A\u0628\u0629 v4 \u2014 whyMatrix \u0628\u0627\u0644\u0645\u0635\u0631\u064A \u0627\u0644\u0637\u0628\u064A\u0639\u064A";
-var BUILD_AT = "2026-12-20T07:36:29.761Z";
+var BUILD_SUBJECT = "fix150: \u062E\u0637 \u0627\u0644\u0644\u0648\u062D\u0629 \u0645\u0645\u062A\u062F \u0648\u0645\u0633\u0637\u062D\u060C \u0648\xAB\u063A\u064A\u0631 \u0645\u062D\u062F\u062F\xBB \u0641\u064A \u0622\u062E\u0631 \u0627\u0644\u0645\u0643\u062A\u0628\u0629";
+var BUILD_AT = "2026-12-20T07:39:29.557Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {

@@ -1010,10 +1010,11 @@
   border-radius: 999px;
   white-space: nowrap;
 }
+/* مفيش أخضر في البراند: «تم» بلون دافي محايد زي باقي البادجات. */
 .miniChip[data-state="done"] {
-  color: #10b981;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: #e8d9cc;
+  background: rgba(232, 217, 204, 0.1);
+  border: 1px solid rgba(232, 217, 204, 0.22);
 }
 .miniChip[data-state="next"] {
   color: #f26522;
@@ -1142,14 +1143,14 @@
     display: none;
   }
   /* The one the payload marks as the heavy item carries the big card's glow;
-     a finished one goes green; the rest stay quiet. */
+     a finished one goes warm-neutral; the rest stay quiet. */
   .sideCard[data-hot="true"] {
     border-color: rgba(242, 101, 34, 0.55);
     box-shadow: 0 0 0 1px rgba(242, 101, 34, 0.2), 0 6px 20px rgba(242, 101, 34, 0.22);
   }
   .side[data-done="true"] .sideCard {
-    border-color: rgba(16, 185, 129, 0.4);
-    box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
+    border-color: rgba(217, 195, 176, 0.34);
+    box-shadow: 0 0 14px rgba(217, 195, 176, 0.12);
   }
   /* The taller card needs more air between branches. */
   .side {
@@ -1308,7 +1309,7 @@
 }
 
 .sideDot[data-state="done"] {
-  background: #10b981;
+  background: #b9a89a;
 }
 
 .sideDot[data-state="active"] {
