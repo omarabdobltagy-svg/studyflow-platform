@@ -30777,7 +30777,9 @@ async function handleCoreHttp(req, store) {
       const res = applyCoreEvent(state, {
         type: "student.completed",
         idempotencyKey: bodyObj.idempotencyKey || `complete_${nodeId}_${Date.now()}`,
-        payload: { nodeId, actualMin: bodyObj.actualMin }
+        /* Optional: a completion is a fact about the task, not about a number
+           we may not have. */
+        payload: { nodeId, actualMin: typeof bodyObj.actualMin === "number" && bodyObj.actualMin >= 1 ? bodyObj.actualMin : void 0 }
       });
       await store.save(req.studentKey, res.state);
       return {
@@ -31149,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a3b1810bd2690b272290d6bd30303adf8f7a8744";
+var BUILD_COMMIT = "e1c98599b52f74aef75f41e9982122cd58da88f3";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(week): the week is a path, not seven identical strips";
-var BUILD_AT = "2026-12-20T12:26:24.103Z";
+var BUILD_SUBJECT = "fix(plan): a completion with no duration sends no duration, and the server accepts it";
+var BUILD_AT = "2026-12-20T12:27:20.924Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
