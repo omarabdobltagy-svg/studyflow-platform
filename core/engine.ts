@@ -2446,6 +2446,8 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         dayLabel: formatDayLabelAr(day.date, state.todayIso),
         capMin: day.capMin,
         loadMin: day.loadMin,
+        /* هدف المهام جنب سقف الوقت: اللي يخلص الأول يوقف اليوم. */
+        goalSteps: day.goalSteps ?? day.nodes.length,
         isBuffer: day.isBuffer,
         examIds: day.examIds,
         nodes: day.nodes.map((node) => {

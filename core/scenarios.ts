@@ -114,7 +114,7 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
     dailyMinuteCap: 150,
     effectiveCapMinutes: 150,
     planIntensity: 3,
-    planMode: "time",
+    planMode: "mix",
     studyWindow: "night",
     timezone: "Africa/Cairo",
     constraints: [
