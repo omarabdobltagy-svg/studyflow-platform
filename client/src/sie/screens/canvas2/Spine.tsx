@@ -75,13 +75,11 @@ export function Spine({
            مفيش ساعة على العقدة في الداتا، فمفيش وقت مخترع. */
         const pill = missed
           ? `${arDigits(index + 1)}- فجوة`
-          : done && state !== "now"
-            ? `${arDigits(index + 1)}- تم ✓`
+          : state === "now"
+            ? `${arDigits(index + 1)}- قيد التنفيذ`
             : done
               ? `${arDigits(index + 1)}- تم ✓`
-              : state === "now"
-                ? `${arDigits(index + 1)}- قيد التنفيذ`
-                : `${arDigits(index + 1)}- الخطة التالية`;
+              : `${arDigits(index + 1)}- الخطة التالية`;
         const when = done ? "تم" : state === "now" ? "قيد التنفيذ" : "التالي";
         const pillState = missed ? "gap" : done ? "done" : state === "now" ? "now" : "next";
         const whenTail =
