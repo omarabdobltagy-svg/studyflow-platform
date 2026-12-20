@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "11d9a4ccc65335e41f4244a04bd6b8d114669ecb";
+var BUILD_COMMIT = "27af57259cd0dae2dea3a91d3baedcd0c2faf68c";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(sticky): shell stops clipping; rails get a real top";
-var BUILD_AT = "2026-12-20T09:57:40.625Z";
+var BUILD_SUBJECT = "fix(sticky): the page head sticks on every width, not just desktop";
+var BUILD_AT = "2026-12-20T09:58:45.703Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
