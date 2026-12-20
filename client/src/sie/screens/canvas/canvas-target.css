@@ -2061,3 +2061,25 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-act-body .mw-bars-plot {
   padding-top: 12px;
 }
+/* Taller columns, same card: the rows under the plot lose their slack. */
+.mw-act-body .mw-bars {
+  gap: 3px;
+  margin-top: 0;
+}
+.mw-act-body .mw-bars-days,
+.mw-act-body .mw-bars-days span {
+  line-height: 1;
+  height: 11px;
+}
+.mw-act-body .mw-bars-legend {
+  font-size: 8.5px;
+  line-height: 1.2;
+  gap: 2px 6px;
+}
+.mw-act-body .mw-bars-legend span {
+  line-height: 1.2;
+}
+.mw-act-body .mw-act-foot {
+  margin: 0;
+  line-height: 1.2;
+}
