@@ -2440,6 +2440,12 @@ button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
   [class*="_spineWrap_"]{justify-content:center!important}
 }
 
+/* التابلت (٧٦٨–١٠٢٣): العمود بياخد العرض المتاح بدل ما يفضل بعرض الموبايل
+   ويسيب ~١٩٠ بكسل فاضي على كل جنب. الشاشة الأكبر ما توريش أقل. */
+@media (min-width:768px) and (max-width:1023px){
+  [class*="_path_"]{max-width:min(720px, 100% - 48px)!important}
+}
+
 /* موبايل: الدوك عايم فوق المحتوى، فآخر خطوة كانت بتدخل تحته. مساحة تحت
    القايمة بارتفاع الدوك + الهوامش، عشان آخر كارت يتسكرول لبره بالكامل. */
 @media (max-width:640px){
