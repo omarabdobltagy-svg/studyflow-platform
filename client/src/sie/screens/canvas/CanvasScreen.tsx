@@ -423,10 +423,11 @@ const Icon: React.FC<{ name: string; className?: string }> = ({ name, className 
 /* Screen                                                             */
 /* ------------------------------------------------------------------ */
 /**
- * The curriculum as one volume: three stacked grids in perspective, and the
- * lines off the top one rising to a single point. Nothing is marked on the
- * surface. The only thing that moves is the height of that point: at four
- * percent the peak barely rises, and it climbs as he covers more.
+ * The curriculum as one surface: a funnel that comes to a single point, with
+ * every line of the grid bent along its profile. The radius grows as t^1.5, so
+ * the shape is narrow at the point and opens hard at the base. A fainter copy
+ * sits under it for depth, and the only lit thing in the whole card is the
+ * point on top.
  */
 function CoverageField({ covered, total }: { covered: number; total: number }) {
   const [phase, setPhase] = useState(0);
@@ -447,69 +448,65 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
   }, [reduced]);
 
   const W = 240;
-  const H = 265;
+  const H = 172;
   const cx = W / 2;
-  const N = 24;
-  const halfW = 96;
-  const halfD = 30;
-  const baseY = 216;
+  const apexY = 22;
+  const Hc = 88;
+  const R = 100;
+  const k = 0.28;
+  const MER = 32;
+  const NECK = 0.02;
 
-  const cov = total > 0 ? Math.min(1, covered / total) : 0;
-  const rise = 0.2 + 0.7 * Math.sqrt(cov);
-
-  const cos = Math.cos(phase);
-  const sin = Math.sin(phase);
-  /* A turn of the plane about its vertical axis, then the flat projection:
-     x keeps its width, z is squashed into depth. */
-  const at = (gx: number, gz: number, y0: number, s: number) => {
-    const rx = gx * cos - gz * sin;
-    const rz = gx * sin + gz * cos;
-    return { x: cx + rx * halfW * s, y: y0 + rz * halfD * s };
+  /* A rounded-square section, so a turn of the surface reads on screen: the
+     rings narrow and widen instead of sitting still. */
+  const shape = (a: number) => {
+    const c = Math.abs(Math.cos(a));
+    const s = Math.abs(Math.sin(a));
+    return 1 / Math.pow(Math.pow(c, 2.5) + Math.pow(s, 2.5), 1 / 2.5);
   };
 
-  /* Bottom layer widest and faintest, top narrowest and clearest. */
+  const at = (t: number, a: number, y0: number, R0: number) => {
+    const r = R0 * Math.pow(t, 1.5) * shape(a + phase);
+    const th = a + phase;
+    return { x: cx + r * Math.cos(th), y: y0 + t * Hc + r * Math.sin(th) * k };
+  };
+
+  const meridian = (a: number, y0: number, R0: number, from: number, to: number, steps: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = from + ((to - from) * i) / steps;
+      const p = at(Math.max(t, NECK), a, y0, R0);
+      pts.push(`${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    }
+    return pts.join("");
+  };
+
+  const ring = (t: number, y0: number, R0: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i <= 48; i++) {
+      const p = at(t, (i / 48) * Math.PI * 2, y0, R0);
+      pts.push(`${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    }
+    return `${pts.join("")}Z`;
+  };
+
+  /* The copy under the surface: same shape, lower, wider, dimmer. */
   const layers = [
-    { dy: 0, s: 1, outer: 0.07, inner: 0.1 },
-    { dy: -28, s: 0.8, outer: 0.09, inner: 0.12 },
-    { dy: -56, s: 0.62, outer: 0.11, inner: 0.15 },
+    { y0: apexY + 16, R0: R * 1.04, op: 0.4 },
+    { y0: apexY, R0: R, op: 1 },
+  ];
+  const rings = [
+    { t: 0.2, op: 0.06 },
+    { t: 0.32, op: 0.08 },
+    { t: 0.44, op: 0.1 },
+    { t: 0.55, op: 0.15 },
+    { t: 0.66, op: 0.12 },
+    { t: 0.78, op: 0.1 },
+    { t: 0.88, op: 0.08 },
+    { t: 1, op: 0.07 },
   ];
 
-  const draw = (y0: number, s: number) => {
-    const inner: string[] = [];
-    const outer: string[] = [];
-    for (let i = 0; i <= N; i++) {
-      const g = -1 + (2 * i) / N;
-      const bucket = Math.abs(g) <= 0.42 ? inner : outer;
-      const a = at(g, -1, y0, s);
-      const b = at(g, 1, y0, s);
-      bucket.push(`M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
-      const c = at(-1, g, y0, s);
-      const d = at(1, g, y0, s);
-      bucket.push(`M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${d.x.toFixed(1)} ${d.y.toFixed(1)}`);
-    }
-    return { inner: inner.join(""), outer: outer.join("") };
-  };
-
-  const topY = baseY - 56;
-  const topS = 0.62;
-  const apexY = topY - rise * (topY - 18);
-
-  /* Every line off the rim of the top plane climbs to the point. */
-  const rim: string[] = [];
-  const rimInner: string[] = [];
-  for (let i = 0; i <= N; i++) {
-    const g = -1 + (2 * i) / N;
-    const edge = Math.abs(g) <= 0.45 ? rimInner : rim;
-    for (const [px, pz] of [
-      [g, -1],
-      [1, g],
-      [g, 1],
-      [-1, g],
-    ] as const) {
-      const p = at(px, pz, topY, topS);
-      edge.push(`M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${cx} ${apexY.toFixed(1)}`);
-    }
-  }
+  const mer = Array.from({ length: MER }, (_, i) => (i / MER) * Math.PI * 2);
 
   return (
     <svg
@@ -520,27 +517,101 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     >
       <defs>
         <radialGradient id="covApex" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff7a33" stopOpacity="0.5" />
-          <stop offset="45%" stopColor="#f4621b" stopOpacity="0.14" />
+          <stop offset="0%" stopColor="#ff7a33" stopOpacity="0.55" />
+          <stop offset="40%" stopColor="#f4621b" stopOpacity="0.16" />
           <stop offset="100%" stopColor="#f4621b" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {layers.map((l, i) => {
-        const d = draw(baseY + l.dy, l.s);
-        return (
-          <g key={i} fill="none" stroke="#fff" strokeWidth="0.5">
-            <path d={d.outer} strokeOpacity={l.outer} />
-            <path d={d.inner} strokeOpacity={l.inner} />
-          </g>
-        );
-      })}
-      <g fill="none" stroke="#fff" strokeWidth="0.5">
-        <path d={rim.join("")} strokeOpacity={0.07} />
-        <path d={rimInner.join("")} strokeOpacity={0.11} />
-      </g>
-      <circle cx={cx} cy={apexY} r="15" fill="url(#covApex)" stroke="none" />
-      <circle cx={cx} cy={apexY} r="5" fill="#f4621b" stroke="none" />
+      {layers.map((l, li) => (
+        <g key={li} opacity={l.op} fill="none" stroke="#fff" strokeWidth="0.7">
+          <path d={mer.map((a) => meridian(a, l.y0, l.R0, 0.5, 1, 5)).join("")} strokeOpacity={0.13} />
+          <path d={mer.map((a) => meridian(a, l.y0, l.R0, NECK, 0.5, 5)).join("")} strokeOpacity={0.075} />
+          {rings.map((r) => (
+            <path key={r.t} d={ring(r.t, l.y0, l.R0)} strokeOpacity={r.op} />
+          ))}
+        </g>
+      ))}
+      <circle cx={cx} cy={apexY + 2} r="20" fill="url(#covApex)" stroke="none" />
+      <circle cx={cx} cy={apexY + 2} r="6" fill="#f4621b" stroke="none" />
     </svg>
+  );
+}
+
+/**
+ * The week's plan as bars. Every number here is a plan node's dueDate and
+ * status: the column is how many lessons are planned that day, the orange part
+ * is how many are done. Nothing is invented.
+ */
+function WeekBars({ days }: { days: { date: string; nodes: { status: string }[] }[] }) {
+  const [scope, setScope] = useState<"week" | "all">("week");
+  const view = scope === "week" ? days.slice(0, 7) : days;
+  const rows = view.map((d) => ({
+    date: d.date,
+    planned: d.nodes.length,
+    done: d.nodes.filter((n) => n.status === "done").length,
+  }));
+  const max = Math.max(1, ...rows.map((r) => r.planned));
+  const planned = rows.reduce((a, r) => a + r.planned, 0);
+  const done = rows.reduce((a, r) => a + r.done, 0);
+  const avg = planned / Math.max(1, rows.length);
+  const AREA = 44;
+  const dayName = (iso: string) => {
+    const d = new Date(`${iso}T00:00:00`);
+    return d.toLocaleDateString("ar-EG", { weekday: "short" });
+  };
+
+  return (
+    <div className="mw-bars">
+      <div className="mw-bars-head">
+        <h4>دروس الأسبوع</h4>
+        <div className="mw-bars-toggle" role="group" aria-label="عرض">
+          <span className="mw-bars-lbl">عرض:</span>
+          <button
+            type="button"
+            className={scope === "week" ? "is-on" : ""}
+            onClick={() => setScope("week")}
+          >
+            الأسبوع
+          </button>
+          <span className="mw-bars-sep">/</span>
+          <button
+            type="button"
+            className={scope === "all" ? "is-on" : ""}
+            onClick={() => setScope("all")}
+          >
+            الكامل
+          </button>
+        </div>
+      </div>
+      <div className="mw-bars-plot" style={{ height: `${AREA + 14}px` }}>
+        <span
+          className="mw-bars-avg"
+          style={{ bottom: `${(avg / max) * AREA}px` }}
+          aria-hidden="true"
+        />
+        {rows.map((r) => (
+          <div className="mw-bars-col" key={r.date}>
+            <div className="mw-bars-stack" style={{ height: `${(r.planned / max) * AREA}px` }}>
+              <span className="mw-bars-val">{r.planned > 0 ? num(r.planned) : ""}</span>
+              <span
+                className="mw-bars-done"
+                style={{ height: r.planned > 0 ? `${(r.done / r.planned) * 100}%` : "0" }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mw-bars-days">
+        {rows.map((r) => (
+          <span key={r.date}>{dayName(r.date)}</span>
+        ))}
+      </div>
+      <p className="mw-bars-foot">
+        <span>{num(planned)} مخططة</span>
+        <span aria-hidden="true">·</span>
+        <span>{num(done)} منجزة</span>
+      </p>
+    </div>
   );
 }
 
@@ -1552,18 +1623,10 @@ export function CanvasScreen() {
           </div>
 
           <div className="mw-raised">
-            <div className="mw-raised-head">
-              <h4>{metric === "task" ? "دروس الأسبوع" : "دقائق الدراسة"}</h4>
-              <a href="#/progress" className="mw-link-sm">
-                عرض السجل الكامل
-              </a>
-            </div>
-            {/* The chart drew the week's plan as bars and called it activity:
-                the snapshot carries no date per finished step, so there is no
-                real per-day history to draw. One line says what is true. */}
-            <p className="mw-chart-line">
-              {`النهاردة ${num(doneNodes.length)} من ${num(today?.nodes.length ?? 0)} · فاضل ${num(remainingMin)} دقيقة على خطة النهاردة`}
-            </p>
+
+            {/* Bars are the plan itself: dueDate gives the day, status gives
+                the split, so every column is a count that exists. */}
+            <WeekBars days={snapshot?.plan.days ?? []} />
 
             <div className="mw-numrow">
               <div className="mw-numrow-main">
