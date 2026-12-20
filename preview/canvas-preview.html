@@ -18,9 +18,22 @@
       }
       #root { position: relative; width: 100%; }
       .edges { position: absolute; inset: 0; }
-      .spine-line { fill: none; stroke: var(--ink-muted); stroke-width: 2; }
+      /* الخط مقطوع من الطرفين بتدرّج — مفيش قفلة حادة. */
+      .spine-line { fill: none; stroke: var(--ink-muted); stroke-width: 2; stroke-linecap: round; }
       .spine-line.done { stroke: var(--done); }
-      .fan { fill: none; stroke: var(--accent-line); stroke-width: 1.5; }
+      .stop-muted { stop-color: var(--ink-muted); }
+      .stop-done { stop-color: var(--done); }
+      .stop-accent { stop-color: var(--accent-line); }
+      .fan { fill: none; stroke: var(--accent-line); stroke-width: 1.5; stroke-linecap: round; }
+
+      /* الهالة: لون الأكسنت بيسيح في الخلفية، مفيش حد حاد. */
+      .halo {
+        position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
+        background: radial-gradient(circle at 50% 50%,
+          color-mix(in srgb, var(--accent) 26%, transparent) 0%,
+          color-mix(in srgb, var(--accent) 12%, transparent) 38%,
+          transparent 72%);
+      }
 
       .badge {
         position: absolute; width: 28px; height: 28px; border-radius: 50%;
@@ -28,7 +41,7 @@
         background: var(--bg); border: 1px solid var(--card-line); color: var(--ink-muted);
       }
       .badge-done { border-color: var(--done); color: var(--done); background: color-mix(in srgb, var(--done) 14%, var(--bg)); }
-      .badge-now { border-color: var(--accent); background: var(--accent); color: var(--bg); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+      .badge-now { border-color: var(--accent); background: var(--accent); color: var(--bg); }
 
       /* سطر واحد لكل محطة: العنوان يمين والبيل على شماله (§3.2). */
       .head { position: absolute; box-sizing: border-box; height: 48px;
@@ -103,7 +116,39 @@
       .pill-count { font-size: 11px; color: var(--ink-muted); white-space: nowrap; }
       /* البوابة إشارة مش عنصر: ١٢px، باهتة، بلون العمود. */
       .gate { position: absolute; width: 12px; height: 12px; transform: rotate(45deg); border-radius: 2px;
-        border: 1px solid var(--ink-muted); background: var(--bg); opacity: 0.6; }
+        border: 1px solid var(--ink-muted); background: var(--bg); opacity: 0.6;
+        -webkit-mask-image: linear-gradient(135deg, #000 0%, rgba(0,0,0,.18) 100%);
+        mask-image: linear-gradient(135deg, #000 0%, rgba(0,0,0,.18) 100%); }
+
+      /* -----------------------------------------------------------------
+         §10.4 — الحركة كلها جوه no-preference، وبتقف خالص مع reduce.
+         الحركة بـtransform/opacity بس، والتدرّجات على الـSVG مش على كل frame.
+         ----------------------------------------------------------------- */
+      @media (prefers-reduced-motion: no-preference) {
+        .spine-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 400ms cubic-bezier(.2,.8,.2,1) both; }
+        .fan { stroke-dasharray: 1; stroke-dashoffset: 1; animation: drawLine 400ms cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes drawLine { to { stroke-dashoffset: 0; } }
+
+        .badge-now { animation: breathe 3s ease-in-out infinite; }
+        @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+        .card .meta    { animation: riseIn 320ms cubic-bezier(.2,.8,.2,1) 60ms both; }
+        .card .desc    { animation: riseIn 320ms cubic-bezier(.2,.8,.2,1) 100ms both; }
+        .card .cta     { animation: riseIn 320ms cubic-bezier(.2,.8,.2,1) 140ms both; }
+        .card .card-count { animation: riseIn 320ms cubic-bezier(.2,.8,.2,1) 180ms both; }
+        @keyframes riseIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+        .tile, .step, .dot { animation: riseIn 300ms cubic-bezier(.2,.8,.2,1) both; }
+        .dot { animation: dotIn 260ms cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes dotIn { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spine-line, .fan, .badge-now, .card .meta, .card .desc, .card .cta,
+        .card .card-count, .tile, .step, .dot {
+          animation: none !important; stroke-dashoffset: 0 !important;
+        }
+      }
     </style>
   </head>
   <body>

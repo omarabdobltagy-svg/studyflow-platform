@@ -111,13 +111,56 @@
     svg.setAttribute("width", String(VIEW_W));
     svg.setAttribute("height", String(layout.worldH));
     svg.style.cssText = `position:absolute;inset:0;width:100%;height:${layout.worldH}px;z-index:0;pointer-events:none`;
-    layout.segments.forEach((seg) => {
+    const defs = document.createElementNS(svgNS, "defs");
+    svg.appendChild(defs);
+    const addFade = (id, x1, y1, x2, y2, cls, soft) => {
+      const g = document.createElementNS(svgNS, "linearGradient");
+      g.setAttribute("id", id);
+      g.setAttribute("gradientUnits", "userSpaceOnUse");
+      g.setAttribute("x1", String(x1));
+      g.setAttribute("y1", String(y1));
+      g.setAttribute("x2", String(x2));
+      g.setAttribute("y2", String(y2));
+      soft.forEach((off, k) => {
+        const s = document.createElementNS(svgNS, "stop");
+        s.setAttribute("offset", `${off}%`);
+        s.setAttribute("stop-opacity", String([0, 1, 1, 0][k]));
+        s.setAttribute("class", cls);
+        g.appendChild(s);
+      });
+      defs.appendChild(g);
+    };
+    layout.segments.forEach((seg, idx) => {
       const p = document.createElementNS(svgNS, "path");
       p.setAttribute("d", seg.d);
+      p.setAttribute("pathLength", "1");
       p.setAttribute("class", "spine-line" + (seg.i <= nowIndex ? " done" : ""));
+      p.style.animationDelay = `${Math.min(idx, 6) * 60}ms`;
+      const ys = [...seg.d.matchAll(/(-?\d+(?:\.\d+)?)[ ,]+(-?\d+(?:\.\d+)?)/g)].map((m) => Number(m[2]));
+      if (ys.length >= 2 && Math.max(...ys) - Math.min(...ys) > 1) {
+        const gid = `spineFade${idx}`;
+        addFade(
+          gid,
+          SPINE_X,
+          Math.min(...ys),
+          SPINE_X,
+          Math.max(...ys),
+          seg.i <= nowIndex ? "stop-done" : "stop-muted",
+          [0, 18, 82, 100]
+        );
+        p.setAttribute("stroke", `url(#${gid})`);
+      }
       svg.appendChild(p);
     });
     root.appendChild(svg);
+    if (nowIndex >= 0) {
+      const nb = layout.badges[nowIndex];
+      const halo = document.createElement("div");
+      halo.className = "halo";
+      const hs = 140;
+      halo.style.cssText = `left:${nb.x - hs / 2}px;top:${nb.y - hs / 2}px;width:${hs}px;height:${hs}px`;
+      root.appendChild(halo);
+    }
     layout.badges.forEach((b, i) => {
       const st = STATIONS[i];
       const el = document.createElement("div");
@@ -168,12 +211,17 @@
           const top = stackTop + k * (tileH + 12);
           const el2 = document.createElement("div");
           el2.className = "tile" + (st.done ? " tile-done" : "");
-          el2.style.cssText = `left:${satX}px;top:${top}px;width:${tileW}px;height:${tileH}px`;
+          el2.style.cssText = `left:${satX}px;top:${top}px;width:${tileW}px;height:${tileH}px;animation-delay:${180 + k * 40}ms`;
           el2.innerHTML = `<span class="tile-title">${st.title}</span><span class="tile-count">${st.count}</span>`;
           root.appendChild(el2);
           const p2 = document.createElementNS(svgNS, "path");
           p2.setAttribute("d", fanPath({ x: CARD_X + cardW, y: anchorY }, { x: satX, y: top + tileH / 2 }));
+          p2.setAttribute("pathLength", "1");
           p2.setAttribute("class", "fan");
+          p2.style.animationDelay = `${120 + k * 60}ms`;
+          const fgid = `fanFade${k}`;
+          addFade(fgid, CARD_X + cardW, anchorY, satX, top + tileH / 2, "stop-accent", [0, 55, 100, 100]);
+          p2.setAttribute("stroke", `url(#${fgid})`);
           svg.appendChild(p2);
         });
       }
@@ -187,16 +235,19 @@
           `M ${branchX},${cardTop + cardH} L ${branchX},${lastDot} Q ${branchX},${lastDot + 20} ${SPINE_X},${lastDot + 20}`
         );
         line.setAttribute("class", "branch");
+        line.setAttribute("pathLength", "1");
+        addFade(`branchFade`, branchX, cardTop + cardH, SPINE_X, lastDot + 20, "stop-muted", [0, 70, 100, 100]);
+        line.setAttribute("stroke", "url(#branchFade)");
         svg.appendChild(line);
         steps.forEach((st, k) => {
           const dotY = firstDot + k * 44;
           const dot = document.createElement("div");
           dot.className = "dot" + (st.done ? " dot-done" : "");
-          dot.style.cssText = `left:${branchX - 5}px;top:${dotY - 5}px`;
+          dot.style.cssText = `left:${branchX - 5}px;top:${dotY - 5}px;animation-delay:${180 + k * 60}ms`;
           root.appendChild(dot);
           const el2 = document.createElement("div");
           el2.className = "step";
-          el2.style.cssText = `left:${GUTTER}px;top:${dotY - 22}px;width:${branchX - 12 - GUTTER}px`;
+          el2.style.cssText = `left:${GUTTER}px;top:${dotY - 22}px;width:${branchX - 12 - GUTTER}px;animation-delay:${180 + k * 60}ms`;
           el2.innerHTML = `<span class="step-title">${st.title}</span><span class="step-count">${st.count}</span>`;
           root.appendChild(el2);
         });
