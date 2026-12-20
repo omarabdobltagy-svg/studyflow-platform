@@ -10,6 +10,7 @@ import { useViewer } from "../../core/hooks";
 import { coreApiClient } from "../../core/client";
 import { markProfileDone, markProfileSkipped } from "../../core/profileProgress";
 import { journeyLabel } from "../start/steps";
+import { arDigits } from "../../copy/ar";
 import { EMAIL_RE, PHONE_RE, readDraft, resolveSubjects, saveDraft, type StartDraft } from "../start/flow";
 import styles from "./ProfileScreen.module.css";
 
@@ -68,7 +69,7 @@ export default function ProfileScreen() {
   function validate(): string[] {
     const found: string[] = [];
     if (!guardianPhone.trim()) found.push("اكتب رقم ولي الأمر — عليه بيتبني رابط المتابعة.");
-    else if (!PHONE_RE.test(guardianPhone.trim())) found.push("رقم ولي الأمر لازم يكون 11 رقم ويبدأ بـ 01.");
+    else if (!PHONE_RE.test(guardianPhone.trim())) found.push(`رقم ولي الأمر لازم يكون ${arDigits(11)} رقم ويبدأ بـ ${arDigits("01")}.`);
     else if (guardianPhone.trim() === draft.phone.trim()) found.push("رقم ولي الأمر لازم يكون مختلف عن رقمك.");
     if (email.trim() && !EMAIL_RE.test(email.trim())) found.push("الإيميل شكله مش مكتمل، أو سيبه فاضي.");
     return found;
@@ -113,7 +114,7 @@ export default function ProfileScreen() {
         </header>
 
         <main ref={rootRef} className={styles.body}>
-          <p className={styles.kicker}>الخطوة 4 من 5</p>
+          <p className={styles.kicker}>{`الخطوة ${arDigits(4)} من ${arDigits(5)}`}</p>
           <h1 className={styles.title}>خلّي محور يفيدك أكتر</h1>
           <p className={styles.sub}>
             حسابك محفوظ. الحاجات اللي تحت هي اللي بتخلّي الخطة أدق والتذكير يوصل في وقته —
@@ -136,7 +137,7 @@ export default function ProfileScreen() {
                 placeholder="01XXXXXXXXX"
                 onChange={(event) => setGuardianPhone(event.target.value)}
               />
-              <p className={styles.hint}>11 رقم يبدأ بـ 01، ومختلف عن رقمك.</p>
+              <p className={styles.hint}>{`${arDigits(11)} رقم يبدأ بـ ${arDigits("01")}، ومختلف عن رقمك.`}</p>
             </div>
             <div className={styles.field}>
               <label className={styles.label} htmlFor="profile-email">

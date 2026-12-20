@@ -44,6 +44,9 @@
 }
 
 .intro {
+  /* Headline and step counter first, above the form, at every width. */
+  order: -1;
+  width: 100%;
   max-width: 520px;
   display: flex;
   flex-direction: column;
