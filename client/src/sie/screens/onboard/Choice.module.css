@@ -21,14 +21,14 @@
 }
 
 .title {
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   font-size: 32px;
   line-height: 1.25;
   font-weight: 600;
 }
 
 .sub {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   color: #9b968e;
   font-size: 11.5px;
   line-height: 1.7;
@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 15px;
+  padding: 10px 14px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: transparent;
@@ -209,7 +209,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   background: transparent;
@@ -274,7 +274,7 @@
 }
 
 .eq {
-  margin-top: 10px;
+  margin-top: 8px;
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.07);
   overflow: hidden;
@@ -286,7 +286,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 8px 14px;
   color: #9b968e;
   font-size: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -351,8 +351,8 @@
 
 /* المدى واحد، مش خيارين: الامتحان بين الشهرين، والتاريخ بيتحدد من التقويم. */
 .rangeCard {
-  margin-top: 13px;
-  padding: 13px 15px;
+  margin-top: 10px;
+  padding: 11px 14px;
   border-radius: 14px;
   border: 1px solid rgba(230, 85, 24, 0.35);
   background: linear-gradient(rgba(230, 85, 24, 0.12), rgba(230, 85, 24, 0.03));
