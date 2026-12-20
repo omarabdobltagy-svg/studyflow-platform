@@ -26,6 +26,11 @@ const LESSON_RULES: { test: RegExp; categories: string[]; words: RegExp }[] = [
     words: /social|selfie|smartphone|phone|instagram|facebook|twitter|screen/i,
   },
   {
+    test: /brand|marketing|إعلان|تسويق|social|media/i,
+    categories: ["Category:Advertising", "Category:Billboards", "Category:Social media"],
+    words: /advert|billboard|marketing|brand|poster|social|media|sign/i,
+  },
+  {
     test: /machine learning|تعلم الآلي|neural|شبكات عصبية|بيانات/i,
     categories: ["Category:Machine learning", "Category:Artificial neural networks", "Category:Data visualization"],
     words: /machine learning|neural|data|learning|algorithm|network/i,
@@ -54,14 +59,14 @@ const SUBJECT_RULES: {
   {
     test: /إنجليز|انجليز|english|literature/i,
     subject: "english",
-    categories: ["Category:English language", "Category:Books in English"],
-    words: /english|book|page|london|england|literature|poem/i,
+    categories: ["Category:Social media", "Category:Smartphones", "Category:English language"],
+    words: /social|media|smartphone|phone|instagram|facebook|twitter|english|book|page/i,
   },
   {
     test: /برمج|حاسب|تكنولوج|شبك|بيانات|خوارزم|code|cs/i,
     subject: "code",
-    categories: ["Category:Source code", "Category:Programming languages", "Category:Artificial neural networks"],
-    words: /code|program|computer|neural|software|source|algorithm/i,
+    categories: ["Category:Source code", "Category:Machine learning", "Category:Artificial neural networks"],
+    words: /code|program|source|machine learning|neural|data|software|algorithm/i,
   },
 ];
 
@@ -111,7 +116,10 @@ export async function imageFor(node: { id: string; subjectName?: string | null; 
 
   /* 1. The curated photo for this subject, when the lesson is not about
      something more specific than its subject. */
-  const specific = LESSON_RULES.some((rule) => rule.test.test(node.title ?? ""));
+  const hay = `${node.subjectName ?? ""} ${node.title ?? ""}`;
+  const specific =
+    LESSON_RULES.some((rule) => rule.test.test(node.title ?? "")) ||
+    /إنجليز|انجليز|english|برمج|حاسب|تكنولوج|code|cs/i.test(hay);
   const curated = specific ? null : photoForLesson(node.subjectName ?? "", node.title ?? "");
   if (curated && !USED.has(curated.src)) {
     USED.add(curated.src);
