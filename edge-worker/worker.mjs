@@ -31095,10 +31095,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "51e07821e5771031778e78cb631465801ddfab65";
+var BUILD_COMMIT = "c5f95a0c55d9b1144e5bf92db57a82f027ea4060";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(ai): one task count, and Latin runs stay readable inside Arabic";
-var BUILD_AT = "2026-12-20T11:41:18.571Z";
+var BUILD_SUBJECT = "fix(chat): a Latin token keeps its own digits; fix(canvas): the plan title is opaque and hides nothing";
+var BUILD_AT = "2026-12-20T11:45:15.584Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
