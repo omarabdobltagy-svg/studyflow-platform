@@ -2169,8 +2169,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     const variant: "full" | "quick" = chosen?.variant ?? (remainingTodayMin > 0 && remainingTodayMin < 10 ? "quick" : "full");
     const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
     const ticks = state.methodStepTicks?.[node.id] ?? {};
+    /* «اخترتها بنفسك» is only true when he picked another method: switching
+       only the size keeps the engine's own sentence about why this method. */
+    const enginePickId = pickMethodId(node.subjectName, node.kind as Parameters<typeof pickMethodId>[1]);
     const why =
-      chosen?.whyAr ||
+      (chosen && chosen.methodId !== enginePickId ? chosen.whyAr : null) ||
       (node.kind === "review"
         ? `مراجعة: «${def.nameAr}» هي الأنسب للاسترجاع${variant === "quick" ? "، ومضغوطة لأن وقتك أقل من ١٠ دقايق" : ""}.`
         : `محاضرة: «${def.nameAr}» مناسبة لمادة ${node.subjectName ?? "الدروس"}${variant === "quick" ? "، ومضغوطة لأن وقتك أقل من ١٠ دقايق" : ""}.`);
