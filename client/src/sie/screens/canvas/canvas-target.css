@@ -2381,3 +2381,14 @@ body {
   .mw-canvas-head .mw-eyebrow{margin-bottom:0!important}
   .mw-canvas-head h1{line-height:1.1}
 }
+
+/* تغطية المنهج: الرقم أوضح، والعمود اليمين بيسكرول فالكارت مش بيتقطع. */
+.mw-coverage-num .mw-big{color:#ffffff!important;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.mw-panel.mw-nav{overflow-y:auto;scrollbar-width:none}
+.mw-panel.mw-nav::-webkit-scrollbar{width:0;height:0}
+
+/* الموبايل: آخر خطوة في لوحة الخطوات تطلع فوق الدوك */
+@media (max-width:640px){
+  .mw-body{padding-bottom:calc(96px + env(safe-area-inset-bottom, 0px))!important}
+  .mw-stage{padding-bottom:calc(150px + env(safe-area-inset-bottom, 0px))!important}
+}
