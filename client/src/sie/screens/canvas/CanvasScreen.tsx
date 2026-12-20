@@ -8,6 +8,7 @@ import "../canvas2/canvas-spine.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
 import { useCanvasPanZoom } from "./useCanvasPanZoom";
 import { CardSheet, type OpenCard } from "./CardSheet";
+import { MethodPickerSheet } from "../canvas2/MethodPickerSheet";
 import { Spine } from "../canvas2/Spine";
 import type { BranchItem } from "../canvas2/Station";
 import type { CanvasNode } from "../canvas2/CanvasBoard";
@@ -845,6 +846,7 @@ export function CanvasScreen() {
   /* A card opens on tap, from the card's own rect. Before this the artboard's
      cards were static markup and a tap did nothing on any device. */
   const [openCard, setOpenCard] = useState<{ card: OpenCard; from: { x: number; y: number; w: number; h: number } } | null>(null);
+  const [methodNode, setMethodNode] = useState<Parameters<typeof MethodPickerSheet>[0]["node"]>(null);
   /* focus mode: hide both side panels so the canvas is seen alone */
   const [focus, setFocus] = useState(false);
   /* display mode: a wide reading layout or a compact one, kept on the device */
@@ -1920,13 +1922,23 @@ export function CanvasScreen() {
             onClose={() => setOpenCard(null)}
             node={(() => {
               const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
-              return found ? { id: found.id, estimateMin: found.estimateMin } : null;
+              return found ? { id: found.id, estimateMin: found.estimateMin, method: found.method ?? null } : null;
             })()}
+            onToggleStep={(stepId, done) => {
+              const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
+              if (found) actions.toggleMethodStep.mutate({ nodeId: found.id, stepId, done });
+            }}
+            onChangeMethod={() => {
+              const found = (today?.nodes ?? []).find((node) => node.id === openCard.card.id);
+              if (found) setMethodNode({ ...found, estimateMin: found.estimateMin } as never);
+            }}
             pending={actions.completeNode.isPending || actions.markMissed.isPending}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutateAsync({ nodeId, actualMin })}
             onMiss={(nodeId) => actions.markMissed.mutateAsync({ nodeId, cause: "not_understood" })}
           />
         ) : null}
+
+        <MethodPickerSheet node={methodNode} onClose={() => setMethodNode(null)} />
 
         <div className="mw-m-scrim" data-sheet="close" onClick={() => setSheet("")} />
         <div className="mw-vignette" aria-hidden="true" />

@@ -858,6 +858,8 @@ export interface CoreBootstrapSnapshot {
           whyAr: string;
           confidence: "confirmed" | "probable";
           steps: { id: string; order: number; label: string; hint: string; minutes: number; done: boolean; doneAt: string | null }[];
+          /** The other methods that fit this card, best first. */
+          alternatives?: { methodId: string; nameAr: string; minutes: number }[];
           libraryVersion: number;
         } | null;
         partIndex?: number;

@@ -3,6 +3,7 @@ import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { videoFor } from "./lessonVideos";
 import { imageFor } from "./lessonImage";
+import { MethodPanel } from "./MethodPanel";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./Station.module.css";
 
@@ -40,85 +41,6 @@ const num = (value: string | number) => String(value).replace(/[0-9]/g, (d) => A
  * one he is on open with its hint, a rail that fills as he goes, and the rest
  * behind «+N خطوات» inside the same panel.
  */
-function StepsPanel({
-  method,
-  onToggle,
-  onChange,
-  busy,
-}: {
-  method: NonNullable<CanvasNode["method"]>;
-  onToggle?: (stepId: string, done: boolean) => void;
-  onChange?: () => void;
-  busy?: boolean;
-}) {
-  const [all, setAll] = React.useState(false);
-  const steps = method.steps;
-  if (steps.length === 0) return null;
-  const total = steps.length;
-  const doneCount = steps.filter((step) => step.done).length;
-  const activeStep = steps.find((step) => !step.done) ?? null;
-  const shown = all ? steps : steps.slice(0, 3);
-  const hidden = Math.max(0, total - shown.length);
-  const percent = Math.round((doneCount / total) * 100);
-  return (
-    <span className={styles.stepsPanel}>
-      <span className={styles.stepsHead}>
-        <span className={styles.stepsTitle}>خطوات المذاكرة</span>
-        <span className={styles.stepsCount}>{`${num(Math.min(doneCount + 1, total))} من ${num(total)}`}</span>
-      </span>
-      <span className={styles.stepsTrack} aria-hidden="true">
-        <span className={styles.stepsFill} style={{ width: `${percent}%` }} />
-      </span>
-      {onChange ? (
-        <button type="button" className={styles.stepsChange} onClick={onChange} disabled={busy}>
-          غيّر الطريقة
-        </button>
-      ) : null}
-      <span className={styles.stepsList}>
-        {shown.map((step) => {
-          const isActive = activeStep?.id === step.id;
-          return (
-            <span
-              key={step.id}
-              className={styles.stepRow}
-              data-done={step.done ? "true" : undefined}
-              data-active={isActive ? "true" : undefined}
-            >
-              <span className={styles.stepNum} aria-hidden="true">
-                {step.done ? "✓" : num(step.order)}
-              </span>
-              <span className={styles.stepText}>
-                <span className={styles.stepLabel} data-done={step.done ? "true" : undefined}>{step.label}</span>
-                {isActive && step.hint ? <span className={styles.stepHint}>{step.hint}</span> : null}
-              </span>
-              <span className={styles.stepMin}>{step.minutes ? `${num(step.minutes)} د` : ""}</span>
-              <button
-                type="button"
-                role="checkbox"
-                aria-checked={step.done}
-                aria-label={step.label}
-                className={styles.stepBox}
-                disabled={busy}
-                onClick={() => onToggle?.(step.id, !step.done)}
-              />
-            </span>
-          );
-        })}
-      </span>
-      {hidden > 0 ? (
-        <button type="button" className={styles.stepsMore} onClick={() => setAll(true)}>
-          {`+${num(hidden)} خطوات`}
-        </button>
-      ) : null}
-      {all && total > 3 ? (
-        <button type="button" className={styles.stepsMore} onClick={() => setAll(false)}>
-          اقفل الخطوات
-        </button>
-      ) : null}
-    </span>
-  );
-}
-
 /**
  * The card's picture: one about the lesson, from a free source, with the plate
  * as the fallback. A picture that fails to load is not a broken box — the card
@@ -591,7 +513,7 @@ export function Station({
         number, a one-line label, its minutes and a box on one row. */}
     {active && node.method && node.method.steps.length > 0 ? (
       <div className={styles.stepsWrap}>
-        <StepsPanel
+        <MethodPanel
           method={node.method}
           busy={methodBusy}
           onToggle={(stepId, done) => onToggleStep?.(node.id, stepId, done)}

@@ -1,3 +1,4 @@
+import { MethodPanel } from "../canvas2/MethodPanel";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { gsap } from "../../motion/motion";
@@ -60,6 +61,8 @@ export function CardSheet({
   onComplete,
   onMiss,
   pending,
+  onToggleStep,
+  onChangeMethod,
 }: {
   card: OpenCard;
   /** The card's rect at the moment it was tapped: where the shape comes from. */
@@ -67,10 +70,24 @@ export function CardSheet({
   onClose: () => void;
   /** The plan node behind the card, when the card is one. Its two actions are the
       ones he already has on the board, wired to the same state. */
-  node: { id: string; estimateMin: number } | null;
+  node: {
+    id: string;
+    estimateMin: number;
+    method?: {
+      methodId: string;
+      nameAr: string;
+      source: "ai" | "student";
+      chosenAt: string;
+      whyAr: string;
+      confidence: "confirmed" | "probable";
+      steps: { id: string; order: number; label: string; hint: string; minutes: number; done: boolean; doneAt: string | null }[];
+    } | null;
+  } | null;
   onComplete?: (nodeId: string, actualMin: number) => Promise<unknown> | void;
   onMiss?: (nodeId: string) => Promise<unknown> | void;
   pending?: boolean;
+  onToggleStep?: (stepId: string, done: boolean) => void;
+  onChangeMethod?: () => void;
 }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const innerRef = useRef<HTMLDivElement | null>(null);
@@ -222,6 +239,16 @@ export function CardSheet({
             ))}
           </dl>
           {card.desc ? <p className="cs-desc">{card.desc}</p> : null}
+          {node?.method ? (
+            <div className="cs-method">
+              <MethodPanel
+                method={node.method}
+                busy={pending}
+                onToggle={onToggleStep}
+                onChange={onChangeMethod}
+              />
+            </div>
+          ) : null}
           {node ? (
             <div className="cs-actions">
               <button

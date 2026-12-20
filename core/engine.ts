@@ -1867,7 +1867,7 @@ import {
   buildSignals,
   selectMethod,
 } from "./ai/select";
-import { getMethod, METHOD_LIBRARY_VERSION } from "./ai/methods";
+import { getMethod, METHOD_LIBRARY_VERSION, methodsFor } from "./ai/methods";
 
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
   const yearMap = computeYearMap(state);
@@ -2201,16 +2201,23 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         lessonIds: node.linkedLessonIds,
       },
     });
-    const picked = buildNodeMethod(selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals }));
+    const selection = selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals });
+    const picked = buildNodeMethod(selection);
+    /* The picker prints these as they are: the client never scores a method. */
+    const alternatives = methodsFor(built.signals.nodeKind, built.signals.subjectKind)
+      .filter((m) => m.id !== picked.methodId)
+      .slice(0, 3)
+      .map((m) => ({ methodId: m.id, nameAr: m.nameAr, minutes: m.baseMinutes }));
+    const withAlts = { ...picked, alternatives };
     const ticks = state.methodStepTicks?.[node.id];
     return ticks
       ? {
-          ...picked,
-          steps: picked.steps.map((step) =>
+          ...withAlts,
+          steps: withAlts.steps.map((step) =>
             ticks[step.id] ? { ...step, done: ticks[step.id].done, doneAt: ticks[step.id].doneAt } : step,
           ),
         }
-      : picked;
+      : withAlts;
   };
 
   return {
