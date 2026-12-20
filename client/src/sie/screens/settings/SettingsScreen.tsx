@@ -576,19 +576,9 @@ export function SettingsScreen() {
           </div>
           <p className={styles.paletteHint}>{AR.settings.paletteHint}</p>
           <div className={styles.rows}>
-            <PrefRow
-              label={AR.settings.themeHeading}
-              display={themeDisplay}
-              selected={theme}
-              open={openKey === "theme"}
-              onToggle={() => toggle("theme")}
-              options={[
-                { value: "dark", label: AR.settings.themeDark, note: "الافتراضي" },
-                { value: "light", label: AR.settings.themeLight, note: "خلفية فاتحة" },
-                { value: "contrast", label: AR.settings.themeContrast, note: "أسود وأبيض بحدود واضحة" },
-              ]}
-              onSelect={(v) => setTheme(v as SieTheme)}
-            />
+            {/* الثيم واحد وغامق: مفيش خيار هنا، والشاشات كلها بتقرا من نفس
+                المصدر (design/theme.tsx). الخيار بيرجع في المرحلة الجاية لما
+                يبقى فيه ثيم فاتح حقيقي مبني على التوكنز. */}
           </div>
         </section>
 

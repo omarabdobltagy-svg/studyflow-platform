@@ -1841,8 +1841,14 @@ export function CanvasScreen() {
               <div className="mw-indics">
                 <div className="mw-indic">
                   <span className="mw-pip mw-pip-w" />
-                  <span className="mw-i-lbl">{openNodes.length === 1 ? "خطوة مفتوحة" : "خطوات مفتوحة"}</span>
-                  <span className="mw-i-val">{num(openNodes.length)}</span>
+                  <span className="mw-i-lbl">
+                    {openNodes.length === 0
+                      ? "مفيش خطوات مفتوحة"
+                      : openNodes.length === 1
+                        ? "خطوة مفتوحة"
+                        : "خطوات مفتوحة"}
+                  </span>
+                  {openNodes.length === 0 ? null : <span className="mw-i-val">{num(openNodes.length)}</span>}
                 </div>
                 <div className="mw-indic">
                   <span className="mw-pip mw-pip-a" />

@@ -2465,3 +2465,21 @@ body {
   .mw-canvas-head{position:sticky!important;top:0!important;z-index:25}
   .mw-side,[class*="_side_"]{position:sticky!important;top:0!important;align-self:start!important;max-height:calc(100dvh - 24px);overflow-y:auto}
 }
+
+/* ١٢٨٠+ (نسخة الكانفس): الأسماء هنا مش module-hashed، فالسلكتور اللي تحت
+   كان بيضرب في الهوا. الهيدر sticky، والرايلين sticky بـtop محدد، والـstage
+   بياخد ارتفاعه الطبيعي فالصفحة تسكرول لآخر المحتوى. */
+@media (min-width:1280px){
+  .mw-stage{height:auto!important;min-height:0!important;overflow:visible!important}
+  .mw-body{overflow:visible!important;height:auto!important;min-height:0!important}
+  .mw-rail,.mw-panel{position:sticky!important;top:12px!important;align-self:start!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important}
+}
+
+/* ١٢٨٠+ : سلسلة الارتفاعات المقفولة (body → _wideOnly → mw-body → mw-app)
+   كلها كانت بتاخد ١٠٠٪ من بعض، فالارتفاع النهائي ٨٨٦ والمحتوى ٢٠٣٤. */
+@media (min-width:1280px){
+  body{height:auto!important;overflow-y:auto!important}
+  [class*="_wideOnly_"]{height:auto!important;max-height:none!important;display:block!important}
+  .mw-body{height:auto!important;max-height:none!important}
+  .mw-app{height:auto!important;min-height:0!important;max-height:none!important}
+}

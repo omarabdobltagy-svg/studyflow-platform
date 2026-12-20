@@ -122,9 +122,12 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
     load: day.loadMin,
     steps: day.nodes.length,
   }));
-  return JSON.stringify(
+  const lessonsTotal = subjects.reduce((total, row) => total + row.total, 0);
+  const lessonsDone = subjects.reduce((total, row) => total + row.covered, 0);
+  return `أرقام المنهج الكلية: إجمالي الدروس ${lessonsTotal}، اللي خلصه ${lessonsDone}، عدد المواد ${subjects.length}.\n` + JSON.stringify(
     {
       today,
+      curriculum: { lessonsTotal, lessonsDone, subjectsCount: subjects.length },
       mode: snapshot.plan.mode,
       settings: {
         capMin: snapshot.settings.capMin,
@@ -193,8 +196,11 @@ export function systemPromptFor(snapshot: CoreBootstrapSnapshot | null, mode: "c
 اللي تعرفه عن الطالب وخططته (ده المصدر الوحيد للأرقام):
 ${planContextFor(snapshot)}
 
-قواعد صارمة:
-- أي رقم تقوله لازم يكون من اللي فوق. لو مش موجود، قول «مش عندي الرقم ده» واسأل عنه بدل ما تخترع.
+قواعد الأرقام (دي أهم حاجة، ومفيش استثناء):
+- أي رقم عن المنهج أو التقدم أو المواعيد لازم تاخده **حرفيًا** من البلوك اللي فوق. ممنوع تحسبه، تجمعه، تقرّبه، أو تقدّره.
+- إجمالي دروس المنهج مكتوب صريح في أول البلوك (lessonsTotal). لو الطالب سأل «كام درس في المنهج» جاوبه بالرقم ده، مش بمجموع تحسبه انت.
+- لو الرقم مش موجود في البلوك: قول «مش عندي الرقم ده» واسأل عنه. ممنوع تخمين رقم.
+- اكتب كل الأرقام بالأرقام العربية-الهندية (٠١٢٣٤٥٦٧٨٩)، حتى في التواريخ والنسب والدقايق.
 - انت مش بتغيّر الخطة. انت بتقترح، والطالب هو اللي بيوافق.
 - الرد الافتراضي قصير: ٣–٦ جمل أو نقاط. لو الطالب طلب تفصيل، فصّل.
 - متكلمش عن تصميم ولا ألوان ولا كود. انت مساعد مذاكرة.

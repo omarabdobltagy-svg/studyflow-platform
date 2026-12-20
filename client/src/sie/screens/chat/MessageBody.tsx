@@ -1,4 +1,5 @@
 import React from "react";
+import { arDigits } from "../../copy/ar";
 import styles from "./ChatScreen.module.css";
 
 /**
@@ -50,7 +51,10 @@ function renderLine(line: string, key: number): React.ReactNode {
 }
 
 export function MessageBody({ text }: { text: string }) {
-  const blocks = text.split(/\n{2,}/);
+  /* The model is asked for Arabic-Indic digits; this is the net under it. It
+     runs on the rendered copy only, never on the stored text: the plan block is
+     parsed from the raw message, where a converted date would stop being a date. */
+  const blocks = arDigits(text).split(/\n{2,}/);
   return (
     <div className={styles.body}>
       {blocks.map((block, blockIndex) => {

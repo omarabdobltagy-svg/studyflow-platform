@@ -116,7 +116,7 @@ export function MethodPanel({
       ) : null}
       {hidden > 0 ? (
         <button type="button" className={styles.more} onClick={() => setAll(true)}>
-          {`+${num(hidden)} خطوات`}
+          {`+${num(hidden)} ${hidden === 1 ? "خطوة" : "خطوات"}`}
         </button>
       ) : null}
       {all && total > collapsedCount ? (

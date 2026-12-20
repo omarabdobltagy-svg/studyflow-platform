@@ -730,7 +730,7 @@ export default function ChatScreen() {
                       <span>ملخص محادثة اتلخّصت</span>
                       <span>دخل ذاكرة المحادثة الأساسية</span>
                     </div>
-                    <p>{message.text}</p>
+                    <p>{arDigits(message.text)}</p>
                   </div>
                 );
               }

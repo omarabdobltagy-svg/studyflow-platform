@@ -76,9 +76,16 @@ function applyToDom(mode: SieMode, palette: SiePalette): void {
 export function SieThemeProvider({ children }: { children: React.ReactNode }) {
   // A choice saved on this device wins. With nothing saved the mode follows the
   // system, and keeps following it until the student picks one.
-  const [modeOverridden, setModeOverridden] = useState<boolean>(() => readStoredMode() !== null);
+  const [modeOverridden, setModeOverridden] = useState<boolean>(false);
   const [mode, setModeState] = useState<SieMode>(() => {
-    const stored = readStoredMode();
+    /* ثيم واحد: الغامق. القيمة القديمة المحفوظة على الجهاز بتتمسح، ومفيش
+       شاشة بتقرا إعداد ثيم تاني. */
+    try {
+      localStorage.removeItem(MODE_KEY);
+    } catch {
+      /* التخزين مقفول: مفيش حاجة نمسحها */
+    }
+    const stored = null;
     if (stored) return stored;
     if (typeof document === "undefined") return "dark";
     const ds = document.documentElement.dataset.theme;
