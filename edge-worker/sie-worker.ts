@@ -26,6 +26,7 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
+import { lessonCodeFromNodeId, stepsForLesson } from "./study-steps";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -1026,6 +1027,24 @@ export default {
             setCookies,
           );
         }
+      }
+
+      /* خطوات الدرس: من نص الدرس نفسه، ومتولّدة مرة واحدة لكل درس.
+         `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
+      if (method === "GET" && url.pathname === "/api/core/study-steps") {
+        const code = lessonCodeFromNodeId(url.searchParams.get("nodeId") ?? "");
+        const generate = (url.searchParams.get("generate") ?? "1") !== "0";
+        const steps = code ? await stepsForLesson(env, code, { generate }) : null;
+        return jsonResponse(
+          {
+            nodeId: url.searchParams.get("nodeId") ?? "",
+            code,
+            steps: steps ?? [],
+            origin: steps ? "lesson" : "template",
+          },
+          200,
+          setCookies,
+        );
       }
 
       const isBootstrapRead =

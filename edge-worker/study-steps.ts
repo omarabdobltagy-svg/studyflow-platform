@@ -1,0 +1,195 @@
+/**
+ * خطوات المذاكرة من نص الدرس نفسه.
+ *
+ * القالب الثابت هو المشكلة: «حدّد ما يحتاج حفظًا» جملة مالهاش معنى في درس
+ * تاريخ بعينه. الخطوة لازم تقول للطالب يعمل إيه في الدرس ده، على صفحته.
+ *
+ * التوليد بيحصل مرة واحدة لكل درس، وبيتخزن في `lesson_steps`. لو النص مش
+ * موجود (درس لسه ما اتعملهوش استخراج)، بترجع `template` ومعاها علم إنها
+ * مؤقتة — عشان الشاشة تقدر تقول الفرق، والطالب ما يشوفش «خطأ».
+ */
+
+export type StudyStep = {
+  id: string;
+  order: number;
+  label: string;
+  hint: string;
+  minutes: number;
+};
+
+export type StudyStepsResult = {
+  steps: StudyStep[];
+  origin: "lesson" | "template";
+  code: string | null;
+};
+
+export const STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+export const PROMPT_VERSION = "study-steps-v1";
+
+/** `node_HIS_U1_L1` → `HIS_U1_L1`. أي حاجة تانية بترجع null. */
+export function lessonCodeFromNodeId(nodeId: string): string | null {
+  const match = /^node_([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(nodeId);
+  return match ? match[1] : null;
+}
+
+/** الفعل لازم يبدأ بكلمة أمر، والمدة لازم تبقى معقولة. */
+/* مفيش `\b` هنا: حدود الكلمة في JS مبنية على حروف لاتينية، فبعد كلمة عربية
+   حدود مفيش، والشرط كان بيرفض كل خطوة. */
+const IMPERATIVE = /^(اقرأ|اكتب|حدّد|حدد|افتح|أغلق|اغلق|استرجع|لخّص|لخص|ارسم|قارن|صنّف|صنف|اشرح|راجع|اختبر|عدّد|عدد|اربط|حلّل|حلل|استخرج|دوّن|دون|اسأل|طبّق|طبق)/;
+
+/** أرقام عربية-هندية أو لاتينية → عدد. */
+function toInt(value: unknown): number {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
+  if (typeof value !== "string") return NaN;
+  const latin = value.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660));
+  const found = /(\d{1,3})/.exec(latin);
+  return found ? Number(found[1]) : NaN;
+}
+
+/**
+ * المخرَج من الموديل مش محل ثقة: بيتقصّ، بيتكرّر، وبيطلع أحيانًا ٧ خطوات.
+ * الدالة دي بتقبل ٣-٥ خطوات بس، كل واحدة فعل أمر، وكل واحدة فيها إشارة
+ * للدرس نفسه (صفحة أو كلمة من عنوانه) — وإلا بترجع null ونروح للقالب.
+ */
+export function parseGeneratedSteps(raw: string, lesson: { title: string; pageStart: number | null; pageEnd: number | null }): StudyStep[] | null {
+  const text = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const start = text.indexOf("[");
+  const end = text.lastIndexOf("]");
+  if (start < 0 || end <= start) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+
+  const titleWords = lesson.title
+    .replace(/[^\u0621-\u064A\s]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word.length > 3);
+
+  const steps: StudyStep[] = [];
+  for (const item of parsed) {
+    if (typeof item !== "object" || item === null) continue;
+    const record = item as Record<string, unknown>;
+    const label = String(record.label ?? record.step ?? "").trim();
+    const minutes = toInt(record.minutes);
+    if (label.length < 12) continue;
+    if (!IMPERATIVE.test(label)) continue;
+    if (!Number.isFinite(minutes) || minutes < 3 || minutes > 30) continue;
+    /* الخطوة لازم تشاور على الدرس: صفحة، أو كلمة من عنوانه. */
+    /* الأرقام في النص عربية-هندية: `\d` في JS مابيمسكهاش. */
+    const mentionsPage =
+      lesson.pageStart !== null &&
+      new RegExp(`(ص|صفحة)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
+    const mentionsTitle = titleWords.some((word) => label.includes(word));
+    if (!mentionsPage && !mentionsTitle) continue;
+    steps.push({
+      id: `s${steps.length + 1}`,
+      order: steps.length + 1,
+      label,
+      hint: String(record.hint ?? "").trim().slice(0, 160),
+      minutes,
+    });
+    if (steps.length === 5) break;
+  }
+  if (steps.length < 3) return null;
+  return steps;
+}
+
+/** الطلب: نص الدرس + عنوانه + صفحاته، والمطلوب مخرَج JSON بس. */
+export function buildStepsPrompt(lesson: { title: string; pageStart: number | null; pageEnd: number | null; text: string }): { system: string; user: string } {
+  const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
+  const body = lesson.text.slice(0, 12000);
+  return {
+    system: [
+      "أنت بتكتب خطوات مذاكرة لطالب ثانوي مصري.",
+      "كل خطوة فعل أمر واحد على حاجة في الدرس ده بالتحديد — صفحة، فكرة، مصطلح، أو سؤال من نصه.",
+      "ممنوع أي جملة عامة تصلح لأي درس (زي «حدّد ما يحتاج حفظًا» أو «اصنع بطاقة لكل عنصر»).",
+      "٣ إلى ٥ خطوات. كل خطوة ٣-٢٥ دقيقة.",
+      "ردّ بـJSON فقط، بالشكل: [{\"label\":\"...\",\"hint\":\"...\",\"minutes\":8}]",
+    ].join("\n"),
+    user: `الدرس: ${lesson.title}\n${pages}\n\nالنص:\n${body}`,
+  };
+}
+
+export type LessonTextRow = { code: string; title: string; page_start: number | null; page_end: number | null; text: string };
+
+type Db = { prepare(query: string): { bind(...values: unknown[]): { first<T = unknown>(): Promise<T | null>; run(): Promise<unknown> } } };
+type Ai = { run(model: string, options: unknown): Promise<unknown> };
+
+export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
+  if (!db) return null;
+  try {
+    const row = await db
+      .prepare("SELECT code, title, page_start, page_end, text FROM lesson_texts WHERE code = ?")
+      .bind(code)
+      .first<LessonTextRow>();
+    return row ?? null;
+  } catch {
+    /* قاعدة لسه ما اترقّتش: مفيش نص، فالقالب. */
+    return null;
+  }
+}
+
+export async function readCachedSteps(db: Db | undefined, code: string): Promise<StudyStep[] | null> {
+  if (!db) return null;
+  try {
+    const row = await db
+      .prepare("SELECT steps_json, prompt_version FROM lesson_steps WHERE code = ?")
+      .bind(code)
+      .first<{ steps_json: string; prompt_version: string }>();
+    if (!row || row.prompt_version !== PROMPT_VERSION) return null;
+    const parsed = JSON.parse(row.steps_json) as StudyStep[];
+    return Array.isArray(parsed) && parsed.length >= 3 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function writeCachedSteps(db: Db | undefined, code: string, steps: StudyStep[]): Promise<void> {
+  if (!db) return;
+  try {
+    await db
+      .prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at")
+      .bind(code, JSON.stringify(steps), STEPS_MODEL, PROMPT_VERSION, new Date().toISOString())
+      .run();
+  } catch {
+    /* الكاش مش شرط: أسوأ حاجة إننا نولّد تاني. */
+  }
+}
+
+/**
+ * الخطوات لدرس: كاش → توليد → كاش. لو أي حلقة فشلت، `null` وبعدها القالب.
+ */
+export async function stepsForLesson(
+  env: { DB?: Db; AI?: Ai },
+  code: string,
+  options: { generate?: boolean } = {},
+): Promise<StudyStep[] | null> {
+  const cached = await readCachedSteps(env.DB, code);
+  if (cached) return cached;
+  if (options.generate === false) return null;
+  const lesson = await readLessonText(env.DB, code);
+  if (!lesson || !env.AI) return null;
+  const prompt = buildStepsPrompt(lesson);
+  let raw = "";
+  try {
+    const reply = (await env.AI.run(STEPS_MODEL, {
+      messages: [
+        { role: "system", content: prompt.system },
+        { role: "user", content: prompt.user },
+      ],
+      max_tokens: 700,
+      temperature: 0.3,
+    })) as { response?: string; result?: { response?: string } } | string;
+    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
+  } catch {
+    return null;
+  }
+  const steps = parseGeneratedSteps(raw, lesson);
+  if (!steps) return null;
+  await writeCachedSteps(env.DB, code, steps);
+  return steps;
+}

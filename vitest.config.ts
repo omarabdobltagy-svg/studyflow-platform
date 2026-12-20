@@ -22,6 +22,7 @@ export default defineConfig({
       "client/src/**/*.test.ts",
       "client/src/**/*.spec.ts",
       "shared/**/*.test.ts",
+      "edge-worker/**/*.test.ts",
       "shared/**/*.spec.ts",
     ],
   },
