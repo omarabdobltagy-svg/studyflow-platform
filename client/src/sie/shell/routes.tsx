@@ -4,6 +4,7 @@ import { Skeleton } from "../primitives";
 import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { consumeProfileReminder } from "../core/profileProgress";
+import { ProfileBadge } from "../screens/profile/ProfileBadge";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { loadLastKnownSnapshot } from "../core/client";
 import { PlanSkeleton } from "./PlanSkeleton";
@@ -211,7 +212,14 @@ function DockLayer() {
             : path === "/" || path === "/horizon"
               ? "canvas"
               : "more";
-  return <CommandDock active={active} calendarLabel={calendarLabel} />;
+  return (
+    <>
+      {/* The profile is never a wall, but it is never silent either: while it is
+          incomplete this notice sits on the app and leads to the missing step. */}
+      <ProfileBadge />
+      <CommandDock active={active} calendarLabel={calendarLabel} />
+    </>
+  );
 }
 
 export function SieRoutes() {
