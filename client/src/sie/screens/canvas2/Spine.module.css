@@ -368,7 +368,7 @@
    card, and the rows are tight enough that four stations fit on one tablet
    screen instead of two. */
 .spine > * + * {
-  margin-top: 18px;
+  margin-top: 8px;
 }
 
 .line {
