@@ -13,10 +13,9 @@ html {
   font-size: var(--fs-body);
   line-height: var(--lh-body);
   -webkit-text-size-adjust: 100%;
-  /* Clip sideways, never vertically: clip on one axis used to stop the page
-     scrolling at all, so a long screen like السنة could not reach its end. */
-  overflow-x: clip;
-  overflow-y: auto;
+  /* body من غير أي overflow: `overflow-y: auto` بيخلي body هو الـscroll
+     container، فالـsticky بيتحسب بالنسبة له ويتمرّر مع الصفحة. الصفحة
+     بتسكرول من html، والقص الأفقي على الأغلفة اللي جوه. */
   /* The dock floats over the page. Any screen that ends at the bottom edge
      keeps its last row clear of it, whatever the container's padding does. */
   scroll-padding-bottom: 80px;
@@ -31,8 +30,6 @@ body {
   font-size: var(--fs-body);
   font-weight: 400;
   line-height: var(--lh-body);
-  overflow-x: clip;
-  overflow-y: auto;
   -webkit-font-smoothing: antialiased;
 }
 

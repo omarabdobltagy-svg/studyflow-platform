@@ -308,5 +308,4 @@
 html, body {
   background-color: var(--canvas-ground, var(--bg));
   margin: 0;
-  overflow-x: clip;
 }
