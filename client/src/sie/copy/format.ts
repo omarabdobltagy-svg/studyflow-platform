@@ -20,7 +20,8 @@ export function num(input: string | number): string {
 
 /** «52%» stays one token: it can never break across lines. */
 export function pct(value: number): string {
-  return `${num(Math.round(value))}%`;
+  /* Floor, never round: 99 of 100 is 99%, not «100%» on work that is not done. */
+  return `${num(Math.floor(value))}%`;
 }
 
 /** One duration format for the whole app: 13:44, or 1:02:30 past the hour. */
