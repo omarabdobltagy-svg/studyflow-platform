@@ -23798,12 +23798,15 @@ function addDaysIso(iso, offset) {
   d.setUTCDate(d.getUTCDate() + offset);
   return d.toISOString().slice(0, 10);
 }
+function arNum(value) {
+  return String(value).replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[Number(d)]);
+}
 function formatDayLabelAr(dateIso, todayIso) {
   if (dateIso === todayIso) return "\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647";
   if (dateIso === addDaysIso(todayIso, 1)) return "\u0628\u0643\u0631\u0629";
   const d = /* @__PURE__ */ new Date(dateIso + "T00:00:00Z");
   const dow = ARABIC_DAYS[d.getUTCDay()];
-  const dayNum = d.getUTCDate();
+  const dayNum = arNum(d.getUTCDate());
   const mon = ARABIC_MONTHS[d.getUTCMonth()];
   return `${dow} ${dayNum} ${mon}`;
 }
@@ -29943,7 +29946,7 @@ async function handleCoreHttp(req, store) {
             id: child2.id,
             title: child2.title,
             kind: child2.kind,
-            lecture: lecture.title ?? `\u0645\u062D\u0627\u0636\u0631\u0629 ${lecture.order}`,
+            lecture: lecture.title ?? `\u0645\u062D\u0627\u0636\u0631\u0629 ${arNum(lecture.order)}`,
             lectureOrder: lecture.order,
             level: child2.priority.level
           }))
@@ -30470,10 +30473,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a1fa462e52f1241d60d102feb98c00d2d6126679";
+var BUILD_COMMIT = "980b39278e22b5a5b65271911f4fa45c53d908d6";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix197: \u0633\u0643\u0631\u0648\u0644 \u0661\u0663\u0666\u0666 + \u062B\u064A\u0645 \u0648\u0627\u062D\u062F \u0645\u0646 \u0645\u0635\u062F\u0631 \u0648\u0627\u062D\u062F + \u0639\u062F\u0651\u0627\u062F\u0627\u062A \u0627\u0644\u062E\u0637\u0648\u0627\u062A + v4";
-var BUILD_AT = "2026-12-20T09:22:38.099Z";
+var BUILD_SUBJECT = "fix198: \u0623\u0631\u0642\u0627\u0645 \u0639\u0631\u0628\u064A\u0629 \u0641\u064A \u0644\u0650\u064A\u0628\u0644 \u0627\u0644\u064A\u0648\u0645 \u0648\u0645\u062D\u0627\u0636\u0631\u0629 N (\u0645\u0635\u062F\u0631 \u0627\u0644\u0633\u064A\u0631\u0641\u0631)";
+var BUILD_AT = "2026-12-20T09:24:02.977Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
