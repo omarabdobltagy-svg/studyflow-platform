@@ -803,7 +803,7 @@
   border-radius: 999px;
   background: #12151a;
   border: 1px solid #f26522;
-  color: #ff8a4c;
+  color: #f26522;
   font-size: 12px;
   font-weight: 700;
   box-shadow: 0 0 16px rgba(242, 101, 34, 0.45);
@@ -828,7 +828,7 @@
 }
 .active .subject {
   font-size: 12px;
-  color: #a9b0bc;
+  color: #8b93a1;
   margin: 2px 0 0;
   text-align: start;
 }
@@ -842,7 +842,7 @@
   border-radius: 999px;
   background: rgba(230, 85, 24, 0.2);
   border: 1px solid rgba(242, 101, 34, 0.4);
-  color: #ff8a4c;
+  color: #f26522;
   font-size: 12px;
   font-weight: 500;
 }
@@ -884,7 +884,7 @@
 }
 .active .fact dt {
   font-size: 12px;
-  color: #a9b0bc;
+  color: #8b93a1;
 }
 .active .fact dd {
   flex: 0 1 auto;
@@ -919,12 +919,12 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
-  color: #a9b0bc;
+  color: #8b93a1;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .active .tag:last-child {
   background: rgba(230, 85, 24, 0.15);
-  color: #ff8a4c;
+  color: #f26522;
   border-color: rgba(230, 85, 24, 0.3);
 }
 
@@ -1007,7 +1007,7 @@
 .miniSubject {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #a9b0bc;
+  color: #8b93a1;
 }
 .miniChip {
   flex: none;
@@ -1023,12 +1023,12 @@
   border: 1px solid rgba(232, 217, 204, 0.22);
 }
 .miniChip[data-state="next"] {
-  color: #ff8a4c;
+  color: #f26522;
   background: rgba(230, 85, 24, 0.1);
   border: 1px solid rgba(230, 85, 24, 0.25);
 }
 .miniChip[data-state="later"] {
-  color: #a9b0bc;
+  color: #8b93a1;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -1042,12 +1042,12 @@
   padding: 3px 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.05);
-  color: #a9b0bc;
+  color: #8b93a1;
   border: 1px solid rgba(255, 255, 255, 0.08);
 }
 .miniTags .tag:last-child {
   background: rgba(230, 85, 24, 0.15);
-  color: #ff8a4c;
+  color: #f26522;
   border-color: rgba(230, 85, 24, 0.3);
 }
 
@@ -1393,7 +1393,7 @@
 .sideCheckRow input {
   width: 13px;
   height: 13px;
-  accent-color: #ff8a4c;
+  accent-color: #f26522;
 }
 
 .sideCheckRow [data-checked="true"] {
@@ -1654,7 +1654,7 @@
   border-radius: 999px;
   border: 1px solid rgba(242, 101, 34, 0.25);
   background: rgba(242, 101, 34, 0.15);
-  color: #ff8a4c;
+  color: #f26522;
   font-size: 12px;
 }
 
@@ -1675,7 +1675,7 @@
   width: 13px;
   height: 13px;
   margin-top: 2px;
-  accent-color: #ff8a4c;
+  accent-color: #f26522;
   cursor: pointer;
 }
 
@@ -1705,7 +1705,7 @@
 }
 
 .studyItem[data-active="true"] .studyLabel {
-  color: #ff8a4c;
+  color: #f26522;
 }
 
 .studyHint {
