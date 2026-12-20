@@ -30564,8 +30564,25 @@ async function handleCoreHttp(req, store) {
       const bodyObj = req.body ?? {};
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       const q = state.questions.find((x) => x.id === qId);
-      if (!q) return { status: 404, body: { error: "\u0627\u0644\u0633\u0624\u0627\u0644 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
       const choiceId = bodyObj.choiceId || "unsure";
+      const energyQuestion = /^q_energy_(\d{4}-\d{2}-\d{2})$/.exec(qId);
+      if (!q && energyQuestion) {
+        const level = Number(choiceId);
+        if (![1, 2, 3].includes(level)) {
+          return { status: 400, body: { errorAr: "\u0627\u0644\u0637\u0627\u0642\u0629 \u0644\u0627\u0632\u0645 \u0661 \u0623\u0648 \u0662 \u0623\u0648 \u0663" } };
+        }
+        const energyRes = applyCoreEvent(state, {
+          type: "student.energy_checkin",
+          idempotencyKey: bodyObj.idempotencyKey || `energy_${qId}_${Date.now()}`,
+          payload: { level, date: energyQuestion[1] }
+        });
+        await store.save(req.studentKey, energyRes.state);
+        return {
+          status: 200,
+          body: { snapshot: computeBootstrapSnapshot(energyRes.state, req.viewer), change: energyRes.change ?? null }
+        };
+      }
+      if (!q) return { status: 404, body: { error: "\u0627\u0644\u0633\u0624\u0627\u0644 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
       if (q.kind === "announcement_date") {
         const res = applyCoreEvent(state, {
           type: "teacher.announcement",
@@ -30594,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e027cd457fb423344d35eff28af999e771c668c1";
+var BUILD_COMMIT = "1abc777541698359a9a45f8a595af4d441e96761";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "perf(client): bootstrap stale for a minute; timings on auth and bootstrap";
-var BUILD_AT = "2026-12-20T09:50:30.628Z";
+var BUILD_SUBJECT = "fix(energy): answering the derived energy question writes the check-in; refusals show";
+var BUILD_AT = "2026-12-20T09:52:05.393Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
