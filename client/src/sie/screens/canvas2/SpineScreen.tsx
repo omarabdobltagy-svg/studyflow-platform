@@ -7,7 +7,7 @@ import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
-import { videoFor } from "./lessonVideos";
+import { studyMethodFor } from "./studySteps";
 import { Spine } from "./Spine";
 import { NodeSheet } from "./NodeSheet";
 import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
@@ -156,16 +156,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const branches = useMemo(() => {
     const out = new Map<string, BranchItem[]>();
     for (const node of nodes) {
-      const video = videoFor(node.id);
-      if (!video) continue;
-      out.set(node.id, [
-        {
-          kind: "video",
-          title: video.channel,
-          sub: "يوتيوب · فيديو الشرح",
-          done: false,
-        },
-      ]);
+      const method = studyMethodFor(node.subjectName);
+      if (!method) continue;
+      out.set(node.id, [{ kind: "study", title: method.method, steps: method.steps }]);
     }
     return out;
   }, [nodes]);

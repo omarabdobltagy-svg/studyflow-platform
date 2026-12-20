@@ -1,12 +1,21 @@
 import React from "react";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
-import { nextThumbnail, thumbnailFor } from "./lessonVideos";
+import { nextThumbnail, thumbnailFor, videoFor } from "./lessonVideos";
+import { studyMethodFor, tickedFor, toggleTicked, type StudyStep } from "./studySteps";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./Station.module.css";
 
 /** A real child of the step: the lecture's own quiz, homework, video or file. */
-export type BranchItem = { kind: string; title: string; sub?: string; done?: boolean; hot?: boolean };
+export type BranchItem = {
+  kind: string;
+  title: string;
+  sub?: string;
+  done?: boolean;
+  hot?: boolean;
+  /** kind "study": the subject's own method, one checklist entry per step. */
+  steps?: StudyStep[];
+};
 
 
 /** What the branch is, in one word, under its name. */
@@ -20,7 +29,55 @@ function branchType(kind: string): "pill" | "document" | "checklist" {
 }
 
 /** One branch, in whichever of the three shapes its kind takes. */
-function BranchShape({ branch }: { branch: BranchItem }) {
+function BranchShape({ branch, nodeId }: { branch: BranchItem; nodeId: string }) {
+  /* A study step is ticked on this device and stays ticked; the first step not
+     ticked is the one he is on, and only it carries its hint. */
+  const [ticked, setTicked] = React.useState<number[]>(() => tickedFor(nodeId));
+  const [all, setAll] = React.useState(false);
+  if (branch.kind === "study") {
+    const steps = branch.steps ?? [];
+    if (steps.length === 0) return null;
+    const activeOrder = steps.find((step) => !ticked.includes(step.order))?.order ?? null;
+    const shown = all ? steps : steps.slice(0, 3);
+    return (
+      <span className={styles.studyCard}>
+        <span className={styles.studyHead}>
+          <span className={styles.studyTitle} title={branch.title}>{branch.title}</span>
+          <span className={styles.studyBadge}>{`${arDigits(ticked.length)} من ${arDigits(steps.length)}`}</span>
+        </span>
+        <span className={styles.studyList}>
+          {shown.map((step) => {
+            const done = ticked.includes(step.order);
+            return (
+              <label key={step.order} className={styles.studyItem} data-active={step.order === activeOrder ? "true" : undefined}>
+                <input
+                  type="checkbox"
+                  checked={done}
+                  onChange={() => setTicked(toggleTicked(nodeId, step.order))}
+                />
+                <span className={styles.studyText}>
+                  <span className={styles.studyLabel} data-done={done ? "true" : undefined} title={step.label}>
+                    {step.label}
+                  </span>
+                  <span className={styles.studyMeta}>
+                    {step.minutes ? `${arDigits(step.minutes)} د` : ""}
+                  </span>
+                  {step.order === activeOrder && step.hint ? (
+                    <span className={styles.studyHint}>{step.hint}</span>
+                  ) : null}
+                </span>
+              </label>
+            );
+          })}
+        </span>
+        {steps.length > 3 ? (
+          <button type="button" className={styles.studyMore} onClick={() => setAll((value) => !value)}>
+            {all ? "أقل" : `+${arDigits(steps.length - 3)} خطوات`}
+          </button>
+        ) : null}
+      </span>
+    );
+  }
   const type = branchType(branch.kind);
   if (type === "document") {
     return (
@@ -135,6 +192,7 @@ export function Station({
   afterAction?: string | null;
 }) {
   const sidesRef = React.useRef<HTMLSpanElement>(null);
+  const video = videoFor(node.id);
   /* The lesson's own video frame. A frame that will not load steps down to the
      next size, and then to the plate — never a broken box. */
   const [frame, setFrame] = React.useState<string | null>(() => thumbnailFor(node.id));
@@ -291,7 +349,7 @@ export function Station({
                   ["--pct" as string]: sideK(i),
                 }}
               >
-                <BranchShape branch={branch} />
+                <BranchShape branch={branch} nodeId={node.id} />
               </span>
             );
           })}
@@ -359,6 +417,20 @@ export function Station({
             ) : null}
           </dl>
           {descText ? <p className={styles.desc}>{arNum(descText)}</p> : null}
+          {video ? (
+            <a
+              className={styles.videoChip}
+              href={`https://www.youtube.com/watch?v=${video.videoId}`}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              <span className={styles.videoIcon} aria-hidden="true">▶</span>
+              <span className={styles.videoChannel}>{video.channel}</span>
+              {video.durationSec ? (
+                <span className={styles.videoMin}>{`${arDigits(Math.round(video.durationSec / 60))} د`}</span>
+              ) : null}
+            </a>
+          ) : null}
           <div className={styles.tags}>
             <span className={styles.tag}>{arNum(node.subjectName ?? "")}</span>
             <span className={styles.tag}>{arNum(unitTag)}</span>
@@ -417,7 +489,7 @@ export function Station({
         <div className={styles.branches}>
           {branches.map((branch, i) => (
             <span key={`${branch.kind}-${i}`} className={styles.branch} data-branch data-type={branchType(branch.kind)} data-done={branch.done ? "true" : undefined}>
-              <BranchShape branch={branch} />
+              <BranchShape branch={branch} nodeId={node.id} />
             </span>
           ))}
         </div>
