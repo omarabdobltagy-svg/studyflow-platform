@@ -1677,9 +1677,10 @@ export function CanvasScreen() {
               width: "100%",
               justifyContent: "center",
               paddingTop: 50,
-              /* the dock floats over the field: nothing may sit under it, and
-                 the last station has to be able to scroll clear of it */
-              paddingBottom: 168,
+              /* The dock floats over the field: the column reserves its full
+                 height plus a breath, so the last station scrolls clear of it
+                 at every width instead of being eaten. */
+              paddingBottom: "calc(var(--dock-h, 108px) + 24px)",
               overflowX: "hidden",
               maskImage:
                 "linear-gradient(180deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%)",

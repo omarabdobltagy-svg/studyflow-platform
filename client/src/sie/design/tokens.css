@@ -14,6 +14,9 @@
    decides how much work it is asked to do.
    ========================================================================= */
 :root {
+  /* The floating dock is 108px tall (measured at 390 and 1280). Every
+     padding that has to clear it reads this, not a 76px guess. */
+  --dock-h: 108px;
   /* Brand constants. The accent hue is fixed: Signal orange #E65518. */
   --signal: #E65518;
   /* The primary control fill defaults to the brand accent; a palette may
