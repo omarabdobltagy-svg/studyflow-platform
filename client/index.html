@@ -227,6 +227,12 @@
         })
           .then(function (r) { return r.ok ? r.json() : null; })
           .catch(function () { return null; });
+        window.__sieAuth = fetch("/api/core/auth/me", {
+          credentials: "include",
+          headers: { accept: "application/json" },
+        })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
       } catch (e) {}
     </script>
     <script type="module" src="/src/main.tsx"></script>

@@ -210,10 +210,22 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
  * never consulted again; now it is only a fallback for a build whose server has
  * no account store (a 503), which is a fact the server itself states.
  */
+/** طلب «مين الطالب» اللي بدأ من الـHTML قبل الباندل: بيتاخد مرة واحدة. */
+function takeEarlyAuth(): Promise<{ viewer?: Viewer; accountService?: string } | null> | null {
+  const w = window as unknown as { __sieAuth?: Promise<unknown> | null };
+  const pending = w.__sieAuth;
+  if (!pending) return null;
+  w.__sieAuth = null;
+  return pending.then((v) => (v as { viewer?: Viewer; accountService?: string } | null) ?? null);
+}
+
 export async function fetchViewer(): Promise<Viewer> {
   bootMark("auth-start");
   try {
-    const out = await call<{ viewer?: Viewer; accountService?: string }>("/auth/me");
+    const earlyAuth = takeEarlyAuth();
+    const out =
+      (earlyAuth ? await earlyAuth : null) ??
+      (await call<{ viewer?: Viewer; accountService?: string }>("/auth/me"));
     bootMark("auth-end");
     const server = out.viewer ?? ANON;
     if (server.authenticated) {
