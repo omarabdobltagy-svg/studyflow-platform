@@ -241,7 +241,7 @@ var OFFICIAL_BOOKS = [
           },
           {
             "lessonNumber": "3",
-            "title": "\u062B\u0648\u0631\u0629 23 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631",
+            "title": "\u062B\u0648\u0631\u0629 \u0662\u0663 \u064A\u0648\u0644\u064A\u0648 \u0648\u0627\u0644\u062A\u062D\u0648\u0644\u0627\u062A \u0627\u0644\u0643\u0628\u0631\u0649 \u0641\u064A \u0645\u0635\u0631",
             "page": 73,
             "kind": "reading"
           },
@@ -723,7 +723,7 @@ var OFFICIAL_BOOKS = [
             "title": "Climate Change",
             "topics": [
               "The Climate Crisis",
-              "Renewable Energy \u2014 Powering,"
+              "Renewable Energy \u2013 Powering a Sustainable Future"
             ]
           },
           {
@@ -789,7 +789,7 @@ var OFFICIAL_BOOKS = [
             "title": "What Passion Leaves Behind",
             "topics": [
               "Leaving Your Mark",
-              "Time Well Spent: Balancing Passion"
+              "Time Well Spent: Balancing Passion and Priorities"
             ]
           }
         ]
@@ -861,7 +861,7 @@ var OFFICIAL_BOOKS = [
             "title": "The Price We Don\u2019t Count",
             "topics": [
               "True Price of Fast Fashion",
-              "Rethinking What We Buy:"
+              "Rethinking What We Buy: A Community Response"
             ]
           }
         ]
@@ -30656,10 +30656,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "ab952577aa170166c74ae66bd73b4585ab0f875b";
+var BUILD_COMMIT = "efe645ce45507dd731819355728eb2a0e9d3cc23";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(ai): the curriculum number names the catalogue revision beside it";
-var BUILD_AT = "2026-12-20T11:22:52.289Z";
+var BUILD_SUBJECT = "fix(catalog): four lesson titles the book spells differently";
+var BUILD_AT = "2026-12-20T11:24:45.390Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
