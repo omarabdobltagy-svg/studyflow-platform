@@ -31116,10 +31116,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "3744930f12d7b914491df2d611bff9be10e00e55";
+var BUILD_COMMIT = "18149d1ffbc5a078578349e7f98da1c93228b8a7";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(week): chrome in 180px, seven days in one 1280 screen, today is a colour";
-var BUILD_AT = "2026-12-20T12:10:42.637Z";
+var BUILD_SUBJECT = "fix(week): today keeps the row edge every other day has";
+var BUILD_AT = "2026-12-20T12:11:22.045Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
