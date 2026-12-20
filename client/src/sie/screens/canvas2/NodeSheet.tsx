@@ -1,7 +1,7 @@
 import React from "react";
 import { Sheet } from "../../primitives";
 import { durationAr } from "../../copy/format";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { STUDY_PLATFORMS } from "@shared/platforms";
 /** The fields the sheet reads: the canvas node and the week's node both fit. */
 export interface SheetNode {
@@ -51,7 +51,7 @@ export function NodeSheet({
     <Sheet
       open={open}
       onOpenChange={onOpenChange}
-      title={node.title}
+      title={arTitle(node.title)}
       description={`${node.subjectName} · ${KIND_WORD[node.kind ?? ""] ?? "خطوة"}`}
     >
       <dl className={styles.facts}>

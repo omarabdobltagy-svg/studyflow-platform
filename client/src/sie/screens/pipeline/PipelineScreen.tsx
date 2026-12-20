@@ -8,7 +8,7 @@ import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { gsap } from "../../motion/motion";
 import { rectFrom, type ScreenRect } from "../../motion/folderMorph";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { MoreControl } from "../../shell/MoreControl";
 import styles from "./PipelineScreen.module.css";
 
@@ -283,8 +283,8 @@ export function PipelineScreen() {
       window.setTimeout(() => setJustDone((current) => (current === node.id ? null : current)), 520);
       showToast(
         next
-          ? `«${node.title}» خلصت — نزلت تحت، و«${next.title}» بقت الخطوة المفتوحة.`
-          : `«${node.title}» خلصت — مسار النهاردة كله خلص.`,
+          ? `«${arTitle(node.title)}» خلصت — نزلت تحت، و«${next.title}» بقت الخطوة المفتوحة.`
+          : `«${arTitle(node.title)}» خلصت — مسار النهاردة كله خلص.`,
       );
     } catch {
       showToast("مش عارف أسجّل الخطوة دلوقتي — جرّب تاني.");
@@ -397,7 +397,7 @@ export function PipelineScreen() {
                   role="button"
                   tabIndex={0}
                   aria-haspopup="dialog"
-                  aria-label={`${number} — ${node.title}. افتح تفاصيل الخطوة`}
+                  aria-label={`${number} — ${arTitle(node.title)}. افتح تفاصيل الخطوة`}
                   onClick={(event) => {
                     setOriginRect(rectFrom(event.currentTarget));
                     setOpenId(node.id);
@@ -424,7 +424,7 @@ export function PipelineScreen() {
                       ) : null}
                     </span>
                   </div>
-                  <p className={styles.stepTitle}>{node.title}</p>
+                  <p className={styles.stepTitle}>{arTitle(node.title)}</p>
                   {source && !uniformSource ? <p className={styles.source}>{source}</p> : null}
 
                   {isActive ? (

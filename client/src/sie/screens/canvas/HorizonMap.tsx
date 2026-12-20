@@ -4,6 +4,7 @@ import { num } from "../../copy/format";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { photoForLesson } from "./canvasPhotos";
 import "./HorizonMap.css";
+import { arTitle } from "../../copy/ar";
 
 /* ------------------------------------------------------------------ */
 /* محور — the plan as a map.                                           */
@@ -145,7 +146,7 @@ export default function HorizonMap() {
           code: codeOf(node.id),
           hasSource: Boolean(node.source),
           lesson: node.lessonLabels?.[0] ?? null,
-          photo: photoForLesson(node.subjectName, `${node.title} ${(node.lessonLabels ?? []).join(" ")}`),
+          photo: photoForLesson(node.subjectName, `${arTitle(node.title)} ${(node.lessonLabels ?? []).join(" ")}`),
           doneShare: 0,
         });
       }
@@ -385,7 +386,7 @@ export default function HorizonMap() {
           </div>
         </div>
 
-        <h2 className="hm-title">{step.title}</h2>
+        <h2 className="hm-title">{arTitle(step.title)}</h2>
         {null}
 
         <p className="hm-info hm-info--state">
@@ -460,7 +461,7 @@ export default function HorizonMap() {
                     .map((step) => (
                       <li key={step.id}>
                         <span className="hm-tree-sub">
-                          <span>{step.title}</span>
+                          <span>{arTitle(step.title)}</span>
                           <span className="hm-count">{num(step.minutes)}د</span>
                         </span>
                       </li>
@@ -599,7 +600,7 @@ export default function HorizonMap() {
                     )
                     .slice(0, 4)
                     .map((step) => (
-                      <li key={step.id}>{step.title}</li>
+                      <li key={step.id}>{arTitle(step.title)}</li>
                     ))}
                   {value === 0 ? <li className="hm-acc-empty">مفيش حاجة هنا دلوقتي</li> : null}
                 </ul>

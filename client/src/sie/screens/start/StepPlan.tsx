@@ -1,4 +1,4 @@
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import React from "react";
 import { PencilLine } from "lucide-react";
 import { buildWeekPlan, countNounForm, countPhrase, resolveSubjects, type StartDraft } from "./flow";
@@ -107,7 +107,7 @@ export function StepPlan({
                         <div className={styles.itemTop}>
                           <span className={styles.itemSubject}>{node.subjectName}</span>
                         </div>
-                        <span className={styles.itemTitle}>{node.title}</span>
+                        <span className={styles.itemTitle}>{arTitle(node.title)}</span>
                         <span className={styles.itemMeta}>
                           {KIND_LABELS[node.kind] ?? ""} · <span className="num">{arDigits(node.estimateMin)}</span> دقيقة
                         </span>
@@ -142,7 +142,7 @@ export function StepPlan({
                         {item.priority === "high" ? "أولوية عالية" : "متوسطة"}
                       </span>
                     </div>
-                    <span className={styles.itemTitle}>{item.title}</span>
+                    <span className={styles.itemTitle}>{arTitle(item.title)}</span>
                     <span className={styles.itemMeta}>
                       {KIND_LABELS[item.kind] ?? ""} · <span className="num">{item.minutes}</span> دقيقة
                     </span>

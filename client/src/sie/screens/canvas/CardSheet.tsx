@@ -5,6 +5,7 @@ import { gsap } from "../../motion/motion";
 import type { CanvasPhoto as Photo } from "./canvasPhotos";
 import { num } from "../../copy/format";
 import "./CardSheet.css";
+import { arTitle } from "../../copy/ar";
 
 /* A canvas card, opened.
  *
@@ -169,10 +170,10 @@ export function CardSheet({
   return createPortal(
     <div className="cs-layer" data-ready={ready ? "1" : undefined}>
       <div className="cs-dim" ref={dimRef} onClick={close} />
-      <div className="cs-panel" id="mw-card-sheet" ref={panelRef} data-travelling="true" role="dialog" aria-modal="true" aria-label={card.title}>
+      <div className="cs-panel" id="mw-card-sheet" ref={panelRef} data-travelling="true" role="dialog" aria-modal="true" aria-label={arTitle(card.title)}>
         <div className="cs-inner" ref={innerRef}>
           <div className="cs-head">
-            <h2>{card.title}</h2>
+            <h2>{arTitle(card.title)}</h2>
             <button type="button" className="cs-close" onClick={close} aria-label="أغلق">
               أغلق
             </button>

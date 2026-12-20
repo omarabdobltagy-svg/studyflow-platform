@@ -12,7 +12,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useLocation } from "wouter";
-import { AR } from "../copy/ar";
+import { AR, arTitle } from "../copy/ar";
 import { Sheet } from "../primitives";
 import styles from "./MoreSheet.module.css";
 
@@ -154,7 +154,7 @@ export function MoreSheet({
                   {item.icon}
                 </span>
                 <span className={styles.copy}>
-                  <span className="t-body">{item.title}</span>
+                  <span className="t-body">{arTitle(item.title)}</span>
                   <span className="t-small">{item.desc}</span>
                 </span>
               </span>

@@ -2,7 +2,7 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
-import { formatArabicDateParts } from "../../copy/ar";
+import { formatArabicDateParts, arTitle } from "../../copy/ar";
 import styles from "./WeekTimetable.module.css";
 
 type TimetableNode = {
@@ -163,7 +163,7 @@ export function WeekTimetable({
                     data-base-top={pos(start)}
                     onClick={() => onOpen(node.id)}
                   >
-                    <span className={styles.blockTitle}>{node.title}</span>
+                    <span className={styles.blockTitle}>{arTitle(node.title)}</span>
                     <span className={styles.blockFoot}>
                       <span className={styles.blockSubject}>{node.subjectName}</span>
                       <span className={styles.blockMeta}>

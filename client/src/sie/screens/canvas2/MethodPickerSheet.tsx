@@ -6,6 +6,7 @@ import { Sheet } from "../../primitives";
 import type { CanvasNode } from "./CanvasBoard";
 import { MethodEditor } from "./MethodEditor";
 import styles from "./MethodPicker.module.css";
+import { arTitle } from "../../copy/ar";
 
 const AR = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
 const num = (value: string | number) => String(value).replace(/[0-9]/g, (d) => AR[Number(d)]);
@@ -49,7 +50,7 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
         if (!open) onClose();
       }}
       title={title}
-      description={node ? `${node.subjectName ?? ""} — ${node.title}` : ""}
+      description={node ? `${node.subjectName ?? ""} — ${arTitle(node.title)}` : ""}
       accent="signal"
     >
       {editing !== undefined ? (

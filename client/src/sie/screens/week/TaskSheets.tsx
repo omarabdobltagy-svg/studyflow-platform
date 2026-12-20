@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { formatArabicDateParts } from "../../copy/ar";
+import { formatArabicDateParts, arTitle } from "../../copy/ar";
 import { num } from "../../copy/format";
 import { Button, Segmented, Sheet } from "../../primitives";
 import { SubjectMark } from "../../design/SubjectMark";
@@ -175,7 +175,7 @@ export function AddTaskSheet({
                           )
                         }
                       >
-                        <span className={styles.lessonName}>{lesson.title}</span>
+                        <span className={styles.lessonName}>{arTitle(lesson.title)}</span>
                         <span className={styles.lessonMeta}>{num(lesson.minutes)} دقيقة</span>
                         <span className={styles.tick} aria-hidden="true">
                           {on ? <Check size={13} strokeWidth={3} /> : null}

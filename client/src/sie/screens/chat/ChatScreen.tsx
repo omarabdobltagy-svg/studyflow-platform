@@ -14,7 +14,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import {
   newMessageId,
@@ -714,7 +714,7 @@ export default function ChatScreen() {
                   {todayNodes.map((node) => (
                     <div key={node.id} className={styles.todayRow}>
                       <span className={styles.todayMark} aria-hidden="true" />
-                      <span className={styles.todayTitle}>{node.title}</span>
+                      <span className={styles.todayTitle}>{arTitle(node.title)}</span>
                       <span className={styles.todayMin}>{`${arDigits(node.estimateMin)} دقيقة`}</span>
                     </div>
                   ))}

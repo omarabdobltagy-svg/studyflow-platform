@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR_LESSON, arCount, arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { durationAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
@@ -157,7 +157,7 @@ export function WeekTimeline({
                           type="button"
                           className={styles.rowDone}
                           onClick={() => onComplete(node.id, minutes)}
-                          aria-label={`تم: ${node.title}`}
+                          aria-label={`تم: ${arTitle(node.title)}`}
                         >
                           تم
                         </button>

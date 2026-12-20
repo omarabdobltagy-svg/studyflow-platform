@@ -1,6 +1,6 @@
 import React, { useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { AppShell } from "../../shell/AppShell";
@@ -99,8 +99,8 @@ export function FollowScreen() {
             <p className={styles.blockHead}>اللي اتنقل لبكرة</p>
             <ul className={styles.list}>
               {follow.movedToTomorrow.slice(0, 6).map((item, index) => (
-                <li key={`${item.title}-${index}`} className={styles.listRow}>
-                  <span className={styles.listTitle}>{item.title}</span>
+                <li key={`${arTitle(item.title)}-${index}`} className={styles.listRow}>
+                  <span className={styles.listTitle}>{arTitle(item.title)}</span>
                   <span className={styles.listMeta}>{item.subject}</span>
                 </li>
               ))}

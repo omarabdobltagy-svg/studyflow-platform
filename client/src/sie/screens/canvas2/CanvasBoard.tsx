@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { ArrowUpLeft, Maximize2, Minimize2, Plus } from "lucide-react";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { durationAr, num, tasksAr } from "../../copy/format";
 import { subjectLetter, subjectShortName, findSubject } from "../../copy/subjects";
 import { subjectToken } from "../../design/subjectTone";
@@ -154,8 +154,8 @@ function TaskNode({
         <span className={styles.nodeIcon} style={{ background: subjectToken(node.subjectName) }} aria-hidden="true">
           {subjectLetter(node.subjectName)}
         </span>
-        <h2 className={styles.nodeTitle}>{node.title}</h2>
-        <button type="button" className={styles.chevron} aria-label={`خيارات: ${node.title}`} onClick={onManage}>
+        <h2 className={styles.nodeTitle}>{arTitle(node.title)}</h2>
+        <button type="button" className={styles.chevron} aria-label={`خيارات: ${arTitle(node.title)}`} onClick={onManage}>
           ⌄
         </button>
       </div>
@@ -413,7 +413,7 @@ export function CanvasBoard({
                   امتحان قادم
                   <ArrowUpLeft size={11} strokeWidth={2} aria-hidden="true" />
                 </span>
-                <span className={styles.railTitle}>{exam.title}</span>
+                <span className={styles.railTitle}>{arTitle(exam.title)}</span>
                 <span className={styles.railMeta}>
                   {arDigits(formatArabicDateParts(exam.date).dayMonth)}
                   {examDays >= 0 ? ` · ${daysLeftAr(examDays)}` : ""}
@@ -525,7 +525,7 @@ export function CanvasBoard({
               <ul className={styles.doneList}>
                 {done.slice(0, 4).map((node) => (
                   <li key={node.id} className={styles.doneRow}>
-                    <span className={styles.doneName}>{node.title}</span>
+                    <span className={styles.doneName}>{arTitle(node.title)}</span>
                     <button type="button" className={styles.reopen} onClick={() => onReopen(node.id)}>
                       رجّعها
                     </button>

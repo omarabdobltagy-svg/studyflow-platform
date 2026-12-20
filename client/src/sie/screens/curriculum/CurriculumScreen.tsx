@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, FolderOpen } from "lucide-react";
 import { useLocation } from "wouter";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle, subjectBranchCount, type SIECheckpointChoice } from "@shared/sie-catalog";
-import { AR, arDigits } from "../../copy/ar";
+import { AR, arDigits, arTitle } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
@@ -297,13 +297,13 @@ export function CurriculumScreen() {
                 })).filter((x) => x.count > 0);
                 return (
                   <button
-                    key={branch.title}
+                    key={arTitle(branch.title)}
                     type="button"
                     className={styles.branchCard}
                     onClick={() => setOpenBranch(branch.title)}
                   >
                     <span className={styles.branchCardTop}>
-                      <span className={styles.branchCardName}>{branch.title}</span>
+                      <span className={styles.branchCardName}>{arTitle(branch.title)}</span>
                       <span className={styles.branchCardArrow} aria-hidden="true">
                         <ChevronLeft size={16} strokeWidth={2} />
                       </span>
@@ -339,8 +339,8 @@ export function CurriculumScreen() {
               {branchGroups(activeLessons, subjectIdFor(openSubject ?? ""))
                 .filter((branch) => branch.title === openBranch)
                 .map((branch) => (
-                  <div key={branch.title} className={styles.branchBlock}>
-                    <span className={styles.branchTitle}>{branch.title}</span>
+                  <div key={arTitle(branch.title)} className={styles.branchBlock}>
+                    <span className={styles.branchTitle}>{arTitle(branch.title)}</span>
                     {branch.items.map((lesson) => {
                       const done = doneTitles.has(lesson.title.trim());
                       return (
@@ -349,7 +349,7 @@ export function CurriculumScreen() {
                             {done && <Check size={12} strokeWidth={3} />}
                           </span>
                           <span className={styles.lessonText}>
-                            <span className={styles.lessonTitle}>{lesson.title}</span>
+                            <span className={styles.lessonTitle}>{arTitle(lesson.title)}</span>
                             <span className={styles.lessonMeta}>
                               {lesson.unitTitle}
                               {lesson.sourceLabel ? ` · ${lesson.sourceLabel}` : ""}

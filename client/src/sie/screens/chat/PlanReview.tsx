@@ -1,6 +1,6 @@
 import React from "react";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import type { PlanOp, PlanRecommendation } from "../../core/chatClient";
 import styles from "./PlanReview.module.css";
 
@@ -176,7 +176,7 @@ export function PlanReview(props: {
             <div key={index} className={styles.rec} data-severity={item.severity ?? "medium"}>
               <span className={styles.recBar} aria-hidden="true" />
               <div>
-                <div className={styles.recTitle}>{item.title}</div>
+                <div className={styles.recTitle}>{arTitle(item.title)}</div>
                 <div className={styles.recText}>{item.text}</div>
               </div>
             </div>

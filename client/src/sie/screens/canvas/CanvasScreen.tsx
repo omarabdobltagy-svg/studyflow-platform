@@ -12,6 +12,7 @@ import { MethodPickerSheet } from "../canvas2/MethodPickerSheet";
 import { Spine } from "../canvas2/Spine";
 import type { BranchItem } from "../canvas2/Station";
 import type { CanvasNode } from "../canvas2/CanvasBoard";
+import { arTitle } from "../../copy/ar";
 
 /* ------------------------------------------------------------------ */
 /* Numbers: Latin digits, through the one formatter the app owns       */
@@ -1358,7 +1359,7 @@ export function CanvasScreen() {
               id={card.variant === "hero" ? "mw-c-hero" : `mw-c-${card.variant}`}
               role="button"
               tabIndex={0}
-              aria-label={`افتح ${card.title}`}
+              aria-label={`افتح ${arTitle(card.title)}`}
               /* The panel this card opens carries the two actions, so the card
                  says so: without it, nothing on the page declared that a panel
                  exists or which control opens it. */
@@ -1421,7 +1422,7 @@ export function CanvasScreen() {
                 <span className={`mw-card-mark${card.variant === "hero" ? " mw-card-mark--accent" : ""}`}>
                   <Icon name={card.mark} />
                 </span>
-                <h2 dir="auto">{card.title}</h2>
+                <h2 dir="auto">{arTitle(card.title)}</h2>
                 {card.status ? (
                   card.status.live ? (
                     <span className="mw-status">
@@ -1753,7 +1754,7 @@ export function CanvasScreen() {
                           >
                             <span className="mw-elbow" />
                             <Icon name="doc" className="mw-tr-ico" />
-                            <span>{lesson.title}</span>
+                            <span>{arTitle(lesson.title)}</span>
                           </button>
                         ))
                       ) : (
@@ -1863,9 +1864,9 @@ export function CanvasScreen() {
 
           <div className="mw-acc">
             {accordion.slice(0, 4).map((row) => (
-              <a className="mw-acc-row" key={row.title} href={row.to}>
+              <a className="mw-acc-row" key={arTitle(row.title)} href={row.to}>
                 <span className="mw-acc-txt" dir="rtl">
-                  <b>{row.title}</b>
+                  <b>{arTitle(row.title)}</b>
                   <i>{row.sub}</i>
                 </span>
                 <Icon name="chev" className="mw-chev" />

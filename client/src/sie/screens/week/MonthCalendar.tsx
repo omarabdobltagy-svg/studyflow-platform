@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { tasksAr, num } from "../../copy/format";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
@@ -325,7 +325,7 @@ export function MonthCalendar({
                       onClick={() => setOpenNodeId(isOpen ? null : node.id)}
                     >
                       <span className={styles.rowText}>
-                        <span className={styles.rowTitle}>{node.title}</span>
+                        <span className={styles.rowTitle}>{arTitle(node.title)}</span>
                         <span className={styles.rowSub}>
                           <SubjectMark name={node.subjectName} size={13} />
                           {" "}
@@ -344,7 +344,7 @@ export function MonthCalendar({
                         type="button"
                         className={styles.tickBtn}
                         onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
-                        aria-label={`تم: ${node.title}`}
+                        aria-label={`تم: ${arTitle(node.title)}`}
                       />
                     ) : null}
                   </div>

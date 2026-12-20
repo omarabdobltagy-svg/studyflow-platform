@@ -3,7 +3,7 @@ import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { MethodPickerSheet } from "./MethodPickerSheet";
 import { isDemoMode } from "../../core/demo";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
@@ -353,7 +353,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                 className={styles.undoBtn}
                 onClick={() => {
                   actions.reopenNode.mutate({ nodeId: undoNode.id });
-                  setMissNote(`رجّعنا «${undoNode.title}» — لسه ما خلصتش.`);
+                  setMissNote(`رجّعنا «${arTitle(undoNode.title)}» — لسه ما خلصتش.`);
                   setUndoNode(null);
                 }}
               >
@@ -375,13 +375,13 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           onComplete={(node) => {
             actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
             setSheetNode(null);
-            setMissNote(`علّمنا «${node.title}» إنها خلصت.`);
+            setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
             setUndoNode(node);
           }}
           onReopen={(node) => {
             actions.reopenNode.mutate({ nodeId: node.id });
             setSheetNode(null);
-            setMissNote(`رجّعنا «${node.title}» — لسه ما خلصتش.`);
+            setMissNote(`رجّعنا «${arTitle(node.title)}» — لسه ما خلصتش.`);
             setUndoNode(null);
           }}
         />
@@ -405,12 +405,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                   return;
                 }
                 actions.completeNode.mutate({ nodeId: node.id, actualMin: Math.max(15, node.estimateMin) });
-                setMissNote(`علّمنا «${node.title}» إنها خلصت.`);
+                setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
                 setUndoNode(node);
               }}
               onMiss={(node) => {
                 setMissedIds((prev) => (prev.includes(node.id) ? prev : [...prev, node.id]));
-                setMissNote(`علّمنا «${node.title}» إنها محتاجة مراجعة — هتفضل في مكانها.`);
+                setMissNote(`علّمنا «${arTitle(node.title)}» إنها محتاجة مراجعة — هتفضل في مكانها.`);
                 actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" });
               }}
               missedIds={missedIds}

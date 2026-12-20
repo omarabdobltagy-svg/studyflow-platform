@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { arDigits, formatArabicDateParts } from "../../copy/ar";
+import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "./CanvasBoard";
@@ -419,7 +419,7 @@ export function RailBoard({
                             <div className="pad">
                               <div className="hd">
                                 <span className="ic">{slot.letter}</span>
-                                <h2>{slot.title}</h2>
+                                <h2>{arTitle(slot.title)}</h2>
                               </div>
                               <div className="rows">
                                 <div className="row">
@@ -440,7 +440,7 @@ export function RailBoard({
                                 className="cta"
                                 onClick={() => active && onComplete(active.id, active.estimateMin)}
                               >
-                                {blocker ? `ابدأ من ${blocker.title}` : "ابدأ"}
+                                {blocker ? `ابدأ من ${arTitle(blocker.title)}` : "ابدأ"}
                               </button>
                             </div>
                           </>
@@ -448,7 +448,7 @@ export function RailBoard({
                           <div className="pad">
                             <div className="hd">
                               <span className="ic">{slot.letter}</span>
-                              <h2>{slot.title}</h2>
+                              <h2>{arTitle(slot.title)}</h2>
                               {slot.kind === "done" ? <span className="chk">✓</span> : null}
                             </div>
                             {slot.image ? (
@@ -523,13 +523,13 @@ export function RailBoard({
                 <div key={node.id} className={`pitem ${index === 0 ? "t1" : ""}`}>
                   <div className="pi">{subjectLetter(node.subjectName)}</div>
                   <div className="pt">
-                    <b>{node.title}</b>
+                    <b>{arTitle(node.title)}</b>
                     <span>{`${subjectShortName(node.subjectName)} · ${arDigits(Math.max(15, node.estimateMin))} دقيقة`}</span>
                   </div>
                   <button
                     type="button"
                     className="go"
-                    aria-label={`افتح ${node.title}`}
+                    aria-label={`افتح ${arTitle(node.title)}`}
                     onClick={() => onManage({ id: node.id, title: node.title })}
                   >
                     ‹

@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR_LESSON, arCount, arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import styles from "./WeekAgenda.module.css";
@@ -133,7 +133,7 @@ export function WeekAgenda({
                             event.stopPropagation();
                             onComplete(node.id, minutes);
                           }}
-                          aria-label={`تم: ${node.title}`}
+                          aria-label={`تم: ${arTitle(node.title)}`}
                         >
                           تم
                         </button>

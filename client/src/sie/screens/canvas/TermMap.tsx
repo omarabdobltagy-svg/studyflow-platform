@@ -3,6 +3,7 @@ import { useBootstrap } from "../../core/hooks";
 import { num } from "../../copy/format";
 import { buildDatedHorizon, type HorizonDay, type HorizonItem } from "@core/horizon";
 import "./TermMap.css";
+import { arTitle } from "../../copy/ar";
 
 /* ------------------------------------------------------------------ */
 /* The term map, on real dates.                                        */
@@ -247,7 +248,7 @@ export default function TermMap() {
                         style={chipStyle}
                         data-state={state}
                         data-projected={day.projected ? "1" : undefined}
-                        title={`${day.date} · ${item.title}`}
+                        title={`${day.date} · ${arTitle(item.title)}`}
                       >
                         <b className="tm-chip-title">{item.title.replace(/^[^:]+:\s*/, "")}</b>
                         <i className="tm-chip-state">
@@ -263,7 +264,7 @@ export default function TermMap() {
                       style={markStyle}
                       data-state={state}
                       data-projected={day.projected ? "1" : undefined}
-                      title={`${day.date} · ${item.title}`}
+                      title={`${day.date} · ${arTitle(item.title)}`}
                     />
                   );
                 }),

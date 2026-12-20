@@ -1,5 +1,5 @@
 import React from "react";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { videoFor } from "./lessonVideos";
 import { imageFor } from "./lessonImage";
@@ -127,7 +127,7 @@ function BranchShape({ branch }: { branch: BranchItem }) {
       <span className={styles.sideDoc}>
         <MiniDoc />
         <span className={styles.sideDocText}>
-          <span className={styles.sideDocTitle} title={branch.title}>{branch.title}</span>
+          <span className={styles.sideDocTitle} title={arTitle(branch.title)}>{arTitle(branch.title)}</span>
           <span className={styles.sideDocSub}>{branch.sub ?? BRANCH_WORD[branch.kind] ?? "مصدر"}</span>
         </span>
       </span>
@@ -138,7 +138,7 @@ function BranchShape({ branch }: { branch: BranchItem }) {
       <span className={styles.sideCheck}>
         <span className={styles.sideCheckHead}>
           <span className={styles.sideDot} data-state={branch.done ? "done" : "idle"} />
-          <span className={styles.sideCheckTitle}>{branch.title}</span>
+          <span className={styles.sideCheckTitle}>{arTitle(branch.title)}</span>
         </span>
         <label className={styles.sideCheckRow}>
           <input type="checkbox" checked={Boolean(branch.done)} disabled readOnly />
@@ -151,7 +151,7 @@ function BranchShape({ branch }: { branch: BranchItem }) {
     <span className={styles.sidePill} data-hot={branch.hot ? "true" : undefined}>
       <span className={styles.sideDot} data-state={branch.done ? "done" : "idle"} />
       <span className={styles.sidePillText}>
-        <span className={styles.sidePillTitle} title={branch.title}>{branch.title}</span>
+        <span className={styles.sidePillTitle} title={arTitle(branch.title)}>{arTitle(branch.title)}</span>
         <span className={styles.sidePillSub}>{branch.sub ?? BRANCH_WORD[branch.kind] ?? "مصدر"}</span>
       </span>
     </span>

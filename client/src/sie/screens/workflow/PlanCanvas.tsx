@@ -14,7 +14,7 @@ import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { showsClock } from "../week/planClock";
 import type { PlanMode } from "@core/types";
 import { cardFactsFor, cardKindLabel, cardKindOf } from "./cardFacts";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import { CARD_MIN_H, canvasEdges, layoutCanvas, type CanvasEdge } from "./canvasLayout";
 import styles from "./PlanCanvas.module.css";
 
@@ -253,7 +253,7 @@ export function PlanCanvas({
                   data-canvas-node={node.id}
                   data-open={isOpen ? "true" : "false"}
                   aria-expanded={isOpen}
-                  aria-label={node.title}
+                  aria-label={arTitle(node.title)}
                   className={[styles.node, isDone ? styles.nodeDone : "", isLive ? styles.nodeLive : "", isOpen ? styles.nodeOpen : ""].filter(Boolean).join(" ")}
                   onClick={toggle}
                   onKeyDown={(event) => {

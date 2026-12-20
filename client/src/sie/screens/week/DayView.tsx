@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
+import { AR_LESSON, arCount, arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { durationAr, tasksAr } from "../../copy/format";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
@@ -220,7 +220,7 @@ export function DayView({
                     <button
                       type="button"
                       className={styles.menuBtn}
-                      aria-label={`خيارات: ${node.title}`}
+                      aria-label={`خيارات: ${arTitle(node.title)}`}
                       onClick={() => onManage(node)}
                     >
                       <MoreHorizontal size={16} strokeWidth={2} aria-hidden="true" />
@@ -247,7 +247,7 @@ export function DayView({
                       className={styles.checkBtn}
                       data-checked="true"
                       aria-pressed="true"
-                      aria-label={`تراجع عن تعليم: ${node.title}`}
+                      aria-label={`تراجع عن تعليم: ${arTitle(node.title)}`}
                       onClick={() => onReopen?.(node.id)}
                     >
                       <Check size={13} strokeWidth={3} aria-hidden="true" />
@@ -258,7 +258,7 @@ export function DayView({
                       type="button"
                       className={styles.checkBtn}
                       onClick={() => onComplete(node.id, minutes)}
-                      aria-label={`تم: ${node.title}`}
+                      aria-label={`تم: ${arTitle(node.title)}`}
                     />
                   )}
                 </span>

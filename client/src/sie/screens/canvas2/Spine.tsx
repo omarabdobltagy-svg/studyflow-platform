@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { durationAr } from "../../copy/format";
-import { arDigits } from "../../copy/ar";
+import { arDigits, arTitle } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
 import styles from "./Spine.module.css";
@@ -98,13 +98,13 @@ export function Spine({
               <>
                 <span className={styles.tick} aria-hidden="true">✓</span>
                 <span className={styles.rowText}>
-                  <span className={styles.rowTitle}>{node.title}</span>
+                  <span className={styles.rowTitle}>{arTitle(node.title)}</span>
                   <span className={styles.rowMeta}>{`${node.subjectName ?? ""} · خلصت`}</span>
                 </span>
               </>
             ) : (
               <span className={styles.rowText}>
-                <span className={styles.rowTitle}>{node.title}</span>
+                <span className={styles.rowTitle}>{arTitle(node.title)}</span>
                 <span className={styles.rowMeta}>
                   {`${node.subjectName ?? ""} · ${method?.nameAr ?? "من غير طريقة"}`}
                   {method ? ` · ${arDigits(method.steps.length)} خطوات · ${durationAr(Math.max(5, method.fullMinutes ?? node.estimateMin))}` : ""}

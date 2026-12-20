@@ -33,6 +33,15 @@ export function arDigits(input: string | number): string {
   return num(input);
 }
 
+/**
+ * A lesson or unit title as the student reads it. Titles come from the
+ * catalogue, and some carry Latin digits («ثورة 23 يوليو»); the app prints one
+ * numbering system, so the conversion happens here, at render, once.
+ */
+export function arTitle(text: string | null | undefined): string {
+  return text ? num(text) : "";
+}
+
 export function formatArabicDateParts(dateIso: string): { weekday: string; dayMonth: string; full: string } {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateIso);
   if (!m) return { weekday: "", dayMonth: dateIso, full: dateIso };
