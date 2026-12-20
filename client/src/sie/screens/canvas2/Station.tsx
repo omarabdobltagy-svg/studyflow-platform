@@ -310,7 +310,10 @@ export function Station({
   const catalogueText = catalogue.description || catalogue.summary || catalogue.lessonDescription || null;
   /* No description in the data, no paragraph: a card that fills the gap with a
      sentence of its own is a card inventing what the lesson says. */
-  const descText = catalogueText || reason;
+  /* رسالة نقص المصدر مش وصف درس: «مفيش مصدر شرح مناسب للدرس ده دلوقتي» جوه
+     الكارت الرئيسي بتقرا كإن المنصة عطلانة. بتتشال، والكارت بيقصر. */
+  const reasonIsMissingSource = Boolean(reason && /مفيش مصدر شرح مناسب/.test(reason));
+  const descText = catalogueText || (reasonIsMissingSource ? null : reason);
   /* The third tag never invents a day: without a due date it prints a real
      state the payload always carries, so the row keeps its three chips. */
   /* Three tags, three different meanings: the subject, the unit and what the

@@ -164,7 +164,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           method: null,
           source: null,
         } as CanvasNode);
-        if (out.length >= 2) return out;
+        if (out.length >= 3) return out;
       }
     }
     return out;
