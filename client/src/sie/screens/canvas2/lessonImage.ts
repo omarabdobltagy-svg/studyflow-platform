@@ -109,6 +109,47 @@ async function fromCategory(category: string): Promise<Page[]> {
   }
 }
 
+/**
+ * Is this actually a photograph? A drawing or a chart is a flat field of a few
+ * colours; a photo has thousands. Sampled on a 64x64 canvas. A check that cannot
+ * run (no canvas, a tainted draw) lets the picture through rather than blocking
+ * the card.
+ */
+async function looksLikePhoto(url: string): Promise<boolean> {
+  if (typeof document === "undefined") return true;
+  return new Promise<boolean>((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    const done = (ok: boolean) => resolve(ok);
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 64;
+        canvas.height = 64;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return done(true);
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const { data } = ctx.getImageData(0, 0, 64, 64);
+        const seen = new Set<number>();
+        let brightness = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          seen.add(((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
+          brightness += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        }
+        const mean = brightness / (data.length / 4) / 255;
+        done(seen.size >= 400 && mean <= 0.72);
+      } catch {
+        done(true);
+      }
+    };
+    img.onerror = () => done(false);
+    img.src = url;
+  });
+}
+
 function hashOf(text: string): number {
   let hash = 0;
   for (let i = 0; i < text.length; i += 1) hash = (hash * 31 + text.charCodeAt(i)) | 0;
@@ -152,11 +193,15 @@ export async function imageFor(node: { id: string; subjectName?: string | null; 
       if (candidates.length >= 6) break;
     }
     if (candidates.length > 0) {
-      /* A stable pick per card, so the same lesson keeps its picture. */
-      const pick = candidates[hashOf(node.id) % candidates.length];
-      if (!USED.has(pick.url)) {
+      /* A stable start per card, then the first one that is really a photograph. */
+      const start = hashOf(node.id) % candidates.length;
+      for (let step = 0; step < candidates.length && step < 5; step += 1) {
+        const pick = candidates[(start + step) % candidates.length];
+        if (USED.has(pick.url)) continue;
+        if (!(await looksLikePhoto(pick.url))) continue;
         found = pick.url;
         USED.add(pick.url);
+        break;
       }
     }
   }
