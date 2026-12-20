@@ -1535,10 +1535,12 @@
 }
 
 .sidePillTitle {
-  display: block;
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  white-space: nowrap;
+  white-space: normal;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   text-overflow: ellipsis;
   font-size: 11.5px;
   font-weight: 600;
@@ -1566,5 +1568,11 @@
 @media (min-width: 1280px) and (max-width: 1439px) {
   .side {
     width: 150px;
+  }
+}
+/* The tablet keeps 140: below that the source's own name is cut mid-word. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .side {
+    width: 140px;
   }
 }

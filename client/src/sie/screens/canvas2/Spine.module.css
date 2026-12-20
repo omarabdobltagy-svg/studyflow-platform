@@ -167,6 +167,14 @@
   }
 }
 
+/* The tablet hides the left panel, so the field is wider there — but the branch
+   has to keep a name, so the card gives way first: 260 card + 2 x (44 + 140). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .spine {
+    max-width: 260px;
+  }
+}
+
 /* One spacing ladder for the whole column: 4 / 8 / 12 / 16 / 24 / 32 / 48.
    A step group is 48px apart on a wide window and 40px on a phone, the pill
    sits 12px above its card, and the actions clear the card by 16. */
