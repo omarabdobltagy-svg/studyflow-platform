@@ -130,17 +130,18 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
   const lessonsDone = typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
   const subjectsCount = subjects.length || null;
 
+  /* No minutes reach the model at all. A number in the payload is a number the
+     model will quote back as fact, whatever the screen does with it: the card
+     carries the platform's own duration or nothing, and this block carries the
+     card's name, subject and state only. */
   const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node) => ({
     title: node.title,
     subject: node.subjectName,
-    minutes: node.estimateMin,
     kind: String(node.kind),
     status: node.status,
   }));
   const week = snapshot.plan.days.slice(0, 7).map((day) => ({
     date: day.date,
-    cap: day.capMin,
-    load: day.loadMin,
     steps: day.nodes.length,
   }));
 
@@ -158,7 +159,6 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
         curriculum: { tasksTotal: lessonsTotal, tasksDone: lessonsDone, subjectsCount },
         mode: snapshot.plan.mode,
         settings: {
-          capMin: snapshot.settings.capMin,
           intensity: snapshot.settings.intensity,
           studyWindow: snapshot.settings.studyWindow,
         },
