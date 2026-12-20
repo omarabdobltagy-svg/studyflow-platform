@@ -2534,3 +2534,15 @@ body {
 .main {
   padding-bottom: calc(var(--dock-h, 76px) + 16px + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* على ١٠٢٤ الرايلين كانوا `static` — نفس قاعدة الـsticky بتاعت ١٣٦٦. */
+@media (min-width: 1024px) {
+  [class*="_leftPanel_"],
+  [class*="_rightPanel_"] {
+    position: sticky !important;
+    top: 0 !important;
+    max-height: 100dvh;
+    overflow-y: auto;
+    align-self: flex-start;
+  }
+}
