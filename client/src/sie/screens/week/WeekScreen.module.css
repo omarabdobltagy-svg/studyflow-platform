@@ -880,3 +880,11 @@
     justify-content: space-between;
   }
 }
+
+/* One call to action on the screen: the setup banner is an outline chip, not a
+   second orange button fighting the switch. */
+.setupBanner button {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  color: var(--accent);
+}
