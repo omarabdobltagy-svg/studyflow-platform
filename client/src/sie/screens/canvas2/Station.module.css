@@ -2240,3 +2240,32 @@
 .artPlate .artKind {
   display: none;
 }
+
+/* A chip says its whole word: it wraps to a second line instead of cutting the
+   text, and the row keeps the three of them aligned. */
+.tag {
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  max-width: 100%;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* The title sits on a picture, so the picture gets out of its way: a real scrim
+   under the title band, bottom to top, and pure white type on it. */
+.artMedia .artShade {
+  background:
+    linear-gradient(180deg, rgba(9, 11, 14, 0.05) 0%, rgba(9, 11, 14, 0.55) 42%, rgba(9, 11, 14, 0.97) 100%),
+    linear-gradient(90deg, rgba(9, 11, 14, 0.45) 0%, rgba(9, 11, 14, 0) 65%);
+}
+
+.artMedia .title,
+.artMedia .subject {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 2px 14px rgba(0, 0, 0, 0.75);
+}
+
+.artMedia .artOverlay {
+  background: linear-gradient(180deg, rgba(9, 11, 14, 0) 0%, rgba(9, 11, 14, 0.35) 55%, rgba(9, 11, 14, 0.8) 100%);
+}
