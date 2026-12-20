@@ -48,7 +48,7 @@ const KIND_WORD: Record<string, string> = {
   buffer: "احتياطي",
 };
 
-function kindWord(node: CanvasNode): string {
+function kindWord(node: { kind?: string }): string {
   if (node.kind && KIND_WORD[node.kind]) return KIND_WORD[node.kind];
   return "مهمة";
 }
@@ -174,6 +174,11 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
      one that is not finished, and a finished day opens on its last station
      instead of on nothing. One rule for every width. */
   const [pickedId, setPickedId] = useState<string | null>(null);
+  /* إعلان واحد مخفي (aria-live) لتغيّر الحالة بس: الدرس اللي اتفتح، والدرس اللي
+     اتكمّل. مفيش إعلان عن سكرول ولا زووم ولا حركة فوكس — المتصفح بيعملها لوحده
+     (§11.4). */
+  const [live, setLive] = useState("");
+  const announcedIndex = React.useRef<number | null>(null);
   /* Below 1024 the two panels are drawers, the way the reference draws them: the
      canvas keeps the whole width and a button opens each panel over it. */
   const [drawer, setDrawer] = useState<"left" | "right" | null>(null);
@@ -188,6 +193,19 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     if (open >= 0) return open;
     return Math.max(0, nodes.length - 1);
   }, [nodes, pickedId]);
+
+  React.useEffect(() => {
+    if (announcedIndex.current === null) {
+      announcedIndex.current = activeIndex;
+      return;
+    }
+    if (announcedIndex.current === activeIndex) return;
+    announcedIndex.current = activeIndex;
+    const node = nodes[activeIndex];
+    if (!node) return;
+    setLive(`${kindWord(node)} ${arDigits(activeIndex + 1)} اتفتح`);
+  }, [activeIndex, nodes]);
+
 
   /* The study steps are not a branch any more: the server sends them on the
      node itself, and the card draws them as its own panel. */
@@ -253,6 +271,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
 
   return (
     <div className={styles.screen} data-hz-screen>
+      <p className={styles.liveRegion} role="status" aria-live="polite" aria-atomic="true" data-live-region>
+        {live}
+      </p>
       <header className={styles.header}>
         <h1 className={styles.title}>خطة النهاردة</h1>
         <p className={styles.meta}>{meta}</p>
@@ -456,6 +477,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) });
             setSheetNode(null);
             setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
+            setLive(`تم إكمال ${kindWord(node)} ${arDigits(nodes.findIndex((n) => n.id === node.id) + 1)}`);
             setUndoNode(node);
           }}
           onReopen={(node) => {

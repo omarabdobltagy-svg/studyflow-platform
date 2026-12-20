@@ -191,6 +191,7 @@ export function Spine({
               ref={state === "now" ? activeRef : undefined}
               data-path-state={state}
               role="treeitem"
+              tabIndex={state === "now" ? 0 : -1}
               aria-level={1}
               aria-posinset={index + 1}
               aria-setsize={nodes.length}

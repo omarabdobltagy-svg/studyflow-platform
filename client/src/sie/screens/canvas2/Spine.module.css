@@ -574,3 +574,14 @@
   padding: 0 7px;
   align-self: flex-start;
 }
+
+/* الحالة مش لون لوحده (§11.4 / WCAG 1.4.1): المكمّل ✓ وحلقة متصلة، الجاي حلقة
+   متقطّعة، والنشط مليان. الحلقة بتتقري في الشمس وفي عمى الألوان. */
+.station[data-state="next"] > .node { border-style: dashed; }
+
+/* الفوكس بس هو اللي بيترسم — مش حركة الفوكس، زي §11.4 ما بيقول. */
+.station:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
