@@ -369,3 +369,18 @@
   margin-top: 6px;
   width: 100%;
 }
+
+/* كارت التقريبي وكارت التقويم: واحد مختار دايماً. */
+.optText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.check {
+  margin-inline-start: auto;
+  color: #ff7c3f;
+  font-size: 13px;
+  font-weight: 700;
+}

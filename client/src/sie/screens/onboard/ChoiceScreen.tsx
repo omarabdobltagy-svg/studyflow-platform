@@ -106,18 +106,37 @@ export default function ChoiceScreen() {
           </span>
         </div>
 
-        <button
-          type="button"
-          className={[styles.opt, styles.optDashed, styles.pickBtn].join(" ")}
-          onClick={() => setOpenCal((current) => !current)}
-          aria-expanded={openCal}
-        >
-          <span className={styles.optMain}>حدد التاريخ بنفسك</span>
-          <span className={styles.optSub}>
-            {picked ? monthLabel(picked) : "من التقويم — مايو أو يونيو"}
-          </span>
-          <span className={styles.chev}>‹</span>
-        </button>
+        <div className={styles.opts}>
+          <button
+            type="button"
+            className={[styles.opt, picked === null ? styles.optOn : ""].filter(Boolean).join(" ")}
+            aria-pressed={picked === null}
+            onClick={() => {
+              setPicked(null);
+              patch({ examIso: exams.may, examApproximate: true });
+            }}
+          >
+            <span className={styles.optText}>
+              <span className={styles.optMain}>الميعاد التقريبي — مايو {arDigits(exams.may.slice(0, 4))}</span>
+              <span className={styles.optSub}>بنحسب على أسوأ حالة، وتغيّره وقت ما تحب</span>
+            </span>
+            <span className={styles.tagEst}>تقريبي</span>
+            {picked === null ? <span className={styles.check}>✓</span> : null}
+          </button>
+
+          <button
+            type="button"
+            className={[styles.opt, styles.optDashed, picked ? styles.optOn : ""].filter(Boolean).join(" ")}
+            onClick={() => setOpenCal((current) => !current)}
+            aria-expanded={openCal}
+          >
+            <span className={styles.optText}>
+              <span className={styles.optMain}>حدد التاريخ بنفسك</span>
+              <span className={styles.optSub}>{picked ? monthLabel(picked) : "من التقويم — مايو أو يونيو"}</span>
+            </span>
+            {picked ? <span className={styles.check}>✓</span> : <span className={styles.chev}>‹</span>}
+          </button>
+        </div>
 
         <p className={styles.warn}>
           <span className={styles.warnDot} aria-hidden="true" />
