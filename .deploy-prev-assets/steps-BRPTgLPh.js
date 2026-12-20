@@ -1,1 +1,0 @@
-import{a as e}from"./index-DpMPbLDO.js";const n=["الترحيب","التفاصيل والحساب","إكمال الملف"],s={welcome:1,details:2,account:2,profile:3,settings:3};function r(o){const t=s[o];return`الخطوة ${e(t)} من ${e(n.length)} · ${n[t-1]}`}export{r as j};
