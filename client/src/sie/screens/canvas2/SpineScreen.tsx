@@ -203,6 +203,29 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             حساب تجريبي — البيانات دي مش بتاعتك
           </p>
         ) : null}
+        {/* The day's energy, asked once, answered with one tap: it decides which
+            method the engine picks, so it is a control on the screen, not a line
+            buried in the snapshot. */}
+        {snapshot?.pendingQuestion?.kind === "energy_checkin" ? (
+          <div className={styles.energyBar} data-energy-bar>
+            <span className={styles.energyAsk}>طاقتك النهاردة؟</span>
+            {([
+              { level: 1 as const, label: "واطية" },
+              { level: 2 as const, label: "متوسطة" },
+              { level: 3 as const, label: "عالية" },
+            ]).map((choice) => (
+              <button
+                key={choice.level}
+                type="button"
+                className={styles.energyChip}
+                disabled={actions.checkinEnergy.isPending}
+                onClick={() => actions.checkinEnergy.mutate({ level: choice.level })}
+              >
+                {choice.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {/* The two drawers' handles: the panels are off-canvas below 1024, and
             these are the only way in. */}
         <div className={styles.drawerBar}>
