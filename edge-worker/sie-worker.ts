@@ -1,7 +1,9 @@
 import {
+  AUTH_COOKIE_NAME,
   SID_COOKIE_NAME,
   handleAuthHttp,
   resolveAuthViewer,
+  verifyAuthSessionToken,
   type AuthAccountStore,
 } from "../core/auth";
 import { handlePlatformsHttp } from "../core/platforms";
@@ -587,9 +589,22 @@ export default {
       // ---- who is asking, and whose plan is it ----
       /* عدّاد وقت لكل مرحلة، عشان «بطيء» يبقى رقم مش إحساس. */
       const tViewer0 = performance.now();
+      /* قراءة الخطة وقراءة الحساب مش محتاجين يبقوا ورا بعض: التوكن نفسه
+         بيقول الـuserId، فالخطة بتبدأ تتحمّل في نفس لحظة التحقق من الحساب.
+         الرحلة على D1 هي التكلفة (~٩٠ مللي)، فطلب واحد بدل اتنين متسلسلين. */
+      const sessionToken = cookies[AUTH_COOKIE_NAME];
+      const peeked = sessionToken ? await verifyAuthSessionToken(sessionToken, authSecret) : null;
+      const prefetchedState =
+        peeked?.userId && accountStore
+          ? userStore.load(`user:${peeked.userId}`).catch(() => null)
+          : null;
       const viewer = accountStore
         ? await resolveAuthViewer({ cookies, authSecret, accountStore })
         : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
+      const preloadedState =
+        prefetchedState && viewer.authenticated && viewer.userId && peeked?.userId === viewer.userId
+          ? await prefetchedState
+          : null;
 
       /* The demo is its own account: a full plan seeded once per visitor, kept
          in the guest store (never D1), and read-only. */
@@ -942,6 +957,17 @@ export default {
       }
 
       const tCore0 = performance.now();
+      /* الخطة اللي اتحمّلت مع التحقق بتتستخدم مرة واحدة، وبعدها المتجر
+         العادي — نفس القراءة، بس من غير رحلة تانية. */
+      const storeForRequest: CoreStateStore =
+        preloadedState && viewer.userId
+          ? {
+              load: async (key: string) => (key === `user:${viewer.userId}` ? preloadedState : userStore.load(key)),
+              save: (key: string, state: CoreState) => userStore.save(key, state),
+            }
+          : viewer.userId
+            ? userStore
+            : guestStore;
       const res = await handleCoreHttp(
         {
           method,
@@ -954,7 +980,7 @@ export default {
           aiRunner: aiRunner(env),
           aiModel: env.AI_MODEL,
         },
-        viewer.userId ? userStore : guestStore,
+        storeForRequest,
       );
 
       const tCore1 = performance.now();
