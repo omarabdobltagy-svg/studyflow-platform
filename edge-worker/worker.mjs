@@ -28137,7 +28137,7 @@ function applyCoreEvent(state, rawEvent) {
     return { state, deduped: true };
   }
   applyMemoryDecay(state, (/* @__PURE__ */ new Date()).toISOString());
-  const prevVersion = state.currentPlan.version;
+  const prevVersion = state.currentPlan?.version ?? 0;
   const nextVersion = prevVersion + 1;
   saveUndoCheckpoint(state);
   let emittedDecision;
@@ -29109,11 +29109,11 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
   if (state.processedIdempotencyKeys[idempotencyKey]) {
     return { state };
   }
-  const prevVersion = state.currentPlan.version;
+  const prevVersion = state.currentPlan?.version ?? 0;
   const nextVersion = prevVersion + 1;
   saveUndoCheckpoint(state);
   const prevMode = state.student.planMode;
-  const totalTrackedNodes = state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0);
+  const totalTrackedNodes = state.currentPlan ? state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0) : 0;
   const onlyNavChanged = patch.navPosition !== void 0 && patch.mode === void 0 && patch.capMin === void 0 && patch.intensity === void 0 && patch.studyWindow === void 0 && patch.teacherBySubject === void 0;
   if (patch.mode) state.student.planMode = patch.mode;
   if (patch.capMin !== void 0) {
@@ -30173,7 +30173,7 @@ async function handleCoreHttp(req, store) {
         state.evidences = [];
         state.decisions = [];
         state.questions = [];
-        state.currentPlan = void 0;
+        state.currentPlan = { ...state.currentPlan, days: [] };
       }
       state.student.enrolledSubjectIds = subjectIds;
       state.student.teacherBySubject = { ...state.student.teacherBySubject ?? {}, ...teacherBySubject };
@@ -30611,10 +30611,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "d67f09a0467e8653e850f8562344ed1cf2e4a7d6";
+var BUILD_COMMIT = "60de7409d1c84a76b2db3c07295686d4898af1b3";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(skeleton): the blocks were invisible at 5% opacity over near-black";
-var BUILD_AT = "2026-12-20T10:11:41.860Z";
+var BUILD_SUBJECT = "feat(onboarding): sign-in comes after the plan, profile after the account";
+var BUILD_AT = "2026-12-20T10:12:48.984Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33257,6 +33257,7 @@ var sie_worker_default = {
       "/welcome",
       "/curriculum",
       "/onboarding",
+      "/profile",
       "/start",
       "/canvas",
       "/horizon",
