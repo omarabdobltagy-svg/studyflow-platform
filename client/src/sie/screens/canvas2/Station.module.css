@@ -2201,3 +2201,14 @@
 .stepRow[data-done="true"] .stepNum {
   font-size: 11px;
 }
+
+/* The same rule for the card's own text: no mid-word break in Arabic. */
+.desc,
+.studyLabel,
+.studyHint,
+.subject,
+.title {
+  overflow-wrap: break-word;
+  word-break: normal;
+  letter-spacing: normal;
+}

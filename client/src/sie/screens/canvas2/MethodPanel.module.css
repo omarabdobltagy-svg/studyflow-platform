@@ -240,3 +240,17 @@
   border-color: rgba(230, 85, 24, 0.5);
   color: #ffd2b8;
 }
+
+/* Arabic is a joined script: «anywhere» breaks a word at an arbitrary letter and
+   it reads as a cut. A word wraps whole or the line stays wide. */
+.why,
+.label,
+.hint,
+.method,
+.title,
+.count {
+  letter-spacing: normal;
+  word-spacing: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}

@@ -587,7 +587,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 }
 
 /* ---------------- responsive scaling ---------------- */
-@media (max-width:1279px),(max-height:819px){
+@media (max-width:1279px){
   /* The artboard is a fixed box scaled to fit, so it must sit in the middle of
      the window with the bottom strip reserved for the two control rows. Pinned
      to the top it left a black slab under itself and the dock far below it. */
