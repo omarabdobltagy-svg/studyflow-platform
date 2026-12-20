@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "43fb58e5557ef814fd74efc9c461205d4a0fa983";
+var BUILD_COMMIT = "6ef7a2c496632ccc3707c2ddf929666d023ab9fe";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(horizon): the unit is \u0645\u0647\u0645\u0629, never \u062F\u0631\u0633";
-var BUILD_AT = "2026-12-20T12:33:28.852Z";
+var BUILD_SUBJECT = "fix(horizon): the number and its unit come from one function, and one day is \u064A\u0648\u0645 \u0648\u0627\u062D\u062F";
+var BUILD_AT = "2026-12-20T12:35:29.811Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
