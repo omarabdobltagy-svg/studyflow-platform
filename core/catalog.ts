@@ -579,10 +579,14 @@ for (const branch of ARABIC_BRANCHES) {
       // demo pill over his own plan.
       origin: "official",
       source: "المراجعة",
-      confidence: "compiled",
-      createdAt: BASE_CREATED,
+      /* Lesson extends Provenance: confidence is a 0..100 number and the
+         stamp is created_at. «compiled» and createdAt left every one of these
+         eighteen lessons with no created_at and a confidence that compared
+         false against every tier, so the plan read them as rejected content. */
+      confidence: 95,
+      created_at: BASE_CREATED,
       version: 1,
-    } as Lesson);
+    } satisfies Lesson);
   });
 }
 
