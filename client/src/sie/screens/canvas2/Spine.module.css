@@ -110,7 +110,7 @@
   gap: 2px;
   min-height: var(--row);
   align-content: center;
-  max-width: calc(var(--col-x) - var(--node) - 28px);
+  max-width: calc(var(--col-x) - var(--node) - 44px);
 }
 .lineTitle {
   font-size: 15px;
@@ -134,7 +134,8 @@
   position: relative;
   width: 320px;
   margin-top: 40px;
-  margin-left: calc(var(--col-x) - var(--node) / 2 - 320px);
+  /* الكارت شمال العمود، والعقدة تفضل بره الكارت. */
+  margin-left: 8px;
 }
 .wire {
   position: absolute;
@@ -219,6 +220,22 @@
 }
 .satCount { font-size: 10.5px; line-height: 1; color: var(--text-muted); }
 
+/* البيل في سطر السطر نفسه، مش عايم تحت العقدة. */
+.pillInline {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  margin-inline-end: 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--bg);
+}
+.pillInline[data-state="gap"] { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 40%, transparent); }
+
 /* بوابة الواجب: عنصر واحد — ماسة ٢٠px وسطر تحتها. */
 .gate {
   position: relative;
@@ -227,8 +244,8 @@
   justify-items: center;
   gap: 4px;
   padding-block: 6px;
-  margin-left: calc(var(--col-x) - 40px);
-  width: 80px;
+  margin-left: calc(var(--col-x) - 104px);
+  width: 96px;
 }
 .gateDiamond {
   width: 20px;

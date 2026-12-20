@@ -90,9 +90,11 @@ export function Spine({
               data-path-state={state}
             >
               <span className={styles.node}>{done && state !== "now" ? "✓" : num}</span>
-              <span className={styles.pill} data-state={missed ? "gap" : state}>
-                {pill}
-              </span>
+              {state !== "now" ? null : (
+                <span className={styles.pill} data-state={missed ? "gap" : state}>
+                  {pill}
+                </span>
+              )}
               {state === "now" ? (
                 <div className={styles.cardSlot}>
                   <svg className={styles.wire} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
@@ -130,7 +132,12 @@ export function Spine({
               ) : (
                 <span className={styles.line}>
                   <span className={styles.lineTitle}>{arTitle(node.title)}</span>
-                  <span className={styles.lineMeta}>{node.subjectName ?? ""}</span>
+                  <span className={styles.lineMeta}>
+                    <span className={styles.pillInline} data-state={missed ? "gap" : state}>
+                      {pill}
+                    </span>
+                    {node.subjectName ?? ""}
+                  </span>
                 </span>
               )}
             </li>
