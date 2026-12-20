@@ -2,6 +2,7 @@ import type { Announcement, Exam, Lesson, PlatformKind, StudySource, Subject, Su
 import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
 import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
 import { ARABIC_BRANCHES } from "./arabic-branches";
+import { SKILLS_BY_LESSON } from "./arabic-skills";
 
 const BASE_CREATED = "2026-09-15T08:00:00.000Z";
 /** Bumped when the lesson list changes shape, so a stored plan can be rebuilt. */
@@ -653,11 +654,12 @@ for (const branch of ARABIC_BRANCHES) {
   });
 }
 
-const SKILL_BRANCH_IDS = new Set(["NUS", "NAHW", "BAL", "IML"]);
-/** مهارات اللغة العربية: بتتدرس جوه الدرس، مش مهام في الخطة. */
-export const ARABIC_SKILLS: Array<{ id: string; title: string; branch: string }> = ARABIC_BRANCHES
-  .filter((branch) => SKILL_BRANCH_IDS.has(branch.id))
-  .flatMap((branch) => branch.items.map((item) => ({ id: item.id, title: item.title, branch: branch.name })));
+/* المهارات وسوم على الدروس، مش صفوف في الكتالوج: كل درس بيشيل المهارات اللي
+   بيدرّسها، وعدّ مهام المنهج ما بيدخلهاش. */
+for (const lesson of CATALOG_LESSONS) {
+  const skillIds = SKILLS_BY_LESSON[lesson.id];
+  if (skillIds && skillIds.length > 0) lesson.skillIds = skillIds;
+}
 
 const SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
 const keptLessons = CATALOG_LESSONS.filter(

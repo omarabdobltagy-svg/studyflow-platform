@@ -6,6 +6,7 @@ import { computeFollowThrough } from "./followthrough";
 import { nextExamCountdown } from "../shared/cairo-baccalaureate-exam-calendar";
 import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION, INITIAL_EXAMS } from "./catalog";
+import { ARABIC_SKILLS, skillTitlesForLessons } from "./arabic-skills";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../shared/sie-catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -2485,6 +2486,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             subjectName: node.subjectName,
             branch: branchForLesson(node.lessonLabels, node.title),
             lessonLabels: node.lessonLabels,
+            /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
+               في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
+            skillTitles: skillTitlesForLessons(node.linkedLessonIds),
             estimateMin: node.estimatedMinutes,
             partIndex: node.partIndex,
             partTotal: node.partTotal,
@@ -2708,6 +2712,18 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       /* نسخة الكتالوج اللي الأرقام محسوبة عليها: الرد لازم يقول مصدره وتاريخه. */
       catalogRevision: CURRICULUM_VERSION,
       curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId) && !lesson.coverageOnly).length,
+      /* المهارات مش مهام: كل مهارة والدروس اللي بتتدرس فيها، عشان الرد يقدر
+         يقول «النعت في الدرس الفلاني» من غير ما يخمّن. */
+      arabicSkills: ARABIC_SKILLS.map((skill) => ({
+        id: skill.id,
+        title: skill.title,
+        branch: skill.branch,
+        partsCovered: skill.partsCovered,
+        lessons: skill.lessons.map((lessonId) => ({
+          lessonId,
+          title: CATALOG_LESSONS.find((lesson) => lesson.id === lessonId)?.titleAr ?? lessonId,
+        })),
+      })),
       energyOptions: ([1, 2, 3] as const).map((level) => ({
         level,
         minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) }),

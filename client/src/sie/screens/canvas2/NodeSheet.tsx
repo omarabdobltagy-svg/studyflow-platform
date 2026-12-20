@@ -12,6 +12,8 @@ export interface SheetNode {
   estimateMin: number;
   status?: string;
   lessonLabels?: string[] | null;
+  /** مهارات الدروس اللي الخطوة دي بتدرّسها، بالاسم. */
+  skillTitles?: string[] | null;
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
 }
 import styles from "./NodeSheet.module.css";
@@ -78,6 +80,19 @@ export function NodeSheet({
           </div>
         ) : null}
       </dl>
+
+      {node.skillTitles && node.skillTitles.length > 0 ? (
+        <div className={styles.skills} data-node-skills>
+          <p className={styles.skillsHead}>المهارات في الدرس ده</p>
+          <ul className={styles.skillList}>
+            {node.skillTitles.map((title) => (
+              <li key={title} className={styles.skill}>
+                {arTitle(title)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <div className={styles.actions}>
         {done ? (

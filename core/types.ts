@@ -143,6 +143,11 @@ export interface Lesson extends Provenance {
   coverageOnly?: boolean;
   /** The topics a lecture names, in the platform's own words. Empty until captured. */
   topics?: string[];
+  /**
+   * مهارات اللغة اللي الدرس ده بيدرّسها، بأيديهن من ARABIC_SKILLS. وسوم على
+   * الدرس، مش مهام: مبتتحسبش في عدّ الخطة.
+   */
+  skillIds?: string[];
 }
 
 export interface Lecture extends Provenance {
@@ -296,6 +301,8 @@ export interface PlanNode extends Provenance {
   optionalDepth?: boolean;
   /** موجودة وفاضية لحد ما بيانات المحاضرات توصل؛ الشاشة مش بتعرضها فاضية. */
   resources?: PlanResource[];
+  /** مهارات دروس المهمة بالاسم. مش خطوة: بتظهر جوه المهمة، ومش في عدّ اليوم. */
+  skillTitles?: string[];
 }
 
 export interface Evidence extends Provenance {
@@ -899,6 +906,8 @@ export interface CoreBootstrapSnapshot {
         title: string;
         subjectName: string;
         lessonLabels: string[];
+        /** مهارات الدرس بالاسم، عشان الشاشة تعرضها جوه المهمة من غير ما تعرف الكتالوج. */
+        skillTitles?: string[];
         estimateMin: number;
         /** How to study this card, chosen by the engine or by him. */
         method?: {
@@ -1055,6 +1064,17 @@ export interface CoreBootstrapSnapshot {
     curriculumTaskCount?: number;
     /** Minutes each energy level gives the day, from the planner's own rule. */
     energyOptions?: { level: 1 | 2 | 3; minutes: number }[];
+    /**
+     * مهارات العربي: كل مهارة والدروس اللي بتتدرس فيها. وسوم على الدروس، مش
+     * مهام — ومش داخلة عدّ الخطة.
+     */
+    arabicSkills?: {
+      id: string;
+      title: string;
+      branch: string;
+      partsCovered: number[];
+      lessons: { lessonId: string; title: string }[];
+    }[];
     studyWindow: StudyWindow;
     energyByDate: Record<string, 1 | 2 | 3>;
     navPosition: NavDockPosition;

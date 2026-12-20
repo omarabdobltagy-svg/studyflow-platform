@@ -29,6 +29,8 @@ export interface CanvasNode {
   started?: boolean;
   /** The book's own labels for the lesson, when the plan carries them. */
   lessonLabels?: string[];
+  /** مهارات الدروس اللي المهمة دي بتدرّسها. وسوم، مش خطوات. */
+  skillTitles?: string[];
   /** The platform record behind the step: who teaches it, and when it was opened. */
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
   /** The plan's own sentence about why this step is here. */
