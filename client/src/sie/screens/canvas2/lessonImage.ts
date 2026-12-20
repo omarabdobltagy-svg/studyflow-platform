@@ -206,14 +206,15 @@ export async function imageFor(node: { id: string; subjectName?: string | null; 
       }
       if (candidates.length >= 6) break;
     }
+    /* The manuscript categories are pale pages by nature: no brightness gate. */
+    const strictBrightness = !rule.categories.some((category) => /calligraphy|manuscript/i.test(category));
     if (candidates.length > 0) {
       /* A stable start per card, then the first one that is really a photograph. */
       const start = hashOf(node.id) % candidates.length;
       for (let step = 0; step < candidates.length && step < 5; step += 1) {
         const pick = candidates[(start + step) % candidates.length];
         if (USED.has(pick.url)) continue;
-        const strict = !/calligraphy|manuscript/i.test(category);
-        if (!(await looksLikePhoto(pick.url, strict))) continue;
+        if (!(await looksLikePhoto(pick.url, strictBrightness))) continue;
         found = pick.url;
         USED.add(pick.url);
         break;
