@@ -1539,6 +1539,59 @@ function curriculumFingerprint(lessons) {
   return hash2.toString(36).toUpperCase();
 }
 CATALOG_LESSONS.push(...buildArabicLectures());
+var STORY_CHAPTERS = [
+  {
+    subjectId: "ARB_G2_BAC",
+    unit: "\u0645\u0646 \u0631\u0648\u0627\u0626\u0639 \u0627\u0644\u0623\u062F\u0628 \u0627\u0644\u0639\u0631\u0628\u064A",
+    titles: [
+      "\u062D\u0643\u0627\u064A\u0627\u062A \u0627\u0644\u063A\u0631\u064A\u0628",
+      "\u0639\u0648\u062F\u0629 \u0627\u0644\u0631\u064F\u0651\u0648\u062D",
+      "\u0643\u0641\u0627\u062D \u0637\u064A\u0628\u0629",
+      "\u0627\u0644\u0623\u0631\u0636",
+      "\u0634\u0645\u0633 \u0648\u0644\u064A\u0644",
+      "\u0627\u0644\u0639\u0628\u0631\u0627\u062A",
+      "\u0648\u0625\u0633\u0644\u0627\u0645\u0627\u0647",
+      "\u0639\u0628\u0642\u0631\u064A\u0629 \u0639\u0645\u0631",
+      "\u0631\u062C\u0644 \u062A\u062D\u062A \u0627\u0644\u0635\u0641\u0631",
+      "\u0635\u062D \u0627\u0644\u0646\u0648\u0645"
+    ]
+  },
+  {
+    subjectId: "ENG1_G2_BAC",
+    unit: "The Lost World",
+    titles: [
+      "Chapter 1: The Lost World",
+      "Chapter 2: The Lost World",
+      "Chapter 3: The Lost World",
+      "Chapter 4: The Lost World",
+      "Chapter 5: The Lost World",
+      "Chapter 6: The Lost World",
+      "Chapter 7: The Lost World",
+      "Chapter 8: The Lost World",
+      "Chapter 9: The Lost World",
+      "Chapter 10: The Lost World"
+    ]
+  }
+];
+for (const story of STORY_CHAPTERS) {
+  const base = Math.max(0, ...CATALOG_LESSONS.filter((l) => l.subjectId === story.subjectId).map((l) => l.order));
+  story.titles.forEach((title, index) => {
+    CATALOG_LESSONS.push({
+      id: `${story.subjectId}_STORY_${index + 1}`,
+      subjectId: story.subjectId,
+      chapterTitle: story.unit,
+      titleAr: title,
+      order: base + index + 1,
+      prerequisites: index === 0 ? [] : [`${story.subjectId}_STORY_${index}`],
+      sourceIds: [],
+      source: "\u0643\u062A\u0627\u0628 \u0627\u0644\u0648\u0632\u0627\u0631\u0629",
+      confidence: 95,
+      created_at: BASE_CREATED,
+      version: 1,
+      origin: "official"
+    });
+  });
+}
 for (const branch of ARABIC_BRANCHES) {
   branch.items.forEach((item2, index) => {
     if (CATALOG_LESSONS.some((lesson) => lesson.id === item2.id)) return;
@@ -1565,6 +1618,14 @@ for (const branch of ARABIC_BRANCHES) {
     });
   });
 }
+var SKILL_BRANCH_IDS = /* @__PURE__ */ new Set(["NUS", "NAHW", "BAL", "IML"]);
+var ARABIC_SKILLS = ARABIC_BRANCHES.filter((branch) => SKILL_BRANCH_IDS.has(branch.id)).flatMap((branch) => branch.items.map((item2) => ({ id: item2.id, title: item2.title, branch: branch.name })));
+var SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
+var keptLessons = CATALOG_LESSONS.filter(
+  (lesson) => !SKILL_LESSON_PREFIXES.some((prefix) => lesson.id.startsWith(prefix))
+);
+CATALOG_LESSONS.length = 0;
+CATALOG_LESSONS.push(...keptLessons);
 var CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 for (const subject of CATALOG_SUBJECTS) {
   subject.lessonCount = CATALOG_LESSONS.filter((lesson) => lesson.subjectId === subject.id).length;
@@ -30656,10 +30717,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "efe645ce45507dd731819355728eb2a0e9d3cc23";
+var BUILD_COMMIT = "c195225604d50a8200ae6e4d60030525216e808b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(catalog): four lesson titles the book spells differently";
-var BUILD_AT = "2026-12-20T11:24:45.390Z";
+var BUILD_SUBJECT = "fix(catalog): the book's own lessons, skills outside the count, and the twenty story chapters";
+var BUILD_AT = "2026-12-20T11:25:43.006Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
