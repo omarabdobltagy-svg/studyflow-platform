@@ -29692,7 +29692,11 @@ async function handleCoreHttp(req, store) {
             nodeKinds: m.nodeKinds,
             energyCost: m.energyCost,
             stepCount: m.steps.length,
-            quickStepCount: m.quickSteps.length
+            quickStepCount: m.quickSteps.length,
+            /* مصدر واحد للخطوات: نفس اللي اللوحة بتعرضه، عشان الشيت يعرف
+               العدد قبل الاختيار بدل ما يخمّن. */
+            steps: m.steps,
+            quickSteps: m.quickSteps
           }))
         }
       };
@@ -29986,10 +29990,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "949f68a363184e8e880e3886e15ee4f9f234093b";
+var BUILD_COMMIT = "65297d98ef8f68b8addc1bbca57d968c26e6908a";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix155: \u0645\u0647\u0644\u0629 \u0663\u0660/\u0664\u0665\u060C retry \u062A\u0644\u0642\u0627\u0626\u064A \u0661-\u0663-\u0667\u060C \u0648\u0633\u0637\u0631 \u062A\u0634\u062E\u064A\u0635 \u0644\u0644\u0637\u0644\u0628 \u0627\u0644\u0641\u0627\u0634\u0644";
-var BUILD_AT = "2026-12-20T07:49:10.573Z";
+var BUILD_SUBJECT = "fix156: /methods \u0628\u064A\u0631\u062C\u0651\u0639 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u0634 \u0639\u062F\u0651\u0627\u062F \u0628\u0633";
+var BUILD_AT = "2026-12-20T07:50:42.868Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {

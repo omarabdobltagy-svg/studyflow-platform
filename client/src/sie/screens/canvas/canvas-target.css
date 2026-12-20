@@ -2345,3 +2345,16 @@ body {
   .mw-app{grid-template-columns:minmax(280px,360px) minmax(0,1fr) minmax(280px,360px)!important}
   .mw-stage{max-width:720px!important;margin:0 auto!important}
 }
+
+/* ============================================================================
+   ≥١٢٨٠: الحشو ٢٨٤px اللي كان على شمال المسرح بيتشال، والكارت ياخد ٤٢٠px
+   (٥٢٠ من ١٤٤٠). قاعدة الـ1024 بتاعة الأعمدة ما بتلمسش — الأعمدة تتقلب لما
+   الأبناء ياخدوا grid-column صريحة، وده مش بيحصل هنا.
+   ============================================================================ */
+@media (min-width:1280px){
+  .mw-spine-slot{padding-inline-end:0!important}
+  .mw-spine-slot [class*="_spine_"]{max-width:min(420px,100%)!important}
+}
+@media (min-width:1440px){
+  .mw-spine-slot [class*="_spine_"]{max-width:min(520px,100%)!important}
+}

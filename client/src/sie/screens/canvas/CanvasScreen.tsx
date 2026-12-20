@@ -1674,11 +1674,11 @@ export function CanvasScreen() {
               zIndex: 3,
             }}
           >
-            {/* The row is the card and one branch column on each side, and
-                nothing else: 300 + 2 x (45 + 110). The canvas centres it, so
-                the branches sit against the card instead of drifting to the
-                edges, and none of them can reach a panel. */}
-            <div ref={spineBoxRef} style={{ width: 610, paddingInline: 155 }}>
+            {/* The row is the card and its branches. The width is the column's,
+                not a fixed 610: a fixed box with 155px of padding either side
+                pushed the card off the column and squeezed it to 193px on a
+                1280 screen. */}
+            <div ref={spineBoxRef} style={{ width: "100%" }}>
             {spineNodes.length > 0 ? (
               <Spine
                 nodes={spineNodes}
