@@ -2253,7 +2253,9 @@ body {
    The board is the middle column and the two panels are its neighbours; the
    card and its steps stack in that column at every width.
    ============================================================================ */
-@media (min-width:1024px){
+/* الأعمدة التلاتة محصورة في ١٠٢٤–١٢٧٩. فوق ١٢٨٠ التخطيط بيرجع للي كان شغال على
+   ١١٨٠ (المسرح + النافبار)، لأن العمود الأول كان فاضي وبياخد ٣٠٠px فراغ. */
+@media (min-width:1024px) and (max-width:1279px){
   .mw-body{
     display:block!important;
     height:auto!important;
@@ -2357,4 +2359,10 @@ body {
 }
 @media (min-width:1440px){
   .mw-spine-slot [class*="_spine_"]{max-width:min(520px,100%)!important}
+}
+
+/* ≥١٢٨٠: تخطيط ١١٨٠ نفسه (مسرح + نافبار) بعرض أوسع، وحشو سفلي يسيب اللوحة
+   تعدّي من تحت النافبار. */
+@media (min-width:1280px){
+  .mw-app{padding-bottom:220px!important}
 }
