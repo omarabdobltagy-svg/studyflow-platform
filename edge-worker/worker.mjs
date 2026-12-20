@@ -31149,10 +31149,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c4fee34b1491fdcdf42fd6eef8de9ff02e304d93";
+var BUILD_COMMIT = "56a0eb8a3042eca6e11c1493c396721bc3436bf5";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(time): only per-item durations count; the Englishawy lecture total is five parts with homework in it";
-var BUILD_AT = "2026-12-20T12:23:04.012Z";
+var BUILD_SUBJECT = "fix(week): portrait shares the leftover height between the rows too";
+var BUILD_AT = "2026-12-20T12:23:48.274Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
