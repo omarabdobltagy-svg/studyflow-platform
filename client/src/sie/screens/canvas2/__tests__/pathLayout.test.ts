@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fanPath, layoutPath, spineSegment } from "../pathLayout";
+import { elbowPath, fanPath, layoutPath, spineSegment } from "../pathLayout";
 
 describe("fanPath (§4.2)", () => {
   it("same y: control points stay on the line", () => {
@@ -57,5 +57,29 @@ describe("layoutPath (§3.3)", () => {
   it("worldH is the last card bottom plus 96", () => {
     const out = layoutPath([{ id: "a", expanded: true, cardH: 300 }], tk);
     expect(out.worldH).toBe(128 + 300 + 96);
+  });
+});
+
+describe("elbowPath — وصلة البلاطة على التابلت", () => {
+  const nums = (d: string) => (d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+
+  it("يبدأ عند العمود وينتهي عند حد البلاطة", () => {
+    const d = elbowPath({ x: 440, y: 170 }, { x: 476, y: 240 });
+    const n = nums(d);
+    expect(n[0]).toBe(440);
+    expect(n[1]).toBe(170);
+    expect(n[n.length - 2]).toBe(476);
+    expect(n[n.length - 1]).toBe(240);
+  });
+
+  it("كل نقطة فيه بين البداية والنهاية رأسيًا — مش بيطلع برة شريط البلاطة", () => {
+    const d = elbowPath({ x: 440, y: 170 }, { x: 476, y: 240 });
+    const ys = nums(d).filter((_, i) => i % 2 === 1);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(170);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(240);
+  });
+
+  it("نفس الارتفاع = خط أفقي مستقيم", () => {
+    expect(elbowPath({ x: 440, y: 200 }, { x: 476, y: 200 })).toBe("M 440,200 L 476,200");
   });
 });
