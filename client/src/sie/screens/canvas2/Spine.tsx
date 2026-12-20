@@ -4,6 +4,7 @@ import { arDigits, arTitle } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
 import { elbowPath } from "./pathLayout";
+import { useStudySteps } from "../../core/studySteps";
 import styles from "./Spine.module.css";
 
 function isDone(node: CanvasNode): boolean {
@@ -44,6 +45,9 @@ export function Spine({
   todayIso?: string;
 }) {
   const activeRef = useRef<HTMLLIElement>(null);
+  /* خطوات الدرس المولّدة من نصه: بتوصل من الكاش فورًا، وبتتولّد لو مش موجودة. */
+  const activeNodeId = nodes[activeIndex]?.id ?? null;
+  const { steps: lessonSteps, generating } = useStudySteps(activeNodeId, true);
   /* التابلت: البلاطات على شمال الكارت، والوصلات منحنية من حافة الكارت. */
   const slotRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -129,7 +133,20 @@ export function Spine({
         const missed = missedIds?.includes(node.id) ?? false;
         const state = done && index < activeIndex ? "done" : index === activeIndex ? "now" : "next";
         const peek = Boolean(node.dueDate && todayIso && node.dueDate > todayIso);
-        const steps = node.method?.steps ?? [];
+        /* المولّدة من نص الدرس أولاً؛ القالب لو مفيش. */
+        const templateSteps = node.method?.steps ?? [];
+        const steps =
+          state === "now" && lessonSteps && lessonSteps.length
+            ? lessonSteps.map((step) => ({
+                id: step.id,
+                label: step.label,
+                minutes: step.minutes,
+                done: false,
+                hint: step.hint,
+                doneAt: null,
+                order: step.order,
+              }))
+            : templateSteps;
         const stepsDone = steps.filter((step) => step.done).length;
         /* الخطوة اللي هو فيها: أول واحدة لسه ما خلصتش. */
         const currentStepId = steps.find((step) => !step.done)?.id;
@@ -251,6 +268,16 @@ export function Spine({
                         />
                       ))}
                     </>
+                  ) : null}
+                  {state === "now" && generating && !lessonSteps ? (
+                    <ul className={styles.sats} data-satellites data-generating="true" aria-busy="true" aria-label="بنجهّز خطوات الدرس">
+                      {[0, 1, 2].map((row) => (
+                        <li key={row} className={styles.sat} data-skeleton="true">
+                          <span className={styles.satTitle} />
+                          <span className={styles.satCount} />
+                        </li>
+                      ))}
+                    </ul>
                   ) : null}
                   {steps.length > 0 ? (
                     <ul
