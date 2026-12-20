@@ -420,6 +420,7 @@ export async function handleCoreHttp(
          it: keeping the demo's lesson states is what made the canvas show the
          demo plan right after the student approved a plan built from their own
          answers. */
+      const wasSeed = state.isSeed;
       if (state.isSeed) {
         state.lessonStates = {};
         state.evidences = [];
@@ -432,6 +433,11 @@ export async function handleCoreHttp(
         state.currentPlan = { ...state.currentPlan, days: [] };
       }
       state.student.enrolledSubjectIds = subjectIds;
+      /* A teacher the student never picked is not his teacher: whatever came
+         from the demo account goes, and only the choices in these answers stay.
+         Without this every new account opened «المدرسين» and found teachers
+         already there, with lectures it never watched. */
+      if (wasSeed) state.student.teacherBySubject = {};
       state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
       state.student.interviewCompleted = true;
       // From here the plan is built from the student's own subjects and teachers,

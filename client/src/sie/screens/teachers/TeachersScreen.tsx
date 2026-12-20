@@ -10,6 +10,11 @@ import { formatArabicDateParts } from "../../copy/ar";
 import styles from "./TeachersScreen.module.css";
 
 /** How each platform's subject is named in the plan's own rows. */
+/** «أ. محمود رضوان» و«محمود رضوان» نفس المدرس: اللقب مش جزء من الاسم. */
+function normalizeName(name: string): string {
+  return String(name || "").replace(/^\s*(أ\.|م\.|د\.|ا\.)\s*/u, "").replace(/\s+/g, " ").trim();
+}
+
 const SUBJECT_WORD: Record<(typeof STUDY_PLATFORMS)[number]["key"], string> = {
   englishawy: "الإنجليزية",
   bassthalk: "العربية",
@@ -57,9 +62,19 @@ export default function TeachersScreen() {
 
 
 
+  /* من اختار المدرس بنفسه بس: المدرس اللي جاي مع الحساب الافتراضي مش مدرسه،
+     ولو مفيش اختيار تبقى الصفحة فاضية وبتقول «اختار مدرسينك». */
+  const chosenTeachers = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const row of snapshot?.settings?.teachers ?? []) {
+      if (row?.subjectId && row?.teacherName) map.set(row.subjectId, normalizeName(row.teacherName));
+    }
+    return map;
+  }, [snapshot]);
+
   const cards = useMemo(() => {
     const facts = snapshot?.platformFacts;
-    return STUDY_PLATFORMS.map((platform) => {
+    return STUDY_PLATFORMS.filter((platform) => chosenTeachers.get(platform.subjectId) === normalizeName(platform.teacherAr)).map((platform) => {
       const group = (snapshot?.capturedLectures ?? []).find((g) => g.subjectId === platform.subjectId);
       const lectures = group?.lectures ?? [];
       const opened = lectures
@@ -127,7 +142,7 @@ export default function TeachersScreen() {
 
       return { platform, count, waiting, last, lockedLecture, nextLecture, covered, lastMarked, marked, target, targetMarked, stepMarked };
     });
-  }, [snapshot, picked, doneStepsBySubject]);
+  }, [snapshot, picked, doneStepsBySubject, chosenTeachers]);
 
   const markSeen = async (platformKey: string, lectureId: string, completed = true) => {
     setSaving(platformKey);
