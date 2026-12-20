@@ -27,8 +27,8 @@ const LESSON_RULES: { test: RegExp; categories: string[]; words: RegExp }[] = [
   },
   {
     test: /brand|marketing|إعلان|تسويق|social|media/i,
-    categories: ["Category:Retail", "Category:Shop windows", "Category:Storefronts"],
-    words: /retail|shop|store|window|product|market|display|front/i,
+    categories: ["Category:Billboards", "Category:Advertising", "Category:Supermarket shelves"],
+    words: /billboard|advert|brand|shelf|product|packaging|market|campaign/i,
   },
   {
     test: /machine learning|تعلم الآلي|neural|شبكات عصبية|بيانات/i,
