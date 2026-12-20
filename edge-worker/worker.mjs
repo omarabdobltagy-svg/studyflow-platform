@@ -1971,8 +1971,9 @@ for (const lesson of CATALOG_LESSONS) {
   if (lectureNumbers && lectureNumbers.length > 0) lesson.lectureNumbers = lectureNumbers;
 }
 var SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
+var BRANCH_LESSON_IDS = new Set(ARABIC_BRANCHES.flatMap((b) => b.items.map((i) => i.id)));
 var keptLessons = CATALOG_LESSONS.filter(
-  (lesson) => !SKILL_LESSON_PREFIXES.some((prefix) => lesson.id.startsWith(prefix))
+  (lesson) => BRANCH_LESSON_IDS.has(lesson.id) || !SKILL_LESSON_PREFIXES.some((prefix) => lesson.id.startsWith(prefix))
 );
 CATALOG_LESSONS.length = 0;
 CATALOG_LESSONS.push(...keptLessons);
@@ -31526,10 +31527,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "5507d54664c2bee90a934534b593b1a3762a2db6";
+var BUILD_COMMIT = "941476e903ead52ffd3993a0bb1b17c1012f7529";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(station): match the unit on the lesson title inside the label, not the separator";
-var BUILD_AT = "2026-12-20T16:49:35.150Z";
+var BUILD_SUBJECT = "fix(catalog): the skill-prefix filter was deleting every Arabic branch lesson";
+var BUILD_AT = "2026-12-20T16:50:47.090Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
