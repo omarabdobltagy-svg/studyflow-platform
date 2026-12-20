@@ -1643,10 +1643,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 }
 
 @media (max-width: 1023px) {
-  .mw-body {
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch;
-  }
+  /* body هو اللي بيسكرول: أي حاوية جوه بتعمل scroll بتقطع الـsticky. */
 
   .mw-app {
     padding-bottom: 140px !important;
@@ -2235,10 +2232,7 @@ button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
 /* Nothing scrolls sideways: the page, the canvas and every column are bounded by
    the window, and a column that is squeezed shrinks instead of pushing the
    layout past the edge. */
-html,
-body {
-  overflow-x: hidden;
-}
+/* القص الأفقي بقى على الأغلفة اللي جوه، مش على html/body — راجع آخر الملف. */
 
 .mw-body,
 .mw-app,
