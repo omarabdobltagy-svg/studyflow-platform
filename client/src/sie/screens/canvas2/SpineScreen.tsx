@@ -249,7 +249,19 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           <section className={styles.panel} data-steps-panel>
             <ul className={styles.stepsList}>
               {nodes.map((node, index) => (
-                <li key={node.id} className={styles.stepRow} data-active={node.id === nodes[activeIndex]?.id ? "true" : undefined}>
+                <li
+                  key={node.id}
+                  className={styles.stepRow}
+                  data-active={node.id === nodes[activeIndex]?.id ? "true" : undefined}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setPickedId(node.id)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    setPickedId(node.id);
+                  }}
+                >
                   <span className={styles.stepTitle}>{rowLabel(node, index + 1)}</span>
                   <span className={styles.stepMeta}>{durationAr(Math.max(15, node.estimateMin))}</span>
                   <span className={styles.stepChevron} aria-hidden="true">‹</span>

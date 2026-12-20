@@ -650,3 +650,9 @@
     border: 1px solid rgba(255, 255, 255, 0.08);
   }
 }
+
+/* A row of the day's steps takes the canvas to that step: the chevron was a
+   promise the row never kept. */
+.stepRow {
+  cursor: pointer;
+}
