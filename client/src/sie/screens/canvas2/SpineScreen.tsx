@@ -88,6 +88,8 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const { data: snapshot, isLoading, isError, error } = useBootstrap();
   const actions = useCoreActions();
   const [energyError, setEnergyError] = React.useState<string | null>(null);
+  /* بعد ما يجاوب، السؤال مبيختفيش: بيتحول لشيب بيعرض إجابته وبيفتح الاختيارات تاني. */
+  const [energyOpen, setEnergyOpen] = React.useState(false);
   const search = useSearch();
   /* The miss signal used to write and show nothing: the step stayed silent. The
      state lives here so the card can say it out loud even before the write
@@ -233,7 +235,26 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         {/* The day's energy, asked once, answered with one tap: it decides which
             method the engine picks, so it is a control on the screen, not a line
             buried in the snapshot. */}
-        {snapshot?.pendingQuestion?.kind === "energy_checkin" ? (
+        {(() => {
+          const settings = snapshot?.settings as
+            | { energyOptions?: { level: number; minutes: number }[]; energyByDate?: Record<string, number> }
+            | undefined;
+          const todayKey = new Date().toLocaleDateString("en-CA");
+          const answeredLevel = settings?.energyByDate?.[todayKey];
+          const asking = snapshot?.pendingQuestion?.kind === "energy_checkin";
+          if (!asking && !answeredLevel) return null;
+          if (!asking && !energyOpen) {
+            const words: Record<number, string> = { 1: "واطية", 2: "متوسطة", 3: "عالية" };
+            return (
+              <div className={styles.energyBar} data-energy-bar>
+                <span className={styles.energyAsk}>طاقتي النهاردة: {words[answeredLevel!] ?? "—"}</span>
+                <button type="button" className={styles.energyChip} onClick={() => setEnergyOpen(true)}>
+                  <span className={styles.energyWord}>غيّر</span>
+                </button>
+              </div>
+            );
+          }
+          return (
           <div className={styles.energyBar} data-energy-bar>
             <span className={styles.energyAsk}>طاقتك النهاردة؟</span>
             {(() => {
@@ -276,7 +297,8 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               });
             })()}
           </div>
-        ) : null}
+          );
+        })()}
         {/* The two drawers' handles: the panels are off-canvas below 1024, and
             these are the only way in. */}
         <div className={styles.drawerBar}>
