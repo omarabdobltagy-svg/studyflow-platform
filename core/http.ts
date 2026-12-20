@@ -24,7 +24,7 @@ import {
 } from "./engine";
 import { MAX_SILENT_STEPS, appendLog, movedSteps } from "./agent";
 import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios";
-import { addDaysIso } from "./planner";
+import { addDaysIso, arNum } from "./planner";
 import { computeFollowThrough, weekStartOf } from "./followthrough";
 import { FOCUS_SYSTEMS, recommendFocus } from "./focus";
 import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanIntensity, PlanMode, StudyWindow } from "./types";
@@ -296,7 +296,7 @@ export async function handleCoreHttp(
               id: child.id,
               title: child.title,
               kind: child.kind,
-              lecture: lecture.title ?? `محاضرة ${lecture.order}`,
+              lecture: lecture.title ?? `محاضرة ${arNum(lecture.order)}`,
               lectureOrder: lecture.order,
               level: child.priority.level,
             })),

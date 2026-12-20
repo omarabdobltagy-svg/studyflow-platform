@@ -40,12 +40,17 @@ export function addDaysIso(iso: string, offset: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** أرقام عربية-هندية: أي رقم بيتحط في نص عربي بيعدي من هنا. */
+export function arNum(value: number | string): string {
+  return String(value).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+}
+
 export function formatDayLabelAr(dateIso: string, todayIso: string): string {
   if (dateIso === todayIso) return "النهارده";
   if (dateIso === addDaysIso(todayIso, 1)) return "بكرة";
   const d = new Date(dateIso + "T00:00:00Z");
   const dow = ARABIC_DAYS[d.getUTCDay()];
-  const dayNum = d.getUTCDate();
+  const dayNum = arNum(d.getUTCDate());
   const mon = ARABIC_MONTHS[d.getUTCMonth()];
   return `${dow} ${dayNum} ${mon}`;
 }
