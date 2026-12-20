@@ -205,7 +205,7 @@ async function activeCache() {
 async function networkFirstShell(request) {
   const cache = await activeCache();
   try {
-    const res = await fetch(request);
+    const res = await fetch(request, { cache: "reload" });
     const isHtml = (res.headers.get("content-type") || "").includes("text/html");
     if (res && res.ok && isHtml && cache) {
       await cache.put(SHELL_KEY, res.clone());

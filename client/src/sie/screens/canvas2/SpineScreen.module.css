@@ -529,11 +529,13 @@
 .covDesc {
   margin: 0;
   font-size: 11px;
-  line-height: 1.3;
+  line-height: 1.35;
   color: rgba(238, 233, 225, 0.55);
-  white-space: nowrap;
+  /* Two full lines, never a cut word: the sentence is short enough to finish. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .covField {
@@ -586,4 +588,21 @@
    with 270px of nothing under the chart. */
 .panel[data-week-panel] {
   flex: 0 0 auto;
+}
+
+/* The chart no longer needs the panel's top half: the card is its content. */
+.leftPanel > .panel:first-child {
+  flex: 0 0 auto;
+}
+
+/* The side columns are as tall as what they hold: a card that stretches is a
+   card with a hole in it. */
+.leftPanel > .panel,
+.rightPanel > .panel {
+  flex: 0 0 auto;
+}
+
+.leftPanel,
+.rightPanel {
+  align-self: start;
 }
