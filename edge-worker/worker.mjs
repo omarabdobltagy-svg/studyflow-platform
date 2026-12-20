@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "b70535111d74004abb408519d5170a8d442f0b7c";
+var BUILD_COMMIT = "c1219cca36f084c185b474c62df2836bd886a907";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(skeleton): one stall notice for both plan skeletons";
-var BUILD_AT = "2026-12-20T16:39:10.938Z";
+var BUILD_SUBJECT = "fix(boot): per-student bootstrap cache epoch, centred error card";
+var BUILD_AT = "2026-12-20T16:42:52.199Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33961,6 +33961,8 @@ async function handleRecoveryHttp(req, accounts, env) {
 var isolateCache = /* @__PURE__ */ new Map();
 var bootstrapCache = /* @__PURE__ */ new Map();
 var coreWriteEpoch = 0;
+var studentWriteEpoch = /* @__PURE__ */ new Map();
+var STUDENT_EPOCH_MAX = 5e3;
 var BOOTSTRAP_CACHE_MAX = 200;
 function cachedJsonResponse(body, setCookies, cache) {
   const headers = new Headers({
@@ -34690,7 +34692,7 @@ var sie_worker_default = {
       const afterWrite = (request.headers.get("x-sie-after-write") || "") === "1";
       if (isBootstrapRead && !afterWrite) {
         const hit = bootstrapCache.get(bootstrapKey);
-        if (hit && hit.epoch === coreWriteEpoch) {
+        if (hit && hit.epoch === (studentWriteEpoch.get(bootstrapKey) ?? 0)) {
           return cachedJsonResponse(hit.body, setCookies, "hit");
         }
       }
@@ -34717,11 +34719,16 @@ var sie_worker_default = {
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;
       if (method !== "GET" && method !== "HEAD" && res.status < 400) {
         coreWriteEpoch += 1;
+        if (studentWriteEpoch.size >= STUDENT_EPOCH_MAX) studentWriteEpoch.clear();
+        studentWriteEpoch.set(bootstrapKey, coreWriteEpoch);
       }
       if (isBootstrapRead && res.status === 200) {
         if (bootstrapCache.size >= BOOTSTRAP_CACHE_MAX) bootstrapCache.clear();
         const serialized = JSON.stringify(bodyOut);
-        bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
+        bootstrapCache.set(bootstrapKey, {
+          body: serialized,
+          epoch: studentWriteEpoch.get(bootstrapKey) ?? 0
+        });
         const cachedOut = cachedJsonResponse(serialized, setCookies, "miss");
         cachedOut.headers.set(
           "x-sie-timing",
