@@ -1,4 +1,5 @@
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { METHODS, METHOD_LIBRARY_VERSION } from "./ai/methods";
 import {
   CoreBoundaryError,
   applyCoreEvent,
@@ -512,6 +513,79 @@ export async function handleCoreHttp(
       return {
         status: 200,
         body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null },
+      };
+    }
+
+    /* ---- the method layer: pick a method, tick a step, say your energy ---- */
+    if (method === "GET" && (path === "/methods" || path === "/methods/")) {
+      return {
+        status: 200,
+        body: {
+          libraryVersion: METHOD_LIBRARY_VERSION,
+          methods: METHODS.map((m) => ({
+            id: m.id,
+            nameAr: m.nameAr,
+            oneLineAr: m.oneLineAr,
+            baseMinutes: m.baseMinutes,
+            subjectKinds: m.subjectKinds,
+            nodeKinds: m.nodeKinds,
+            energyCost: m.energyCost,
+            stepCount: m.steps.length,
+          })),
+        },
+      };
+    }
+
+    if (method === "POST" && path.startsWith("/nodes/") && path.endsWith("/method")) {
+      const nodeId = decodeURIComponent(path.slice("/nodes/".length, -"/method".length));
+      const bodyObj = (req.body ?? {}) as { methodId?: string; idempotencyKey?: string };
+      if (!bodyObj.methodId) return { status: 400, body: { errorAr: "اختار طريقة الأول" } };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.method_chosen",
+        idempotencyKey: bodyObj.idempotencyKey || `method_${nodeId}_${bodyObj.methodId}_${Date.now()}`,
+        payload: { nodeId, methodId: bodyObj.methodId },
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null },
+      };
+    }
+
+    if (method === "POST" && path.startsWith("/nodes/") && path.includes("/steps/") && path.endsWith("/toggle")) {
+      const rest = path.slice("/nodes/".length, -"/toggle".length);
+      const cut = rest.indexOf("/steps/");
+      const nodeId = decodeURIComponent(rest.slice(0, cut));
+      const stepId = decodeURIComponent(rest.slice(cut + "/steps/".length));
+      const bodyObj = (req.body ?? {}) as { done?: boolean; idempotencyKey?: string };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.method_step_toggled",
+        idempotencyKey: bodyObj.idempotencyKey || `step_${nodeId}_${stepId}_${bodyObj.done ? 1 : 0}_${Date.now()}`,
+        payload: { nodeId, stepId, done: Boolean(bodyObj.done) },
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer) },
+      };
+    }
+
+    if (method === "POST" && (path === "/energy-checkin" || path === "/energy-checkin/")) {
+      const bodyObj = (req.body ?? {}) as { level?: number; date?: string; idempotencyKey?: string };
+      const level = Number(bodyObj.level);
+      if (![1, 2, 3].includes(level)) return { status: 400, body: { errorAr: "الطاقة لازم ١ أو ٢ أو ٣" } };
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.energy_checkin",
+        idempotencyKey: bodyObj.idempotencyKey || `energy_${state.todayIso}_${level}_${Date.now()}`,
+        payload: { level: level as 1 | 2 | 3, date: bodyObj.date },
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer) },
       };
     }
 

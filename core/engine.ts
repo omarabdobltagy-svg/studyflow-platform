@@ -705,8 +705,51 @@ export function applyCoreEvent(
   let emittedDecision: Decision | undefined;
   let emittedQuestion: CoreQuestion | undefined;
   let suppressReplanCard = false;
+  /* A student edit is its own change card, so «تراجع» works without new code. */
+  let directChange: CoreBootstrapSnapshot["changes"][number] | undefined;
+  const studentEditUndo = () => new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
-  if (event.type === "teacher.announcement") {
+  if (event.type === "student.method_chosen") {
+    const { nodeId, methodId } = event.payload;
+    const def = getMethod(methodId);
+    if (!def) throw new CoreBoundaryError("الطريقة المطلوبة مش في المكتبة", 404);
+    let found: PlanNode | undefined;
+    for (const day of state.currentPlan.days) {
+      found = day.nodes.find((n) => n.id === nodeId);
+      if (found) break;
+    }
+    if (!found) throw new CoreBoundaryError("الكارت المطلوب مش في الخطة الحالية", 404);
+    if (found.status === "done") throw new CoreBoundaryError("الكارت ده خلص — مش بنغيّر طريقة شغل خلص", 422);
+    state.nodeMethods = state.nodeMethods ?? {};
+    state.nodeMethods[nodeId] = {
+      methodId: def.id,
+      source: "student",
+      chosenAt: new Date().toISOString(),
+      whyAr: "اخترتها بنفسك.",
+    };
+    /* Another method's ticks are another method's work: the session starts clean. */
+    if (state.methodStepTicks) delete state.methodStepTicks[nodeId];
+    directChange = {
+      id: `method_${nodeId}_${Date.now()}`,
+      at: new Date().toISOString(),
+      summary: `غيّرنا طريقة «${found.title}» لـ«${def.nameAr}»`,
+      reason: "اختيارك إنت، مش اختيار المحرك.",
+      autonomous: false,
+      undoUntil: studentEditUndo(),
+      nodeId,
+    };
+  } else if (event.type === "student.method_step_toggled") {
+    const { nodeId, stepId, done } = event.payload;
+    state.methodStepTicks = state.methodStepTicks ?? {};
+    const forNode = state.methodStepTicks[nodeId] ?? {};
+    forNode[stepId] = { done, doneAt: done ? new Date().toISOString() : null };
+    state.methodStepTicks[nodeId] = forNode;
+  } else if (event.type === "student.energy_checkin") {
+    const date = event.payload.date || state.todayIso;
+    state.student.energyByDate = { ...(state.student.energyByDate ?? {}), [date]: event.payload.level };
+    const energyQ = state.questions.find((q) => q.kind === "energy_checkin" && q.targetId === date);
+    if (energyQ) energyQ.answeredChoiceId = String(event.payload.level);
+  } else if (event.type === "teacher.announcement") {
     const { announcementId, rawText, teacherId, subjectId, choiceId } = event.payload;
     if (choiceId && announcementId) {
       const ann = state.announcements.find((a) => a.id === announcementId);
@@ -1660,7 +1703,7 @@ export function applyCoreEvent(
             undoUntil: emittedDecision.undoUntil,
             nodeId: emittedDecision.nodeId,
           }
-        : undefined,
+        : directChange,
     question: emittedQuestion,
     deduped: false,
   };
@@ -1824,6 +1867,7 @@ import {
   buildSignals,
   selectMethod,
 } from "./ai/select";
+import { getMethod, METHOD_LIBRARY_VERSION } from "./ai/methods";
 
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
   const yearMap = computeYearMap(state);
@@ -2066,7 +2110,27 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     exams: roadmapExams,
   };
 
-  const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
+  const storedQuestion = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
+  /* Once a day, and only when nothing else is waiting for him: what is his
+     energy? A derived guess is used until he says, and never shown as his. */
+  const energyToday = state.student.energyByDate?.[state.todayIso];
+  const energyQuestion: CoreQuestion | null =
+    !storedQuestion && !energyToday
+      ? {
+          id: `q_energy_${state.todayIso}`,
+          kind: "energy_checkin",
+          targetId: state.todayIso,
+          text: "طاقتك النهاردة إيه؟",
+          contextLabel: "عشان نختار طريقة تناسب يومك",
+          choices: [
+            { id: "1", label: "واطية" },
+            { id: "2", label: "متوسطة" },
+            { id: "3", label: "عالية" },
+          ],
+          askedAt: new Date().toISOString(),
+        }
+      : null;
+  const pendingQuestionObj = storedQuestion ?? energyQuestion;
 
   /* ---- the method layer: what to do with this lesson, not just what it is ----
      Deterministic — same signals, same method, same sentence — and derived on
@@ -2082,7 +2146,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       studyWindow: state.student.studyWindow,
     },
     backlog: { overdueCount: backlog.overdueCount, totalMinutes: backlog.totalMinutes },
-    daily14: state.evidences.length >= 0 ? [] : [],
+    daily14: daily14.map((d) => ({ date: d.date, actualMin: d.actualMin })),
     exams: state.exams.map((exam) => ({ subjectName: exam.subjectName, dateIso: exam.date })),
     markedLessonIds: state.lessonStates
       ? Object.entries(state.lessonStates)
@@ -2091,6 +2155,40 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       : [],
   };
   const methodForNode = (node: PlanNode, source: { watchState?: string | null } | null) => {
+    /* A method he chose himself outranks anything the engine picks, and its
+       steps start clean: another method's ticks are not this method's work. */
+    const chosen = state.nodeMethods?.[node.id];
+    const chosenDef = chosen ? getMethod(chosen.methodId) : null;
+    if (chosen && chosenDef) {
+      const fixed = {
+        methodId: chosenDef.id,
+        nameAr: chosenDef.nameAr,
+        source: "student" as const,
+        chosenAt: chosen.chosenAt,
+        whyAr: chosen.whyAr,
+        confidence: "confirmed" as const,
+        steps: chosenDef.steps.map((st) => ({
+          id: `${chosenDef.id}_${st.order}`,
+          order: st.order,
+          label: st.label,
+          hint: st.hint,
+          minutes: st.minutes,
+          done: false,
+          doneAt: null as string | null,
+        })),
+        signals: null,
+        libraryVersion: METHOD_LIBRARY_VERSION,
+      };
+      const fixedTicks = state.methodStepTicks?.[node.id];
+      return fixedTicks
+        ? {
+            ...fixed,
+            steps: fixed.steps.map((step) =>
+              fixedTicks[step.id] ? { ...step, done: fixedTicks[step.id].done, doneAt: fixedTicks[step.id].doneAt } : step,
+            ),
+          }
+        : fixed;
+    }
     const built = buildSignals({
       ...methodContext,
       node: {
@@ -2103,7 +2201,16 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         lessonIds: node.linkedLessonIds,
       },
     });
-    return buildNodeMethod(selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals }));
+    const picked = buildNodeMethod(selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals }));
+    const ticks = state.methodStepTicks?.[node.id];
+    return ticks
+      ? {
+          ...picked,
+          steps: picked.steps.map((step) =>
+            ticks[step.id] ? { ...step, done: ticks[step.id].done, doneAt: ticks[step.id].doneAt } : step,
+          ),
+        }
+      : picked;
   };
 
   return {
@@ -2372,6 +2479,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     pendingQuestion: pendingQuestionObj
       ? {
           id: pendingQuestionObj.id,
+          kind: pendingQuestionObj.kind,
           text: pendingQuestionObj.text,
           contextLabel: pendingQuestionObj.contextLabel,
           choices: pendingQuestionObj.choices,
@@ -2382,6 +2490,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       capMin: state.student.dailyMinuteCap,
       intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
+      energyByDate: state.student.energyByDate ?? {},
       navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,
       interviewStep: state.student.interviewStep,

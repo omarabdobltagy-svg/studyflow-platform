@@ -75,6 +75,8 @@ export interface Student extends Provenance {
   teacherBySubject: Record<string, string>;
   interviewCompleted: boolean;
   interviewStep: number;
+  /** What he said his energy was, per day. 1 low, 2 medium, 3 high. */
+  energyByDate?: Record<string, 1 | 2 | 3>;
   history: StudentSnapshot[];
 }
 
@@ -406,7 +408,7 @@ export interface MemoryItem {
 
 export interface CoreQuestion {
   id: string;
-  kind: "announcement_date" | "not_understood_source" | "cap_calibration";
+  kind: "announcement_date" | "not_understood_source" | "cap_calibration" | "energy_checkin";
   targetId: string;
   text: string;
   contextLabel?: string;
@@ -435,6 +437,20 @@ export interface PlanVersion {
 }
 
 // Strict 9 allowed event schemas (Master Prompt §2.3)
+/** A method the student picked himself. Kept so a rebuild never overwrites it. */
+export interface StoredNodeMethod {
+  methodId: string;
+  source: "student";
+  chosenAt: string;
+  whyAr: string;
+}
+
+/** One step he ticked, kept per node so a new method starts clean. */
+export interface MethodStepTick {
+  done: boolean;
+  doneAt: string | null;
+}
+
 export const CoreEventSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("teacher.announcement"),
@@ -476,6 +492,31 @@ export const CoreEventSchema = z.discriminatedUnion("type", [
     payload: z.object({
       nodeId: z.string().min(1),
       actualMin: z.number().int().min(1).max(360).optional(),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.method_chosen"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      nodeId: z.string().min(1),
+      methodId: z.string().min(1),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.method_step_toggled"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      nodeId: z.string().min(1),
+      stepId: z.string().min(1),
+      done: z.boolean(),
+    }),
+  }),
+  z.object({
+    type: z.literal("student.energy_checkin"),
+    idempotencyKey: z.string().min(1),
+    payload: z.object({
+      level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     }),
   }),
   z.object({
@@ -610,6 +651,10 @@ export interface CoreState {
   todayIso: string; // e.g. 2026-12-15 in Africa/Cairo
   student: Student;
   lessonStates: Record<string, LessonProgressState>;
+  /** The method he picked for a card, by node id. */
+  nodeMethods?: Record<string, StoredNodeMethod>;
+  /** The steps he ticked, by node id then step id. */
+  methodStepTicks?: Record<string, Record<string, MethodStepTick>>;
   sources: StudySource[];
   announcements: Announcement[];
   exams: Exam[];
@@ -929,6 +974,7 @@ export interface CoreBootstrapSnapshot {
   };
   pendingQuestion: {
     id: string;
+    kind: CoreQuestion["kind"];
     text: string;
     contextLabel?: string;
     choices: { id: string; label: string }[];
@@ -938,6 +984,7 @@ export interface CoreBootstrapSnapshot {
     capMin: CapOption;
     intensity: PlanIntensity;
     studyWindow: StudyWindow;
+    energyByDate: Record<string, 1 | 2 | 3>;
     navPosition: NavDockPosition;
     interviewCompleted: boolean;
     interviewStep: number;
