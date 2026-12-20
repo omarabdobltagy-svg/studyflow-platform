@@ -98,17 +98,28 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
     if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
     return Math.round((to - from) / 86_400_000);
   };
-  const subjects = snapshot.progress.bySubject.map((row) => {
-    const exam = snapshot.exams.find((entry) => entry.subjectName === row.subjectName && entry.hasExactDate) ?? null;
+
+  /* One source for the curriculum numbers, and it is the roadmap the app itself
+     draws: it counts what the student can actually be scheduled against. The
+     per-subject progress rows are a different count (they also carry lecture
+     coverage), and adding them up here produced a total the roadmap never
+     showed — two numbers for one question is how a student stops trusting
+     both. */
+  const roadmap = snapshot.roadmap;
+  const subjects = (roadmap?.subjects ?? []).map((folder) => {
+    const exam = snapshot.exams.find((entry) => entry.subjectName === folder.subjectName && entry.hasExactDate) ?? null;
     return {
-      subject: row.subjectName,
-      covered: row.coveredLessons,
-      total: row.totalLessons,
+      subject: folder.subjectName,
+      done: folder.completedCount,
+      total: folder.totalCount,
       examDate: exam?.dateIso ?? null,
       examDays: daysTo(exam?.dateIso ?? null),
-      minutesPlanned: row.estimatedMin,
     };
   });
+  const lessonsTotal = typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0 ? roadmap.overallTotal : null;
+  const lessonsDone = typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
+  const subjectsCount = subjects.length || null;
+
   const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node) => ({
     title: node.title,
     subject: node.subjectName,
@@ -122,39 +133,40 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
     load: day.loadMin,
     steps: day.nodes.length,
   }));
-  /* رقم واحد للمنهج، ومن نفس المصدر اللي الشاشات بتقرا منه (roadmap)، مش
-     مجموع بنحسبه هنا: `progress.bySubject` بيعدّ الدروس بطريقة تانية، فكان
-     بيطلع رقم تالت غير اللي في الشاشة وغير اللي في الخطة. */
-  const lessonsTotal = snapshot.roadmap?.overallTotal ?? null;
-  const lessonsDone = snapshot.roadmap?.overallCompleted ?? null;
-  const totalLine =
+
+  const headline =
     lessonsTotal === null
-      ? "أرقام المنهج الكلية: لسه مش عندي إجمالي دروس المنهج للحساب ده."
-      : `أرقام المنهج الكلية: إجمالي الدروس ${lessonsTotal}، اللي خلصه ${lessonsDone ?? 0}، عدد المواد ${subjects.length}.`;
-  return `${totalLine}\n` + JSON.stringify(
-    {
-      today,
-      curriculum: { lessonsTotal, lessonsDone, subjectsCount: subjects.length },
-      mode: snapshot.plan.mode,
-      settings: {
-        capMin: snapshot.settings.capMin,
-        intensity: snapshot.settings.intensity,
-        studyWindow: snapshot.settings.studyWindow,
+      ? "أرقام المنهج الكلية: إجمالي الدروس مش متاح في الحساب ده (متقولش رقم من عندك)."
+      : `أرقام المنهج الكلية: إجمالي الدروس ${lessonsTotal}، اللي خلصه ${lessonsDone ?? 0}، عدد المواد ${subjectsCount ?? 0}.`;
+
+  return (
+    headline +
+    "\n" +
+    JSON.stringify(
+      {
+        today,
+        curriculum: { lessonsTotal, lessonsDone, subjectsCount },
+        mode: snapshot.plan.mode,
+        settings: {
+          capMin: snapshot.settings.capMin,
+          intensity: snapshot.settings.intensity,
+          studyWindow: snapshot.settings.studyWindow,
+        },
+        subjects,
+        exams: snapshot.exams.map((exam) => ({
+          examId: exam.id,
+          subject: exam.subjectName,
+          dateIso: exam.dateIso,
+          dateLabel: exam.dateLabel,
+          confirmed: exam.confirmed,
+        })),
+        todayPlan,
+        week,
+        backlogSteps: snapshot.backlog?.total ?? null,
       },
-      subjects,
-      exams: snapshot.exams.map((exam) => ({
-        examId: exam.id,
-        subject: exam.subjectName,
-        dateIso: exam.dateIso,
-        dateLabel: exam.dateLabel,
-        confirmed: exam.confirmed,
-      })),
-      todayPlan,
-      week,
-      backlogSteps: snapshot.backlog?.total ?? null,
-    },
-    null,
-    1,
+      null,
+      1,
+    )
   );
 }
 
@@ -205,8 +217,8 @@ ${planContextFor(snapshot)}
 
 قواعد الأرقام (دي أهم حاجة، ومفيش استثناء):
 - أي رقم عن المنهج أو التقدم أو المواعيد لازم تاخده **حرفيًا** من البلوك اللي فوق. ممنوع تحسبه، تجمعه، تقرّبه، أو تقدّره.
-- إجمالي دروس المنهج مكتوب صريح في أول البلوك (lessonsTotal)، ومن نفس مصدر الشاشات. لو الطالب سأل «كام درس في المنهج» جاوبه بالرقم ده بالحرف، مش بمجموع تحسبه انت. لو البلوك قال «لسه مش عندي إجمالي دروس المنهج» قول له إن الرقم لسه مش متاح، ومتخترعش رقم.
-- لو الرقم مش موجود في البلوك: قول «مش عندي الرقم ده» واسأل عنه. ممنوع تخمين رقم.
+- إجمالي دروس المنهج مكتوب صريح في أول البلوك (lessonsTotal). لو الطالب سأل «كام درس في المنهج» جاوبه بالرقم ده، مش بمجموع تحسبه انت.
+- لو الرقم مش موجود في البلوك أو مكتوب null: قول «مش عندي الرقم ده» واسأل عنه. ممنوع تخمين رقم، وممنوع تجمع أرقام المواد بنفسك عشان تطلع إجمالي.
 - اكتب كل الأرقام بالأرقام العربية-الهندية (٠١٢٣٤٥٦٧٨٩)، حتى في التواريخ والنسب والدقايق.
 - انت مش بتغيّر الخطة. انت بتقترح، والطالب هو اللي بيوافق.
 - الرد الافتراضي قصير: ٣–٦ جمل أو نقاط. لو الطالب طلب تفصيل، فصّل.
@@ -415,6 +427,7 @@ async function streamFromGemini(
 ): Promise<Response> {
   const key = env.GEMINI_API_KEY as string;
   const model = chatModelFor(env);
+  const startedAt = Date.now();
   const debug = env.DEBUG_AI === "1";
   const body = {
     systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
@@ -434,6 +447,7 @@ async function streamFromGemini(
     },
   );
 
+  if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
     console.log("chat: upstream refused", upstream.status, detail.slice(0, 300));
@@ -454,11 +468,25 @@ async function streamFromGemini(
       const encoder = new TextEncoder();
       const reader = events.getReader();
       let sent = 0;
+      /* A comment frame every 10s: a proxy that buffers until it has "enough"
+         still forwards these, and the connection stays visibly open while the
+         model is thinking. */
+      const heartbeat = setInterval(() => {
+        try {
+          controller.enqueue(encoder.encode(": ping\n\n"));
+        } catch {
+          /* the stream is already closed */
+        }
+      }, 10_000);
       try {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
           if (value.text) {
+            /* With DEBUG_AI=1 each delta prints when the model actually handed
+               it over: spaced timestamps mean the pipeline streams, a burst at
+               one timestamp means the model sent it in one go. */
+            if (debug) console.log("chat: delta", JSON.stringify({ t: Date.now() - startedAt, chars: value.text.length, sent }));
             sent += value.text.length;
             controller.enqueue(encoder.encode(frame({ delta: value.text })));
           }
@@ -469,6 +497,7 @@ async function streamFromGemini(
       } catch {
         controller.enqueue(encoder.encode(frame({ errorAr: "الاتصال اتقطع قبل آخر الرد، جرّب تاني." })));
       } finally {
+        clearInterval(heartbeat);
         controller.close();
       }
     },

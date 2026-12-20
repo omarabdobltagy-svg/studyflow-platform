@@ -218,6 +218,15 @@ export default function ChatScreen() {
   const [applying, setApplying] = useState(false);
   const [flashId, setFlashId] = useState<string | null>(null);
 
+  /* The reveal: what the model has sent so far, and how much of it is painted.
+     A network chunk can carry several frames at once; applying them one by one
+     in the same tick is a single React render, which is how a live answer ends
+     up appearing in one piece. So the text is painted at a readable pace on
+     animation frames — never more than has actually arrived. */
+  const receivedRef = useRef("");
+  const shownRef = useRef(0);
+  const rafRef = useRef(0);
+
   const threadRef = useRef<HTMLElement>(null);
   const pinnedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
@@ -261,6 +270,34 @@ export default function ChatScreen() {
     },
     [patchChat],
   );
+
+  const paint = useCallback((chatId: string, messageId: string) => {
+    rafRef.current = 0;
+    const target = receivedRef.current;
+    if (shownRef.current >= target.length) return;
+    const remaining = target.length - shownRef.current;
+    /* Catch up quickly on a burst, but never jump the whole answer in: about
+       six frames from wherever it is to the end. */
+    const step = Math.max(3, Math.ceil(remaining / 6));
+    shownRef.current = Math.min(target.length, shownRef.current + step);
+    const visible = target.slice(0, shownRef.current);
+    setStore((previous) => ({
+      ...previous,
+      chats: previous.chats.map((chat) =>
+        chat.id === chatId
+          ? {
+              ...chat,
+              messages: chat.messages.map((message) =>
+                message.id === messageId ? { ...message, text: visible } : message,
+              ),
+            }
+          : chat,
+      ),
+    }));
+    if (shownRef.current < target.length) {
+      rafRef.current = requestAnimationFrame(() => paint(chatId, messageId));
+    }
+  }, []);
 
   const scrollToBottom = useCallback((smooth = false) => {
     const node = threadRef.current;
@@ -372,34 +409,37 @@ export default function ChatScreen() {
 
       const controller = new AbortController();
       controllerRef.current = controller;
+      receivedRef.current = "";
+      shownRef.current = 0;
 
       const outcome = await streamChat({
         messages: history,
         attachments: payloads,
         mode: userMessage.mode === "plan" ? "plan" : "chat",
         signal: controller.signal,
-        onDelta: (delta) =>
-          setStore((previous) => ({
-            ...previous,
-            chats: previous.chats.map((chat) =>
-              chat.id === chatId
-                ? {
-                    ...chat,
-                    messages: chat.messages.map((message) =>
-                      message.id === assistantId ? { ...message, text: message.text + delta } : message,
-                    ),
-                  }
-                : chat,
-            ),
-          })),
+        onDelta: (delta) => {
+          receivedRef.current += delta;
+          if (!rafRef.current) rafRef.current = requestAnimationFrame(() => paint(chatId, assistantId));
+        },
         onModel: (model) => patchMessage(chatId, assistantId, { model }),
       });
 
       controllerRef.current = null;
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = 0;
+      }
+      const fullText = receivedRef.current;
       setStreaming(false);
 
       if (!outcome.ok) {
-        patchMessage(chatId, assistantId, { streaming: false, error: outcome.errorAr ?? null });
+        /* Whatever arrived stays on screen: a half answer the student can read
+           is worth more than an empty bubble, and it says that it stopped. */
+        patchMessage(chatId, assistantId, {
+          streaming: false,
+          error: outcome.errorAr ?? null,
+          interrupted: Boolean(fullText.trim()),
+        });
         return;
       }
       // The plan block is parsed from the finished text: half a JSON block is
@@ -413,14 +453,14 @@ export default function ChatScreen() {
                 ...chat,
                 messages: chat.messages.map((message) => {
                   if (message.id !== assistantId) return message;
-                  const split = splitPlanBlock(message.text);
+                  const split = splitPlanBlock(fullText);
                   const decisions: Record<number, "accept" | "reject"> = {};
                   split.ops.forEach((_op, index) => {
                     decisions[index] = "accept";
                   });
                   return {
                     ...message,
-                    text: split.prose,
+                    text: split.prose || fullText,
                     ops: split.ops,
                     recommendations: split.recommendations,
                     decisions,

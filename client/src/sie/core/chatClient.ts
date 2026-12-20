@@ -58,6 +58,8 @@ export interface ChatMessage {
   /** The student's answer to each op, keyed by its index in `ops`. */
   decisions?: Record<number, "accept" | "reject">;
   applied?: { applied: number; failed: string[] } | null;
+  /** The answer stopped mid-way; the text that arrived stays on screen. */
+  interrupted?: boolean;
   streaming?: boolean;
   error?: string | null;
   model?: string | null;
@@ -67,6 +69,8 @@ export interface ChatMessage {
 export interface StreamOutcome {
   ok: boolean;
   errorAr?: string;
+  /** The stream stopped after some text had already arrived. */
+  interrupted?: boolean;
 }
 
 export function newMessageId(prefix = "m"): string {
@@ -109,8 +113,8 @@ export async function streamChat(options: {
       signal: options.signal,
     });
   } catch (error) {
-    if ((error as { name?: string })?.name === "AbortError") return { ok: false };
-    return { ok: false, errorAr: "مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني." };
+    if ((error as { name?: string })?.name === "AbortError") return { ok: false, interrupted: true };
+    return { ok: false, interrupted: true, errorAr: "مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني." };
   }
 
   if (!res.ok || !res.body) {
@@ -160,8 +164,8 @@ export async function streamChat(options: {
     }
     if (buffer.trim()) handleFrame(buffer);
   } catch (error) {
-    if ((error as { name?: string })?.name === "AbortError") return { ok: false };
-    return { ok: false, errorAr: "الاتصال اتقطع قبل آخر الرد." };
+    if ((error as { name?: string })?.name === "AbortError") return { ok: false, interrupted: true };
+    return { ok: false, interrupted: true, errorAr: "الاتصال اتقطع قبل آخر الرد." };
   }
 
   return failure ? { ok: false, errorAr: failure } : { ok: true };
