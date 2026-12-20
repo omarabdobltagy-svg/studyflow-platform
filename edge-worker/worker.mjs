@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "2798ffe23032e43f31d2920b9d4b704ac604ad61";
+var BUILD_COMMIT = "2075a4b8b4c73455098603c32c8f251b00695e88";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "canvas: the centring padding goes on the inline end, where the rail is";
-var BUILD_AT = "2026-12-20T02:37:20.559Z";
+var BUILD_SUBJECT = "canvas: the field takes two thirds of its card";
+var BUILD_AT = "2026-12-20T02:37:53.337Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
