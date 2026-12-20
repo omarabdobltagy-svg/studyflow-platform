@@ -16,7 +16,10 @@
   font-family:var(--font-ar);
   font-weight:400;
   -webkit-font-smoothing:antialiased;
-  overflow:hidden;
+  /* The field is taller than a phone: it scrolls, and the last card can clear
+     the dock instead of being cut by it. */
+  overflow-x:hidden;
+  overflow-y:auto;
   font-feature-settings:"tnum" 1;
 }
 img{display:block;max-width:100%}
@@ -566,7 +569,8 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-grid-layer{inset:0;background-size:26px 26px}
   .mw-beams,.mw-vignette,.mw-add-node{display:none}
 
-  .mw-canvas-head{position:static;width:auto;left:auto;top:auto;order:0;margin:0 0 6px}
+  /* the floating zoom bar is 40 tall: the title starts under it, never behind */
+  .mw-canvas-head{position:static;width:auto;left:auto;top:auto;order:0;margin:0 0 6px;padding-top:52px}
   .mw-canvas-head h1{font-size: 27px}
   .mw-canvas-head .mw-meta-line{margin-top:9px;font-size: 11px}
 
@@ -625,8 +629,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   /* The shadow belongs to the drawer only while it is open. Parked off-screen
      it still painted 80px of it back into the page, which is the dark right
      edge he was seeing with nothing open. */
+  /* A drawer is a card like every other surface: the corners facing the page
+     are round. Square was the only unrounded box in the product. */
   .mw-panel{position:fixed!important;top:0!important;bottom:0!important;height:100dvh;
-    width:min(304px,88vw)!important;z-index:70;border-radius:0!important;
+    width:min(304px,88vw)!important;z-index:70;
+    border-start-start-radius:24px!important;border-end-start-radius:24px!important;
+    border-start-end-radius:0!important;border-end-end-radius:0!important;
     transition:transform .5s var(--ease-std);overflow-y:auto;box-shadow:none}
   .mw-body.m-nav .mw-nav,.mw-body.m-rail .mw-rail{
     box-shadow:-30px 0 80px color-mix(in srgb, var(--shadow-tint) 80%, transparent)}
@@ -815,7 +823,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-zoom-btn{min-width:44px!important;padding:0 6px!important}
 .mw-zoom-pct{min-width:46px;text-align:center;font-size: 11px;font-variant-numeric:tabular-nums;color:var(--text-muted)}
 .mw-pz-hint{
-  position:absolute;inset-inline:0;bottom:calc(96px + env(safe-area-inset-bottom,0px));margin:0 auto;
+  position:absolute;inset-inline:0;bottom:calc(var(--dock-h,76px) + 20px + env(safe-area-inset-bottom,0px));margin:0 auto;
   width:max-content;max-width:80%;z-index:6;pointer-events:none;
   padding:7px 14px;border-radius:999px;font-size: 12px;font-weight:600;
   color:var(--text-muted);background:color-mix(in srgb,var(--surface,#fff) 86%,transparent);
