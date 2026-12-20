@@ -547,6 +547,8 @@ export async function handleCoreHttp(
             nameEn: m.nameEn,
             author: m.author,
             evidence: m.evidence,
+            whenToUse: m.whenToUse,
+            sourceShort: m.sourceShort,
             baseMinutes: m.baseMinutes,
             quickMinutes: m.quickMinutes,
             subjectKinds: m.subjectKinds,

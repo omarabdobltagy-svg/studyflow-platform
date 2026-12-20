@@ -114,6 +114,8 @@ export type MethodRow = {
   nameEn?: string;
   author?: string;
   evidence?: string;
+  whenToUse?: string;
+  sourceShort?: string;
   baseMinutes: number;
   quickMinutes?: number;
   subjectKinds: string[];

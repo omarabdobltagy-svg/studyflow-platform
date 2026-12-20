@@ -27,6 +27,8 @@ export type MethodShape = {
   availableMinutes?: number;
   /** The platform's own sentence about which size it picked, and why. */
   decisionAr?: string;
+  /** «Robinson 1946» — واحد وسنة، آخر اللوحة. */
+  sourceShort?: string;
   isCustom?: boolean;
 };
 
@@ -106,6 +108,12 @@ export function MethodPanel({
           );
         })}
       </ol>
+      {method.sourceShort ? (
+        <p className={styles.source} data-source>
+          {"المصدر: "}
+          <bdi dir={/[A-Za-z]/.test(method.sourceShort) ? "ltr" : "rtl"}>{method.sourceShort}</bdi>
+        </p>
+      ) : null}
       {hidden > 0 ? (
         <button type="button" className={styles.more} onClick={() => setAll(true)}>
           {`+${num(hidden)} خطوات`}

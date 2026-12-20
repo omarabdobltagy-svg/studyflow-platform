@@ -2287,6 +2287,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       availableMinutes: remainingTodayMin,
       decisionAr,
       isCustom: def.custom,
+      sourceShort: def.custom ? undefined : getMethod(def.id)?.sourceShort,
       steps: stepsDef.map((st) => {
         const id = `${def.id}_${variant}_${st.order}`;
         const tick = ticks[id];

@@ -50,6 +50,7 @@ export interface CanvasNode {
     quickMinutes?: number;
     availableMinutes?: number;
     decisionAr?: string;
+    sourceShort?: string;
     isCustom?: boolean;
     nameEn?: string;
     author?: string;

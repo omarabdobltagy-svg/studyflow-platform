@@ -1,4 +1,4 @@
-import json, sys
+import json, re, sys
 path = sys.argv[1]
 d = json.load(open(path))
 NODE = {"lecture": "lesson", "review": "review"}
@@ -42,12 +42,38 @@ export interface MethodDef {
   quickSteps: MethodStepDef[];
   /** سبب كل تركيبة: طريقة × نوع درس × مادة. */
   whyMatrix: Record<string, Record<string, string>>;
+  /** سطر واحد قصير عن مصدرها، بيتعرض آخر اللوحة. */
+  sourceShort: string;
+  /** إمتى تستخدمها، بالعربي وبس — ده اللي بيتعرض في القايمة. */
+  whenToUse: string;
 }
 
 export const METHOD_LIBRARY_VERSION = 3;
 
 export const METHODS: MethodDef[] = [''']
 energy = {"sq3r":2,"pq4r":2,"cornell":2,"feynman":2,"active_recall":2,"spaced":2,"mind_map":2,"interleaving":2,"elaboration":2}
+def source_short(m):
+    """«Robinson 1946» / «Thomas & Robinson 1972» — من author وyear في الملف، بلا نص جديد."""
+    author = (m.get("author") or "").split("—")[0].strip()
+    paren = re.search(r"\((\d{4})\)", author)
+    year = paren.group(1) if paren else (str(m.get("year")) if m.get("year") else "")
+    author = re.sub(r"\(\d{4}\)", "", author).strip()
+    segments = [seg.strip(" .،") for seg in re.split(r"[\u0600-\u06FF]+", author) if seg.strip(" .،")]
+    names = []
+    for seg in segments:
+        if not re.search(r"[A-Za-z]", seg):
+            continue
+        if seg.rstrip(".").endswith("et al"):
+            names.append(seg.strip())
+            continue
+        words = [w for w in seg.split() if re.search(r"[A-Za-z]", w)]
+        if words:
+            names.append(words[-1])
+    if not names:
+        arabic = re.sub(r"^(منسوبة إلى|تقييم)\s*", "", (m.get("author") or "").split("—")[0].strip())
+        return f"{arabic} {year}".strip()
+    return f"{' & '.join(names)} {year}".strip()
+
 for m in d["methods"]:
     steps = [{"order": s["order"], "label": s["label"], "hint": s["action"], "minutes": s["minutes"]} for s in m["full"]["steps"]]
     qsteps = [{"order": s["order"], "label": s["label"], "hint": s["action"], "minutes": s["minutes"]} for s in m["quick"]["steps"]]
@@ -57,6 +83,7 @@ for m in d["methods"]:
         "nodeKinds": [NODE[t] for t in m["lessonTypes"]], "energyCost": energy.get(m["id"], 2),
         "baseMinutes": m["full"]["minutes"], "steps": steps,
         "quickMinutes": m["quick"]["minutes"], "quickSteps": qsteps, "whyMatrix": m["whyMatrix"],
+        "sourceShort": source_short(m), "whenToUse": m.get("whenToUse", ""),
     }
     out.append(json.dumps(obj, ensure_ascii=False, indent=2) + ",")
 out.append("];\n")

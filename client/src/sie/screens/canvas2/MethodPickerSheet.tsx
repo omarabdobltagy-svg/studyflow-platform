@@ -135,7 +135,8 @@ export function MethodPickerSheet({ node, onClose }: { node: CanvasNode | null; 
                   <span className={styles.name}>{row.nameAr}</span>
                   <span className={styles.minutes}>{`${row.baseMinutes} د`}</span>
                 </span>
-                <span className={styles.oneLine}>{row.evidence ?? ""}</span>
+                {/* إمتى تستخدمها بالعربي وبس: مفيش أسماء دراسات لاتيني في القايمة. */}
+                <span className={styles.oneLine} dir="rtl">{row.whenToUse ?? ""}</span>
                 <span className={styles.meta}>{`${row.stepCount} خطوات`}{current ? " · دي اللي شغالة" : ""}</span>
               </button>
             );

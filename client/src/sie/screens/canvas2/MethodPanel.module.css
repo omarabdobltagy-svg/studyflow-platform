@@ -264,3 +264,12 @@
   overflow-wrap: break-word;
   word-break: normal;
 }
+
+/* سطر المصدر: اسم واحد وسنة، عشان يسأل «تبع أنهي نظام» ويلاقي إجابة. */
+.source {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #8a8078;
+  unicode-bidi: plaintext;
+}
