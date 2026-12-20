@@ -361,3 +361,77 @@
 .slotActive {
   padding-inline-end: 0;
 }
+
+/* ---- The path has to read as a path -------------------------------------
+   A 1px hairline with a dot beside a card is a divider, not a route. The line
+   is 3px, every station is a real marker, a short rail ties each marker to its
+   card, and the rows are tight enough that four stations fit on one tablet
+   screen instead of two. */
+.spine > * + * {
+  margin-top: 18px;
+}
+
+.line {
+  width: 3px !important;
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(230, 85, 24, 0.25), rgba(230, 85, 24, 0.75));
+}
+
+.row,
+.slot {
+  padding-inline-end: 34px;
+}
+
+/* the marker: 10px on a waiting station, 16px with a ring on the one he is on */
+.node {
+  inset-inline-end: 0;
+  top: 20px;
+  width: 10px;
+  height: 10px;
+  border-width: 2px;
+}
+
+.slotActive .node,
+.row[data-path-state="now"] .node {
+  inset-inline-end: -3px;
+  width: 16px;
+  height: 16px;
+  border-width: 3px;
+  box-shadow: 0 0 0 6px rgba(230, 85, 24, 0.16);
+}
+
+/* the rail from the marker to the card: without it the dot floats */
+.row::after,
+.slot::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 24px;
+  width: 20px;
+  height: 2px;
+  background: rgba(230, 85, 24, 0.55);
+  border-radius: 2px;
+}
+
+.slotActive::after,
+.row[data-path-state="now"]::after {
+  top: 27px;
+  inset-inline-end: 16px;
+  width: 18px;
+  height: 3px;
+  background: #e65518;
+}
+
+/* waiting stations are compact rows, not cards: title, subject, length */
+.row {
+  min-height: 64px;
+  padding: 8px 12px;
+  padding-inline-end: 34px;
+  border-radius: 12px;
+}
+
+.row[data-path-state="done"] {
+  min-height: 44px;
+  padding-block: 6px;
+  opacity: 0.72;
+}
