@@ -64,7 +64,9 @@
   scrollbar-width: none;
   /* the line continues under the fold: the last few pixels fade instead of
      ending in a cut card */
-  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 40px), transparent 100%);
+  /* فوق: السطر اللي بيدخل تحت الهيدر بيبهت بدل ما يتقطع نصّه على الحافة.
+     تحت: آخر كارت بيبهت بدل ما ينتهي بقصّة. */
+  mask-image: linear-gradient(180deg, transparent 0, #000 16px, #000 calc(100% - 40px), transparent 100%);
 }
 
 .scroll::-webkit-scrollbar {

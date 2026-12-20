@@ -92,7 +92,9 @@ export function MethodPanel({
     <section className={styles.panel} data-method-panel aria-label={`طريقة المذاكرة: ${method.nameAr}`}>
       <header className={styles.head}>
         <span className={styles.title}>مهام النهاردة</span>
-        <span className={styles.count}>{`${num(doneCount)} / ${num(total)}`}</span>
+        {/* «١ من ٨» مش «١/٨»: الشرطة المائلة في سياق عربي بتقلب الترتيب
+            وبتخلّي «٨ / ١» مقروءة غلط. */}
+        <span className={styles.count}>{`${num(doneCount)} من ${num(total)}`}</span>
       </header>
       <p className={styles.method}>{method.nameAr}</p>
       <p className={styles.why} data-why>{method.whyAr}</p>
