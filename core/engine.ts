@@ -2080,7 +2080,10 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
   const examFactorActive = typeof daysToConfirmedExam === "number" && daysToConfirmedExam <= 14;
   const bySubject = state.student.enrolledSubjectIds.map((subId) => {
     const sub = CATALOG_SUBJECTS.find((s) => s.id === subId);
-    const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId);
+    /* One count in the whole app: the lessons that can actually enter the plan.
+       A coverage-only lesson is never scheduled, so it is not in the denominator
+       either — otherwise this screen says «٠ من ٥٠» while the roadmap says ١٣. */
+    const lessons = CATALOG_LESSONS.filter((l) => l.subjectId === subId && !l.coverageOnly);
     const cov = lessons.filter((l) => state.lessonStates[l.id]?.covered).length;
     // Minutes come from the plan's own estimates and from what was actually
     // recorded; nothing here is a constant.
@@ -2173,6 +2176,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     }
 
     const schedulable = lessons.filter((l) => !l.coverageOnly);
+    /* `subCompleted` is counted over every lesson above; the folder's own count
+       has to be over the same set it divides by, or completed can pass total. */
+    const schedulableCompleted = schedulable.filter((l) => {
+      const st = state.lessonStates[l.id];
+      return completionClaim(st) === "done";
+    }).length;
     const coverageOnly = lessons.filter((l) => l.coverageOnly);
     const coverageCompleted = coverageOnly.filter((l) => {
       const st = state.lessonStates[l.id];
@@ -2182,9 +2191,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     return {
       subjectId: subId,
       subjectName: sub?.nameAr ?? subId,
-      completedCount: subCompleted,
+      completedCount: schedulableCompleted,
       totalCount,
-      pct: totalCount > 0 ? Math.round((subCompleted / totalCount) * 100) : 0,
+      pct: totalCount > 0 ? Math.round((schedulableCompleted / totalCount) * 100) : 0,
       statedCount: subStated,
       coverageTotal: coverageOnly.length,
       coverageCompleted,
