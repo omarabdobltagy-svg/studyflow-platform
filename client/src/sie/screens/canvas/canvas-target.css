@@ -2358,3 +2358,17 @@ body {
 @media (min-width:1440px){
   .mw-spine-slot [class*="_spine_"]{max-width:min(520px,100%)!important}
 }
+
+/* العمود الأوسط بيسكرول لوحده: الكارت ولوحة الخطوات بيوصلوا كاملين، والنافبار
+   مش بيغطيهم على الشاشات القصيرة (٧٦٨). */
+@media (min-width:1024px){
+  .mw-app,.mw-body{min-height:0}
+  .mw-stage{
+    min-height:0;
+    max-height:calc(100dvh - 96px);
+    overflow-y:auto;
+    scrollbar-width:none;
+    padding-bottom:calc(76px + 24px);
+  }
+  .mw-stage::-webkit-scrollbar{width:0;height:0}
+}

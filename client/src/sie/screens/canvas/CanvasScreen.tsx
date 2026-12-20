@@ -1835,12 +1835,19 @@ export function CanvasScreen() {
         </aside>
 
         {/* ------------------------------- rail (left) ------------------------------- */}
-        {/* No recorded minutes, no panel: a bordered column with nothing in it
-            is an empty frame, and an empty frame says less than nothing. */}
-        {weekActual > 0 ? (
+        {/* اللوحة بتترندر دايمًا: عمود فاضي بيبان كإطار مكسور، وحالة فاضية
+            بتقول الحقيقة — لسه مفيش جلسات مسجلة. */}
         <aside className="mw-panel mw-rail" id="mw-rail-panel">
-          {/* No recorded minutes, no activity card: a header over an empty
-              grid says less than nothing. The rail keeps what is real. */}
+          {weekActual === 0 ? (
+            <div className="mw-raised" data-rail-empty>
+              <div className="mw-rail-head">
+                <h3>نشاط الأسبوع</h3>
+              </div>
+              <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.7, color: "var(--text-2)" }}>
+                لسه مفيش جلسات مسجلة الأسبوع ده. أول ما تسجّل جلسة، الدقايق والرسم البياني هيظهروا هنا.
+              </p>
+            </div>
+          ) : null}
           {weekActual > 0 ? (
             <>
           <div className="mw-rail-head">
@@ -1916,7 +1923,6 @@ export function CanvasScreen() {
           </div>
           <div className="mw-rail-grip" />
         </aside>
-        ) : null}
 
 
 
