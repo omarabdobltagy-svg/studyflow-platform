@@ -133,11 +133,18 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   /* The station he is on, picked exactly as the wide canvas picks it: the first
      one that is not finished, and a finished day opens on its last station
      instead of on nothing. One rule for every width. */
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const activeIndex = useMemo(() => {
+    /* A row of «المسار» takes the canvas to that subject's step; until one is
+       tapped the line stays on the step he is actually on. */
+    if (pickedId) {
+      const at = nodes.findIndex((node) => node.id === pickedId);
+      if (at >= 0) return at;
+    }
     const open = nodes.findIndex((node) => node.status !== "done");
     if (open >= 0) return open;
     return Math.max(0, nodes.length - 1);
-  }, [nodes]);
+  }, [nodes, pickedId]);
 
   /* A branch is a real source the step is tied to: the teacher's channel, the
      lecture's own file. The plan carries one per step, and nothing else — a
@@ -346,7 +353,23 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
             <h2 className={styles.panelTitle}>المسار</h2>
             <ul className={styles.tree}>
               {subjects.map((row) => (
-                <li key={row.subjectName} className={styles.treeRow} data-on={row.subjectName === nodes[activeIndex]?.subjectName ? "true" : undefined}>
+                <li
+                  key={row.subjectName}
+                  className={styles.treeRow}
+                  data-on={row.subjectName === nodes[activeIndex]?.subjectName ? "true" : undefined}
+                  onClick={() => {
+                    const first = nodes.find((node) => node.subjectName === row.subjectName);
+                    if (first) setPickedId(first.id);
+                  }}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    const first = nodes.find((node) => node.subjectName === row.subjectName);
+                    if (first) setPickedId(first.id);
+                  }}
+                >
                   <span className={styles.treeName}>{row.subjectName}</span>
                   {/* Same words as the wide canvas, never a fraction, and never
                       a numerator bigger than the whole. */}
