@@ -30459,9 +30459,11 @@ function computeBootstrapSnapshot(state, viewer) {
                مفيهاش الحقل، فبينزل null والشاشة بترجع لسلوكها القديم. */
             /* الخطط القديمة (والخطة اللي بناها الـAI) بتيجي بلا `linkedLessonIds`،
                فالمطابقة بالعنوان هي اللي بتلاقي الوحدة. */
-            unitName: node2.unitName ?? CATALOG_LESSONS.find((l) => l.id === node2.linkedLessonIds?.[0])?.chapterTitle ?? CATALOG_LESSONS.find(
-              (l) => l.titleAr.trim() === (node2.lessonLabels?.[0] ?? "").trim()
-            )?.chapterTitle ?? null,
+            unitName: node2.unitName ?? CATALOG_LESSONS.find((l) => l.id === node2.linkedLessonIds?.[0])?.chapterTitle ?? CATALOG_LESSONS.find((l) => {
+              const label = (node2.lessonLabels?.[0] ?? "").trim();
+              if (!label) return false;
+              return l.titleAr.trim() === label || label === `${l.chapterTitle.trim()}: ${l.titleAr.trim()}`;
+            })?.chapterTitle ?? null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
             skillTitles: skillTitlesForLessons(node2.linkedLessonIds),
@@ -31522,10 +31524,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e1f8640319b347a944473bc4bea2692323e1217f";
+var BUILD_COMMIT = "9fe24fc0e119f8a40cdae36c7acd6ec356799fe5";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(station): find the unit by lesson title when the plan carries no lesson ids";
-var BUILD_AT = "2026-12-20T16:48:08.213Z";
+var BUILD_SUBJECT = "fix(station): match the unit against the plan's branch:lesson label too";
+var BUILD_AT = "2026-12-20T16:48:55.065Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
