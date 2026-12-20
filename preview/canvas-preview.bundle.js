@@ -1,6 +1,15 @@
 "use strict";
 (() => {
   // client/src/sie/screens/canvas2/pathLayout.ts
+  var clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  function fanPath(s, t, curvature = 0.25) {
+    const dx = t.x - s.x;
+    const k = clamp(0.5 * Math.abs(dx), 20, 120) * Math.sign(dx || 1);
+    const c1 = { x: s.x + k, y: s.y };
+    const c2 = { x: t.x - k, y: t.y };
+    void curvature;
+    return `M ${s.x},${s.y} C ${c1.x},${c1.y} ${c2.x},${c2.y} ${t.x},${t.y}`;
+  }
   function spineSegment(x, y0, y1, badgeR = 16) {
     return `M ${x},${y0} L ${x},${y1 - badgeR}`;
   }
@@ -53,21 +62,26 @@
   var BADGE = PHONE ? 28 : 30;
   var GUTTER = 16;
   var HEAD_GAP = 12;
+  var RING_ROOM = 160;
+  var TAB_CARD_W = Math.min(520, Math.max(280, 2 * (VIEW_W - SPINE_X - RING_ROOM)));
+  var CARD_X = PHONE ? GUTTER : SPINE_X - TAB_CARD_W / 2;
   var tk = {
     spineX: SPINE_X,
-    cardW: PHONE ? SPINE_X - GUTTER - 16 : Math.min(520, VIEW_W - 200),
+    cardW: PHONE ? SPINE_X - GUTTER - 16 : TAB_CARD_W,
     badge: BADGE,
     /* الكارت بيبدأ عند الحد العلوي للبادج، فالـoverlap سالب بمقدار نصف البادج. */
     overlap: -(BADGE / 2),
-    gap: 58,
+    gap: 68,
     rowH: 56,
     headerH: HEADER_H
   };
   var root = document.getElementById("root");
   var nowIndex = STATIONS.findIndex((s) => s.state === "now");
-  var headH = STATIONS.map(() => 48);
+  var headH = STATIONS.map((st) => st.state === "now" ? 68 : 48);
   var cardH = 220;
-  var satBlock = (n) => n ? 40 + Math.ceil(n / 2) * 72 - 8 : 0;
+  var TILE = 88;
+  var stackH = (n) => n ? n * TILE + (n - 1) * 12 : 0;
+  var satBlock = (n) => PHONE ? n ? 16 + n * 44 + 20 : 0 : n ? Math.max(0, Math.round((stackH(n) - cardH) / 2)) + 16 : 0;
   function items() {
     return STATIONS.map((s, i) => ({
       id: s.id,
@@ -109,7 +123,7 @@
       const right = SPINE_X - b.r - HEAD_GAP;
       const el = document.createElement("div");
       el.className = "head" + (st.state === "now" ? " head-now" : "");
-      el.style.cssText = `left:${GUTTER}px;top:${top}px;width:${right - GUTTER}px`;
+      el.style.cssText = PHONE ? `left:${GUTTER}px;top:${top}px;width:${right - GUTTER}px` : `left:${CARD_X}px;top:${top}px;width:${tk.cardW}px;justify-content:center`;
       el.innerHTML = `<h2 class="head-title"><bdi>${st.title}</bdi></h2><span class="pill-row"><span class="pill pill-${st.state}">${st.pill}</span></span>`;
       root.appendChild(el);
     });
@@ -119,7 +133,7 @@
       const cardTop = b.y - b.r + headH[nowIndex] + 10;
       const el = document.createElement("div");
       el.className = "card";
-      el.style.cssText = `left:${GUTTER}px;top:${cardTop}px;width:${cardW}px`;
+      el.style.cssText = `left:${CARD_X}px;top:${cardTop}px;width:${cardW}px`;
       el.innerHTML = `
       <div class="meta">
         <span class="chip">\u0627\u0644\u0645\u0627\u062F\u0629<b>\u0627\u0644\u062A\u0627\u0631\u064A\u062E</b></span>
@@ -129,25 +143,52 @@
       <button class="cta" type="button">\u062E\u0644\u0635\u062A</button>
       <p class="card-count">\u0664 \u0645\u0647\u0627\u0645</p>`;
       root.appendChild(el);
-      const sats = STATIONS[nowIndex].sats ?? [];
-      const gap = 8;
-      const tileW = Math.floor((cardW - gap) / 2);
-      const tileH = 64;
-      sats.forEach((s, k) => {
-        const col = k % 2;
-        const row = Math.floor(k / 2);
-        const left = GUTTER + (col === 0 ? 0 : tileW + gap);
-        const top = cardTop + cardH + 40 + row * (tileH + gap);
-        const tile = document.createElement("div");
-        tile.className = "sat" + (s.done ? " sat-done" : "");
-        tile.style.cssText = `left:${left}px;top:${top}px;width:${tileW}px;height:${tileH}px`;
-        tile.innerHTML = `<span class="sat-title">${s.title}</span><span class="sat-count">${s.count}</span>`;
-        root.appendChild(tile);
-        const p = document.createElementNS(svgNS, "path");
-        p.setAttribute("d", `M ${left + tileW / 2},${cardTop + cardH} L ${left + tileW / 2},${top}`);
-        p.setAttribute("class", "fan");
-        svg.appendChild(p);
-      });
+      const steps = STATIONS[nowIndex].sats ?? [];
+      if (steps.length && !PHONE) {
+        const tile = TILE;
+        const sideGap = VIEW_W >= 1280 ? 64 : 56;
+        const satX = CARD_X + cardW + sideGap;
+        const ports = steps.map(
+          (_, k) => steps.length === 2 ? 0.38 + 0.22 * k : 0.5 + (k - (steps.length - 1) / 2) * ((TILE + 12) / cardH)
+        );
+        steps.forEach((st, k) => {
+          const portY = cardTop + Math.round(cardH * ports[k]);
+          const top = portY - tile / 2;
+          const el2 = document.createElement("div");
+          el2.className = "tile" + (st.done ? " tile-done" : "");
+          el2.style.cssText = `left:${satX}px;top:${top}px;width:${tile}px;height:${tile}px`;
+          el2.innerHTML = `<span class="tile-title">${st.title}</span><span class="tile-count">${st.count}</span>`;
+          root.appendChild(el2);
+          const p2 = document.createElementNS(svgNS, "path");
+          p2.setAttribute("d", fanPath({ x: CARD_X + cardW, y: portY }, { x: satX, y: portY }));
+          p2.setAttribute("class", "fan");
+          svg.appendChild(p2);
+        });
+      }
+      if (steps.length && PHONE) {
+        const branchX = SPINE_X - 60;
+        const firstDot = cardTop + cardH + 16 + 22;
+        const lastDot = firstDot + (steps.length - 1) * 44;
+        const line = document.createElementNS(svgNS, "path");
+        line.setAttribute(
+          "d",
+          `M ${branchX},${cardTop + cardH} L ${branchX},${lastDot} Q ${branchX},${lastDot + 20} ${SPINE_X},${lastDot + 20}`
+        );
+        line.setAttribute("class", "branch");
+        svg.appendChild(line);
+        steps.forEach((st, k) => {
+          const dotY = firstDot + k * 44;
+          const dot = document.createElement("div");
+          dot.className = "dot" + (st.done ? " dot-done" : "");
+          dot.style.cssText = `left:${branchX - 5}px;top:${dotY - 5}px`;
+          root.appendChild(dot);
+          const el2 = document.createElement("div");
+          el2.className = "step";
+          el2.style.cssText = `left:${GUTTER}px;top:${dotY - 22}px;width:${branchX - 12 - GUTTER}px`;
+          el2.innerHTML = `<span class="step-title">${st.title}</span><span class="step-count">${st.count}</span>`;
+          root.appendChild(el2);
+        });
+      }
     }
     layout.badges.forEach((b, i) => {
       if (i === 0) return;

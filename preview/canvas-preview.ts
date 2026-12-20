@@ -7,7 +7,7 @@
  * البادج متمركز على العمود، والعنوان والبيل على شماله محاذيين لليمين،
  * والكارت النشط بيقف قبل العمود فمفيش نص بيتقطع.
  */
-import { layoutPath, spineSegment, type PathTokens } from "../client/src/sie/screens/canvas2/pathLayout";
+import { fanPath, layoutPath, spineSegment, type PathTokens } from "../client/src/sie/screens/canvas2/pathLayout";
 
 type Station = {
   id: string;
@@ -48,13 +48,17 @@ const BADGE = PHONE ? 28 : 30;
 const GUTTER = 16;
 const HEAD_GAP = 12;
 
+/* على التابلت الكارت متمركز على العمود، وبيسيب على يمينه مساحة للحلقة الجانبية. */
+const RING_ROOM = 160;
+const TAB_CARD_W = Math.min(520, Math.max(280, 2 * (VIEW_W - SPINE_X - RING_ROOM)));
+const CARD_X = PHONE ? GUTTER : SPINE_X - TAB_CARD_W / 2;
 const tk: PathTokens = {
   spineX: SPINE_X,
-  cardW: PHONE ? SPINE_X - GUTTER - 16 : Math.min(520, VIEW_W - 200),
+  cardW: PHONE ? SPINE_X - GUTTER - 16 : TAB_CARD_W,
   badge: BADGE,
   /* الكارت بيبدأ عند الحد العلوي للبادج، فالـoverlap سالب بمقدار نصف البادج. */
   overlap: -(BADGE / 2),
-  gap: 58,
+  gap: 68,
   rowH: 56,
   headerH: HEADER_H,
 };
@@ -63,10 +67,15 @@ const root = document.getElementById("root") as HTMLElement;
 const nowIndex = STATIONS.findIndex((s) => s.state === "now");
 
 /* الارتفاعات المقاسة: رأس كل محطة، وكارت المحطة النشطة. */
-const headH: number[] = STATIONS.map(() => 48);
+const headH: number[] = STATIONS.map((st) => (st.state === "now" ? 68 : 48));
 let cardH = 220;
 
-const satBlock = (n: number) => (n ? 40 + Math.ceil(n / 2) * 72 - 8 : 0);
+/* مسار الخطوات: ١٦ فوق أول نقطة + ٤٤ لكل خطوة + ٢٠ لقوس الرجوع للعمود. */
+/* تابلت: الحلقة الجانبية بتستاك عمودي، واللي يفيض تحت الكارت بيتحسب في ارتفاع البلوك. */
+const TILE = 88;
+const stackH = (n: number) => (n ? n * TILE + (n - 1) * 12 : 0);
+const satBlock = (n: number) =>
+  PHONE ? (n ? 16 + n * 44 + 20 : 0) : n ? Math.max(0, Math.round((stackH(n) - cardH) / 2)) + 16 : 0;
 
 function items() {
   return STATIONS.map((s, i) => ({
@@ -117,7 +126,9 @@ function draw(layout: ReturnType<typeof layoutPath>) {
     const right = SPINE_X - b.r - HEAD_GAP;
     const el = document.createElement("div");
     el.className = "head" + (st.state === "now" ? " head-now" : "");
-    el.style.cssText = `left:${GUTTER}px;top:${top}px;width:${right - GUTTER}px`;
+    el.style.cssText = PHONE
+      ? `left:${GUTTER}px;top:${top}px;width:${right - GUTTER}px`
+      : `left:${CARD_X}px;top:${top}px;width:${tk.cardW}px;justify-content:center`;
     el.innerHTML =
       `<h2 class="head-title"><bdi>${st.title}</bdi></h2>` +
       `<span class="pill-row"><span class="pill pill-${st.state}">${st.pill}</span></span>`;
@@ -131,7 +142,7 @@ function draw(layout: ReturnType<typeof layoutPath>) {
     const cardTop = b.y - b.r + headH[nowIndex] + 10;
     const el = document.createElement("div");
     el.className = "card";
-    el.style.cssText = `left:${GUTTER}px;top:${cardTop}px;width:${cardW}px`;
+    el.style.cssText = `left:${CARD_X}px;top:${cardTop}px;width:${cardW}px`;
     el.innerHTML = `
       <div class="meta">
         <span class="chip">المادة<b>التاريخ</b></span>
@@ -142,27 +153,59 @@ function draw(layout: ReturnType<typeof layoutPath>) {
       <p class="card-count">٤ مهام</p>`;
     root.appendChild(el);
 
-    /* الساتلايتس ٢×٢ تحت الكارت. */
-    const sats = STATIONS[nowIndex].sats ?? [];
-    const gap = 8;
-    const tileW = Math.floor((cardW - gap) / 2);
-    const tileH = 64;
-    sats.forEach((s, k) => {
-      const col = k % 2;
-      const row = Math.floor(k / 2);
-      const left = GUTTER + (col === 0 ? 0 : tileW + gap);
-      const top = cardTop + cardH + 40 + row * (tileH + gap);
-      const tile = document.createElement("div");
-      tile.className = "sat" + (s.done ? " sat-done" : "");
-      tile.style.cssText = `left:${left}px;top:${top}px;width:${tileW}px;height:${tileH}px`;
-      tile.innerHTML = `<span class="sat-title">${s.title}</span><span class="sat-count">${s.count}</span>`;
-      root.appendChild(tile);
+    const steps = STATIONS[nowIndex].sats ?? [];
+    if (steps.length && !PHONE) {
+      /* تابلت+: حلقة جانبية على وصلات (§3.5) — بلاطة ٨٨×٨٨، منفذين 0.38H و0.60H. */
+      const tile = TILE;
+      const sideGap = VIEW_W >= 1280 ? 64 : 56;
+      const satX = CARD_X + cardW + sideGap;
+      /* منفذين على 0.38H و0.60H لما يكونوا اتنين، وفوق كده ستاك عمودي بمسافة ١٢. */
+      const ports = steps.map((_, k) =>
+        steps.length === 2 ? 0.38 + 0.22 * k : 0.5 + (k - (steps.length - 1) / 2) * ((TILE + 12) / cardH),
+      );
+      steps.forEach((st, k) => {
+        const portY = cardTop + Math.round(cardH * ports[k]);
+        const top = portY - tile / 2;
+        const el2 = document.createElement("div");
+        el2.className = "tile" + (st.done ? " tile-done" : "");
+        el2.style.cssText = `left:${satX}px;top:${top}px;width:${tile}px;height:${tile}px`;
+        el2.innerHTML = `<span class="tile-title">${st.title}</span><span class="tile-count">${st.count}</span>`;
+        root.appendChild(el2);
 
-      const p = document.createElementNS(svgNS, "path");
-      p.setAttribute("d", `M ${left + tileW / 2},${cardTop + cardH} L ${left + tileW / 2},${top}`);
-      p.setAttribute("class", "fan");
-      svg.appendChild(p);
-    });
+        const p2 = document.createElementNS(svgNS, "path");
+        p2.setAttribute("d", fanPath({ x: CARD_X + cardW, y: portY }, { x: satX, y: portY }));
+        p2.setAttribute("class", "fan");
+        svg.appendChild(p2);
+      });
+    }
+    if (steps.length && PHONE) {
+      const branchX = SPINE_X - 60;
+      const firstDot = cardTop + cardH + 16 + 22;
+      const lastDot = firstDot + (steps.length - 1) * 44;
+
+      const line = document.createElementNS(svgNS, "path");
+      /* نازل من تحت الكارت، واقف عند آخر نقطة، ويرجع للعمود بقوس صغير. */
+      line.setAttribute(
+        "d",
+        `M ${branchX},${cardTop + cardH} L ${branchX},${lastDot} Q ${branchX},${lastDot + 20} ${SPINE_X},${lastDot + 20}`,
+      );
+      line.setAttribute("class", "branch");
+      svg.appendChild(line);
+
+      steps.forEach((st, k) => {
+        const dotY = firstDot + k * 44;
+        const dot = document.createElement("div");
+        dot.className = "dot" + (st.done ? " dot-done" : "");
+        dot.style.cssText = `left:${branchX - 5}px;top:${dotY - 5}px`;
+        root.appendChild(dot);
+
+        const el = document.createElement("div");
+        el.className = "step";
+        el.style.cssText = `left:${GUTTER}px;top:${dotY - 22}px;width:${branchX - 12 - GUTTER}px`;
+        el.innerHTML = `<span class="step-title">${st.title}</span><span class="step-count">${st.count}</span>`;
+        root.appendChild(el);
+      });
+    }
   }
 
   /* بوابة الواجب: ماسة ١٦px في نص الفراغ بين بادجين، مش بتلمس حاجة. */
