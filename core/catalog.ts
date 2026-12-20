@@ -665,8 +665,14 @@ for (const lesson of CATALOG_LESSONS) {
 }
 
 const SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
+/* دروس فروع العربي بتشيل نفس البادئات دي (BAL_01, NAHW_02 …)، فالفلتر اللي
+   تحت كان بيمسحها كلها بعد ما تتضاف — فكانت الخطة بتسمّي «بلاغة: التشبيه»
+   والكتالوج مفيهوش الدرس، ووحدته ومهاراته وتغطيته كلهم بيرجعوا فاضي. */
+const BRANCH_LESSON_IDS = new Set(ARABIC_BRANCHES.flatMap((b) => b.items.map((i) => i.id)));
 const keptLessons = CATALOG_LESSONS.filter(
-  (lesson) => !SKILL_LESSON_PREFIXES.some((prefix) => lesson.id.startsWith(prefix)),
+  (lesson) =>
+    BRANCH_LESSON_IDS.has(lesson.id) ||
+    !SKILL_LESSON_PREFIXES.some((prefix) => lesson.id.startsWith(prefix)),
 );
 CATALOG_LESSONS.length = 0;
 CATALOG_LESSONS.push(...keptLessons);
