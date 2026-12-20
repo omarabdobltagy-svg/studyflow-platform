@@ -202,7 +202,7 @@
 }
 
 .railLabel {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 1.2px;
   color: var(--text-ghost);
 }
@@ -238,7 +238,7 @@
   width: 17px;
   height: 17px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   color: #0b0908;
 }
@@ -253,7 +253,7 @@
 
 .treeCount {
   margin-inline-start: auto;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -418,7 +418,7 @@
 }
 
 .ctlLabel {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -430,7 +430,7 @@
 }
 
 .latinNote {
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1.5;
   color: var(--text-ghost);
 }
@@ -474,7 +474,7 @@
   border: 1px solid var(--edge-soft);
   background: var(--bg);
   color: var(--text-muted);
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1.7;
   white-space: nowrap;
 }
@@ -505,7 +505,7 @@
   border: 1px solid var(--edge-soft);
   background: var(--wash-1);
   color: var(--text-muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.8;
 }
 
@@ -527,7 +527,7 @@
 }
 
 .railMeta {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -600,13 +600,13 @@
 }
 
 .coverageNum span {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
 /* ---- done ---- */
 .doneHead {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -820,7 +820,7 @@
   position: absolute;
   bottom: -22px;
   inset-inline-start: 4px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   white-space: nowrap;
 }

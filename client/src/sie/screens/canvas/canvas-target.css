@@ -532,8 +532,8 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line .mw-card{width:100%!important;max-width:none!important}
   .mw-card-body{display:block}
   .mw-card-side{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  .mw-cap-title{font-size:9px;line-height:1.35}
-  .mw-cap-meta,.mw-cap-pos{font-size:9px}
+  .mw-cap-title{font-size: 11px;line-height:1.35}
+  .mw-cap-meta,.mw-cap-pos{font-size: 11px}
   .mw-doc-node{display:none!important}
 }
 
@@ -575,11 +575,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 
   .mw-cap{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;
     width:100%;min-width:0;margin-top:6px;position:relative;z-index:2;padding:0 3px}
-  .mw-cap-title{font-size:10px;font-weight:600;line-height:1.35;color:var(--text-muted);
+  .mw-cap-title{font-size: 11px;font-weight:600;line-height:1.35;color:var(--text-muted);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .mw-cap-meta{font-size:9.5px;font-style:normal;color:var(--text-ghost);
+  .mw-cap-meta{font-size: 11px;font-style:normal;color:var(--text-ghost);
     white-space:nowrap;overflow:hidden;display:block;max-width:100%}
-  .mw-cap-pos{font-size:9.5px;font-style:normal;text-decoration:none;color:var(--text-faint);
+  .mw-cap-pos{font-size: 11px;font-style:normal;text-decoration:none;color:var(--text-faint);
     white-space:nowrap}
   .mw-cap[data-state="now"] .mw-cap-title{color:var(--text)}
   .mw-cap[data-state="now"] .mw-cap-pos{color:var(--accent)}
@@ -1074,11 +1074,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   border:1.5px solid var(--accent);box-shadow:0 0 0 5px rgba(230,85,24,.16),0 0 18px var(--accent-glow)}
 .mw-cap{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;
   width:100%;min-width:0;margin-top:6px;position:relative;z-index:2;padding:0 3px}
-.mw-cap-title{font-size:10px;font-weight:600;line-height:1.35;color:var(--text-muted);
+.mw-cap-title{font-size: 11px;font-weight:600;line-height:1.35;color:var(--text-muted);
   max-height:2.7em;overflow:hidden;display:block;-webkit-line-clamp:unset;text-overflow:clip}
-.mw-cap-meta{font-size:9.5px;font-style:normal;color:var(--text-ghost);
+.mw-cap-meta{font-size: 11px;font-style:normal;color:var(--text-ghost);
   white-space:nowrap;overflow:hidden;display:block;max-width:100%}
-.mw-cap-pos{font-size:9.5px;font-style:normal;text-decoration:none;color:var(--text-faint);white-space:nowrap}
+.mw-cap-pos{font-size: 11px;font-style:normal;text-decoration:none;color:var(--text-faint);white-space:nowrap}
 .mw-cap[data-state="now"] .mw-cap-title{color:var(--text)}
 .mw-cap[data-state="now"] .mw-cap-pos{color:var(--accent)}
 .mw-cap[data-state="done"] .mw-cap-title{color:#F2F5F8}
@@ -1090,8 +1090,8 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-line{position:relative!important}
   .mw-stops{width:100%;height:auto}
   .mw-track,.mw-track-done{top:7px}
-  .mw-cap-title{font-size:9px}
-  .mw-cap-meta,.mw-cap-pos{font-size:9px}
+  .mw-cap-title{font-size: 11px}
+  .mw-cap-meta,.mw-cap-pos{font-size: 11px}
 }
 
 /* ---- the card and its line fit above the dock on a tablet ----
@@ -1161,7 +1161,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     padding:9px 11px;border:1px solid rgba(255,255,255,0.07);border-radius:12px;
     background:rgba(255,255,255,0.02)}
   .mw-row:last-child{border-bottom:1px solid rgba(255,255,255,0.07)}
-  .mw-row .mw-k{font-size:10.5px;color:var(--text-ghost)}
+  .mw-row .mw-k{font-size: 11px;color:var(--text-ghost)}
   .mw-row .mw-v{font-size:13px;color:var(--text);text-align:start;font-weight:600}
 }
 
@@ -1332,7 +1332,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     background:radial-gradient(circle at 1px 1px, rgba(238,233,225,.10) 1px, transparent 0) 0 0/24px 24px}
   .mw-links{position:absolute;inset:0;pointer-events:none;z-index:1}
   .mw-links svg{width:100%;height:100%;display:block}
-  .mw-link-lbl{font-size:9px;fill:rgba(238,233,225,.45);font-family:inherit}
+  .mw-link-lbl{font-size: 11px;fill:rgba(238,233,225,.45);font-family:inherit}
   .mw-plus{fill:#0A0B0D;stroke:rgba(255,255,255,.14);stroke-width:1}
   .mw-plus-mark{stroke:rgba(238,233,225,.6);stroke-width:1.4;stroke-linecap:round}
 
@@ -1357,7 +1357,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     background:rgba(20,18,15,.92)!important;border:1px solid rgba(255,255,255,.08)!important;
     border-radius:14px!important;box-shadow:none!important;overflow:hidden}
   .mw-mini .mw-card-top h2{font-size:13px!important;font-weight:600!important;line-height:1.35!important}
-  .mw-mini .mw-mini-sub{font-size:10px!important;color:rgba(238,233,225,.5)!important}
+  .mw-mini .mw-mini-sub{font-size: 11px!important;color:rgba(238,233,225,.5)!important}
 }
 
 /* `.mw-line .mw-mini{display:none}` wins on specificity, not order: match it */
@@ -1367,7 +1367,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     background:rgba(20,18,15,.92)!important;border:1px solid rgba(255,255,255,.08)!important;
     border-radius:14px!important;box-shadow:none!important;overflow:hidden}
   .mw-line .mw-mini .mw-card-top h2{font-size:13px!important;font-weight:600!important;line-height:1.35!important}
-  .mw-line .mw-mini .mw-mini-sub{font-size:10px!important;color:rgba(238,233,225,.5)!important}
+  .mw-line .mw-mini .mw-mini-sub{font-size: 11px!important;color:rgba(238,233,225,.5)!important}
   .mw-line .mw-slot{position:absolute!important;display:block!important;width:220px!important}
   .mw-line .mw-slot:nth-of-type(2){left:408px;top:0}
   .mw-line .mw-slot:nth-of-type(3){left:408px;top:200px}
@@ -1570,14 +1570,14 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-open .mw-card{width:480px!important}
   .mw-line .mw-slot[data-state]{left:424px!important;right:auto!important;width:220px!important;
     top:var(--sy,610px)!important}
-  .mw-hop{position:absolute;top:-16px;inset-inline-start:0;font-size:10.5px;
+  .mw-hop{position:absolute;top:-16px;inset-inline-start:0;font-size: 11px;
     color:rgba(238,233,225,.55);white-space:nowrap;z-index:4}
   .mw-line::before{left:534px!important;top:60px!important;bottom:24px!important}
 }
 
 /* the active card's own hop label and its two controls at a phone-sized target */
 @media (min-width:641px){
-  .mw-hop--now{position:absolute;top:-18px;inset-inline-start:12px;font-size:10.5px;
+  .mw-hop--now{position:absolute;top:-18px;inset-inline-start:12px;font-size: 11px;
     color:#E65518;white-space:nowrap;z-index:6}
   .mw-open .mw-card-done,.mw-open .mw-card-miss{min-height:44px!important}
 }
@@ -1597,7 +1597,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
     width:26px!important;height:26px!important;font-size:11px!important;
     font-variant-numeric:tabular-nums;border-radius:999px!important}
   .mw-open .mw-node-num{box-shadow:0 0 0 4px rgba(230,85,24,.16)}
-  .mw-hop{top:-15px!important;font-size:10.5px!important;color:#9C948B!important;
+  .mw-hop{top:-15px!important;font-size: 11px!important;color:#9C948B!important;
     font-variant-numeric:tabular-nums;letter-spacing:0}
   .mw-hop--now{color:#E65518!important;font-weight:600!important}
   .mw-line::before{width:2px!important;left:533px!important}
@@ -1723,7 +1723,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 
 .mw-cov-frac em {
   font-style: normal;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 
@@ -1777,7 +1777,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   white-space: nowrap;
 }
@@ -1816,7 +1816,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   justify-content: flex-end;
 }
 .mw-bars-val {
-  font-size: 9.5px;
+  font-size: 11px;
   line-height: 1;
   color: var(--text-faint);
   margin-bottom: 2px;
@@ -1844,12 +1844,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-bars-days span {
   flex: 1 1 0;
   text-align: center;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .mw-bars-foot {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 .mw-bars-foot {
@@ -1900,7 +1900,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   display: flex;
   flex-wrap: wrap;
   gap: 3px 8px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .mw-bars-legend span {
@@ -1915,7 +1915,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   display: inline-block;
 }
 .mw-bars-range {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-faint);
   text-align: center;
   width: 100%;
@@ -1972,7 +1972,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   border: 0;
   padding: 0 0 3px;
   font: inherit;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--text-faint);
   cursor: pointer;
   border-bottom: 1.5px solid transparent;
@@ -2006,7 +2006,7 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   line-height: 1;
 }
 .mw-min-unit {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .mw-min-svg {
@@ -2021,12 +2021,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-min-days span {
   flex: 1 1 0;
   text-align: center;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-faint);
 }
 .mw-act-foot {
   margin: 2px 0 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text-faint);
   direction: rtl;
 }
@@ -2082,4 +2082,38 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-act-body .mw-act-foot {
   margin: 0;
   line-height: 1.2;
+}
+
+/* The tablet card: the same week card, shorter columns and larger labels. */
+.mw-act--compact .mw-act-head h4 {
+  display: none;
+}
+.mw-act--compact .mw-act-body {
+  height: auto;
+  min-height: 0;
+}
+.mw-act--compact .mw-act-tabs button {
+  font-size: 11px;
+}
+.mw-act--compact .mw-min-days span,
+.mw-act--compact .mw-bars-days span {
+  font-size: 11px;
+  height: auto;
+  line-height: 1.2;
+}
+.mw-act--compact .mw-bars-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-size: 11px;
+  line-height: 1.3;
+  gap: 2px 8px;
+}
+.mw-act--compact .mw-act-foot {
+  font-size: 11px;
+}
+.mw-act--compact .mw-min-total {
+  font-size: 26px;
+}
+.mw-act--compact .mw-min-unit {
+  font-size: 11px;
 }

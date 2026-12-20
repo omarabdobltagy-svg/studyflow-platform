@@ -9,6 +9,7 @@ import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
 import { NodeSheet } from "./NodeSheet";
+import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
 import styles from "./SpineScreen.module.css";
 
 /**
@@ -19,6 +20,22 @@ import styles from "./SpineScreen.module.css";
  * between every two stations. The panels are closed on a phone: the line is the
  * screen, and the numbers on it come from the snapshot, not from the layout.
  */
+
+
+/** The two canvas cards appear in their compact form from a tablet up. */
+function useMinWidth(px: number): boolean {
+  const query = `(min-width: ${px}px)`;
+  const [on, setOn] = React.useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches,
+  );
+  React.useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on2 = () => setOn(mq.matches);
+    mq.addEventListener("change", on2);
+    return () => mq.removeEventListener("change", on2);
+  }, [query]);
+  return on;
+}
 
 /** The word a station's row carries instead of its full lesson title. */
 const KIND_WORD: Record<string, string> = {
@@ -152,6 +169,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const totalLessons = subjects.reduce((sum, row) => sum + (row.totalLessons ?? 0), 0);
   const coveredPct = totalLessons > 0 ? Math.round((coveredLessons / totalLessons) * 100) : 0;
 
+  const compactCards = useMinWidth(820);
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
     ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${arDigits(totalMin)} دقيقة متوقعة`
@@ -194,20 +212,31 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         <aside className={styles.leftPanel} data-left-panel>
           <section className={styles.panel} data-week-panel>
             <h2 className={styles.panelTitle}>نشاط الأسبوع</h2>
-            <p className={styles.weekTotal}>{`${arDigits(week.reduce((sum, day) => sum + day.minutes, 0))} دقيقة`}</p>
-            <span className={styles.bars} aria-hidden="true">
-              {week.map((day) => (
-                <React.Fragment key={day.date}>
-                  <span
-                    className={styles.bar}
-                    data-today={day.date === snapshot.todayIso ? "true" : undefined}
-                    style={{ height: `${Math.max(6, Math.round((day.minutes / weekMax) * 100))}%` }}
-                  />
-                  <span className={styles.barDay}>{dayLetter(day.date)}</span>
-                </React.Fragment>
-              ))}
-            </span>
-            <p className={styles.panelMeta}>آخر ٧ أيام</p>
+            {compactCards ? (
+              /* The same week card the canvas carries, in its tablet form. */
+              <WeekActivity
+                days={snapshot.plan.days ?? []}
+                daily={(snapshot.progress.daily14 ?? []) as Day[]}
+                compact
+              />
+            ) : (
+              <>
+                <p className={styles.weekTotal}>{`${arDigits(week.reduce((sum, day) => sum + day.minutes, 0))} دقيقة`}</p>
+                <span className={styles.bars} aria-hidden="true">
+                  {week.map((day) => (
+                    <React.Fragment key={day.date}>
+                      <span
+                        className={styles.bar}
+                        data-today={day.date === snapshot.todayIso ? "true" : undefined}
+                        style={{ height: `${Math.max(6, Math.round((day.minutes / weekMax) * 100))}%` }}
+                      />
+                      <span className={styles.barDay}>{dayLetter(day.date)}</span>
+                    </React.Fragment>
+                  ))}
+                </span>
+                <p className={styles.panelMeta}>آخر ٧ أيام</p>
+              </>
+            )}
           </section>
           <section className={styles.panel} data-steps-panel>
             <ul className={styles.stepsList}>
@@ -324,10 +353,27 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           </section>
           <section className={styles.panel}>
             <h2 className={styles.panelTitle}>تغطية المنهج</h2>
-            <p className={styles.coverageNum}>{`${arDigits(coveredPct)}%`}</p>
-            <span className={styles.coverageTrack} aria-hidden="true">
-              <span className={styles.coverageFill} style={{ width: `${coveredPct}%` }} />
-            </span>
+            {compactCards ? (
+              /* The funnel itself is the card: no progress bar comes back. */
+              <>
+                <p className={styles.covDesc}>محسوبة من الدروس اللي اتغطت بأدلة مسجلة.</p>
+                <div className={styles.covField}>
+                  <CoverageField covered={coveredLessons} total={totalLessons} />
+                </div>
+                <div className={styles.covNum}>
+                  <span className={styles.covPct}>{`${arDigits(coveredPct)}%`}</span>
+                  <span className={styles.covFrac}>{`${arDigits(coveredLessons)} من ${arDigits(totalLessons)} درس`}</span>
+                </div>
+                <p className={styles.covSub}>تغطية المنهج بأدلة مسجلة</p>
+              </>
+            ) : (
+              <>
+                <p className={styles.coverageNum}>{`${arDigits(coveredPct)}%`}</p>
+                <span className={styles.coverageTrack} aria-hidden="true">
+                  <span className={styles.coverageFill} style={{ width: `${coveredPct}%` }} />
+                </span>
+              </>
+            )}
           </section>
         </aside>
       </div>

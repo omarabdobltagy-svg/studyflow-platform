@@ -124,7 +124,7 @@
   }
 
   .fact dt {
-    font-size: 9.5px;
+    font-size: 11px;
   }
 
   .fact dd {
@@ -215,7 +215,7 @@
 }
 
 .fact dt {
-  font-size: 10px;
+  font-size: 11px;
   color: #8a8078;
 }
 
@@ -383,7 +383,7 @@
   }
 
   .fact dt {
-    font-size: 9.5px;
+    font-size: 11px;
   }
 
   .fact dd {
@@ -505,7 +505,7 @@
 
   .sideIcon { font-size: 11px; color: var(--text-muted); }
   .sideTitle { font-size: 11.5px; font-weight: 600; color: var(--text); line-height: 1.35; }
-  .sideMeta { font-size: 10px; color: var(--text-faint); }
+  .sideMeta { font-size: 11px; color: var(--text-faint); }
   .side[data-done="true"] .sideCard { border-color: var(--accent); }
 }
 

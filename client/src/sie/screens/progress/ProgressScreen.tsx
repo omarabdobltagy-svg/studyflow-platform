@@ -31,6 +31,21 @@ function examSubjectLine(title: string): string {
 export default function ProgressScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
 
+  /* التقدّم sits on the same near-black ground as the plan: one app, one
+     ground. The palette is handed back when he leaves the screen. */
+  React.useEffect(() => {
+    const root = document.documentElement;
+    const before = { palette: root.dataset.palette, theme: root.dataset.theme };
+    root.dataset.palette = "instrument";
+    root.dataset.theme = "dark";
+    return () => {
+      if (before.palette) root.dataset.palette = before.palette;
+      else delete root.dataset.palette;
+      if (before.theme) root.dataset.theme = before.theme;
+      else delete root.dataset.theme;
+    };
+  }, []);
+
   const streak = snapshot?.followThrough.streak ?? 0;
   const subjects = snapshot?.progress.bySubject ?? [];
 

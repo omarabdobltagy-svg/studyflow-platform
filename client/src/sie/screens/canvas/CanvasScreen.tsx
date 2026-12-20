@@ -429,7 +429,7 @@ const Icon: React.FC<{ name: string; className?: string }> = ({ name, className 
  * sits under it for depth, and the only lit thing in the whole card is the
  * point on top.
  */
-function CoverageField({ covered, total }: { covered: number; total: number }) {
+export function CoverageField({ covered, total }: { covered: number; total: number }) {
   const [phase, setPhase] = useState(0);
   const reduced =
     typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -595,7 +595,7 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
   );
 }
 
-type Day = { date: string; estimatedMin: number; actualMin: number };
+export type Day = { date: string; estimatedMin: number; actualMin: number };
 
 /** Monotone cubic through the points: smooth, and it never overshoots a day. */
 function smoothPath(pts: { x: number; y: number }[]) {
@@ -630,12 +630,14 @@ function smoothPath(pts: { x: number; y: number }[]) {
  * the minutes the plan expects; "الخطة" is the same week as the subjects that
  * land on each day. Both read the snapshot; nothing is made up.
  */
-function WeekActivity({
+export function WeekActivity({
   days,
   daily,
+  compact = false,
 }: {
   days: { date: string; loadMin?: number; nodes: { status: string; subjectName: string; estimateMin?: number }[] }[];
   daily: Day[];
+  compact?: boolean;
 }) {
   const [tab, setTab] = useState<"done" | "plan">("done");
   /* Both tabs read the same seven days: the plan's week. Minutes come from the
@@ -700,8 +702,11 @@ function WeekActivity({
   /* One vertical gradient per column instead of stacked blocks: each subject is
      solid, and only the 6px around a boundary blends into its neighbour. A
      segment too short to carry that much blend gives up half its height. */
+  /* The tablet card is the same card with shorter columns. */
+  const colH = compact ? 56 : 80;
+  const plotH = compact ? 70 : 88;
   const columnFill = (r: { total: number; parts: { s: string; n: number }[] }) => {
-    const h = (r.total / bmax) * 80;
+    const h = (r.total / bmax) * colH;
     if (!r.parts.length) return "none";
     const stops: string[] = [];
     let y = 0;
@@ -726,7 +731,7 @@ function WeekActivity({
   };
 
   return (
-    <div className="mw-act">
+    <div className={compact ? "mw-act mw-act--compact" : "mw-act"}>
       <div className="mw-act-head">
         <div className="mw-act-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={tab === "done"} className={tab === "done" ? "is-on" : ""} onClick={() => setTab("done")}>
@@ -779,10 +784,10 @@ function WeekActivity({
           </div>
         ) : (
           <div className="mw-bars">
-            <div className="mw-bars-plot" style={{ height: "94px" }}>
+            <div className="mw-bars-plot" style={{ height: `${plotH}px` }}>
               {rows.map((r) => (
                 <div className="mw-bars-col" key={r.date}>
-                  <div className="mw-bars-stack" style={{ height: `${(r.total / bmax) * 80}px` }}>
+                  <div className="mw-bars-stack" style={{ height: `${(r.total / bmax) * colH}px` }}>
                     <span className="mw-bars-val">{r.total > 0 ? num(r.total) : ""}</span>
   <div className="mw-bars-fill" style={{ background: columnFill(r) }}>
                       {r.done > 0 ? (
