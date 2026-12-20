@@ -648,6 +648,12 @@
 .desc {
   margin: 0;
   max-width: 100%;
+  /* One line on the path card: the sentence is context, not the task. The full
+     text is a tap away in the sheet. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
   font-size: 12px;
   line-height: 1.75;
   text-align: start;
