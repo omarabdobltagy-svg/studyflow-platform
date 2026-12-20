@@ -1651,13 +1651,16 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 }
 
 .mw-link-sm {
+  /* «عرض السجل الكامل» broke into three stacked words in a squeezed flex row */
   white-space: nowrap;
+  flex: 0 0 auto;
+  max-width: none;
 }
 
 .mw-cov3d {
   position: relative;
-  height: 62%;
-  min-height: 118px;
+  height: 68%;
+  min-height: 150px;
   margin: 6px -6px 8px;
   perspective: 620px;
   overflow: hidden;
