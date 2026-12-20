@@ -139,12 +139,12 @@
           var root = document.documentElement;
           var savedMode = localStorage.getItem("sie-theme");
           var systemLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+          /* ثيم واحد: الغامق الدافي افتراضي في كل الشاشات، مش تفضيل النظام.
+             الاختيار المحفوظ من الإعدادات بيفضل يحكم. */
           var mode =
             savedMode === "light" || savedMode === "contrast" || savedMode === "dark"
               ? savedMode
-              : systemLight
-                ? "light"
-                : "dark";
+              : "dark";
           // Values written before the provider stopped persisting the default
           // were the default of the day, not a choice: clear once, then never
           // again. A student who picks a palette from here on keeps it.
