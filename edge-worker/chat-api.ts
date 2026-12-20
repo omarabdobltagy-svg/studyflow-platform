@@ -417,6 +417,7 @@ interface GeminiEvent {
   errorAr?: string;
   /** Only with DEBUG_AI=1: the raw head of the reply, for diagnosis. */
   debugRaw?: string;
+  usage?: Record<string, unknown>;
 }
 
 /* One sentence per cause, written for the student: what to do, not what broke. */
@@ -440,6 +441,7 @@ function geminiEventReader(
   let chars = 0;
   let finishReason: string | undefined;
   let upstreamError: string | undefined;
+  let usage: Record<string, unknown> | null = null;
 
   return new ReadableStream<GeminiEvent>({
     async start(controller) {
@@ -456,6 +458,9 @@ function geminiEventReader(
               error?: { message?: string };
             };
             if (parsed.error?.message) upstreamError = parsed.error.message;
+            if ((parsed as { usageMetadata?: Record<string, unknown> }).usageMetadata) {
+              usage = (parsed as { usageMetadata?: Record<string, unknown> }).usageMetadata ?? null;
+            }
             const candidate = parsed.candidates?.[0];
             if (candidate?.finishReason) finishReason = candidate.finishReason;
             const parts = candidate?.content?.parts ?? [];
@@ -500,6 +505,7 @@ function geminiEventReader(
           });
           if (debug) controller.enqueue({ debugRaw: raw.slice(0, 500) });
         }
+        if (usage) controller.enqueue({ usage });
         controller.close();
       }
     },
@@ -520,7 +526,13 @@ async function streamFromGemini(
   const contents = geminiContents(req);
   if (videoUrl) {
     const last = contents[contents.length - 1];
-    last.parts.push({ fileData: { fileUri: videoUrl } });
+    /* Twenty minutes is the cap on the free tier: an hour of video is about a
+       million tokens, and that trips the per-minute limit before the student
+       sees a word. A longer lecture is summarised from its first stretch. */
+    last.parts.push({
+      fileData: { fileUri: videoUrl },
+      videoMetadata: { startOffset: "0s", endOffset: "1200s" },
+    } as unknown as GeminiPart);
   }
   /* Search and page-reading run inside Gemini: the Worker makes one call, and
      Google does the fetching. Both are free inside the monthly allowance, and a
@@ -564,14 +576,37 @@ async function streamFromGemini(
   if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
-    console.log("chat: upstream refused", upstream.status, detail.slice(0, 300));
+    /* One line per request: how many, which model, and what came back. The
+       rate limit is a fact about the account, and guessing it is worse than
+       counting it. */
+    console.log("chat: upstream refused", JSON.stringify({ status: upstream.status, model, t: Date.now() - startedAt }));
+    if (upstream.status === 429) {
+      /* The quota is a ceiling on Gemini, not on the assistant. A plain question
+         is answered by the other model in this same worker, and the student is
+         told which one answered; only the parts that genuinely need Google —
+         a video, a live search, a scanned file — have to wait. */
+      const needsGoogle =
+        Boolean(videoUrl) || req.attachments.some((item) => item.kind === "pdf" || item.kind === "image");
+      if (!needsGoogle) {
+        const fallback = await respondWithWorkersAi(req, snapshot, env);
+        const body = await fallback.text().catch(() => "");
+        return new Response(
+          frame({ delta: "الجواب ده من نموذج أسرع، لأن المساعد الأساسي مشغول دلوقتي.\n\n" }) + body,
+          { status: 200, headers: sseHeaders() },
+        );
+      }
+      return new Response(
+        frame({
+          errorAr: videoUrl
+            ? "تلخيص الفيديو محتاج المساعد الأساسي، وهو مشغول دلوقتي. جرّب بعد شوية أو اسأل من غير لينك."
+            : "الملف أو البحث محتاج المساعد الأساسي، وهو مشغول دلوقتي. جرّب بعد شوية.",
+        }) + frame({ done: true, model, ...(debug ? { detail: detail.slice(0, 300) } : {}) }),
+        { status: 200, headers: sseHeaders() },
+      );
+    }
     return new Response(
-      frame({
-        errorAr:
-          upstream.status === 429
-            ? "الطلبات كتير دلوقتي، استنى دقيقة وجرب تاني."
-            : "مش قادر أرد دلوقتي، جرّب تاني بعد شوية.",
-      }) + frame({ done: true, model, ...(debug ? { detail: detail.slice(0, 300) } : {}) }),
+      frame({ errorAr: "مش قادر أرد دلوقتي، جرّب تاني بعد شوية." }) +
+        frame({ done: true, model, ...(debug ? { detail: detail.slice(0, 300) } : {}) }),
       { status: 200, headers: sseHeaders() },
     );
   }
@@ -592,22 +627,51 @@ async function streamFromGemini(
           /* the stream is already closed */
         }
       }, 10_000);
+      /* Internal identifiers must never reach the student, whatever the model
+         decides to quote: the prompt forbids them and this is the net under it.
+         A short hold-back keeps a match from being split across two frames. */
+      let pending = "";
+      const HOLD = 40;
+      const scrub = (text: string) =>
+        text
+          .replace(/\bBAC[_-]\d{4}[_-][A-Za-z0-9]{3,}\b/g, "الكتالوج")
+          .replace(/\bEXAM_[A-Z0-9_]+\b/g, "")
+          .replace(/\((?:night|morning|afternoon|evening|task|time|summary)\)/gi, "")
+          .replace(/ {2,}/g, " ")
+          .replace(/\n{3,}/g, "\n\n");
+      const push = (text: string) => {
+        pending += text;
+        if (pending.length <= HOLD) return;
+        const cut = pending.length - HOLD;
+        const out = scrub(pending.slice(0, cut));
+        pending = pending.slice(cut);
+        if (out) {
+          sent += out.length;
+          controller.enqueue(encoder.encode(frame({ delta: out })));
+        }
+      };
       try {
         for (;;) {
           const { value, done } = await reader.read();
           if (done) break;
+          if (value.usage) usage = value.usage;
           if (value.text) {
             /* With DEBUG_AI=1 each delta prints when the model actually handed
                it over: spaced timestamps mean the pipeline streams, a burst at
                one timestamp means the model sent it in one go. */
             if (debug) console.log("chat: delta", JSON.stringify({ t: Date.now() - startedAt, chars: value.text.length, sent }));
-            sent += value.text.length;
-            controller.enqueue(encoder.encode(frame({ delta: value.text })));
+            push(value.text);
           }
           if (value.errorAr) controller.enqueue(encoder.encode(frame({ errorAr: value.errorAr })));
           if (value.debugRaw) controller.enqueue(encoder.encode(frame({ raw: value.debugRaw })));
         }
-        controller.enqueue(encoder.encode(frame({ done: true, model, chars: sent })));
+        const rest = scrub(pending);
+        if (rest) {
+          sent += rest.length;
+          controller.enqueue(encoder.encode(frame({ delta: rest })));
+        }
+        pending = "";
+        controller.enqueue(encoder.encode(frame({ done: true, model, chars: sent, ...(usage ? { usage } : {}) })));
       } catch {
         controller.enqueue(encoder.encode(frame({ errorAr: "الاتصال اتقطع قبل آخر الرد، جرّب تاني." })));
       } finally {
