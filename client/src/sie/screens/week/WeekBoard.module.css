@@ -432,3 +432,16 @@
     flex: 0 0 auto;
   }
 }
+
+/* A row that grew keeps its cards the size of the row: the extra space goes
+   inside the card, not into a gap under it. */
+@media (min-width: 768px) {
+  .items {
+    align-content: stretch;
+  }
+
+  .item {
+    height: 100%;
+    justify-content: center;
+  }
+}
