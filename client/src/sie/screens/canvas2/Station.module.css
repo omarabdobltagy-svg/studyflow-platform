@@ -415,3 +415,87 @@
 .station[role="button"] {
   cursor: pointer;
 }
+
+/* ---- the branches beside the card --------------------------------------
+   The reference hangs the step's own children off the card's edge: a curve, a
+   small dot where it leaves, and a small card at the end. Phones have no room
+   for them and show none at all. */
+.sides {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .sides {
+    display: block;
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -12px;
+    width: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .side {
+    position: absolute;
+    top: calc(22px + var(--i, 0) * 74px);
+    inset-inline-start: -196px;
+    width: 184px;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  /* the curve out of the card: a line from the card edge to the branch card */
+  .side::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: -28px;
+    top: 50%;
+    width: 28px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .sideDot {
+    position: absolute;
+    inset-inline-end: -30px;
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    transform: rotate(45deg);
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .sideCard {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--edge);
+    background: var(--surface);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--shadow-tint) 24%, transparent);
+  }
+
+  .sideIcon {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .sideTitle {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .sideMeta {
+    font-size: 10px;
+    color: var(--text-faint);
+  }
+
+  .side[data-done="true"] .sideCard {
+    border-color: var(--accent);
+  }
+}

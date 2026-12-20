@@ -10,6 +10,9 @@ export type BranchItem = { kind: string; title: string; done?: boolean };
 
 const BRANCH_ICON: Record<string, string> = { quiz: "◍", homework: "✎", video: "▶", file: "▤" };
 
+/** What the branch is, in one word, under its name. */
+const BRANCH_WORD: Record<string, string> = { quiz: "تدريب", homework: "واجب", video: "فيديو", file: "ملف" };
+
 const KIND_WORD: Record<string, string> = {
   lesson: "درس",
   review: "مراجعة",
@@ -94,6 +97,23 @@ export function Station({
       <span className={styles.num} data-num aria-hidden="true">
         {arDigits(index)}
       </span>
+      {/* The step's own children, hung beside the card the way the reference
+          draws them: a curve out of the card's edge to a small card. Below 768
+          there is no room and no branches at all. */}
+      {active && branches && branches.length > 0 ? (
+        <span className={styles.sides} data-sides aria-hidden="true">
+          {branches.slice(0, 4).map((branch, i) => (
+            <span key={`${branch.kind}-${i}`} className={styles.side} data-side data-done={branch.done ? "true" : undefined} style={{ ["--i" as string]: i }}>
+              <span className={styles.sideDot} />
+              <span className={styles.sideCard}>
+                <span className={styles.sideIcon}>{BRANCH_ICON[branch.kind] ?? "•"}</span>
+                <span className={styles.sideTitle}>{branch.title}</span>
+                <span className={styles.sideMeta}>{BRANCH_WORD[branch.kind] ?? "فرع"}</span>
+              </span>
+            </span>
+          ))}
+        </span>
+      ) : null}
       {active ? (
         <>
           {photo ? (
