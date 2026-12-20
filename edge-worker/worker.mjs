@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "2192bea9f67971c59a5578a9dfaf8276a03ec814";
+var BUILD_COMMIT = "23004d074ecf9c0543b72cf7a0e097fd9e835441";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(header): the absolute head rule stops at 1279, so the header and its buttons stick at 1280";
-var BUILD_AT = "2026-12-20T16:44:20.118Z";
+var BUILD_SUBJECT = "fix(header): the focus and status controls live in the header, not at the end of the stage";
+var BUILD_AT = "2026-12-20T16:45:14.541Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
