@@ -556,6 +556,71 @@ function curriculumFingerprint(lessons: Lesson[]): string {
    لدرس الكتاب، فبتتحسب تغطية مش مهمة تانية — وإلا الدرس الواحد يتعدّ مرتين. */
 CATALOG_LESSONS.push(...buildArabicLectures());
 
+/* ---- كتب الوزارة هي المرجع (٢٠ ديسمبر) ----------------------------------
+   المقارنة مع الكتاب طلّعت تلات حاجات:
+   ١) وحدة «نصوص» كانت بتعيد نفس دروس الوحدات الستة بالحرف — اتشالت.
+   ٢) النحو والبلاغة والإملاء مش دروس مستقلة في الكتاب: بيتدرسوا جوه الدرس
+      (ص١٢٠ «هيا نوظف لغتنا الجميلة»). فبقوا مهارات على مستوى المادة، بره
+      عدّ الخطة، لحد ما الربط بدرس محدّد يتأكد من الكتاب.
+   ٣) فصول القصة (١٠ عربي + ١٠ إنجليزي) كانت ناقصة خالص وهي بتتحسب في
+      الامتحان — اتضافت كدروس. */
+
+
+const STORY_CHAPTERS: Array<{ subjectId: string; unit: string; titles: string[] }> = [
+  {
+    subjectId: "ARB_G2_BAC",
+    unit: "من روائع الأدب العربي",
+    titles: [
+      "حكايات الغريب",
+      "عودة الرُّوح",
+      "كفاح طيبة",
+      "الأرض",
+      "شمس وليل",
+      "العبرات",
+      "وإسلاماه",
+      "عبقرية عمر",
+      "رجل تحت الصفر",
+      "صح النوم",
+    ],
+  },
+  {
+    subjectId: "ENG1_G2_BAC",
+    unit: "The Lost World",
+    titles: [
+      "Chapter 1: The Lost World",
+      "Chapter 2: The Lost World",
+      "Chapter 3: The Lost World",
+      "Chapter 4: The Lost World",
+      "Chapter 5: The Lost World",
+      "Chapter 6: The Lost World",
+      "Chapter 7: The Lost World",
+      "Chapter 8: The Lost World",
+      "Chapter 9: The Lost World",
+      "Chapter 10: The Lost World",
+    ],
+  },
+];
+
+for (const story of STORY_CHAPTERS) {
+  const base = Math.max(0, ...CATALOG_LESSONS.filter((l) => l.subjectId === story.subjectId).map((l) => l.order));
+  story.titles.forEach((title, index) => {
+    CATALOG_LESSONS.push({
+      id: `${story.subjectId}_STORY_${index + 1}`,
+      subjectId: story.subjectId,
+      chapterTitle: story.unit,
+      titleAr: title,
+      order: base + index + 1,
+      prerequisites: index === 0 ? [] : [`${story.subjectId}_STORY_${index}`],
+      sourceIds: [],
+      source: "كتاب الوزارة",
+      confidence: 95,
+      created_at: BASE_CREATED,
+      version: 1,
+      origin: "official",
+    } as (typeof CATALOG_LESSONS)[number]);
+  });
+}
+
 // The Arabic branches are curriculum, not a side list. A branch item is a lesson
 // of the Arabic book that he studies from the review rather than from a lecture,
 // so it carries its own id and the review as its source. Without this the plan
@@ -587,6 +652,19 @@ for (const branch of ARABIC_BRANCHES) {
     } satisfies Lesson);
   });
 }
+
+const SKILL_BRANCH_IDS = new Set(["NUS", "NAHW", "BAL", "IML"]);
+/** مهارات اللغة العربية: بتتدرس جوه الدرس، مش مهام في الخطة. */
+export const ARABIC_SKILLS: Array<{ id: string; title: string; branch: string }> = ARABIC_BRANCHES
+  .filter((branch) => SKILL_BRANCH_IDS.has(branch.id))
+  .flatMap((branch) => branch.items.map((item) => ({ id: item.id, title: item.title, branch: branch.name })));
+
+const SKILL_LESSON_PREFIXES = ["NUS_", "NAHW_", "BAL_", "IML_"];
+const keptLessons = CATALOG_LESSONS.filter(
+  (lesson) => !SKILL_LESSON_PREFIXES.some((prefix) => lesson.id.startsWith(prefix)),
+);
+CATALOG_LESSONS.length = 0;
+CATALOG_LESSONS.push(...keptLessons);
 
 export const CURRICULUM_VERSION = `BAC_2027_${curriculumFingerprint(CATALOG_LESSONS)}`;
 
