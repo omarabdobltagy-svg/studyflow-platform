@@ -731,6 +731,8 @@
 }
 
 .t2last {
+  /* «آخر محاضرة شفتها: … · 19 ديسمبر» broke «ديسمبر» onto a line of its own. */
+  text-wrap: balance;
   font-size: 11.5px;
   color: var(--text);
 }

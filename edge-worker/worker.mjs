@@ -1620,7 +1620,7 @@ var INITIAL_EXAMS = [
     subjectName: "\u0627\u0644\u0644\u063A\u0629 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A\u0629",
     lessonIds: unitLessonIds("ENG1_G2_BAC", [1, 2, 3, 4]),
     date: "2027-05-22",
-    dateLabel: "\u0645\u0646 22 \u0625\u0644\u0649 27 \u0645\u0627\u064A\u0648 2027 (\u0623\u0648\u0644 \u0645\u062D\u0627\u0648\u0644\u0629 \u2014 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0631\u0633\u0645\u064A \u0644\u0633\u0647 \u0645\u0634 \u0645\u0646\u0634\u0648\u0631)",
+    dateLabel: "22 \u2013 27 \u0645\u0627\u064A\u0648 2027",
     confirmed: false,
     dateSource: "\u062E\u0631\u064A\u0637\u0629 \u0648\u0632\u0627\u0631\u0629 \u0627\u0644\u062A\u0631\u0628\u064A\u0629 \u0648\u0627\u0644\u062A\u0639\u0644\u064A\u0645 2026-2027: \u0627\u0645\u062A\u062D\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u0631\u0645 \u0627\u0644\u062B\u0627\u0646\u064A 22\u201327 \u0645\u0627\u064A\u0648 2027\u060C \u0648\u0627\u0644\u0639\u0627\u0645 \u0627\u0644\u062F\u0631\u0627\u0633\u064A \u064A\u0646\u062A\u0647\u064A 24 \u064A\u0648\u0646\u064A\u0648 2027",
     source: "\u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0632\u0645\u0646\u064A\u0629 \u0644\u0644\u0648\u0632\u0627\u0631\u0629 2026-2027",
@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "72bdbc7b2400e565046fda836a909385227b33fc";
+var BUILD_COMMIT = "d26aff8264073bfcf494331c54f245aa520997d9";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "week: the narrow pill keeps the year too";
-var BUILD_AT = "2026-12-19T21:17:17.345Z";
+var BUILD_SUBJECT = "wide: teachers cards use their width, exams clear the dock, the year end date stands alone, the connector fades over its whole gap";
+var BUILD_AT = "2026-12-20T02:12:50.639Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
