@@ -154,12 +154,14 @@
 }
 
 /* زرار «خلصت»: ٤٤px ارتفاع و٢٠٠px عرض، متمركز. */
-.cardSlot [class*="complete"],
-.cardSlot button[class*="action"] {
-  height: 44px !important;
-  width: 200px !important;
-  margin-inline: auto !important;
-  display: block;
+.cardSlot > div:last-child {
+  display: flex;
+  justify-content: center;
+}
+.cardSlot button[class*="primary"] {
+  height: 44px;
+  width: 200px;
+  flex: 0 0 200px;
 }
 
 /* الساتلايتس: ١١٠×٧٢ على وصلات منحنية. */
