@@ -2626,9 +2626,13 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                 if (!label) return false;
                 /* الخطة بتسمّي الدرس «الفرع: الدرس» والكتالوج بيسمّي الدرس
                    لوحده، فالمطابقة بالشكلين. */
+                const t = l.titleAr.trim();
+                const c = l.chapterTitle.trim();
+                /* المقارنة بالنص مش بالفاصل: الخطة بتكتب «بلاغة: التشبيه»
+                   والفاصل نفسه مش مضمون (نقطتين لاتيني ولا عربي ولا شرطة). */
                 return (
-                  l.titleAr.trim() === label ||
-                  label === `${l.chapterTitle.trim()}: ${l.titleAr.trim()}`
+                  t === label ||
+                  (label.includes(t) && label.includes(c))
                 );
               })?.chapterTitle ??
               null,
