@@ -457,7 +457,8 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
   /* The camera is low: the base ellipse is almost a flat line. */
   const k = 0.08;
   const MER = 56;
-  const NECK = 0.02;
+  /* The surface closes to a point at the top: no neck, no plateau. */
+  const NECK = 0;
 
   /* A rounded-square section, so a turn of the surface reads on screen: the
      rings narrow and widen instead of sitting still. */
@@ -467,29 +468,9 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     return 1 / Math.pow(Math.pow(c, 2.5) + Math.pow(s, 2.5), 1 / 2.5);
   };
 
-  /* The measured profile: a small neck at the top, then the body opens, and the
-     last 13% flares into the foot. */
-  const P: [number, number][] = [
-    [0, 0.1],
-    [0.07, 0.11],
-    [0.27, 0.15],
-    [0.47, 0.28],
-    [0.67, 0.45],
-    [0.87, 0.6],
-    [1, 1],
-  ];
-  const prof = (t: number) => {
-    if (t <= P[0][0]) return P[0][1];
-    for (let i = 1; i < P.length; i++) {
-      if (t <= P[i][0]) {
-        const [t0, r0] = P[i - 1];
-        const [t1, r1] = P[i];
-        const u = (t - t0) / (t1 - t0);
-        return r0 + (r1 - r0) * (u * u * (3 - 2 * u));
-      }
-    }
-    return 1;
-  };
+  /* One equation, no table: the radius opens as t^1.5, so t=0 is a point and
+     the body keeps opening all the way to the foot. */
+  const prof = (t: number) => Math.pow(Math.max(0, Math.min(1, t)), 1.5);
 
   const at = (t: number, a: number, y0: number, R0: number) => {
     const r = R0 * prof(t) * shape(a + phase);
@@ -648,7 +629,7 @@ function WeekActivity({
   days,
   daily,
 }: {
-  days: { date: string; nodes: { status: string; subjectName: string }[] }[];
+  days: { date: string; loadMin?: number; nodes: { status: string; subjectName: string; estimateMin?: number }[] }[];
   daily: Day[];
 }) {
   const [tab, setTab] = useState<"done" | "plan">("done");
@@ -656,12 +637,24 @@ function WeekActivity({
      day's own record, and a day with no record is zero, not missing. */
   const weekDates = (days.length ? days.slice(0, 7).map((d) => d.date) : daily.map((d) => d.date)) ?? [];
   const byDate = new Map(daily.map((d) => [d.date, d]));
-  const week: Day[] = weekDates.map(
-    (date) => byDate.get(date) ?? { date, estimatedMin: 0, actualMin: 0 },
-  );
+  /* The planned minutes are the plan's own load for that day, so a day the
+     record has not reached yet still shows what it expects. */
+  const plannedOf = (i: number) => {
+    const day = days[i];
+    if (!day) return 0;
+    const load = day.loadMin ?? day.nodes.reduce((a, n) => a + (n.estimateMin ?? 0), 0);
+    return load > 0 ? load : (byDate.get(day.date)?.estimatedMin ?? 0);
+  };
+  const week: Day[] = weekDates.map((date, i) => ({
+    date,
+    estimatedMin: plannedOf(i),
+    actualMin: byDate.get(date)?.actualMin ?? 0,
+  }));
   const total = week.reduce((a, d) => a + d.actualMin, 0);
   const plannedTotal = week.reduce((a, d) => a + d.estimatedMin, 0);
-  const max = Math.max(1, ...week.map((d) => Math.max(d.actualMin, d.estimatedMin)));
+  /* The axis takes the plan into the scale as well as the record, with a little
+     headroom, so the planned line is always inside the frame. */
+  const max = Math.max(1, Math.max(...week.map((d) => Math.max(d.actualMin, d.estimatedMin))) * 1.15);
   const W = 216;
   const H = 74;
   const px = (i: number) => (week.length > 1 ? (i / (week.length - 1)) * (W - 8) + 4 : W / 2);
