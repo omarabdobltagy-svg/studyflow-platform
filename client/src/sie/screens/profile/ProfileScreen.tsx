@@ -224,7 +224,10 @@ export default function ProfileScreen() {
           <Button
             type="button"
             variant="editorialCta"
-            onClick={() => void save(false)}
+            /* The primary button saves and leaves. With `false` a missing optional
+               field kept the student on the step with no way forward — a dead
+               button at the end of onboarding. */
+            onClick={() => void save(true)}
             loading={saving}
             disabled={saving}
           >
