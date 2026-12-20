@@ -45,6 +45,8 @@ export function daysBetween(todayIso: string, examIso: string): number {
 export type PlanNumbers = {
   items: number | null;
   days: number | null;
+  /** أيام المذاكرة الفعلية — هي المقام اللي بنقسم عليه. */
+  studyDays: number | null;
   minutesPerItem: number | null;
   itemsPerDay: number | null;
   minutesPerDay: number | null;
@@ -59,12 +61,12 @@ export function planNumbers(
   const minutesPerItem = averageItemMinutes(snapshot);
   const todayIso = snapshot?.todayIso ?? new Date().toISOString().slice(0, 10);
   const days = examIso ? daysBetween(todayIso, examIso) : null;
-  if (!items || !days) return { items, days, minutesPerItem, itemsPerDay: null, minutesPerDay: null };
+  if (!items || !days) return { items, days, studyDays: null, minutesPerItem, itemsPerDay: null, minutesPerDay: null };
   /* أيام المذاكرة الفعلية = أيام التقويم × نسبة الأيام اللي بيدرس فيها. */
   const studyDays = Math.max(1, Math.round((days * studyDaysPerWeek) / 7));
   const itemsPerDay = Math.max(1, Math.ceil(items / studyDays));
   const minutesPerDay = minutesPerItem ? itemsPerDay * minutesPerItem : null;
-  return { items, days, minutesPerItem, itemsPerDay, minutesPerDay };
+  return { items, days, studyDays, minutesPerItem, itemsPerDay, minutesPerDay };
 }
 
 /** «٣ ساعات و١٠ دقايق» — ساعات ودقايق، مش رقم عشري. */

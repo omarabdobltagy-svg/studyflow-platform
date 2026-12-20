@@ -187,8 +187,8 @@ export default function ChoiceScreen() {
             <span className={styles.n}>{numbers.items ? arDigits(numbers.items) : "—"}</span>
           </div>
           <div className={styles.eqRow}>
-            <span>÷ الأيام اللي فاضلة</span>
-            <span className={styles.n}>{numbers.days ? arDigits(numbers.days) : "—"}</span>
+            <span>{`÷ أيام المذاكرة (من ${numbers.days ? arDigits(numbers.days) : "—"} يوم فاضل)`}</span>
+            <span className={styles.n}>{numbers.studyDays ? arDigits(numbers.studyDays) : "—"}</span>
           </div>
           <div className={[styles.eqRow, styles.eqRes].join(" ")}>
             <span>= كل يوم</span>
