@@ -228,7 +228,9 @@ function DockLayer() {
     <>
       {/* The profile is never a wall, but it is never silent either: while it is
           incomplete this notice sits on the app and leads to the missing step. */}
-      <ProfileBadge />
+      {/* The canvas has its own column of numbers on the right; the badge used to
+          float on top of the coverage card there. It keeps to the other screens. */}
+      {path === "/horizon" || path === "/" ? null : <ProfileBadge />}
       <CommandDock active={active} calendarLabel={calendarLabel} />
     </>
   );
