@@ -2424,3 +2424,13 @@ body {
 @media (max-width:640px){
   [class*="_scroll_"]{overflow:visible!important;height:auto!important}
 }
+
+/* زرار «خلصت» جوه عرض الكارت: كان بار بعرض الشاشة بره الكارت. */
+.cardActions,[class*="_cardActions_"]{
+  width:100%!important;
+  max-width:min(430px,100%)!important;
+  margin-inline:auto!important;
+}
+@media (max-width:640px){
+  .cardActions,[class*="_cardActions_"]{max-width:100%!important}
+}
