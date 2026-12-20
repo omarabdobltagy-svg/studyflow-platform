@@ -134,7 +134,9 @@ export function AppShell({
      for an answer nobody can give. On the canvas the sheet opens by itself as
      soon as there is one. */
   const pendingQId = pendingQ?.id ?? null;
-  const onCanvas = activeRoute === "/";
+  /* The canvas lives on both addresses: «/» and the horizon route. The question
+     sheet has to open on either of them, or a question waits where nobody sees it. */
+  const onCanvas = activeRoute === "/" || activeRoute === "/horizon";
   useEffect(() => {
     if (!pendingQId || !onCanvas) return;
     if (new URLSearchParams(window.location.search).get("q") === pendingQId) return;
