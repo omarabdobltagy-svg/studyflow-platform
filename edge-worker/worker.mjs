@@ -29769,6 +29769,12 @@ function computeBootstrapSnapshot(state, viewer) {
     settings: {
       mode: state.student.planMode,
       capMin: state.student.dailyMinuteCap,
+      /* أرقام الطاقة من نفس الدالة اللي المحرك بيقصّ بيها اليوم، عشان الخيار
+         يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
+      energyOptions: [1, 2, 3].map((level) => ({
+        level,
+        minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) })
+      })),
       intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
       energyByDate: state.student.energyByDate ?? {},
@@ -30630,10 +30636,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "b704a4b7c6d97df7fea2e16782a5f61eded53d5b";
+var BUILD_COMMIT = "e4e5782565b91c9e17571fc69a8906b7b71225a2";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(auth): a new account inherits the guest's answers, never the demo it was browsing";
-var BUILD_AT = "2026-12-20T10:53:10.182Z";
+var BUILD_SUBJECT = "feat(canvas): the study steps are instructions with a real press, and the energy choice shows its minutes";
+var BUILD_AT = "2026-12-20T10:54:22.863Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
