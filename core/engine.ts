@@ -698,7 +698,11 @@ export function applyCoreEvent(
 
   applyMemoryDecay(state, new Date().toISOString());
 
-  const prevVersion = state.currentPlan.version;
+  /* The onboarding step replaces a demo plan with the student's own, and it
+     clears the plan first. A replan that has no previous plan to read is a
+     first plan, not an error: a guest who answered the questions before
+     signing up used to hit a 500 here, and his answers were never saved. */
+  const prevVersion = state.currentPlan?.version ?? 0;
   const nextVersion = prevVersion + 1;
   saveUndoCheckpoint(state);
 
@@ -1681,12 +1685,18 @@ export function switchSettingsAndReplan(
   if (state.processedIdempotencyKeys[idempotencyKey]) {
     return { state };
   }
-  const prevVersion = state.currentPlan.version;
+  /* The onboarding step replaces a demo plan with the student's own, and it
+     clears the plan first. A replan that has no previous plan to read is a
+     first plan, not an error: a guest who answered the questions before
+     signing up used to hit a 500 here, and his answers were never saved. */
+  const prevVersion = state.currentPlan?.version ?? 0;
   const nextVersion = prevVersion + 1;
   saveUndoCheckpoint(state);
 
   const prevMode = state.student.planMode;
-  const totalTrackedNodes = state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0);
+  const totalTrackedNodes = state.currentPlan
+    ? state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0)
+    : 0;
   const onlyNavChanged =
     patch.navPosition !== undefined &&
     patch.mode === undefined &&

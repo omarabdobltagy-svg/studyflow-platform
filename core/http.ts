@@ -413,7 +413,11 @@ export async function handleCoreHttp(
         state.evidences = [];
         state.decisions = [];
         state.questions = [];
-        state.currentPlan = undefined as never;
+        /* The demo plan's content is dropped, but the plan object itself
+           stays: the replan reads its version, and a plan that was set to
+           undefined made every guest who answered the questions before
+           signing up crash on save (500) — his answers were never stored. */
+        state.currentPlan = { ...state.currentPlan, days: [] };
       }
       state.student.enrolledSubjectIds = subjectIds;
       state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
