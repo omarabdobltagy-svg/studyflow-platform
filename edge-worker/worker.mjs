@@ -31511,10 +31511,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "fced320a2c11787a996d61b4d17fab0593e09433";
+var BUILD_COMMIT = "e75f86d7ac3381f9021d27ad938c67705b937088";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(canvas): plan items count as \u0645\u0647\u0627\u0645, contrast colours clear 4.5:1";
-var BUILD_AT = "2026-12-20T14:05:27.920Z";
+var BUILD_SUBJECT = "fix(layout): one --dock-h for the app; the canvas column clears the dock at every width";
+var BUILD_AT = "2026-12-20T14:09:28.215Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
