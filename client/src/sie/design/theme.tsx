@@ -83,7 +83,9 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
     if (typeof document === "undefined") return "dark";
     const ds = document.documentElement.dataset.theme;
     if (ds === "light" || ds === "dark" || ds === "contrast") return ds;
-    return systemMode();
+    /* ثيم واحد للتطبيق: الغامق الدافي هو الافتراضي، مش تفضيل النظام. الطالب
+       اللي عايز فاتح بيختاره من الإعدادات ويفضل محفوظ. */
+    return "dark";
   });
   const paletteChosen = useRef(false);
   const [palette, setPaletteState] = useState<SiePalette>(() => {
