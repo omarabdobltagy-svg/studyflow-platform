@@ -458,7 +458,10 @@ export async function handleAuthHttp(
     // Migrate active guest customizations when non-seed, otherwise start user with structured starter state
     const userStateKey = `user:${record.id}`;
     const guestState = req.guestStudentKey ? await stateStore.get(req.guestStudentKey) : null;
-    if (guestState && !guestState.isSeed) {
+    /* خطة الزائر بتتنقل معاه حتى لو حالته «seed»: لو خلّص أسئلة الإعداد،
+       الخطة اللي شافها على الشاشة هي خطته، مش خطة تجريبية تتشال. */
+    const guestAnswered = Boolean(guestState && guestState.student?.interviewCompleted);
+    if (guestState && (!guestState.isSeed || guestAnswered)) {
       const migrated = structuredClone(guestState);
       migrated.student.id = record.id;
       migrated.student.displayName = record.displayName;
@@ -525,6 +528,20 @@ export async function handleAuthHttp(
     const userStateKey = `user:${account.id}`;
     const existingState = await stateStore.get(userStateKey);
     if (!existingState) {
+      /* حساب جديد من متصفح فيه شغل زائر: شغله هو بدايته، مش سيناريو جاهز. */
+      const guestState = req.guestStudentKey ? await stateStore.get(req.guestStudentKey) : null;
+      if (guestState && (guestState.student?.interviewCompleted || !guestState.isSeed)) {
+        const migrated = structuredClone(guestState);
+        migrated.student.id = account.id;
+        migrated.student.displayName = account.displayName;
+        await stateStore.set(userStateKey, migrated);
+        const adoptedToken = await signAuthSessionToken(account.id, req.authSecret);
+        return {
+          status: 200,
+          body: { viewer: toViewer(account) },
+          setCookie: buildAuthCookieHeader(adoptedToken, secure),
+        };
+      }
       // Same rule as registration: starter content is demo content until the
       // student replaces it with their own profile.
       const fresh = createScenarioState("normal");
