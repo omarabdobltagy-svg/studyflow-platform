@@ -2408,3 +2408,9 @@ body {
   .mw-stage,.mw-spine-slot,[class*="_wideOnly_"],[class*="_narrowOnly_"]{overflow:visible!important;overflow-y:visible!important}
   .mw-body{overflow-y:auto!important}
 }
+
+/* الموبايل: الشاشة بتقص المحتوى بـoverflow:hidden، فالصفحة مش بتتحرك بالإصبع */
+@media (max-width:640px){
+  [class*="_screen_"]{overflow:visible!important;height:auto!important;min-height:100dvh!important}
+  [class*="_body_"]{overflow:visible!important;height:auto!important;min-height:0!important}
+}
