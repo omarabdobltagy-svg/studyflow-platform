@@ -24284,6 +24284,10 @@ function buildDeterministicPlan(params) {
     });
   }
   const deferredExtra = /* @__PURE__ */ new Map();
+  const pendingMinutes = finalNodesQueue.reduce((sum, node2) => sum + (node2.estimatedMinutes || 0), 0);
+  const examWindowDays = maxExamOffset >= 1 ? maxExamOffset + 1 : 0;
+  const neededPerDay = examWindowDays > 0 ? Math.ceil(pendingMinutes / examWindowDays) : 0;
+  const dayBudget = Math.min(maxAllowedDailyMin, Math.min(cap, Math.max(Math.round(cap * 0.85), neededPerDay)));
   const unpinned = [];
   for (const node2 of finalNodesQueue) {
     const lessonId = node2.linkedLessonIds[0];
@@ -24362,7 +24366,7 @@ function buildDeterministicPlan(params) {
       const activeDayNewNodes = day.nodes.filter((n) => n.kind === "lesson" || n.kind === "review").length;
       const proposedLoad = day.loadMin + node2.estimatedMinutes;
       const extra = deferredExtra.get(day.date) ?? 0;
-      const hardCap = (day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(maxAllowedDailyMin, cap) : maxAllowedDailyMin) + extra;
+      const hardCap = (day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(dayBudget, cap) : dayBudget) + extra;
       if (proposedLoad > hardCap) continue;
       if (day.isBuffer) continue;
       const lessonCap = extra > 0 ? 4 : 3;
@@ -24377,7 +24381,7 @@ function buildDeterministicPlan(params) {
       break;
     }
     if (!placed) {
-      const tailIdx = days.findIndex((d, idx) => idx >= cursor && !d.isBuffer && d.loadMin + node2.estimatedMinutes <= maxAllowedDailyMin);
+      const tailIdx = days.findIndex((d, idx) => idx >= cursor && !d.isBuffer && d.loadMin + node2.estimatedMinutes <= dayBudget);
       if (tailIdx >= 0) {
         node2.dueDate = days[tailIdx].date;
         days[tailIdx].nodes.push(node2);
@@ -30590,10 +30594,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "ebb3902a24bc61a2893039f17097929bdc152a6b";
+var BUILD_COMMIT = "82d8fcdb02e73ce9cbce503aeb0aaf18bb50ff85";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): unscheduled lessons reach the snapshot so the student sees them";
-var BUILD_AT = "2026-12-20T09:47:01.396Z";
+var BUILD_SUBJECT = "fix(plan): daily target is 85% of the cap, not the cap; bootstrap response cached per user";
+var BUILD_AT = "2026-12-20T09:48:17.390Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32507,6 +32511,18 @@ function createD1LoginThrottle(db) {
 
 // edge-worker/sie-worker.ts
 var isolateCache = /* @__PURE__ */ new Map();
+var bootstrapCache = /* @__PURE__ */ new Map();
+var coreWriteEpoch = 0;
+var BOOTSTRAP_CACHE_MAX = 200;
+function cachedJsonResponse(body, setCookies, cache) {
+  const headers = new Headers({
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-bootstrap-cache": cache
+  });
+  for (const cookie of setCookies) headers.append("set-cookie", cookie);
+  return new Response(body, { status: 200, headers });
+}
 var DEV_SECRET = "sie-dev-secret-not-for-production";
 function parseCookies(cookieHeader) {
   const out = {};
@@ -33153,6 +33169,14 @@ var sie_worker_default = {
           );
         }
       }
+      const isBootstrapRead = method === "GET" && (url2.pathname === "/api/core/bootstrap" || url2.pathname === "/api/core/bootstrap/");
+      const bootstrapKey = `${viewer.userId ?? `guest:${sid}`}|${isDemo ? 1 : 0}`;
+      if (isBootstrapRead) {
+        const hit = bootstrapCache.get(bootstrapKey);
+        if (hit && hit.epoch === coreWriteEpoch) {
+          return cachedJsonResponse(hit.body, setCookies, "hit");
+        }
+      }
       const res = await handleCoreHttp(
         {
           method,
@@ -33168,6 +33192,15 @@ var sie_worker_default = {
         viewer.userId ? userStore : guestStore
       );
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;
+      if (method !== "GET" && method !== "HEAD" && res.status < 400) {
+        coreWriteEpoch += 1;
+      }
+      if (isBootstrapRead && res.status === 200) {
+        if (bootstrapCache.size >= BOOTSTRAP_CACHE_MAX) bootstrapCache.clear();
+        const serialized = JSON.stringify(bodyOut);
+        bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
+        return cachedJsonResponse(serialized, setCookies, "miss");
+      }
       return jsonResponse2(bodyOut, res.status, setCookies);
     }
     const SPA_ROUTES = /* @__PURE__ */ new Set([
