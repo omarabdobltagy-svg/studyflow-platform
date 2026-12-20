@@ -86,6 +86,7 @@ function dayLetter(iso: string): string {
 export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const { data: snapshot, isLoading, isError, error } = useBootstrap();
   const actions = useCoreActions();
+  const [energyError, setEnergyError] = React.useState<string | null>(null);
   const search = useSearch();
   /* The miss signal used to write and show nothing: the step stayed silent. The
      state lives here so the card can say it out loud even before the write
@@ -225,7 +226,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                 type="button"
                 className={styles.energyChip}
                 disabled={actions.checkinEnergy.isPending}
-                onClick={() => actions.checkinEnergy.mutate({ level: choice.level })}
+                onClick={() => {
+                  setEnergyError(null);
+                  actions.checkinEnergy.mutateAsync({ level: choice.level }).catch((err: unknown) => {
+                    setEnergyError(err instanceof Error ? err.message.split("|")[0] : "مش قادرين نحفظ طاقتك دلوقتي");
+                  });
+                }}
               >
                 {choice.label}
               </button>

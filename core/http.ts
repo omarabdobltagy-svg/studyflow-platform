@@ -878,8 +878,28 @@ export async function handleCoreHttp(
       const bodyObj = (req.body ?? {}) as { choiceId?: string; idempotencyKey?: string };
       const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
       const q = state.questions.find((x) => x.id === qId);
-      if (!q) return { status: 404, body: { error: "السؤال غير موجود" } };
       const choiceId = bodyObj.choiceId || "unsure";
+      /* سؤال الطاقة مش متخزّن في `questions`: بيتحسب وقت قراءة الـsnapshot.
+         فالإجابة عليه لازم تروح لنفس الحدث اللي بيحفظ الطاقة ويبني الخطة تاني،
+         مش ترجع ٤٠٤ والشيب يفضل برتقالي. */
+      const energyQuestion = /^q_energy_(\d{4}-\d{2}-\d{2})$/.exec(qId);
+      if (!q && energyQuestion) {
+        const level = Number(choiceId);
+        if (![1, 2, 3].includes(level)) {
+          return { status: 400, body: { errorAr: "الطاقة لازم ١ أو ٢ أو ٣" } };
+        }
+        const energyRes = applyCoreEvent(state, {
+          type: "student.energy_checkin",
+          idempotencyKey: bodyObj.idempotencyKey || `energy_${qId}_${Date.now()}`,
+          payload: { level: level as 1 | 2 | 3, date: energyQuestion[1] },
+        });
+        await store.save(req.studentKey, energyRes.state);
+        return {
+          status: 200,
+          body: { snapshot: computeBootstrapSnapshot(energyRes.state, req.viewer), change: energyRes.change ?? null },
+        };
+      }
+      if (!q) return { status: 404, body: { error: "السؤال غير موجود" } };
 
       if (q.kind === "announcement_date") {
         const res = applyCoreEvent(state, {

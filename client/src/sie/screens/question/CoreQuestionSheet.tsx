@@ -14,11 +14,15 @@ export function CoreQuestionSheet({
   onClose: () => void;
 }) {
   const { answerQuestion, checkinEnergy } = useCoreActions();
+  /* أي رفض من السيرفر لازم يبان: شيب فضل برتقالي على ٤٠٤ أسوأ من زرار ميت،
+     لأنه بيوهم الطالب إنه اختار. */
+  const [errorAr, setErrorAr] = React.useState<string | null>(null);
   const q = snapshot?.pendingQuestion && (!questionId || snapshot.pendingQuestion.id === questionId)
     ? snapshot.pendingQuestion
     : snapshot?.pendingQuestion;
 
   const choose = async (choiceId: string) => {
+    setErrorAr(null);
     if (!q) {
       onClose();
       return;
@@ -26,11 +30,21 @@ export function CoreQuestionSheet({
     /* The energy check is his own record, not an answer to a plan question:
        it is written on the server so every device knows how today feels. */
     if (q.kind === "energy_checkin") {
-      await checkinEnergy.mutateAsync({ level: Number(choiceId) as 1 | 2 | 3 });
+      try {
+        await checkinEnergy.mutateAsync({ level: Number(choiceId) as 1 | 2 | 3 });
+      } catch (err) {
+        setErrorAr(err instanceof Error ? err.message.split("|")[0] : "مش قادرين نحفظ طاقتك دلوقتي");
+        return;
+      }
       onClose();
       return;
     }
-    await answerQuestion.mutateAsync({ questionId: q.id, choiceId });
+    try {
+      await answerQuestion.mutateAsync({ questionId: q.id, choiceId });
+    } catch (err) {
+      setErrorAr(err instanceof Error ? err.message.split("|")[0] : "مش قادرين نسجّل الإجابة دلوقتي");
+      return;
+    }
     onClose();
   };
 
@@ -44,6 +58,11 @@ export function CoreQuestionSheet({
       description={q?.contextLabel ?? AR.coreQuestion.title}
       accent="signal"
     >
+      {errorAr ? (
+        <p role="alert" style={{ color: "var(--danger, #E5484D)", marginBlock: "0 var(--s-2)" }}>
+          {errorAr}
+        </p>
+      ) : null}
       {q && (
         <>
           <Card lifted>
