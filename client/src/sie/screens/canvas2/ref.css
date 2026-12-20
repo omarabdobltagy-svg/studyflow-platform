@@ -44,7 +44,7 @@
   font-family:inherit;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
 .railRoot .avat{width:30px;height:30px;border-radius:50%;background:linear-gradient(160deg,#3A4048,#1E2227);
-  border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;font-size:11px;color:#C6CCD4}
+  border:1px solid rgba(255,255,255,.1);display:grid;place-items:center;font-size: 12px;color:#C6CCD4}
 .railRoot .stage{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:56px minmax(0,1fr) 296px;
   gap:16px;padding:16px 0 18px}
 .railRoot .rail{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0;
@@ -78,7 +78,7 @@
   backdrop-filter:blur(20px) saturate(120%);-webkit-backdrop-filter:blur(20px) saturate(120%);
   box-shadow:0 40px 84px -22px rgba(0,0,0,.97), 0 12px 28px -10px rgba(0,0,0,.75),
     inset 0 1px 0 rgba(255,255,255,.08), inset 0 -1px 0 rgba(0,0,0,.45)}
-.railRoot .cap{margin-top:14px;text-align:center;font-size:10px;color:#71787F;line-height:1.55}
+.railRoot .cap{margin-top:14px;text-align:center;font-size: 12px;color:#71787F;line-height:1.55}
 .railRoot .cap b{display:block;color:#9AA0A8;font-weight:500;font-size:10.5px;margin-bottom:3px}
 .railRoot .pad{padding:11px 12px 13px}
 .railRoot .hd{display:flex;align-items:center;gap:8px}
@@ -98,7 +98,7 @@
 .railRoot .row{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:6px 10px;border-radius:8px;
   background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.04)}
 .railRoot .row .k{font-size:8.5px;color:#5E646C}
-.railRoot .row .v{font-size:10px;color:#CDD2D8;font-weight:500}
+.railRoot .row .v{font-size: 12px;color:#CDD2D8;font-weight:500}
 .railRoot .slot.done .card{background:linear-gradient(156deg,#63CC72 0%,#41A04D 34%,#1B6828 100%);
   border-color:rgba(105,206,120,.6);
   box-shadow:0 0 0 1px rgba(72,160,80,.4), 0 0 58px -4px rgba(72,160,80,.5),
@@ -136,7 +136,7 @@
 .railRoot .slot.next .row .v{font-size:9.5px;color:#9CA2AA}
 .railRoot .slot.end .card{border-style:dashed;border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.012);
   display:grid;place-items:center;text-align:center;padding:14px;box-shadow:none;backdrop-filter:none}
-.railRoot .slot.end .card b{display:block;font-size:11px;font-weight:500;color:#8A9098;line-height:1.55}
+.railRoot .slot.end .card b{display:block;font-size: 12px;font-weight:500;color:#8A9098;line-height:1.55}
 .railRoot .slot.end .card i{display:block;font-size:8.5px;color:#4E545B;font-style:normal;margin-top:5px}
 .railRoot .slot.end .ghost{display:none}
 .railRoot .slot.end .cap{display:none}
@@ -156,16 +156,16 @@
 .railRoot .pitem{display:flex;align-items:center;gap:10px;padding:10px;border-radius:11px}
 .railRoot .pitem+.pitem{margin-top:2px}
 .railRoot .pitem .pi{width:31px;height:31px;border-radius:9px;flex:0 0 auto;display:grid;place-items:center;
-  font-size:11px;font-weight:500;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);color:#9AA0A8}
+  font-size: 12px;font-weight:500;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);color:#9AA0A8}
 .railRoot .pitem.t1 .pi{background:rgba(230,85,24,.14);border-color:rgba(230,85,24,.3);color:#FF9A6B}
 .railRoot .pitem .pt{flex:1;min-width:0}
 .railRoot .pitem .pt b{display:block;font-size:11.5px;font-weight:500;color:#DCE1E6;line-height:1.4;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .railRoot .pitem .pt span{display:block;font-size:9px;color:#5E646C;margin-top:3px}
 .railRoot .pitem .go{width:23px;height:23px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
-  border:1px solid rgba(255,255,255,.1);color:#767D86;font-size:10px;background:rgba(255,255,255,.02)}
+  border:1px solid rgba(255,255,255,.1);color:#767D86;font-size: 12px;background:rgba(255,255,255,.02)}
 .railRoot .pfoot{padding:11px 17px;border-top:1px solid var(--line-soft);display:flex;align-items:center;
-  justify-content:space-between;font-size:10px;color:#5E646C}
+  justify-content:space-between;font-size: 12px;color:#5E646C}
 .railRoot .pfoot b{color:#FF9A6B;font-weight:500}
 .railRoot .toolbar{position:absolute;left:50%;transform:translateX(-50%);bottom:14px;z-index:6;
   display:flex;align-items:center;gap:2px;padding:5px 7px;border-radius:13px;
