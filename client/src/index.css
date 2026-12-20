@@ -15,6 +15,7 @@
 /* طبقة الثيم: مقياس مشترك، وبعده كل سيم بيترجم عقده للمتغيرات اللي عنده. */
 @import "./sie/theme/tokens/base.tokens.css";
 @import "./sie/theme/tokens/classic.tokens.css";
+@import "./sie/theme/tokens/liquid-zen.tokens.css";
 @import "./sie/design/base.css";
 @import "./sie/design/utilities.css";
 /* A control inside a row or a card must sit above its container's decorative

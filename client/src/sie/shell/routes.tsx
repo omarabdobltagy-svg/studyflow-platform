@@ -3,6 +3,7 @@ import { Redirect, Route, Switch, useLocation, useSearch } from "wouter";
 import { Skeleton } from "../primitives";
 import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
+import { useTheme } from "../theme/ThemeProvider";
 import { consumeProfileReminder } from "../core/profileProgress";
 import { ProfileBadge } from "../screens/profile/ProfileBadge";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
@@ -201,11 +202,15 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
 function DockLayer() {
   const [location] = useLocation();
   const path = location.split("?")[0];
+  const { themeId } = useTheme();
   /* The calendar item is named by the view, not by the route: a screen whose
      title says «اليوم» cannot have a dock that says «الأسبوع» is active. */
   const search = useSearch();
   const view = new URLSearchParams(search).get("view");
   const calendarLabel = path === "/week" ? (view === "month" ? "الشهر" : "الأسبوع") : undefined;
+  /* في liquid-zen الدوك جزء من الشيل العائم، فالدوك القديم مابيرسمش خالص.
+     الشرط بعد كل الـhooks، مش قبلهم. */
+  if (themeId === "liquid-zen") return null;
   /* The board owns the whole window: it is a canvas, not a page with a dock
      under it. Its own controls sit on the canvas. */
   /* «المساعد» بياخد الشاشة كلها: الكومبوزر تحت، والدوك مشترك معاه على نفس

@@ -1,4 +1,5 @@
 import type { ThemeDefinition, ThemeId } from "./types";
+import { SpatialGlassShell } from "./shells/SpatialGlassShell";
 
 /**
  * The themes this build can show.
@@ -7,10 +8,9 @@ import type { ThemeDefinition, ThemeId } from "./types";
  * palette files. It is the default and its shell is the app shell that already
  * exists, so choosing it changes nothing on screen.
  *
- * `liquid-zen` is declared here so the rest of the app can ask for it by name,
- * and marked unavailable until its shell and its token file are in the tree.
- * An entry with no shell would paint a screen with no frame, which is worse
- * than a disabled row.
+ * `liquid-zen` carries its own shell (floating dock, detached orb, top pill)
+ * and its own token file. Choosing it re-frames the screens; it does not
+ * rewrite them: the screens themselves still render the same content.
  */
 export const THEMES: Record<ThemeId, ThemeDefinition> = {
   classic: {
@@ -26,12 +26,12 @@ export const THEMES: Record<ThemeId, ThemeDefinition> = {
   "liquid-zen": {
     id: "liquid-zen",
     labelAr: "Liquid Zen",
-    Shell: null,
+    Shell: SpatialGlassShell,
     layoutMode: "editorial-stream",
     navigationPattern: "floating-liquid-dock",
     detailPresentation: "contextual-glass-sheet",
     maxActiveGlassLayers: 3,
-    available: false,
+    available: true,
   },
 };
 

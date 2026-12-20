@@ -3,6 +3,8 @@ import { Link, useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR } from "../copy/ar";
 import { ScreenFrame, type ScreenAccent } from "../design/accent";
+import { useTheme } from "../theme/ThemeProvider";
+import { SpatialGlassShell } from "../theme/shells/SpatialGlassShell";
 import { type DockNavKey, DotGrid, OfflineBanner } from "../primitives";
 import { gsap } from "../motion/motion";
 import { prefersReducedMotion } from "../motion/reducedMotion";
@@ -71,7 +73,8 @@ export function AppShell({
   const [moreOpen, setMoreOpen] = useState(false);
   const [condensed, setCondensed] = useState(false);
   const { chosen: metricChosen, adopt: adoptMetric } = useSieMetric();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
+  const { themeId } = useTheme();
   const sheets = useSheetParams();
   const headRef = useRef<HTMLElement>(null);
 
@@ -223,6 +226,22 @@ export function AppShell({
       <CoreQuestionSheet questionId={sheets.qId} snapshot={snapshot} onClose={sheets.closeAllSheets} />
     </div>
   );
+
+  /* في liquid-zen الإطار هو الشيل العائم: نفس الشاشة جوه، إطار تاني بره.
+     classic مابيدخلش الشرط ده خالص، فشكله زي ما هو. */
+  if (themeId === "liquid-zen") {
+    return (
+      <ScreenFrame accent={accent}>
+        <SpatialGlassShell
+          activeRoute={activeRoute}
+          onNavigate={(route) => setLocation(route)}
+          onOpenAssistant={() => setLocation("/ai")}
+        >
+          {inner}
+        </SpatialGlassShell>
+      </ScreenFrame>
+    );
+  }
 
   return (
     <ScreenFrame accent={accent}>

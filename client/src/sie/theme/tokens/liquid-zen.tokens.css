@@ -1,0 +1,120 @@
+/* ==========================================================================
+   SIE / Mihwar — Liquid Zen Optical Token System
+   RTL Mobile-First (360px+) | OpenAI Editorial + Apple Liquid Glass
+   ========================================================================== */
+
+:root[data-theme="liquid-zen"] {
+  /* Typography */
+  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --text-hero: clamp(1.35rem, 5vw, 1.65rem);
+  --text-title: 1.0625rem;
+  --text-body: 0.9375rem;
+  --text-meta: 0.8125rem;
+  --leading-ar: 1.55;
+
+  /* Spacing & Layout (360px Safe) */
+  --space-page-x: 16px;
+  --space-section: 28px;
+  --space-row-y: 14px;
+  --dock-height: 56px;
+  --dock-bottom-offset: max(14px, env(safe-area-inset-bottom));
+  --radius-pill: 9999px;
+  --radius-sheet: 28px;
+  --radius-control: 16px;
+
+  /* Optical Physics (Default Full Tier) */
+  --glass-blur: 18px;
+  --glass-saturate: 175%;
+  --glass-backdrop: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+
+  /* Motion (GPU-only properties) */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-morph: 320ms;
+  --duration-fast: 180ms;
+}
+
+/* ---------- DARK MODE (Default: Obsidian Editorial + Liquid Glass) ---------- */
+:root[data-theme="liquid-zen"][data-mode="dark"] {
+  --bg-canvas: #090B10;
+  --bg-surface: #11141B;
+  --bg-surface-hover: #181C26;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+
+  --text-primary: #F4F5F7;
+  --text-secondary: #B4BAC6;
+  --text-muted: #7C8494;
+
+  --accent-signal: #E65518;
+  --accent-signal-soft: rgba(230, 85, 24, 0.16);
+  --semantic-emerald: #10B981;
+  --semantic-emerald-soft: rgba(16, 185, 129, 0.14);
+  --semantic-danger: #F43F5E;
+  --semantic-danger-bg: #3B0016;
+
+  /* Liquid Glass Layer (Controls & Sheets ONLY) */
+  --glass-bg: rgba(20, 24, 33, 0.62);
+  --glass-bg-elevated: rgba(26, 31, 43, 0.74);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-specular-top: inset 0 1px 0.5px rgba(255, 255, 255, 0.24);
+  --glass-specular-bottom: inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --glass-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- LIGHT MODE (Warm Paper Editorial + Frosted Liquid) ---------- */
+:root[data-theme="liquid-zen"][data-mode="light"] {
+  --bg-canvas: #F9F9F8;
+  --bg-surface: #FFFFFF;
+  --bg-surface-hover: #F2F3F5;
+  --border-hairline: rgba(15, 23, 42, 0.08);
+
+  --text-primary: #0F1115;
+  --text-secondary: #3E4450;
+  --text-muted: #6B7280;
+
+  --accent-signal: #D94B12;
+  --accent-signal-soft: rgba(217, 75, 18, 0.11);
+  --semantic-emerald: #059669;
+  --semantic-emerald-soft: rgba(5, 150, 105, 0.10);
+  --semantic-danger: #BE123C;
+  --semantic-danger-bg: #FFF1F2;
+
+  /* Liquid Glass Layer (Controls & Sheets ONLY) */
+  --glass-bg: rgba(255, 255, 255, 0.68);
+  --glass-bg-elevated: rgba(255, 255, 255, 0.82);
+  --glass-border: rgba(15, 23, 42, 0.10);
+  --glass-specular-top: inset 0 1px 1px rgba(255, 255, 255, 0.95);
+  --glass-specular-bottom: inset 0 -1px 0 rgba(15, 23, 42, 0.06);
+  --glass-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+/* ---------- ANDROID GPU FALLBACKS (Automatic Protection) ---------- */
+:root[data-theme="liquid-zen"][data-optical-tier="reduced"] {
+  --glass-blur: 10px;
+  --glass-saturate: 140%;
+}
+
+:root[data-theme="liquid-zen"][data-optical-tier="solid"] {
+  --glass-backdrop: none;
+}
+:root[data-theme="liquid-zen"][data-mode="dark"][data-optical-tier="solid"] {
+  --glass-bg: rgba(20, 24, 33, 0.95);
+}
+:root[data-theme="liquid-zen"][data-mode="light"][data-optical-tier="solid"] {
+  --glass-bg: rgba(255, 255, 255, 0.96);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme="liquid-zen"] {
+    --glass-backdrop: none;
+  }
+}
+
+/* ---------- REUSABLE LIQUID GLASS UTILITY CLASS ---------- */
+.liquid-glass-surface {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular-top), var(--glass-specular-bottom), var(--glass-shadow);
+  will-change: transform;
+}
