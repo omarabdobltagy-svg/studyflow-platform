@@ -1538,9 +1538,6 @@ function curriculumFingerprint(lessons) {
   }
   return hash2.toString(36).toUpperCase();
 }
-for (const lesson of CATALOG_LESSONS) {
-  if (lesson.subjectId === "ARB_G2_BAC") lesson.coverageOnly = true;
-}
 CATALOG_LESSONS.push(...buildArabicLectures());
 for (const branch of ARABIC_BRANCHES) {
   branch.items.forEach((item2, index) => {
@@ -1596,7 +1593,9 @@ function buildArabicLectures() {
     created_at: BASE_CREATED,
     version: 1,
     origin: "official",
-    topics: lecture.topics
+    topics: lecture.topics,
+    /* المحاضرة تشرح درس الكتاب، فهي تغطية ليه مش مهمة مستقلة. */
+    coverageOnly: true
   }));
 }
 var CATALOG_SOURCES = [];
@@ -29790,7 +29789,7 @@ function computeBootstrapSnapshot(state, viewer) {
          يقول نتيجته بالدقيقة بدل كلمة «عالية» بس. */
       /* كل مهام المنهج للمواد المسجّلة — الكتالوج كامل، مش اللي بيدخل الخطة
          النهاردة: الشاشة الأولى بتوعد الطالب بمنهجه كله. */
-      curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId)).length,
+      curriculumTaskCount: CATALOG_LESSONS.filter((lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId) && !lesson.coverageOnly).length,
       energyOptions: [1, 2, 3].map((level) => ({
         level,
         minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) })
@@ -30656,10 +30655,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "35ed72aa20c9fb56c921086e7bda9dbe7a533288";
+var BUILD_COMMIT = "bc3c5d0e09fcf12f033a430560b14a8df6058271";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): the task count comes from the full catalogue, not the starter plan";
-var BUILD_AT = "2026-12-20T11:08:52.395Z";
+var BUILD_SUBJECT = "fix(catalog): the Arabic book is the curriculum; the lecture is its explanation";
+var BUILD_AT = "2026-12-20T11:09:59.584Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
