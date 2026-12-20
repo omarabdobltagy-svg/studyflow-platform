@@ -24550,12 +24550,9 @@ function makeBaseStudent(overrides = {}) {
         version: 1
       }
     ],
-    teacherBySubject: {
-      ARB_G2_BAC: "T_AR_MOHAMED_SALAH",
-      ENG1_G2_BAC: "T_EN_MAHMOUD_RADWAN",
-      HIS_G2_BAC: "T_HIS_GOMAA_ELSAYED",
-      PROG_AI_G2_BAC: "T_PROG_MAZEN"
-    },
+    /* مفيش مدرس بيتولد مع الحساب: الطالب هو اللي بيختار، و«المدرسين» على
+       حساب جديد بتبقى فاضية لحد ما يختار. */
+    teacherBySubject: {},
     interviewCompleted: true,
     interviewStep: 6,
     history: [],
@@ -28067,9 +28064,11 @@ function migrateCurriculum(state) {
     if (known.has(lessonId)) keptStates[lessonId] = value;
   }
   state.lessonStates = keptStates;
-  const knownSourceIds = new Set(state.sources.map((source) => source.id));
-  for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
-    if (!knownSourceIds.has(source.id)) state.sources.push(source);
+  if (state.isSeed) {
+    const knownSourceIds = new Set(state.sources.map((source) => source.id));
+    for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
+      if (!knownSourceIds.has(source.id)) state.sources.push(source);
+    }
   }
   if (state.currentPlan.days.length === 0) {
     state.curriculumVersion = CURRICULUM_VERSION;
@@ -29784,7 +29783,7 @@ function computeBootstrapSnapshot(state, viewer) {
         return {
           subjectId: subId,
           subjectName: sub?.nameAr ?? subId,
-          teacherName: currentTeacher?.nameAr ?? allForSub[0]?.nameAr ?? "\u0645\u062F\u0631\u0633 \u0627\u0644\u0645\u0627\u062F\u0629",
+          teacherName: currentTeacher?.nameAr ?? "",
           availableTeachers: allForSub.map((t) => ({ name: t.nameAr, brand: t.brandName || null }))
         };
       }),
@@ -30631,10 +30630,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "8d2a0d4f44cceb5860d60eb07590b986917ee837";
+var BUILD_COMMIT = "64ee339e94c43d73e030fe59ba789c33eff4a448";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(teachers): only the teachers the student chose, and a new account starts with none";
-var BUILD_AT = "2026-12-20T10:51:09.536Z";
+var BUILD_SUBJECT = "fix(seed): a new account is born with no teachers and no captured lectures";
+var BUILD_AT = "2026-12-20T10:52:20.935Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
