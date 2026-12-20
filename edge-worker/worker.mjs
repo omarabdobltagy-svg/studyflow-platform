@@ -29453,11 +29453,14 @@ function computeBootstrapSnapshot(state, viewer) {
     targetId: state.todayIso,
     text: "\u0637\u0627\u0642\u062A\u0643 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0625\u064A\u0647\u061F",
     contextLabel: "\u0639\u0634\u0627\u0646 \u0646\u062E\u062A\u0627\u0631 \u0637\u0631\u064A\u0642\u0629 \u062A\u0646\u0627\u0633\u0628 \u064A\u0648\u0645\u0643",
-    choices: [
-      { id: "1", label: "\u0648\u0627\u0637\u064A\u0629" },
-      { id: "2", label: "\u0645\u062A\u0648\u0633\u0637\u0629" },
-      { id: "3", label: "\u0639\u0627\u0644\u064A\u0629" }
-    ],
+    /* الخيار بيقول نتيجته بالرقم: «عالية» لوحدها مش معلومة. الرقم من
+       نفس دالة القص اللي المحرك بيقصّ بيها اليوم. */
+    choices: ["1", "2", "3"].map((id) => ({
+      id,
+      label: `${id === "1" ? "\u0648\u0627\u0637\u064A\u0629" : id === "2" ? "\u0645\u062A\u0648\u0633\u0637\u0629" : "\u0639\u0627\u0644\u064A\u0629"} \xB7 ${arNum(
+        String(dayCapMinutes({ energy: Number(id), capMin: resolveNumericCap(state.student.dailyMinuteCap) }))
+      )} \u062F\u0642\u064A\u0642\u0629`
+    })),
     askedAt: (/* @__PURE__ */ new Date()).toISOString()
   } : null;
   const pendingQuestionObj = storedQuestion ?? energyQuestion;
@@ -30639,10 +30642,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "699ee609f6174b1130b1b41fef4ab87223827a61";
+var BUILD_COMMIT = "71c781cb849fb36e8b0cb31e0e44127d6197ecc6";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(canvas): room for the dock under the steps, one starter day before the answers, and a probe on the energy numbers";
-var BUILD_AT = "2026-12-20T10:58:03.803Z";
+var BUILD_SUBJECT = "fix(energy): the choice carries its minutes from the server, not from the screen";
+var BUILD_AT = "2026-12-20T10:59:45.627Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
