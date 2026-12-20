@@ -683,3 +683,18 @@
 
 /* البيل جنب العنوان في نفس السطر. */
 .row .pill { grid-column: 2; grid-row: 1; align-self: center; }
+
+/* البيل والعنوان في سطر واحد، والرقم على العمود بعيد عنهم. */
+.row { padding-inline-start: 26px; }
+.row .node {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.row .pill {
+  grid-column: auto;
+  grid-row: auto;
+  justify-self: start;
+  margin-top: 2px;
+}
