@@ -23777,6 +23777,40 @@ function selectBestSourceForLessons(params) {
   };
 }
 
+// core/ai/energy-effects.ts
+var ENERGY_DAY_SHARE = {
+  1: 0.4,
+  2: 2 / 3,
+  3: 1
+};
+function dayCapMinutes(input2) {
+  const share = ENERGY_DAY_SHARE[input2.energy] ?? 1;
+  const cap = Math.max(0, Math.round(input2.capMin));
+  return Math.max(30, Math.round(cap * share));
+}
+function trimDay(nodes, capMin) {
+  const kept = [];
+  const moved = [];
+  let total = 0;
+  for (const n of nodes) {
+    const m = Math.max(0, Number(n.estimateMin) || 0);
+    const isDone = n.status === "done";
+    if (isDone) {
+      kept.push(n);
+      total += m;
+      continue;
+    }
+    if (total + m <= capMin || kept.length === 0) {
+      kept.push(n);
+      total += m;
+    } else {
+      moved.push(n);
+    }
+  }
+  const movedMinutes = moved.reduce((a, n) => a + Math.max(0, Number(n.estimateMin) || 0), 0);
+  return { kept, moved, keptMinutes: total, movedMinutes };
+}
+
 // core/planner.ts
 var ARABIC_DAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
 var ARABIC_MONTHS = [
@@ -24363,6 +24397,34 @@ function buildDeterministicPlan(params) {
       } else if (node2.status === "active") {
         node2.status = "upcoming";
       }
+    }
+  }
+  const energyMap = params.energyByDate ?? {};
+  for (let i = 0; i < days.length; i += 1) {
+    const day = days[i];
+    const energy = energyMap[day.date];
+    if (!energy) continue;
+    const dayCap = dayCapMinutes({ energy, capMin: day.capMin });
+    if (day.loadMin <= dayCap) {
+      day.capMin = dayCap;
+      continue;
+    }
+    const trimmed = trimDay(day.nodes, dayCap);
+    const kept = trimmed.kept;
+    const moved = trimmed.moved;
+    day.nodes = kept;
+    day.capMin = dayCap;
+    day.loadMin = kept.reduce((sum, node2) => sum + (node2.estimatedMinutes || 0), 0);
+    const next = days[i + 1];
+    if (next && moved.length > 0) {
+      const carried = moved.map((node2) => ({
+        ...node2,
+        dueDate: next.date,
+        reason: "\u0627\u062A\u0646\u0642\u0644\u062A \u0644\u0628\u0643\u0631\u0629: \u0637\u0627\u0642\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629\u060C \u0641\u0627\u0644\u064A\u0648\u0645 \u0627\u062A\u0642\u0635\u0651\u0631 \u0639\u0644\u0649 \u0648\u0642\u062A\u0647.",
+        reasonRuleId: "RULE_ENERGY_TRIMMED"
+      }));
+      next.nodes = [...carried, ...next.nodes];
+      next.loadMin = next.nodes.reduce((sum, node2) => sum + (node2.estimatedMinutes || 0), 0);
     }
   }
   return {
@@ -27747,6 +27809,7 @@ function rollStateToToday(state, todayIso) {
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
     student: state.student,
+    energyByDate: state.student.energyByDate ?? {},
     lessonStates: state.lessonStates,
     sources: state.sources,
     exams: state.exams,
@@ -27935,6 +27998,7 @@ function seedStarterPlan(state) {
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
     student: state.student,
+    energyByDate: state.student.energyByDate ?? {},
     lessonStates: state.lessonStates,
     sources: state.sources,
     exams: state.exams,
@@ -27980,6 +28044,7 @@ function migrateCurriculum(state) {
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
     student: state.student,
+    energyByDate: state.student.energyByDate ?? {},
     lessonStates: state.lessonStates,
     sources: state.sources,
     exams: state.exams,
@@ -28160,6 +28225,7 @@ function applyCoreEvent(state, rawEvent) {
         const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
         const built = buildDeterministicPlan({
           student: state.student,
+          energyByDate: state.student.energyByDate ?? {},
           lessonStates: state.lessonStates,
           sources: state.sources,
           exams: state.exams,
@@ -28247,6 +28313,7 @@ function applyCoreEvent(state, rawEvent) {
         const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
         const built = buildDeterministicPlan({
           student: state.student,
+          energyByDate: state.student.energyByDate ?? {},
           lessonStates: state.lessonStates,
           sources: state.sources,
           exams: state.exams,
@@ -28279,6 +28346,7 @@ function applyCoreEvent(state, rawEvent) {
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -28341,6 +28409,7 @@ function applyCoreEvent(state, rawEvent) {
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -28471,6 +28540,7 @@ function applyCoreEvent(state, rawEvent) {
       const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
       const built = buildDeterministicPlan({
         student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
         lessonStates: state.lessonStates,
         sources: state.sources,
         exams: state.exams,
@@ -28533,6 +28603,7 @@ function applyCoreEvent(state, rawEvent) {
       const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
       const built = buildDeterministicPlan({
         student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
         lessonStates: state.lessonStates,
         sources: state.sources,
         exams: state.exams,
@@ -28623,6 +28694,7 @@ function applyCoreEvent(state, rawEvent) {
       pinnedDates[targetNode.linkedLessonIds[0]] = tomorrowIso;
       const built = buildDeterministicPlan({
         student: state.student,
+        energyByDate: state.student.energyByDate ?? {},
         lessonStates: state.lessonStates,
         sources: state.sources,
         exams: state.exams,
@@ -28648,6 +28720,7 @@ function applyCoreEvent(state, rawEvent) {
     pinnedDates[foundNode.linkedLessonIds[0]] = targetDate;
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -28854,6 +28927,7 @@ function applyCoreEvent(state, rawEvent) {
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -28935,6 +29009,7 @@ function applyCoreEvent(state, rawEvent) {
     const filteredCompleted = completed ? completedToday : completedToday.filter((n) => !n.linkedLessonIds.includes(lessonId));
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -29017,6 +29092,7 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
+      energyByDate: state.student.energyByDate ?? {},
       lessonStates: state.lessonStates,
       sources: state.sources,
       exams: state.exams,
@@ -30475,10 +30551,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "cefdd359d83a86860187a6de3256561e21bbab96";
+var BUILD_COMMIT = "c4f105332be2fb2a25162eb0947daefeed489b6b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix208: \u0627\u0644\u062F\u064A\u0645\u0648 \u0644\u0644\u0632\u0648\u0627\u0631 \u0628\u0633 \u2014 \u062D\u0633\u0627\u0628 \u0645\u0633\u062C\u0651\u0644 \u0645\u0627\u064A\u0631\u062C\u0639\u0634 seed \u0648\u0644\u0627 \u064A\u0645\u0646\u0639 \u0627\u0644\u062D\u0641\u0638";
-var BUILD_AT = "2026-12-20T09:37:59.308Z";
+var BUILD_SUBJECT = "fix(plan): energy shortens the day itself \u2014 cap, trim, move overflow to tomorrow";
+var BUILD_AT = "2026-12-20T09:39:52.237Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
