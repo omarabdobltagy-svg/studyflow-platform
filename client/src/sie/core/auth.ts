@@ -102,6 +102,10 @@ export function enterGuestMode(): void {
 export function exitGuestMode(): void {
   try {
     localStorage.removeItem(GUEST_MODE_KEY);
+    /* الوضع التجريبي كان بيفضل شغال بعد ما الطالب يعمل حساب: البانر «حساب
+       تجريبي» وكل زرار بيرجع «سجّل حسابك» وهو مسجّل. الفلاج بيتشال هنا، وهو
+       المكان الوحيد اللي بيتشال منه. */
+    localStorage.removeItem("sie-demo-mode");
   } catch {
     /* ignore storage error */
   }
@@ -215,6 +219,9 @@ export async function fetchViewer(): Promise<Viewer> {
       // A device account from an earlier build is retired once the server
       // answers: it must never sit in front of a real session again.
       clearLocalAccount();
+      /* وطالب مسجّل دخوله أصلاً ومعه فلاج تجريبي من جلسة قديمة: بيتشال هنا،
+         قبل أي رندر، عشان البانر ورسالة «سجّل حسابك» مايظهروش لحساب حقيقي. */
+      exitGuestMode();
       return viewer;
     }
     clearLastViewer();
