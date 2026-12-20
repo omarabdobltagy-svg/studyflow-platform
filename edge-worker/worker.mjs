@@ -24401,10 +24401,7 @@ function buildDeterministicPlan(params) {
   }
   const energyMap = params.energyByDate ?? {};
   const unscheduled = [];
-  const spreadWindowEnd = (() => {
-    const exam = params.exams.map((exam2) => exam2.date).filter((date5) => typeof date5 === "string" && date5.length > 0).filter((date5) => date5 >= params.todayIso).sort()[0];
-    return exam ?? addDaysIso(params.todayIso, 2);
-  })();
+  const spreadWindowEnd = addDaysIso(params.todayIso, 2);
   const capOf = (day) => {
     const energy = energyMap[day.date];
     return energy ? dayCapMinutes({ energy, capMin: day.capMin }) : day.capMin;
@@ -30592,10 +30589,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "76ad62549452981d24df743f5f039b4e4e09bef1";
+var BUILD_COMMIT = "c0becbe1a33259502ad4b0f59eb66a1246c8a129";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): no-exam plans spread energy debt only to the next two days";
-var BUILD_AT = "2026-12-20T09:45:28.813Z";
+var BUILD_SUBJECT = "fix(plan): energy debt never travels past the day after tomorrow";
+var BUILD_AT = "2026-12-20T09:46:08.677Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
