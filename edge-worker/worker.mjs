@@ -30654,10 +30654,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "3780e07bf7a75ba0ee3305a83c5563ffce7ff9c3";
+var BUILD_COMMIT = "608bc0dc020b88cebd6f5929d68c5696f4f6403c";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(plan): a task can carry its explanation resources; the choice screen fits a phone";
-var BUILD_AT = "2026-12-20T11:12:01.966Z";
+var BUILD_SUBJECT = "fix(onboarding): the equation divides by study days, and says so";
+var BUILD_AT = "2026-12-20T11:12:57.942Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
