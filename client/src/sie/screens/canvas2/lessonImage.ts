@@ -59,8 +59,8 @@ const SUBJECT_RULES: {
   {
     test: /إنجليز|انجليز|english|literature/i,
     subject: "english",
-    categories: ["Category:Retail", "Category:Shop windows", "Category:Smartphones"],
-    words: /retail|shop|store|window|smartphone|phone|product|display|market/i,
+    categories: ["Category:Billboards", "Category:Advertising", "Category:Supermarket shelves"],
+    words: /billboard|advert|brand|shelf|product|packaging|market|campaign/i,
   },
   {
     test: /برمج|حاسب|تكنولوج|شبك|بيانات|خوارزم|code|cs/i,
@@ -169,7 +169,7 @@ export async function imageFor(node: { id: string; subjectName?: string | null; 
   if (CACHE.has(node.id)) return CACHE.get(node.id) ?? null;
   /* Only two subjects have a picture that passed review: Arabic and History.
      Everywhere else the card draws its plate — a photo is the exception. */
-  if (!/عربي|عربية|تاريخ/.test(node.subjectName ?? "")) {
+  if (!/عربي|عربية|تاريخ|إنجليز|انجليز|english/i.test(node.subjectName ?? "")) {
     CACHE.set(node.id, null);
     return null;
   }
