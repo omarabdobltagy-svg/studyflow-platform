@@ -111,6 +111,10 @@ export interface AuthViewer {
    * writes the moved date anywhere.
    */
   testAccount?: boolean;
+  /** The reachable address on a phone account, masked for the screen. */
+  recoveryEmailMasked?: string | null;
+  /** The address an email account is moving to, masked, until it is proved. */
+  pendingEmailMasked?: string | null;
   /**
    * Whether the address behind this account is proved to be the student's.
    * A phone account has no address to prove, so it answers true; an email
@@ -142,6 +146,8 @@ export interface AuthAccountRecord {
    * from settings, and the reset flow looks here too.
    */
   recoveryEmail?: string | null;
+  /** The address an email account asked to move to, before it is proved. */
+  pendingEmail?: string | null;
 }
 
 export interface AuthAccountStore {
@@ -398,6 +404,10 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
     emailVerified: record.identifierKind === "phone" ? true : Boolean(record.emailVerifiedAt),
+    /* The two addresses settings writes, so the screen can show what is on file
+       instead of guessing from a 200 response. */
+    recoveryEmailMasked: record.recoveryEmail ? maskIdentifier(record.recoveryEmail, "email") : null,
+    pendingEmailMasked: record.pendingEmail ? maskIdentifier(record.pendingEmail, "email") : null,
   };
 }
 

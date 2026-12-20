@@ -43,6 +43,9 @@ export interface Viewer {
    * that does not answer with it; a phone account answers true.
    */
   emailVerified?: boolean;
+  /** البريد المسجل للاسترجاع (مخفي)، وبريد قيد التأكيد لو فيه. */
+  recoveryEmailMasked?: string | null;
+  pendingEmailMasked?: string | null;
 }
 
 export class AuthError extends Error {

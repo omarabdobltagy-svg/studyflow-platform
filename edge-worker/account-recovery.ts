@@ -463,38 +463,52 @@ export async function handleRecoveryHttp(
     if (!valid) {
       return { status: 401, body: { errorAr: "كلمة المرور مش مظبوطة" } };
     }
-    if (account.identifierKind === "email" && account.identifierNormalized === emailRes.normalized) {
-      return { status: 200, body: { ok: true, same: true, delivery: "sent", messageAr: "ده نفس البريد اللي في حسابك." } };
+
+    /* Same address already filed: nothing to move, and the answer says so
+       instead of pretending to have stored something new. */
+    const sameRecovery = account.recoveryEmail && account.recoveryEmail === emailRes.normalized;
+    const sameLogin = account.identifierKind === "email" && account.identifierNormalized === emailRes.normalized;
+    if (sameRecovery || sameLogin) {
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          same: true,
+          delivery: "sent",
+          messageAr: "ده نفس البريد المسجل بالفعل على حسابك.",
+          recoveryEmailMasked: maskIdentifier(emailRes.normalized, "email"),
+        },
+      };
     }
+
     const taken = await accounts.findByIdentifier(emailRes.normalized);
     if (taken && taken.id !== account.id) {
       return { status: 409, body: { errorAr: "البريد ده مستخدم في حساب تاني" } };
     }
 
     const now = new Date().toISOString();
-    if (account.identifierKind === "phone") {
-      /* The number stays the way in; the address is filed and then proved. */
+    /* One write, two meanings: a phone account files the address it can be
+       reached on, an email account parks the address it wants to move to. Both
+       land in a column that exists in 0009, so neither can silently no-op. */
+    const column = account.identifierKind === "phone" ? "recovery_email" : "pending_email";
+    try {
       await db
-        .prepare("UPDATE accounts SET recovery_email = ?2, email_verified_at = NULL, updated_at = ?3 WHERE id = ?1")
+        .prepare(`UPDATE accounts SET ${column} = ?2, updated_at = ?3 WHERE id = ?1`)
         .bind(account.id, emailRes.normalized, now)
         .run();
-    } else {
-      /* An email account is its address: it moves only after the new one is
-         proved, so a typo cannot lock the student out of his own account. */
-      await db
-        .prepare(
-          "UPDATE accounts SET pending_email = ?2, updated_at = ?3 WHERE id = ?1",
-        )
-        .bind(account.id, emailRes.normalized, now)
-        .run()
-        .catch(async () => {
-          /* No pending_email column yet: keep the old address and file the new
-             one as the recovery address instead of half-moving the account. */
-          await db
-            .prepare("UPDATE accounts SET recovery_email = ?2, updated_at = ?3 WHERE id = ?1")
-            .bind(account.id, emailRes.normalized, now)
-            .run();
-        });
+    } catch {
+      return { status: 500, body: { errorAr: "مش قادرين نحفظ البريد دلوقتي — جرّب تاني" } };
+    }
+
+    /* Read it back before answering: an endpoint that says «تم» has to have
+       something in the row to point at. A save that did not land is an error,
+       not a success with a hopeful message. */
+    const stored = await db
+      .prepare(`SELECT ${column} AS value FROM accounts WHERE id = ?1`)
+      .bind(account.id)
+      .first<{ value: string | null }>();
+    if (!stored?.value || stored.value !== emailRes.normalized) {
+      return { status: 500, body: { errorAr: "البريد ماتحفظش — جرّب تاني" } };
     }
 
     const delivery = await sendVerificationTo(env, account.id, emailRes.normalized, req.origin);
@@ -503,9 +517,10 @@ export async function handleRecoveryHttp(
       body: {
         ok: true,
         delivery,
+        recoveryEmailMasked: maskIdentifier(emailRes.normalized, "email"),
         messageAr:
           delivery === "unavailable"
-            ? UNAVAILABLE_AR
+            ? `${UNAVAILABLE_AR} البريد اتحفظ على حسابك، بس رابط التأكيد مش هيتبعت لحد ما الإرسال يتفعّل.`
             : account.identifierKind === "phone"
               ? "بعتنا رابط تأكيد على البريد ده. أول ما تدوس عليه، الاسترجاع هيشتغل عليه."
               : "بعتنا رابط تأكيد على البريد الجديد. العنوان بيتحول بعد ما تدوس على الرابط.",
