@@ -31151,10 +31151,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "665b7be8685baf5eb3f585e8906ba94eef3cd252";
+var BUILD_COMMIT = "2c6cebaca751e31dcdf3e504bf0779b001bcfe2c";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(chat): the catalog id never reaches the model";
-var BUILD_AT = "2026-12-20T13:18:00.727Z";
+var BUILD_SUBJECT = "feat(chat): v18 output filter and real token usage, v19 graceful degradation on 429";
+var BUILD_AT = "2026-12-20T13:18:46.027Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31686,6 +31686,7 @@ function geminiEventReader(upstream, debug) {
   let chars = 0;
   let finishReason;
   let upstreamError;
+  let usage2 = null;
   return new ReadableStream({
     async start(controller) {
       const reader = upstream.getReader();
@@ -31697,6 +31698,9 @@ function geminiEventReader(upstream, debug) {
           try {
             const parsed = JSON.parse(payload);
             if (parsed.error?.message) upstreamError = parsed.error.message;
+            if (parsed.usageMetadata) {
+              usage2 = parsed.usageMetadata ?? null;
+            }
             const candidate = parsed.candidates?.[0];
             if (candidate?.finishReason) finishReason = candidate.finishReason;
             const parts = candidate?.content?.parts ?? [];
@@ -31737,6 +31741,7 @@ function geminiEventReader(upstream, debug) {
           });
           if (debug) controller.enqueue({ debugRaw: raw.slice(0, 500) });
         }
+        if (usage2) controller.enqueue({ usage: usage2 });
         controller.close();
       }
     }
@@ -31751,7 +31756,10 @@ async function streamFromGemini(req, snapshot, env, signal) {
   const contents = geminiContents(req);
   if (videoUrl) {
     const last = contents[contents.length - 1];
-    last.parts.push({ fileData: { fileUri: videoUrl } });
+    last.parts.push({
+      fileData: { fileUri: videoUrl },
+      videoMetadata: { startOffset: "0s", endOffset: "1200s" }
+    });
   }
   const withTools = req.mode !== "summary";
   const buildBody = (rich) => ({
@@ -31788,11 +31796,26 @@ async function streamFromGemini(req, snapshot, env, signal) {
   if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
-    console.log("chat: upstream refused", upstream.status, detail.slice(0, 300));
+    console.log("chat: upstream refused", JSON.stringify({ status: upstream.status, model, t: Date.now() - startedAt }));
+    if (upstream.status === 429) {
+      const needsGoogle = Boolean(videoUrl) || req.attachments.some((item2) => item2.kind === "pdf" || item2.kind === "image");
+      if (!needsGoogle) {
+        const fallback = await respondWithWorkersAi(req, snapshot, env);
+        const body2 = await fallback.text().catch(() => "");
+        return new Response(
+          frame({ delta: "\u0627\u0644\u062C\u0648\u0627\u0628 \u062F\u0647 \u0645\u0646 \u0646\u0645\u0648\u0630\u062C \u0623\u0633\u0631\u0639\u060C \u0644\u0623\u0646 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A.\n\n" }) + body2,
+          { status: 200, headers: sseHeaders() }
+        );
+      }
+      return new Response(
+        frame({
+          errorAr: videoUrl ? "\u062A\u0644\u062E\u064A\u0635 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0645\u062D\u062A\u0627\u062C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u060C \u0648\u0647\u0648 \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629 \u0623\u0648 \u0627\u0633\u0623\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0644\u064A\u0646\u0643." : "\u0627\u0644\u0645\u0644\u0641 \u0623\u0648 \u0627\u0644\u0628\u062D\u062B \u0645\u062D\u062A\u0627\u062C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u060C \u0648\u0647\u0648 \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629."
+        }) + frame({ done: true, model, ...debug ? { detail: detail.slice(0, 300) } : {} }),
+        { status: 200, headers: sseHeaders() }
+      );
+    }
     return new Response(
-      frame({
-        errorAr: upstream.status === 429 ? "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0643\u062A\u064A\u0631 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0628 \u062A\u0627\u0646\u064A." : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0631\u062F \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629."
-      }) + frame({ done: true, model, ...debug ? { detail: detail.slice(0, 300) } : {} }),
+      frame({ errorAr: "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0631\u062F \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629." }) + frame({ done: true, model, ...debug ? { detail: detail.slice(0, 300) } : {} }),
       { status: 200, headers: sseHeaders() }
     );
   }
@@ -31808,19 +31831,39 @@ async function streamFromGemini(req, snapshot, env, signal) {
         } catch {
         }
       }, 1e4);
+      let pending = "";
+      const HOLD = 40;
+      const scrub = (text) => text.replace(/\bBAC[_-]\d{4}[_-][A-Za-z0-9]{3,}\b/g, "\u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C").replace(/\bEXAM_[A-Z0-9_]+\b/g, "").replace(/\((?:night|morning|afternoon|evening|task|time|summary)\)/gi, "").replace(/ {2,}/g, " ").replace(/\n{3,}/g, "\n\n");
+      const push = (text) => {
+        pending += text;
+        if (pending.length <= HOLD) return;
+        const cut = pending.length - HOLD;
+        const out = scrub(pending.slice(0, cut));
+        pending = pending.slice(cut);
+        if (out) {
+          sent += out.length;
+          controller.enqueue(encoder2.encode(frame({ delta: out })));
+        }
+      };
       try {
         for (; ; ) {
           const { value, done } = await reader.read();
           if (done) break;
+          if (value.usage) usage = value.usage;
           if (value.text) {
             if (debug) console.log("chat: delta", JSON.stringify({ t: Date.now() - startedAt, chars: value.text.length, sent }));
-            sent += value.text.length;
-            controller.enqueue(encoder2.encode(frame({ delta: value.text })));
+            push(value.text);
           }
           if (value.errorAr) controller.enqueue(encoder2.encode(frame({ errorAr: value.errorAr })));
           if (value.debugRaw) controller.enqueue(encoder2.encode(frame({ raw: value.debugRaw })));
         }
-        controller.enqueue(encoder2.encode(frame({ done: true, model, chars: sent })));
+        const rest = scrub(pending);
+        if (rest) {
+          sent += rest.length;
+          controller.enqueue(encoder2.encode(frame({ delta: rest })));
+        }
+        pending = "";
+        controller.enqueue(encoder2.encode(frame({ done: true, model, chars: sent, ...usage ? { usage } : {} })));
       } catch {
         controller.enqueue(encoder2.encode(frame({ errorAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0622\u062E\u0631 \u0627\u0644\u0631\u062F\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A." })));
       } finally {
