@@ -2501,7 +2501,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       papers: state.student.enrolledSubjectIds.map((subId) => {
         const subjectName = CATALOG_SUBJECTS.find((sub) => sub.id === subId)?.nameAr ?? subId;
         const paper = state.exams.find((e) => e.type === "final" && e.subjectId === subId);
-        return { subjectName, dateLabel: paper?.dateLabel ?? null };
+        return { subjectName, dateLabel: paper?.dateLabel ? arNum(paper.dateLabel) : null };
       }),
     },
     progress: {
