@@ -1,1 +1,0 @@
-import{a as e}from"./index-6bOPYzit.js";const n=["الترحيب","التفاصيل السريعة","الحساب","إكمال الملف","التفاصيل التفصيلية"],s={welcome:1,details:2,account:3,profile:4,settings:5};function r(o){const t=s[o];return`الخطوة ${e(t)} من ${e(n.length)} · ${n[t-1]}`}export{r as j};

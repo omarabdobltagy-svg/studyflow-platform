@@ -30629,10 +30629,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "08ea31a0adab1d0000e923d63a3986ec4b5b439f";
+var BUILD_COMMIT = "3a2d30868dcc729d175969c4ac1b0b3d7705f497";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): one journey counter on every step, and the birth wheel prints Arabic digits";
-var BUILD_AT = "2026-12-20T10:45:58.542Z";
+var BUILD_SUBJECT = "fix(onboarding): the date drums print Arabic digits too";
+var BUILD_AT = "2026-12-20T10:46:58.596Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
