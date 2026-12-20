@@ -74,7 +74,7 @@ function remainingBySubject(
         subjectId: subject.subjectId,
         subjectName: subject.subjectName,
         title: lesson.title,
-        minutes: lesson.estimatedMinutes > 0 ? lesson.estimatedMinutes : 30,
+        minutes: lesson.estimatedMinutes > 0 ? lesson.estimatedMinutes : 0,
         kind: "lesson" as const,
         done: false,
       }));

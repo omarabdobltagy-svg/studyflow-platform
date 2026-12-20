@@ -96,7 +96,7 @@ export function DayView({
   const clock = showsClock(metric);
 
   const rows = useMemo(
-    () => nodes.map((node) => ({ node, minutes: Math.max(15, node.estimateMin) })),
+    () => nodes.map((node) => ({ node, minutes: node.estimateMin > 0 ? node.estimateMin : 0 })),
     [nodes],
   );
 
@@ -109,6 +109,9 @@ export function DayView({
   const activeId = rows.find((row) => row.node.status !== "done")?.node.id ?? null;
 
   const longestMin = rows.reduce((max, row) => Math.max(max, row.minutes), 0);
+  /* Hours are a claim about every task in the day: one task without a real
+     duration and the day reports its count only. */
+  const allTimed = rows.every((row) => row.minutes > 0);
   const totalMin = rows.reduce((sum, row) => sum + row.minutes, 0);
   const doneMin = rows.reduce((sum, row) => (row.node.status === "done" ? sum + row.minutes : sum), 0);
   /* One sentence for the day's progress, in the words the week uses. */
@@ -136,7 +139,9 @@ export function DayView({
               <span className={styles.summaryDot} aria-hidden="true">·</span>
               {/* A count next to a spelled-out duration read as two kinds of
                   number. Both are numerals, each with its unit. */}
-              <span className={styles.summaryLoad}>{hoursAr(totalMin)}</span>
+              {allTimed && totalMin > 0 ? (
+                <span className={styles.summaryLoad}>{hoursAr(totalMin)}</span>
+              ) : null}
             </p>
             {/* The way to the whole plan rides this line instead of owning one. */}
             <span className={styles.summaryActions}>

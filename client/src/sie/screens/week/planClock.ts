@@ -28,7 +28,9 @@ export function durationLabel(
   minutes: number,
 ): string | null {
   if (!showsClock(metric)) return null;
-  return `${arDigits(Math.max(0, Math.round(minutes)))} د`;
+  /* No duration is not «٠ د». The label disappears with the number. */
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  return `${arDigits(Math.round(minutes))} د`;
 }
 
 /**

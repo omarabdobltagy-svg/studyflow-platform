@@ -137,16 +137,20 @@ export function MonthCalendar({
   const monthTotals = useMemo(() => {
     let count = 0;
     let minutes = 0;
+    let allKnown = true;
     for (const row of matrix) {
       for (const cell of row) {
         if (!cell.inMonth) continue;
         const day = byDate.get(cell.iso);
         if (!day) continue;
         count += day.nodes.length;
-        minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+        for (const node of day.nodes) {
+          if (node.estimateMin > 0) minutes += node.estimateMin;
+          else allKnown = false;
+        }
       }
     }
-    return { count, hours: hoursAr(minutes) };
+    return { count, hours: allKnown && count > 0 ? hoursAr(minutes) : null };
   }, [matrix, byDate]);
 
   const move = (delta: number) => {
@@ -210,8 +214,8 @@ export function MonthCalendar({
       {view === "month" && (
         <p className={styles.monthTotal}>
           <strong>{arDigits(monthTotals.count)} مهمة</strong>
-          <span>·</span>
-          <span>{monthTotals.hours}</span>
+          {monthTotals.hours ? <span>·</span> : null}
+          {monthTotals.hours ? <span>{monthTotals.hours}</span> : null}
         </p>
       )}
 

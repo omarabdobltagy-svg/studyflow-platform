@@ -1,5 +1,6 @@
 import React from "react";
 import { arDigits, arText, formatArabicDateParts } from "../../copy/ar";
+import { durationAr } from "../../copy/format";
 import { Check } from "lucide-react";
 import { subjectToken } from "../../design/subjectTone";
 import { subjectShortName } from "../../copy/subjects";
@@ -147,7 +148,11 @@ export function WeekBoard({
                         aria-hidden="true"
                       />
                       <span className={styles.itemSubject}>{shortSubject(node.subjectName)}</span>
-                      <span className={styles.itemMin}>{`${arDigits(node.estimateMin)} دقيقة`}</span>
+                      {/* A time exists only when the platform gave one. No
+                          number, no placeholder: the line is simply not there. */}
+                      {node.estimateMin > 0 ? (
+                        <span className={styles.itemMin}>{durationAr(node.estimateMin)}</span>
+                      ) : null}
                     </span>
                     <span className={styles.itemTopic} dir="auto">{cleanTitle(node.title)}</span>
                   </button>

@@ -119,13 +119,20 @@ export function WeekScreen() {
   const weekTotals = useMemo(() => {
     let count = 0;
     let minutes = 0;
+    /* A total in hours is a claim about every task in it. One task without a
+       real duration and the week reports its count only: no hours built from
+       numbers the platform never gave. */
+    let allKnown = true;
     for (const iso of weekDates) {
       const day = byDate.get(iso);
       if (!day) continue;
       count += day.nodes.length;
-      minutes += day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+      for (const node of day.nodes) {
+        if (node.estimateMin > 0) minutes += node.estimateMin;
+        else allKnown = false;
+      }
     }
-    return { count, load: hoursAr(minutes), minutes };
+    return { count, load: allKnown && count > 0 ? hoursAr(minutes) : null, minutes };
   }, [weekDates, byDate]);
 
   const weekDays = useMemo(
@@ -335,13 +342,13 @@ export function WeekScreen() {
             {weekTotals.count === 0 ? null : (
               <>
                 <strong>{tasksAr(weekTotals.count)}</strong>
-                <span>·</span>
+                {weekTotals.load ? <span>·</span> : null}
                 {/* A count and a spelled-out duration in one line read as two
                     different kinds of number. Both are numerals here, each
                     with its own unit. */}
                 {/* «١٥ ساعة» لوحدها مش بتقول مخططة ولا منجزة. الأسبوع بيحكي
                     عن الخطة، فالكلمة مع الرقم. */}
-                <span>{`${weekTotals.load} مخططة`}</span>
+                {weekTotals.load ? <span>{`${weekTotals.load} مخططة`}</span> : null}
               </>
             )}
           </p>

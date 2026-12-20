@@ -1,3 +1,4 @@
+import { lessonDurationMin } from "./lesson-durations";
 import { dayCapMinutes } from "./ai/energy-effects";
 import { formatDayLabelAr, arNum } from "./planner";
 import { fallbackReason, guardReason } from "./reasonGuard";
@@ -2507,7 +2508,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                   label: cleanSourceLabel(node.reasonSource || node.source),
                   teacherName: node.subjectName,
                   platform: "other" as const,
-                  minutes: node.estimatedMinutes,
+                  minutes: lessonDurationMin(node.title, ...(node.lessonLabels ?? [])) ?? 0,
                   locked: false,
                 }
               : null;
@@ -2529,7 +2530,10 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               title: OMAR_ARB_LECTURES.find((lecture) => lecture.index === number)?.label ?? `المحاضرة ${number}`,
               teacherName: "أ. محمد صلاح",
             })),
-            estimateMin: node.estimatedMinutes,
+            /* The platform's own minutes, or nothing. A card with no real
+               duration carries 0 and the screen draws no time for it: no
+               «٣٠ دقيقة», no «غير محدد», no dash. */
+            estimateMin: lessonDurationMin(node.title, ...(node.lessonLabels ?? [])) ?? 0,
             partIndex: node.partIndex,
             partTotal: node.partTotal,
             dueDate: node.dueDate,
