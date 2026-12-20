@@ -2358,21 +2358,3 @@ body {
 @media (min-width:1440px){
   .mw-spine-slot [class*="_spine_"]{max-width:min(520px,100%)!important}
 }
-
-/* ============================================================================
-   لوحة «نشاط الأسبوع» مش بتترندر لما مفيش دقايق مسجلة (بالقصد: إطار فاضي
-   بيقول أقل من ولا حاجة). ساعتها العمود الشمال بيتصفّر بدل ما يفضل ٣٠٠px فاضي.
-   ============================================================================ */
-@media (min-width:1024px){
-  .mw-app:not(:has(.mw-panel.mw-rail)){
-    grid-template-columns:0 minmax(0,1fr) minmax(240px,320px)!important;
-  }
-  /* العمود الأوسط بيسكرول لوحده، فالكارت ولوحة الخطوات بيوصلوا والنافبار
-     مش بيغطيهم على الشاشات القصيرة (٧٦٨). */
-  .mw-stage{
-    max-height:calc(100dvh - 150px);
-    overflow-y:auto;
-    scrollbar-width:none;
-  }
-  .mw-stage::-webkit-scrollbar{width:0;height:0}
-}
