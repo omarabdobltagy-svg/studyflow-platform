@@ -30186,6 +30186,7 @@ async function handleCoreHttp(req, store) {
         const match = CATALOG_TEACHERS.find((t) => t.id === value && t.subjectId === subjectId);
         if (match) teacherBySubject[subjectId] = match.id;
       }
+      const wasSeed = state.isSeed;
       if (state.isSeed) {
         state.lessonStates = {};
         state.evidences = [];
@@ -30194,6 +30195,7 @@ async function handleCoreHttp(req, store) {
         state.currentPlan = { ...state.currentPlan, days: [] };
       }
       state.student.enrolledSubjectIds = subjectIds;
+      if (wasSeed) state.student.teacherBySubject = {};
       state.student.teacherBySubject = { ...state.student.teacherBySubject ?? {}, ...teacherBySubject };
       state.student.interviewCompleted = true;
       state.isSeed = false;
@@ -30629,10 +30631,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9582333bfb3d3d68f2f6ad1d69575f24de593b61";
+var BUILD_COMMIT = "8d2a0d4f44cceb5860d60eb07590b986917ee837";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): one step number on the profile screen, in the header";
-var BUILD_AT = "2026-12-20T10:47:51.948Z";
+var BUILD_SUBJECT = "fix(teachers): only the teachers the student chose, and a new account starts with none";
+var BUILD_AT = "2026-12-20T10:51:09.536Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
