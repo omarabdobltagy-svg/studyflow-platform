@@ -25204,7 +25204,7 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
     const userStateKey = `user:${record2.id}`;
     const guestState = req.guestStudentKey ? await stateStore.get(req.guestStudentKey) : null;
     const guestAnswered = Boolean(guestState && guestState.student?.interviewCompleted);
-    if (guestState && (!guestState.isSeed || guestAnswered)) {
+    if (guestState && guestAnswered) {
       const migrated = structuredClone(guestState);
       migrated.student.id = record2.id;
       migrated.student.displayName = record2.displayName;
@@ -30630,10 +30630,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "64ee339e94c43d73e030fe59ba789c33eff4a448";
+var BUILD_COMMIT = "b704a4b7c6d97df7fea2e16782a5f61eded53d5b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(seed): a new account is born with no teachers and no captured lectures";
-var BUILD_AT = "2026-12-20T10:52:20.935Z";
+var BUILD_SUBJECT = "fix(auth): a new account inherits the guest's answers, never the demo it was browsing";
+var BUILD_AT = "2026-12-20T10:53:10.182Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
