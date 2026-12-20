@@ -23883,6 +23883,203 @@ function date4(params) {
   return _coercedDate(ZodDate, params);
 }
 
+// core/types.ts
+var CAP_OPTIONS = [30, 45, 60, 90, 120, 150, "variable", "shifts", "split", "after_school", "weekend"];
+function parseCapOption(raw) {
+  if (typeof raw === "number") {
+    return CAP_OPTIONS.includes(raw) ? raw : null;
+  }
+  if (typeof raw !== "string") return null;
+  const trimmed = raw.trim();
+  if (CAP_OPTIONS.includes(trimmed)) return trimmed;
+  const asNumber = Number(trimmed);
+  return CAP_OPTIONS.includes(asNumber) ? asNumber : null;
+}
+var DEFAULT_REVIEW_SHARE_PCT = 30;
+function confidenceTier(score, source) {
+  if (!source || !source.trim() || score < 0) return "rejected";
+  if (score >= 80) return "confirmed";
+  if (score >= 60) return "probable";
+  return "unconfirmed";
+}
+var CoreEventSchema = external_exports.discriminatedUnion("type", [
+  external_exports.object({
+    type: external_exports.literal("teacher.announcement"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      announcementId: external_exports.string().optional(),
+      teacherId: external_exports.string().optional(),
+      subjectId: external_exports.string().optional(),
+      rawText: external_exports.string().max(1500).optional(),
+      choiceId: external_exports.string().optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("content.lecture.published"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      sourceId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("content.review.published"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      sourceId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("exam.scheduled"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      examId: external_exports.string().min(1),
+      date: external_exports.string().optional(),
+      confirmed: external_exports.boolean().optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.completed"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      actualMin: external_exports.number().int().min(1).max(360).optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.method_chosen"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      methodId: external_exports.string().min(1),
+      variant: external_exports.enum(["full", "quick"]).optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.custom_method_saved"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      method: external_exports.object({
+        id: external_exports.string().min(1),
+        nameAr: external_exports.string().min(1),
+        steps: external_exports.array(
+          external_exports.object({
+            label: external_exports.string().min(1),
+            hint: external_exports.string().optional(),
+            minutes: external_exports.number().optional()
+          })
+        ).min(1).max(4),
+        subjectKinds: external_exports.array(external_exports.string()).optional(),
+        nodeKinds: external_exports.array(external_exports.string()).optional()
+      })
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.custom_method_deleted"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({ methodId: external_exports.string().min(1) })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.method_step_toggled"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      stepId: external_exports.string().min(1),
+      done: external_exports.boolean()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.energy_checkin"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      level: external_exports.union([external_exports.literal(1), external_exports.literal(2), external_exports.literal(3)]),
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.absent"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("plan.missed"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      cause: external_exports.enum(["no_time", "estimate_too_big", "not_understood"])
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.rescheduled"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      targetDate: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("interview.answered"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      answers: external_exports.record(external_exports.string(), external_exports.string()),
+      completed: external_exports.boolean(),
+      step: external_exports.number().int().min(0).max(6).optional()
+    })
+  }),
+  external_exports.object({
+    /* A finished step can be taken back: the row keeps its control, and this
+       event is what undoes the completion on the server. */
+    type: external_exports.literal("student.node_reopened"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_added"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      title: external_exports.string().trim().min(1).max(120),
+      subjectId: external_exports.string().min(1),
+      minutes: external_exports.number().int().min(5).max(240),
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      lessonId: external_exports.string().min(1).nullable().optional()
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_renamed"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      title: external_exports.string().trim().min(1).max(120)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_moved"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1),
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.task_deleted"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      nodeId: external_exports.string().min(1)
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.lesson_toggled"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      lessonId: external_exports.string().min(1),
+      completed: external_exports.boolean()
+    })
+  })
+]);
+
 // core/llm.ts
 var ParsedAnnouncementSchema = external_exports.object({
   kind: external_exports.enum(["postponement", "time_change", "review_published", "exam"]),
@@ -24273,6 +24470,52 @@ function resolveNumericCap(cap) {
   if (typeof cap === "number") return cap;
   return NAMED_CAP_MINUTES[cap] ?? 45;
 }
+var INTENSITY_MINUTE_FACTOR = {
+  1: 0.6,
+  2: 0.8,
+  3: 1,
+  4: 1.15,
+  5: 1.3,
+  6: 1.5
+};
+var INTENSITY_STEP_CAP = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5 };
+function clampIntensity(value) {
+  const n = Math.round(Number(value ?? 3));
+  if (!Number.isFinite(n)) return 3;
+  return Math.min(6, Math.max(1, n));
+}
+var STUDY_WINDOW_SPAN = {
+  morning: { startMin: 8 * 60, endMin: 12 * 60 },
+  afternoon: { startMin: 14 * 60, endMin: 18 * 60 },
+  night: { startMin: 19 * 60, endMin: 23 * 60 }
+};
+function clampReviewSharePct(value) {
+  const n = Math.round(Number(value ?? DEFAULT_REVIEW_SHARE_PCT));
+  if (!Number.isFinite(n)) return DEFAULT_REVIEW_SHARE_PCT;
+  return Math.min(100, Math.max(0, n));
+}
+function resolveEffectiveCap(student) {
+  const intensity = clampIntensity(student.planIntensity);
+  const window = STUDY_WINDOW_SPAN[student.studyWindow] ?? STUDY_WINDOW_SPAN.night;
+  return Math.min(
+    Math.round(resolveNumericCap(student.dailyMinuteCap) * INTENSITY_MINUTE_FACTOR[intensity]),
+    window.endMin - window.startMin
+  );
+}
+function missingPrerequisite(group, lessonStates) {
+  const inGroup = new Set(group.map((l) => l.id));
+  for (const lesson of group) {
+    for (const pid of lesson.prerequisites ?? []) {
+      if (inGroup.has(pid)) continue;
+      const st = lessonStates[pid];
+      const covered = Boolean(st && (st.confirmedCompletion || st.covered || (st.exposures ?? 0) >= 1));
+      if (covered) continue;
+      const known = CATALOG_LESSONS.find((l) => l.id === pid);
+      return { id: pid, titleAr: known?.titleAr ?? pid };
+    }
+  }
+  return null;
+}
 function selectDeterministicMode(params) {
   const { student, exams, todayIso, adherenceVariancePct, remainingLoadMin } = params;
   const nearExam = exams.find((e) => {
@@ -24372,11 +24615,23 @@ function buildDeterministicPlan(params) {
     nextVersion,
     existingCompletedToday = [],
     existingPinnedDates = {},
+    carryOver = [],
     isSeed = false,
     thinForWindowDays
   } = params;
-  const cap = resolveNumericCap(student.dailyMinuteCap);
+  const intensity = clampIntensity(student.planIntensity);
+  const studyWindow = STUDY_WINDOW_SPAN[student.studyWindow] ?? STUDY_WINDOW_SPAN.night;
+  const studyStyle = student.studyStyle ?? "new_plus_review";
+  const reviewSharePct = clampReviewSharePct(student.reviewSharePct);
+  const cap = resolveEffectiveCap(student);
   const maxAllowedDailyMin = Math.min(Math.floor(cap * 1.25), cap + 15);
+  const newStepCap = INTENSITY_STEP_CAP[intensity];
+  const maxExamOffset = exams.filter((e) => e.date && e.confidence >= 60).map((e) => daysUntilExamDate(e.date, todayIso)).filter((diff) => diff >= 0 && diff <= 14).reduce((mx, diff) => Math.max(mx, diff), 0);
+  const MIN_HORIZON_DAYS = 14;
+  const horizonDays = Math.max(
+    MIN_HORIZON_DAYS,
+    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1))
+  );
   const mode = student.planMode;
   const enrolledSet = new Set(student.enrolledSubjectIds);
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
@@ -24527,6 +24782,71 @@ function buildDeterministicPlan(params) {
       keptItems.unshift(it);
     }
   }
+  for (const item2 of rawItems) {
+    const missing = missingPrerequisite(item2.group, lessonStates);
+    item2.prerequisiteLessonId = missing?.id ?? null;
+    item2.prerequisiteLessonTitle = missing?.titleAr ?? null;
+  }
+  const REVIEW_BLOCK_MIN = 40;
+  const reviewNodes = [];
+  const reviewTargetMin = studyStyle === "new_plus_review" ? Math.round(cap * reviewSharePct / 100) : 0;
+  if (studyStyle === "new_plus_review" && reviewSharePct > 0) {
+    const lessonById = new Map([...CATALOG_LESSONS, ...branchLessons].map((l) => [l.id, l]));
+    const reviewBudgetMin = Math.round(horizonDays * cap * reviewSharePct / 100);
+    const maxReviews = Math.max(1, Math.ceil(reviewBudgetMin / REVIEW_BLOCK_MIN));
+    const candidates = Object.values(lessonStates).filter((st) => Boolean(st)).filter((st) => !st.confirmedCompletion && !st.started && (st.exposures ?? 0) >= 1).filter((st) => {
+      const lesson = lessonById.get(st.lessonId);
+      if (!lesson) return false;
+      if (!enrolledSet.has(lesson.subjectId)) return false;
+      if (excludedSubjects.has(lesson.subjectId)) return false;
+      if (excluded.has(lesson.id)) return false;
+      return true;
+    }).sort((a, b) => String(a.lastExposureAt ?? "").localeCompare(String(b.lastExposureAt ?? ""))).slice(0, maxReviews);
+    const reviewedLessonIds = new Set(candidates.map((st) => st.lessonId));
+    for (let i = keptItems.length - 1; i >= 0; i -= 1) {
+      if (keptItems[i].group.some((lesson) => reviewedLessonIds.has(lesson.id))) keptItems.splice(i, 1);
+    }
+    for (const st of candidates) {
+      const lesson = lessonById.get(st.lessonId);
+      if (!lesson) continue;
+      const res = selectBestSourceForLessons({
+        lessons: [lesson],
+        student,
+        allSources: sources,
+        teachers: CATALOG_TEACHERS,
+        lessonStates,
+        exams,
+        todayIso
+      });
+      const nodeId = `node_review_${lesson.id}`;
+      const chosenSource = res.chosen;
+      if (res.comparison) comparisons[nodeId] = { ...res.comparison, nodeId };
+      reviewNodes.push({
+        id: nodeId,
+        kind: "review",
+        title: assertCalmEgyptianCopy(`\u0645\u0631\u0627\u062C\u0639\u0629 ${lesson.titleAr}`),
+        subjectId: lesson.subjectId,
+        subjectName: CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? lesson.subjectId,
+        linkedLessonIds: [lesson.id],
+        lessonLabels: [lesson.titleAr],
+        estimatedMinutes: chosenSource && chosenSource.durationKnown !== false ? chosenSource.actualDurationMin : REVIEW_BLOCK_MIN,
+        dueDate: "",
+        status: "upcoming",
+        reason: assertCalmEgyptianCopy(res.reasonText),
+        reasonRuleId: res.reasonRuleId,
+        reasonSource: res.reasonSource,
+        selectedSourceId: chosenSource?.id ?? null,
+        comparison: res.comparison ? { ...res.comparison, nodeId } : void 0,
+        source: chosenSource?.source ?? res.reasonSource,
+        confidence: res.confidence,
+        created_at: (/* @__PURE__ */ new Date()).toISOString(),
+        version: nextVersion,
+        optionalDepth: false,
+        prerequisiteLessonId: null,
+        prerequisiteLessonTitle: null
+      });
+    }
+  }
   const finalNodesQueue = [];
   for (const item2 of keptItems) {
     const baseId = `node_${item2.group.map((l) => l.id).join("_")}`;
@@ -24624,12 +24944,20 @@ function buildDeterministicPlan(params) {
       });
     }
   }
-  const maxExamOffset = exams.filter((e) => e.date && e.confidence >= 60).map((e) => daysUntilExamDate(e.date, todayIso)).filter((diff) => diff >= 0 && diff <= 14).reduce((mx, diff) => Math.max(mx, diff), 0);
-  const MIN_HORIZON_DAYS = 14;
-  const horizonDays = Math.max(
-    MIN_HORIZON_DAYS,
-    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1))
-  );
+  const prerequisiteByLesson = /* @__PURE__ */ new Map();
+  for (const item2 of keptItems) {
+    prerequisiteByLesson.set(item2.group[0].id, {
+      id: item2.prerequisiteLessonId ?? null,
+      title: item2.prerequisiteLessonTitle ?? null
+    });
+  }
+  for (const node2 of finalNodesQueue) {
+    const primary = node2.linkedLessonIds[0];
+    const prereq = primary ? prerequisiteByLesson.get(primary) : void 0;
+    node2.prerequisiteLessonId = prereq?.id ?? null;
+    node2.prerequisiteLessonTitle = prereq?.title ?? null;
+  }
+  finalNodesQueue.unshift(...reviewNodes);
   const days = [];
   for (let d = 0; d < horizonDays; d++) {
     const date5 = addDaysIso(todayIso, d);
@@ -24718,6 +25046,27 @@ function buildDeterministicPlan(params) {
     }
     unpinned.push(node2);
   }
+  const carriedOpen = prepareCarryOver(carryOver, lessonStates);
+  const carriedIds = new Set(carriedOpen.map((node2) => node2.id));
+  for (let i = unpinned.length - 1; i >= 0; i -= 1) {
+    if (carriedIds.has(unpinned[i].id)) unpinned.splice(i, 1);
+  }
+  const carriedLater = [];
+  const today = days[0];
+  const frozenToday = (node2) => exams.some(
+    (e) => e.subjectId === node2.subjectId && e.confidence >= 60 && today !== void 0 && (e.date === today.date || e.date === addDaysIso(today.date, 1))
+  );
+  for (const node2 of carriedOpen) {
+    const todayOpenSteps = today ? today.nodes.filter((n) => n.status !== "done").length : 99;
+    const fitsToday = Boolean(today) && !today.isBuffer && today.examIds.length === 0 && !frozenToday(node2) && todayOpenSteps < 7 && today.loadMin + node2.estimatedMinutes <= Math.max(maxAllowedDailyMin, cap);
+    if (today && fitsToday) {
+      node2.dueDate = today.date;
+      today.nodes.push(node2);
+      today.loadMin += node2.estimatedMinutes;
+    } else {
+      carriedLater.push(node2);
+    }
+  }
   const orderedQueue = interleaveBySubject(
     unpinned,
     (subjectId) => urgentSubjects.has(subjectId) ? 3 : 1,
@@ -24725,6 +25074,7 @@ function buildDeterministicPlan(params) {
   );
   unpinned.length = 0;
   unpinned.push(...orderedQueue);
+  unpinned.unshift(...carriedLater);
   if (process.env.PLAN_DEBUG) {
     console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
     console.log("dropped:", droppedNodeTitles.length, JSON.stringify(droppedNodeTitles.slice(0, 8)));
@@ -24780,7 +25130,11 @@ function buildDeterministicPlan(params) {
       const hardCap = (day.nodes.filter((n) => n.status !== "done").length === 0 ? Math.max(dayBudget, cap) : dayBudget) + extra;
       if (proposedLoad > hardCap) continue;
       if (day.isBuffer) continue;
-      const lessonCap = extra > 0 ? 4 : 3;
+      if (node2.kind === "review" && reviewTargetMin > 0) {
+        const reviewMinOnDay = day.nodes.filter((n) => n.kind === "review" && n.status !== "done").reduce((sum, n) => sum + (n.estimatedMinutes ?? 0), 0);
+        if (reviewMinOnDay >= reviewTargetMin) continue;
+      }
+      const lessonCap = extra > 0 ? Math.max(4, newStepCap) : newStepCap;
       if (mode === "task") {
         if (activeDayNewNodes >= 1) continue;
       } else if (activeDayNewNodes >= lessonCap) continue;
@@ -24859,15 +25213,24 @@ function buildDeterministicPlan(params) {
       }
     }
   }
+  const orderedDays = orderDaysHardestFirst(dedupeDays(days));
+  stampPrerequisites(orderedDays, lessonStates);
+  stampWindowSlots(orderedDays, studyWindow);
+  const carriedInPlan = orderedDays.flatMap((day) => day.nodes.filter((node2) => Boolean(node2.movedFrom)));
+  const carryOverSummary = {
+    count: carriedInPlan.length,
+    minutes: carriedInPlan.reduce((sum, node2) => sum + (node2.estimatedMinutes ?? 0), 0),
+    nodeIds: carriedInPlan.map((node2) => node2.id),
+    titles: carriedInPlan.slice(0, 6).map((node2) => node2.title),
+    oldestMovedFrom: carriedInPlan.map((node2) => String(node2.movedFrom)).sort().at(0) ?? null
+  };
   return {
     plan: {
       version: nextVersion,
       mode,
       generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
-      /* One lesson, one place. A node whose lessons are all already recorded as
-         finished is dropped from the plan: a lesson that is done must never come
-         back tomorrow as fresh work, whatever route put it in the queue. */
-      days: orderDaysHardestFirst(dedupeDays(days)),
+      days: orderedDays,
+      carryOver: carryOverSummary,
       energyUnscheduled: unscheduled,
       droppedNodeTitles
     },
@@ -24884,6 +25247,60 @@ function homeworkLessonLink(homeworkId, subjectId) {
   );
   const lesson = lessons[lecture - 1];
   return lesson ? [lesson.id] : [];
+}
+function prepareCarryOver(nodes, lessonStates) {
+  const out = [];
+  const seen = /* @__PURE__ */ new Set();
+  const ordered = [...nodes].sort(
+    (a, b) => String(a.movedFrom ?? a.dueDate ?? "").localeCompare(String(b.movedFrom ?? b.dueDate ?? ""))
+  );
+  for (const node2 of ordered) {
+    if (node2.kind === "buffer" || node2.kind === "exam") continue;
+    if (node2.id.startsWith("node_manual_") || node2.id.startsWith("node_hw_")) continue;
+    if (seen.has(node2.id)) continue;
+    const lessons = node2.linkedLessonIds ?? [];
+    if (lessons.length > 0 && lessons.every((id) => lessonStates[id]?.confirmedCompletion)) continue;
+    const movedFrom = node2.movedFrom ?? node2.dueDate;
+    if (!movedFrom) continue;
+    seen.add(node2.id);
+    out.push({ ...structuredClone(node2), status: "upcoming", movedFrom, dueDate: "" });
+  }
+  return out;
+}
+function stampPrerequisites(days, lessonStates) {
+  const firstDayOf = /* @__PURE__ */ new Map();
+  days.forEach((day, index) => {
+    for (const node2 of day.nodes) {
+      for (const lessonId of node2.linkedLessonIds ?? []) {
+        if (!firstDayOf.has(lessonId)) firstDayOf.set(lessonId, index);
+      }
+    }
+  });
+  days.forEach((day, index) => {
+    for (const node2 of day.nodes) {
+      const prerequisiteId = node2.prerequisiteLessonId ?? null;
+      if (!prerequisiteId) continue;
+      const st = lessonStates[prerequisiteId];
+      const covered = Boolean(st && (st.confirmedCompletion || st.covered || (st.exposures ?? 0) >= 1));
+      const placedOn = firstDayOf.get(prerequisiteId);
+      if (covered || placedOn !== void 0 && placedOn < index) {
+        node2.prerequisiteLessonId = null;
+        node2.prerequisiteLessonTitle = null;
+      }
+    }
+  });
+}
+function stampWindowSlots(days, window) {
+  for (const day of days) {
+    day.windowStartMin = window.startMin;
+    day.windowEndMin = window.endMin;
+    let offset = 0;
+    for (const node2 of day.nodes) {
+      const start = window.startMin + offset;
+      node2.plannedStartMin = start + (node2.estimatedMinutes ?? 0) <= window.endMin ? start : null;
+      offset += node2.estimatedMinutes ?? 0;
+    }
+  }
 }
 
 // core/scenarios.ts
@@ -24948,6 +25365,11 @@ function makeBaseStudent(overrides = {}) {
     planIntensity: 3,
     planMode: "mix",
     studyWindow: "night",
+    /* A new student starts on «جديد + مراجعة»: spaced review is what makes the
+       difference before an exam, and a plan that only ever moves forward leaves
+       what he covered in November untouched until the paper. */
+    studyStyle: "new_plus_review",
+    reviewSharePct: 30,
     timezone: "Africa/Cairo",
     constraints: [
       {
@@ -27596,202 +28018,6 @@ function formatMemoryForUI(items, nowIso) {
   });
 }
 
-// core/types.ts
-var CAP_OPTIONS = [30, 45, 60, 90, 120, 150, "variable", "shifts", "split", "after_school", "weekend"];
-function parseCapOption(raw) {
-  if (typeof raw === "number") {
-    return CAP_OPTIONS.includes(raw) ? raw : null;
-  }
-  if (typeof raw !== "string") return null;
-  const trimmed = raw.trim();
-  if (CAP_OPTIONS.includes(trimmed)) return trimmed;
-  const asNumber = Number(trimmed);
-  return CAP_OPTIONS.includes(asNumber) ? asNumber : null;
-}
-function confidenceTier(score, source) {
-  if (!source || !source.trim() || score < 0) return "rejected";
-  if (score >= 80) return "confirmed";
-  if (score >= 60) return "probable";
-  return "unconfirmed";
-}
-var CoreEventSchema = external_exports.discriminatedUnion("type", [
-  external_exports.object({
-    type: external_exports.literal("teacher.announcement"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      announcementId: external_exports.string().optional(),
-      teacherId: external_exports.string().optional(),
-      subjectId: external_exports.string().optional(),
-      rawText: external_exports.string().max(1500).optional(),
-      choiceId: external_exports.string().optional()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("content.lecture.published"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      sourceId: external_exports.string().min(1)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("content.review.published"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      sourceId: external_exports.string().min(1)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("exam.scheduled"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      examId: external_exports.string().min(1),
-      date: external_exports.string().optional(),
-      confirmed: external_exports.boolean().optional()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.completed"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      actualMin: external_exports.number().int().min(1).max(360).optional()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.method_chosen"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      methodId: external_exports.string().min(1),
-      variant: external_exports.enum(["full", "quick"]).optional()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.custom_method_saved"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      method: external_exports.object({
-        id: external_exports.string().min(1),
-        nameAr: external_exports.string().min(1),
-        steps: external_exports.array(
-          external_exports.object({
-            label: external_exports.string().min(1),
-            hint: external_exports.string().optional(),
-            minutes: external_exports.number().optional()
-          })
-        ).min(1).max(4),
-        subjectKinds: external_exports.array(external_exports.string()).optional(),
-        nodeKinds: external_exports.array(external_exports.string()).optional()
-      })
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.custom_method_deleted"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({ methodId: external_exports.string().min(1) })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.method_step_toggled"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      stepId: external_exports.string().min(1),
-      done: external_exports.boolean()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.energy_checkin"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      level: external_exports.union([external_exports.literal(1), external_exports.literal(2), external_exports.literal(3)]),
-      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.absent"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("plan.missed"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      cause: external_exports.enum(["no_time", "estimate_too_big", "not_understood"])
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.rescheduled"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      targetDate: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("interview.answered"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      answers: external_exports.record(external_exports.string(), external_exports.string()),
-      completed: external_exports.boolean(),
-      step: external_exports.number().int().min(0).max(6).optional()
-    })
-  }),
-  external_exports.object({
-    /* A finished step can be taken back: the row keeps its control, and this
-       event is what undoes the completion on the server. */
-    type: external_exports.literal("student.node_reopened"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.task_added"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      title: external_exports.string().trim().min(1).max(120),
-      subjectId: external_exports.string().min(1),
-      minutes: external_exports.number().int().min(5).max(240),
-      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-      lessonId: external_exports.string().min(1).nullable().optional()
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.task_renamed"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      title: external_exports.string().trim().min(1).max(120)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.task_moved"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1),
-      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.task_deleted"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      nodeId: external_exports.string().min(1)
-    })
-  }),
-  external_exports.object({
-    type: external_exports.literal("student.lesson_toggled"),
-    idempotencyKey: external_exports.string().min(1),
-    payload: external_exports.object({
-      lessonId: external_exports.string().min(1),
-      completed: external_exports.boolean()
-    })
-  })
-]);
-
 // core/pacing.ts
 function computeYearMap(state) {
   const currentMonthKey = state.todayIso.slice(0, 7);
@@ -28193,6 +28419,21 @@ function collectPinnedAndCompleted(state) {
   }
   return { completedToday, pinnedDates };
 }
+function collectCarryOver(state, todayIso) {
+  const out = [];
+  for (const day of state.currentPlan?.days ?? []) {
+    if (day.date >= todayIso) continue;
+    for (const node2 of day.nodes) {
+      if (node2.status === "done") continue;
+      if (node2.kind === "buffer" || node2.kind === "exam") continue;
+      if (node2.id.startsWith("node_manual_") || node2.id.startsWith("node_hw_")) continue;
+      const lessons = node2.linkedLessonIds ?? [];
+      if (lessons.length > 0 && lessons.every((id) => state.lessonStates[id]?.confirmedCompletion)) continue;
+      out.push({ ...structuredClone(node2), movedFrom: node2.movedFrom ?? day.date });
+    }
+  }
+  return out;
+}
 var MANUAL_NODE_PREFIX = "node_manual_";
 function manualNodeId(taskId) {
   return `${MANUAL_NODE_PREFIX}${taskId}`;
@@ -28291,6 +28532,7 @@ function rollStateToToday(state, todayIso) {
     nextVersion,
     existingCompletedToday: [],
     existingPinnedDates: pinnedDates,
+    carryOver: collectCarryOver(state, todayIso),
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -28358,8 +28600,14 @@ function stampStudyWindow(state) {
   if (state.studyWindowVersion === STUDY_WINDOW_VERSION) return false;
   state.student.planMode = "mix";
   state.student.dailyMinuteCap = 150;
-  state.student.effectiveCapMinutes = 150;
+  state.student.effectiveCapMinutes = resolveEffectiveCap(state.student);
   state.studyWindowVersion = STUDY_WINDOW_VERSION;
+  return true;
+}
+function refreshEffectiveCap(state) {
+  const next = resolveEffectiveCap(state.student);
+  if (state.student.effectiveCapMinutes === next) return false;
+  state.student.effectiveCapMinutes = next;
   return true;
 }
 function repairExamDates(state) {
@@ -28480,6 +28728,7 @@ function seedStarterPlan(state) {
     nextVersion,
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
+    carryOver: collectCarryOver(state, state.todayIso),
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -28531,6 +28780,7 @@ function migrateCurriculum(state) {
     nextVersion,
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
+    carryOver: collectCarryOver(state, state.todayIso),
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -28690,6 +28940,7 @@ function applyCoreEvent(state, rawEvent) {
         nextVersion: state.currentPlan.version + 1,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
         isSeed: state.isSeed,
         todayFocusLessonId: state.todayFocus?.lessonId,
@@ -28732,6 +28983,7 @@ function applyCoreEvent(state, rawEvent) {
           nextVersion,
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
+          carryOver: collectCarryOver(state, state.todayIso),
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
           isSeed: state.isSeed,
           todayFocusLessonId: state.todayFocus?.lessonId,
@@ -28819,7 +29071,8 @@ function applyCoreEvent(state, rawEvent) {
           todayIso: state.todayIso,
           nextVersion,
           existingCompletedToday: completedToday,
-          existingPinnedDates: pinnedDates
+          existingPinnedDates: pinnedDates,
+          carryOver: collectCarryOver(state, state.todayIso)
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -28853,6 +29106,7 @@ function applyCoreEvent(state, rawEvent) {
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
@@ -28916,6 +29170,7 @@ function applyCoreEvent(state, rawEvent) {
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
@@ -29054,6 +29309,7 @@ function applyCoreEvent(state, rawEvent) {
         nextVersion,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
         thinForWindowDays: 5,
         isSeed: state.isSeed,
         todayFocusLessonId: state.todayFocus?.lessonId,
@@ -29117,6 +29373,7 @@ function applyCoreEvent(state, rawEvent) {
         nextVersion,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
         isSeed: state.isSeed,
         todayFocusLessonId: state.todayFocus?.lessonId,
@@ -29207,7 +29464,8 @@ function applyCoreEvent(state, rawEvent) {
         todayIso: state.todayIso,
         nextVersion,
         existingCompletedToday: completedToday,
-        existingPinnedDates: pinnedDates
+        existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso)
       });
       state.currentPlan = built.plan;
     }
@@ -29233,7 +29491,8 @@ function applyCoreEvent(state, rawEvent) {
       todayIso: state.todayIso,
       nextVersion,
       existingCompletedToday: completedToday,
-      existingPinnedDates: pinnedDates
+      existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso)
     });
     state.currentPlan = built.plan;
     recordDecision(
@@ -29390,7 +29649,7 @@ function applyCoreEvent(state, rawEvent) {
     const parsedCap = parseCapOption(answers.capMin);
     if (parsedCap !== null) {
       state.student.dailyMinuteCap = parsedCap;
-      state.student.effectiveCapMinutes = resolveNumericCap(parsedCap);
+      state.student.effectiveCapMinutes = resolveEffectiveCap(state.student);
     }
     if (answers.mode === "time" || answers.mode === "task") {
       state.student.planMode = answers.mode;
@@ -29430,6 +29689,7 @@ function applyCoreEvent(state, rawEvent) {
     }
     state.student.interviewCompleted = completed;
     state.student.interviewStep = completed ? 6 : Math.max(state.student.interviewStep, step ?? 1);
+    refreshEffectiveCap(state);
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
       student: state.student,
@@ -29441,6 +29701,7 @@ function applyCoreEvent(state, rawEvent) {
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
@@ -29523,6 +29784,7 @@ function applyCoreEvent(state, rawEvent) {
       nextVersion,
       existingCompletedToday: filteredCompleted,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
@@ -29578,16 +29840,21 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
   saveUndoCheckpoint(state);
   const prevMode = state.student.planMode;
   const totalTrackedNodes = state.currentPlan ? state.currentPlan.days.reduce((a, d) => a + d.nodes.length, 0) : 0;
-  const onlyNavChanged = patch.navPosition !== void 0 && patch.mode === void 0 && patch.capMin === void 0 && patch.intensity === void 0 && patch.studyWindow === void 0 && patch.teacherBySubject === void 0;
+  const onlyNavChanged = patch.navPosition !== void 0 && patch.mode === void 0 && patch.capMin === void 0 && patch.intensity === void 0 && patch.studyWindow === void 0 && patch.studyStyle === void 0 && patch.reviewSharePct === void 0 && patch.teacherBySubject === void 0;
   if (patch.mode) state.student.planMode = patch.mode;
   if (patch.capMin !== void 0) {
     state.student.dailyMinuteCap = patch.capMin;
-    state.student.effectiveCapMinutes = resolveNumericCap(patch.capMin);
+    state.student.effectiveCapMinutes = resolveEffectiveCap(state.student);
   }
   if (patch.intensity !== void 0) {
     state.student.planIntensity = patch.intensity;
   }
   if (patch.studyWindow) state.student.studyWindow = patch.studyWindow;
+  if (patch.studyStyle) state.student.studyStyle = patch.studyStyle;
+  if (patch.reviewSharePct !== void 0) {
+    state.student.reviewSharePct = clampReviewSharePct(patch.reviewSharePct);
+  }
+  refreshEffectiveCap(state);
   if (patch.navPosition === "top" || patch.navPosition === "bottom") {
     state.student.navPosition = patch.navPosition;
   }
@@ -29606,6 +29873,7 @@ function switchSettingsAndReplan(state, patch, idempotencyKey) {
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
       isSeed: state.isSeed,
       todayFocusLessonId: state.todayFocus?.lessonId,
@@ -29910,7 +30178,7 @@ function computeBootstrapSnapshot(state, viewer) {
     choices: ["1", "2", "3"].map((id) => ({
       id,
       label: `${id === "1" ? "\u0648\u0627\u0637\u064A\u0629" : id === "2" ? "\u0645\u062A\u0648\u0633\u0637\u0629" : "\u0639\u0627\u0644\u064A\u0629"} \xB7 ${arNum(
-        String(dayCapMinutes({ energy: Number(id), capMin: resolveNumericCap(state.student.dailyMinuteCap) }))
+        String(dayCapMinutes({ energy: Number(id), capMin: resolveEffectiveCap(state.student) }))
       )} \u062F\u0642\u064A\u0642\u0629`
     })),
     askedAt: (/* @__PURE__ */ new Date()).toISOString()
@@ -30046,6 +30314,15 @@ function computeBootstrapSnapshot(state, viewer) {
       generatedAt: state.currentPlan.generatedAt,
       lastKnown: false,
       energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
+      /* The plan's own statement of the debt: what earlier days left open and
+         this plan is carrying. The board reads it instead of recounting. */
+      carryOver: state.currentPlan.carryOver ?? {
+        count: 0,
+        minutes: 0,
+        nodeIds: [],
+        titles: [],
+        oldestMovedFrom: null
+      },
       days: state.currentPlan.days.map((day) => ({
         date: day.date,
         /* الليبل بيتحسب وقت القراءة، مش محفوظ مع الخطة: الخطة المخزّنة كانت
@@ -30104,7 +30381,14 @@ function computeBootstrapSnapshot(state, viewer) {
             dueDate: node2.dueDate,
             /* Set only when a test account reads the plan as of a later day:
                it says which day this item was carried over from. */
+            /* The day this item was planned for and missed, when the plan carried
+               it forward: a carried step is today's work and it is also late. */
             movedFrom: node2.movedFrom ?? null,
+            /* The earlier lesson that still has to be covered first, when the
+               curriculum names one. Null means the step can start cleanly. */
+            prerequisiteLessonId: node2.prerequisiteLessonId ?? null,
+            prerequisiteLessonTitle: node2.prerequisiteLessonTitle ?? null,
+            plannedStartMin: node2.plannedStartMin ?? null,
             status: node2.status,
             started: node2.status !== "done" && node2.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
             startedPercent: node2.status === "done" ? null : node2.linkedLessonIds.map((id) => state.lessonStates[id]?.startedPercent).find((value) => typeof value === "number") ?? null,
@@ -30286,10 +30570,12 @@ function computeBootstrapSnapshot(state, viewer) {
       })),
       energyOptions: [1, 2, 3].map((level) => ({
         level,
-        minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) })
+        minutes: dayCapMinutes({ energy: level, capMin: resolveEffectiveCap(state.student) })
       })),
       intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
+      studyStyle: state.student.studyStyle ?? "new_plus_review",
+      reviewSharePct: state.student.reviewSharePct ?? 30,
       energyByDate: state.student.energyByDate ?? {},
       navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,
@@ -30457,11 +30743,12 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
     const focusStamped = stampTodayFocus(existing);
     const examsRepaired = repairExamDates(existing);
     const windowStamped = stampStudyWindow(existing);
+    const capRefreshed = refreshEffectiveCap(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const started = applyStartedProgress(existing);
     const { pruned } = pruneUncapturedProgress(existing);
-    if (pruned.length > 0 || applied.length > 0 || started.applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    if (pruned.length > 0 || applied.length > 0 || started.applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped || capRefreshed)
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
     const { state, rolled } = rollStateToToday(existing, cairoTodayIso());
@@ -30482,7 +30769,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
       };
     }
     materializeManualTasks(state);
-    if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped || capRefreshed)
       await store.save(studentKey, state);
     return state;
   }
@@ -30511,28 +30798,10 @@ async function handleCoreHttp(req, store) {
     const readState = async () => {
       const loaded = req.demo ? createScenarioState("normal") : await loadOrSeed(store, req.studentKey, scenarioQuery);
       if (!asOf || !loaded.currentPlan) return loaded;
+      if (asOf <= loaded.todayIso) return loaded;
+      if (!loaded.currentPlan.days.some((day) => day.date === asOf)) return loaded;
       const view = structuredClone(loaded);
-      view.todayIso = asOf;
-      const target = view.currentPlan.days.find((day) => day.date === asOf);
-      if (!target) return view;
-      for (const day of view.currentPlan.days) {
-        if (day.date >= asOf) continue;
-        const keep = [];
-        for (const node2 of day.nodes) {
-          if (node2.status === "done" || node2.kind === "buffer") {
-            keep.push(node2);
-            continue;
-          }
-          node2.dueDate = asOf;
-          node2.status = "upcoming";
-          node2.movedFrom = day.date;
-          target.nodes.push(node2);
-        }
-        day.nodes = keep;
-        day.loadMin = keep.reduce((sum, node2) => sum + (node2.estimatedMinutes ?? 0), 0);
-      }
-      target.loadMin = target.nodes.reduce((sum, node2) => sum + (node2.estimatedMinutes ?? 0), 0);
-      return view;
+      return rollStateToToday(view, asOf).state;
     };
     if (method === "GET" && path === "/position") {
       if (!req.viewer?.authenticated || !req.viewer.userId) {
@@ -31078,6 +31347,8 @@ async function handleCoreHttp(req, store) {
           capMin: parseCapOption(bodyObj.capMin) ?? void 0,
           intensity: typeof bodyObj.intensity === "number" && bodyObj.intensity >= 1 && bodyObj.intensity <= 6 ? bodyObj.intensity : void 0,
           studyWindow: bodyObj.studyWindow,
+          studyStyle: bodyObj.studyStyle === "new_only" || bodyObj.studyStyle === "new_plus_review" ? bodyObj.studyStyle : void 0,
+          reviewSharePct: typeof bodyObj.reviewSharePct === "number" && Number.isFinite(bodyObj.reviewSharePct) ? bodyObj.reviewSharePct : void 0,
           navPosition: validNav,
           teacherBySubject: teacherPatch
         },
@@ -31151,10 +31422,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c8e7e6447bc56950e40345e5f620155819323fa5";
+var BUILD_COMMIT = "b0644724896018ba533c7c5240679962481061ad";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(onboarding): final6 \u2014 the specialism reaches the plan, gaps move to the profile";
-var BUILD_AT = "2026-12-20T13:25:45.711Z";
+var BUILD_SUBJECT = "feat(planner): carry over unfinished steps, read intensity and study window, one budget source";
+var BUILD_AT = "2026-12-20T13:26:46.487Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
