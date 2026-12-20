@@ -114,7 +114,7 @@ export default function ProfileScreen() {
         </header>
 
         <main ref={rootRef} className={styles.body}>
-          <p className={styles.kicker}>{`الخطوة ${arDigits(4)} من ${arDigits(5)}`}</p>
+          {/* الرقم في الهيدر فوق، من عدّاد الرحلة الواحد — مفيش رقم تاني هنا. */}
           <h1 className={styles.title}>خلّي محور يفيدك أكتر</h1>
           <p className={styles.sub}>
             حسابك محفوظ. الحاجات اللي تحت هي اللي بتخلّي الخطة أدق والتذكير يوصل في وقته —
