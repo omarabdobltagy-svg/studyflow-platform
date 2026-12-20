@@ -120,6 +120,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         kind: node.kind,
         started: node.started,
         lessonLabels: node.lessonLabels,
+        /* اسم الوحدة من الكتالوج: من غيره الكارت بيحط اسم الدرس في خانة
+           الوحدة، فالسطرين بيقولوا نفس الكلمة. */
+        unitName: node.unitName,
         skillTitles: node.skillTitles,
         resources: node.resources,
         /* The plan's own sentence about why this step is here: the card prints
