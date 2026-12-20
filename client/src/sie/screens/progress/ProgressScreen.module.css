@@ -1736,3 +1736,15 @@
     justify-content: flex-start;
   }
 }
+
+/* The cards fill the column instead of leaving three 114px bands of nothing
+   between them and the dock: taller rows, taller hero, nothing over 80px. */
+.p2hero {
+  min-height: 172px;
+  justify-content: center;
+}
+
+.p2row {
+  min-height: 104px;
+  justify-content: center;
+}

@@ -571,3 +571,19 @@
   font-size: 11px;
   color: rgba(238, 233, 225, 0.5);
 }
+
+/* The week card is as tall as its content: the steps list takes the slack, not
+   the card that would otherwise stretch to 600px of empty. */
+[data-week-panel] {
+  flex: 0 0 auto;
+}
+
+[data-steps-panel] {
+  flex: 1 1 auto;
+}
+
+/* The card keeps its own height: the column's flex basis was making it 481px
+   with 270px of nothing under the chart. */
+.panel[data-week-panel] {
+  flex: 0 0 auto;
+}
