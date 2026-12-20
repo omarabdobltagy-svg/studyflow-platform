@@ -55,16 +55,7 @@ export function Spine({
       <span className={styles.fill} style={{ height: `${fill}%` }} data-fill={activeIndex + 1} data-fill-el aria-hidden="true" />
       {nodes.map((node, index) => (
         <React.Fragment key={node.id}>
-          {index === 0 && index === activeIndex ? (
-            <div className={styles.link} data-now="true" data-testid="spine-link">
-              قيد التنفيذ
-            </div>
-          ) : null}
-          {index > 0 ? (
-            <div className={styles.link} data-testid="spine-link" style={{ animationDelay: `${index * 60}ms` }}>
-              {isDone(nodes[index - 1]) ? "تم" : index === activeIndex ? "قيد التنفيذ" : `التالي · ${durationAr(Math.max(15, node.estimateMin))}`}
-            </div>
-          ) : null}
+
           <div
             className={`${styles.slot}${index === activeIndex ? ` ${styles.slotActive}` : ""}`}
             style={{ animationDelay: `${index * 60}ms` }}
@@ -74,11 +65,19 @@ export function Spine({
               node={node}
               index={index + 1}
               active={index === activeIndex}
+              next={index === activeIndex + 1}
               onComplete={onComplete ? () => onComplete(node) : undefined}
               onMiss={onMiss ? () => onMiss(node) : undefined}
               missed={missedIds?.includes(node.id)}
               onOpen={onOpen ? () => onOpen(node) : undefined}
               branches={branches?.get(node.id)}
+              afterAction={
+                index === activeIndex && index + 1 < nodes.length
+                  ? isDone(node)
+                    ? "تم"
+                    : `التالي · ${durationAr(Math.max(15, nodes[index + 1].estimateMin))}`
+                  : null
+              }
             />
           </div>
         </React.Fragment>

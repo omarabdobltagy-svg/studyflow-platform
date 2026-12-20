@@ -476,7 +476,7 @@
   }
 }
 
-/* The confirmation for «مش فاهم»: a toast over the screen, so it can never
+/* The confirmation for a miss: a toast over the screen, so it can never
    take a column in the layout or squeeze the station cards. */
 .missNote {
   position: fixed;
@@ -618,4 +618,19 @@
   display: flex;
   flex-direction: column;
   justify-content: space-around;
+}
+
+/* A laptop is not a desktop: between 1024 and 1279 the branches are the point,
+   so the activity panel steps aside and the path keeps 200px. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .screen {
+    --hz-left: 0px;
+    --hz-right: 200px;
+  }
+  .leftPanel {
+    display: none;
+  }
+  .header {
+    width: calc(100% - (32px + var(--hz-right) + 24px));
+  }
 }

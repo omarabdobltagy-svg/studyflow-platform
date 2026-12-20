@@ -961,7 +961,8 @@
     left: calc(100% + 45px);
   }
   .side {
-    top: calc(50% + var(--k, 0) * 74px - 32px);
+    top: calc(var(--pct, 50) * 1%);
+    transform: translateY(-50%);
   }
 }
 
@@ -1152,7 +1153,6 @@
   }
   /* The taller card needs more air between branches. */
   .side {
-    top: calc(50% + var(--k, 0) * 96px - 42px);
   }
 }
 
@@ -1193,13 +1193,11 @@
   }
   /* the taller cards need a wider beat so two never touch */
   .side {
-    top: calc(50% + var(--k, 0) * 124px - 58px);
   }
 }
 @media (min-width: 1024px) {
   /* 127px cards need 132 between centres */
   .side {
-    top: calc(50% + var(--k, 0) * 132px - 62px);
   }
 }
 
@@ -1394,4 +1392,38 @@
 .sideCheckRow [data-checked="true"] {
   text-decoration: line-through;
   color: rgba(139, 147, 161, 0.7);
+}
+
+/* The hop out of the station, said under its button and above its branches. */
+.hopLabel {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: rgba(139, 147, 161, 1);
+}
+
+/* Below 820 the branches are a plain block: no hairline above them, and the
+   vertical line of the path never runs behind them. */
+@media (max-width: 819px) {
+  .branchLine {
+    display: none;
+  }
+}
+
+/* A phone fits the three branches on one row above the dock: a tighter gap and
+   a slightly narrower document card, and nothing sits under the toolbar. */
+@media (max-width: 819px) {
+  .branches {
+    gap: 6px;
+  }
+  .branch .sideDoc {
+    max-width: 104px;
+  }
+  .branch .sidePill {
+    padding: 9px 11px;
+  }
+  .hopLabel {
+    margin: 6px 0 0;
+  }
 }

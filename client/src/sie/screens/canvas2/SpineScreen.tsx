@@ -86,7 +86,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const { data: snapshot, isLoading, isError, error } = useBootstrap();
   const actions = useCoreActions();
   const search = useSearch();
-  /* «مش فاهم» used to write and show nothing: the step stayed silent. The
+  /* The miss signal used to write and show nothing: the step stayed silent. The
      state lives here so the card can say it out loud even before the write
      comes back, and the note says what happened. */
   const [missedIds, setMissedIds] = useState<string[]>([]);
@@ -157,7 +157,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
       if (children.length === 0) continue;
       out.set(
         node.id,
-        children.map((child) => ({ kind: child.kind, title: child.title, done: child.done })),
+        children.map((child) => ({
+          kind: child.kind,
+          title: child.title,
+          done: child.done,
+          hot: child.priority?.level === "high",
+        })),
       );
     }
     return out;
@@ -350,7 +355,13 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
               {subjects.map((row) => (
                 <li key={row.subjectName} className={styles.treeRow} data-on={row.subjectName === nodes[activeIndex]?.subjectName ? "true" : undefined}>
                   <span className={styles.treeName}>{row.subjectName}</span>
-                  <span className={styles.treeCount}>{`${arDigits(row.coveredLessons ?? 0)}/${arDigits(row.totalLessons ?? 0)}`}</span>
+                  {/* Same words as the wide canvas, never a fraction, and never
+                      a numerator bigger than the whole. */}
+                  {(row.coveredLessons ?? 0) > 0 ? (
+                    <span className={styles.treeCount}>
+                      {`· ${arDigits(Math.min(row.coveredLessons ?? 0, row.totalLessons ?? 0))} دروس`}
+                    </span>
+                  ) : null}
                 </li>
               ))}
             </ul>

@@ -210,15 +210,5 @@
   .link {
     position: relative;
   }
-  .link::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: -14px;
-    bottom: -14px;
-    width: 1px;
-    transform: translateX(-50%);
-    background: rgba(242, 101, 34, 0.45);
-    z-index: -1;
-  }
+
 }

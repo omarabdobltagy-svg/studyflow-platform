@@ -2151,3 +2151,32 @@ button.mw-tree-row{
   text-align:start;cursor:pointer;appearance:none
 }
 button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
+
+/* The canvas scrolls, the rails do not. Until now the shell scrolled as one
+   document: a long plan moved the path panel and the week panel off the top of
+   the screen with it, and the header went with them. The stage is its own
+   scroller from 1024 up, so the two rails stand still. */
+@media (min-width: 1024px) {
+  /* The shell is exactly one screen tall and never scrolls; the canvas column
+     inside it does. */
+  .mw-body,
+  .mw-app {
+    height: 100dvh !important;
+    overflow: hidden;
+  }
+  .mw-stage {
+    height: 100dvh !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .mw-stage::-webkit-scrollbar {
+    display: none;
+  }
+  .mw-panel {
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

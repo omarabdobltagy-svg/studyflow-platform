@@ -117,6 +117,7 @@ export function Station({
   onOpen,
   branches,
   next,
+  afterAction,
 }: {
   node: CanvasNode;
   index: number;
@@ -127,15 +128,22 @@ export function Station({
   onOpen?: () => void;
   branches?: BranchItem[];
   next?: boolean;
+  /** «التالي · ٢٠ دقيقة» — the hop out of this station, said under its button. */
+  afterAction?: string | null;
 }) {
   const sidesRef = React.useRef<HTMLSpanElement>(null);
   const [wires, setWires] = React.useState<{ d: string; sx: number; sy: number; ex: number; ey: number }[]>([]);
   /* The branches centre themselves on the card's middle: two on one side and
      one on the other line up around the same centre line. */
   const sideCount = Math.min(4, branches?.length ?? 0);
-  /* The whole group centres on the card's middle, so no branch drifts further
-     than about 110px from it and two branches never sit on top of each other. */
-  const sideK = (i: number) => i - (sideCount - 1) / 2;
+  /* Branches alternate sides, and each side spreads its own over the card's
+     height: two on a side sit at 33% and 67%, one sits in the middle. */
+  const sideK = (i: number) => {
+    const mine: number[] = [];
+    for (let k = 0; k < sideCount; k += 1) if (k % 2 === i % 2) mine.push(k);
+    const place = mine.indexOf(i) + 1;
+    return (place / (mine.length + 1)) * 100;
+  };
 
   const done = node.status === "done" || node.status === "تم";
   /* The chip is the node's own state, never a fixed word: a step that has not
@@ -283,7 +291,7 @@ export function Station({
                 data-done={branch.done ? "true" : undefined}
                 style={{
                   ["--i" as string]: i,
-                  ["--k" as string]: sideK(i),
+                  ["--pct" as string]: sideK(i),
                 }}
               >
                 <BranchShape branch={branch} />
@@ -388,6 +396,11 @@ export function Station({
           خلصت
         </button>
       </div>
+    ) : null}
+    {/* The next hop is said right after the button, before the branches: it is
+        what comes after this step, not the last thing on the page. */}
+    {active && afterAction ? (
+      <p className={styles.hopLabel} data-hop>{afterAction}</p>
     ) : null}
     {branches && branches.length > 0 ? (
       <div className={styles.branchWrap} data-branches data-inactive={active ? undefined : "true"}>
