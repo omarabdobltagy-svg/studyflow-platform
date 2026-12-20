@@ -239,14 +239,7 @@ export function WorkflowScreen() {
               <Button variant="primary" loading={completeNode.isPending} onClick={finishStep}>
                 {AR.nodeOpen.doneBtn}
               </Button>
-              <button
-                type="button"
-                className={styles.quietAction}
-                disabled={markMissed.isPending}
-                onClick={() => void markMissed.mutateAsync({ nodeId: activeNode.id, cause: "not_understood" })}
-              >
-                {AR.nodeOpen.notUnderstoodBtn}
-              </button>
+              
             </div>
 
             {restOfToday.length > 0 && (
@@ -415,14 +408,7 @@ export function WorkflowScreen() {
               <Button variant="primary" loading={completeNode.isPending} onClick={finishStep}>
                 {AR.nodeOpen.doneBtn}
               </Button>
-              <button
-                type="button"
-                className={styles.quietAction}
-                disabled={markMissed.isPending}
-                onClick={() => void markMissed.mutateAsync({ nodeId: activeNode.id, cause: "not_understood" })}
-              >
-                {AR.nodeOpen.notUnderstoodBtn}
-              </button>
+              
             </div>
           </section>
         )}

@@ -2,11 +2,10 @@ import React from "react";
 import { arDigits } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import type { CanvasNode } from "./CanvasBoard";
-import { photoForLesson } from "../canvas/canvasPhotos";
 import styles from "./Station.module.css";
 
 /** A real child of the step: the lecture's own quiz, homework, video or file. */
-export type BranchItem = { kind: string; title: string; done?: boolean; hot?: boolean };
+export type BranchItem = { kind: string; title: string; sub?: string; done?: boolean; hot?: boolean };
 
 
 /** What the branch is, in one word, under its name. */
@@ -27,8 +26,8 @@ function BranchShape({ branch }: { branch: BranchItem }) {
       <span className={styles.sideDoc}>
         <MiniDoc />
         <span className={styles.sideDocText}>
-          <span className={styles.sideDocTitle}>{branch.title}</span>
-          <span className={styles.sideDocSub}>{BRANCH_WORD[branch.kind] ?? "مصدر"}</span>
+          <span className={styles.sideDocTitle} title={branch.title}>{branch.title}</span>
+          <span className={styles.sideDocSub}>{branch.sub ?? BRANCH_WORD[branch.kind] ?? "مصدر"}</span>
         </span>
       </span>
     );
@@ -233,12 +232,6 @@ export function Station({
   if (shares(thirdTag, unitTag) || shares(thirdTag, node.subjectName || "")) {
     thirdTag = linked || durationAr(Math.max(15, node.estimateMin));
   }
-  const picked = active ? photoForLesson(node.subjectName, node.title) : null;
-  /* The chip under the photo is a caption, so it prints the photo's own line,
-     shortened to its leading phrase: a whole phrase, never a cut with «...». */
-  const photo = picked
-    ? { src: picked.src, alt: picked.alt, caption: (picked.alt.split(" في ")[0] || picked.alt).split(" ").slice(0, 2).join(" ") }
-    : null;
   return (
     <>
     <article
@@ -269,9 +262,6 @@ export function Station({
       }
       data-branches={branches && branches.length > 0 ? "true" : undefined}
     >
-      <span className={styles.num} data-num aria-hidden="true">
-        {active ? arNum(index) : arDigits(index)}
-      </span>
       {/* The step's own children, hung beside the card the way the reference
           draws them: a curve out of the card's edge to a small card. Below 768
           there is no room and no branches at all. */}
@@ -324,13 +314,13 @@ export function Station({
               {`${arNum(index)} | ${chipWord}`}
             </span>
           </div>
-          {photo ? (
-            <span className={styles.photoWrap}>
-              <img className={styles.photo} src={photo.src} alt={photo.alt} loading="lazy" />
-              <span className={styles.photoFade} aria-hidden="true" />
-              <span className={styles.chip}>{photo.caption}</span>
-            </span>
-          ) : null}
+          {/* The payload carries no picture for a lesson, and a photograph of
+              another lesson is a lie. This is the deliberate stand-in: the
+              subject's own name, set as the card's header plate. */}
+          <span className={styles.artPlate} aria-hidden="true">
+            <span className={styles.artName}>{arNum(node.subjectName ?? "")}</span>
+            <span className={styles.artKind}>{arNum(kindWord(node))}</span>
+          </span>
           <dl className={styles.facts} data-facts>
             <div className={styles.fact}>
               <dt>المادة</dt>

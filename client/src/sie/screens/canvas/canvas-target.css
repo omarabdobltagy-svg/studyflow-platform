@@ -2180,3 +2180,30 @@ button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
     overscroll-behavior: contain;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * The reference's ground: obsidian #090B0E under a 24px dot grid at 8.5% white,
+ * panels at #12151A with an 8% hairline, cards at #161A20. The panels read as
+ * surfaces on the canvas instead of dissolving into it.
+ * ------------------------------------------------------------------------- */
+.mw-body,
+.mw-stage {
+  background-color: #090b0e !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+  background-position: center top !important;
+}
+
+.mw-panel {
+  background-color: #12151a !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Every panel scrolls on its own, and the canvas keeps its own scroll. */
+.mw-panel {
+  height: 100dvh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}

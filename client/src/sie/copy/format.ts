@@ -1,6 +1,6 @@
 /**
- * One numbering system for the whole app: Latin digits (0-9) in every number,
- * percentage, duration and date. Screens never format numbers themselves.
+ * One numbering system for the whole app: Arabic-Indic digits (٠-٩) in every
+ * number, percentage, duration and date. Screens never format numbers themselves.
  */
 const ARABIC_INDIC = /[\u0660-\u0669\u06F0-\u06F9]/g;
 
@@ -11,9 +11,11 @@ function toLatinDigit(ch: string): string {
   return ch;
 }
 
-/** Any string or number, with every Arabic-Indic digit turned into a Latin one. */
+/** Any string or number, with every digit printed Arabic-Indic. */
 export function num(input: string | number): string {
-  return String(input).replace(ARABIC_INDIC, toLatinDigit);
+  return String(input)
+    .replace(ARABIC_INDIC, toLatinDigit)
+    .replace(/[0-9]/g, (digit) => String.fromCharCode(0x0660 + Number(digit)));
 }
 
 /** «52%» stays one token: it can never break across lines. */

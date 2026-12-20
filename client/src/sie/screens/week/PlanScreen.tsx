@@ -79,6 +79,20 @@ export default function PlanScreen() {
         status: node.status,
         kind: node.kind,
         started: node.started,
+        /* The same fields the narrow column keeps: the wide board's card says
+           the same thing as the phone's, so the plan's own sentence and the
+           due date travel with the node at every width. */
+        lessonLabels: node.lessonLabels,
+        reason: node.reason ? { text: node.reason.text } : null,
+        dueDate: node.dueDate,
+        source: node.source
+          ? {
+              label: node.source.label,
+              teacherName: node.source.teacherName,
+              platform: node.source.platform,
+              openedAt: node.source.openedAt ?? null,
+            }
+          : null,
       })),
     [today],
   );

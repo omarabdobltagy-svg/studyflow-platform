@@ -68,10 +68,10 @@ function reasonText(reason: unknown): string {
   return "";
 }
 
-/* The plan still carries the sentence the old «مش فاهم» flow wrote on some
+/* The plan still carries the sentence the old miss flow wrote on some
    steps. It offers the student nothing to act on, so it never reaches the card:
    the reason shown is the step's own, or where the step sits in the day. */
-const LEFTOVER_REASON = /جربنا المصادر المتاحة|محتاجين نعرف أنهي جزء|مش فاهم/;
+const LEFTOVER_REASON = /جربنا المصادر المتاحة|محتاجين نعرف أنهي جزء/;
 
 function whyNow(node: PlanNode, previous: PlanNode | undefined): string {
   const own = reasonText(node.reason).trim();

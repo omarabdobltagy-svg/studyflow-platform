@@ -162,7 +162,6 @@ export const AR = {
     reasonLabel: "سبب الاختيار",
     lessonsLabel: "الدروس المغطاة",
     doneBtn: "خلصت",
-    notUnderstoodBtn: "مش فاهم",
     laterBtn: "بعدين",
     whySourceBtn: "ليه المصدر ده؟",
     openLinkNote: "مراجعة التقييم والبدائل في خطوتين",

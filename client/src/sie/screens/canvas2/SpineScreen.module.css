@@ -634,3 +634,19 @@
     width: calc(100% - (32px + var(--hz-right) + 24px));
   }
 }
+
+/* ---- the reference's ground, at this width too ----
+   --bg-obsidian #090B0E under the same 24px dot grid, panels at #12151A with an
+   8% hairline. The two side panels keep their own scroll. */
+[data-hz-screen] {
+  background-color: #090b0e !important;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px) !important;
+  background-size: 24px 24px !important;
+}
+
+@media (min-width: 820px) {
+  .panel {
+    background: #12151a;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}

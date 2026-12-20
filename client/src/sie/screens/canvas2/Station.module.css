@@ -1427,3 +1427,78 @@
     margin: 6px 0 0;
   }
 }
+
+/* ---- the reference's own palette, at the card ----
+   --bg-obsidian #090B0E · --bg-surface #12151A · --bg-elevated #161A20 · a
+   hairline at 8% white, and the card's own two-stop gradient. */
+.station {
+  background-color: #12151a;
+  background-image: linear-gradient(180deg, rgba(22, 26, 32, 0.92) 0%, rgba(18, 21, 26, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f8f9fa;
+}
+
+.active {
+  background-color: #161a20;
+  background-image: linear-gradient(180deg, rgba(22, 26, 32, 0.98) 0%, rgba(18, 21, 26, 1) 100%);
+  border-color: rgba(242, 101, 34, 0.65);
+  box-shadow:
+    0 0 0 1px rgba(242, 101, 34, 0.25),
+    0 12px 40px -10px rgba(230, 85, 24, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* The card's plate: the subject's name, set in type. No borrowed photograph. */
+.artPlate {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 0 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(120% 140% at 12% 0%, rgba(242, 101, 34, 0.16) 0%, rgba(242, 101, 34, 0) 62%),
+    linear-gradient(180deg, #161a20 0%, #101318 100%);
+}
+
+.artName {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgba(248, 249, 250, 0.92);
+}
+
+.artKind {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: rgba(139, 147, 161, 1);
+}
+
+/* The document branch is a column: art, label on one line, then what it is. */
+.sideDoc {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.sideDocText {
+  width: 100%;
+}
+
+.sideDocTitle {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sideDocSub {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

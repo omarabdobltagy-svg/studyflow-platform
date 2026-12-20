@@ -1326,28 +1326,28 @@ export function CanvasScreen() {
     [steps, today],
   );
 
-  /* A station's own parts come from the lecture it names: the platform lists a
-     lecture's quiz, homework, videos and files as its children. */
+  /* A branch is a real thing the lesson is tied to. The plan carries one source
+     per step — the teacher's channel, the lecture's file — and nothing else: a
+     branch that repeats «فيديو الشرح» on every lesson is furniture, not a
+     source. No source, no branches. */
   const branches = useMemo(() => {
     const out = new Map<string, BranchItem[]>();
-    const lectures = (snapshot?.progress.programLectures?.units ?? []).flatMap((unit) => unit.lectures ?? []);
-    if (lectures.length === 0) return out;
-    const byOrder = new Map<number, (typeof lectures)[number]>();
-    for (const lecture of lectures) byOrder.set(lecture.order, lecture);
     for (const node of spineNodes) {
-      const match = /محاضرة\s*([0-9٠-٩]+)/.exec(node.title);
-      if (!match) continue;
-      const order = Number(match[1].replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))));
-      const lecture = byOrder.get(order);
-      const children = lecture?.children ?? [];
-      if (children.length === 0) continue;
-      out.set(
-        node.id,
-        children.map((child) => ({ kind: child.kind, title: child.title, done: child.done })),
-      );
+      const source = node.source;
+      if (!source) continue;
+      const platform = (source.platform ?? "").toLowerCase();
+      const kind = platform === "youtube" || platform === "video" ? "video" : platform === "drive" || platform === "pdf" ? "file" : "link";
+      out.set(node.id, [
+        {
+          kind,
+          title: source.label || source.teacherName || "مصدر الدرس",
+          sub: source.teacherName || platform,
+          done: false,
+        },
+      ]);
     }
     return out;
-  }, [spineNodes, snapshot]);
+  }, [spineNodes]);
   const [openId, setOpenId] = useState<string | null>(null);
   const openModel =
     (openId ? cards.find((card) => card.id === openId) : null) ??

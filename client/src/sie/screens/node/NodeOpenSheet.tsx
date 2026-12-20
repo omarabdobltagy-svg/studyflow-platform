@@ -189,14 +189,7 @@ export function NodeOpenSheet({
               {AR.nodeOpen.doneBtn}
             </Button>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--s-2)" }}>
-              <Button
-                variant="secondary"
-                fullWidth
-                loading={markMissed.isPending}
-                onClick={handleNotUnderstood}
-              >
-                {AR.nodeOpen.notUnderstoodBtn}
-              </Button>
+              
               <Button
                 variant="secondary"
                 fullWidth

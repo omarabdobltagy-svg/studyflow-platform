@@ -172,7 +172,7 @@
 }
 
 /* The one item he is on now: a wide, quiet button that says the whole action,
-   and under it «مش فاهم» as words, not a second button competing with it. */
+   and under it a line of words, not a second button competing with it. */
 .activeBlock {
   grid-column: 1 / -1;
   display: grid;

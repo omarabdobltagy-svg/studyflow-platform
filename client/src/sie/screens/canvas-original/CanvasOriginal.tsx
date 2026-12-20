@@ -1242,16 +1242,6 @@ export function CanvasOriginal() {
                 >
                   خلصت
                 </button>
-                <button
-                  type="button"
-                  className="mw-sess-miss"
-                  disabled={actions.markMissed.isPending}
-                  onClick={() =>
-                    void actions.markMissed.mutateAsync({ nodeId: heroNode.id, cause: "not_understood" })
-                  }
-                >
-                  مش فاهم
-                </button>
               </div>
             ) : null}
           </div>

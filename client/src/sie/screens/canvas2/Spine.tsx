@@ -47,12 +47,8 @@ export function Spine({
     return () => window.clearTimeout(timer);
   }, [activeIndex, nodes.length, centre]);
 
-  const fill = nodes.length > 1 ? Math.round(((activeIndex + 0.5) / nodes.length) * 100) : 100;
-
   return (
     <div className={styles.spine} data-spine>
-      <span className={styles.line} data-line aria-hidden="true" />
-      <span className={styles.fill} style={{ height: `${fill}%` }} data-fill={activeIndex + 1} data-fill-el aria-hidden="true" />
       {nodes.map((node, index) => (
         <React.Fragment key={node.id}>
 

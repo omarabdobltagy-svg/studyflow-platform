@@ -212,3 +212,14 @@
   }
 
 }
+
+/* The reference stacks the rows with space-y-10 / md:space-y-12, and draws no
+   line between them: 40px on a phone, 48px from 768 up. */
+.spine > * + * {
+  margin-top: 40px;
+}
+@media (min-width: 768px) {
+  .spine > * + * {
+    margin-top: 48px;
+  }
+}

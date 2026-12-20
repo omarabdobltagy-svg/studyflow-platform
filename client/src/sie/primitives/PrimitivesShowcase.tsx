@@ -41,7 +41,7 @@ export function PrimitivesShowcase() {
               <Button variant="primary">{AR.workflow.startBtn}</Button>
               <Button variant="primary" loading>{AR.workflow.startBtn}</Button>
               <Button variant="primary" disabled>{AR.workflow.startBtn}</Button>
-              <Button variant="secondary">{AR.nodeOpen.notUnderstoodBtn}</Button>
+              
               <Button variant="quiet">{AR.nodeOpen.laterBtn}</Button>
               <IconButton aria-label={AR.workflow.nextNodeAria}>
                 <ArrowLeft size={20} strokeWidth={1.5} />

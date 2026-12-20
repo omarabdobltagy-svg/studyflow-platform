@@ -241,21 +241,6 @@ export function CardSheet({
               >
                 خلصت
               </button>
-              <button
-                type="button"
-                className="cs-act"
-                disabled={pending || acting !== ""}
-                onClick={async () => {
-                  setActing("miss");
-                  try {
-                    await onMiss?.(node.id);
-                  } finally {
-                    close();
-                  }
-                }}
-              >
-                مش فاهم
-              </button>
             </div>
           ) : null}
 

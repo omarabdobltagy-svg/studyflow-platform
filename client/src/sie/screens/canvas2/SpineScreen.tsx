@@ -139,34 +139,27 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     return Math.max(0, nodes.length - 1);
   }, [nodes]);
 
-  /* A station's own parts come from the lecture it names: the platform lists a
-     lecture's quiz, homework, videos and files as its children, so a node that
-     says «محاضرة ٦» can show what is inside lecture 6. No lecture, no branch. */
+  /* A branch is a real source the step is tied to: the teacher's channel, the
+     lecture's own file. The plan carries one per step, and nothing else — a
+     branch that repeats «فيديو الشرح» on every lesson is furniture. */
   const branches = useMemo(() => {
     const out = new Map<string, BranchItem[]>();
-    const lectures = (snapshot?.progress.programLectures?.units ?? []).flatMap((unit) => unit.lectures ?? []);
-    if (lectures.length === 0) return out;
-    const byOrder = new Map<number, (typeof lectures)[number]>();
-    for (const lecture of lectures) byOrder.set(lecture.order, lecture);
     for (const node of nodes) {
-      const match = /محاضرة\s*([0-9٠-٩]+)/.exec(node.title);
-      if (!match) continue;
-      const order = Number(match[1].replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit))));
-      const lecture = byOrder.get(order);
-      const children = lecture?.children ?? [];
-      if (children.length === 0) continue;
-      out.set(
-        node.id,
-        children.map((child) => ({
-          kind: child.kind,
-          title: child.title,
-          done: child.done,
-          hot: child.priority?.level === "high",
-        })),
-      );
+      const source = (node as { source?: { label?: string; teacherName?: string; platform?: string } }).source;
+      if (!source) continue;
+      const platform = (source.platform ?? "").toLowerCase();
+      const kind = platform === "youtube" || platform === "video" ? "video" : platform === "drive" || platform === "pdf" ? "file" : "link";
+      out.set(node.id, [
+        {
+          kind,
+          title: source.label || source.teacherName || "مصدر الدرس",
+          sub: source.teacherName || platform,
+          done: false,
+        },
+      ]);
     }
     return out;
-  }, [nodes, snapshot]);
+  }, [nodes]);
 
   const week = useMemo(() => {
     const recorded = snapshot?.progress.daily14 ?? [];
@@ -185,12 +178,12 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     : "";
 
   if (isLoading) {
-    return <div className={styles.screen} />;
+    return <div className={styles.screen} data-hz-screen />;
   }
 
   if (isError || !snapshot) {
     return (
-      <div className={styles.screen}>
+      <div className={styles.screen} data-hz-screen>
         <header className={styles.header}>
           <h1 className={styles.title}>خطة النهاردة</h1>
         </header>
@@ -204,7 +197,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   }
 
   return (
-    <div className={styles.screen}>
+    <div className={styles.screen} data-hz-screen>
       <header className={styles.header}>
         <h1 className={styles.title}>خطة النهاردة</h1>
         <p className={styles.meta}>{meta}</p>
