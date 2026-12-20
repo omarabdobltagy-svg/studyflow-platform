@@ -17,7 +17,9 @@ import { computeYearMap } from "./pacing";
 import {
   addDaysIso,
   buildDeterministicPlan,
+  clampReviewSharePct,
   formatLessonsCountAr,
+  resolveEffectiveCap,
   resolveNumericCap,
   selectDeterministicMode,
 } from "./planner";
@@ -71,6 +73,7 @@ import type {
   RoadmapSnapshot,
   RoadmapSubjectFolder,
   StudyWindow,
+  StudyStyle,
   LessonProgressState,
   ManualTask,
 } from "./types";
@@ -134,6 +137,32 @@ function collectPinnedAndCompleted(state: CoreState): {
     }
   }
   return { completedToday, pinnedDates };
+}
+
+/**
+ * What the days before today planned and did not finish.
+ *
+ * A step the student finished is not a debt, and neither is an exam marker or a
+ * buffer: those are calendar facts. Everything else that is still open on a day
+ * that has passed is read here before the plan is rebuilt, so a rebuild can
+ * carry it instead of losing it. A manual task and a homework are excluded
+ * because they are written back from their own lists.
+ */
+export function collectCarryOver(state: CoreState, todayIso: string): PlanNode[] {
+  const out: PlanNode[] = [];
+  for (const day of state.currentPlan?.days ?? []) {
+    if (day.date >= todayIso) continue;
+    for (const node of day.nodes) {
+      if (node.status === "done") continue;
+      if (node.kind === "buffer" || node.kind === "exam") continue;
+      if (node.id.startsWith("node_manual_") || node.id.startsWith("node_hw_")) continue;
+      /* Work that is now recorded as finished is not a debt. */
+      const lessons = node.linkedLessonIds ?? [];
+      if (lessons.length > 0 && lessons.every((id) => state.lessonStates[id]?.confirmedCompletion)) continue;
+      out.push({ ...structuredClone(node), movedFrom: node.movedFrom ?? day.date });
+    }
+  }
+  return out;
 }
 
 /* ---------------------------------------------------------------------------
@@ -273,6 +302,7 @@ export function rollStateToToday(state: CoreState, todayIso: string): { state: C
     nextVersion,
     existingCompletedToday: [],
     existingPinnedDates: pinnedDates,
+    carryOver: collectCarryOver(state, todayIso),
     thinForWindowDays: daysUntilExam(todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -403,8 +433,21 @@ export function stampStudyWindow(state: CoreState): boolean {
   if (state.studyWindowVersion === STUDY_WINDOW_VERSION) return false;
   state.student.planMode = "mix";
   state.student.dailyMinuteCap = 150;
-  state.student.effectiveCapMinutes = 150;
+  state.student.effectiveCapMinutes = resolveEffectiveCap(state.student);
   state.studyWindowVersion = STUDY_WINDOW_VERSION;
+  return true;
+}
+
+/**
+ * Keeps `student.effectiveCapMinutes` equal to the budget the planner will
+ * actually use. It is derived, so recomputing it can never invent a setting: it
+ * only stops a screen from showing the raw cap while the plan was built on a
+ * different number. Returns true when the stored value moved.
+ */
+export function refreshEffectiveCap(state: CoreState): boolean {
+  const next = resolveEffectiveCap(state.student);
+  if (state.student.effectiveCapMinutes === next) return false;
+  state.student.effectiveCapMinutes = next;
   return true;
 }
 
@@ -561,6 +604,7 @@ export function seedStarterPlan(state: CoreState): boolean {
     nextVersion,
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
+    carryOver: collectCarryOver(state, state.todayIso),
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -623,6 +667,7 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
     nextVersion,
     existingCompletedToday: completedToday,
     existingPinnedDates: pinnedDates,
+    carryOver: collectCarryOver(state, state.todayIso),
     thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -827,6 +872,7 @@ export function applyCoreEvent(
         nextVersion: state.currentPlan.version + 1,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
         isSeed: state.isSeed,
         todayFocusLessonId: state.todayFocus?.lessonId,
@@ -874,6 +920,7 @@ export function applyCoreEvent(
           nextVersion,
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
+          carryOver: collectCarryOver(state, state.todayIso),
           thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -974,6 +1021,7 @@ export function applyCoreEvent(
           nextVersion,
           existingCompletedToday: completedToday,
           existingPinnedDates: pinnedDates,
+          carryOver: collectCarryOver(state, state.todayIso),
         });
         state.currentPlan = built.plan;
         emittedDecision = recordDecision(
@@ -1007,6 +1055,7 @@ export function applyCoreEvent(
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -1073,6 +1122,7 @@ export function applyCoreEvent(
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -1238,6 +1288,7 @@ export function applyCoreEvent(
         nextVersion,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
         thinForWindowDays: 5,
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -1314,6 +1365,7 @@ export function applyCoreEvent(
         nextVersion,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
         thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -1420,6 +1472,7 @@ export function applyCoreEvent(
         nextVersion,
         existingCompletedToday: completedToday,
         existingPinnedDates: pinnedDates,
+        carryOver: collectCarryOver(state, state.todayIso),
       });
       state.currentPlan = built.plan;
     }
@@ -1447,6 +1500,7 @@ export function applyCoreEvent(
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
     });
     state.currentPlan = built.plan;
     // Recorded cleanly in history, NO replan banner emitted per Master Prompt §2.6
@@ -1607,7 +1661,7 @@ export function applyCoreEvent(
     const parsedCap = parseCapOption(answers.capMin);
     if (parsedCap !== null) {
       state.student.dailyMinuteCap = parsedCap;
-      state.student.effectiveCapMinutes = resolveNumericCap(parsedCap);
+      state.student.effectiveCapMinutes = resolveEffectiveCap(state.student);
     }
     if (answers.mode === "time" || answers.mode === "task") {
       state.student.planMode = answers.mode;
@@ -1648,6 +1702,9 @@ export function applyCoreEvent(
     }
     state.student.interviewCompleted = completed;
     state.student.interviewStep = completed ? 6 : Math.max(state.student.interviewStep, step ?? 1);
+    /* The interview can move the cap and the window, so the budget the plan is
+       built from is recomputed before the plan is built. */
+    refreshEffectiveCap(state);
 
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const built = buildDeterministicPlan({
@@ -1660,6 +1717,7 @@ export function applyCoreEvent(
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -1755,6 +1813,7 @@ export function applyCoreEvent(
       nextVersion,
       existingCompletedToday: filteredCompleted,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -1826,6 +1885,8 @@ export function switchSettingsAndReplan(
     capMin: CapOption;
     intensity: PlanIntensity;
     studyWindow: StudyWindow;
+    studyStyle: StudyStyle;
+    reviewSharePct: number;
     navPosition: NavDockPosition;
     teacherBySubject: Record<string, string>;
   }>,
@@ -1852,17 +1913,26 @@ export function switchSettingsAndReplan(
     patch.capMin === undefined &&
     patch.intensity === undefined &&
     patch.studyWindow === undefined &&
+    patch.studyStyle === undefined &&
+    patch.reviewSharePct === undefined &&
     patch.teacherBySubject === undefined;
 
   if (patch.mode) state.student.planMode = patch.mode;
   if (patch.capMin !== undefined) {
     state.student.dailyMinuteCap = patch.capMin;
-    state.student.effectiveCapMinutes = resolveNumericCap(patch.capMin);
+    state.student.effectiveCapMinutes = resolveEffectiveCap(state.student);
   }
   if (patch.intensity !== undefined) {
     state.student.planIntensity = patch.intensity;
   }
   if (patch.studyWindow) state.student.studyWindow = patch.studyWindow;
+  if (patch.studyStyle) state.student.studyStyle = patch.studyStyle;
+  if (patch.reviewSharePct !== undefined) {
+    state.student.reviewSharePct = clampReviewSharePct(patch.reviewSharePct);
+  }
+  /* The budget follows the cap, the intensity and the window, so it is recomputed
+     wherever any of them moves: the number a screen shows is the plan's number. */
+  refreshEffectiveCap(state);
   if (patch.navPosition === "top" || patch.navPosition === "bottom") {
     state.student.navPosition = patch.navPosition;
   }
@@ -1882,6 +1952,7 @@ export function switchSettingsAndReplan(
       nextVersion,
       existingCompletedToday: completedToday,
       existingPinnedDates: pinnedDates,
+      carryOver: collectCarryOver(state, state.todayIso),
       thinForWindowDays: daysUntilExam(state.todayIso, state.exams),
     isSeed: state.isSeed,
     todayFocusLessonId: state.todayFocus?.lessonId,
@@ -2282,7 +2353,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
           choices: (["1", "2", "3"] as const).map((id) => ({
             id,
             label: `${id === "1" ? "واطية" : id === "2" ? "متوسطة" : "عالية"} · ${arNum(
-              String(dayCapMinutes({ energy: Number(id) as 1 | 2 | 3, capMin: resolveNumericCap(state.student.dailyMinuteCap) })),
+              String(dayCapMinutes({ energy: Number(id) as 1 | 2 | 3, capMin: resolveEffectiveCap(state.student) })),
             )} دقيقة`,
           })),
           askedAt: new Date().toISOString(),
@@ -2474,6 +2545,15 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       generatedAt: state.currentPlan.generatedAt,
       lastKnown: false,
       energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
+      /* The plan's own statement of the debt: what earlier days left open and
+         this plan is carrying. The board reads it instead of recounting. */
+      carryOver: state.currentPlan.carryOver ?? {
+        count: 0,
+        minutes: 0,
+        nodeIds: [],
+        titles: [],
+        oldestMovedFrom: null,
+      },
       days: state.currentPlan.days.map((day) => ({
         date: day.date,
         /* الليبل بيتحسب وقت القراءة، مش محفوظ مع الخطة: الخطة المخزّنة كانت
@@ -2539,7 +2619,14 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
             dueDate: node.dueDate,
             /* Set only when a test account reads the plan as of a later day:
                it says which day this item was carried over from. */
-            movedFrom: (node as unknown as { movedFrom?: string }).movedFrom ?? null,
+            /* The day this item was planned for and missed, when the plan carried
+               it forward: a carried step is today's work and it is also late. */
+            movedFrom: node.movedFrom ?? null,
+            /* The earlier lesson that still has to be covered first, when the
+               curriculum names one. Null means the step can start cleanly. */
+            prerequisiteLessonId: node.prerequisiteLessonId ?? null,
+            prerequisiteLessonTitle: node.prerequisiteLessonTitle ?? null,
+            plannedStartMin: node.plannedStartMin ?? null,
             status: node.status,
             started: node.status !== "done" && node.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
             startedPercent:
@@ -2770,10 +2857,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       })),
       energyOptions: ([1, 2, 3] as const).map((level) => ({
         level,
-        minutes: dayCapMinutes({ energy: level, capMin: resolveNumericCap(state.student.dailyMinuteCap) }),
+        minutes: dayCapMinutes({ energy: level, capMin: resolveEffectiveCap(state.student) }),
       })),
       intensity: state.student.planIntensity ?? 3,
       studyWindow: state.student.studyWindow,
+      studyStyle: state.student.studyStyle ?? "new_plus_review",
+      reviewSharePct: state.student.reviewSharePct ?? 30,
       energyByDate: state.student.energyByDate ?? {},
       navPosition: state.student.navPosition ?? "top",
       interviewCompleted: state.student.interviewCompleted,

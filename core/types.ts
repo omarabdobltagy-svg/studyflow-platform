@@ -23,6 +23,15 @@ export function parseCapOption(raw: unknown): CapOption | null {
 export type PlanIntensity = 1 | 2 | 3 | 4 | 5 | 6;
 export const PLAN_INTENSITY_LEVELS: PlanIntensity[] = [1, 2, 3, 4, 5, 6];
 export type StudyWindow = "morning" | "afternoon" | "night";
+/**
+ * How a day is built. «جديد بس» is the planner's own order: the next uncovered
+ * lesson. «جديد + مراجعة» splits the day between a new part of the curriculum
+ * and review of what was already covered, in the share `reviewSharePct` names.
+ */
+export type StudyStyle = "new_only" | "new_plus_review";
+export const STUDY_STYLES: StudyStyle[] = ["new_only", "new_plus_review"];
+/** The review share a student gets until they choose one. */
+export const DEFAULT_REVIEW_SHARE_PCT = 30;
 export type PlatformKind = "youtube" | "telegram" | "center" | "book" | "other";
 export type NodeKind = "lesson" | "review" | "practice" | "buffer" | "exam";
 export type NodeStatus = "upcoming" | "active" | "done" | "overdue" | "needs_explanation";
@@ -75,6 +84,10 @@ export interface Student extends Provenance {
   planIntensity: PlanIntensity; // 1..6, how hard the plan pushes (3 = balanced)
   planMode: PlanMode;
   studyWindow: StudyWindow;
+  /** How the day is built. Absent on a stored state that predates it: read as «جديد + مراجعة». */
+  studyStyle?: StudyStyle;
+  /** Minutes of every hundred that review takes in «جديد + مراجعة». 0..100. */
+  reviewSharePct?: number;
   timezone: "Africa/Cairo";
   constraints: Constraint[];
   teacherBySubject: Record<string, string>;
@@ -301,6 +314,19 @@ export interface PlanNode extends Provenance {
   rejectedSourceIds?: string[];
   comparison?: Comparison;
   optionalDepth?: boolean;
+  /**
+   * The earlier lesson in the curriculum that has to be covered first. Set only
+   * when one is named and still uncovered, so a null means nothing is missing.
+   */
+  prerequisiteLessonId?: string | null;
+  prerequisiteLessonTitle?: string | null;
+  /**
+   * The day this step was planned for and did not finish. Set when the planner
+   * carried it forward: the step is today's work and it is also late.
+   */
+  movedFrom?: string | null;
+  /** Where the step starts inside the day's study window, in minutes from midnight. */
+  plannedStartMin?: number | null;
   /** موجودة وفاضية لحد ما بيانات المحاضرات توصل؛ الشاشة مش بتعرضها فاضية. */
   resources?: PlanResource[];
   /** مهارات دروس المهمة بالاسم. مش خطوة: بتظهر جوه المهمة، ومش في عدّ اليوم. */
@@ -452,6 +478,22 @@ export interface PlanDay {
   nodes: PlanNode[];
   isBuffer: boolean;
   examIds: string[];
+  /** The study window the day was laid out in, in minutes from midnight. */
+  windowStartMin?: number;
+  windowEndMin?: number;
+}
+
+/**
+ * What the days before today left undone and this plan is carrying. It is the
+ * plan's own statement of the debt, so the board can show it without recounting.
+ */
+export interface PlanCarryOver {
+  count: number;
+  minutes: number;
+  nodeIds: string[];
+  titles: string[];
+  /** The earliest day a still-open step was planned for. */
+  oldestMovedFrom: string | null;
 }
 
 export interface PlanVersion {
@@ -459,6 +501,8 @@ export interface PlanVersion {
   mode: PlanMode;
   generatedAt: string;
   days: PlanDay[];
+  /** What the earlier days left undone and this plan is carrying. */
+  carryOver?: PlanCarryOver;
   /** اللي مش هيلحق قبل آخر الخطة بسبب طاقة يوم اتقصّر — بيقولها للطالب صريح. */
   energyUnscheduled?: { id: string; title: string; minutes: number; fromDate: string }[];
   droppedNodeTitles: string[];
@@ -937,6 +981,13 @@ export interface CoreBootstrapSnapshot {
         partIndex?: number;
         partTotal?: number;
         dueDate: string;
+        /** The day it was planned for and missed, when the plan carried it forward. */
+        movedFrom?: string | null;
+        /** The earlier lesson that has to be covered first, when one is still missing. */
+        prerequisiteLessonId?: string | null;
+        prerequisiteLessonTitle?: string | null;
+        /** Where it starts inside the day's window, in minutes from midnight. */
+        plannedStartMin?: number | null;
         status: NodeStatus;
         /** A lesson he began, shown on the row as «بدأت» — not a new place, a state. */
         started: boolean;
@@ -952,6 +1003,8 @@ export interface CoreBootstrapSnapshot {
       }[];
     }[];
     lastKnown: boolean;
+    /** What the earlier days left undone and this plan is carrying. */
+    carryOver?: PlanCarryOver;
     /** اللي مش هيلحق بسبب طاقة يوم اتقصّر — بالاسم، عشان الطالب يشوفه. */
     energyUnscheduled?: { id: string; title: string; minutes: number; fromDate: string }[];
   };
@@ -1070,6 +1123,8 @@ export interface CoreBootstrapSnapshot {
     mode: PlanMode;
     capMin: CapOption;
     intensity: PlanIntensity;
+    studyStyle: StudyStyle;
+    reviewSharePct: number;
     /** نسخة الكتالوج اللي كل رقم محسوب عليها. */
     catalogRevision?: string;
     /** كل مهام المنهج للمواد المسجّلة، من الكتالوج كامل. */

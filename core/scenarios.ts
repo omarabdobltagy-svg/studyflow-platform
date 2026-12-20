@@ -116,6 +116,11 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
     planIntensity: 3,
     planMode: "mix",
     studyWindow: "night",
+    /* A new student starts on «جديد + مراجعة»: spaced review is what makes the
+       difference before an exam, and a plan that only ever moves forward leaves
+       what he covered in November untouched until the paper. */
+    studyStyle: "new_plus_review",
+    reviewSharePct: 30,
     timezone: "Africa/Cairo",
     constraints: [
       {

@@ -31,7 +31,10 @@ function plannedStarts() {
       if (node.kind !== "lesson" && node.kind !== "review") continue;
       if (!firstBySubject.has(node.subjectName)) {
         // Snapshot nodes carry their lesson ids in the node id: node_<LESSON>.
-        firstBySubject.set(node.subjectName, node.id.replace(/^node_/, "").split("_").length ? node.id.replace(/^node_/, "") : node.id);
+        /* The step may be a review of that lesson rather than its first
+           teaching (a lesson he has already met is reviewed): the lesson it
+           names is what this test is about, so the prefix is not the answer. */
+        firstBySubject.set(node.subjectName, node.id.replace(/^node_/, "").replace(/^review_/, ""));
       }
     }
   }

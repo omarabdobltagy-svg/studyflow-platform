@@ -12,6 +12,7 @@ import {
   stampTodayFocus,
   repairExamDates,
   stampStudyWindow,
+  refreshEffectiveCap,
   applyStartedProgress,
   applyStatedProgress,
   migrateCurriculum,
@@ -27,7 +28,16 @@ import { cairoTodayIso, createScenarioState, type ScenarioId } from "./scenarios
 import { addDaysIso, arNum } from "./planner";
 import { computeFollowThrough, weekStartOf } from "./followthrough";
 import { FOCUS_SYSTEMS, recommendFocus } from "./focus";
-import type { AuthViewerInfo, CapOption, CoreState, NavDockPosition, PlanIntensity, PlanMode, StudyWindow } from "./types";
+import type {
+  AuthViewerInfo,
+  CapOption,
+  CoreState,
+  NavDockPosition,
+  PlanIntensity,
+  PlanMode,
+  StudyStyle,
+  StudyWindow,
+} from "./types";
 import { parseCapOption } from "./types";
 
 export interface CoreStateStore {
@@ -99,6 +109,9 @@ export async function loadOrSeed(
        before the plan is rebuilt, so the exam marker lands on the right day. */
     const examsRepaired = repairExamDates(existing);
     const windowStamped = stampStudyWindow(existing);
+    /* The budget the plan is built from is derived from the cap, the intensity
+       and the window, so it is brought up to date before the plan reads it. */
+    const capRefreshed = refreshEffectiveCap(existing);
     const graded = applyGradedProgress(existing);
     const { applied } = applyStatedProgress(existing);
     const started = applyStartedProgress(existing);
@@ -113,7 +126,8 @@ export async function loadOrSeed(
       graded.applied.length > 0 ||
       focusStamped ||
       examsRepaired ||
-      windowStamped
+      windowStamped ||
+      capRefreshed
     )
       existing.curriculumVersion = "";
     const { migrated } = migrateCurriculum(existing);
@@ -140,7 +154,7 @@ export async function loadOrSeed(
     /* His own tasks are not the planner's inputs, so they are written back onto
        the days after the plan has been rebuilt for today. */
     materializeManualTasks(state);
-    if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped)
+    if (rolled || migrated || seeded || pruned.length > 0 || applied.length > 0 || graded.applied.length > 0 || focusStamped || examsRepaired || windowStamped || capRefreshed)
       await store.save(studentKey, state);
     return state;
   }
@@ -188,29 +202,14 @@ export async function handleCoreHttp(
         ? createScenarioState("normal")
         : await loadOrSeed(store, req.studentKey, scenarioQuery);
       if (!asOf || !loaded.currentPlan) return loaded;
+      if (asOf <= loaded.todayIso) return loaded;
+      if (!loaded.currentPlan.days.some((day) => day.date === asOf)) return loaded;
+      /* The as-of day is the plan's own next day, built by the same roll that
+         runs at midnight, so unfinished work is carried by one rule and not by a
+         second copy of it that can drift from the real plan. Still a clone: the
+         clone is read and thrown away, nothing is saved. */
       const view = structuredClone(loaded);
-      view.todayIso = asOf;
-      const target = view.currentPlan.days.find((day) => day.date === asOf);
-      if (!target) return view;
-      for (const day of view.currentPlan.days) {
-        if (day.date >= asOf) continue;
-        const keep = [];
-        for (const node of day.nodes) {
-          if (node.status === "done" || node.kind === "buffer") {
-            keep.push(node);
-            continue;
-          }
-          /* What yesterday did not finish is today's work: same node, new day. */
-          node.dueDate = asOf;
-          node.status = "upcoming";
-          (node as unknown as { movedFrom?: string }).movedFrom = day.date;
-          target.nodes.push(node);
-        }
-        day.nodes = keep;
-        day.loadMin = keep.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
-      }
-      target.loadMin = target.nodes.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
-      return view;
+      return rollStateToToday(view, asOf).state;
     };
 
     // A single honest number about where this student is: how many of the
@@ -832,6 +831,8 @@ export async function handleCoreHttp(
         capMin?: CapOption;
         intensity?: PlanIntensity;
         studyWindow?: StudyWindow;
+        studyStyle?: StudyStyle;
+        reviewSharePct?: number;
         navPosition?: NavDockPosition;
         teacherChoice?: { subjectId: string; teacherName: string };
       };
@@ -864,6 +865,14 @@ export async function handleCoreHttp(
               ? (bodyObj.intensity as PlanIntensity)
               : undefined,
           studyWindow: bodyObj.studyWindow,
+          studyStyle:
+            bodyObj.studyStyle === "new_only" || bodyObj.studyStyle === "new_plus_review"
+              ? bodyObj.studyStyle
+              : undefined,
+          reviewSharePct:
+            typeof bodyObj.reviewSharePct === "number" && Number.isFinite(bodyObj.reviewSharePct)
+              ? bodyObj.reviewSharePct
+              : undefined,
           navPosition: validNav,
           teacherBySubject: teacherPatch,
         },

@@ -1,5 +1,6 @@
 import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
+import { DEFAULT_REVIEW_SHARE_PCT } from "./types";
 import { ARABIC_BRANCHES, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
@@ -7,6 +8,10 @@ import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from ".
 import { dayCapMinutes, trimDay } from "./ai/energy-effects";
 import type {
   CapOption,
+  PlanCarryOver,
+  PlanIntensity,
+  StudyStyle,
+  StudyWindow,
   Comparison,
   Exam,
   Lesson,
@@ -76,6 +81,91 @@ const NAMED_CAP_MINUTES: Record<string, number> = {
 export function resolveNumericCap(cap: CapOption): number {
   if (typeof cap === "number") return cap;
   return NAMED_CAP_MINUTES[cap] ?? 45;
+}
+
+/* ---------------------------------------------------------------------------
+ * The three settings the planner used to store and never read.
+ *
+ * planIntensity is a 1..6 knob whose middle is 3, so 3 has to be the identity:
+ * every factor below is exactly 1 at 3, which is what keeps a stored account
+ * planning the way it did before these lines existed. Intensity decides how
+ * much of the day's budget is used and how many new steps a day may hold. It
+ * never changes the budget itself: that is the student's cap, and
+ * resolveNumericCap stays the only place it is resolved.
+ * ------------------------------------------------------------------------- */
+const INTENSITY_MINUTE_FACTOR: Record<PlanIntensity, number> = {
+  1: 0.6,
+  2: 0.8,
+  3: 1,
+  4: 1.15,
+  5: 1.3,
+  6: 1.5,
+};
+
+/** How many new steps a day may hold at each intensity. 3 is the plan's own 3. */
+const INTENSITY_STEP_CAP: Record<PlanIntensity, number> = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 5 };
+
+export function clampIntensity(value: number | undefined): PlanIntensity {
+  const n = Math.round(Number(value ?? 3));
+  if (!Number.isFinite(n)) return 3;
+  return Math.min(6, Math.max(1, n)) as PlanIntensity;
+}
+
+/**
+ * The clock a study window names, in minutes from midnight. The window is when
+ * he studies, so it is both where the day's steps start and a hard end: a night
+ * window stops at 23:00, the same "no study after 11" his own account carries
+ * as a constraint. A day's budget can never be larger than the window it has to
+ * fit in.
+ */
+export const STUDY_WINDOW_SPAN: Record<StudyWindow, { startMin: number; endMin: number }> = {
+  morning: { startMin: 8 * 60, endMin: 12 * 60 },
+  afternoon: { startMin: 14 * 60, endMin: 18 * 60 },
+  night: { startMin: 19 * 60, endMin: 23 * 60 },
+};
+
+export function clampReviewSharePct(value: number | undefined): number {
+  const n = Math.round(Number(value ?? DEFAULT_REVIEW_SHARE_PCT));
+  if (!Number.isFinite(n)) return DEFAULT_REVIEW_SHARE_PCT;
+  return Math.min(100, Math.max(0, n));
+}
+
+/**
+ * The minutes a day actually gets. The student's cap, the intensity he chose and
+ * the window he studies in, resolved in one place: the planner builds on this
+ * number and `student.effectiveCapMinutes` is kept equal to it, so the figure a
+ * screen shows and the figure the plan was built from are never two answers.
+ */
+export function resolveEffectiveCap(student: Student): number {
+  const intensity = clampIntensity(student.planIntensity);
+  const window = STUDY_WINDOW_SPAN[student.studyWindow] ?? STUDY_WINDOW_SPAN.night;
+  return Math.min(
+    Math.round(resolveNumericCap(student.dailyMinuteCap) * INTENSITY_MINUTE_FACTOR[intensity]),
+    window.endMin - window.startMin,
+  );
+}
+
+/**
+ * The earlier lesson a step depends on, when the curriculum names one and it is
+ * still uncovered. A covered predecessor is not a gap and is never reported as
+ * one, so a null here means the step can start cleanly.
+ */
+export function missingPrerequisite(
+  group: Lesson[],
+  lessonStates: Record<string, LessonProgressState>,
+): { id: string; titleAr: string } | null {
+  const inGroup = new Set(group.map((l) => l.id));
+  for (const lesson of group) {
+    for (const pid of lesson.prerequisites ?? []) {
+      if (inGroup.has(pid)) continue;
+      const st = lessonStates[pid];
+      const covered = Boolean(st && (st.confirmedCompletion || st.covered || (st.exposures ?? 0) >= 1));
+      if (covered) continue;
+      const known = CATALOG_LESSONS.find((l) => l.id === pid);
+      return { id: pid, titleAr: known?.titleAr ?? pid };
+    }
+  }
+  return null;
 }
 
 export function selectDeterministicMode(params: {
@@ -223,6 +313,11 @@ export function buildDeterministicPlan(params: {
   nextVersion: number;
   existingCompletedToday?: PlanNode[];
   existingPinnedDates?: Record<string, string>; // lessonId -> preserved manual dueDate
+  /**
+   * Steps an earlier day planned and did not finish. The plan carries them into
+   * today instead of rebuilding itself without them.
+   */
+  carryOver?: PlanNode[];
   thinForWindowDays?: number; // when backlog / tight exam forces dropping optional depth
   pinnedFirstNodeSubjectId?: string;
   /** The lesson he is on today. It is planned first, whatever catalog order says. */
@@ -253,12 +348,32 @@ export function buildDeterministicPlan(params: {
     nextVersion,
     existingCompletedToday = [],
     existingPinnedDates = {},
+    carryOver = [],
     isSeed = false,
     thinForWindowDays,
   } = params;
 
-  const cap = resolveNumericCap(student.dailyMinuteCap);
+  const intensity = clampIntensity(student.planIntensity);
+  const studyWindow = STUDY_WINDOW_SPAN[student.studyWindow] ?? STUDY_WINDOW_SPAN.night;
+  const studyStyle: StudyStyle = student.studyStyle ?? "new_plus_review";
+  const reviewSharePct = clampReviewSharePct(student.reviewSharePct);
+  /* The cap is the student's, bounded by the intensity he chose and by the
+     window he studies in: 300 minutes do not fit in a four-hour evening. */
+  const cap = resolveEffectiveCap(student);
   const maxAllowedDailyMin = Math.min(Math.floor(cap * 1.25), cap + 15);
+  const newStepCap = INTENSITY_STEP_CAP[intensity];
+
+  // The horizon: long enough to show two weeks, stretched by an exam inside 14 days.
+  const maxExamOffset = exams
+    .filter((e) => e.date && e.confidence >= 60)
+    .map((e) => daysUntilExamDate(e.date as string, todayIso))
+    .filter((diff) => diff >= 0 && diff <= 14)
+    .reduce((mx, diff) => Math.max(mx, diff), 0);
+  const MIN_HORIZON_DAYS = 14;
+  const horizonDays = Math.max(
+    MIN_HORIZON_DAYS,
+    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1)),
+  );
 
   const mode = student.planMode;
   const enrolledSet = new Set(student.enrolledSubjectIds);
@@ -416,6 +531,8 @@ export function buildDeterministicPlan(params: {
     optionalDepth: boolean;
     pinnedDate?: string;
     comparison?: Comparison;
+    prerequisiteLessonId?: string | null;
+    prerequisiteLessonTitle?: string | null;
   }
 
   const comparisons: Record<string, Comparison> = {};
@@ -488,6 +605,93 @@ export function buildDeterministicPlan(params: {
       droppedNodeTitles.push(it.title);
     } else {
       keptItems.unshift(it);
+    }
+  }
+
+  /* «ناقص من قبل»: a step whose curriculum predecessor is still uncovered says
+     so on the step itself, so the board can name what is missing instead of
+     offering work he cannot start cleanly. */
+  for (const item of rawItems) {
+    const missing = missingPrerequisite(item.group, lessonStates);
+    item.prerequisiteLessonId = missing?.id ?? null;
+    item.prerequisiteLessonTitle = missing?.titleAr ?? null;
+  }
+
+  /* «جديد + مراجعة»: the day keeps a share of its minutes for what was already
+     covered. Reviews come from lessons he has met and finished a first pass on,
+     the one he met longest ago first, and they are queued ahead of new ground so
+     every day fills its review share before it takes more. */
+  const REVIEW_BLOCK_MIN = 40; // the 40-minute review block the rules already speak of
+  const reviewNodes: PlanNode[] = [];
+  const reviewTargetMin = studyStyle === "new_plus_review" ? Math.round((cap * reviewSharePct) / 100) : 0;
+  if (studyStyle === "new_plus_review" && reviewSharePct > 0) {
+    const lessonById = new Map<string, Lesson>([...CATALOG_LESSONS, ...branchLessons].map((l) => [l.id, l]));
+    const reviewBudgetMin = Math.round((horizonDays * cap * reviewSharePct) / 100);
+    const maxReviews = Math.max(1, Math.ceil(reviewBudgetMin / REVIEW_BLOCK_MIN));
+
+    const candidates = Object.values(lessonStates)
+      .filter((st): st is LessonProgressState => Boolean(st))
+      /* A lesson he began and did not finish is resumed, not reviewed: a review
+         assumes a first pass that was completed. */
+      .filter((st) => !st.confirmedCompletion && !st.started && (st.exposures ?? 0) >= 1)
+      .filter((st) => {
+        const lesson = lessonById.get(st.lessonId);
+        if (!lesson) return false;
+        if (!enrolledSet.has(lesson.subjectId)) return false;
+        if (excludedSubjects.has(lesson.subjectId)) return false;
+        if (excluded.has(lesson.id)) return false;
+        return true;
+      })
+      .sort((a, b) => String(a.lastExposureAt ?? "").localeCompare(String(b.lastExposureAt ?? "")))
+      .slice(0, maxReviews);
+
+    /* A lesson he has already met is reviewed, not taught again: its fresh copy
+       leaves the queue and the review takes its place. */
+    const reviewedLessonIds = new Set(candidates.map((st) => st.lessonId));
+    for (let i = keptItems.length - 1; i >= 0; i -= 1) {
+      if (keptItems[i].group.some((lesson) => reviewedLessonIds.has(lesson.id))) keptItems.splice(i, 1);
+    }
+
+    for (const st of candidates) {
+      const lesson = lessonById.get(st.lessonId);
+      if (!lesson) continue;
+      const res = selectBestSourceForLessons({
+        lessons: [lesson],
+        student,
+        allSources: sources,
+        teachers: CATALOG_TEACHERS,
+        lessonStates,
+        exams,
+        todayIso,
+      });
+      const nodeId = `node_review_${lesson.id}`;
+      const chosenSource = res.chosen;
+      if (res.comparison) comparisons[nodeId] = { ...res.comparison, nodeId };
+      reviewNodes.push({
+        id: nodeId,
+        kind: "review",
+        title: assertCalmEgyptianCopy(`مراجعة ${lesson.titleAr}`),
+        subjectId: lesson.subjectId,
+        subjectName: CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? lesson.subjectId,
+        linkedLessonIds: [lesson.id],
+        lessonLabels: [lesson.titleAr],
+        estimatedMinutes:
+          chosenSource && chosenSource.durationKnown !== false ? chosenSource.actualDurationMin : REVIEW_BLOCK_MIN,
+        dueDate: "",
+        status: "upcoming",
+        reason: assertCalmEgyptianCopy(res.reasonText),
+        reasonRuleId: res.reasonRuleId,
+        reasonSource: res.reasonSource,
+        selectedSourceId: chosenSource?.id ?? null,
+        comparison: res.comparison ? { ...res.comparison, nodeId } : undefined,
+        source: chosenSource?.source ?? res.reasonSource,
+        confidence: res.confidence,
+        created_at: new Date().toISOString(),
+        version: nextVersion,
+        optionalDepth: false,
+        prerequisiteLessonId: null,
+        prerequisiteLessonTitle: null,
+      });
     }
   }
 
@@ -592,23 +796,26 @@ export function buildDeterministicPlan(params: {
     }
   }
 
+  /* A prerequisite rides on the node it was computed for, so every row the
+     client receives says which earlier lesson is still open, when one is. */
+  const prerequisiteByLesson = new Map<string, { id: string | null; title: string | null }>();
+  for (const item of keptItems) {
+    prerequisiteByLesson.set(item.group[0].id, {
+      id: item.prerequisiteLessonId ?? null,
+      title: item.prerequisiteLessonTitle ?? null,
+    });
+  }
+  for (const node of finalNodesQueue) {
+    const primary = node.linkedLessonIds[0];
+    const prereq = primary ? prerequisiteByLesson.get(primary) : undefined;
+    node.prerequisiteLessonId = prereq?.id ?? null;
+    node.prerequisiteLessonTitle = prereq?.title ?? null;
+  }
+  /* Reviews go ahead of new ground in the queue, so each day takes its review
+     share first and fills the rest with the next new lesson. */
+  finalNodesQueue.unshift(...reviewNodes);
+
   // Create 7–15 day horizon covering upcoming exams within 14 days and their 24h buffer days
-  const maxExamOffset = exams
-    .filter((e) => e.date && e.confidence >= 60)
-    .map((e) => daysUntilExamDate(e.date as string, todayIso))
-    .filter((diff) => diff >= 0 && diff <= 14)
-    .reduce((mx, diff) => Math.max(mx, diff), 0);
-  /* The plan shows two weeks ahead on its own account, not only because an exam
-     is coming. Task mode promises one task a day, so the horizon's length is the
-     number of tasks he can see: with a seven-day floor, deleting a single exam
-     silently shortened his plan from ten days to seven and his week lost three
-     tasks. An exam can still stretch the horizon; it can no longer be the only
-     reason the horizon has a length. */
-  const MIN_HORIZON_DAYS = 14;
-  const horizonDays = Math.max(
-    MIN_HORIZON_DAYS,
-    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1)),
-  );
   const days: PlanDay[] = [];
   for (let d = 0; d < horizonDays; d++) {
     const date = addDaysIso(todayIso, d);
@@ -729,6 +936,45 @@ export function buildDeterministicPlan(params: {
     unpinned.push(node);
   }
 
+  /* What the earlier days planned and did not finish. Today takes it first, up
+     to the day's ceiling: a step that slipped is not pushed behind new ground,
+     and a day that cannot hold all of it carries the rest to the next day that
+     can. Nothing is dropped. */
+  const carriedOpen = prepareCarryOver(carryOver, lessonStates);
+  const carriedIds = new Set(carriedOpen.map((node) => node.id));
+  for (let i = unpinned.length - 1; i >= 0; i -= 1) {
+    if (carriedIds.has(unpinned[i].id)) unpinned.splice(i, 1);
+  }
+  const carriedLater: PlanNode[] = [];
+  const today = days[0];
+  /* The 24h exam freeze outranks the debt: a subject with an exam today or
+     tomorrow takes no new lesson, carried or fresh. */
+  const frozenToday = (node: PlanNode) =>
+    exams.some(
+      (e) =>
+        e.subjectId === node.subjectId &&
+        e.confidence >= 60 &&
+        today !== undefined &&
+        (e.date === today.date || e.date === addDaysIso(today.date, 1)),
+    );
+  for (const node of carriedOpen) {
+    const todayOpenSteps = today ? today.nodes.filter((n) => n.status !== "done").length : 99;
+    const fitsToday =
+      Boolean(today) &&
+      !today!.isBuffer &&
+      today!.examIds.length === 0 &&
+      !frozenToday(node) &&
+      todayOpenSteps < 7 &&
+      today!.loadMin + node.estimatedMinutes <= Math.max(maxAllowedDailyMin, cap);
+    if (today && fitsToday) {
+      node.dueDate = today.date;
+      today.nodes.push(node);
+      today.loadMin += node.estimatedMinutes;
+    } else {
+      carriedLater.push(node);
+    }
+  }
+
   // The queue is interleaved by subject before it is placed, so consecutive days
   // rotate through the subjects in play instead of one subject taking the week.
   const orderedQueue = interleaveBySubject(
@@ -740,6 +986,9 @@ export function buildDeterministicPlan(params: {
   );
   unpinned.length = 0;
   unpinned.push(...orderedQueue);
+  /* Carried work that did not fit on today goes to the front of the queue: it is
+     the oldest work in the plan, and it keeps the day it first slipped from. */
+  unpinned.unshift(...carriedLater);
   if (process.env.PLAN_DEBUG) {
     console.log("focus:", params.todayFocusLessonId, "first three:", orderedQueue.slice(0, 3).map((n) => n.id).join(","));
     console.log("dropped:", droppedNodeTitles.length, JSON.stringify(droppedNodeTitles.slice(0, 8)));
@@ -823,7 +1072,15 @@ export function buildDeterministicPlan(params: {
         : dayBudget) + extra;
       if (proposedLoad > hardCap) continue;
       if (day.isBuffer) continue;
-      const lessonCap = extra > 0 ? 4 : 3;
+      /* In «جديد + مراجعة» a day stops taking review once its review share is
+         met, and spends the rest of its budget on new ground. */
+      if (node.kind === "review" && reviewTargetMin > 0) {
+        const reviewMinOnDay = day.nodes
+          .filter((n) => n.kind === "review" && n.status !== "done")
+          .reduce((sum, n) => sum + (n.estimatedMinutes ?? 0), 0);
+        if (reviewMinOnDay >= reviewTargetMin) continue;
+      }
+      const lessonCap = extra > 0 ? Math.max(4, newStepCap) : newStepCap;
       if (mode === "task") {
         if (activeDayNewNodes >= 1) continue;
       } else if (activeDayNewNodes >= lessonCap) continue;
@@ -928,15 +1185,36 @@ export function buildDeterministicPlan(params: {
     }
   }
 
+  /* One lesson, one place. A node whose lessons are all already recorded as
+     finished is dropped from the plan: a lesson that is done must never come
+     back tomorrow as fresh work, whatever route put it in the queue. */
+  const orderedDays = orderDaysHardestFirst(dedupeDays(days));
+  /* A prerequisite that the plan itself puts on an earlier day is not a gap. */
+  stampPrerequisites(orderedDays, lessonStates);
+  /* The window is stamped last, on the days as they will be read: a step's clock
+     follows the order the student actually sees. */
+  stampWindowSlots(orderedDays, studyWindow);
+
+  const carriedInPlan = orderedDays.flatMap((day) => day.nodes.filter((node) => Boolean(node.movedFrom)));
+  const carryOverSummary: PlanCarryOver = {
+    count: carriedInPlan.length,
+    minutes: carriedInPlan.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0),
+    nodeIds: carriedInPlan.map((node) => node.id),
+    titles: carriedInPlan.slice(0, 6).map((node) => node.title),
+    oldestMovedFrom:
+      carriedInPlan
+        .map((node) => String(node.movedFrom))
+        .sort()
+        .at(0) ?? null,
+  };
+
   return {
     plan: {
       version: nextVersion,
       mode,
       generatedAt: new Date().toISOString(),
-      /* One lesson, one place. A node whose lessons are all already recorded as
-         finished is dropped from the plan: a lesson that is done must never come
-         back tomorrow as fresh work, whatever route put it in the queue. */
-      days: orderDaysHardestFirst(dedupeDays(days)),
+      days: orderedDays,
+      carryOver: carryOverSummary,
       energyUnscheduled: unscheduled,
       droppedNodeTitles,
     },
@@ -955,4 +1233,81 @@ function homeworkLessonLink(homeworkId: string, subjectId: string): string[] {
   );
   const lesson = lessons[lecture - 1];
   return lesson ? [lesson.id] : [];
+}
+
+/**
+ * The steps an earlier day planned and did not finish, ready to be carried.
+ *
+ * A node is the same work as long as its lessons are the same, so a carried
+ * node keeps its id and only moves day; the plan's own dedupe then drops the
+ * fresh copy of that lesson instead of offering the same work twice. Work that
+ * is now recorded as finished is dropped: a completion outranks a debt, and a
+ * manual task or a homework is written back from its own list, so neither is
+ * carried here.
+ */
+function prepareCarryOver(nodes: PlanNode[], lessonStates: Record<string, LessonProgressState>): PlanNode[] {
+  const out: PlanNode[] = [];
+  const seen = new Set<string>();
+  const ordered = [...nodes].sort((a, b) =>
+    String(a.movedFrom ?? a.dueDate ?? "").localeCompare(String(b.movedFrom ?? b.dueDate ?? "")),
+  );
+  for (const node of ordered) {
+    if (node.kind === "buffer" || node.kind === "exam") continue;
+    if (node.id.startsWith("node_manual_") || node.id.startsWith("node_hw_")) continue;
+    if (seen.has(node.id)) continue;
+    const lessons = node.linkedLessonIds ?? [];
+    if (lessons.length > 0 && lessons.every((id) => lessonStates[id]?.confirmedCompletion)) continue;
+    const movedFrom = node.movedFrom ?? node.dueDate;
+    if (!movedFrom) continue;
+    seen.add(node.id);
+    out.push({ ...structuredClone(node), status: "upcoming", movedFrom, dueDate: "" });
+  }
+  return out;
+}
+
+/**
+ * Clears a prerequisite that the plan itself has already scheduled earlier.
+ * What survives is the real gap: a predecessor no day holds and nothing has
+ * covered, which is the only thing «ناقص من قبل» may name.
+ */
+function stampPrerequisites(days: PlanDay[], lessonStates: Record<string, LessonProgressState>): void {
+  const firstDayOf = new Map<string, number>();
+  days.forEach((day, index) => {
+    for (const node of day.nodes) {
+      for (const lessonId of node.linkedLessonIds ?? []) {
+        if (!firstDayOf.has(lessonId)) firstDayOf.set(lessonId, index);
+      }
+    }
+  });
+  days.forEach((day, index) => {
+    for (const node of day.nodes) {
+      const prerequisiteId = node.prerequisiteLessonId ?? null;
+      if (!prerequisiteId) continue;
+      const st = lessonStates[prerequisiteId];
+      const covered = Boolean(st && (st.confirmedCompletion || st.covered || (st.exposures ?? 0) >= 1));
+      const placedOn = firstDayOf.get(prerequisiteId);
+      if (covered || (placedOn !== undefined && placedOn < index)) {
+        node.prerequisiteLessonId = null;
+        node.prerequisiteLessonTitle = null;
+      }
+    }
+  });
+}
+
+/**
+ * Where each step starts inside the day's study window. The window is a real
+ * boundary: a step that would run past its end gets no clock rather than a time
+ * the student cannot keep, which is what makes a heavy day visible as heavy.
+ */
+function stampWindowSlots(days: PlanDay[], window: { startMin: number; endMin: number }): void {
+  for (const day of days) {
+    day.windowStartMin = window.startMin;
+    day.windowEndMin = window.endMin;
+    let offset = 0;
+    for (const node of day.nodes) {
+      const start = window.startMin + offset;
+      node.plannedStartMin = start + (node.estimatedMinutes ?? 0) <= window.endMin ? start : null;
+      offset += node.estimatedMinutes ?? 0;
+    }
+  }
 }
