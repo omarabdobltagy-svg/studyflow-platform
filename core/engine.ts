@@ -2396,6 +2396,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       mode: state.currentPlan.mode,
       generatedAt: state.currentPlan.generatedAt,
       lastKnown: false,
+      energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
       days: state.currentPlan.days.map((day) => ({
         date: day.date,
         /* الليبل بيتحسب وقت القراءة، مش محفوظ مع الخطة: الخطة المخزّنة كانت

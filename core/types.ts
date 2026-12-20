@@ -916,6 +916,8 @@ export interface CoreBootstrapSnapshot {
       }[];
     }[];
     lastKnown: boolean;
+    /** اللي مش هيلحق بسبب طاقة يوم اتقصّر — بالاسم، عشان الطالب يشوفه. */
+    energyUnscheduled?: { id: string; title: string; minutes: number; fromDate: string }[];
   };
   changes: {
     id: string;
