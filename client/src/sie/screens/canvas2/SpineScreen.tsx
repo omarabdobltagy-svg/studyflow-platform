@@ -180,7 +180,21 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
     : "";
 
   if (isLoading) {
-    return <div className={styles.screen} data-hz-screen />;
+    /* شاشة فاضية ثانيتين = تطبيق ميت. نسخة باهتة من نفس الشكل: نفس ارتفاع
+       الهيدر ونفس ارتفاع الكروت، فالانتقال للبيانات مش بيقفز (CLS = ٠). */
+    return (
+      <div className={styles.screen} data-hz-screen aria-busy="true">
+        <header className={styles.header}>
+          <span className={styles.skelTitle} data-skeleton />
+          <span className={styles.skelMeta} data-skeleton />
+        </header>
+        <div className={styles.skelList}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span key={i} className={styles.skelCard} data-skeleton />
+          ))}
+        </div>
+      </div>
+    );
   }
 
   if (isError || !snapshot) {

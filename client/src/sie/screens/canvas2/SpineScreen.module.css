@@ -831,3 +831,39 @@
     overflow-y: auto;
   }
 }
+
+/* skeleton الشاشة: نفس ارتفاع العناصر الحقيقية، بلا نص ولا برتقالي. */
+.skelTitle,
+.skelMeta,
+.skelCard {
+  display: block;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  animation: hz-pulse 1.6s ease-in-out infinite;
+}
+.skelTitle {
+  width: 190px;
+  height: 30px;
+  border-radius: 10px;
+}
+.skelMeta {
+  width: 240px;
+  height: 14px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+.skelList {
+  display: grid;
+  gap: 14px;
+  padding: 10px 20px 0;
+}
+.skelCard {
+  height: 96px;
+}
+@keyframes hz-pulse {
+  0%, 100% { opacity: 0.05; }
+  50% { opacity: 0.09; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skelTitle, .skelMeta, .skelCard { animation: none; opacity: 0.06; }
+}
