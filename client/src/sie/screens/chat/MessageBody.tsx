@@ -69,11 +69,21 @@ function renderLine(line: string, key: number): React.ReactNode {
   );
 }
 
+/** Arabic-Indic digits everywhere except inside a Latin token. A revision id,
+    an address or a storage key is an identifier: converting its digits prints a
+    string that no longer matches the thing it names. */
+function digitsForReading(text: string): string {
+  return text
+    .split(/([A-Za-z][A-Za-z0-9_.@:#/-]*)/g)
+    .map((part) => (/^[A-Za-z]/.test(part) ? part : arDigits(part)))
+    .join("");
+}
+
 export function MessageBody({ text }: { text: string }) {
   /* The model is asked for Arabic-Indic digits; this is the net under it. It
      runs on the rendered copy only, never on the stored text: the plan block is
      parsed from the raw message, where a converted date would stop being a date. */
-  const blocks = arDigits(text).split(/\n{2,}/);
+  const blocks = digitsForReading(text).split(/\n{2,}/);
   return (
     <div className={styles.body}>
       {blocks.map((block, blockIndex) => {
