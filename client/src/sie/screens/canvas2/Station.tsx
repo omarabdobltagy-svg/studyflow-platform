@@ -451,11 +451,6 @@ export function Station({
               ) : null}
             </a>
           ) : null}
-          <div className={styles.tags}>
-            <span className={styles.tag}>{arNum(node.subjectName ?? "")}</span>
-            <span className={styles.tag}>{arNum(unitTag)}</span>
-            <span className={styles.tag}>{arNum(thirdTag)}</span>
-          </div>
           {missed ? (
             <p className={styles.missChip} role="status">
               محتاجة مراجعة — لسه في مكانها
