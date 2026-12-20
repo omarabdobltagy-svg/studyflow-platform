@@ -1022,3 +1022,9 @@
   font-weight: 600;
   color: var(--text);
 }
+
+.restLine {
+  margin: var(--s-2) 0 0;
+  font-size: var(--fs-sm, 14px);
+  color: var(--muted);
+}

@@ -5,7 +5,7 @@ import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button } from "../../primitives";
-import { StepPlan } from "./StepPlan";
+import { StepPlan, type PlanPreview } from "./StepPlan";
 import { StepProgress } from "./StepProgress";
 import { StepSystem } from "./StepSystem";
 import {
@@ -25,6 +25,8 @@ import styles from "./StartFlow.module.css";
 /* The three screens this flow owns. The journey's own counter (welcome,
    details, account, profile, settings) is a different, longer number. */
 const FLOW_SCREENS = 3;
+/* أول أسبوع من الخطة الحقيقية بيتعرض، والباقي بيتقال عدده. */
+const PREVIEW_DAYS = 7;
 
 export default function StartFlow() {
   const [, navigate] = useLocation();
@@ -126,7 +128,7 @@ export default function StartFlow() {
   /* المعاينة بتيجي من نفس المحرك اللي بيبني الخطة الحقيقية: بنحفظ الإجابات
      هنا (على حالة الزائر) وبنقرا أرقام الخطة اللي رجعت. الحساب بعد كده
      بياخد نفس الحالة، فالمعاينة والخطة رقم واحد مش رقمين. */
-  const [preview, setPreview] = React.useState<{ days: number; steps: number; minutes: number } | null>(null);
+  const [preview, setPreview] = React.useState<PlanPreview | null>(null);
   const previewFor = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (draft.step !== 3) return;
@@ -141,10 +143,23 @@ export default function StartFlow() {
         if (!alive) return;
         const days = res.snapshot?.plan?.days ?? [];
         const nodes = days.flatMap((day) => day.nodes);
+        const first = days.slice(0, PREVIEW_DAYS).map((day) => ({
+          date: day.date,
+          dayLabel: day.dayLabel,
+          nodes: (day.nodes ?? []).map((node) => ({
+            id: node.id,
+            title: node.title,
+            subjectName: node.subjectName,
+            estimateMin: node.estimateMin || 0,
+            kind: String(node.kind),
+          })),
+        }));
         setPreview({
           days: days.length,
           steps: nodes.length,
           minutes: nodes.reduce((sum, node) => sum + (node.estimateMin || 0), 0),
+          realDays: first,
+          restDays: Math.max(days.length - first.length, 0),
         });
       })
       .catch(() => undefined);

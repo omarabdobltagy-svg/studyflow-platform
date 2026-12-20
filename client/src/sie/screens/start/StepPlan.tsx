@@ -5,6 +5,7 @@ import { buildWeekPlan, countNounForm, countPhrase, resolveSubjects, type StartD
 import styles from "./StartFlow.module.css";
 
 const KIND_LABELS: Record<string, string> = {
+  lesson: "درس",
   video: "فيديو ناقص",
   file: "ملف ناقص",
   homework: "واجب ناقص",
@@ -13,14 +14,29 @@ const KIND_LABELS: Record<string, string> = {
   external: "مراجعة خارجية",
 };
 
+export type PlanPreviewDay = {
+  date: string;
+  dayLabel: string;
+  nodes: Array<{ id: string; title: string; subjectName: string; estimateMin: number; kind: string }>;
+};
+
+export type PlanPreview = {
+  days: number;
+  steps: number;
+  minutes: number;
+  /** أيام الخطة الحقيقية زي ما المحرك رجّعها، مش حساب محلي. */
+  realDays: PlanPreviewDay[];
+  restDays: number;
+};
+
 export function StepPlan({
   draft,
   preview,
   onEdit,
 }: {
   draft: StartDraft;
-  /** أرقام الخطة الحقيقية من المحرك — مش تقدير محلي. */
-  preview: { days: number; steps: number; minutes: number } | null;
+  /** الخطة الحقيقية من المحرك — مش تقدير محلي. */
+  preview: PlanPreview | null;
   onEdit: () => void;
 }) {
   const plan = buildWeekPlan(draft);
@@ -43,7 +59,8 @@ export function StepPlan({
         </p>
       ) : null}
       <div className={styles.summaryCard}>
-        <div className={styles.statRow} hidden={Boolean(preview)}>
+        {preview ? null : (
+        <div className={styles.statRow}>
           <div className={styles.stat}>
             <span className={styles.statValue}>{arDigits(plan.items.length)}</span>
             <span className={styles.statLabel}>
@@ -63,6 +80,7 @@ export function StepPlan({
             </span>
           </div>
         </div>
+        )}
         <p className={styles.planNote}>{plan.paceNote}</p>
         <p className={styles.planReason}>
           ليه الترتيب ده؟ اللي بدأته وناقصه بياخد الأولوية على الجديد، عشان ما تبدأش محاضرة جديدة فوق شغل مفتوح.
@@ -70,7 +88,35 @@ export function StepPlan({
       </div>
 
       <div className={styles.days}>
-        {plan.days.map((day) => (
+        {preview?.realDays.length
+          ? preview.realDays.map((day) => (
+              <div key={day.date} className={styles.dayRow}>
+                <div className={styles.dayHead}>
+                  <span className={styles.dayLabel}>{day.dayLabel}</span>
+                  <span className={styles.dayDate}>
+                    {arDigits(day.nodes.reduce((sum, node) => sum + (node.estimateMin || 0), 0))} دقيقة
+                  </span>
+                </div>
+                {day.nodes.length === 0 ? (
+                  <p className={styles.restNote}>مفيش بند هنا</p>
+                ) : (
+                  <ul className={styles.itemList}>
+                    {day.nodes.map((node) => (
+                      <li key={node.id} className={styles.item}>
+                        <div className={styles.itemTop}>
+                          <span className={styles.itemSubject}>{node.subjectName}</span>
+                        </div>
+                        <span className={styles.itemTitle}>{node.title}</span>
+                        <span className={styles.itemMeta}>
+                          {KIND_LABELS[node.kind] ?? ""} · <span className="num">{arDigits(node.estimateMin)}</span> دقيقة
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))
+          : plan.days.map((day) => (
           <div key={day.key} className={[styles.dayRow, day.isRest ? styles.dayRest : ""].filter(Boolean).join(" ")}>
             <div className={styles.dayHead}>
               <span className={styles.dayLabel}>{day.weekday}</span>
@@ -106,6 +152,12 @@ export function StepPlan({
           </div>
         ))}
       </div>
+
+      {preview && preview.restDays > 0 ? (
+        <p className={styles.restLine}>
+          {`و${arDigits(preview.restDays)} يوم كمان في الخطة الكاملة.`}
+        </p>
+      ) : null}
 
       <button type="button" className={styles.editLink} onClick={onEdit}>
         <PencilLine size={15} strokeWidth={1.8} />
