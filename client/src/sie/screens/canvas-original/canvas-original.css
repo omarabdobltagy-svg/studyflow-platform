@@ -633,8 +633,10 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
      are round. Square was the only unrounded box in the product. */
   .mw-panel{position:fixed!important;top:0!important;bottom:0!important;height:100dvh;
     width:min(304px,88vw)!important;z-index:70;
-    border-start-start-radius:24px!important;border-end-start-radius:24px!important;
-    border-start-end-radius:0!important;border-end-end-radius:0!important;
+    /* The drawer slides in from the right, so its inner (left) edge is the one
+       that shows a corner. Physical sides: logical ones round the right. */
+    border-top-left-radius:24px!important;border-bottom-left-radius:24px!important;
+    border-top-right-radius:0!important;border-bottom-right-radius:0!important;
     transition:transform .5s var(--ease-std);overflow-y:auto;box-shadow:none}
   .mw-body.m-nav .mw-nav,.mw-body.m-rail .mw-rail{
     box-shadow:-30px 0 80px color-mix(in srgb, var(--shadow-tint) 80%, transparent)}

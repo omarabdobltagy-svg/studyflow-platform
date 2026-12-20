@@ -28491,10 +28491,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "5d42afb248861e05ade4f525e0394bd6ac7aa4bf";
+var BUILD_COMMIT = "e28a3fb19b63c0f0879a4158c70f8050e36b9e29";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "canvas: rounded drawers, the title clear of the zoom bar, the hint above the dock, and a field that scrolls";
-var BUILD_AT = "2026-12-20T02:21:38.258Z";
+var BUILD_SUBJECT = "canvas: the real stylesheet \u2014 rounded drawers, title clear of the zoom bar, a field that scrolls";
+var BUILD_AT = "2026-12-20T02:22:46.687Z";
 
 // core/ai.ts
 var DaySchema = external_exports.object({
