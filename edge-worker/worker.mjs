@@ -30625,10 +30625,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e95a949e35068b35f9fc3557b77f16c1da817833";
+var BUILD_COMMIT = "07f67cd9160b8db1a7aed01301b17da0ea06e032";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): the guest's own plan moves to the account with him";
-var BUILD_AT = "2026-12-20T10:26:27.524Z";
+var BUILD_SUBJECT = "fix(onboarding): the register step reads the guest state from where it is actually stored";
+var BUILD_AT = "2026-12-20T10:27:09.160Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32921,8 +32921,11 @@ var sie_worker_default = {
           // The auth module works with a get/set pair; the plan store speaks
           // load/save. One adapter keeps both honest.
           {
-            get: (key) => userStore.load(key),
-            set: (key, state) => userStore.save(key, state)
+            /* حالة الزائر بتتخزن في KV (أو كاش الـisolate) مش في D1، فقراءة
+               التسجيل كانت بتدور عليها في المكان الغلط وترجع null — وخطة
+               الزائر اللي شافها على الشاشة كانت بتضيع عند إنشاء الحساب. */
+            get: async (key) => await userStore.load(key) ?? await guestStore.load(key),
+            set: (key, state) => key.startsWith("user:") ? userStore.save(key, state) : guestStore.save(key, state)
           },
           // Wrong-password counters survive an isolate restart by living in D1.
           env.DB ? createD1LoginThrottle(env.DB) : void 0,
