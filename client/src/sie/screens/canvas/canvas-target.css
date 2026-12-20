@@ -2207,3 +2207,14 @@ button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+
+/* The two panels are their own scrollers, each with the whole window to fill:
+   the path panel has more rows than a tablet shows, and the week panel more
+   than a laptop does. */
+.mw-panel.mw-nav,
+.mw-panel.mw-rail {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
