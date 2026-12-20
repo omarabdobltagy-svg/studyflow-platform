@@ -30629,10 +30629,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e999cd3e70c61015985fa687896c688fd9bbf928";
+var BUILD_COMMIT = "a7f40167baedc958bb8a4226a0c6fbb7ff38d38e";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(onboarding): the last step can always finish; the account headline sits above the form";
-var BUILD_AT = "2026-12-20T10:39:11.702Z";
+var BUILD_SUBJECT = "feat(ai): v6 \u2014 roadmap-only counts, typed-out reveal, interrupted notice, heartbeat, timing log";
+var BUILD_AT = "2026-12-20T10:43:35.050Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -30938,17 +30938,20 @@ function planContextFor(snapshot) {
     if (!Number.isFinite(from) || !Number.isFinite(to)) return null;
     return Math.round((to - from) / 864e5);
   };
-  const subjects = snapshot.progress.bySubject.map((row) => {
-    const exam = snapshot.exams.find((entry) => entry.subjectName === row.subjectName && entry.hasExactDate) ?? null;
+  const roadmap = snapshot.roadmap;
+  const subjects = (roadmap?.subjects ?? []).map((folder) => {
+    const exam = snapshot.exams.find((entry) => entry.subjectName === folder.subjectName && entry.hasExactDate) ?? null;
     return {
-      subject: row.subjectName,
-      covered: row.coveredLessons,
-      total: row.totalLessons,
+      subject: folder.subjectName,
+      done: folder.completedCount,
+      total: folder.totalCount,
       examDate: exam?.dateIso ?? null,
-      examDays: daysTo(exam?.dateIso ?? null),
-      minutesPlanned: row.estimatedMin
+      examDays: daysTo(exam?.dateIso ?? null)
     };
   });
+  const lessonsTotal = typeof roadmap?.overallTotal === "number" && roadmap.overallTotal > 0 ? roadmap.overallTotal : null;
+  const lessonsDone = typeof roadmap?.overallCompleted === "number" ? roadmap.overallCompleted : null;
+  const subjectsCount = subjects.length || null;
   const todayPlan = (snapshot.plan.days.find((day) => day.date === today)?.nodes ?? []).map((node2) => ({
     title: node2.title,
     subject: node2.subjectName,
@@ -30962,14 +30965,11 @@ function planContextFor(snapshot) {
     load: day.loadMin,
     steps: day.nodes.length
   }));
-  const lessonsTotal = snapshot.roadmap?.overallTotal ?? null;
-  const lessonsDone = snapshot.roadmap?.overallCompleted ?? null;
-  const totalLine = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0644\u0633\u0647 \u0645\u0634 \u0639\u0646\u062F\u064A \u0625\u062C\u0645\u0627\u0644\u064A \u062F\u0631\u0648\u0633 \u0627\u0644\u0645\u0646\u0647\u062C \u0644\u0644\u062D\u0633\u0627\u0628 \u062F\u0647." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062F\u0631\u0648\u0633 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u062E\u0644\u0635\u0647 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjects.length}.`;
-  return `${totalLine}
-` + JSON.stringify(
+  const headline = lessonsTotal === null ? "\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062F\u0631\u0648\u0633 \u0645\u0634 \u0645\u062A\u0627\u062D \u0641\u064A \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 (\u0645\u062A\u0642\u0648\u0644\u0634 \u0631\u0642\u0645 \u0645\u0646 \u0639\u0646\u062F\u0643)." : `\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u0643\u0644\u064A\u0629: \u0625\u062C\u0645\u0627\u0644\u064A \u0627\u0644\u062F\u0631\u0648\u0633 ${lessonsTotal}\u060C \u0627\u0644\u0644\u064A \u062E\u0644\u0635\u0647 ${lessonsDone ?? 0}\u060C \u0639\u062F\u062F \u0627\u0644\u0645\u0648\u0627\u062F ${subjectsCount ?? 0}.`;
+  return headline + "\n" + JSON.stringify(
     {
       today,
-      curriculum: { lessonsTotal, lessonsDone, subjectsCount: subjects.length },
+      curriculum: { lessonsTotal, lessonsDone, subjectsCount },
       mode: snapshot.plan.mode,
       settings: {
         capMin: snapshot.settings.capMin,
@@ -31038,8 +31038,8 @@ ${planContextFor(snapshot)}
 
 \u0642\u0648\u0627\u0639\u062F \u0627\u0644\u0623\u0631\u0642\u0627\u0645 (\u062F\u064A \u0623\u0647\u0645 \u062D\u0627\u062C\u0629\u060C \u0648\u0645\u0641\u064A\u0634 \u0627\u0633\u062A\u062B\u0646\u0627\u0621):
 - \u0623\u064A \u0631\u0642\u0645 \u0639\u0646 \u0627\u0644\u0645\u0646\u0647\u062C \u0623\u0648 \u0627\u0644\u062A\u0642\u062F\u0645 \u0623\u0648 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F \u0644\u0627\u0632\u0645 \u062A\u0627\u062E\u062F\u0647 **\u062D\u0631\u0641\u064A\u064B\u0627** \u0645\u0646 \u0627\u0644\u0628\u0644\u0648\u0643 \u0627\u0644\u0644\u064A \u0641\u0648\u0642. \u0645\u0645\u0646\u0648\u0639 \u062A\u062D\u0633\u0628\u0647\u060C \u062A\u062C\u0645\u0639\u0647\u060C \u062A\u0642\u0631\u0651\u0628\u0647\u060C \u0623\u0648 \u062A\u0642\u062F\u0651\u0631\u0647.
-- \u0625\u062C\u0645\u0627\u0644\u064A \u062F\u0631\u0648\u0633 \u0627\u0644\u0645\u0646\u0647\u062C \u0645\u0643\u062A\u0648\u0628 \u0635\u0631\u064A\u062D \u0641\u064A \u0623\u0648\u0644 \u0627\u0644\u0628\u0644\u0648\u0643 (lessonsTotal)\u060C \u0648\u0645\u0646 \u0646\u0641\u0633 \u0645\u0635\u062F\u0631 \u0627\u0644\u0634\u0627\u0634\u0627\u062A. \u0644\u0648 \u0627\u0644\u0637\u0627\u0644\u0628 \u0633\u0623\u0644 \xAB\u0643\u0627\u0645 \u062F\u0631\u0633 \u0641\u064A \u0627\u0644\u0645\u0646\u0647\u062C\xBB \u062C\u0627\u0648\u0628\u0647 \u0628\u0627\u0644\u0631\u0642\u0645 \u062F\u0647 \u0628\u0627\u0644\u062D\u0631\u0641\u060C \u0645\u0634 \u0628\u0645\u062C\u0645\u0648\u0639 \u062A\u062D\u0633\u0628\u0647 \u0627\u0646\u062A. \u0644\u0648 \u0627\u0644\u0628\u0644\u0648\u0643 \u0642\u0627\u0644 \xAB\u0644\u0633\u0647 \u0645\u0634 \u0639\u0646\u062F\u064A \u0625\u062C\u0645\u0627\u0644\u064A \u062F\u0631\u0648\u0633 \u0627\u0644\u0645\u0646\u0647\u062C\xBB \u0642\u0648\u0644 \u0644\u0647 \u0625\u0646 \u0627\u0644\u0631\u0642\u0645 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0627\u062D\u060C \u0648\u0645\u062A\u062E\u062A\u0631\u0639\u0634 \u0631\u0642\u0645.
-- \u0644\u0648 \u0627\u0644\u0631\u0642\u0645 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0628\u0644\u0648\u0643: \u0642\u0648\u0644 \xAB\u0645\u0634 \u0639\u0646\u062F\u064A \u0627\u0644\u0631\u0642\u0645 \u062F\u0647\xBB \u0648\u0627\u0633\u0623\u0644 \u0639\u0646\u0647. \u0645\u0645\u0646\u0648\u0639 \u062A\u062E\u0645\u064A\u0646 \u0631\u0642\u0645.
+- \u0625\u062C\u0645\u0627\u0644\u064A \u062F\u0631\u0648\u0633 \u0627\u0644\u0645\u0646\u0647\u062C \u0645\u0643\u062A\u0648\u0628 \u0635\u0631\u064A\u062D \u0641\u064A \u0623\u0648\u0644 \u0627\u0644\u0628\u0644\u0648\u0643 (lessonsTotal). \u0644\u0648 \u0627\u0644\u0637\u0627\u0644\u0628 \u0633\u0623\u0644 \xAB\u0643\u0627\u0645 \u062F\u0631\u0633 \u0641\u064A \u0627\u0644\u0645\u0646\u0647\u062C\xBB \u062C\u0627\u0648\u0628\u0647 \u0628\u0627\u0644\u0631\u0642\u0645 \u062F\u0647\u060C \u0645\u0634 \u0628\u0645\u062C\u0645\u0648\u0639 \u062A\u062D\u0633\u0628\u0647 \u0627\u0646\u062A.
+- \u0644\u0648 \u0627\u0644\u0631\u0642\u0645 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0628\u0644\u0648\u0643 \u0623\u0648 \u0645\u0643\u062A\u0648\u0628 null: \u0642\u0648\u0644 \xAB\u0645\u0634 \u0639\u0646\u062F\u064A \u0627\u0644\u0631\u0642\u0645 \u062F\u0647\xBB \u0648\u0627\u0633\u0623\u0644 \u0639\u0646\u0647. \u0645\u0645\u0646\u0648\u0639 \u062A\u062E\u0645\u064A\u0646 \u0631\u0642\u0645\u060C \u0648\u0645\u0645\u0646\u0648\u0639 \u062A\u062C\u0645\u0639 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0645\u0648\u0627\u062F \u0628\u0646\u0641\u0633\u0643 \u0639\u0634\u0627\u0646 \u062A\u0637\u0644\u0639 \u0625\u062C\u0645\u0627\u0644\u064A.
 - \u0627\u0643\u062A\u0628 \u0643\u0644 \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0628\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u0639\u0631\u0628\u064A\u0629-\u0627\u0644\u0647\u0646\u062F\u064A\u0629 (\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669)\u060C \u062D\u062A\u0649 \u0641\u064A \u0627\u0644\u062A\u0648\u0627\u0631\u064A\u062E \u0648\u0627\u0644\u0646\u0633\u0628 \u0648\u0627\u0644\u062F\u0642\u0627\u064A\u0642.
 - \u0627\u0646\u062A \u0645\u0634 \u0628\u062A\u063A\u064A\u0651\u0631 \u0627\u0644\u062E\u0637\u0629. \u0627\u0646\u062A \u0628\u062A\u0642\u062A\u0631\u062D\u060C \u0648\u0627\u0644\u0637\u0627\u0644\u0628 \u0647\u0648 \u0627\u0644\u0644\u064A \u0628\u064A\u0648\u0627\u0641\u0642.
 - \u0627\u0644\u0631\u062F \u0627\u0644\u0627\u0641\u062A\u0631\u0627\u0636\u064A \u0642\u0635\u064A\u0631: \u0663\u2013\u0666 \u062C\u0645\u0644 \u0623\u0648 \u0646\u0642\u0627\u0637. \u0644\u0648 \u0627\u0644\u0637\u0627\u0644\u0628 \u0637\u0644\u0628 \u062A\u0641\u0635\u064A\u0644\u060C \u0641\u0635\u0651\u0644.
@@ -31181,6 +31181,7 @@ function geminiEventReader(upstream, debug) {
 async function streamFromGemini(req, snapshot, env, signal) {
   const key = env.GEMINI_API_KEY;
   const model = chatModelFor(env);
+  const startedAt = Date.now();
   const debug = env.DEBUG_AI === "1";
   const body = {
     systemInstruction: { parts: [{ text: systemPromptFor(snapshot, req.mode) }] },
@@ -31199,6 +31200,7 @@ async function streamFromGemini(req, snapshot, env, signal) {
       signal
     }
   );
+  if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
     const detail = await upstream.text().catch(() => "");
     console.log("chat: upstream refused", upstream.status, detail.slice(0, 300));
@@ -31215,11 +31217,18 @@ async function streamFromGemini(req, snapshot, env, signal) {
       const encoder2 = new TextEncoder();
       const reader = events.getReader();
       let sent = 0;
+      const heartbeat = setInterval(() => {
+        try {
+          controller.enqueue(encoder2.encode(": ping\n\n"));
+        } catch {
+        }
+      }, 1e4);
       try {
         for (; ; ) {
           const { value, done } = await reader.read();
           if (done) break;
           if (value.text) {
+            if (debug) console.log("chat: delta", JSON.stringify({ t: Date.now() - startedAt, chars: value.text.length, sent }));
             sent += value.text.length;
             controller.enqueue(encoder2.encode(frame({ delta: value.text })));
           }
@@ -31230,6 +31239,7 @@ async function streamFromGemini(req, snapshot, env, signal) {
       } catch {
         controller.enqueue(encoder2.encode(frame({ errorAr: "\u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0627\u062A\u0642\u0637\u0639 \u0642\u0628\u0644 \u0622\u062E\u0631 \u0627\u0644\u0631\u062F\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A." })));
       } finally {
+        clearInterval(heartbeat);
         controller.close();
       }
     }
