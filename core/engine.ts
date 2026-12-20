@@ -105,12 +105,18 @@ function toUIConfidence(score: number, source: string): "confirmed" | "probable"
   return t === "rejected" ? "unconfirmed" : t;
 }
 
+/* نافذة الامتحان القريب: الخطة بتتمدّ أفقها لامتحان جوه أسبوعين. امتحان بعيد
+   بأشهر مش نافذة ضيقة — قبل كده كان بيرجّع ١٥٨ يوم، فكل إعادة تخطيط كانت
+   تطلع أفق ٢١ يوم بينما أول خطة اتبنت على ١٤، والتبديل بين الأوضاع كان
+   بيبان كأنه ضيّع دروس. */
+const THIN_WINDOW_MAX_DAYS = 14;
+
 function daysUntilExam(todayIso: string, exams: CoreState["exams"]): number | undefined {
   const next = nextExamCountdown(
     exams.filter((e) => e.confidence >= 60).map((e) => e.date),
     todayIso,
   );
-  if (!next) return undefined;
+  if (!next || next.days > THIN_WINDOW_MAX_DAYS) return undefined;
   return Math.max(1, next.days);
 }
 
