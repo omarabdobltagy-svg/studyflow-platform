@@ -25440,7 +25440,7 @@ async function handlePlatformsHttp(req, store) {
 }
 
 // core/ai/methods.ts
-var METHOD_LIBRARY_VERSION = 2;
+var METHOD_LIBRARY_VERSION = 3;
 var METHODS = [
   {
     "id": "sq3r",
@@ -25465,8 +25465,8 @@ var METHODS = [
       },
       {
         "order": 2,
-        "label": "\u062D\u0648\u0651\u0644 \u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u0625\u0644\u0649 \u0633\u0624\u0627\u0644",
-        "hint": "\u062E\u0630 \u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u0648\u0627\u0643\u062A\u0628\u0647 \u0641\u064A \u0635\u0648\u0631\u0629 \u0633\u0624\u0627\u0644 \u0628\u0633\u064A\u0637",
+        "label": "\u062D\u0648\u0651\u0644 \u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u0625\u0644\u0649 \u0633\u0624\u0627\u0644 \u0641\u064A \u0630\u0647\u0646\u0643",
+        "hint": "\u062E\u0630 \u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u0648\u062D\u0648\u0651\u0644\u0647 \u0625\u0644\u0649 \u0633\u0624\u0627\u0644 \u0641\u064A \u0630\u0647\u0646\u0643\u060C \u062F\u0648\u0646 \u0643\u062A\u0627\u0628\u062A\u0647",
         "minutes": 4
       },
       {
@@ -25535,8 +25535,8 @@ var METHODS = [
       },
       {
         "order": 2,
-        "label": "\u062D\u0648\u0651\u0644 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0625\u0644\u0649 \u0623\u0633\u0626\u0644\u0629",
-        "hint": "\u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u064A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0633\u0624\u0627\u0644\u060C \u0648\u062D\u062F\u062F \u0645\u0627 \u062A\u062A\u0648\u0642\u0639 \u062A\u0639\u0644\u0645\u0647",
+        "label": "\u062D\u0648\u0651\u0644 \u0627\u0644\u0639\u0646\u0627\u0648\u064A\u0646 \u0625\u0644\u0649 \u0623\u0633\u0626\u0644\u0629 \u0641\u064A \u0630\u0647\u0646\u0643",
+        "hint": "\u0643\u0644 \u0639\u0646\u0648\u0627\u0646 \u064A\u062A\u062D\u0648\u0644 \u0625\u0644\u0649 \u0633\u0624\u0627\u0644 \u0641\u064A \u0630\u0647\u0646\u0643\u060C \u0648\u062D\u062F\u062F \u0645\u0627 \u062A\u062A\u0648\u0642\u0639 \u062A\u0639\u0644\u0645\u0647",
         "minutes": 4
       },
       {
@@ -26040,8 +26040,8 @@ var METHODS = [
       },
       {
         "order": 2,
-        "label": "\u0627\u0633\u0623\u0644: \u0644\u0645\u0627\u0630\u0627\u061F \u0648\u0644\u0645\u0627\u0630\u0627 \u0644\u0627 \u0627\u0644\u0639\u0643\u0633\u061F",
-        "hint": "\u0644\u0645\u0627\u0630\u0627 \u0647\u0630\u0647 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0629 \u0635\u062D\u064A\u062D\u0629\u061F \u0648\u0645\u0627\u0630\u0627 \u0644\u0648 \u0643\u0627\u0646 \u0627\u0644\u0639\u0643\u0633\u061F",
+        "label": "\u0627\u0633\u0623\u0644 \u0641\u064A \u0630\u0647\u0646\u0643: \u0644\u0645\u0627\u0630\u0627\u061F",
+        "hint": "\u0627\u0633\u0623\u0644 \u0646\u0641\u0633\u0643 \u0641\u064A \u0630\u0647\u0646\u0643: \u0644\u0645\u0627\u0630\u0627 \u0647\u0630\u0647 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0629 \u0635\u062D\u064A\u062D\u0629\u061F \u0648\u0645\u0627\u0630\u0627 \u0644\u0648 \u0643\u0627\u0646 \u0627\u0644\u0639\u0643\u0633\u061F",
         "minutes": 10
       },
       {
@@ -26139,6 +26139,163 @@ function methodWhyAr(def, lessonType, subjectName) {
   return first ?? "";
 }
 
+// core/ai/custom.ts
+var CUSTOM_METHOD_MAX_STEPS = 4;
+var CUSTOM_METHOD_CAP = 12;
+var AR_DIGITS = {
+  "\u0660": "0",
+  "\u0661": "1",
+  "\u0662": "2",
+  "\u0663": "3",
+  "\u0664": "4",
+  "\u0665": "5",
+  "\u0666": "6",
+  "\u0667": "7",
+  "\u0668": "8",
+  "\u0669": "9"
+};
+var toLatinDigits = (text) => text.replace(/[٠-٩]/g, (d) => AR_DIGITS[d] ?? d);
+var stripDiacritics = (text) => text.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
+function customTotalMinutes(def) {
+  return def.steps.reduce((sum, step) => sum + (Number(step.minutes) || 0), 0);
+}
+function normalizeCustomSteps(input2) {
+  if (!Array.isArray(input2)) return null;
+  const steps = [];
+  for (const raw of input2) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw;
+    const label = String(row.label ?? "").replace(/\s+/g, " ").trim().slice(0, 90);
+    if (!label) continue;
+    const hint = String(row.hint ?? "").replace(/\s+/g, " ").trim().slice(0, 160);
+    const minutes = Math.round(Number(row.minutes));
+    steps.push({
+      order: steps.length + 1,
+      label,
+      hint,
+      minutes: Number.isFinite(minutes) ? Math.min(120, Math.max(1, minutes)) : 5
+    });
+    if (steps.length === CUSTOM_METHOD_MAX_STEPS) break;
+  }
+  if (steps.length === 0) return null;
+  return steps;
+}
+function normalizeCustomName(raw, fallback) {
+  const name = String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, 48);
+  return name || fallback;
+}
+function compressCustomSteps(steps, targetMinutes) {
+  const total = steps.reduce((sum, step) => sum + step.minutes, 0);
+  if (targetMinutes >= total || total === 0) return steps;
+  const target = Math.max(steps.length, Math.round(targetMinutes));
+  const factor = target / total;
+  let used = 0;
+  return steps.map((step, index) => {
+    const last = index === steps.length - 1;
+    const scaled = last ? Math.max(1, target - used) : Math.max(1, Math.round(step.minutes * factor));
+    used += scaled;
+    return { ...step, minutes: scaled };
+  });
+}
+function customFitsNode(def, subjectName, nodeKind) {
+  const kinds = def.nodeKinds ?? [];
+  if (kinds.length > 0 && !kinds.includes(nodeKind)) return false;
+  const subjects = def.subjectKinds ?? [];
+  if (subjects.length === 0) return true;
+  if (subjects.includes("any")) return true;
+  const subject = (subjectName ?? "").trim();
+  return subjects.some((s) => s.trim() === subject);
+}
+function pickCustomFor(list, subjectName, nodeKind) {
+  if (!list || list.length === 0) return null;
+  const fitting = list.filter((def) => customFitsNode(def, subjectName, nodeKind));
+  if (fitting.length === 0) return null;
+  return [...fitting].sort((a, b) => a.updatedAt < b.updatedAt ? 1 : -1)[0] ?? null;
+}
+var CONNECTORS = /(?:^|[\s،؛.])(?:وبعد(?:ين|ها| كده| ذلك)?|بعد(?:ين|ها| كده| ذلك)?|ثم|و\s?بعد|كمان|وأخيرًا|وأخيرا|اخيرًا|أخيرًا)(?=[\s،؛.]|$)/g;
+function draftStepsFromText(text, budgetMinutes) {
+  const clean2 = stripDiacritics(toLatinDigits(String(text ?? ""))).replace(/\r/g, "");
+  const byLine = clean2.split(/\n+/).flatMap((line) => line.split(CONNECTORS));
+  const clauses = byLine.map(
+    (part) => part.replace(/^\s*(?:\d+|[أا]ول(?:ا|اً)?|تان?ي(?:ا|اً)?|ثالث(?:ا|اً)?|رابع(?:ا|اً)?)\s*[).\-:،]?\s*/, "").replace(/^[\s،؛.\-]+|[\s،؛.\-]+$/g, "").replace(/\s+/g, " ").trim()
+  ).filter((part) => part.length > 1);
+  let steps = clauses;
+  if (steps.length > CUSTOM_METHOD_MAX_STEPS) {
+    steps = [...steps.slice(0, CUSTOM_METHOD_MAX_STEPS - 1), steps.slice(CUSTOM_METHOD_MAX_STEPS - 1).join(" \u0648")];
+  }
+  if (steps.length === 0) return [];
+  if (steps.length === 1) {
+    steps = [steps[0], "\u0627\u0642\u0641\u0644 \u0627\u0644\u0645\u0635\u062F\u0631 \u0648\u0633\u0645\u0651\u0639 \u0627\u0644\u0644\u064A \u0641\u0647\u0645\u062A\u0647", "\u0631\u0627\u062C\u0639 \u0627\u0644\u0646\u0627\u0642\u0635"];
+  }
+  const budget = Math.max(steps.length, Math.round(budgetMinutes) || 20);
+  const weights = steps.map((step) => Math.max(6, step.length));
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+  let used = 0;
+  return steps.map((label, index) => {
+    const last = index === steps.length - 1;
+    const minutes = last ? Math.max(1, budget - used) : Math.max(1, Math.round(weights[index] / totalWeight * budget));
+    used += minutes;
+    return { order: index + 1, label: label.slice(0, 90), hint: "", minutes };
+  });
+}
+function draftFromLibrarySteps(steps, budgetMinutes) {
+  return compressCustomSteps(
+    steps.slice(0, CUSTOM_METHOD_MAX_STEPS).map((step, index) => ({ ...step, order: index + 1 })),
+    budgetMinutes
+  );
+}
+async function aiDraftSteps(runner, model, input2) {
+  const system = [
+    "\u0625\u0646\u062A \u0628\u062A\u062D\u0648\u0651\u0644 \u0648\u0635\u0641 \u0637\u0627\u0644\u0628 \u0645\u0635\u0631\u064A \u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0630\u0627\u0643\u0631\u0629 \u0628\u0635\u064A\u063A\u0629 JSON \u0628\u0633\u060C \u0645\u0646 \u063A\u064A\u0631 \u0623\u064A \u0643\u0644\u0627\u0645 \u062D\u0648\u0627\u0644\u064A\u0646\u0647\u0627.",
+    '\u0627\u0644\u0634\u0643\u0644 \u0627\u0644\u0645\u0637\u0644\u0648\u0628: {"nameAr":"\u0627\u0633\u0645 \u0642\u0635\u064A\u0631 \u0644\u0644\u0637\u0631\u064A\u0642\u0629","steps":[{"label":"\u0627\u0644\u062E\u0637\u0648\u0629","hint":"\u0633\u0637\u0631 \u062A\u0648\u0636\u064A\u062D\u064A \u0642\u0635\u064A\u0631","minutes":\u0631\u0642\u0645}]}',
+    "\u0642\u0648\u0627\u0639\u062F: \u0645\u0646 \u062E\u0637\u0648\u062A\u064A\u0646 \u0644\u0640\u0664 \u062E\u0637\u0648\u0627\u062A\u060C \u0645\u062C\u0645\u0648\u0639 \u0627\u0644\u062F\u0642\u0627\u064A\u0642 \u0642\u0631\u064A\u0628 \u0645\u0646 \u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u060C \u0645\u0645\u0646\u0648\u0639 \u062A\u0630\u0643\u0631 \u0643\u062A\u0627\u0628 \u0623\u0648 \u0645\u0644\u0632\u0645\u0629 \u0623\u0648 \u0627\u0633\u0645 \u0645\u062F\u0631\u0633\u060C \u0648\u0627\u0644\u0644\u063A\u0629 \u0645\u0635\u0631\u064A\u0629 \u0628\u0633\u064A\u0637\u0629."
+  ].join("\n");
+  const user = [
+    `\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D: ${input2.minutes} \u062F\u0642\u064A\u0642\u0629.`,
+    input2.subjectName ? `\u0627\u0644\u0645\u0627\u062F\u0629: ${input2.subjectName}.` : "",
+    `\u0643\u0644\u0627\u0645 \u0627\u0644\u0637\u0627\u0644\u0628: ${input2.descriptionAr}`
+  ].filter(Boolean).join("\n");
+  let raw;
+  try {
+    raw = await runner.run(model, {
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: user }
+      ],
+      max_tokens: 700
+    });
+  } catch {
+    return null;
+  }
+  const text = extractText(raw);
+  if (!text) return null;
+  const json4 = firstJsonObject(text);
+  if (!json4) return null;
+  const steps = normalizeCustomSteps(json4.steps);
+  if (!steps || steps.length < 1) return null;
+  return { nameAr: normalizeCustomName(json4.nameAr, "\u0637\u0631\u064A\u0642\u062A\u0643"), steps };
+}
+function extractText(raw) {
+  if (typeof raw === "string") return raw;
+  if (!raw || typeof raw !== "object") return null;
+  const row = raw;
+  if (typeof row.response === "string") return row.response;
+  if (typeof row.result?.response === "string") return row.result.response;
+  const choice = row.choices?.[0]?.message?.content;
+  return typeof choice === "string" ? choice : null;
+}
+function firstJsonObject(text) {
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    const parsed = JSON.parse(text.slice(start, end + 1));
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 // core/reasonGuard.ts
 var FABRICATED_MARKERS = [/%/, /%/, /وفّرنا/, /وفرنا/, /متوقع/];
 function hasFabricatedNumber(text, allowedNumbers) {
@@ -26166,6 +26323,218 @@ function fallbackReason(input2) {
 function guardReason(text, fallback) {
   if (!text || hasFabricatedNumber(text)) return fallback;
   return text;
+}
+
+// core/ai.ts
+var DaySchema = external_exports.object({
+  date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  order: external_exports.array(external_exports.string()).default([]),
+  focus: external_exports.string().max(160).default("")
+});
+var ReasonSchema = external_exports.object({
+  nodeId: external_exports.string().min(1),
+  text: external_exports.string().min(1).max(220)
+});
+var BriefSchema = external_exports.object({
+  summary: external_exports.string().min(1).max(320),
+  days: external_exports.array(DaySchema).default([]),
+  reasons: external_exports.array(ReasonSchema).default([])
+});
+var DEFAULT_AI_MODEL = "@cf/openai/gpt-oss-120b";
+var BRIEF_MODEL = "@cf/openai/gpt-oss-120b";
+function buildBriefMessages(input2) {
+  const system = [
+    "\u0625\u0646\u062A \u0645\u0633\u0627\u0639\u062F \u062A\u062E\u0637\u064A\u0637 \u062F\u0631\u0627\u0633\u064A \u0644\u0637\u0627\u0644\u0628 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0645\u0635\u0631\u064A.",
+    "\u0647\u062A\u0633\u062A\u0644\u0645 \u062E\u0637\u0629 \u0623\u0633\u0628\u0648\u0639 \u062C\u0627\u0647\u0632\u0629 \u0643\u0640 JSON\u060C \u0648\u0645\u0637\u0644\u0648\u0628 \u0645\u0646\u0643 \u062A\u0642\u0631\u0627\u0647\u0627 \u0648\u062A\u0643\u062A\u0628 \u0628\u0644\u063A\u0629 \u0645\u0635\u0631\u064A\u0629 \u0647\u0627\u062F\u064A\u0629.",
+    "\u0642\u0648\u0627\u0639\u062F \u0635\u0627\u0631\u0645\u0629:",
+    "1) \u0645\u0645\u0646\u0648\u0639 \u062A\u062E\u062A\u0631\u0639 \u062E\u0637\u0648\u0629 \u0623\u0648 \u0645\u0627\u062F\u0629 \u0623\u0648 \u062A\u0627\u0631\u064A\u062E \u0623\u0648 \u0639\u062F\u062F \u062F\u0642\u0627\u064A\u0642. \u0627\u0633\u062A\u062E\u062F\u0645 \u0628\u0633 \u0627\u0644\u0640 id \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u062E\u0637\u0629.",
+    "2) \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0644\u064A \u062A\u0631\u062C\u0639\u0647 \u0644\u0643\u0644 \u064A\u0648\u0645 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0646\u0641\u0633 \u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0640 id \u0628\u062A\u0627\u0639\u0629 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0628\u0627\u0644\u0638\u0628\u0637.",
+    "3) \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u0644\u0648\u0645 \u0623\u0648 \u062A\u0623\u0646\u064A\u0628 \u0623\u0648 \u0643\u0644\u0627\u0645 \u0639\u0646 \u0627\u0644\u0641\u0634\u0644. \u062C\u0645\u0644 \u0642\u0635\u064A\u0631\u0629\u060C \u0639\u0645\u0644\u064A\u0629\u060C \u0648\u0647\u0627\u062F\u064A\u0629.",
+    "4) \u0644\u0648 \u0645\u0634 \u0645\u062A\u0623\u0643\u062F\u060C \u0633\u064A\u0628 \u0627\u0644\u062D\u0642\u0644 \u0641\u0627\u0636\u064A \u0628\u062F\u0644 \u0645\u0627 \u062A\u062E\u062A\u0631\u0639.",
+    "5) \u0646\u0635 \u0627\u0644\u0633\u0628\u0628 (reasons) \u062C\u0645\u0644\u0629 \u062D\u0642\u0627\u0626\u0642 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629 \u0628\u0633: \u0646\u0648\u0639 \u0627\u0644\u062C\u0644\u0633\u0629\u060C \u0648\u0645\u062F\u062A\u0647\u0627 \u0644\u0648 \u0645\u0648\u062C\u0648\u062F\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u062F\u0631\u060C \u0648\u0642\u0631\u0628 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0644\u0648 \u0645\u0648\u062C\u0648\u062F. \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064A\u0629 \u0623\u0648 \u0631\u0642\u0645 \u0645\u062A\u0648\u0642\u0639 \u0623\u0648 \u0643\u0644\u0627\u0645 \u0639\u0646 \u0648\u0642\u062A \u0645\u0648\u0641\u064E\u0651\u0631.",
+    "\u0645\u062B\u0627\u0644 \u0645\u0645\u0646\u0648\u0639: \xAB\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A 92% \u0645\u0646\u0647\u0627 \u0648\u0628\u062A\u0648\u0641\u0631\u0644\u0643 20 \u062F\u0642\u064A\u0642\u0629\xBB.",
+    "\u0645\u062B\u0627\u0644 \u0645\u0633\u0645\u0648\u062D: \xAB\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u062C\u0628\u062A\u0644\u0643 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0639 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u0645\u062F\u062A\u0647\u0627 40 \u062F\u0642\u064A\u0642\u0629\xBB.",
+    "6) \u062D\u0642\u0648\u0644 reasons \u0644\u0623\u0647\u0645 \u0639\u0646\u0635\u0631\u064A\u0646 \u0623\u0648 \u062B\u0644\u0627\u062B\u0629 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u0628\u0633. \u0645\u0645\u0646\u0648\u0639 \u062A\u0643\u062A\u0628 \u0633\u0628\u0628 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631\u060C \u0627\u0644\u0631\u062F \u0628\u064A\u0628\u0642\u0649 \u0637\u0648\u064A\u0644 \u0648\u0628\u064A\u062A\u0642\u0637\u0639.",
+    '\u0631\u062C\u0651\u0639 JSON \u0628\u0633 \u0628\u0627\u0644\u0634\u0643\u0644 \u062F\u0647: {"summary": string, "days": [{"date": string, "order": [nodeId], "focus": string}], "reasons": [{"nodeId": string, "text": string}]}'
+  ].join("\n");
+  const user = JSON.stringify({
+    today: input2.todayIso,
+    mode: input2.mode,
+    dailyCapMinutes: input2.capMin,
+    exams: input2.examDates,
+    days: input2.days
+  });
+  return [
+    { role: "system", content: system },
+    { role: "user", content: user }
+  ];
+}
+function extractJson(raw) {
+  const trimmed = raw.trim();
+  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const candidate = fenced ? fenced[1] : trimmed;
+  const start = candidate.indexOf("{");
+  const end = candidate.lastIndexOf("}");
+  if (start === -1 || end <= start) return null;
+  try {
+    return JSON.parse(candidate.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+function unwrapAnswer(raw) {
+  let current = raw;
+  for (let depth = 0; depth < 3; depth += 1) {
+    const obj = current;
+    if (obj && typeof obj === "object" && typeof obj.summary === "string") return obj;
+    const inner = typeof obj?.response === "string" ? obj.response : typeof obj?.choices?.[0]?.message?.content === "string" ? obj.choices[0].message.content : null;
+    if (!inner) return current;
+    current = extractJson(inner) ?? inner;
+  }
+  return current;
+}
+function normalizeBrief(raw) {
+  const record2 = raw ?? {};
+  const clip = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+  const days = Array.isArray(record2.days) ? record2.days : [];
+  const reasons = Array.isArray(record2.reasons) ? record2.reasons : [];
+  return {
+    summary: clip(record2.summary, 320),
+    days: days.filter((day) => day && typeof day === "object").map((day) => {
+      const entry = day;
+      return {
+        date: typeof entry.date === "string" ? entry.date.trim() : "",
+        order: Array.isArray(entry.order) ? entry.order.filter((id) => typeof id === "string") : [],
+        focus: clip(entry.focus, 160)
+      };
+    }).filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date)),
+    reasons: reasons.filter((reason) => reason && typeof reason === "object").map((reason) => {
+      const entry = reason;
+      return {
+        nodeId: typeof entry.nodeId === "string" ? entry.nodeId : "",
+        text: clip(entry.text, 220)
+      };
+    }).filter((reason) => reason.nodeId.length > 0 && reason.text.length > 0)
+  };
+}
+function acceptBrief(raw, input2) {
+  const parsed = BriefSchema.safeParse(normalizeBrief(raw));
+  if (!parsed.success) return null;
+  const dayByDate = new Map(input2.days.map((day) => [day.date, day]));
+  const allowedNumbers = numbersInPlan([
+    input2.capMin,
+    ...input2.days.flatMap((day) => [
+      day.capMin,
+      ...day.nodes.flatMap((node2) => [node2.title, node2.minutes, node2.examInDays ?? ""])
+    ])
+  ]);
+  const nodeIds = new Set(input2.days.flatMap((day) => day.nodes.map((node2) => node2.id)));
+  const days = [];
+  let droppedDays = 0;
+  for (const day of parsed.data.days) {
+    const real = dayByDate.get(day.date);
+    if (!real) {
+      droppedDays += 1;
+      continue;
+    }
+    const wanted = day.order.filter((id) => real.nodes.some((node2) => node2.id === id));
+    const complete = wanted.length === real.nodes.length && new Set(wanted).size === real.nodes.length;
+    let focus = "";
+    if (day.focus) {
+      try {
+        focus = assertCalmEgyptianCopy(day.focus);
+      } catch {
+        focus = "";
+      }
+    }
+    if (!complete && !focus) {
+      droppedDays += 1;
+      continue;
+    }
+    days.push({ date: day.date, order: complete ? wanted : real.nodes.map((node2) => node2.id), focus });
+  }
+  const reasons = [];
+  let droppedReasons = 0;
+  for (const reason of parsed.data.reasons) {
+    if (!nodeIds.has(reason.nodeId)) {
+      droppedReasons += 1;
+      continue;
+    }
+    try {
+      const calm = assertCalmEgyptianCopy(reason.text);
+      if (hasFabricatedNumber(calm, allowedNumbers)) {
+        droppedReasons += 1;
+        continue;
+      }
+      reasons.push({ nodeId: reason.nodeId, text: calm });
+    } catch {
+      droppedReasons += 1;
+    }
+  }
+  let summary = "";
+  try {
+    summary = assertCalmEgyptianCopy(parsed.data.summary);
+  } catch {
+    summary = "";
+  }
+  if (!summary && days.length === 0 && reasons.length === 0) return null;
+  return { summary, days, reasons, dropped: { days: droppedDays, reasons: droppedReasons } };
+}
+var TIMEOUT_MS = 28e3;
+async function runBrief(runner, input2, options = {}) {
+  if (!runner) {
+    return {
+      ok: false,
+      code: "no_runner",
+      messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643 \u0648\u0627\u0644\u0633\u0627\u0639\u0627\u062A \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0643."
+    };
+  }
+  const model = options.model || DEFAULT_AI_MODEL;
+  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
+  let timer;
+  try {
+    const result = await Promise.race([
+      // A weekly brief is a short, structured read of data we already computed,
+      // so the middle level is enough. See ReasoningEffort for the mapping.
+      runner.run(model, { messages: buildBriefMessages(input2), max_tokens: options.maxTokens ?? 4e3 }),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
+      })
+    ]);
+    const asRecord = result ?? {};
+    const choiceContent = asRecord.choices?.[0]?.message?.content;
+    const text = typeof result === "string" ? result : typeof asRecord.response === "string" ? asRecord.response : typeof choiceContent === "string" ? choiceContent : JSON.stringify(result);
+    const json4 = extractJson(text);
+    if (!json4) {
+      const truncated = text.trim().length > 40 && !text.trim().endsWith("}");
+      return {
+        ok: false,
+        code: truncated ? "truncated" : "junk",
+        messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
+        detail: text.slice(0, 240)
+      };
+    }
+    const brief = acceptBrief(unwrapAnswer(json4), input2);
+    if (!brief) {
+      return {
+        ok: false,
+        code: "junk",
+        messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
+        detail: text.slice(0, 240)
+      };
+    }
+    return { ok: true, model, brief, rawChars: text.length };
+  } catch (err) {
+    const isTimeout = err instanceof Error && err.message === "timeout";
+    return {
+      ok: false,
+      code: isTimeout ? "timeout" : "error",
+      messageAr: isTimeout ? "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643." : "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
+      detail: err instanceof Error ? err.message : String(err)
+    };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 // core/agent.ts
@@ -26425,6 +26794,30 @@ var CoreEventSchema = external_exports.discriminatedUnion("type", [
       methodId: external_exports.string().min(1),
       variant: external_exports.enum(["full", "quick"]).optional()
     })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.custom_method_saved"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({
+      method: external_exports.object({
+        id: external_exports.string().min(1),
+        nameAr: external_exports.string().min(1),
+        steps: external_exports.array(
+          external_exports.object({
+            label: external_exports.string().min(1),
+            hint: external_exports.string().optional(),
+            minutes: external_exports.number().optional()
+          })
+        ).min(1).max(4),
+        subjectKinds: external_exports.array(external_exports.string()).optional(),
+        nodeKinds: external_exports.array(external_exports.string()).optional()
+      })
+    })
+  }),
+  external_exports.object({
+    type: external_exports.literal("student.custom_method_deleted"),
+    idempotencyKey: external_exports.string().min(1),
+    payload: external_exports.object({ methodId: external_exports.string().min(1) })
   }),
   external_exports.object({
     type: external_exports.literal("student.method_step_toggled"),
@@ -27181,8 +27574,9 @@ function applyCoreEvent(state, rawEvent) {
   const studentEditUndo = () => new Date(Date.now() + 30 * 60 * 1e3).toISOString();
   if (event.type === "student.method_chosen") {
     const { nodeId, methodId, variant } = event.payload;
+    const own2 = (state.customMethods ?? []).find((m) => m.id === methodId);
     const def = getMethod(methodId);
-    if (!def) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628\u0629", 404);
+    if (!def && !own2) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u0637\u0644\u0648\u0628\u0629 \u0645\u0634 \u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628\u0629", 404);
     let found;
     for (const day of state.currentPlan.days) {
       found = day.nodes.find((n) => n.id === nodeId);
@@ -27192,7 +27586,7 @@ function applyCoreEvent(state, rawEvent) {
     if (found.status === "done") throw new CoreBoundaryError("\u0627\u0644\u0643\u0627\u0631\u062A \u062F\u0647 \u062E\u0644\u0635 \u2014 \u0645\u0634 \u0628\u0646\u063A\u064A\u0651\u0631 \u0637\u0631\u064A\u0642\u0629 \u0634\u063A\u0644 \u062E\u0644\u0635", 422);
     state.nodeMethods = state.nodeMethods ?? {};
     state.nodeMethods[nodeId] = {
-      methodId: def.id,
+      methodId: own2 ? own2.id : def.id,
       source: "student",
       chosenAt: (/* @__PURE__ */ new Date()).toISOString(),
       whyAr: variant === "quick" ? "\u0627\u062E\u062A\u0631\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643\u060C \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0639\u0644\u0649 \u0648\u0642\u062A\u0643." : "\u0627\u062E\u062A\u0631\u062A\u0647\u0627 \u0628\u0646\u0641\u0633\u0643.",
@@ -27202,12 +27596,48 @@ function applyCoreEvent(state, rawEvent) {
     directChange = {
       id: `method_${nodeId}_${Date.now()}`,
       at: (/* @__PURE__ */ new Date()).toISOString(),
-      summary: `\u063A\u064A\u0651\u0631\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${found.title}\xBB \u0644\u0640\xAB${def.nameAr}\xBB`,
+      summary: `\u063A\u064A\u0651\u0631\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${found.title}\xBB \u0644\u0640\xAB${own2 ? own2.nameAr : def.nameAr}\xBB`,
       reason: "\u0627\u062E\u062A\u064A\u0627\u0631\u0643 \u0625\u0646\u062A\u060C \u0645\u0634 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0645\u062D\u0631\u0643.",
       autonomous: false,
       undoUntil: studentEditUndo(),
       nodeId
     };
+  } else if (event.type === "student.custom_method_saved") {
+    const { method } = event.payload;
+    const steps = normalizeCustomSteps(method.steps);
+    if (!steps) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u062D\u062A\u0627\u062C\u0629 \u062E\u0637\u0648\u0629 \u0648\u0627\u062D\u062F\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0623\u0631\u0628\u0639 \u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u0643\u062A\u064A\u0631", 400);
+    const now = (/* @__PURE__ */ new Date()).toISOString();
+    const list = state.customMethods ?? [];
+    const existing = list.find((m) => m.id === method.id);
+    const saved = {
+      id: existing ? existing.id : method.id,
+      nameAr: normalizeCustomName(method.nameAr, "\u0637\u0631\u064A\u0642\u062A\u064A"),
+      steps,
+      subjectKinds: (method.subjectKinds ?? []).map((s) => s.trim()).filter(Boolean).slice(0, 8),
+      nodeKinds: (method.nodeKinds ?? []).filter(
+        (k) => ["lesson", "practice", "review", "exam", "buffer"].includes(k)
+      ),
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now
+    };
+    state.customMethods = [saved, ...list.filter((m) => m.id !== saved.id)].slice(0, CUSTOM_METHOD_CAP);
+    directChange = {
+      id: `custom_method_${saved.id}_${Date.now()}`,
+      at: now,
+      summary: existing ? `\u0639\u062F\u0651\u0644\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \xAB${saved.nameAr}\xBB` : `\u0623\u0636\u0641\u062A \u0637\u0631\u064A\u0642\u0629 \xAB${saved.nameAr}\xBB`,
+      reason: "\u0637\u0631\u064A\u0642\u062A\u0643 \u0625\u0646\u062A\u060C \u0648\u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0628\u064A\u062D\u0641\u0638\u0647\u0627 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643.",
+      autonomous: false,
+      undoUntil: studentEditUndo(),
+      nodeId: void 0
+    };
+  } else if (event.type === "student.custom_method_deleted") {
+    const { methodId } = event.payload;
+    const list = state.customMethods ?? [];
+    if (!list.some((m) => m.id === methodId)) throw new CoreBoundaryError("\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u062F\u064A \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629", 404);
+    state.customMethods = list.filter((m) => m.id !== methodId);
+    for (const [nodeId, chosen] of Object.entries(state.nodeMethods ?? {})) {
+      if (chosen.methodId === methodId) delete state.nodeMethods[nodeId];
+    }
   } else if (event.type === "student.method_step_toggled") {
     const { nodeId, stepId, done } = event.payload;
     state.methodStepTicks = state.methodStepTicks ?? {};
@@ -28402,16 +28832,53 @@ function computeBootstrapSnapshot(state, viewer) {
   };
   const todayNodes = state.currentPlan.days[0]?.nodes ?? [];
   const remainingTodayMin = todayNodes.filter((n) => n.status !== "done").reduce((sum, n) => sum + Math.max(0, n.estimatedMinutes ?? 0), 0);
+  const arMinutes = (value) => {
+    const digits = String(Math.max(0, Math.round(value))).replace(/[0-9]/g, (d) => "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[Number(d)]);
+    return Number(value) === 1 || Number(value) === 2 ? `${digits} \u062F\u0642\u064A\u0642\u062A\u064A\u0646` : Number(value) >= 3 && Number(value) <= 10 ? `${digits} \u062F\u0642\u0627\u064A\u0642` : `${digits} \u062F\u0642\u064A\u0642\u0629`;
+  };
   const methodForNode = (node2, source) => {
     const chosen = state.nodeMethods?.[node2.id];
-    const methodId = chosen?.methodId ?? pickMethodId(node2.subjectName, node2.kind);
-    const def = getMethod(methodId) ?? getMethod("active_recall");
+    const customMethods = state.customMethods ?? [];
+    const ownDefault = pickCustomFor(customMethods, node2.subjectName, node2.kind);
+    const resolveMethod = (methodId) => {
+      if (!methodId) return null;
+      const own2 = customMethods.find((m) => m.id === methodId);
+      if (own2) {
+        const total = customTotalMinutes(own2);
+        const quick = Math.max(own2.steps.length, Math.min(total, 10));
+        return {
+          id: own2.id,
+          nameAr: own2.nameAr,
+          nameEn: void 0,
+          author: void 0,
+          baseMinutes: total,
+          quickMinutes: quick,
+          steps: own2.steps,
+          quickSteps: compressCustomSteps(own2.steps, quick),
+          custom: true
+        };
+      }
+      const lib = getMethod(methodId);
+      if (!lib) return null;
+      return {
+        id: lib.id,
+        nameAr: lib.nameAr,
+        nameEn: lib.nameEn,
+        author: lib.author,
+        baseMinutes: lib.baseMinutes,
+        quickMinutes: lib.quickMinutes,
+        steps: lib.steps,
+        quickSteps: lib.quickSteps,
+        custom: false
+      };
+    };
+    const def = resolveMethod(chosen?.methodId) ?? resolveMethod(ownDefault?.id) ?? resolveMethod(pickMethodId(node2.subjectName, node2.kind)) ?? resolveMethod("active_recall");
     if (!def) return null;
-    const variant = chosen?.variant ?? (remainingTodayMin > 0 && remainingTodayMin < 10 ? "quick" : "full");
+    const variant = chosen?.variant ?? (remainingTodayMin < 10 || node2.kind === "review" && remainingTodayMin < 20 ? "quick" : "full");
     const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
     const ticks = state.methodStepTicks?.[node2.id] ?? {};
-    const quickNote = variant === "quick" ? chosen?.variant === "quick" ? " \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0639\u0644\u0649 \u0642\u062F \u0648\u0642\u062A\u0643." : " \u0648\u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0623\u0646 \u0648\u0642\u062A\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0660 \u062F\u0642\u0627\u064A\u0642." : "";
-    const why = `${methodWhyAr(def, lessonTypeOf(node2.kind), node2.subjectName)}${quickNote}`;
+    const why = def.custom ? `\u062F\u064A \u0637\u0631\u064A\u0642\u062A\u0643 \u0625\u0646\u062A \u0644\u0640${node2.subjectName ?? "\u0627\u0644\u062F\u0631\u0633"}: \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0644\u064A \u062A\u062D\u062A \u0647\u064A \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647\u0627\u060C \u0648\u0628\u062A\u0645\u0634\u064A \u0639\u0644\u064A\u0647\u0627 \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628.` : methodWhyAr(getMethod(def.id), lessonTypeOf(node2.kind), node2.subjectName);
+    const decisionAr = def.custom ? void 0 : variant === "quick" ? remainingTodayMin > 0 ? `\u0645\u0639\u0627\u0643 ${arMinutes(remainingTodayMin)}\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0636\u063A\u0648\u0637\u0629.` : `\u0645\u0641\u064A\u0634 \u0648\u0642\u062A \u0641\u0627\u0636\u0644 \u0645\u0646 \u064A\u0648\u0645\u0643\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0636\u063A\u0648\u0637\u0629.` : `\u0641\u0627\u0636\u0644 \u0645\u0646 \u064A\u0648\u0645\u0643 ${arMinutes(remainingTodayMin)}\u060C \u0641\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0643\u0627\u0645\u0644\u0629.`;
     return {
       methodId: def.id,
       nameAr: def.nameAr,
@@ -28425,6 +28892,8 @@ function computeBootstrapSnapshot(state, viewer) {
       fullMinutes: def.baseMinutes,
       quickMinutes: def.quickMinutes,
       availableMinutes: remainingTodayMin,
+      decisionAr,
+      isCustom: def.custom,
       steps: stepsDef.map((st) => {
         const id = `${def.id}_${variant}_${st.order}`;
         const tick = ticks[id];
@@ -29170,10 +29639,23 @@ async function handleCoreHttp(req, store) {
       };
     }
     if (method === "GET" && (path === "/methods" || path === "/methods/")) {
+      const methodState = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const own2 = (methodState.customMethods ?? []).map((m) => ({
+        id: m.id,
+        nameAr: m.nameAr,
+        steps: m.steps,
+        stepCount: m.steps.length,
+        minutes: customTotalMinutes(m),
+        subjectKinds: m.subjectKinds,
+        nodeKinds: m.nodeKinds,
+        isCustom: true,
+        updatedAt: m.updatedAt
+      }));
       return {
         status: 200,
         body: {
           libraryVersion: METHOD_LIBRARY_VERSION,
+          custom: own2,
           methods: METHODS.map((m) => ({
             id: m.id,
             nameAr: m.nameAr,
@@ -29190,6 +29672,80 @@ async function handleCoreHttp(req, store) {
           }))
         }
       };
+    }
+    if (method === "POST" && (path === "/methods/draft" || path === "/methods/draft/")) {
+      const bodyObj = req.body ?? {};
+      const description = (bodyObj.descriptionAr ?? "").trim();
+      const minutes = Math.min(120, Math.max(5, Math.round(Number(bodyObj.minutes) || 20)));
+      const subjectName = (bodyObj.subjectName ?? "").trim();
+      if (description.length >= 3) {
+        const byModel = req.aiRunner ? await aiDraftSteps(req.aiRunner, req.aiModel || DEFAULT_AI_MODEL, { descriptionAr: description, minutes, subjectName }) : null;
+        if (byModel) {
+          return { status: 200, body: { nameAr: byModel.nameAr, steps: byModel.steps, generatedBy: "ai" } };
+        }
+        const steps = draftStepsFromText(description, minutes);
+        if (steps.length === 0) {
+          return { status: 400, body: { errorAr: "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0637\u0644\u0639 \u062E\u0637\u0648\u0627\u062A \u0645\u0646 \u0627\u0644\u0643\u0644\u0627\u0645 \u062F\u0647 \u2014 \u0627\u0643\u062A\u0628\u0647\u0627 \u0625\u0646\u062A \u0648\u0623\u0646\u0627 \u0628\u062D\u0641\u0638\u0647\u0627" } };
+        }
+        return {
+          status: 200,
+          body: { nameAr: subjectName ? `\u0637\u0631\u064A\u0642\u062A\u0643 \u0641\u064A ${subjectName}` : "\u0637\u0631\u064A\u0642\u062A\u0643", steps, generatedBy: "local" }
+        };
+      }
+      const nodeKind = bodyObj.nodeKind === "review" ? "review" : "lesson";
+      const lib = getMethod(pickMethodId(subjectName, nodeKind));
+      if (!lib) return { status: 400, body: { errorAr: "\u0645\u062D\u062A\u0627\u062C \u0645\u0627\u062F\u0629 \u0623\u0648 \u0648\u0642\u062A \u0627\u0644\u0623\u0648\u0644" } };
+      return {
+        status: 200,
+        body: {
+          nameAr: subjectName ? `\u0637\u0631\u064A\u0642\u062A\u0643 \u0641\u064A ${subjectName}` : "\u0637\u0631\u064A\u0642\u062A\u0643",
+          steps: draftFromLibrarySteps(lib.steps, minutes),
+          generatedBy: "library",
+          basedOn: lib.nameAr
+        }
+      };
+    }
+    if (method === "POST" && (path === "/methods/custom" || path === "/methods/custom/")) {
+      const bodyObj = req.body ?? {};
+      if (!normalizeCustomSteps(bodyObj.steps)) {
+        return { status: 400, body: { errorAr: "\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u062D\u062A\u0627\u062C\u0629 \u062E\u0637\u0648\u0629 \u0648\u0627\u062D\u062F\u0629 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644\u060C \u0648\u0623\u0631\u0628\u0639 \u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u0643\u062A\u064A\u0631" } };
+      }
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const list = state.customMethods ?? [];
+      const editing = bodyObj.id && list.some((m) => m.id === bodyObj.id);
+      if (!editing && list.length >= CUSTOM_METHOD_CAP) {
+        return { status: 422, body: { errorAr: `\u0639\u0646\u062F\u0643 ${CUSTOM_METHOD_CAP} \u0637\u0631\u064A\u0642\u0629 \u2014 \u0627\u0645\u0633\u062D \u0648\u0627\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644` } };
+      }
+      const id = editing ? bodyObj.id : `own_${Date.now().toString(36)}${Math.floor(Math.random() * 1e3)}`;
+      const res = applyCoreEvent(state, {
+        type: "student.custom_method_saved",
+        idempotencyKey: bodyObj.idempotencyKey || `custom_${id}_${Date.now()}`,
+        payload: {
+          method: {
+            id,
+            nameAr: (bodyObj.nameAr ?? "").trim() || "\u0637\u0631\u064A\u0642\u062A\u064A",
+            steps: bodyObj.steps ?? [],
+            subjectKinds: bodyObj.subjectKinds ?? [],
+            nodeKinds: bodyObj.nodeKinds ?? []
+          }
+        }
+      });
+      await store.save(req.studentKey, res.state);
+      return {
+        status: 200,
+        body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null, methodId: id }
+      };
+    }
+    if (method === "DELETE" && path.startsWith("/methods/custom/")) {
+      const methodId = decodeURIComponent(path.slice("/methods/custom/".length));
+      const state = await loadOrSeed(store, req.studentKey, scenarioQuery);
+      const res = applyCoreEvent(state, {
+        type: "student.custom_method_deleted",
+        idempotencyKey: `custom_del_${methodId}_${Date.now()}`,
+        payload: { methodId }
+      });
+      await store.save(req.studentKey, res.state);
+      return { status: 200, body: { snapshot: computeBootstrapSnapshot(res.state, req.viewer), change: res.change ?? null } };
     }
     if (method === "POST" && path.startsWith("/nodes/") && path.endsWith("/method")) {
       const nodeId = decodeURIComponent(path.slice("/nodes/".length, -"/method".length));
@@ -29406,222 +29962,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "1728ebc696cef4145aeedc1fa4bd5fb0f9625930";
+var BUILD_COMMIT = "8bdd55205adac94a2769686d3e1b5ed3718c195b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix142: \u0645\u0643\u062A\u0628\u0629 v2 \u0645\u0646 \u0627\u0644\u0645\u0644\u0641 \u2014 \u0623\u0633\u0645\u0627\u0621 \u0645\u0635\u062D\u062D\u0629 \u0648\xAB\u0644\u064A\u0647\xBB \u0645\u0646 whyMatrix";
-var BUILD_AT = "2026-12-20T07:26:54.504Z";
-
-// core/ai.ts
-var DaySchema = external_exports.object({
-  date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  order: external_exports.array(external_exports.string()).default([]),
-  focus: external_exports.string().max(160).default("")
-});
-var ReasonSchema = external_exports.object({
-  nodeId: external_exports.string().min(1),
-  text: external_exports.string().min(1).max(220)
-});
-var BriefSchema = external_exports.object({
-  summary: external_exports.string().min(1).max(320),
-  days: external_exports.array(DaySchema).default([]),
-  reasons: external_exports.array(ReasonSchema).default([])
-});
-var DEFAULT_AI_MODEL = "@cf/openai/gpt-oss-120b";
-var BRIEF_MODEL = "@cf/openai/gpt-oss-120b";
-function buildBriefMessages(input2) {
-  const system = [
-    "\u0625\u0646\u062A \u0645\u0633\u0627\u0639\u062F \u062A\u062E\u0637\u064A\u0637 \u062F\u0631\u0627\u0633\u064A \u0644\u0637\u0627\u0644\u0628 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627 \u0645\u0635\u0631\u064A.",
-    "\u0647\u062A\u0633\u062A\u0644\u0645 \u062E\u0637\u0629 \u0623\u0633\u0628\u0648\u0639 \u062C\u0627\u0647\u0632\u0629 \u0643\u0640 JSON\u060C \u0648\u0645\u0637\u0644\u0648\u0628 \u0645\u0646\u0643 \u062A\u0642\u0631\u0627\u0647\u0627 \u0648\u062A\u0643\u062A\u0628 \u0628\u0644\u063A\u0629 \u0645\u0635\u0631\u064A\u0629 \u0647\u0627\u062F\u064A\u0629.",
-    "\u0642\u0648\u0627\u0639\u062F \u0635\u0627\u0631\u0645\u0629:",
-    "1) \u0645\u0645\u0646\u0648\u0639 \u062A\u062E\u062A\u0631\u0639 \u062E\u0637\u0648\u0629 \u0623\u0648 \u0645\u0627\u062F\u0629 \u0623\u0648 \u062A\u0627\u0631\u064A\u062E \u0623\u0648 \u0639\u062F\u062F \u062F\u0642\u0627\u064A\u0642. \u0627\u0633\u062A\u062E\u062F\u0645 \u0628\u0633 \u0627\u0644\u0640 id \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u062E\u0637\u0629.",
-    "2) \u0627\u0644\u062A\u0631\u062A\u064A\u0628 \u0627\u0644\u0644\u064A \u062A\u0631\u062C\u0639\u0647 \u0644\u0643\u0644 \u064A\u0648\u0645 \u0644\u0627\u0632\u0645 \u064A\u0643\u0648\u0646 \u0646\u0641\u0633 \u0645\u062C\u0645\u0648\u0639\u0629 \u0627\u0644\u0640 id \u0628\u062A\u0627\u0639\u0629 \u0627\u0644\u064A\u0648\u0645 \u062F\u0647 \u0628\u0627\u0644\u0638\u0628\u0637.",
-    "3) \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u0644\u0648\u0645 \u0623\u0648 \u062A\u0623\u0646\u064A\u0628 \u0623\u0648 \u0643\u0644\u0627\u0645 \u0639\u0646 \u0627\u0644\u0641\u0634\u0644. \u062C\u0645\u0644 \u0642\u0635\u064A\u0631\u0629\u060C \u0639\u0645\u0644\u064A\u0629\u060C \u0648\u0647\u0627\u062F\u064A\u0629.",
-    "4) \u0644\u0648 \u0645\u0634 \u0645\u062A\u0623\u0643\u062F\u060C \u0633\u064A\u0628 \u0627\u0644\u062D\u0642\u0644 \u0641\u0627\u0636\u064A \u0628\u062F\u0644 \u0645\u0627 \u062A\u062E\u062A\u0631\u0639.",
-    "5) \u0646\u0635 \u0627\u0644\u0633\u0628\u0628 (reasons) \u062C\u0645\u0644\u0629 \u062D\u0642\u0627\u0626\u0642 \u0645\u0646 \u0627\u0644\u062E\u0637\u0629 \u0628\u0633: \u0646\u0648\u0639 \u0627\u0644\u062C\u0644\u0633\u0629\u060C \u0648\u0645\u062F\u062A\u0647\u0627 \u0644\u0648 \u0645\u0648\u062C\u0648\u062F\u0629\u060C \u0648\u0627\u0644\u0645\u0635\u062F\u0631\u060C \u0648\u0642\u0631\u0628 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646 \u0644\u0648 \u0645\u0648\u062C\u0648\u062F. \u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u0646\u0633\u0628\u0629 \u0645\u0626\u0648\u064A\u0629 \u0623\u0648 \u0631\u0642\u0645 \u0645\u062A\u0648\u0642\u0639 \u0623\u0648 \u0643\u0644\u0627\u0645 \u0639\u0646 \u0648\u0642\u062A \u0645\u0648\u0641\u064E\u0651\u0631.",
-    "\u0645\u062B\u0627\u0644 \u0645\u0645\u0646\u0648\u0639: \xAB\u0627\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0628\u062A\u063A\u0637\u064A 92% \u0645\u0646\u0647\u0627 \u0648\u0628\u062A\u0648\u0641\u0631\u0644\u0643 20 \u062F\u0642\u064A\u0642\u0629\xBB.",
-    "\u0645\u062B\u0627\u0644 \u0645\u0633\u0645\u0648\u062D: \xAB\u0634\u0641\u062A \u0627\u0644\u062F\u0631\u0648\u0633 \u062F\u064A \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u062C\u0628\u062A\u0644\u0643 \u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0639 \u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D \u0645\u062F\u062A\u0647\u0627 40 \u062F\u0642\u064A\u0642\u0629\xBB.",
-    "6) \u062D\u0642\u0648\u0644 reasons \u0644\u0623\u0647\u0645 \u0639\u0646\u0635\u0631\u064A\u0646 \u0623\u0648 \u062B\u0644\u0627\u062B\u0629 \u0641\u064A \u0627\u0644\u064A\u0648\u0645 \u0628\u0633. \u0645\u0645\u0646\u0648\u0639 \u062A\u0643\u062A\u0628 \u0633\u0628\u0628 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631\u060C \u0627\u0644\u0631\u062F \u0628\u064A\u0628\u0642\u0649 \u0637\u0648\u064A\u0644 \u0648\u0628\u064A\u062A\u0642\u0637\u0639.",
-    '\u0631\u062C\u0651\u0639 JSON \u0628\u0633 \u0628\u0627\u0644\u0634\u0643\u0644 \u062F\u0647: {"summary": string, "days": [{"date": string, "order": [nodeId], "focus": string}], "reasons": [{"nodeId": string, "text": string}]}'
-  ].join("\n");
-  const user = JSON.stringify({
-    today: input2.todayIso,
-    mode: input2.mode,
-    dailyCapMinutes: input2.capMin,
-    exams: input2.examDates,
-    days: input2.days
-  });
-  return [
-    { role: "system", content: system },
-    { role: "user", content: user }
-  ];
-}
-function extractJson(raw) {
-  const trimmed = raw.trim();
-  const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/);
-  const candidate = fenced ? fenced[1] : trimmed;
-  const start = candidate.indexOf("{");
-  const end = candidate.lastIndexOf("}");
-  if (start === -1 || end <= start) return null;
-  try {
-    return JSON.parse(candidate.slice(start, end + 1));
-  } catch {
-    return null;
-  }
-}
-function unwrapAnswer(raw) {
-  let current = raw;
-  for (let depth = 0; depth < 3; depth += 1) {
-    const obj = current;
-    if (obj && typeof obj === "object" && typeof obj.summary === "string") return obj;
-    const inner = typeof obj?.response === "string" ? obj.response : typeof obj?.choices?.[0]?.message?.content === "string" ? obj.choices[0].message.content : null;
-    if (!inner) return current;
-    current = extractJson(inner) ?? inner;
-  }
-  return current;
-}
-function normalizeBrief(raw) {
-  const record2 = raw ?? {};
-  const clip = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
-  const days = Array.isArray(record2.days) ? record2.days : [];
-  const reasons = Array.isArray(record2.reasons) ? record2.reasons : [];
-  return {
-    summary: clip(record2.summary, 320),
-    days: days.filter((day) => day && typeof day === "object").map((day) => {
-      const entry = day;
-      return {
-        date: typeof entry.date === "string" ? entry.date.trim() : "",
-        order: Array.isArray(entry.order) ? entry.order.filter((id) => typeof id === "string") : [],
-        focus: clip(entry.focus, 160)
-      };
-    }).filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date)),
-    reasons: reasons.filter((reason) => reason && typeof reason === "object").map((reason) => {
-      const entry = reason;
-      return {
-        nodeId: typeof entry.nodeId === "string" ? entry.nodeId : "",
-        text: clip(entry.text, 220)
-      };
-    }).filter((reason) => reason.nodeId.length > 0 && reason.text.length > 0)
-  };
-}
-function acceptBrief(raw, input2) {
-  const parsed = BriefSchema.safeParse(normalizeBrief(raw));
-  if (!parsed.success) return null;
-  const dayByDate = new Map(input2.days.map((day) => [day.date, day]));
-  const allowedNumbers = numbersInPlan([
-    input2.capMin,
-    ...input2.days.flatMap((day) => [
-      day.capMin,
-      ...day.nodes.flatMap((node2) => [node2.title, node2.minutes, node2.examInDays ?? ""])
-    ])
-  ]);
-  const nodeIds = new Set(input2.days.flatMap((day) => day.nodes.map((node2) => node2.id)));
-  const days = [];
-  let droppedDays = 0;
-  for (const day of parsed.data.days) {
-    const real = dayByDate.get(day.date);
-    if (!real) {
-      droppedDays += 1;
-      continue;
-    }
-    const wanted = day.order.filter((id) => real.nodes.some((node2) => node2.id === id));
-    const complete = wanted.length === real.nodes.length && new Set(wanted).size === real.nodes.length;
-    let focus = "";
-    if (day.focus) {
-      try {
-        focus = assertCalmEgyptianCopy(day.focus);
-      } catch {
-        focus = "";
-      }
-    }
-    if (!complete && !focus) {
-      droppedDays += 1;
-      continue;
-    }
-    days.push({ date: day.date, order: complete ? wanted : real.nodes.map((node2) => node2.id), focus });
-  }
-  const reasons = [];
-  let droppedReasons = 0;
-  for (const reason of parsed.data.reasons) {
-    if (!nodeIds.has(reason.nodeId)) {
-      droppedReasons += 1;
-      continue;
-    }
-    try {
-      const calm = assertCalmEgyptianCopy(reason.text);
-      if (hasFabricatedNumber(calm, allowedNumbers)) {
-        droppedReasons += 1;
-        continue;
-      }
-      reasons.push({ nodeId: reason.nodeId, text: calm });
-    } catch {
-      droppedReasons += 1;
-    }
-  }
-  let summary = "";
-  try {
-    summary = assertCalmEgyptianCopy(parsed.data.summary);
-  } catch {
-    summary = "";
-  }
-  if (!summary && days.length === 0 && reasons.length === 0) return null;
-  return { summary, days, reasons, dropped: { days: droppedDays, reasons: droppedReasons } };
-}
-var TIMEOUT_MS = 28e3;
-async function runBrief(runner, input2, options = {}) {
-  if (!runner) {
-    return {
-      ok: false,
-      code: "no_runner",
-      messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643 \u0648\u0627\u0644\u0633\u0627\u0639\u0627\u062A \u0627\u0644\u0644\u064A \u0639\u0646\u062F\u0643."
-    };
-  }
-  const model = options.model || DEFAULT_AI_MODEL;
-  const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
-  let timer;
-  try {
-    const result = await Promise.race([
-      // A weekly brief is a short, structured read of data we already computed,
-      // so the middle level is enough. See ReasoningEffort for the mapping.
-      runner.run(model, { messages: buildBriefMessages(input2), max_tokens: options.maxTokens ?? 4e3 }),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error("timeout")), timeoutMs);
-      })
-    ]);
-    const asRecord = result ?? {};
-    const choiceContent = asRecord.choices?.[0]?.message?.content;
-    const text = typeof result === "string" ? result : typeof asRecord.response === "string" ? asRecord.response : typeof choiceContent === "string" ? choiceContent : JSON.stringify(result);
-    const json4 = extractJson(text);
-    if (!json4) {
-      const truncated = text.trim().length > 40 && !text.trim().endsWith("}");
-      return {
-        ok: false,
-        code: truncated ? "truncated" : "junk",
-        messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
-        detail: text.slice(0, 240)
-      };
-    }
-    const brief = acceptBrief(unwrapAnswer(json4), input2);
-    if (!brief) {
-      return {
-        ok: false,
-        code: "junk",
-        messageAr: "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
-        detail: text.slice(0, 240)
-      };
-    }
-    return { ok: true, model, brief, rawChars: text.length };
-  } catch (err) {
-    const isTimeout = err instanceof Error && err.message === "timeout";
-    return {
-      ok: false,
-      code: isTimeout ? "timeout" : "error",
-      messageAr: isTimeout ? "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643." : "\u0627\u0644\u062A\u062D\u0644\u064A\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u062F\u0644\u0648\u0642\u062A\u064A. \u0627\u0644\u0644\u064A \u0642\u062F\u0627\u0645\u0643 \u0647\u0648 \u062E\u0637\u062A\u0643 \u0646\u0641\u0633\u0647\u0627\u060C \u0645\u062D\u0633\u0648\u0628\u0629 \u0645\u0646 \u0645\u0648\u0627\u0639\u064A\u062F\u0643.",
-      detail: err instanceof Error ? err.message : String(err)
-    };
-  } finally {
-    if (timer) clearTimeout(timer);
-  }
-}
+var BUILD_SUBJECT = "fix144: \u0644\u0648\u062D\u0629 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0645\u0646 \u063A\u064A\u0631 \u0645\u0641\u062A\u0627\u062D \u2014 \u0633\u0637\u0631 \u0642\u0631\u0627\u0631 \u0648\u0627\u062D\u062F \u0645\u0646 \u0627\u0644\u0645\u0646\u0635\u0629\u060C \u0648\u0645\u0643\u062A\u0628\u0629 v3";
+var BUILD_AT = "2026-12-20T07:30:06.119Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31758,7 +32102,17 @@ var sie_worker_default = {
         }
       }
       const res = await handleCoreHttp(
-        { method, path: url2.pathname, query, body, studentKey: storeKey, viewer, demo: isDemo },
+        {
+          method,
+          path: url2.pathname,
+          query,
+          body,
+          studentKey: storeKey,
+          viewer,
+          demo: isDemo,
+          aiRunner: aiRunner(env),
+          aiModel: env.AI_MODEL
+        },
         viewer.userId ? userStore : guestStore
       );
       const bodyOut = res.body && typeof res.body === "object" && !Array.isArray(res.body) ? { ...res.body, viewer } : res.body;

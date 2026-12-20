@@ -2253,8 +2253,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     /* الحجم قرار المنصة، مش الطالب: الوقت الفاضل من اليوم ونوع الدرس.
        أقل من ١٠ دقايق ← مضغوطة، والمراجعة مضغوطة لو فاضل أقل من ٢٠. */
     const variant: "full" | "quick" =
-      chosen?.variant ??
-      (remainingTodayMin < 10 || (node.kind === "review" && remainingTodayMin < 20) ? "quick" : "full");
+      remainingTodayMin < 10 || (node.kind === "review" && remainingTodayMin < 20) ? "quick" : "full";
     const stepsDef = variant === "quick" ? def.quickSteps : def.steps;
     const ticks = state.methodStepTicks?.[node.id] ?? {};
     /* «اخترتها بنفسك» is only true when he picked another method: switching
