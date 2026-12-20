@@ -31527,10 +31527,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "96d0daa545222e3d1b6ad3adae4b596986947a0f";
+var BUILD_COMMIT = "1b8b9dcf82339cbc80c93fb78bd71b8a279f8295";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(path): tomorrow's stations show on the line as nodes and titles, display only";
-var BUILD_AT = "2026-12-20T17:15:56.388Z";
+var BUILD_SUBJECT = "fix(card): a missing-source notice is not a lesson description; three stations ahead";
+var BUILD_AT = "2026-12-20T17:16:50.513Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
