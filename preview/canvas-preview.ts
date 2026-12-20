@@ -309,17 +309,31 @@ function draw(layout: ReturnType<typeof layoutPath>) {
     }
   }
 
-  /* بوابة الواجب: ماسة ١٦px في نص الفراغ بين بادجين، مش بتلمس حاجة. */
+  /* بوابة الواجب: عقدة دائرية ١٦ على العمود — قفل ٨px مقفولة، صح مفتوحة.
+     والسطر بيتكتب مرة واحدة جنب أقرب عقدة جاية مقفولة. */
+  const LOCK_SVG = '<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M2.3 3.5V2.7a1.7 1.7 0 0 1 3.4 0v.8" fill="none" stroke="currentColor" stroke-width="1"/><rect x="1.5" y="3.4" width="5" height="3.7" rx="1.1" fill="currentColor"/></svg>';
+  const CHECK_SVG = '<svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 4.1 3.2 5.8 6.5 2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  let labelShown = false;
   layout.badges.forEach((b, i) => {
     if (i === 0) return;
     const prevCard = layout.cards[i - 1];
     const prevBottom = prevCard.y + prevCard.h;
     const gap = b.y - b.r - prevBottom;
     if (gap < 40) return;
+    const locked = STATIONS[i - 1].state !== "done";
     const g = document.createElement("div");
-    g.className = "gate";
-    g.style.cssText = `left:${SPINE_X - 6}px;top:${prevBottom + gap / 2 - 6}px`;
+    g.className = "gate" + (locked ? " gate-locked" : " gate-open");
+    g.style.cssText = `left:${SPINE_X - 8}px;top:${prevBottom + gap / 2 - 8}px`;
+    g.innerHTML = locked ? LOCK_SVG : CHECK_SVG;
     root.appendChild(g);
+    if (locked && !labelShown) {
+      labelShown = true;
+      const lb = document.createElement("span");
+      lb.className = "gate-label";
+      lb.textContent = "بوابة الواجب مقفولة";
+      lb.style.cssText = `right:${VIEW_W - SPINE_X + 12}px;top:${prevBottom + gap / 2}px`;
+      root.appendChild(lb);
+    }
   });
 
   document.body.style.height = `${Math.max(VIEW_H, layout.worldH + 8)}px`;
