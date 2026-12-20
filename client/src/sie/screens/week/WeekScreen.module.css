@@ -325,7 +325,7 @@
   flex-direction: column;
   gap: var(--s-5);
   /* The dock floats: the last day keeps its own clearance. */
-  padding-bottom: calc(var(--dock-h, 76px) + 16px);
+  padding-bottom: calc(var(--dock-h, 76px) + 24px);
 }
 
 .weekDay {
