@@ -224,3 +224,140 @@
     margin-top: 48px;
   }
 }
+
+/* ---- مسار النهاردة: خط واحد والمادة عقدة عليه ---- */
+.path {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 0 0;
+  list-style: none;
+  width: 100%;
+}
+
+/* الخط الرأسي المتصل بين العقد */
+.path::before {
+  content: "";
+  position: absolute;
+  inset-block: 18px;
+  inset-inline-end: 9px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(230, 85, 24, 0.45) 45%, rgba(255, 255, 255, 0.06));
+}
+
+.summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 26px 6px 0;
+  font-size: 11.5px;
+  color: #a9b0b8;
+}
+
+.summaryCount {
+  font-weight: 700;
+  color: #e6eaee;
+}
+
+.summaryTime {
+  font-variant-numeric: tabular-nums;
+}
+
+.row,
+.slot {
+  position: relative;
+  padding-inline-start: 0;
+  padding-inline-end: 26px;
+}
+
+.node {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 18px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #16191e;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+}
+
+.row[data-path-state="done"] .node {
+  background: #e65518;
+  border-color: #e65518;
+}
+
+.slotActive .node,
+.row[data-path-state="now"] .node {
+  background: #e65518;
+  border-color: #ffb08a;
+  box-shadow: 0 0 0 4px rgba(230, 85, 24, 0.18);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  padding-inline-end: 26px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(20, 23, 28, 0.7);
+}
+
+.row[data-path-state="done"] {
+  padding-block: 8px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.row[data-path-state="next"] {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.tick {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(230, 85, 24, 0.16);
+  color: #ffb08a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.rowText {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #eef1f4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row[data-path-state="done"] .rowTitle {
+  color: #9aa1a9;
+  text-decoration: line-through;
+  text-decoration-color: rgba(230, 85, 24, 0.6);
+}
+
+.rowMeta {
+  font-size: 11px;
+  color: #8a8078;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slotActive {
+  padding-inline-end: 0;
+}

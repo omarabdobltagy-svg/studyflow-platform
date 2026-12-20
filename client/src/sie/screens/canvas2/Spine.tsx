@@ -9,10 +9,11 @@ function isDone(node: CanvasNode): boolean {
 }
 
 /**
- * One vertical line through the day. The station he is on sits in the middle of
- * the screen, the finished ones above it, the next ones below. Between every two
- * stations there is one connector that says what the hop is: done, running, or
- * how long the next one takes.
+ * مسار النهاردة: خط رأسي واحد، والمادة كلها عقدة عليه.
+ *
+ * خلصت → عقدة صغيرة مطوية بعلامة صح. دلوقتي → أكبر حاجة على الشاشة، كل
+ * خطواتها ظاهرة. جاية → وسط، باينة بس أهدى. الخط بينهم متصل، وعقدة «دلوقتي»
+ * عليها علامة البراند عشان العين تلاقيها فورًا.
  */
 export function Spine({
   nodes,
@@ -34,60 +35,85 @@ export function Spine({
   missedIds?: string[];
   onOpen?: (node: CanvasNode) => void;
   branches?: Map<string, BranchItem[]>;
-  /** Open on the station he is on. The canvas keeps its own scroll, so it does not. */
   centre?: boolean;
   onToggleStep?: (nodeId: string, stepId: string, done: boolean) => void;
   onChangeMethod?: (node: CanvasNode) => void;
   methodBusy?: boolean;
 }) {
-  const activeRef = useRef<HTMLDivElement>(null);
+  const activeRef = useRef<HTMLLIElement>(null);
 
-  /* on a phone the line is taller than the screen: open on the station he is on */
   useEffect(() => {
     if (!centre) return;
     const toActive = () => activeRef.current?.scrollIntoView({ block: "start" });
     toActive();
-    /* a photo or a font landing after the first paint moves the line, so the
-       station is centred again once the page has settled */
     const timer = window.setTimeout(toActive, 260);
     return () => window.clearTimeout(timer);
   }, [activeIndex, nodes.length, centre]);
 
-  return (
-    <div className={styles.spine} data-spine>
-      {nodes.map((node, index) => (
-        <React.Fragment key={node.id}>
+  const doneCount = nodes.filter(isDone).length;
 
-          <div
-            className={`${styles.slot}${index === activeIndex ? ` ${styles.slotActive}` : ""}`}
-            style={{ animationDelay: `${index * 60}ms` }}
-            ref={index === activeIndex ? activeRef : undefined}
-          >
-            <Station
-              node={node}
-              index={index + 1}
-              active={index === activeIndex}
-              next={index === activeIndex + 1}
-              onComplete={onComplete ? () => onComplete(node) : undefined}
-              onMiss={onMiss ? () => onMiss(node) : undefined}
-              missed={missedIds?.includes(node.id)}
-              onOpen={onOpen ? () => onOpen(node) : undefined}
-              branches={branches?.get(node.id)}
-              onToggleStep={onToggleStep}
-              onChangeMethod={onChangeMethod}
-              methodBusy={methodBusy}
-              afterAction={
-                index === activeIndex && index + 1 < nodes.length
-                  ? isDone(node)
-                    ? "تم"
-                    : `التالي · ${durationAr(Math.max(15, nodes[index + 1].estimateMin))}`
-                  : null
-              }
-            />
-          </div>
-        </React.Fragment>
-      ))}
-    </div>
+  return (
+    <ol className={styles.path} data-path>
+      <li className={styles.summary} data-path-summary>
+        <span className={styles.summaryCount}>{`${doneCount} من ${nodes.length} مواد`}</span>
+        <span className={styles.summaryTime}>
+          {`فاضل ${durationAr(nodes.filter((n) => !isDone(n)).reduce((sum, n) => sum + Math.max(0, n.estimateMin), 0))}`}
+        </span>
+      </li>
+      {nodes.map((node, index) => {
+        const state = isDone(node) && index < activeIndex ? "done" : index === activeIndex ? "now" : "next";
+        if (state === "now") {
+          return (
+            <li
+              key={node.id}
+              className={`${styles.slot} ${styles.slotActive}`}
+              ref={activeRef}
+              data-path-state="now"
+            >
+              <span className={styles.node} aria-hidden="true" />
+              <Station
+                node={node}
+                index={index + 1}
+                active
+                next={false}
+                onComplete={onComplete ? () => onComplete(node) : undefined}
+                onMiss={onMiss ? () => onMiss(node) : undefined}
+                missed={missedIds?.includes(node.id)}
+                onOpen={onOpen ? () => onOpen(node) : undefined}
+                branches={branches?.get(node.id)}
+                onToggleStep={onToggleStep}
+                onChangeMethod={onChangeMethod}
+                methodBusy={methodBusy}
+                afterAction={index + 1 < nodes.length ? `التالي · ${durationAr(Math.max(15, nodes[index + 1].estimateMin))}` : null}
+              />
+            </li>
+          );
+        }
+        const method = node.method;
+        return (
+          <li key={node.id} className={styles.row} data-path-state={state}>
+            <span className={styles.node} aria-hidden="true" />
+            {state === "done" ? (
+              <>
+                <span className={styles.tick} aria-hidden="true">✓</span>
+                <span className={styles.rowText}>
+                  <span className={styles.rowTitle}>{node.title}</span>
+                  <span className={styles.rowMeta}>{`${node.subjectName ?? ""} · خلصت`}</span>
+                </span>
+              </>
+            ) : (
+              <span className={styles.rowText}>
+                <span className={styles.rowTitle}>{node.title}</span>
+                <span className={styles.rowMeta}>
+                  {`${node.subjectName ?? ""} · ${method?.nameAr ?? "من غير طريقة"}`}
+                  {method ? ` · ${method.steps.length} خطوات · ${durationAr(Math.max(5, method.fullMinutes ?? node.estimateMin))}` : ""}
+                </span>
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 

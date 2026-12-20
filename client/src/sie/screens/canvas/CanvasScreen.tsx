@@ -984,7 +984,9 @@ export function CanvasScreen() {
      and its touch-action: none swallowed the drag, which is why the screen
      neither panned nor scrolled. Tablets and desktop keep the pan and the pinch,
      where the field is a single artboard with something to move. */
-  const pz = useCanvasPanZoom({ enabled: !isPhone, fitScale: scale, artW: 1180, artH: fieldH });
+  /* مفيش لوحة متحركة خلاص: الشاشة مستند عادي بيسكرول. طبقة السحب كانت
+     بتاخد اللمس (touch-action:none) فالصفحة مش بتتحرك بالإصبع على التابلت. */
+  const pz = useCanvasPanZoom({ enabled: false, fitScale: scale, artW: 1180, artH: fieldH });
 
   /* The dock floats over the field here, and its default 22px left the rounded
      bottom edge glued to the window edge. */
@@ -1268,7 +1270,6 @@ export function CanvasScreen() {
       ? { title: "محاضرات المنصة", sub: `${num(snapshot.progress.programLectures.done)} من ${num(snapshot.progress.programLectures.total)} · برمجة`, to: "#/teachers" }
       : null,
     tomorrow && tomorrow.nodes.length > 0 ? { title: "خطة بكرة", sub: `${num(tomorrow.nodes.length)} خطوات · ${tomorrow.dayLabel}`, to: "#/week" } : null,
-    { title: "خطة النهاردة", sub: `${num(doneNodes.length)} خلص من ${num(today?.nodes.length ?? 0)}`, to: "#/week" },
     snapshot?.yearEnd?.papers?.length ? { title: "آخر السنة", sub: `${num(snapshot.yearEnd.papers.length)} مواد`, to: "#/year" } : null,
   ].filter(Boolean) as Array<{ title: string; sub: string; to: string }>;
 
@@ -1768,43 +1769,7 @@ export function CanvasScreen() {
             })}
           </nav>
 
-          <div className="mw-session">
-            <div className="mw-sess-top">
-              <span className="mw-sess-lbl">خطة النهاردة</span>
-              <span className="mw-sess-time">{metric === "task" ? arParts(openNodes.length) : `${num(remainingMin)} د`}</span>
-            </div>
-            <div className="mw-sess-title">{hero?.title ?? "مفيش خطوات مفتوحة"}</div>
-            <div className="mw-sess-bar">
-              <i
-                style={{
-                  width: `${today && today.nodes.length > 0 ? Math.round((doneNodes.length / today.nodes.length) * 100) : 0}%`,
-                }}
-              />
-            </div>
-            <div className="mw-sess-foot">
-              <span>
-                {num(doneNodes.length)} من {num(today?.nodes.length ?? 0)} خلصت
-              </span>
-              <span>{metric === "task" ? `يتبقّى ${arParts(openNodes.length)}` : `يتبقّى ${num(remainingMin)} د`}</span>
-            </div>
-            {heroNode && heroNode.status !== "done" ? (
-              <div className="mw-sess-actions">
-                <button
-                  type="button"
-                  className="mw-sess-done"
-                  disabled={actions.completeNode.isPending}
-                  onClick={() =>
-                    void actions.completeNode.mutateAsync({
-                      nodeId: heroNode.id,
-                      actualMin: heroNode.estimateMin,
-                    })
-                  }
-                >
-                  خلصت
-                </button>
-              </div>
-            ) : null}
-          </div>
+
 
           <div className="mw-coverage">
             <h3>تغطية المنهج</h3>
