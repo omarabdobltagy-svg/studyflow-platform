@@ -30594,10 +30594,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "82d8fcdb02e73ce9cbce503aeb0aaf18bb50ff85";
+var BUILD_COMMIT = "30e10cd6d6fc4051c1805f6342bfc94cc49a39de";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): daily target is 85% of the cap, not the cap; bootstrap response cached per user";
-var BUILD_AT = "2026-12-20T09:48:17.390Z";
+var BUILD_SUBJECT = "fix(cache): a write tells the next bootstrap to skip the isolate cache";
+var BUILD_AT = "2026-12-20T09:49:07.942Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33171,7 +33171,8 @@ var sie_worker_default = {
       }
       const isBootstrapRead = method === "GET" && (url2.pathname === "/api/core/bootstrap" || url2.pathname === "/api/core/bootstrap/");
       const bootstrapKey = `${viewer.userId ?? `guest:${sid}`}|${isDemo ? 1 : 0}`;
-      if (isBootstrapRead) {
+      const afterWrite = (request.headers.get("x-sie-after-write") || "") === "1";
+      if (isBootstrapRead && !afterWrite) {
         const hit = bootstrapCache.get(bootstrapKey);
         if (hit && hit.epoch === coreWriteEpoch) {
           return cachedJsonResponse(hit.body, setCookies, "hit");
