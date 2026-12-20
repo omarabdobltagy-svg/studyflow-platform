@@ -701,7 +701,7 @@ export function SettingsScreen() {
                     <span className={styles.swatchCard}>
                       <span className={styles.swatchTitle}>مسار النهاردة</span>
                       <span className={styles.swatchNum}>
-                        {arDigits(5)} خطوات
+                        {arDigits(5)} مهام
                       </span>
                       <span className={styles.swatchFill} />
                     </span>

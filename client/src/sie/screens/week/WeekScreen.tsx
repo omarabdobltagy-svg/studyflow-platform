@@ -295,7 +295,9 @@ export function WeekScreen() {
             onClick={() => shift(1)}
             aria-label={view === "month" ? "الشهر الجاي" : "الأسبوع الجاي"}
           >
-            <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
+            {/* In RTL "next" is to the left: the arrow points where the user is
+                going, not where the label sits in the DOM. */}
+            <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           <label className={styles.datePill}>
             <CalendarDays size={14} strokeWidth={1.8} aria-hidden="true" />
@@ -319,7 +321,7 @@ export function WeekScreen() {
             onClick={() => shift(-1)}
             aria-label={view === "month" ? "الشهر اللي فات" : "الأسبوع اللي فات"}
           >
-            <ChevronLeft size={18} strokeWidth={2} aria-hidden="true" />
+            <ChevronRight size={18} strokeWidth={2} aria-hidden="true" />
           </button>
           {/* The switch belongs on the same line as the date: four stacked
               controls were pushing the first task below half the screen. */}
