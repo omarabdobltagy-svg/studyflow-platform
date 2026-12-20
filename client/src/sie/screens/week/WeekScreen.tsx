@@ -275,6 +275,9 @@ export function WeekScreen() {
           }}
         />
 
+        {/* One bar: the nav on the right, the week's total on the left. Two
+            stacked rows put the first day halfway down a 800 screen. */}
+        <div className={styles.calBar}>
         <header className={styles.calHead}>
           {/* Two arrows move the whole window; the day strip below still jumps
               by day. */}
@@ -343,6 +346,7 @@ export function WeekScreen() {
             )}
           </p>
         ) : null}
+        </div>
 
         {view === "week" ? (
           <WeekBoard

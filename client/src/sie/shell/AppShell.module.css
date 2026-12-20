@@ -164,6 +164,47 @@
   }
 }
 
+/* 1280 landscape, the real tablet: the same one-row head as the tablet rule,
+   one size smaller. Stacked, the lockup and the title alone were 130px of a
+   800px screen before the screen's own bar had drawn anything. */
+@media (min-width: 1200px) and (orientation: landscape) {
+  .main {
+    padding-top: 10px;
+    gap: 10px;
+  }
+
+  .pageHead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+
+  .pageHead > h1 {
+    order: 1;
+    font-size: 21px;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .pageHead > .bar {
+    order: 2;
+    position: static;
+    margin-inline: 0;
+    margin-inline-end: 52px;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .homeBrandSign {
+    font-size: 9.5px;
+    letter-spacing: 0.28em;
+  }
+}
+
 @media (min-width: 1440px) {
   .main {
     max-width: 1320px;

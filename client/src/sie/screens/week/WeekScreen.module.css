@@ -423,6 +423,17 @@
   cursor: pointer;
 }
 
+/* The nav and the week's total share one bar. Stacked, they were two rows of
+   chrome above the first day. */
+.calBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
 /* One box, five parts: [>] [التقويم · ١٩ — ٢٥ ديسمبر] [<] [أسبوع | شهر].
    It used to be separate controls with their own backgrounds in a plain flex
    row, and on a 1280 landscape that row was wider than its column: the switch
@@ -810,4 +821,32 @@
   content: "";
   position: absolute;
   inset: -5px -2px;
+}
+
+/* 1280 landscape is the real tablet: the chrome above the first day has to fit
+   in 180px, so the banner, the nav bar and the total shrink to one line each
+   and the week itself starts before the 200th pixel. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .weekWrap {
+    gap: 6px;
+    padding-top: 2px;
+  }
+
+  .setupBanner {
+    padding: 4px 10px;
+    font-size: 11px;
+  }
+
+  .setupBanner button {
+    padding: 3px 9px;
+    font-size: 10.5px;
+  }
+
+  .calBar {
+    flex-wrap: nowrap;
+  }
+
+  .weekTotal {
+    font-size: 11.5px;
+  }
 }

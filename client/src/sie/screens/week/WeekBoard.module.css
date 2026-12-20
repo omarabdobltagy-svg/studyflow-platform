@@ -27,10 +27,17 @@
   border: 1px solid var(--line);
 }
 
+/* Today is a colour, not a frame. A border around the whole row turned the
+   day's cards into one wide card, and the day looked like a different widget
+   from the six beside it. The row keeps its own edge; the items and the day
+   number carry the accent. */
 .row[data-today] {
-  /* The same active treatment the day screen uses: one state, one look. */
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: var(--surface);
+}
+
+.row[data-today] .item {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .row[data-bare] {
@@ -366,4 +373,45 @@
   font-weight: 600;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+}
+
+/* 1280 landscape: seven days in one screen, no scroll. A day row is 56px and
+   the gap between rows is 6, so the week ends above the dock. */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .board {
+    gap: 6px;
+  }
+
+  .row {
+    min-height: 56px;
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .row[data-bare] {
+    min-height: 34px;
+  }
+
+  .item {
+    padding: 4px 7px;
+    gap: 2px;
+  }
+
+  .itemSubject,
+  .itemMin {
+    font-size: 10.5px;
+  }
+
+  .itemTopic {
+    font-size: 11.5px;
+    line-height: 1.25;
+  }
+
+  .dayName {
+    font-size: 10px;
+  }
+
+  .dayDate {
+    font-size: 14px;
+  }
 }
