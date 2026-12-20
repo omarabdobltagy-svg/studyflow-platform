@@ -29543,6 +29543,7 @@ function computeBootstrapSnapshot(state, viewer) {
       mode: state.currentPlan.mode,
       generatedAt: state.currentPlan.generatedAt,
       lastKnown: false,
+      energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
       days: state.currentPlan.days.map((day) => ({
         date: day.date,
         /* الليبل بيتحسب وقت القراءة، مش محفوظ مع الخطة: الخطة المخزّنة كانت
@@ -30589,10 +30590,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "c0becbe1a33259502ad4b0f59eb66a1246c8a129";
+var BUILD_COMMIT = "ebb3902a24bc61a2893039f17097929bdc152a6b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): energy debt never travels past the day after tomorrow";
-var BUILD_AT = "2026-12-20T09:46:08.677Z";
+var BUILD_SUBJECT = "fix(plan): unscheduled lessons reach the snapshot so the student sees them";
+var BUILD_AT = "2026-12-20T09:47:01.396Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
