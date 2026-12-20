@@ -40,6 +40,7 @@ interface AccountRow {
      is the same as "generation zero, never verified". */
   session_epoch?: number;
   email_verified_at?: string | null;
+  recovery_email?: string | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -54,6 +55,7 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     updatedAt: row.updated_at,
     sessionEpoch: row.session_epoch ?? 0,
     emailVerifiedAt: row.email_verified_at ?? null,
+    recoveryEmail: row.recovery_email ?? null,
   };
 }
 
@@ -69,6 +71,18 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
     async findById(userId: string) {
       const row = await db.prepare("SELECT * FROM accounts WHERE id = ?1").bind(userId).first<AccountRow>();
       return row ? toRecord(row) : null;
+    },
+    async findByRecoveryEmail(normalized: string) {
+      try {
+        const row = await db
+          .prepare("SELECT * FROM accounts WHERE recovery_email = ?1")
+          .bind(normalized)
+          .first<AccountRow>();
+        return row ? toRecord(row) : null;
+      } catch {
+        /* a database that has not run 0009 yet has no such column */
+        return null;
+      }
     },
     async create(record: AuthAccountRecord) {
       await db

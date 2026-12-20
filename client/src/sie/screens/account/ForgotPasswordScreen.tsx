@@ -86,7 +86,12 @@ export default function ForgotPasswordScreen() {
               </h2>
               {!sent && (
                 <p className={styles.panelSub}>
-                  الاسترجاع دلوقتي بالإيميل. لو سجلت برقم موبايل، كلمنا وإحنا نظبطها معاك.
+                  الاسترجاع بالإيميل. ولو حسابك على رقم موبايل من غير بريد متسجل، مفيش رابط
+                  يوصلك — ابعتلنا على{" "}
+                  <a href="mailto:hello@mehwar.app" dir="ltr">
+                    hello@mehwar.app
+                  </a>{" "}
+                  وإحنا نرجّعك.
                 </p>
               )}
             </div>

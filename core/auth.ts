@@ -96,6 +96,8 @@ export interface AuthViewer {
   userId: string | null;
   identifierMasked: string | null;
   displayName: string | null;
+  /** Whether the account signs in with a phone number or an address. */
+  identifierKind?: "phone" | "email";
   /**
    * Whether this account has already been through the platform step. It lives
    * on the account, not on the device: a student who signs in on a new phone
@@ -134,12 +136,21 @@ export interface AuthAccountRecord {
   sessionEpoch?: number;
   /** When the student opened the link that proved the address is his. */
   emailVerifiedAt?: string | null;
+  /**
+   * The address a phone account can be reached on. A student who signed up with
+   * a mobile number has nothing to send a reset link to; this is what he adds
+   * from settings, and the reset flow looks here too.
+   */
+  recoveryEmail?: string | null;
 }
 
 export interface AuthAccountStore {
   findByIdentifier(normalized: string): Promise<AuthAccountRecord | null>;
   findById(userId: string): Promise<AuthAccountRecord | null>;
   create(record: AuthAccountRecord): Promise<void>;
+  /* The second lookup a reset does: a phone account is reachable through the
+     address it added, not through the number it signs in with. */
+  findByRecoveryEmail?(normalized: string): Promise<AuthAccountRecord | null>;
 }
 
 export interface AuthStateStoreLike {
@@ -382,6 +393,7 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     userId: record.id,
     identifierMasked: maskIdentifier(record.identifierNormalized, record.identifierKind),
     displayName: record.displayName,
+    identifierKind: record.identifierKind,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
