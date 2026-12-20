@@ -30462,7 +30462,9 @@ function computeBootstrapSnapshot(state, viewer) {
             unitName: node2.unitName ?? CATALOG_LESSONS.find((l) => l.id === node2.linkedLessonIds?.[0])?.chapterTitle ?? CATALOG_LESSONS.find((l) => {
               const label = (node2.lessonLabels?.[0] ?? "").trim();
               if (!label) return false;
-              return l.titleAr.trim() === label || label === `${l.chapterTitle.trim()}: ${l.titleAr.trim()}`;
+              const t = l.titleAr.trim();
+              const c = l.chapterTitle.trim();
+              return t === label || label.includes(t) && label.includes(c);
             })?.chapterTitle ?? null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
@@ -31524,10 +31526,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9fe24fc0e119f8a40cdae36c7acd6ec356799fe5";
+var BUILD_COMMIT = "5507d54664c2bee90a934534b593b1a3762a2db6";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(station): match the unit against the plan's branch:lesson label too";
-var BUILD_AT = "2026-12-20T16:48:55.065Z";
+var BUILD_SUBJECT = "fix(station): match the unit on the lesson title inside the label, not the separator";
+var BUILD_AT = "2026-12-20T16:49:35.150Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
