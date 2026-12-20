@@ -2291,3 +2291,11 @@
   word-break: normal;
   overflow-wrap: break-word;
 }
+
+/* التابلت (٧٦٨–١٠٢٣): العمود بياخد العرض المتاح، فالكارت مايفضلش بعرض الموبايل
+   وسايب ١٩٠ بكسل فاضي على كل جنب. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .active {
+    max-width: min(720px, 100% - 48px);
+  }
+}

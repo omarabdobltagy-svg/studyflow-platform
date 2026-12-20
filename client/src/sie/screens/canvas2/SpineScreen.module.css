@@ -874,3 +874,29 @@
   font-size: 11px;
   color: var(--text-faint);
 }
+
+/* ============================================================================
+   Tablet (768–1023): the column uses the width it has, and the page scrolls.
+   `.body` was display:block here, so `.scroll` grew past the screen instead of
+   scrolling inside it: the last cards were cut and unreachable.
+   ============================================================================ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .center {
+    min-height: 0;
+  }
+
+  .scroll {
+    /* the sticky header is 80 tall: a card scrolled to the top lands below it */
+    scroll-padding-top: 88px;
+  }
+
+  .header {
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 18px rgba(0, 0, 0, 0.45);
+  }
+}
