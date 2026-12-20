@@ -231,7 +231,30 @@ export default function PlanScreen() {
   const tomorrowIso = addDays(snapshot?.todayIso ?? dateIso, 1);
 
   if (isLoading) {
-    return <div style={{ minHeight: "100dvh", background: "#08090B" }} />;
+    /* شاشة فاضية لحد ما الخطة توصل = تطبيق ميت. الشكل نفسه، باهت: نفس
+       الأعمدة ونفس ارتفاعات الكروت، فمفيش قفزة لما البيانات تجي. */
+    return (
+      <div className={styles.skelScreen} aria-busy="true">
+        <span className={styles.skelHead} data-skeleton />
+        <div className={styles.skelCol}>
+          <span className={styles.skelCard} data-skeleton />
+          <span className={styles.skelRow} data-skeleton />
+          <span className={styles.skelRow} data-skeleton />
+          <span className={styles.skelRow} data-skeleton />
+        </div>
+        <div className={styles.skelCol}>
+          <span className={styles.skelBig} data-skeleton />
+          <span className={styles.skelCard} data-skeleton />
+          <span className={styles.skelCard} data-skeleton />
+          <span className={styles.skelCard} data-skeleton />
+        </div>
+        <div className={styles.skelCol}>
+          <span className={styles.skelCard} data-skeleton />
+          <span className={styles.skelRow} data-skeleton />
+          <span className={styles.skelRow} data-skeleton />
+        </div>
+      </div>
+    );
   }
 
   if (isError || !snapshot) {

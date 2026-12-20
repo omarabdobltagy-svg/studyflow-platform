@@ -241,3 +241,56 @@
     display: none;
   }
 }
+
+/* skeleton الخطة: نفس شبكة الشاشة (يمين/وسط/شمال) بنفس الارتفاعات. */
+.skelScreen {
+  display: grid;
+  grid-template-columns: 232px 1fr 248px;
+  gap: 18px;
+  padding: 18px;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  background: #08090b;
+  align-content: start;
+}
+.skelHead {
+  grid-column: 1 / -1;
+  height: 56px;
+  border-radius: 0 0 18px 18px;
+}
+.skelCol {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.skelCard,
+.skelRow,
+.skelBig,
+.skelHead {
+  display: block;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  animation: plan-pulse 1.6s ease-in-out infinite;
+}
+.skelCard {
+  height: 96px;
+}
+.skelRow {
+  height: 44px;
+}
+.skelBig {
+  height: 220px;
+}
+@keyframes plan-pulse {
+  0%, 100% { opacity: 0.05; }
+  50% { opacity: 0.09; }
+}
+@media (max-width: 1023px) {
+  .skelScreen {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skelCard, .skelRow, .skelBig, .skelHead { animation: none; opacity: 0.06; }
+}
