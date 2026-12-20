@@ -450,11 +450,12 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
   const W = 240;
   const H = 172;
   const cx = W / 2;
-  const apexY = 22;
-  const Hc = 88;
+  const apexY = 14;
+  const Hc = 138;
   const R = 100;
-  const k = 0.28;
-  const MER = 32;
+  /* The camera is low: the base ellipse is almost a flat line. */
+  const k = 0.08;
+  const MER = 56;
   const NECK = 0.02;
 
   /* A rounded-square section, so a turn of the surface reads on screen: the
@@ -465,8 +466,13 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     return 1 / Math.pow(Math.pow(c, 2.5) + Math.pow(s, 2.5), 1 / 2.5);
   };
 
+  /* Narrow the whole way up, then it opens hard in the last 15%: that last
+     flare is what makes it a funnel instead of a cone. */
+  const prof = (t: number) =>
+    t <= 0.85 ? Math.pow(t, 1.5) : 0.783 + 0.217 * Math.pow((t - 0.85) / 0.15, 0.6);
+
   const at = (t: number, a: number, y0: number, R0: number) => {
-    const r = R0 * Math.pow(t, 1.5) * shape(a + phase);
+    const r = R0 * prof(t) * shape(a + phase);
     const th = a + phase;
     return { x: cx + r * Math.cos(th), y: y0 + t * Hc + r * Math.sin(th) * k };
   };
@@ -495,18 +501,42 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
     { y0: apexY + 16, R0: R * 1.04, op: 0.4 },
     { y0: apexY, R0: R, op: 1 },
   ];
+  /* Rings only low down, and faint: above half they read as a lampshade. */
   const rings = [
-    { t: 0.2, op: 0.06 },
-    { t: 0.32, op: 0.08 },
-    { t: 0.44, op: 0.1 },
-    { t: 0.55, op: 0.15 },
-    { t: 0.66, op: 0.12 },
-    { t: 0.78, op: 0.1 },
-    { t: 0.88, op: 0.08 },
-    { t: 1, op: 0.07 },
+    { t: 0.12, op: 0.1 },
+    { t: 0.24, op: 0.09 },
+    { t: 0.36, op: 0.08 },
+    { t: 0.48, op: 0.07 },
   ];
 
   const mer = Array.from({ length: MER }, (_, i) => (i / MER) * Math.PI * 2);
+
+  /* The body, not just its lines: the silhouette down the left, around the
+     base, and back up the right. */
+  const body = (y0: number, R0: number) => {
+    const aL = Math.PI - phase;
+    const aR = -phase;
+    const pts: string[] = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = NECK + ((1 - NECK) * i) / 14;
+      const p = at(t, aL, y0, R0);
+      pts.push(`${i === 0 ? "M" : "L"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    }
+    for (let i = 1; i <= 32; i++) {
+      const a = aL + ((aR - aL) * i) / 32;
+      const p = at(1, a, y0, R0);
+      pts.push(`L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    }
+    for (let i = 1; i <= 14; i++) {
+      const t = 1 - ((1 - NECK) * i) / 14;
+      const p = at(t, aR, y0, R0);
+      pts.push(`L${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+    }
+    return `${pts.join("")}Z`;
+  };
+
+  const band = (from: number, to: number, y0: number, R0: number) =>
+    mer.map((a) => meridian(a, y0, R0, from, to, 4)).join("");
 
   return (
     <svg
@@ -521,44 +551,70 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
           <stop offset="40%" stopColor="#f4621b" stopOpacity="0.16" />
           <stop offset="100%" stopColor="#f4621b" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id="covBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.045" />
+          <stop offset="50%" stopColor="#fff" stopOpacity="0.025" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0.008" />
+        </linearGradient>
+        <radialGradient id="covLight" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff7828" stopOpacity="0.14" />
+          <stop offset="100%" stopColor="#ff7828" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="covGround" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#ff6e28" stopOpacity="0.1" />
+          <stop offset="100%" stopColor="#ff6e28" stopOpacity="0" />
+        </radialGradient>
       </defs>
+
+      {/* The ground the funnel stands on. */}
+      <ellipse cx={cx} cy={apexY + Hc + 12} rx={R * 1.1} ry="6" fill="url(#covGround)" stroke="none" />
+
       {layers.map((l, li) => (
-        <g key={li} opacity={l.op} fill="none" stroke="#fff" strokeWidth="0.7">
-          <path d={mer.map((a) => meridian(a, l.y0, l.R0, 0.5, 1, 5)).join("")} strokeOpacity={0.13} />
-          <path d={mer.map((a) => meridian(a, l.y0, l.R0, NECK, 0.5, 5)).join("")} strokeOpacity={0.075} />
-          {rings.map((r) => (
-            <path key={r.t} d={ring(r.t, l.y0, l.R0)} strokeOpacity={r.op} />
-          ))}
+        <g key={li} opacity={l.op}>
+          <path d={body(l.y0, l.R0)} fill="url(#covBody)" stroke="none" />
+          <circle cx={cx} cy={l.y0 + 2} r={Hc * 0.6} fill="url(#covLight)" stroke="none" />
+          <g fill="none" stroke="#fff" strokeWidth="0.6">
+            <path d={band(0.7, 1, l.y0, l.R0)} strokeOpacity={0.08} />
+            <path d={band(0.35, 0.7, l.y0, l.R0)} strokeOpacity={0.14} />
+            <path d={band(NECK, 0.35, l.y0, l.R0)} strokeOpacity={0.22} />
+            {rings.map((r) => (
+              <path key={r.t} d={ring(r.t, l.y0, l.R0)} strokeOpacity={r.op} />
+            ))}
+          </g>
         </g>
       ))}
-      <circle cx={cx} cy={apexY + 2} r="20" fill="url(#covApex)" stroke="none" />
-      <circle cx={cx} cy={apexY + 2} r="6" fill="#f4621b" stroke="none" />
+      <circle cx={cx} cy={apexY + 2} r="16" fill="url(#covApex)" stroke="none" />
+      <circle cx={cx} cy={apexY + 2} r="5" fill="#f4621b" stroke="none" />
     </svg>
   );
 }
 
 /**
- * The week's plan as bars. Every number here is a plan node's dueDate and
- * status: the column is how many lessons are planned that day, the orange part
- * is how many are done. Nothing is invented.
+ * The week's plan as bars, split by subject. Every lesson is planned five a
+ * day, so the height is always five: what changes day to day is which
+ * subjects land on that day, and that is what the segments show.
  */
-function WeekBars({ days }: { days: { date: string; nodes: { status: string }[] }[] }) {
+function WeekBars({ days }: { days: { date: string; nodes: { status: string; subjectName: string }[] }[] }) {
   const [scope, setScope] = useState<"week" | "all">("week");
   const view = scope === "week" ? days.slice(0, 7) : days;
-  const rows = view.map((d) => ({
-    date: d.date,
-    planned: d.nodes.length,
-    done: d.nodes.filter((n) => n.status === "done").length,
-  }));
-  const max = Math.max(1, ...rows.map((r) => r.planned));
-  const planned = rows.reduce((a, r) => a + r.planned, 0);
+  const subjects = [...new Set(days.flatMap((d) => d.nodes.map((n) => n.subjectName)))];
+  const palette = ["#6b8fd7", "#5aa9a0", "#a98ac9", "#c2a15a", "#8a9a5b", "#b06f8f"];
+  const color = (name: string) => palette[Math.max(0, subjects.indexOf(name)) % palette.length];
+
+  const rows = view.map((d) => {
+    const total = d.nodes.length;
+    const done = d.nodes.filter((n) => n.status === "done").length;
+    const by: Record<string, number> = {};
+    for (const n of d.nodes) by[n.subjectName] = (by[n.subjectName] ?? 0) + 1;
+    return { date: d.date, total, done, parts: subjects.filter((s) => by[s]).map((s) => ({ s, n: by[s] })) };
+  });
+  const max = Math.max(1, ...rows.map((r) => r.total));
+  const planned = rows.reduce((a, r) => a + r.total, 0);
   const done = rows.reduce((a, r) => a + r.done, 0);
-  const avg = planned / Math.max(1, rows.length);
-  const AREA = 44;
-  const dayName = (iso: string) => {
-    const d = new Date(`${iso}T00:00:00`);
-    return d.toLocaleDateString("ar-EG", { weekday: "short" });
-  };
+  const AREA = 46;
+  const dayName = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "short" });
+  const shortDate = (iso: string) =>
+    new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { day: "numeric", month: "short" });
 
   return (
     <div className="mw-bars">
@@ -566,44 +622,52 @@ function WeekBars({ days }: { days: { date: string; nodes: { status: string }[] 
         <h4>دروس الأسبوع</h4>
         <div className="mw-bars-toggle" role="group" aria-label="عرض">
           <span className="mw-bars-lbl">عرض:</span>
-          <button
-            type="button"
-            className={scope === "week" ? "is-on" : ""}
-            onClick={() => setScope("week")}
-          >
+          <button type="button" className={scope === "week" ? "is-on" : ""} onClick={() => setScope("week")}>
             الأسبوع
           </button>
           <span className="mw-bars-sep">/</span>
-          <button
-            type="button"
-            className={scope === "all" ? "is-on" : ""}
-            onClick={() => setScope("all")}
-          >
+          <button type="button" className={scope === "all" ? "is-on" : ""} onClick={() => setScope("all")}>
             الكامل
           </button>
         </div>
       </div>
       <div className="mw-bars-plot" style={{ height: `${AREA + 14}px` }}>
-        <span
-          className="mw-bars-avg"
-          style={{ bottom: `${(avg / max) * AREA}px` }}
-          aria-hidden="true"
-        />
         {rows.map((r) => (
           <div className="mw-bars-col" key={r.date}>
-            <div className="mw-bars-stack" style={{ height: `${(r.planned / max) * AREA}px` }}>
-              <span className="mw-bars-val">{r.planned > 0 ? num(r.planned) : ""}</span>
-              <span
-                className="mw-bars-done"
-                style={{ height: r.planned > 0 ? `${(r.done / r.planned) * 100}%` : "0" }}
-              />
+            <div className="mw-bars-stack" style={{ height: `${(r.total / max) * AREA}px` }}>
+              <span className="mw-bars-val">{r.total > 0 ? num(r.total) : ""}</span>
+              <div className="mw-bars-fill">
+                {r.parts.map((p) => (
+                  <span
+                    key={p.s}
+                    className="mw-bars-seg"
+                    data-subject={p.s}
+                    style={{ height: `${(p.n / r.total) * 100}%`, background: color(p.s) }}
+                  />
+                ))}
+                {r.done > 0 ? (
+                  <span className="mw-bars-donebar" style={{ height: `${Math.max(6, (r.done / r.total) * 100)}%` }} />
+                ) : null}
+              </div>
             </div>
           </div>
         ))}
       </div>
       <div className="mw-bars-days">
-        {rows.map((r) => (
-          <span key={r.date}>{dayName(r.date)}</span>
+        {scope === "week" ? (
+          rows.map((r) => <span key={r.date}>{dayName(r.date)}</span>)
+        ) : (
+          <span className="mw-bars-range">
+            {shortDate(rows[0]?.date ?? "")} – {shortDate(rows[rows.length - 1]?.date ?? "")}
+          </span>
+        )}
+      </div>
+      <div className="mw-bars-legend">
+        {subjects.map((s) => (
+          <span key={s}>
+            <i style={{ background: color(s) }} />
+            {s}
+          </span>
         ))}
       </div>
       <p className="mw-bars-foot">

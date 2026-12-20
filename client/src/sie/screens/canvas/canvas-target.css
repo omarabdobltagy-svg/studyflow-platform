@@ -1874,3 +1874,71 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-bars-stack {
   overflow: visible;
 }
+
+/* Segments are subjects; the plot keeps the column shape and loses the line. */
+.mw-bars-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+.mw-bars-seg {
+  display: block;
+  width: 100%;
+  flex: 0 0 auto;
+}
+.mw-bars-donebar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  z-index: 2;
+}
+.mw-bars-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 8px;
+  font-size: 9px;
+  color: var(--text-faint);
+}
+.mw-bars-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.mw-bars-legend i {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.mw-bars-range {
+  font-size: 9px;
+  color: var(--text-faint);
+  text-align: center;
+  width: 100%;
+}
+
+/* A page-wide rule was drawing every path at 1.6px: the surface wants hair. */
+.mw-cov3d-svg path {
+  stroke-width: 0.6px !important;
+}
+.mw-cov3d-svg ellipse {
+  stroke: none !important;
+}
+.mw-bars-stack {
+  overflow: visible;
+  background: none;
+}
+.mw-bars-fill {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border-radius: 3px 3px 0 0;
+  background: rgba(255, 255, 255, 0.06);
+}
