@@ -29431,7 +29431,9 @@ function computeBootstrapSnapshot(state, viewer) {
       lastKnown: false,
       days: state.currentPlan.days.map((day) => ({
         date: day.date,
-        dayLabel: day.dayLabel,
+        /* الليبل بيتحسب وقت القراءة، مش محفوظ مع الخطة: الخطة المخزّنة كانت
+           شايلة ليبلات بأرقام لاتينية من بيلد قديم. */
+        dayLabel: formatDayLabelAr(day.date, state.todayIso),
         capMin: day.capMin,
         loadMin: day.loadMin,
         isBuffer: day.isBuffer,
@@ -30473,10 +30475,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "3467232b70f6a75834009e45a2f1c336148280d8";
+var BUILD_COMMIT = "9ae0ddc4d3c366e08b2e96a7e5a0a0ccc0c70b6b";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix199: \u0623\u0631\u0642\u0627\u0645 \u0639\u0631\u0628\u064A\u0629 \u0641\u064A \u0644\u0650\u064A\u0628\u0644 \u0627\u0644\u0623\u064A\u0627\u0645 (flow) \u0648\u0633\u0646\u0629 \u0627\u0644\u0627\u0645\u062A\u062D\u0627\u0646";
-var BUILD_AT = "2026-12-20T09:25:17.848Z";
+var BUILD_SUBJECT = "fix200: \u0644\u0650\u064A\u0628\u0644 \u0627\u0644\u064A\u0648\u0645 \u0628\u064A\u062A\u062D\u0633\u0628 \u0648\u0642\u062A \u0627\u0644\u0642\u0631\u0627\u0621\u0629 (\u0627\u0644\u062E\u0637\u0629 \u0627\u0644\u0645\u062E\u0632\u0651\u0646\u0629 \u0643\u0627\u0646\u062A \u0634\u0627\u064A\u0644\u0629 \u0623\u0631\u0642\u0627\u0645 \u0644\u0627\u062A\u064A\u0646\u064A\u0629)";
+var BUILD_AT = "2026-12-20T09:26:43.486Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
