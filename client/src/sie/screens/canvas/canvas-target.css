@@ -2419,3 +2419,8 @@ body {
 @media (max-width:640px){
   [class*="_spineWrap_"]{overflow:visible!important;height:auto!important}
 }
+
+/* موبايل: حاوية السكرول الوسيطة مش عندها حاجة تسكرولها، فبتاكل الإصبع */
+@media (max-width:640px){
+  [class*="_scroll_"]{overflow:visible!important;height:auto!important}
+}
