@@ -229,8 +229,8 @@ export function stepIssues(draft: StartDraft, step: number): string[] {
 export function countPhrase(count: number, one: string, two: string, few: string, many: string): string {
   if (count === 1) return one;
   if (count === 2) return two;
-  if (count >= 3 && count <= 10) return `${count} ${few}`;
-  return `${count} ${many}`;
+  if (count >= 3 && count <= 10) return `${arDigits(count)} ${few}`;
+  return `${arDigits(count)} ${many}`;
 }
 
 /** The noun form alone, for captions that already print the number above them. */

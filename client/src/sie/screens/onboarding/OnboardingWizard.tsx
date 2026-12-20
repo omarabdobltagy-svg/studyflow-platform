@@ -1,3 +1,4 @@
+import { arDigits } from "../../copy/ar";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowRight, ArrowLeft, Check, GraduationCap, CalendarDays, Phone } from "lucide-react";
@@ -583,7 +584,7 @@ export function OnboardingWizard() {
         <div className={styles.headerMeta}>
           <span className={styles.headerKicker}>تهيئة ملفك الدراسي</span>
           <span className={styles.headerStep}>
-            خطوة {step + 1} من {STEPS.length}
+            خطوة {arDigits(step + 1)} من {arDigits(STEPS.length)}
           </span>
         </div>
       </header>

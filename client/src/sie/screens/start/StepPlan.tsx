@@ -1,3 +1,4 @@
+import { arDigits } from "../../copy/ar";
 import React from "react";
 import { PencilLine } from "lucide-react";
 import { buildWeekPlan, countNounForm, countPhrase, resolveSubjects, type StartDraft } from "./flow";
@@ -30,19 +31,19 @@ export function StepPlan({ draft, onEdit }: { draft: StartDraft; onEdit: () => v
       <div className={styles.summaryCard}>
         <div className={styles.statRow}>
           <div className={styles.stat}>
-            <span className={styles.statValue}>{plan.items.length}</span>
+            <span className={styles.statValue}>{arDigits(plan.items.length)}</span>
             <span className={styles.statLabel}>
               {countNounForm(plan.items.length, "بند في الأسبوع", "بندين في الأسبوع", "بنود في الأسبوع", "بند في الأسبوع")}
             </span>
           </div>
           <div className={styles.stat}>
-            <span className={styles.statValue}>{Math.round(plan.totalMinutes / 60)}</span>
+            <span className={styles.statValue}>{arDigits(Math.round(plan.totalMinutes / 60))}</span>
             <span className={styles.statLabel}>
               {countNounForm(Math.round(plan.totalMinutes / 60), "ساعة تقريبًا", "ساعتين تقريبًا", "ساعات تقريبًا", "ساعة تقريبًا")}
             </span>
           </div>
           <div className={styles.stat}>
-            <span className={styles.statValue}>{plan.missingCount}</span>
+            <span className={styles.statValue}>{arDigits(plan.missingCount)}</span>
             <span className={styles.statLabel}>
               {countNounForm(plan.missingCount, "ناقص من شغلك", "ناقصين من شغلك", "نواقص من شغلك", "ناقص من شغلك")}
             </span>

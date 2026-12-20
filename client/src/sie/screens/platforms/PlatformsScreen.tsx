@@ -1,3 +1,4 @@
+import { arDigits } from "../../copy/ar";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
@@ -369,7 +370,7 @@ export default function PlatformsScreen() {
               loading={createMutation.isPending}
               disabled={selected.length === 0}
             >
-              {selected.length === 0 ? "اختار منصة واحدة على الأقل" : `اربط ${selected.length} منصات بالبيانات دي`}
+              {selected.length === 0 ? "اختار منصة واحدة على الأقل" : `اربط ${arDigits(selected.length)} منصات بالبيانات دي`}
             </Button>
             <p className={styles.secureNote}>
               <ShieldCheck size={14} strokeWidth={1.7} aria-hidden="true" />
@@ -588,7 +589,7 @@ export default function PlatformsScreen() {
           title="حذف البيانات"
           description={
             deleting
-              ? `هتتشال البيانات من ${deleting.platformKeys.length} منصة، وهترجع «مش متصل».`
+              ? `هتتشال البيانات من ${arDigits(deleting.platformKeys.length)} منصة، وهترجع «مش متصل».`
               : "هتتشال البيانات المحفوظة."
           }
           accent="none"
