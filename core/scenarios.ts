@@ -129,12 +129,9 @@ function makeBaseStudent(overrides: Partial<Student> = {}): Student {
         version: 1,
       },
     ],
-    teacherBySubject: {
-      ARB_G2_BAC: "T_AR_MOHAMED_SALAH",
-      ENG1_G2_BAC: "T_EN_MAHMOUD_RADWAN",
-      HIS_G2_BAC: "T_HIS_GOMAA_ELSAYED",
-      PROG_AI_G2_BAC: "T_PROG_MAZEN",
-    },
+    /* مفيش مدرس بيتولد مع الحساب: الطالب هو اللي بيختار، و«المدرسين» على
+       حساب جديد بتبقى فاضية لحد ما يختار. */
+    teacherBySubject: {},
     interviewCompleted: true,
     interviewStep: 6,
     history: [],

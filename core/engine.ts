@@ -585,9 +585,14 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   // The captured platform lectures arrived after some stored states were made,
   // so they are merged in by id: a lecture already in the state is kept as it
   // is, a missing one is added. Nothing is overwritten with a guess.
-  const knownSourceIds = new Set(state.sources.map((source) => source.id));
-  for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
-    if (!knownSourceIds.has(source.id)) state.sources.push(source);
+  /* محاضرات عمر المسجّلة محتوى تجريبي: بتتحقن في حالة العرض بس، مش في حساب
+     طالب حقيقي. قبل كده كانت بتتحقن في كل حالة، فحساب جديد بيفتح «المدرسين»
+     ويلاقي «فتحت ٧ منها» و«آخر محاضرة ١٥ ديسمبر» — نشاط مالوش وجود. */
+  if (state.isSeed) {
+    const knownSourceIds = new Set(state.sources.map((source) => source.id));
+    for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
+      if (!knownSourceIds.has(source.id)) state.sources.push(source);
+    }
   }
   // A state with no plan at all is a first-run or demo state, not a stale plan:
   // stamp it and leave its empty plan empty.
@@ -2690,7 +2695,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         return {
           subjectId: subId,
           subjectName: sub?.nameAr ?? subId,
-          teacherName: currentTeacher?.nameAr ?? allForSub[0]?.nameAr ?? "مدرس المادة",
+          teacherName: currentTeacher?.nameAr ?? "",
           availableTeachers: allForSub.map((t) => ({ name: t.nameAr, brand: t.brandName || null })),
         };
       }),
