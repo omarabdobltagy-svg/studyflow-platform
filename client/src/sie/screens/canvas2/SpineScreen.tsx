@@ -3,7 +3,7 @@ import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { MethodPickerSheet } from "./MethodPickerSheet";
 import { isDemoMode } from "../../core/demo";
-import { arDigits, arTitle } from "../../copy/ar";
+import { arDigits, arTitle, hoursAr } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
@@ -179,7 +179,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const rightOpen = drawer === "right";
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;  const totalMin = nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
   const meta = snapshot
-    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${arDigits(totalMin)} دقيقة متوقعة`
+    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} خطوات · ${hoursAr(totalMin)} متوقعة`
     : "";
 
   if (isLoading) {
@@ -266,7 +266,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                     </span>
                     <span className={styles.energyWord}>{choice.label}</span>
                     {typeof minutes === "number" ? (
-                      <span className={styles.energyMin}>{`${num(minutes)} دقيقة`}</span>
+                      <span className={styles.energyMin}>{hoursAr(minutes)}</span>
                     ) : null}
                   </button>
                 );

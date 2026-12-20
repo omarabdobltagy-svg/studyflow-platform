@@ -2317,10 +2317,35 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     .filter((n) => n.status !== "done")
     .reduce((sum, n) => sum + Math.max(0, n.estimatedMinutes ?? 0), 0);
 
-  /** ٤٥ → «٤٥ دقيقة»، ٥ → «٥ دقايق». */
+  /**
+   * مجموع اليوم بالساعة، مش بالدقيقة: «ساعة وربع» · «ساعة وتلت» · «ساعة ونص».
+   * الباقي بيتقرّب لأقرب (٠/١٥/٢٠/٣٠/٤٥) دقيقة، فمفيش «ساعة و٢٠ دقيقة».
+   * المهمة الواحدة تفضل بالدقايق.
+   */
   const arMinutes = (value: number): string => {
-    const digits = String(Math.max(0, Math.round(value))).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
-    return Number(value) === 1 || Number(value) === 2 ? `${digits} دقيقتين` : Number(value) >= 3 && Number(value) <= 10 ? `${digits} دقايق` : `${digits} دقيقة`;
+    const digits = (n: number) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+    const total = Math.max(0, Math.round(value));
+    const whole = Math.floor(total / 60);
+    const rest = total - whole * 60;
+    const steps: { at: number; word: string }[] = [
+      { at: 0, word: "" },
+      { at: 15, word: "وربع" },
+      { at: 20, word: "وتلت" },
+      { at: 30, word: "ونص" },
+      { at: 45, word: "وتلات أرباع" },
+    ];
+    const nearest = steps.reduce((best, step) => (Math.abs(step.at - rest) < Math.abs(best.at - rest) ? step : best), steps[0]);
+    const carry = whole + (nearest.at === 0 && rest >= 53 ? 1 : 0);
+    const word = nearest.at === 0 && rest >= 53 ? "" : nearest.word;
+    if (carry === 0) {
+      if (word === "وربع") return "ربع ساعة";
+      if (word === "وتلت") return "تلت ساعة";
+      if (word === "ونص") return "نص ساعة";
+      if (word === "وتلات أرباع") return "تلات أرباع الساعة";
+      return "صفر";
+    }
+    const head = carry === 1 ? "ساعة" : carry === 2 ? "ساعتين" : carry <= 10 ? `${digits(carry)} ساعات` : `${digits(carry)} ساعة`;
+    return word ? `${head} ${word}` : head;
   };
 
   const methodForNode = (node: PlanNode, source: { watchState?: string | null } | null) => {

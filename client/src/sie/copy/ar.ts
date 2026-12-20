@@ -478,3 +478,36 @@ export const AR_CARD = { zero: "ولا كارت", one: "كارت واحد", two:
 export function arText(text: string): string {
   return text.replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 }
+
+/**
+ * مجموع اليوم بالساعة، مش بالدقيقة: «ساعة وربع» · «ساعة وتلت» · «ساعة ونص» ·
+ * «ساعة وتلات أرباع». الباقي بيتقرّب لأقرب واحد من دول (٠/١٥/٢٠/٣٠/٤٥ دقيقة)،
+ * فمفيش «ساعة و٢٠ دقيقة» ولا «١.٢٥ ساعة».
+ *
+ * مهمة واحدة تفضل بالدقايق — دي حاجة تانية.
+ */
+export function hoursAr(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  const whole = Math.floor(total / 60);
+  const rest = total - whole * 60;
+  const steps: { at: number; word: string }[] = [
+    { at: 0, word: "" },
+    { at: 15, word: "وربع" },
+    { at: 20, word: "وتلت" },
+    { at: 30, word: "ونص" },
+    { at: 45, word: "وتلات أرباع" },
+  ];
+  const nearest = steps.reduce((best, step) => (Math.abs(step.at - rest) < Math.abs(best.at - rest) ? step : best), steps[0]);
+  const carry = whole + (nearest.at === 0 && rest >= 53 ? 1 : 0);
+  const word = nearest.at === 0 && rest >= 53 ? "" : nearest.word;
+
+  if (carry === 0) {
+    if (word === "وربع") return "ربع ساعة";
+    if (word === "وتلت") return "تلت ساعة";
+    if (word === "ونص") return "نص ساعة";
+    if (word === "وتلات أرباع") return "تلات أرباع الساعة";
+    return "صفر";
+  }
+  const head = carry === 1 ? "ساعة" : carry === 2 ? "ساعتين" : carry <= 10 ? `${num(carry)} ساعات` : `${num(carry)} ساعة`;
+  return word ? `${head} ${word}` : head;
+}
