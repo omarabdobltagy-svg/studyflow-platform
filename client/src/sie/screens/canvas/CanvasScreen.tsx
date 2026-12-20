@@ -1676,9 +1676,7 @@ export function CanvasScreen() {
                 {num(remainingMin)} د
               </span>
             </div>
-
-          </header>
-          <div className="mw-head-actions">
+            <div className="mw-head-actions">
           <span className="mw-head-state" title="حالة خطة النهاردة">
               <span className="mw-dot mw-dot-live" />
               {hero?.status?.label ?? "الخطة"}
@@ -1695,6 +1693,8 @@ export function CanvasScreen() {
               <span>{focus ? "الجانبين" : "تركيز"}</span>
           </button>
           </div>
+
+          </header>
 
           {/* The canvas keeps the reference's frame; what is drawn inside it is
               the line: numbered stations, the one he is on as the hero, and the
