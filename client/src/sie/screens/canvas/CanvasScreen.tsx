@@ -472,9 +472,11 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
      the body keeps opening all the way to the foot. */
   const prof = (t: number) => Math.pow(Math.max(0, Math.min(1, t)), 1.5);
 
+  /* One radius for the rings and the meridians alike: same centre, same tilt. */
+  const radiusAt = (t: number, a: number, R0: number) => R0 * prof(t) * shape(a + phase);
   const at = (t: number, a: number, y0: number, R0: number) => {
-    const r = R0 * prof(t) * shape(a + phase);
     const th = a + phase;
+    const r = radiusAt(t, a, R0);
     return { x: cx + r * Math.cos(th), y: y0 + t * Hc + r * Math.sin(th) * k };
   };
 
@@ -555,20 +557,28 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
         <linearGradient id="covBody" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#fff" stopOpacity="0.045" />
           <stop offset="50%" stopColor="#fff" stopOpacity="0.025" />
-          <stop offset="100%" stopColor="#fff" stopOpacity="0.008" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        {/* The base edge fades out over the last 8% of the diameter at each end. */}
+        <linearGradient id="covEdge" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0" />
+          <stop offset="8%" stopColor="#fff" stopOpacity="1" />
+          <stop offset="92%" stopColor="#fff" stopOpacity="1" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="covLight" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#ff7828" stopOpacity="0.14" />
           <stop offset="100%" stopColor="#ff7828" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="covGround" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ff6e28" stopOpacity="0.1" />
+          <stop offset="0%" stopColor="#ff6e28" stopOpacity="0.12" />
           <stop offset="100%" stopColor="#ff6e28" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      {/* The ground the funnel stands on. */}
-      <ellipse cx={cx} cy={apexY + Hc + 12} rx={R * 1.1} ry="6" fill="url(#covGround)" stroke="none" />
+      {/* The ground the funnel stands on: centred on the base, wide as the base
+          plus a tenth, and no edge of its own. */}
+      <ellipse cx={cx} cy={apexY + Hc} rx={R * 1.1} ry="6" fill="url(#covGround)" stroke="none" />
 
       {layers.map((l, li) => (
         <g key={li} opacity={l.op}>
@@ -577,15 +587,19 @@ function CoverageField({ covered, total }: { covered: number; total: number }) {
           <g fill="none" stroke="#fff" strokeWidth="0.6">
             <path d={band(0.7, 1, l.y0, l.R0)} strokeOpacity={0.08} />
             <path d={band(0.35, 0.7, l.y0, l.R0)} strokeOpacity={0.14} />
-            <path d={band(NECK, 0.35, l.y0, l.R0)} strokeOpacity={0.22} />
+            <path d={band(0.05, 0.35, l.y0, l.R0)} strokeOpacity={0.22} />
+            {/* The last 5% above the apex stays faint, so the meeting point is
+                not a dark knot. */}
+            <path d={band(0, 0.05, l.y0, l.R0)} strokeOpacity={0.06} />
             {rings.map((r) => (
               <path key={r.t} d={ring(r.t, l.y0, l.R0)} strokeOpacity={r.op} />
             ))}
+            <path d={ring(1, l.y0, l.R0)} stroke="url(#covEdge)" strokeOpacity={0.16} />
           </g>
         </g>
       ))}
-      <circle cx={cx} cy={apexY + 2} r="16" fill="url(#covApex)" stroke="none" />
-      <circle cx={cx} cy={apexY + 2} r="5" fill="#f4621b" stroke="none" />
+      <circle cx={cx} cy={apexY} r="14" fill="url(#covApex)" stroke="none" />
+      <circle cx={cx} cy={apexY} r="2.5" fill="#f4621b" stroke="none" />
     </svg>
   );
 }
@@ -669,7 +683,9 @@ function WeekActivity({
 
   /* The plan side: the same week as bars split by subject. */
   const subjects = [...new Set(days.flatMap((d) => d.nodes.map((n) => n.subjectName)))];
-  const palette = ["#6b8fd7", "#5aa9a0", "#a98ac9", "#c2a15a", "#8a9a5b", "#b06f8f"];
+  /* Palette A: one orange, four depths, and one grey if a fifth subject needs
+     telling apart. Nothing else on the screen carries a hue. */
+  const palette = ["#f97316", "#ea580c", "#c2410c", "#9a3412", "#525252"];
   const color = (name: string) => palette[Math.max(0, subjects.indexOf(name)) % palette.length];
   const rows = days.slice(0, 7).map((d) => {
     const t = d.nodes.length;
