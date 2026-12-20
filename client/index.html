@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark" data-palette="instrument">
   <head>
+    <!-- The Arabic face is named in the tokens (--font-ar: "IBM Plex Sans
+         Arabic") but nothing ever loaded it, so every screen fell back to the
+         device font and letters were drawn wrong ("أكتر" read as "أكم"). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+    />
     <script>
       (function () {
         // A deployed app must not stay pinned to an old service worker.

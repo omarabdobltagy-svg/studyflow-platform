@@ -3,7 +3,7 @@ import { Link, useSearch } from "wouter";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { MethodPickerSheet } from "./MethodPickerSheet";
 import { isDemoMode } from "../../core/demo";
-import { arDigits, arTitle, hoursAr } from "../../copy/ar";
+import { AR_LESSON, arCount, arDigits, arTitle, hoursAr } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
@@ -501,7 +501,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                       a numerator bigger than the whole. */}
                   {(row.coveredLessons ?? 0) > 0 ? (
                     <span className={styles.treeCount}>
-                      {`· ${arDigits(Math.min(row.coveredLessons ?? 0, row.totalLessons ?? 0))} دروس`}
+                      {`· ${arCount(Math.min(row.coveredLessons ?? 0, row.totalLessons ?? 0), AR_LESSON)}`}
                     </span>
                   ) : null}
                 </li>
