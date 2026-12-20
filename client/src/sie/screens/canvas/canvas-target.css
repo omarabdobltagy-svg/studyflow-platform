@@ -2345,3 +2345,21 @@ body {
   .mw-app{grid-template-columns:minmax(280px,360px) minmax(0,1fr) minmax(280px,360px)!important}
   .mw-stage{max-width:720px!important;margin:0 auto!important}
 }
+
+/* ============================================================================
+   ≥١٢٨٠: الشجرة الحقيقية كانت .mw-app = 300px 564px 320px (العمود الأول فاضي)،
+   وجوّه المسرح .mw-spine-slot عليه padding-left:284px وحواليه 155px، فالكارت
+   بياخد ١٩٣px. هنا بنشيل العمود الفاضي والحشو، والكارت ياخد العمود كله.
+   ============================================================================ */
+@media (min-width:1280px){
+  .mw-app{
+    grid-template-columns:minmax(0,1fr) minmax(280px,320px)!important;
+    grid-template-areas:"stage rail"!important;
+    column-gap:24px!important;
+  }
+  .mw-stage{grid-template-columns:minmax(0,1fr)!important}
+  .mw-spine-slot{padding-left:0!important;padding-right:0!important;justify-content:center!important}
+  .mw-spine-slot > div{padding-left:0!important;padding-right:0!important}
+  .mw-spine-slot [class*="_spine_"]{max-width:none!important;width:100%!important}
+  .mw-spine-slot [class*="_station_"]{max-width:none!important;width:100%!important}
+}
