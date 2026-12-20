@@ -224,7 +224,7 @@ function Drum({
             onClick={() => onSelect(entry.value)}
             aria-pressed={entry.value === selected}
           >
-            {entry.label}
+            {arDigits(entry.label)}
           </button>
         ))}
       </div>
