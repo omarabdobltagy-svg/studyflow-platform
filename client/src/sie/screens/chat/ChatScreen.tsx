@@ -60,8 +60,18 @@ const SUMMARY_CHAR_BUDGET = 2500;
     8k, and that is the window that decides — the primary model's is wide, so
     sizing on it would break exactly when the key falls over. */
 const SEND_TOKEN_BUDGET = 6000;
-const STORE_KEY = "sie:chat:v3";
-const LEGACY_KEY = "sie:chat:v2";
+/** Shorter replies appear at once: pacing them only makes a quick answer feel slow. */
+const PACE_MIN_CHARS = 400;
+/** A long reply is spread over about this long, whatever its length. */
+const PACE_TARGET_MS = 5000;
+const PACE_MIN_RATE = 400;
+const PACE_MAX_RATE = 1200;
+const STORE_KEY = "sie:chat:v4";
+/* Every earlier key is dropped, not carried over. A conversation that still
+   holds an answer from before a numbers fix shows the student two different
+   figures for the same question in one thread, and one contradiction is enough
+   to stop him trusting every other number on the page. */
+const RETIRED_KEYS = ["sie:chat:v1", "sie:chat:v2", "sie:chat:v3"];
 
 interface Chat {
   id: string;
@@ -100,15 +110,12 @@ function loadStore(): ChatStore {
         };
       }
     }
-    const legacy = localStorage.getItem(LEGACY_KEY);
-    if (legacy) {
-      const parsed = JSON.parse(legacy) as { summary?: string | null; messages?: ChatMessage[]; branch?: ChatMessage[] | null };
-      const carried: ChatMessage[] = [];
-      if (typeof parsed.summary === "string" && parsed.summary.trim()) {
-        carried.push({ id: newMessageId("s"), role: "assistant", kind: "summary", text: parsed.summary, at: Date.now() });
+    for (const key of RETIRED_KEYS) {
+      try {
+        localStorage.removeItem(key);
+      } catch {
+        /* nothing to free */
       }
-      carried.push(...(parsed.messages ?? []), ...(parsed.branch ?? []));
-      return { chats: [{ ...newMainChat(), messages: carried }], activeId: MAIN_ID };
     }
   } catch {
     /* an unreadable store is a fresh start, not a broken page */
@@ -226,6 +233,11 @@ export default function ChatScreen() {
   const receivedRef = useRef("");
   const shownRef = useRef(0);
   const rafRef = useRef(0);
+  /* Pacing is for the eye, not for the wire: the model's text lands in under a
+     second, and painting it that fast reads as a jump, not as writing. */
+  const paceRef = useRef({ start: 0, base: 0 });
+  const flushRef = useRef(false);
+  const revealWaitRef = useRef<(() => void) | null>(null);
 
   const threadRef = useRef<HTMLElement>(null);
   const pinnedRef = useRef(true);
@@ -274,12 +286,27 @@ export default function ChatScreen() {
   const paint = useCallback((chatId: string, messageId: string) => {
     rafRef.current = 0;
     const target = receivedRef.current;
-    if (shownRef.current >= target.length) return;
-    const remaining = target.length - shownRef.current;
-    /* Catch up quickly on a burst, but never jump the whole answer in: about
-       six frames from wherever it is to the end. */
-    const step = Math.max(3, Math.ceil(remaining / 6));
-    shownRef.current = Math.min(target.length, shownRef.current + step);
+    if (shownRef.current >= target.length) {
+      const waiter = revealWaitRef.current;
+      revealWaitRef.current = null;
+      waiter?.();
+      return;
+    }
+    let next = target.length;
+    if (target.length >= PACE_MIN_CHARS && !flushRef.current) {
+      const now = performance.now();
+      if (!paceRef.current.start) paceRef.current = { start: now, base: shownRef.current };
+      /* A long reply is spread over roughly PACE_TARGET_MS whatever its length,
+         so a burst of 2000 characters reads as writing instead of a jump, and a
+         6000-character one does not crawl. */
+      const rate = Math.min(
+        PACE_MAX_RATE,
+        Math.max(PACE_MIN_RATE, target.length / (PACE_TARGET_MS / 1000)),
+      );
+      const want = paceRef.current.base + Math.floor(((now - paceRef.current.start) * rate) / 1000);
+      next = Math.min(target.length, Math.max(shownRef.current + 1, want));
+    }
+    shownRef.current = next;
     const visible = target.slice(0, shownRef.current);
     setStore((previous) => ({
       ...previous,
@@ -301,8 +328,40 @@ export default function ChatScreen() {
     if (node && pinnedRef.current) node.scrollTop = node.scrollHeight;
     if (shownRef.current < target.length) {
       rafRef.current = requestAnimationFrame(() => paint(chatId, messageId));
+    } else {
+      const waiter = revealWaitRef.current;
+      revealWaitRef.current = null;
+      waiter?.();
     }
   }, []);
+
+  /* The wire going quiet is not the end of the reveal: the last chunk can carry
+     half the answer. Waiting here is what stops the tail of a long reply from
+     landing in one piece after the pacing already did its work. */
+  const finishReveal = useCallback(
+    (chatId: string, messageId: string, total: number) =>
+      new Promise<void>((resolve) => {
+        if (shownRef.current >= total) {
+          resolve();
+          return;
+        }
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        revealWaitRef.current = done;
+        if (!rafRef.current) rafRef.current = requestAnimationFrame(() => paint(chatId, messageId));
+        /* Cosmetic work must never hold the message open. */
+        window.setTimeout(() => {
+          flushRef.current = true;
+          if (!rafRef.current) rafRef.current = requestAnimationFrame(() => paint(chatId, messageId));
+          done();
+        }, PACE_TARGET_MS + 2000);
+      }),
+    [paint],
+  );
 
   const scrollToBottom = useCallback((smooth = false) => {
     const node = threadRef.current;
@@ -322,7 +381,11 @@ export default function ChatScreen() {
   const onThreadScroll = () => {
     const node = threadRef.current;
     if (!node) return;
-    pinnedRef.current = node.scrollHeight - node.scrollTop - node.clientHeight < 140;
+    const atBottom = node.scrollHeight - node.scrollTop - node.clientHeight < 140;
+    /* Scrolling away means the student is reading something else: the rest of
+       the answer appears at once instead of trickling under his eyes. */
+    if (pinnedRef.current && !atBottom) flushRef.current = true;
+    pinnedRef.current = atBottom;
   };
 
   /* خطوات النهاردة زي ما بتترسم بالظبط، ودقايقها مجموعها منها. */
@@ -416,6 +479,8 @@ export default function ChatScreen() {
       controllerRef.current = controller;
       receivedRef.current = "";
       shownRef.current = 0;
+      paceRef.current = { start: 0, base: 0 };
+      flushRef.current = false;
 
       const outcome = await streamChat({
         messages: history,
@@ -430,11 +495,10 @@ export default function ChatScreen() {
       });
 
       controllerRef.current = null;
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = 0;
-      }
       const fullText = receivedRef.current;
+      /* A cut-off answer is not worth pacing: it appears at once, with its mark. */
+      if (!outcome.ok) flushRef.current = true;
+      await finishReveal(chatId, assistantId, fullText.length);
       setStreaming(false);
 
       if (!outcome.ok) {
@@ -476,7 +540,7 @@ export default function ChatScreen() {
         ),
       }));
     },
-    [active, appendTo, attachments, folding, input, isMain, patchChat, patchMessage, planMode, streaming, visible],
+    [active, appendTo, attachments, finishReveal, folding, input, isMain, patchChat, patchMessage, planMode, streaming, visible],
   );
 
   const stop = useCallback(() => {

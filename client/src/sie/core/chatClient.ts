@@ -88,6 +88,11 @@ export function newMessageId(prefix = "m"): string {
  * is the normal case on a phone, and losing the answer over it would be worse
  * than losing one word.
  */
+/** How long the screen waits for the model's first byte before it gives up and
+    says so. A reply that has not started in this long is not coming: the
+    student was left watching «بيكتب…» with nothing behind it. */
+const FIRST_BYTE_TIMEOUT_MS = 20_000;
+
 export async function streamChat(options: {
   messages: { role: ChatRole; text: string }[];
   attachments: ChatAttachmentPayload[];
@@ -98,6 +103,22 @@ export async function streamChat(options: {
   onDelta: (text: string) => void;
   onModel?: (model: string | null) => void;
 }): Promise<StreamOutcome> {
+  /* The caller's abort plus a first-byte clock: whichever comes first ends the
+     wait, and the clock is cleared the moment the model starts answering. */
+  const guard = new AbortController();
+  let timedOut = false;
+  const relayAbort = () => guard.abort();
+  if (options.signal.aborted) guard.abort();
+  else options.signal.addEventListener("abort", relayAbort, { once: true });
+  const clock = setTimeout(() => {
+    timedOut = true;
+    guard.abort();
+  }, FIRST_BYTE_TIMEOUT_MS);
+  const settle = () => {
+    clearTimeout(clock);
+    options.signal.removeEventListener("abort", relayAbort);
+  };
+
   let res: Response;
   try {
     res = await fetch("/api/core/ai/chat", {
@@ -110,14 +131,17 @@ export async function streamChat(options: {
         mode: options.mode,
         ...(options.summary ? { summary: options.summary } : {}),
       }),
-      signal: options.signal,
+      signal: guard.signal,
     });
   } catch (error) {
+    settle();
+    if (timedOut) return { ok: false, errorAr: "الموديل اتأخر في الرد. جرّب تاني." };
     if ((error as { name?: string })?.name === "AbortError") return { ok: false, interrupted: true };
     return { ok: false, interrupted: true, errorAr: "مش قادر أوصل للسيرفر. اتأكد من النت وجرب تاني." };
   }
 
   if (!res.ok || !res.body) {
+    settle();
     let message = "المساعد مش راد دلوقتي. جرب تاني.";
     try {
       const parsed = (await res.json()) as { errorAr?: string };
@@ -150,10 +174,15 @@ export async function streamChat(options: {
     }
   };
 
+  let armed = true;
   try {
     for (;;) {
       const { value, done } = await reader.read();
       if (done) break;
+      if (armed) {
+        armed = false;
+        settle();
+      }
       buffer += decoder.decode(value, { stream: true });
       let cut = buffer.indexOf("\n\n");
       while (cut !== -1) {
@@ -164,10 +193,13 @@ export async function streamChat(options: {
     }
     if (buffer.trim()) handleFrame(buffer);
   } catch (error) {
+    settle();
+    if (timedOut) return { ok: false, errorAr: "الموديل اتأخر في الرد. جرّب تاني." };
     if ((error as { name?: string })?.name === "AbortError") return { ok: false, interrupted: true };
     return { ok: false, interrupted: true, errorAr: "الاتصال اتقطع قبل آخر الرد." };
   }
 
+  settle();
   return failure ? { ok: false, errorAr: failure } : { ok: true };
 }
 
