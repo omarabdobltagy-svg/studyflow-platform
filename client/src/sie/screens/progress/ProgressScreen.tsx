@@ -4,7 +4,6 @@ import { ErrorState, Skeleton } from "../../primitives";
 import { useBootstrap } from "../../core/hooks";
 import { arDigits, formatArabicDateParts } from "../../copy/ar";
 import { durationAr, num } from "../../copy/format";
-import { hoursAr } from "../../copy/ar";
 import styles from "./ProgressScreen.module.css";
 
 /**
@@ -69,18 +68,15 @@ export default function ProgressScreen() {
     let covered = 0;
     let total = 0;
     let doneMin = 0;
-    let planMin = 0;
     for (const row of snapshot?.progress.bySubject ?? []) {
       covered += row.coveredLessons ?? 0;
       total += row.totalLessons ?? 0;
       doneMin += row.actualMin ?? 0;
-      planMin += row.estimatedMin ?? 0;
     }
-    /* The time has to come from the count above it: seven covered lectures out
-       of 137 is 7/137 of the plan's minutes. A recorded-timer figure was the
-       third time this card said two things that could not both be true. */
-    const equivalent = total > 0 ? Math.round((covered * planMin) / total) : 0;
-    return { covered, total, doneMin, planMin, equivalent };
+    /* The time line is gone: it was the coverage scaled by a flat 40 minutes
+       per lesson, and a made-up minute is worse than no minute. The count above
+       is the only figure this card says now. */
+    return { covered, total, doneMin };
   }, [snapshot]);
 
   /* The nearest exam the plan itself holds, and any step the plan already
@@ -129,12 +125,6 @@ export default function ProgressScreen() {
               <span className={styles.p2of}>من {num(subjectTotals.total)}</span>
             </span>
             <span className={styles.p2heroLabel}>محاضرات متغطية</span>
-            {/* The time is the same coverage, said in minutes: «مسجّلة» promised
-                a timer that produced the number, and the timer is not what did. */}
-            <span className={styles.p2heroMeta}>
-              {/* نفس الرقم بكلمة تقول مصدره: ده المنجز، مش المخطط. */}
-              {hoursAr(subjectTotals.equivalent)} منجزة من {hoursAr(subjectTotals.planMin)} في المنهج كله
-            </span>
             {/* The same 5 of 137 the number says, as a bar that uses the card's
                 width instead of leaving 900px of white beside a word. */}
             <span className={`${styles.p2bar} ${styles.p2heroBar}`} aria-hidden="true">
