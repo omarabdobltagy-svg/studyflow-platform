@@ -31527,10 +31527,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "94ae972fd8eda628de920307df72f15c992ee445";
+var BUILD_COMMIT = "0303658c703f3ecbeb1fea7c01682e9fbfa83c5a";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(canvas): spec tokens and the 390 layout - spine at 50%, 342 card centred, 28 badge on the seam";
-var BUILD_AT = "2026-12-20T17:25:13.186Z";
+var BUILD_SUBJECT = "fix(card): the title starts under the badge on the seam";
+var BUILD_AT = "2026-12-20T17:26:00.681Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
