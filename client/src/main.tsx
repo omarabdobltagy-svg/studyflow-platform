@@ -7,6 +7,7 @@ import { registerMehwarServiceWorker } from "./lib/pwa";
 import { SieThemeProvider } from "./sie/design/theme";
 import { SieMetricProvider } from "./sie/design/metric";
 import { applyDemoFromUrl } from "./sie/core/demo";
+import { guardBuild } from "./lib/buildGuard";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -26,6 +27,9 @@ const queryClient = new QueryClient({
 // ?demo=1 opens the whole platform with a full plan behind it and no account.
 // It is read here, once, before anything asks who is signed in.
 applyDemoFromUrl();
+
+// A page still running an older entry reloads itself once onto the current one.
+guardBuild();
 
 const rootEl = document.getElementById("root");
 if (rootEl) {
