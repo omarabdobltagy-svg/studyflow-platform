@@ -3,6 +3,7 @@ import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, User
 import { Link, useLocation } from "wouter";
 import { AuthError, createLocalAccount, enterGuestMode, signIn, signUp } from "../../core/auth";
 import { enterDemoMode } from "../../core/demo";
+import { isProfileDone } from "../../core/profileProgress";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
@@ -33,7 +34,12 @@ export default function AccountGateScreen() {
   const rootRef = useRef<HTMLDivElement>(null);
   const idBase = useId();
 
-  const [mode, setMode] = useState<AccountMode>("login");
+  /* Arriving from the plan means the visitor already built something worth
+     keeping, so the form opens on «إنشاء حساب». A returning student who came
+     for the gate itself opens on sign-in. */
+  const cameFromPlan =
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("from") === "flow";
+  const [mode, setMode] = useState<AccountMode>(cameFromPlan ? "register" : "login");
   const [identifier, setIdentifier] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
@@ -117,10 +123,11 @@ export default function AccountGateScreen() {
       } else {
         await signIn(identifier.trim(), password);
       }
-      /* Only the server can say a sign-in succeeded. Getting here means it did,
-         and the student lands on the plan they just built. Connecting a platform
-         is an offer in «المزيد», not a gate in front of the app. */
-      window.location.assign("/week?view=day");
+      /* Only the server can say a sign-in succeeded. Getting here means it did.
+         A student who has not completed his profile lands on that step once;
+         everyone else goes straight to the plan. The gate is passed once, not
+         twice in the same journey. */
+      window.location.assign(isProfileDone() ? "/horizon" : "/profile");
     } catch (error) {
       if (error instanceof AuthError && error.status === 503) {
         // A build with no account store behind it: there is nothing to sign in
@@ -130,7 +137,7 @@ export default function AccountGateScreen() {
         setDeviceNote(
           "النسخة دي مش مربوطة بقاعدة بيانات، فالحساب بيتحفظ على الجهاز ده لوحده. أول ما الحساب يتوصل بالسيرفر هتسجل من جديد.",
         );
-        window.setTimeout(() => window.location.assign("/week?view=day"), 1600);
+        window.setTimeout(() => window.location.assign("/profile"), 1600);
         return;
       }
       if (error instanceof AuthError) {
@@ -166,17 +173,17 @@ export default function AccountGateScreen() {
           <section className={styles.intro} data-entrance="true">
             <p className={styles.eyebrow}>
               <span className={styles.eyebrowDot} aria-hidden="true" />
-              مِحور · بوابة الحساب
+              مِحور · احفظ خطتك
             </p>
 
             <h1 className={styles.headline}>
-              <span className={styles.headlineLine}>حسابك هو</span>{" "}
-              <span className={styles.headlineMuted}>مساحتك الدراسية.</span>
+              <span className={styles.headlineLine}>خطتك جاهزة —</span>{" "}
+              <span className={styles.headlineMuted}>محتاجة حساب يحفظها.</span>
             </h1>
 
             <p className={styles.description}>
-              سجّل دخولك تكمل من نفس المكان اللي وقفت فيه، وتربط منصات المدرسين اللي بتذاكر
-              عليها. أو اعمل حساب جديد يخلي ملفك الدراسي معاك على أي جهاز.
+              الحساب هنا مش بوابة على التجربة: الخطوة اللي فاتت بنت خطتك فعلاً، والحساب
+              بس بيحفظها على كل جهاز، ويكمّل ملفك بعد كده.
             </p>
 
             <div className={styles.facts}>
@@ -186,7 +193,7 @@ export default function AccountGateScreen() {
               </p>
               <p className={styles.fact}>
                 <UserRound size={17} strokeWidth={1.6} aria-hidden="true" />
-                <span>تقدر تبدأ كزائر من غير حساب.</span>
+                <span>تقدر تكمّل كزائر، وترجع تعمل حساب في أي وقت.</span>
               </p>
             </div>
           </section>
@@ -408,14 +415,16 @@ export default function AccountGateScreen() {
               fullWidth
               className={styles.guestButton}
               onClick={() => {
+                /* A guest is not sent back to the welcome screen he just came
+                   from: he goes to the plan, and the account stays an offer. */
                 enterGuestMode();
-                setLocation("/welcome");
+                setLocation("/horizon");
               }}
             >
-              المتابعة كزائر
+              كمّل كزائر
               <ArrowLeft size={17} strokeWidth={1.8} />
             </Button>
-            <p className={styles.guestHint}>تقدر تجهّز ملفك الدراسي من غير حساب.</p>
+            <p className={styles.guestHint}>الخطة بتتفتح كزائر — الحساب بيحفظها ويوصّل التذكير.</p>
           </section>
         </main>
 

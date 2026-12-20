@@ -5,7 +5,6 @@ import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button } from "../../primitives";
-import { StepIdentity } from "./StepIdentity";
 import { StepPlan } from "./StepPlan";
 import { StepProgress } from "./StepProgress";
 import { StepSystem } from "./StepSystem";
@@ -73,7 +72,9 @@ export default function StartFlow() {
   }, [draft.step]);
 
   const issues = stepIssues(draft, draft.step);
-  const isLast = draft.step === 4;
+  /* The plan is the last thing this flow shows: it is the value the visitor
+     came for, and it comes before the account, never after it. */
+  const isLast = draft.step === 3;
 
   function patch(next: Partial<StartDraft>) {
     setDraft((current) => ({ ...current, ...next }));
@@ -114,8 +115,9 @@ export default function StartFlow() {
         .finally(() => {
           setSaving(false);
           /* Someone already signed in does not need the account screen again:
-             the answers are on the account, so the flow ends on the canvas. */
-          navigate(viewer?.authenticated ? "/" : "/account");
+             the answers are on the account, so the flow ends on the plan.
+             A visitor is sent to the account screen once, to keep the plan. */
+          navigate(viewer?.authenticated ? "/horizon" : "/account?from=flow");
         });
       return;
     }
@@ -134,8 +136,10 @@ export default function StartFlow() {
 
   function leaveForToday() {
     /* Nothing to answer to get in: the draft is saved step by step, so this
-       only decides where the student lands now. */
-    navigate(viewer?.authenticated ? "/" : "/account");
+       only decides where the student lands now. A visitor keeps looking around
+       as a guest instead of being pushed into the account form. */
+    if (viewer?.authenticated || viewer?.mode === "guest") navigate("/horizon");
+    else navigate("/welcome");
   }
 
   function startOver() {
@@ -187,8 +191,7 @@ export default function StartFlow() {
           <div className={styles.stepBody}>
             {draft.step === 1 && <StepSystem draft={draft} patch={patch} />}
             {draft.step === 2 && <StepProgress draft={draft} patch={patch} />}
-            {draft.step === 3 && <StepIdentity draft={draft} patch={patch} />}
-            {draft.step === 4 && <StepPlan draft={draft} onEdit={() => patch({ step: 2 })} />}
+            {draft.step === 3 && <StepPlan draft={draft} onEdit={() => patch({ step: 2 })} />}
           </div>
         </main>
 
@@ -221,7 +224,7 @@ export default function StartFlow() {
                   .filter(Boolean)
                   .join(" ")}
               >
-                {isLast ? "إنشاء حساب أو دخول" : "التالي"}
+                {isLast ? (viewer?.authenticated ? "احفظ الخطة" : "احفظ خطتك — إنشاء حساب") : "التالي"}
                 {isLast ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}
               </Button>
             </div>

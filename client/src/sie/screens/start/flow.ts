@@ -8,8 +8,14 @@ import {
 } from "@shared/sie-catalog";
 import { addCairoCalendarDays, getCairoDateKey } from "../../../lib/cairo-calendar-utils";
 
-/** Steps 1..4 live in this flow; step 5 is the account screen. */
-export const FLOW_STEP_COUNT = 5;
+/**
+ * The order Omar set: welcome → three quick questions → the plan (the value)
+ * → the account. Steps 1..3 live in this flow; step 4 is the account screen,
+ * and step 5 is completing the profile after signing in. Nothing here asks for
+ * a name or a phone number: the account form owns those, and a field is asked
+ * once.
+ */
+export const FLOW_STEP_COUNT = 4;
 export const FLOW_STORAGE_KEY = "sie:start:flow:v1";
 
 export type FlowSystemId = SIESystemId | "OTHER";
@@ -68,8 +74,8 @@ export const PART_LABELS: Record<LecturePart, string> = {
 /** "خدتها من بره" covers the explanation, never the student's own homework. */
 export const EXTERNAL_LABEL = "خدتها من بره";
 
-const PHONE_RE = /^01[0125]\d{8}$/;
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const PHONE_RE = /^01[0125]\d{8}$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export const emptyLecture: LectureState = { video: false, file: false, homework: false, external: false };
 export const emptyProgress: SubjectProgress = { unknown: false, lectures: {}, customTitle: "" };
@@ -97,7 +103,7 @@ export function readDraft(): StartDraft {
     return {
       ...emptyDraft,
       ...parsed,
-      step: Math.min(Math.max(Number(parsed.step) || 1, 1), 4),
+      step: Math.min(Math.max(Number(parsed.step) || 1, 1), 3),
       electiveChoice: parsed.electiveChoice ?? {},
       customSubjects: parsed.customSubjects ?? [],
       progress: parsed.progress ?? {},
@@ -209,21 +215,6 @@ export function stepIssues(draft: StartDraft, step: number): string[] {
     const unanswered = subjects.filter((subject) => !isProgressAnswered(progressFor(draft, subject.key), subject));
     if (unanswered.length > 0) {
       issues.push(`علّم اللي خلصته في ${unanswered[0].name}، أو اختار «مش عارف».`);
-    }
-  }
-
-  if (step === 3) {
-    if (draft.studentName.trim().length < 2) issues.push("اكتب اسمك.");
-    if (!PHONE_RE.test(draft.phone.trim())) issues.push("رقم موبايلك لازم يكون 11 رقم ويبدأ بـ 01.");
-    if (!draft.guardianPhone.trim()) {
-      issues.push("اكتب رقم ولي الأمر.");
-    } else if (!PHONE_RE.test(draft.guardianPhone.trim())) {
-      issues.push("رقم ولي الأمر لازم يكون 11 رقم ويبدأ بـ 01.");
-    } else if (draft.guardianPhone.trim() === draft.phone.trim()) {
-      issues.push("رقم ولي الأمر لازم يكون مختلف عن رقمك.");
-    }
-    if (draft.email.trim() && !EMAIL_RE.test(draft.email.trim())) {
-      issues.push("الإيميل شكله مش مكتمل، أو سيب الخانة فاضية.");
     }
   }
 
