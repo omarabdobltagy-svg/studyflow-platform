@@ -428,10 +428,12 @@ export function Station({
               <dt>المادة</dt>
               <dd>{arNum(node.subjectName ?? "")}</dd>
             </div>
-            {node.lessonLabels && node.lessonLabels[0] ? (
+            {node.unitName || node.lessonLabels?.[0] ? (
               <div className={styles.fact}>
                 <dt>الوحدة</dt>
-                <dd>{arNum(node.lessonLabels[0])}</dd>
+                {/* الوحدة من الكتالوج. الخانة دي كانت بتحط أول ليبل، والليبل
+                    هو عنوان الدرس، فالسطرين كانوا نفس الكلمة. */}
+                <dd>{arNum(node.unitName || node.lessonLabels?.[0] || "")}</dd>
               </div>
             ) : null}
             {linkedCount > 0 || node.source ? (
