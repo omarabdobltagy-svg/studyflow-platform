@@ -1713,3 +1713,22 @@
     grid-row: 3;
   }
 }
+
+/* At 1280 the two halves of the hero were 560px apart, one word at each edge of
+   a 1120 card. The sentence follows the number now, and the empty space is at
+   the end where it belongs. */
+@media (min-width: 1100px) {
+  .p2hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .p2heroMeta {
+    justify-self: start;
+    text-align: start;
+  }
+
+  .p2streak {
+    justify-content: flex-start;
+  }
+}
