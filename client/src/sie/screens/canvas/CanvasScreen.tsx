@@ -36,7 +36,7 @@ function weekdayShort(dateIso: string): string {
 }
 
 const KIND_LABEL: Record<string, string> = {
-  lesson: "درس",
+  lesson: "مهمة",
   review: "مراجعة",
   practice: "تمرين",
   buffer: "احتياطي",
@@ -543,7 +543,7 @@ export function CoverageField({ covered, total }: { covered: number; total: numb
       className="mw-cov3d-svg"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label={`تغطية المنهج ${covered} من ${total} درس`}
+      aria-label={`تغطية المنهج ${covered} من ${total} مهمة`}
     >
       <defs>
         <radialGradient id="covApex" cx="50%" cy="50%" r="50%">
@@ -1787,7 +1787,7 @@ export function CanvasScreen() {
                 <path d="M4.5 11.5 L11.5 4.5 M6.2 4.5 H11.5 V9.8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <span className="mw-cov-frac">
-                {num(coverage.covered)} <em>من</em> {num(coverage.total)} درس
+                {num(coverage.covered)} <em>من</em> {num(coverage.total)} مهمة
               </span>
             </div>
             <p className="mw-coverage-sub">تغطية المنهج بأدلة مسجلة</p>
@@ -1838,7 +1838,7 @@ export function CanvasScreen() {
                 {metric === "task" || weekActual > 0 ? (
                   <>
                     <span className="mw-n">{num(metric === "task" ? coverage.covered : weekMinutes)}</span>
-                    <span className="mw-n-lbl">{metric === "task" ? "درس مكتمل" : "دقيقة"}</span>
+                    <span className="mw-n-lbl">{metric === "task" ? "مهمة مكتملة" : "ساعة"}</span>
                   </>
                 ) : null}
               </div>
