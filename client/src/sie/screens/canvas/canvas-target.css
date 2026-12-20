@@ -2511,7 +2511,8 @@ body {
 /* عنوان الكانفس اتولد `absolute` جوه اللوحة. لما بقى sticky بقى يقف في نص
    الشاشة فوق الكروت وشفاف — فبيرجع لطبيعته. */
 .mw-canvas-head {
-  position: absolute;
+  position: absolute !important;
+  background: transparent !important;
 }
 
 /* الرايلين: sticky بـ`top: 0` وارتفاع يسمح له يلزق، والأب مش بيقصّ. */
@@ -2520,6 +2521,7 @@ body {
   .mw-panel.mw-rail {
     position: sticky !important;
     top: 0 !important;
+    inset-block-start: 0 !important;
     height: auto !important;
     max-height: 100dvh !important;
     align-self: flex-start !important;
