@@ -585,6 +585,8 @@ export default {
 
 
       // ---- who is asking, and whose plan is it ----
+      /* عدّاد وقت لكل مرحلة، عشان «بطيء» يبقى رقم مش إحساس. */
+      const tViewer0 = performance.now();
       const viewer = accountStore
         ? await resolveAuthViewer({ cookies, authSecret, accountStore })
         : { authenticated: false, userId: null, identifierMasked: null, displayName: null };
@@ -594,6 +596,7 @@ export default {
       /* الديمو للزوار بس. حساب مسجّل دخوله مايتعاملش أبداً كديمو حتى لو
          الكوكي لسه موجود من جلسة زائر قديمة — ده اللي كان بيخلي حساب جديد
          يرجع snapshot الـseed («٥ دروس متعلّمة» من غير ما يفتحها) ويمنع الحفظ. */
+      const tViewer1 = performance.now();
       const isDemo = !viewer.authenticated && (query.demo === "1" || cookies["sie_demo"] === "1");
       if (viewer.authenticated && cookies["sie_demo"]) {
         setCookies.push(`sie_demo=; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=0`);
@@ -936,6 +939,7 @@ export default {
         }
       }
 
+      const tCore0 = performance.now();
       const res = await handleCoreHttp(
         {
           method,
@@ -951,6 +955,7 @@ export default {
         viewer.userId ? userStore : guestStore,
       );
 
+      const tCore1 = performance.now();
       const bodyOut =
         res.body && typeof res.body === "object" && !Array.isArray(res.body)
           ? { ...(res.body as Record<string, unknown>), viewer }
@@ -964,7 +969,12 @@ export default {
         bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
         return cachedJsonResponse(serialized, setCookies, "miss");
       }
-      return jsonResponse(bodyOut, res.status, setCookies);
+      const timed = jsonResponse(bodyOut, res.status, setCookies);
+      timed.headers.set(
+        "x-sie-timing",
+        `viewer=${Math.round(tViewer1 - tViewer0)};core=${Math.round(tCore1 - tCore0)};total=${Math.round(performance.now() - tViewer0)}`,
+      );
+      return timed;
     }
 
     /* The addresses this app actually has. Anything else is a wrong address,
