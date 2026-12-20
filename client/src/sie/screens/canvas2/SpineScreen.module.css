@@ -977,3 +977,31 @@
     scroll-padding-top: 88px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   التابلت ٧٠٠–٨١٩: الهيدر سطور بعرض الشاشة، مش عمود على اليمين.
+   صف الطاقة: الكلمة يمين، وتلات كروت بياخدوا باقي العرض بالتساوي (~٢٥٠).
+   --------------------------------------------------------------------------- */
+@media (min-width: 700px) and (max-width: 819px) {
+  .header {
+    padding: 14px 24px 12px;
+  }
+  .title { font-size: 26px; }
+  .meta { font-size: 12px; }
+  .energyBar {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .energyAsk {
+    flex: 0 0 auto;
+    align-self: center;
+    font-size: 13px;
+  }
+  .energyChip {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 12px 11px;
+  }
+}
