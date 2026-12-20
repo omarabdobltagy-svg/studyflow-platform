@@ -25984,6 +25984,19 @@ async function resolveAuthViewer(params) {
   if (!account) return unauthenticatedViewer();
   return toViewer(account);
 }
+async function clearDeviceDraft(stateStore, guestKey) {
+  if (!guestKey) return;
+  try {
+    if (stateStore.clear) {
+      await stateStore.clear(guestKey);
+      return;
+    }
+    const blank = createScenarioState("empty");
+    blank.isSeed = true;
+    await stateStore.set(guestKey, blank);
+  } catch {
+  }
+}
 function generateUserId() {
   const uuid3 = typeof globalThis.crypto.randomUUID === "function" ? globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 16) : bytesToHex(globalThis.crypto.getRandomValues(new Uint8Array(8)));
   return `u_${uuid3}`;
@@ -25993,7 +26006,7 @@ function sanitizeDisplayName(raw) {
   const cleaned = raw.replace(/[!\u0660-\u0669]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
   return cleaned || "\u0637\u0627\u0644\u0628 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627";
 }
-async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultLoginThrottle, platformsConnected) {
+async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultLoginThrottle, platformsConnected, purgeAccount) {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
   const secure = Boolean(req.isSecureRequest);
@@ -26063,6 +26076,7 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       fresh.student.navPosition = "top";
       await stateStore.set(userStateKey, fresh);
     }
+    await clearDeviceDraft(stateStore, req.guestStudentKey);
     const token = await signAuthSessionToken(record2.id, req.authSecret);
     return {
       status: 201,
@@ -26112,6 +26126,7 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
         migrated.student.id = account.id;
         migrated.student.displayName = account.displayName;
         await stateStore.set(userStateKey, migrated);
+        await clearDeviceDraft(stateStore, req.guestStudentKey);
         const adoptedToken = await signAuthSessionToken(account.id, req.authSecret);
         return {
           status: 200,
@@ -26133,9 +26148,62 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
     };
   }
   if (method === "POST" && path === "/auth/logout") {
+    await clearDeviceDraft(stateStore, req.guestStudentKey);
     return {
       status: 200,
       body: { ok: true, viewer: unauthenticatedViewer() },
+      setCookie: buildClearAuthCookieHeader(secure),
+      clearAuthCookie: true
+    };
+  }
+  if (method === "POST" && path === "/auth/delete-account") {
+    const resolved = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore
+    });
+    if (!resolved.authenticated || !resolved.userId) {
+      return { status: 401, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    if (!purgeAccount) {
+      return { status: 503, body: { errorAr: "\u0645\u0633\u062D \u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u062F\u0644\u0648\u0642\u062A\u064A" } };
+    }
+    const bodyObj = typeof req.body === "object" && req.body !== null ? req.body : {};
+    const confirm = typeof bodyObj.confirm === "string" ? bodyObj.confirm.trim().toUpperCase() : "";
+    if (confirm !== "DELETE") {
+      return { status: 400, body: { errorAr: "\u0627\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 DELETE \u0641\u064A \u0627\u0644\u062E\u0627\u0646\u0629 \u0639\u0634\u0627\u0646 \u0646\u062A\u0623\u0643\u062F \u0625\u0646\u0643 \u0642\u0627\u0635\u062F" } };
+    }
+    const password = typeof bodyObj.password === "string" ? bodyObj.password : "";
+    if (!password) {
+      return { status: 400, body: { errorAr: "\u0627\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    const account = await accountStore.findById(resolved.userId);
+    if (!account) {
+      return { status: 401, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" } };
+    }
+    const throttleKey = `delete:${account.identifierNormalized}`;
+    const lockedSec = loginLockRemainingSec(await readAttempts(throttle, throttleKey), Date.now());
+    if (lockedSec > 0) {
+      const minutes = Math.max(1, Math.ceil(lockedSec / 60));
+      return {
+        status: 429,
+        body: { errorAr: `\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u062A\u0643\u062A\u0628\u062A \u063A\u0644\u0637 \u0643\u0630\u0627 \u0645\u0631\u0629. \u0627\u0633\u062A\u0646\u0649 ${minutes} \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.`, retryAfterSec: lockedSec }
+      };
+    }
+    const valid = await verifyPasswordPbkdf2(password, account.passwordSaltHex, account.passwordHashHex);
+    if (!valid) {
+      await noteFailure(throttle, throttleKey);
+      return { status: 401, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629 \u2014 \u062D\u0633\u0627\u0628\u0643 \u0632\u064A \u0645\u0627 \u0647\u0648" } };
+    }
+    await clearFailures(throttle, throttleKey);
+    try {
+      await purgeAccount(account.id);
+    } catch {
+      return { status: 500, body: { errorAr: "\u062D\u0635\u0644\u062A \u0645\u0634\u0643\u0644\u0629 \u0648\u0625\u062D\u0646\u0627 \u0628\u0646\u0645\u0633\u062D \u2014 \u062D\u0633\u0627\u0628\u0643 \u0644\u0633\u0647 \u0645\u0648\u062C\u0648\u062F\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" } };
+    }
+    return {
+      status: 200,
+      body: { ok: true, deleted: true, viewer: unauthenticatedViewer() },
       setCookie: buildClearAuthCookieHeader(secure),
       clearAuthCookie: true
     };
@@ -31438,10 +31506,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "902108eb7cd9fe80decde14a1ad8d57cf7cc1c40";
+var BUILD_COMMIT = "832d4d1cda2713d452ca655b5321e785531c5f0d";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(copy): percentages floor, never round up to a whole that is not reached";
-var BUILD_AT = "2026-12-20T13:50:12.616Z";
+var BUILD_SUBJECT = "feat(launch): delete-account screen + endpoint, no plan inherited by a new account";
+var BUILD_AT = "2026-12-20T13:52:13.193Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32294,6 +32362,9 @@ function createD1StateStore(db) {
         `INSERT INTO states (student_key, payload, updated_at) VALUES (?1, ?2, ?3)
            ON CONFLICT(student_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`
       ).bind(studentKey, JSON.stringify(state), (/* @__PURE__ */ new Date()).toISOString()).run();
+    },
+    async clear(studentKey) {
+      await db.prepare("DELETE FROM states WHERE student_key = ?1").bind(studentKey).run();
     }
   };
 }
@@ -32322,8 +32393,43 @@ function createGuestStateStore(kv, isolateCache2) {
         } catch {
         }
       }
+    },
+    /* Both copies go: the isolate cache answers before KV does, so a clear
+       that only touched KV would still hand the old draft back. */
+    async clear(studentKey) {
+      isolateCache2.delete(studentKey);
+      if (!kv) return;
+      try {
+        if (kv.delete) {
+          await kv.delete(`sie:v4:${studentKey}`);
+          return;
+        }
+        await kv.put(`sie:v4:${studentKey}`, JSON.stringify(createScenarioState("empty")));
+      } catch {
+      }
     }
   };
+}
+async function deleteAccountData(db, userId, identifierNormalized) {
+  const userKey = `user:${userId}`;
+  const owned = [
+    { sql: "DELETE FROM states WHERE student_key = ?1", value: userKey },
+    { sql: "DELETE FROM platform_connections WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM platform_credentials WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM push_subscriptions WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM read_tokens WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM telegram_links WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM telegram_chats WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM ai_analysis WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM auth_login_attempts WHERE identifier_key = ?1", value: `login:${identifierNormalized}` }
+  ];
+  for (const statement of owned) {
+    try {
+      await db.prepare(statement.sql).bind(statement.value).run();
+    } catch {
+    }
+  }
+  await db.prepare("DELETE FROM accounts WHERE id = ?1").bind(userId).run();
 }
 
 // shared/teacher-watch.ts
@@ -33855,7 +33961,16 @@ var sie_worker_default = {
                التسجيل كانت بتدور عليها في المكان الغلط وترجع null — وخطة
                الزائر اللي شافها على الشاشة كانت بتضيع عند إنشاء الحساب. */
             get: async (key) => await userStore.load(key) ?? await guestStore.load(key),
-            set: (key, state) => key.startsWith("user:") ? userStore.save(key, state) : guestStore.save(key, state)
+            set: (key, state) => key.startsWith("user:") ? userStore.save(key, state) : guestStore.save(key, state),
+            /* Clearing follows the same rule as writing: a plan lives in D1, a
+               draft lives in KV and in the isolate cache. */
+            clear: async (key) => {
+              if (key.startsWith("user:")) {
+                await userStore.clear?.(key);
+                return;
+              }
+              await guestStore.clear?.(key);
+            }
           },
           // Wrong-password counters survive an isolate restart by living in D1.
           env.DB ? createD1LoginThrottle(env.DB) : void 0,
@@ -33870,6 +33985,12 @@ var sie_worker_default = {
             } catch {
               return false;
             }
+          } : void 0,
+          // Deleting an account removes everything it owns, then the row itself.
+          env.DB ? async (userId) => {
+            const db = env.DB;
+            const account = accountStore ? await accountStore.findById(userId) : null;
+            await deleteAccountData(db, userId, account?.identifierNormalized ?? "");
           } : void 0
         );
         if (res2.setCookie) setCookies.push(res2.setCookie);
@@ -34210,6 +34331,7 @@ var sie_worker_default = {
       "/horizon",
       "/follow",
       "/account",
+      "/account/delete",
       "/platforms",
       "/settings",
       "/teachers"
