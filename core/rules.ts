@@ -76,7 +76,7 @@ export function selectBestSourceForLessons(params: {
   const nearestExam = relevantExams[0] ?? null;
   const daysToExam = nearestExam?.date ? Math.max(0, daysUntilExamDate(nearestExam.date, todayIso)) : 90;
 
-  // Failed sources across the target lessons (from "مش فاهم")
+  // Failed sources across the target lessons (from a flagged miss)
   const failedSet = new Set<string>();
   let minExposure = Infinity;
   let needsAltExplanation = false;
@@ -162,7 +162,7 @@ export function selectBestSourceForLessons(params: {
     survivors.push(src);
   }
 
-  // If the student marked "مش فاهم" and no alternative explanation remains
+  // If the student flagged the lesson and no alternative explanation remains
   if (survivors.length === 0) {
     // Nothing has been captured for this lesson yet. That is not a failed
     // explanation and not a question for the student: the lesson is still the
@@ -180,7 +180,7 @@ export function selectBestSourceForLessons(params: {
     }
     return {
       chosen: null,
-      /* No question, no blocked state: with «مش فاهم» gone there is nothing a
+      /* No question, no blocked state: with the miss button gone there is nothing a
          student could do about a needs_explanation row, so a new account was
          born with a task it could never move. The lesson is still the task. */
       needsExplanationQuestion: false,

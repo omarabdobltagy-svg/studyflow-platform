@@ -6,7 +6,7 @@
  *
  *   - A finished task is believed. There is no honesty check, because a check
  *     turns a study app into a courtroom.
- *   - "مش فاهم" is not a way out. The task stays where it is; what changes is
+ *   - A miss is not a way out. The task stays where it is; what changes is
  *     how it is explained.
  *   - A miss resets the streak to zero without a word of blame, and the missed
  *     work moves to tomorrow. The plan gets denser, never lighter: a miss adds

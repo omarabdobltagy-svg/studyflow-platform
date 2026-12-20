@@ -1,5 +1,5 @@
 /**
- * «مش فاهم» is not a way out of a task.
+ * A miss is not a way out of a task.
  *
  * For a lesson the app can explain differently, it flags the lesson. For a
  * homework item with no lesson behind it, it flags the item itself — because a

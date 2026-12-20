@@ -1819,6 +1819,12 @@ export function undoDecisionById(state: CoreState, changeId: string | undefined,
 }
 
 /** Single source of truth snapshot read by ALL screens cleanly. */
+import {
+  buildNodeMethod,
+  buildSignals,
+  selectMethod,
+} from "./ai/select";
+
 export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerInfo): CoreBootstrapSnapshot {
   const yearMap = computeYearMap(state);
   const viewerVal: AuthViewerInfo = viewer ?? {
@@ -2062,6 +2068,44 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   const pendingQuestionObj = state.questions.find((q) => !q.answeredChoiceId && !q.dismissed) ?? null;
 
+  /* ---- the method layer: what to do with this lesson, not just what it is ----
+     Deterministic — same signals, same method, same sentence — and derived on
+     the server, so a second phone sees the same method for the same card. */
+  const nowCairo = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
+  const methodContext = {
+    todayIso: state.todayIso,
+    nowHour: nowCairo.getHours(),
+    nowMinute: nowCairo.getMinutes(),
+    settings: {
+      capMin: typeof state.student.dailyMinuteCap === "number" ? state.student.dailyMinuteCap : 150,
+      intensity: Number(state.student.planIntensity) || 3,
+      studyWindow: state.student.studyWindow,
+    },
+    backlog: { overdueCount: backlog.overdueCount, totalMinutes: backlog.totalMinutes },
+    daily14: state.evidences.length >= 0 ? [] : [],
+    exams: state.exams.map((exam) => ({ subjectName: exam.subjectName, dateIso: exam.date })),
+    markedLessonIds: state.lessonStates
+      ? Object.entries(state.lessonStates)
+          .filter(([, value]) => Boolean(value?.started) || Boolean(value?.covered))
+          .map(([id]) => id)
+      : [],
+  };
+  const methodForNode = (node: PlanNode, source: { watchState?: string | null } | null) => {
+    const built = buildSignals({
+      ...methodContext,
+      node: {
+        kind: node.kind,
+        subjectId: node.subjectId,
+        subjectName: node.subjectName,
+        started: node.status !== "done" && node.linkedLessonIds.some((id) => Boolean(state.lessonStates[id]?.started)),
+        startedPercent: null,
+        source: source ? { watchState: source.watchState ?? null } : null,
+        lessonIds: node.linkedLessonIds,
+      },
+    });
+    return buildNodeMethod(selectMethod({ nodeKind: built.signals.nodeKind, signals: built.signals }));
+  };
+
   return {
     isSeed: state.isSeed,
     markedLessonIds: Object.values(state.lessonStates)
@@ -2137,6 +2181,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                 : (node.linkedLessonIds
                     .map((id) => state.lessonStates[id]?.startedPercent)
                     .find((value) => typeof value === "number") ?? null),
+            method: methodForNode(node, sourceObj),
             reason: {
               text: guardReason(
                 node.reason,

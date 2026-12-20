@@ -32,12 +32,14 @@ migrations_dir = "migrations"
 [ai]
 binding = "AI"
 
-# No cron on this copy: the retired worker keeps the two clocks, and two workers
-# ringing the same student is two reminders for one lesson.
+# This copy keeps the two clocks: the nightly roll and the hourly reminder pass.
+# The retired address has no cron, so a lesson never rings twice.
+[triggers]
+crons = ["0 * * * *", "0 1 * * *"]
 
 # Web Push. The public key is the application's identity to the push service and
 # ships to the browser; the private half is a Worker secret (VAPID_PRIVATE_JWK)
 # and never appears in this file.
 [vars]
-VAPID_PUBLIC_KEY = "BJa_moArxSUp03zER575wm_L4lwpd6AwFJbdK4L4NjQpzbL3sQAQUJPvnOT39xqm7-UGN3qR7As9e5evRmAdDOU"
+VAPID_PUBLIC_KEY = "BIs6kv27FGv33N6MYtn7069SkWHCooCrnubgquoD2omxalonifCUmliU0-rJoPqX23CkRlRhsNL2qiEDfAzuzZU"
 VAPID_SUBJECT = "mailto:hello@mehwar.app"

@@ -29,11 +29,8 @@ migrations_dir = "migrations"
 [ai]
 binding = "AI"
 
-# Two clocks on one handler:
-#   01:00 UTC (03:00 Cairo) — the nightly roll of every plan.
-#   every hour — the reminder pass; each student's row decides which hour rings.
-[triggers]
-crons = ["0 1 * * *", "0 * * * *"]
+# No clocks on the retired address: the live worker keeps them, and two workers
+# ringing the same student is two reminders for one lesson.
 
 # Web Push. The public key is the application's identity to the push service and
 # ships to the browser; the private half is a Worker secret (VAPID_PRIVATE_JWK)
