@@ -431,7 +431,13 @@ export const coreApiClient: CoreApiClient = {
   async completeNode(nodeId, idempotencyKey, actualMin) {
     const res = await reqJson<{ snapshot: CoreBootstrapSnapshot; change: CoreBootstrapSnapshot["changes"][number] | null }>(
       `/plan/nodes/${encodeURIComponent(nodeId)}/complete`,
-      { method: "POST", body: JSON.stringify({ idempotencyKey, actualMin }) },
+      /* A task with no real duration sends no duration at all: `actualMin: 0`
+         was rejected by the server (>=1) and the student saw a success message
+         over a failed save. */
+      {
+        method: "POST",
+        body: JSON.stringify(actualMin && actualMin > 0 ? { idempotencyKey, actualMin } : { idempotencyKey }),
+      },
     );
     saveLastKnownSnapshot(res.snapshot);
     return res;

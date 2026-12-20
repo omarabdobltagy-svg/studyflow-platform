@@ -509,7 +509,9 @@ export async function handleCoreHttp(
       const res = applyCoreEvent(state, {
         type: "student.completed",
         idempotencyKey: bodyObj.idempotencyKey || `complete_${nodeId}_${Date.now()}`,
-        payload: { nodeId, actualMin: bodyObj.actualMin },
+        /* Optional: a completion is a fact about the task, not about a number
+           we may not have. */
+        payload: { nodeId, actualMin: typeof bodyObj.actualMin === "number" && bodyObj.actualMin >= 1 ? bodyObj.actualMin : undefined },
       });
       await store.save(req.studentKey, res.state);
       return {
