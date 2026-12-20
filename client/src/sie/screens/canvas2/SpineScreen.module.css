@@ -918,6 +918,18 @@
 }
 
 @media (max-width: 1023px) {
+  .body {
+    /* على الموبايل كمان: الحاوية تبدأ تحت الهيدر بدل ما تتراكب معاه. كان
+       display:block فالكارت الأول كان بيبدأ من y=0 والهيدر (١٢٣) بيدفنه. */
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .center {
+    min-height: 0;
+  }
+
   .scroll {
     scroll-padding-top: 88px;
   }
