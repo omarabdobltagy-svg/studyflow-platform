@@ -1961,20 +1961,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The rail between the numbers: the part he passed is the accent. */
-.stepNum::after {
-  content: "";
-  position: absolute;
-  inset-inline-start: 50%;
-  top: 26px;
-  width: 1.5px;
-  height: calc(100% + 14px);
-  transform: translateX(-50%);
-  background: rgba(255, 255, 255, 0.1);
+/* The rail between the numbers: one line down the badge column, from under
+   this badge to the next row's badge. The part he passed is the accent. */
+.stepRow {
+  position: relative;
 }
 
-.stepRow:last-child .stepNum::after {
+.stepRow::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 18px;
+  top: 34px;
+  bottom: -2px;
+  width: 1.5px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.stepRow:last-child::after {
   display: none;
+}
+
+.stepRow[data-done="true"]::after {
+  background: #e65518;
 }
 
 .stepRow[data-done="true"] .stepNum {
