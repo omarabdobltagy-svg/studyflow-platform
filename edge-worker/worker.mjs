@@ -24401,6 +24401,7 @@ function buildDeterministicPlan(params) {
   }
   const energyMap = params.energyByDate ?? {};
   const unscheduled = [];
+  const nearestExamDate = params.exams.map((exam) => exam.date).filter((date5) => typeof date5 === "string" && date5.length > 0).filter((date5) => date5 >= params.todayIso).sort()[0];
   const capOf = (day) => {
     const energy = energyMap[day.date];
     return energy ? dayCapMinutes({ energy, capMin: day.capMin }) : day.capMin;
@@ -24426,6 +24427,7 @@ function buildDeterministicPlan(params) {
       let placed = false;
       for (let j = i + 1; j < days.length; j += 1) {
         const target = days[j];
+        if (nearestExamDate && target.date > nearestExamDate) break;
         const targetCap = capOf(target);
         if (target.loadMin + minutes <= targetCap) {
           target.nodes = [
@@ -30587,10 +30589,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "ad40e0cbbe746ddf5acf68be55b58e5760219b28";
+var BUILD_COMMIT = "710894888930ab85a8498c6f46028cb240113037";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "fix(plan): energy debt spreads to days with room instead of stacking tomorrow";
-var BUILD_AT = "2026-12-20T09:43:53.498Z";
+var BUILD_SUBJECT = "fix(plan): energy debt stays inside the window before the nearest exam";
+var BUILD_AT = "2026-12-20T09:44:47.687Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
