@@ -5,6 +5,7 @@ import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
 import { ConnectionError, HomeSkeleton } from "./ConnectionError";
 import { loadLastKnownSnapshot } from "../core/client";
+import { PlanSkeleton } from "./PlanSkeleton";
 import { CommandDock, type DockNavKey } from "../primitives";
 
 /**
@@ -96,6 +97,11 @@ const PrimitivesShowcase = import.meta.env.DEV
   : null;
 
 function RouteFallback() {
+  /* على شاشات الخطة بنعرض شكل الخطة نفسها، مش بطاقة عامة: الانتقال من
+     الـskeleton للمحتوى يبقى في نفس المكان بدل ما الشكل يتغيّر مرتين. */
+  const [location] = useLocation();
+  const planRoute = location === "/horizon" || location === "/week" || location === "/";
+  if (planRoute) return <PlanSkeleton />;
   return (
     <div className="container-sie">
       <HomeSkeleton />
