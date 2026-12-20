@@ -697,6 +697,31 @@ function WeekActivity({
     return { date: d.date, total: t, done, parts: subjects.filter((s) => by[s]).map((s) => ({ s, n: by[s] })) };
   });
   const bmax = Math.max(1, ...rows.map((r) => r.total));
+  /* One vertical gradient per column instead of stacked blocks: each subject is
+     solid, and only the 6px around a boundary blends into its neighbour. A
+     segment too short to carry that much blend gives up half its height. */
+  const columnFill = (r: { total: number; parts: { s: string; n: number }[] }) => {
+    const h = (r.total / bmax) * 46;
+    if (!r.parts.length) return "none";
+    const stops: string[] = [];
+    let y = 0;
+    r.parts.forEach((part, i) => {
+      const c = color(part.s);
+      const segH = (part.n / r.total) * h;
+      const top = y + segH;
+      if (i === 0) stops.push(`${c} 0px`);
+      if (i < r.parts.length - 1) {
+        const nextH = (r.parts[i + 1].n / r.total) * h;
+        const blend = Math.min(6, Math.min(segH, nextH) * 0.5);
+        stops.push(`${c} ${(top - blend / 2).toFixed(2)}px`);
+        stops.push(`${color(r.parts[i + 1].s)} ${(top + blend / 2).toFixed(2)}px`);
+      } else {
+        stops.push(`${c} ${top.toFixed(2)}px`);
+      }
+      y = top;
+    });
+    return `linear-gradient(to top, ${stops.join(", ")})`;
+  };
 
   return (
     <div className="mw-act">
@@ -757,10 +782,7 @@ function WeekActivity({
                 <div className="mw-bars-col" key={r.date}>
                   <div className="mw-bars-stack" style={{ height: `${(r.total / bmax) * 46}px` }}>
                     <span className="mw-bars-val">{r.total > 0 ? num(r.total) : ""}</span>
-                    <div className="mw-bars-fill">
-                      {r.parts.map((p) => (
-                        <span key={p.s} className="mw-bars-seg" data-subject={p.s} style={{ height: `${(p.n / r.total) * 100}%`, background: color(p.s) }} />
-                      ))}
+  <div className="mw-bars-fill" style={{ background: columnFill(r) }}>
                       {r.done > 0 ? (
                         <span className="mw-bars-donebar" style={{ height: `${Math.max(6, (r.done / r.total) * 100)}%` }} />
                       ) : null}

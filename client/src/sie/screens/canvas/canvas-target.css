@@ -2053,8 +2053,3 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-min-top {
   justify-content: flex-end;
 }
-/* A hairline in the page's own black between one segment and the next, so the
-   stack reads as parts instead of one orange block. */
-.mw-bars-seg:not(:first-child) {
-  box-shadow: inset 0 -1px 0 #0b0b0b;
-}
