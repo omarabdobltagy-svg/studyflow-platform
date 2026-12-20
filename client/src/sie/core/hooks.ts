@@ -52,7 +52,9 @@ export function useBootstrap() {
       }
       return coreApiClient.getBootstrap(scenario);
     },
-    staleTime: 10_000,
+    /* التنقل بين الشاشات مش سبب لنداء جديد: دقيقة كاملة بنفس الخطة، وأي
+       كتابة بتحدّث الكاش فورًا بـsetQueryData. */
+    staleTime: 60_000,
     /* Three tries with growing gaps before the screen admits it failed:
        1s, 3s, 7s. A single blip on a mobile network never reaches the student. */
     retry: 3,

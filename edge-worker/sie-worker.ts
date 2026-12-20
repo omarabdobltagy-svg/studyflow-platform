@@ -914,7 +914,9 @@ export default {
             },
             createD1PlatformStore(env.DB),
           );
-          return jsonResponse(res.body, res.status, setCookies);
+          const authOut = jsonResponse(res.body, res.status, setCookies);
+          authOut.headers.set("x-sie-timing", `auth=${Math.round(performance.now() - tAuth0)}`);
+          return authOut;
         } catch {
           // A D1 that has not had migrations/0002 applied answers with an error
           // about a missing table. Say that plainly instead of a 500.
@@ -967,7 +969,12 @@ export default {
         if (bootstrapCache.size >= BOOTSTRAP_CACHE_MAX) bootstrapCache.clear();
         const serialized = JSON.stringify(bodyOut);
         bootstrapCache.set(bootstrapKey, { body: serialized, epoch: coreWriteEpoch });
-        return cachedJsonResponse(serialized, setCookies, "miss");
+        const cachedOut = cachedJsonResponse(serialized, setCookies, "miss");
+        cachedOut.headers.set(
+          "x-sie-timing",
+          `viewer=${Math.round(tViewer1 - tViewer0)};core=${Math.round(tCore1 - tCore0)};total=${Math.round(performance.now() - tViewer0)}`,
+        );
+        return cachedOut;
       }
       const timed = jsonResponse(bodyOut, res.status, setCookies);
       timed.headers.set(
