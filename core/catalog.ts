@@ -552,9 +552,8 @@ function curriculumFingerprint(lessons: Lesson[]): string {
 // The Arabic texts stop being schedulable and become coverage; the thirteen
 // lectures become the Arabic lessons. This runs before the fingerprint so the
 // version follows the change and every stored plan is rebuilt against it.
-for (const lesson of CATALOG_LESSONS) {
-  if (lesson.subjectId === "ARB_G2_BAC") lesson.coverageOnly = true;
-}
+/* الكتاب هو العمود الفقري: دروس كتاب العربي هي المهام. المحاضرة وسيلة شرح
+   لدرس الكتاب، فبتتحسب تغطية مش مهمة تانية — وإلا الدرس الواحد يتعدّ مرتين. */
 CATALOG_LESSONS.push(...buildArabicLectures());
 
 // The Arabic branches are curriculum, not a side list. A branch item is a lesson
@@ -639,6 +638,8 @@ function buildArabicLectures(): Lesson[] {
     version: 1,
     origin: "official",
     topics: lecture.topics,
+    /* المحاضرة تشرح درس الكتاب، فهي تغطية ليه مش مهمة مستقلة. */
+    coverageOnly: true,
   }));
 }
 
