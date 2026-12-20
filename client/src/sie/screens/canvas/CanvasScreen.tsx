@@ -701,7 +701,7 @@ function WeekActivity({
      solid, and only the 6px around a boundary blends into its neighbour. A
      segment too short to carry that much blend gives up half its height. */
   const columnFill = (r: { total: number; parts: { s: string; n: number }[] }) => {
-    const h = (r.total / bmax) * 46;
+    const h = (r.total / bmax) * 80;
     if (!r.parts.length) return "none";
     const stops: string[] = [];
     let y = 0;
@@ -712,7 +712,9 @@ function WeekActivity({
       if (i === 0) stops.push(`${c} 0px`);
       if (i < r.parts.length - 1) {
         const nextH = (r.parts[i + 1].n / r.total) * h;
-        const blend = Math.min(6, Math.min(segH, nextH) * 0.5);
+        /* 4px in total: 2 before the boundary and 2 after, so a one-lesson
+           segment still keeps 12px of pure colour. */
+        const blend = Math.min(4, Math.min(segH, nextH) * 0.5);
         stops.push(`${c} ${(top - blend / 2).toFixed(2)}px`);
         stops.push(`${color(r.parts[i + 1].s)} ${(top + blend / 2).toFixed(2)}px`);
       } else {
@@ -777,10 +779,10 @@ function WeekActivity({
           </div>
         ) : (
           <div className="mw-bars">
-            <div className="mw-bars-plot" style={{ height: "60px" }}>
+            <div className="mw-bars-plot" style={{ height: "94px" }}>
               {rows.map((r) => (
                 <div className="mw-bars-col" key={r.date}>
-                  <div className="mw-bars-stack" style={{ height: `${(r.total / bmax) * 46}px` }}>
+                  <div className="mw-bars-stack" style={{ height: `${(r.total / bmax) * 80}px` }}>
                     <span className="mw-bars-val">{r.total > 0 ? num(r.total) : ""}</span>
   <div className="mw-bars-fill" style={{ background: columnFill(r) }}>
                       {r.done > 0 ? (

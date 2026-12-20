@@ -2053,3 +2053,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-min-top {
   justify-content: flex-end;
 }
+/* The taller columns take the room from the gaps, not from the card: the week
+   card stays one height in both views. */
+.mw-bars {
+  gap: 4px;
+}
+.mw-act-body .mw-bars-plot {
+  padding-top: 12px;
+}
