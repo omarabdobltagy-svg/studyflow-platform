@@ -29859,6 +29859,10 @@ function computeBootstrapSnapshot(state, viewer) {
   const roadmap = {
     overallCompleted,
     overallTotal,
+    /* رقم واحد للشاشة وللمساعد: نفس الفلتر اللي بيحسب curriculumTaskCount. */
+    curriculumTaskCount: CATALOG_LESSONS.filter(
+      (lesson) => state.student.enrolledSubjectIds.includes(lesson.subjectId) && !lesson.coverageOnly
+    ).length,
     overallPct: overallTotal > 0 ? Math.round(overallCompleted / overallTotal * 100) : 0,
     subjects: roadmapSubjects,
     exams: roadmapExams
@@ -31089,10 +31093,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e64d3422d28bf7644b84725b154cea84e99e86e9";
+var BUILD_COMMIT = "2d8ac3fae6a57bcd2a0818fcf99537867bbbe7cd";
 var BUILD_BRANCH = "HEAD";
-var BUILD_SUBJECT = "feat(catalog): the two later lectures, and every task names the lecture that covers it";
-var BUILD_AT = "2026-12-20T11:38:52.820Z";
+var BUILD_SUBJECT = "feat(api): the roadmap carries the same curriculum task count as settings";
+var BUILD_AT = "2026-12-20T11:39:58.838Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
