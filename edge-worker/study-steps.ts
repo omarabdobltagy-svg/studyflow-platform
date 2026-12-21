@@ -9,6 +9,8 @@
  * مؤقتة — عشان الشاشة تقدر تقول الفرق، والطالب ما يشوفش «خطأ».
  */
 
+import { pickModel } from "../core/ai/pickModel";
+
 export type StudyStep = {
   id: string;
   order: number;
@@ -180,6 +182,79 @@ export type LessonTextRow = { code: string; title: string; page_start: number | 
 type Db = { prepare(query: string): { bind(...values: unknown[]): { first<T = unknown>(): Promise<T | null>; run(): Promise<unknown> } } };
 type Ai = { run(model: string, options: unknown): Promise<unknown> };
 
+/** بيئة التوليد: Workers AI، ومفتاح Google لـHydrogen. */
+export type StepsEnv = {
+  DB?: Db;
+  AI?: Ai;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+};
+
+type ModelReply = { text: string; finishReason: string | null; usage: unknown; error: string | null };
+
+/**
+ * نداء موديل واحد. اللي على Workers AI (`@cf/...`) بيروح للـbinding، والباقي
+ * (Hydrogen) بيروح لـGoogle بـ`generateContent` — نفس نمط `geminiRunner` في
+ * الـworker، بس هنا عشان مايبقاش فيه استيراد دائري.
+ */
+async function runModel(env: StepsEnv, model: string, prompt: { system: string; user: string }): Promise<ModelReply> {
+  if (model.startsWith("@cf/")) {
+    if (!env.AI) return { text: "", finishReason: null, usage: null, error: "الـAI binding مش موجود" };
+    try {
+      const reply = (await env.AI.run(model, {
+        messages: [
+          { role: "system", content: prompt.system },
+          { role: "user", content: prompt.user },
+        ],
+        max_tokens: 700,
+        temperature: 0.3,
+      })) as Record<string, unknown> | string;
+      if (typeof reply === "string") return { text: reply, finishReason: null, usage: null, error: null };
+      const choices = (reply as { choices?: { message?: { content?: string | null }; finish_reason?: string }[] }).choices;
+      const content = choices?.[0]?.message?.content;
+      const text = content ?? (reply as { response?: string }).response ?? "";
+      return {
+        text: typeof text === "string" ? text : "",
+        finishReason: choices?.[0]?.finish_reason ?? null,
+        usage: (reply as { usage?: unknown }).usage ?? null,
+        error: null,
+      };
+    } catch (error) {
+      return { text: "", finishReason: null, usage: null, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
+    }
+  }
+  const key = env.GEMINI_API_KEY ?? "";
+  if (!key) return { text: "", finishReason: null, usage: null, error: "مفيش GEMINI_API_KEY على الـworker" };
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: prompt.system }] },
+        contents: [{ role: "user", parts: [{ text: prompt.user }] }],
+        generationConfig: { maxOutputTokens: 1200, temperature: 0.3, responseMimeType: "application/json" },
+      }),
+    });
+    const body = (await res.json().catch(() => ({}))) as {
+      candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+      usageMetadata?: unknown;
+      error?: { message?: string };
+    };
+    if (!res.ok) {
+      return { text: "", finishReason: null, usage: body?.usageMetadata ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "خطأ من Google"}` };
+    }
+    const text = (body.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
+    return { text, finishReason: body.candidates?.[0]?.finishReason ?? null, usage: body?.usageMetadata ?? null, error: null };
+  } catch (error) {
+    return { text: "", finishReason: null, usage: null, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
+  }
+}
+
+/** السلسلة: Hydrogen أساسي للمهام الثقيلة، Qwen مساعد. */
+export function stepsChain(env: StepsEnv): string[] {
+  return pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL }).chain;
+}
+
 export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
   if (!db) return null;
   try {
@@ -239,6 +314,17 @@ export type StepsDebug = {
   parseReason: string | null;
   rejected: { label: string; why: string }[];
   steps: StudyStep[] | null;
+  /** مين اللي رد فعلاً: معرّف الموديل، أو null لو كل السلسلة فشلت. */
+  answeredBy: string | null;
+  /** كل محاولة في السلسلة، بالترتيب. */
+  attempts: {
+    model: string;
+    error: string | null;
+    finishReason: string | null;
+    usage: unknown;
+    textLen: number;
+    parseReason: string | null;
+  }[];
 };
 
 /**
@@ -260,37 +346,29 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
     parseReason: null,
     rejected: [],
     steps: null,
+    answeredBy: null,
+    attempts: [],
   };
   const lesson = await readLessonText(env.DB, code);
   if (!lesson) return { ...base, parseReason: "مفيش نص للدرس في lesson_texts" };
   base.hasText = true;
   base.textChars = (lesson.text ?? "").length;
-  if (!env.AI) return { ...base, aiError: "الـAI binding مش موجود" };
   const prompt = buildStepsPrompt(lesson);
-  let raw = "";
-  try {
-    const reply = (await env.AI.run(STEPS_MODEL, {
-      messages: [
-        { role: "system", content: prompt.system },
-        { role: "user", content: prompt.user },
-      ],
-      max_tokens: 700,
-      temperature: 0.3,
-    })) as { response?: string; result?: { response?: string } } | string;
-    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
-    /* الموديل بيرجع رد مفيهوش نص: نشوف شكل الرد كامل والـusage، عشان نعرف
-       هل الـtokens خلصت في التفكير ولا الحقل اسمه حاجة تانية. */
-    if (!raw && reply && typeof reply === "object") {
-      const asRecord = reply as Record<string, unknown>;
-      base.usage = asRecord.usage ?? (asRecord.result as Record<string, unknown> | undefined)?.usage ?? null;
-      base.rawReply = JSON.stringify(reply).slice(0, 4000);
+  const attempts: { model: string; error: string | null; finishReason: string | null; usage: unknown; textLen: number; parseReason: string | null }[] = [];
+  for (const model of stepsChain(env)) {
+    const reply = await runModel(env, model, prompt);
+    const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "مفيش نص", rejected: [] };
+    attempts.push({ model, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, parseReason: parsed.reason });
+    if (!reply.error && reply.text && parsed.steps) {
+      return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
     }
-  } catch (error) {
-    return { ...base, aiError: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
+    if (!base.raw && reply.text) base.raw = reply.text;
+    if (!base.aiError && reply.error) base.aiError = reply.error;
+    if (!base.parseReason && parsed.reason) base.parseReason = parsed.reason;
   }
-  const parsed = parseGeneratedStepsDetailed(raw, lesson);
-  return { ...base, raw, parseReason: parsed.reason, rejected: parsed.rejected, steps: parsed.steps };
+  return { ...base, answeredBy: null, attempts };
 }
+
 
 /**
  * الخطوات لدرس: كاش → توليد → كاش. لو أي حلقة فشلت، `null` وبعدها القالب.
@@ -304,24 +382,17 @@ export async function stepsForLesson(
   if (cached) return cached;
   if (options.generate === false) return null;
   const lesson = await readLessonText(env.DB, code);
-  if (!lesson || !env.AI) return null;
+  if (!lesson) return null;
   const prompt = buildStepsPrompt(lesson);
-  let raw = "";
-  try {
-    const reply = (await env.AI.run(STEPS_MODEL, {
-      messages: [
-        { role: "system", content: prompt.system },
-        { role: "user", content: prompt.user },
-      ],
-      max_tokens: 700,
-      temperature: 0.3,
-    })) as { response?: string; result?: { response?: string } } | string;
-    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
-  } catch {
-    return null;
+  /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
+     ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
+  for (const model of stepsChain(env)) {
+    const reply = await runModel(env, model, prompt);
+    if (reply.error || !reply.text) continue;
+    const steps = parseGeneratedSteps(reply.text, lesson);
+    if (!steps) continue;
+    await writeCachedSteps(env.DB, code, steps);
+    return steps;
   }
-  const steps = parseGeneratedSteps(raw, lesson);
-  if (!steps) return null;
-  await writeCachedSteps(env.DB, code, steps);
-  return steps;
+  return null;
 }
