@@ -19,6 +19,29 @@ export interface DeviceCredential {
   identifier: string;
   secret: string;
   savedAt: string;
+  /* Which account saved it. A platform password belongs to the student who
+     typed it: a second account on the same phone must not inherit it just
+     because the first one never signed out. */
+  owner?: string | null;
+}
+
+/* The account this device is signed in as, read from the same key the auth
+   layer writes (this module is called by the auth layer, so it does not import
+   it). No account means a visitor, which is its own owner. */
+function currentOwner(): string | null {
+  try {
+    const raw = localStorage.getItem("sie-last-viewer");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { userId?: string | null };
+    return parsed?.userId ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function belongsToThisAccount(credential: DeviceCredential | undefined): boolean {
+  if (!credential) return false;
+  return (credential.owner ?? null) === currentOwner();
 }
 
 const VAULT_KEY = "sie:device-vault:v1";
@@ -46,16 +69,24 @@ function writeVault(vault: Vault): void {
 
 export function saveDeviceCredential(credentialId: string, credential: { identifier: string; secret: string }): void {
   const vault = readVault();
-  vault[credentialId] = { identifier: credential.identifier, secret: credential.secret, savedAt: new Date().toISOString() };
+  vault[credentialId] = {
+    identifier: credential.identifier,
+    secret: credential.secret,
+    savedAt: new Date().toISOString(),
+    owner: currentOwner(),
+  };
   writeVault(vault);
 }
 
 export function getDeviceCredential(credentialId: string): DeviceCredential | null {
-  return readVault()[credentialId] ?? null;
+  const credential = readVault()[credentialId];
+  /* Somebody else's password is not this account's to use, even on the same
+     phone: it is returned as if it were never saved. */
+  return belongsToThisAccount(credential) ? credential : null;
 }
 
 export function hasDeviceCredential(credentialId: string): boolean {
-  return Boolean(readVault()[credentialId]);
+  return belongsToThisAccount(readVault()[credentialId]);
 }
 
 export function deleteDeviceCredential(credentialId: string): void {
