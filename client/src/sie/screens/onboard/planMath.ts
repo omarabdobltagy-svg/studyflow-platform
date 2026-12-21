@@ -17,9 +17,33 @@ export const MODE_LABELS: Record<PlanModeKey, string> = {
 
 /** بنود المنهج = نفس العدّ اللي الخطة بتتوزّع عليه. */
 export function curriculumItemCount(snapshot: CoreBootstrapSnapshot | undefined): number | null {
-  /* الكتالوج كامل للمواد المسجّلة، مش اللي دخل خطة النهاردة. */
-  const total = (snapshot?.settings as { curriculumTaskCount?: number } | undefined)?.curriculumTaskCount;
-  return typeof total === "number" && total > 0 ? total : null;
+  /* الكتالوج كامل للمواد المسجّلة، مش اللي دخل خطة النهاردة.
+     نفس الرقم بيتحمّل في تلات مواضع (جذر السنابشن، الإعدادات، الـroadmap).
+     لو الأول ناقص يبقى فيه حاجة اتكسرت في السيرفر — بنقرا التاني بدل ما نرسم
+     شرطة، والرقم في كل الحالات جاي من الكتالوج مش محسوب في المتصفح. */
+  const candidates = [
+    snapshot?.curriculumTaskCount,
+    (snapshot?.settings as { curriculumTaskCount?: number } | undefined)?.curriculumTaskCount,
+    (snapshot?.roadmap as { curriculumTaskCount?: number } | undefined)?.curriculumTaskCount,
+  ];
+  for (const value of candidates) {
+    if (typeof value === "number" && value > 0) return value;
+  }
+  return null;
+}
+
+/**
+ * حالة الأرقام على شاشة الترحيب. الفرق بين «لسه في النص» و«الحساب اتكسر»
+ * هو اللي بيمنع العيب إنه يتخبى تحت رسالة ودّية:
+ * - incomplete: الزائر لسه ما خلّصش أونبوردنج، فمفيش مواد أصلاً.
+ * - broken: خلّص أونبوردنج وبرضه مفيش عدّ — دي مش حالة مستخدم، دي عيب بيتسجل.
+ */
+export type PlanNumbersState = "loading" | "ready" | "incomplete" | "broken";
+
+export function planNumbersState(snapshot: CoreBootstrapSnapshot | undefined): PlanNumbersState {
+  if (!snapshot) return "loading";
+  if (curriculumItemCount(snapshot) !== null) return "ready";
+  return snapshot.settings.interviewCompleted ? "broken" : "incomplete";
 }
 
 /** متوسط زمن البند، من تقديرات الدروس نفسها (مش رقم مكتوب في الكومبوننت). */

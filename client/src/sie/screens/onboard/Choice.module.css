@@ -390,3 +390,24 @@
   font-size: 13px;
   font-weight: 700;
 }
+
+.eqNote {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.12);
+  color: var(--text-muted, #9b968e);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.eqRetry {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--signal, #e65518);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}

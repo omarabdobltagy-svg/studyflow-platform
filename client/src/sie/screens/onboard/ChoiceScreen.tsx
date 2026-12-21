@@ -4,7 +4,8 @@ import { MehwarLockup } from "../../design/MehwarLockup";
 import { arDigits } from "../../copy/ar";
 import { useBootstrap } from "../../core/hooks";
 import { approximateExams, usePlanDraft } from "./usePlanDraft";
-import { MODE_LABELS, formatMinutes, formatTaskCount, planNumbers, type PlanModeKey } from "./planMath";
+import { reportSilentFailure } from "../../core/reportFailure";
+import { MODE_LABELS, formatMinutes, formatTaskCount, planNumbers, planNumbersState, type PlanModeKey } from "./planMath";
 import styles from "./Choice.module.css";
 
 const AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -76,6 +77,17 @@ export default function ChoiceScreen() {
   /* مفيش تاريخ مختار: بنحسب على أول يوم في المدى، والسطر تحت بيقول إنه تقديري. */
   const examIso = picked ?? exams.may;
   const numbers = planNumbers(snapshot, examIso, draft.studyDays.length);
+  const numbersState = planNumbersState(snapshot);
+
+  /* الحساب اللي خلّص أونبوردنج وبرضه مالوش عدّ = عيب، مش حالة مستخدم.
+     بيتسجل مرة واحدة في سجل الأخطاء بدل ما يتخبى تحت «—». */
+  React.useEffect(() => {
+    if (numbersState !== "broken") return;
+    reportSilentFailure("welcome.missingCount", new Error("curriculumTaskCount missing after onboarding"), {
+      subjects: snapshot?.roadmap?.subjects.length ?? 0,
+      hasRoadmapCount: typeof snapshot?.roadmap?.curriculumTaskCount === "number",
+    });
+  }, [numbersState, snapshot]);
 
   const chooseExam = (iso: string, approximate: boolean) => {
     setPicked(iso);
@@ -83,6 +95,8 @@ export default function ChoiceScreen() {
   };
 
   const modeResult = (mode: PlanModeKey): string => {
+    /* مفيش أرقام: السطر تحت الشاشة بيقول ليه، فمفيش شرطات جوه الكروت. */
+    if (numbersState !== "ready") return "";
     const items = numbers.itemsPerDay;
     const minutes = numbers.minutesPerDay;
     if (mode === "tasks") return items ? `${formatTaskCount(items)} في اليوم` : "—";
@@ -181,20 +195,31 @@ export default function ChoiceScreen() {
           ))}
         </div>
 
-        <div className={styles.eq}>
-          <div className={styles.eqRow}>
-            <span>مهام المنهج</span>
-            <span className={styles.n}>{numbers.items ? arDigits(numbers.items) : "—"}</span>
+        {numbersState === "ready" ? (
+          <div className={styles.eq}>
+            <div className={styles.eqRow}>
+              <span>مهام المنهج</span>
+              <span className={styles.n}>{numbers.items ? arDigits(numbers.items) : "—"}</span>
+            </div>
+            <div className={styles.eqRow}>
+              <span>{`÷ أيام المذاكرة (من ${numbers.days ? arDigits(numbers.days) : "—"} يوم فاضل)`}</span>
+              <span className={styles.n}>{numbers.studyDays ? arDigits(numbers.studyDays) : "—"}</span>
+            </div>
+            <div className={[styles.eqRow, styles.eqRes].join(" ")}>
+              <span>= كل يوم</span>
+              <span className={styles.eqValue}>{modeResult(draft.mode)}</span>
+            </div>
           </div>
-          <div className={styles.eqRow}>
-            <span>{`÷ أيام المذاكرة (من ${numbers.days ? arDigits(numbers.days) : "—"} يوم فاضل)`}</span>
-            <span className={styles.n}>{numbers.studyDays ? arDigits(numbers.studyDays) : "—"}</span>
-          </div>
-          <div className={[styles.eqRow, styles.eqRes].join(" ")}>
-            <span>= كل يوم</span>
-            <span className={styles.eqValue}>{modeResult(draft.mode)}</span>
-          </div>
-        </div>
+        ) : numbersState === "incomplete" ? (
+          <p className={styles.eqNote}>كمّل بياناتك ونحسبلك خطتك</p>
+        ) : numbersState === "broken" ? (
+          <p className={styles.eqNote}>
+            تعذّر حساب أرقام خطتك دلوقتي.{" "}
+            <button type="button" className={styles.eqRetry} onClick={() => window.location.reload()}>
+              حدّث الصفحة
+            </button>
+          </p>
+        ) : null}
         <p className={styles.logic}>لو خلّصت المهام بدري، يومك خلص. ولو الوقت خلص، الباقي يروح لبكرة.</p>
       </main>
 
