@@ -36,6 +36,8 @@ export type StudyStepsResult = {
 };
 
 export const STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+/** آخر ملاذ على Workers AI — نفس الحساب، من غير مفتاح ولا كارد. */
+export const CF_FALLBACK_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 /** 3.8 flash — المعرّف من قايمة `v1beta/models` الحقيقية، مش مخمّن. */
 export const OPENROUTER_MODEL = "z-ai/glm-5.3:free";
 const FLASH_MODEL = "gemini-3.8-flash";
@@ -592,7 +594,13 @@ export function stepsChain(env: StepsEnv): string[] {
      التوليد بيحصل مرة واحدة لكل درس وبيتكاش، فالتكلفة الزمنية مرة واحدة. */
   /* GLM المجاني من OpenRouter بين هيدروجين و3.8 flash: حصته ٥٠ في اليوم،
      ولما يرجع 429 بنقفز للي بعده من غير retry. */
-  return [hydrogen, OPENROUTER_MODEL, FLASH_MODEL, LITE_MODEL].filter((model): model is string => Boolean(model));
+  /* الحلقة الأخيرة على Workers AI: نفس الحساب، الـbinding جوه الوركر، حصة
+     يومية مجانية من غير كارد ومفتاح. qwen3.8 اتقاس قبل كده ورجّع نص فاضي،
+     فالمخبور هنا llama 3.3 70b — instruct بنفس صيغة OpenAI اللي runModel
+     بيتعامل معاها. لو رجّع نص فاضي أو JSON مكسور، الخطوات بترجع للقالب زي
+     أي فشل تاني، والمكسب إن السلسلة مش بتموت لما حصص جوجل وأوبن راوتر تخلص. */
+  const workersAi = env.AI ? CF_FALLBACK_MODEL : null;
+  return [hydrogen, OPENROUTER_MODEL, FLASH_MODEL, LITE_MODEL, workersAi].filter((model): model is string => Boolean(model));
 }
 
 export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
