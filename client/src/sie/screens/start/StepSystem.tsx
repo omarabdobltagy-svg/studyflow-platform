@@ -102,7 +102,12 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
                   aria-checked={active}
                   className={[styles.optionCard, active ? styles.optionCardActive : ""].filter(Boolean).join(" ")}
                   onClick={() => {
-                    patch({ trackId: track.trackId, electiveChoice: {}, progress: {} });
+                    /* دوسة تانية على نفس الشعبة مش اختيار جديد: كانت بتمسح مادة
+                       التخصص اللي الطالب اختارها من غير ما تقول، وهو بيدوس
+                       عليها عشان يتأكد إنها متسجلة. */
+                    if (draft.trackId !== track.trackId) {
+                      patch({ trackId: track.trackId, electiveChoice: {}, progress: {} });
+                    }
                     /* الشعبة اللي ليها مادة تخصص: السؤال بيتفتح تحتها على طول،
                        والطالب بيتودّى عليه — مش يعدّي عليه وهو مش شايفه. */
                     requestAnimationFrame(() => {
