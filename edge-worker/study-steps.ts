@@ -296,7 +296,17 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
         body: JSON.stringify({
           model,
           messages: [
-            { role: "system", content: prompt.system },
+            {
+              role: "system",
+              /* json_object forces an object, the prompt asks for an array, so
+                 GLM returned ONE step (measured: 33s, 336 chars, 1 step) and the
+                 parser rejects fewer than 3. Wrapping the array in "steps"
+                 keeps json_object valid, and the parser reads from the first
+                 [ to the last ], so it parses exactly as before. */
+              content:
+                prompt.system +
+                '\nمهم: ردّ بكائن JSON بالشكل {"steps":[{"label":"…","hint":"…","minutes":8}]} — المصفوفة جوه "steps".',
+            },
             { role: "user", content: prompt.user },
           ],
           max_tokens: 3000,
