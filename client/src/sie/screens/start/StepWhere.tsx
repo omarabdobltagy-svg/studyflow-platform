@@ -256,6 +256,8 @@ export function StepWhere({
         </div>
         <div className={styles.teacherRow}>
           <span className={styles.branchName}>وقتك في اليوم</span>
+          {/* الحقل وتحته الشيبس في سطرين: كانوا ٦ عناصر في سطر واحد ملخبط. */}
+          <div className={styles.minutesGroup}>
           <div className={styles.chipRow}>
             <input
               className={styles.minutesInput}
@@ -271,7 +273,10 @@ export function StepWhere({
                 if (Number.isFinite(next) && next >= 15 && next <= 480) patch({ dayMinutes: next });
               }}
             />
-            <span className={styles.hint}>دقيقة — أو اختار:</span>
+            <span className={styles.hint}>دقيقة</span>
+          </div>
+          <div className={styles.chipRow}>
+            <span className={styles.hint}>أو اختار:</span>
             {[30, 45, 60, 90].map((minutes) => (
               <button
                 key={minutes}
@@ -283,6 +288,7 @@ export function StepWhere({
                 {minutes >= 60 ? hoursAr(minutes) : `${minutes} دقيقة`}
               </button>
             ))}
+          </div>
           </div>
         </div>
       </div>

@@ -1127,10 +1127,18 @@
 .teacherRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  /* العنوان والكنترول مجموعة واحدة: space-between كان بيرمي الكنترول على
+     حرف العمود التاني وبينهم ٣٦٠px فراغ على ١٢٨٠. */
+  justify-content: flex-start;
   gap: var(--s-3);
   flex-wrap: wrap;
   padding-block: var(--s-2);
+}
+
+.minutesGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
 }
 
 .chipRow {
