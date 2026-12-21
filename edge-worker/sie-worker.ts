@@ -26,7 +26,7 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
-import { debugStepsForLesson, lessonCodeFromNodeId, stepsForLesson } from "./study-steps";
+import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLesson } from "./study-steps";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -412,6 +412,8 @@ export default {
           // The hour is also when a plan that changed gets its analysis written,
           // so the student opens to a stored reading instead of waiting.
           await prepareStaleBriefs(env, 2).catch(() => 0);
+          /* وكل ساعة دفعة صغيرة من الدروس اللي لسه مالهاش خطوات. */
+          await pregenStepsBatch(env, 6).catch(() => null);
         })(),
       );
       return;
@@ -1085,6 +1087,16 @@ export default {
           200,
           setCookies,
         );
+      }
+
+      /* توليد مسبق لكل الدروس، دفعة كل نداء. محمي بتوكن في الـenv. */
+      if (url.pathname === "/api/core/admin/pregen-steps") {
+        const adminToken = (env as unknown as { ADMIN_TOKEN?: string }).ADMIN_TOKEN;
+        const given = request.headers.get("x-admin-token") ?? url.searchParams.get("token") ?? "";
+        if (!adminToken || given !== adminToken) return jsonResponse({ errorAr: "ممنوع" }, 403, setCookies);
+        const limit = Math.min(10, Math.max(1, Number(url.searchParams.get("limit") ?? "6") || 6));
+        const result = await pregenStepsBatch(env, limit);
+        return jsonResponse(result, 200, setCookies);
       }
 
       const isBootstrapRead =

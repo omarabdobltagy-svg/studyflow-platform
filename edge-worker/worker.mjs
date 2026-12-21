@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "59235ea80cb42e11e32361f6681f2613c529bb7a";
+var BUILD_COMMIT = "8fad42fbb5894c8fdf35578e1c1b03cc858138bc";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(canvas): \u062D\u0627\u0644\u0629 \u0627\u0644\u062A\u0648\u0644\u064A\u062F \u062A\u0628\u0627\u0646 \u0645\u0646 \u0623\u0648\u0644 frame \u0645\u0634 \u0628\u0639\u062F \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0643\u0627\u0634";
-var BUILD_AT = "2026-12-21T04:43:42.443Z";
+var BUILD_SUBJECT = "wip(canvas): data-* \u0644\u0644\u0642\u064A\u0627\u0633 + \u062A\u0645\u0631\u0643\u0632 \u0631\u0623\u0633\u064A \u0644\u0644\u0643\u0627\u0631\u062A \u2014 \u0633\u0642\u0641 \u0627\u0644\u0645\u0633\u0631\u062D \u0627\u062A\u0634\u0627\u0644 (\u0628\u064A\u0632\u062D\u0651 \u0623\u0641\u0642\u064A)";
+var BUILD_AT = "2026-12-21T04:52:14.634Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34253,6 +34253,58 @@ async function writeCachedSteps(db, code, steps, model = STEPS_MODEL) {
   } catch {
   }
 }
+async function pregenStepsBatch(env, limit = 6) {
+  const empty = { done: 0, remaining: 0, failures: [], stoppedOnRateLimit: false };
+  const db = env.DB;
+  if (!db) return empty;
+  const pendingSql = "SELECT l.code AS code FROM lesson_texts l LEFT JOIN lesson_steps s ON s.code = l.code AND s.prompt_version = ?1 WHERE s.code IS NULL AND length(trim(l.text)) > 200 ORDER BY l.code";
+  let codes = [];
+  let remainingBefore = 0;
+  try {
+    const rows = await db.prepare(`${pendingSql} LIMIT ?2`).bind(PROMPT_VERSION, limit).all();
+    codes = (rows.results ?? []).map((row) => row.code);
+    const counted = await db.prepare(`SELECT count(*) AS n FROM (${pendingSql})`).bind(PROMPT_VERSION).all();
+    remainingBefore = Number(counted.results?.[0]?.n ?? 0);
+  } catch {
+    return empty;
+  }
+  let done = 0;
+  let stopped = false;
+  const failures = [];
+  for (const code of codes) {
+    const lesson = await readLessonText(env.DB, code);
+    if (!lesson) {
+      failures.push({ code, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635" });
+      continue;
+    }
+    const prompt = buildStepsPrompt(lesson);
+    let ok = false;
+    let reason = "\u0645\u0641\u064A\u0634 \u0646\u0635";
+    for (const model of stepsChain(env)) {
+      const reply = await runModelWithRetry(env, model, prompt);
+      if (reply.error && /\b429\b|quota/i.test(reply.error)) {
+        stopped = true;
+        reason = reply.error;
+        break;
+      }
+      if (!reply.text) {
+        reason = reply.error ?? "\u0646\u0635 \u0641\u0627\u0636\u064A";
+        continue;
+      }
+      const parsed = parseGeneratedStepsDetailed(reply.text, lesson);
+      if (parsed.steps && parsed.steps.length >= 3) {
+        await writeCachedSteps(env.DB, code, parsed.steps, model);
+        ok = true;
+        break;
+      }
+      reason = parsed.reason ?? "\u0645\u0631\u0641\u0648\u0636";
+    }
+    if (stopped) break;
+    if (ok) done += 1;
+    else failures.push({ code, reason });
+  }
+  return { done, remaining: Math.max(0, remainingBefore - done), failures, stoppedOnRateLimit: stopped };
+}
 async function debugStepsForLesson(env, code) {
   const base = {
     code,
@@ -34552,6 +34604,7 @@ var sie_worker_default = {
         (async () => {
           await runReminderPass(env);
           await prepareStaleBriefs(env, 2).catch(() => 0);
+          await pregenStepsBatch(env, 6).catch(() => null);
         })()
       );
       return;
@@ -35080,6 +35133,14 @@ var sie_worker_default = {
           200,
           setCookies
         );
+      }
+      if (url2.pathname === "/api/core/admin/pregen-steps") {
+        const adminToken = env.ADMIN_TOKEN;
+        const given = request.headers.get("x-admin-token") ?? url2.searchParams.get("token") ?? "";
+        if (!adminToken || given !== adminToken) return jsonResponse2({ errorAr: "\u0645\u0645\u0646\u0648\u0639" }, 403, setCookies);
+        const limit = Math.min(10, Math.max(1, Number(url2.searchParams.get("limit") ?? "6") || 6));
+        const result = await pregenStepsBatch(env, limit);
+        return jsonResponse2(result, 200, setCookies);
       }
       const isBootstrapRead = method === "GET" && (url2.pathname === "/api/core/bootstrap" || url2.pathname === "/api/core/bootstrap/");
       const bootstrapKey = `${viewer.userId ?? `guest:${sid}`}|${isDemo ? 1 : 0}`;

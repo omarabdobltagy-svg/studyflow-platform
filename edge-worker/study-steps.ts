@@ -424,6 +424,77 @@ export type StepsDebug = {
  * الاستثناء، وسبب رفض الـparser. مبيغيّرش الـprompt ولا الفلتر ومبيكتبش في
  * الكاش — عشان يفضل تشخيص، مش توليد.
  */
+/**
+ * توليد مسبق لكل الدروس، دفعة كل نداء.
+ *
+ * 3.8 flash بياخد ~٤٢ ثانية للدرس، فطلبه والشاشة مفتوحة غلط. هنا بنولّد في
+ * الخلفية بنفس الـprompt ونفس الـparser بالظبط (نفس الكود، مش نسخة تانية)،
+ * والطالب بيلاقي الخطوات في الكاش فورًا. درس فاشل بيتسجل فشله وبيتخطى —
+ * مفيش تسلسل بيوقف الدفعة، إلا لو المفتاح رد 429: ساعتها الدفعة كلها بتقف.
+ */
+export type PregenResult = {
+  done: number;
+  remaining: number;
+  failures: { code: string; reason: string }[];
+  stoppedOnRateLimit: boolean;
+};
+
+export async function pregenStepsBatch(env: StepsEnv, limit = 6): Promise<PregenResult> {
+  const empty: PregenResult = { done: 0, remaining: 0, failures: [], stoppedOnRateLimit: false };
+  const db = env.DB as unknown as {
+    prepare(sql: string): { bind(...v: unknown[]): { all<T = unknown>(): Promise<{ results?: T[] }> } };
+  } | undefined;
+  if (!db) return empty;
+  const pendingSql =
+    "SELECT l.code AS code FROM lesson_texts l LEFT JOIN lesson_steps s ON s.code = l.code AND s.prompt_version = ?1 WHERE s.code IS NULL AND length(trim(l.text)) > 200 ORDER BY l.code";
+  let codes: string[] = [];
+  let remainingBefore = 0;
+  try {
+    const rows = await db.prepare(`${pendingSql} LIMIT ?2`).bind(PROMPT_VERSION, limit).all<{ code: string }>();
+    codes = (rows.results ?? []).map((row) => row.code);
+    const counted = await db.prepare(`SELECT count(*) AS n FROM (${pendingSql})`).bind(PROMPT_VERSION).all<{ n: number }>();
+    remainingBefore = Number(counted.results?.[0]?.n ?? 0);
+  } catch {
+    return empty;
+  }
+  let done = 0;
+  let stopped = false;
+  const failures: { code: string; reason: string }[] = [];
+  for (const code of codes) {
+    const lesson = await readLessonText(env.DB, code);
+    if (!lesson) {
+      failures.push({ code, reason: "مفيش نص" });
+      continue;
+    }
+    const prompt = buildStepsPrompt(lesson);
+    let ok = false;
+    let reason = "مفيش نص";
+    for (const model of stepsChain(env)) {
+      const reply = await runModelWithRetry(env, model, prompt);
+      if (reply.error && /\b429\b|quota/i.test(reply.error)) {
+        stopped = true;
+        reason = reply.error;
+        break;
+      }
+      if (!reply.text) {
+        reason = reply.error ?? "نص فاضي";
+        continue;
+      }
+      const parsed = parseGeneratedStepsDetailed(reply.text, lesson);
+      if (parsed.steps && parsed.steps.length >= 3) {
+        await writeCachedSteps(env.DB, code, parsed.steps, model);
+        ok = true;
+        break;
+      }
+      reason = parsed.reason ?? "مرفوض";
+    }
+    if (stopped) break;
+    if (ok) done += 1;
+    else failures.push({ code, reason });
+  }
+  return { done, remaining: Math.max(0, remainingBefore - done), failures, stoppedOnRateLimit: stopped };
+}
+
 export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: string): Promise<StepsDebug> {
   const base: StepsDebug = {
     code,
