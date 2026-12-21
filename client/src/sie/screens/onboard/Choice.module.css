@@ -71,7 +71,7 @@
 }
 
 .optSub {
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 11px;
 }
 
@@ -96,7 +96,7 @@
 
 .chev {
   margin-inline-start: auto;
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 14px;
 }
 
@@ -164,7 +164,7 @@
 }
 
 .calDow {
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 9.5px;
 }
 
@@ -189,7 +189,7 @@
   align-items: center;
   gap: 6px;
   margin: 10px 0 0;
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 11px;
 }
 
@@ -245,7 +245,7 @@
 
 .modeValue {
   margin-inline-start: auto;
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 11.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -256,7 +256,7 @@
 }
 
 .modeWhy {
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 9.5px;
   line-height: 1.4;
 }
@@ -318,7 +318,7 @@
 
 .logic {
   margin: 6px 0 0;
-  color: #66625c;
+  color: var(--text-muted, #8f8b84);
   font-size: 10px;
   line-height: 1.65;
 }
