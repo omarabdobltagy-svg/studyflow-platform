@@ -22,6 +22,7 @@ import {
   streamChat,
   type ChatAttachmentPayload,
   type ChatMessage,
+  type StreamOutcome,
 } from "../../core/chatClient";
 import { extractFile, sizeLabel, type ExtractedFile } from "../../core/fileText";
 import { Composer } from "./Composer";
@@ -517,6 +518,8 @@ export default function ChatScreen() {
       paceRef.current = { start: 0, base: 0 };
       flushRef.current = false;
 
+      /* A send that dies on a thrown request would leave the guard closed for
+         the rest of the session: one network hiccup and إرسال stops working. */
       const outcome = await streamChat({
         messages: history,
         attachments: payloads,
@@ -527,7 +530,9 @@ export default function ChatScreen() {
           if (!rafRef.current) rafRef.current = requestAnimationFrame(() => paint(chatId, assistantId));
         },
         onModel: (model) => patchMessage(chatId, assistantId, { model }),
-      });
+      }).catch(
+        (): StreamOutcome => ({ ok: false, errorAr: "الاتصال اتقطع قبل آخر الرد، جرّب تاني." }),
+      );
 
       controllerRef.current = null;
       const fullText = receivedRef.current;

@@ -774,6 +774,10 @@ export function scrubInternal(text: string): string {
     .replace(/\b[a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/g, " ")
     .replace(/\b[a-z]+_[a-z_]+\b/g, " ")
     .replace(/(^|\s)(?:todayPlan|planBlock|nodeId|dayIso|snapshot|ops)(?=\s|$)/g, " ")
+    /* «البلوك» is the model's word for a step, not the student's: he reads
+       «خطوة». The Arabic ones are stripped too, because the brief forbids them
+       and the small model still writes them. */
+    .replace(/(^|\s)و?ال?(?:بلوك|بلوكس|بلوكة)(?=\s|$)/g, " ")
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([،.!؟:])/g, "$1")
     .trim();

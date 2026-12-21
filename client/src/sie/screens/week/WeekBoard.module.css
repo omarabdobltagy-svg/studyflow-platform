@@ -454,7 +454,12 @@
     gap: 3px;
   }
 
-  .itemSubject,
+  .itemSubject {
+    /* ١١px كان بيقرا «إجمالي» بدل «إنجليزي» على ١٢٨٠ — الحروف بتلمس بعض.
+       ١٢.٥px مع نفس الوزن بيخلّي الاسم مقروء من غير ما يزاحم العنوان. */
+    font-size: 12.5px;
+    letter-spacing: 0;
+  }
   .itemMin {
     font-size: 11px;
   }
