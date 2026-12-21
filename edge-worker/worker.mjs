@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "48f3d7fb58df5c205f7b9f47a1494a6367987bf5";
+var BUILD_COMMIT = "9243e451bb57efd5829e5a09934dc5130c3ddd60";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "chore(debug): \u0631\u0627\u0648\u062A \u0645\u0624\u0642\u062A \u0644\u0623\u0633\u0645\u0627\u0621 \u0645\u0648\u062F\u064A\u0644\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u060C \u0645\u062D\u0645\u064A \u0628\u062A\u0648\u0643\u0646";
-var BUILD_AT = "2026-12-21T04:09:38.655Z";
+var BUILD_SUBJECT = "chore(debug): \u0627\u0644\u0631\u0627\u0648\u062A \u062A\u062D\u062A /api/core \u0639\u0634\u0627\u0646 \u064A\u0648\u0635\u0644\u0647 \u0627\u0644\u0631\u0627\u0648\u062A\u0631";
+var BUILD_AT = "2026-12-21T04:10:06.168Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34927,7 +34927,7 @@ var sie_worker_default = {
           );
         }
       }
-      if (method === "GET" && url2.pathname === "/api/debug/models") {
+      if (method === "GET" && url2.pathname === "/api/core/debug/models") {
         const expected = env.DEBUG_TOKEN ?? "";
         if (!expected || (url2.searchParams.get("token") ?? "") !== expected) {
           return jsonResponse2({ errorAr: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, setCookies);
