@@ -59,6 +59,8 @@ interface WorkerEnv {
      reading alive instead of dropping the screen back to raw facts. */
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** توكن مؤقت لراوت تشخيص الموديلات، بيتشال بعد ما نخلص. */
+  DEBUG_TOKEN?: string;
   /** The model the chat page asks. One setting, so a stronger one is config. */
   CHAT_MODEL?: string;
   /** "1" streams the raw model reply head for diagnosis. Off by default. */
@@ -1032,6 +1034,27 @@ export default {
 
       /* خطوات الدرس: من نص الدرس نفسه، ومتولّدة مرة واحدة لكل درس.
          `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
+      /* راوت تشخيص مؤقت: أسماء الموديلات المتاحة للمفتاح، وبس. بيتشال بعد
+         ما نعرف معرّف Hydrogen — مفيش مفتاح ولا تفاصيل تانية في الرد. */
+      if (method === "GET" && url.pathname === "/api/debug/models") {
+        const expected = env.DEBUG_TOKEN ?? "";
+        if (!expected || (url.searchParams.get("token") ?? "") !== expected) {
+          return jsonResponse({ errorAr: "مش مسموح" }, 403, setCookies);
+        }
+        const key = env.GEMINI_API_KEY ?? "";
+        if (!key) return jsonResponse({ errorAr: "مفيش مفتاح على الـworker" }, 503, setCookies);
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const body = (await res.json().catch(() => ({}))) as {
+          models?: { name?: string; displayName?: string; supportedGenerationMethods?: string[] }[];
+        };
+        const models = (body.models ?? []).map((m) => ({
+          name: m.name ?? "",
+          displayName: m.displayName ?? "",
+          methods: m.supportedGenerationMethods ?? [],
+        }));
+        return jsonResponse({ status: res.status, count: models.length, models }, 200, setCookies);
+      }
+
       if (method === "GET" && url.pathname === "/api/core/study-steps") {
         const code = lessonCodeFromNodeId(url.searchParams.get("nodeId") ?? "");
         /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
