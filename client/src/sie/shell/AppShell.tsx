@@ -108,9 +108,28 @@ export function AppShell({
       ro = new ResizeObserver(publish);
       ro.observe(dock);
     };
-    const raf = window.requestAnimationFrame(attach);
+    /* الشريط مش بيتحرك في الحجم بس — بيثبت في مكانه بعد ما الخطوط والبادج
+       يستقروا (اتنين قياس في نفس الصفحة: ٧٦ ارتفاع و١١٠ مسافة). ResizeObserver
+       مابيشتغلش على تغيّر الموضع، فبنعيد القياس كام مرة بعد التحميل وعند أي
+       تغيير في حجم الشاشة. */
+    const settle = () => {
+      attach();
+      const dock = document.querySelector<HTMLElement>('[class*="_dock_"]');
+      if (dock) {
+        const rect = dock.getBoundingClientRect();
+        const occupied = Math.max(rect.height, Math.round(window.innerHeight - rect.top));
+        document.documentElement.style.setProperty("--dock-h", `${occupied}px`);
+      }
+    };
+    const raf = window.requestAnimationFrame(settle);
+    const t1 = window.setTimeout(settle, 350);
+    const t2 = window.setTimeout(settle, 1200);
+    window.addEventListener("resize", settle);
     return () => {
       window.cancelAnimationFrame(raf);
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      window.removeEventListener("resize", settle);
       ro?.disconnect();
     };
   }, [activeRoute, location]);
