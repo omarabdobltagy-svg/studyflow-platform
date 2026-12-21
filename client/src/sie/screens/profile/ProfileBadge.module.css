@@ -3,7 +3,9 @@
      والسبب)، وسهم بيقول إنه بيفتح حاجة. عمر: «ظبطهولي أحسن من كده». */
   position: fixed;
   inset-inline-start: 16px;
-  inset-block-end: calc(var(--dock-h, 112px) + 16px);
+  /* `--dock-clear` = المسافة من آخر الشاشة لأول الشريط السفلي الظاهر، بينشرها
+     AppShell. `--dock-h` فضل احتياطي لأنه بيتنشر من أكتر من شريط وبيتغلّب عليه. */
+  inset-block-end: calc(var(--dock-clear, var(--dock-h, 112px)) + 16px);
   z-index: 40;
   display: grid;
   grid-template-columns: auto 1fr auto auto;
@@ -75,7 +77,7 @@
   .badge {
     position: sticky;
     inset-inline: auto;
-    inset-block-end: calc(var(--dock-h, 112px) + 24px);
+    inset-block-end: calc(var(--dock-clear, var(--dock-h, 112px)) + 24px);
     margin: 0 12px;
     width: calc(100% - 24px);
     max-width: 100%;

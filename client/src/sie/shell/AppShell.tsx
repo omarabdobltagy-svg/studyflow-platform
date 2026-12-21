@@ -101,7 +101,7 @@ export function AppShell({
       const publish = () => {
         const rect = dock.getBoundingClientRect();
         const occupied = Math.max(rect.height, Math.round(window.innerHeight - rect.top));
-        document.documentElement.style.setProperty("--dock-h", `${occupied}px`);
+        document.documentElement.style.setProperty("--dock-clear", `${occupied}px`);
       };
       publish();
       ro?.disconnect();
@@ -118,7 +118,7 @@ export function AppShell({
       if (dock) {
         const rect = dock.getBoundingClientRect();
         const occupied = Math.max(rect.height, Math.round(window.innerHeight - rect.top));
-        document.documentElement.style.setProperty("--dock-h", `${occupied}px`);
+        document.documentElement.style.setProperty("--dock-clear", `${occupied}px`);
       }
     };
     const raf = window.requestAnimationFrame(settle);
