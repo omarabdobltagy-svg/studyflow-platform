@@ -718,7 +718,11 @@ export function seedStarterPlan(state: CoreState): boolean {
 
 export function migrateCurriculum(state: CoreState): { state: CoreState; migrated: boolean } {
   const knownSourceIdsNow = new Set(state.sources.map((source) => source.id));
-  const missingSeedSource = OMAR_CAPTURED_SOURCES.some((source) => !knownSourceIdsNow.has(source.id));
+  /* مصادر عمر المسجّلة بتخص الحساب التجريبي. طالب جديد ماعندهاش، وغيابها
+     عنده مش «قديم» — المقارنة دي كانت بتخلي الحساب الجديد يعيد بناء خطته في
+     كل تحميل للصفحة (رقم الخطة بيزيد، ونسخة جديدة في التاريخ كل مرة). */
+  const missingSeedSource =
+    state.isSeed && OMAR_CAPTURED_SOURCES.some((source) => !knownSourceIdsNow.has(source.id));
   const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt || missingSeedSource;
   /* منطق التوليد اتغيّر؟ الخطة المتخزّنة بقت قديمة حتى لو الكتالوج هو هو.
      من غير الشرط ده الحساب الموجود بيفضل على خطته القديمة للأبد. */
@@ -2103,6 +2107,14 @@ export function switchSettingsAndReplan(
     homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : undefined,
     });
     state.currentPlan = built.plan;
+    /* الخطة دي مبنية بالمنطق الحالي وبالكتالوج الحالي، فلازم تتختم بالنسختين.
+       من غير الختم ده كان كل تحميل للصفحة بيعيد بناء الخطة من الأول: رقم
+       الخطة بيزيد (١، ٢، ٣…) ونسخة جديدة بتتحفظ في التاريخ في كل مرة،
+       والحالة بتكبر مع كل reload. */
+    state.plannerVersion = PLANNER_VERSION;
+    state.plannerNoticeVersion = PLANNER_VERSION;
+    state.curriculumVersion = CURRICULUM_VERSION;
+    state.capturedRevision = OMAR_CAPTURE_NOTES.capturedAt;
   } else {
     state.currentPlan.version = nextVersion;
   }
