@@ -2879,6 +2879,6 @@ body {
    لأول الشريط الظاهر)، مش رقم لكل عرض. */
 @media (max-width: 1279px) {
   .mw-body {
-    padding-bottom: calc(var(--dock-clear, 110px) + 32px) !important;
+    padding-bottom: calc(var(--dock-clear, 110px) + 16px) !important;
   }
 }
