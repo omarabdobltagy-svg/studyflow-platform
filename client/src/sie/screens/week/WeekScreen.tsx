@@ -173,6 +173,21 @@ export function WeekScreen() {
     [byDate, weekDates],
   );
 
+  /* بانر التجربة: الطالب لازم يعرف إنه في فترة مجانية وباقي كام يوم، وإن
+     انتهاءها مش بيمسح حاجته. مفيش قفل ومفيش بوابة دفع هنا. */
+  const trialNotice = deviceLimit || trialDaysLeft !== null ? (
+    <div className={styles.trialBanner}>
+      <span>
+        {deviceLimit
+          ? "الجهاز ده خد تجربته المجانية قبل كده. حسابك شغال وكل حاجة فيه محفوظة، ومفيش فترة تجريبية على الحساب ده."
+          : trialDaysLeft !== null && trialDaysLeft > 0
+            ? `فاضل ${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"} في تجربتك المجانية — وكل حاجة عندك بتفضل زي ما هي.`
+            : "تجربتك المجانية خلصت — وكل حاجة عندك بتفضل زي ما هي."}
+      </span>
+      <a href="/terms" target="_blank" rel="noreferrer">الشروط</a>
+    </div>
+  ) : null;
+
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="list" />;
     if (isError || !snapshot) {
@@ -184,12 +199,18 @@ export function WeekScreen() {
       );
     }
     if (days.length === 0) {
+      /* الحساب الجديد (ومنهم الرابع على الجهاز) مابيشوفش خطة، فأول شاشة
+         بيدخلها هي الفاضية. بانر التجربة لازم يبقى فيها كمان، وإلا الحالة
+         الوحيدة اللي محتاجة الكلام ده هي الوحيدة اللي مش بتقوله. */
       return (
-        <EmptyState
-          body={AR.week.emptyBody}
-          actionLabel={AR.states.emptyAction}
-          onAction={() => setLocation("/welcome")}
-        />
+        <div className={styles.weekWrap}>
+          {trialNotice}
+          <EmptyState
+            body={AR.week.emptyBody}
+            actionLabel={AR.states.emptyAction}
+            onAction={() => setLocation("/welcome")}
+          />
+        </div>
       );
     }
 
@@ -263,20 +284,7 @@ export function WeekScreen() {
         {/* The plan exists before the interview does: it is built from the
             subjects and the minutes he already has. Finishing the interview
             is an offer on the plan, not a wall in front of it. */}
-        {/* التجربة: الطالب لازم يعرف إنه في فترة مجانية وباقي كام يوم، وإن
-            انتهاءها مش بيمسح حاجته. مفيش قفل ومفيش بوابة دفع هنا. */}
-        {deviceLimit || trialDaysLeft !== null ? (
-          <div className={styles.trialBanner}>
-            <span>
-              {deviceLimit
-                ? "الجهاز ده خد تجربته المجانية قبل كده. حسابك شغال وكل حاجة فيه محفوظة، ومفيش فترة تجريبية على الحساب ده."
-                : trialDaysLeft !== null && trialDaysLeft > 0
-                  ? `فاضل ${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"} في تجربتك المجانية — وكل حاجة عندك بتفضل زي ما هي.`
-                  : "تجربتك المجانية خلصت — وكل حاجة عندك بتفضل زي ما هي."}
-            </span>
-            <a href="/terms" target="_blank" rel="noreferrer">الشروط</a>
-          </div>
-        ) : null}
+        {trialNotice}
         {snapshot && !snapshot.settings.interviewCompleted ? (
           <div className={styles.setupBanner}>
             <span>الخطة دي مبنية على اللي عندك — كل ما تكمّل بياناتك، تبقى أدق.</span>
