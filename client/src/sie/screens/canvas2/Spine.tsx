@@ -45,6 +45,21 @@ export function Spine({
   todayIso?: string;
 }) {
   const activeRef = useRef<HTMLLIElement>(null);
+  /* أوقات البدء على الخط: من دلوقتي (مقرّبة لـ٥ دقايق) + تقدير كل محطة.
+     رقم محسوب من بيانات الخطة، مش رقم مكتوب. */
+  const startTimes = React.useMemo(() => {
+    const base = new Date();
+    base.setSeconds(0, 0);
+    base.setMinutes(Math.ceil(base.getMinutes() / 5) * 5);
+    let cursor = base.getTime();
+    return nodes.map((node) => {
+      const at = cursor;
+      cursor += Math.max(0, Number(node.estimateMin) || 0) * 60_000;
+      return at;
+    });
+  }, [nodes]);
+  const clock = (ms: number) =>
+    new Date(ms).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
   /* خطوات الدرس المولّدة من نصه: بتوصل من الكاش فورًا، وبتتولّد لو مش موجودة. */
   const activeNodeId = nodes[activeIndex]?.id ?? null;
   const { steps: lessonSteps, generating } = useStudySteps(activeNodeId, true);
@@ -202,6 +217,7 @@ export function Spine({
                     </svg>
                   )}
                 </span>
+                <span className={styles.gateTime}>{clock(startTimes[index] ?? Date.now())}</span>
                 {index === firstLockedGate ? (
                   <span className={styles.gateLabel}>بوابة الواجب مقفولة</span>
                 ) : null}

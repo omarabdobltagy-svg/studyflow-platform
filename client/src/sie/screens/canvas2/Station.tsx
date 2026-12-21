@@ -3,6 +3,7 @@ import { arDigits, arTitle } from "../../copy/ar";
 import { durationAr } from "../../copy/format";
 import { videoFor } from "./lessonVideos";
 import { imageFor } from "./lessonImage";
+import { photoForLesson } from "../canvas/canvasPhotos";
 import { MethodPanel } from "./MethodPanel";
 import type { CanvasNode } from "./CanvasBoard";
 import styles from "./Station.module.css";
@@ -417,6 +418,20 @@ export function Station({
       ) : null}
       {active ? (
         <>
+          {/* الصورة المصغّرة للدرس في كارت المسار كمان: نفس الصورة المنسّقة
+              اللي الكارت الكامل بيستخدمها، من غير طلب شبكة. */}
+          {headless
+            ? (() => {
+                const photo = photoForLesson(node.subjectName ?? "", node.title ?? "");
+                if (!photo) return null;
+                return (
+                  <figure className={styles.thumb}>
+                    <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
+                    <figcaption>{photo.caption}</figcaption>
+                  </figure>
+                );
+              })()
+            : null}
           {studiable && !headless ? <CardMedia node={node}>
             <div className={styles.head}>
               <div className={styles.headText}>

@@ -259,6 +259,18 @@
   color: var(--done, #5BA187);
 }
 /* «بوابة الواجب مقفولة» مرة واحدة، جنب أقرب عقدة جاية، على شمالها. */
+.gateTime {
+  position: absolute;
+  left: calc(var(--spine-x) + 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--ink-muted, #8A8178);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
 .gateLabel {
   position: absolute;
   right: calc(100% - var(--spine-x) + 12px);
@@ -656,10 +668,27 @@
   /* الكارت ٣٥٢، وجسمه لازم ياخد نفس العرض: كان ٤٢٠ من بلوك التابلت، فكان
      بيرسم برة حدوده ويدخل تحت البلاطة الشمال. */
   .cardBody { position: relative; z-index: 3; width: 100%; }
+  /* الكارت لازم يقف فوق الـdock: الوصف سطرين، وصورة الدرس من غير تعليق. */
+  .cardBody [class*="desc"] {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .cardBody [class*="thumb"] figcaption { display: none; }
+  /* صف الحقائق سطر واحد على المسرح الواسع: التاني والتالت بيدفعوا الكارت
+     تحت حد النافذة. */
+  .cardBody [class*="facts"] { flex-wrap: nowrap; overflow: hidden; }
+  /* One line: subject + task count. The unit name (data-long) is what wraps
+     to two lines and pushes the card past the window edge, so it is the one
+     that goes. */
+  .cardBody [class*="facts"] > li[data-long] { display: none; }
   /* المسرح مساحته محسوبة: ٨٠٠ − الهيدر (~١١٠) − الـdock (١١٢) − ١٦ = ~٥٦٠.
      القايمة بتتحرك جوه المسرح، مش جوه الصفحة، فالكارت مايتقطعش بالـdock. */
   .scroll {
-    max-height: calc(100dvh - 232px);
+    /* ٢٣٢ كان بيسيب ١٠٠px فراغ بين آخر المسرح والـdock، فالكارت (٣٢٦) كان
+       بيتقطع من تحت. المسرح بياخد الفراغ ده: ٨٠٠ − ١٥٠ = ٦٥٠. */
+    max-height: calc(100dvh - 150px);
     scrollbar-width: none;
     scroll-behavior: smooth;
   }
@@ -702,8 +731,12 @@
   .sats > li:nth-child(4) { grid-column: 3; grid-row: 2; }
   .sat {
     width: 115px;
+    /* height:44 from mobile was squashing two rows (3-line title + time), so
+       the text was cut at the bottom. Height now follows the content. */
+    height: auto;
     min-height: 56px;
     padding: 8px 10px;
+    align-content: center;
   }
   .satTitle {
     font-size: 11.5px;

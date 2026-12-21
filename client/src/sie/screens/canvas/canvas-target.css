@@ -2667,14 +2667,18 @@ body {
 @media (min-width:1024px){
   .mw-stage{
     position:relative!important;
-    height:calc(100dvh - 232px)!important;
-    max-height:calc(100dvh - 232px)!important;
+    /* 232 was leaving ~100px of empty space between the stage bottom and the
+       dock, and the card (326) fell outside the scroll window (ends at 572),
+       so its bottom was cut. The stage takes that space: 800 - 150 = 650,
+       with the dock sitting at 690. */
+    height:calc(100dvh - 150px)!important;
+    max-height:calc(100dvh - 150px)!important;
     overflow:visible!important;
   }
   .mw-spine-slot{
     position:absolute!important;
     inset-inline:15px!important;
-    top:126px!important;
+    top:96px!important;
     bottom:16px!important;
     width:auto!important;
     padding:0!important;
@@ -2684,4 +2688,27 @@ body {
     scrollbar-width:none;
   }
   .mw-spine-slot::-webkit-scrollbar{width:0;height:0}
+}
+
+/* ---- الهيدر جزء من المسرح، مش طبقة عايمة فوقه ----
+   على ١٢٨٠ كان `.mw-canvas-head` على left:600px و`.mw-head-actions` على
+   right:284px، فالعنوان في حتة والشيبس («خلصت / تركيز») في حتة تانية خالص.
+   هنا الاتنين في التدفق: العنوان والميتا يمين، والشيبس صف تحته. */
+@media (min-width:1024px){
+  .mw-canvas-head{
+    position:static!important;
+    width:auto!important;
+    left:auto!important;
+    top:auto!important;
+    background:transparent!important;
+    padding:0 0 6px!important;
+  }
+  .mw-head-actions{
+    position:static!important;
+    right:auto!important;
+    top:auto!important;
+    transform:none!important;
+    justify-content:flex-start!important;
+    margin-top:8px!important;
+  }
 }
