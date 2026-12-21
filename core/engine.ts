@@ -128,9 +128,11 @@ function saveUndoCheckpoint(state: CoreState): void {
     lessonStates: structuredClone(state.lessonStates),
     student: structuredClone(state.student),
   };
-  // Retain up to last 10 plan snapshots cleanly
+  /* الاحتفاظ بالخطة السابقة للتراجع مطلوب، لكن عشر نسخ من خطة سنة (١٥٨ يوم،
+     ١١٤ عقدة) معناها فوق الميجابايت في صف D1 واحد — والحساب بيقف عن الحفظ
+     بصمت (SQLITE_TOOBIG). تلات نسخ كفاية للتراجع، والباقي بيتشال. */
   const keys = Object.keys(state.planHistory).map(Number).sort((a, b) => a - b);
-  while (keys.length > 10) {
+  while (keys.length > 3) {
     const old = keys.shift()!;
     delete state.planHistory[old];
     delete state.previousStatesForUndo[old];
@@ -2505,7 +2507,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
 
   /* ---- the method layer: what to do with this lesson, not just what it is ----
      Deterministic — same signals, same method, same sentence — and derived on
-     the server, so a second phone sees the same method for the same card. */
+     the server, so a second phone sees the same method for the same card.
+     تُحسب لأسبوعين قدّام بس: أبعد من كده الحمولة بتتضاعف بلا فايدة. */
+  const nearTermEndIso = new Date(Date.parse(`${state.todayIso}T00:00:00Z`) + 14 * 86400000)
+    .toISOString()
+    .slice(0, 10);
   const nowCairo = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Cairo" }));
   const methodContext = {
     todayIso: state.todayIso,
@@ -2817,7 +2823,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                 : (node.linkedLessonIds
                     .map((id) => state.lessonStates[id]?.startedPercent)
                     .find((value) => typeof value === "number") ?? null),
-            method: methodForNode(node, sourceObj),
+            /* الطريقة بتتحسب للـ١٤ يوم الجايين بس. العقد البعيدة كانت شايلة
+               طريقة وبدائل كاملة (١٥٧KB من ٢٥٩KB في خطة السنة)، والحجم ده
+               هو اللي بيوقّع حفظ الحالة في D1. العقدة اللي يومها قرّب بتبقى
+               عندها طريقتها في أول snapshot بعد كده — نفس الحساب، وقت الحاجة. */
+            method: day.date <= nearTermEndIso ? methodForNode(node, sourceObj) : undefined,
             methodChoice: state.nodeMethods?.[node.id]?.methodId ?? null,
             reason: {
               text: guardReason(

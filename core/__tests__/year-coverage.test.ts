@@ -56,6 +56,14 @@ describe("خطة السنة", () => {
     expect(onRest).toHaveLength(0);
   });
 
+  it("الطريقة بتتحسب لأسبوعين قدّام بس — العقد البعيدة بتوفر الحمولة", () => {
+    const snapshot = computeBootstrapSnapshot(omarLike());
+    const near = snapshot.plan.days.slice(0, 14).flatMap((day) => day.nodes);
+    const far = snapshot.plan.days.slice(21).flatMap((day) => day.nodes);
+    expect(near.filter((node) => node.method).length).toBeGreaterThan(0);
+    expect(far.filter((node) => node.method)).toHaveLength(0);
+  });
+
   it("إعادة التوليد مش بتعلّم أي درس خلص", () => {
     const snapshot = computeBootstrapSnapshot(omarLike());
     const done = snapshot.plan.days.flatMap((day) => day.nodes).filter((node) => node.status === "done");
