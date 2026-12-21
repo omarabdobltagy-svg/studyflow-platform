@@ -125,7 +125,7 @@ export interface AuthViewer {
 
 /** The version of /terms and /privacy a sign-up accepts today. Bumping it makes
     every older account "on an older version", which is what asks it again. */
-export const TERMS_VERSION = "v1";
+export const TERMS_VERSION = "v2";
 
 export interface AuthAccountRecord {
   id: string;
@@ -135,7 +135,7 @@ export interface AuthAccountRecord {
   /** When a guardian agreed for him. Same version as the terms above. */
   guardianConsentAt?: string | null;
   guardianPhone?: string | null;
-  /** End of the free fortnight, written once at sign-up. */
+  /** End of the free week, written once at sign-up. */
   trialEndsAt?: string | null;
   /** A track we do not serve yet. He registered and is waiting, not refused. */
   waitlistTrack?: string | null;
@@ -594,9 +594,9 @@ export async function handleAuthHttp(
       waitlistRaw === "general_secondary" || waitlistRaw === "other_system" ? waitlistRaw : null;
     const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
     const nowIso = new Date().toISOString();
-    /* Fourteen free days, written once. It is a date, not a counter: reopening
+    /* Seven free days, written once. It is a date, not a counter: reopening
        the app cannot restart it. */
-    const trialEndsAt = new Date(Date.parse(nowIso) + 14 * 86400000).toISOString();
+    const trialEndsAt = new Date(Date.parse(nowIso) + 7 * 86400000).toISOString();
     const record: AuthAccountRecord = {
       id: generateUserId(),
       identifierNormalized: idRes.normalized,
