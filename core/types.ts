@@ -742,6 +742,18 @@ export interface CoreState {
   curriculumVersion?: string;
   /** Which capture of his own platform lectures this state already holds. */
   capturedRevision?: string;
+  /**
+   * رقم منطق التوليد اللي الخطة المتخزّنة دي اتبنت بيه (PLANNER_VERSION).
+   * أقل من الرقم اللي في الكود = الخطة بتتعاد توليدها عند أول تحميل.
+   */
+  plannerVersion?: number;
+  /** آخر نسخة مخطط الطالب اتبلّغ بتحديثها في «التغييرات» — مرة واحدة لكل نسخة. */
+  plannerNoticeVersion?: number;
+  /**
+   * تقدّم دروس خرجت من الكتالوج: بيتحفظ هنا مش بيتمسح، فلو الدرس رجع ترجّع
+   * حالته معاه.
+   */
+  archivedLessonStates?: Record<string, LessonProgressState>;
   /** Bumped when stored progress is re-checked against what was actually captured. */
   progressProvenanceVersion?: number;
   /** Bumped when his own first-person account of where he is has been applied. */

@@ -73,3 +73,24 @@ With it the plan carries **38 distinct Arabic tasks**: the 19 branch items, the
 
 Measured over 120 days on the seed account: 38 planned, 0 pairs sharing a text,
 Arabic finished day 68 at 5 contracts a day and day 107 at 3.
+
+## A stored plan is rebuilt when the planner changes (2026-12-21)
+
+Every account keeps its own generated plan in storage. That is why a fix to the
+planner reached only new accounts: the accounts that already existed kept the
+plan built by the old logic, forever. On the live session this showed up as five
+pairs of nodes planning the same Arabic text twice, still there after the
+`BRANCH_COVERS` fix shipped.
+
+`PLANNER_VERSION` in `core/planner.ts` is a manual counter, bumped whenever the
+plan-building logic changes (order, distribution, coverage, selection rules) —
+not when the catalogue changes, which is `CURRICULUM_VERSION`. A stored state
+whose `plannerVersion` is lower is rebuilt on its next load, with no student
+action.
+
+The rebuild keeps progress by id: `lessonStates` for every lesson still in the
+catalogue, `completedToday`, `pinnedDates`, `carryOver`, and `planHistory` for
+the plan it replaced. A lesson that dropped out of the catalogue keeps its
+progress in `archivedLessonStates` instead of being deleted. One line lands in
+«التغييرات» per version (`plannerNoticeVersion`), because the order really did
+change and the student is owed the reason.

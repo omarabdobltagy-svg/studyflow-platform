@@ -503,6 +503,21 @@ export function mergeBundledReviews(days: PlanDay[], sources: StudySource[]): vo
   }
 }
 
+/**
+ * رقم منطق التوليد. **يتزوّد يدويًا كل مرة منطق بناء الخطة يتغيّر** (ترتيب،
+ * توزيع، تغطية، قواعد اختيار) — مش كل مرة الكتالوج يتغيّر (ده
+ * CURRICULUM_VERSION).
+ *
+ * الخطة متخزّنة لكل حساب، فمن غير الرقم ده الحساب القديم بيفضل على خطته
+ * المتولّدة بالمنطق القديم للأبد: الإصلاح بيوصل للحسابات الجديدة بس. أي حساب
+ * متخزّن بـ`plannerVersion` أقل من الرقم ده بيتعاد توليده عند أول تحميل،
+ * وتقدّمه بينتقل معاه بالـid (وشوف `archivedLessonStates` للدروس اللي خرجت من
+ * الكتالوج: بتتحفظ مش بتتمسح).
+ *
+ * ٢ = خريطة بنود الفرع (BRANCH_COVERS): النص الواحد مبقاش بيتخطط مرتين.
+ */
+export const PLANNER_VERSION = 2;
+
 export function buildDeterministicPlan(params: {
   student: Student;
   lessonStates: Record<string, LessonProgressState>;

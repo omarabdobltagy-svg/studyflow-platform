@@ -17,6 +17,7 @@ import { computeYearMap } from "./pacing";
 import {
   addDaysIso,
   buildDeterministicPlan,
+  PLANNER_VERSION,
   clampReviewSharePct,
   formatLessonsCountAr,
   resolveEffectiveCap,
@@ -696,15 +697,23 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   const knownSourceIdsNow = new Set(state.sources.map((source) => source.id));
   const missingSeedSource = OMAR_CAPTURED_SOURCES.some((source) => !knownSourceIdsNow.has(source.id));
   const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt || missingSeedSource;
-  if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale) {
+  /* منطق التوليد اتغيّر؟ الخطة المتخزّنة بقت قديمة حتى لو الكتالوج هو هو.
+     من غير الشرط ده الحساب الموجود بيفضل على خطته القديمة للأبد. */
+  const plannerStale = (state.plannerVersion ?? 0) < PLANNER_VERSION;
+  if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale && !plannerStale) {
     return { state, migrated: false };
   }
   const known = new Set(CATALOG_LESSONS.map((lesson) => lesson.id));
   const keptStates: CoreState["lessonStates"] = {};
+  /* الدرس اللي خرج من الكتالوج: تقدّمه بيتنقل لأرشيف مش بيتمسح. إعادة
+     التوليد مش من حقها تضيّع شغل الطالب. */
+  const archived: CoreState["lessonStates"] = { ...(state.archivedLessonStates ?? {}) };
   for (const [lessonId, value] of Object.entries(state.lessonStates)) {
     if (known.has(lessonId)) keptStates[lessonId] = value;
+    else archived[lessonId] = value;
   }
   state.lessonStates = keptStates;
+  if (Object.keys(archived).length > 0) state.archivedLessonStates = archived;
   // The captured platform lectures arrived after some stored states were made,
   // so they are merged in by id: a lecture already in the state is kept as it
   // is, a missing one is added. Nothing is overwritten with a guess.
@@ -751,6 +760,27 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   state.currentPlan.generatedAt = new Date().toISOString();
   state.curriculumVersion = CURRICULUM_VERSION;
   state.capturedRevision = OMAR_CAPTURE_NOTES.capturedAt;
+  state.plannerVersion = PLANNER_VERSION;
+  /* رسالة واحدة في «التغييرات» لكل نسخة منطق، مش كل تحميل: إعادة الترتيب
+     حصلت فعلًا، والطالب لازم يعرف ليه خطته اتغيّرت. */
+  if (plannerStale && state.plannerNoticeVersion !== PLANNER_VERSION) {
+    const at = new Date().toISOString();
+    const before = (state.planHistory[nextVersion - 1]?.days ?? []).flatMap((day) =>
+      (day?.nodes ?? []).map((node) => node.id),
+    );
+    const after = state.currentPlan.days.flatMap((day) => day.nodes.map((node) => node.id));
+    state.agent = {
+      lastRunAt: at,
+      log: appendLog(state.agent?.log ?? [], {
+        at,
+        action: "replan",
+        before,
+        after,
+        why: "حدّثنا طريقة بناء الخطة وأعدنا ترتيبها من غير فقدان أي إنجاز",
+      }),
+    };
+    state.plannerNoticeVersion = PLANNER_VERSION;
+  }
   return { state, migrated: true };
 }
 
