@@ -296,9 +296,12 @@ export function SieRoutes() {
             looked nothing like the product. One canvas: the plan.
             لكن الشاشة نفسها (لوحة الطريقة والخطوات) كانت مقطوعة من الراوتر
             بـ`Redirect` ثابت: الكومبوننت موجود ومحمّل ومحدش بيشوفه. */}
-        {/* الشاشة بتركب: لوحة الطريقة والخطوات. نص الخطوة بقى بيتقري لثلاث
-            سطور، وبانر «أكمل ملفك» اتشال من الشاشة دي. */}
-        <Route path="/canvas" component={CanvasScreen} />
+        {/* الشاشة نفسها جاهزة، بس نص الخطوة فيها بيركب على الصفوف اللي تحته
+            (التايم لاين بارتفاع ثابت). الراوتر بيفضل مقفول لحد ما الارتفاع
+            يتحوّل لحسب المحتوى. */}
+        <Route path="/canvas">
+          <Redirect to="/horizon" />
+        </Route>
         {/* The term map: the plan laid on real dates. Reached from the week
             screen by a link, not from the dock, because the dock is his. */}
         {/* The plan as a map: steps as cards, the order drawn between them. The
