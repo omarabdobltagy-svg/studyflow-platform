@@ -848,6 +848,7 @@ export function CanvasScreen() {
   const appRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLElement>(null);
+  const headActionsRef = useRef<HTMLDivElement>(null);
   const beamsRef = useRef<SVGSVGElement>(null);
   const spineBoxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<SVGSVGElement>(null);
@@ -1023,10 +1024,22 @@ export function CanvasScreen() {
     const el = headRef.current;
     if (!el) return;
     const root = document.documentElement;
-    const set = () => root.style.setProperty("--head-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    const slot = el.parentElement?.querySelector<HTMLElement>(".mw-spine-slot") ?? null;
+    const set = () => {
+      /* «قيد التنفيذ / تركيز» `.mw-head-actions` جوه الرأس بس `absolute`
+         بارتفاع بيطلع برّه حدّه، فقياس الرأس لوحده بيسيبها فوق أول صف. */
+      const actions = headActionsRef.current;
+      const bottom = Math.max(
+        el.getBoundingClientRect().bottom,
+        actions ? actions.getBoundingClientRect().bottom : 0,
+      );
+      const base = slot ? slot.getBoundingClientRect().top : 0;
+      root.style.setProperty("--head-h", `${Math.max(8, Math.round(bottom - base + 8))}px`);
+    };
     set();
     const observer = new ResizeObserver(set);
     observer.observe(el);
+    if (headActionsRef.current) observer.observe(headActionsRef.current);
     return () => {
       observer.disconnect();
       root.style.removeProperty("--head-h");
@@ -1717,7 +1730,7 @@ export function CanvasScreen() {
                 {num(remainingMin)} د
               </span>
             </div>
-            <div className="mw-head-actions">
+            <div className="mw-head-actions" ref={headActionsRef}>
           <span className="mw-head-state" title="حالة خطة النهاردة">
               <span className="mw-dot mw-dot-live" />
               {hero?.status?.label ?? "الخطة"}
@@ -1749,7 +1762,7 @@ export function CanvasScreen() {
               justifyContent: "center",
               /* فوق ١٠٢٤ الرأس في التدفق والقواعد بتـ`!important` بتتولى
                  الحشو؛ تحت كده هو عايم، والحشو = ارتفاعه المقاس + ٨. */
-              paddingTop: "calc(var(--head-h, 50px) + 8px)",
+              paddingTop: "var(--head-h, 50px)",
               /* The dock floats over the field: the column reserves its full
                  height plus a breath, so the last station scrolls clear of it
                  at every width instead of being eaten. */

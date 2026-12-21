@@ -502,7 +502,8 @@
   }
   .sat {
     position: relative;
-    height: 44px;
+    /* مفيش `height` ثابت: ٤٤px كانت أقل من نص التعليمة، فالصف بيفضل ٤٤
+       والنص بيطلع منه ويركب على اللي تحته — نفس عيب الطبقتين. */
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -513,7 +514,10 @@
     grid-template-columns: 1fr;
     text-align: right;
     padding-left: var(--gutter);
-    padding-right: calc(100% - var(--spine-x) + 60px + 12px);
+    /* الـ٦٠px الزيادة كانت بتاخد ٦٠px من عرض النص من غير حاجة: النقطة على
+       العمود بـabsolute، والنص بيقف قبلها بـ١٢px. النص بقى ٢٣٠px،
+       و«SECTION A: Social Reflection» بيسع في سطر واحد. */
+    padding-right: calc(100% - var(--spine-x) + 12px);
   }
   /* النقطة على الخط المتفرّع، مش على العمود. */
   .satDot {
@@ -538,8 +542,9 @@
     border: 0;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
-  /* نفس القاعدة على الموبايل: سطرين وبعدهم «…»، ومن غير تركيب. */
-  .satTitle { font-size: 13px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; padding-inline-end: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* على الموبايل كمان: التعليمة بتاخد سطورها. الصف بقى بيمدّ نفسه (فوق)،
+     فمفيش حاجة تتقصّ. */
+  .satTitle { font-size: 13px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; padding-inline-end: 10px; }
   .satCount { font-size: 11px; line-height: 1.2; text-align: start; }
   /* آخر خطوة بتحتاج ٢٠px تحت النقطة للقوس. */
   .sats > .sat:last-child { margin-bottom: 20px; }
@@ -765,8 +770,11 @@
   /* عمر: «الصورة ضعيفة، كبّرها شوية والكارت يبقى أغنى مش أفضى». الصورة بقت
      شريط ٩٦px بدل ٥٢، والوصف تلات سطور بدل سطرين، واسم الوحدة رجع في صف
      الحقائق — الكارت عنده ~١٢٨px فاضي فوق الـdock (قاس: ٣٠٦→٥٦٢). */
-  .cardBody [class*="thumb"] { margin-bottom: 2px; height: 96px; }
-  .cardBody [class*="thumb"] img { height: 96px; object-fit: cover; }
+  /* إطار الصورة بنسبته (١٦:٩) على الديسكتوب كمان: ٩٦px على كارت ٣٢٠ =
+     شريط ٣٫٣:١ بيقصّ نص الصورة، و`overflow:hidden` على الـfigure كان
+     بيقطعها. */
+  .cardBody [class*="thumb"] { margin-bottom: 2px; }
+  .cardBody [class*="thumb"] img { aspect-ratio: 16 / 9; height: auto; object-fit: cover; }
   .cardBody [class*="facts"] { margin-top: 2px; }
   /* الكارت لازم يقف فوق الـdock: الوصف سطرين، وصورة الدرس من غير تعليق. */
   .cardBody [class*="taskCount"] { margin-top: 6px; }
