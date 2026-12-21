@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CATALOG_LESSONS } from "../catalog";
+import { BRANCH_COVERS } from "../arabic-branch-covers";
 import { computeBootstrapSnapshot, migrateCurriculum } from "../engine";
 import { createScenarioState } from "../scenarios";
 import type { CoreState } from "../types";
@@ -54,6 +56,25 @@ describe("خطة السنة", () => {
       return rest && (day.nodes ?? []).some((node) => node.kind === "lesson" || node.kind === "review");
     });
     expect(onRest).toHaveLength(0);
+  });
+
+  it("صفر درس بره الخطة: كل دروس الكتالوج المستحقة ليها عقدة", () => {
+    const state = omarLike();
+    const snapshot = computeBootstrapSnapshot(state);
+    const placed = new Set<string>();
+    for (const day of snapshot.plan.days) {
+      for (const node of day.nodes) {
+        placed.add(node.id.replace(/^node_/, ""));
+        for (const id of node.linkedLessonIds ?? []) placed.add(id);
+      }
+    }
+    const outside = CATALOG_LESSONS.filter((lesson) => {
+      if (!["ARB_G2_BAC", "ENG1_G2_BAC", "HIS_G2_BAC"].includes(lesson.subjectId)) return false;
+      if (BRANCH_COVERS[lesson.id]) return false;
+      if (state.lessonStates[lesson.id]?.confirmedCompletion) return false;
+      return !placed.has(lesson.id);
+    });
+    expect(outside.map((lesson) => lesson.id)).toEqual([]);
   });
 
   it("الطريقة بتتحسب لأسبوعين قدّام بس — العقد البعيدة بتوفر الحمولة", () => {

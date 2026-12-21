@@ -1681,6 +1681,40 @@ export function buildDeterministicPlan(params: {
      بتضيف عقد من غير ما تعرف السقف. */
   deferReviewsBeyondShare(orderedDays, reviewSharePct, cap);
 
+  /* صفر درس برّه الخطة.
+     بعد كل خطوات التوزيع والتقليم، أي درس لسه من غير عقدة بياخد مكانه في أقرب
+     يوم مذاكرة فاضي، والأيام بتتوازن بالحمل. الدرس اللي مفيش له مكان خالص
+     بيتحط على آخر يوم مذاكرة قبل الامتحان — الظهور متأخر أرحم من درس مضمون
+     في الامتحان ومش في خطة الطالب. */
+  const placedLessonIds = new Set<string>();
+  for (const day of orderedDays) {
+    for (const node of day.nodes) {
+      placedLessonIds.add(node.id.replace(/^node_/, ""));
+      for (const id of node.linkedLessonIds ?? []) placedLessonIds.add(id);
+    }
+  }
+  /* عقدة تعليمية محتاجة مكان لو حتي درس واحد من دروسها مش في الخطة. عقدة
+     مراجعة اتدمجت في باقة دروسها كلها موجودة، فهي مش ناقصة. */
+  const orphans = unpinned.filter((node) => {
+    const linked = node.linkedLessonIds ?? [];
+    if (linked.length > 0) return !linked.every((id) => placedLessonIds.has(id));
+    return !placedLessonIds.has(node.id.replace(/^node_/, ""));
+  });
+  if (orphans.length > 0) {
+    const studyDays = orderedDays.filter((day) => !day.rest && !day.isBuffer && day.date <= yearEndIso);
+    for (const node of orphans) {
+      const target = studyDays
+        .filter((day) => day.loadMin + (node.estimatedMinutes ?? 0) <= maxAllowedDailyMin)
+        .sort((a, b) => a.loadMin - b.loadMin)[0];
+      const day = target ?? studyDays[studyDays.length - 1];
+      if (!day) break;
+      node.dueDate = day.date;
+      day.nodes.push(node);
+      day.loadMin += node.estimatedMinutes ?? 0;
+      placedLessonIds.add(node.id.replace(/^node_/, ""));
+    }
+  }
+
   const carriedInPlan = orderedDays.flatMap((day) => day.nodes.filter((node) => Boolean(node.movedFrom)));
   const carryOverSummary: PlanCarryOver = {
     count: carriedInPlan.length,
