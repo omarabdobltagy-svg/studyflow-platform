@@ -678,14 +678,22 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  /* The count sat flush on the card edge at 12px, and «٤٤» at that size reads
+     as a clipped word. One step up and a hair of inset keep it legible. */
   margin: 0;
-  font-size: 12px;
+  padding-inline: 2px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
 .monthTotal strong {
   color: var(--text);
   font-weight: 600;
+  /* The label was squeezed to 40px inside a 320px row on 360, so «٤٤» broke
+     against the edge and read as a clipped word. It takes its own width now. */
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* One tick box per row, the same control the day view uses. */

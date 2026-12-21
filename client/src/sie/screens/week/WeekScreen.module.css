@@ -9,6 +9,13 @@
   padding-bottom: 120px;
 }
 
+/* In the month view that 120px stacked on the shell's own dock + 40 + 88, and
+   the page ended with ~250px of nothing under «الجاي» on 360. The shell already
+   reserves the dock's height and a real gap, so the month adds none. */
+.weekWrap[data-view="month"] {
+  padding-bottom: 0;
+}
+
 .overviewStrip {
   display: none;
   grid-template-columns: repeat(7, minmax(0, 1fr));
