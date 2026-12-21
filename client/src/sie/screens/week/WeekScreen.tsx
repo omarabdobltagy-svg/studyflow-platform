@@ -222,7 +222,7 @@ export function WeekScreen() {
     /* In the month view the pill names the month on screen, not the selected
        day: «19 ديسمبر» read as the month's own name. The selected day is the
        ringed cell inside the grid. */
-    const monthName = formatArabicDateParts(selectedIso).dayMonth.replace(/^\d+\s+/, "");
+    const monthName = formatArabicDateParts(selectedIso).dayMonth.replace(/^[٠-٩0-9]+\s+/, "");
     /* The week's span names the month once: «19 — 25 ديسمبر», not
        «19 ديسمبر — 25 ديسمبر». Two months in one week still name both, because
        there the second name is information, not repetition. */
@@ -248,7 +248,7 @@ export function WeekScreen() {
     const shortHeadText = headText;
 
     return (
-      <div className={styles.weekWrap} ref={rootRef}>
+      <div className={styles.weekWrap} data-view={view} ref={rootRef}>
         {/* على التليفون الكارت بيدخل في التدفق هنا، في أول الصفحة، بدل ما يعوم
             فوق المحتوى. على الديسكتوب النسخة العايمة هي اللي بتظهر. */}
         <ProfileBadge variant="inline" />

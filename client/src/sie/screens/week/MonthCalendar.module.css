@@ -686,6 +686,11 @@
 .monthTotal strong {
   color: var(--text);
   font-weight: 600;
+  /* The label was squeezed to 40px inside a 320px row on 360, so «٤٤» broke
+     against the edge and read as a clipped word. It takes its own width now. */
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* One tick box per row, the same control the day view uses. */
