@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e042f994c577f5622fad40d784fbccde69190403";
+var BUILD_COMMIT = "373f1258d426228e1a1a0f9037a0f512790fe843";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(focus): focus mode becomes a state instead of two hidden panels";
-var BUILD_AT = "2026-12-21T08:37:34.403Z";
+var BUILD_SUBJECT = "fix(chat): the primary assistant stops cutting every reply \u2014 usage is declared where it is read";
+var BUILD_AT = "2026-12-21T08:39:50.137Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32070,7 +32070,7 @@ function geminiEventReader(upstream, debug) {
   let chars = 0;
   let finishReason;
   let upstreamError;
-  let usage2 = null;
+  let usage = null;
   return new ReadableStream({
     async start(controller) {
       const reader = upstream.getReader();
@@ -32083,7 +32083,7 @@ function geminiEventReader(upstream, debug) {
             const parsed = JSON.parse(payload);
             if (parsed.error?.message) upstreamError = parsed.error.message;
             if (parsed.usageMetadata) {
-              usage2 = parsed.usageMetadata ?? null;
+              usage = parsed.usageMetadata ?? null;
             }
             const candidate = parsed.candidates?.[0];
             if (candidate?.finishReason) finishReason = candidate.finishReason;
@@ -32125,7 +32125,7 @@ function geminiEventReader(upstream, debug) {
           });
           if (debug) controller.enqueue({ debugRaw: raw.slice(0, 500) });
         }
-        if (usage2) controller.enqueue({ usage: usage2 });
+        if (usage) controller.enqueue({ usage });
         controller.close();
       }
     }
@@ -32209,6 +32209,7 @@ async function streamFromGemini(req, snapshot, env, signal) {
       const encoder2 = new TextEncoder();
       const reader = events.getReader();
       let sent = 0;
+      let usage = null;
       const heartbeat = setInterval(() => {
         try {
           controller.enqueue(encoder2.encode(": ping\n\n"));
