@@ -95,8 +95,14 @@ export function AppShell({
       const dock = document.querySelector<HTMLElement>('[class*="_dock_"]');
       if (!dock || dock === current) return;
       current = dock;
-      const publish = () =>
-        document.documentElement.style.setProperty("--dock-h", `${Math.round(dock.getBoundingClientRect().height)}px`);
+      /* المسافة من آخر الشاشة لحد أول الشريط، مش ارتفاع الشريط: عند ٩٠٠ الشريط
+         مش ملزوق في الحد (bottom ١١٤٦ من ١١٨٠)، فالحساب بارتفاعه وحده خلّى
+         «أكمل ملفك» يتقاطع معاه ١٨px. */
+      const publish = () => {
+        const rect = dock.getBoundingClientRect();
+        const occupied = Math.max(rect.height, Math.round(window.innerHeight - rect.top));
+        document.documentElement.style.setProperty("--dock-h", `${occupied}px`);
+      };
       publish();
       ro?.disconnect();
       ro = new ResizeObserver(publish);
