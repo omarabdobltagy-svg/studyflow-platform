@@ -18,6 +18,7 @@ export interface SheetNode {
   resources?: { kind: string; title: string; teacherName?: string | null }[] | null;
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
 }
+import { estimateText } from "../../core/estimate";
 import styles from "./NodeSheet.module.css";
 
 const KIND_WORD: Record<string, string> = {
@@ -69,10 +70,10 @@ export function NodeSheet({
         </div>
         {/* No duration from the platform, no duration row: the fact is simply
             not there, not a dash and not a zero. */}
-        {node.estimateMin > 0 ? (
+        {estimateText(node, durationAr) ? (
           <div className={styles.fact}>
             <dt>المدة</dt>
-            <dd>{durationAr(node.estimateMin)}</dd>
+            <dd>{estimateText(node, durationAr)}</dd>
           </div>
         ) : null}
         <div className={styles.fact}>

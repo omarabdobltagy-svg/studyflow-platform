@@ -6,6 +6,7 @@ import { durationAr, num, tasksAr } from "../../copy/format";
 import { hoursAr } from "../../copy/ar";
 import { subjectLetter, subjectShortName, findSubject } from "../../copy/subjects";
 import { subjectToken } from "../../design/subjectTone";
+import { estimateText, loadText, sumKnownMinutes } from "../../core/estimate";
 import styles from "./CanvasBoard.module.css";
 
 /**
@@ -177,7 +178,8 @@ function TaskNode({
         </div>
         <div className={styles.ctl}>
           <span className={styles.ctlLabel}>المدة</span>
-          <span className={styles.ctlValue}>{durationAr(node.estimateMin > 0 ? node.estimateMin : 0)}</span>
+          {/* «مش معروف» لما مفيش رقم — مش صفر ومش شرطة. */}
+          <span className={styles.ctlValue}>{estimateText(node, durationAr) ?? "مش معروف"}</span>
         </div>
       </div>
       {/[A-Za-z]/.test(node.title) ? (
@@ -231,8 +233,10 @@ export function CanvasBoard({
   const open = nodes.filter((node) => node.status !== "done");
   const done = nodes.filter((node) => node.status === "done");
   const active = open[0] ?? null;
-  const allTimed = open.length > 0 && open.every((node) => node.estimateMin > 0);
-  const leftMin = open.reduce((sum, node) => sum + (node.estimateMin > 0 ? node.estimateMin : 0), 0);
+  /* مصدر واحد: نفس الدالة اللي الكارت بيستخدمها. */
+  const leftSum = sumKnownMinutes(open);
+  const allTimed = open.length > 0 && leftSum.unknownCount === 0;
+  const leftMin = leftSum.minutes;
   const coveredPct = coverage.total > 0 ? Math.round((coverage.covered / coverage.total) * 100) : 0;
   const arc = 2 * Math.PI * 26;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
