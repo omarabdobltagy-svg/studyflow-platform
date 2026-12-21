@@ -2604,3 +2604,58 @@ body {
     padding-top: 126px !important;
   }
 }
+
+/* سؤال الطاقة جوه كارت «نشاط الأسبوع»: صف واحد هادي، مش بانر بعرض الشاشة. */
+.mw-energy {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mw-energy-ask {
+  margin: 0 0 8px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--text-2, #8a8178);
+}
+.mw-energy-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.mw-energy-choice {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--text-1, #edecec);
+  border-radius: 8px;
+  padding: 6px 4px;
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.mw-energy-choice:hover:not(:disabled) { border-color: rgba(230, 85, 24, 0.5); }
+.mw-energy-choice:focus-visible { outline: 2px solid #e65518; outline-offset: 2px; }
+.mw-energy-choice:disabled { opacity: 0.5; cursor: default; }
+
+/* ============================================================================
+   ١٢٨٠: العمودين الجانبيين ٢٥٠ زي المرجع، والوسط بياخد الباقي. والمسرح بارتفاع
+   الشاشة وبيعمل سكرول جواه، والـdock العايم ليه مساحة تحت فمش بيغطي الكارت.
+   ============================================================================ */
+@media (min-width:1024px){
+  .mw-app{
+    grid-template-columns:minmax(220px,250px) minmax(0,1fr) minmax(220px,250px)!important;
+    padding:20px 20px 20px!important;
+    gap:20px!important;
+    height:100dvh!important;
+    min-height:0!important;
+    overflow:hidden!important;
+  }
+  /* المسرح ما ياخدش overflow: ارتفاعه متحسوب من قياس المسار جواه، والقفل ده
+     كان بيقصّه لصفر. سايبينه يطول طبيعي، والـdock عنده مساحة تحته من padding
+     الـapp. */
+  .mw-stage{
+    padding-bottom:132px!important;
+  }
+}

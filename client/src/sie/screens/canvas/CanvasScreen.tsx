@@ -1626,7 +1626,9 @@ export function CanvasScreen() {
             {/* A question the product asked and never showed is a dead end: the
                 plan waits for an answer nobody can give. It sits here, above the
                 plan, with its choices. */}
-            {snapshot?.pendingQuestion ? (
+            {/* سؤال الطاقة مكانه كارت «نشاط الأسبوع» في عمود الشمال، مش بانر
+                فوق المسرح: المرجع مالوش بانر طاقة، والسؤال بيدخل جوه اليوم. */}
+            {snapshot?.pendingQuestion && snapshot.pendingQuestion.kind !== "energy_checkin" ? (
               <div className="mw-question" role="dialog" aria-label="سؤال محتاج إجابة">
                 <p className="mw-question-text">{snapshot.pendingQuestion.text}</p>
                 <div className="mw-question-choices">
@@ -1856,6 +1858,31 @@ export function CanvasScreen() {
               <p style={{ margin: "10px 4px 0", fontSize: 12, lineHeight: 1.7, color: "var(--text-2)" }}>
                 لسه مفيش جلسات مسجلة الأسبوع ده. أول ما تسجّل جلسة، الدقايق والرسم البياني هيظهروا هنا.
               </p>
+        {/* سؤال الطاقة: جزء من نشاط الأسبوع، مش بانر فوق المسرح. نفس الاختيارات
+            ونفس الكتابة، بس جوه الكارت. */}
+        {(() => {
+          const q = snapshot?.pendingQuestion;
+          if (!q || q.kind !== "energy_checkin") return null;
+          return (
+            <div className="mw-energy" data-energy-in-rail>
+              <p className="mw-energy-ask">{q.text}</p>
+              <div className="mw-energy-choices">
+                {(q.choices ?? []).map((choice) => (
+                  <button
+                    key={choice.id}
+                    type="button"
+                    className="mw-energy-choice"
+                    disabled={actions.answerQuestion.isPending}
+                    onClick={() => actions.answerQuestion.mutate({ questionId: q.id, choiceId: choice.id })}
+                  >
+                    {choice.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
             </div>
           ) : null}
           {weekActual > 0 ? (
@@ -1874,6 +1901,28 @@ export function CanvasScreen() {
               <WeekActivity days={snapshot?.plan.days ?? []} daily={(snapshot?.progress.daily14 ?? []) as Day[]} />
             ) : null}
 
+            {(() => {
+              const q = snapshot?.pendingQuestion;
+              if (!q || q.kind !== "energy_checkin") return null;
+              return (
+                <div className="mw-energy" data-energy-in-rail>
+                  <p className="mw-energy-ask">{q.text}</p>
+                  <div className="mw-energy-choices">
+                    {(q.choices ?? []).map((choice) => (
+                      <button
+                        key={choice.id}
+                        type="button"
+                        className="mw-energy-choice"
+                        disabled={actions.answerQuestion.isPending}
+                        onClick={() => actions.answerQuestion.mutate({ questionId: q.id, choiceId: choice.id })}
+                      >
+                        {choice.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
             <div className="mw-numrow">
               <div className="mw-numrow-main">
                 {metric === "task" || weekActual > 0 ? (
