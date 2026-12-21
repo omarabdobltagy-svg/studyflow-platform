@@ -35,14 +35,11 @@ export default function ProgressScreen() {
      ground. The palette is handed back when he leaves the screen. */
   React.useEffect(() => {
     const root = document.documentElement;
-    const before = { palette: root.dataset.palette, theme: root.dataset.theme };
+    const before = { palette: root.dataset.palette };
     root.dataset.palette = "instrument";
-    root.dataset.theme = "dark";
     return () => {
       if (before.palette) root.dataset.palette = before.palette;
       else delete root.dataset.palette;
-      if (before.theme) root.dataset.theme = before.theme;
-      else delete root.dataset.theme;
     };
   }, []);
 

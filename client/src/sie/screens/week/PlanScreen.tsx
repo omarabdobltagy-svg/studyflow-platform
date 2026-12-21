@@ -48,14 +48,11 @@ export default function PlanScreen() {
      set for as long as it is mounted and the page gets its ground back after. */
   useEffect(() => {
     const root = document.documentElement;
-    const before = { palette: root.dataset.palette, theme: root.dataset.theme };
+    const before = { palette: root.dataset.palette };
     root.dataset.palette = "instrument";
-    root.dataset.theme = "dark";
     return () => {
       if (before.palette) root.dataset.palette = before.palette;
       else delete root.dataset.palette;
-      if (before.theme) root.dataset.theme = before.theme;
-      else delete root.dataset.theme;
     };
   }, []);
 

@@ -78,14 +78,9 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
   // system, and keeps following it until the student picks one.
   const [modeOverridden, setModeOverridden] = useState<boolean>(false);
   const [mode, setModeState] = useState<SieMode>(() => {
-    /* ثيم واحد: الغامق. القيمة القديمة المحفوظة على الجهاز بتتمسح، ومفيش
-       شاشة بتقرا إعداد ثيم تاني. */
-    try {
-      localStorage.removeItem(MODE_KEY);
-    } catch {
-      /* التخزين مقفول: مفيش حاجة نمسحها */
-    }
-    const stored = null;
+    /* الاختيار المحفوظ على الجهاز بيفوز. قبل كده كان بيتمسح وبيتفرض الغامق،
+       فالوضع الفاتح ما كانش يقدر يشتغل على أي شاشة مهما اتظبطت الألوان. */
+    const stored = readStoredMode();
     if (stored) return stored;
     if (typeof document === "undefined") return "dark";
     const ds = document.documentElement.dataset.mode;
