@@ -10,6 +10,7 @@ import {
 } from "../core/auth";
 import type { D1Like } from "./d1-store";
 import { gmailConfigured, sendViaGmail } from "./gmail-send";
+import { logWorkerError } from "./error-log";
 
 /**
  * What a student can do about the account itself when he cannot get in.
@@ -126,7 +127,76 @@ function pathOf(req: RecoveryRequest): string {
 
 type Delivery = "sent" | "unavailable" | "failed";
 
+/**
+ * آخر رسالة نجحت. بتتكتب في D1 عشان تعيش أطول من الـisolate، وبتتقرا وقت
+ * الفشل عشان التنبيه يقول «البريد واقف من إمتى» مش بس «البريد واقف».
+ */
+async function recordMailOk(env: RecoveryEnv, to: string): Promise<void> {
+  const db = env.DB;
+  if (!db) return;
+  const now = new Date().toISOString();
+  const domain = to.includes("@") ? to.split("@").pop() ?? null : null;
+  try {
+    await db
+      .prepare(
+        `INSERT INTO mail_health (id, last_ok_at, last_ok_domain, updated_at)
+         VALUES ('gmail', ?1, ?2, ?1)
+         ON CONFLICT(id) DO UPDATE SET last_ok_at = ?1, last_ok_domain = ?2, updated_at = ?1`,
+      )
+      .bind(now, domain)
+      .run();
+  } catch {
+    /* جدول مش موجود أو الكتابة وقعت: الصحة مش أهم من الرسالة نفسها. */
+  }
+}
+
+async function lastMailOkAt(env: RecoveryEnv): Promise<string | null> {
+  const db = env.DB;
+  if (!db) return null;
+  try {
+    const row = await db
+      .prepare("SELECT last_ok_at FROM mail_health WHERE id = 'gmail'")
+      .first<{ last_ok_at: string }>();
+    return typeof row?.last_ok_at === "string" ? row.last_ok_at : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * رسالة فشلت. الفشل الصامت هو اللي بيخلّي الطالب أول واحد يعرف إن البريد واقف،
+ * فبنكتبه في سجل الأخطاء: التنبيه بيوصل لصاحب الحساب على أول ظهور، وبيقوله
+ * إمتى آخر مرة البريد اشتغل.
+ */
+async function reportMailFailure(env: RecoveryEnv, context: string, to: string): Promise<void> {
+  const lastOk = await lastMailOkAt(env);
+  const domain = to.includes("@") ? to.split("@").pop() ?? "?" : "?";
+  await logWorkerError(env, {
+    kind: "mail",
+    message: `mail delivery failed (${context}) to domain ${domain}`,
+    detail: lastOk ? `آخر رسالة نجحت: ${lastOk}` : "آخر رسالة نجحت: غير معروف (مفيش سجل)",
+    path: `/mail/${context}`,
+    method: "POST",
+  });
+}
+
 async function sendEmail(
+  env: RecoveryEnv,
+  to: string,
+  subject: string,
+  html: string,
+  context: string,
+): Promise<Delivery> {
+  const delivery = await deliver(env, to, subject, html);
+  if (delivery === "sent") {
+    await recordMailOk(env, to);
+    return "sent";
+  }
+  if (delivery === "failed") await reportMailFailure(env, context, to);
+  return delivery;
+}
+
+async function deliver(
   env: RecoveryEnv,
   to: string,
   subject: string,
@@ -278,6 +348,7 @@ export async function sendVerificationTo(
       "أكد بريدي",
       url,
     ),
+    "verify_email",
   );
 }
 
@@ -354,6 +425,7 @@ export async function handleRecoveryHttp(
             "كلمة سر جديدة",
             url,
           ),
+          "password_reset",
         );
         return {
           status: 200,
