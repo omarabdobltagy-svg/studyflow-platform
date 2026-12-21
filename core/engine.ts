@@ -1,4 +1,4 @@
-import { lessonDurationMin } from "./lesson-durations";
+import { derivedLessonMinutes, lessonDurationMin } from "./lesson-durations";
 import { dayCapMinutes } from "./ai/energy-effects";
 import { formatDayLabelAr, arNum } from "./planner";
 import { fallbackReason, guardReason } from "./reasonGuard";
@@ -200,6 +200,44 @@ export function manualNodeId(taskId: string): string {
 /** The task behind a row, or null when the row came from the plan itself. */
 export function manualTaskIdOf(nodeId: string): string | null {
   return nodeId.startsWith(MANUAL_NODE_PREFIX) ? nodeId.slice(MANUAL_NODE_PREFIX.length) : null;
+}
+
+/**
+ * مدة الكارت ومصدرها.
+ *
+ * `known`: المنصة قالت المدة بنفسها (جدول `LESSON_DURATION_MIN`).
+ * `derived`: مفيش مدة من المنصة، والرقم جاي من الخطة أو من تقدير مشتق.
+ * `unknown`: مفيش رقم خالص — والواجهة تقول «مش معروف».
+ */
+function nodeMinutesKnown(node: PlanNode): number | null {
+  return lessonDurationMin(node.title, ...(node.lessonLabels ?? []));
+}
+
+function estimateForNode(node: PlanNode, skillCount: number): number {
+  const real = nodeMinutesKnown(node);
+  if (real !== null) return real;
+  const planned = Number(node.estimatedMinutes);
+  if (Number.isFinite(planned) && planned > 0) return Math.round(planned);
+  return (
+    derivedLessonMinutes({
+      subjectName: node.subjectName,
+      skillCount,
+      lessonCount: node.linkedLessonIds?.length ?? 0,
+    }) ?? 0
+  );
+}
+
+function estimateStatusForNode(node: PlanNode, skillCount: number): "known" | "derived" | "unknown" {
+  if (nodeMinutesKnown(node) !== null) return "known";
+  const planned = Number(node.estimatedMinutes);
+  if (Number.isFinite(planned) && planned > 0) return "derived";
+  return derivedLessonMinutes({
+    subjectName: node.subjectName,
+    skillCount,
+    lessonCount: node.linkedLessonIds?.length ?? 0,
+  }) !== null
+    ? "derived"
+    : "unknown";
 }
 
 function manualNode(task: ManualTask, version: number): PlanNode {
@@ -2621,6 +2659,9 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                 }
               : null;
 
+          /* مهارات الدرس بتتحسب مرة، وبتستخدم في العرض وفي تقدير الوقت. */
+          const skillsForNode = skillTitlesForLessons(node.linkedLessonIds);
+
           return {
             id: node.id,
             kind: node.kind,
@@ -2652,7 +2693,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
-            skillTitles: skillTitlesForLessons(node.linkedLessonIds),
+            skillTitles: skillsForNode,
             /* المحاضرات اللي بتغطي دروس المهمة. درس ملوش محاضرة بيطلع بقايمة
                فاضية، والشاشة بتقول «ذاكر من الكتاب» بدل خانة فاضية. */
             resources: lectureNumbersForLessons(node.linkedLessonIds).map((number) => ({
@@ -2660,10 +2701,14 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
               title: OMAR_ARB_LECTURES.find((lecture) => lecture.index === number)?.label ?? `المحاضرة ${number}`,
               teacherName: "أ. محمد صلاح",
             })),
-            /* The platform's own minutes, or nothing. A card with no real
-               duration carries 0 and the screen draws no time for it: no
-               «٣٠ دقيقة», no «غير محدد», no dash. */
-            estimateMin: lessonDurationMin(node.title, ...(node.lessonLabels ?? [])) ?? 0,
+            /* المدة اللي الكارت بيتحسب بيها، ومن فين جت.
+               الأولوية: مدة المنصة الحقيقية، وبعدها الدقايق اللي الخطة نفسها
+               حسبت بيها الكارت (دي اللي اليوم اتبنى عليها)، وبعدها تقدير مشتق
+               من حجم الدرس ومهاراته. الرقم بيتقال مصدره في `estimateStatus`،
+               فالواجهة تكتب «٤٥ دقيقة» أو «حوالي ٤٥ دقيقة (تقدير)» أو «مش
+               معروف» — بدل ما الصفر يتقري «مفيش وقت». */
+            estimateMin: estimateForNode(node, skillsForNode.length),
+            estimateStatus: estimateStatusForNode(node, skillsForNode.length),
             partIndex: node.partIndex,
             partTotal: node.partTotal,
             dueDate: node.dueDate,
