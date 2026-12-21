@@ -442,7 +442,11 @@ export function WeekScreen() {
 
         {/* آخر البورد: محاضراته الحقيقية من منصاته. مش تاب في الدوك — ده
             مكانها اللي طلبه، تحت خطة الأسبوع وبعدها. */}
-        <CapturedLectures groups={snapshot?.capturedLectures ?? []} />
+        <CapturedLectures
+          groups={snapshot?.capturedLectures ?? []}
+          days={snapshot?.plan.days ?? []}
+          todayIso={snapshot?.todayIso ?? ""}
+        />
       </div>
     );
   };
