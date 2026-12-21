@@ -245,6 +245,28 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           <span className={styles.skelTitle} data-skeleton />
           <span className={styles.skelMeta} data-skeleton />
         </header>
+        {/* The two drawers' handles: the panels are off-canvas below 1024, and
+            these are the only way in. */}
+        <div className={styles.drawerBar}>
+          <button
+            type="button"
+            className={styles.drawerBtn}
+            aria-expanded={drawer === "right"}
+            aria-controls="hz-right-panel"
+            onClick={() => setDrawer(drawer === "right" ? null : "right")}
+          >
+            المسار
+          </button>
+          <button
+            type="button"
+            className={styles.drawerBtn}
+            aria-expanded={drawer === "left"}
+            aria-controls="hz-left-panel"
+            onClick={() => setDrawer(drawer === "left" ? null : "left")}
+          >
+            النشاط
+          </button>
+        </div>
         <div className={styles.skelList}>
           {[0, 1, 2, 3, 4].map((i) => (
             <span key={i} className={styles.skelCard} data-skeleton />
@@ -279,11 +301,6 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         <p className={styles.meta}>{meta}</p>
         {/* The canvas does not sit inside AppShell, so it carries the guest
             badge itself: under the header line, on the title's own edge. */}
-        {isDemoMode() ? (
-          <p className={styles.demoBadge} role="note">
-            حساب تجريبي — البيانات دي مش بتاعتك
-          </p>
-        ) : null}
         {/* The day's energy, asked once, answered with one tap: it decides which
             method the engine picks, so it is a control on the screen, not a line
             buried in the snapshot. */}
@@ -351,28 +368,6 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           </div>
           );
         })()}
-        {/* The two drawers' handles: the panels are off-canvas below 1024, and
-            these are the only way in. */}
-        <div className={styles.drawerBar}>
-          <button
-            type="button"
-            className={styles.drawerBtn}
-            aria-expanded={drawer === "right"}
-            aria-controls="hz-right-panel"
-            onClick={() => setDrawer(drawer === "right" ? null : "right")}
-          >
-            المسار
-          </button>
-          <button
-            type="button"
-            className={styles.drawerBtn}
-            aria-expanded={drawer === "left"}
-            aria-controls="hz-left-panel"
-            onClick={() => setDrawer(drawer === "left" ? null : "left")}
-          >
-            النشاط
-          </button>
-        </div>
       </header>
 
       {drawer ? (

@@ -1030,3 +1030,29 @@
   outline-offset: 2px;
   border-radius: 10px;
 }
+
+/* هيدر الموبايل كان ٣٧٦px = نص الشاشة. الطاقة بقت صف واحد تلات مربعات صغيرة،
+   والمعلومة زي ما هي (النسبة + الكلمة + الدقايق) — الشريط اللي تحت النسبة
+   اتشال لأنه بيكرّر النسبة. */
+@media (max-width: 640px) {
+  .energyBar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+  }
+
+  .energyAsk { grid-column: 1 / -1; }
+
+  .energyChip {
+    min-width: 0;
+    padding: 6px 4px;
+    gap: 1px;
+    border-radius: 12px;
+  }
+
+  .energyPct { font-size: 15px; }
+  .energyTrack { display: none; }
+  .energyWord { font-size: 11px; }
+}
