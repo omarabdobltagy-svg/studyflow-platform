@@ -357,6 +357,15 @@ export function WeekScreen() {
         ) : null}
         </div>
 
+        {/* ملاحظة عن الأسبوع كله: مكانها فوق الجدول تحت الهيدر مع باقي
+            معلومات الأسبوع، مش متعلّقة في قاع الصفحة ورا الدوك. */}
+        {days.length > 0 && !hasArabic ? (
+          <div className={styles.waitingNote}>
+            <b>اللغة العربية مش في خطة الأسبوع</b>
+            <span>المنصة اللي بتنزّل محاضرات العربي مش بتنشر دلوقتي، فمفيش حصص عربي في الأسبوع ده.</span>
+          </div>
+        ) : null}
+
         {view === "week" ? (
           <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
@@ -379,12 +388,6 @@ export function WeekScreen() {
           />
         )}
 
-        {days.length > 0 && !hasArabic ? (
-          <div className={styles.waitingNote}>
-            <b>اللغة العربية مش في خطة الأسبوع</b>
-            <span>المنصة اللي بتنزّل محاضرات العربي مش بتنشر دلوقتي، فمفيش حصص عربي في الأسبوع ده.</span>
-          </div>
-        ) : null}
       </div>
     );
   };
