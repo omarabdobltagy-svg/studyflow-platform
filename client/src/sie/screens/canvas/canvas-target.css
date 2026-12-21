@@ -2813,3 +2813,25 @@ body {
   .mw-focus .mw-stage,
   .mw-focus .mw-stage > * { transition: none !important; animation: none !important; }
 }
+
+/* باب الأقسام على المحور: زرار واحد في الركن، بنفس مقاس باقي أزرار الهيدر،
+   وبيفتح نفس شيت «المزيد» اللي في الشل — مش نسخة تانية منه. */
+.mw-more-chip {
+  position: fixed;
+  /* في RTL «inline-start» هو اليمين، والزرار قعد على العنوان. الشمال =
+     inline-end. */
+  inset-inline-end: 12px;
+  top: 12px;
+  z-index: 45;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--line, #2a2f36);
+  background-color: color-mix(in srgb, var(--surface, #14171b) 88%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--text, #f5f3f0);
+  cursor: pointer;
+}

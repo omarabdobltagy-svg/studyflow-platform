@@ -10,6 +10,7 @@ import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
 import { Spine } from "./Spine";
 import { NodeSheet } from "./NodeSheet";
+import { MoreControl } from "../../shell/MoreControl";
 import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
 import { num } from "../../copy/format";
 import styles from "./SpineScreen.module.css";
@@ -275,6 +276,9 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
         {live}
       </p>
       <header className={styles.header}>
+        {/* باب الأقسام من المحور: الشيت كان بيتفتح من الشل بس، والمحور مالوش
+            شل، فمكانش فيه أي طريق ليه من الشاشة اللي بيفتحها الطالب. */}
+        <MoreControl snapshot={snapshot} activeRoute="/" className={styles.moreChip} />
         <h1 className={styles.title}>خطة النهاردة</h1>
         <p className={styles.meta}>{meta}</p>
         {/* The canvas does not sit inside AppShell, so it carries the guest

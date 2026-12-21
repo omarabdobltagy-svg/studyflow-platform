@@ -3,6 +3,7 @@ import type { CoreBootstrapSnapshot } from "@core/types";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { durationAr, lessonsAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
+import { MoreControl } from "../../shell/MoreControl";
 import "./canvas-target.css";
 import "../canvas2/canvas-spine.css";
 import { photoForLesson, type CanvasPhoto as Photo } from "./canvasPhotos";
@@ -1566,6 +1567,9 @@ export function CanvasScreen() {
         touchAction: isPhone ? "pan-y" : pz.canPan ? "none" : "pan-y",
       }}
     >
+      {/* باب الأقسام من المحور نفسه: الشيت كان بيتفتح من الشل بس، والمحور
+          مالوش شل، فمكانش فيه أي طريق ليه من هنا. */}
+      <MoreControl snapshot={snapshot} activeRoute="/" className="mw-more-chip" />
       {SPRITE}
       {!isPhone && pz.hintVisible && (
         <p className="mw-pz-hint" aria-hidden="true">

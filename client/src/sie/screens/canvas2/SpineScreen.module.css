@@ -1056,3 +1056,23 @@
   .energyTrack { display: none; }
   .energyWord { font-size: 11px; }
 }
+
+/* زرار «المزيد» في ركن الهيدر الشمال: نفس مقاس أزرار اللمس، ومش بيزاحم
+   العنوان لأنه قاعد في الفراغ اللي على الشمال. */
+.moreChip {
+  position: absolute;
+  /* في RTL «inline-start» هو اليمين، والزرار قعد على العنوان. الشمال =
+     inline-end. */
+  inset-inline-end: 12px;
+  top: 10px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background-color: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text);
+  cursor: pointer;
+}

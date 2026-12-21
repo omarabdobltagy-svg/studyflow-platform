@@ -40,20 +40,25 @@ export function MoreSheet({
 }) {
   const [, setLocation] = useLocation();
 
+  /* البنود بتتجمّع بعناوين، مش لستة واحدة طويلة: اللي بيسأل «إيه فاضل في
+     المنصة؟» بيلاقي التخطيط والمتابعة والمساعدة في تلات بلوكات واضحة. */
   const items: {
     href: MoreRoute;
     title: string;
     desc: string;
+    group: string;
     icon: React.ReactNode;
   }[] = [
     {
       href: "/week",
+      group: "التخطيط",
       title: AR.nav.week,
       desc: "خطة الأسبوع كامل، يوم بيوم",
       icon: <CalendarDays size={21} strokeWidth={1.7} />,
     },
     {
       href: "/year",
+      group: "التخطيط",
       title: AR.nav.year,
       desc: "خطة السنة الدراسية",
       /* «السنة» was drawn with the same stack-of-layers glyph as «الخطة كلها»,
@@ -63,6 +68,7 @@ export function MoreSheet({
     },
     {
       href: "/ai",
+      group: "المساعدة",
       title: "المساعد",
       desc: "اسأل عن خطتك، وعدّلها بالكلام أو بصورة من خطتك",
       icon: <Sparkles size={21} strokeWidth={1.7} />,
@@ -70,35 +76,48 @@ export function MoreSheet({
 
     {
       href: "/progress",
+      group: "المتابعة",
       title: AR.nav.progress,
       desc: AR.nav.navItems.progressDesc,
       icon: <TrendingUp size={21} strokeWidth={1.7} />,
     },
     {
       href: "/exams",
+      group: "المتابعة",
       title: AR.nav.exams,
       desc: AR.nav.navItems.examsDesc,
       icon: <CalendarCheck size={21} strokeWidth={1.7} />,
     },
     {
       href: "/teachers",
+      group: "المتابعة",
       title: "متابعة المدرسين",
       desc: "قنوات المدرسين، آخر اللي نزل، وتنبيه أول ما ينزل جديد",
       icon: <BellRing size={21} strokeWidth={1.7} />,
     },
     {
       href: "/platforms",
+      group: "مدرسين ومنصات",
       title: "منصاتك",
       desc: "بيانات دخول واحدة لمنصات المدرسين، وتشوف كل منصة متصلة ولا لأ",
       icon: <KeyRound size={21} strokeWidth={1.7} />,
     },
     {
       href: "/settings",
+      group: "الإعدادات",
       title: AR.nav.settings,
       desc: AR.nav.navItems.settingsDesc,
       icon: <SlidersHorizontal size={21} strokeWidth={1.7} />,
     },
   ];
+
+  /* التجميع من البنود نفسها: مفيش لستة تانية تتزامن معاها وتختلف. */
+  const groups: { title: string; items: typeof items }[] = [];
+  for (const item of items) {
+    const bucket = groups.find((group) => group.title === item.group);
+    if (bucket) bucket.items.push(item);
+    else groups.push({ title: item.group, items: [item] });
+  }
 
   return (
     <Sheet
@@ -107,8 +126,10 @@ export function MoreSheet({
       title={AR.nav.moreTitle}
       description={AR.nav.moreSubtitle}
       accent="none"
+      panelClassName={styles.clearDock}
     >
       <nav className={styles.list} aria-label={AR.nav.moreTitle}>
+        {actions.length > 0 ? <h3 className={styles.groupTitle}>محتاج منك</h3> : null}
         {actions.map((action) => (
           <button
             key={action.key}
@@ -133,7 +154,10 @@ export function MoreSheet({
             </span>
           </button>
         ))}
-        {items.map((item) => {
+        {groups.map((group) => (
+          <section key={group.title} className={styles.group} aria-label={group.title}>
+            <h3 className={styles.groupTitle}>{group.title}</h3>
+            {group.items.map((item) => {
           const isActive = activeRoute === item.href;
 
           return (
@@ -160,8 +184,10 @@ export function MoreSheet({
                 <ChevronLeft size={19} strokeWidth={1.7} />
               </span>
             </button>
-          );
-        })}
+              );
+            })}
+          </section>
+        ))}
       </nav>
     </Sheet>
   );

@@ -16,6 +16,9 @@ export interface SheetProps {
   accent?: "signal" | "amber" | "violet" | "wine" | "none";
   /** The card that was tapped. The panel grows out of it instead of sliding in. */
   originRect?: ScreenRect | null;
+  /** Extra class on the panel itself. A sheet that must clear the dock passes
+      its own inset here instead of moving every other sheet. */
+  panelClassName?: string;
   children: React.ReactNode;
 }
 
@@ -26,6 +29,7 @@ export function Sheet({
   description,
   accent = "none",
   originRect = null,
+  panelClassName,
   children,
 }: SheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -97,7 +101,7 @@ export function Sheet({
             panelRef.current?.focus();
           }}
           data-accent={accent}
-          className={styles.content}
+          className={[styles.content, panelClassName].filter(Boolean).join(" ")}
         >
           <div className={styles.handleWrap} aria-hidden="true">
             <span className={styles.handle} />
