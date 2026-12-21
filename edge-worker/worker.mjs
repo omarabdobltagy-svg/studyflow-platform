@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "7482bbe8fdb6ef645ecd194a1308f49e3876f94d";
+var BUILD_COMMIT = "a331930640f623901801626c16c9889cf3b10f09";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(steps): Hydrogen \u0623\u0633\u0627\u0633\u064A \u0648Qwen \u0645\u0633\u0627\u0639\u062F \u0641\u064A \u0633\u0644\u0633\u0644\u0629 \u0648\u0627\u062D\u062F\u0629";
-var BUILD_AT = "2026-12-21T04:10:57.760Z";
+var BUILD_SUBJECT = "feat(steps): \u0627\u0644\u062E\u0637\u0648\u0629 \u062A\u0627\u062E\u062F \u0646\u0635 \u0627\u0644\u0640hint \u0644\u0648 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0633\u0645\u060C \u0648\u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0628\u0631\u0629 \u0627\u0644\u062F\u0631\u0633 \u064A\u062A\u0631\u0641\u0636\u060C \u0648\u0627\u0644\u0633\u0644\u0633\u0644\u0629 Hydrogen \u062B\u0645 lite \u062B\u0645 Qwen";
+var BUILD_AT = "2026-12-21T04:12:22.054Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34057,8 +34057,10 @@ function parseGeneratedStepsDetailed(raw, lesson) {
       continue;
     }
     const record2 = item2;
-    const label = stripLeadingNoise(String(record2.label ?? record2.step ?? ""));
+    let label = stripLeadingNoise(String(record2.label ?? record2.step ?? ""));
+    const hint = stripLeadingNoise(String(record2.hint ?? ""));
     const minutes = toInt(record2.minutes);
+    if (!IMPERATIVE.test(label) && IMPERATIVE.test(hint)) label = hint;
     if (label.length < 12) {
       rejected.push({ label: label.slice(0, 40), why: "\u0623\u0642\u0635\u0631 \u0645\u0646 \u0661\u0662 \u062D\u0631\u0641" });
       continue;
@@ -34071,6 +34073,22 @@ function parseGeneratedStepsDetailed(raw, lesson) {
       rejected.push({ label: label.slice(0, 40), why: "\u0627\u0644\u0645\u062F\u0629 \u0628\u0631\u0629 \u0663\u2013\u0663\u0660" });
       continue;
     }
+    const outOfRange = (text2) => {
+      if (lesson.pageStart === null || lesson.pageEnd === null) return null;
+      const pattern = new RegExp(`(?:\u0635|\u0635\u0641\u062D\u0629)\\s*([0-9\u0660-\u0669]{1,4})`, "g");
+      let match;
+      while ((match = pattern.exec(text2)) !== null) {
+        const value = toInt(match[1]);
+        if (!Number.isFinite(value)) continue;
+        if (value < lesson.pageStart || value > lesson.pageEnd) return match[1];
+      }
+      return null;
+    };
+    const badPage = outOfRange(label) ?? outOfRange(hint);
+    if (badPage) {
+      rejected.push({ label: label.slice(0, 40), why: `\u0635\u0641\u062D\u0629 \u0628\u0631\u0629 \u0627\u0644\u0645\u062F\u0649: ${badPage}` });
+      continue;
+    }
     const mentionsPage = lesson.pageStart !== null && new RegExp(`(\u0635|\u0635\u0641\u062D\u0629)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
     const mentionsTitle = titleWords.some((word) => label.includes(word));
     if (!mentionsPage && !mentionsTitle) {
@@ -34081,7 +34099,7 @@ function parseGeneratedStepsDetailed(raw, lesson) {
       id: `s${steps.length + 1}`,
       order: steps.length + 1,
       label,
-      hint: String(record2.hint ?? "").trim().slice(0, 160),
+      hint: hint.slice(0, 160),
       minutes
     });
     if (steps.length === 5) break;
@@ -34107,6 +34125,10 @@ function buildStepsPrompt(lesson) {
       "\u0643\u0644 \u062E\u0637\u0648\u0629 \u0641\u0639\u0644 \u0623\u0645\u0631 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0628\u0627\u0644\u062A\u062D\u062F\u064A\u062F \u2014 \u0635\u0641\u062D\u0629\u060C \u0641\u0643\u0631\u0629\u060C \u0645\u0635\u0637\u0644\u062D\u060C \u0623\u0648 \u0633\u0624\u0627\u0644 \u0645\u0646 \u0646\u0635\u0647.",
       "\u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u062C\u0645\u0644\u0629 \u0639\u0627\u0645\u0629 \u062A\u0635\u0644\u062D \u0644\u0623\u064A \u062F\u0631\u0633 (\u0632\u064A \xAB\u062D\u062F\u0651\u062F \u0645\u0627 \u064A\u062D\u062A\u0627\u062C \u062D\u0641\u0638\u064B\u0627\xBB \u0623\u0648 \xAB\u0627\u0635\u0646\u0639 \u0628\u0637\u0627\u0642\u0629 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631\xBB).",
       "\u0663 \u0625\u0644\u0649 \u0665 \u062E\u0637\u0648\u0627\u062A. \u0643\u0644 \u062E\u0637\u0648\u0629 \u0663-\u0662\u0665 \u062F\u0642\u064A\u0642\u0629.",
+      /* المدى في الـprompt نفسه: الفلتر شبكة أمان، مش الحل. الموديل كان بيكتب
+         «ص ٥٦٧» في درس صفحاته ٩–٢٠. */
+      lesson.pageStart && lesson.pageEnd ? `\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0641\u064A \u0627\u0644\u062F\u0631\u0633 \u0647\u064A ${lesson.pageStart}\u2013${lesson.pageEnd} \u0641\u0642\u0637. \u0645\u0645\u0646\u0648\u0639 \u062A\u0630\u0643\u0631 \u0623\u064A \u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0628\u0631\u0629 \u0627\u0644\u0645\u062F\u0649 \u062F\u0647.` : "\u0645\u0645\u0646\u0648\u0639 \u062A\u0630\u0643\u0631 \u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0646\u0635.",
+      "\u0643\u0644 \u062E\u0637\u0648\u0629 \u0644\u0627\u0632\u0645 \u062A\u0628\u062F\u0623 \u0628\u0641\u0639\u0644 \u0623\u0645\u0631 \u0645\u0628\u0627\u0634\u0631 (\u0627\u0642\u0631\u0623\u060C \u0627\u0643\u062A\u0628\u060C \u062D\u062F\u0651\u062F\u060C \u0642\u0627\u0631\u0646\u060C \u0627\u0634\u0631\u062D\u2026)\u060C \u0645\u0634 \u0627\u0633\u0645 \u0641\u0639\u0644.",
       '\u0631\u062F\u0651 \u0628\u0640JSON \u0641\u0642\u0637\u060C \u0628\u0627\u0644\u0634\u0643\u0644: [{"label":"...","hint":"...","minutes":8}]'
     ].join("\n"),
     user: `\u0627\u0644\u062F\u0631\u0633: ${lesson.title}
@@ -34164,8 +34186,18 @@ async function runModel(env, model, prompt) {
     return { text: "", finishReason: null, usage: null, error: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
   }
 }
+async function runModelWithRetry(env, model, prompt) {
+  const first = await runModel(env, model, prompt);
+  const busy = first.error !== null && /503|high demand|overloaded/i.test(first.error);
+  if (!busy) return first;
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  return runModel(env, model, prompt);
+}
 function stepsChain(env) {
-  return pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL }).chain;
+  const picked = pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL });
+  const qwen = STEPS_MODEL;
+  const rest = picked.chain.filter((model) => model !== qwen);
+  return [...rest, qwen];
 }
 async function readLessonText(db, code) {
   if (!db) return null;
@@ -34218,7 +34250,7 @@ async function debugStepsForLesson(env, code) {
   const prompt = buildStepsPrompt(lesson);
   const attempts = [];
   for (const model of stepsChain(env)) {
-    const reply = await runModel(env, model, prompt);
+    const reply = await runModelWithRetry(env, model, prompt);
     const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635", rejected: [] };
     attempts.push({ model, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, parseReason: parsed.reason });
     if (!reply.error && reply.text && parsed.steps) {
@@ -34238,7 +34270,7 @@ async function stepsForLesson(env, code, options = {}) {
   if (!lesson) return null;
   const prompt = buildStepsPrompt(lesson);
   for (const model of stepsChain(env)) {
-    const reply = await runModel(env, model, prompt);
+    const reply = await runModelWithRetry(env, model, prompt);
     if (reply.error || !reply.text) continue;
     const steps = parseGeneratedSteps(reply.text, lesson);
     if (!steps) continue;
