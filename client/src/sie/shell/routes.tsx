@@ -88,6 +88,10 @@ const DeleteAccountScreen = lazyScreen(() => import("../screens/account/DeleteAc
 /* الاسترجاع وتأكيد البريد بيوصلوا من لينك في إيميل، فشاشاتهم بتفتح من غير
    جلسة، وبيتحققوا من التوكن بنفسهم. */
 const ForgotPasswordScreen = lazyScreen(() => import("../screens/account/ForgotPasswordScreen"));
+/* الشروط والخصوصية: صفحات نص، بتفتح من غير جلسة ومن أي مكان. */
+const LegalScreen = lazyScreen(() => import("../screens/legal/LegalScreen"));
+/* قايمة الانتظار: نظام مش مخدوم لسه — حساب حقيقي وحالة واضحة. */
+const WaitlistScreen = lazyScreen(() => import("../screens/waitlist/WaitlistScreen"));
 const ResetPasswordScreen = lazyScreen(() => import("../screens/account/ResetPasswordScreen"));
 const VerifyEmailScreen = lazyScreen(() => import("../screens/account/VerifyEmailScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
@@ -142,8 +146,21 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   const cachedPlan = React.useMemo(() => loadLastKnownSnapshot(), []);
   /* الشاشات اللي بتفتح من غير جلسة: البوابة، وبداية الإعداد، والترحيب،
      والشاشتين اللي بيوصلوا من لينك في إيميل (استرجاع كلمة السر وتأكيد
-     البريد). دول بالظبط اللي بيدخلهم طالب مش قادر يدخل حسابه. */
-  const openRoutes = ["/account", "/account/forgot", "/start", "/reset-password", "/verify-email"];
+     البريد). دول بالظبط اللي بيدخلهم طالب مش قادر يدخل حسابه.
+     وكمان الشروط وسياسة الخصوصية وقايمة الانتظار: المستندين دول بيتوافق
+     عليهم من غير تسجيل دخول، فمايصحّش إن اللينك بتاعهم يرجّع لواحد مش مسجّل
+     على شاشة الترحيب — ده إقرار على حاجة مش مقروءة. */
+  const openRoutes = [
+    "/account",
+    "/account/forgot",
+    "/start",
+    "/reset-password",
+    "/verify-email",
+    "/terms",
+    "/privacy",
+    "/waitlist",
+    "/login",
+  ];
   const isOpen = openRoutes.includes(location) || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
@@ -214,7 +231,7 @@ function DockLayer() {
      under it. Its own controls sit on the canvas. */
   /* «المساعد» بياخد الشاشة كلها: الكومبوزر تحت، والدوك مشترك معاه على نفس
      الحتة. */
-  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai"];
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai", "/terms", "/privacy", "/waitlist", "/login"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
     path === "/week"
@@ -260,6 +277,9 @@ export function SieRoutes() {
         {/* «المساعد»: صفحة الكلام مع الـAI. كانت بتحوّل على «التقدّم»، وبقت
             شاشتها هي. الراوت نفسه موجود في SPA_ROUTES في الـworker. */}
         <Route path="/ai" component={ChatScreen} />
+        <Route path="/waitlist" component={WaitlistScreen} />
+        <Route path="/terms" component={() => <LegalScreen kind="terms" />} />
+        <Route path="/privacy" component={() => <LegalScreen kind="privacy" />} />
         <Route path="/welcome" component={ChoiceScreen} />
         <Route path="/curriculum" component={CurriculumScreen} />
         {/* The deep setup: teacher and lecture times per subject. Reached from
@@ -281,6 +301,11 @@ export function SieRoutes() {
         <Route path="/horizon" component={PlanScreen} />
         <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
+        {/* الدخول اسمه عند الناس «login»، والشاشة الحقيقية اسمها «الحساب».
+            الراوت ده بيوصّل للشاشة نفسها بدل 404 على عنوان محدش يعرف غيره. */}
+        <Route path="/login">
+          <Redirect to="/account" />
+        </Route>
         <Route path="/account/delete" component={DeleteAccountScreen} />
         <Route path="/account/forgot" component={ForgotPasswordScreen} />
         {/* The two the email opens: reachable while signed out, because a

@@ -1,3 +1,4 @@
+import { isOwnedByCurrentAccount, ownerStamp } from "./deviceOwner";
 import type { PlatformCredentialView, PlatformView } from "@core/platforms";
 import {
   PLATFORM_READ_MAX_ATTEMPTS,
@@ -111,7 +112,16 @@ const STEP_KEY = "sie:platforms-step-done";
 
 export function platformsStepDone(): boolean {
   try {
-    return localStorage.getItem(STEP_KEY) === "1";
+    const raw = localStorage.getItem(STEP_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { done?: boolean; owner?: string | null };
+    /* The step is done for the student who did it, not for the next account on
+       the same phone. An old "1" belongs to nobody and asks again. */
+    if (!isOwnedByCurrentAccount(parsed.owner)) {
+      localStorage.removeItem(STEP_KEY);
+      return false;
+    }
+    return parsed.done === true;
   } catch {
     return false;
   }
@@ -119,7 +129,7 @@ export function platformsStepDone(): boolean {
 
 export function markPlatformsStepDone(): void {
   try {
-    localStorage.setItem(STEP_KEY, "1");
+    localStorage.setItem(STEP_KEY, JSON.stringify({ done: true, owner: ownerStamp() }));
   } catch {
     /* storage blocked: the step simply asks again next time */
   }
@@ -136,10 +146,22 @@ const READ_STATE_KEY = "sie:platform-read-state:v1";
 
 type ReadStateMap = Record<string, PlatformReadState>;
 
+type OwnedReadStateMap = ReadStateMap & { owner?: string | null };
+
 function readStates(): ReadStateMap {
   try {
     const raw = localStorage.getItem(READ_STATE_KEY);
-    return raw ? (JSON.parse(raw) as ReadStateMap) : {};
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as OwnedReadStateMap;
+    /* What a platform showed is that student's own reading; another account on
+       this phone starts with nothing read. */
+    if (!isOwnedByCurrentAccount(parsed.owner)) {
+      localStorage.removeItem(READ_STATE_KEY);
+      return {};
+    }
+    const states: OwnedReadStateMap = { ...parsed };
+    delete states.owner;
+    return states as ReadStateMap;
   } catch {
     return {};
   }
@@ -147,7 +169,7 @@ function readStates(): ReadStateMap {
 
 function writeStates(states: ReadStateMap): void {
   try {
-    localStorage.setItem(READ_STATE_KEY, JSON.stringify(states));
+    localStorage.setItem(READ_STATE_KEY, JSON.stringify({ ...states, owner: ownerStamp() }));
   } catch {
     /* ignore storage error */
   }

@@ -35,6 +35,10 @@ const GENERIC_SENT_AR =
 /* مفيش دومين ومفيش مُرسل، فالنص مابيوعدش بقناة: عنوان على دومين مش مسجّل
    بيرتد، ووعد بقناة مش موجودة أسوأ من الاعتراف إن الاسترجاع يدوي. */
 const UNAVAILABLE_AR = "استرجاع كلمة السر مش متفعّل على النسخة دي.";
+/* رسالة تانية لنفس الحالة: الطالب اللي داس «ابعت الرابط تاني» عشان يأكد بريده
+   مش بيسأل عن كلمة السر، فمايصحّش نرد عليه بكلام عن استرجاعها. */
+const VERIFY_UNAVAILABLE_AR =
+  "تأكيد البريد لسه مش متفعّل على النسخة دي. حسابك شغال عادي — الناقص إننا نقدر نبعتلك رابط.";
 
 export interface RecoveryEnv {
   DB?: D1Like;
@@ -607,7 +611,7 @@ export async function handleRecoveryHttp(
     }
     const delivery = await sendVerificationEmail(env, accounts, account.identifierNormalized, req.origin);
     if (delivery === "unavailable") {
-      return { status: 200, body: { ok: false, delivery, messageAr: UNAVAILABLE_AR } };
+      return { status: 200, body: { ok: false, delivery, messageAr: VERIFY_UNAVAILABLE_AR } };
     }
     return {
       status: 200,

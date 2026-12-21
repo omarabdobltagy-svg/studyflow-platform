@@ -720,7 +720,7 @@
   flex: 0 0 auto;
   border-radius: 6px;
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  color: var(--accent-fg, #0B0908);
 }
 
 .agendaRow[data-done="true"] .rowTitle {

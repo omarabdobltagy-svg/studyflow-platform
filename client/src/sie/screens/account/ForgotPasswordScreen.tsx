@@ -39,6 +39,8 @@ export default function ForgotPasswordScreen() {
       alive = false;
     };
   }, []);
+  /* الشاشة بتحكي بنفس الاسم اللي بقية الصفحة بتستخدمه. */
+  const resetOff = capability === "unavailable";
 
   useScreenEntrance(rootRef, "account-forgot");
 
@@ -100,7 +102,7 @@ export default function ForgotPasswordScreen() {
               <h2 id={`${idBase}-title`} className={styles.panelTitle}>
                 {sent ? "بص على بريدك" : "استرجاع كلمة السر"}
               </h2>
-              {!sent && (
+              {!sent && !resetOff && (
                 <p className={styles.panelSub}>
                   {capability === "sent"
                     ? "الاسترجاع بالإيميل. ولو حسابك على رقم موبايل من غير بريد متسجل، مفيش رابط يوصلك."
@@ -109,7 +111,23 @@ export default function ForgotPasswordScreen() {
               )}
             </div>
 
-            {sent ? (
+            {resetOff ? (
+              <>
+                <p className={styles.notice} role="status">
+                  <Info size={17} strokeWidth={1.6} aria-hidden="true" />
+                  <span>استرجاع كلمة السر مش متفعّل على النسخة دي.</span>
+                </p>
+                <Button
+                  type="button"
+                  variant="quiet"
+                  fullWidth
+                  className={styles.submit}
+                  onClick={() => setLocation("/account")}
+                >
+                  رجوع لتسجيل الدخول
+                </Button>
+              </>
+            ) : sent ? (
               <>
                 <p className={styles.notice} role="status">
                   <Info size={17} strokeWidth={1.6} aria-hidden="true" />

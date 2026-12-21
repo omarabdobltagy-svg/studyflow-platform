@@ -708,7 +708,9 @@
   border-radius: var(--r-pill);
   border: 0;
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  /* الابيض على البرتقالي 3.7:1 — أقل من الحد. الحبر الغامق اللي التصميم
+     بيستخدمه على الإشارة البرتقالية بيوصل 5.4:1 في الوضعين. */
+  color: var(--accent-fg, #0B0908);
   font: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -905,4 +907,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .viewSwap { animation: none; }
+}
+
+/* شريط التجربة: معلومة، مش تحذير. نفس وزن شريط الإعداد بالظبط. */
+.trialBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--accent-line, var(--edge));
+  background: var(--accent-soft, var(--surface));
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+
+.trialBanner a {
+  flex: 0 0 auto;
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }

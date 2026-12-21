@@ -134,17 +134,33 @@ export function readDraft(): StartDraft {
   }
 }
 
+/* The tab that filled the draft in. localStorage alone cannot tell a visitor's
+   own answers from the ones the last student on a shared phone left behind, so
+   the proof is kept where it dies with the tab: sessionStorage. */
+const FLOW_SESSION_KEY = "sie:start:flow:this-session:v1";
+
 export function saveDraft(draft: StartDraft): void {
   try {
     localStorage.setItem(FLOW_STORAGE_KEY, JSON.stringify(draft));
+    sessionStorage.setItem(FLOW_SESSION_KEY, "1");
   } catch {
     /* storage blocked or full: the flow still works for this session */
+  }
+}
+
+/** True only when the draft on this device was filled in in this tab. */
+export function draftIsFromThisSession(): boolean {
+  try {
+    return sessionStorage.getItem(FLOW_SESSION_KEY) === "1";
+  } catch {
+    return false;
   }
 }
 
 export function clearDraft(): void {
   try {
     localStorage.removeItem(FLOW_STORAGE_KEY);
+    sessionStorage.removeItem(FLOW_SESSION_KEY);
   } catch {
     /* ignore */
   }

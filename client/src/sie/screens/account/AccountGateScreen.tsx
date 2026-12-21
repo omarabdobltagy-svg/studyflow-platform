@@ -1,11 +1,11 @@
 import React, { useId, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { AuthError, createLocalAccount, enterGuestMode, signIn, signUp } from "../../core/auth";
+import { AuthError, createLocalAccount, enterGuestMode, forgetDeviceDrafts, signIn, signUp } from "../../core/auth";
 import { enterDemoMode } from "../../core/demo";
 import { isProfileDone } from "../../core/profileProgress";
 import { journeyLabel } from "../start/steps";
-import { readDraft, resolveSubjects } from "../start/flow";
+import { clearDraft, draftIsFromThisSession, readDraft, resolveSubjects } from "../start/flow";
 import { coreApiClient } from "../../core/client";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
@@ -18,7 +18,12 @@ type AccountMode = "login" | "register";
 type FieldKey = "displayName" | "identifier" | "password";
 type FieldErrors = Partial<Record<FieldKey, string>>;
 
-const PHONE_RE = /^01[0125]\d{8}$/;
+/* The forms the server accepts for a phone (normalizeAuthIdentifier): the local
+   11 digits, the same with the country code, or the number as the account stores
+   it. The form used to accept the local shape only, so the number printed on the
+   student's own account (+2011...) was rejected here before it ever reached the
+   server that would have accepted it. */
+const PHONE_RE = /^(?:01[0125]\d{8}|201[0125]\d{8}|\+201[0125]\d{8}|00201[0125]\d{8}|\+[1-9]\d{7,14})$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
@@ -38,6 +43,16 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * returning student's plan is never overwritten by an empty draft.
  */
 async function carryGuestAnswersToAccount(displayName: string): Promise<void> {
+  /* A draft sitting in localStorage is not proof that these answers are this
+     visitor's: a shared phone keeps the last student's draft until somebody
+     clears it, and carrying it wrote his subjects and his exam date into a
+     brand-new account. Only a draft filled in in this tab counts. Anything
+     older is dropped here, so the next account on this device starts from the
+     setup questions instead of inheriting a stranger's plan. */
+  if (!draftIsFromThisSession()) {
+    clearDraft();
+    return;
+  }
   const draft = readDraft();
   const subjects = resolveSubjects(draft);
   if (subjects.length === 0 && !draft.systemId) return;
@@ -55,6 +70,9 @@ async function carryGuestAnswersToAccount(displayName: string): Promise<void> {
   try {
     await coreApiClient.saveOnboarding(profile, `carry_${Date.now()}`);
     await coreApiClient.saveOnboardingDraft({ ...draft, ...profile } as unknown as Record<string, unknown>);
+    /* The answers are the account's now; the device keeps no copy that the
+       next visitor could inherit. */
+    clearDraft();
   } catch {
     /* The account still opens; the profile step writes the same answers again
        with the guardian number, so nothing is lost by a failed carry. */
@@ -85,6 +103,12 @@ export default function AccountGateScreen() {
   const displayNameRef = useRef<HTMLInputElement>(null);
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  /* Consent and the guardian's number are part of registering, not a banner
+     afterwards: the account records the version he accepted and when. */
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [guardianPhone, setGuardianPhone] = useState("");
+  /* نظام مش مخدوم لسه = قايمة انتظار، مش رفض. */
+  const [waitlistTrack, setWaitlistTrack] = useState<"" | "general_secondary" | "other_system">("");
   const fieldRefs = {
     displayName: displayNameRef,
     identifier: identifierRef,
@@ -126,7 +150,14 @@ export default function AccountGateScreen() {
     } else if (id.includes("@")) {
       if (!EMAIL_RE.test(id)) next.identifier = "البريد الإلكتروني شكله مش مكتمل.";
     } else if (!PHONE_RE.test(id)) {
-      next.identifier = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.";
+      next.identifier = "رقم الموبايل لازم يكون 11 رقم يبدأ بـ 01، أو بصيغة دولية زي +2011...";
+    }
+
+    if (isRegister && !termsAccepted) {
+      next.identifier = next.identifier ?? "لازم توافق على شروط الاستخدام وسياسة الخصوصية.";
+    }
+    if (isRegister && guardianPhone.trim() && !PHONE_RE.test(guardianPhone.trim())) {
+      next.identifier = next.identifier ?? "رقم ولي الأمر مش مظبوط — اكتبه 11 رقم يبدأ بـ 01.";
     }
 
     if (!password) {
@@ -152,13 +183,21 @@ export default function AccountGateScreen() {
     setSubmitting(true);
     try {
       if (isRegister) {
-        await signUp(identifier.trim(), password, displayName.trim());
+        await signUp(identifier.trim(), password, displayName.trim(), {
+          termsAccepted,
+          guardianPhone: guardianPhone.trim() || null,
+          waitlistTrack: waitlistTrack || null,
+        });
         /* The questions were answered before this account existed, so the
            answers were stored under the visitor's session. They are sent again
            now that the session is the account's own: the work done as a guest
            becomes the plan of the account, not an empty one. Nothing is asked
            a second time — this reads the draft the flow already saved. */
         await carryGuestAnswersToAccount(displayName.trim());
+        /* Whatever the previous visitor left on this device — his setup draft,
+           his plan choices, his cached week — ends here. The account just made
+           is the only one whose answers count from now on. */
+        forgetDeviceDrafts();
       } else {
         await signIn(identifier.trim(), password);
       }
@@ -166,7 +205,8 @@ export default function AccountGateScreen() {
          A student who has not completed his profile lands on that step once;
          everyone else goes straight to the plan. The gate is passed once, not
          twice in the same journey. */
-      window.location.assign(isProfileDone() ? "/horizon" : "/profile");
+      /* اللي على القايمة بيروح يشوف حالته، مش على خطة مش موجودة. */
+      window.location.assign(waitlistTrack ? "/waitlist" : isProfileDone() ? "/horizon" : "/profile");
     } catch (error) {
       if (error instanceof AuthError && error.status === 503) {
         // A build with no account store behind it: there is nothing to sign in
@@ -391,6 +431,65 @@ export default function AccountGateScreen() {
                   </button>
                 )}
               </div>
+
+              {/* الموافقة جزء من التسجيل: النسخة اللي اتقبلت بتتسجل على الحساب
+                  بتاريخها، وولي الأمر بيدخل رقمه هنا مش في شاشة تانية. */}
+              {isRegister && (
+                <>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel} htmlFor={`${idBase}-guardian`}>
+                      رقم ولي الأمر (لو سنك أقل من ١٨)
+                    </label>
+                    <input
+                      id={`${idBase}-guardian`}
+                      className={styles.fieldInput}
+                      type="tel"
+                      name="guardianPhone"
+                      inputMode="tel"
+                      placeholder="01xxxxxxxxx"
+                      value={guardianPhone}
+                      onChange={(event) => setGuardianPhone(event.target.value)}
+                    />
+                  </div>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel} htmlFor={`${idBase}-system`}>
+                      نظامك الدراسي
+                    </label>
+                    <select
+                      id={`${idBase}-system`}
+                      className={styles.fieldInput}
+                      value={waitlistTrack}
+                      onChange={(event) =>
+                        setWaitlistTrack(event.target.value as "" | "general_secondary" | "other_system")
+                      }
+                    >
+                      <option value="">تانية بكالوريا</option>
+                      <option value="general_secondary">الثانوية العامة</option>
+                      <option value="other_system">نظام تاني</option>
+                    </select>
+                    {waitlistTrack ? (
+                      <p className={styles.waitlistNote}>
+                        النظام ده لسه مش مفتوح — بنسجّلك في قايمة الانتظار، وبنبلّغك أول ما يفتح.
+                      </p>
+                    ) : null}
+                  </div>
+                  <label className={styles.consentRow} htmlFor={`${idBase}-terms`}>
+                    <input
+                      id={`${idBase}-terms`}
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(event) => setTermsAccepted(event.target.checked)}
+                    />
+                    <span>
+                      أوافق على{" "}
+                      <a href="/terms" target="_blank" rel="noreferrer">شروط الاستخدام</a>
+                      {" "}و{" "}
+                      <a href="/privacy" target="_blank" rel="noreferrer">سياسة الخصوصية</a>
+                      ، ولو سني أقل من ١٨ فوافق ولي أمري على فتح الحساب.
+                    </span>
+                  </label>
+                </>
+              )}
 
               {formError && (
                 <p className={styles.fieldError} role="alert">

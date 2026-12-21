@@ -45,6 +45,17 @@ interface AccountRow {
   /* Added by 0011; undefined on a database that has not run it, which is the
      same as "not personal". */
   personal_scope?: number | null;
+  /* Added by 0012: what he agreed to, and when the free fortnight ends. */
+  terms_version?: string | null;
+  terms_accepted_at?: string | null;
+  guardian_consent_at?: string | null;
+  guardian_phone?: string | null;
+  trial_ends_at?: string | null;
+  /* Added by 0013: 'active' | 'device_limit'. Undefined on a database that has
+     not run it yet, which reads as "no trial recorded". */
+  trial_status?: string | null;
+  waitlist_track?: string | null;
+  waitlist_since?: string | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -62,6 +73,15 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     recoveryEmail: row.recovery_email ?? null,
     pendingEmail: row.pending_email ?? null,
     personalScope: Number(row.personal_scope ?? 0) === 1,
+    termsVersion: row.terms_version ?? null,
+    termsAcceptedAt: row.terms_accepted_at ?? null,
+    guardianConsentAt: row.guardian_consent_at ?? null,
+    guardianPhone: row.guardian_phone ?? null,
+    trialEndsAt: row.trial_ends_at ?? null,
+    trialStatus:
+      row.trial_status === "active" || row.trial_status === "device_limit" ? row.trial_status : null,
+    waitlistTrack: row.waitlist_track ?? null,
+    waitlistSince: row.waitlist_since ?? null,
   };
 }
 
@@ -85,8 +105,12 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           .bind(normalized)
           .first<AccountRow>();
         return row ? toRecord(row) : null;
-      } catch {
-        /* a database that has not run 0009 yet has no such column */
+      } catch (error) {
+        /* عمود مش موجود على قاعدة لسه ما شغّلتش 0009: ده «مفيش»، وردّه null
+           صح. أي خطأ تاني (D1 وقع، استعلام غلط) بيتقال في اللوج — من غيره
+           كان بيبان كأنه «مفيش حساب بالبريد ده»، والطالب يفضل يحاول من غير
+           ما حد يعرف إن فيه عطل. */
+        console.error("findByRecoveryEmail failed", error instanceof Error ? error.message : String(error));
         return null;
       }
     },
@@ -95,8 +119,10 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
         .prepare(
           `INSERT INTO accounts
             (id, identifier_normalized, identifier_kind, display_name,
-             password_salt_hex, password_hash_hex, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+             password_salt_hex, password_hash_hex, created_at, updated_at,
+             terms_version, terms_accepted_at, guardian_consent_at, guardian_phone, trial_ends_at,
+             trial_status, waitlist_track, waitlist_since)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)`,
         )
         .bind(
           record.id,
@@ -107,6 +133,14 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           record.passwordHashHex,
           record.createdAt,
           record.updatedAt,
+          record.termsVersion ?? null,
+          record.termsAcceptedAt ?? null,
+          record.guardianConsentAt ?? null,
+          record.guardianPhone ?? null,
+          record.trialEndsAt ?? null,
+          record.trialStatus ?? null,
+          record.waitlistTrack ?? null,
+          record.waitlistSince ?? null,
         )
         .run();
     },
@@ -129,8 +163,10 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
       const value = Number(row?.personal_scope ?? 0) === 1;
       personalScopeCache.set(userId, value);
       return value;
-    } catch {
-      /* a database that has not run 0011 yet has no such column: not personal */
+    } catch (error) {
+      /* نفس القاعدة: عمود ناقص معناها «مش شخصي»، لكن خطأ حقيقي بيتقال في
+         اللوج بدل ما يتحوّل بصمت لـ«مش شخصي» (وده بيغيّر اللي الطالب بيشوفه). */
+      console.error("personalScopeFor failed", error instanceof Error ? error.message : String(error));
       return false;
     }
   }

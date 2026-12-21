@@ -132,8 +132,31 @@ export interface AuthViewer {
   emailVerified?: boolean;
 }
 
+/** The version of /terms and /privacy a sign-up accepts today. Bumping it makes
+    every older account "on an older version", which is what asks it again. */
+export const TERMS_VERSION = "v2";
+
+/** أيام التجربة المجانية اللي بياخدها الحساب الجديد. */
+export const TRIAL_DAYS = 7;
+
 export interface AuthAccountRecord {
   id: string;
+  /** The terms/privacy version he accepted, and when. NULL = never accepted. */
+  termsVersion?: string | null;
+  termsAcceptedAt?: string | null;
+  /** When a guardian agreed for him. Same version as the terms above. */
+  guardianConsentAt?: string | null;
+  guardianPhone?: string | null;
+  /** End of the free week, written once at sign-up. */
+  trialEndsAt?: string | null;
+  /**
+   * 'active' = الحساب ده عليه تجربة. 'device_limit' = الجهاز ده خد تجاربه
+   * (٣ حسابات)، فالحساب ده بيتعمل وبيشتغل من غير تاريخ نهاية.
+   */
+  trialStatus?: "active" | "device_limit" | null;
+  /** A track we do not serve yet. He registered and is waiting, not refused. */
+  waitlistTrack?: string | null;
+  waitlistSince?: string | null;
   /** `accounts.personal_scope`: the plan may use this student's own book. */
   personalScope?: boolean;
   identifierNormalized: string;
@@ -412,6 +435,10 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     displayName: record.displayName,
     identifierKind: record.identifierKind,
     personalScope: record.personalScope === true,
+    termsVersion: record.termsVersion ?? null,
+    trialEndsAt: record.trialEndsAt ?? null,
+    trialStatus: record.trialStatus ?? null,
+    waitlistTrack: record.waitlistTrack ?? null,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
@@ -499,6 +526,19 @@ export async function handleAuthHttp(
    * a delete request is refused rather than half-done.
    */
   purgeAccount?: (userId: string) => Promise<void>,
+  /*
+   * Whether this deployment can actually send mail. The password-reset screen
+   * asks before it promises a link: on a build with no sender the honest answer
+   * is «مش متفعّل على النسخة دي», not an inbox that never receives anything.
+   */
+  mailDelivery?: boolean,
+  /*
+   * هل الحساب الجديد ده بياخد تجربة؟ السؤال مش عن الحساب، عن الجهاز اللي
+   * بيتسجل منه. الـworker عنده الكوكي والجدول، فبيسأله هو؛ والhandler بيكتب
+   * النتيجة على الحساب. لو السؤال فشل، الحساب بياخد تجربة — الشك مايصحّش
+   * يبقى عقوبة على الطالب.
+   */
+  trialClaim?: (accountId: string) => Promise<{ trialDays: number | null }>,
 ): Promise<AuthHttpResponse> {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
@@ -525,7 +565,14 @@ export async function handleAuthHttp(
     // accountService tells the client that this build really has an account
     // store behind it, so "signed out" and "no account service at all" stop
     // looking the same.
-    return { status: 200, body: { viewer, accountService: "available" } };
+    return {
+      status: 200,
+      body: {
+        viewer,
+        accountService: "available",
+        mailDelivery: mailDelivery ? "available" : "unavailable",
+      },
+    };
   }
 
   if (method === "POST" && path === "/auth/register") {
@@ -548,10 +595,41 @@ export async function handleAuthHttp(
     }
 
     const displayName = sanitizeDisplayName(bodyObj.displayName);
+    /* Consent is part of creating the account, not a banner afterwards: the
+       version he accepted is written with the account so it can be named and
+       dated later. A sign-up without it is refused. */
+    const termsAccepted = bodyObj.termsAccepted === true;
+    if (!termsAccepted) {
+      return { status: 400, body: { errorAr: "لازم توافق على شروط الاستخدام وسياسة الخصوصية الأول" } };
+    }
+    const guardianRaw = typeof bodyObj.guardianPhone === "string" ? bodyObj.guardianPhone.trim() : "";
+    let guardianPhone: string | null = null;
+    if (guardianRaw) {
+      const g = normalizeAuthIdentifier(guardianRaw);
+      if (!g.ok || g.kind !== "phone") {
+        return { status: 400, body: { errorAr: "رقم ولي الأمر مش مظبوط — اكتبه 11 رقم يبدأ بـ 01" } };
+      }
+      guardianPhone = g.normalized;
+    }
+    /* A system we do not serve yet is a waitlist, not a closed door: he makes a
+       real account, and the app tells him where he stands instead of turning
+       him away at the first screen. */
+    const waitlistRaw = typeof bodyObj.waitlistTrack === "string" ? bodyObj.waitlistTrack : "";
+    const waitlistTrack =
+      waitlistRaw === "general_secondary" || waitlistRaw === "other_system" ? waitlistRaw : null;
     const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
     const nowIso = new Date().toISOString();
+    const accountId = generateUserId();
+    /* التجربة بتتقرر قبل ما الحساب يتكتب: الجهاز اللي بيتسجل منه هو اللي
+       بيسأل، والحساب الرابع على نفس الجهاز بيتعمل عادي — من غير تجربة.
+       التاريخ بيتكتب مرة واحدة، مش عدّاد: إعادة فتح التطبيق مش بتعيد التجربة. */
+    const claim = trialClaim ? await trialClaim(accountId) : { trialDays: TRIAL_DAYS };
+    const trialDays = claim.trialDays;
+    const trialEndsAt =
+      trialDays === null ? null : new Date(Date.parse(nowIso) + trialDays * 86400000).toISOString();
+    const trialStatus: "active" | "device_limit" = trialDays === null ? "device_limit" : "active";
     const record: AuthAccountRecord = {
-      id: generateUserId(),
+      id: accountId,
       identifierNormalized: idRes.normalized,
       identifierKind: idRes.kind,
       displayName,
@@ -559,6 +637,14 @@ export async function handleAuthHttp(
       passwordHashHex: hashHex,
       createdAt: nowIso,
       updatedAt: nowIso,
+      termsVersion: TERMS_VERSION,
+      termsAcceptedAt: nowIso,
+      guardianConsentAt: guardianPhone ? nowIso : null,
+      guardianPhone,
+      trialEndsAt,
+      trialStatus,
+      waitlistTrack,
+      waitlistSince: waitlistTrack ? nowIso : null,
     };
     await accountStore.create(record);
 

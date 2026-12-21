@@ -15,10 +15,21 @@
  *   can never see the password or the full number.
  */
 
+import { isOwnedByCurrentAccount, ownerStamp } from "./deviceOwner";
+
 export interface DeviceCredential {
   identifier: string;
   secret: string;
   savedAt: string;
+  /* Which account saved it. A platform password belongs to the student who
+     typed it: a second account on the same phone must not inherit it just
+     because the first one never signed out. */
+  owner?: string | null;
+}
+
+function belongsToThisAccount(credential: DeviceCredential | undefined): boolean {
+  if (!credential) return false;
+  return isOwnedByCurrentAccount(credential.owner);
 }
 
 const VAULT_KEY = "sie:device-vault:v1";
@@ -46,16 +57,24 @@ function writeVault(vault: Vault): void {
 
 export function saveDeviceCredential(credentialId: string, credential: { identifier: string; secret: string }): void {
   const vault = readVault();
-  vault[credentialId] = { identifier: credential.identifier, secret: credential.secret, savedAt: new Date().toISOString() };
+  vault[credentialId] = {
+    identifier: credential.identifier,
+    secret: credential.secret,
+    savedAt: new Date().toISOString(),
+    owner: ownerStamp(),
+  };
   writeVault(vault);
 }
 
 export function getDeviceCredential(credentialId: string): DeviceCredential | null {
-  return readVault()[credentialId] ?? null;
+  const credential = readVault()[credentialId];
+  /* Somebody else's password is not this account's to use, even on the same
+     phone: it is returned as if it were never saved. */
+  return belongsToThisAccount(credential) ? credential : null;
 }
 
 export function hasDeviceCredential(credentialId: string): boolean {
-  return Boolean(readVault()[credentialId]);
+  return belongsToThisAccount(readVault()[credentialId]);
 }
 
 export function deleteDeviceCredential(credentialId: string): void {

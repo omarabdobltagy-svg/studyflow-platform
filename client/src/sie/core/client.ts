@@ -78,11 +78,30 @@ export function failureOf(err: unknown): Failure | null {
   };
 }
 
+/* The account the cached plan was fetched for. Read from the same key the auth
+   layer writes, without importing it: the auth layer is what calls this module. */
+function cachedSnapshotOwner(): string | null {
+  try {
+    const raw = localStorage.getItem("sie-last-viewer");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { userId?: string | null };
+    return parsed?.userId ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export function saveLastKnownSnapshot(snap: CoreBootstrapSnapshot): void {
   try {
     localStorage.setItem(
       LAST_KNOWN_KEY,
-      JSON.stringify({ ...snap, plan: { ...snap.plan, lastKnown: true } }),
+      JSON.stringify({
+        ...snap,
+        plan: { ...snap.plan, lastKnown: true },
+        /* Stamped so a reload cannot hand one student's plan to another. A
+           visitor's own plan (no account yet) carries no owner and stays. */
+        owner: snap.viewer?.userId ?? cachedSnapshotOwner(),
+      }),
     );
   } catch {
     /* ignore storage error */
@@ -93,9 +112,24 @@ export function loadLastKnownSnapshot(): CoreBootstrapSnapshot | null {
   try {
     const raw = localStorage.getItem(LAST_KNOWN_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as CoreBootstrapSnapshot;
+    const parsed = JSON.parse(raw) as CoreBootstrapSnapshot & { owner?: string | null };
+    const owner = parsed.owner ?? null;
+    const current = cachedSnapshotOwner();
+    /* Someone else's plan, or a plan with nobody signed in: not this student's
+       to see. The screen asks the server instead of showing a stranger's week. */
+    if (owner && owner !== current) return null;
+    return parsed;
   } catch {
     return null;
+  }
+}
+
+/** Drops the cached plan. Called when the account behind the device changes. */
+export function forgetLastKnownSnapshot(): void {
+  try {
+    localStorage.removeItem(LAST_KNOWN_KEY);
+  } catch {
+    /* ignore */
   }
 }
 

@@ -815,6 +815,14 @@ export interface AuthViewerInfo {
   userId: string | null;
   /** `accounts.personal_scope`: the plan may use this student's own book. */
   personalScope?: boolean;
+  /** The terms version this account accepted, or null when it never did. */
+  termsVersion?: string | null;
+  /** When the free week ends. NULL on an account from before it existed. */
+  trialEndsAt?: string | null;
+  /** 'device_limit' = الجهاز ده خد تجاربه، فالحساب ده شغال من غير تجربة. */
+  trialStatus?: "active" | "device_limit" | null;
+  /** A track the product does not serve yet: he is on the list, not refused. */
+  waitlistTrack?: string | null;
   identifierMasked: string | null;
   displayName: string | null;
   /** A qa.* account: the only viewer allowed to read a snapshot «asOf» a date.

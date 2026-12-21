@@ -51,6 +51,21 @@ export function WeekScreen() {
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${snapshot?.plan.days.length ?? 0}`);
 
   const days = snapshot?.plan.days ?? [];
+  /* أيام التجربة الباقية، محسوبة من تاريخ مكتوب على الحساب مش من عدّاد محلي:
+     إعادة فتح التطبيق مش بتعيد التجربة. null يعني مفيش تجربة مسجّلة (حساب قديم)
+     فمفيش بانر. */
+  /* الجهاز خد تجاربه (٣ حسابات): الحساب ده شغال ومحفوظ، بس من غير فترة
+     تجريبية. بنقولها بالاسم بدل ما نسيب شاشة من غير أي كلام عن الفلوس. */
+  const deviceLimit = (snapshot?.viewer?.trialStatus ?? null) === "device_limit";
+  const trialDaysLeft = (() => {
+    const endsAt = snapshot?.viewer?.trialEndsAt ?? null;
+    if (!endsAt) return null;
+    const today = snapshot?.todayIso ?? "";
+    if (!today) return null;
+    const msLeft = Date.parse(endsAt) - Date.parse(`${today}T00:00:00Z`);
+    if (Number.isNaN(msLeft)) return null;
+    return Math.max(0, Math.ceil(msLeft / 86400000));
+  })();
   const todayIso = days[0]?.date ?? "";
   const fromUrl = new URLSearchParams(search).get("date");
   const selectedIso = fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayIso;
@@ -164,6 +179,21 @@ export function WeekScreen() {
     [byDate, weekDates],
   );
 
+  /* بانر التجربة: الطالب لازم يعرف إنه في فترة مجانية وباقي كام يوم، وإن
+     انتهاءها مش بيمسح حاجته. مفيش قفل ومفيش بوابة دفع هنا. */
+  const trialNotice = deviceLimit || trialDaysLeft !== null ? (
+    <div className={styles.trialBanner}>
+      <span>
+        {deviceLimit
+          ? "الجهاز ده خد تجربته المجانية قبل كده. حسابك شغال وكل حاجة فيه محفوظة، ومفيش فترة تجريبية على الحساب ده."
+          : trialDaysLeft !== null && trialDaysLeft > 0
+            ? `فاضل ${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"} في تجربتك المجانية — وكل حاجة عندك بتفضل زي ما هي.`
+            : "تجربتك المجانية خلصت — وكل حاجة عندك بتفضل زي ما هي."}
+      </span>
+      <a href="/terms" target="_blank" rel="noreferrer">الشروط</a>
+    </div>
+  ) : null;
+
   const renderBody = () => {
     if (isLoading) return <Skeleton variant="list" />;
     if (isError || !snapshot) {
@@ -175,12 +205,18 @@ export function WeekScreen() {
       );
     }
     if (days.length === 0) {
+      /* الحساب الجديد (ومنهم الرابع على الجهاز) مابيشوفش خطة، فأول شاشة
+         بيدخلها هي الفاضية. بانر التجربة لازم يبقى فيها كمان، وإلا الحالة
+         الوحيدة اللي محتاجة الكلام ده هي الوحيدة اللي مش بتقوله. */
       return (
-        <EmptyState
-          body={AR.week.emptyBody}
-          actionLabel={AR.states.emptyAction}
-          onAction={() => setLocation("/welcome")}
-        />
+        <div className={styles.weekWrap}>
+          {trialNotice}
+          <EmptyState
+            body={AR.week.emptyBody}
+            actionLabel={AR.states.emptyAction}
+            onAction={() => setLocation("/welcome")}
+          />
+        </div>
       );
     }
 
@@ -257,6 +293,7 @@ export function WeekScreen() {
         {/* The plan exists before the interview does: it is built from the
             subjects and the minutes he already has. Finishing the interview
             is an offer on the plan, not a wall in front of it. */}
+        {trialNotice}
         {snapshot && !snapshot.settings.interviewCompleted ? (
           <div className={styles.setupBanner}>
             <span>الخطة دي مبنية على اللي عندك — كل ما تكمّل بياناتك، تبقى أدق.</span>
