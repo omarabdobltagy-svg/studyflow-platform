@@ -48,8 +48,8 @@ export const LITE_MODEL = "gemini-3.5-flash-lite";
    اليوم على المفتاح المجاني)، فالمحاضرة بتقرا الكاش القديم زي ما هو.
    المراجعة مالهاش كاش قديم أصلًا، فبتتولد بالبرومبت الجديد من أول مرة تحت
    مفتاح ونسخة خاصين بيها. */
-export const PROMPT_VERSION = "study-steps-v2";
-export const REVIEW_PROMPT_VERSION = "study-steps-v3-review";
+export const PROMPT_VERSION = "study-steps-v4-nopages";
+export const REVIEW_PROMPT_VERSION = "study-steps-v5-review-nopages";
 
 /** نوع العقدة في لغة الخطوات: محاضرة أول مرة، ولا مراجعة لدرس اتشاف. */
 export type StudyStepKind = "lecture" | "review";
@@ -302,25 +302,18 @@ export function parseGeneratedStepsDetailed(
     /* الأرقام في النص عربية-هندية: `\d` في JS مابيمسكهاش. */
     /* أي رقم صفحة برة مدى الدرس = رقم مخترع. الفلتر على النص اللي هيتخزن، وعلى
        الـhint كمان لو الـhint هو اللي بقى نص الخطوة. */
-    const outOfRange = (text: string): string | null => {
-      if (lesson.pageStart === null || lesson.pageEnd === null) return null;
+    /* أي رقم صفحة مرفوض — مش بس اللي برة المدى. الرقم بيمسك الطالب بطبعة
+       معينة، والبديل إشارة لمحتوى الدرس نفسه. */
+    const pageIn = (text: string): string | null => {
       const pattern = new RegExp(`(?:ص|صفحة)\\s*([0-9\u0660-\u0669]{1,4})`, "g");
-      let match: RegExpExecArray | null;
-      while ((match = pattern.exec(text)) !== null) {
-        const value = toInt(match[1]);
-        if (!Number.isFinite(value)) continue;
-        if (value < lesson.pageStart || value > lesson.pageEnd) return match[1];
-      }
-      return null;
+      const match = pattern.exec(text);
+      return match ? match[1] : null;
     };
-    const badPage = outOfRange(label) ?? outOfRange(hint);
+    const badPage = pageIn(label) ?? pageIn(hint);
     if (badPage) {
-      rejected.push({ label: label.slice(0, 40), why: `صفحة برة المدى: ${badPage}` });
+      rejected.push({ label: label.slice(0, 40), why: `رقم صفحة: ${badPage}` });
       continue;
     }
-    const mentionsPage =
-      lesson.pageStart !== null &&
-      new RegExp(`(ص|صفحة)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
     const mentionsTitle =
       titleWords.some((word) => label.includes(word)) ||
       [...textWords].some((word) => label.includes(word));
@@ -330,8 +323,8 @@ export function parseGeneratedStepsDetailed(
        إنجليزية، والفلتر كان بيرفض ٣ بنود سليمة من ٣. القاعدة دي بتتخطى الشرط
        لما يكون الدرس نفسه لاتيني بالكامل. */
     const latinLesson = !/[؀-ۿ]/.test(`${lesson.title} ${lesson.text ?? ""}`.slice(0, 600));
-    if (!latinLesson && !mentionsPage && !mentionsTitle) {
-      rejected.push({ label: label.slice(0, 40), why: "مش بيشاور على صفحة ولا كلمة من العنوان" });
+    if (!latinLesson && !mentionsTitle) {
+      rejected.push({ label: label.slice(0, 40), why: "مش بيشاور على محتوى الدرس (كلمة من عنوانه أو من نصه)" });
       continue;
     }
     /* توضيح بيقول الإجابة، أو بيكرر الخطوة، مش توضيح: بيتشال. الخطوة نفسها
@@ -372,7 +365,9 @@ export function buildStepsPrompt(
   /* النسخة الكاملة ٤ خطوات، والمضغوطة ٣: نفس أرقام المكتبة، عشان الخطوات
      المولّدة تمشي على إطار الطريقة اللي الطالب شايفها. */
   const stepCount = variant === "full" ? "٤ خطوات بالظبط" : "٣ خطوات بالظبط";
-  const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
+  /* مش بنبعت مدى الصفحات للموديل: كل مرة كان بياخده كان بيرجّعه رقم صفحة في
+     الخطوة، والطالب بيتربط بطبعة معينة. */
+  const pages = "";
   /* القص عند ١٢٠٠٠ حرف ممكن يقطع زوج surrogate في النص، وGoogle بترفض الطلب
      كله بـ400 «invalid argument». بنقص على حدود الحروف الكاملة. */
   const body = Array.from(lesson.text)
@@ -386,7 +381,10 @@ export function buildStepsPrompt(
   return {
     system: [
       "أنت بتكتب خطوات مذاكرة لطالب ثانوي مصري.",
-      "كل خطوة فعل أمر واحد على حاجة في الدرس ده بالتحديد — صفحة، فكرة، مصطلح، أو سؤال من نصه.",
+      "كل خطوة فعل أمر واحد على حاجة في الدرس ده بالتحديد — فكرة، مصطلح، عنوان فرعي، أو سؤال من نصه.",
+      /* رقم الصفحة بيمسك الطالب بطبعة معينة، وإحنا قصدنا مانذكرش اسم الكتاب
+         أصلاً. ممنوع تمامًا، ومكانه إشارة لمحتوى الدرس نفسه. */
+      "ممنوع رقم صفحة نهائيًا — لا في الخطوة ولا في التوضيح. الإشارة للدرس بتكون بعبارة من نصه: «في فقرة …»، أو مصطلح، أو عنوان فرعي.",
       "ممنوع أي جملة عامة تصلح لأي درس (زي «حدّد ما يحتاج حفظًا» أو «اصنع بطاقة لكل عنصر»).",
       stepCount + ". كل خطوة ٣-٢٥ دقيقة.",
       kind === "review"
@@ -397,9 +395,7 @@ export function buildStepsPrompt(
         : "",
       /* المدى في الـprompt نفسه: الفلتر شبكة أمان، مش الحل. الموديل كان بيكتب
          «ص ٥٦٧» في درس صفحاته ٩–٢٠. */
-      lesson.pageStart && lesson.pageEnd
-        ? `الصفحات المتاحة في الدرس هي ${lesson.pageStart}–${lesson.pageEnd} فقط. ممنوع تذكر أي رقم صفحة برة المدى ده.`
-        : "ممنوع تذكر رقم صفحة مش موجود في النص.",
+      "بدل رقم الصفحة اكتب «في فقرة …» أو اقتبس أول كلمة من الفقرة اللي تقصدها.",
       "كل خطوة لازم تبدأ بفعل أمر مباشر (اقرأ، اكتب، حدّد، قارن، اشرح…)، مش اسم فعل.",
       /* الـhint كان بيتحول لنص الخطوة لما الـlabel يطلع اسم، فبقى الطالب بيقرا
          نفس السطر مرتين. ولو الـhint قال الإجابة، مبقاش فيه سبب إن الطالب
@@ -410,7 +406,7 @@ export function buildStepsPrompt(
         ? `الطريقة المختارة: ${method.nameAr}. إطارها الأصلي بالترتيب: ${method.steps.map((step) => step.label).join(" ← ")}.`
         : "امشي على ترتيب منطقي: قراءة ← فهم ← استرجاع.",
       method
-        ? "خطواتك لازم تمشي في نفس ترتيب إطار الطريقة ده، بس كل خطوة على محتوى الدرس ده بالتحديد: صفحة، أو فكرة، أو مصطلح من نصه. ممنوع تكتب خطوات الطريقة العامة زي ما هي."
+        ? "خطواتك لازم تمشي في نفس ترتيب إطار الطريقة ده، بس كل خطوة على محتوى الدرس ده بالتحديد: فكرة، أو مصطلح، أو عنوان فرعي من نصه. ممنوع تكتب خطوات الطريقة العامة زي ما هي."
         : "",
       "الـhint توضيح للطريقة مش للإجابة: ممنوع يذكر الناتج أو الإجابة اللي الطالب المفروض يوصلها بنفسه، وممنوع يكرر نص الـlabel. لو مفيش حاجة تضيفها، سيب الـhint فاضي \"\".",
       "ردّ بـJSON فقط، بالشكل: [{\"label\":\"...\",\"hint\":\"...\",\"minutes\":8}]",

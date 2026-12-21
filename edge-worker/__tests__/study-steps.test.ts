@@ -15,7 +15,7 @@ import { METHOD_LIBRARY_VERSION } from "../../core/ai/methods";
 const lesson = { title: "بناء الدولة المصرية واستمرارها عبر التاريخ", pageStart: 9, pageEnd: 20 };
 
 const good = JSON.stringify([
-  { label: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", hint: "الخريطة جنب النص", minutes: 12 },
+  { label: "اقرأ فقرة مرتكزات الموقع الجيوسياسي في نص الدولة المصرية وحدّد ٣ منها", hint: "الخريطة جنب النص", minutes: 12 },
   { label: "اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", hint: "", minutes: 8 },
   { label: "اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", hint: "", minutes: 10 },
 ]);
@@ -75,7 +75,7 @@ describe("parseGeneratedSteps", () => {
     /* الموديلات بترقّم: «١.» و«1.» و«-» و«•». القاعدة القديمة كانت بتختبر الفعل
        على أول حرف فترفضهم كلهم. */
     const numbered = JSON.stringify([
-      { label: "١. اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", minutes: 12 },
+      { label: "١. اقرأ فقرة مرتكزات الموقع الجيوسياسي في نص الدولة المصرية وحدّد ٣ منها", minutes: 12 },
       { label: "2) اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", minutes: 8 },
       { label: "• اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", minutes: 10 },
     ]);
@@ -84,14 +84,14 @@ describe("parseGeneratedSteps", () => {
     expect(steps?.[0].label.startsWith("اقرأ")).toBe(true);
     expect(steps?.[1].label.startsWith("اكتب")).toBe(true);
     expect(steps?.[2].label.startsWith("اشرح")).toBe(true);
-    expect(stripLeadingNoise("♟️ ١. اقرأ ص ٩")).toBe("اقرأ ص ٩");
-    expect(stripLeadingNoise("اقرأ ص ٩")).toBe("اقرأ ص ٩");
+    expect(stripLeadingNoise("♟️ ١. اقرأ الدولة")).toBe("اقرأ الدولة");
+    expect(stripLeadingNoise("اقرأ الدولة")).toBe("اقرأ الدولة");
   });
 
-  it("بيرفض أي صفحة برة مدى الدرس، وياخد نص الـhint لو الـlabel اسم", () => {
-    /* الموديل كتب «ص ٥٦٧» في درس صفحاته ٩–٢٠ — رقم مخترع، والخطوة تترفض. */
+  it("بيرفض أي رقم صفحة (مش بس اللي برة المدى)، وياخد نص الـhint لو الـlabel اسم", () => {
+    /* رقم الصفحة بيمسك الطالب بطبعة معينة، فمرفوض حتى لو جوه المدى. */
     const outOfRange = JSON.stringify([
-      { label: "اقرأ ص ٥٦٧ عن الدولة", hint: "", minutes: 8 },
+      { label: "اقرأ ص ١١ عن الدولة المصرية", hint: "", minutes: 8 },
       { label: "اكتب أركان الدولة الأربعة", hint: "", minutes: 8 },
       { label: "اشرح الدولة المصرية الحديثة", hint: "", minutes: 8 },
     ]);
@@ -99,9 +99,9 @@ describe("parseGeneratedSteps", () => {
 
     /* العنوان اسم فعل والـhint أمر: الخطوة تاخد نص الـhint نفسه. */
     const nounLabel = JSON.stringify([
-      { label: "قراءة مفهوم الدولة", hint: "اقرأ ص ١٠ عن مفهوم الدولة وأركانها الأربعة", minutes: 8 },
-      { label: "استنتاج أركان الدولة", hint: "استخرج من ص ١٢ أركان الدولة ومكوناتها", minutes: 10 },
-      { label: "تحديد واجبات المواطن", hint: "حدّد من ص ١٤ واجبات الشعب تجاه الدولة", minutes: 7 },
+      { label: "قراءة مفهوم الدولة", hint: "اقرأ فقرة مفهوم الدولة المصرية وأركانها الأربعة", minutes: 8 },
+      { label: "استنتاج أركان الدولة", hint: "استخرج من فقرة أركان الدولة المصرية ومكوناتها", minutes: 10 },
+      { label: "تحديد واجبات المواطن", hint: "حدّد من فقرة واجبات الشعب تجاه الدولة المصرية", minutes: 7 },
     ]);
     const steps = parseGeneratedSteps(nounLabel, lesson);
     expect(steps).toHaveLength(3);
@@ -115,10 +115,11 @@ describe("parseGeneratedSteps", () => {
 });
 
 describe("buildStepsPrompt", () => {
-  it("بيحط عنوان الدرس وصفحاته ونصه، وبيطلب JSON", () => {
+  it("بيحط عنوان الدرس ونصه، ومبعتش مدى الصفحات، وبيطلب JSON", () => {
     const prompt = buildStepsPrompt({ ...lesson, text: "أهداف الدرس: يتعرّف مفهوم الدولة." });
     expect(prompt.user).toContain("بناء الدولة المصرية");
-    expect(prompt.user).toContain("ص 9–20");
+    expect(prompt.user).not.toContain("ص 9–20");
+    expect(prompt.system).toContain("ممنوع رقم صفحة");
     expect(prompt.user).toContain("أهداف الدرس");
     expect(prompt.system).toContain("JSON");
   });
@@ -146,19 +147,19 @@ describe("الـhint المكرر أو اللي بيقول الإجابة", () =
     /* الموديل بيكتب العنوان اسم ويحط الفعل في الـhint، والـparser بينقل الفعل
        للـlabel. قبل كده الـhint كان بيفضل مكانه، فالطالب بيقرا نفس السطر مرتين. */
     const payload = JSON.stringify([
-      { label: "قراءة مفهوم الدولة", hint: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي", minutes: 12 },
+      { label: "قراءة مفهوم الدولة", hint: "اقرأ فقرة مرتكزات الموقع الجيوسياسي في نص الدولة المصرية", minutes: 12 },
       { label: "اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", hint: "", minutes: 8 },
       { label: "اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", hint: "", minutes: 10 },
     ]);
     const steps = parseGeneratedSteps(payload, lesson);
     expect(steps).toHaveLength(3);
-    expect(steps?.[0].label).toBe("اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي");
+    expect(steps?.[0].label).toBe("اقرأ فقرة مرتكزات الموقع الجيوسياسي في نص الدولة المصرية");
     expect(steps?.[0].hint).toBe("");
   });
 
   it("بيشيل التوضيح اللي بيكرر الخطوة بحروف مختلفة", () => {
     const payload = JSON.stringify([
-      { label: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي", hint: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي!", minutes: 12 },
+      { label: "اقرأ فقرة مرتكزات الموقع الجيوسياسي في نص الدولة المصرية", hint: "اقرأ فقرة مرتكزات الموقع الجيوسياسي في نص الدولة المصرية!", minutes: 12 },
       { label: "اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", hint: "من غير ما تبص في الكتاب", minutes: 8 },
       { label: "اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", hint: "", minutes: 10 },
     ]);

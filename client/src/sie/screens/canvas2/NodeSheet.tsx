@@ -19,6 +19,8 @@ export interface SheetNode {
   source?: { label: string; teacherName: string; platform: string; openedAt: string | null } | null;
 }
 import { estimateText } from "../../core/estimate";
+import { useStudySteps } from "../../core/studySteps";
+import { isolateLatin } from "../../copy/bidi";
 import styles from "./NodeSheet.module.css";
 
 const KIND_WORD: Record<string, string> = {
@@ -106,6 +108,10 @@ export function NodeSheet({
         </div>
       ) : null}
 
+      {/* نفس خطوات الكانفاس، من نفس المصدر: الشيت مكان تاني للمكوّن مش نسخة
+          تانية منه. المدة لكل خطوة زي ما هي في الكانفاس. */}
+      <StudyStepsBlock node={node} />
+
       {node.skillTitles && node.skillTitles.length > 0 ? (
         <div className={styles.skills} data-node-skills>
           <p className={styles.skillsHead}>المهارات في الدرس ده</p>
@@ -162,6 +168,46 @@ export function NodeSheet({
         ) : null}
       </div>
     </Sheet>
+  );
+}
+
+/**
+ * خطوات الدرس جوه الشيت. المكوّن منفصل لأن `useStudySteps` hook ومينفعش يتنادى
+ * بعد `if (!node) return null`، ومينفعش يتنادى لكل شيت مقفول.
+ */
+function StudyStepsBlock({ node }: { node: SheetNode }) {
+  const state = useStudySteps(node, true);
+  const steps = state.steps ?? [];
+  if (state.generating && steps.length === 0) {
+    return (
+      <div className={styles.steps} data-node-steps="generating">
+        <p className={styles.skillsHead}>بنجهّز خطوات الدرس من نصه…</p>
+      </div>
+    );
+  }
+  if (steps.length === 0) {
+    return state.fallbackReason ? (
+      <div className={styles.steps} data-node-steps="fallback">
+        <p className={styles.skillsHead}>{state.fallbackReason}</p>
+      </div>
+    ) : null;
+  }
+  return (
+    <div className={styles.steps} data-node-steps="ready">
+      <p className={styles.skillsHead}>{`خطوات الدرس · ${arDigits(steps.length)}`}</p>
+      <ol className={styles.stepList}>
+        {steps.slice(0, 4).map((step, index) => (
+          <li key={step.id} className={styles.step}>
+            <span className={styles.stepNum} aria-hidden="true">{arDigits(step.order ?? index + 1)}</span>
+            <span className={styles.stepBody}>
+              <span className={styles.stepLabel}>{isolateLatin(step.label)}</span>
+              {step.hint ? <span className={styles.stepHint}>{isolateLatin(step.hint)}</span> : null}
+            </span>
+            {step.minutes > 0 ? <span className={styles.stepMin}>{durationAr(step.minutes)}</span> : null}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
