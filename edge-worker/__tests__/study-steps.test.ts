@@ -4,7 +4,7 @@ import { buildStepsPrompt, lessonCodeFromNodeId, parseGeneratedSteps, stripLeadi
 const lesson = { title: "بناء الدولة المصرية واستمرارها عبر التاريخ", pageStart: 9, pageEnd: 20 };
 
 const good = JSON.stringify([
-  { label: "اقرأ ص ١١٢ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", hint: "الخريطة جنب النص", minutes: 12 },
+  { label: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", hint: "الخريطة جنب النص", minutes: 12 },
   { label: "اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", hint: "", minutes: 8 },
   { label: "اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", hint: "", minutes: 10 },
 ]);
@@ -56,7 +56,7 @@ describe("parseGeneratedSteps", () => {
     /* الموديلات بترقّم: «١.» و«1.» و«-» و«•». القاعدة القديمة كانت بتختبر الفعل
        على أول حرف فترفضهم كلهم. */
     const numbered = JSON.stringify([
-      { label: "١. اقرأ ص ١١٢ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", minutes: 12 },
+      { label: "١. اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", minutes: 12 },
       { label: "2) اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", minutes: 8 },
       { label: "• اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", minutes: 10 },
     ]);
@@ -67,6 +67,26 @@ describe("parseGeneratedSteps", () => {
     expect(steps?.[2].label.startsWith("اشرح")).toBe(true);
     expect(stripLeadingNoise("♟️ ١. اقرأ ص ٩")).toBe("اقرأ ص ٩");
     expect(stripLeadingNoise("اقرأ ص ٩")).toBe("اقرأ ص ٩");
+  });
+
+  it("بيرفض أي صفحة برة مدى الدرس، وياخد نص الـhint لو الـlabel اسم", () => {
+    /* الموديل كتب «ص ٥٦٧» في درس صفحاته ٩–٢٠ — رقم مخترع، والخطوة تترفض. */
+    const outOfRange = JSON.stringify([
+      { label: "اقرأ ص ٥٦٧ عن الدولة", hint: "", minutes: 8 },
+      { label: "اكتب أركان الدولة الأربعة", hint: "", minutes: 8 },
+      { label: "اشرح الدولة المصرية الحديثة", hint: "", minutes: 8 },
+    ]);
+    expect(parseGeneratedSteps(outOfRange, lesson)).toBeNull();
+
+    /* العنوان اسم فعل والـhint أمر: الخطوة تاخد نص الـhint نفسه. */
+    const nounLabel = JSON.stringify([
+      { label: "قراءة مفهوم الدولة", hint: "اقرأ ص ١٠ عن مفهوم الدولة وأركانها الأربعة", minutes: 8 },
+      { label: "استنتاج أركان الدولة", hint: "استخرج من ص ١٢ أركان الدولة ومكوناتها", minutes: 10 },
+      { label: "تحديد واجبات المواطن", hint: "حدّد من ص ١٤ واجبات الشعب تجاه الدولة", minutes: 7 },
+    ]);
+    const steps = parseGeneratedSteps(nounLabel, lesson);
+    expect(steps).toHaveLength(3);
+    expect(steps?.[0].label.startsWith("اقرأ")).toBe(true);
   });
 
   it("بيشيل أسوار الماركداون حوالين الـJSON", () => {

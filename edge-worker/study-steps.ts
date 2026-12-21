@@ -114,8 +114,13 @@ export function parseGeneratedStepsDetailed(
     }
     const record = item as Record<string, unknown>;
     /* الترقيم والرموز بتتشال قبل أي اختبار، والنص المنضّف هو اللي بيتخزن. */
-    const label = stripLeadingNoise(String(record.label ?? record.step ?? ""));
+    let label = stripLeadingNoise(String(record.label ?? record.step ?? ""));
+    const hint = stripLeadingNoise(String(record.hint ?? ""));
     const minutes = toInt(record.minutes);
+    /* الموديل بيكتب العنوان اسم («قراءة مفهوم الدولة») ويحط الفعل في الـhint.
+       الخطوة اللي الطالب بيقراها لازم تبقى أمر، فناخد نص الموديل نفسه من الـhint
+       بدل ما نرفض الخطوة. */
+    if (!IMPERATIVE.test(label) && IMPERATIVE.test(hint)) label = hint;
     if (label.length < 12) {
       rejected.push({ label: label.slice(0, 40), why: "أقصر من ١٢ حرف" });
       continue;
@@ -130,6 +135,24 @@ export function parseGeneratedStepsDetailed(
     }
     /* الخطوة لازم تشاور على الدرس: صفحة، أو كلمة من عنوانه. */
     /* الأرقام في النص عربية-هندية: `\d` في JS مابيمسكهاش. */
+    /* أي رقم صفحة برة مدى الدرس = رقم مخترع. الفلتر على النص اللي هيتخزن، وعلى
+       الـhint كمان لو الـhint هو اللي بقى نص الخطوة. */
+    const outOfRange = (text: string): string | null => {
+      if (lesson.pageStart === null || lesson.pageEnd === null) return null;
+      const pattern = new RegExp(`(?:ص|صفحة)\\s*([0-9\u0660-\u0669]{1,4})`, "g");
+      let match: RegExpExecArray | null;
+      while ((match = pattern.exec(text)) !== null) {
+        const value = toInt(match[1]);
+        if (!Number.isFinite(value)) continue;
+        if (value < lesson.pageStart || value > lesson.pageEnd) return match[1];
+      }
+      return null;
+    };
+    const badPage = outOfRange(label) ?? outOfRange(hint);
+    if (badPage) {
+      rejected.push({ label: label.slice(0, 40), why: `صفحة برة المدى: ${badPage}` });
+      continue;
+    }
     const mentionsPage =
       lesson.pageStart !== null &&
       new RegExp(`(ص|صفحة)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
@@ -142,7 +165,7 @@ export function parseGeneratedStepsDetailed(
       id: `s${steps.length + 1}`,
       order: steps.length + 1,
       label,
-      hint: String(record.hint ?? "").trim().slice(0, 160),
+      hint: hint.slice(0, 160),
       minutes,
     });
     if (steps.length === 5) break;
@@ -171,6 +194,12 @@ export function buildStepsPrompt(lesson: { title: string; pageStart: number | nu
       "كل خطوة فعل أمر واحد على حاجة في الدرس ده بالتحديد — صفحة، فكرة، مصطلح، أو سؤال من نصه.",
       "ممنوع أي جملة عامة تصلح لأي درس (زي «حدّد ما يحتاج حفظًا» أو «اصنع بطاقة لكل عنصر»).",
       "٣ إلى ٥ خطوات. كل خطوة ٣-٢٥ دقيقة.",
+      /* المدى في الـprompt نفسه: الفلتر شبكة أمان، مش الحل. الموديل كان بيكتب
+         «ص ٥٦٧» في درس صفحاته ٩–٢٠. */
+      lesson.pageStart && lesson.pageEnd
+        ? `الصفحات المتاحة في الدرس هي ${lesson.pageStart}–${lesson.pageEnd} فقط. ممنوع تذكر أي رقم صفحة برة المدى ده.`
+        : "ممنوع تذكر رقم صفحة مش موجود في النص.",
+      "كل خطوة لازم تبدأ بفعل أمر مباشر (اقرأ، اكتب، حدّد، قارن، اشرح…)، مش اسم فعل.",
       "ردّ بـJSON فقط، بالشكل: [{\"label\":\"...\",\"hint\":\"...\",\"minutes\":8}]",
     ].join("\n"),
     user: `الدرس: ${lesson.title}\n${pages}\n\nالنص:\n${body}`,
@@ -250,9 +279,26 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
   }
 }
 
+/**
+ * Hydrogen بيرجع 503 «ضغط عالي» وهو مزنوق. محاولة واحدة إضافية بعد نص ثانية
+ * بتكلّف حاجة بسيطة، وبعدها ننزل للموديل اللي بعده.
+ */
+async function runModelWithRetry(env: StepsEnv, model: string, prompt: { system: string; user: string }): Promise<ModelReply> {
+  const first = await runModel(env, model, prompt);
+  const busy = first.error !== null && /503|high demand|overloaded/i.test(first.error);
+  if (!busy) return first;
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  return runModel(env, model, prompt);
+}
+
 /** السلسلة: Hydrogen أساسي للمهام الثقيلة، Qwen مساعد. */
 export function stepsChain(env: StepsEnv): string[] {
-  return pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL }).chain;
+  /* Hydrogen الأول. بعده lite لأنه بيرد فعلًا، وQwen آخر ملاذ: بيرجع نص فاضي
+     وبيحرق ~٣٧٢ نيورون في النداء. */
+  const picked = pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL });
+  const qwen = STEPS_MODEL;
+  const rest = picked.chain.filter((model) => model !== qwen);
+  return [...rest, qwen];
 }
 
 export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
@@ -356,7 +402,7 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
   const prompt = buildStepsPrompt(lesson);
   const attempts: { model: string; error: string | null; finishReason: string | null; usage: unknown; textLen: number; parseReason: string | null }[] = [];
   for (const model of stepsChain(env)) {
-    const reply = await runModel(env, model, prompt);
+    const reply = await runModelWithRetry(env, model, prompt);
     const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "مفيش نص", rejected: [] };
     attempts.push({ model, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, parseReason: parsed.reason });
     if (!reply.error && reply.text && parsed.steps) {
@@ -387,7 +433,7 @@ export async function stepsForLesson(
   /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
      ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
   for (const model of stepsChain(env)) {
-    const reply = await runModel(env, model, prompt);
+    const reply = await runModelWithRetry(env, model, prompt);
     if (reply.error || !reply.text) continue;
     const steps = parseGeneratedSteps(reply.text, lesson);
     if (!steps) continue;
