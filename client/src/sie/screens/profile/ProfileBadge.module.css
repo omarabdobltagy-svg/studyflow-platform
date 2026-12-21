@@ -91,7 +91,10 @@
   .badge[data-route="/week"] {
     inset-block-end: auto;
     inset-block-start: 96px;
-    inset-inline-start: 20px;
+    /* على الشمال: على اليمين كان بيغطي «السنة ١٩ مفيش شغل» اللي جنب سويتشر
+       الأسبوع. الشمال فاضي في السطر ده. */
+    inset-inline-end: 20px;
+    inset-inline-start: auto;
     max-width: 260px;
   }
 }

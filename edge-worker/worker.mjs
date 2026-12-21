@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "730f46fc40363a33aea82ebd5b7c8f61e7144ecf";
+var BUILD_COMMIT = "041f98837cf5b43751d0b5c88454c7744eeccc3d";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(chat): OpenRouter is the second link, and a 429 without retry-after is not waited on";
-var BUILD_AT = "2026-12-21T08:50:05.557Z";
+var BUILD_SUBJECT = "fix(chat,week): v25's scrub and send guard, and the subject name on a day card reads at 12.5px";
+var BUILD_AT = "2026-12-21T08:54:24.611Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32301,7 +32301,7 @@ async function streamFromGemini(req, snapshot, env, signal) {
   return new Response(stream, { status: 200, headers: sseHeaders() });
 }
 function scrubInternal(text) {
-  return text.replace(/```[\s\S]*?```/g, " ").replace(/\b[a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/g, " ").replace(/\b[a-z]+_[a-z_]+\b/g, " ").replace(/(^|\s)(?:todayPlan|planBlock|nodeId|dayIso|snapshot|ops)(?=\s|$)/g, " ").replace(/[ \t]{2,}/g, " ").replace(/\s+([،.!؟:])/g, "$1").trim();
+  return text.replace(/```[\s\S]*?```/g, " ").replace(/\b[a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/g, " ").replace(/\b[a-z]+_[a-z_]+\b/g, " ").replace(/(^|\s)(?:todayPlan|planBlock|nodeId|dayIso|snapshot|ops)(?=\s|$)/g, " ").replace(/(^|\s)و?ال?(?:بلوك|بلوكس|بلوكة)(?=\s|$)/g, " ").replace(/[ \t]{2,}/g, " ").replace(/\s+([،.!؟:])/g, "$1").trim();
 }
 async function respondWithOpenRouter(req, snapshot, env) {
   const key = env.OPENROUTER_API_KEY;
