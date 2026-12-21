@@ -88,6 +88,8 @@ const DeleteAccountScreen = lazyScreen(() => import("../screens/account/DeleteAc
 /* الاسترجاع وتأكيد البريد بيوصلوا من لينك في إيميل، فشاشاتهم بتفتح من غير
    جلسة، وبيتحققوا من التوكن بنفسهم. */
 const ForgotPasswordScreen = lazyScreen(() => import("../screens/account/ForgotPasswordScreen"));
+/* الشروط والخصوصية: صفحات نص، بتفتح من غير جلسة ومن أي مكان. */
+const LegalScreen = lazyScreen(() => import("../screens/legal/LegalScreen"));
 const ResetPasswordScreen = lazyScreen(() => import("../screens/account/ResetPasswordScreen"));
 const VerifyEmailScreen = lazyScreen(() => import("../screens/account/VerifyEmailScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
@@ -260,6 +262,8 @@ export function SieRoutes() {
         {/* «المساعد»: صفحة الكلام مع الـAI. كانت بتحوّل على «التقدّم»، وبقت
             شاشتها هي. الراوت نفسه موجود في SPA_ROUTES في الـworker. */}
         <Route path="/ai" component={ChatScreen} />
+        <Route path="/terms" component={() => <LegalScreen kind="terms" />} />
+        <Route path="/privacy" component={() => <LegalScreen kind="privacy" />} />
         <Route path="/welcome" component={ChoiceScreen} />
         <Route path="/curriculum" component={CurriculumScreen} />
         {/* The deep setup: teacher and lecture times per subject. Reached from

@@ -123,8 +123,20 @@ export interface AuthViewer {
   emailVerified?: boolean;
 }
 
+/** The version of /terms and /privacy a sign-up accepts today. Bumping it makes
+    every older account "on an older version", which is what asks it again. */
+export const TERMS_VERSION = "v1";
+
 export interface AuthAccountRecord {
   id: string;
+  /** The terms/privacy version he accepted, and when. NULL = never accepted. */
+  termsVersion?: string | null;
+  termsAcceptedAt?: string | null;
+  /** When a guardian agreed for him. Same version as the terms above. */
+  guardianConsentAt?: string | null;
+  guardianPhone?: string | null;
+  /** End of the free fortnight, written once at sign-up. */
+  trialEndsAt?: string | null;
   /** `accounts.personal_scope`: the plan may use this student's own book. */
   personalScope?: boolean;
   identifierNormalized: string;
@@ -403,6 +415,8 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     displayName: record.displayName,
     identifierKind: record.identifierKind,
     personalScope: record.personalScope === true,
+    termsVersion: record.termsVersion ?? null,
+    trialEndsAt: record.trialEndsAt ?? null,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
@@ -539,8 +553,27 @@ export async function handleAuthHttp(
     }
 
     const displayName = sanitizeDisplayName(bodyObj.displayName);
+    /* Consent is part of creating the account, not a banner afterwards: the
+       version he accepted is written with the account so it can be named and
+       dated later. A sign-up without it is refused. */
+    const termsAccepted = bodyObj.termsAccepted === true;
+    if (!termsAccepted) {
+      return { status: 400, body: { errorAr: "لازم توافق على شروط الاستخدام وسياسة الخصوصية الأول" } };
+    }
+    const guardianRaw = typeof bodyObj.guardianPhone === "string" ? bodyObj.guardianPhone.trim() : "";
+    let guardianPhone: string | null = null;
+    if (guardianRaw) {
+      const g = normalizeAuthIdentifier(guardianRaw);
+      if (!g.ok || g.kind !== "phone") {
+        return { status: 400, body: { errorAr: "رقم ولي الأمر مش مظبوط — اكتبه 11 رقم يبدأ بـ 01" } };
+      }
+      guardianPhone = g.normalized;
+    }
     const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
     const nowIso = new Date().toISOString();
+    /* Fourteen free days, written once. It is a date, not a counter: reopening
+       the app cannot restart it. */
+    const trialEndsAt = new Date(Date.parse(nowIso) + 14 * 86400000).toISOString();
     const record: AuthAccountRecord = {
       id: generateUserId(),
       identifierNormalized: idRes.normalized,
@@ -550,6 +583,11 @@ export async function handleAuthHttp(
       passwordHashHex: hashHex,
       createdAt: nowIso,
       updatedAt: nowIso,
+      termsVersion: TERMS_VERSION,
+      termsAcceptedAt: nowIso,
+      guardianConsentAt: guardianPhone ? nowIso : null,
+      guardianPhone,
+      trialEndsAt,
     };
     await accountStore.create(record);
 

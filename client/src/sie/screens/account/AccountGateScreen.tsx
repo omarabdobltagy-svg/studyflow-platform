@@ -103,6 +103,10 @@ export default function AccountGateScreen() {
   const displayNameRef = useRef<HTMLInputElement>(null);
   const identifierRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  /* Consent and the guardian's number are part of registering, not a banner
+     afterwards: the account records the version he accepted and when. */
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [guardianPhone, setGuardianPhone] = useState("");
   const fieldRefs = {
     displayName: displayNameRef,
     identifier: identifierRef,
@@ -147,6 +151,13 @@ export default function AccountGateScreen() {
       next.identifier = "رقم الموبايل لازم يكون 11 رقم يبدأ بـ 01، أو بصيغة دولية زي +2011...";
     }
 
+    if (isRegister && !termsAccepted) {
+      next.identifier = next.identifier ?? "لازم توافق على شروط الاستخدام وسياسة الخصوصية.";
+    }
+    if (isRegister && guardianPhone.trim() && !PHONE_RE.test(guardianPhone.trim())) {
+      next.identifier = next.identifier ?? "رقم ولي الأمر مش مظبوط — اكتبه 11 رقم يبدأ بـ 01.";
+    }
+
     if (!password) {
       next.password = "اكتب كلمة المرور.";
     } else if (isRegister && password.length < 8) {
@@ -170,7 +181,10 @@ export default function AccountGateScreen() {
     setSubmitting(true);
     try {
       if (isRegister) {
-        await signUp(identifier.trim(), password, displayName.trim());
+        await signUp(identifier.trim(), password, displayName.trim(), {
+          termsAccepted,
+          guardianPhone: guardianPhone.trim() || null,
+        });
         /* The questions were answered before this account existed, so the
            answers were stored under the visitor's session. They are sent again
            now that the session is the account's own: the work done as a guest
@@ -413,6 +427,43 @@ export default function AccountGateScreen() {
                   </button>
                 )}
               </div>
+
+              {/* الموافقة جزء من التسجيل: النسخة اللي اتقبلت بتتسجل على الحساب
+                  بتاريخها، وولي الأمر بيدخل رقمه هنا مش في شاشة تانية. */}
+              {isRegister && (
+                <>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel} htmlFor={`${idBase}-guardian`}>
+                      رقم ولي الأمر (لو سنك أقل من ١٨)
+                    </label>
+                    <input
+                      id={`${idBase}-guardian`}
+                      className={styles.fieldInput}
+                      type="tel"
+                      name="guardianPhone"
+                      inputMode="tel"
+                      placeholder="01xxxxxxxxx"
+                      value={guardianPhone}
+                      onChange={(event) => setGuardianPhone(event.target.value)}
+                    />
+                  </div>
+                  <label className={styles.consentRow} htmlFor={`${idBase}-terms`}>
+                    <input
+                      id={`${idBase}-terms`}
+                      type="checkbox"
+                      checked={termsAccepted}
+                      onChange={(event) => setTermsAccepted(event.target.checked)}
+                    />
+                    <span>
+                      أوافق على{" "}
+                      <a href="/terms" target="_blank" rel="noreferrer">شروط الاستخدام</a>
+                      {" "}و{" "}
+                      <a href="/privacy" target="_blank" rel="noreferrer">سياسة الخصوصية</a>
+                      ، ولو سني أقل من ١٨ فوافق ولي أمري على فتح الحساب.
+                    </span>
+                  </label>
+                </>
+              )}
 
               {formError && (
                 <p className={styles.fieldError} role="alert">

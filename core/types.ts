@@ -813,6 +813,10 @@ export interface AuthViewerInfo {
   userId: string | null;
   /** `accounts.personal_scope`: the plan may use this student's own book. */
   personalScope?: boolean;
+  /** The terms version this account accepted, or null when it never did. */
+  termsVersion?: string | null;
+  /** When the free fortnight ends. NULL on an account from before it existed. */
+  trialEndsAt?: string | null;
   identifierMasked: string | null;
   displayName: string | null;
   /** A qa.* account: the only viewer allowed to read a snapshot «asOf» a date.

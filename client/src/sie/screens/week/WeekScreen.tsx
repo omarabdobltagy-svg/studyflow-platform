@@ -45,6 +45,18 @@ export function WeekScreen() {
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${snapshot?.plan.days.length ?? 0}`);
 
   const days = snapshot?.plan.days ?? [];
+  /* أيام التجربة الباقية، محسوبة من تاريخ مكتوب على الحساب مش من عدّاد محلي:
+     إعادة فتح التطبيق مش بتعيد التجربة. null يعني مفيش تجربة مسجّلة (حساب قديم)
+     فمفيش بانر. */
+  const trialDaysLeft = (() => {
+    const endsAt = snapshot?.viewer?.trialEndsAt ?? null;
+    if (!endsAt) return null;
+    const today = snapshot?.todayIso ?? "";
+    if (!today) return null;
+    const msLeft = Date.parse(endsAt) - Date.parse(`${today}T00:00:00Z`);
+    if (Number.isNaN(msLeft)) return null;
+    return Math.max(0, Math.ceil(msLeft / 86400000));
+  })();
   const todayIso = days[0]?.date ?? "";
   const fromUrl = new URLSearchParams(search).get("date");
   const selectedIso = fromUrl && /^\d{4}-\d{2}-\d{2}$/.test(fromUrl) ? fromUrl : todayIso;
@@ -248,6 +260,18 @@ export function WeekScreen() {
         {/* The plan exists before the interview does: it is built from the
             subjects and the minutes he already has. Finishing the interview
             is an offer on the plan, not a wall in front of it. */}
+        {/* التجربة: الطالب لازم يعرف إنه في فترة مجانية وباقي كام يوم، وإن
+            انتهاءها مش بيمسح حاجته. مفيش قفل ومفيش بوابة دفع هنا. */}
+        {trialDaysLeft !== null ? (
+          <div className={styles.trialBanner}>
+            <span>
+              {trialDaysLeft > 0
+                ? `فاضل ${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"} في تجربتك المجانية — بعدها بنبلّغك بالسعر قبل أي خصم، وكل حاجة عندك بتفضل زي ما هي.`
+                : "تجربتك المجانية خلصت — بنبلّغك بالسعر قبل أي خصم، وكل حاجة عندك بتفضل زي ما هي."}
+            </span>
+            <a href="/terms" target="_blank" rel="noreferrer">الشروط</a>
+          </div>
+        ) : null}
         {snapshot && !snapshot.settings.interviewCompleted ? (
           <div className={styles.setupBanner}>
             <span>الخطة دي مبنية على اللي عندك — كل ما تكمّل بياناتك، تبقى أدق.</span>
