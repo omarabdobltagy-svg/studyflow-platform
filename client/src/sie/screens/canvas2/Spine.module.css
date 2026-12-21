@@ -283,8 +283,10 @@
 /* «بوابة الواجب مقفولة» مرة واحدة، جنب أقرب عقدة جاية، على شمالها. */
 .gateTime {
   position: absolute;
-  /* 8px from the node's edge read as riding on it; 20px clears it. */
-  left: calc(var(--spine-x) + 28px);
+  /* العمود على ٣٢px من الحرف الشمال، فمفيش مساحة يمينه: الوقت كان بيطلع
+     برّه الشاشة بـ٢٠px. بيتحط شمال العقدة، ٢٠px قبلها. */
+  left: auto;
+  right: calc(100% - var(--spine-x) + 20px);
   top: 50%;
   transform: translateY(-50%);
   font-size: 10px;
