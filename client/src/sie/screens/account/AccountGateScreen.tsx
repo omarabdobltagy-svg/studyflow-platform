@@ -5,7 +5,7 @@ import { AuthError, createLocalAccount, enterGuestMode, forgetDeviceDrafts, sign
 import { enterDemoMode } from "../../core/demo";
 import { isProfileDone } from "../../core/profileProgress";
 import { journeyLabel } from "../start/steps";
-import { carryDraftAnswers } from "../start/carryDraft";
+import { carryDraftAnswers, takeGuestAnswers } from "../start/carryDraft";
 import { coreApiClient } from "../../core/client";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
@@ -153,6 +153,9 @@ export default function AccountGateScreen() {
     setSubmitting(true);
     try {
       if (isRegister) {
+        /* الإجابات بتتاخد قبل التسجيل نفسه: التسجيل بينضّف بيانات الجهاز عشان
+           الحساب الجديد ميرثش دفت اللي قبله، وبيمسح معاها دفت الطالب ده. */
+        const guestAnswers = takeGuestAnswers();
         await signUp(identifier.trim(), password, displayName.trim(), {
           termsAccepted,
           guardianConsent,
@@ -166,7 +169,7 @@ export default function AccountGateScreen() {
            a second time — this reads the draft the flow already saved. */
         /* الإجابات اللي اتقالت قبل ما الحساب يتعمل هي اللي بتبقى الخطة: النقل بيقول
            نتيجته (اتحفظت/فشلت/مفيش دفت) بدل ما يختفي في catch فاضي. */
-        await carryDraftAnswers({ displayName: displayName.trim(), client: coreApiClient });
+        await carryDraftAnswers({ displayName: displayName.trim(), client: coreApiClient, draft: guestAnswers });
         /* Whatever the previous visitor left on this device — his setup draft,
            his plan choices, his cached week — ends here. The account just made
            is the only one whose answers count from now on. */

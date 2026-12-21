@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { carryDraftAnswers, type CarryClient } from "../carryDraft";
+import { carryDraftAnswers, takeGuestAnswers, type CarryClient } from "../carryDraft";
 import { emptyDraft, saveDraft, FLOW_STORAGE_KEY, type StartDraft } from "../flow";
+import { DEVICE_DATA_KEYS } from "../../../core/deviceKeys";
 
 /**
  * النقل من الجهاز للحساب.
@@ -168,5 +169,39 @@ describe("carrying the setup answers into the account", () => {
     } finally {
       fetchSpy.restore();
     }
+  });
+  it("survives the device wipe that sign-up does before the account exists", async () => {
+    /* التسجيل بينضّف بيانات الجهاز (claimDeviceFor → forgetDeviceDrafts) قبل ما
+       النقل يشتغل، فكان بيمسح دفت الطالب نفسه. الإجابات بتتاخد قبل التسجيل
+       وبتتبعت بعده، فالاختبار ده بيعمل نفس الترتيب بالحرف. */
+    const store = installStorage();
+    saveDraft(reportedDraft);
+    const captured = takeGuestAnswers();
+
+    /* التسجيل: كل مفاتيح بيانات الطالب بتتشال من الجهاز. */
+    for (const key of DEVICE_DATA_KEYS) store.delete(key);
+
+    const { client, calls } = fakeClient();
+    const result = await carryDraftAnswers({ displayName: "طالب", client, draft: captured });
+
+    expect(result.outcome).toBe("saved");
+    const saved = calls.find((call) => call.kind === "saveOnboarding");
+    expect(saved, "the answers must still reach the account").toBeTruthy();
+    expect(saved!.payload.subjectIds as string[]).toContain("PROG_AI_G2_BAC");
+    expect((saved!.payload.subjectIds as string[]).length).toBe(4);
+    expect(saved!.payload.systemId).toBe("EG_BACCALAUREATE");
+  });
+
+  it("carries nothing when the tab itself did not fill the draft", async () => {
+    const store = installStorage({ [FLOW_STORAGE_KEY]: JSON.stringify(reportedDraft) });
+
+    expect(takeGuestAnswers()).toBeNull();
+
+    const { client, calls } = fakeClient();
+    const result = await carryDraftAnswers({ displayName: "طالب", client, draft: takeGuestAnswers() });
+
+    expect(result.outcome).toBe("not-this-session");
+    expect(calls.length).toBe(0);
+    expect(store.has(FLOW_STORAGE_KEY)).toBe(false);
   });
 });
