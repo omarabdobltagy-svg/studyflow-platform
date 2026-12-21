@@ -48,6 +48,9 @@ export function WeekScreen() {
   /* أيام التجربة الباقية، محسوبة من تاريخ مكتوب على الحساب مش من عدّاد محلي:
      إعادة فتح التطبيق مش بتعيد التجربة. null يعني مفيش تجربة مسجّلة (حساب قديم)
      فمفيش بانر. */
+  /* الجهاز خد تجاربه (٣ حسابات): الحساب ده شغال ومحفوظ، بس من غير فترة
+     تجريبية. بنقولها بالاسم بدل ما نسيب شاشة من غير أي كلام عن الفلوس. */
+  const deviceLimit = (snapshot?.viewer?.trialStatus ?? null) === "device_limit";
   const trialDaysLeft = (() => {
     const endsAt = snapshot?.viewer?.trialEndsAt ?? null;
     if (!endsAt) return null;
@@ -262,12 +265,14 @@ export function WeekScreen() {
             is an offer on the plan, not a wall in front of it. */}
         {/* التجربة: الطالب لازم يعرف إنه في فترة مجانية وباقي كام يوم، وإن
             انتهاءها مش بيمسح حاجته. مفيش قفل ومفيش بوابة دفع هنا. */}
-        {trialDaysLeft !== null ? (
+        {deviceLimit || trialDaysLeft !== null ? (
           <div className={styles.trialBanner}>
             <span>
-              {trialDaysLeft > 0
-                ? `فاضل ${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"} في تجربتك المجانية — بعدها بنبلّغك بالسعر قبل أي خصم، وكل حاجة عندك بتفضل زي ما هي.`
-                : "تجربتك المجانية خلصت — بنبلّغك بالسعر قبل أي خصم، وكل حاجة عندك بتفضل زي ما هي."}
+              {deviceLimit
+                ? "الجهاز ده خد تجربته المجانية قبل كده. حسابك شغال وكل حاجة فيه محفوظة، ومفيش فترة تجريبية على الحساب ده."
+                : trialDaysLeft !== null && trialDaysLeft > 0
+                  ? `فاضل ${trialDaysLeft} ${trialDaysLeft === 1 ? "يوم" : "أيام"} في تجربتك المجانية — بعدها بنبلّغك بالسعر قبل أي خصم، وكل حاجة عندك بتفضل زي ما هي.`
+                  : "تجربتك المجانية خلصت — بنبلّغك بالسعر قبل أي خصم، وكل حاجة عندك بتفضل زي ما هي."}
             </span>
             <a href="/terms" target="_blank" rel="noreferrer">الشروط</a>
           </div>

@@ -1,6 +1,7 @@
 import {
   AUTH_COOKIE_NAME,
   SID_COOKIE_NAME,
+  TRIAL_DAYS,
   handleAuthHttp,
   resolveAuthViewer,
   verifyAuthSessionToken,
@@ -26,6 +27,27 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
+
+/* ---- الجهاز ---------------------------------------------------------------
+   التجربة المجانية بتتحسب على الجهاز مش على الحساب. الجهاز بيتعرف بكوكي
+   عشوائي السيرفر نفسه بيحطه (httpOnly، سنة)، مش بـIP ومش ببصمة متصفح: واحد
+   ورا شبكة مشتركة مع جيرانه مايتحسبوش جهاز واحد، وواحد بيمسح الكوكيز بياخد
+   جهاز جديد. الكوكي ده مش بيقول مين الطالب ولا بيفتح أي حاجة. */
+const DEVICE_COOKIE = "mw_device";
+const DEVICE_COOKIE_MAX_AGE = 365 * 86400;
+/** حسابات بتاخد تجربة على نفس الجهاز. الرابع بيتسجل وبيشتغل من غير تجربة. */
+const DEVICE_TRIAL_LIMIT = 3;
+
+function readDeviceKey(cookies: Record<string, string>): string | null {
+  const raw = cookies[DEVICE_COOKIE];
+  return raw && /^[a-f0-9]{32}$/.test(raw) ? raw : null;
+}
+
+function newDeviceKey(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -611,6 +633,16 @@ export default {
           if (recovery.setCookie) setCookies.push(recovery.setCookie);
           return jsonResponse(recovery.body, recovery.status, setCookies);
         }
+        /* الكوكي بيتقرأ هنا قبل التسجيل، وبيتحط في الرد لو الجهاز جديد. */
+        const existingDeviceKey = readDeviceKey(cookies);
+        const deviceKey = existingDeviceKey ?? newDeviceKey();
+        if (!existingDeviceKey) {
+          setCookies.push(
+            `${DEVICE_COOKIE}=${deviceKey}; Path=/; HttpOnly; SameSite=Lax; ${
+              isHttps ? "Secure; " : ""
+            }Max-Age=${DEVICE_COOKIE_MAX_AGE}`,
+          );
+        }
         const res = await handleAuthHttp(
           {
             method,
@@ -668,6 +700,39 @@ export default {
           // Whether mail can go out at all: the reset screen says so up front
           // instead of sending the student to an inbox that stays empty.
           Boolean(env.RESEND_API_KEY),
+          // هل الحساب الجديد ده بياخد تجربة؟ السؤال عن الجهاز: كل حساب بيتسجل
+          // من جهاز بيسيب صف واحد في device_trials، وأول ٣ صفوف بتاخد تجربة.
+          env.DB
+            ? async (accountId: string) => {
+                try {
+                  const db = env.DB!;
+                  const counted = await db
+                    .prepare("SELECT COUNT(*) AS n FROM device_trials WHERE device_key = ?1")
+                    .bind(deviceKey)
+                    .first<{ n: number }>();
+                  const used = Number(counted?.n ?? 0);
+                  if (used >= DEVICE_TRIAL_LIMIT) return { trialDays: null };
+                  await db
+                    .prepare(
+                      `INSERT INTO device_trials (device_key, account_id, trial_started_at, ua_hint)
+                       VALUES (?1, ?2, ?3, ?4)
+                       ON CONFLICT (device_key, account_id) DO NOTHING`,
+                    )
+                    .bind(
+                      deviceKey,
+                      accountId,
+                      new Date().toISOString(),
+                      (request.headers.get("user-agent") ?? "").slice(0, 160),
+                    )
+                    .run();
+                  return { trialDays: TRIAL_DAYS };
+                } catch {
+                  /* جدول مش موجود أو D1 وقع: الطالب مايتحرمش من تجربته عشان
+                     خطأ عندنا. */
+                  return { trialDays: TRIAL_DAYS };
+                }
+              }
+            : undefined,
         );
         if (res.setCookie) setCookies.push(res.setCookie);
         /* حساب جديد على إيميل بيبدأ غير مؤكد: الرابط هو اللي بيثبت إن العنوان

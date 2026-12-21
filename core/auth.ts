@@ -127,6 +127,9 @@ export interface AuthViewer {
     every older account "on an older version", which is what asks it again. */
 export const TERMS_VERSION = "v2";
 
+/** أيام التجربة المجانية اللي بياخدها الحساب الجديد. */
+export const TRIAL_DAYS = 7;
+
 export interface AuthAccountRecord {
   id: string;
   /** The terms/privacy version he accepted, and when. NULL = never accepted. */
@@ -137,6 +140,11 @@ export interface AuthAccountRecord {
   guardianPhone?: string | null;
   /** End of the free week, written once at sign-up. */
   trialEndsAt?: string | null;
+  /**
+   * 'active' = الحساب ده عليه تجربة. 'device_limit' = الجهاز ده خد تجاربه
+   * (٣ حسابات)، فالحساب ده بيتعمل وبيشتغل من غير تاريخ نهاية.
+   */
+  trialStatus?: "active" | "device_limit" | null;
   /** A track we do not serve yet. He registered and is waiting, not refused. */
   waitlistTrack?: string | null;
   waitlistSince?: string | null;
@@ -420,6 +428,7 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     personalScope: record.personalScope === true,
     termsVersion: record.termsVersion ?? null,
     trialEndsAt: record.trialEndsAt ?? null,
+    trialStatus: record.trialStatus ?? null,
     waitlistTrack: record.waitlistTrack ?? null,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
@@ -514,6 +523,13 @@ export async function handleAuthHttp(
    * is «مش متفعّل على النسخة دي», not an inbox that never receives anything.
    */
   mailDelivery?: boolean,
+  /*
+   * هل الحساب الجديد ده بياخد تجربة؟ السؤال مش عن الحساب، عن الجهاز اللي
+   * بيتسجل منه. الـworker عنده الكوكي والجدول، فبيسأله هو؛ والhandler بيكتب
+   * النتيجة على الحساب. لو السؤال فشل، الحساب بياخد تجربة — الشك مايصحّش
+   * يبقى عقوبة على الطالب.
+   */
+  trialClaim?: (accountId: string) => Promise<{ trialDays: number | null }>,
 ): Promise<AuthHttpResponse> {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
@@ -594,11 +610,17 @@ export async function handleAuthHttp(
       waitlistRaw === "general_secondary" || waitlistRaw === "other_system" ? waitlistRaw : null;
     const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
     const nowIso = new Date().toISOString();
-    /* Seven free days, written once. It is a date, not a counter: reopening
-       the app cannot restart it. */
-    const trialEndsAt = new Date(Date.parse(nowIso) + 7 * 86400000).toISOString();
+    const accountId = generateUserId();
+    /* التجربة بتتقرر قبل ما الحساب يتكتب: الجهاز اللي بيتسجل منه هو اللي
+       بيسأل، والحساب الرابع على نفس الجهاز بيتعمل عادي — من غير تجربة.
+       التاريخ بيتكتب مرة واحدة، مش عدّاد: إعادة فتح التطبيق مش بتعيد التجربة. */
+    const claim = trialClaim ? await trialClaim(accountId) : { trialDays: TRIAL_DAYS };
+    const trialDays = claim.trialDays;
+    const trialEndsAt =
+      trialDays === null ? null : new Date(Date.parse(nowIso) + trialDays * 86400000).toISOString();
+    const trialStatus: "active" | "device_limit" = trialDays === null ? "device_limit" : "active";
     const record: AuthAccountRecord = {
-      id: generateUserId(),
+      id: accountId,
       identifierNormalized: idRes.normalized,
       identifierKind: idRes.kind,
       displayName,
@@ -611,6 +633,7 @@ export async function handleAuthHttp(
       guardianConsentAt: guardianPhone ? nowIso : null,
       guardianPhone,
       trialEndsAt,
+      trialStatus,
       waitlistTrack,
       waitlistSince: waitlistTrack ? nowIso : null,
     };
