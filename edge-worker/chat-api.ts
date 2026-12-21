@@ -25,6 +25,10 @@ export interface ChatModelEnv {
   CHAT_MODEL?: string;
   CF_AI_TOKEN?: string;
   CF_ACCOUNT_ID?: string;
+  /** الحلقة التانية في السلسلة: لما Hydrogen يقع بالكوتا، الطالب ياخد موديل
+   محترم قبل ما ينزل للاحتياطي الصغير. */
+  OPENROUTER_API_KEY?: string;
+  OPENROUTER_MODEL?: string;
   AI?: {
     run(model: string, options: { messages: { role: string; content: string }[]; max_tokens?: number }): Promise<unknown>;
   };
@@ -599,8 +603,15 @@ async function streamFromGemini(
     /* A 429 is usually the minute window, not the day: most of them clear by
        themselves. Waiting twice costs the student twenty seconds once; dropping
        to a weaker model costs him the answer every time. */
+    /* إعادة المحاولة العمياء كانت بتضيّع ٢٠ ثانية على الطالب لما الكوتا
+       اليومية خلصانة: 429 من غير retry-after معناها إن الرفض مش وقتي. بنستنى
+       بس لما جوجل تقول استنى قد إيه. */
+    const retryAfterHeader = upstream.headers.get("retry-after");
+    const retryWaits = retryAfterHeader
+      ? [Math.min(Math.max(Number(retryAfterHeader) || 5, 1) * 1000, 15000)]
+      : [];
     if (upstream.status === 429) {
-      for (const waitMs of [5000, 15000]) {
+      for (const waitMs of retryWaits) {
         await new Promise((resolve) => setTimeout(resolve, waitMs));
         const retry = await call(body);
         if (retry.ok && retry.body) {
@@ -622,6 +633,12 @@ async function streamFromGemini(
          a video, a live search, a scanned file — have to wait. */
       const needsGoogle =
         Boolean(videoUrl) || req.attachments.some((item) => item.kind === "pdf" || item.kind === "image");
+      /* الحلقة التانية قبل الاحتياطي الصغير: نفس اللي الطالب بيشوفه، بس من
+         موديل أقوى. لو مش متسجل مفتاحها بترجع null وبنتخطاها. */
+      if (!needsGoogle) {
+        const viaOpenRouter = await respondWithOpenRouter(req, snapshot, env);
+        if (viaOpenRouter) return viaOpenRouter;
+      }
       if (!needsGoogle) {
         const fallback = await respondWithWorkersAi(req, snapshot, env);
         const raw = await fallback.text().catch(() => "");
@@ -760,6 +777,62 @@ export function scrubInternal(text: string): string {
     .replace(/[ \t]{2,}/g, " ")
     .replace(/\s+([،.!؟:])/g, "$1")
     .trim();
+}
+
+/**
+ * OpenRouter, the second link in the chain. Gemini's free tier is 20 requests a
+ * day and it does run out mid-morning; when it does, the student should get a
+ * real model before the tiny one. It does not stream here: one delta with the
+ * whole answer, the same shape the fallback already sends.
+ */
+async function respondWithOpenRouter(
+  req: NormalizedRequest,
+  snapshot: CoreBootstrapSnapshot | null,
+  env: ChatModelEnv,
+): Promise<Response | null> {
+  const key = env.OPENROUTER_API_KEY;
+  if (!key) return null;
+  const model = env.OPENROUTER_MODEL || "z-ai/glm-5.3:free";
+  const messages = [
+    { role: "system", content: systemPromptFor(snapshot, req.mode) },
+    ...req.turns.map((turn) => ({ role: turn.role, content: turn.text })),
+  ];
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${key}`,
+        "HTTP-Referer": "https://mehwar-omar.studyflow-omar.workers.dev",
+        "X-Title": "Mehwar",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: req.mode === "plan" ? 0.35 : 0.7,
+        max_tokens: req.mode === "summary" ? 700 : 1600,
+      }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.log("chat: openrouter refused", JSON.stringify({ status: res.status, model, detail: detail.slice(0, 300) }));
+      return null;
+    }
+    const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const cleaned = scrubInternal(String(data.choices?.[0]?.message?.content ?? "")).trim();
+    if (cleaned.length < 15) {
+      console.log("chat: openrouter empty", JSON.stringify({ model, chars: cleaned.length }));
+      return null;
+    }
+    console.log("chat: openrouter answered", JSON.stringify({ model, chars: cleaned.length }));
+    return new Response(frame({ delta: cleaned }) + frame({ done: true, model }), {
+      status: 200,
+      headers: sseHeaders(),
+    });
+  } catch (error) {
+    console.log("chat: openrouter threw", JSON.stringify({ model, detail: String(error).slice(0, 200) }));
+    return null;
+  }
 }
 
 async function respondWithWorkersAi(

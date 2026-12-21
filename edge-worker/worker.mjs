@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "373f1258d426228e1a1a0f9037a0f512790fe843";
+var BUILD_COMMIT = "e36c019fe9dcec76a3852327c67440a524563d43";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(chat): the primary assistant stops cutting every reply \u2014 usage is declared where it is read";
-var BUILD_AT = "2026-12-21T08:39:50.137Z";
+var BUILD_SUBJECT = "feat(chat): v23 \u2014 the composer, message body and internal-name scrub, plus the upstream error the log was hiding";
+var BUILD_AT = "2026-12-21T08:45:25.288Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32179,22 +32179,57 @@ async function streamFromGemini(req, snapshot, env, signal) {
   }
   if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
-    const detail = await upstream.text().catch(() => "");
-    console.log("chat: upstream refused", JSON.stringify({ status: upstream.status, model, t: Date.now() - startedAt }));
+    let detail = await upstream.text().catch(() => "");
+    console.log(
+      "chat: upstream refused",
+      JSON.stringify({
+        status: upstream.status,
+        model,
+        t: Date.now() - startedAt,
+        keyPresent: Boolean(key),
+        keyTail: key ? key.slice(-4) : null,
+        retryAfter: upstream.headers.get("retry-after"),
+        detail: detail.slice(0, 400)
+      })
+    );
+    if (upstream.status === 429) {
+      for (const waitMs of [5e3, 15e3]) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        const retry = await call(body);
+        if (retry.ok && retry.body) {
+          console.log("chat: retry cleared", JSON.stringify({ after: waitMs, model }));
+          upstream = retry;
+          break;
+        }
+        detail = await retry.text().catch(() => "");
+        console.log(
+          "chat: retry refused",
+          JSON.stringify({ after: waitMs, status: retry.status, retryAfter: retry.headers.get("retry-after"), detail: detail.slice(0, 300) })
+        );
+      }
+    }
     if (upstream.status === 429) {
       const needsGoogle = Boolean(videoUrl) || req.attachments.some((item2) => item2.kind === "pdf" || item2.kind === "image");
       if (!needsGoogle) {
         const fallback = await respondWithWorkersAi(req, snapshot, env);
-        const body2 = await fallback.text().catch(() => "");
+        const raw = await fallback.text().catch(() => "");
+        const spoken = [...raw.matchAll(/"delta":"((?:[^"\\]|\\.)*)"/g)].map((match) => match[1]).join("").replace(/\\n/g, " ").trim();
+        const cleaned = scrubInternal(spoken);
+        if (cleaned.length >= 15) {
+          return new Response(frame({ delta: cleaned }) + frame({ done: true, model: null }), {
+            status: 200,
+            headers: sseHeaders()
+          });
+        }
         return new Response(
-          frame({ delta: "\u0627\u0644\u062C\u0648\u0627\u0628 \u062F\u0647 \u0645\u0646 \u0646\u0645\u0648\u0630\u062C \u0623\u0633\u0631\u0639\u060C \u0644\u0623\u0646 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A.\n\n" }) + body2,
+          frame({ errorAr: "\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A\u060C \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A \u0628\u0639\u062F \u0634\u0648\u064A\u0629." }) + frame({ done: true, model: null }),
           { status: 200, headers: sseHeaders() }
         );
       }
       return new Response(
         frame({
           errorAr: videoUrl ? "\u062A\u0644\u062E\u064A\u0635 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0645\u062D\u062A\u0627\u062C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u060C \u0648\u0647\u0648 \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629 \u0623\u0648 \u0627\u0633\u0623\u0644 \u0645\u0646 \u063A\u064A\u0631 \u0644\u064A\u0646\u0643." : "\u0627\u0644\u0645\u0644\u0641 \u0623\u0648 \u0627\u0644\u0628\u062D\u062B \u0645\u062D\u062A\u0627\u062C \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0623\u0633\u0627\u0633\u064A\u060C \u0648\u0647\u0648 \u0645\u0634\u063A\u0648\u0644 \u062F\u0644\u0648\u0642\u062A\u064A. \u062C\u0631\u0651\u0628 \u0628\u0639\u062F \u0634\u0648\u064A\u0629."
-        }) + frame({ done: true, model, ...debug ? { detail: detail.slice(0, 300) } : {} }),
+        }) + frame({ done: true, model, ...debug ? { detail: detail.slice(0, 300), upstreamStatus: upstream.status } : {} }),
         { status: 200, headers: sseHeaders() }
       );
     }
@@ -32259,6 +32294,9 @@ async function streamFromGemini(req, snapshot, env, signal) {
   });
   return new Response(stream, { status: 200, headers: sseHeaders() });
 }
+function scrubInternal(text) {
+  return text.replace(/```[\s\S]*?```/g, " ").replace(/\b[a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/g, " ").replace(/\b[a-z]+_[a-z_]+\b/g, " ").replace(/(^|\s)(?:todayPlan|planBlock|nodeId|dayIso|snapshot|ops)(?=\s|$)/g, " ").replace(/[ \t]{2,}/g, " ").replace(/\s+([،.!؟:])/g, "$1").trim();
+}
 async function respondWithWorkersAi(req, snapshot, env) {
   const unreadable = req.attachments.filter((item2) => item2.kind === "pdf" || item2.kind === "image");
   if (unreadable.length) {
@@ -32270,9 +32308,16 @@ async function respondWithWorkersAi(req, snapshot, env) {
     );
   }
   const model = env.CHAT_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  const brief = `\u0627\u0646\u062A \xAB\u0645\u0650\u062D\u0648\u0631\xBB\u060C \u0645\u0633\u0627\u0639\u062F \u062F\u0631\u0627\u0633\u0629 \u0644\u0637\u0627\u0644\u0628 \u0641\u064A \u062A\u0627\u0646\u064A\u0629 \u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627.
+- \u0631\u062F \u0628\u0627\u0644\u0639\u0631\u0628\u064A \u0627\u0644\u0645\u0635\u0631\u064A\u060C \u062C\u0645\u0644\u0629 \u0644\u062C\u0645\u0644\u062A\u064A\u0646\u060C \u0645\u0646 \u063A\u064A\u0631 \u0645\u0642\u062F\u0645\u0627\u062A.
+- \u0644\u0648 \u0645\u0634 \u0645\u062A\u0623\u0643\u062F \u0642\u0648\u0644 \xAB\u0645\u0634 \u0645\u062A\u0623\u0643\u062F\xBB \u2014 \u0645\u062A\u062E\u0645\u0646\u0634.
+- \u0645\u0645\u0646\u0648\u0639 \u062A\u0631\u062F \u0628\u0643\u0644\u0645\u0629 \u0648\u0627\u062D\u062F\u0629 \u0623\u0648 \xAB\u0644\u0627 \u062D\u0627\u062C\u0629\xBB.
+- \u0627\u062A\u0643\u0644\u0645 \u0645\u0635\u0631\u064A \u0637\u0628\u064A\u0639\u064A \u0632\u064A \u0645\u0627 \u0628\u062A\u062A\u0643\u0644\u0645 \u0645\u0639 \u0635\u0627\u062D\u0628\u0643\u060C \u0648\u0645\u062A\u062A\u0631\u062C\u0645\u0634 \u0645\u0646 \u0627\u0644\u0625\u0646\u062C\u0644\u064A\u0632\u064A \u062D\u0631\u0641\u064A\u064B\u0627.
+- \u0645\u0645\u0646\u0648\u0639 \u062A\u0643\u062A\u0628 \u0623\u064A \u0627\u0633\u0645 \u0625\u0646\u062C\u0644\u064A\u0632\u064A \u062F\u0627\u062E\u0644\u064A \u0632\u064A todayPlan \u0623\u0648 planBlock \u0623\u0648 \xAB\u0627\u0644\u0628\u0644\u0648\u0643\xBB \u2014 \u0642\u0648\u0644 \xAB\u062E\u0637\u062A\u0643\xBB \u0648\xAB\u0627\u0644\u062E\u0637\u0648\u0627\u062A\xBB.
+- \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0647\u064A \u0627\u0644\u0645\u0633\u0645\u0648\u062D \u0628\u064A\u0647\u0627 \u0628\u0633: ${planContextFor(snapshot).slice(0, 600)}`;
   const messages = [
-    { role: "system", content: systemPromptFor(snapshot, req.mode) },
-    ...req.turns.map((turn) => ({ role: turn.role, content: turn.text }))
+    { role: "system", content: brief },
+    ...req.turns.slice(-6).map((turn) => ({ role: turn.role, content: turn.text }))
   ];
   const block = attachmentBlock(req.attachments);
   if (block) messages.push({ role: "user", content: block });
