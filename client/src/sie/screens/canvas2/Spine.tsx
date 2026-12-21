@@ -115,9 +115,28 @@ export function Spine({
   useEffect(() => {
     if (!centre) return;
     /* على المسرح الواسع الكارت بيتمركز في نص الخانة: لو اتظبط على الحرف كان
-       نصّه السفلي بيدخل تحت الـdock. */
-    const toActive = () =>
-      activeRef.current?.scrollIntoView({ block: window.innerWidth >= 1024 ? "center" : "start" });
+       نصّه السفلي بيدخل تحت الـdock. بنحرّك رأسياً بس — `scrollIntoView` في RTL
+       بيزحّ أفقياً كمان، وده اللي ودّى الكارت لـx = −٢٦٢. */
+    const toActive = () => {
+      const el = activeRef.current;
+      if (!el) return;
+      if (window.innerWidth >= 1024) {
+        let sc: HTMLElement | null = el.parentElement;
+        while (sc) {
+          const cs = getComputedStyle(sc);
+          if (sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(cs.overflowY)) break;
+          sc = sc.parentElement;
+        }
+        if (sc) {
+          const r = el.getBoundingClientRect();
+          const sr = sc.getBoundingClientRect();
+          sc.scrollTop += r.top - sr.top - (sr.height - r.height) / 2;
+          sc.scrollLeft = 0;
+          return;
+        }
+      }
+      el.scrollIntoView({ block: "start" });
+    };
     toActive();
     const timer = window.setTimeout(toActive, 260);
     return () => window.clearTimeout(timer);
@@ -215,7 +234,7 @@ export function Spine({
                 </span>
               )}
               {state === "now" ? (
-                <div className={styles.cardSlot} ref={slotRef}>
+                <div className={styles.cardSlot} ref={slotRef} data-card>
                   <svg className={styles.wire} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
                     <path d="M0 20 C 18 20, 22 6, 40 6" />
                   </svg>
