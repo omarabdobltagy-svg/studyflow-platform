@@ -25981,7 +25981,11 @@ function toViewer(record2) {
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record2.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
-    emailVerified: record2.identifierKind === "phone" ? true : Boolean(record2.emailVerifiedAt)
+    emailVerified: record2.identifierKind === "phone" ? true : Boolean(record2.emailVerifiedAt),
+    /* The two addresses settings writes, so the screen can show what is on file
+       instead of guessing from a 200 response. */
+    recoveryEmailMasked: record2.recoveryEmail ? maskIdentifier(record2.recoveryEmail, "email") : null,
+    pendingEmailMasked: record2.pendingEmail ? maskIdentifier(record2.pendingEmail, "email") : null
   };
 }
 async function resolveAuthViewer(params) {
@@ -28472,12 +28476,13 @@ function toUIConfidence(score, source) {
   const t = confidenceTier(score, source);
   return t === "rejected" ? "unconfirmed" : t;
 }
+var THIN_WINDOW_MAX_DAYS = 14;
 function daysUntilExam(todayIso, exams) {
   const next = nextExamCountdown(
     exams.filter((e) => e.confidence >= 60).map((e) => e.date),
     todayIso
   );
-  if (!next) return void 0;
+  if (!next || next.days > THIN_WINDOW_MAX_DAYS) return void 0;
   return Math.max(1, next.days);
 }
 function saveUndoCheckpoint(state) {
@@ -28809,6 +28814,7 @@ function pruneUncapturedProgress(state) {
 function seedStarterPlan(state) {
   if (state.currentPlan.days.length > 0) return false;
   if (state.student.enrolledSubjectIds.length === 0) return false;
+  if (!state.student.interviewCompleted) return false;
   const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
   const nextVersion = state.currentPlan.version + 1;
   const built = buildDeterministicPlan({
@@ -29444,12 +29450,10 @@ function applyCoreEvent(state, rawEvent) {
     if (!targetNode) throw new CoreBoundaryError("\u0627\u0644\u062E\u0637\u0648\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0641\u064A \u0627\u0644\u062E\u0637\u0629", 404);
     const subId = targetNode.subjectId;
     if (cause === "not_understood") {
-      let flagged = 0;
       for (const lid of targetNode.linkedLessonIds) {
         const ls = state.lessonStates[lid];
         if (ls) {
           ls.needsExplanation = true;
-          flagged += 1;
           if (targetNode.selectedSourceId && !ls.failedSourceIds.includes(targetNode.selectedSourceId)) {
             ls.failedSourceIds.push(targetNode.selectedSourceId);
           }
@@ -29474,7 +29478,7 @@ function applyCoreEvent(state, rawEvent) {
         homework: state.isSeed ? OMAR_OUTSTANDING_HOMEWORK : void 0
       });
       state.currentPlan = built.plan;
-      if (flagged === 0) {
+      {
         for (const day of state.currentPlan.days) {
           const again = day.nodes.find((n) => n.id === nodeId);
           if (!again) continue;
@@ -31527,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "0303658c703f3ecbeb1fea7c01682e9fbfa83c5a";
+var BUILD_COMMIT = "a3caadd52d82e8aecee8336f108982d0db01b009";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(card): the title starts under the badge on the seam";
-var BUILD_AT = "2026-12-20T17:26:00.681Z";
+var BUILD_SUBJECT = "fix(a11y): \u0627\u0644\u0641\u0648\u0643\u0633 \u0639\u0644\u0649 \u0627\u0644\u0643\u0627\u0631\u062A \u0646\u0641\u0633\u0647 \u0645\u0634 \u0639\u0644\u0649 \u0645\u062D\u0637\u0629 \u0627\u0631\u062A\u0641\u0627\u0639\u0647\u0627 \u0635\u0641\u0631";
+var BUILD_AT = "2026-12-21T00:08:24.541Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32338,7 +32342,8 @@ function toRecord(row) {
     updatedAt: row.updated_at,
     sessionEpoch: row.session_epoch ?? 0,
     emailVerifiedAt: row.email_verified_at ?? null,
-    recoveryEmail: row.recovery_email ?? null
+    recoveryEmail: row.recovery_email ?? null,
+    pendingEmail: row.pending_email ?? null
   };
 }
 function createD1AccountStore(db) {
@@ -33878,22 +33883,34 @@ async function handleRecoveryHttp(req, accounts, env) {
     if (!valid) {
       return { status: 401, body: { errorAr: "\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637\u0629" } };
     }
-    if (account.identifierKind === "email" && account.identifierNormalized === emailRes.normalized) {
-      return { status: 200, body: { ok: true, same: true, delivery: "sent", messageAr: "\u062F\u0647 \u0646\u0641\u0633 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0644\u064A \u0641\u064A \u062D\u0633\u0627\u0628\u0643." } };
+    const sameRecovery = account.recoveryEmail && account.recoveryEmail === emailRes.normalized;
+    const sameLogin = account.identifierKind === "email" && account.identifierNormalized === emailRes.normalized;
+    if (sameRecovery || sameLogin) {
+      return {
+        status: 200,
+        body: {
+          ok: true,
+          same: true,
+          delivery: "sent",
+          messageAr: "\u062F\u0647 \u0646\u0641\u0633 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u0645\u0633\u062C\u0644 \u0628\u0627\u0644\u0641\u0639\u0644 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643.",
+          recoveryEmailMasked: maskIdentifier(emailRes.normalized, "email")
+        }
+      };
     }
     const taken = await accounts.findByIdentifier(emailRes.normalized);
     if (taken && taken.id !== account.id) {
       return { status: 409, body: { errorAr: "\u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647 \u0645\u0633\u062A\u062E\u062F\u0645 \u0641\u064A \u062D\u0633\u0627\u0628 \u062A\u0627\u0646\u064A" } };
     }
     const now = (/* @__PURE__ */ new Date()).toISOString();
-    if (account.identifierKind === "phone") {
-      await db.prepare("UPDATE accounts SET recovery_email = ?2, email_verified_at = NULL, updated_at = ?3 WHERE id = ?1").bind(account.id, emailRes.normalized, now).run();
-    } else {
-      await db.prepare(
-        "UPDATE accounts SET pending_email = ?2, updated_at = ?3 WHERE id = ?1"
-      ).bind(account.id, emailRes.normalized, now).run().catch(async () => {
-        await db.prepare("UPDATE accounts SET recovery_email = ?2, updated_at = ?3 WHERE id = ?1").bind(account.id, emailRes.normalized, now).run();
-      });
+    const column = account.identifierKind === "phone" ? "recovery_email" : "pending_email";
+    try {
+      await db.prepare(`UPDATE accounts SET ${column} = ?2, updated_at = ?3 WHERE id = ?1`).bind(account.id, emailRes.normalized, now).run();
+    } catch {
+      return { status: 500, body: { errorAr: "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u062D\u0641\u0638 \u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" } };
+    }
+    const stored = await db.prepare(`SELECT ${column} AS value FROM accounts WHERE id = ?1`).bind(account.id).first();
+    if (!stored?.value || stored.value !== emailRes.normalized) {
+      return { status: 500, body: { errorAr: "\u0627\u0644\u0628\u0631\u064A\u062F \u0645\u0627\u062A\u062D\u0641\u0638\u0634 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" } };
     }
     const delivery = await sendVerificationTo(env, account.id, emailRes.normalized, req.origin);
     return {
@@ -33901,7 +33918,8 @@ async function handleRecoveryHttp(req, accounts, env) {
       body: {
         ok: true,
         delivery,
-        messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : account.identifierKind === "phone" ? "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u064A\u0647\u060C \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0647\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u064A\u0647." : "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u062C\u062F\u064A\u062F. \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u064A\u062A\u062D\u0648\u0644 \u0628\u0639\u062F \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0627\u0628\u0637."
+        recoveryEmailMasked: maskIdentifier(emailRes.normalized, "email"),
+        messageAr: delivery === "unavailable" ? `${UNAVAILABLE_AR} \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643\u060C \u0628\u0633 \u0631\u0627\u0628\u0637 \u0627\u0644\u062A\u0623\u0643\u064A\u062F \u0645\u0634 \u0647\u064A\u062A\u0628\u0639\u062A \u0644\u062D\u062F \u0645\u0627 \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u064A\u062A\u0641\u0639\u0651\u0644.` : account.identifierKind === "phone" ? "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u064A\u0647\u060C \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0647\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u064A\u0647." : "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u062C\u062F\u064A\u062F. \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u064A\u062A\u062D\u0648\u0644 \u0628\u0639\u062F \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0627\u0628\u0637."
       }
     };
   }
@@ -33971,6 +33989,130 @@ async function handleRecoveryHttp(req, accounts, env) {
     };
   }
   return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
+}
+
+// edge-worker/study-steps.ts
+var STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+var PROMPT_VERSION = "study-steps-v1";
+function lessonCodeFromNodeId(nodeId) {
+  const match = /^node_([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(nodeId);
+  return match ? match[1] : null;
+}
+var IMPERATIVE = /^(اقرأ|اكتب|حدّد|حدد|افتح|أغلق|اغلق|استرجع|لخّص|لخص|ارسم|قارن|صنّف|صنف|اشرح|راجع|اختبر|عدّد|عدد|اربط|حلّل|حلل|استخرج|دوّن|دون|اسأل|طبّق|طبق)/;
+function toInt(value) {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
+  if (typeof value !== "string") return NaN;
+  const latin = value.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 1632));
+  const found = /(\d{1,3})/.exec(latin);
+  return found ? Number(found[1]) : NaN;
+}
+function parseGeneratedSteps(raw, lesson) {
+  const text = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
+  const start = text.indexOf("[");
+  const end = text.lastIndexOf("]");
+  if (start < 0 || end <= start) return null;
+  let parsed;
+  try {
+    parsed = JSON.parse(text.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+  if (!Array.isArray(parsed)) return null;
+  const titleWords = lesson.title.replace(/[^\u0621-\u064A\s]/g, " ").split(/\s+/).filter((word) => word.length > 3);
+  const steps = [];
+  for (const item2 of parsed) {
+    if (typeof item2 !== "object" || item2 === null) continue;
+    const record2 = item2;
+    const label = String(record2.label ?? record2.step ?? "").trim();
+    const minutes = toInt(record2.minutes);
+    if (label.length < 12) continue;
+    if (!IMPERATIVE.test(label)) continue;
+    if (!Number.isFinite(minutes) || minutes < 3 || minutes > 30) continue;
+    const mentionsPage = lesson.pageStart !== null && new RegExp(`(\u0635|\u0635\u0641\u062D\u0629)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
+    const mentionsTitle = titleWords.some((word) => label.includes(word));
+    if (!mentionsPage && !mentionsTitle) continue;
+    steps.push({
+      id: `s${steps.length + 1}`,
+      order: steps.length + 1,
+      label,
+      hint: String(record2.hint ?? "").trim().slice(0, 160),
+      minutes
+    });
+    if (steps.length === 5) break;
+  }
+  if (steps.length < 3) return null;
+  return steps;
+}
+function buildStepsPrompt(lesson) {
+  const pages = lesson.pageStart && lesson.pageEnd ? `\u0635 ${lesson.pageStart}\u2013${lesson.pageEnd}` : "\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0646\u0635";
+  const body = lesson.text.slice(0, 12e3);
+  return {
+    system: [
+      "\u0623\u0646\u062A \u0628\u062A\u0643\u062A\u0628 \u062E\u0637\u0648\u0627\u062A \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0637\u0627\u0644\u0628 \u062B\u0627\u0646\u0648\u064A \u0645\u0635\u0631\u064A.",
+      "\u0643\u0644 \u062E\u0637\u0648\u0629 \u0641\u0639\u0644 \u0623\u0645\u0631 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0628\u0627\u0644\u062A\u062D\u062F\u064A\u062F \u2014 \u0635\u0641\u062D\u0629\u060C \u0641\u0643\u0631\u0629\u060C \u0645\u0635\u0637\u0644\u062D\u060C \u0623\u0648 \u0633\u0624\u0627\u0644 \u0645\u0646 \u0646\u0635\u0647.",
+      "\u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u062C\u0645\u0644\u0629 \u0639\u0627\u0645\u0629 \u062A\u0635\u0644\u062D \u0644\u0623\u064A \u062F\u0631\u0633 (\u0632\u064A \xAB\u062D\u062F\u0651\u062F \u0645\u0627 \u064A\u062D\u062A\u0627\u062C \u062D\u0641\u0638\u064B\u0627\xBB \u0623\u0648 \xAB\u0627\u0635\u0646\u0639 \u0628\u0637\u0627\u0642\u0629 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631\xBB).",
+      "\u0663 \u0625\u0644\u0649 \u0665 \u062E\u0637\u0648\u0627\u062A. \u0643\u0644 \u062E\u0637\u0648\u0629 \u0663-\u0662\u0665 \u062F\u0642\u064A\u0642\u0629.",
+      '\u0631\u062F\u0651 \u0628\u0640JSON \u0641\u0642\u0637\u060C \u0628\u0627\u0644\u0634\u0643\u0644: [{"label":"...","hint":"...","minutes":8}]'
+    ].join("\n"),
+    user: `\u0627\u0644\u062F\u0631\u0633: ${lesson.title}
+${pages}
+
+\u0627\u0644\u0646\u0635:
+${body}`
+  };
+}
+async function readLessonText(db, code) {
+  if (!db) return null;
+  try {
+    const row = await db.prepare("SELECT code, title, page_start, page_end, text FROM lesson_texts WHERE code = ?").bind(code).first();
+    return row ?? null;
+  } catch {
+    return null;
+  }
+}
+async function readCachedSteps(db, code) {
+  if (!db) return null;
+  try {
+    const row = await db.prepare("SELECT steps_json, prompt_version FROM lesson_steps WHERE code = ?").bind(code).first();
+    if (!row || row.prompt_version !== PROMPT_VERSION) return null;
+    const parsed = JSON.parse(row.steps_json);
+    return Array.isArray(parsed) && parsed.length >= 3 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+async function writeCachedSteps(db, code, steps) {
+  if (!db) return;
+  try {
+    await db.prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at").bind(code, JSON.stringify(steps), STEPS_MODEL, PROMPT_VERSION, (/* @__PURE__ */ new Date()).toISOString()).run();
+  } catch {
+  }
+}
+async function stepsForLesson(env, code, options = {}) {
+  const cached2 = await readCachedSteps(env.DB, code);
+  if (cached2) return cached2;
+  if (options.generate === false) return null;
+  const lesson = await readLessonText(env.DB, code);
+  if (!lesson || !env.AI) return null;
+  const prompt = buildStepsPrompt(lesson);
+  let raw = "";
+  try {
+    const reply = await env.AI.run(STEPS_MODEL, {
+      messages: [
+        { role: "system", content: prompt.system },
+        { role: "user", content: prompt.user }
+      ],
+      max_tokens: 700,
+      temperature: 0.3
+    });
+    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
+  } catch {
+    return null;
+  }
+  const steps = parseGeneratedSteps(raw, lesson);
+  if (!steps) return null;
+  await writeCachedSteps(env.DB, code, steps);
+  return steps;
 }
 
 // edge-worker/sie-worker.ts
@@ -34702,6 +34844,21 @@ var sie_worker_default = {
             setCookies
           );
         }
+      }
+      if (method === "GET" && url2.pathname === "/api/core/study-steps") {
+        const code = lessonCodeFromNodeId(url2.searchParams.get("nodeId") ?? "");
+        const generate = (url2.searchParams.get("generate") ?? "1") !== "0";
+        const steps = code ? await stepsForLesson(env, code, { generate }) : null;
+        return jsonResponse2(
+          {
+            nodeId: url2.searchParams.get("nodeId") ?? "",
+            code,
+            steps: steps ?? [],
+            origin: steps ? "lesson" : "template"
+          },
+          200,
+          setCookies
+        );
       }
       const isBootstrapRead = method === "GET" && (url2.pathname === "/api/core/bootstrap" || url2.pathname === "/api/core/bootstrap/");
       const bootstrapKey = `${viewer.userId ?? `guest:${sid}`}|${isDemo ? 1 : 0}`;
