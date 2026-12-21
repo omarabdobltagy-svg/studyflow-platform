@@ -135,6 +135,16 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
     }
   }
 
+  async function saveState(studentKey: string, state: CoreState): Promise<void> {
+    await db
+      .prepare(
+        `INSERT INTO states (student_key, payload, updated_at) VALUES (?1, ?2, ?3)
+         ON CONFLICT(student_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
+      )
+      .bind(studentKey, JSON.stringify(state), new Date().toISOString())
+      .run();
+  }
+
   return {
     async load(studentKey: string): Promise<CoreState | null> {
       const row = await db
@@ -151,20 +161,28 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
         if (state.student && studentKey.startsWith("user:")) {
           state.student.personalScope = await personalScopeFor(studentKey.slice("user:".length));
         }
+        /* `isSeed` is not a student setting: it means "this is the demo state".
+           A real account inherited it from a guest draft before 21 Dec, and it
+           carried Omar's book positions and exclusions into someone else's plan.
+           Corrected here, once, and logged with the account and the time.
+           `personalScope` is deliberately untouched: it comes from the account
+           row above, so the account it belongs to keeps its own positions. */
+        if (state.isSeed === true && studentKey.startsWith("user:")) {
+          state.isSeed = false;
+          /* The stored plan was built with the demo rules; blank the curriculum
+             stamp so the next read rebuilds it for a real student. */
+          state.curriculumVersion = "";
+          await saveState(studentKey, state);
+          console.log(
+            JSON.stringify({ event: "state.isSeed.corrected", studentKey, at: new Date().toISOString() }),
+          );
+        }
         return state;
       } catch {
         return null;
       }
     },
-    async save(studentKey: string, state: CoreState): Promise<void> {
-      await db
-        .prepare(
-          `INSERT INTO states (student_key, payload, updated_at) VALUES (?1, ?2, ?3)
-           ON CONFLICT(student_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`,
-        )
-        .bind(studentKey, JSON.stringify(state), new Date().toISOString())
-        .run();
-    },
+    save: saveState,
     async clear(studentKey: string): Promise<void> {
       await db.prepare("DELETE FROM states WHERE student_key = ?1").bind(studentKey).run();
     },
