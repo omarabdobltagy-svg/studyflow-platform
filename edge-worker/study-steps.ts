@@ -204,7 +204,9 @@ export function parseGeneratedSteps(raw: string, lesson: { title: string; pageSt
 /** الطلب: نص الدرس + عنوانه + صفحاته، والمطلوب مخرَج JSON بس. */
 export function buildStepsPrompt(lesson: { title: string; pageStart: number | null; pageEnd: number | null; text: string }): { system: string; user: string } {
   const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
-  const body = lesson.text.slice(0, 12000);
+  /* القص عند ١٢٠٠٠ حرف ممكن يقطع زوج surrogate في النص، وGoogle بترفض الطلب
+     كله بـ400 «invalid argument». بنقص على حدود الحروف الكاملة. */
+  const body = Array.from(lesson.text).slice(0, 12000).join("");
   return {
     system: [
       "أنت بتكتب خطوات مذاكرة لطالب ثانوي مصري.",

@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "8fad42fbb5894c8fdf35578e1c1b03cc858138bc";
+var BUILD_COMMIT = "593c0fbe87c4eba5f2ef854f1a1bcc72c0d0dc04";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "wip(canvas): data-* \u0644\u0644\u0642\u064A\u0627\u0633 + \u062A\u0645\u0631\u0643\u0632 \u0631\u0623\u0633\u064A \u0644\u0644\u0643\u0627\u0631\u062A \u2014 \u0633\u0642\u0641 \u0627\u0644\u0645\u0633\u0631\u062D \u0627\u062A\u0634\u0627\u0644 (\u0628\u064A\u0632\u062D\u0651 \u0623\u0641\u0642\u064A)";
-var BUILD_AT = "2026-12-21T04:52:14.634Z";
+var BUILD_SUBJECT = "feat(steps): \u062A\u0648\u0644\u064A\u062F \u0645\u0633\u0628\u0642 \u0644\u0643\u0644 \u0627\u0644\u062F\u0631\u0648\u0633 \u2014 \u0631\u0627\u0648\u062A \u0625\u062F\u0627\u0631\u064A + \u062F\u0641\u0639\u0629 \u0641\u064A \u0627\u0644\u0640cron";
+var BUILD_AT = "2026-12-21T04:55:11.474Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34131,7 +34131,7 @@ function parseGeneratedSteps(raw, lesson) {
 }
 function buildStepsPrompt(lesson) {
   const pages = lesson.pageStart && lesson.pageEnd ? `\u0635 ${lesson.pageStart}\u2013${lesson.pageEnd}` : "\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0646\u0635";
-  const body = lesson.text.slice(0, 12e3);
+  const body = Array.from(lesson.text).slice(0, 12e3).join("");
   return {
     system: [
       "\u0623\u0646\u062A \u0628\u062A\u0643\u062A\u0628 \u062E\u0637\u0648\u0627\u062A \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0637\u0627\u0644\u0628 \u062B\u0627\u0646\u0648\u064A \u0645\u0635\u0631\u064A.",
