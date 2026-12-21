@@ -113,6 +113,8 @@ export function WeekBoard({
         return (
           <section
             key={day.date}
+            /* ترتيب الصف في حركة الدخول: الأيام بتنزل واحدة ورا التانية. */
+            style={{ ["--i" as string]: days.indexOf(day) }}
             className={styles.row}
             data-today={isToday || undefined}
             data-bare={isBare || undefined}

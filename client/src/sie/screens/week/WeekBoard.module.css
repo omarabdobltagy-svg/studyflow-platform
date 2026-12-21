@@ -477,3 +477,45 @@
     font-size: 15px;
   }
 }
+
+/* ============================================================================
+   الحركة: الأسبوع بينزل صف ورا صف، والصف بيلتفت تحت الإصبع وبيهدأ على
+   الهوفر. مفيش حركة على البلاطات الجانبية ولا على الأرضية — دي متجمّدة.
+   ============================================================================ */
+@keyframes rowIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes todayPulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--signal, #e2661f) 34%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--signal, #e2661f) 0%, transparent); }
+}
+
+.row {
+  animation: rowIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  transition: transform 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    border-color: color-mix(in srgb, var(--signal, #e2661f) 34%, var(--line));
+  }
+}
+
+.row:active {
+  transform: scale(0.995);
+}
+
+.row[data-today] .dayCell {
+  animation: todayPulse 2.6s ease-out 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row,
+  .row[data-today] .dayCell {
+    animation: none;
+    transition: none;
+  }
+}
