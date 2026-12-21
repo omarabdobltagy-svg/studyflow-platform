@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "9243e451bb57efd5829e5a09934dc5130c3ddd60";
+var BUILD_COMMIT = "7482bbe8fdb6ef645ecd194a1308f49e3876f94d";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "chore(debug): \u0627\u0644\u0631\u0627\u0648\u062A \u062A\u062D\u062A /api/core \u0639\u0634\u0627\u0646 \u064A\u0648\u0635\u0644\u0647 \u0627\u0644\u0631\u0627\u0648\u062A\u0631";
-var BUILD_AT = "2026-12-21T04:10:06.168Z";
+var BUILD_SUBJECT = "feat(steps): Hydrogen \u0623\u0633\u0627\u0633\u064A \u0648Qwen \u0645\u0633\u0627\u0639\u062F \u0641\u064A \u0633\u0644\u0633\u0644\u0629 \u0648\u0627\u062D\u062F\u0629";
+var BUILD_AT = "2026-12-21T04:10:57.760Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33994,6 +33994,23 @@ async function handleRecoveryHttp(req, accounts, env) {
   return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
 }
 
+// core/ai/pickModel.ts
+var QWEN_DEFAULT = "@cf/qwen/qwen3.8-27b";
+var LITE_DEFAULT = "gemini-3.5-flash-lite";
+var HEAVY = ["plan", "explain", "arabic-content", "grade"];
+function isHeavyTask(task) {
+  return HEAVY.includes(task);
+}
+function pickModel(task, env = {}) {
+  const qwen = env.qwen || QWEN_DEFAULT;
+  const lite = env.lite || LITE_DEFAULT;
+  const hydrogen = env.hydrogen || null;
+  const order = isHeavyTask(task) ? [hydrogen, qwen, lite] : [qwen, hydrogen, lite];
+  const chain = order.filter((m) => Boolean(m));
+  const deduped = chain.filter((m, i) => chain.indexOf(m) === i);
+  return { primary: deduped[0], chain: deduped };
+}
+
 // edge-worker/study-steps.ts
 var STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
 var PROMPT_VERSION = "study-steps-v1";
@@ -34099,6 +34116,57 @@ ${pages}
 ${body}`
   };
 }
+async function runModel(env, model, prompt) {
+  if (model.startsWith("@cf/")) {
+    if (!env.AI) return { text: "", finishReason: null, usage: null, error: "\u0627\u0644\u0640AI binding \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" };
+    try {
+      const reply = await env.AI.run(model, {
+        messages: [
+          { role: "system", content: prompt.system },
+          { role: "user", content: prompt.user }
+        ],
+        max_tokens: 700,
+        temperature: 0.3
+      });
+      if (typeof reply === "string") return { text: reply, finishReason: null, usage: null, error: null };
+      const choices = reply.choices;
+      const content = choices?.[0]?.message?.content;
+      const text = content ?? reply.response ?? "";
+      return {
+        text: typeof text === "string" ? text : "",
+        finishReason: choices?.[0]?.finish_reason ?? null,
+        usage: reply.usage ?? null,
+        error: null
+      };
+    } catch (error62) {
+      return { text: "", finishReason: null, usage: null, error: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
+    }
+  }
+  const key = env.GEMINI_API_KEY ?? "";
+  if (!key) return { text: "", finishReason: null, usage: null, error: "\u0645\u0641\u064A\u0634 GEMINI_API_KEY \u0639\u0644\u0649 \u0627\u0644\u0640worker" };
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: prompt.system }] },
+        contents: [{ role: "user", parts: [{ text: prompt.user }] }],
+        generationConfig: { maxOutputTokens: 1200, temperature: 0.3, responseMimeType: "application/json" }
+      })
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { text: "", finishReason: null, usage: body?.usageMetadata ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "\u062E\u0637\u0623 \u0645\u0646 Google"}` };
+    }
+    const text = (body.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
+    return { text, finishReason: body.candidates?.[0]?.finishReason ?? null, usage: body?.usageMetadata ?? null, error: null };
+  } catch (error62) {
+    return { text: "", finishReason: null, usage: null, error: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
+  }
+}
+function stepsChain(env) {
+  return pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL }).chain;
+}
 async function readLessonText(db, code) {
   if (!db) return null;
   try {
@@ -34139,61 +34207,45 @@ async function debugStepsForLesson(env, code) {
     aiError: null,
     parseReason: null,
     rejected: [],
-    steps: null
+    steps: null,
+    answeredBy: null,
+    attempts: []
   };
   const lesson = await readLessonText(env.DB, code);
   if (!lesson) return { ...base, parseReason: "\u0645\u0641\u064A\u0634 \u0646\u0635 \u0644\u0644\u062F\u0631\u0633 \u0641\u064A lesson_texts" };
   base.hasText = true;
   base.textChars = (lesson.text ?? "").length;
-  if (!env.AI) return { ...base, aiError: "\u0627\u0644\u0640AI binding \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" };
   const prompt = buildStepsPrompt(lesson);
-  let raw = "";
-  try {
-    const reply = await env.AI.run(STEPS_MODEL, {
-      messages: [
-        { role: "system", content: prompt.system },
-        { role: "user", content: prompt.user }
-      ],
-      max_tokens: 700,
-      temperature: 0.3
-    });
-    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
-    if (!raw && reply && typeof reply === "object") {
-      const asRecord = reply;
-      base.usage = asRecord.usage ?? asRecord.result?.usage ?? null;
-      base.rawReply = JSON.stringify(reply).slice(0, 4e3);
+  const attempts = [];
+  for (const model of stepsChain(env)) {
+    const reply = await runModel(env, model, prompt);
+    const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635", rejected: [] };
+    attempts.push({ model, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, parseReason: parsed.reason });
+    if (!reply.error && reply.text && parsed.steps) {
+      return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
     }
-  } catch (error62) {
-    return { ...base, aiError: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
+    if (!base.raw && reply.text) base.raw = reply.text;
+    if (!base.aiError && reply.error) base.aiError = reply.error;
+    if (!base.parseReason && parsed.reason) base.parseReason = parsed.reason;
   }
-  const parsed = parseGeneratedStepsDetailed(raw, lesson);
-  return { ...base, raw, parseReason: parsed.reason, rejected: parsed.rejected, steps: parsed.steps };
+  return { ...base, answeredBy: null, attempts };
 }
 async function stepsForLesson(env, code, options = {}) {
   const cached2 = await readCachedSteps(env.DB, code);
   if (cached2) return cached2;
   if (options.generate === false) return null;
   const lesson = await readLessonText(env.DB, code);
-  if (!lesson || !env.AI) return null;
+  if (!lesson) return null;
   const prompt = buildStepsPrompt(lesson);
-  let raw = "";
-  try {
-    const reply = await env.AI.run(STEPS_MODEL, {
-      messages: [
-        { role: "system", content: prompt.system },
-        { role: "user", content: prompt.user }
-      ],
-      max_tokens: 700,
-      temperature: 0.3
-    });
-    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
-  } catch {
-    return null;
+  for (const model of stepsChain(env)) {
+    const reply = await runModel(env, model, prompt);
+    if (reply.error || !reply.text) continue;
+    const steps = parseGeneratedSteps(reply.text, lesson);
+    if (!steps) continue;
+    await writeCachedSteps(env.DB, code, steps);
+    return steps;
   }
-  const steps = parseGeneratedSteps(raw, lesson);
-  if (!steps) return null;
-  await writeCachedSteps(env.DB, code, steps);
-  return steps;
+  return null;
 }
 
 // edge-worker/sie-worker.ts
