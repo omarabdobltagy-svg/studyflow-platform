@@ -631,7 +631,11 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 
 @media (max-width:1279px){
   .mw-body{height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
-  .mw-app{width:100%;height:auto;min-height:100vh;transform:none!important;border-radius:0;overflow:visible}
+  .mw-app{width:100%;height:auto;min-height:100vh;transform:none!important;border-radius:0;overflow:visible;
+    /* الهامش السالب بتاع الأرتبورد المتقاس (calc(-820px * (1 - --scale))) لازم
+       يمشي مع الترانسفورم. الترانسفورم بيتشال هنا، والهامش فضل: كان بياكل
+       الـpadding-bottom ويطلّع آخر كارت تحت الشريط (٢٦px عند ٨٢٠ و٤٥px عند ٩٠٠). */
+    margin-bottom:0!important}
   /* the stacked phone canvas is taller than the screen, and the flex centring
      inherited from the tablet block pushed its top 302px above the scroll
      origin, so the head of the plan was cut off; it starts at the top */
