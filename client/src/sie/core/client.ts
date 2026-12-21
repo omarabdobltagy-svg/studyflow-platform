@@ -482,6 +482,12 @@ export const coreApiClient: CoreApiClient = {
         }
       }
       const snap = applyDemoProgress(body);
+      /* `plan.lastKnown` بييجي من السيرفر كمان، والبانر في `AppShell` كان
+         بيتعلّق بيه — فطالب متصل كان بيقرا «مفيش اتصال بالنت — دي آخر نسخة
+         محفوظة من خطتك». الحقل ده معناه هنا حاجة واحدة بس: الرد ده جه من كاش
+         الجهاز (المسارين فوق). أي رد ناجح من السيرفر بيصفّره، والخطة نفسها
+         ما بتتغيّرش. */
+      if (snap.plan) snap.plan.lastKnown = false;
       saveLastKnownSnapshot(snap);
       return snap;
     } catch (err) {
