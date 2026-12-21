@@ -11,9 +11,54 @@ import { isDemoMode } from "./demo";
 
 export type LessonStep = { id: string; order: number; label: string; hint: string; minutes: number };
 
-type Reply = { nodeId: string; code: string | null; steps: LessonStep[]; origin: "lesson" | "template" };
+export type StudyMethodInfo = {
+  methodId: string;
+  nameAr: string;
+  nameEn: string;
+  author: string;
+  sourceShort: string;
+  whenToUse: string;
+  whyAr: string;
+  steps: LessonStep[];
+  quickSteps: LessonStep[];
+  quickMinutes: number;
+  libraryVersion: number;
+};
+
+type Reply = {
+  nodeId: string;
+  code: string | null;
+  steps: LessonStep[];
+  origin: "lesson" | "template";
+  /* ليه القالب: السيرفر بقى يقول السبب، والشاشة كانت بتسيبه في السيرفر. */
+  reason?: string | null;
+  detailAr?: string | null;
+  method?: StudyMethodInfo | null;
+};
 
 const cache = new Map<string, LessonStep[]>();
+/** آخر سبب رجوع للقالب لكل درس، عشان الشاشة تقوله بدل ما تسكت. */
+const reasons = new Map<string, string>();
+/** الطريقة اللي المكتبة اختارتها لكل درس. */
+const methods = new Map<string, StudyMethodInfo>();
+
+export function studyStepsReason(nodeId: string): string | null {
+  return reasons.get(nodeId) ?? null;
+}
+
+export function studyStepsMethod(nodeId: string): StudyMethodInfo | null {
+  return methods.get(nodeId) ?? null;
+}
+
+/** نص السبب للطالب: اللي السيرفر قاله، أو سطر عام لما مفيش سبب. */
+function reasonText(body: Reply): string {
+  const detail = (body.detailAr ?? "").trim();
+  if (detail) return detail;
+  if (body.reason === "no-text") return "الدرس ده لسه مفيش له نص، فالخطوات دي مؤقتة";
+  if (body.reason === "cache-only") return "الخطوات لسه بتتولد، دي نسخة مؤقتة";
+  if (body.reason === "bad-node") return "مش قادرين نلاقي الدرس ده، الخطوات دي مؤقتة";
+  return "مش قادرين نولّد خطوات الدرس دلوقتي، دي خطوات مؤقتة";
+}
 
 /** بيقرا الكاش بس — الفتح العادي للشاشة ما بيستهلكش neuron. */
 export async function readCachedStudySteps(nodeId: string): Promise<LessonStep[] | null> {
@@ -24,7 +69,12 @@ export async function readCachedStudySteps(nodeId: string): Promise<LessonStep[]
     const res = await fetch(`/api/core/study-steps?${params.toString()}`, { credentials: "same-origin" });
     if (!res.ok) return null;
     const body = (await res.json()) as Reply;
-    if (body.origin !== "lesson" || body.steps.length === 0) return null;
+    if (body.method) methods.set(nodeId, body.method);
+    if (body.origin !== "lesson" || body.steps.length === 0) {
+      reasons.set(nodeId, reasonText(body));
+      return null;
+    }
+    reasons.delete(nodeId);
     cache.set(nodeId, body.steps);
     return body.steps;
   } catch {
@@ -42,7 +92,12 @@ export async function generateStudySteps(nodeId: string): Promise<LessonStep[] |
     const res = await fetch(`/api/core/study-steps?${params.toString()}`, { credentials: "same-origin" });
     if (!res.ok) return null;
     const body = (await res.json()) as Reply;
-    if (body.origin !== "lesson" || body.steps.length === 0) return null;
+    if (body.method) methods.set(nodeId, body.method);
+    if (body.origin !== "lesson" || body.steps.length === 0) {
+      reasons.set(nodeId, reasonText(body));
+      return null;
+    }
+    reasons.delete(nodeId);
     cache.set(nodeId, body.steps);
     return body.steps;
   } catch {
@@ -55,11 +110,17 @@ export type StudyStepsState = {
   steps: LessonStep[] | null;
   /** بنولّد دلوقتي — الشاشة بتعرض skeleton خفيف. */
   generating: boolean;
+  /** ليه الخطوات دي مؤقتة — `null` لما تكون مولّدة من الدرس فعلًا. */
+  fallbackReason: string | null;
+  /** الطريقة اللي المكتبة اختارتها للدرس. */
+  method: StudyMethodInfo | null;
 };
 
 export function useStudySteps(nodeId: string | null, enabled: boolean): StudyStepsState {
   const [steps, setSteps] = useState<LessonStep[] | null>(nodeId ? cache.get(nodeId) ?? null : null);
   const [generating, setGenerating] = useState(false);
+  const [fallbackReason, setFallbackReason] = useState<string | null>(nodeId ? studyStepsReason(nodeId) : null);
+  const [method, setMethod] = useState<StudyMethodInfo | null>(nodeId ? studyStepsMethod(nodeId) : null);
 
   useEffect(() => {
     if (!nodeId || !enabled) return;
@@ -73,12 +134,16 @@ export function useStudySteps(nodeId: string | null, enabled: boolean): StudySte
       if (!alive) return;
       if (cached) {
         setSteps(cached);
+        setFallbackReason(null);
+        setMethod(studyStepsMethod(nodeId));
         return;
       }
       setGenerating(true);
       const generated = await generateStudySteps(nodeId);
       if (!alive) return;
       setGenerating(false);
+      setFallbackReason(studyStepsReason(nodeId));
+      setMethod(studyStepsMethod(nodeId));
       if (generated) setSteps(generated);
     })();
     return () => {
@@ -86,5 +151,5 @@ export function useStudySteps(nodeId: string | null, enabled: boolean): StudySte
     };
   }, [nodeId, enabled]);
 
-  return { steps, generating };
+  return { steps, generating, fallbackReason, method };
 }
