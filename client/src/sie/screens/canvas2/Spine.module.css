@@ -228,15 +228,21 @@
 }
 .satDot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .sat[data-done="true"] .satDot { background: var(--done, #5BA187); }
-/* عنوان الخطوة بيتقري كامل. كان `nowrap` + `ellipsis` بيقصّ أي عنوان أطول
-   من سطر لـ«…» — والطالب بيقرا نص ناقص ويفتكر إنه ده كله. السطر بيلفّ،
-   والكارت بيطول معاه. */
+/* عنوان الخطوة: سطرين مقروءين وبعدهم «…». كان سطر واحد بـ`nowrap` فبيقص
+   أي عنوان طويل؛ ولما سِيبته يلفّ من غير حد، الصف طول وطلع على الصف اللي
+   فوقه وغطّى رسالة «الخطوات لسه بتتخطط». الحد هنا هو اللي بيمنع التركيب،
+   والهوامش الجانبية بتوقّفه قبل عمود النقط. */
 .satTitle {
   font-size: 12.5px;
   line-height: 1.3;
   color: var(--ink, #EDECEC);
   white-space: normal;
   overflow-wrap: anywhere;
+  padding-inline-end: 10px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .satCount { font-size: 11px; line-height: 1; color: var(--ink-muted, #8A8178); }
 
@@ -525,8 +531,8 @@
     border: 0;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
-  /* نفس القاعدة على الموبايل: مفيش قص، العنوان بيلفّ. */
-  .satTitle { font-size: 13px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; }
+  /* نفس القاعدة على الموبايل: سطرين وبعدهم «…»، ومن غير تركيب. */
+  .satTitle { font-size: 13px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; padding-inline-end: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .satCount { font-size: 11px; line-height: 1.2; text-align: start; }
   /* آخر خطوة بتحتاج ٢٠px تحت النقطة للقوس. */
   .sats > .sat:last-child { margin-bottom: 20px; }
