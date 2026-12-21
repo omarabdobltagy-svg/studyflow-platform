@@ -19774,13 +19774,13 @@ function _promise(Class2, innerType) {
 }
 // @__NO_SIDE_EFFECTS__
 function _custom(Class2, fn, _params) {
-  const norm = normalizeParams(_params);
-  norm.abort ?? (norm.abort = true);
+  const norm2 = normalizeParams(_params);
+  norm2.abort ?? (norm2.abort = true);
   const schema = new Class2({
     type: "custom",
     check: "custom",
     fn,
-    ...norm
+    ...norm2
   });
   return schema;
 }
@@ -32359,10 +32359,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "359613e3a7d5ab5027205c685fff737dc955e03e";
+var BUILD_COMMIT = "40d8ac6dc9ab164609f8d7b5bf60658e5ead20af";
 var BUILD_BRANCH = "mehwar/live-final";
-var BUILD_SUBJECT = "\u0627\u0644\u0628\u0627\u062C \u0648\u062D\u0634\u0648\u0629 \u0622\u062E\u0631 \u0627\u0644\u0643\u0627\u0631\u062A \u0628\u064A\u0642\u064A\u0633\u0648\u0627 \u0627\u0644\u0634\u0631\u064A\u0637 \u0627\u0644\u0638\u0627\u0647\u0631 \u0645\u0646 \u0627\u0644\u0628\u0627\u062C \u0646\u0641\u0633\u0647 (routes \u0628\u064A\u0631\u0633\u0645\u0647 \u0639\u0644\u0649 \u0643\u0644 \u0627\u0644\u0634\u0627\u0634\u0627\u062A\u060C AppShell \u0645\u0634 \u0645\u0648\u062C\u0648\u062F\u0629 \u0639\u0644\u0649 /canvas)";
-var BUILD_AT = "2026-12-21T16:39:13.961Z";
+var BUILD_SUBJECT = "\u0627\u0644\u0645\u0633\u0627\u0631: \u0627\u0644\u0635\u0641 \u0627\u0644\u0646\u0634\u0637 \u0628\u0644\u0627 \u062E\u0644\u0641\u064A\u0629 \u0631\u0645\u0627\u062F\u064A\u0629 (\u0627\u0644\u062E\u0637 \u0627\u0644\u0628\u0631\u062A\u0642\u0627\u0644\u064A \u0647\u0648 \u0627\u0644\u0645\u0624\u0634\u0631) + \u0668px \u0628\u064A\u0646 \u0646\u0635 \u0627\u0644\u062E\u0637\u0648\u0629 \u0648\u062E\u0637 \u0627\u0644\u0645\u0633\u0627\u0631";
+var BUILD_AT = "2026-12-21T16:44:54.150Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34535,6 +34535,376 @@ async function handleReadApi(request, env, url2) {
   return json2({ error: "not found" }, 404);
 }
 
+// edge-worker/guardian.ts
+async function ensureBotTables(db) {
+  const statements = [
+    `CREATE TABLE IF NOT EXISTS bot_chats (
+       chat_id TEXT PRIMARY KEY,
+       role TEXT NOT NULL,
+       linked_at TEXT
+     )`,
+    `CREATE TABLE IF NOT EXISTS student_chats (
+       chat_id TEXT PRIMARY KEY,
+       user_id TEXT NOT NULL,
+       linked_at TEXT NOT NULL
+     )`,
+    /* ولي أمر واحد ممكن يتابع أكتر من طالب: الصف هنا لكل (شات، طالب). */
+    `CREATE TABLE IF NOT EXISTS guardian_chats (
+       chat_id TEXT NOT NULL,
+       user_id TEXT NOT NULL,
+       linked_at TEXT NOT NULL,
+       last_alert_at TEXT,
+       PRIMARY KEY (chat_id, user_id)
+     )`,
+    /* الأرقام اللي الطالب قال إنها لولي أمره. المطابقة بتحصل عليها. */
+    `CREATE TABLE IF NOT EXISTS guardian_phones (
+       user_id TEXT NOT NULL,
+       phone TEXT NOT NULL,
+       created_at TEXT NOT NULL,
+       PRIMARY KEY (user_id, phone)
+     )`,
+    /* مفتاح الطالب: بيوقف تنبيه ولي الأمر من إعداداته في أي وقت. */
+    `CREATE TABLE IF NOT EXISTS guardian_prefs (
+       user_id TEXT PRIMARY KEY,
+       alerts_enabled INTEGER NOT NULL DEFAULT 1,
+       updated_at TEXT NOT NULL
+     )`
+  ];
+  for (const sql of statements) await db.prepare(sql).run();
+}
+var BOT_WELCOME = [
+  "\u0623\u0647\u0644\u064B\u0627 \u{1F44B} \u0623\u0646\u0627 \u0628\u0648\u062A \u0645\u0650\u062D\u0648\u0631\u060C \u0628\u062A\u0627\u0639 \u0645\u0646\u0635\u0629 \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629.",
+  "",
+  "\u062F\u0648\u0633 \xAB\u0634\u0627\u0631\u0643 \u0631\u0642\u0645\u064A\xBB \u062A\u062D\u062A \u0648\u0623\u0646\u0627 \u0623\u0648\u0635\u0644 \u0628\u062D\u0633\u0627\u0628\u0643 \u0639\u0644\u0649 \u0637\u0648\u0644: \u062E\u0637\u062A\u0643 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 \u0648\u0648\u0635\u0644\u062A \u0641\u064A\u0646. \u0648\u0644\u0648 \u0625\u0646\u062A \u0648\u0644\u064A \u0623\u0645\u0631\u060C \u0646\u0641\u0633 \u0627\u0644\u0632\u0631\u0627\u0631 \u0628\u064A\u0648\u0635\u0644\u0643 \u0628\u062D\u0633\u0627\u0628 \u0627\u0628\u0646\u0643."
+].join("\n");
+var BOT_CONTACT_UNVERIFIED = [
+  "\u0645\u0642\u062F\u0631\u062A\u0634 \u0623\u062A\u0623\u0643\u062F \u0625\u0646 \u0627\u0644\u0631\u0642\u0645 \u062F\u0647 \u0628\u062A\u0627\u0639\u0643.",
+  "",
+  "\u062C\u0631\u0651\u0628 \u0627\u0644\u0632\u0631\u0627\u0631 \u062A\u0627\u0646\u064A \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0627\u0644\u0644\u064A \u062A\u062D\u062A\u060C \u0623\u0648 \u0627\u0628\u0639\u062A\u0644\u064A \u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u0627\u0644\u0644\u064A \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643 \u0648\u0623\u0646\u0627 \u0623\u0628\u0639\u062A\u0644\u0643 \u0643\u0648\u062F."
+].join("\n");
+var BOT_NOT_REGISTERED = [
+  "\u0627\u0644\u0631\u0642\u0645 \u062F\u0647 \u0645\u0634 \u0639\u0644\u0649 \u0645\u0650\u062D\u0648\u0631 \u0644\u0633\u0647.",
+  "",
+  "\u0644\u0648 \u0639\u0627\u064A\u0632 \u062A\u0628\u062F\u0623\u060C \u0627\u0639\u0645\u0644 \u062D\u0633\u0627\u0628 \u0645\u0646 mehwar-omar.studyflow-omar.workers.dev \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0628\u0639\u062A \u0631\u0642\u0645\u0643 \u0647\u0646\u0627 \u062A\u0627\u0646\u064A.",
+  "",
+  "\u0648\u0644\u0648 \u0625\u0646\u062A \u0648\u0644\u064A \u0623\u0645\u0631: \u062E\u0644\u064A \u0627\u0644\u0637\u0627\u0644\u0628 \u064A\u0643\u062A\u0628 \u0631\u0642\u0645\u0643 \u0641\u064A \u0625\u0639\u062F\u0627\u062F\u0627\u062A\u0647 \u0627\u0644\u0623\u0648\u0644\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0628\u0639\u062A \u0631\u0642\u0645\u0643 \u0647\u0646\u0627."
+].join("\n");
+var BOT_GUARDIAN_NONE = [
+  "\u0627\u0644\u0631\u0642\u0645 \u062F\u0647 \u0645\u0634 \u0645\u0633\u062C\u0651\u0644 \u0639\u0646\u062F \u0623\u064A \u0637\u0627\u0644\u0628 \u0639\u0644\u0649 \u0645\u0650\u062D\u0648\u0631 \u0643\u0648\u0644\u064A \u0623\u0645\u0631.",
+  "",
+  "\u0644\u0648 \u0627\u0628\u0646\u0643 \u0639\u0646\u062F\u0647 \u062D\u0633\u0627\u0628: \u064A\u0641\u062A\u062D \u0645\u0650\u062D\u0648\u0631 \u2190 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u2190 \xAB\u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631\xBB\u060C \u0648\u064A\u0643\u062A\u0628 \u0631\u0642\u0645\u0643. \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0628\u0639\u062A \u0631\u0642\u0645\u0643 \u0647\u0646\u0627 \u062A\u0627\u0646\u064A."
+].join("\n");
+function guardianLinkedText(displayName) {
+  const name = (displayName ?? "").trim().split(/\s+/)[0];
+  return [
+    `\u062A\u0645 \u2705 \u0625\u0646\u062A \u0645\u062A\u0648\u0635\u0644 \u0628\u062D\u0633\u0627\u0628 ${name || "\u0627\u0628\u0646\u0643"} \u0639\u0644\u0649 \u0645\u0650\u062D\u0648\u0631.`,
+    "",
+    "\u0647\u0628\u0639\u062A\u0644\u0643 \u0647\u0646\u0627 \u0644\u0648 \u063A\u0627\u0628 \u0639\u0646 \u0627\u0644\u0645\u0646\u0635\u0629. \u0648\u0644\u0648 \u0647\u0648 \u0648\u0642\u0651\u0641 \u0627\u0644\u062A\u0646\u0628\u064A\u0647 \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A\u0647\u060C \u0627\u0644\u0631\u0633\u0627\u064A\u0644 \u0628\u062A\u0642\u0641.",
+    "",
+    "\u0627\u0633\u0623\u0644\u0646\u064A \xAB\u062D\u0627\u0644\u062A\u0647 \u0625\u064A\u0647\u061F\xBB \u0641\u064A \u0623\u064A \u0648\u0642\u062A."
+  ].join("\n");
+}
+var BOT_ALERTS_OFF = "\u0627\u062A\u0648\u0642\u0641\u062A \u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A \u2705 \u0645\u0634 \u0647\u064A\u0648\u0635\u0644\u0643 \u062A\u0646\u0628\u064A\u0647 \u062A\u0627\u0646\u064A \u063A\u064A\u0631 \u0644\u0645\u0627 \u062A\u0631\u062C\u0651\u0639\u0647\u0627 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A.";
+var BOT_ALERTS_ON = "\u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A \u0631\u062C\u0639\u062A \u2705";
+var BOT_UNLINKED = "\u0641\u0643\u064A\u062A \u0627\u0644\u0631\u0628\u0637. \u0644\u0648 \u062D\u0628\u064A\u062A \u062A\u0631\u062C\u0639\u060C \u0627\u0628\u0639\u062A \u0631\u0642\u0645\u0643 \u062A\u0627\u0646\u064A \u0641\u064A \u0623\u064A \u0648\u0642\u062A.";
+var BOT_UNKNOWN = [
+  "\u0645\u0634 \u0645\u062A\u0623\u0643\u062F \u0625\u0646\u064A \u0641\u0647\u0645\u062A.",
+  "",
+  "\u062A\u0642\u062F\u0631 \u062A\u0633\u0623\u0644\u0646\u064A: \xAB\u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\xBB \xB7 \xAB\u0623\u0646\u0627 \u0641\u064A\u0646\u061F\xBB \xB7 \xAB\u062D\u0627\u0644\u062A\u064A \u0625\u064A\u0647\u061F\xBB"
+].join("\n");
+function studentLinkedText(displayName) {
+  const name = (displayName ?? "").trim().split(/\s+/)[0];
+  return [
+    `\u062A\u0645 \u2705 ${name ? `${name}\u060C ` : ""}\u0625\u0646\u062A \u0645\u062A\u0648\u0635\u0644 \u0628\u062D\u0633\u0627\u0628\u0643 \u0639\u0644\u0649 \u0645\u0650\u062D\u0648\u0631.`,
+    "",
+    "\u0627\u0633\u0623\u0644\u0646\u064A \xAB\u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\xBB \u0623\u0648 \xAB\u0623\u0646\u0627 \u0641\u064A\u0646\xBB \u0648\u0623\u0646\u0627 \u0623\u0642\u0648\u0644\u0643."
+  ].join("\n");
+}
+var AR_MONTHS = [
+  "\u064A\u0646\u0627\u064A\u0631",
+  "\u0641\u0628\u0631\u0627\u064A\u0631",
+  "\u0645\u0627\u0631\u0633",
+  "\u0623\u0628\u0631\u064A\u0644",
+  "\u0645\u0627\u064A\u0648",
+  "\u064A\u0648\u0646\u064A\u0648",
+  "\u064A\u0648\u0644\u064A\u0648",
+  "\u0623\u063A\u0633\u0637\u0633",
+  "\u0633\u0628\u062A\u0645\u0628\u0631",
+  "\u0623\u0643\u062A\u0648\u0628\u0631",
+  "\u0646\u0648\u0641\u0645\u0628\u0631",
+  "\u062F\u064A\u0633\u0645\u0628\u0631"
+];
+function arDay(iso) {
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!parts) return iso;
+  const month = AR_MONTHS[Number(parts[2]) - 1] ?? parts[2];
+  return `${Number(parts[3])} ${month}`;
+}
+var CAIRO_OFFSET_MS = 2 * 60 * 60 * 1e3;
+var DAY_MS3 = 24 * 60 * 60 * 1e3;
+function cairoDate(at) {
+  return new Date(at.getTime() + CAIRO_OFFSET_MS).toISOString().slice(0, 10);
+}
+function cairoHour2(at) {
+  return Number(new Date(at.getTime() + CAIRO_OFFSET_MS).toISOString().slice(11, 13));
+}
+function daysBetween2(fromIso, toIso) {
+  const from = (/* @__PURE__ */ new Date(`${fromIso}T00:00:00Z`)).getTime();
+  const to = (/* @__PURE__ */ new Date(`${toIso}T00:00:00Z`)).getTime();
+  return Math.round((to - from) / DAY_MS3);
+}
+function ownPhoneFromContact(contact, fromId) {
+  if (!contact || typeof contact.phone_number !== "string") return null;
+  if (typeof fromId !== "number" || typeof contact.user_id !== "number") return null;
+  if (contact.user_id !== fromId) return null;
+  const digits = contact.phone_number.replace(/[^\d+]/g, "");
+  if (!digits) return null;
+  return digits.startsWith("+") ? digits : `+${digits}`;
+}
+function lastActiveDate(state) {
+  let latest = null;
+  const note = (iso) => {
+    if (!iso) return;
+    const day = iso.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+    if (!latest || day > latest) latest = day;
+  };
+  for (const [iso, entry] of Object.entries(state.dailyLog ?? {})) {
+    if (entry && entry.completed > 0) note(iso);
+  }
+  for (const lesson of Object.values(state.lessonStates ?? {})) {
+    if (lesson?.started || lesson?.covered || lesson?.confirmedCompletion) note(lesson.lastExposureAt ?? null);
+    for (const reviewed of lesson?.reviewedAt ?? []) note(reviewed);
+  }
+  return latest;
+}
+function inactivityFor(state, at) {
+  const follow = computeFollowThrough(state);
+  const todayIso = cairoDate(at);
+  const last = lastActiveDate(state);
+  const todayActive = follow.today.completed > 0;
+  const days = last === null ? Number.POSITIVE_INFINITY : Math.max(0, daysBetween2(last, todayIso));
+  return {
+    days: todayActive ? 0 : days,
+    lastActiveDate: last,
+    week: { planned: follow.week.planned, completed: follow.week.completed },
+    today: { planned: follow.today.planned, completed: follow.today.completed },
+    openMoved: follow.movedToTomorrow.length
+  };
+}
+function guardianAlertText(info, displayName) {
+  const name = (displayName ?? "").trim().split(/\s+/)[0] || "\u0627\u0644\u0637\u0627\u0644\u0628";
+  const days = Number.isFinite(info.days) ? info.days : 0;
+  const last = info.lastActiveDate ? `${arDay(info.lastActiveDate)}${days === 1 ? " (\u0627\u0645\u0628\u0627\u0631\u062D)" : ""}` : "\u0645\u0641\u064A\u0634";
+  const today = info.today.completed > 0 ? `${info.today.completed}` : "\u0648\u0644\u0627 \u062F\u0631\u0633";
+  return [
+    `${name} \u0628\u0642\u0627\u0644\u0647 ${days} ${days === 1 ? "\u064A\u0648\u0645" : "\u0623\u064A\u0627\u0645"} \u0645\u0627\u0639\u0645\u0644\u0634 \u062D\u0627\u062C\u0629 \u0639\u0644\u0649 \u0645\u0650\u062D\u0648\u0631.`,
+    "",
+    `\u0622\u062E\u0631 \u062D\u0627\u062C\u0629 \u0639\u0645\u0644\u0647\u0627 \u0643\u0627\u0646\u062A ${last}\u060C \u0648\u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u062F\u0647 \u062E\u0644\u0651\u0635 ${info.week.completed} \u0645\u0646 ${info.week.planned} \u062F\u0631\u0633\u060C \u0648\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 ${today}.`,
+    "",
+    "\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u062F\u064A \u0647\u064A \u0627\u0644\u0644\u064A \u0647\u0648 \u0634\u0627\u064A\u0641\u0647\u0627 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 \u0628\u0646\u0641\u0633\u0647. \u0648\u062E\u0637\u0629 \u0627\u0644\u0633\u0646\u0629 \u0645\u0627\u0634\u064A\u0629 \u0628\u0627\u0644\u062F\u0631\u0648\u0633 \u0627\u0644\u0644\u064A \u0628\u062A\u062E\u0644\u0635\u060C \u0641\u0643\u0644 \u064A\u0648\u0645 \u0628\u064A\u0639\u062F\u064A \u0645\u0646 \u063A\u064A\u0631 \u062F\u0631\u0633 \u0628\u064A\u062A\u062D\u0648\u0651\u0644 \u0644\u0636\u063A\u0637 \u0639\u0644\u0649 \u0627\u0644\u0623\u064A\u0627\u0645 \u0627\u0644\u0644\u064A \u0628\u0639\u062F\u0647.",
+    "",
+    "\u0645\u0645\u0643\u0646 \u062A\u0633\u0623\u0644\u0647 \u0639\u0646 \u062F\u0631\u0648\u0633\u0647 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u061F"
+  ].join("\n");
+}
+function guardianSnapshotText(info, todayIso, displayName) {
+  const name = (displayName ?? "").trim().split(/\s+/)[0] || "\u0627\u0644\u0637\u0627\u0644\u0628";
+  const days = Number.isFinite(info.days) ? info.days : null;
+  const when = info.lastActiveDate === null ? "\u0644\u0633\u0647 \u0645\u0627\u0639\u0645\u0644\u0634 \u062D\u0627\u062C\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629" : days === 0 ? "\u0639\u0645\u0644 \u062D\u0627\u062C\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629" : days === 1 ? `\u0622\u062E\u0631 \u062D\u0627\u062C\u0629 \u0639\u0645\u0644\u0647\u0627 \u0643\u0627\u0646\u062A ${arDay(info.lastActiveDate)} (\u0627\u0645\u0628\u0627\u0631\u062D)` : `\u0622\u062E\u0631 \u062D\u0627\u062C\u0629 \u0639\u0645\u0644\u0647\u0627 \u0643\u0627\u0646\u062A ${arDay(info.lastActiveDate)} (\u0628\u0642\u0627\u0644\u0647 ${days} \u0623\u064A\u0627\u0645)`;
+  return [
+    `${name} ${when}.`,
+    `\u0627\u0644\u0623\u0633\u0628\u0648\u0639: ${info.week.completed} \u0645\u0646 ${info.week.planned} \u062F\u0631\u0633. \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629 (${arDay(todayIso)}): ${info.today.completed > 0 ? info.today.completed : "\u0648\u0644\u0627 \u062F\u0631\u0633"}.`
+  ].join("\n");
+}
+var PHONE_KEYBOARD = {
+  keyboard: [[{ text: "\u0634\u0627\u0631\u0643 \u0631\u0642\u0645\u064A", request_contact: true }], ["\u0623\u0646\u0627 \u0648\u0644\u064A \u0623\u0645\u0631"]],
+  resize_keyboard: true,
+  one_time_keyboard: true,
+  input_field_placeholder: "\u062F\u0648\u0633 \xAB\u0634\u0627\u0631\u0643 \u0631\u0642\u0645\u064A\xBB"
+};
+var REMOVE_KEYBOARD = { remove_keyboard: true };
+async function botSend(env, chatId, text, markup) {
+  if (!env.TELEGRAM_BOT_TOKEN) return false;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        disable_web_page_preview: true,
+        ...markup ? { reply_markup: markup } : {}
+      })
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+async function roleOf(env, chatId) {
+  if (!env.DB) return null;
+  try {
+    const row = await env.DB.prepare("SELECT role FROM bot_chats WHERE chat_id = ?1").bind(chatId).first();
+    return row?.role === "student" || row?.role === "guardian" ? row.role : null;
+  } catch {
+    return null;
+  }
+}
+async function rememberRole(env, chatId, role, at) {
+  if (!env.DB) return;
+  await ensureBotTables(env.DB);
+  await env.DB.prepare(
+    `INSERT INTO bot_chats (chat_id, role, linked_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT(chat_id) DO UPDATE SET role = excluded.role, linked_at = excluded.linked_at`
+  ).bind(chatId, role, at.toISOString()).run();
+}
+async function studentOf(env, chatId) {
+  if (!env.DB) return null;
+  try {
+    const row = await env.DB.prepare("SELECT user_id FROM student_chats WHERE chat_id = ?1").bind(chatId).first();
+    return row?.user_id ?? null;
+  } catch {
+    return null;
+  }
+}
+async function linkStudent(env, chatId, userId, at = /* @__PURE__ */ new Date()) {
+  if (!env.DB) return;
+  await ensureBotTables(env.DB);
+  await env.DB.prepare(
+    `INSERT INTO student_chats (chat_id, user_id, linked_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT(chat_id) DO UPDATE SET user_id = excluded.user_id, linked_at = excluded.linked_at`
+  ).bind(chatId, userId, at.toISOString()).run();
+  await rememberRole(env, chatId, "student", at);
+}
+async function studentsOfGuardian(env, chatId) {
+  if (!env.DB) return [];
+  try {
+    const rows = await env.DB.prepare("SELECT user_id FROM guardian_chats WHERE chat_id = ?1 ORDER BY linked_at").bind(chatId).all();
+    return (rows.results ?? []).map((row) => row.user_id);
+  } catch {
+    return [];
+  }
+}
+async function linkGuardian(env, chatId, userId, at = /* @__PURE__ */ new Date()) {
+  if (!env.DB) return;
+  await ensureBotTables(env.DB);
+  await env.DB.prepare(
+    `INSERT INTO guardian_chats (chat_id, user_id, linked_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT(chat_id, user_id) DO UPDATE SET linked_at = excluded.linked_at`
+  ).bind(chatId, userId, at.toISOString()).run();
+  await rememberRole(env, chatId, "guardian", at);
+}
+async function guardianPhonesFor(env, userId) {
+  if (!env.DB) return [];
+  const rows = await env.DB.prepare("SELECT phone FROM guardian_phones WHERE user_id = ?1").bind(userId).all();
+  return (rows.results ?? []).map((row) => row.phone);
+}
+async function studentsForGuardianPhone(env, phone) {
+  if (!env.DB) return [];
+  const rows = await env.DB.prepare("SELECT user_id FROM guardian_phones WHERE phone = ?1").bind(phone).all();
+  return (rows.results ?? []).map((row) => row.user_id);
+}
+async function addGuardianPhone(env, userId, phone, at = /* @__PURE__ */ new Date()) {
+  if (!env.DB) return;
+  await ensureBotTables(env.DB);
+  await env.DB.prepare("INSERT OR IGNORE INTO guardian_phones (user_id, phone, created_at) VALUES (?1, ?2, ?3)").bind(userId, phone, at.toISOString()).run();
+}
+async function removeGuardianPhone(env, userId, phone) {
+  if (!env.DB) return;
+  await env.DB.prepare("DELETE FROM guardian_phones WHERE user_id = ?1 AND phone = ?2").bind(userId, phone).run();
+}
+async function unlinkChat(env, chatId) {
+  if (!env.DB) return;
+  await env.DB.prepare("DELETE FROM student_chats WHERE chat_id = ?1").bind(chatId).run();
+  await env.DB.prepare("DELETE FROM guardian_chats WHERE chat_id = ?1").bind(chatId).run();
+  await env.DB.prepare("DELETE FROM bot_chats WHERE chat_id = ?1").bind(chatId).run();
+}
+async function alertsEnabledFor(env, userId) {
+  if (!env.DB) return true;
+  try {
+    const row = await env.DB.prepare("SELECT alerts_enabled FROM guardian_prefs WHERE user_id = ?1").bind(userId).first();
+    return row ? Number(row.alerts_enabled) === 1 : true;
+  } catch {
+    return true;
+  }
+}
+async function setAlerts(env, userId, enabled, at = /* @__PURE__ */ new Date()) {
+  if (!env.DB) return;
+  await ensureBotTables(env.DB);
+  await env.DB.prepare(
+    `INSERT INTO guardian_prefs (user_id, alerts_enabled, updated_at) VALUES (?1, ?2, ?3)
+     ON CONFLICT(user_id) DO UPDATE SET alerts_enabled = excluded.alerts_enabled, updated_at = excluded.updated_at`
+  ).bind(userId, enabled ? 1 : 0, at.toISOString()).run();
+}
+async function guardianStatus(env, userId) {
+  const phones = await guardianPhonesFor(env, userId);
+  let guardians = 0;
+  if (env.DB) {
+    const row = await env.DB.prepare("SELECT count(*) AS n FROM guardian_chats WHERE user_id = ?1").bind(userId).first();
+    guardians = Number(row?.n ?? 0);
+  }
+  return { guardians, phones, alertsEnabled: await alertsEnabledFor(env, userId) };
+}
+var GUARDIAN_ALERT_AFTER_DAYS = 2;
+var GUARDIAN_ALERT_EVERY_DAYS = 3;
+var GUARDIAN_ALERT_FROM_HOUR = 10;
+var GUARDIAN_ALERT_TO_HOUR = 21;
+async function runGuardianAlertPass(env, loadState, at = /* @__PURE__ */ new Date(), loadName) {
+  const result = {
+    considered: 0,
+    sent: 0,
+    skipped: { quietHours: 0, throttled: 0, active: 0, disabled: 0, noState: 0 }
+  };
+  if (!env.DB || !env.TELEGRAM_BOT_TOKEN) return result;
+  const hour = cairoHour2(at);
+  if (hour < GUARDIAN_ALERT_FROM_HOUR || hour >= GUARDIAN_ALERT_TO_HOUR) {
+    result.skipped.quietHours += 1;
+    return result;
+  }
+  const rows = await env.DB.prepare(
+    "SELECT chat_id, user_id, last_alert_at FROM guardian_chats"
+  ).all();
+  const stateCache = /* @__PURE__ */ new Map();
+  for (const row of rows.results ?? []) {
+    result.considered += 1;
+    if (!await alertsEnabledFor(env, row.user_id)) {
+      result.skipped.disabled += 1;
+      continue;
+    }
+    if (row.last_alert_at) {
+      const since = daysBetween2(row.last_alert_at.slice(0, 10), cairoDate(at));
+      if (since < GUARDIAN_ALERT_EVERY_DAYS) {
+        result.skipped.throttled += 1;
+        continue;
+      }
+    }
+    const key = `user:${row.user_id}`;
+    let state = stateCache.get(key);
+    if (state === void 0) {
+      state = await loadState(key);
+      stateCache.set(key, state);
+    }
+    if (!state) {
+      result.skipped.noState += 1;
+      continue;
+    }
+    const info = inactivityFor(state, at);
+    if (info.lastActiveDate === null) {
+      result.skipped.noState += 1;
+      continue;
+    }
+    if (info.days < GUARDIAN_ALERT_AFTER_DAYS) {
+      result.skipped.active += 1;
+      continue;
+    }
+    const name = loadName ? await loadName(row.user_id).catch(() => null) : null;
+    if (!await botSend(env, row.chat_id, guardianAlertText(info, name))) continue;
+    result.sent += 1;
+    await env.DB.prepare("UPDATE guardian_chats SET last_alert_at = ?3 WHERE chat_id = ?1 AND user_id = ?2").bind(row.chat_id, row.user_id, at.toISOString()).run();
+  }
+  return result;
+}
+
 // edge-worker/telegram-api.ts
 function json3(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -34542,51 +34912,8 @@ function json3(body, status = 200) {
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
   });
 }
-async function ensureTelegramTables(db) {
-  await db.prepare(
-    `CREATE TABLE IF NOT EXISTS telegram_links (
-         code TEXT PRIMARY KEY,
-         user_id TEXT NOT NULL,
-         created_at TEXT NOT NULL,
-         expires_at TEXT NOT NULL,
-         chat_id TEXT,
-         linked_at TEXT
-       )`
-  ).run();
-  await db.prepare(
-    `CREATE TABLE IF NOT EXISTS telegram_chats (
-         chat_id TEXT PRIMARY KEY,
-         user_id TEXT NOT NULL,
-         linked_at TEXT NOT NULL
-       )`
-  ).run();
-}
-function makeCode() {
-  const alphabet = "23456789BCDFGHJKMNPQRTVWXY";
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes).map((b) => alphabet[b % alphabet.length]).join("");
-}
-async function createLinkCode(env, userId) {
-  if (!env.DB) throw new Error("no database");
-  await ensureTelegramTables(env.DB);
-  const code = makeCode();
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1e3).toISOString();
-  await env.DB.prepare("INSERT INTO telegram_links (code, user_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)").bind(code, userId, (/* @__PURE__ */ new Date()).toISOString(), expiresAt).run();
-  return { code, expiresAt };
-}
-async function linkedUser(env, chatId) {
-  if (!env.DB) return null;
-  const row = await env.DB.prepare("SELECT user_id FROM telegram_chats WHERE chat_id = ?1").bind(chatId).first();
-  return row?.user_id ?? null;
-}
-async function send(env, chatId, text) {
-  if (!env.TELEGRAM_BOT_TOKEN) return;
-  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true })
-  }).catch(() => void 0);
+function norm(text) {
+  return text.toLowerCase().replace(/[\u064B-\u0652\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/\s+/g, " ").trim();
 }
 function arNumber(value) {
   return String(value);
@@ -34619,6 +34946,151 @@ function positionLine(state) {
   }
   return `\u0645\u0643\u0627\u0646\u0643: ${arNumber(covered)} \u0645\u0646 ${arNumber(total)} \u062F\u0631\u0633.`;
 }
+async function sendWelcome(env, chatId) {
+  await botSend(env, chatId, BOT_WELCOME, PHONE_KEYBOARD);
+}
+async function handleContact(env, chatId, fromId, contact) {
+  const phone = ownPhoneFromContact(contact, fromId);
+  const normalized = phone ? normalizeAuthIdentifier(phone) : null;
+  if (!normalized || !normalized.ok || normalized.kind !== "phone") {
+    await botSend(env, chatId, BOT_CONTACT_UNVERIFIED, PHONE_KEYBOARD);
+    return;
+  }
+  if (!env.DB) return;
+  const account = await createD1AccountStore(env.DB).findByIdentifier(normalized.normalized);
+  if (account) {
+    await linkStudent(env, chatId, account.id);
+    await botSend(env, chatId, studentLinkedText(account.displayName), REMOVE_KEYBOARD);
+    return;
+  }
+  const students = await studentsForGuardianPhone(env, normalized.normalized);
+  if (students.length > 0) {
+    for (const userId of students) await linkGuardian(env, chatId, userId);
+    const first = await createD1AccountStore(env.DB).findById(students[0]);
+    await botSend(env, chatId, guardianLinkedText(first?.displayName ?? null), REMOVE_KEYBOARD);
+    return;
+  }
+  const role = await roleOf(env, chatId);
+  await botSend(env, chatId, role === "guardian" ? BOT_GUARDIAN_NONE : BOT_NOT_REGISTERED, PHONE_KEYBOARD);
+}
+async function studentReply(env, chatId, userId, text) {
+  const t = norm(text);
+  if (t === "/today" || t === "/plan" || t.includes("\u062E\u0637\u0647") || t.includes("\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0647") || t.includes("\u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629")) {
+    const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+    await botSend(env, chatId, todayLines(state));
+    return;
+  }
+  if (t === "/progress" || t.includes("\u0641\u064A\u0646") || t.includes("\u0645\u0643\u0627\u0646\u064A")) {
+    const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+    await botSend(env, chatId, state ? positionLine(state) : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.");
+    return;
+  }
+  if (t === "/status" || t.includes("\u062D\u0627\u0644\u062A\u064A") || t.includes("\u0627\u062E\u0628\u0627\u0631\u064A")) {
+    const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+    if (!state) {
+      await botSend(env, chatId, "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.");
+      return;
+    }
+    const at = /* @__PURE__ */ new Date();
+    await botSend(env, chatId, guardianSnapshotText(inactivityFor(state, at), cairoDate(at)));
+    return;
+  }
+  if (t === "/stop_alerts" || t.includes("\u062A\u0646\u0628\u064A\u0647") && (t.includes("\u0648\u0642\u0641") || t.includes("\u0627\u0648\u0642\u0641") || t.includes("\u0627\u0642\u0641\u0644"))) {
+    await setAlerts(env, userId, false);
+    await botSend(env, chatId, BOT_ALERTS_OFF);
+    return;
+  }
+  if (t === "/start_alerts" || t.includes("\u062A\u0646\u0628\u064A\u0647") && (t.includes("\u0631\u062C\u0639") || t.includes("\u0634\u063A\u0644"))) {
+    await setAlerts(env, userId, true);
+    await botSend(env, chatId, BOT_ALERTS_ON);
+    return;
+  }
+  if (t === "/stop" || t.includes("\u0641\u0643 \u0627\u0644\u0631\u0628\u0637") || t.includes("\u0627\u0644\u063A\u0627\u0621 \u0627\u0644\u0631\u0628\u0637")) {
+    await unlinkChat(env, chatId);
+    await botSend(env, chatId, BOT_UNLINKED);
+    return;
+  }
+  await botSend(env, chatId, BOT_UNKNOWN);
+}
+async function guardianReply(env, chatId, text) {
+  const t = norm(text);
+  if (t === "/stop" || t.includes("\u0641\u0643 \u0627\u0644\u0631\u0628\u0637") || t.includes("\u0627\u0644\u063A\u0627\u0621 \u0627\u0644\u0631\u0628\u0637")) {
+    await unlinkChat(env, chatId);
+    await botSend(env, chatId, BOT_UNLINKED);
+    return;
+  }
+  if (t === "/status" || t.includes("\u062D\u0627\u0644\u062A\u0647") || t.includes("\u0627\u062E\u0628\u0627\u0631\u0647") || t.includes("\u0645\u0633\u062A\u0648\u0627\u0647")) {
+    const students = await studentsOfGuardian(env, chatId);
+    if (students.length === 0) {
+      await botSend(env, chatId, BOT_GUARDIAN_NONE, PHONE_KEYBOARD);
+      return;
+    }
+    const at = /* @__PURE__ */ new Date();
+    for (const [index, userId] of students.entries()) {
+      const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+      if (!state) continue;
+      const account = await createD1AccountStore(env.DB).findById(userId).catch(() => null);
+      const body = guardianSnapshotText(inactivityFor(state, at), cairoDate(at), account?.displayName ?? null);
+      await botSend(env, chatId, students.length > 1 ? `\u0627\u0644\u0637\u0627\u0644\u0628 ${index + 1}
+${body}` : body);
+    }
+    return;
+  }
+  await botSend(env, chatId, "\u0627\u0633\u0623\u0644\u0646\u064A \xAB\u062D\u0627\u0644\u062A\u0647 \u0625\u064A\u0647\u061F\xBB \u0648\u0623\u0642\u0648\u0644\u0643 \u0623\u0631\u0642\u0627\u0645\u0647 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629. \u0648/stop \u0628\u064A\u0641\u0643 \u0627\u0644\u0631\u0628\u0637.");
+}
+async function firstContact(env, chatId, text) {
+  const t = norm(text);
+  if (t.includes("\u0648\u0644\u064A") || t.includes("\u0648\u0627\u0644\u062F") || t.includes("\u0627\u0628\u0648") || t.includes("\u0628\u0627\u0628\u0627") || t.includes("\u0627\u0645\u064A")) {
+    await env.DB;
+    await botSend(
+      env,
+      chatId,
+      "\u062A\u0645\u0627\u0645. \u0627\u0628\u0639\u062A \u0631\u0642\u0645\u0643 \u0628\u0627\u0644\u0632\u0631\u0627\u0631 \u0627\u0644\u0644\u064A \u062A\u062D\u062A\u060C \u0648\u0623\u0646\u0627 \u0623\u062F\u0648\u0651\u0631 \u0639\u0644\u0649 \u0627\u0644\u0637\u0627\u0644\u0628 \u0627\u0644\u0644\u064A \u0645\u0633\u062C\u0651\u0644 \u0627\u0644\u0631\u0642\u0645 \u062F\u0647 \u0643\u0648\u0644\u064A \u0623\u0645\u0631.",
+      PHONE_KEYBOARD
+    );
+    return;
+  }
+  await sendWelcome(env, chatId);
+}
+async function handleUpdate(env, update) {
+  const message = update.message ?? update.callback_query?.message;
+  const chatId = message?.chat?.id ? String(message.chat.id) : null;
+  if (!chatId) return;
+  if (!env.DB) {
+    await botSend(env, chatId, "\u0627\u0644\u0628\u0648\u062A \u0645\u0634 \u0645\u062A\u0638\u0628\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0644\u0633\u0647.");
+    return;
+  }
+  await ensureBotTables(env.DB);
+  if (update.message?.contact) {
+    await handleContact(env, chatId, update.message.from?.id, update.message.contact);
+    return;
+  }
+  const text = (update.message?.text ?? "").trim();
+  if (!text) return;
+  if (/^\/start(?:@\w+)?/.test(text)) {
+    const student2 = await studentOf(env, chatId);
+    if (student2) {
+      await studentReply(env, chatId, student2, "/status");
+      return;
+    }
+    if ((await studentsOfGuardian(env, chatId)).length > 0) {
+      await guardianReply(env, chatId, "/status");
+      return;
+    }
+    await sendWelcome(env, chatId);
+    return;
+  }
+  const student = await studentOf(env, chatId);
+  if (student) {
+    await studentReply(env, chatId, student, text);
+    return;
+  }
+  if ((await studentsOfGuardian(env, chatId)).length > 0) {
+    await guardianReply(env, chatId, text);
+    return;
+  }
+  await firstContact(env, chatId, text);
+}
 async function handleTelegramWebhook(request, env, secretFromPath) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
     return json3({ ok: false, error: "telegram is not configured yet" }, 503);
@@ -34628,41 +35100,15 @@ async function handleTelegramWebhook(request, env, secretFromPath) {
     return json3({ ok: false }, 401);
   }
   const update = await request.json().catch(() => null);
-  const chatId = update?.message?.chat?.id ? String(update.message.chat.id) : null;
-  const text = (update?.message?.text || "").trim();
-  if (!chatId || !text) return json3({ ok: true });
-  const start = /^\/start(?:@\w+)?\s+([A-Z0-9]{6})$/i.exec(text);
-  if (start) {
-    const code = start[1].toUpperCase();
-    const row = env.DB ? await env.DB.prepare("SELECT user_id, expires_at FROM telegram_links WHERE code = ?1 AND chat_id IS NULL").bind(code).first() : null;
-    if (!row || row.expires_at < (/* @__PURE__ */ new Date()).toISOString()) {
-      await send(env, chatId, "\u0627\u0644\u0643\u0648\u062F \u062F\u0647 \u0645\u0634 \u0635\u0627\u0644\u062D \u0623\u0648 \u0627\u0646\u062A\u0647\u062A \u0645\u062F\u062A\u0647. \u0627\u0639\u0645\u0644 \u0643\u0648\u062F \u062C\u062F\u064A\u062F \u0645\u0646 \u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0645\u0650\u062D\u0648\u0631.");
-      return json3({ ok: true });
-    }
-    await env.DB.prepare("UPDATE telegram_links SET chat_id = ?2, linked_at = ?3 WHERE code = ?1").bind(code, chatId, (/* @__PURE__ */ new Date()).toISOString()).run();
-    await env.DB.prepare(
-      "INSERT INTO telegram_chats (chat_id, user_id, linked_at) VALUES (?1, ?2, ?3) ON CONFLICT(chat_id) DO UPDATE SET user_id = excluded.user_id, linked_at = excluded.linked_at"
-    ).bind(chatId, row.user_id, (/* @__PURE__ */ new Date()).toISOString()).run();
-    await send(env, chatId, "\u0627\u062A\u0631\u0628\u0637\u062A \u0628\u062D\u0633\u0627\u0628\u0643. \u0627\u0643\u062A\u0628 /today \u062A\u0634\u0648\u0641 \u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C \u0648/progress \u062A\u0639\u0631\u0641 \u0645\u0643\u0627\u0646\u0643.");
-    return json3({ ok: true });
-  }
-  const userId = await linkedUser(env, chatId);
-  if (!userId) {
-    await send(env, chatId, "\u0627\u0644\u0634\u0627\u062A \u062F\u0647 \u0645\u0634 \u0645\u0631\u0628\u0648\u0637 \u0628\u062D\u0633\u0627\u0628. \u0627\u0641\u062A\u062D \u0645\u0650\u062D\u0648\u0631 \u2190 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u2190 \u0631\u0628\u0637 \u062A\u0644\u064A\u062C\u0631\u0627\u0645\u060C \u0648\u0627\u0628\u0639\u062A\u0644\u064A \u0627\u0644\u0643\u0648\u062F \u0647\u0646\u0627 \u0628\u0635\u064A\u063A\u0629 /start CODE");
-    return json3({ ok: true });
-  }
-  if (!env.DB) return json3({ ok: true });
-  const state = await createD1StateStore(env.DB).load(`user:${userId}`);
-  if (/^\/(today|plan)/.test(text)) {
-    await send(env, chatId, todayLines(state));
-    return json3({ ok: true });
-  }
-  if (/^\/progress/.test(text)) {
-    await send(env, chatId, state ? positionLine(state) : "\u0645\u0641\u064A\u0634 \u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0644\u0633\u0647.");
-    return json3({ ok: true });
-  }
-  await send(env, chatId, "\u0627\u0644\u0644\u064A \u0623\u0642\u062F\u0631 \u0623\u0639\u0645\u0644\u0647 \u062F\u0644\u0648\u0642\u062A\u064A: /today \u062E\u0637\u0629 \u0627\u0644\u0646\u0647\u0627\u0631\u062F\u0629\u060C /progress \u0645\u0643\u0627\u0646\u0643 \u0641\u064A \u0627\u0644\u0645\u0646\u0647\u062C.");
+  if (!update) return json3({ ok: true });
+  await handleUpdate(env, update).catch(() => void 0);
   return json3({ ok: true });
+}
+async function botStatusFor(env, userId) {
+  if (!env.DB) return { students: 0, guardians: 0 };
+  const students = await env.DB.prepare("SELECT count(*) AS n FROM student_chats WHERE user_id = ?1").bind(userId).first();
+  const guardians = await env.DB.prepare("SELECT count(*) AS n FROM guardian_chats WHERE user_id = ?1").bind(userId).first();
+  return { students: Number(students?.n ?? 0), guardians: Number(guardians?.n ?? 0) };
 }
 
 // edge-worker/platform-store.ts
@@ -35309,9 +35755,9 @@ function cutAtBoundary(text, limit) {
   return `${cut.replace(/[\s،؛.,:!؟-]+$/, "").trim()}\u2026`;
 }
 function sameLine(a, b) {
-  const norm = (value) => String(value ?? "").replace(/[\s،؛.,:!؟…\-]/g, "").replace(/[أإآ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").trim();
-  const left = norm(a);
-  return left.length > 0 && left === norm(b);
+  const norm2 = (value) => String(value ?? "").replace(/[\s،؛.,:!؟…\-]/g, "").replace(/[أإآ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").trim();
+  const left = norm2(a);
+  return left.length > 0 && left === norm2(b);
 }
 function stripLeadingNoise(raw) {
   let text = raw.trim();
@@ -36090,6 +36536,16 @@ var sie_worker_default = {
       ctx.waitUntil(
         (async () => {
           await runReminderPass(env);
+          await runGuardianAlertPass(
+            env,
+            async (key) => env.DB ? createD1StateStore(env.DB).load(key) : null,
+            /* @__PURE__ */ new Date(),
+            async (userId) => {
+              if (!env.DB) return null;
+              const account = await createD1AccountStore(env.DB).findById(userId);
+              return account?.displayName ?? null;
+            }
+          ).catch(() => null);
           await prepareStaleBriefs(env, 2).catch(() => 0);
           await pregenStepsBatch(env, 2).catch(() => null);
         })()
@@ -36447,10 +36903,49 @@ var sie_worker_default = {
       if (isDemo) {
         setCookies.push(`sie_demo=1; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=86400`);
       }
-      if (url2.pathname === "/api/core/telegram/code" && method === "POST") {
+      if (url2.pathname.startsWith("/api/core/bot")) {
         if (!viewer.userId) return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
-        const created = await createLinkCode(env, viewer.userId);
-        return jsonResponse2(created, 200, setCookies);
+        if (!env.DB) return jsonResponse2({ errorAr: "\u0627\u0644\u0628\u0648\u062A \u0645\u0634 \u0645\u062A\u0638\u0628\u0637 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631" }, 503, setCookies);
+        await ensureBotTables(env.DB);
+        const botBody = body ?? {};
+        if (url2.pathname === "/api/core/bot" && method === "GET") {
+          const chats = await botStatusFor(env, viewer.userId);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse2(
+            {
+              studentChats: chats.students,
+              guardians: chats.guardians,
+              phones: guardian.phones,
+              alertsEnabled: guardian.alertsEnabled
+            },
+            200,
+            setCookies
+          );
+        }
+        if (url2.pathname === "/api/core/bot/guardian" && method === "POST") {
+          const parsed = normalizeAuthIdentifier(String(botBody.phone ?? ""));
+          if (!parsed.ok || parsed.kind !== "phone") {
+            return jsonResponse2({ errorAr: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637" }, 400, setCookies);
+          }
+          await addGuardianPhone(env, viewer.userId, parsed.normalized);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse2({ ok: true, ...guardian }, 200, setCookies);
+        }
+        if (url2.pathname === "/api/core/bot/guardian/remove" && method === "POST") {
+          const parsed = normalizeAuthIdentifier(String(botBody.phone ?? ""));
+          if (!parsed.ok || parsed.kind !== "phone") {
+            return jsonResponse2({ errorAr: "\u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637" }, 400, setCookies);
+          }
+          await removeGuardianPhone(env, viewer.userId, parsed.normalized);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse2({ ok: true, ...guardian }, 200, setCookies);
+        }
+        if (url2.pathname === "/api/core/bot/alerts" && method === "POST") {
+          await setAlerts(env, viewer.userId, botBody.enabled !== false);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse2({ ok: true, ...guardian }, 200, setCookies);
+        }
+        return jsonResponse2({ error: "not found" }, 404, setCookies);
       }
       if (url2.pathname.startsWith("/api/core/read-token")) {
         if (!viewer.userId) return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
