@@ -30,6 +30,28 @@ import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
 import { logWorkerError } from "./error-log";
 import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLessonDetailed } from "./study-steps";
 
+/* ---- الجهاز ---------------------------------------------------------------
+   التجربة المجانية بتتحسب على الجهاز مش على الحساب. الجهاز بيتعرف بكوكي
+   عشوائي السيرفر نفسه بيحطه (httpOnly، سنة)، مش بـIP ومش ببصمة متصفح.
+
+   البلوك ده اتشال بالغلط في دمج المرحلة ١ وساب اللي بيستخدمه — وكل طلب
+   /auth/me و/auth/login بقى يرمي ReferenceError. رجع هنا. */
+const DEVICE_COOKIE = "mw_device";
+const DEVICE_COOKIE_MAX_AGE = 365 * 86400;
+/** حسابات بتاخد تجربة على نفس الجهاز. الرابع بيتسجل وبيشتغل من غير تجربة. */
+const DEVICE_TRIAL_LIMIT = 3;
+
+function readDeviceKey(cookies: Record<string, string>): string | null {
+  const raw = cookies[DEVICE_COOKIE];
+  return raw && /^[a-f0-9]{32}$/.test(raw) ? raw : null;
+}
+
+function newDeviceKey(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
