@@ -331,9 +331,12 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   border-inline-start:1px solid var(--edge);border-bottom:1px solid var(--edge);
   border-bottom-left-radius:4px;flex:0 0 0!important
 }
+/* الصف المفتوح/النشط في «المسار». كان `--wash-3` + حلقة `inset` — شريط رمادي
+   مسطح بعرض الصف كله، وعمر شافه على صف «اللغة العربية» و«التاريخ». المؤشر بقى
+   الخط البرتقالي وحده (`.mw-is-active::before`)، والنص بياخد لون النص الكامل. */
 .mw-tree-row.mw-is-active{
-  background:var(--wash-3);color:var(--text);
-  box-shadow:inset 0 0 0 1px var(--edge)
+  background:transparent;color:var(--text);
+  box-shadow:none
 }
 .mw-tree-row.mw-is-active::before{
   content:"";position:absolute;right:0;left:auto;top:7px;bottom:7px;width:2px;
@@ -2874,4 +2877,10 @@ body {
   .mw-body {
     padding-bottom: calc(var(--dock-clear, 110px) + 32px) !important;
   }
+}
+
+/* نص الخطوة كان بينتهي على خط المسار بالظبط (يمين النص ٢٦٥ والخط ٢٥٩ عند ٣٦٠)
+   فالمدة بتقرا ملزوقة فيه. ٨px فراغ ثابت قبل الخط، مش رقم لكل عرض. */
+@media (max-width: 1279px) {
+  .sat { padding-right: 52px; }
 }
