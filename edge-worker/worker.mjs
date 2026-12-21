@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "88db3be461882d10e3b10b8330d20886caa5f8a5";
+var BUILD_COMMIT = "5483b6e117eaa58d029f08ba8829db20b46be408";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(steps): \u0627\u0644\u0635\u0641 \u0628\u064A\u0633\u062C\u0651\u0644 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0627\u0644\u0644\u064A \u0631\u062F \u0641\u0639\u0644\u0627\u064B\u060C \u0648\u0634\u064A\u0644 \u0631\u0627\u0648\u062A \u0627\u0644\u062A\u0634\u062E\u064A\u0635 \u0627\u0644\u0645\u0624\u0642\u062A";
-var BUILD_AT = "2026-12-21T04:15:53.464Z";
+var BUILD_SUBJECT = "feat(steps): 3.8 flash \u0642\u0628\u0644 flash-lite \u0641\u064A \u0627\u0644\u0633\u0644\u0633\u0644\u0629";
+var BUILD_AT = "2026-12-21T04:18:26.113Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33994,25 +33994,10 @@ async function handleRecoveryHttp(req, accounts, env) {
   return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
 }
 
-// core/ai/pickModel.ts
-var QWEN_DEFAULT = "@cf/qwen/qwen3.8-27b";
-var LITE_DEFAULT = "gemini-3.5-flash-lite";
-var HEAVY = ["plan", "explain", "arabic-content", "grade"];
-function isHeavyTask(task) {
-  return HEAVY.includes(task);
-}
-function pickModel(task, env = {}) {
-  const qwen = env.qwen || QWEN_DEFAULT;
-  const lite = env.lite || LITE_DEFAULT;
-  const hydrogen = env.hydrogen || null;
-  const order = isHeavyTask(task) ? [hydrogen, qwen, lite] : [qwen, hydrogen, lite];
-  const chain = order.filter((m) => Boolean(m));
-  const deduped = chain.filter((m, i) => chain.indexOf(m) === i);
-  return { primary: deduped[0], chain: deduped };
-}
-
 // edge-worker/study-steps.ts
 var STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+var FLASH_MODEL = "gemini-3.8-flash";
+var LITE_MODEL = "gemini-3.5-flash-lite";
 var PROMPT_VERSION = "study-steps-v1";
 function lessonCodeFromNodeId(nodeId) {
   const match = /^node_([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(nodeId);
@@ -34197,10 +34182,8 @@ async function runModelWithRetry(env, model, prompt) {
   return runModel(env, model, prompt);
 }
 function stepsChain(env) {
-  const picked = pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL });
-  const qwen = STEPS_MODEL;
-  const rest = picked.chain.filter((model) => model !== qwen);
-  return [...rest, qwen];
+  const hydrogen = env.GEMINI_MODEL ?? null;
+  return [hydrogen, FLASH_MODEL, LITE_MODEL, STEPS_MODEL].filter((model) => Boolean(model));
 }
 async function readLessonText(db, code) {
   if (!db) return null;
