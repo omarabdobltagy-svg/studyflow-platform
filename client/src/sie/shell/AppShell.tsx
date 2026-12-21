@@ -82,6 +82,33 @@ export function AppShell({
     window.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [activeRoute]);
 
+  /* كل شاشة ليها شريطها السفلي، و`CommandDock` بيفضل هو اللي بينشر `--dock-h`.
+     `/canvas` بترسم شريط تاني (`_dock_`) مش بينشره، فشريط «أكمل ملفك» كان
+     بيقيس المسافة من شريط مش موجود ويتقاطع مع اللي قدامه (١٨px عند ٩٠٠) ويغطي
+     نص في كارت «نشاط الأسبوع». القياس هنا بيحصل على الشريط الظاهر فعلاً، أياً
+     كان تنفيذه، وبيتنشر على `<html>` — متغيّر واحد لكل الشاشات. */
+  useEffect(() => {
+    if (typeof document === "undefined" || typeof ResizeObserver === "undefined") return;
+    let ro: ResizeObserver | null = null;
+    let current: HTMLElement | null = null;
+    const attach = () => {
+      const dock = document.querySelector<HTMLElement>('[class*="_dock_"]');
+      if (!dock || dock === current) return;
+      current = dock;
+      const publish = () =>
+        document.documentElement.style.setProperty("--dock-h", `${Math.round(dock.getBoundingClientRect().height)}px`);
+      publish();
+      ro?.disconnect();
+      ro = new ResizeObserver(publish);
+      ro.observe(dock);
+    };
+    const raf = window.requestAnimationFrame(attach);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      ro?.disconnect();
+    };
+  }, [activeRoute, location]);
+
   // The switch and the plan are one thing. A device that never chose takes the
   // mode of the plan it is reading, so it can never claim to measure progress
   // in a unit the plan was not built in.
