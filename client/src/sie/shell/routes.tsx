@@ -147,8 +147,20 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   const cachedPlan = React.useMemo(() => loadLastKnownSnapshot(), []);
   /* الشاشات اللي بتفتح من غير جلسة: البوابة، وبداية الإعداد، والترحيب،
      والشاشتين اللي بيوصلوا من لينك في إيميل (استرجاع كلمة السر وتأكيد
-     البريد). دول بالظبط اللي بيدخلهم طالب مش قادر يدخل حسابه. */
-  const openRoutes = ["/account", "/account/forgot", "/start", "/reset-password", "/verify-email"];
+     البريد). دول بالظبط اللي بيدخلهم طالب مش قادر يدخل حسابه.
+     وكمان الشروط وسياسة الخصوصية وقايمة الانتظار: المستندين دول بيتوافق
+     عليهم من غير تسجيل دخول، فمايصحّش إن اللينك بتاعهم يرجّع لواحد مش مسجّل
+     على شاشة الترحيب — ده إقرار على حاجة مش مقروءة. */
+  const openRoutes = [
+    "/account",
+    "/account/forgot",
+    "/start",
+    "/reset-password",
+    "/verify-email",
+    "/terms",
+    "/privacy",
+    "/waitlist",
+  ];
   const isOpen = openRoutes.includes(location) || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
   if (isLoading) return <RouteFallback />;
@@ -219,7 +231,7 @@ function DockLayer() {
      under it. Its own controls sit on the canvas. */
   /* «المساعد» بياخد الشاشة كلها: الكومبوزر تحت، والدوك مشترك معاه على نفس
      الحتة. */
-  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai"];
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai", "/terms", "/privacy", "/waitlist", "/login"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
     path === "/week"
@@ -288,6 +300,11 @@ export function SieRoutes() {
         <Route path="/horizon" component={PlanScreen} />
         <Route path="/follow" component={FollowScreen} />
         <Route path="/account" component={AccountGateScreen} />
+        {/* الدخول اسمه عند الناس «login»، والشاشة الحقيقية اسمها «الحساب».
+            الراوت ده بيوصّل للشاشة نفسها بدل 404 على عنوان محدش يعرف غيره. */}
+        <Route path="/login">
+          <Redirect to="/account" />
+        </Route>
         <Route path="/account/delete" component={DeleteAccountScreen} />
         <Route path="/account/forgot" component={ForgotPasswordScreen} />
         {/* The two the email opens: reachable while signed out, because a

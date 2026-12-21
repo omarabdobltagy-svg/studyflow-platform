@@ -1143,6 +1143,7 @@ export default {
       "/horizon",
       "/follow",
       "/account",
+      "/login",
       "/terms",
       "/waitlist",
       "/privacy",

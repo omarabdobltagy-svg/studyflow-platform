@@ -6,8 +6,9 @@
  * ومفيش وعد بتاريخ مش موجود.
  */
 import { Clock3, ArrowRight } from "lucide-react";
-import { useLocation } from "wouter";
-import { useBootstrap } from "../../core/hooks";
+import { Redirect, useLocation } from "wouter";
+import { useBootstrap, useViewer } from "../../core/hooks";
+import { isOpenSession } from "../../core/auth";
 import styles from "./WaitlistScreen.module.css";
 
 const TRACK_LABEL: Record<string, string> = {
@@ -18,6 +19,11 @@ const TRACK_LABEL: Record<string, string> = {
 export default function WaitlistScreen() {
   const [, setLocation] = useLocation();
   const { data: snapshot } = useBootstrap();
+  /* الصفحة دي بتقول «سجّلنا حسابك ورقمك»، وده كلام مش صح لو اللي فاتحها مش
+     مسجّل. الراوت مفتوح من غير جلسة عشان اللينك مايرجّعش شاشة الترحيب،
+     وواحد مش مسجّل بيتبعت للحساب بدل ما نقولّه حاجة مش صحيحة. */
+  const { data: viewer } = useViewer();
+  if (viewer && !isOpenSession(viewer)) return <Redirect to="/account" />;
   const track = snapshot?.viewer?.waitlistTrack ?? null;
   const label = track ? TRACK_LABEL[track] ?? track : "نظامك";
 
