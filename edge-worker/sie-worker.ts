@@ -26,7 +26,7 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
-import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLessonDetailed } from "./study-steps";
+import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLesson } from "./study-steps";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -1068,8 +1068,7 @@ export default {
       /* خطوات الدرس: من نص الدرس نفسه، ومتولّدة مرة واحدة لكل درس.
          `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
       if (method === "GET" && url.pathname === "/api/core/study-steps") {
-        const nodeId = url.searchParams.get("nodeId") ?? "";
-        const code = lessonCodeFromNodeId(nodeId);
+        const code = lessonCodeFromNodeId(url.searchParams.get("nodeId") ?? "");
         /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
            أي رفض. تشخيص، مش توليد — مبيكتبش في الكاش. */
         if (url.searchParams.get("debug") === "1") {
@@ -1077,20 +1076,13 @@ export default {
           return jsonResponse(debug, 200, setCookies);
         }
         const generate = (url.searchParams.get("generate") ?? "1") !== "0";
-        /* القالب مش خطوات الدرس: الرد بيقول أنهي حلقة وقفت والسبب، بدل ما
-           `origin: "template"` تسيب الشاشة تعرض القالب كأنه الشغل العادي. */
-        const outcome = code
-          ? await stepsForLessonDetailed(env, code, { generate })
-          : { steps: null, from: null, reason: "bad-node" as const, detail: "المفتاح اللي جاي مش مفتاح درس" };
+        const steps = code ? await stepsForLesson(env, code, { generate }) : null;
         return jsonResponse(
           {
-            nodeId,
+            nodeId: url.searchParams.get("nodeId") ?? "",
             code,
-            steps: outcome.steps ?? [],
-            origin: outcome.steps ? "lesson" : "template",
-            reason: outcome.steps ? null : outcome.reason,
-            detailAr: outcome.steps ? null : outcome.detail,
-            fromCache: outcome.from === "cache",
+            steps: steps ?? [],
+            origin: steps ? "lesson" : "template",
           },
           200,
           setCookies,

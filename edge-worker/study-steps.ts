@@ -33,59 +33,10 @@ const FLASH_MODEL = "gemini-3.8-flash";
 export const LITE_MODEL = "gemini-3.5-flash-lite";
 export const PROMPT_VERSION = "study-steps-v1";
 
-/**
- * `node_HIS_U1_L1` أو `HIS_U1_L1` → `HIS_U1_L1`. أي حاجة تانية بترجع null.
- *
- * الشاشة كانت بتبعت الكود نفسه في بعض المسارات، والدالة كانت بترجّع null،
- * فالـendpoint كان بيقع على القالب الثابت من غير ما حد يعرف السبب — الخطوة
- * اللي الطالب بيشوفها بتفضل «حدّد ما يحتاج حفظًا» مهما اتظبط التوليد.
- */
+/** `node_HIS_U1_L1` → `HIS_U1_L1`. أي حاجة تانية بترجع null. */
 export function lessonCodeFromNodeId(nodeId: string): string | null {
-  const raw = String(nodeId ?? "").trim();
-  /* البادئة اختيارية: `node_` زي ما الخطة بتبعت، و`lesson_` زي ما بعض النداءات
-     بتكتب. الكود لوحده مقبول. `node_hw_…` بيفضل مرفوض لأن `hw` صغيرة. */
-  const stripped = raw.replace(/^(?:node|lesson)_/, "");
-  const match = /^([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(stripped);
+  const match = /^node_([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(nodeId);
   return match ? match[1] : null;
-}
-
-/**
- * قص على حد: آخر جملة كاملة جوه الحد، وإلا آخر كلمة، وبعدها «…».
- *
- * `slice(0, 160)` كان بيقطع في نص الكلمة («والهواتف الذ»)، والطالب مش عارف
- * الجملة خلصت ولا لأ. الحد نفسه ما اتغيرش؛ اللي اتغير إن القطع بقى مقروء.
- */
-export function cutAtBoundary(text: unknown, limit: number): string {
-  const clean = String(text ?? "").replace(/\s+/g, " ").trim();
-  if (clean.length <= limit) return clean;
-  const head = clean.slice(0, limit);
-  const sentenceEnd = Math.max(
-    head.lastIndexOf("."),
-    head.lastIndexOf("؟"),
-    head.lastIndexOf("!"),
-    head.lastIndexOf("؛"),
-    head.lastIndexOf(":"),
-  );
-  /* جملة كاملة في أول نص الحد مش مفيدة: بتضيّع أكتر من نص المساحة. */
-  if (sentenceEnd >= Math.floor(limit * 0.5)) {
-    return `${head.slice(0, sentenceEnd + 1).trim()}…`;
-  }
-  const wordEnd = head.lastIndexOf(" ");
-  const cut = wordEnd > 0 ? head.slice(0, wordEnd) : head;
-  return `${cut.replace(/[\s،؛.,:!؟-]+$/, "").trim()}…`;
-}
-
-/** نفس الجملة مكتوبة مرتين: التشكيل والهمزات وتاء المربوطة مش بتفرق. */
-export function sameLine(a: string, b: string): boolean {
-  const norm = (value: string) =>
-    String(value ?? "")
-      .replace(/[\s،؛.,:!؟…\-]/g, "")
-      .replace(/[أإآ]/g, "ا")
-      .replace(/ى/g, "ي")
-      .replace(/ة/g, "ه")
-      .trim();
-  const left = norm(a);
-  return left.length > 0 && left === norm(b);
 }
 
 /**
@@ -180,17 +131,12 @@ export function parseGeneratedStepsDetailed(
     const record = item as Record<string, unknown>;
     /* الترقيم والرموز بتتشال قبل أي اختبار، والنص المنضّف هو اللي بيتخزن. */
     let label = stripLeadingNoise(String(record.label ?? record.step ?? ""));
-    let hint = stripLeadingNoise(String(record.hint ?? ""));
+    const hint = stripLeadingNoise(String(record.hint ?? ""));
     const minutes = toInt(record.minutes);
     /* الموديل بيكتب العنوان اسم («قراءة مفهوم الدولة») ويحط الفعل في الـhint.
        الخطوة اللي الطالب بيقراها لازم تبقى أمر، فناخد نص الموديل نفسه من الـhint
        بدل ما نرفض الخطوة. */
-    if (!IMPERATIVE.test(label) && IMPERATIVE.test(hint)) {
-      label = hint;
-      /* الـhint بقى هو نص الخطوة. لو ساب في مكانه، الطالب بيقرا نفس السطر
-         مرتين — وده اللي كان بيطلع «اتأكد من الفهم» فوق «اتأكد من الفهم». */
-      hint = "";
-    }
+    if (!IMPERATIVE.test(label) && IMPERATIVE.test(hint)) label = hint;
     if (label.length < 12) {
       rejected.push({ label: label.slice(0, 40), why: "أقصر من ١٢ حرف" });
       continue;
@@ -233,15 +179,11 @@ export function parseGeneratedStepsDetailed(
       rejected.push({ label: label.slice(0, 40), why: "مش بيشاور على صفحة ولا كلمة من العنوان" });
       continue;
     }
-    /* توضيح بيقول الإجابة، أو بيكرر الخطوة، مش توضيح: بيتشال. الخطوة نفسها
-       بتفضل — النص اللي الطالب بيقراه هو اللي لازم يبقى سليم. */
-    const hintText = cutAtBoundary(hint, 160);
-    const keepHint = hintText.length > 0 && !sameLine(hintText, label) && !hintText.includes(label);
     steps.push({
       id: `s${steps.length + 1}`,
       order: steps.length + 1,
       label,
-      hint: keepHint ? hintText : "",
+      hint: hint.slice(0, 160),
       minutes,
     });
     if (steps.length === 5) break;
@@ -285,10 +227,6 @@ export function buildStepsPrompt(lesson: { title: string; pageStart: number | nu
         ? `الصفحات المتاحة في الدرس هي ${lesson.pageStart}–${lesson.pageEnd} فقط. ممنوع تذكر أي رقم صفحة برة المدى ده.`
         : "ممنوع تذكر رقم صفحة مش موجود في النص.",
       "كل خطوة لازم تبدأ بفعل أمر مباشر (اقرأ، اكتب، حدّد، قارن، اشرح…)، مش اسم فعل.",
-      /* الـhint كان بيتحول لنص الخطوة لما الـlabel يطلع اسم، فبقى الطالب بيقرا
-         نفس السطر مرتين. ولو الـhint قال الإجابة، مبقاش فيه سبب إن الطالب
-         يفكر — الاتنين اتقفلوا من هنا ومن الـparser. */
-      "الـhint توضيح للطريقة مش للإجابة: ممنوع يذكر الناتج أو الإجابة اللي الطالب المفروض يوصلها بنفسه، وممنوع يكرر نص الـlabel. لو مفيش حاجة تضيفها، سيب الـhint فاضي \"\".",
       "ردّ بـJSON فقط، بالشكل: [{\"label\":\"...\",\"hint\":\"...\",\"minutes\":8}]",
     ].join("\n"),
     user: `الدرس: ${lesson.title}\n${pages}\n\nالنص:\n${body}`,
@@ -671,80 +609,29 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
 
 
 /**
- * ليه الخطوات رجعت القالب. السبب بيطلع مع الرد، مش بيتسكت عنه.
- *
- * الـendpoint كان بيرجّع `origin: "template"` وبس: الشاشة بتعرض القالب، ومفيش
- * حاجة تقول إن التوليد فشل ولا ليه — لا في اللوج ولا في الرد. النوع ده بيسمّي
- * الحلقة اللي وقعت.
+ * الخطوات لدرس: كاش → توليد → كاش. لو أي حلقة فشلت، `null` وبعدها القالب.
  */
-export type StepsReason = "no-text" | "cache-only" | "rejected" | "model-error" | "bad-node";
-
-export type StepsOutcome = {
-  steps: StudyStep[] | null;
-  from: "cache" | "lesson" | null;
-  reason: StepsReason | null;
-  /** آخر سبب فشل بالعربي، مقصوص ومتظبط — من غير أجسام رد ولا مفاتيح. */
-  detail: string | null;
-};
-
-/** رسالة الفشل للطالب/اللوج: سطر واحد، من غير JSON ولا توكن. */
-function shortError(value: string | null | undefined): string | null {
-  const text = String(value ?? "")
-    .replace(/\{[\s\S]*$/, "")
-    .replace(/\s+/g, " ")
-    .trim();
-  return text.length > 0 ? text.slice(0, 160) : null;
-}
-
-/**
- * الخطوات لدرس: كاش → توليد → كاش.
- *
- * نفس المسار القديم بالظبط، بس بيرجّع معاه الحلقة اللي وقفت والسبب. `null` في
- * `steps` معناها القالب، و`reason` بتقول ليه.
- */
-export async function stepsForLessonDetailed(
-  env: { DB?: Db; AI?: Ai },
-  code: string,
-  options: { generate?: boolean } = {},
-): Promise<StepsOutcome> {
-  const cached = await readCachedSteps(env.DB, code);
-  if (cached) return { steps: cached, from: "cache", reason: null, detail: null };
-  if (options.generate === false) {
-    return { steps: null, from: null, reason: "cache-only", detail: "مفيش خطوات متولّدة للدرس ده لسه" };
-  }
-  const lesson = await readLessonText(env.DB, code);
-  if (!lesson) {
-    return { steps: null, from: null, reason: "no-text", detail: "مفيش نص مستخرج للدرس ده لسه" };
-  }
-  const prompt = buildStepsPrompt(lesson);
-  /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
-     ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
-  let lastError: string | null = null;
-  let lastReject: string | null = null;
-  for (const model of stepsChain(env)) {
-    const reply = await runModelWithRetry(env, model, prompt);
-    if (reply.error || !reply.text) {
-      lastError = reply.error ?? lastError;
-      continue;
-    }
-    const parsed = parseGeneratedStepsDetailed(reply.text, lesson);
-    if (!parsed.steps) {
-      lastReject = parsed.reason ?? lastReject;
-      continue;
-    }
-    /* الموديل اللي رد فعلاً بيتسجّل — الصف كان بيقول Qwen وهو ما ردّش. */
-    await writeCachedSteps(env.DB, code, parsed.steps, model);
-    return { steps: parsed.steps, from: "lesson", reason: null, detail: null };
-  }
-  if (lastReject) return { steps: null, from: null, reason: "rejected", detail: shortError(lastReject) };
-  return { steps: null, from: null, reason: "model-error", detail: shortError(lastError) ?? "كل الموديلات فشلت" };
-}
-
-/** الخطوات لدرس، أو `null` للقالب. الشكل القديم — اللي عايز السبب يستخدم اللي فوق. */
 export async function stepsForLesson(
   env: { DB?: Db; AI?: Ai },
   code: string,
   options: { generate?: boolean } = {},
 ): Promise<StudyStep[] | null> {
-  return (await stepsForLessonDetailed(env, code, options)).steps;
+  const cached = await readCachedSteps(env.DB, code);
+  if (cached) return cached;
+  if (options.generate === false) return null;
+  const lesson = await readLessonText(env.DB, code);
+  if (!lesson) return null;
+  const prompt = buildStepsPrompt(lesson);
+  /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
+     ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
+  for (const model of stepsChain(env)) {
+    const reply = await runModelWithRetry(env, model, prompt);
+    if (reply.error || !reply.text) continue;
+    const steps = parseGeneratedSteps(reply.text, lesson);
+    if (!steps) continue;
+    /* الموديل اللي رد فعلاً بيتسجّل — الصف كان بيقول Qwen وهو ما ردّش. */
+    await writeCachedSteps(env.DB, code, steps, model);
+    return steps;
+  }
+  return null;
 }
