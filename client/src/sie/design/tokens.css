@@ -148,7 +148,8 @@
   --ok: #3FBF7F;
   /* من MEHWAR-CANVAS-SPEC-v1 §1: حالة «خلصت» أخضر الريفيرنس، والعمود الخامل
      دفئ رمادي، وحبر ونص هادي وكارت بحدوده. */
-  --done: #5BA187;
+  /* Done is not green: Mehwar's palette is warm and green is not in it. */
+  --done: #C9A98C;
   /* §10.1: مدد الحركة. */
   --d-fast: 140ms;
   --d-base: 220ms;
@@ -336,7 +337,9 @@ html, body {
    ============================================================================ */
 :root,
 [data-palette][data-theme] {
-  --done: #5BA187;
+  /* Done is warm sand, not green: Mehwar's palette has no green in it, and the
+     spine drew a green segment down the edge of the phone. */
+  --done: #C9A98C;
   --idle: #3A342F;
   --card: #17130F;
   --card-line: rgba(255, 255, 255, 0.10);
@@ -358,5 +361,5 @@ html, body {
   --card-high: #F6F7F9;
   --card-line: rgba(15, 23, 42, 0.12);
   --idle: #CFCBC4;
-  --done: #2F7D5B;
+  --done: #8A6A52;
 }

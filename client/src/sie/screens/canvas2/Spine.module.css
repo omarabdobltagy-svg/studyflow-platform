@@ -8,7 +8,8 @@
   /* الخريطة بعرض الشاشة: الصفحة حواليها ١٢px padding، والعمود لازم يقف على
      ٣٣٢ من ٣٦٠ بالظبط (§٧:٣٥)، والكارت يبقى ٣٠٠. */
   /* الموبايل: العمود على الحرف (٣٣٢ من ٣٦٠)، والكارت يقف قبله فمفيش نص تحته. */
-  --spine-x: calc(100% - 28px);
+  /* 4px of extra clearance: the gate node sat 8px from the screen edge. */
+  --spine-x: calc(100% - 32px);
   --gutter: 16px;
   --badge: 28px;
   --card-r: 18px;
@@ -280,7 +281,12 @@
 
 .gateLabel {
   position: absolute;
-  right: calc(100% - var(--spine-x) + 12px);
+  right: calc(100% - var(--spine-x) + 18px);
+  /* Never leaves the column on a narrow screen: a max width and an ellipsis
+     instead of a cut word. */
+  max-width: calc(var(--spine-x) - 44px);
+  overflow: hidden;
+  text-overflow: ellipsis;
   /* فوق شوية مش في النص: النص في النص كان بينزل تحت حد نافذة المسرح فيتقطع. */
   top: 4px;
   /* It sat at 10px in --ink-muted on the dark ground and was unreadable.
@@ -444,7 +450,9 @@
 @media (max-width: 699px) {
   .sats {
     position: relative;
-    margin: 16px 0 0;
+    /* 16px left a gap between «خلصت» and the first step; the card and the
+       steps should read as one thing. */
+    margin: 6px 0 0;
     padding: 0;
     list-style: none;
     display: block;
@@ -687,7 +695,8 @@
      بيرسم برة حدوده ويدخل تحت البلاطة الشمال. */
   .cardBody { position: relative; z-index: 3; width: 100%; }
   /* الكارت لازم يقف فوق الـdock: الوصف سطرين، وصورة الدرس من غير تعليق. */
-  .cardBody [class*="desc"] {
+  .cardBody [class*="taskCount"] { margin-top: 6px; }
+.cardBody [class*="desc"] {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
