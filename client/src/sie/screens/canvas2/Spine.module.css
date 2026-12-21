@@ -589,3 +589,28 @@
   outline-offset: 4px;
   border-radius: 16px;
 }
+
+/* ============================================================================
+   المسرح الواسع: العمود في نص العمود بالظبط، والكارت متوسّط عليه، والبلاطات
+   على جنبينه — زي المرجع. تحت ١٠٢٤ لسه على الحرف لأن الشاشة ضيقة.
+   ============================================================================ */
+@media (min-width: 1024px) {
+  .map { --spine-x: 50%; }
+  .cardSlot {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    width: min(100%, 460px);
+    /* الكارت فوق الخط: الخط بيعدّي وراه، مش خلاله. */
+    position: relative;
+    z-index: 3;
+  }
+  .map { z-index: 1; }
+  .lineNow {
+    justify-content: center;
+    text-align: center;
+  }
+  .sats {
+    margin-inline: auto;
+    width: min(100%, 460px);
+  }
+}
