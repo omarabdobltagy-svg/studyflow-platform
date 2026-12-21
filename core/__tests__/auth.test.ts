@@ -9,6 +9,7 @@ import {
   type AuthHttpRequest,
 } from "../auth";
 import { computeBootstrapSnapshot } from "../engine";
+import { createScenarioState } from "../scenarios";
 import type { CoreState } from "../types";
 
 const SECRET = "test-auth-secret";
@@ -170,5 +171,36 @@ describe("account routes", () => {
       displayName: null,
     });
     expect(snapshot.plan.days.flatMap((day) => day.nodes)).toHaveLength(0);
+  });
+});
+
+describe("حساب جديد بيسجّل بعد ما خلّص أسئلة الزائر", () => {
+  it("بياخد شغله، ومش بياخد علم العرض التجريبي ولا مواقف عمر الشخصية", async () => {
+    const accounts = memoryAccounts();
+    const states = memoryState();
+    /* مسودة الزائر جاية من سيناريو العرض: isSeed وpersonalScope بتوع عمر. */
+    const guest = createScenarioState("normal");
+    guest.student.interviewCompleted = true;
+    guest.isSeed = true;
+    guest.student.personalScope = true;
+    await states.set(GUEST_KEY, guest);
+
+    const created = await handleAuthHttp(
+      req({
+        method: "POST",
+        path: "/api/core/auth/register",
+        body: { identifier: "01098765432", password: "correct-horse", displayName: "طالب جديد" },
+      }),
+      accounts,
+      states,
+    );
+    expect(created.status).toBe(201);
+
+    const stored = [...states.map.entries()].find(([key]) => key.startsWith("user:"))?.[1];
+    expect(stored).toBeTruthy();
+    expect(stored!.isSeed).toBe(false);
+    expect(stored!.student.personalScope).toBe(false);
+    expect(stored!.student.displayName).toBe("طالب جديد");
+    expect(Object.keys(stored!.lessonStates ?? {}).length).toBeGreaterThan(0);
   });
 });
