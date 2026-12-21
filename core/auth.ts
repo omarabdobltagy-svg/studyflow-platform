@@ -107,6 +107,18 @@ export interface AuthViewer {
    * value and its consumers are unchanged.
    */
   personalScope?: boolean;
+  /** The terms version this account accepted at sign-up, read from
+   *  `accounts.terms_version`. `toViewer` has written it since consent became
+   *  part of registration; declared here for the same reason as
+   *  `personalScope` — the value and its consumers are unchanged. */
+  termsVersion?: string | null;
+  /** Trial state the account carries (`accounts.trial_ends_at`): when the
+   *  seven days end, and whether the device cap is what stopped it. */
+  trialEndsAt?: string | null;
+  trialStatus?: "active" | "device_limit" | null;
+  /** Which waitlist the account joined, when the system it asked for is not
+   *  served yet. Null for every supported system. */
+  waitlistTrack?: string | null;
   /**
    * Whether this account has already been through the platform step. It lives
    * on the account, not on the device: a student who signs in on a new phone

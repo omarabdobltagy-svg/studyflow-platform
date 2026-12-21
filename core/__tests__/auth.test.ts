@@ -71,7 +71,12 @@ describe("account routes", () => {
       req({
         method: "POST",
         path: "/api/core/auth/register",
-        body: { identifier: "01012345678", password: "correct-horse", displayName: "عمر" },
+        body: {
+          identifier: "01012345678",
+          password: "correct-horse",
+          displayName: "عمر",
+          termsAccepted: true,
+        },
       }),
       accounts,
       states,
@@ -94,7 +99,7 @@ describe("account routes", () => {
     const accounts = memoryAccounts();
     const states = memoryState();
     await handleAuthHttp(
-      req({ method: "POST", path: "/api/core/auth/register", body: { identifier: "01012345678", password: "correct-horse" } }),
+      req({ method: "POST", path: "/api/core/auth/register", body: { identifier: "01012345678", password: "correct-horse", termsAccepted: true } }),
       accounts,
       states,
     );
@@ -120,7 +125,7 @@ describe("account routes", () => {
     const states = memoryState();
     const throttle = createMemoryLoginThrottle();
     await handleAuthHttp(
-      req({ method: "POST", path: "/api/core/auth/register", body: { identifier: "01012345678", password: "correct-horse" } }),
+      req({ method: "POST", path: "/api/core/auth/register", body: { identifier: "01012345678", password: "correct-horse", termsAccepted: true } }),
       accounts,
       states,
       throttle,
@@ -153,7 +158,7 @@ describe("account routes", () => {
     const states = memoryState();
 
     const created = await handleAuthHttp(
-      req({ method: "POST", path: "/api/core/auth/register", body: { identifier: "01012345678", password: "correct-horse" } }),
+      req({ method: "POST", path: "/api/core/auth/register", body: { identifier: "01012345678", password: "correct-horse", termsAccepted: true } }),
       accounts,
       states,
     );
@@ -189,7 +194,7 @@ describe("حساب جديد بيسجّل بعد ما خلّص أسئلة الز�
       req({
         method: "POST",
         path: "/api/core/auth/register",
-        body: { identifier: "01098765432", password: "correct-horse", displayName: "طالب جديد" },
+        body: { identifier: "01098765432", password: "correct-horse", displayName: "طالب جديد", termsAccepted: true },
       }),
       accounts,
       states,
