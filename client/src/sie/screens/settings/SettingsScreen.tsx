@@ -261,7 +261,6 @@ export function SettingsScreen() {
   const [readToken, setReadToken] = useState<{ active: number; expiresAt: string | null } | null>(null);
   const [freshToken, setFreshToken] = useState<string | null>(null);
   const [tokenBusy, setTokenBusy] = useState(false);
-  const [linkCode, setLinkCode] = useState<string | null>(null);
   const [verifyBusy, setVerifyBusy] = useState(false);
   const [verifyNote, setVerifyNote] = useState<string | null>(null);
   const [pwOpen, setPwOpen] = useState(false);
@@ -311,28 +310,94 @@ export function SettingsScreen() {
     }
   };
 
-  /**
-   * A short code he sends to the bot once. The account is linked only when he
-   * sends it himself from his own Telegram; nothing links on its own.
-   */
-  const [codeCopied, setCodeCopied] = useState(false);
-  const copyLinkCode = async () => {
-    if (!linkCode) return;
+  /* حالة البوت: الربط بالرقم مش بكود، فالشاشة بتقرا الحقيقة من السيرفر
+     بدل ما تقول «مش متربط» على طول. */
+  const [botState, setBotState] = useState<{
+    studentChats: number;
+    guardians: number;
+    phones: string[];
+    alertsEnabled: boolean;
+  } | null>(null);
+  const [guardianPhone, setGuardianPhone] = useState("");
+  const [guardianNote, setGuardianNote] = useState<string | null>(null);
+
+  const applyBotState = (data: unknown) => {
+    const value = data as {
+      studentChats?: number;
+      guardians?: number;
+      phones?: string[];
+      alertsEnabled?: boolean;
+    } | null;
+    if (!value) return;
+    setBotState({
+      studentChats: Number(value.studentChats ?? 0),
+      guardians: Number(value.guardians ?? 0),
+      phones: Array.isArray(value.phones) ? value.phones : [],
+      alertsEnabled: value.alertsEnabled !== false,
+    });
+  };
+
+  useEffect(() => {
+    if (!viewer?.authenticated) return;
+    let alive = true;
+    fetch("/api/core/bot", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive) applyBotState(data);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [viewer?.authenticated]);
+
+  const saveGuardianPhone = async () => {
+    setTokenBusy(true);
     try {
-      await navigator.clipboard.writeText(linkCode);
-      setCodeCopied(true);
-      setTimeout(() => setCodeCopied(false), 2000);
-    } catch {
-      /* No clipboard in this browser: the code is on screen to be read. */
+      const res = await fetch("/api/core/bot/guardian", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ phone: guardianPhone }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        applyBotState(data);
+        setGuardianPhone("");
+        setGuardianNote("اتحفظ. أول ما يفتح البوت ويشارك رقمه هيتوصل بحسابك.");
+      } else {
+        setGuardianNote(String(data?.errorAr ?? "الرقم مش مظبوط"));
+      }
+    } finally {
+      setTokenBusy(false);
     }
   };
 
-  const createTelegramCode = async () => {
+  const removeGuardian = async (phone: string) => {
     setTokenBusy(true);
     try {
-      const res = await fetch("/api/core/telegram/code", { method: "POST", credentials: "include" });
-      const data = await res.json();
-      if (res.ok && data.code) setLinkCode(String(data.code));
+      const res = await fetch("/api/core/bot/guardian/remove", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      if (res.ok) applyBotState(await res.json());
+    } finally {
+      setTokenBusy(false);
+    }
+  };
+
+  const toggleAlerts = async (enabled: boolean) => {
+    setTokenBusy(true);
+    try {
+      const res = await fetch("/api/core/bot/alerts", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      });
+      if (res.ok) applyBotState(await res.json());
     } finally {
       setTokenBusy(false);
     }
@@ -619,52 +684,84 @@ export function SettingsScreen() {
                 </span>
               </button>
             ) : null}
-            {/* A row that only explains a code nobody can get is a dead end:
-                the button makes the code, and the code, the bot and a copy
-                button sit right under it. */}
+            {/* البوت بيتوصل بالرقم، مش بكود. الشاشة بتقول الحقيقة: متربط ولا لأ. */}
             <div className={styles.row}>
               <span className={styles.rowText}>
                 <span className={styles.rowLabel}>بوت تليجرام</span>
                 <span className={styles.rowHint}>
-                  {linkCode
-                    ? "ابعت الكود للبوت مرة واحدة، وبعدها تقدر تسأله عن خطتك من تليجرام"
-                    : "اربط البوت عشان تسأله عن خطتك من تليجرام"}
+                  {botState?.studentChats
+                    ? "متربط. تقدر تسأله عن خطتك من تليجرام"
+                    : "افتح البوت ودوس «شارك رقمي» — بيتوصل بحسابك على طول"}
                 </span>
               </span>
-              <span className={styles.rowValue}>{linkCode ? "كود جاهز" : "مش متربط"}</span>
+              <span className={styles.rowValue}>{botState?.studentChats ? "متربط" : "مش متربط"}</span>
             </div>
             <div className={styles.telegramBox}>
-              {linkCode ? (
-                <>
-                  <span className={styles.telegramCode} dir="ltr">
-                    {linkCode}
+              <a className={styles.telegramBtn} href="https://t.me/Bakalurya_bot" target="_blank" rel="noreferrer">
+                افتح البوت
+              </a>
+            </div>
+
+            <div className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>ولي الأمر</span>
+                <span className={styles.rowHint}>
+                  {botState?.guardians
+                    ? "متوصل. لو مفيش نشاط على المنصة يومين، هيوصله تنبيه هنا"
+                    : "اكتب رقمه. أول ما يفتح البوت ويشارك رقمه هيتوصل بحسابك — من غير كود"}
+                </span>
+              </span>
+              <span className={styles.rowValue}>{botState?.guardians ? "متوصل" : "مش متوصل"}</span>
+            </div>
+            <div className={styles.telegramBox}>
+              <input
+                className={styles.telegramCode}
+                dir="ltr"
+                inputMode="tel"
+                placeholder="01xxxxxxxxx"
+                value={guardianPhone}
+                onChange={(event) => setGuardianPhone(event.target.value)}
+              />
+              <button
+                type="button"
+                className={styles.telegramBtn}
+                onClick={() => void saveGuardianPhone()}
+                disabled={tokenBusy || guardianPhone.trim().length < 8}
+              >
+                اربط الرقم
+              </button>
+            </div>
+            {(botState?.phones ?? []).map((phone) => (
+              <div className={styles.row} key={phone}>
+                <span className={styles.rowText}>
+                  <span className={styles.rowLabel} dir="ltr">
+                    {phone}
                   </span>
-                  <button
-                    type="button"
-                    className={styles.telegramBtn}
-                    onClick={() => void copyLinkCode()}
-                  >
-                    {codeCopied ? "اتنسخ ✓" : "انسخ الكود"}
-                  </button>
-                  <a
-                    className={styles.telegramBtn}
-                    href="https://t.me/Bakalurya_bot"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    افتح البوت
-                  </a>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  className={styles.telegramBtn}
-                  onClick={() => void createTelegramCode()}
-                  disabled={tokenBusy}
-                >
-                  {tokenBusy ? "بيتولد…" : "اربط البوت"}
+                  <span className={styles.rowHint}>رقم ولي أمرك</span>
+                </span>
+                <button type="button" className={styles.telegramBtn} onClick={() => void removeGuardian(phone)}>
+                  شيله
                 </button>
-              )}
+              </div>
+            ))}
+            {guardianNote ? <p className={styles.rowHint}>{guardianNote}</p> : null}
+            <div className={styles.row}>
+              <span className={styles.rowText}>
+                <span className={styles.rowLabel}>تنبيه ولي الأمر</span>
+                <span className={styles.rowHint}>
+                  {botState?.alertsEnabled === false
+                    ? "متوقف. مفيش تنبيه بيوصله مهما حصل"
+                    : "شغال. بيتبعت لو مفيش نشاط على المنصة يومين"}
+                </span>
+              </span>
+              <button
+                type="button"
+                className={styles.telegramBtn}
+                onClick={() => void toggleAlerts(botState?.alertsEnabled === false)}
+                disabled={tokenBusy}
+              >
+                {botState?.alertsEnabled === false ? "شغّله" : "وقفه"}
+              </button>
             </div>
           </div>
         </section>

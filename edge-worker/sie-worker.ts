@@ -3,6 +3,7 @@ import {
   SID_COOKIE_NAME,
   TRIAL_DAYS,
   handleAuthHttp,
+  normalizeAuthIdentifier,
   resolveAuthViewer,
   verifyAuthSessionToken,
   type AuthAccountStore,
@@ -24,7 +25,15 @@ import { createD1AccountStore, createD1StateStore, createGuestStateStore, delete
 import { teacherWatchResponse } from "./teacher-watch-api";
 import { handlePushHttp, runReminderPass } from "./push-api";
 import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-api";
-import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
+import { botStatusFor, handleTelegramWebhook } from "./telegram-api";
+import {
+  addGuardianPhone,
+  ensureBotTables,
+  guardianStatus,
+  removeGuardianPhone,
+  runGuardianAlertPass,
+  setAlerts,
+} from "./guardian";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
 import { logWorkerError } from "./error-log";
@@ -434,6 +443,10 @@ export default {
       ctx.waitUntil(
         (async () => {
           await runReminderPass(env);
+          // تنبيه ولي الأمر: نفس الساعة، وبس لو فيه غياب حقيقي على المنصة.
+          await runGuardianAlertPass(env, async (key) => (env.DB ? createD1StateStore(env.DB).load(key) : null)).catch(
+            () => null,
+          );
           // The hour is also when a plan that changed gets its analysis written,
           // so the student opens to a stored reading instead of waiting.
           await prepareStaleBriefs(env, 2).catch(() => 0);
@@ -896,11 +909,52 @@ export default {
         setCookies.push(`sie_demo=1; Path=/; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=86400`);
       }
 
-      // ---- linking a Telegram chat to this account ----
-      if (url.pathname === "/api/core/telegram/code" && method === "POST") {
+      // ---- البوت: حالة الربط، ورقم ولي الأمر، ومفتاح التنبيه ----
+      // الربط بالرقم مش بكود: الطالب بيسيب رقم ولي أمره هنا، وولي الأمر لما
+      // يشارك رقمه في البوت بيتوصل بالطالب تلقائي. المفتاح ده بيوقف التنبيه.
+      if (url.pathname.startsWith("/api/core/bot")) {
         if (!viewer.userId) return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
-        const created = await createLinkCode(env, viewer.userId);
-        return jsonResponse(created, 200, setCookies);
+        if (!env.DB) return jsonResponse({ errorAr: "البوت مش متظبط على السيرفر" }, 503, setCookies);
+        await ensureBotTables(env.DB);
+        const botBody = (body ?? {}) as { phone?: unknown; enabled?: unknown };
+        if (url.pathname === "/api/core/bot" && method === "GET") {
+          const chats = await botStatusFor(env, viewer.userId);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse(
+            {
+              studentChats: chats.students,
+              guardians: chats.guardians,
+              phones: guardian.phones,
+              alertsEnabled: guardian.alertsEnabled,
+            },
+            200,
+            setCookies,
+          );
+        }
+        if (url.pathname === "/api/core/bot/guardian" && method === "POST") {
+          const parsed = normalizeAuthIdentifier(String(botBody.phone ?? ""));
+          if (!parsed.ok || parsed.kind !== "phone") {
+            return jsonResponse({ errorAr: "رقم الموبايل مش مظبوط" }, 400, setCookies);
+          }
+          await addGuardianPhone(env, viewer.userId, parsed.normalized);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse({ ok: true, ...guardian }, 200, setCookies);
+        }
+        if (url.pathname === "/api/core/bot/guardian/remove" && method === "POST") {
+          const parsed = normalizeAuthIdentifier(String(botBody.phone ?? ""));
+          if (!parsed.ok || parsed.kind !== "phone") {
+            return jsonResponse({ errorAr: "رقم الموبايل مش مظبوط" }, 400, setCookies);
+          }
+          await removeGuardianPhone(env, viewer.userId, parsed.normalized);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse({ ok: true, ...guardian }, 200, setCookies);
+        }
+        if (url.pathname === "/api/core/bot/alerts" && method === "POST") {
+          await setAlerts(env, viewer.userId, botBody.enabled !== false);
+          const guardian = await guardianStatus(env, viewer.userId);
+          return jsonResponse({ ok: true, ...guardian }, 200, setCookies);
+        }
+        return jsonResponse({ error: "not found" }, 404, setCookies);
       }
 
       // ---- the read-only token ChatGPT uses ----

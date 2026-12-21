@@ -2,21 +2,54 @@
  * The Telegram side of مِحور.
  *
  * A student should be able to ask "إيه خطة النهاردة؟" from the app he already has
- * open — Telegram — without opening another one. This is the smallest honest
- * version of that: a webhook that answers three questions from his own state,
- * and a link code that ties a chat to an account.
+ * open — Telegram — without opening another one. And his guardian should be able
+ * to find out whether he is working at all.
  *
- * What it never does: write. Every command reads the same state the app reads
- * and answers with it. Linking is the only mutation, and it is one row.
+ * The one rule this file follows: nobody types a code. Telegram will hand the bot
+ * the number on the sender's own account when he taps one button, and that number
+ * is what ties the chat to an account — the student's, or the guardian's.
+ *
+ * What it never does: write to a plan. Every command reads the same state the app
+ * reads and answers with it. Linking is the only mutation, and it is one row.
  *
  * Setup needs two values that only the owner can create (BotFather's token) and
  * one we can make (the webhook secret). Without them every route says so plainly
  * instead of pretending to work.
  */
 
-import { createD1StateStore, type D1Like } from "./d1-store";
+import { createD1AccountStore, createD1StateStore, type D1Like } from "./d1-store";
+import { normalizeAuthIdentifier } from "../core/auth";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS } from "../core/catalog";
 import { completionClaim } from "../core/engine";
+import {
+  BOT_ALERTS_OFF,
+  BOT_ALERTS_ON,
+  BOT_CONTACT_UNVERIFIED,
+  BOT_GUARDIAN_LINKED,
+  BOT_GUARDIAN_NONE,
+  BOT_NOT_REGISTERED,
+  BOT_UNKNOWN,
+  BOT_UNLINKED,
+  BOT_WELCOME,
+  PHONE_KEYBOARD,
+  REMOVE_KEYBOARD,
+  botSend,
+  cairoDate,
+  ensureBotTables,
+  guardianSnapshotText,
+  inactivityFor,
+  linkGuardian,
+  linkStudent,
+  ownPhoneFromContact,
+  roleOf,
+  setAlerts,
+  studentLinkedText,
+  studentOf,
+  studentsForGuardianPhone,
+  studentsOfGuardian,
+  unlinkChat,
+  type SharedContact,
+} from "./guardian";
 
 export interface TelegramEnv {
   DB?: D1Like;
@@ -31,66 +64,16 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-export async function ensureTelegramTables(db: D1Like): Promise<void> {
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS telegram_links (
-         code TEXT PRIMARY KEY,
-         user_id TEXT NOT NULL,
-         created_at TEXT NOT NULL,
-         expires_at TEXT NOT NULL,
-         chat_id TEXT,
-         linked_at TEXT
-       )`,
-    )
-    .run();
-  await db
-    .prepare(
-      `CREATE TABLE IF NOT EXISTS telegram_chats (
-         chat_id TEXT PRIMARY KEY,
-         user_id TEXT NOT NULL,
-         linked_at TEXT NOT NULL
-       )`,
-    )
-    .run();
-}
-
-/** A short code he types once in the bot. Six characters, no vowels to misread. */
-function makeCode(): string {
-  const alphabet = "23456789BCDFGHJKMNPQRTVWXY";
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes)
-    .map((b) => alphabet[b % alphabet.length])
-    .join("");
-}
-
-export async function createLinkCode(env: TelegramEnv, userId: string): Promise<{ code: string; expiresAt: string }> {
-  if (!env.DB) throw new Error("no database");
-  await ensureTelegramTables(env.DB);
-  const code = makeCode();
-  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
-  await env.DB.prepare("INSERT INTO telegram_links (code, user_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)")
-    .bind(code, userId, new Date().toISOString(), expiresAt)
-    .run();
-  return { code, expiresAt };
-}
-
-async function linkedUser(env: TelegramEnv, chatId: string): Promise<string | null> {
-  if (!env.DB) return null;
-  const row = await env.DB.prepare("SELECT user_id FROM telegram_chats WHERE chat_id = ?1")
-    .bind(chatId)
-    .first<{ user_id: string }>();
-  return row?.user_id ?? null;
-}
-
-async function send(env: TelegramEnv, chatId: string, text: string): Promise<void> {
-  if (!env.TELEGRAM_BOT_TOKEN) return;
-  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
-  }).catch(() => undefined);
+/** كل حرف عربي بيتطبع لشكله الأساسي، عشان «النهاردة» و«النهارده» يوصلوا لنفس الحاجة. */
+function norm(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, "")
+    .replace(/[أإآٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/ة/g, "ه")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function arNumber(value: number): string {
@@ -129,11 +112,189 @@ function positionLine(state: NonNullable<Awaited<ReturnType<ReturnType<typeof cr
   return `مكانك: ${arNumber(covered)} من ${arNumber(total)} درس.`;
 }
 
+/** الترحيب ومعاه زرار الرقم. */
+async function sendWelcome(env: TelegramEnv, chatId: string): Promise<void> {
+  await botSend(env, chatId, BOT_WELCOME, PHONE_KEYBOARD);
+}
+
+/** الرقم وصل: نشوف بتاع مين، ونربط. */
+async function handleContact(
+  env: TelegramEnv,
+  chatId: string,
+  fromId: number | undefined,
+  contact: SharedContact | undefined,
+): Promise<void> {
+  const phone = ownPhoneFromContact(contact, fromId);
+  const normalized = phone ? normalizeAuthIdentifier(phone) : null;
+  if (!normalized || !normalized.ok || normalized.kind !== "phone") {
+    await botSend(env, chatId, BOT_CONTACT_UNVERIFIED, PHONE_KEYBOARD);
+    return;
+  }
+  if (!env.DB) return;
+
+  /* طالب؟ الحساب بيتلاقى بالرقم اللي على تليجرام نفسه. */
+  const account = await createD1AccountStore(env.DB).findByIdentifier(normalized.normalized);
+  if (account) {
+    await linkStudent(env, chatId, account.id);
+    await botSend(env, chatId, studentLinkedText(account.displayName), REMOVE_KEYBOARD);
+    return;
+  }
+
+  /* ولي أمر؟ الرقم ده مكتوب في إعدادات طالب واحد أو أكتر. */
+  const students = await studentsForGuardianPhone(env, normalized.normalized);
+  if (students.length > 0) {
+    for (const userId of students) await linkGuardian(env, chatId, userId);
+    await botSend(env, chatId, BOT_GUARDIAN_LINKED, REMOVE_KEYBOARD);
+    return;
+  }
+
+  const role = await roleOf(env, chatId);
+  await botSend(env, chatId, role === "guardian" ? BOT_GUARDIAN_NONE : BOT_NOT_REGISTERED, PHONE_KEYBOARD);
+}
+
+async function studentReply(env: TelegramEnv, chatId: string, userId: string, text: string): Promise<void> {
+  const t = norm(text);
+  if (t === "/today" || t === "/plan" || t.includes("خطه") || t.includes("النهارده") || t.includes("النهاردة")) {
+    const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+    await botSend(env, chatId, todayLines(state));
+    return;
+  }
+  if (t === "/progress" || t.includes("فين") || t.includes("مكاني")) {
+    const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+    await botSend(env, chatId, state ? positionLine(state) : "مفيش بيانات محفوظة على الحساب ده لسه.");
+    return;
+  }
+  if (t === "/status" || t.includes("حالتي") || t.includes("اخباري")) {
+    const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+    if (!state) {
+      await botSend(env, chatId, "مفيش بيانات محفوظة على الحساب ده لسه.");
+      return;
+    }
+    const at = new Date();
+    await botSend(env, chatId, guardianSnapshotText(inactivityFor(state, at), cairoDate(at)));
+    return;
+  }
+  if (t === "/stop_alerts" || (t.includes("تنبيه") && (t.includes("وقف") || t.includes("اوقف") || t.includes("اقفل")))) {
+    await setAlerts(env, userId, false);
+    await botSend(env, chatId, BOT_ALERTS_OFF);
+    return;
+  }
+  if (t === "/start_alerts" || (t.includes("تنبيه") && (t.includes("رجع") || t.includes("شغل")))) {
+    await setAlerts(env, userId, true);
+    await botSend(env, chatId, BOT_ALERTS_ON);
+    return;
+  }
+  if (t === "/stop" || t.includes("فك الربط") || t.includes("الغاء الربط")) {
+    await unlinkChat(env, chatId);
+    await botSend(env, chatId, BOT_UNLINKED);
+    return;
+  }
+  await botSend(env, chatId, BOT_UNKNOWN);
+}
+
+async function guardianReply(env: TelegramEnv, chatId: string, text: string): Promise<void> {
+  const t = norm(text);
+  if (t === "/stop" || t.includes("فك الربط") || t.includes("الغاء الربط")) {
+    await unlinkChat(env, chatId);
+    await botSend(env, chatId, BOT_UNLINKED);
+    return;
+  }
+  if (t === "/status" || t.includes("حالته") || t.includes("اخباره") || t.includes("مستواه")) {
+    const students = await studentsOfGuardian(env, chatId);
+    if (students.length === 0) {
+      await botSend(env, chatId, BOT_GUARDIAN_NONE, PHONE_KEYBOARD);
+      return;
+    }
+    const at = new Date();
+    for (const [index, userId] of students.entries()) {
+      const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
+      if (!state) continue;
+      const body = guardianSnapshotText(inactivityFor(state, at), cairoDate(at));
+      await botSend(env, chatId, students.length > 1 ? `الطالب ${index + 1}\n${body}` : body);
+    }
+    return;
+  }
+  await botSend(env, chatId, "اسألني «حالته إيه؟» وأقولك أرقامه على المنصة. و/stop بيفك الربط.");
+}
+
+/** الشات اللي لسه مش مربوط: بنسأل، مابنرفضش. */
+async function firstContact(env: TelegramEnv, chatId: string, text: string): Promise<void> {
+  const t = norm(text);
+  if (t.includes("ولي") || t.includes("والد") || t.includes("ابو") || t.includes("بابا") || t.includes("امي")) {
+    await env.DB;
+    await botSend(
+      env,
+      chatId,
+      "تمام. ابعت رقمك بالزرار اللي تحت، وأنا أدوّر على الطالب اللي مسجّل الرقم ده كولي أمر.",
+      PHONE_KEYBOARD,
+    );
+    return;
+  }
+  await sendWelcome(env, chatId);
+}
+
+type TgMessage = {
+  chat?: { id?: number; type?: string };
+  from?: { id?: number };
+  text?: string;
+  contact?: SharedContact;
+};
+
+type TgUpdate = { message?: TgMessage; callback_query?: { id: string; data?: string; message?: TgMessage } };
+
+async function handleUpdate(env: TelegramEnv, update: TgUpdate): Promise<void> {
+  const message = update.message ?? update.callback_query?.message;
+  const chatId = message?.chat?.id ? String(message.chat.id) : null;
+  if (!chatId) return;
+  if (!env.DB) {
+    await botSend(env, chatId, "البوت مش متظبط على السيرفر لسه.");
+    return;
+  }
+  await ensureBotTables(env.DB);
+
+  /* الرقم: الطريق الوحيد للربط. */
+  if (update.message?.contact) {
+    await handleContact(env, chatId, update.message.from?.id, update.message.contact);
+    return;
+  }
+
+  const text = (update.message?.text ?? "").trim();
+  if (!text) return;
+  if (/^\/start(?:@\w+)?/.test(text)) {
+    const student = await studentOf(env, chatId);
+    if (student) {
+      await studentReply(env, chatId, student, "/status");
+      return;
+    }
+    if ((await studentsOfGuardian(env, chatId)).length > 0) {
+      await guardianReply(env, chatId, "/status");
+      return;
+    }
+    await sendWelcome(env, chatId);
+    return;
+  }
+
+  const student = await studentOf(env, chatId);
+  if (student) {
+    await studentReply(env, chatId, student, text);
+    return;
+  }
+  if ((await studentsOfGuardian(env, chatId)).length > 0) {
+    await guardianReply(env, chatId, text);
+    return;
+  }
+  await firstContact(env, chatId, text);
+}
+
 /**
  * The webhook. Telegram signs each call with the secret we set on the webhook,
  * so an unsigned request is refused before anything is read.
  */
-export async function handleTelegramWebhook(request: Request, env: TelegramEnv, secretFromPath: string): Promise<Response> {
+export async function handleTelegramWebhook(
+  request: Request,
+  env: TelegramEnv,
+  secretFromPath: string,
+): Promise<Response> {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false, error: "telegram is not configured yet" }, 503);
   }
@@ -141,54 +302,20 @@ export async function handleTelegramWebhook(request: Request, env: TelegramEnv, 
   if (header !== env.TELEGRAM_WEBHOOK_SECRET || secretFromPath !== env.TELEGRAM_WEBHOOK_SECRET) {
     return json({ ok: false }, 401);
   }
-  const update = (await request.json().catch(() => null)) as {
-    message?: { chat?: { id?: number }; text?: string };
-  } | null;
-  const chatId = update?.message?.chat?.id ? String(update.message.chat.id) : null;
-  const text = (update?.message?.text || "").trim();
-  if (!chatId || !text) return json({ ok: true });
-
-  // Linking: /start CODE
-  const start = /^\/start(?:@\w+)?\s+([A-Z0-9]{6})$/i.exec(text);
-  if (start) {
-    const code = start[1].toUpperCase();
-    const row = env.DB
-      ? await env.DB.prepare("SELECT user_id, expires_at FROM telegram_links WHERE code = ?1 AND chat_id IS NULL")
-          .bind(code)
-          .first<{ user_id: string; expires_at: string }>()
-      : null;
-    if (!row || row.expires_at < new Date().toISOString()) {
-      await send(env, chatId, "الكود ده مش صالح أو انتهت مدته. اعمل كود جديد من إعدادات مِحور.");
-      return json({ ok: true });
-    }
-    await env.DB!.prepare("UPDATE telegram_links SET chat_id = ?2, linked_at = ?3 WHERE code = ?1")
-      .bind(code, chatId, new Date().toISOString())
-      .run();
-    await env.DB!.prepare(
-      "INSERT INTO telegram_chats (chat_id, user_id, linked_at) VALUES (?1, ?2, ?3) ON CONFLICT(chat_id) DO UPDATE SET user_id = excluded.user_id, linked_at = excluded.linked_at",
-    )
-      .bind(chatId, row.user_id, new Date().toISOString())
-      .run();
-    await send(env, chatId, "اتربطت بحسابك. اكتب /today تشوف خطة النهاردة، و/progress تعرف مكانك.");
-    return json({ ok: true });
-  }
-
-  const userId = await linkedUser(env, chatId);
-  if (!userId) {
-    await send(env, chatId, "الشات ده مش مربوط بحساب. افتح مِحور ← الإعدادات ← ربط تليجرام، وابعتلي الكود هنا بصيغة /start CODE");
-    return json({ ok: true });
-  }
-  if (!env.DB) return json({ ok: true });
-  const state = await createD1StateStore(env.DB).load(`user:${userId}`);
-
-  if (/^\/(today|plan)/.test(text)) {
-    await send(env, chatId, todayLines(state));
-    return json({ ok: true });
-  }
-  if (/^\/progress/.test(text)) {
-    await send(env, chatId, state ? positionLine(state) : "مفيش بيانات محفوظة على الحساب ده لسه.");
-    return json({ ok: true });
-  }
-  await send(env, chatId, "اللي أقدر أعمله دلوقتي: /today خطة النهاردة، /progress مكانك في المنهج.");
+  const update = (await request.json().catch(() => null)) as TgUpdate | null;
+  if (!update) return json({ ok: true });
+  await handleUpdate(env, update).catch(() => undefined);
   return json({ ok: true });
+}
+
+/** حالة الربط للطالب، عشان شاشة الإعدادات تقول الحقيقة مش «مش متربط» على طول. */
+export async function botStatusFor(env: TelegramEnv, userId: string): Promise<{ students: number; guardians: number }> {
+  if (!env.DB) return { students: 0, guardians: 0 };
+  const students = await env.DB.prepare("SELECT count(*) AS n FROM student_chats WHERE user_id = ?1")
+    .bind(userId)
+    .first<{ n: number }>();
+  const guardians = await env.DB.prepare("SELECT count(*) AS n FROM guardian_chats WHERE user_id = ?1")
+    .bind(userId)
+    .first<{ n: number }>();
+  return { students: Number(students?.n ?? 0), guardians: Number(guardians?.n ?? 0) };
 }
