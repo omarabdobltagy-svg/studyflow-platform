@@ -82,12 +82,23 @@ export default function ProfileScreen() {
     setIssues(found);
     if (found.length > 0 && !andLeave) return;
     setSaving(true);
+    /* الحفظ في الخطوة دي كان بيبعت الدفت المحلي لوحده. والدفت المحلي بيتمسح
+       لما الحساب يتعمل (الإجابات بقت على الحساب)، فالحفظ ده كان بيكتب دفت
+       فاضي فوق دفت السيرفر — النظام والصف والمسار ومادة التخصص بيضيعوا،
+       والخطة بتطلع فاضية. بنقرا دفت السيرفر الأول، والقيم المحلية الفاضية
+       مابتمسحش حاجة. */
+    const stored = await coreApiClient.readOnboardingDraft().catch(() => null);
+    const fromServer = ((stored?.draft ?? {}) as Partial<StartDraft>) ?? {};
+    const localFilled = Object.fromEntries(
+      Object.entries(draft).filter(([, value]) => value !== "" && value !== null && value !== undefined),
+    ) as Partial<StartDraft>;
     const profile = {
-      ...draft,
-      studentName: draft.studentName || viewer?.displayName || "",
-      guardianPhone: guardianPhone.trim(),
-      email: email.trim(),
-      teachers: draft.teacherBySubject,
+      ...fromServer,
+      ...localFilled,
+      studentName: draft.studentName || viewer?.displayName || fromServer.studentName || "",
+      guardianPhone: guardianPhone.trim() || fromServer.guardianPhone || "",
+      email: email.trim() || fromServer.email || "",
+      teachers: draft.teacherBySubject ?? fromServer.teacherBySubject,
     };
     try {
       /* The guardian number, the email and the teacher of each subject are
@@ -95,7 +106,7 @@ export default function ProfileScreen() {
          step: a field that is collected and not stored is worse than a field
          that was never shown. */
       await coreApiClient.saveOnboardingDraft(profile as unknown as Record<string, unknown>);
-      saveDraft(profile);
+      saveDraft(profile as StartDraft);
       if (found.length === 0) markProfileDone();
       else markProfileSkipped();
       setNote("تم الحفظ على حسابك.");
