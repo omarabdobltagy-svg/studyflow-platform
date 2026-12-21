@@ -277,6 +277,9 @@ export function Spine({
                   ) : null}
                   {state === "now" && generating && !lessonSteps ? (
                     <ul className={styles.sats} data-satellites data-generating="true" aria-busy="true" aria-label="بنجهّز خطوات الدرس">
+                      {/* التوليد بياخد ثواني: الكارت لازم يقول إن فيه حاجة بتحصل،
+                          مش يسيب مكان الخطوات فاضي. */}
+                      <li className={styles.satsPending}>بنجهّز خطوات الدرس من نصه…</li>
                       {[0, 1, 2].map((row) => (
                         <li key={row} className={styles.sat} data-skeleton="true">
                           <span className={styles.satTitle} />

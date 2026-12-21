@@ -271,6 +271,47 @@
 }
 
 
+
+/* ---------------------------------------------------------------------------
+   حالة التوليد: سطر صريح + هيكل بيلمع في مكان البلاطات. نفس ارتفاع البلاطة
+   عشان مفيش قفزة لما الخطوات توصل.
+   --------------------------------------------------------------------------- */
+.satsPending {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-muted, #8A8178);
+}
+.sat[data-skeleton="true"] {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--ink-muted, #8A8178) 35%, transparent);
+}
+.sat[data-skeleton="true"] .satTitle,
+.sat[data-skeleton="true"] .satCount {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background-image: linear-gradient(90deg,
+    color-mix(in srgb, var(--ink, #EDECEC) 6%, transparent) 0%,
+    color-mix(in srgb, var(--ink, #EDECEC) 16%, transparent) 50%,
+    color-mix(in srgb, var(--ink, #EDECEC) 6%, transparent) 100%);
+  background-size: 200% 100%;
+  animation: satShimmer 1.4s ease-in-out infinite;
+}
+.sat[data-skeleton="true"] .satCount { width: 40%; margin-top: 8px; }
+@keyframes satShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sat[data-skeleton="true"] .satTitle,
+  .sat[data-skeleton="true"] .satCount { animation: none; }
+}
+
 .summary {
   position: relative;
   z-index: 1;
