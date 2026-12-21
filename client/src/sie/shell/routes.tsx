@@ -166,6 +166,10 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
   if (isLoading) return <RouteFallback />;
   /* لو فيه خطة محفوظة على الجهاز، الطالب بيشوف شغله مش شاشة خطأ: شريط صغير
      «بنجدد…» فوق، والشاشة بتكمل من آخر نسخة. */
+  /* الزائر مش بيدخل شاشة الخطة أصلاً: أول بيكسل بيشوفه لازم يبقى الترحيب.
+     كان الترتيب بيحط شاشة «في مشكلة عندنا إحنا» قبل الفحص ده، فأول فتح من
+     غير حساب — لو النداء اتأخر أو فشل — بيقول للطالب إن المنتج بايظ. */
+  if (!isOpenSession(viewer)) return <Redirect to="/welcome" />;
   if (isError && !cachedPlan)
     return (
       <ConnectionError
@@ -175,7 +179,6 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
     );
   /* No account, no gate: a visitor who was never here is sent to the welcome
      screen, not to a sign-in form he has no reason to want yet. */
-  if (!isOpenSession(viewer)) return <Redirect to="/welcome" />;
   /* The profile step is offered once after signing in. Skipping it does not
      lock anything; it is reminded once on a later visit, then left alone. */
   if (viewer?.authenticated && consumeProfileReminder()) return <Redirect to="/profile" />;
@@ -290,10 +293,10 @@ export function SieRoutes() {
         <Route path="/profile/gaps" component={ProfileGapsScreen} />
         <Route path="/start" component={StartFlow} />
         {/* The old artboard was a second canvas reachable only by URL, and it
-            looked nothing like the product. One canvas: the plan. */}
-        <Route path="/canvas">
-          <Redirect to="/horizon" />
-        </Route>
+            looked nothing like the product. One canvas: the plan.
+            لكن الشاشة نفسها (لوحة الطريقة والخطوات) كانت مقطوعة من الراوتر
+            بـ`Redirect` ثابت: الكومبوننت موجود ومحمّل ومحدش بيشوفه. */}
+        <Route path="/canvas" component={CanvasScreen} />
         {/* The term map: the plan laid on real dates. Reached from the week
             screen by a link, not from the dock, because the dock is his. */}
         {/* The plan as a map: steps as cards, the order drawn between them. The

@@ -237,6 +237,38 @@ function takeEarlyAuth(): Promise<AuthMeBody | null> | null {
   return pending.then((v) => (v as AuthMeBody | null) ?? null);
 }
 
+/**
+ * جهاز واحد، حساب واحد. أول ما حساب جديد يظهر على الجهاز، كل ما يخصّ اللي
+ * قبله بيتشال: خطوة الملف، مسودّة أسئلة البداية، وخطته المحفوظة. من غير كده
+ * طالب جديد بيدخل يلاقي ملف الحساب القديم «مكمّل» فيعدّي الأونبوردنج، ويلاقي
+ * خطة حد تاني على /horizon. المقارنة بتحصل قبل ما `saveLastViewer` تكتب
+ * الحساب الجديد فوق القديم.
+ */
+const DEVICE_OWNER_KEY = "sie:device-owner:v1";
+
+function claimDeviceFor(userId: string | null): void {
+  if (!userId) return;
+  let previous: string | null = null;
+  try {
+    previous = localStorage.getItem(DEVICE_OWNER_KEY);
+  } catch {
+    previous = null;
+  }
+  if (previous === userId) return;
+  try {
+    localStorage.removeItem("sie:profile-step:v1");
+  } catch {
+    /* storage blocked: nothing was kept to clear */
+  }
+  forgetDeviceDrafts();
+  exitGuestMode();
+  try {
+    localStorage.setItem(DEVICE_OWNER_KEY, userId);
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function fetchViewer(): Promise<Viewer> {
   bootMark("auth-start");
   try {
@@ -253,6 +285,8 @@ export async function fetchViewer(): Promise<Viewer> {
       mail === "available" || mail === "unavailable" ? mail : undefined;
     if (server.authenticated) {
       const viewer: Viewer = { ...server, mode: "server", accountService: "available", passwordReset };
+      /* قبل أي حفظ: لو ده حساب مختلف عن اللي الجهاز كان عليه، امسح أثره. */
+      claimDeviceFor(server.userId ?? null);
       saveLastViewer(viewer);
       // A device account from an earlier build is retired once the server
       // answers: it must never sit in front of a real session again.
@@ -314,6 +348,7 @@ export async function signIn(identifier: string, password: string): Promise<View
     body: JSON.stringify({ identifier, password }),
   });
   const viewer: Viewer = { ...out.viewer, mode: "server", accountService: "available" };
+  claimDeviceFor(out.viewer.userId ?? null);
   saveLastViewer(viewer);
   clearLocalAccount();
   exitGuestMode();
@@ -343,6 +378,7 @@ export async function signUp(
     }),
   });
   const viewer: Viewer = { ...out.viewer, mode: "server", accountService: "available" };
+  claimDeviceFor(out.viewer.userId ?? null);
   saveLastViewer(viewer);
   clearLocalAccount();
   exitGuestMode();

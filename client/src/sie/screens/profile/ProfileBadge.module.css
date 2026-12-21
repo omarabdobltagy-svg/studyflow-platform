@@ -97,6 +97,12 @@
     display: none;
   }
 
+  /* الكانفاس: البادج العايم كان قاعد فوق التايم لاين وبيغطي خطوات الدرس.
+     الشاشة دي مالهاش نسخة inline، فبيتشال خالص — مكانه في /week و/المزيد. */
+  .badge[data-route="/canvas"][data-variant="float"] {
+    display: none;
+  }
+
   .badge[data-variant="inline"] {
     position: static;
     display: grid;

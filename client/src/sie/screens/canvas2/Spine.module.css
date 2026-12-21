@@ -209,8 +209,9 @@
   grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  height: 44px;
-  padding: 0 12px;
+  /* ٤٤px حد أدنى مش سقف: عنوان الخطوة بيلفّ جوه الصف والصف بيكبر معاه. */
+  min-height: 44px;
+  padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid var(--card-line, rgba(255, 255, 255, .1));
   background: var(--card, #17130F);
@@ -240,7 +241,7 @@
   overflow-wrap: anywhere;
   padding-inline-end: 10px;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -532,7 +533,7 @@
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
   }
   /* نفس القاعدة على الموبايل: سطرين وبعدهم «…»، ومن غير تركيب. */
-  .satTitle { font-size: 13px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; padding-inline-end: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .satTitle { font-size: 13px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; padding-inline-end: 10px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .satCount { font-size: 11px; line-height: 1.2; text-align: start; }
   /* آخر خطوة بتحتاج ٢٠px تحت النقطة للقوس. */
   .sats > .sat:last-child { margin-bottom: 20px; }

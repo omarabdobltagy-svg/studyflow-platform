@@ -18,7 +18,8 @@ import {
   stepIssues,
   type StartDraft,
 } from "./flow";
-import { coreApiClient } from "../../core/client";
+import { coreApiClient, readDevQueryParam } from "../../core/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { journeyLabel } from "./steps";
 import { useViewer } from "../../core/hooks";
 import styles from "./StartFlow.module.css";
@@ -35,6 +36,7 @@ const PREVIEW_DAYS = 7;
 export default function StartFlow() {
   const [, navigate] = useLocation();
   const { data: viewer } = useViewer();
+  const qc = useQueryClient();
   const [draft, setDraft] = useState<StartDraft>(() => (typeof window === "undefined" ? emptyDraft : readDraft()));
   const [resumed, setResumed] = useState(() => draft.step > 1);
   const [showIssues, setShowIssues] = useState(false);
@@ -114,6 +116,15 @@ export default function StartFlow() {
       setSaving(true);
       void coreApiClient
         .saveOnboarding(profile, `onb_${Date.now()}`)
+        .then((res) => {
+          /* الخطة اللي الحساب حفظها هي اللي الشاشة الجاية المفروض تعرضها.
+             من غير كده الشاشة بتفتح على الكاش القديم (الخطة الفاضية) وتقول
+             «٠ مهمة» لحد ما الطالب يعمل reload — أول دقيقة في عمر المنتج. */
+          qc.setQueryData(
+            ["sie", "bootstrap", readDevQueryParam("scenario") ?? "default", readDevQueryParam("state") ?? "live"],
+            res.snapshot,
+          );
+        })
         .catch(() => undefined)
         .finally(() => {
           setSaving(false);

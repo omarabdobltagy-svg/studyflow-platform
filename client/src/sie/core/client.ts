@@ -671,6 +671,9 @@ export const coreApiClient: CoreApiClient = {
   async saveOnboardingDraft(draft) {
     return reqJson<{ saved: boolean; step: number | null }>("/onboarding/draft", {
       method: "POST",
+      /* آخر زرار في الأونبوردنج ميقفش شغال للأبد: نداء عالق بيتحوّل لفشل
+         بعد ٨ ثواني، والشاشة بتقول للطالب «جرّب تاني» بدل زرار دوّار أبدي. */
+      signal: timeoutSignal(8_000),
       body: JSON.stringify({ draft }),
     });
   },
