@@ -165,11 +165,11 @@ export function WeekBoard({
                           type="button"
                           className={styles.collapsedRow}
                           onClick={() => onSelect?.(bare.date)}
-                          aria-label={`افتح ${bareParts.full} — يوم من غير خطة`}
+                          aria-label={`افتح ${bareParts.full} — مفيش حاجة متخططة`}
                         >
                           <span className={styles.collapsedRowDay}>{bareParts.weekday}</span>
                           <span className={styles.collapsedRowNum}>{arDigits(bare.date.slice(8, 10))}</span>
-                          <span className={styles.collapsedRowEmpty}>مفيش شغل</span>
+                          <span className={styles.collapsedRowEmpty}>مفيش حاجة</span>
                         </button>
                       </li>
                     );
@@ -199,7 +199,7 @@ export function WeekBoard({
             >
               <span className={styles.dayName}>{parts.weekday}</span>
               <span className={styles.dayDate}>{arDigits(day.date.slice(8, 10))}</span>
-              {rel ? (
+              {rel && !isBare ? (
                 <span className={styles.relTag} data-rel={rel}>
                   {REL_LABEL[rel]}
                 </span>
@@ -209,7 +209,7 @@ export function WeekBoard({
             <div className={styles.items}>
               {isBare ? (
                 <span className={styles.emptyLine} aria-hidden="true">
-                  {carriedTo ? `مفيش شغل — اتنقل ل${carriedTo.replace(/^ال/, "ل")}` : "مفيش شغل"}
+                  {carriedTo ? `مفيش حاجة متخططة — اتنقل ل${carriedTo.replace(/^ال/, "ل")}` : "مفيش حاجة متخططة"}
                 </span>
               ) : (
                 day.nodes.map((node) => (
