@@ -209,8 +209,11 @@
   grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  /* ٤٤px حد أدنى مش سقف: عنوان الخطوة بيلفّ جوه الصف والصف بيكبر معاه. */
-  min-height: 44px;
+  /* الصف لازم يشيل عنوان من ٣ سطور: ٣ × ١٦٫٢٥ = ٤٩px + ١٦ padding = ٦٥.
+     كان ٤٤px والعنوان ٥١px، فالنص كان بيطلع برّه الصف ويركب على اللي جنبه —
+     ده اللي كان بيدّي «طبقتين نص فوق بعض» في الكانفاس. */
+  min-height: 66px;
+  align-items: start;
   padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid var(--card-line, rgba(255, 255, 255, .1));
