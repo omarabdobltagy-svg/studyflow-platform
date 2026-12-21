@@ -1701,12 +1701,16 @@ export function buildDeterministicPlan(params: {
     return !placedLessonIds.has(node.id.replace(/^node_/, ""));
   });
   if (orphans.length > 0) {
+    /* التوزيع على طول السنة، مش على أول أيام بس: الترتيب بالحمل الأقل كان
+       بيرمي كل الزيادة على أول أسبوع (١٠ بنود في ٧ أيام وأونبوردنج بيقول رقم
+       تاني). بنختار كل يوم بنسبة موقعه في السنة. */
     const studyDays = orderedDays.filter((day) => !day.rest && !day.isBuffer && day.date <= yearEndIso);
-    for (const node of orphans) {
-      const target = studyDays
-        .filter((day) => day.loadMin + (node.estimatedMinutes ?? 0) <= maxAllowedDailyMin)
-        .sort((a, b) => a.loadMin - b.loadMin)[0];
-      const day = target ?? studyDays[studyDays.length - 1];
+    const room = studyDays.filter((day) => day.loadMin < maxAllowedDailyMin);
+    const pool = room.length > 0 ? room : studyDays;
+    for (let i = 0; i < orphans.length; i += 1) {
+      const node = orphans[i];
+      const at = Math.floor(((i + 0.5) * pool.length) / orphans.length);
+      const day = pool[Math.min(pool.length - 1, Math.max(0, at))];
       if (!day) break;
       node.dueDate = day.date;
       day.nodes.push(node);
