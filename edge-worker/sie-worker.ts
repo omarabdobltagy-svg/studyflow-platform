@@ -1036,7 +1036,7 @@ export default {
          `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
       /* راوت تشخيص مؤقت: أسماء الموديلات المتاحة للمفتاح، وبس. بيتشال بعد
          ما نعرف معرّف Hydrogen — مفيش مفتاح ولا تفاصيل تانية في الرد. */
-      if (method === "GET" && url.pathname === "/api/debug/models") {
+      if (method === "GET" && url.pathname === "/api/core/debug/models") {
         const expected = env.DEBUG_TOKEN ?? "";
         if (!expected || (url.searchParams.get("token") ?? "") !== expected) {
           return jsonResponse({ errorAr: "مش مسموح" }, 403, setCookies);
