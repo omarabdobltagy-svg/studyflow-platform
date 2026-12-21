@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "e36c019fe9dcec76a3852327c67440a524563d43";
+var BUILD_COMMIT = "730f46fc40363a33aea82ebd5b7c8f61e7144ecf";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(chat): v23 \u2014 the composer, message body and internal-name scrub, plus the upstream error the log was hiding";
-var BUILD_AT = "2026-12-21T08:45:25.288Z";
+var BUILD_SUBJECT = "feat(chat): OpenRouter is the second link, and a 429 without retry-after is not waited on";
+var BUILD_AT = "2026-12-21T08:50:05.557Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32192,8 +32192,10 @@ async function streamFromGemini(req, snapshot, env, signal) {
         detail: detail.slice(0, 400)
       })
     );
+    const retryAfterHeader = upstream.headers.get("retry-after");
+    const retryWaits = retryAfterHeader ? [Math.min(Math.max(Number(retryAfterHeader) || 5, 1) * 1e3, 15e3)] : [];
     if (upstream.status === 429) {
-      for (const waitMs of [5e3, 15e3]) {
+      for (const waitMs of retryWaits) {
         await new Promise((resolve) => setTimeout(resolve, waitMs));
         const retry = await call(body);
         if (retry.ok && retry.body) {
@@ -32210,6 +32212,10 @@ async function streamFromGemini(req, snapshot, env, signal) {
     }
     if (upstream.status === 429) {
       const needsGoogle = Boolean(videoUrl) || req.attachments.some((item2) => item2.kind === "pdf" || item2.kind === "image");
+      if (!needsGoogle) {
+        const viaOpenRouter = await respondWithOpenRouter(req, snapshot, env);
+        if (viaOpenRouter) return viaOpenRouter;
+      }
       if (!needsGoogle) {
         const fallback = await respondWithWorkersAi(req, snapshot, env);
         const raw = await fallback.text().catch(() => "");
@@ -32296,6 +32302,51 @@ async function streamFromGemini(req, snapshot, env, signal) {
 }
 function scrubInternal(text) {
   return text.replace(/```[\s\S]*?```/g, " ").replace(/\b[a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/g, " ").replace(/\b[a-z]+_[a-z_]+\b/g, " ").replace(/(^|\s)(?:todayPlan|planBlock|nodeId|dayIso|snapshot|ops)(?=\s|$)/g, " ").replace(/[ \t]{2,}/g, " ").replace(/\s+([،.!؟:])/g, "$1").trim();
+}
+async function respondWithOpenRouter(req, snapshot, env) {
+  const key = env.OPENROUTER_API_KEY;
+  if (!key) return null;
+  const model = env.OPENROUTER_MODEL || "z-ai/glm-5.3:free";
+  const messages = [
+    { role: "system", content: systemPromptFor(snapshot, req.mode) },
+    ...req.turns.map((turn) => ({ role: turn.role, content: turn.text }))
+  ];
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${key}`,
+        "HTTP-Referer": "https://mehwar-omar.studyflow-omar.workers.dev",
+        "X-Title": "Mehwar"
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: req.mode === "plan" ? 0.35 : 0.7,
+        max_tokens: req.mode === "summary" ? 700 : 1600
+      })
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => "");
+      console.log("chat: openrouter refused", JSON.stringify({ status: res.status, model, detail: detail.slice(0, 300) }));
+      return null;
+    }
+    const data = await res.json();
+    const cleaned = scrubInternal(String(data.choices?.[0]?.message?.content ?? "")).trim();
+    if (cleaned.length < 15) {
+      console.log("chat: openrouter empty", JSON.stringify({ model, chars: cleaned.length }));
+      return null;
+    }
+    console.log("chat: openrouter answered", JSON.stringify({ model, chars: cleaned.length }));
+    return new Response(frame({ delta: cleaned }) + frame({ done: true, model }), {
+      status: 200,
+      headers: sseHeaders()
+    });
+  } catch (error62) {
+    console.log("chat: openrouter threw", JSON.stringify({ model, detail: String(error62).slice(0, 200) }));
+    return null;
+  }
 }
 async function respondWithWorkersAi(req, snapshot, env) {
   const unreadable = req.attachments.filter((item2) => item2.kind === "pdf" || item2.kind === "image");

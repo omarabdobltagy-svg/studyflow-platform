@@ -16,7 +16,7 @@ import styles from "./ProfileBadge.module.css";
 const DISMISS_KEY = "sie:profile-badge:dismissed";
 
 export function ProfileBadge() {
-  const [, navigate] = useLocation();
+  const [pathname, navigate] = useLocation();
   const [hidden, setHidden] = React.useState(() => {
     try {
       return localStorage.getItem(DISMISS_KEY) === "1";
@@ -32,6 +32,9 @@ export function ProfileBadge() {
     <button
       type="button"
       className={styles.badge}
+      /* الشاشة اللي فيها خطة أسبوعية ليها كارت في آخر الصفحة، والبادج كان
+         قاعد على عنوانه. الراوت بيقول للـCSS يحرّكه. */
+      data-route={pathname}
       onClick={() => navigate(isProfileDone() ? "/profile/gaps" : "/profile")}
       aria-live="polite"
       aria-label="أكمل ملفك — فيه بيانات ناقصة بتضعّف الخطة"

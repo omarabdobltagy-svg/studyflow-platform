@@ -84,3 +84,14 @@
   height: 22px;
   flex: 0 0 22px;
 }
+
+/* على شاشة الأسبوع (١٢٨٠+) كارت «في خطتك الأسبوع» بيقعد في آخر الصفحة، والبادج
+   الثابت كان بيغطّي عنوانه. فوق، في المساحة الفاضية تحت الهيدر، مش على أي حاجة. */
+@media (min-width: 1280px) {
+  .badge[data-route="/week"] {
+    inset-block-end: auto;
+    inset-block-start: 96px;
+    inset-inline-start: 20px;
+    max-width: 260px;
+  }
+}
