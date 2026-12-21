@@ -37,6 +37,97 @@ const ARABIC_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأ
 export const REVIEW_INTERVAL_DAYS: readonly number[] = [7, 30];
 export const REVIEW_RETRY_DAYS = 3;
 
+/**
+ * دقايق عقدة المراجعة لو الخطة لسه ما سمتهمش. المراجعة بتتحسب بالدقايق، وعقدة
+ * بدقايق صفر كانت بتعدّي من السقف كأنها مجانية — فالواقع طلع ٥٣٪ والإعداد ٣٠٪.
+ */
+/**
+ * دقايق عقدة المراجعة: ١٥ دقيقة، مش ٤٠.
+ *
+ * المراجعة استرجاع مش أول مرة — الطالب اللي شاف درس ورجع له بعد أسبوع مش
+ * محتاج ٤٠ دقيقة. و٤٠ كانت بتخلي السقف (٣٠٪ من اليوم = ٤٥ دقيقة) يشيل مراجعة
+ * واحدة في اليوم، والطلب ٢٫٧ مراجعة في اليوم (كل درس بيتولد له مراجعتين) —
+ * فالطابور كان بيكبر ١٫٦ مراجعة كل يوم ووصل ٩١ مستنية عند اليوم ٦٠. بـ١٥
+ * دقيقة السقف بيشيل ٣، والطلب ٢٫٧: الإعداد بقى ممكن بدل ما يكون رقم كداب.
+ */
+export const REVIEW_BLOCK_MIN = 15;
+/** اسم قديم للرقم نفسه، عشان أي كود لسه بيقراه ياخد نفس القيمة. */
+export const DEFAULT_REVIEW_MIN = REVIEW_BLOCK_MIN;
+
+/**
+ * سقف المراجعة في اليوم نفسه.
+ *
+ * `reviewSharePct` إعداد الطالب (٣٠٪ افتراضيًا)، وكان بيتحسب ككتلة واحدة على
+ * مدى النافذة كلها، وعقود المراجعة كانت تتقدّم قدام الدروس الجديدة في نفس
+ * اليوم — فالواقع طلع ٥٣٪ من شغل الطالب. هنا السقف بيتطبق على كل يوم لوحده.
+ *
+ * اللي مالوش مكان **بيتأجل مش بيتشال**: بيتنقل ليوم جاي معاه مساحة، والـdueDate
+ * الجديدة بتخليه «مجدول» مش «دين» — فما بيرجعش للنهاردة في البناء اللي بعده.
+ * ولو النافذة كلها مليانة بيفضل في آخر يوم ومكتوب عليه إنه اتأجل. يرجع في أول
+ * يوم فيه مساحة، فمفيش مراجعة تختفي من غير أثر.
+ */
+export function deferReviewsBeyondShare(days: PlanDay[], sharePct: number, dailyCapMin?: number): void {
+  const share = Math.min(100, Math.max(0, Math.round(Number(sharePct) || 0)));
+  if (share <= 0) return;
+  const minutesOf = (node: PlanNode) => {
+    const minutes = node.estimatedMinutes;
+    return minutes && minutes > 0 ? minutes : DEFAULT_REVIEW_MIN;
+  };
+  const capOfDay = (day: PlanDay) =>
+    Math.min(day.capMin || Number.POSITIVE_INFINITY, dailyCapMin ?? Number.POSITIVE_INFINITY);
+  const budgetOf = (day: PlanDay) => Math.floor((capOfDay(day) * share) / 100);
+  const reviewMinOf = (day: PlanDay) =>
+    day.nodes.filter((node) => node.kind === "review").reduce((sum, node) => sum + minutesOf(node), 0);
+
+  const deferred: PlanNode[] = [];
+  for (const day of days) {
+    const budget = budgetOf(day);
+    let reviewMin = reviewMinOf(day);
+    if (reviewMin <= budget) continue;
+    /* الأحدث يتأجل الأول: الأقدم مستحق أكتر، فبيفضل في اليوم. */
+    const reviews = day.nodes
+      .filter((node) => node.kind === "review")
+      .sort((a, b) => String(b.dueDate).localeCompare(String(a.dueDate)));
+    const keep = new Set<string>();
+    for (const node of reviews) {
+      const minutes = minutesOf(node);
+      /* طالما اليوم فوق السقف، الأحدث بيتأجل — والأقدم بيفضل. */
+      if (reviewMin > budget) {
+        reviewMin -= minutes;
+        deferred.push(node);
+        continue;
+      }
+      keep.add(node.id);
+    }
+    day.nodes = day.nodes.filter((node) => node.kind !== "review" || keep.has(node.id));
+    day.loadMin = day.nodes.reduce((sum, node) => sum + (node.estimatedMinutes ?? 0), 0);
+  }
+  if (deferred.length === 0) return;
+  for (const node of deferred) {
+    const minutes = minutesOf(node);
+    let placed = false;
+    for (const day of days) {
+      if (reviewMinOf(day) + minutes > budgetOf(day)) continue;
+      if (day.loadMin + minutes > capOfDay(day)) continue;
+      day.nodes.push({
+        ...node,
+        dueDate: day.date,
+        movedFrom: undefined,
+        reason: "مراجعة مستحقة اتأجلت يوم: اليوم اللي قبلها كان مليان.",
+      });
+      day.loadMin += minutes;
+      placed = true;
+      break;
+    }
+    if (!placed) {
+      /* مفيش مساحة في النافذة كلها: العقدة ما بتتكدّسش على آخر يوم، بترجع
+         مرشح مستحق في البناء اللي بعده (المرشح بيتولّد من حالة الدرس، مش من
+         الخطة). فمفيش مراجعة بتضيع، ومفيش يوم بياخد ثمانية. */
+      continue;
+    }
+  }
+}
+
 /** أيام بين تاريخين، بتواريخ اليوم الكامل. */
 function daysSince(iso: string | null | undefined, todayIso: string): number | null {
   if (!iso) return null;
@@ -795,7 +886,6 @@ export function buildDeterministicPlan(params: {
      covered. Reviews come from lessons he has met and finished a first pass on,
      the one he met longest ago first, and they are queued ahead of new ground so
      every day fills its review share before it takes more. */
-  const REVIEW_BLOCK_MIN = 40; // the 40-minute review block the rules already speak of
   const dueForReview = (st: LessonProgressState): boolean => reviewDueOn(st, todayIso);
   const reviewNodes: PlanNode[] = [];
   const reviewTargetMin = studyStyle === "new_plus_review" ? Math.round((cap * reviewSharePct) / 100) : 0;
@@ -1179,7 +1269,7 @@ export function buildDeterministicPlan(params: {
      to the day's ceiling: a step that slipped is not pushed behind new ground,
      and a day that cannot hold all of it carries the rest to the next day that
      can. Nothing is dropped. */
-  const carriedOpen = prepareCarryOver(carryOver, lessonStates);
+  const carriedOpen = prepareCarryOver(carryOver, lessonStates, todayIso);
   const carriedIds = new Set(carriedOpen.map((node) => node.id));
   for (let i = unpinned.length - 1; i >= 0; i -= 1) {
     if (carriedIds.has(unpinned[i].id)) unpinned.splice(i, 1);
@@ -1435,6 +1525,9 @@ export function buildDeterministicPlan(params: {
   /* The window is stamped last, on the days as they will be read: a step's clock
      follows the order the student actually sees. */
   stampWindowSlots(orderedDays, studyWindow);
+  /* سقف المراجعة آخر خطوة، على الأيام زي ما الطالب هيقراها: أي خطوة بعدها
+     بتضيف عقد من غير ما تعرف السقف. */
+  deferReviewsBeyondShare(orderedDays, reviewSharePct, cap);
 
   const carriedInPlan = orderedDays.flatMap((day) => day.nodes.filter((node) => Boolean(node.movedFrom)));
   const carryOverSummary: PlanCarryOver = {
@@ -1536,7 +1629,11 @@ function homeworkLessonLink(homeworkId: string, subjectId: string): string[] {
  * manual task or a homework is written back from its own list, so neither is
  * carried here.
  */
-function prepareCarryOver(nodes: PlanNode[], lessonStates: Record<string, LessonProgressState>): PlanNode[] {
+function prepareCarryOver(
+  nodes: PlanNode[],
+  lessonStates: Record<string, LessonProgressState>,
+  todayIso?: string,
+): PlanNode[] {
   const out: PlanNode[] = [];
   const seen = new Set<string>();
   const ordered = [...nodes].sort((a, b) =>
@@ -1546,6 +1643,11 @@ function prepareCarryOver(nodes: PlanNode[], lessonStates: Record<string, Lesson
     if (node.kind === "buffer" || node.kind === "exam") continue;
     if (node.id.startsWith("node_manual_") || node.id.startsWith("node_hw_")) continue;
     if (seen.has(node.id)) continue;
+    /* عقدة معاها يوم في المستقبل مش دين — دي مجدولة. المراجعة اللي اتأجلت
+       كانت بترجع تاني يوم لبكرة من هنا: الـdueDate بتاعها المستقبلي كان
+       بيتقري كأنه «فات يومه». اللي فات يومه فعلًا ليه dueDate في الماضي أو
+       النهاردة، وهو اللي بيترحّل. */
+    if (todayIso && node.dueDate && node.dueDate > todayIso) continue;
     const lessons = node.linkedLessonIds ?? [];
     if (lessons.length > 0 && lessons.every((id) => lessonStates[id]?.confirmedCompletion)) continue;
     const movedFrom = node.movedFrom ?? node.dueDate;
