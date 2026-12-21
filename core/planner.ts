@@ -1342,9 +1342,12 @@ export function buildDeterministicPlan(params: {
   const neededPerDay = examWindowDays > 0 ? Math.ceil(pendingMinutes / examWindowDays) : 0;
   const studyDaysLeftInYear = Math.max(1, countStudyDays(todayIso, yearEndIso, studyDaysPerWeek));
   const evenSpreadMin = Math.max(1, Math.ceil(pendingMinutes / studyDaysLeftInYear));
-  const paceDailyMin = chosenDailyMin ?? evenSpreadMin;
+  /* الوتيرة المختارة سقف لليوم، والتوزيع المتساوي هو الهدف: منهج محتاج ٣٨
+     دقيقة في اليوم مايتحطش ٦٠ عشان الطالب "يقدر" — كده السنة تخلص في مارس
+     وتسيب أبريل ومايو فاضيين. ولو الامتحان قرب، الضغط بياخد الأولوية. */
+  const paceCeiling = chosenDailyMin ?? maxAllowedDailyMin;
   const requiredPerStudyDay = Math.max(neededPerDay, evenSpreadMin);
-  const dayBudget = Math.min(maxAllowedDailyMin, Math.max(paceDailyMin, requiredPerStudyDay));
+  const dayBudget = Math.min(maxAllowedDailyMin, Math.max(1, Math.min(paceCeiling, requiredPerStudyDay)));
 
 
   // Place manually pinned items onto their exact days first (respecting student.rescheduled)
@@ -1544,6 +1547,39 @@ export function buildDeterministicPlan(params: {
         node.dueDate = days[tailIdx].date;
         days[tailIdx].nodes.push(node);
         days[tailIdx].loadMin += node.estimatedMinutes;
+      }
+    }
+  }
+
+  /* مفيش درس من غير يوم. أي عقدة مالقيتش مكان جوه السنة بتاخد يوم بعد آخر
+     يوم في الخطة، بدل ما تختفي من غير تاريخ. */
+  const leftover = unpinned.filter((node) => !node.dueDate);
+  if (leftover.length > 0) {
+    let cursorDate = days[days.length - 1]?.date ?? todayIso;
+    let guard = 0;
+    for (const node of leftover) {
+      do {
+        cursorDate = addDaysIso(cursorDate, 1);
+        guard += 1;
+      } while (isRestIso(cursorDate) && guard < 200);
+      if (guard >= 200) break;
+      node.dueDate = cursorDate;
+      const last = days[days.length - 1];
+      if (last && last.date === cursorDate) {
+        last.nodes.push(node);
+        last.loadMin += node.estimatedMinutes;
+      } else {
+        days.push({
+          date: cursorDate,
+          dayLabel: formatDayLabelAr(cursorDate, todayIso),
+          capMin: cap,
+          loadMin: node.estimatedMinutes,
+          goalSteps: 1,
+          nodes: [node],
+          isBuffer: false,
+          examIds: [],
+          rest: false,
+        });
       }
     }
   }
