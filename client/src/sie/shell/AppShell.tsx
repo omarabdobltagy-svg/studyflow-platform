@@ -122,13 +122,19 @@ export function AppShell({
       }
     };
     const raf = window.requestAnimationFrame(settle);
-    const t1 = window.setTimeout(settle, 350);
-    const t2 = window.setTimeout(settle, 1200);
+    /* الشريط بيترسم بعد ما بيانات الشاشة توصل (٥-٨ ثواني على الشبكة البطيئة)،
+       فمحاولة واحدة عند التحميل مش كفاية. بنحاول كل نص ثانية لحد ما نلاقيه،
+       وبعد كده بنبطّل — مش بولينج دايم. */
+    let tries = 0;
+    const hunt = window.setInterval(() => {
+      tries += 1;
+      settle();
+      if (document.querySelector('[class*="_dock_"]') || tries > 24) window.clearInterval(hunt);
+    }, 500);
     window.addEventListener("resize", settle);
     return () => {
       window.cancelAnimationFrame(raf);
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      window.clearInterval(hunt);
       window.removeEventListener("resize", settle);
       ro?.disconnect();
     };
