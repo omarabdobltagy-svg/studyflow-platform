@@ -45,6 +45,12 @@ interface AccountRow {
   /* Added by 0011; undefined on a database that has not run it, which is the
      same as "not personal". */
   personal_scope?: number | null;
+  /* Added by 0012: what he agreed to, and when the free fortnight ends. */
+  terms_version?: string | null;
+  terms_accepted_at?: string | null;
+  guardian_consent_at?: string | null;
+  guardian_phone?: string | null;
+  trial_ends_at?: string | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -62,6 +68,11 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     recoveryEmail: row.recovery_email ?? null,
     pendingEmail: row.pending_email ?? null,
     personalScope: Number(row.personal_scope ?? 0) === 1,
+    termsVersion: row.terms_version ?? null,
+    termsAcceptedAt: row.terms_accepted_at ?? null,
+    guardianConsentAt: row.guardian_consent_at ?? null,
+    guardianPhone: row.guardian_phone ?? null,
+    trialEndsAt: row.trial_ends_at ?? null,
   };
 }
 
@@ -95,8 +106,9 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
         .prepare(
           `INSERT INTO accounts
             (id, identifier_normalized, identifier_kind, display_name,
-             password_salt_hex, password_hash_hex, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`,
+             password_salt_hex, password_hash_hex, created_at, updated_at,
+             terms_version, terms_accepted_at, guardian_consent_at, guardian_phone, trial_ends_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
         )
         .bind(
           record.id,
@@ -107,6 +119,11 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           record.passwordHashHex,
           record.createdAt,
           record.updatedAt,
+          record.termsVersion ?? null,
+          record.termsAcceptedAt ?? null,
+          record.guardianConsentAt ?? null,
+          record.guardianPhone ?? null,
+          record.trialEndsAt ?? null,
         )
         .run();
     },

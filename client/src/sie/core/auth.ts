@@ -295,10 +295,21 @@ export async function signIn(identifier: string, password: string): Promise<View
   return viewer;
 }
 
-export async function signUp(identifier: string, password: string, displayName: string): Promise<Viewer> {
+export async function signUp(
+  identifier: string,
+  password: string,
+  displayName: string,
+  consent: { termsAccepted: boolean; guardianPhone: string | null },
+): Promise<Viewer> {
   const out = await call<{ viewer: Viewer }>("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ identifier, password, displayName }),
+    body: JSON.stringify({
+      identifier,
+      password,
+      displayName,
+      termsAccepted: consent.termsAccepted,
+      guardianPhone: consent.guardianPhone,
+    }),
   });
   const viewer: Viewer = { ...out.viewer, mode: "server", accountService: "available" };
   saveLastViewer(viewer);
