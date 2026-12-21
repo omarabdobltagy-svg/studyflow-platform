@@ -26,7 +26,7 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
-import { lessonCodeFromNodeId, stepsForLesson } from "./study-steps";
+import { debugStepsForLesson, lessonCodeFromNodeId, stepsForLesson } from "./study-steps";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -1033,6 +1033,12 @@ export default {
          `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
       if (method === "GET" && url.pathname === "/api/core/study-steps") {
         const code = lessonCodeFromNodeId(url.searchParams.get("nodeId") ?? "");
+        /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
+           أي رفض. تشخيص، مش توليد — مبيكتبش في الكاش. */
+        if (url.searchParams.get("debug") === "1") {
+          const debug = code ? await debugStepsForLesson(env, code) : { code: null, parseReason: "المفتاح مش درس" };
+          return jsonResponse(debug, 200, setCookies);
+        }
         const generate = (url.searchParams.get("generate") ?? "1") !== "0";
         const steps = code ? await stepsForLesson(env, code, { generate }) : null;
         return jsonResponse(

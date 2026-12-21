@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildStepsPrompt, lessonCodeFromNodeId, parseGeneratedSteps } from "../study-steps";
+import { buildStepsPrompt, lessonCodeFromNodeId, parseGeneratedSteps, stripLeadingNoise } from "../study-steps";
 
 const lesson = { title: "بناء الدولة المصرية واستمرارها عبر التاريخ", pageStart: 9, pageEnd: 20 };
 
@@ -50,6 +50,23 @@ describe("parseGeneratedSteps", () => {
       ),
     ).toBeNull();
     expect(parseGeneratedSteps("مش JSON خالص", lesson)).toBeNull();
+  });
+
+  it("بيشيل الترقيم والرموز قبل اختبار فعل الأمر، والنص المخزّن منضّف", () => {
+    /* الموديلات بترقّم: «١.» و«1.» و«-» و«•». القاعدة القديمة كانت بتختبر الفعل
+       على أول حرف فترفضهم كلهم. */
+    const numbered = JSON.stringify([
+      { label: "١. اقرأ ص ١١٢ عن مرتكزات الموقع الجيوسياسي وحدّد ٣ منها", minutes: 12 },
+      { label: "2) اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", minutes: 8 },
+      { label: "• اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", minutes: 10 },
+    ]);
+    const steps = parseGeneratedSteps(numbered, lesson);
+    expect(steps).toHaveLength(3);
+    expect(steps?.[0].label.startsWith("اقرأ")).toBe(true);
+    expect(steps?.[1].label.startsWith("اكتب")).toBe(true);
+    expect(steps?.[2].label.startsWith("اشرح")).toBe(true);
+    expect(stripLeadingNoise("♟️ ١. اقرأ ص ٩")).toBe("اقرأ ص ٩");
+    expect(stripLeadingNoise("اقرأ ص ٩")).toBe("اقرأ ص ٩");
   });
 
   it("بيشيل أسوار الماركداون حوالين الـJSON", () => {

@@ -32,6 +32,28 @@ export function lessonCodeFromNodeId(nodeId: string): string | null {
   return match ? match[1] : null;
 }
 
+/**
+ * الترقيم والرموز في أول السطر تتشال قبل اختبار فعل الأمر.
+ *
+ * الموديلات بتكتب «١. اقرأ…» و«- اقرأ…» و«• اقرأ…»، والقاعدة القديمة كانت
+ * بتختبر الفعل على أول حرف، فترفض كل خطوة مرقّمة — وده عيب في الـparser مش في
+ * الموديل. الشيل بيحصل مرة واحدة في الأول، ومش بيمسّ نص الخطوة نفسه بعد كده.
+ */
+export function stripLeadingNoise(raw: string): string {
+  let text = raw.trim();
+  for (let i = 0; i < 4; i += 1) {
+    const before = text;
+    /* رقم متبوع بنقطة/قوس/شرطة، أو رمز نقطة، أو إيموجي في الأول. */
+    text = text
+      .replace(/^[\u200e\u200f\s]+/u, "")
+      .replace(/^[0-9\u0660-\u0669]{1,2}\s*[.)\-–—:·]\s*/u, "")
+      .replace(/^[-–—•·*▪◦●○]\s*/u, "")
+      .replace(/^\p{Extended_Pictographic}[\uFE0F\u200D]*\s*/u, "");
+    if (text === before) break;
+  }
+  return text.trim();
+}
+
 /** الفعل لازم يبدأ بكلمة أمر، والمدة لازم تبقى معقولة. */
 /* مفيش `\b` هنا: حدود الكلمة في JS مبنية على حروف لاتينية، فبعد كلمة عربية
    حدود مفيش، والشرط كان بيرفض كل خطوة. */
@@ -51,18 +73,31 @@ function toInt(value: unknown): number {
  * الدالة دي بتقبل ٣-٥ خطوات بس، كل واحدة فعل أمر، وكل واحدة فيها إشارة
  * للدرس نفسه (صفحة أو كلمة من عنوانه) — وإلا بترجع null ونروح للقالب.
  */
-export function parseGeneratedSteps(raw: string, lesson: { title: string; pageStart: number | null; pageEnd: number | null }): StudyStep[] | null {
+export type ParseResult = {
+  steps: StudyStep[] | null;
+  /** أول سبب رفض، بالعربي، عشان الـdebug يقول السبب بدل ما يسكت. */
+  reason: string | null;
+  /** كل بند اترفض وسببه — للتشخيص. */
+  rejected: { label: string; why: string }[];
+};
+
+export function parseGeneratedStepsDetailed(
+  raw: string,
+  lesson: { title: string; pageStart: number | null; pageEnd: number | null },
+): ParseResult {
+  const rejected: { label: string; why: string }[] = [];
+  const fail = (reason: string): ParseResult => ({ steps: null, reason, rejected });
   const text = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
   const start = text.indexOf("[");
   const end = text.lastIndexOf("]");
-  if (start < 0 || end <= start) return null;
+  if (start < 0 || end <= start) return fail("مفيش مصفوفة JSON في مخرَج الموديل");
   let parsed: unknown;
   try {
     parsed = JSON.parse(text.slice(start, end + 1));
   } catch {
-    return null;
+    return fail("JSON مكسور");
   }
-  if (!Array.isArray(parsed)) return null;
+  if (!Array.isArray(parsed)) return fail("المخرَج مش مصفوفة");
 
   const titleWords = lesson.title
     .replace(/[^\u0621-\u064A\s]/g, " ")
@@ -71,20 +106,36 @@ export function parseGeneratedSteps(raw: string, lesson: { title: string; pageSt
 
   const steps: StudyStep[] = [];
   for (const item of parsed) {
-    if (typeof item !== "object" || item === null) continue;
+    if (typeof item !== "object" || item === null) {
+      rejected.push({ label: String(item).slice(0, 40), why: "البند مش كائن" });
+      continue;
+    }
     const record = item as Record<string, unknown>;
-    const label = String(record.label ?? record.step ?? "").trim();
+    /* الترقيم والرموز بتتشال قبل أي اختبار، والنص المنضّف هو اللي بيتخزن. */
+    const label = stripLeadingNoise(String(record.label ?? record.step ?? ""));
     const minutes = toInt(record.minutes);
-    if (label.length < 12) continue;
-    if (!IMPERATIVE.test(label)) continue;
-    if (!Number.isFinite(minutes) || minutes < 3 || minutes > 30) continue;
+    if (label.length < 12) {
+      rejected.push({ label: label.slice(0, 40), why: "أقصر من ١٢ حرف" });
+      continue;
+    }
+    if (!IMPERATIVE.test(label)) {
+      rejected.push({ label: label.slice(0, 40), why: "مش بيبدأ بفعل أمر" });
+      continue;
+    }
+    if (!Number.isFinite(minutes) || minutes < 3 || minutes > 30) {
+      rejected.push({ label: label.slice(0, 40), why: "المدة برة ٣–٣٠" });
+      continue;
+    }
     /* الخطوة لازم تشاور على الدرس: صفحة، أو كلمة من عنوانه. */
     /* الأرقام في النص عربية-هندية: `\d` في JS مابيمسكهاش. */
     const mentionsPage =
       lesson.pageStart !== null &&
       new RegExp(`(ص|صفحة)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
     const mentionsTitle = titleWords.some((word) => label.includes(word));
-    if (!mentionsPage && !mentionsTitle) continue;
+    if (!mentionsPage && !mentionsTitle) {
+      rejected.push({ label: label.slice(0, 40), why: "مش بيشاور على صفحة ولا كلمة من العنوان" });
+      continue;
+    }
     steps.push({
       id: `s${steps.length + 1}`,
       order: steps.length + 1,
@@ -94,8 +145,18 @@ export function parseGeneratedSteps(raw: string, lesson: { title: string; pageSt
     });
     if (steps.length === 5) break;
   }
-  if (steps.length < 3) return null;
-  return steps;
+  if (steps.length < 3) {
+    return {
+      steps: null,
+      reason: `قبلنا ${steps.length} خطوة بس من ${parsed.length} بند، والمطلوب ٣ على الأقل`,
+      rejected,
+    };
+  }
+  return { steps, reason: null, rejected };
+}
+
+export function parseGeneratedSteps(raw: string, lesson: { title: string; pageStart: number | null; pageEnd: number | null }): StudyStep[] | null {
+  return parseGeneratedStepsDetailed(raw, lesson).steps;
 }
 
 /** الطلب: نص الدرس + عنوانه + صفحاته، والمطلوب مخرَج JSON بس. */
@@ -158,6 +219,64 @@ export async function writeCachedSteps(db: Db | undefined, code: string, steps: 
   } catch {
     /* الكاش مش شرط: أسوأ حاجة إننا نولّد تاني. */
   }
+}
+
+export type StepsDebug = {
+  code: string;
+  model: string;
+  promptVersion: string;
+  hasText: boolean;
+  textChars: number;
+  /** نص الموديل زي ما رجع بالحرف، من غير أي تعديل. */
+  raw: string | null;
+  /** رسالة الاستثناء لو النداء نفسه فشل. */
+  aiError: string | null;
+  /** سبب رفض الـparser، بالعربي. */
+  parseReason: string | null;
+  rejected: { label: string; why: string }[];
+  steps: StudyStep[] | null;
+};
+
+/**
+ * نفس مسار التوليد، بس بيرجّع كل حاجة شافها: نص الموديل الخام، ورسالة
+ * الاستثناء، وسبب رفض الـparser. مبيغيّرش الـprompt ولا الفلتر ومبيكتبش في
+ * الكاش — عشان يفضل تشخيص، مش توليد.
+ */
+export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: string): Promise<StepsDebug> {
+  const base: StepsDebug = {
+    code,
+    model: STEPS_MODEL,
+    promptVersion: PROMPT_VERSION,
+    hasText: false,
+    textChars: 0,
+    raw: null,
+    aiError: null,
+    parseReason: null,
+    rejected: [],
+    steps: null,
+  };
+  const lesson = await readLessonText(env.DB, code);
+  if (!lesson) return { ...base, parseReason: "مفيش نص للدرس في lesson_texts" };
+  base.hasText = true;
+  base.textChars = (lesson.text ?? "").length;
+  if (!env.AI) return { ...base, aiError: "الـAI binding مش موجود" };
+  const prompt = buildStepsPrompt(lesson);
+  let raw = "";
+  try {
+    const reply = (await env.AI.run(STEPS_MODEL, {
+      messages: [
+        { role: "system", content: prompt.system },
+        { role: "user", content: prompt.user },
+      ],
+      max_tokens: 700,
+      temperature: 0.3,
+    })) as { response?: string; result?: { response?: string } } | string;
+    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
+  } catch (error) {
+    return { ...base, aiError: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
+  }
+  const parsed = parseGeneratedStepsDetailed(raw, lesson);
+  return { ...base, raw, parseReason: parsed.reason, rejected: parsed.rejected, steps: parsed.steps };
 }
 
 /**
