@@ -567,6 +567,7 @@ export default {
         }
         /* الاسترجاع وتأكيد البريد إيميلات وتوكنات، فمكانهم ملفهم. */
         const recoveryPaths = new Set([
+          "/api/core/auth/recovery-capability",
           "/api/core/auth/forgot-password",
           "/api/core/auth/reset-password",
           "/api/core/auth/verify-email",

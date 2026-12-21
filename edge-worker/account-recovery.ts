@@ -32,8 +32,10 @@ const RESET_FROM_FALLBACK = "onboarding@resend.dev";
 
 const GENERIC_SENT_AR =
   "لو فيه حساب بالعنوان ده، رابط إعادة التعيين هيوصلك في خلال دقايق. بص في الـSpam كمان.";
+/* مفيش دومين ومفيش مُرسل، فالنص مابيوعدش بقناة: عنوان على دومين مش مسجّل
+   بيرتد، ووعد بقناة مش موجودة أسوأ من الاعتراف إن الاسترجاع يدوي. */
 const UNAVAILABLE_AR =
-  "استرجاع كلمة السر بالإيميل لسه مش متفعّل على النسخة دي. كلمنا وإحنا نظبطها معاك.";
+  "الاسترجاع بالإيميل لسه مش متفعّل على النسخة دي. كلمة السر بتتظبط من فريق محور يدويًا — كلّمنا وإحنا نرجّعلك حسابك.";
 
 export interface RecoveryEnv {
   DB?: D1Like;
@@ -251,6 +253,11 @@ export async function handleRecoveryHttp(
     return { status: 503, body: { errorAr: "الحساب مش متاح على النسخة دي — قاعدة البيانات مش مربوطة" } };
   }
   const db = env.DB;
+
+  /* -- هل الاسترجاع بالإيميل شغال على النسخة دي؟ الشاشة بتسأل قبل ما توعد -- */
+  if (method === "GET" && path === "/auth/recovery-capability") {
+    return { status: 200, body: { delivery: env.RESEND_API_KEY ? "sent" : "unavailable" } };
+  }
 
   /* -- نسيت كلمة السر: ask for a link -- */
   if (method === "POST" && path === "/auth/forgot-password") {

@@ -372,6 +372,22 @@ export interface ResetRequestResult {
  * whether this deployment can send email at all, which is the same fact for
  * everybody.
  */
+/**
+ * هل الاسترجاع بالإيميل شغال على النسخة دي؟
+ *
+ * الشاشة بتسأل قبل ما توعد: الوعد برابط إيميل على نسخة مفيهاش مُرسل بيخلّي
+ * الطالب يستنى على الفاضي. لو السؤال نفسه فشل، الرد undefined والشاشة بتفضل
+ * على النص اللي مابيوعدش بحاجة.
+ */
+export async function getRecoveryCapability(): Promise<"sent" | "unavailable" | undefined> {
+  try {
+    const result = await call<{ delivery?: string }>("/auth/recovery-capability", { method: "GET" });
+    return result.delivery === "sent" ? "sent" : result.delivery === "unavailable" ? "unavailable" : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export async function requestPasswordReset(identifier: string): Promise<ResetRequestResult> {
   return call<ResetRequestResult>("/auth/forgot-password", {
     method: "POST",

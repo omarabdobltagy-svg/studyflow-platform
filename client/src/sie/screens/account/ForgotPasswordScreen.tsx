@@ -1,7 +1,7 @@
 import React, { useId, useRef, useState } from "react";
 import { ArrowRight, Info } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { AuthError, requestPasswordReset } from "../../core/auth";
+import { AuthError, getRecoveryCapability, requestPasswordReset } from "../../core/auth";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { ScreenFrame } from "../../design/accent";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -27,6 +27,18 @@ export default function ForgotPasswordScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState<{ messageAr: string; delivery: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* undefined = لسه مش عارفين. والشاشة مابتوعدش بحاجة قبل ما تعرف. */
+  const [capability, setCapability] = useState<"sent" | "unavailable" | undefined>(undefined);
+
+  React.useEffect(() => {
+    let alive = true;
+    void getRecoveryCapability().then((value) => {
+      if (alive) setCapability(value);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useScreenEntrance(rootRef, "account-forgot");
 
@@ -71,10 +83,14 @@ export default function ForgotPasswordScreen() {
             </p>
             <h1 className={styles.headline}>
               <span className={styles.headlineLine}>نسيت كلمة السر؟</span>{" "}
-              <span className={styles.headlineMuted}>هنبعتلك رابط.</span>
+              <span className={styles.headlineMuted}>
+                {capability === "sent" ? "هنبعتلك رابط." : "هنرجّعلك حسابك."}
+              </span>
             </h1>
             <p className={styles.description}>
-              اكتب البريد اللي سجلت بيه، والرابط بيوصلك في دقايق. الرابط صالح لمدة ساعة، وبيشتغل مرة واحدة.
+              {capability === "sent"
+                ? "اكتب البريد اللي سجلت بيه، والرابط بيوصلك في دقايق. الرابط صالح لمدة ساعة، وبيشتغل مرة واحدة."
+                : "الاسترجاع بالإيميل لسه مش متفعّل على النسخة دي. كلمة السر بتتظبط من فريق محور يدويًا — كلّمنا وإحنا نرجّعلك حسابك."}
             </p>
           </section>
 
@@ -86,12 +102,9 @@ export default function ForgotPasswordScreen() {
               </h2>
               {!sent && (
                 <p className={styles.panelSub}>
-                  الاسترجاع بالإيميل. ولو حسابك على رقم موبايل من غير بريد متسجل، مفيش رابط
-                  يوصلك — ابعتلنا على{" "}
-                  <a href="mailto:hello@mehwar.app" dir="ltr">
-                    hello@mehwar.app
-                  </a>{" "}
-                  وإحنا نرجّعك.
+                  {capability === "sent"
+                    ? "الاسترجاع بالإيميل. ولو حسابك على رقم موبايل من غير بريد متسجل، مفيش رابط يوصلك — كلّمنا وإحنا نرجّعك."
+                    : "كلمة السر بتتظبط من فريق محور يدويًا. اكتب بريدك تحت عشان نعرف حسابك، وكلّمنا وإحنا نرجّعلك."}
                 </p>
               )}
             </div>
