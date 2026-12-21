@@ -18,6 +18,7 @@ import {
   type TeacherWatchVideo,
 } from "../shared/teacher-watch";
 import type { D1Like } from "./d1-store";
+import { MIN_REFRESH_MS, readLiveFeeds, type LiveFeed } from "./teacher-feed";
 
 const RECENT_LIMIT = 6;
 
@@ -29,7 +30,12 @@ type PostRow = {
   url: string | null;
   published_at: string;
   source: string;
+  preview_only?: number | null;
+  unread_count?: number | null;
 };
+
+/** Last manual refresh, per isolate: a floor, not a scheduler. */
+let lastForcedAt = 0;
 
 const KINDS = new Set(["course_published", "review_published", "lesson_published", "announcement"]);
 
@@ -52,15 +58,33 @@ export function feedsFromRows(rows: PostRow[]): Record<string, TeacherFeedState>
       title: post.title,
       publishedAt: post.published_at,
       url: post.url ?? "",
+      ...(post.preview_only ? { truncated: true } : {}),
+      ...(post.unread_count ? { unreadCount: post.unread_count } : {}),
     }));
     feeds[teacherId] = {
       status: "ok",
       fetchedAt: posts[0].published_at,
+      // A preview row is never a full post: the flag rides with the feed so the
+      // card can say «مقتطف» instead of printing half a sentence as the news.
+      previewOnly: posts.every((post) => Boolean(post.preview_only)),
       latest: videos[0] ?? null,
       recent: videos.slice(0, RECENT_LIMIT),
     };
   }
   return feeds;
+}
+
+/** Newest first, one row per video, live copy winning over a stored one. */
+export function mergeVideos(live: TeacherWatchVideo[], stored: TeacherWatchVideo[]): TeacherWatchVideo[] {
+  const seen = new Set<string>();
+  const out: TeacherWatchVideo[] = [];
+  for (const video of [...live, ...stored]) {
+    const key = video.url || video.videoId;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(video);
+  }
+  return out.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, RECENT_LIMIT);
 }
 
 /**
@@ -108,7 +132,22 @@ export async function teacherWatchResponse(
   const db = env.DB;
   if (!db) {
     // No database on this deployment: say so instead of inventing a feed.
-    const cards = buildTeacherWatchCards({
+    let checks: Array<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }> = [];
+  try {
+    const dayStart = new Date(now).toISOString().slice(0, 10) + "T00:00:00.000Z";
+    const rows = await db
+      .prepare(
+        `SELECT teacher_id, checked_at, source, result, note FROM teacher_watch_checks
+          WHERE checked_at >= ?1 ORDER BY checked_at DESC LIMIT 40`,
+      )
+      .bind(dayStart)
+      .all<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }>();
+    checks = rows.results ?? [];
+  } catch {
+    checks = [];
+  }
+
+  const cards = buildTeacherWatchCards({
       teacherIds: resolvedIds,
       feeds: {},
       subjectNames: subjectNames(),
@@ -119,7 +158,7 @@ export async function teacherWatchResponse(
 
   const placeholders = resolvedIds.map((_, index) => `?${index + 1}`).join(", ");
   const result = await db.prepare(
-    `SELECT teacher_id, kind, title, body, url, published_at, source
+    `SELECT teacher_id, kind, title, body, url, published_at, source, preview_only, unread_count
        FROM teacher_channel_posts
       WHERE teacher_id IN (${placeholders})
       ORDER BY published_at DESC
@@ -128,16 +167,77 @@ export async function teacherWatchResponse(
     .bind(...resolvedIds)
     .all<PostRow>();
 
-  const feeds = feedsFromRows(result.results ?? []);
+  const stored = feedsFromRows(result.results ?? []);
+  const now = Date.now();
+  const force = url.searchParams.get("refresh") === "1";
+
+  // A manual refresh can never hit a channel more than once a minute.
+  const cachedRecently = force && lastForcedAt > 0 && now - lastForcedAt < MIN_REFRESH_MS;
+  const live = cachedRecently ? {} : await readLiveFeeds(db, resolvedIds, { now, force });
+  if (force && !cachedRecently) lastForcedAt = now;
+
+  if (url.searchParams.get("probe") === "1") {
+    // One call the deployer can make to see whether this host can reach the
+    // feeds at all, with the real reason when it cannot.
+    return json({
+      probe: Object.values(live).map((feed: LiveFeed) => ({
+        teacherId: feed.teacherId,
+        status: feed.status,
+        stale: feed.stale,
+        fetchedAt: feed.fetchedAt,
+        videos: feed.videos.length,
+        error: feed.error ?? null,
+      })),
+    });
+  }
+
+  const feeds: Record<string, TeacherFeedState> = { ...stored };
+  for (const [teacherId, feed] of Object.entries(live)) {
+    const videos = mergeVideos(feed.videos, stored[teacherId]?.recent ?? []);
+    feeds[teacherId] = {
+      status: videos.length ? "ok" : feed.status,
+      fetchedAt: feed.fetchedAt,
+      stale: feed.stale,
+      error: feed.error,
+      latest: videos[0] ?? null,
+      recent: videos,
+    };
+  }
+  // WhatsApp rows are an ingest, never a live pull: they stay readable, and
+  // they never pass as something that just arrived.
+  for (const [teacherId, feed] of Object.entries(feeds)) {
+    if (!live[teacherId] && feed.status === "ok") feeds[teacherId] = { ...feed, stale: true };
+  }
+
+  let checks: Array<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }> = [];
+  try {
+    const dayStart = new Date(now).toISOString().slice(0, 10) + "T00:00:00.000Z";
+    const rows = await db
+      .prepare(
+        `SELECT teacher_id, checked_at, source, result, note FROM teacher_watch_checks
+          WHERE checked_at >= ?1 ORDER BY checked_at DESC LIMIT 40`,
+      )
+      .bind(dayStart)
+      .all<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }>();
+    checks = rows.results ?? [];
+  } catch {
+    checks = [];
+  }
+
   const cards = buildTeacherWatchCards({
     teacherIds: resolvedIds,
     feeds,
     subjectNames: subjectNames(),
     progress: { termOneProgress: progress, schoolTerm },
   });
+  // Nothing is announced as new off a stale copy: a dead source is not news.
+  const freshTeacherIds = new Set(
+    Object.values(live).filter((feed) => !feed.stale).map((feed) => feed.teacherId),
+  );
   const alerts = rankTeacherWatchEvents(
-    cards.flatMap((card) => card.events),
+    cards.filter((card) => freshTeacherIds.has(card.teacherId)).flatMap((card) => card.events),
     { termOneProgress: progress, schoolTerm },
   );
-  return json({ generatedAt: new Date().toISOString(), cards, alerts });
+  // «دخلت الساعة كذا ومالقيتش» is a result, not silence.
+  return json({ generatedAt: new Date().toISOString(), cards, alerts, checks });
 }

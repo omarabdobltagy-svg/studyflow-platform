@@ -346,11 +346,19 @@ export type TeacherWatchVideo = {
   title: string;
   publishedAt: string;
   url: string;
+  /** The source only publishes a preview, so the text is cut, not whole. */
+  truncated?: boolean;
+  /** WhatsApp keeps the rest of the channel out of reach; this is how much. */
+  unreadCount?: number;
 };
 
 export type TeacherFeedState = {
   status: "ok" | "unavailable";
   fetchedAt: string;
+  /** True when this is the last good copy: the source did not answer now. */
+  stale?: boolean;
+  /** True when the only content here is a channel-list preview, never full text. */
+  previewOnly?: boolean;
   error?: string;
   latest: TeacherWatchVideo | null;
   recent: TeacherWatchVideo[];
@@ -573,6 +581,22 @@ export function buildTeacherWatchCards(input: {
     });
   }
   return cards;
+}
+
+/** A channel-list preview is cut by WhatsApp, not by us: say how much we keep. */
+export const PREVIEW_TEXT_LIMIT = 150;
+
+export function clipPreview(text: string, limit = PREVIEW_TEXT_LIMIT): { text: string; truncated: boolean } {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= limit) return { text: clean, truncated: false };
+  return { text: clean.slice(0, limit).trimEnd(), truncated: true };
+}
+
+/** The channel id inside a public join link, or null when there is none. */
+export function whatsappChannelIdFor(teacherId: string): string | null {
+  const joinUrl = getTeacherWatchSource(teacherId)?.whatsappChannel?.joinUrl ?? "";
+  const match = /whatsapp\.com\/channel\/([0-9A-Za-z]+)/.exec(joinUrl);
+  return match ? match[1] : null;
 }
 
 export const TEACHER_WATCH_LIMITS = {
