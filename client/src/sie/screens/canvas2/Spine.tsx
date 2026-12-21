@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { durationAr } from "../../copy/format";
+import { durationAr, tasksAr } from "../../copy/format";
 import { arDigits, arTitle } from "../../copy/ar";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
@@ -415,7 +415,7 @@ export function Spine({
         );
       })}
       <li className={styles.summary} data-path-summary>
-        {`${arDigits(nodes.filter(isDone).length)} من ${arDigits(nodes.length)} مهام`}
+        {`${arDigits(nodes.filter(isDone).length)} من ${tasksAr(nodes.length)}`}
       </li>
     </ol>
   );

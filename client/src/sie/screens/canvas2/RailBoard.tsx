@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { durationAr } from "../../copy/format";
+import { durationAr, tasksAr } from "../../copy/format";
 import { arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { hoursAr } from "../../copy/ar";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
@@ -502,7 +502,7 @@ export function RailBoard({
           <aside className="panel">
             <div className="ph">
               <h3>إيه اللي بعده؟</h3>
-              <p>{`${arDigits(open.length)} مهام فاضلة النهاردة${
+              <p>{`${tasksAr(open.length)} فاضلة النهاردة${
                 open.length > 0 && open.every((node) => node.estimateMin > 0)
                   ? ` · ${hoursAr(open.reduce((sum, node) => sum + knownMinutesOf(node), 0))}`
                   : ""

@@ -97,6 +97,15 @@ export function tasksAr(count: number): string {
   return `${num(n)} ${TASK_FORMS.many}`;
 }
 
+/** A count of subjects in the words Arabic uses for that number. */
+export function subjectsAr(count: number): string {
+  const n = Math.abs(Math.round(count));
+  if (n === 1) return "مادة واحدة";
+  if (n === 2) return "مادتان";
+  if (n >= 3 && n <= 10) return `${num(n)} مواد`;
+  return `${num(n)} مادة`;
+}
+
 /**
  * A count in Arabic words, the only way the app speaks one.
  *

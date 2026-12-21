@@ -4,7 +4,7 @@ import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { MethodPickerSheet } from "./MethodPickerSheet";
 import { isDemoMode } from "../../core/demo";
 import { AR_LESSON, arCount, arDigits, arTitle, hoursAr } from "../../copy/ar";
-import { durationAr } from "../../copy/format";
+import { durationAr, subjectsAr, tasksAr } from "../../copy/format";
 import { subjectShortName } from "../../copy/subjects";
 import type { CanvasNode } from "./CanvasBoard";
 import type { BranchItem } from "./Station";
@@ -235,7 +235,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const allTimed = nodes.length > 0 && nodes.every((node) => node.estimateMin > 0);
   const totalMin = nodes.reduce((sum, node) => sum + (knownMinutesOf(node)), 0);
   const meta = snapshot
-    ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} مهام${allTimed ? ` · ${hoursAr(totalMin)} متوقعة` : ""}`
+    ? `${subjectsAr(subjectCount)} · ${tasksAr(nodes.length)}${allTimed ? ` · ${hoursAr(totalMin)} متوقعة` : ""}`
     : "";
 
   if (isLoading) {

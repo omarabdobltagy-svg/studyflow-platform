@@ -1,6 +1,6 @@
 import React from "react";
 import { arDigits, arTitle } from "../../copy/ar";
-import { durationAr } from "../../copy/format";
+import { durationAr, tasksAr } from "../../copy/format";
 import { videoFor } from "./lessonVideos";
 import { imageFor } from "./lessonImage";
 import { photoForLesson } from "../canvas/canvasPhotos";
@@ -512,7 +512,7 @@ export function Station({
       ) : null}
       {/* عدد الخطوات سطر صغير تحت الزرار، جوه الكارت (§٧:٣٦). */}
       {active && (node.method?.steps?.length ?? 0) > 0 ? (
-        <p className={styles.taskCount}>{`${arDigits(node.method?.steps?.length ?? 0)} مهام`}</p>
+        <p className={styles.taskCount}>{tasksAr(node.method?.steps?.length ?? 0)}</p>
       ) : null}
     </article>
     {/* The next hop is said right after the button, before the branches: it is
