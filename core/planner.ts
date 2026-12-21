@@ -5,6 +5,7 @@ import { branchesForStudent, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
 import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS, isPersonalScope } from "./seed/omar-progress";
+import { BRANCH_COVERS } from "./arabic-branch-covers";
 import { dayCapMinutes, trimDay } from "./ai/energy-effects";
 import type {
   CapOption,
@@ -653,16 +654,12 @@ export function buildDeterministicPlan(params: {
         /* The Arabic catalogue stays out: only the branch items above speak for
            Arabic, so a lesson that is neither a branch item nor another subject
            is not a candidate. */
-        /* العربي من الفروع. ولو الفروع ما ادّتش ولا بند (مؤشرات مش معروفة أو
-           فروع مش متاحة)، الكتالوج بيفضل متاح بدل ما المادة تختفي من الخطة.
-           وطالب مالوش مؤشر شخصي: الفروع ١٩ بند بس، والمنهج في D1 ٦٢ صف،
-           فالـ٢٨ درس بتوع الكتالوج بيدخلوا معاهم — من غيرهم العربي بيخلص
-           في أسبوعين ويسبت. */
+        /* العربي من الفروع ومن كتالوج D1 مع بعض، والنص بيتخطط مرة واحدة.
+           صف الوحدة اللي بند فرعه في الخطة بيتشال (BRANCH_COVERS بالـid)،
+           والباقي بيدخل: ٩ صفوف U4–U6 مالهاش بند فرع، و١٠ قصص، فالكتالوج
+           بيفضل متاح بدل ما المادة تخلص الـ١٩ بند وتسبت لحد مايو. */
         (l.subjectId !== "ARB_G2_BAC" ||
-          branchLessonIds.has(l.id) ||
-          branchLessons.length === 0 ||
-          !personalScope ||
-          params.scheduleCoverageOnly === true) &&
+          !BRANCH_COVERS[l.id]) &&
         /* English unit one is behind him: the platform shows 33 of its 35 pages
            opened and the only recorded grades are that unit's (16 attempts, best
            96%). So the plan resumes at the start of unit two instead of

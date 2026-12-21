@@ -125,12 +125,27 @@ describe("دمج المراجعة", () => {
       idempotencyKey: "bundle_seen",
       payload: { sourceId: "SRC_HIS_U2_REV40" },
     });
-    /* اللي اتخطط فعلًا بيتجمع في عقدة واحدة، مش عقدة لكل درس. */
-    const bundled = bundledNodes(res.state);
+    /* اللي اتخطط فعلًا بيتجمع في عقدة واحدة، مش عقدة لكل درس. الدرس اللي
+       موعده النهاردة بياخد مراجعته في يومه، والباقي بيتجمع — فممكن يطلع
+       عقدتين: مراجعة يومها، وباقة الـ٤٠ دقيقة. المهم إن الباقة موجودة
+       وبتشيل أكتر من درس، مش عقدة لكل درس. */
+    const bundled = bundledNodes(res.state).filter((node) =>
+      (node.linkedLessonIds ?? []).every((id) => id.startsWith("HIS_U2")),
+    );
+    /* أرقام مش انطباع: عقدتين بالظبط — مراجعة HIS_U2_L1 في يومها (مستحقة
+       النهاردة)، وباقة HIS_U2_L2+HIS_U2_L3 بـ٤٠ دقيقة. أي تغيير في الشكل
+       بيكسر السطر ده بدل ما يعدي. */
     expect(bundled).toHaveLength(1);
-    expect(bundled[0].linkedLessonIds.length).toBeGreaterThan(1);
+    expect(bundled[0].linkedLessonIds).toEqual(["HIS_U2_L2", "HIS_U2_L3"]);
     expect(bundled[0].estimatedMinutes).toBe(40);
-    expect(reviewsOf(res.state, "SRC_HIS_U2_REV40")).toHaveLength(1);
+    /* الدرس المستحق النهاردة (HIS_U2_L1) مش مدفون جوه الباقة: ليه عقدته في
+       يومه، ١٥ دقيقة، وبنفس الـid. */
+    const ownDay = res.state.currentPlan.days
+      .flatMap((day) => day.nodes)
+      .filter((node) => node.kind === "review" && (node.linkedLessonIds ?? []).includes("HIS_U2_L1"));
+    expect(ownDay).toHaveLength(1);
+    expect(ownDay[0].estimatedMinutes).toBe(15);
+    expect(ownDay[0].dueDate).toBe(res.state.todayIso);
   });
 
   it("في خطة حقيقية: درس واحد اتشاف، مفيش دمج", () => {

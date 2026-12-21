@@ -53,3 +53,23 @@ The dark theme is built from r1 and the light theme from r7. They are designed s
 - **Measured contrast, light.** Done card text on `#F1EAE1`: **10.14:1**. Active card text on `#FFFFFF`: **16.93:1**. Both far above 4.5:1.
 - **Controls are 44 px tall in both themes** (`أسبوع`, `ارجع للخطوة الحالية`, `تم`), radius 12 for buttons, 999 for pills.
 - **Blur is a dark-theme device only.** In light it reads as a smudge, so it is removed there.
+
+## Arabic task arithmetic: 47 rows, 38 tasks (2026-12-21)
+
+The Arabic catalogue is 62 rows. Fifteen of them are بسطتهالك lectures
+(`coverageOnly`): content that explains an item, never a task of its own. The
+other **47 are plannable rows**: 18 unit texts (`ARB_U*`), 10 stories
+(`ARB_G2_BAC_STORY_*`), 9 نصوص, 5 نحو, 3 بلاغة, 2 إملاء.
+
+The 19 branch items in `ARABIC_BRANCHES` are **inside** those 47, not on top of
+them: 9 نصوص + 5 نحو + 3 بلاغة + 2 إملاء. Adding 19 to 47 double-counts them,
+and 66 is wrong.
+
+Nine of the 47 are the same text twice: `ARB_U1_L1` «العلم بين القانون
+والضمير» is `NUS_01` «نصوص: العلم بين القانون والضمير», and so on through
+`ARB_U3_L3` / `NUS_09`. `core/arabic-branch-covers.ts` holds that map by id.
+With it the plan carries **38 distinct Arabic tasks**: the 19 branch items, the
+9 unit rows `ARB_U4–U6` that no branch covers, and the 10 stories.
+
+Measured over 120 days on the seed account: 38 planned, 0 pairs sharing a text,
+Arabic finished day 68 at 5 contracts a day and day 107 at 3.
