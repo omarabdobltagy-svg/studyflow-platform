@@ -254,7 +254,8 @@
    اللي على الشمال الأول. القصير بيفضل في السطر. */
 .satTitle bdi[data-block] {
   display: block;
-  text-align: start;
+  /* يمين، مش `start`: الـbdi نفسه `dir="ltr"` فـ`start` بتتحل شمال. */
+  text-align: right;
   margin: 2px 0;
 }
 .satCount { font-size: 11px; line-height: 1; color: var(--ink-muted, #8A8178); }
