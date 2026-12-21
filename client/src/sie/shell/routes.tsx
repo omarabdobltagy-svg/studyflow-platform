@@ -90,6 +90,8 @@ const DeleteAccountScreen = lazyScreen(() => import("../screens/account/DeleteAc
 const ForgotPasswordScreen = lazyScreen(() => import("../screens/account/ForgotPasswordScreen"));
 /* الشروط والخصوصية: صفحات نص، بتفتح من غير جلسة ومن أي مكان. */
 const LegalScreen = lazyScreen(() => import("../screens/legal/LegalScreen"));
+/* قايمة الانتظار: نظام مش مخدوم لسه — حساب حقيقي وحالة واضحة. */
+const WaitlistScreen = lazyScreen(() => import("../screens/waitlist/WaitlistScreen"));
 const ResetPasswordScreen = lazyScreen(() => import("../screens/account/ResetPasswordScreen"));
 const VerifyEmailScreen = lazyScreen(() => import("../screens/account/VerifyEmailScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
@@ -262,6 +264,7 @@ export function SieRoutes() {
         {/* «المساعد»: صفحة الكلام مع الـAI. كانت بتحوّل على «التقدّم»، وبقت
             شاشتها هي. الراوت نفسه موجود في SPA_ROUTES في الـworker. */}
         <Route path="/ai" component={ChatScreen} />
+        <Route path="/waitlist" component={WaitlistScreen} />
         <Route path="/terms" component={() => <LegalScreen kind="terms" />} />
         <Route path="/privacy" component={() => <LegalScreen kind="privacy" />} />
         <Route path="/welcome" component={ChoiceScreen} />

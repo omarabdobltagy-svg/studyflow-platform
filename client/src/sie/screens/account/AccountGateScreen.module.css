@@ -644,3 +644,11 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* سطر القايمة: بيقول إيه اللي هيحصل قبل ما يدوس تسجيل. */
+.waitlistNote {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--accent-ink);
+}

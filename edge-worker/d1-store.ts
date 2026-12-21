@@ -51,6 +51,8 @@ interface AccountRow {
   guardian_consent_at?: string | null;
   guardian_phone?: string | null;
   trial_ends_at?: string | null;
+  waitlist_track?: string | null;
+  waitlist_since?: string | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -73,6 +75,8 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     guardianConsentAt: row.guardian_consent_at ?? null,
     guardianPhone: row.guardian_phone ?? null,
     trialEndsAt: row.trial_ends_at ?? null,
+    waitlistTrack: row.waitlist_track ?? null,
+    waitlistSince: row.waitlist_since ?? null,
   };
 }
 
@@ -107,8 +111,9 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           `INSERT INTO accounts
             (id, identifier_normalized, identifier_kind, display_name,
              password_salt_hex, password_hash_hex, created_at, updated_at,
-             terms_version, terms_accepted_at, guardian_consent_at, guardian_phone, trial_ends_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
+             terms_version, terms_accepted_at, guardian_consent_at, guardian_phone, trial_ends_at,
+             waitlist_track, waitlist_since)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)`,
         )
         .bind(
           record.id,
@@ -124,6 +129,8 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           record.guardianConsentAt ?? null,
           record.guardianPhone ?? null,
           record.trialEndsAt ?? null,
+          record.waitlistTrack ?? null,
+          record.waitlistSince ?? null,
         )
         .run();
     },

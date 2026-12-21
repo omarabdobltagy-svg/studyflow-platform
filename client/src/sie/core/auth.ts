@@ -299,7 +299,7 @@ export async function signUp(
   identifier: string,
   password: string,
   displayName: string,
-  consent: { termsAccepted: boolean; guardianPhone: string | null },
+  consent: { termsAccepted: boolean; guardianPhone: string | null; waitlistTrack?: "general_secondary" | "other_system" | null },
 ): Promise<Viewer> {
   const out = await call<{ viewer: Viewer }>("/auth/register", {
     method: "POST",
@@ -309,6 +309,7 @@ export async function signUp(
       displayName,
       termsAccepted: consent.termsAccepted,
       guardianPhone: consent.guardianPhone,
+      waitlistTrack: consent.waitlistTrack ?? null,
     }),
   });
   const viewer: Viewer = { ...out.viewer, mode: "server", accountService: "available" };

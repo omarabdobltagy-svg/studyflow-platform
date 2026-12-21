@@ -137,6 +137,9 @@ export interface AuthAccountRecord {
   guardianPhone?: string | null;
   /** End of the free fortnight, written once at sign-up. */
   trialEndsAt?: string | null;
+  /** A track we do not serve yet. He registered and is waiting, not refused. */
+  waitlistTrack?: string | null;
+  waitlistSince?: string | null;
   /** `accounts.personal_scope`: the plan may use this student's own book. */
   personalScope?: boolean;
   identifierNormalized: string;
@@ -417,6 +420,7 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     personalScope: record.personalScope === true,
     termsVersion: record.termsVersion ?? null,
     trialEndsAt: record.trialEndsAt ?? null,
+    waitlistTrack: record.waitlistTrack ?? null,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
@@ -569,6 +573,12 @@ export async function handleAuthHttp(
       }
       guardianPhone = g.normalized;
     }
+    /* A system we do not serve yet is a waitlist, not a closed door: he makes a
+       real account, and the app tells him where he stands instead of turning
+       him away at the first screen. */
+    const waitlistRaw = typeof bodyObj.waitlistTrack === "string" ? bodyObj.waitlistTrack : "";
+    const waitlistTrack =
+      waitlistRaw === "general_secondary" || waitlistRaw === "other_system" ? waitlistRaw : null;
     const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
     const nowIso = new Date().toISOString();
     /* Fourteen free days, written once. It is a date, not a counter: reopening
@@ -588,6 +598,8 @@ export async function handleAuthHttp(
       guardianConsentAt: guardianPhone ? nowIso : null,
       guardianPhone,
       trialEndsAt,
+      waitlistTrack,
+      waitlistSince: waitlistTrack ? nowIso : null,
     };
     await accountStore.create(record);
 

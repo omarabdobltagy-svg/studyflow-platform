@@ -107,6 +107,8 @@ export default function AccountGateScreen() {
      afterwards: the account records the version he accepted and when. */
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [guardianPhone, setGuardianPhone] = useState("");
+  /* نظام مش مخدوم لسه = قايمة انتظار، مش رفض. */
+  const [waitlistTrack, setWaitlistTrack] = useState<"" | "general_secondary" | "other_system">("");
   const fieldRefs = {
     displayName: displayNameRef,
     identifier: identifierRef,
@@ -184,6 +186,7 @@ export default function AccountGateScreen() {
         await signUp(identifier.trim(), password, displayName.trim(), {
           termsAccepted,
           guardianPhone: guardianPhone.trim() || null,
+          waitlistTrack: waitlistTrack || null,
         });
         /* The questions were answered before this account existed, so the
            answers were stored under the visitor's session. They are sent again
@@ -202,7 +205,8 @@ export default function AccountGateScreen() {
          A student who has not completed his profile lands on that step once;
          everyone else goes straight to the plan. The gate is passed once, not
          twice in the same journey. */
-      window.location.assign(isProfileDone() ? "/horizon" : "/profile");
+      /* اللي على القايمة بيروح يشوف حالته، مش على خطة مش موجودة. */
+      window.location.assign(waitlistTrack ? "/waitlist" : isProfileDone() ? "/horizon" : "/profile");
     } catch (error) {
       if (error instanceof AuthError && error.status === 503) {
         // A build with no account store behind it: there is nothing to sign in
@@ -446,6 +450,28 @@ export default function AccountGateScreen() {
                       value={guardianPhone}
                       onChange={(event) => setGuardianPhone(event.target.value)}
                     />
+                  </div>
+                  <div className={styles.field}>
+                    <label className={styles.fieldLabel} htmlFor={`${idBase}-system`}>
+                      نظامك الدراسي
+                    </label>
+                    <select
+                      id={`${idBase}-system`}
+                      className={styles.fieldInput}
+                      value={waitlistTrack}
+                      onChange={(event) =>
+                        setWaitlistTrack(event.target.value as "" | "general_secondary" | "other_system")
+                      }
+                    >
+                      <option value="">تانية بكالوريا</option>
+                      <option value="general_secondary">الثانوية العامة</option>
+                      <option value="other_system">نظام تاني</option>
+                    </select>
+                    {waitlistTrack ? (
+                      <p className={styles.waitlistNote}>
+                        النظام ده لسه مش مفتوح — بنسجّلك في قايمة الانتظار، وبنبلّغك أول ما يفتح.
+                      </p>
+                    ) : null}
                   </div>
                   <label className={styles.consentRow} htmlFor={`${idBase}-terms`}>
                     <input

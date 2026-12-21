@@ -1144,6 +1144,7 @@ export default {
       "/follow",
       "/account",
       "/terms",
+      "/waitlist",
       "/privacy",
       "/account/delete",
       "/account/forgot",

@@ -817,6 +817,8 @@ export interface AuthViewerInfo {
   termsVersion?: string | null;
   /** When the free fortnight ends. NULL on an account from before it existed. */
   trialEndsAt?: string | null;
+  /** A track the product does not serve yet: he is on the list, not refused. */
+  waitlistTrack?: string | null;
   identifierMasked: string | null;
   displayName: string | null;
   /** A qa.* account: the only viewer allowed to read a snapshot «asOf» a date.
