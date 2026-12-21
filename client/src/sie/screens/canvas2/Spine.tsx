@@ -68,8 +68,9 @@ export function Spine({
         setBranch((prev) => (prev ? null : prev));
         return;
       }
-      /* على الموبايل مفيش بلاطات ولا فرع: المسار المتفرّع هو اللي بيرسم. */
-      if (window.innerWidth < 700) {
+      /* على الموبايل مفيش بلاطات ولا فرع، وعلى المسرح الواسع البلاطات في شبكة
+         على جنبين الكارت: الاتنين مش محتاجين ريل ولا stubs. الفرع ده للتابلت بس. */
+      if (window.innerWidth < 700 || window.innerWidth >= 1024) {
         setBranch((prev) => (prev ? null : prev));
         return;
       }

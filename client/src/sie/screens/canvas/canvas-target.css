@@ -2659,3 +2659,29 @@ body {
     padding-bottom:132px!important;
   }
 }
+
+/* ---- المسرح الواسع نافذة، مش صفحة ----
+   محتوى المسرح عرضه ١٤١٦ جوه ٧٠٠، وفي RTL الزيادة بتطلع شمال فبتزحّ العمود
+   لـx = −٤٢٦. بدل ما نحارب align-items، العمود بيتثبّت على حرفي المسرح
+   بـabsolute + inset-inline، وبيسكرول جوّاه. */
+@media (min-width:1024px){
+  .mw-stage{
+    position:relative!important;
+    height:calc(100dvh - 232px)!important;
+    max-height:calc(100dvh - 232px)!important;
+    overflow:visible!important;
+  }
+  .mw-spine-slot{
+    position:absolute!important;
+    inset-inline:15px!important;
+    top:126px!important;
+    bottom:16px!important;
+    width:auto!important;
+    padding:0!important;
+    overflow-y:auto!important;
+    overflow-x:hidden!important;
+    overscroll-behavior:contain;
+    scrollbar-width:none;
+  }
+  .mw-spine-slot::-webkit-scrollbar{width:0;height:0}
+}

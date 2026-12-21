@@ -636,12 +636,18 @@
    على جنبينه — زي المرجع. تحت ١٠٢٤ لسه على الحرف لأن الشاشة ضيقة.
    ============================================================================ */
 @media (min-width: 1024px) {
-  .map { --spine-x: 50%; }
+  .map {
+    --spine-x: 50%;
+    /* المسرح هو الإطار: مفيش خروج عنه بالهامش السالب، وإلا الـRTL بيزحّ
+       المحتوى كله شمال (قِسنا x = −٢٦٢). */
+    margin-inline: 0;
+  }
   .cardSlot {
     margin-left: auto !important;
     margin-right: auto !important;
-    /* الكارت ٣٧٢ في مسرح ٧٠٠: ٤٨ للبلاطة و٤٨ للمسافة على كل جنب. */
-    width: min(100%, 372px);
+    /* الكارت ٣٥٢ في صندوق مسرح ٦٧٠ (٧٠٠ − ٣٠ padding): ١١٥ للبلاطة و٤٤
+       للمسافة على كل جنب = ٣٥٢ + ٢×(١١٥+٤٤) = ٦٧٠ بالظبط. */
+    width: min(100%, 352px);
     /* الكارت فوق الخط: الخط بيعدّي وراه، مش خلاله. */
     position: static;
     z-index: 3;
@@ -670,15 +676,18 @@
     /* الكارت عنده animation بيفتح transform، فبيبقى هو الحاوية المتموّضة مهما
        عملنا: العرض هنا = عرض الكارت + اللي المسرح بيزيده (٧٠٠ − ٣٧٢ = ٣٢٨). */
     position: absolute;
-    left: 50%;
+    /* مثبّتة على حرفي الكارت بالسالب: ٣٥٢ + ٢×١٥٩ = ٦٧٠ = صندوق المسرح.
+       النسب المئوية + translate كانت بتطلع ٧١٦px يمين في RTL. */
+    left: -159px;
+    right: -159px;
+    width: auto;
     top: 50%;
-    transform: translate(-50%, -50%);
-    width: calc(100% + 328px);
+    transform: translateY(-50%);
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: 114px minmax(0, 1fr) 114px;
-    column-gap: 48px;
+    grid-template-columns: 115px minmax(0, 1fr) 115px;
+    column-gap: 44px;
     row-gap: 14px;
     align-content: center;
     z-index: 2;
@@ -689,7 +698,7 @@
   .sats > li:nth-child(3) { grid-column: 1; grid-row: 2; }
   .sats > li:nth-child(4) { grid-column: 3; grid-row: 2; }
   .sat {
-    width: 114px;
+    width: 115px;
     min-height: 64px;
     padding: 8px 10px;
   }
@@ -708,13 +717,13 @@
     position: absolute;
     top: 50%;
     height: 1.5px;
-    width: 48px;
+    width: 44px;
     pointer-events: none;
     border-radius: 2px;
   }
   .sats > li:nth-child(1)::after,
   .sats > li:nth-child(3)::after {
-    left: -48px;
+    left: -44px;
     background: linear-gradient(to right,
       color-mix(in srgb, var(--accent) 70%, transparent) 0%,
       color-mix(in srgb, var(--accent) 18%, transparent) 60%,
@@ -722,7 +731,7 @@
   }
   .sats > li:nth-child(2)::after,
   .sats > li:nth-child(4)::after {
-    right: -48px;
+    right: -44px;
     background: linear-gradient(to left,
       color-mix(in srgb, var(--accent) 70%, transparent) 0%,
       color-mix(in srgb, var(--accent) 18%, transparent) 60%,
