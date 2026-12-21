@@ -299,9 +299,7 @@ export function SieRoutes() {
         {/* الشاشة نفسها جاهزة، بس نص الخطوة فيها بيركب على الصفوف اللي تحته
             (التايم لاين بارتفاع ثابت). الراوتر بيفضل مقفول لحد ما الارتفاع
             يتحوّل لحسب المحتوى. */}
-        <Route path="/canvas">
-          <Redirect to="/horizon" />
-        </Route>
+        <Route path="/canvas" component={CanvasScreen} />
         {/* The term map: the plan laid on real dates. Reached from the week
             screen by a link, not from the dock, because the dock is his. */}
         {/* The plan as a map: steps as cards, the order drawn between them. The
