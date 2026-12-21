@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "eee63f94567a1d1306026264d27543c4bbece28c";
+var BUILD_COMMIT = "48f3d7fb58df5c205f7b9f47a1494a6367987bf5";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(account): \u0633\u0637\u0631 \u0648\u0627\u062D\u062F \u0647\u0627\u062F\u064A \u0628\u062F\u0644 \u0648\u0639\u062F \u0627\u0644\u0625\u064A\u0645\u064A\u0644\u060C \u0648\u0634\u064A\u0644 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0648\u0647\u0645\u064A \u0645\u0646 \u0627\u0644\u067E\u0648\u0634 \u0643\u0645\u0627\u0646";
-var BUILD_AT = "2026-12-21T03:53:19.024Z";
+var BUILD_SUBJECT = "chore(debug): \u0631\u0627\u0648\u062A \u0645\u0624\u0642\u062A \u0644\u0623\u0633\u0645\u0627\u0621 \u0645\u0648\u062F\u064A\u0644\u0627\u062A \u0627\u0644\u0645\u0641\u062A\u0627\u062D\u060C \u0645\u062D\u0645\u064A \u0628\u062A\u0648\u0643\u0646";
+var BUILD_AT = "2026-12-21T04:09:38.655Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34926,6 +34926,22 @@ var sie_worker_default = {
             setCookies
           );
         }
+      }
+      if (method === "GET" && url2.pathname === "/api/debug/models") {
+        const expected = env.DEBUG_TOKEN ?? "";
+        if (!expected || (url2.searchParams.get("token") ?? "") !== expected) {
+          return jsonResponse2({ errorAr: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, setCookies);
+        }
+        const key = env.GEMINI_API_KEY ?? "";
+        if (!key) return jsonResponse2({ errorAr: "\u0645\u0641\u064A\u0634 \u0645\u0641\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0640worker" }, 503, setCookies);
+        const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+        const body2 = await res2.json().catch(() => ({}));
+        const models = (body2.models ?? []).map((m) => ({
+          name: m.name ?? "",
+          displayName: m.displayName ?? "",
+          methods: m.supportedGenerationMethods ?? []
+        }));
+        return jsonResponse2({ status: res2.status, count: models.length, models }, 200, setCookies);
       }
       if (method === "GET" && url2.pathname === "/api/core/study-steps") {
         const code = lessonCodeFromNodeId(url2.searchParams.get("nodeId") ?? "");
