@@ -484,10 +484,34 @@ export function buildDeterministicPlan(params: {
       .map((e) => e.subjectId),
   );
 
+  /* الترتيب بين المواد: اللي الطالب متأخر فيه أكتر، وبعده الأقرب امتحانًا.
+     المقارنة القديمة كانت `a.order - b.order` على مستوى الدرس كله، فالدرس رقم
+     ١ في مادة كان بياخد أول الخطة كلها ويدفن مادة تانية ليها دروس ناقصة أكتر.
+     الأرقام هنا كلها من الحالة نفسها: عدد الدروس الباقية فعلًا لكل مادة، وأقرب
+     امتحان ليها بتاريخ معروف. مادة ملها امتحان بتاريخ معروف مابتترتبش بيه —
+     بتاخد آخر الترتيب في المعيار ده، مش رقم مخترع. */
+  const remainingBySubject = new Map<string, number>();
+  for (const lesson of allCandidateLessons) {
+    remainingBySubject.set(lesson.subjectId, (remainingBySubject.get(lesson.subjectId) ?? 0) + 1);
+  }
+  const nearestExamDays = new Map<string, number>();
+  for (const exam of exams) {
+    if (!exam.date || exam.confidence < 60) continue;
+    const diff = daysUntilExamDate(exam.date, todayIso);
+    if (diff < 0) continue;
+    nearestExamDays.set(exam.subjectId, Math.min(nearestExamDays.get(exam.subjectId) ?? Infinity, diff));
+  }
+  const subjectRank = rankSubjectsByLateness({
+    remaining: remainingBySubject,
+    nearestExamDays,
+    urgent: urgentSubjects,
+    catalogIndex: subjectOrder,
+  });
   allCandidateLessons.sort((a, b) => {
-    const au = urgentSubjects.has(a.subjectId) ? 0 : 1;
-    const bu = urgentSubjects.has(b.subjectId) ? 0 : 1;
-    if (au !== bu) return au - bu;
+    const left = subjectRank.get(a.subjectId) ?? Number.MAX_SAFE_INTEGER;
+    const right = subjectRank.get(b.subjectId) ?? Number.MAX_SAFE_INTEGER;
+    if (left !== right) return left - right;
+    /* جوه المادة نفسها: ترتيب المنهج زي ما هو. */
     return a.order - b.order;
   });
 
@@ -1240,13 +1264,56 @@ export function buildDeterministicPlan(params: {
       generatedAt: new Date().toISOString(),
       days: orderedDays,
       carryOver: carryOverSummary,
-      emptySubjects: emptySubjectIds,
+      /* مادة ليها خطوة في الخطة مش فاضية، حتى لو مفيش ليها دروس في الكتالوج
+         (العربي بيتخطط من فروعه، وفروعه ممكن تكون بلا موضع معروف). القايمة
+         كانت بتتحسب من الكتالوج لوحده، فكانت بتقول «العربي فاضي» وفيه ٣ دروس
+         عربي في الطابور. */
+      emptySubjects: emptySubjectIds.filter(
+        (subjectId) => !orderedDays.some((day) => day.nodes.some((node) => node.subjectId === subjectId)),
+      ),
       energyUnscheduled: unscheduled,
       droppedNodeTitles,
     },
     comparisons,
     questionsNeeded,
   };
+}
+
+/**
+ * ترتيب المواد في الخطة: اللي الطالب متأخر فيه أكتر، وبعده الأقرب امتحانًا.
+ *
+ * المقارنة القديمة كانت على `lesson.order` على مستوى الدرس، فالدرس رقم ١ في
+ * مادة بياخد أول الخطة كلها ويدفن مادة تانية ليها دروس ناقصة أكتر. القاعدة هنا
+ * من الحالة نفسها: عدد الدروس الباقية فعلًا لكل مادة، وأقرب امتحان ليها بتاريخ
+ * معروف. مادة ملها امتحان بتاريخ معروف مابتترتبش بيه (بتاخد آخر الترتيب في
+ * المعيار ده)، ومادة مش في الكتالوج بتاخد آخر الترتيب في معياره — مفيش رقم
+ * مخترع ومفيش ترتيب ثابت بيدفن حد.
+ *
+ * المخرج: `subjectId → رقم الترتيب` (الأصغر الأول).
+ */
+export function rankSubjectsByLateness(input: {
+  remaining: Map<string, number>;
+  nearestExamDays: Map<string, number>;
+  urgent: Set<string>;
+  catalogIndex: Map<string, number>;
+}): Map<string, number> {
+  const ids = new Set<string>([
+    ...input.remaining.keys(),
+    ...input.urgent,
+    ...input.catalogIndex.keys(),
+  ]);
+  const ranked = [...ids].sort((a, b) => {
+    const urgentDiff = (input.urgent.has(a) ? 0 : 1) - (input.urgent.has(b) ? 0 : 1);
+    if (urgentDiff !== 0) return urgentDiff;
+    const remainingDiff = (input.remaining.get(b) ?? 0) - (input.remaining.get(a) ?? 0);
+    if (remainingDiff !== 0) return remainingDiff;
+    const examDiff =
+      (input.nearestExamDays.get(a) ?? Number.MAX_SAFE_INTEGER) -
+      (input.nearestExamDays.get(b) ?? Number.MAX_SAFE_INTEGER);
+    if (examDiff !== 0) return examDiff;
+    return (input.catalogIndex.get(a) ?? Number.MAX_SAFE_INTEGER) - (input.catalogIndex.get(b) ?? Number.MAX_SAFE_INTEGER);
+  });
+  return new Map(ranked.map((id, index) => [id, index]));
 }
 
 /** «محاضرة 6» in a platform homework id maps to the sixth lesson of the subject. */
