@@ -55,6 +55,14 @@
   color: var(--text-2);
 }
 
+/* اسم الحساب سطر لوحده: الجملة اللي فوق لازم تفضل جملة واحدة مفهومة، والاسم
+   اللي بيتحط في نصها بيخرّج كلام مش متركّب («مرة واحدة يا …»). */
+.account {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--text-3, var(--text-2));
+}
+
 .form {
   display: flex;
   flex-direction: column;

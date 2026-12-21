@@ -71,9 +71,14 @@ export default function ConsentGateScreen() {
               قبل ما تكمّل
             </h1>
             <p className={styles.body}>
-              حدّثنا شروط الاستخدام وسياسة الخصوصية. محتاجين موافقتك عليهم مرة واحدة
-              {viewer?.displayName ? ` يا ${viewer.displayName}` : ""}، وبعدها الحساب بيكمّل زي ما هو.
+              حدّثنا شروط الاستخدام وسياسة الخصوصية. محتاجين موافقتك عليهم مرة واحدة،
+              وبعدها حسابك بيكمّل زي ما هو.
             </p>
+            {viewer?.displayName ? (
+              <p className={styles.account}>
+                الحساب: <bdi dir="auto">{viewer.displayName}</bdi>
+              </p>
+            ) : null}
 
             <form className={styles.form} noValidate onSubmit={handleSubmit}>
               <label className={styles.consentRow} htmlFor={`${idBase}-terms`}>
@@ -103,12 +108,12 @@ export default function ConsentGateScreen() {
                   checked={guardianConsent}
                   onChange={(event) => setGuardianConsent(event.target.checked)}
                 />
-                <span>ولي أمري موافق على استخدامي للمنصة.</span>
+                <span>ولي أمري موافق على إنشاء الحساب واستخدامي للمنصة.</span>
               </label>
 
               <div className={styles.field}>
                 <label className={styles.fieldLabel} htmlFor={`${idBase}-guardian`}>
-                  رقم ولي الأمر (لو سنك أقل من ١٨)
+                  رقم ولي الأمر — لو سنك أقل من ١٨
                 </label>
                 <input
                   id={`${idBase}-guardian`}
