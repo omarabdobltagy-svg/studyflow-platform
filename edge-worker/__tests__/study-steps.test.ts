@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildStepsPrompt, lessonCodeFromNodeId, parseGeneratedSteps, stripLeadingNoise } from "../study-steps";
+import {
+  buildStepsPrompt,
+  cutAtBoundary,
+  lessonCodeFromNodeId,
+  parseGeneratedSteps,
+  sameLine,
+  stepsForLessonDetailed,
+  stripLeadingNoise,
+} from "../study-steps";
 
 const lesson = { title: "بناء الدولة المصرية واستمرارها عبر التاريخ", pageStart: 9, pageEnd: 20 };
 
@@ -14,9 +22,17 @@ describe("lessonCodeFromNodeId", () => {
     expect(lessonCodeFromNodeId("node_HIS_U1_L1")).toBe("HIS_U1_L1");
     expect(lessonCodeFromNodeId("node_PROG_P2_U3_L2")).toBe("PROG_P2_U3_L2");
   });
+  it("بيقبل كود الدرس لوحده، لأن الشاشة بتبعته كده في بعض المسارات", () => {
+    /* قبل كده كان بيرجع null، فالـendpoint كان بيقع على القالب الثابت والنص
+       بيتولّد ومحدش شايفه. */
+    expect(lessonCodeFromNodeId("HIS_U1_L1")).toBe("HIS_U1_L1");
+    expect(lessonCodeFromNodeId("lesson_PROG_P2_U3_L2")).toBe("PROG_P2_U3_L2");
+    expect(lessonCodeFromNodeId("  node_HIS_U1_L1  ")).toBe("HIS_U1_L1");
+  });
   it("بيرجع null لأي مفتاح مش درس", () => {
     expect(lessonCodeFromNodeId("node_hw_PROG_HW_L6_THEORY")).toBeNull();
-    expect(lessonCodeFromNodeId("HIS_U1_L1")).toBeNull();
+    expect(lessonCodeFromNodeId("hw_PROG_HW_L6_THEORY")).toBeNull();
+    expect(lessonCodeFromNodeId("")).toBeNull();
   });
 });
 
@@ -102,5 +118,121 @@ describe("buildStepsPrompt", () => {
     expect(prompt.user).toContain("ص 9–20");
     expect(prompt.user).toContain("أهداف الدرس");
     expect(prompt.system).toContain("JSON");
+  });
+});
+
+describe("قطع الـhint على حد", () => {
+  it("مابيقطعش في نص الكلمة", () => {
+    const text =
+      "اقرا الفقرة الأولى وبعدين علّم على كل سبب ونتيجة، وبعد كده اقفل الكتاب واكتب اللي فهمته بأسلوبك، وبعدين افتح الكتاب وصحّح الناقص وقارن بين اللي كتبته واللي في الكتاب، وراجع التواريخ اللي نسيتها.";
+    const cut = cutAtBoundary(text, 160);
+    expect(cut.length).toBeLessThanOrEqual(162);
+    expect(cut.endsWith("…")).toBe(true);
+    const kept = cut.slice(0, -1).trim();
+    expect(text.startsWith(kept)).toBe(true);
+    expect([" ", "،", ".", "؛", ""]).toContain(text.charAt(kept.length));
+  });
+
+  it("بيسيب النص القصير زي ما هو", () => {
+    expect(cutAtBoundary("الخريطة جنب النص", 160)).toBe("الخريطة جنب النص");
+  });
+});
+
+describe("الـhint المكرر أو اللي بيقول الإجابة", () => {
+  it("بيشيل الـhint لما يتحول لنص الخطوة", () => {
+    /* الموديل بيكتب العنوان اسم ويحط الفعل في الـhint، والـparser بينقل الفعل
+       للـlabel. قبل كده الـhint كان بيفضل مكانه، فالطالب بيقرا نفس السطر مرتين. */
+    const payload = JSON.stringify([
+      { label: "قراءة مفهوم الدولة", hint: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي", minutes: 12 },
+      { label: "اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", hint: "", minutes: 8 },
+      { label: "اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", hint: "", minutes: 10 },
+    ]);
+    const steps = parseGeneratedSteps(payload, lesson);
+    expect(steps).toHaveLength(3);
+    expect(steps?.[0].label).toBe("اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي");
+    expect(steps?.[0].hint).toBe("");
+  });
+
+  it("بيشيل التوضيح اللي بيكرر الخطوة بحروف مختلفة", () => {
+    const payload = JSON.stringify([
+      { label: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي", hint: "اقرأ ص ١١ عن مرتكزات الموقع الجيوسياسي!", minutes: 12 },
+      { label: "اكتب من الذاكرة أركان الدولة الأربعة بعد قراءة الدرس", hint: "من غير ما تبص في الكتاب", minutes: 8 },
+      { label: "اشرح الفرق بين الدولة المصرية الحديثة والدولة القديمة", hint: "", minutes: 10 },
+    ]);
+    const steps = parseGeneratedSteps(payload, lesson);
+    expect(steps?.[0].hint).toBe("");
+    expect(steps?.[1].hint).toBe("من غير ما تبص في الكتاب");
+  });
+
+  it("sameLine بيمسك الهمزات والتاء المربوطة", () => {
+    expect(sameLine("اقرا الدرس", "اقرأ الدرس")).toBe(true);
+    expect(sameLine("الخلق جوهر الفضيلة", "الخلق جوهر الفضيله")).toBe(true);
+    expect(sameLine("اقرا الدرس", "اقفل الكتاب")).toBe(false);
+    expect(sameLine("", "")).toBe(false);
+  });
+
+  it("الـprompt بيقول للموديل إن الـhint للطريقة مش للإجابة", () => {
+    const prompt = buildStepsPrompt({ ...lesson, text: "نص الدرس" });
+    expect(prompt.system).toContain("مش للإجابة");
+    expect(prompt.system).toContain("ممنوع يكرر نص الـlabel");
+  });
+});
+
+describe("سبب القالب", () => {
+  const row = { code: "HIS_U1_L1", title: lesson.title, page_start: 9, page_end: 20, text: "نص الدرس عن بناء الدولة المصرية".repeat(20) };
+  const dbWith = (value: unknown) => ({
+    prepare: () => ({ bind: () => ({ first: async () => value, run: async () => ({}) }) }),
+  });
+
+  it("بيقول cache-only لما نطلب من غير توليد", async () => {
+    const outcome = await stepsForLessonDetailed({ DB: dbWith(null) }, "HIS_U1_L1", { generate: false });
+    expect(outcome.steps).toBeNull();
+    expect(outcome.reason).toBe("cache-only");
+    expect(outcome.detail).toContain("متولّدة");
+  });
+
+  it("بيقول no-text لما الدرس ملوش نص", async () => {
+    const outcome = await stepsForLessonDetailed({ DB: dbWith(null) }, "HIS_U1_L1", {});
+    expect(outcome.steps).toBeNull();
+    expect(outcome.reason).toBe("no-text");
+  });
+
+  it("بيقول model-error لما كل الموديلات تفشل، ومعاه السبب", async () => {
+    const db = { prepare: (sql: string) => ({ bind: () => ({ first: async () => (sql.includes("lesson_texts") ? row : null), run: async () => ({}) }) }) };
+    const outcome = await stepsForLessonDetailed({ DB: db }, "HIS_U1_L1", {});
+    expect(outcome.steps).toBeNull();
+    expect(outcome.reason).toBe("model-error");
+    expect(outcome.detail).toMatch(/مفتاح|OPENROUTER|GEMINI/);
+    expect(outcome.detail?.length ?? 0).toBeLessThanOrEqual(160);
+  });
+
+  it("بيولّد ويكتب في الكاش لما موديل يرد خطوات مقبولة", async () => {
+    let written = 0;
+    const db = {
+      prepare: (sql: string) => ({
+        bind: () => ({
+          first: async () => (sql.includes("lesson_texts") ? row : null),
+          run: async () => {
+            if (sql.includes("INSERT INTO lesson_steps")) written += 1;
+            return {};
+          },
+        }),
+      }),
+    };
+    const original = globalThis.fetch;
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: good }] } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      })) as typeof fetch;
+    try {
+      const outcome = await stepsForLessonDetailed({ DB: db, GEMINI_API_KEY: "test-key" }, "HIS_U1_L1", {});
+      expect(outcome.reason).toBeNull();
+      expect(outcome.from).toBe("lesson");
+      expect(outcome.steps).toHaveLength(3);
+      expect(written).toBe(1);
+    } finally {
+      globalThis.fetch = original;
+    }
   });
 });
