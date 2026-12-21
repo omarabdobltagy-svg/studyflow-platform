@@ -143,22 +143,20 @@ export function Spine({
     const toActive = () => {
       const el = activeRef.current;
       if (!el) return;
-      if (window.innerWidth >= 1024) {
-        let sc: HTMLElement | null = el.parentElement;
-        while (sc) {
-          const cs = getComputedStyle(sc);
-          if (sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(cs.overflowY)) break;
-          sc = sc.parentElement;
-        }
-        if (sc) {
-          const r = el.getBoundingClientRect();
-          const sr = sc.getBoundingClientRect();
-          sc.scrollTop += r.top - sr.top - (sr.height - r.height) / 2;
-          sc.scrollLeft = 0;
-          return;
-        }
+      /* الموبايل: نحرّك أقرب حاوية سكرول بس. `scrollIntoView` كان بيحرّك
+         الصفحة نفسها — الهيدر (٣٤١px على ٣٦٠) كان بيطلع كله برة الشاشة عند
+         التحميل (scrollY = ٣٤١) والعنوان ما كانش بيبان. */
+      let sc: HTMLElement | null = el.parentElement;
+      while (sc) {
+        const cs = getComputedStyle(sc);
+        if (sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(cs.overflowY)) break;
+        sc = sc.parentElement;
       }
-      el.scrollIntoView({ block: "start" });
+      if (!sc) return;
+      const r = el.getBoundingClientRect();
+      const sr = sc.getBoundingClientRect();
+      sc.scrollTop += r.top - sr.top - (sr.height - r.height) / 2;
+      sc.scrollLeft = 0;
     };
     toActive();
     const timer = window.setTimeout(toActive, 260);
