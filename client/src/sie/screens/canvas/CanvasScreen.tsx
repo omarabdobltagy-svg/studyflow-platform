@@ -847,6 +847,7 @@ export function CanvasScreen() {
   const { metric } = useSieMetric();
   const appRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const headRef = useRef<HTMLElement>(null);
   const beamsRef = useRef<SVGSVGElement>(null);
   const spineBoxRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<SVGSVGElement>(null);
@@ -1012,6 +1013,25 @@ export function CanvasScreen() {
   /* مفيش لوحة متحركة خلاص: الشاشة مستند عادي بيسكرول. طبقة السحب كانت
      بتاخد اللمس (touch-action:none) فالصفحة مش بتتحرك بالإصبع على التابلت. */
   const pz = useCanvasPanZoom({ enabled: false, fitScale: scale, artW: 1180, artH: fieldH });
+
+  /* تحت ١٠٢٤ الرأس `absolute` فوق المحتوى (مش في التدفق)، وارتفاعه بيتغيّر:
+     سطر النهاردة، والعنوان، والشيبس، وسؤال محتاج إجابة بيطوّله. أول عنصر في
+     المسرح كان بيبدأ من ٦٤ والرأس بينتهي على ٢٠٤، فأول ١٤٠px من الكارت
+     (صورة الدرس) كانت مدفونة تحته. الارتفاع بيتقاس ويتحط في `--head-h`،
+     والمسرح بياخد حشو فوقه بيه — مش رقم ثابت يغلط لما السؤال يظهر. */
+  useEffect(() => {
+    const el = headRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty("--head-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+    set();
+    const observer = new ResizeObserver(set);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--head-h");
+    };
+  }, []);
 
   /* The dock floats over the field here, and its default 22px left the rounded
      bottom edge glued to the window edge. */
@@ -1636,7 +1656,7 @@ export function CanvasScreen() {
           <div className="mw-grid-layer" aria-hidden="true" />
           <svg className="mw-beams" ref={beamsRef} aria-hidden="true" />
 
-          <header className="mw-canvas-head">
+          <header className="mw-canvas-head" ref={headRef}>
             <div className="mw-eyebrow">
               {today?.dayLabel ?? "النهاردة"} <span className="mw-sep">·</span> {num(rows.length)} مواد
             </div>
@@ -1727,7 +1747,9 @@ export function CanvasScreen() {
               display: "flex",
               width: "100%",
               justifyContent: "center",
-              paddingTop: 50,
+              /* فوق ١٠٢٤ الرأس في التدفق والقواعد بتـ`!important` بتتولى
+                 الحشو؛ تحت كده هو عايم، والحشو = ارتفاعه المقاس + ٨. */
+              paddingTop: "calc(var(--head-h, 50px) + 8px)",
               /* The dock floats over the field: the column reserves its full
                  height plus a breath, so the last station scrolls clear of it
                  at every width instead of being eaten. */
