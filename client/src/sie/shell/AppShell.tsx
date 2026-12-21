@@ -139,6 +139,18 @@ export function AppShell({
      soon as there is one. */
   const pendingQId = pendingQ?.id ?? null;
   const onCanvas = activeRoute === "/";
+  /* وضع الشهر شاشته شبكة بالكامل، والكارت ده بياخد أول سكرين وما بيضيفش حاجة
+     في نظرة عامة — فمابيظهرش فيه، لا عايم ولا في التدفق. */
+  const monthView = (() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("view");
+    if (fromUrl) return fromUrl === "month";
+    try {
+      return localStorage.getItem("mehwar.calendar.view") === "month";
+    } catch {
+      return false;
+    }
+  })();
+  const showProfileNotice = !onCanvas && !(activeRoute === "/week" && monthView);
   useEffect(() => {
     if (!pendingQId || !onCanvas) return;
     if (new URLSearchParams(window.location.search).get("q") === pendingQId) return;
@@ -200,7 +212,7 @@ export function AppShell({
         {/* «أكمل ملفك» في التدفق على الموبايل، في أول محتوى الشاشة: النسخة
             العايمة كانت بتفضل فوق المحتوى في كل لقطة سكرول، فبقت بانر مطارد.
             على الديسكتوب النسخة دي مخفية واللي بتظهر هي العايمة. */}
-        {onCanvas ? null : <ProfileBadge variant="inline" />}
+        {showProfileNotice ? <ProfileBadge variant="inline" /> : null}
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>
