@@ -1,4 +1,4 @@
-import type { AuthAccountRecord, AuthAccountStore } from "../core/auth";
+import type { AuthAccountRecord, AuthAccountStore, AuthConsentInput } from "../core/auth";
 import type { CoreStateStore } from "../core/http";
 import type { CoreState } from "../core/types";
 import { createScenarioState } from "../core/scenarios";
@@ -142,6 +142,20 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           record.waitlistTrack ?? null,
           record.waitlistSince ?? null,
         )
+        .run();
+    },
+    /* الموافقة اللي بتتاخد بعد التسجيل (حساب قديم أو نص اتغير). الحقول بتتكتب
+       مع بعض في نفس الصف، عشان مايبقاش في حساب موافق على الشروط من غير إقرار
+       ولي الأمر. */
+    async recordConsent(userId: string, consent: AuthConsentInput) {
+      await db
+        .prepare(
+          `UPDATE accounts
+              SET terms_version = ?2, terms_accepted_at = ?3, guardian_consent_at = ?4,
+                  guardian_phone = COALESCE(?5, guardian_phone), updated_at = ?3
+            WHERE id = ?1`,
+        )
+        .bind(userId, consent.termsVersion, consent.acceptedAt, consent.guardianConsentAt, consent.guardianPhone)
         .run();
     },
   };

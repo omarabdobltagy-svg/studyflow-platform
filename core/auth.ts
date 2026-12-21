@@ -1,5 +1,9 @@
 import { createScenarioState } from "./scenarios";
 import type { CoreState } from "./types";
+/* النص القانوني ونسخته، وأيام التجربة: مصدرهم `shared/` عشان الرقم اللي في
+   الشروط هو نفسه اللي في الحساب، مش رقمين بيتحركوا لوحدهم. */
+import { TERMS_VERSION } from "../shared/legal-doc";
+import { TRIAL_DAYS } from "../shared/trial";
 
 export const AUTH_COOKIE_NAME = "sie_auth";
 export const SID_COOKIE_NAME = "sie_sid";
@@ -113,7 +117,7 @@ export interface AuthViewer {
    *  `personalScope` — the value and its consumers are unchanged. */
   termsVersion?: string | null;
   /** Trial state the account carries (`accounts.trial_ends_at`): when the
-   *  seven days end, and whether the device cap is what stopped it. */
+   *  free trial ends, and whether the device cap is what stopped it. */
   trialEndsAt?: string | null;
   trialStatus?: "active" | "device_limit" | null;
   /** Which waitlist the account joined, when the system it asked for is not
@@ -145,11 +149,13 @@ export interface AuthViewer {
 }
 
 /** The version of /terms and /privacy a sign-up accepts today. Bumping it makes
-    every older account "on an older version", which is what asks it again. */
-export const TERMS_VERSION = "v2";
+    every older account "on an older version", which is what asks it again.
+    Defined in `shared/legal-doc` with the text itself; re-exported here because
+    the worker and the tests have always imported it from this module. */
+export { TERMS_VERSION };
 
-/** أيام التجربة المجانية اللي بياخدها الحساب الجديد. */
-export const TRIAL_DAYS = 7;
+/** أيام التجربة المجانية اللي بياخدها الحساب الجديد (`shared/trial`). */
+export { TRIAL_DAYS };
 
 export interface AuthAccountRecord {
   id: string;
@@ -200,9 +206,23 @@ export interface AuthAccountStore {
   findByIdentifier(normalized: string): Promise<AuthAccountRecord | null>;
   findById(userId: string): Promise<AuthAccountRecord | null>;
   create(record: AuthAccountRecord): Promise<void>;
+  /**
+   * Writes the consent an account gives after it already exists: an account
+   * made before consent was part of sign-up, or one whose terms version moved.
+   * Optional, because a store that cannot write it must say so instead of the
+   * screen claiming the answer was recorded.
+   */
+  recordConsent?(userId: string, consent: AuthConsentInput): Promise<void>;
   /* The second lookup a reset does: a phone account is reachable through the
      address it added, not through the number it signs in with. */
   findByRecoveryEmail?(normalized: string): Promise<AuthAccountRecord | null>;
+}
+
+export interface AuthConsentInput {
+  termsVersion: string;
+  acceptedAt: string;
+  guardianConsentAt: string | null;
+  guardianPhone: string | null;
 }
 
 export interface AuthStateStoreLike {
@@ -614,6 +634,13 @@ export async function handleAuthHttp(
     if (!termsAccepted) {
       return { status: 400, body: { errorAr: "لازم توافق على شروط الاستخدام وسياسة الخصوصية الأول" } };
     }
+    /* موافقة ولي الأمر إقرار لوحده، مش سطر جوه موافقة الشروط: الطالب اللي أقل
+       من ١٨ مش هو اللي بيوافق عن نفسه، ولي أمره هو اللي بيوافق. الحقل كان
+       بيتسجل بس لو الطالب كتب رقم ولي الأمر، يعني موافقة مش موجودة كانت
+       بتتسجل كأنها موجودة لما الرقم يتكتب، وبتضيع لما مايتكتبش. */
+    if (bodyObj.guardianConsent !== true) {
+      return { status: 400, body: { errorAr: "لازم تأكيد موافقة ولي أمرك على فتح الحساب" } };
+    }
     const guardianRaw = typeof bodyObj.guardianPhone === "string" ? bodyObj.guardianPhone.trim() : "";
     let guardianPhone: string | null = null;
     if (guardianRaw) {
@@ -651,7 +678,7 @@ export async function handleAuthHttp(
       updatedAt: nowIso,
       termsVersion: TERMS_VERSION,
       termsAcceptedAt: nowIso,
-      guardianConsentAt: guardianPhone ? nowIso : null,
+      guardianConsentAt: nowIso,
       guardianPhone,
       trialEndsAt,
       trialStatus,
@@ -704,6 +731,51 @@ export async function handleAuthHttp(
       body: { viewer: toViewer(record) },
       setCookie: buildAuthCookieHeader(token, secure),
     };
+  }
+
+  /* الموافقة بتتسجل بعد التسجيل كمان: حساب اتعمل قبل ما الموافقة تبقى جزء من
+     التسجيل، أو قبل ما النص يتغير (فنسخته على الحساب قديمة)، بيتسأل مرة واحدة
+     على شاشة `/consent`. الرد بيرجّع الحساب بعد ما الموافقة اتكتبت، عشان الشاشة
+     تكمّل من غير reload. */
+  if (method === "POST" && path === "/auth/consent") {
+    const resolved = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore,
+    });
+    if (!resolved.authenticated || !resolved.userId) {
+      return { status: 401, body: { errorAr: "لازم تسجل دخولك الأول" } };
+    }
+    const consentBody = typeof req.body === "object" && req.body !== null ? (req.body as Record<string, unknown>) : {};
+    if (consentBody.termsAccepted !== true) {
+      return { status: 400, body: { errorAr: "لازم توافق على شروط الاستخدام وسياسة الخصوصية الأول" } };
+    }
+    if (consentBody.guardianConsent !== true) {
+      return { status: 400, body: { errorAr: "لازم تأكيد موافقة ولي أمرك على فتح الحساب" } };
+    }
+    const consentGuardianRaw = typeof consentBody.guardianPhone === "string" ? consentBody.guardianPhone.trim() : "";
+    let consentGuardianPhone: string | null = null;
+    if (consentGuardianRaw) {
+      const g = normalizeAuthIdentifier(consentGuardianRaw);
+      if (!g.ok || g.kind !== "phone") {
+        return { status: 400, body: { errorAr: "رقم ولي الأمر مش مظبوط — اكتبه 11 رقم يبدأ بـ 01" } };
+      }
+      consentGuardianPhone = g.normalized;
+    }
+    if (!accountStore.recordConsent) {
+      /* مخزن مايقدرش يكتب الموافقة مايقولش إنه كتبها: الشاشة كانت هتقول «تم»
+         والحساب فاضل من غير موافقة. */
+      return { status: 503, body: { errorAr: "مش قادرين نسجل موافقتك دلوقتي — جرّب تاني" } };
+    }
+    const consentNow = new Date().toISOString();
+    await accountStore.recordConsent(resolved.userId, {
+      termsVersion: TERMS_VERSION,
+      acceptedAt: consentNow,
+      guardianConsentAt: consentNow,
+      guardianPhone: consentGuardianPhone,
+    });
+    const consented = await accountStore.findById(resolved.userId);
+    return { status: 200, body: { viewer: consented ? toViewer(consented) : resolved } };
   }
 
   if (method === "POST" && path === "/auth/login") {

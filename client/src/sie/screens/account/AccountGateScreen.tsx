@@ -12,6 +12,8 @@ import { MehwarLockup } from "../../design/MehwarLockup";
 import { useSieTheme } from "../../design/theme";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { Button, IconButton } from "../../primitives";
+import { num } from "../../copy/format";
+import { TRIAL_DAYS } from "@shared/trial";
 import styles from "./AccountGateScreen.module.css";
 
 type AccountMode = "login" | "register";
@@ -106,6 +108,8 @@ export default function AccountGateScreen() {
   /* Consent and the guardian's number are part of registering, not a banner
      afterwards: the account records the version he accepted and when. */
   const [termsAccepted, setTermsAccepted] = useState(false);
+  /* موافقة ولي الأمر إقرار لوحده: اللي أقل من ١٨ مش هو اللي بيوافق عن نفسه. */
+  const [guardianConsent, setGuardianConsent] = useState(false);
   const [guardianPhone, setGuardianPhone] = useState("");
   /* نظام مش مخدوم لسه = قايمة انتظار، مش رفض. */
   const [waitlistTrack, setWaitlistTrack] = useState<"" | "general_secondary" | "other_system">("");
@@ -156,6 +160,9 @@ export default function AccountGateScreen() {
     if (isRegister && !termsAccepted) {
       next.identifier = next.identifier ?? "لازم توافق على شروط الاستخدام وسياسة الخصوصية.";
     }
+    if (isRegister && !guardianConsent) {
+      next.identifier = next.identifier ?? "لازم تأكيد موافقة ولي أمرك على فتح الحساب.";
+    }
     if (isRegister && guardianPhone.trim() && !PHONE_RE.test(guardianPhone.trim())) {
       next.identifier = next.identifier ?? "رقم ولي الأمر مش مظبوط — اكتبه 11 رقم يبدأ بـ 01.";
     }
@@ -185,6 +192,7 @@ export default function AccountGateScreen() {
       if (isRegister) {
         await signUp(identifier.trim(), password, displayName.trim(), {
           termsAccepted,
+          guardianConsent,
           guardianPhone: guardianPhone.trim() || null,
           waitlistTrack: waitlistTrack || null,
         });
@@ -484,10 +492,25 @@ export default function AccountGateScreen() {
                       أوافق على{" "}
                       <a href="/terms" target="_blank" rel="noreferrer">شروط الاستخدام</a>
                       {" "}و{" "}
-                      <a href="/privacy" target="_blank" rel="noreferrer">سياسة الخصوصية</a>
-                      ، ولو سني أقل من ١٨ فوافق ولي أمري على فتح الحساب.
+                      <a href="/privacy" target="_blank" rel="noreferrer">سياسة الخصوصية</a>.
                     </span>
                   </label>
+                  {/* موافقة ولي الأمر إقرار تاني، مش جزء من سطر الشروط: الطالب
+                      اللي أقل من ١٨ مش هو اللي بيوافق عن نفسه. */}
+                  <label className={styles.consentRow} htmlFor={`${idBase}-guardian-consent`}>
+                    <input
+                      id={`${idBase}-guardian-consent`}
+                      type="checkbox"
+                      checked={guardianConsent}
+                      onChange={(event) => setGuardianConsent(event.target.checked)}
+                    />
+                    <span>ولي أمري موافق على فتح الحساب واستخدام المنصة.</span>
+                  </label>
+                  {/* التجربة بتتقال هنا كمان، مش في بانر جوه التطبيق بس: اللي
+                      بيسجل لازم يعرف إن دي تجربة وإن بعدها بفلوس. */}
+                  <p className={styles.trialNote}>
+                    أول {num(TRIAL_DAYS)} يوم مجانًا. تجربة، وبعدها الاستمرار بفلوس.
+                  </p>
                 </>
               )}
 

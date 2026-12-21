@@ -29,6 +29,7 @@ import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
 import { logWorkerError } from "./error-log";
 import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLessonDetailed } from "./study-steps";
+import { legalDocumentResponse } from "./legal-page";
 
 /* ---- الجهاز ---------------------------------------------------------------
    التجربة المجانية بتتحسب على الجهاز مش على الحساب. الجهاز بيتعرف بكوكي
@@ -1423,6 +1424,7 @@ export default {
       "/terms",
       "/waitlist",
       "/privacy",
+      "/consent",
       "/account/delete",
       "/account/forgot",
       "/reset-password",
@@ -1448,6 +1450,14 @@ export default {
         },
       );
     }
+
+    /* `/terms` و`/privacy` مستندات مش شاشات: الرد لازم يبقى HTML كامل بالنص
+       نفسه. أي حد بيقرا الموقع من غير JavaScript (زاحف، مراجع متجر، متصفح
+       بيحجب السكربتات) كان بيلاقي هيكل التطبيق الفاضي، والقبول اللي على صفحة
+       فاضية مش قبول. الشاشة اللي جوه التطبيق بتقرا نفس المصدر، فالاتنين
+       مايقدروش يقولوا كلام مختلف. */
+    const legalPage = legalDocumentResponse(url.pathname, SUCCESSOR, request.method);
+    if (legalPage) return legalPage;
 
     if (env.ASSETS) {
       /* The shell is fetched under a key that changes on every deploy: the

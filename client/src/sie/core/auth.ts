@@ -51,6 +51,17 @@ export interface Viewer {
    * build that does not answer with it, so the screen keeps its form.
    */
   passwordReset?: "available" | "unavailable";
+  /**
+   * النسخة اللي الحساب ده وافق عليها من الشروط وسياسة الخصوصية. null يعني
+   * حساب اتعمل قبل ما الموافقة تبقى جزء من التسجيل (أو قبل ما النص يتغير)،
+   * ولازم يتسأل مرة واحدة على شاشة `/consent`.
+   */
+  termsVersion?: string | null;
+  /**
+   * النظام اللي الحساب مسجل في قايمة انتظاره (الثانوية العامة / نظام تاني)،
+   * لما النظام ده مش مخدوم لسه. null/undefined = الحساب على البكالوريا.
+   */
+  waitlistTrack?: string | null;
 }
 
 export class AuthError extends Error {
@@ -364,7 +375,12 @@ export async function signUp(
   identifier: string,
   password: string,
   displayName: string,
-  consent: { termsAccepted: boolean; guardianPhone: string | null; waitlistTrack?: "general_secondary" | "other_system" | null },
+  consent: {
+    termsAccepted: boolean;
+    guardianConsent: boolean;
+    guardianPhone: string | null;
+    waitlistTrack?: "general_secondary" | "other_system" | null;
+  },
 ): Promise<Viewer> {
   const out = await call<{ viewer: Viewer }>("/auth/register", {
     method: "POST",
@@ -373,6 +389,7 @@ export async function signUp(
       password,
       displayName,
       termsAccepted: consent.termsAccepted,
+      guardianConsent: consent.guardianConsent,
       guardianPhone: consent.guardianPhone,
       waitlistTrack: consent.waitlistTrack ?? null,
     }),
@@ -387,6 +404,31 @@ export async function signUp(
      new account opened showing the lessons the previous visitor had ticked in
      the demo. Those marks are the demo's, not this account's. */
   clearDemoMode();
+  return viewer;
+}
+
+/**
+ * الموافقة بعد التسجيل.
+ *
+ * الحساب اللي اتعمل قبل ما الموافقة تبقى جزء من التسجيل، أو اللي نصه اتغير،
+ * بيسأل مرة واحدة على شاشة `/consent`. السيرفر هو اللي بيسجلها، والرد بيرجّع
+ * الحساب بعد ما اتكتبت — فالشاشة بتعرف إنها اتسجلت مش إنها اتبعتت.
+ */
+export async function recordConsent(consent: {
+  termsAccepted: boolean;
+  guardianConsent: boolean;
+  guardianPhone: string | null;
+}): Promise<Viewer> {
+  const out = await call<{ viewer: Viewer }>("/auth/consent", {
+    method: "POST",
+    body: JSON.stringify({
+      termsAccepted: consent.termsAccepted,
+      guardianConsent: consent.guardianConsent,
+      guardianPhone: consent.guardianPhone,
+    }),
+  });
+  const viewer: Viewer = { ...out.viewer, mode: "server", accountService: "available" };
+  saveLastViewer(viewer);
   return viewer;
 }
 

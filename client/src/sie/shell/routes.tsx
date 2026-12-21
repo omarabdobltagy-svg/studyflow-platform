@@ -3,6 +3,7 @@ import { Redirect, Route, Switch, useLocation, useSearch } from "wouter";
 import { Skeleton } from "../primitives";
 import { useBootstrap, useViewer } from "../core/hooks";
 import { isOpenSession } from "../core/auth";
+import { TERMS_VERSION } from "@shared/legal-doc";
 import { useTheme } from "../theme/ThemeProvider";
 import { consumeProfileReminder } from "../core/profileProgress";
 import { ProfileBadge } from "../screens/profile/ProfileBadge";
@@ -92,6 +93,9 @@ const ForgotPasswordScreen = lazyScreen(() => import("../screens/account/ForgotP
 const LegalScreen = lazyScreen(() => import("../screens/legal/LegalScreen"));
 /* قايمة الانتظار: نظام مش مخدوم لسه — حساب حقيقي وحالة واضحة. */
 const WaitlistScreen = lazyScreen(() => import("../screens/waitlist/WaitlistScreen"));
+/* الموافقة على الشروط لحساب موجود: اتعمل قبل ما الموافقة تبقى جزء من التسجيل،
+   أو نسخة النص اللي وافق عليها اتغيرت. */
+const ConsentGateScreen = lazyScreen(() => import("../screens/account/ConsentGateScreen"));
 const ResetPasswordScreen = lazyScreen(() => import("../screens/account/ResetPasswordScreen"));
 const VerifyEmailScreen = lazyScreen(() => import("../screens/account/VerifyEmailScreen"));
 const StartFlow = lazyScreen(() => import("../screens/start/StartFlow"));
@@ -179,9 +183,31 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
     );
   /* No account, no gate: a visitor who was never here is sent to the welcome
      screen, not to a sign-in form he has no reason to want yet. */
+  /* الموافقة على الشروط بتتسجل على الحساب. الحساب اللي موافقته مش مسجلة (اتعمل
+     قبل ما الموافقة تبقى جزء من التسجيل، أو نسخة النص اللي وافق عليها اتغيرت)
+     بيسأل مرة واحدة، وبعدها بيدخل عادي. الحساب اللي على جهازه بس ما بيسألش: مفيش
+     سيرفر يكتب الموافقة فيه، والسؤال كان هيبقى حبر على ورق. */
+  const termsOnFile = viewer?.termsVersion ?? null;
+  const consentPending = Boolean(viewer?.authenticated && viewer.mode === "server" && termsOnFile !== TERMS_VERSION);
+  if (consentPending) {
+    if (location !== "/consent") return <Redirect to="/consent" />;
+  } else if (location === "/consent") {
+    /* خلص: مفيش حاجة توقف هنا. */
+    return <Redirect to="/horizon" />;
+  }
   /* The profile step is offered once after signing in. Skipping it does not
      lock anything; it is reminded once on a later visit, then left alone. */
-  if (viewer?.authenticated && consumeProfileReminder()) return <Redirect to="/profile" />;
+  if (viewer?.authenticated && !consentPending && consumeProfileReminder()) return <Redirect to="/profile" />;
+  /* نظام لسه مش مفتوح: الحساب بيقف على شاشة القايمة بدل خطة مبنية لنظام تاني
+     (البكالوريا). بياناته وشاشته الشخصية لسه بيوصلهم. */
+  if (
+    viewer?.waitlistTrack &&
+    location !== "/waitlist" &&
+    location !== "/profile" &&
+    location !== "/profile/gaps"
+  ) {
+    return <Redirect to="/waitlist" />;
+  }
   /* Signing in lands on the screen itself. The platform step used to interrupt
      here, so every session opened on a setup page before the student saw
      anything; connecting a platform is offered from settings instead. */
@@ -234,7 +260,7 @@ function DockLayer() {
      under it. Its own controls sit on the canvas. */
   /* «المساعد» بياخد الشاشة كلها: الكومبوزر تحت، والدوك مشترك معاه على نفس
      الحتة. */
-  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai", "/terms", "/privacy", "/waitlist", "/login"];
+  const hidden = ["/account", "/start", "/welcome", "/onboarding", "/profile", "/profile/gaps", "/platforms", "/curriculum", "/", "/ai", "/terms", "/privacy", "/waitlist", "/consent", "/login"];
   if (hidden.includes(path)) return null;
   const active: DockNavKey =
     path === "/week"
@@ -281,6 +307,7 @@ export function SieRoutes() {
             شاشتها هي. الراوت نفسه موجود في SPA_ROUTES في الـworker. */}
         <Route path="/ai" component={ChatScreen} />
         <Route path="/waitlist" component={WaitlistScreen} />
+        <Route path="/consent" component={ConsentGateScreen} />
         <Route path="/terms" component={() => <LegalScreen kind="terms" />} />
         <Route path="/privacy" component={() => <LegalScreen kind="privacy" />} />
         <Route path="/welcome" component={ChoiceScreen} />
