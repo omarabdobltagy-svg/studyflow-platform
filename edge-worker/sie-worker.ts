@@ -1095,6 +1095,7 @@ export default {
             setCookies,
           );
         }
+        const tPlatforms0 = performance.now();
         try {
           const res = await handlePlatformsHttp(
             {
@@ -1107,13 +1108,21 @@ export default {
             createD1PlatformStore(env.DB),
           );
           const authOut = jsonResponse(res.body, res.status, setCookies);
-          authOut.headers.set("x-sie-timing", `auth=${Math.round(performance.now() - tAuth0)}`);
+          authOut.headers.set("x-sie-timing", `platforms=${Math.round(performance.now() - tPlatforms0)}`);
           return authOut;
-        } catch {
-          // A D1 that has not had migrations/0002 applied answers with an error
-          // about a missing table. Say that plainly instead of a 500.
+        } catch (error) {
+          /* الخطأ بيتقال زي ما هو. النسخة اللي كانت هنا كانت بتقول «الترحيل
+             0002 ناقص» على أي استثناء — وده بعت الواحد يدوّر في المكان الغلط
+             (الترحيل موجود والجداول موجودة) وهو في الحقيقة متغيّر مش معرّف في
+             الكود. رسالة بتخمّن السبب أسوأ من رسالة بتقول «مش عارف». */
+          const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+          console.error("platforms handler failed", detail);
           return jsonResponse(
-            { errorAr: "مخزن بيانات المنصات مش جاهز على السيرفر — محتاج تشغيل ترحيل قاعدة البيانات (0002)" },
+            {
+              errorAr: "حفظ بيانات المنصات وقع على السيرفر — المشكلة عندنا مش عندك، وبنصلّحها",
+              code: "platforms_failed",
+              detail,
+            },
             503,
             setCookies,
           );
