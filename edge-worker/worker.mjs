@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "bbbf231a66febb47d30cd5100767ccfbbf64205f";
+var BUILD_COMMIT = "023a0703d70bdc41236a06b2e46bae3222643073";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(canvas): the gate pill stays inside the column, done is warm sand not green, and the card sits closer to its steps";
-var BUILD_AT = "2026-12-21T07:14:44.975Z";
+var BUILD_SUBJECT = "fix(canvas): the branch tiles become real step cards and the main card loses its dead air";
+var BUILD_AT = "2026-12-21T07:15:12.732Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {

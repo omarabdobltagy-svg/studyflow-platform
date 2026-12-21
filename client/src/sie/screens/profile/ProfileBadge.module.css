@@ -43,7 +43,9 @@
        own place in the layout and pins only while the plan scrolls under it. */
     position: sticky;
     inset-inline: auto;
-    inset-block-end: calc(var(--dock-h, 112px) + 16px);
+    /* The dock is 80 tall on a phone and the strip was pinning 81 from the
+       bottom edge, so it sat on the dock's top border. 28px clears it. */
+    inset-block-end: calc(var(--dock-h, 112px) + 28px);
     margin: 0 12px;
     width: calc(100% - 24px);
     max-width: 100%;

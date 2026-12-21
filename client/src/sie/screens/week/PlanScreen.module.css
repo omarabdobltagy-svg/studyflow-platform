@@ -227,9 +227,9 @@
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
-    /* the dock is fixed over the bottom 80px: without this the last card could
-       never scroll clear of it, so its own number stayed under the bar */
-    padding-bottom: 118px;
+    /* the dock is fixed over the bottom 80px and «أكمل ملفك» floats 44px above
+       it: 118 cleared the dock only, so the last card sat under the badge. */
+    padding-bottom: 180px;
   }
 
   .wideOnly::-webkit-scrollbar {
