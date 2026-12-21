@@ -8,6 +8,7 @@ import { SieThemeProvider } from "./sie/design/theme";
 import { ThemeProvider } from "./sie/theme/ThemeProvider";
 import { SieMetricProvider } from "./sie/design/metric";
 import { applyDemoFromUrl } from "./sie/core/demo";
+import { clearLegacyDeviceVault } from "./sie/core/deviceVault";
 import { guardBuild } from "./lib/buildGuard";
 import { bootMark } from "./lib/bootMarks";
 import { CrashBoundary } from "./sie/shell/CrashBoundary";
@@ -32,6 +33,11 @@ const queryClient = new QueryClient({
 // ?demo=1 opens the whole platform with a full plan behind it and no account.
 // It is read here, once, before anything asks who is signed in.
 applyDemoFromUrl();
+
+/* الخزنة القديمة اللي كانت بتحفظ كلمة سر المنصة كنص مكشوف بتتشال من أول
+   تحميل، من غير ما نستنى حد يسجل خروج. جهاز عليه نسخة قديمة مينفعش يفضل
+   شايل كلمة سر لحد ما صاحبه يفتكر. */
+clearLegacyDeviceVault();
 
 // A page still running an older entry reloads itself once onto the current one.
 guardBuild();

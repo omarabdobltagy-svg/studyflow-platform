@@ -2,7 +2,7 @@ import { arDigits } from "../../copy/ar";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation, useSearch } from "wouter";
-import { ArrowLeft, Check, Eye, EyeOff, ExternalLink, KeyRound, LockKeyhole, Pencil, ShieldCheck, Trash2, Unlink } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, KeyRound, LockKeyhole, Pencil, ShieldCheck, Trash2, Unlink } from "lucide-react";
 import type { PlatformCredentialView, PlatformView } from "@core/platforms";
 import { useBootstrap, useViewer } from "../../core/hooks";
 import {
@@ -20,11 +20,6 @@ import {
   updateCredential,
   type PlatformsSnapshot,
 } from "../../core/platforms";
-import {
-  deleteDeviceCredential,
-  hasDeviceCredential,
-  saveDeviceCredential,
-} from "../../core/deviceVault";
 import { Button, ErrorState, Sheet, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./PlatformsScreen.module.css";
@@ -77,13 +72,11 @@ export default function PlatformsScreen() {
 
   const data = platformsQuery.data;
 
-  // Shared credential form: one number and one password for several platforms.
-  // The password never leaves this device: it goes to the device vault below,
-  // and only the label and the number (which the worker masks) are sent.
+  // Shared credential form: one number for several platforms.
+  // كلمة السر مش بتتسأل هنا خالص: مكانها على المنصة نفسها، واللي بيتحفظ هو
+  // الاسم والرقم (اللي الوركر بيخفيه) وإنهي منصات بتستخدمه.
   const [identifier, setIdentifier] = useState("");
-  const [secret, setSecret] = useState("");
   const [label, setLabel] = useState("");
-  const [showSecret, setShowSecret] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -98,12 +91,9 @@ export default function PlatformsScreen() {
 
   const createMutation = useMutation({
     mutationFn: createCredential,
-    onSuccess: (next, variables) => {
+    onSuccess: (next) => {
       applySnapshot(next);
-      const credentialId = (next as PlatformsSnapshot & { credentialId?: string }).credentialId;
-      if (credentialId) saveDeviceCredential(credentialId, { identifier: variables.identifier, secret });
       setIdentifier("");
-      setSecret("");
       setLabel("");
       setSelected([]);
       setFormError(null);
@@ -113,25 +103,9 @@ export default function PlatformsScreen() {
   });
 
   const connectMutation = useMutation({
-    // The password is part of the local input so the device vault can keep it,
-    // and it is dropped before anything leaves this device: connectPlatform
-    // builds its own payload field by field.
-    mutationFn: (input: {
-      platformKey: string;
-      credentialId?: string;
-      label?: string;
-      identifier?: string;
-      secret?: string;
-    }) => connectPlatform(input),
-    onSuccess: (next, variables) => {
-      // The password stays here: the worker never receives it, so the device
-      // vault is the only place it can go.
-      if (variables.secret && variables.identifier) {
-        const credentialId = next.platforms.find((p) => p.key === variables.platformKey)?.credentialId;
-        if (credentialId) {
-          saveDeviceCredential(credentialId, { identifier: variables.identifier, secret: variables.secret });
-        }
-      }
+    mutationFn: (input: { platformKey: string; credentialId?: string; label?: string; identifier?: string }) =>
+      connectPlatform(input),
+    onSuccess: (next) => {
       applySnapshot(next);
       setConnectTarget(null);
       markPlatformsStepDone();
@@ -144,24 +118,17 @@ export default function PlatformsScreen() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (input: { id: string; patch: { label?: string; identifier?: string }; secret?: string }) =>
+    mutationFn: (input: { id: string; patch: { label?: string; identifier?: string } }) =>
       updateCredential(input.id, input.patch),
-    onSuccess: (next, variables) => {
+    onSuccess: (next) => {
       applySnapshot(next);
-      if (variables.secret) {
-        saveDeviceCredential(variables.id, {
-          identifier: variables.patch.identifier ?? "",
-          secret: variables.secret,
-        });
-      }
       setEditing(null);
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: deleteCredential,
-    onSuccess: (next, credentialId) => {
-      deleteDeviceCredential(credentialId);
+    onSuccess: (next) => {
       applySnapshot(next);
       setDeleting(null);
     },
@@ -193,10 +160,6 @@ export default function PlatformsScreen() {
     setFormError(null);
     if (!identifier.trim()) {
       setFormError("اكتب الرقم أو البريد اللي بتدخل بيه على المنصات");
-      return;
-    }
-    if (secret.length < 4) {
-      setFormError("اكتب كلمة المرور كاملة");
       return;
     }
     createMutation.mutate({
@@ -269,11 +232,11 @@ export default function PlatformsScreen() {
             منصاتك · خطوة الدخول
           </p>
           <h2 className={styles.headline}>
-            رقم واحد وباسورد واحدة، <span className={styles.headlineMuted}>لكل المنصات.</span>
+            رقم واحد، <span className={styles.headlineMuted}>لكل المنصات.</span>
           </h2>
           <p className={styles.lede}>
-            دخّل بياناتك مرة واحدة، وحدد المنصات اللي بتذاكر عليها. هنستخدم نفس البيانات على كل واحدة
-            بدل ما تكتبها كل مرة.
+            حدد المنصات اللي بتذاكر عليها، والرقم اللي بتدخل بيه. كلمة السر مش بنخزنها ولا بنطلبها:
+            بتدخلها بنفسك على المنصة لما تفتحها.
           </p>
           <p className={styles.counter}>
             <strong>{connectedCount}</strong> من {total} منصات متصلة
@@ -302,29 +265,6 @@ export default function PlatformsScreen() {
                 value={identifier}
                 onChange={(event) => setIdentifier(event.target.value)}
               />
-            </label>
-
-            <label className={styles.field}>
-              <span className={styles.fieldLabel}>كلمة المرور</span>
-              <span className={styles.passwordWrap}>
-                <input
-                  className={styles.input}
-                  type={showSecret ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="كلمة مرور المنصات"
-                  value={secret}
-                  onChange={(event) => setSecret(event.target.value)}
-                />
-                <button
-                  type="button"
-                  className={styles.passwordToggle}
-                  aria-label={showSecret ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-                  aria-pressed={showSecret}
-                  onClick={() => setShowSecret((v) => !v)}
-                >
-                  {showSecret ? <EyeOff size={17} strokeWidth={1.6} /> : <Eye size={17} strokeWidth={1.6} />}
-                </button>
-              </span>
             </label>
 
             <label className={styles.field}>
@@ -374,8 +314,8 @@ export default function PlatformsScreen() {
             </Button>
             <p className={styles.secureNote}>
               <ShieldCheck size={14} strokeWidth={1.7} aria-hidden="true" />
-              كلمة المرور بتفضل على جهازك ومش بتتبعت للسيرفر خالص. السيرفر بيعرف بس إن فيه بيانات
-              واسمها إيه والرقم المختصر — مش بيدخل على منصاتك ولا بيقرأها من عنده.
+              إحنا مش بنطلب كلمة السر ولا بنخزنها، لا هنا ولا على السيرفر. السيرفر بيعرف بس إن فيه
+              بيانات واسمها إيه والرقم المختصر، ومش بيدخل على منصاتك ولا بيقرأها من عنده.
             </p>
           </form>
         )}
@@ -484,11 +424,6 @@ export default function PlatformsScreen() {
                       </button>
                     </span>
                   </span>
-                  <span className={styles.vaultState} data-on={hasDeviceCredential(credential.id) ? "true" : "false"}>
-                    {hasDeviceCredential(credential.id)
-                      ? "كلمة المرور محفوظة على الجهاز ده"
-                      : "كلمة المرور مش محفوظة على الجهاز ده — عدّل البيانات واكتبها تاني"}
-                  </span>
                   <span className={styles.sharedWith}>
                     {credential.platformKeys.length === 0
                       ? "مش مربوطة بأي منصة"
@@ -562,7 +497,7 @@ export default function PlatformsScreen() {
             if (!open) setEditing(null);
           }}
           title="تعديل البيانات"
-          description="عدّل الاسم، أو الرقم، أو كلمة المرور. كلمة المرور مش بتظهر تاني، اكتبها بس لو عايز تغيّرها."
+          description="عدّل اسم البيانات أو الرقم اللي بتدخل بيه. كلمة السر مش عندنا، فمفيش حاجة تتغيّر فيها هنا."
           accent="none"
         >
           {editing ? (
@@ -574,7 +509,6 @@ export default function PlatformsScreen() {
                 updateMutation.mutate({
                   id: editing.id,
                   patch: { label: patch.label, identifier: patch.identifier },
-                  secret: patch.secret,
                 })
               }
             />
@@ -627,19 +561,17 @@ function ConnectNewForm({
   platformName: string;
   pending: boolean;
   error: string | null;
-  onSubmit: (values: { identifier: string; secret: string; label?: string }) => void;
+  onSubmit: (values: { identifier: string; label?: string }) => void;
 }) {
   const [identifier, setIdentifier] = useState("");
-  const [secret, setSecret] = useState("");
-  const [show, setShow] = useState(false);
 
   return (
     <form
       className={styles.sheetGroup}
       onSubmit={(event) => {
         event.preventDefault();
-        if (!identifier.trim() || secret.length < 4) return;
-        onSubmit({ identifier: identifier.trim(), secret });
+        if (!identifier.trim()) return;
+        onSubmit({ identifier: identifier.trim() });
       }}
     >
       <p className={styles.fieldLabel}>بيانات جديدة {platformName ? `لـ${platformName}` : ""}</p>
@@ -653,25 +585,6 @@ function ConnectNewForm({
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
         />
-      </label>
-      <label className={styles.field}>
-        <span className={styles.fieldLabel}>كلمة المرور</span>
-        <span className={styles.passwordWrap}>
-          <input
-            className={styles.input}
-            type={show ? "text" : "password"}
-            value={secret}
-            onChange={(event) => setSecret(event.target.value)}
-          />
-          <button
-            type="button"
-            className={styles.passwordToggle}
-            aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-            onClick={() => setShow((v) => !v)}
-          >
-            {show ? <EyeOff size={17} strokeWidth={1.6} /> : <Eye size={17} strokeWidth={1.6} />}
-          </button>
-        </span>
       </label>
       {error ? <FieldError>{error}</FieldError> : null}
       <Button type="submit" variant="secondary" fullWidth loading={pending}>
@@ -690,23 +603,20 @@ function EditCredentialForm({
   credential: PlatformCredentialView;
   pending: boolean;
   error: string | null;
-  onSave: (patch: { label?: string; identifier?: string; secret?: string }) => void;
+  onSave: (patch: { label?: string; identifier?: string }) => void;
 }) {
   const [label, setLabel] = useState(credential.label);
   const [identifier, setIdentifier] = useState("");
-  const [secret, setSecret] = useState("");
-  const [show, setShow] = useState(false);
 
   return (
     <form
       className={styles.sheetBody}
       onSubmit={(event) => {
         event.preventDefault();
-        const patch: { label?: string; identifier?: string; secret?: string } = {};
+        const patch: { label?: string; identifier?: string } = {};
         if (label.trim() && label.trim() !== credential.label) patch.label = label.trim();
         if (identifier.trim()) patch.identifier = identifier.trim();
-        if (secret.length >= 4) patch.secret = secret;
-        if (!patch.label && !patch.identifier && !patch.secret) return;
+        if (!patch.label && !patch.identifier) return;
         onSave(patch);
       }}
     >
@@ -725,26 +635,6 @@ function EditCredentialForm({
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
         />
-      </label>
-      <label className={styles.field}>
-        <span className={styles.fieldLabel}>كلمة مرور جديدة (اختياري)</span>
-        <span className={styles.passwordWrap}>
-          <input
-            className={styles.input}
-            type={show ? "text" : "password"}
-            placeholder="سيبتها فاضية؟ هتفضل زي ما هي"
-            value={secret}
-            onChange={(event) => setSecret(event.target.value)}
-          />
-          <button
-            type="button"
-            className={styles.passwordToggle}
-            aria-label={show ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
-            onClick={() => setShow((v) => !v)}
-          >
-            {show ? <EyeOff size={17} strokeWidth={1.6} /> : <Eye size={17} strokeWidth={1.6} />}
-          </button>
-        </span>
       </label>
       {error ? <FieldError>{error}</FieldError> : null}
       <Button type="submit" variant="primary" fullWidth loading={pending}>

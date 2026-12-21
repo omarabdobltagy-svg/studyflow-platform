@@ -1,4 +1,5 @@
 import { isOwnedByCurrentAccount, ownerStamp } from "./deviceOwner";
+import { PLATFORM_READ_STATE_KEY } from "./deviceKeys";
 import type { PlatformCredentialView, PlatformView } from "@core/platforms";
 import {
   PLATFORM_READ_MAX_ATTEMPTS,
@@ -142,7 +143,8 @@ export function markPlatformsStepDone(): void {
  * fetch to fall back on: a datacenter IP looks like a proxy or a VPN to these
  * platforms, and that is what got a student's Arabic platform account blocked.
  */
-const READ_STATE_KEY = "sie:platform-read-state:v1";
+/* المفتاح من core/deviceKeys: الخروج بيمسحه مع باقي بيانات الطالب. */
+const READ_STATE_KEY = PLATFORM_READ_STATE_KEY;
 
 type ReadStateMap = Record<string, PlatformReadState>;
 

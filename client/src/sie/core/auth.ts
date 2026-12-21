@@ -17,7 +17,8 @@
  */
 
 import { clearDemoMode } from "./demo";
-import { clearDeviceVault } from "./deviceVault";
+import { clearLegacyDeviceVault } from "./deviceVault";
+import { DEVICE_DATA_KEYS } from "./deviceKeys";
 import { bootMark } from "../../lib/bootMarks";
 
 export type SessionMode = "server" | "device" | "guest" | "signed_out" | "offline";
@@ -441,11 +442,17 @@ export async function recordConsent(consent: {
  * (`LAST_KNOWN_KEY` in core/client.ts). Sign-out is the only place they are
  * dropped, and a deleted account drops them too.
  */
-const DEVICE_DRAFT_KEYS = ["sie:start:flow:v1", "sie:plan-draft:v1", "sie-last-known-snapshot", "sie-demo-progress"];
 
+/**
+ * كل حاجة على الجهاز بتخص الطالب اللي كان هنا.
+ *
+ * القايمة نفسها في `core/deviceKeys`: المحادثة وقراءة المنصات كانوا بيتحفظوا
+ * على الجهاز ومش بيتشالوا مع الخروج، فجهاز مشترك (مدرسة، مكتبة، موبايل الاخ)
+ * كان بيفضل فيه كلام الطالب اللي قبله.
+ */
 export function forgetDeviceDrafts(): void {
   try {
-    for (const key of DEVICE_DRAFT_KEYS) localStorage.removeItem(key);
+    for (const key of DEVICE_DATA_KEYS) localStorage.removeItem(key);
   } catch {
     /* storage blocked: nothing was kept to clear */
   }
@@ -459,7 +466,7 @@ export async function signOut(): Promise<void> {
     clearLocalAccount();
     exitGuestMode();
     // A shared phone must not keep the previous student's platform passwords.
-    clearDeviceVault();
+    clearLegacyDeviceVault();
     /* ولا مسودّة إعداداته ولا خطته المحفوظة: الحساب اللي بعده على الجهاز ده
        بيبدأ من أسئلة النظام/السنة/الشعبة، مش من إجابات اللي قبله. */
     forgetDeviceDrafts();
@@ -482,7 +489,7 @@ export async function deleteAccount(password: string): Promise<void> {
   clearLastViewer();
   clearLocalAccount();
   exitGuestMode();
-  clearDeviceVault();
+  clearLegacyDeviceVault();
   forgetDeviceDrafts();
 }
 

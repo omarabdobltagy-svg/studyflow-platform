@@ -1,4 +1,5 @@
 import { isOwnedByCurrentAccount, ownerStamp } from "../../core/deviceOwner";
+import { CHAT_STORE_KEY } from "../../core/deviceKeys";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -70,7 +71,9 @@ const PACE_MIN_RATE = 400;
 const PACE_MAX_RATE = 1200;
 /* Chips the composer holds at once. More than this and the box is a wall. */
 const MAX_ATTACHMENTS = 6;
-const STORE_KEY = "sie:chat:v4";
+/* المفتاح من core/deviceKeys: قايمة الخروج لازم تعرفه عشان تمسح المحادثة من
+   جهاز مشترك. */
+const STORE_KEY = CHAT_STORE_KEY;
 /* Every earlier key is dropped, not carried over. A conversation that still
    holds an answer from before a numbers fix shows the student two different
    figures for the same question in one thread, and one contradiction is enough
