@@ -131,29 +131,17 @@ export async function teacherWatchResponse(
 
   const db = env.DB;
   if (!db) {
-    // No database on this deployment: say so instead of inventing a feed.
-    let checks: Array<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }> = [];
-  try {
-    const dayStart = new Date(now).toISOString().slice(0, 10) + "T00:00:00.000Z";
-    const rows = await db
-      .prepare(
-        `SELECT teacher_id, checked_at, source, result, note FROM teacher_watch_checks
-          WHERE checked_at >= ?1 ORDER BY checked_at DESC LIMIT 40`,
-      )
-      .bind(dayStart)
-      .all<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }>();
-    checks = rows.results ?? [];
-  } catch {
-    checks = [];
-  }
+    /* من غير قاعدة مفيش صفوف نقراها: الفرع ده كان بيستعلم من db اللي هو أصلاً
+       مش موجود، وبيسجّل وقت قبل ما يتعرّف. الرد الصادق هنا إن مفيش سجل. */
+    const checks: Array<{ teacher_id: string; checked_at: string; source: string; result: string; note: string | null }> = [];
 
-  const cards = buildTeacherWatchCards({
+    const cards = buildTeacherWatchCards({
       teacherIds: resolvedIds,
       feeds: {},
       subjectNames: subjectNames(),
       progress: { termOneProgress: progress, schoolTerm },
     });
-    return json({ generatedAt: new Date().toISOString(), cards, alerts: [] });
+    return json({ generatedAt: new Date().toISOString(), cards, alerts: [], checks });
   }
 
   const placeholders = resolvedIds.map((_, index) => `?${index + 1}`).join(", ");

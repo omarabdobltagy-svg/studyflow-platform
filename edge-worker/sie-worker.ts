@@ -772,8 +772,10 @@ export default {
           // new phone is not asked to enter his platforms again.
           env.DB
             ? async (userId: string) => {
+                const db = env.DB;
+                if (!db) return false;
                 try {
-                  const rows = await createD1PlatformStore(env.DB).listConnections(userId);
+                  const rows = await createD1PlatformStore(db).listConnections(userId);
                   return rows.length > 0;
                 } catch {
                   return false;

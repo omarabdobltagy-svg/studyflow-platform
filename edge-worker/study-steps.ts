@@ -362,6 +362,12 @@ export function buildStepsPrompt(
 
 export type LessonTextRow = { code: string; title: string; page_start: number | null; page_end: number | null; text: string };
 
+/** الصف من D1 بأسماء الأعمدة (page_start) والشكل اللي المحلّل بيقراه
+ *  (pageStart). التحويل في مكان واحد بدل ما كل نداء يعمل نسخته. */
+function toLessonShape(row: LessonTextRow): { title: string; pageStart: number | null; pageEnd: number | null; text: string } {
+  return { title: row.title, pageStart: row.page_start, pageEnd: row.page_end, text: row.text };
+}
+
 type Db = { prepare(query: string): { bind(...values: unknown[]): { first<T = unknown>(): Promise<T | null>; run(): Promise<unknown> } } };
 type Ai = { run(model: string, options: unknown): Promise<unknown> };
 
@@ -655,7 +661,7 @@ export async function pregenStepsBatch(env: StepsEnv, limit = 6): Promise<Pregen
       failures.push({ code, reason: "مفيش نص" });
       continue;
     }
-    const prompt = buildStepsPrompt(lesson);
+    const prompt = buildStepsPrompt(toLessonShape(lesson));
     let ok = false;
     let reason = "مفيش نص";
     let quotaHit = false;
@@ -672,7 +678,7 @@ export async function pregenStepsBatch(env: StepsEnv, limit = 6): Promise<Pregen
         reason = reply.error ?? "نص فاضي";
         continue;
       }
-      const parsed = parseGeneratedStepsDetailed(reply.text, lesson);
+      const parsed = parseGeneratedStepsDetailed(reply.text, toLessonShape(lesson));
       if (parsed.steps && parsed.steps.length >= 3) {
         await writeCachedSteps(env.DB, code, parsed.steps, model);
         ok = true;
@@ -711,14 +717,14 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
   if (!lesson) return { ...base, parseReason: "مفيش نص للدرس في lesson_texts" };
   base.hasText = true;
   base.textChars = (lesson.text ?? "").length;
-  const prompt = buildStepsPrompt(lesson);
+  const prompt = buildStepsPrompt(toLessonShape(lesson));
   const attempts: { model: string; ms: number; error: string | null; finishReason: string | null; usage: unknown; textLen: number; raw: string; parseReason: string | null }[] = [];
   for (const model of stepsChain(env)) {
     /* العدّاد لكل موديل: من غيره «٨٥ ثانية» رقم واحد من غير ما نعرف فين راح. */
     const t0 = Date.now();
     const reply = await runModelWithRetry(env, model, prompt);
     const ms = Date.now() - t0;
-    const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "مفيش نص", rejected: [] };
+    const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, toLessonShape(lesson)) : { steps: null, reason: "مفيش نص", rejected: [] };
     /* الرد الخام لكل محاولة: الرفض من غير النص اللي اترفض تشخيص أعمى. */
     attempts.push({ model, ms, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, raw: reply.text.slice(0, 1200), parseReason: parsed.reason });
     if (!reply.error && reply.text && parsed.steps) {
@@ -786,7 +792,7 @@ export async function stepsForLessonDetailed(
   if (!lesson) {
     return { steps: null, from: null, reason: "no-text", detail: "مفيش نص مستخرج للدرس ده لسه", method };
   }
-  const prompt = buildStepsPrompt(lesson, def);
+  const prompt = buildStepsPrompt(toLessonShape(lesson), def);
   /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
      ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
   let lastError: string | null = null;
@@ -797,7 +803,7 @@ export async function stepsForLessonDetailed(
       lastError = reply.error ?? lastError;
       continue;
     }
-    const parsed = parseGeneratedStepsDetailed(reply.text, lesson);
+    const parsed = parseGeneratedStepsDetailed(reply.text, toLessonShape(lesson));
     if (!parsed.steps) {
       lastReject = parsed.reason ?? lastReject;
       continue;

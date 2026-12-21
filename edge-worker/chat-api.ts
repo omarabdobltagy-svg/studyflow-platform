@@ -214,7 +214,7 @@ export function planContextFor(snapshot: CoreBootstrapSnapshot | null): string {
         })),
         todayPlan,
         week,
-        backlogSteps: snapshot.backlog?.total ?? null,
+        backlogSteps: snapshot.backlog?.deferredLessonTitles?.length ?? null,
       },
       null,
       1,
