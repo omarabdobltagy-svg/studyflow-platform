@@ -6,7 +6,7 @@
  * ومفيش وعد بتاريخ مش موجود.
  */
 import { Clock3, ArrowRight } from "lucide-react";
-import { Redirect, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { useBootstrap, useViewer } from "../../core/hooks";
 import { isOpenSession } from "../../core/auth";
 import styles from "./WaitlistScreen.module.css";
@@ -19,13 +19,40 @@ const TRACK_LABEL: Record<string, string> = {
 export default function WaitlistScreen() {
   const [, setLocation] = useLocation();
   const { data: snapshot } = useBootstrap();
-  /* الصفحة دي بتقول «سجّلنا حسابك ورقمك»، وده كلام مش صح لو اللي فاتحها مش
-     مسجّل. الراوت مفتوح من غير جلسة عشان اللينك مايرجّعش شاشة الترحيب،
-     وواحد مش مسجّل بيتبعت للحساب بدل ما نقولّه حاجة مش صحيحة. */
   const { data: viewer } = useViewer();
-  if (viewer && !isOpenSession(viewer)) return <Redirect to="/account" />;
+  /* الصفحة مفتوحة للزائر: القايمة معناها إن حد لسه معندوش حساب. الزائر
+     بيشوف النص المحايد، والمسجّل بيعرف مكانه في القايمة. الصفحة المسجّلة
+     بتقول «سجّلنا حسابك ورقمك»، وده كلام مش صح على زائر — فالحالتين
+     مختلفين، مش نص واحد بيحاول يرضي الاتنين. */
+  const signedIn = isOpenSession(viewer);
   const track = snapshot?.viewer?.waitlistTrack ?? null;
   const label = track ? TRACK_LABEL[track] ?? track : "نظامك";
+
+  if (!signedIn) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.card}>
+          <span className={styles.badge}>
+            <Clock3 size={16} aria-hidden />
+            قايمة الانتظار
+          </span>
+          <h1 className={styles.title}>قايمة الانتظار</h1>
+          <p className={styles.body}>
+            المنصة بتفتح على دفعات. سجّل حسابك ونحطك في القايمة، وهنبلغك أول ما دورك يجي.
+          </p>
+          <div className={styles.actions}>
+            <button type="button" className={styles.primary} onClick={() => setLocation("/account")}>
+              سجّل حسابك
+            </button>
+            <a className={styles.secondary} href="/terms" target="_blank" rel="noreferrer">
+              الشروط
+              <ArrowRight size={14} aria-hidden />
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.page}>
