@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  PROMPT_VERSION,
   buildStepsPrompt,
   cutAtBoundary,
   lessonCodeFromNodeId,
@@ -284,5 +285,39 @@ describe("مكتبة الطرق", () => {
     const outcome = await stepsForLessonDetailed({ DB: dbWith(null) }, "HIS_U1_L1", { generate: false });
     expect(outcome.reason).toBe("cache-only");
     expect(outcome.method?.nameAr).toBeTruthy();
+  });
+});
+
+/**
+ * نص الـprompt والفلتر هما اللي بيحددوا الخطوات، والكاش بيفتكر النتيجة.
+ * `PROMPT_VERSION` هو اللي بيكسر الكاش — فلو النص اتغيّر من غير ما الرقم
+ * يتغيّر، الإصلاح بيوصل للحسابات الجديدة بس والقديمة بتفضل على الخطوات
+ * القديمة للأبد. التيست ده بيفشل في الحالة دي ويقول إيه اللي ناقص.
+ */
+describe("بصمة الـprompt", () => {
+  const PROMPT_VERSION_NOW = "study-steps-v4-nopages";
+  const PROMPT_HASH_NOW = "1qeuq98";
+
+  const hash = (value: string): string => {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < value.length; i += 1) {
+      h ^= value.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(36);
+  };
+
+  it("أي تعديل في نص الـprompt لازم معاه رفع PROMPT_VERSION", () => {
+    const prompt = buildStepsPrompt({
+      title: "بناء الدولة المصرية واستمرارها عبر التاريخ",
+      pageStart: 9,
+      pageEnd: 20,
+      text: "أهداف الدرس: يتعرّف مفهوم الدولة.",
+    });
+    const fingerprint = hash(`${prompt.system}\n---\n${prompt.user}`);
+    expect({ version: PROMPT_VERSION, hash: fingerprint }).toEqual({
+      version: PROMPT_VERSION_NOW,
+      hash: PROMPT_HASH_NOW,
+    });
   });
 });
