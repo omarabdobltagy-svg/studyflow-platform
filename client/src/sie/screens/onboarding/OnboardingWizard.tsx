@@ -1,3 +1,4 @@
+import { isOwnedByCurrentAccount, ownerStamp } from "../../core/deviceOwner";
 import { arDigits } from "../../copy/ar";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -111,7 +112,15 @@ function readDraft(): OnboardingDraft {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return emptyDraft;
-    return { ...emptyDraft, ...(JSON.parse(raw) as Partial<OnboardingDraft>) };
+    const parsed = JSON.parse(raw) as Partial<OnboardingDraft> & { owner?: string | null };
+    /* His answers, not the last student's: a phone that keeps a draft from
+       somebody else must not open this wizard on it. No stamp = an older
+       build's draft, which belongs to nobody. */
+    if (!isOwnedByCurrentAccount(parsed.owner)) {
+      localStorage.removeItem(DRAFT_KEY);
+      return emptyDraft;
+    }
+    return { ...emptyDraft, ...parsed };
   } catch {
     return emptyDraft;
   }
@@ -302,7 +311,7 @@ export function OnboardingWizard() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...draft, owner: ownerStamp() }));
     } catch {
       /* storage full or blocked */
     }
@@ -543,7 +552,7 @@ export function OnboardingWizard() {
         throw new Error((payload as { error?: string }).error || "تعذر حفظ الملف على السيرفر.");
       }
       try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+        localStorage.setItem(PROFILE_KEY, JSON.stringify({ ...profile, owner: ownerStamp() }));
         localStorage.removeItem(DRAFT_KEY);
       } catch {
         /* local mirror is best-effort */

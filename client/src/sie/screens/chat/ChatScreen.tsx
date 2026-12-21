@@ -1,3 +1,4 @@
+import { isOwnedByCurrentAccount, ownerStamp } from "../../core/deviceOwner";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -97,7 +98,15 @@ function loadStore(): ChatStore {
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as ChatStore;
+      const parsed = JSON.parse(raw) as ChatStore & { owner?: string | null };
+      /* A conversation on this device belongs to the account that had it. A
+         shared phone must not show the last student's chat to the next one,
+         and it must not reach the model as context either. No stamp means it
+         predates this and belongs to nobody: drop it. */
+      if (!isOwnedByCurrentAccount(parsed.owner)) {
+        localStorage.removeItem(STORE_KEY);
+        return { chats: [newMainChat()], activeId: MAIN_ID };
+      }
       if (Array.isArray(parsed.chats) && parsed.chats.length) {
         const chats = parsed.chats.map((chat) => ({
           ...chat,
@@ -128,6 +137,7 @@ function saveStore(store: ChatStore) {
     localStorage.setItem(
       STORE_KEY,
       JSON.stringify({
+        owner: ownerStamp(),
         activeId: store.activeId,
         chats: store.chats.map((chat) =>
           chat.id === MAIN_ID

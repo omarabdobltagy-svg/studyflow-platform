@@ -15,6 +15,8 @@
  *   can never see the password or the full number.
  */
 
+import { isOwnedByCurrentAccount, ownerStamp } from "./deviceOwner";
+
 export interface DeviceCredential {
   identifier: string;
   secret: string;
@@ -25,23 +27,9 @@ export interface DeviceCredential {
   owner?: string | null;
 }
 
-/* The account this device is signed in as, read from the same key the auth
-   layer writes (this module is called by the auth layer, so it does not import
-   it). No account means a visitor, which is its own owner. */
-function currentOwner(): string | null {
-  try {
-    const raw = localStorage.getItem("sie-last-viewer");
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { userId?: string | null };
-    return parsed?.userId ?? null;
-  } catch {
-    return null;
-  }
-}
-
 function belongsToThisAccount(credential: DeviceCredential | undefined): boolean {
   if (!credential) return false;
-  return (credential.owner ?? null) === currentOwner();
+  return isOwnedByCurrentAccount(credential.owner);
 }
 
 const VAULT_KEY = "sie:device-vault:v1";
@@ -73,7 +61,7 @@ export function saveDeviceCredential(credentialId: string, credential: { identif
     identifier: credential.identifier,
     secret: credential.secret,
     savedAt: new Date().toISOString(),
-    owner: currentOwner(),
+    owner: ownerStamp(),
   };
   writeVault(vault);
 }
