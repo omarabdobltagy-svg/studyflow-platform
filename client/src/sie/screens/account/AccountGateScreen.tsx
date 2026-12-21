@@ -5,7 +5,7 @@ import { AuthError, createLocalAccount, enterGuestMode, forgetDeviceDrafts, sign
 import { enterDemoMode } from "../../core/demo";
 import { isProfileDone } from "../../core/profileProgress";
 import { journeyLabel } from "../start/steps";
-import { clearDraft, draftIsFromThisSession, readDraft, resolveSubjects } from "../start/flow";
+import { carryDraftAnswers } from "../start/carryDraft";
 import { coreApiClient } from "../../core/client";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
@@ -44,43 +44,6 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * Everything here came from the flow's draft; a sign-in never touches it, so a
  * returning student's plan is never overwritten by an empty draft.
  */
-async function carryGuestAnswersToAccount(displayName: string): Promise<void> {
-  /* A draft sitting in localStorage is not proof that these answers are this
-     visitor's: a shared phone keeps the last student's draft until somebody
-     clears it, and carrying it wrote his subjects and his exam date into a
-     brand-new account. Only a draft filled in in this tab counts. Anything
-     older is dropped here, so the next account on this device starts from the
-     setup questions instead of inheriting a stranger's plan. */
-  if (!draftIsFromThisSession()) {
-    clearDraft();
-    return;
-  }
-  const draft = readDraft();
-  const subjects = resolveSubjects(draft);
-  if (subjects.length === 0 && !draft.systemId) return;
-  const profile = {
-    studentName: displayName || draft.studentName,
-    phone: draft.phone,
-    systemId: draft.systemId,
-    gradeYear: draft.gradeYear,
-    trackId: draft.trackId,
-    subjectIds: subjects.map((subject) => subject.catalogId).filter((id): id is string => Boolean(id)),
-    electiveSubjectIds: Object.values(draft.electiveChoice).filter(Boolean),
-    customSubjects: draft.customSubjects,
-    progress: draft.progress,
-  };
-  try {
-    await coreApiClient.saveOnboarding(profile, `carry_${Date.now()}`);
-    await coreApiClient.saveOnboardingDraft({ ...draft, ...profile } as unknown as Record<string, unknown>);
-    /* The answers are the account's now; the device keeps no copy that the
-       next visitor could inherit. */
-    clearDraft();
-  } catch {
-    /* The account still opens; the profile step writes the same answers again
-       with the guardian number, so nothing is lost by a failed carry. */
-  }
-}
-
 export default function AccountGateScreen() {
   const { theme, toggleTheme } = useSieTheme();
   const [, setLocation] = useLocation();
@@ -201,7 +164,9 @@ export default function AccountGateScreen() {
            now that the session is the account's own: the work done as a guest
            becomes the plan of the account, not an empty one. Nothing is asked
            a second time — this reads the draft the flow already saved. */
-        await carryGuestAnswersToAccount(displayName.trim());
+        /* الإجابات اللي اتقالت قبل ما الحساب يتعمل هي اللي بتبقى الخطة: النقل بيقول
+           نتيجته (اتحفظت/فشلت/مفيش دفت) بدل ما يختفي في catch فاضي. */
+        await carryDraftAnswers({ displayName: displayName.trim(), client: coreApiClient });
         /* Whatever the previous visitor left on this device — his setup draft,
            his plan choices, his cached week — ends here. The account just made
            is the only one whose answers count from now on. */

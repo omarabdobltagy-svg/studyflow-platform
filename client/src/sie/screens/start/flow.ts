@@ -10,13 +10,18 @@ import {
 import { addCairoCalendarDays, getCairoDateKey } from "../../../lib/cairo-calendar-utils";
 
 /**
- * The order Omar set: welcome → three quick questions → the plan (the value)
- * → the account. Steps 1..3 live in this flow; step 4 is the account screen,
- * and step 5 is completing the profile after signing in. Nothing here asks for
- * a name or a phone number: the account form owns those, and a field is asked
+ * The order Omar set: welcome → the details → the plan (the value) → the
+ * account → completing the profile. Two of those are this flow's own steps:
+ * 1 = النظام والسنة والشعبة والتخصص, 2 = الخطة والموضع. شاشة الحساب هي الخطوة
+ * التالتة في الرحلة (`steps.ts`)، ومش خطوة جوه التدفق. Nothing here asks for a
+ * name or a phone number: the account form owns those, and a field is asked
  * once.
+ *
+ * الرقم ده مكتوب مرة واحدة: `readDraft` بيحدد بيه آخر خطوة مسموحة،
+ * و`StartFlow` بيحدد بيه آخر خطوة («احفظ خطتك»). كان مكتوب في الاتنين كرقم
+ * سايب (٢)، وأي خطوة جديدة كانت هتتضاف في واحد وتتنسى في التاني.
  */
-export const FLOW_STEP_COUNT = 3;
+export const FLOW_LAST_STEP = 2;
 export const FLOW_STORAGE_KEY = "sie:start:flow:v1";
 
 export type FlowSystemId = SIESystemId | "OTHER";
@@ -120,7 +125,7 @@ export function readDraft(): StartDraft {
     return {
       ...emptyDraft,
       ...parsed,
-      step: Math.min(Math.max(Number(parsed.step) || 1, 1), 2),
+      step: Math.min(Math.max(Number(parsed.step) || 1, 1), FLOW_LAST_STEP),
       branchStand: parsed.branchStand ?? {},
       electiveChoice: parsed.electiveChoice ?? {},
       customSubjects: parsed.customSubjects ?? [],

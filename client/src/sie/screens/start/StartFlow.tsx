@@ -14,11 +14,13 @@ import {
   resolveSubjects,
   missingElectiveGroup,
   requiredElectiveGroups,
+  FLOW_LAST_STEP,
   saveDraft,
   stepIssues,
   type StartDraft,
 } from "./flow";
 import { coreApiClient, readDevQueryParam } from "../../core/client";
+import { reportSilentFailure } from "../../core/reportFailure";
 import { useQueryClient } from "@tanstack/react-query";
 import { journeyLabel } from "./steps";
 import { useViewer } from "../../core/hooks";
@@ -54,7 +56,17 @@ export default function StartFlow() {
      instead of starting over on step 1. */
   useEffect(() => {
     const timer = setTimeout(() => {
-      void coreApiClient.saveOnboardingDraft(draft as unknown as Record<string, unknown>).catch(() => undefined);
+      void coreApiClient
+        .saveOnboardingDraft(draft as unknown as Record<string, unknown>)
+        /* الدفت ده هو اللي الحساب بيتعمل من إجاباته. لو الحفظ فشل بصمت، الطالب
+           بيكمّل وهو فاكر إن شغله محفوظ. */
+        .catch((error) =>
+          reportSilentFailure("start-save-draft", error, {
+            step: draft.step,
+            systemId: draft.systemId,
+            trackId: draft.trackId,
+          }),
+        );
     }, 400);
     return () => clearTimeout(timer);
   }, [draft]);
@@ -90,7 +102,7 @@ export default function StartFlow() {
   const issues = skipProgress ? [] : stepIssues(draft, draft.step);
   /* The plan is the last thing this flow shows: it is the value the visitor
      came for, and it comes before the account, never after it. */
-  const isLast = draft.step === 2;
+  const isLast = draft.step === FLOW_LAST_STEP;
 
   function patch(next: Partial<StartDraft>) {
     setDraft((current) => ({ ...current, ...next }));
@@ -125,7 +137,16 @@ export default function StartFlow() {
             res.snapshot,
           );
         })
-        .catch(() => undefined)
+        /* الحفظ قبل شاشة الحساب كان بيفشل في صمت كمان: البلاغ بيقول السبب
+           بدل ما الطالب يوصل لخطة فاضية. */
+        .catch((error) =>
+          reportSilentFailure("start-save-plan", error, {
+            step: draft.step,
+            systemId: draft.systemId,
+            trackId: draft.trackId,
+            subjects: profile.subjectIds.length,
+          }),
+        )
         .finally(() => {
           setSaving(false);
           /* Someone already signed in does not need the account screen again:
@@ -208,7 +229,9 @@ export default function StartFlow() {
     clearDraft();
     setDraft({ ...emptyDraft });
     setResumed(false);
-    void coreApiClient.resetOnboarding().catch(() => undefined);
+    void coreApiClient
+      .resetOnboarding()
+      .catch((error) => reportSilentFailure("start-reset", error, { step: draft.step }));
   }
 
   return (
