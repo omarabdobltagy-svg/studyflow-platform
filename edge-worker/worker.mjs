@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "87ea61d288d5c67e2c9b4005ffb0322c6abba7cc";
+var BUILD_COMMIT = "88db3be461882d10e3b10b8330d20886caa5f8a5";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(steps): \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0643\u0644\u0645\u0629 \u0645\u0646 \u0646\u0635 \u0627\u0644\u062F\u0631\u0633 \u0628\u062A\u062D\u0633\u0628\u060C \u0648\u0627\u0644\u0640debug \u0628\u064A\u062D\u062A\u0641\u0638 \u0628\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0631\u0641\u0636";
-var BUILD_AT = "2026-12-21T04:14:43.311Z";
+var BUILD_SUBJECT = "fix(steps): \u0627\u0644\u0635\u0641 \u0628\u064A\u0633\u062C\u0651\u0644 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0627\u0644\u0644\u064A \u0631\u062F \u0641\u0639\u0644\u0627\u064B\u060C \u0648\u0634\u064A\u0644 \u0631\u0627\u0648\u062A \u0627\u0644\u062A\u0634\u062E\u064A\u0635 \u0627\u0644\u0645\u0624\u0642\u062A";
+var BUILD_AT = "2026-12-21T04:15:53.464Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34222,10 +34222,10 @@ async function readCachedSteps(db, code) {
     return null;
   }
 }
-async function writeCachedSteps(db, code, steps) {
+async function writeCachedSteps(db, code, steps, model = STEPS_MODEL) {
   if (!db) return;
   try {
-    await db.prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at").bind(code, JSON.stringify(steps), STEPS_MODEL, PROMPT_VERSION, (/* @__PURE__ */ new Date()).toISOString()).run();
+    await db.prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at").bind(code, JSON.stringify(steps), model, PROMPT_VERSION, (/* @__PURE__ */ new Date()).toISOString()).run();
   } catch {
   }
 }
@@ -34278,7 +34278,7 @@ async function stepsForLesson(env, code, options = {}) {
     if (reply.error || !reply.text) continue;
     const steps = parseGeneratedSteps(reply.text, lesson);
     if (!steps) continue;
-    await writeCachedSteps(env.DB, code, steps);
+    await writeCachedSteps(env.DB, code, steps, model);
     return steps;
   }
   return null;
@@ -35014,22 +35014,6 @@ var sie_worker_default = {
             setCookies
           );
         }
-      }
-      if (method === "GET" && url2.pathname === "/api/core/debug/models") {
-        const expected = env.DEBUG_TOKEN ?? "";
-        if (!expected || (url2.searchParams.get("token") ?? "") !== expected) {
-          return jsonResponse2({ errorAr: "\u0645\u0634 \u0645\u0633\u0645\u0648\u062D" }, 403, setCookies);
-        }
-        const key = env.GEMINI_API_KEY ?? "";
-        if (!key) return jsonResponse2({ errorAr: "\u0645\u0641\u064A\u0634 \u0645\u0641\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0640worker" }, 503, setCookies);
-        const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-        const body2 = await res2.json().catch(() => ({}));
-        const models = (body2.models ?? []).map((m) => ({
-          name: m.name ?? "",
-          displayName: m.displayName ?? "",
-          methods: m.supportedGenerationMethods ?? []
-        }));
-        return jsonResponse2({ status: res2.status, count: models.length, models }, 200, setCookies);
       }
       if (method === "GET" && url2.pathname === "/api/core/study-steps") {
         const code = lessonCodeFromNodeId(url2.searchParams.get("nodeId") ?? "");
