@@ -342,6 +342,10 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s-3);
+  /* It is a section head, not the first row of the card: it sat flush against
+     the card under it and read as if it were inside it. */
+  padding-block: 14px 12px;
+  border-bottom: 1px solid var(--edge);
 }
 
 .agendaTitle {

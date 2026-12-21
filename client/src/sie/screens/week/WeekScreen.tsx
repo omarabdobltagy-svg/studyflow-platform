@@ -250,8 +250,10 @@ export function WeekScreen() {
     return (
       <div className={styles.weekWrap} data-view={view} ref={rootRef}>
         {/* على التليفون الكارت بيدخل في التدفق هنا، في أول الصفحة، بدل ما يعوم
-            فوق المحتوى. على الديسكتوب النسخة العايمة هي اللي بتظهر. */}
-        <ProfileBadge variant="inline" />
+            فوق المحتوى. على الديسكتوب النسخة العايمة هي اللي بتظهر.
+            في وضع الشهر مابيتعرضش: الشاشة كلها شبكة، والكارت بياخد أول سكرين
+            وما بيضيفش حاجة في نظرة عامة. */}
+        {view !== "month" ? <ProfileBadge variant="inline" /> : null}
         {/* The plan exists before the interview does: it is built from the
             subjects and the minutes he already has. Finishing the interview
             is an offer on the plan, not a wall in front of it. */}
