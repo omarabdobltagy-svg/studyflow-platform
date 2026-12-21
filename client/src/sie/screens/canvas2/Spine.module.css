@@ -749,25 +749,30 @@
   /* The card had a lot of air between photo, chips and description: 12px gaps
      plus the photo's margins. Tightened, and the room went to a taller photo. */
   .cardBody { row-gap: 6px; }
-  .cardBody [class*="thumb"] { margin-bottom: 2px; height: 52px; }
-  .cardBody [class*="thumb"] img { height: 52px; }
+  /* عمر: «الصورة ضعيفة، كبّرها شوية والكارت يبقى أغنى مش أفضى». الصورة بقت
+     شريط ٩٦px بدل ٥٢، والوصف تلات سطور بدل سطرين، واسم الوحدة رجع في صف
+     الحقائق — الكارت عنده ~١٢٨px فاضي فوق الـdock (قاس: ٣٠٦→٥٦٢). */
+  .cardBody [class*="thumb"] { margin-bottom: 2px; height: 96px; }
+  .cardBody [class*="thumb"] img { height: 96px; object-fit: cover; }
   .cardBody [class*="facts"] { margin-top: 2px; }
   /* الكارت لازم يقف فوق الـdock: الوصف سطرين، وصورة الدرس من غير تعليق. */
   .cardBody [class*="taskCount"] { margin-top: 6px; }
 .cardBody [class*="desc"] {
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
   .cardBody [class*="thumb"] figcaption { display: none; }
   /* صف الحقائق سطر واحد على المسرح الواسع: التاني والتالت بيدفعوا الكارت
      تحت حد النافذة. */
-  .cardBody [class*="facts"] { flex-wrap: nowrap; overflow: hidden; }
+  .cardBody [class*="facts"] { flex-wrap: wrap; overflow: visible; row-gap: 4px; }
   /* One line: subject + task count. The unit name (data-long) is what wraps
      to two lines and pushes the card past the window edge, so it is the one
      that goes. */
-  .cardBody [class*="facts"] > li[data-long] { display: none; }
+  /* اسم الوحدة كامل في سطره لو ما دخلش: القصّ بـellipsis كان بيطلّع
+     «صمود الشعب ال...» — تفصيل مقصوص مش تفصيل أغنى. */
+  .cardBody [class*="facts"] > li[data-long] { display: block; flex: 0 0 auto; }
   /* المسرح مساحته محسوبة: ٨٠٠ − الهيدر (~١١٠) − الـdock (١١٢) − ١٦ = ~٥٦٠.
      القايمة بتتحرك جوه المسرح، مش جوه الصفحة، فالكارت مايتقطعش بالـdock. */
   .scroll {
