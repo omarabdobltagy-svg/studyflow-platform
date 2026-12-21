@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "3332e218baa5f06c2c7462c7483ae101e112b60e";
+var BUILD_COMMIT = "bbbf231a66febb47d30cd5100767ccfbbf64205f";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(canvas): \u0627\u0644\u0645\u0633\u0631\u062D \u0646\u0627\u0641\u0630\u0629 \u0665\u0666\u0668 \u2014 \u0627\u0644\u0643\u0627\u0631\u062A \u0645\u062A\u0645\u0631\u0643\u0632 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637 \u0648\u0641\u0648\u0642 \u0627\u0644\u0640dock\u060C \u0648\u0627\u0644\u0628\u0644\u0627\u0637\u0627\u062A \u0639\u0644\u0649 \u062C\u0646\u0628\u064A\u0646\u0647";
-var BUILD_AT = "2026-12-21T06:32:26.390Z";
+var BUILD_SUBJECT = "fix(canvas): the gate pill stays inside the column, done is warm sand not green, and the card sits closer to its steps";
+var BUILD_AT = "2026-12-21T07:14:44.975Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34193,7 +34193,15 @@ async function runModel(env, model, prompt) {
         body: JSON.stringify({
           model,
           messages: [
-            { role: "system", content: prompt.system },
+            {
+              role: "system",
+              /* json_object forces an object, the prompt asks for an array, so
+                 GLM returned ONE step (measured: 33s, 336 chars, 1 step) and the
+                 parser rejects fewer than 3. Wrapping the array in "steps"
+                 keeps json_object valid, and the parser reads from the first
+                 [ to the last ], so it parses exactly as before. */
+              content: prompt.system + '\n\u0645\u0647\u0645: \u0631\u062F\u0651 \u0628\u0643\u0627\u0626\u0646 JSON \u0628\u0627\u0644\u0634\u0643\u0644 {"steps":[{"label":"\u2026","hint":"\u2026","minutes":8}]} \u2014 \u0627\u0644\u0645\u0635\u0641\u0648\u0641\u0629 \u062C\u0648\u0647 "steps".'
+            },
             { role: "user", content: prompt.user }
           ],
           max_tokens: 3e3,

@@ -939,12 +939,14 @@
   min-height: 0;
   font-size: 12px;
   line-height: 1.7;
-  color: color-mix(in srgb, var(--ink, #EDECEC) 80%, transparent);
+  color: color-mix(in srgb, var(--ink, #EDECEC) 72%, transparent);
   text-align: start;
-  background: color-mix(in srgb, var(--ink, #ffffff) 3%, transparent);
-  border: 1px solid var(--card-line, rgba(255, 255, 255, 0.06));
-  border-radius: 12px;
-  padding: 12px;
+  /* الوصف كان في صندوق بإطار وخلفية، فكان بيبان كخانة كتابة فاضية. بقى
+     نص عادي، الكارت ما بقاش فيه حاجة شكلها input. */
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0 2px;
 }
 .active .rule {
   display: none;
@@ -1096,7 +1098,8 @@
   gap: 12px;
 }
 .cardActions {
-  margin-top: 16px;
+  /* ١٦ فوق + ١٢ جاب = ٢٨ بين آخر سطر والزرار؛ الشاشة كانت فيها هوا ميّت. */
+  margin-top: 4px;
 }
 
 /* The tags stay on one row so every mini card keeps the same rhythm. */

@@ -366,7 +366,11 @@ export function Spine({
                           <svg className={styles.satWire} viewBox="0 0 44 22" aria-hidden="true" focusable="false">
                             <path d={si < 2 ? "M0 11 C 15 11 24 5 44 5" : "M0 11 C 15 11 24 17 44 17"} />
                           </svg>
-                          <span className={styles.satDot} aria-hidden="true" />
+                          {/* الرقم جوه النقطة: البلاطة تقرا كخطوة في سلسلة،
+                              مش سطرين نص ملزوقين. */}
+                          <span className={styles.satDot} aria-hidden="true">
+                            {step.done ? "✓" : arDigits(step.order ?? si + 1)}
+                          </span>
                           <span className={styles.satTitle}>{step.label}</span>
                           <span className={styles.satCount}>
                             {step.done ? "تم ✓" : step.minutes > 0 ? durationAr(step.minutes) : ""}
