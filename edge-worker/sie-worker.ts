@@ -444,9 +444,16 @@ export default {
         (async () => {
           await runReminderPass(env);
           // تنبيه ولي الأمر: نفس الساعة، وبس لو فيه غياب حقيقي على المنصة.
-          await runGuardianAlertPass(env, async (key) => (env.DB ? createD1StateStore(env.DB).load(key) : null)).catch(
-            () => null,
-          );
+          await runGuardianAlertPass(
+            env,
+            async (key) => (env.DB ? createD1StateStore(env.DB).load(key) : null),
+            new Date(),
+            async (userId) => {
+              if (!env.DB) return null;
+              const account = await createD1AccountStore(env.DB).findById(userId);
+              return account?.displayName ?? null;
+            },
+          ).catch(() => null);
           // The hour is also when a plan that changed gets its analysis written,
           // so the student opens to a stored reading instead of waiting.
           await prepareStaleBriefs(env, 2).catch(() => 0);

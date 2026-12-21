@@ -75,7 +75,7 @@ describe("الغياب بيتقاس من نشاط حقيقي", () => {
   });
 });
 
-describe("نص التنبيه: عن المنصة، بأرقام، ومن غير كلام إداري", () => {
+describe("نص التنبيه: أب مابيعرفش حاجة عن المنصة لازم يفهمه", () => {
   const info = {
     days: 3,
     lastActiveDate: "2026-12-18",
@@ -84,38 +84,42 @@ describe("نص التنبيه: عن المنصة، بأرقام، ومن غير 
     openMoved: 3,
   };
 
-  it("بيقول «درس» مش «بند»", () => {
-    const text = guardianAlertText(info);
-    expect(text).toContain("درس");
-    expect(text).not.toContain("بند");
-    expect(text).toContain("مفيش نشاط على المنصة من 3 أيام");
+  it("بيقول مين، وعمل إيه، وآخر مرة امتى", () => {
+    const text = guardianAlertText(info, "عمر");
+    expect(text).toContain("عمر بقاله 3 أيام ماعملش حاجة على مِحور.");
+    expect(text).toContain("آخر حاجة عملها كانت 18 ديسمبر");
+    expect(text).toContain("خلّص 2 من 14 درس");
   });
 
-  it("فيه سطر إيقاف التنبيه، وسطر بيخلي ولي الأمر يحكم بنفسه", () => {
-    const text = guardianAlertText(info);
-    expect(text).toContain("لو الطالب بيذاكر برّه المنصة، تجاهل الرسالة دي.");
-    expect(text).toContain("بتتوقف من إعدادات الطالب");
+  it("الطلب لوحده في الآخر", () => {
+    const text = guardianAlertText(info, "عمر");
+    const lines = text.split("\n").filter(Boolean);
+    expect(lines[lines.length - 1]).toBe("ممكن تسأله عن دروسه النهاردة؟");
   });
 
-  it("مفيش كلام عن شخص الطالب", () => {
-    const text = guardianAlertText(info);
-    for (const word of ["مهمل", "مقصّر", "فاشل", "مش بيذاكر"]) expect(text).not.toContain(word);
+  it("مفيش كلام إداري ومفيش مخرج", () => {
+    const text = guardianAlertText(info, "عمر");
+    for (const word of ["بند", "عنصر", "مستوى", "مراجعة إدارة", "تجاهل"]) expect(text).not.toContain(word);
   });
 
-  it("درس واحد مفتوح بيتكتب مفرد", () => {
-    const text = guardianAlertText({ ...info, openMoved: 1 });
-    expect(text).toContain("درس لسه مفتوح واتنقل لبكرة.");
+  it("يوم واحد بيتكتب مفرد", () => {
+    expect(guardianAlertText({ ...info, days: 1 }, "عمر")).toContain("بقاله 1 يوم");
+  });
+
+  it("من غير اسم: بيقول «الطالب» مش سطر فاضي", () => {
+    expect(guardianAlertText(info, null)).toContain("الطالب بقاله");
   });
 
   it("رسالة الترحيب فيها زرار الرقم ومفيش كود", () => {
     expect(BOT_WELCOME).toContain("شارك رقمي");
     expect(BOT_WELCOME).not.toContain("CODE");
     expect(BOT_WELCOME).not.toContain("كود");
+    expect(BOT_WELCOME).not.toContain("بند");
   });
 
-  it("جواب «حالته إيه» بيقول آخر نشاط والأرقام", () => {
-    const text = guardianSnapshotText(info, "2026-12-21");
-    expect(text).toContain("آخر نشاط: 18 ديسمبر");
+  it("جواب «حالته إيه» بيقول هو واقف فين بالأرقام", () => {
+    const text = guardianSnapshotText(info, "2026-12-21", "عمر");
+    expect(text).toContain("عمر");
     expect(text).toContain("الأسبوع: 2 من 14 درس.");
     expect(text).not.toContain("بند");
   });
@@ -189,7 +193,7 @@ describe("حلقة التنبيه", () => {
     );
     expect(result.sent).toBe(1);
     expect(sent[0].chat_id).toBe("111");
-    expect(sent[0].text).toContain("مفيش نشاط على المنصة من 4 أيام");
+    expect(sent[0].text).toContain("بقاله 4 أيام ماعملش حاجة على مِحور.");
   });
 
   it("مابيتبعتش لطالب شغال", async () => {

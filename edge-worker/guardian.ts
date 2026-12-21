@@ -85,11 +85,9 @@ export async function ensureBotTables(db: BotDb): Promise<void> {
  * اللي مش طالب بيرد بكلمة وهو ماشي.
  */
 export const BOT_WELCOME = [
-  "أهلًا 👋 أنا بوت مِحور.",
+  "أهلًا 👋 أنا بوت مِحور، بتاع منصة المذاكرة.",
   "",
-  "أقدر أقولك خطة النهاردة، مكانك في المنهج، وإيه اللي ناقص.",
-  "",
-  "دوس «شارك رقمي» تحت، وأنا أوصل بحسابك على المنصة على طول — من غير ما تكتب حاجة.",
+  "دوس «شارك رقمي» تحت وأنا أوصل بحسابك على طول: خطتك النهاردة ووصلت فين. ولو إنت ولي أمر، نفس الزرار بيوصلك بحساب ابنك.",
 ].join("\n");
 
 export const BOT_CONTACT_UNVERIFIED = [
@@ -112,13 +110,16 @@ export const BOT_GUARDIAN_NONE = [
   "لو ابنك عنده حساب: يفتح مِحور ← الإعدادات ← «ولي الأمر»، ويكتب رقمك. وبعدها ابعت رقمك هنا تاني.",
 ].join("\n");
 
-export const BOT_GUARDIAN_LINKED = [
-  "تمام، اتوصلت بحساب الطالب ✅",
-  "",
-  "اسألني في أي وقت «حالته إيه؟» وأقولك أرقامه: الأسبوع، النهاردة، وآخر نشاط على المنصة.",
-  "",
-  "ولو مفيش نشاط على المنصة يومين، هبعتلك هنا تنبيه — إلا لو الطالب وقّف التنبيه من إعداداته.",
-].join("\n");
+export function guardianLinkedText(displayName: string | null): string {
+  const name = (displayName ?? "").trim().split(/\s+/)[0];
+  return [
+    `تم ✅ إنت متوصل بحساب ${name || "ابنك"} على مِحور.`,
+    "",
+    "هبعتلك هنا لو غاب عن المنصة. ولو هو وقّف التنبيه من إعداداته، الرسايل بتقف.",
+    "",
+    "اسألني «حالته إيه؟» في أي وقت.",
+  ].join("\n");
+}
 
 export const BOT_ALERTS_OFF = "اتوقفت التنبيهات ✅ مش هيوصلك تنبيه تاني غير لما ترجّعها من الإعدادات.";
 export const BOT_ALERTS_ON = "التنبيهات رجعت ✅";
@@ -134,11 +135,9 @@ export const BOT_UNKNOWN = [
 export function studentLinkedText(displayName: string | null): string {
   const name = (displayName ?? "").trim().split(/\s+/)[0];
   return [
-    name ? `أهلًا ${name} 👋` : "أهلًا 👋",
+    `تم ✅ ${name ? `${name}، ` : ""}إنت متوصل بحسابك على مِحور.`,
     "",
-    "اتوصلت بحسابك على مِحور.",
-    "",
-    "اسألني أي وقت: «خطة النهاردة» · «أنا فين؟» · «حالتي إيه؟»",
+    "اسألني «خطة النهاردة» أو «أنا فين» وأنا أقولك.",
   ].join("\n");
 }
 
@@ -261,46 +260,40 @@ export function inactivityFor(state: CoreState, at: Date): Inactivity {
  * رسالة التنبيه. عن المنصة، بأرقام الطالب بيشوفها بنفسه، من غير حكم على حد،
  * وبتقول لولي الأمر إزاي يوقفها.
  */
-export function guardianAlertText(info: Inactivity): string {
+export function guardianAlertText(info: Inactivity, displayName?: string | null): string {
+  const name = (displayName ?? "").trim().split(/\s+/)[0] || "الطالب";
   const days = Number.isFinite(info.days) ? info.days : 0;
-  const lines = [
-    "تنبيه من مِحور",
+  const last = info.lastActiveDate
+    ? `${arDay(info.lastActiveDate)}${days === 1 ? " (امبارح)" : ""}`
+    : "مفيش";
+  const today = info.today.completed > 0 ? `${info.today.completed}` : "ولا درس";
+  return [
+    `${name} بقاله ${days} ${days === 1 ? "يوم" : "أيام"} ماعملش حاجة على مِحور.`,
     "",
-    `مفيش نشاط على المنصة من ${days} ${days === 1 ? "يوم" : "أيام"}.`,
-    info.lastActiveDate ? `آخر نشاط: ${arDay(info.lastActiveDate)}` : "مفيش نشاط مسجّل خالص.",
-    `الأسبوع: ${info.week.completed} من ${info.week.planned} درس.`,
-    `النهاردة: ${info.today.completed} من ${info.today.planned} ${info.today.planned === 1 ? "درس" : "دروس"}.`,
-  ];
-  if (info.openMoved === 1) lines.push("درس لسه مفتوح واتنقل لبكرة.");
-  else if (info.openMoved > 1) lines.push(`${info.openMoved} دروس لسه مفتوحة واتنقلوا لبكرة.`);
-  lines.push("");
-  lines.push("الخطة اللي متفق عليها لسه شغالة، والمحتوى كله متاح.");
-  lines.push("لو الطالب بيذاكر برّه المنصة، تجاهل الرسالة دي.");
-  lines.push("");
-  lines.push("التنبيهات دي بتتوقف من إعدادات الطالب في أي وقت.");
-  return lines.join("\n");
+    `آخر حاجة عملها كانت ${last}، والأسبوع ده خلّص ${info.week.completed} من ${info.week.planned} درس، والنهاردة ${today}.`,
+    "",
+    "الأرقام دي هي اللي هو شايفها على المنصة بنفسه. وخطة السنة ماشية بالدروس اللي بتخلص، فكل يوم بيعدي من غير درس بيتحوّل لضغط على الأيام اللي بعده.",
+    "",
+    "ممكن تسأله عن دروسه النهاردة؟",
+  ].join("\n");
 }
 
 /** جواب «حالته إيه؟»: نفس الأرقام، من غير سطر التنبيه. */
-export function guardianSnapshotText(info: Inactivity, todayIso: string): string {
+export function guardianSnapshotText(info: Inactivity, todayIso: string, displayName?: string | null): string {
+  const name = (displayName ?? "").trim().split(/\s+/)[0] || "الطالب";
   const days = Number.isFinite(info.days) ? info.days : null;
-  const lines = ["حالة الحساب على مِحور:", ""];
-  if (info.lastActiveDate === null) {
-    lines.push("مفيش نشاط مسجّل على المنصة لسه.");
-  } else if (days === 0) {
-    lines.push("آخر نشاط: النهاردة.");
-  } else if (days === 1) {
-    lines.push(`آخر نشاط: ${arDay(info.lastActiveDate)} (امبارح).`);
-  } else {
-    lines.push(`آخر نشاط: ${arDay(info.lastActiveDate)} — قبل ${days} ${days === 2 ? "يومين" : "أيام"}.`);
-  }
-  lines.push(`الأسبوع: ${info.week.completed} من ${info.week.planned} درس.`);
-  lines.push(
-    `النهاردة (${arDay(todayIso)}): ${info.today.completed} من ${info.today.planned} ${info.today.planned === 1 ? "درس" : "دروس"}.`,
-  );
-  if (info.openMoved === 1) lines.push("درس لسه مفتوح واتنقل لبكرة.");
-  else if (info.openMoved > 1) lines.push(`${info.openMoved} دروس لسه مفتوحة واتنقلوا لبكرة.`);
-  return lines.join("\n");
+  const when =
+    info.lastActiveDate === null
+      ? "لسه ماعملش حاجة على المنصة"
+      : days === 0
+        ? "عمل حاجة على المنصة النهاردة"
+        : days === 1
+          ? `آخر حاجة عملها كانت ${arDay(info.lastActiveDate)} (امبارح)`
+          : `آخر حاجة عملها كانت ${arDay(info.lastActiveDate)} (بقاله ${days} أيام)`;
+  return [
+    `${name} ${when}.`,
+    `الأسبوع: ${info.week.completed} من ${info.week.planned} درس. النهاردة (${arDay(todayIso)}): ${info.today.completed > 0 ? info.today.completed : "ولا درس"}.`,
+  ].join("\n");
 }
 
 /* ---- sending ------------------------------------------------------------- */
@@ -518,6 +511,7 @@ export async function runGuardianAlertPass(
   env: BotEnv,
   loadState: (key: string) => Promise<CoreState | null>,
   at: Date = new Date(),
+  loadName?: (userId: string) => Promise<string | null>,
 ): Promise<GuardianPassResult> {
   const result: GuardianPassResult = {
     considered: 0,
@@ -567,7 +561,8 @@ export async function runGuardianAlertPass(
       result.skipped.active += 1;
       continue;
     }
-    if (!(await botSend(env, row.chat_id, guardianAlertText(info)))) continue;
+    const name = loadName ? await loadName(row.user_id).catch(() => null) : null;
+    if (!(await botSend(env, row.chat_id, guardianAlertText(info, name)))) continue;
     result.sent += 1;
     await env.DB.prepare("UPDATE guardian_chats SET last_alert_at = ?3 WHERE chat_id = ?1 AND user_id = ?2")
       .bind(row.chat_id, row.user_id, at.toISOString())

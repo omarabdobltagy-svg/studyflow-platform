@@ -25,7 +25,7 @@ import {
   BOT_ALERTS_OFF,
   BOT_ALERTS_ON,
   BOT_CONTACT_UNVERIFIED,
-  BOT_GUARDIAN_LINKED,
+  guardianLinkedText,
   BOT_GUARDIAN_NONE,
   BOT_NOT_REGISTERED,
   BOT_UNKNOWN,
@@ -144,7 +144,8 @@ async function handleContact(
   const students = await studentsForGuardianPhone(env, normalized.normalized);
   if (students.length > 0) {
     for (const userId of students) await linkGuardian(env, chatId, userId);
-    await botSend(env, chatId, BOT_GUARDIAN_LINKED, REMOVE_KEYBOARD);
+    const first = await createD1AccountStore(env.DB).findById(students[0]);
+    await botSend(env, chatId, guardianLinkedText(first?.displayName ?? null), REMOVE_KEYBOARD);
     return;
   }
 
@@ -209,7 +210,8 @@ async function guardianReply(env: TelegramEnv, chatId: string, text: string): Pr
     for (const [index, userId] of students.entries()) {
       const state = env.DB ? await createD1StateStore(env.DB).load(`user:${userId}`) : null;
       if (!state) continue;
-      const body = guardianSnapshotText(inactivityFor(state, at), cairoDate(at));
+      const account = await createD1AccountStore(env.DB!).findById(userId).catch(() => null);
+      const body = guardianSnapshotText(inactivityFor(state, at), cairoDate(at), account?.displayName ?? null);
       await botSend(env, chatId, students.length > 1 ? `الطالب ${index + 1}\n${body}` : body);
     }
     return;
