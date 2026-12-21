@@ -311,7 +311,28 @@ function recordDecision(
     created_at: new Date().toISOString(),
     version: newVersion,
   };
-  state.decisions.unshift(d);
+  /* إعداد واحد بيتغير = طلب واحد = سطر. ست إعدادات في عملية تبديل واحدة كانت
+     بتطلّع ست سطور بنفس المعنى، والطالب شاف ١٢ سطر في يوم. السطر بيمثّل
+     العملية مش الحقل: لو آخر سطر هو نفس النوع ونفس القاعدة وقريب في الوقت،
+     بنحدّثه بدل ما نضيف واحد جديد. */
+  const COALESCE_MS = 15 * 60 * 1000;
+  const last = state.decisions[0];
+  const coalesce =
+    last &&
+    !last.undoneAt &&
+    last.eventType === d.eventType &&
+    last.ruleFired === d.ruleFired &&
+    /* نفس النص كمان: تبديل النمط من وقت لمهمة ومن مهمة لوقت عمليتين
+       مختلفتين بنفس القاعدة، ومينفعش يتجمّعوا في سطر واحد. */
+    last.summary === d.summary &&
+    Date.now() - Date.parse(last.created_at) < COALESCE_MS;
+  if (coalesce) {
+    d.id = last.id;
+    d.created_at = last.created_at;
+    state.decisions[0] = d;
+  } else {
+    state.decisions.unshift(d);
+  }
 
   // Every autonomous change leaves a line in the agent log, with the order it
   // replaced and the order it wrote, so the changes screen shows real movement.
@@ -761,26 +782,10 @@ export function migrateCurriculum(state: CoreState): { state: CoreState; migrate
   state.curriculumVersion = CURRICULUM_VERSION;
   state.capturedRevision = OMAR_CAPTURE_NOTES.capturedAt;
   state.plannerVersion = PLANNER_VERSION;
-  /* رسالة واحدة في «التغييرات» لكل نسخة منطق، مش كل تحميل: إعادة الترتيب
-     حصلت فعلًا، والطالب لازم يعرف ليه خطته اتغيّرت. */
-  if (plannerStale && state.plannerNoticeVersion !== PLANNER_VERSION) {
-    const at = new Date().toISOString();
-    const before = (state.planHistory[nextVersion - 1]?.days ?? []).flatMap((day) =>
-      (day?.nodes ?? []).map((node) => node.id),
-    );
-    const after = state.currentPlan.days.flatMap((day) => day.nodes.map((node) => node.id));
-    state.agent = {
-      lastRunAt: at,
-      log: appendLog(state.agent?.log ?? [], {
-        at,
-        action: "replan",
-        before,
-        after,
-        why: "حدّثنا طريقة بناء الخطة وأعدنا ترتيبها من غير فقدان أي إنجاز",
-      }),
-    };
-    state.plannerNoticeVersion = PLANNER_VERSION;
-  }
+  /* مش بنكتب سطر في «التغييرات» هنا: سطر متخزّن بيتكرر لو طلبين حمّلوا الحالة
+     القديمة قبل ما أي واحد يحفظ (حصل فعلًا: مرتين). بنخزّن النسخة بس، والسطر
+     بيتحسب وقت العرض في computeBootstrapSnapshot — فمستحيل يتكرر. */
+  state.plannerNoticeVersion = PLANNER_VERSION;
   return { state, migrated: true };
 }
 
@@ -2833,7 +2838,23 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       })),
     },
     agentLog: state.agent?.log ?? [],
-    changes: state.decisions
+    /* إعادة التوليد بتتقال مرة واحدة، ومشتقّة من النسخة المتخزّنة مش من سطر
+       محفوظ: تغيير صامت في خطة الطالب أسوأ من أي عيب تاني في الشاشة. */
+    changes: [
+      ...(state.plannerNoticeVersion === PLANNER_VERSION
+        ? [
+            {
+              id: `planner_${PLANNER_VERSION}`,
+              at: state.currentPlan.generatedAt ?? `${state.todayIso}T00:00:00.000Z`,
+              summary: "حدّثنا طريقة بناء الخطة وأعدنا ترتيبها من غير فقدان أي إنجاز",
+              reason: "طريقة التخطيط نفسها اتحدّثت، فالخطة اتبنت من جديد. كل اللي خلّصته محفوظ زي ما هو.",
+              autonomous: true,
+              undoUntil: null as string | null,
+              nodeId: undefined as string | undefined,
+            },
+          ]
+        : []),
+      ...state.decisions
       .filter((d) => !d.undoneAt)
       .map((d) => ({
         id: d.id,
@@ -2844,6 +2865,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
         undoUntil: d.undoUntil,
         nodeId: d.nodeId,
       })),
+    ],
     yearMap,
     announcements: state.announcements
       .filter((a) => confidenceTier(a.confidence, a.source) !== "rejected")

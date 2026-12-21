@@ -515,8 +515,9 @@ export function mergeBundledReviews(days: PlanDay[], sources: StudySource[]): vo
  * الكتالوج: بتتحفظ مش بتتمسح).
  *
  * ٢ = خريطة بنود الفرع (BRANCH_COVERS): النص الواحد مبقاش بيتخطط مرتين.
+ * ٣ = سطر إعادة التوليد في «التغييرات» بقى مشتقًا من النسخة، مش محفوظًا.
  */
-export const PLANNER_VERSION = 2;
+export const PLANNER_VERSION = 3;
 
 export function buildDeterministicPlan(params: {
   student: Student;
