@@ -1,29 +1,63 @@
 .badge {
-  /* One strip at every width. It was a fixed pill that grew to 298x131 on a
-     1280 screen because the hint line wrapped, and it covered the plan. 44px,
-     one line, never taller, and it sits above the dock instead of over it. */
+  /* إشعار واحد قوي بدل شريط رفيع: أيقونة في مربع أكسنت، سطرين (العنوان
+     والسبب)، وسهم بيقول إنه بيفتح حاجة. عمر: «ظبطهولي أحسن من كده». */
   position: fixed;
-  inset-inline-start: 12px;
+  inset-inline-start: 16px;
   inset-block-end: calc(var(--dock-h, 112px) + 16px);
   z-index: 40;
-  display: inline-flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
-  gap: 8px;
-  height: 44px;
-  max-height: 44px;
-  max-width: min(420px, calc(100vw - 24px));
-  padding-inline: 12px;
-  border-radius: 12px;
-  border: 1px solid var(--signal, #e2661f);
-  background-color: var(--surface, #1b1f23);
+  gap: 10px;
+  max-width: min(340px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--signal, #e2661f) 52%, transparent);
+  background-color: color-mix(in srgb, var(--surface, #1b1f23) 94%, transparent);
+  backdrop-filter: blur(10px);
   color: var(--text, #f5f3f0);
-  font-size: 12.5px;
-  box-shadow: none;
+  text-align: start;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
   cursor: pointer;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  box-sizing: border-box;
+  animation: badgeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes badgeIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge { animation: none; }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background-color: color-mix(in srgb, var(--signal, #e2661f) 18%, transparent);
+  color: var(--signal, #e2661f);
+  flex: 0 0 30px;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.chev {
+  color: var(--text-muted, #9a9a9a);
+  flex: 0 0 auto;
 }
 
 .badge:hover {
@@ -31,58 +65,45 @@
 }
 
 .hint {
-  /* The second line is what made the strip 131px tall. */
-  display: none;
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--text-muted, #9a9a9a);
 }
 
-/* On a phone the badge is a thin strip in the layout, not a card floating over
-   the plan: 44px is the ceiling, and it covers nothing. */
+/* الموبايل: نفس الكارت بس بعرض الشاشة، ملزوق فوق الدوك بدل ما يعوم في النص. */
 @media (max-width: 560px) {
   .badge {
-    /* A thin strip that rides above the dock. Sticky, not fixed: it keeps its
-       own place in the layout and pins only while the plan scrolls under it. */
     position: sticky;
     inset-inline: auto;
-    /* The dock is 80 tall on a phone and the strip was pinning 81 from the
-       bottom edge, so it sat on the dock's top border. 28px clears it. */
-    inset-block-end: calc(var(--dock-h, 112px) + 28px);
+    inset-block-end: calc(var(--dock-h, 112px) + 24px);
     margin: 0 12px;
     width: calc(100% - 24px);
     max-width: 100%;
-    min-height: 0;
-    height: 44px;
-    padding-inline: 12px;
-    justify-content: flex-start;
-    gap: 8px;
-    border-radius: 12px;
-    box-shadow: none;
-    font-size: 12.5px;
+    padding: 9px 12px;
     box-sizing: border-box;
-  }
-
-  .hint {
-    display: none;
   }
 }
 
+.close:hover { opacity: 1; }
+
 .close {
+  /* جوه الكارت مش طالعة برّاه: الأول كان دايرة معلّقة على الحرف وباينة منفصلة. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  margin-inline-start: auto;
-  border-radius: 999px;
-  color: var(--text-muted);
+  width: 22px;
+  height: 22px;
+  margin-inline-start: 2px;
+  border: none;
+  background: none;
+  color: var(--text-muted, #9a9a9a);
+  opacity: 0.75;
   cursor: pointer;
 }
 
-/* The warning mark sat at ~60px inside a 44px strip: it spilled out of the
-   pill on both sides. It is a mark inside the line, not a graphic. */
-.badge svg {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
+.icon svg {
+  width: 17px;
+  height: 17px;
 }
 
 /* على شاشة الأسبوع (١٢٨٠+) كارت «في خطتك الأسبوع» بيقعد في آخر الصفحة، والبادج
@@ -95,6 +116,6 @@
        الأسبوع. الشمال فاضي في السطر ده. */
     inset-inline-end: 20px;
     inset-inline-start: auto;
-    max-width: 260px;
+    max-width: 300px;
   }
 }

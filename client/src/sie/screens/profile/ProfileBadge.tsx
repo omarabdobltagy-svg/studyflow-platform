@@ -1,6 +1,6 @@
 import React from "react";
 import { useLocation } from "wouter";
-import { CircleAlert, X } from "lucide-react";
+import { ChevronLeft, CircleAlert, X } from "lucide-react";
 import { isProfileDone, readProfileStep } from "../../core/profileProgress";
 import styles from "./ProfileBadge.module.css";
 
@@ -39,9 +39,14 @@ export function ProfileBadge() {
       aria-live="polite"
       aria-label="أكمل ملفك — فيه بيانات ناقصة بتضعّف الخطة"
     >
-      <CircleAlert size={16} strokeWidth={1.9} aria-hidden="true" />
-      <span>أكمل ملفك</span>
-      <span className={styles.hint}>بياناتك الناقصة بتضعّف الخطة</span>
+      <span className={styles.icon} aria-hidden="true">
+        <CircleAlert size={17} strokeWidth={2} />
+      </span>
+      <span className={styles.text}>
+        <span className={styles.label}>أكمل ملفك</span>
+        <span className={styles.hint}>بياناتك الناقصة بتضعّف الخطة</span>
+      </span>
+      <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" className={styles.chev} />
       {/* It can be put away. A notice that cannot be dismissed is a notice the
           student learns to read around. */}
       <span
