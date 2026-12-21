@@ -32,6 +32,34 @@ export function ProfileBadge({ variant = "float" }: { variant?: "float" | "inlin
     window.addEventListener(DISMISS_EVENT, onHide);
     return () => window.removeEventListener(DISMISS_EVENT, onHide);
   }, []);
+  /* الشريط السفلي مش واحد على كل الشاشات: `CommandDock` بينشر `--dock-h`،
+     و`/canvas` بترسم شريط تاني (`_dock_`) مش بينشره — والباج بيتقاس على
+     الشريط الظاهر فعلاً. عند ٩٠٠ الشريط مش ملزوق في آخر الشاشة (bottom ١١٤٦
+     من ١١٨٠)، فالمسافة اللي الباج لازم يعديها = ارتفاع الشاشة − أول الشريط.
+     بننشرها على `<html>` كمان لأن حشوة آخر الكارت في الكانفس بتستعملها. */
+  React.useEffect(() => {
+    if (typeof document === "undefined") return;
+    const measure = () => {
+      const dock = document.querySelector<HTMLElement>('[class*="_dock_"]');
+      if (!dock) return false;
+      const rect = dock.getBoundingClientRect();
+      const clear = Math.max(rect.height, Math.round(window.innerHeight - rect.top));
+      document.documentElement.style.setProperty("--dock-clear", `${clear}px`);
+      return true;
+    };
+    measure();
+    let tries = 0;
+    const hunt = window.setInterval(() => {
+      tries += 1;
+      if (measure() || tries > 24) window.clearInterval(hunt);
+    }, 400);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.clearInterval(hunt);
+      window.removeEventListener("resize", measure);
+    };
+  }, [pathname]);
+
   const step = readProfileStep();
   if (hidden) return null;
   /* بعد ما الملف يكمل، البادج بيودّي على الفجوات: العمق بيتعمل على مراحل. */
