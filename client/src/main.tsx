@@ -10,6 +10,7 @@ import { SieMetricProvider } from "./sie/design/metric";
 import { applyDemoFromUrl } from "./sie/core/demo";
 import { guardBuild } from "./lib/buildGuard";
 import { bootMark } from "./lib/bootMarks";
+import { CrashBoundary } from "./sie/shell/CrashBoundary";
 
 bootMark("entry-exec");
 
@@ -43,7 +44,11 @@ if (rootEl) {
         {/* الثيم بره كل حاجة تانية: تبديله مايعملش reload ولا يلمس أي query. */}
         <ThemeProvider>
           <SieMetricProvider>
-            <App />
+            {/* لو أي شاشة وقعت في الرندر، الطالب بيشوف كلام صادق وزرار،
+                مش صفحة بيضا. */}
+            <CrashBoundary>
+              <App />
+            </CrashBoundary>
           </SieMetricProvider>
         </ThemeProvider>
       </SieThemeProvider>
