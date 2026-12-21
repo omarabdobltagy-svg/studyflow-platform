@@ -834,6 +834,9 @@ export interface CoreState {
 export interface GuestProfile {
   studentName: string | null;
   phone: string | null;
+  /** ذكر ولا أنثى كما اختاره الطالب. null = لسه ما اتسألش أو ما جاوبش.
+      مش بيتخمّن: الحقل الغايب بيفضل غايب، والنصوص بترجع للافتراضي. */
+  gender?: "m" | "f" | null;
   age: number | null;
   systemId: string | null;
   gradeYear: string | null;

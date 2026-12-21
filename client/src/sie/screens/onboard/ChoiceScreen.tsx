@@ -2,6 +2,7 @@ import React from "react";
 import { useLocation } from "wouter";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { arDigits } from "../../copy/ar";
+import { g, setGender, useGender } from "../../copy/gender";
 import { useBootstrap } from "../../core/hooks";
 import { approximateExams, usePlanDraft } from "./usePlanDraft";
 import { reportSilentFailure } from "../../core/reportFailure";
@@ -69,6 +70,11 @@ export default function ChoiceScreen() {
   const [, navigate] = useLocation();
   const { data: snapshot } = useBootstrap();
   const { draft, patch } = usePlanDraft();
+  useGender();
+  /* الجنس المختار هو اللي النصوص بتتقرا بيه، وأول ما يتغير الشاشة بتعيد الرسم. */
+  React.useEffect(() => {
+    setGender(draft.gender);
+  }, [draft.gender]);
   const todayIso = snapshot?.todayIso ?? new Date().toISOString().slice(0, 10);
   const exams = approximateExams(todayIso);
   const [openCal, setOpenCal] = React.useState(false);
@@ -114,6 +120,26 @@ export default function ChoiceScreen() {
         <h1 className={styles.title}>امتحانك إمتى؟</h1>
         <p className={styles.sub}>الموعد الرسمي لسه ما اتعلنش. حدد تاريخك من التقويم، وكل الأرقام بتتحسب منه.</p>
 
+        {/* السؤال الأول في المنتج، ومكانه قبل أي حساب: من غير جوابه النصوص
+            بتفضل بصيغة واحدة، والطبقة كلها بتشتغل على الافتراضي. */}
+        <div className={styles.genderRow} role="radiogroup" aria-label="بتذاكر كذكر ولا أنثى؟">
+          <span className={styles.genderLabel}>بتذاكر كـ</span>
+          {(["m", "f"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={draft.gender === value}
+              className={[styles.genderChip, draft.gender === value ? styles.genderChipOn : ""]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => patch({ gender: value })}
+            >
+              {value === "m" ? "ذكر" : "أنثى"}
+            </button>
+          ))}
+        </div>
+
         <div className={styles.rangeCard} data-exam-range>
           <span className={styles.rangeText}>
             {`الامتحان بين ${monthLabel(exams.may)} و${monthLabel(exams.june)} — الميعاد الرسمي لسه ما اتعلنش`}
@@ -132,7 +158,7 @@ export default function ChoiceScreen() {
           >
             <span className={styles.optText}>
               <span className={styles.optMain}>الميعاد التقريبي — مايو {arDigits(exams.may.slice(0, 4))}</span>
-              <span className={styles.optSub}>بنحسب على أسوأ حالة، وتغيّره وقت ما تحب</span>
+              <span className={styles.optSub}>{g("onboard.approx_sub", draft.gender)}</span>
             </span>
             <span className={styles.tagEst}>تقريبي</span>
             {picked === null ? <span className={styles.check}>✓</span> : null}
@@ -145,7 +171,7 @@ export default function ChoiceScreen() {
             aria-expanded={openCal}
           >
             <span className={styles.optText}>
-              <span className={styles.optMain}>حدد التاريخ بنفسك</span>
+              <span className={styles.optMain}>{g("onboard.pick_date", draft.gender)}</span>
               <span className={styles.optSub}>{picked ? monthLabel(picked) : "من التقويم — مايو أو يونيو"}</span>
             </span>
             {picked ? <span className={styles.check}>✓</span> : <span className={styles.chev}>‹</span>}
@@ -186,7 +212,7 @@ export default function ChoiceScreen() {
               </span>
               <span className={styles.modeWhy}>
                 {mode === "tasks"
-                  ? "كل يوم عدد مهام، وخلصها وقت ما تخلص."
+                  ? g("onboard.mode.tasks", draft.gender)
                   : mode === "time"
                     ? "كل يوم عدد ساعات، والساعة تخلص."
                     : "الوقت كحد أقصى، والمهام هدف — اللي يخلص الأول يوقف اليوم."}

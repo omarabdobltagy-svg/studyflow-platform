@@ -1,4 +1,5 @@
 import { arDigits } from "../../copy/ar";
+import { g } from "../../copy/gender";
 import React, { useEffect, useRef, useState } from "react";
 import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
@@ -43,7 +44,7 @@ export function DataSurface({ draft, patch, age, years, monthOptions, dayOptions
           onChange={(event) => patch({ studentName: event.target.value })}
           onFocus={() => setFocus("name")}
           onBlur={() => setFocus(null)}
-          placeholder="الاسم زي ما بتحب يظهر في ملفك"
+          placeholder={g("wizard.name_placeholder")}
           autoComplete="name"
         />
       </label>
@@ -116,7 +117,7 @@ export function DataSurface({ draft, patch, age, years, monthOptions, dayOptions
         </div>
 
         <p className={s.age} ref={ageRef} aria-live="polite">
-          {age === null ? "بنحسب سنّك أول ما تختار التاريخ" : `السن: ${arDigits(age)} سنة`}
+          {age === null ? g("wizard.age_hint") : `السن: ${arDigits(age)} سنة`}
         </p>
       </div>
     </div>

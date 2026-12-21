@@ -1,5 +1,6 @@
 import React from "react";
 import { GRADE_YEARS, SYSTEM_OPTIONS, catalogTracks, requiredElectiveGroups, type StartDraft } from "./flow";
+import { g } from "../../copy/gender";
 import styles from "./StartFlow.module.css";
 
 export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: Partial<StartDraft>) => void }) {
@@ -132,7 +133,7 @@ export function StepSystem({ draft, patch }: { draft: StartDraft; patch: (next: 
           </div>
         </div>
       ) : (
-        <p className={styles.hint}>اختار نظامك الأول عشان نعرض الشعب المتاحة.</p>
+        <p className={styles.hint}>{g("start.system.pick_first")}</p>
       )}
 
       {/* مادة التخصص بتتسأل هنا، تحت الشعبة اللي طلبتها، مش في خطوة تانية:

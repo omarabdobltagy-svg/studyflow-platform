@@ -8,6 +8,7 @@
 import { Clock3, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
 import { useBootstrap, useViewer } from "../../core/hooks";
+import { g } from "../../copy/gender";
 import { isOpenSession } from "../../core/auth";
 import styles from "./WaitlistScreen.module.css";
 
@@ -38,11 +39,11 @@ export default function WaitlistScreen() {
           </span>
           <h1 className={styles.title}>قايمة الانتظار</h1>
           <p className={styles.body}>
-            المنصة بتفتح على دفعات. سجّل حسابك ونحطك في القايمة، وهنبلغك أول ما دورك يجي.
+            {g("waitlist.body")}
           </p>
           <div className={styles.actions}>
             <button type="button" className={styles.primary} onClick={() => setLocation("/account")}>
-              سجّل حسابك
+              {g("waitlist.cta")}
             </button>
             <a className={styles.secondary} href="/terms" target="_blank" rel="noreferrer">
               الشروط
@@ -66,10 +67,10 @@ export default function WaitlistScreen() {
           سجّلنا حسابك ورقمك. مِحور بيشتغل دلوقتي على تانية بكالوريا، و{label} هي الخطة اللي بعدها.
           أول ما يفتح، بنبلّغك على الرقم اللي سجّلت بيه — مش لازم تسجّل تاني.
         </p>
-        <p className={styles.note}>حسابك شغال ومحفوظ، وتقدر تدخل في أي وقت تشوف حالة القايمة.</p>
+        <p className={styles.note}>{g("waitlist.note")}</p>
         <div className={styles.actions}>
           <button type="button" className={styles.primary} onClick={() => setLocation("/profile")}>
-            راجع بياناتك
+            {g("waitlist.review")}
           </button>
           <a className={styles.secondary} href="/terms" target="_blank" rel="noreferrer">
             الشروط

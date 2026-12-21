@@ -1,5 +1,7 @@
 import { isOwnedByCurrentAccount, ownerStamp } from "../../core/deviceOwner";
 import { arDigits } from "../../copy/ar";
+import { g, getGender, setGender, useGender } from "../../copy/gender";
+import { readPlanDraft } from "../onboard/usePlanDraft";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { ArrowRight, ArrowLeft, Check, GraduationCap, CalendarDays, Phone } from "lucide-react";
@@ -241,6 +243,12 @@ function Wheel({ label, values, selected, onSelect }: WheelProps) {
 
 export function OnboardingWizard() {
   const [, navigate] = useLocation();
+  useGender();
+  /* الجنس اختير في الترحيب قبل الشاشة دي؛ بنقراه من التخزين عشان فتح الشاشة
+     على طول (لينك مباشر أو تحديث الصفحة) ما يرجّعش النصوص لصيغة واحدة. */
+  useEffect(() => {
+    setGender(readPlanDraft().gender);
+  }, []);
   const rootRef = useRef<HTMLDivElement>(null);
   const stepBodyRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
@@ -437,12 +445,12 @@ export function OnboardingWizard() {
 
   function stepError(target: number): string | null {
     if (target === 0) {
-      if (!draft.studentName.trim()) return "اكتب اسم الطالب.";
+      if (!draft.studentName.trim()) return g("wizard.issue.name");
       if (!PHONE_RE.test(draft.phone.trim())) return "رقم الموبايل لازم يكون رقم مصري صحيح (11 رقم يبدأ بـ 01).";
       if (!PHONE_RE.test(draft.guardianPhone.trim())) {
         return "رقم ولي الأمر لازم يكون رقم مصري صحيح (11 رقم يبدأ بـ 01).";
       }
-      if (!draft.birthYear || !draft.birthMonth || !draft.birthDay) return "اختار تاريخ الميلاد.";
+      if (!draft.birthYear || !draft.birthMonth || !draft.birthDay) return g("wizard.issue.birth");
       if (age === null) return "تاريخ الميلاد غير صحيح.";
     }
     if (target === 1 && !draft.systemId) return "اختر النظام الدراسي.";
@@ -460,10 +468,10 @@ export function OnboardingWizard() {
     if (target === 5) {
       for (const subject of selectedSubjects) {
         const setup = draft.subjects[subject.subjectId] ?? emptySetup;
-        if (!setup.teacherId && !setup.customTeacher.trim()) return `اختار مدرس ${subject.nameAr}.`;
-        if (!setup.mode) return `حدد طريقة متابعة ${subject.nameAr}.`;
+        if (!setup.teacherId && !setup.customTeacher.trim()) return g("wizard.issue.teacher", null, { subject: subject.nameAr });
+        if (!setup.mode) return g("wizard.issue.mode", null, { subject: subject.nameAr });
         if (!setup.unfixed && (!setup.lectureDay || !setup.lectureTime)) {
-          return `سجّل موعد محاضرة ${subject.nameAr} أو حدد إن الموعد لسه مش ثابت.`;
+          return g("wizard.issue.schedule", null, { subject: subject.nameAr });
         }
       }
     }
@@ -521,6 +529,7 @@ export function OnboardingWizard() {
       savedAt: new Date().toISOString(),
       studentName: draft.studentName.trim(),
       phone: draft.phone.trim(),
+      gender: getGender(),
       guardianPhone: draft.guardianPhone.trim(),
       dateOfBirth: isoDate(draft.birthYear, draft.birthMonth, draft.birthDay),
       age,
@@ -574,10 +583,10 @@ export function OnboardingWizard() {
           </span>
           <h1 className={styles.doneTitle}>ملفك الدراسي اتسجل</h1>
           <p className={styles.doneText}>
-            حفظنا بياناتك ومدرسيك ومواعيدك في جلسة الزائر بتاعتك. تقدر ترجع تعدّل أي حاجة من الإعدادات بعدين.
+            {g("wizard.done_body")}
           </p>
           <Button variant="editorialCta" onClick={() => navigate("/")}>
-            افتح خطتي
+            {g("wizard.open_plan")}
             <ArrowLeft size={18} strokeWidth={1.8} />
           </Button>
         </div>
@@ -655,7 +664,7 @@ export function OnboardingWizard() {
         {step === 2 && (
           <section className={styles.optionGrid}>
             {gradeYears.length === 0 && (
-              <p className={styles.empty}>اختار النظام الدراسي الأول عشان نعرض السنوات المتاحة.</p>
+              <p className={styles.empty}>{g("wizard.empty.system")}</p>
             )}
             {gradeYears.map((gradeYear) => (
               <button
@@ -716,7 +725,7 @@ export function OnboardingWizard() {
 
         {step === 4 && (
           <section className={styles.section}>
-            {trackSubjects.length === 0 && <p className={styles.empty}>اختار المسار الأول عشان نعرض المواد.</p>}
+            {trackSubjects.length === 0 && <p className={styles.empty}>{g("wizard.empty.track")}</p>}
             <div className={styles.checkList}>
               {trackSubjects.map((subject) => {
                 const required = track?.requiredSubjectIds.includes(subject.subjectId) ?? false;
@@ -740,7 +749,7 @@ export function OnboardingWizard() {
 
         {step === 5 && (
           <section className={styles.section}>
-            {selectedSubjects.length === 0 && <p className={styles.empty}>اختار مواد الأول.</p>}
+            {selectedSubjects.length === 0 && <p className={styles.empty}>{g("wizard.empty.subjects")}</p>}
             {selectedSubjects.map((subject) => {
               const setup = draft.subjects[subject.subjectId] ?? emptySetup;
               const teachers = draft.systemId ? getSIETeachersForSubject(subject.subjectId, draft.systemId) : [];
@@ -756,7 +765,7 @@ export function OnboardingWizard() {
                     <div className={styles.choiceList} role="radiogroup" aria-label={`مدرس ${subject.nameAr}`}>
                       {teachers.length === 0 && (
                         <span className={styles.fieldHint}>
-                          مفيش مدرس متسجل للمادة دي في الكتالوج — اكتب اسم المدرس بنفسك.
+                          {g("wizard.custom_teacher")}
                         </span>
                       )}
                       {teachers.map((teacher) => {
@@ -889,7 +898,7 @@ export function OnboardingWizard() {
 
       <footer className={styles.footer}>
         <Button variant="editorialCta" onClick={step === STEPS.length - 1 ? finish : goNext} loading={saving}>
-          {step === STEPS.length - 1 ? "احفظ ملفي" : "التالي"}
+          {step === STEPS.length - 1 ? g("wizard.save") : "التالي"}
           {step === STEPS.length - 1 ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}
         </Button>
       </footer>

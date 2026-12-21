@@ -6,6 +6,7 @@
  */
 import React from "react";
 import type { PlanModeKey } from "./planMath";
+import type { Gender } from "../../copy/gender";
 
 export type PlanDraft = {
   examIso: string | null;
@@ -13,6 +14,8 @@ export type PlanDraft = {
   examApproximate: boolean;
   mode: PlanModeKey;
   studyDays: string[];
+  /** ذكر ولا أنثى — بيتسأل في أول شاشة، وبيتحكم في صيغة النصوص. */
+  gender: Gender | null;
 };
 
 const KEY = "sie:plan-draft:v1";
@@ -25,6 +28,7 @@ export const EMPTY_PLAN_DRAFT: PlanDraft = {
   examApproximate: true,
   mode: "both",
   studyDays: DEFAULT_DAYS,
+  gender: null,
 };
 
 export function readPlanDraft(): PlanDraft {
@@ -37,6 +41,7 @@ export function readPlanDraft(): PlanDraft {
       ...parsed,
       mode: parsed.mode === "tasks" || parsed.mode === "time" || parsed.mode === "both" ? parsed.mode : "both",
       studyDays: Array.isArray(parsed.studyDays) && parsed.studyDays.length > 0 ? parsed.studyDays : DEFAULT_DAYS,
+      gender: parsed.gender === "m" || parsed.gender === "f" ? parsed.gender : null,
     };
   } catch {
     return EMPTY_PLAN_DRAFT;

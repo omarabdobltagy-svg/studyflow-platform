@@ -1,4 +1,5 @@
 import { arDigits, arTitle } from "../../copy/ar";
+import { g } from "../../copy/gender";
 import React from "react";
 import { PencilLine } from "lucide-react";
 import { buildWeekPlan, countPhrase, resolveSubjects, type StartDraft } from "./flow";
@@ -155,7 +156,7 @@ export function StepPlan({
 
       <button type="button" className={styles.editLink} onClick={onEdit}>
         <PencilLine size={15} strokeWidth={1.8} />
-        عدّل إجاباتي
+        {g("start.plan.edit_answers")}
       </button>
     </section>
   );

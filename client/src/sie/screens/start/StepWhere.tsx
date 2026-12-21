@@ -3,6 +3,7 @@ import { Check, CircleAlert } from "lucide-react";
 import { getSIETeachersForSubject, type SIESystemId } from "@shared/sie-catalog";
 import { resolveSubjects, subjectBranches, type StartDraft, type SubjectProgress } from "./flow";
 import { arDigits, hoursAr } from "../../copy/ar";
+import { g } from "../../copy/gender";
 import styles from "./StartFlow.module.css";
 
 /**
@@ -88,11 +89,11 @@ export function StepWhere({
   return (
     <section className={styles.step} data-entrance="true">
       <p className={styles.kicker}>{kicker}</p>
-      <h1 className={styles.title}>إنت واقف فين؟</h1>
+      <h1 className={styles.title}>{g("start.where.title")}</h1>
       <p className={styles.sub}>
         {gapsEnabled
-          ? "دوس على آخر درس واقف عنده. اللي قبله بيتعلّم لوحده، واللي تشيله بيبقى فجوة."
-          : "دوس على آخر درس واقف عنده — وخلاص."}
+          ? g("start.where.pick_last_explain")
+          : g("start.where.pick_last")}
       </p>
 
       <div className={styles.section}>
@@ -276,7 +277,7 @@ export function StepWhere({
             <span className={styles.hint}>دقيقة</span>
           </div>
           <div className={styles.chipRow}>
-            <span className={styles.hint}>أو اختار:</span>
+            <span className={styles.hint}>{g("start.where.choose")}</span>
             {[30, 45, 60, 90].map((minutes) => (
               <button
                 key={minutes}
@@ -295,7 +296,7 @@ export function StepWhere({
 
       <div id="where-summary" className={styles.section}>
         <p className={styles.label}>
-          إنت واقف هنا في {arDigits(
+          {g("start.where.standing_here")} {arDigits(
             subjects.filter((subject) =>
               subjectBranches(subject).some((branch) => Boolean(draft.branchStand[branch.branchId]?.lastReachedNodeId)),
             ).length,

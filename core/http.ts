@@ -468,6 +468,9 @@ export async function handleCoreHttp(
       state.guestProfile = {
         studentName: typeof profile.studentName === "string" ? profile.studentName : null,
         phone: typeof profile.phone === "string" ? profile.phone : null,
+        /* الجنس بييجي من سؤال الترحيب. أي قيمة غير m/f بتتسجل null — مفيش
+           تخمين ومفيش قيمة افتراضية بتتكتب مكان الطالب. */
+        gender: profile.gender === "m" || profile.gender === "f" ? profile.gender : null,
         age: typeof profile.age === "number" ? profile.age : null,
         systemId: (profile.systemId as string) ?? null,
         gradeYear: (profile.gradeYear as string) ?? null,

@@ -1,4 +1,5 @@
 import { arDigits } from "../../copy/ar";
+import { g } from "../../copy/gender";
 import {
   getSIECheckpointProgressBranches,
   getSIEElectiveGroups,
@@ -73,7 +74,7 @@ export type FlowSubject = {
 export const SYSTEM_OPTIONS: Array<{ id: FlowSystemId; label: string; note: string }> = [
   { id: "EG_BACCALAUREATE", label: "البكالوريا المصرية", note: "مواد أساسية ومسار تخصصي" },
   { id: "EG_GENERAL_SECONDARY", label: "الثانوية العامة", note: "شعبة علمية أو أدبية" },
-  { id: "OTHER", label: "نظام تاني", note: "هتكتب شعبتك وموادك بنفسك" },
+  { id: "OTHER", label: "نظام تاني", note: g("start.system.other_note") },
 ];
 
 export const GRADE_YEARS: Array<{ id: GradeYearId; label: string }> = [
@@ -268,14 +269,14 @@ export function stepIssues(draft: StartDraft, step: number): string[] {
   const issues: string[] = [];
 
   if (step === 1) {
-    if (!draft.systemId) issues.push("اختار نظامك الدراسي.");
-    if (!draft.gradeYear) issues.push("اختار سنتك الدراسية.");
+    if (!draft.systemId) issues.push(g("start.issue.pick_system"));
+    if (!draft.gradeYear) issues.push(g("start.issue.pick_year"));
     if (draft.systemId === "OTHER") {
-      if (draft.trackText.trim().length < 2) issues.push("اكتب اسم الشعبة أو المسار.");
+      if (draft.trackText.trim().length < 2) issues.push(g("start.issue.type_track"));
     } else if (draft.systemId && !draft.trackId) {
-      issues.push("اختار شعبتك.");
+      issues.push(g("start.issue.pick_branch"));
     } else if (draft.trackId && missingElectiveGroup(draft)) {
-      issues.push("اختار مادة تخصصك — الشعبة دي فيها مادة اختيارية.");
+      issues.push(g("start.issue.pick_elective"));
     }
   }
 
@@ -358,7 +359,10 @@ export function positionSentence(subject: FlowSubject, value: SubjectProgress): 
   const branch = branches.find((item) => item.lectures.some((lecture) => lecture.nodeId === frontier.lecture.nodeId));
   const inBranch = branch ? branch.lectures.findIndex((lecture) => lecture.nodeId === frontier.lecture.nodeId) : 0;
   const remaining = branch ? branch.lectures.length - inBranch - 1 : 0;
-  const headline = `إنت واقف عند ${frontier.lecture.lectureLabel} — «${frontier.lecture.title}»`;
+  const headline = g("start.headline.standing", null, {
+    label: frontier.lecture.lectureLabel,
+    title: frontier.lecture.title,
+  });
   const meta = remaining > 0
     ? `فاضل ${countPhrase(remaining, "محاضرة واحدة", "محاضرتين", "محاضرات", "محاضرة")} في ${branch?.branchTitle ?? subject.name}`
     : `دي آخر محاضرة في ${branch?.branchTitle ?? subject.name}`;
@@ -629,7 +633,7 @@ export function buildWeekPlan(draft: StartDraft): WeekPlan {
           title: `${PART_LABELS[part]} — ${lecture.title}`,
           minutes: PART_MINUTES[part],
           priority: "high",
-          reason: `ناقص من ${lecture.lectureLabel} اللي أنت بدأته.`,
+          reason: g("start.missing_from_started", null, { label: lecture.lectureLabel }),
         });
       }
     }

@@ -22,6 +22,8 @@ import {
 import { coreApiClient, readDevQueryParam } from "../../core/client";
 import { reportSilentFailure } from "../../core/reportFailure";
 import { useQueryClient } from "@tanstack/react-query";
+import { g, getGender, setGender, useGender } from "../../copy/gender";
+import { readPlanDraft } from "../onboard/usePlanDraft";
 import { journeyLabel } from "./steps";
 import { useViewer } from "../../core/hooks";
 import styles from "./StartFlow.module.css";
@@ -40,6 +42,11 @@ export default function StartFlow() {
   const { data: viewer } = useViewer();
   const qc = useQueryClient();
   const [draft, setDraft] = useState<StartDraft>(() => (typeof window === "undefined" ? emptyDraft : readDraft()));
+  useGender();
+  /* الجنس اتسأل في شاشة الترحيب قبل الشاشة دي، والحفظ بيقراه من المخزن. */
+  useEffect(() => {
+    setGender(readPlanDraft().gender);
+  }, []);
   const [resumed, setResumed] = useState(() => draft.step > 1);
   const [showIssues, setShowIssues] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -243,7 +250,7 @@ export default function StartFlow() {
             <span className={styles.stepCount}>{journeyLabel("details")}</span>
             {resumed && (
               <button type="button" className={styles.resetLink} onClick={startOver}>
-                ابدأ من جديد
+                {g("start.restart")}
               </button>
             )}
           </div>
@@ -305,7 +312,7 @@ export default function StartFlow() {
               )
             ) : (
               <button type="button" className={styles.skipLink} onClick={leaveForToday}>
-                كمّل بعدين
+                {g("start.later")}
               </button>
             )}
 
@@ -324,7 +331,7 @@ export default function StartFlow() {
                   .filter(Boolean)
                   .join(" ")}
               >
-                {isLast ? (viewer?.authenticated ? "احفظ الخطة" : "احفظ خطتك — إنشاء حساب") : "التالي"}
+                {isLast ? (viewer?.authenticated ? g("start.save_plan") : g("start.save_plan_account")) : "التالي"}
                 {isLast ? <Check size={18} strokeWidth={2} /> : <ArrowLeft size={18} strokeWidth={1.8} />}
               </Button>
             </div>
@@ -341,6 +348,9 @@ function buildProfile(draft: StartDraft) {
   return {
     studentName: draft.studentName,
     phone: draft.phone,
+    /* ذكر ولا أنثى كما اختاره في الترحيب. null يعني ما سألناش بعد، والسيرفر
+       بيحفظها كده بدل ما يخمّن. */
+    gender: getGender(),
     systemId: draft.systemId,
     gradeYear: draft.gradeYear,
     trackId: draft.trackId,

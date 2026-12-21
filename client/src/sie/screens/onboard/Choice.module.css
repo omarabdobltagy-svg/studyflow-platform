@@ -411,3 +411,33 @@
   cursor: pointer;
   text-decoration: underline;
 }
+
+/* سؤال «ذكر ولا أنثى»: سطر واحد فوق السؤال الأول، مش شاشة لوحده. */
+.genderRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px;
+}
+
+.genderLabel {
+  font-size: 14px;
+  color: var(--ink-soft, #5a5a5a);
+}
+
+.genderChip {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d8d4cc);
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.genderChipOn {
+  border-color: var(--accent-ink, #b4430f);
+  background: var(--accent-soft, #fdeee6);
+  color: var(--accent-ink, #b4430f);
+}

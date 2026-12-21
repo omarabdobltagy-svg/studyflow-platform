@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ChevronDown, Plus, X } from "lucide-react";
+import { g } from "../../copy/gender";
 import {
   EXTERNAL_LABEL,
   PART_LABELS,
@@ -62,7 +63,7 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
   return (
     <section className={styles.step} data-entrance="true">
       <p className={styles.kicker}>السؤال التاني</p>
-      <h1 className={styles.title}>إنت واقف فين دلوقتي؟</h1>
+      <h1 className={styles.title}>{g("start.progress.title")}</h1>
       <p className={styles.sub}>
         بنقرا نشاطك من المنصة ونقولك إنت واقف فين. لو الاستنتاج غلط، صحّحه بضغطة واحدة والباقي بنستنتجه.
       </p>
@@ -119,7 +120,7 @@ export function StepProgress({ draft, patch }: { draft: StartDraft; patch: (next
         {subjects.length === 0 ? (
           <p className={styles.empty}>
             {draft.systemId === "OTHER"
-              ? "ضيف مادة واحدة على الأقل عشان نكمل."
+              ? g("start.progress.add_subject")
               : "اختار شعبتك في الخطوة الأولى عشان نعرض موادك."}
           </p>
         ) : (
@@ -220,7 +221,7 @@ function SubjectCard({
                 if (value.unknown) onChange({ ...value, unknown: false });
               }}
             >
-              {open ? "خلصت التصحيح" : !sentence || value.unknown ? "حدد وقوفك" : "تصحيح"}
+              {open ? g("start.progress.done_fixing") : !sentence || value.unknown ? g("start.progress.set_stand") : "تصحيح"}
             </button>
           </div>
 
