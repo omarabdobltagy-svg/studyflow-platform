@@ -297,7 +297,8 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
       error?: { message?: string };
     };
     if (!res.ok) {
-      return { text: "", finishReason: null, usage: body?.usageMetadata ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "خطأ من Google"}` };
+      /* جسم الرد كامل: رسالة «invalid argument» لوحدها مش بتقول أي وسيط غلط. */
+      return { text: "", finishReason: null, usage: body?.usageMetadata ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "خطأ من Google"} | ${JSON.stringify(body).slice(0, 700)}` };
     }
     const text = (body.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
     return { text, finishReason: body.candidates?.[0]?.finishReason ?? null, usage: body?.usageMetadata ?? null, error: null };

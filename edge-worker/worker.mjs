@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "37d97a166996ddb0a960d27864214ba3efc05f89";
+var BUILD_COMMIT = "06af554243f1ce7ce51cb9b4ca7080335075ada2";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(steps): \u0627\u0644\u0642\u0635 \u0639\u0644\u0649 \u062D\u062F\u0648\u062F \u0627\u0644\u062D\u0631\u0648\u0641 \u2014 \u0627\u0644\u0640surrogate \u0627\u0644\u0645\u0642\u0637\u0648\u0639 \u0643\u0627\u0646 \u0628\u064A\u0631\u062C\u0639 400";
-var BUILD_AT = "2026-12-21T04:57:44.212Z";
+var BUILD_SUBJECT = "fix(steps): \u0647\u064A\u062F\u0631\u0648\u062C\u064A\u0646 \u0623\u0648\u0644 \u0627\u0644\u0633\u0644\u0633\u0644\u0629\u060C \u062F\u0641\u0639\u0629 pregen \u0662\u060C \u0648\u0646\u0635 \u0666\u0660\u0660\u0660 \u062D\u0631\u0641";
+var BUILD_AT = "2026-12-21T04:58:27.667Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34199,7 +34199,7 @@ async function runModel(env, model, prompt) {
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      return { text: "", finishReason: null, usage: body?.usageMetadata ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "\u062E\u0637\u0623 \u0645\u0646 Google"}` };
+      return { text: "", finishReason: null, usage: body?.usageMetadata ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "\u062E\u0637\u0623 \u0645\u0646 Google"} | ${JSON.stringify(body).slice(0, 700)}` };
     }
     const text = (body.candidates?.[0]?.content?.parts ?? []).map((part) => part.text ?? "").join("");
     return { text, finishReason: body.candidates?.[0]?.finishReason ?? null, usage: body?.usageMetadata ?? null, error: null };
