@@ -16,6 +16,7 @@ import { WhySheet } from "../screens/why/WhySheet";
 import { MessageCircleQuestion, MoreHorizontal } from "lucide-react";
 import { isDemoMode } from "../core/demo";
 import { MoreSheet, type MoreAction } from "./MoreSheet";
+import { ProfileBadge } from "../screens/profile/ProfileBadge";
 import styles from "./AppShell.module.css";
 
 export function useSheetParams() {
@@ -196,6 +197,10 @@ export function AppShell({
             </p>
           ) : null}
         </header>
+        {/* «أكمل ملفك» في التدفق على الموبايل، في أول محتوى الشاشة: النسخة
+            العايمة كانت بتفضل فوق المحتوى في كل لقطة سكرول، فبقت بانر مطارد.
+            على الديسكتوب النسخة دي مخفية واللي بتظهر هي العايمة. */}
+        {onCanvas ? null : <ProfileBadge variant="inline" />}
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
         {children}
       </main>

@@ -70,17 +70,12 @@
   color: var(--text-muted, #9a9a9a);
 }
 
-/* الموبايل: نفس الكارت بس بعرض الشاشة، ملزوق فوق الدوك بدل ما يعوم في النص. */
+/* الموبايل: مفيش نسخة عايمة خالص. كل كارت «أكمل ملفك» على الموبايل بيعيش في
+   التدفق (variant="inline" من AppShell)، فمفيش بانر بيطارد المحتوى في أي شاشة.
+   على الديسكتوب النسخة العايمة هي اللي بتظهر، وبتقعد في المساحة الفاضية. */
 @media (max-width: 560px) {
-  .badge {
-    position: sticky;
-    inset-inline: auto;
-    inset-block-end: calc(var(--dock-h, 112px) + 24px);
-    margin: 0 12px;
-    width: calc(100% - 24px);
-    max-width: 100%;
-    padding: 9px 12px;
-    box-sizing: border-box;
+  .badge[data-variant="float"] {
+    display: none;
   }
 }
 
