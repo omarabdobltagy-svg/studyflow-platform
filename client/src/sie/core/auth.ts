@@ -291,6 +291,13 @@ export async function fetchViewer(): Promise<Viewer> {
       throw err;
     }
 
+    /* ٤٠١ من `/auth/me` معناه إن الكوكي ميت. الكوكي HttpOnly فمفيش سكربت
+       يقدر يمسحه، والسيرفر هو اللي بيمسحه — مرة واحدة، من غير ما نستنى ردّه:
+       لو فضل على الجهاز، كل تحميل بيسأل بيه من الأول. */
+    if (status === 401) {
+      void call("/auth/logout", { method: "POST" }).catch(() => undefined);
+    }
+
     return { ...ANON, mode: isGuestMode() ? "guest" : "signed_out" };
   }
 }
