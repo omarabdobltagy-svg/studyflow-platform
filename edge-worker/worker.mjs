@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "b99149296168949c5665c5df8d6521c2198bf998";
+var BUILD_COMMIT = "33609e71ff51aeee97b337179187f7ed388c9b51";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "chore: stamp build";
-var BUILD_AT = "2026-12-21T04:38:42.522Z";
+var BUILD_SUBJECT = "chore(debug): \u0632\u0645\u0646 \u0643\u0644 \u0645\u0648\u062F\u064A\u0644 \u0648\u0627\u0644\u0631\u062F \u0627\u0644\u062E\u0627\u0645 \u0641\u064A trail \u0627\u0644\u062E\u0637\u0648\u0627\u062A";
+var BUILD_AT = "2026-12-21T04:40:02.774Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34186,7 +34186,15 @@ async function runModel(env, model, prompt) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: prompt.system }] },
         contents: [{ role: "user", parts: [{ text: prompt.user }] }],
-        generationConfig: { maxOutputTokens: 1200, temperature: 0.3, responseMimeType: "application/json" }
+        generationConfig: {
+          /* ١٢٠٠ كانت بتخلص في التفكير: 3.8 flash صرف ١١٥٢ توكن تفكير وفضل
+             للمخرج ٤٨، فرجع JSON مقطوع. السقف اتفتح، والتفكير اتقفل على flash
+             نفسه — الخطوات محتاجة مخرج، مش شرح. */
+          maxOutputTokens: 3e3,
+          temperature: 0.3,
+          responseMimeType: "application/json",
+          .../flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}
+        }
       })
     });
     const body = await res.json().catch(() => ({}));

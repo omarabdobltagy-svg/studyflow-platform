@@ -278,7 +278,15 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: prompt.system }] },
         contents: [{ role: "user", parts: [{ text: prompt.user }] }],
-        generationConfig: { maxOutputTokens: 1200, temperature: 0.3, responseMimeType: "application/json" },
+        generationConfig: {
+          /* ١٢٠٠ كانت بتخلص في التفكير: 3.8 flash صرف ١١٥٢ توكن تفكير وفضل
+             للمخرج ٤٨، فرجع JSON مقطوع. السقف اتفتح، والتفكير اتقفل على flash
+             نفسه — الخطوات محتاجة مخرج، مش شرح. */
+          maxOutputTokens: 3000,
+          temperature: 0.3,
+          responseMimeType: "application/json",
+          ...(/flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
       }),
     });
     const body = (await res.json().catch(() => ({}))) as {
