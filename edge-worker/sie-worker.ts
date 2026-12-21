@@ -963,6 +963,22 @@ export default {
           );
         }
 
+        /* نداء موديل زي الـbrief بالظبط، وكان من غير حد للمعدّل: حساب واحد
+           يقدر يضرب الراوت في لوب ويفضّي الحصة. */
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse(
+            {
+              source: "facts",
+              model: null,
+              facts,
+              insight: factsOnly,
+              noteAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني",
+            },
+            429,
+            setCookies,
+          );
+        }
+
         const runner = runnerFor(request, env);
 
         // Same rule as the brief: a stored reading for this exact set of facts
