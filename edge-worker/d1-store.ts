@@ -105,8 +105,12 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
           .bind(normalized)
           .first<AccountRow>();
         return row ? toRecord(row) : null;
-      } catch {
-        /* a database that has not run 0009 yet has no such column */
+      } catch (error) {
+        /* عمود مش موجود على قاعدة لسه ما شغّلتش 0009: ده «مفيش»، وردّه null
+           صح. أي خطأ تاني (D1 وقع، استعلام غلط) بيتقال في اللوج — من غيره
+           كان بيبان كأنه «مفيش حساب بالبريد ده»، والطالب يفضل يحاول من غير
+           ما حد يعرف إن فيه عطل. */
+        console.error("findByRecoveryEmail failed", error instanceof Error ? error.message : String(error));
         return null;
       }
     },
@@ -159,8 +163,10 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
       const value = Number(row?.personal_scope ?? 0) === 1;
       personalScopeCache.set(userId, value);
       return value;
-    } catch {
-      /* a database that has not run 0011 yet has no such column: not personal */
+    } catch (error) {
+      /* نفس القاعدة: عمود ناقص معناها «مش شخصي»، لكن خطأ حقيقي بيتقال في
+         اللوج بدل ما يتحوّل بصمت لـ«مش شخصي» (وده بيغيّر اللي الطالب بيشوفه). */
+      console.error("personalScopeFor failed", error instanceof Error ? error.message : String(error));
       return false;
     }
   }
