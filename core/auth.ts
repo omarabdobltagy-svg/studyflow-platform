@@ -125,6 +125,8 @@ export interface AuthViewer {
 
 export interface AuthAccountRecord {
   id: string;
+  /** `accounts.personal_scope`: the plan may use this student's own book. */
+  personalScope?: boolean;
   identifierNormalized: string;
   identifierKind: "phone" | "email";
   displayName: string;
@@ -400,6 +402,7 @@ export function toViewer(record: AuthAccountRecord): AuthViewer {
     identifierMasked: maskIdentifier(record.identifierNormalized, record.identifierKind),
     displayName: record.displayName,
     identifierKind: record.identifierKind,
+    personalScope: record.personalScope === true,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */

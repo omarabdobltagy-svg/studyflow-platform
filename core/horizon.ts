@@ -66,7 +66,7 @@ function remainingBySubject(
      that decision. */
   /* The marker is the account, not the seed flag: four registered accounts
      carry a seeded state, and the account this scope belongs to does not. */
-  const personal = isPersonalScope(snapshot.viewer?.userId, snapshot.isSeed);
+  const personal = isPersonalScope(snapshot.viewer?.personalScope, snapshot.isSeed);
   const paused = new Set(personal ? OMAR_PLAN_EXCLUDED_SUBJECT_IDS : []);
   for (const subject of snapshot.roadmap.subjects) {
     if (paused.has(subject.subjectId)) continue;
@@ -116,7 +116,7 @@ export function buildDatedHorizon(
   days = 21,
   /* The branch cursors are one student's position; everyone else gets the book
      without them, which is the same rule the planner follows. */
-  branches: ArabicBranch[] = isPersonalScope(snapshot.viewer?.userId, snapshot.isSeed) ? ARABIC_BRANCHES : neutralBranches(),
+  branches: ArabicBranch[] = isPersonalScope(snapshot.viewer?.personalScope, snapshot.isSeed) ? ARABIC_BRANCHES : neutralBranches(),
 ): HorizonDay[] {
   const real = snapshot.plan.days ?? [];
   const horizon: HorizonDay[] = real.slice(0, days).map((day) => ({

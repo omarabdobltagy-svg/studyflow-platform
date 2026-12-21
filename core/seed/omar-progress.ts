@@ -111,19 +111,21 @@ export const OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
  * appears as a task.
  */
 /**
- * The account this file describes.
+ * Whose data this file describes.
  *
  * Everything below — the paused subject, the branch cursors, the captured
  * lectures — is a fact about one student's own book. `isSeed` is not that
  * marker: four registered accounts carry a seeded state and the account this
  * data belongs to does not, so gating on the flag alone would hand his paused
  * subject back to him and someone else's book to everyone else.
+ *
+ * Nor is the id: an account number written into the planner is a fact about a
+ * database row, and it belongs in that row. `accounts.personal_scope` says it
+ * (migrations/0011_personal_scope.sql), the state loader copies it onto the
+ * student, and this function only reads the answer.
  */
-export const OMAR_ACCOUNT_ID = "u_c06f671284584e6a";
-
-/** True only for the account whose own data the seed constants describe. */
-export function isPersonalScope(studentId: string | null | undefined, isSeed: boolean): boolean {
-  return isSeed || studentId === OMAR_ACCOUNT_ID;
+export function isPersonalScope(personalScope: boolean | null | undefined, isSeed: boolean): boolean {
+  return isSeed || personalScope === true;
 }
 
 export const OMAR_PLAN_EXCLUDED_SUBJECT_IDS: string[] = [
