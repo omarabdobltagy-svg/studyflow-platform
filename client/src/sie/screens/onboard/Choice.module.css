@@ -3,8 +3,10 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: #08090b;
-  color: #f4f1eb;
+  /* الخلفية والنص من الثيم: كانت ثابتة غامقة، فالشيت في الوضع الفاتح كان
+     بيطلع غامق والنص عليه 2.62. القاعدة: اللايت يفضل لايت. */
+  background-color: var(--bg, #08090b);
+  color: var(--text, var(--text, #f4f1eb));
   padding: 0 20px;
 }
 
@@ -29,7 +31,7 @@
 
 .sub {
   margin: 4px 0 0;
-  color: #9b968e;
+  color: var(--text-muted, #9b968e);
   font-size: 11px;
   line-height: 1.55;
 }
@@ -89,7 +91,7 @@
 }
 
 .optOn .tagEst {
-  color: color-mix(in srgb, var(--accent) 80%, var(--text-muted));
+  color: var(--accent-ink, #b4430f);
   border: 0;
   background: none;
 }
@@ -105,7 +107,7 @@
   align-items: center;
   gap: 6px;
   margin: 9px 0 0;
-  color: #9b968e;
+  color: var(--text-muted, #9b968e);
   font-size: 10.5px;
   line-height: 1.7;
 }
@@ -114,7 +116,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #d9a227;
+  background: var(--warn, #d9a227);
   flex: 0 0 auto;
 }
 
@@ -152,7 +154,7 @@
   border-radius: 7px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   background: transparent;
-  color: #9b968e;
+  color: var(--text-muted, #9b968e);
   cursor: pointer;
 }
 
@@ -173,14 +175,14 @@
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: #f4f1eb;
+  color: var(--text, #f4f1eb);
   font-family: inherit;
   font-size: 13px;
   cursor: pointer;
 }
 
 .calDayOn {
-  background: #e65518;
+  background: var(--signal, #e65518);
   box-shadow: 0 8px 22px -10px rgba(230, 85, 24, 0.95);
 }
 
@@ -197,7 +199,7 @@
   content: "";
   width: 13px;
   height: 1px;
-  background: #66625c;
+  background: var(--text-muted, #66625c);
 }
 
 .modes {
@@ -234,13 +236,13 @@
 }
 
 .modeName {
-  color: #9b968e;
+  color: var(--text-muted, #9b968e);
   font-size: 13px;
   font-weight: 600;
 }
 
 .modeOn .modeName {
-  color: #f4f1eb;
+  color: var(--text, #f4f1eb);
 }
 
 .modeValue {
@@ -252,7 +254,7 @@
 }
 
 .modeOn .modeValue {
-  color: #ff7c3f;
+  color: var(--accent-ink, #b4430f);
 }
 
 .modeWhy {
@@ -262,11 +264,12 @@
 }
 
 .modeOn .modeWhy {
-  color: #a89a92;
+  color: var(--text-muted, #a89a92);
 }
 
 .def {
-  color: #e65518;
+  /* #B4430F على وردي فاتح كان 4.39 — تحت 4.5 بشعرة. */
+  color: color-mix(in srgb, var(--accent-ink, #b4430f) 88%, #000);
   border: 1px solid rgba(230, 85, 24, 0.35);
   background: rgba(230, 85, 24, 0.1);
   border-radius: 5px;
@@ -289,7 +292,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 8px 14px;
-  color: #9b968e;
+  color: var(--text-muted, #9b968e);
   font-size: 12px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
@@ -300,12 +303,12 @@
 
 .eqRes {
   background: rgba(230, 85, 24, 0.07);
-  box-shadow: inset 2px 0 0 #e65518;
-  color: #f4f1eb;
+  box-shadow: inset 2px 0 0 var(--signal, #e65518);
+  color: var(--text, #f4f1eb);
 }
 
 .eqValue {
-  color: #fff;
+  color: var(--text, #f4f1eb);
   font-size: 16.5px;
   font-weight: 600;
 }
@@ -336,7 +339,8 @@
   height: 48px;
   border: 0;
   border-radius: 14px;
-  background: #e65518;
+  background: var(--signal, #e65518);
+  /* نص الزر حبر غامق على الأكسنت في الوضعين: الأبيض على #E65518 كان 3.26. */
   color: #0b0b0d;
   font-family: inherit;
   font-size: 15px;
@@ -382,7 +386,7 @@
 
 .check {
   margin-inline-start: auto;
-  color: #ff7c3f;
+  color: var(--accent-ink, #b4430f);
   font-size: 13px;
   font-weight: 700;
 }
