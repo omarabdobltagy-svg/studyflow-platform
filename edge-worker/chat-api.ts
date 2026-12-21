@@ -575,11 +575,46 @@ async function streamFromGemini(
 
   if (debug) console.log("chat: upstream open", JSON.stringify({ t: Date.now() - startedAt, status: upstream.status }));
   if (!upstream.ok || !upstream.body) {
-    const detail = await upstream.text().catch(() => "");
+    let detail = await upstream.text().catch(() => "");
     /* One line per request: how many, which model, and what came back. The
        rate limit is a fact about the account, and guessing it is worse than
        counting it. */
-    console.log("chat: upstream refused", JSON.stringify({ status: upstream.status, model, t: Date.now() - startedAt }));
+    /* The status alone does not say why: 429 is a different problem from a bad
+       key or a model that is not available to this project. The body Google
+       sends back names the reason (RESOURCE_EXHAUSTED, API_KEY_INVALID,
+       quotaId per-day vs per-minute), so it is logged with the status instead
+       of being thrown away. No key material is in it. */
+    console.log(
+      "chat: upstream refused",
+      JSON.stringify({
+        status: upstream.status,
+        model,
+        t: Date.now() - startedAt,
+        keyPresent: Boolean(key),
+        keyTail: key ? key.slice(-4) : null,
+        retryAfter: upstream.headers.get("retry-after"),
+        detail: detail.slice(0, 400),
+      }),
+    );
+    /* A 429 is usually the minute window, not the day: most of them clear by
+       themselves. Waiting twice costs the student twenty seconds once; dropping
+       to a weaker model costs him the answer every time. */
+    if (upstream.status === 429) {
+      for (const waitMs of [5000, 15000]) {
+        await new Promise((resolve) => setTimeout(resolve, waitMs));
+        const retry = await call(body);
+        if (retry.ok && retry.body) {
+          console.log("chat: retry cleared", JSON.stringify({ after: waitMs, model }));
+          upstream = retry;
+          break;
+        }
+        detail = await retry.text().catch(() => "");
+        console.log(
+          "chat: retry refused",
+          JSON.stringify({ after: waitMs, status: retry.status, retryAfter: retry.headers.get("retry-after"), detail: detail.slice(0, 300) }),
+        );
+      }
+    }
     if (upstream.status === 429) {
       /* The quota is a ceiling on Gemini, not on the assistant. A plain question
          is answered by the other model in this same worker, and the student is
@@ -589,9 +624,26 @@ async function streamFromGemini(
         Boolean(videoUrl) || req.attachments.some((item) => item.kind === "pdf" || item.kind === "image");
       if (!needsGoogle) {
         const fallback = await respondWithWorkersAi(req, snapshot, env);
-        const body = await fallback.text().catch(() => "");
+        const raw = await fallback.text().catch(() => "");
+        /* A one-word answer is worse than an honest refusal: the student reads a
+           shrug and stops trusting the screen. */
+        const spoken = [...raw.matchAll(/"delta":"((?:[^"\\]|\\.)*)"/g)]
+          .map((match) => match[1])
+          .join("")
+          .replace(/\\n/g, " ")
+          .trim();
+        /* The small model names the machinery it was handed. The words are cut
+           here, and the answer is re-framed from the cleaned text so nothing it
+           wrote reaches the screen unfiltered. */
+        const cleaned = scrubInternal(spoken);
+        if (cleaned.length >= 15) {
+          return new Response(frame({ delta: cleaned }) + frame({ done: true, model: null }), {
+            status: 200,
+            headers: sseHeaders(),
+          });
+        }
         return new Response(
-          frame({ delta: "الجواب ده من نموذج أسرع، لأن المساعد الأساسي مشغول دلوقتي.\n\n" }) + body,
+          frame({ errorAr: "المساعد مشغول دلوقتي، جرّب تاني بعد شوية." }) + frame({ done: true, model: null }),
           { status: 200, headers: sseHeaders() },
         );
       }
@@ -600,7 +652,7 @@ async function streamFromGemini(
           errorAr: videoUrl
             ? "تلخيص الفيديو محتاج المساعد الأساسي، وهو مشغول دلوقتي. جرّب بعد شوية أو اسأل من غير لينك."
             : "الملف أو البحث محتاج المساعد الأساسي، وهو مشغول دلوقتي. جرّب بعد شوية.",
-        }) + frame({ done: true, model, ...(debug ? { detail: detail.slice(0, 300) } : {}) }),
+        }) + frame({ done: true, model, ...(debug ? { detail: detail.slice(0, 300), upstreamStatus: upstream.status } : {}) }),
         { status: 200, headers: sseHeaders() },
       );
     }
@@ -617,9 +669,10 @@ async function streamFromGemini(
       const encoder = new TextEncoder();
       const reader = events.getReader();
       let sent = 0;
-      /* «usage» كان معرّف جوّه geminiEventReader ومستخدم هنا، فكل رد كان
-         بيرمي ReferenceError من أول chunk والـcatch بيسمّيه «الاتصال اتقطع».
-         (tsc: chat-api.ts 690 TS2304 و707 TS18004). */
+      /* The token counts arrive on the same events as the text, but this is a
+         different function from the reader that fills them: reading `usage`
+         here without declaring it threw a ReferenceError on the first chunk,
+         and every answer ended as «الاتصال اتقطع» before its `done` frame. */
       let usage: Record<string, unknown> | null = null;
       /* A comment frame every 10s: a proxy that buffers until it has "enough"
          still forwards these, and the connection stays visibly open while the
@@ -694,6 +747,21 @@ async function streamFromGemini(
  * answer arrives as one delta and the screen says so rather than pretending a
  * typing effect it does not have.
  */
+/* The fallback model narrates its own machinery: it writes the field names it
+   was handed — todayPlan, planBlock, nodeId — and Arabic that reads like a
+   translation. A student reading «todayPlan» learns nothing except that the
+   screen is broken, so the tokens are cut before the words reach him. */
+export function scrubInternal(text: string): string {
+  return text
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/\b[a-z]+(?:[A-Z][A-Za-z0-9]*)+\b/g, " ")
+    .replace(/\b[a-z]+_[a-z_]+\b/g, " ")
+    .replace(/(^|\s)(?:todayPlan|planBlock|nodeId|dayIso|snapshot|ops)(?=\s|$)/g, " ")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/\s+([،.!؟:])/g, "$1")
+    .trim();
+}
+
 async function respondWithWorkersAi(
   req: NormalizedRequest,
   snapshot: CoreBootstrapSnapshot | null,
@@ -710,9 +778,19 @@ async function respondWithWorkersAi(
     );
   }
   const model = env.CHAT_MODEL || "@cf/meta/llama-3.1-8b-instruct";
+  /* The small model does not hold the long prompt: it answers a greeting with
+     «لا حاجة.» when it is handed the whole rulebook. It gets a short brief and
+     the numbers it may quote, nothing else. */
+  const brief = `انت «مِحور»، مساعد دراسة لطالب في تانية بكالوريا.
+- رد بالعربي المصري، جملة لجملتين، من غير مقدمات.
+- لو مش متأكد قول «مش متأكد» — متخمنش.
+- ممنوع ترد بكلمة واحدة أو «لا حاجة».
+- اتكلم مصري طبيعي زي ما بتتكلم مع صاحبك، ومتترجمش من الإنجليزي حرفيًا.
+- ممنوع تكتب أي اسم إنجليزي داخلي زي todayPlan أو planBlock أو «البلوك» — قول «خطتك» و«الخطوات».
+- الأرقام دي هي المسموح بيها بس: ${planContextFor(snapshot).slice(0, 600)}`;
   const messages = [
-    { role: "system", content: systemPromptFor(snapshot, req.mode) },
-    ...req.turns.map((turn) => ({ role: turn.role, content: turn.text })),
+    { role: "system", content: brief },
+    ...req.turns.slice(-6).map((turn) => ({ role: turn.role, content: turn.text })),
   ];
   const block = attachmentBlock(req.attachments);
   if (block) messages.push({ role: "user", content: block });

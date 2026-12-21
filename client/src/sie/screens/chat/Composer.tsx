@@ -64,6 +64,13 @@ export function Composer(props: ComposerProps) {
 
   return (
     <div className={styles.shell}>
+      {/* Above the box, not under it: at 360px the note under the composer sat
+          off the bottom edge, so a refused microphone looked like a dead button. */}
+      {(props.errorAr || voice.errorAr || props.extracting) && (
+        <div className={styles.note} role={props.errorAr || voice.errorAr ? "alert" : "status"}>
+          {props.extracting ? "بقرا الملف…" : (props.errorAr ?? voice.errorAr)}
+        </div>
+      )}
       <div className={styles.composer} data-recording={voice.recording ? "true" : undefined}>
         {props.attachments.length > 0 && (
           <div className={styles.chips}>
@@ -187,13 +194,6 @@ export function Composer(props: ComposerProps) {
         </div>
       </div>
 
-      {(props.errorAr || voice.errorAr || props.extracting) && (
-        <div className={styles.note} role="status">
-          {props.extracting
-            ? "بقرا الملف…"
-            : props.errorAr ?? voice.errorAr}
-        </div>
-      )}
       {voice.recording && <div className={styles.note}>الكلام بيتكتب قدامك — تقدر توقف في أي وقت</div>}
     </div>
   );

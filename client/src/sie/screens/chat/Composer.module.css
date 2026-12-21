@@ -97,7 +97,8 @@
 }
 
 .planToggle {
-  min-height: 34px;
+  /* 34px read as a label; a control is 44px at least. */
+  min-height: 44px;
   padding: 0 12px;
   border-radius: var(--r-pill);
   border: 1px solid var(--edge);

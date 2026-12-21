@@ -66,6 +66,8 @@ const PACE_MIN_CHARS = 400;
 const PACE_TARGET_MS = 5000;
 const PACE_MIN_RATE = 400;
 const PACE_MAX_RATE = 1200;
+/* Chips the composer holds at once. More than this and the box is a wall. */
+const MAX_ATTACHMENTS = 6;
 const STORE_KEY = "sie:chat:v4";
 /* Every earlier key is dropped, not carried over. A conversation that still
    holds an answer from before a numbers fix shows the student two different
@@ -243,6 +245,9 @@ export default function ChatScreen() {
   const pinnedRef = useRef(true);
   const controllerRef = useRef<AbortController | null>(null);
   const attachRef = useRef<() => void>(() => undefined);
+  /* Set in the same tick as the first tap on إرسال, so a second tap that lands
+     before React re-renders cannot start a second request. */
+  const sendingRef = useRef(false);
   const planCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -378,6 +383,21 @@ export default function ChatScreen() {
     if (pinnedRef.current) scrollToBottom();
   }, [visible.length, scrollToBottom]);
 
+  /* The thread stays pinned to its bottom while the student has not scrolled
+     away. A reply that grows after the last scroll — a wrapped line, a loaded
+     font, a plan card — used to push its own end below the fold. The observer
+     follows the content, not the event that changed it. */
+  useEffect(() => {
+    const node = threadRef.current;
+    const inner = node?.firstElementChild as HTMLElement | null;
+    if (!node || !inner || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (pinnedRef.current) node.scrollTop = node.scrollHeight;
+    });
+    observer.observe(inner);
+    return () => observer.disconnect();
+  }, []);
+
   const onThreadScroll = () => {
     const node = threadRef.current;
     if (!node) return;
@@ -393,10 +413,6 @@ export default function ChatScreen() {
     const day = snapshot?.plan.days.find((d) => d.date === snapshot.todayIso) ?? null;
     return day?.nodes ?? [];
   }, [snapshot]);
-  const todayMinutes = useMemo(
-    () => todayNodes.reduce((sum, node) => sum + Math.max(0, node.estimateMin), 0),
-    [todayNodes],
-  );
 
   const facts = useMemo(() => {
     if (!snapshot) return null;
@@ -415,29 +431,48 @@ export default function ChatScreen() {
     return { subjects, today, nextDated, approx, daysTo };
   }, [snapshot]);
 
-  const pickFiles = useCallback(async (files: FileList | null) => {
-    if (!files || !files.length) return;
-    setExtracting(true);
-    setError(null);
-    const accepted: ExtractedFile[] = [];
-    const failures: string[] = [];
-    for (const file of Array.from(files).slice(0, 4)) {
-      try {
-        accepted.push(await extractFile(file));
-      } catch (failure) {
-        failures.push((failure as Error).message);
+  const pickFiles = useCallback(
+    async (files: FileList | null) => {
+      if (!files || !files.length) return;
+      setExtracting(true);
+      setError(null);
+      const incoming = Array.from(files);
+      /* Every file is either a chip or a reason. Cutting the list at four in
+         silence made a plan he attached look sent when it never left the phone. */
+      const room = Math.max(0, MAX_ATTACHMENTS - attachments.length);
+      const accepted: ExtractedFile[] = [];
+      const failures: string[] = [];
+      if (incoming.length > room) {
+        failures.push(`أقصى عدد ${arDigits(MAX_ATTACHMENTS)} ملفات في الرسالة — ${arDigits(incoming.length - room)} من الملفات مش هتتبعت.`);
       }
-    }
-    setAttachments((previous) => [...previous, ...accepted].slice(0, 4));
-    if (failures.length) setError(failures[0]);
-    setExtracting(false);
-  }, []);
+      for (const file of incoming.slice(0, room)) {
+        try {
+          accepted.push(await extractFile(file));
+        } catch (failure) {
+          failures.push((failure as Error).message);
+        }
+      }
+      if (accepted.length) setAttachments((previous) => [...previous, ...accepted].slice(0, MAX_ATTACHMENTS));
+      /* Every reason, not the first one: three files failing with one message
+         reads as one file failing. */
+      if (failures.length) setError(failures.join(" · "));
+      setExtracting(false);
+    },
+    [attachments.length],
+  );
 
   const send = useCallback(
     async (override?: string) => {
       const text = (override ?? input).trim();
-      if (streaming || folding) return;
+      if (sendingRef.current || streaming || folding) return;
       if (!text && !attachments.length) return;
+      /* «دي خطتي» without a plan compares an empty sheet: it answered with a
+         list of «مش عندي» instead of asking for the file. */
+      if (planMode && !attachments.length && text.length < 60) {
+        setError("دي خطتي محتاجة الخطة نفسها — ارفعها كملف أو الصقها في الرسالة، وبعدها أقارنها بخطة المنصة.");
+        return;
+      }
+      sendingRef.current = true;
 
       const chatId = active.id;
       const userMessage: ChatMessage = {
@@ -509,6 +544,7 @@ export default function ChatScreen() {
           error: outcome.errorAr ?? null,
           interrupted: Boolean(fullText.trim()),
         });
+        sendingRef.current = false;
         return;
       }
       // The plan block is parsed from the finished text: half a JSON block is
@@ -539,6 +575,7 @@ export default function ChatScreen() {
               },
         ),
       }));
+      sendingRef.current = false;
     },
     [active, appendTo, attachments, finishReveal, folding, input, isMain, patchChat, patchMessage, planMode, streaming, visible],
   );
@@ -613,6 +650,10 @@ export default function ChatScreen() {
 
   const startChat = useCallback(async () => {
     if (folding) return;
+    /* A new chat opened over a reply in flight used to abort the stream and
+       leave nothing behind. The reply that arrived stays, marked, before the
+       new chat opens. */
+    if (streaming) stop();
     if (!isMain && active.messages.length > 0 && !active.summarized) {
       await foldChat(active.id);
     }
@@ -756,8 +797,7 @@ export default function ChatScreen() {
                       ) : null}
                       {facts.today && facts.today.nodes.length > 0 ? (
                         <>
-                          ، والنهارده <b>{arDigits(facts.today.nodes.length)} خطوات</b> بسقف{" "}
-                          <b>{arDigits(facts.today.capMin)} دقيقة</b>
+                          ، والنهارده <b>{arDigits(facts.today.nodes.length)} خطوات</b>
                         </>
                       ) : null}
                       .
@@ -789,7 +829,7 @@ export default function ChatScreen() {
                     <span className={styles.cardTitle}>أذاكر إيه النهاردة؟</span>
                     <span className={styles.cardDesc}>
                       {facts?.today
-                        ? `${arDigits(facts.today.nodes.length)} خطوات · ${arDigits(facts.today.capMin)} دقيقة`
+                        ? `${arDigits(facts.today.nodes.length)} خطوات`
                         : "خطوات النهاردة من خطتك"}
                     </span>
                   </span>
@@ -817,14 +857,13 @@ export default function ChatScreen() {
                   <div className={styles.todayHead}>
                     <span>النهاردة في خطتك</span>
                     <span>
-                      {arDigits(todayNodes.length)} خطوات · {arDigits(todayMinutes)} دقيقة
+                      {arDigits(todayNodes.length)} خطوات
                     </span>
                   </div>
                   {todayNodes.map((node) => (
                     <div key={node.id} className={styles.todayRow}>
                       <span className={styles.todayMark} aria-hidden="true" />
                       <span className={styles.todayTitle}>{arTitle(node.title)}</span>
-                      <span className={styles.todayMin}>{`${arDigits(node.estimateMin)} دقيقة`}</span>
                     </div>
                   ))}
                 </div>

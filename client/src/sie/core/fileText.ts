@@ -26,8 +26,14 @@ function extensionOf(name: string): string {
   return dot === -1 ? "" : name.slice(dot + 1).toLowerCase();
 }
 
+/* Formats a phone camera hands over by default but the model cannot read. They
+   used to slip through as «صورة» and only fail after the send, when the answer
+   came back «محتاج المساعد الأساسي». They are refused at the picker instead. */
+const REFUSED_IMAGE_EXT = ["heic", "heif", "avif", "tif", "tiff", "bmp", "gif"];
+
 export function attachmentKindOf(file: File): "text" | "pdf" | "doc" | "image" | "unknown" {
   const ext = extensionOf(file.name);
+  if (REFUSED_IMAGE_EXT.includes(ext)) return "unknown";
   if (file.type.startsWith("image/") || ["png", "jpg", "jpeg", "webp"].includes(ext)) return "image";
   if (ext === "pdf" || file.type === "application/pdf") return "pdf";
   if (ext === "docx") return "doc";
@@ -118,6 +124,10 @@ async function fileToBase64(file: File): Promise<string> {
 }
 
 export async function extractFile(file: File): Promise<ExtractedFile> {
+  const ext = extensionOf(file.name);
+  if (REFUSED_IMAGE_EXT.includes(ext)) {
+    throw new Error(`صورة «${file.name}» بصيغة ${ext.toUpperCase()} والموديل مش بيقراها. حوّلها JPG أو PNG وابعتها تاني.`);
+  }
   if (file.size > MAX_FILE_BYTES) {
     throw new Error(`«${file.name}» أكبر من ١٠ ميجا. ابعته أصغر أو قسّمه.`);
   }

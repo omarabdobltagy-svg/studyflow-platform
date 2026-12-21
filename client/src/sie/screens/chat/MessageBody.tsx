@@ -30,10 +30,12 @@ function inlineSegments(line: string): Inline[] {
   return segments;
 }
 
-/** A Latin token inside an Arabic line — a revision id, an address, a storage
-    key — is reordered by the bidi algorithm unless it is isolated, and then it
-    reads back scrambled. Wrapping the run keeps it as one left-to-right word. */
-const LATIN_RUN = /[A-Za-z][A-Za-z0-9_.@:#/-]*/g;
+/** A Latin run inside an Arabic line — a revision id, an address, a storage
+    key, or a whole English sentence — is reordered by the bidi algorithm unless
+    it is isolated. The run is a *sentence*, not a word: isolating every word
+    separately laid an English sentence out right-to-left, word by word, so it
+    read backwards. Spaces inside the run belong to it. */
+const LATIN_RUN = /[A-Za-z][A-Za-z0-9_.@:#/'’-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9_.@:#/'’-]*)*/g;
 
 function isolateLatin(text: string): React.ReactNode[] {
   const out: React.ReactNode[] = [];
@@ -74,7 +76,7 @@ function renderLine(line: string, key: number): React.ReactNode {
     string that no longer matches the thing it names. */
 function digitsForReading(text: string): string {
   return text
-    .split(/([A-Za-z][A-Za-z0-9_.@:#/-]*)/g)
+    .split(/([A-Za-z][A-Za-z0-9_.@:#/'’-]*(?:[ \t]+[A-Za-z0-9][A-Za-z0-9_.@:#/'’-]*)*)/g)
     .map((part) => (/^[A-Za-z]/.test(part) ? part : arDigits(part)))
     .join("");
 }
