@@ -617,6 +617,10 @@ async function streamFromGemini(
       const encoder = new TextEncoder();
       const reader = events.getReader();
       let sent = 0;
+      /* «usage» كان معرّف جوّه geminiEventReader ومستخدم هنا، فكل رد كان
+         بيرمي ReferenceError من أول chunk والـcatch بيسمّيه «الاتصال اتقطع».
+         (tsc: chat-api.ts 690 TS2304 و707 TS18004). */
+      let usage: Record<string, unknown> | null = null;
       /* A comment frame every 10s: a proxy that buffers until it has "enough"
          still forwards these, and the connection stays visibly open while the
          model is thinking. */
