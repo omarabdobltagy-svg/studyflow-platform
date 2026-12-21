@@ -648,6 +648,14 @@
     isolation: isolate;
   }
   .cardBody { position: relative; z-index: 3; }
+  /* المسرح مساحته محسوبة: ٨٠٠ − الهيدر (~١١٠) − الـdock (١١٢) − ١٦ = ~٥٦٠.
+     القايمة بتتحرك جوه المسرح، مش جوه الصفحة، فالكارت مايتقطعش بالـdock. */
+  .scroll {
+    max-height: calc(100dvh - 232px);
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+  }
+  .scroll::-webkit-scrollbar { width: 0; height: 0; }
   .map { z-index: 1; }
   .lineNow {
     justify-content: center;
