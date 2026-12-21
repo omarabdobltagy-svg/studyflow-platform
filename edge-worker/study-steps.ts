@@ -305,13 +305,27 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
 }
 
 /**
- * Hydrogen بيرجع 503 «ضغط عالي» وهو مزنوق. محاولة واحدة إضافية بعد نص ثانية
- * بتكلّف حاجة بسيطة، وبعدها ننزل للموديل اللي بعده.
+ * إعادة المحاولة لموديل واحد بس، وعلى سبب واحد بس.
+ *
+ * Hydrogen بيرجع 503 «ضغط عالي» وهو مزنوق، فمحاولة إضافية بعد نص ثانية
+ * بتكلّف حاجة بسيطة. أما 429 (الحصة خلصت) وMAX_TOKENS (المخرج اتقطع) فمش
+ * حالات عارضة: نفس النداء هيرجع نفس الحاجة، وإعادة المحاولة بتضيّع وقت
+ * الطالب على الفاضي. وأول 429 في عمر الـisolate بيقفل المحاولة خالص.
  */
+const quotaExhausted = new Set<string>();
 async function runModelWithRetry(env: StepsEnv, model: string, prompt: { system: string; user: string }): Promise<ModelReply> {
+  if (quotaExhausted.has(model)) {
+    return { text: "", finishReason: null, usage: null, error: `HTTP 429: الحصة اليومية خلصت (${model})` };
+  }
   const first = await runModel(env, model, prompt);
-  const busy = first.error !== null && /503|high demand|overloaded/i.test(first.error);
-  if (!busy) return first;
+  if (first.error !== null && /\b429\b|quota/i.test(first.error)) {
+    quotaExhausted.add(model);
+    return first;
+  }
+  const retryable = model === (env.GEMINI_MODEL ?? "gemini-4-hydrogen")
+    && first.error !== null
+    && /503|high demand|overloaded/i.test(first.error);
+  if (!retryable) return first;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return runModel(env, model, prompt);
 }
