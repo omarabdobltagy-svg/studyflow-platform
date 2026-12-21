@@ -1143,6 +1143,8 @@ export default {
       "/horizon",
       "/follow",
       "/account",
+      "/terms",
+      "/privacy",
       "/account/delete",
       "/account/forgot",
       "/reset-password",
