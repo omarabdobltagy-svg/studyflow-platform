@@ -304,6 +304,11 @@ export async function signUp(identifier: string, password: string, displayName: 
   saveLastViewer(viewer);
   clearLocalAccount();
   exitGuestMode();
+  /* The demo flag has to end here too. It survived sign-up before, and every
+     snapshot is read through the device's demo marks (applyDemoProgress), so a
+     new account opened showing the lessons the previous visitor had ticked in
+     the demo. Those marks are the demo's, not this account's. */
+  clearDemoMode();
   return viewer;
 }
 
@@ -316,7 +321,7 @@ export async function signUp(identifier: string, password: string, displayName: 
  * (`LAST_KNOWN_KEY` in core/client.ts). Sign-out is the only place they are
  * dropped, and a deleted account drops them too.
  */
-const DEVICE_DRAFT_KEYS = ["sie:start:flow:v1", "sie:plan-draft:v1", "sie-last-known-snapshot"];
+const DEVICE_DRAFT_KEYS = ["sie:start:flow:v1", "sie:plan-draft:v1", "sie-last-known-snapshot", "sie-demo-progress"];
 
 export function forgetDeviceDrafts(): void {
   try {
