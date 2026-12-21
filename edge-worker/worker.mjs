@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a331930640f623901801626c16c9889cf3b10f09";
+var BUILD_COMMIT = "87ea61d288d5c67e2c9b4005ffb0322c6abba7cc";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(steps): \u0627\u0644\u062E\u0637\u0648\u0629 \u062A\u0627\u062E\u062F \u0646\u0635 \u0627\u0644\u0640hint \u0644\u0648 \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0633\u0645\u060C \u0648\u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0628\u0631\u0629 \u0627\u0644\u062F\u0631\u0633 \u064A\u062A\u0631\u0641\u0636\u060C \u0648\u0627\u0644\u0633\u0644\u0633\u0644\u0629 Hydrogen \u062B\u0645 lite \u062B\u0645 Qwen";
-var BUILD_AT = "2026-12-21T04:12:22.054Z";
+var BUILD_SUBJECT = "feat(steps): \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0643\u0644\u0645\u0629 \u0645\u0646 \u0646\u0635 \u0627\u0644\u062F\u0631\u0633 \u0628\u062A\u062D\u0633\u0628\u060C \u0648\u0627\u0644\u0640debug \u0628\u064A\u062D\u062A\u0641\u0638 \u0628\u0623\u0633\u0628\u0627\u0628 \u0627\u0644\u0631\u0641\u0636";
+var BUILD_AT = "2026-12-21T04:14:43.311Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34049,6 +34049,9 @@ function parseGeneratedStepsDetailed(raw, lesson) {
     return fail("JSON \u0645\u0643\u0633\u0648\u0631");
   }
   if (!Array.isArray(parsed)) return fail("\u0627\u0644\u0645\u062E\u0631\u064E\u062C \u0645\u0634 \u0645\u0635\u0641\u0648\u0641\u0629");
+  const textWords = new Set(
+    (lesson.text ?? "").replace(/[^\u0621-\u064A\s]/g, " ").split(/\s+/).filter((word) => word.length >= 5).slice(0, 4e3)
+  );
   const titleWords = lesson.title.replace(/[^\u0621-\u064A\s]/g, " ").split(/\s+/).filter((word) => word.length > 3);
   const steps = [];
   for (const item2 of parsed) {
@@ -34090,7 +34093,7 @@ function parseGeneratedStepsDetailed(raw, lesson) {
       continue;
     }
     const mentionsPage = lesson.pageStart !== null && new RegExp(`(\u0635|\u0635\u0641\u062D\u0629)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
-    const mentionsTitle = titleWords.some((word) => label.includes(word));
+    const mentionsTitle = titleWords.some((word) => label.includes(word)) || [...textWords].some((word) => label.includes(word));
     if (!mentionsPage && !mentionsTitle) {
       rejected.push({ label: label.slice(0, 40), why: "\u0645\u0634 \u0628\u064A\u0634\u0627\u0648\u0631 \u0639\u0644\u0649 \u0635\u0641\u062D\u0629 \u0648\u0644\u0627 \u0643\u0644\u0645\u0629 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646" });
       continue;
@@ -34257,6 +34260,7 @@ async function debugStepsForLesson(env, code) {
       return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
     }
     if (!base.raw && reply.text) base.raw = reply.text;
+    if (reply.text && parsed.rejected.length > 0) base.rejected = parsed.rejected;
     if (!base.aiError && reply.error) base.aiError = reply.error;
     if (!base.parseReason && parsed.reason) base.parseReason = parsed.reason;
   }
