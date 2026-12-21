@@ -14,8 +14,9 @@ import styles from "./ProfileBadge.module.css";
  * that is missing; it is announced (aria-live) instead of only drawn.
  */
 const DISMISS_KEY = "sie:profile-badge:dismissed";
+const DISMISS_EVENT = "sie:profile-badge:hide";
 
-export function ProfileBadge() {
+export function ProfileBadge({ variant = "float" }: { variant?: "float" | "inline" }) {
   const [pathname, navigate] = useLocation();
   const [hidden, setHidden] = React.useState(() => {
     try {
@@ -24,6 +25,13 @@ export function ProfileBadge() {
       return false;
     }
   });
+  /* نسختين من الكارت بيعيشوا في نفس الصفحة (واحدة عايمة للتليفون والتانية في
+     التدفق)، فالإخفاء لازم يسمع في الاتنين من غير ريلود. */
+  React.useEffect(() => {
+    const onHide = () => setHidden(true);
+    window.addEventListener(DISMISS_EVENT, onHide);
+    return () => window.removeEventListener(DISMISS_EVENT, onHide);
+  }, []);
   const step = readProfileStep();
   if (hidden) return null;
   /* بعد ما الملف يكمل، البادج بيودّي على الفجوات: العمق بيتعمل على مراحل. */
@@ -35,6 +43,7 @@ export function ProfileBadge() {
       /* الشاشة اللي فيها خطة أسبوعية ليها كارت في آخر الصفحة، والبادج كان
          قاعد على عنوانه. الراوت بيقول للـCSS يحرّكه. */
       data-route={pathname}
+      data-variant={variant}
       onClick={() => navigate(isProfileDone() ? "/profile/gaps" : "/profile")}
       aria-live="polite"
       aria-label="أكمل ملفك — فيه بيانات ناقصة بتضعّف الخطة"
@@ -62,12 +71,19 @@ export function ProfileBadge() {
             /* storage blocked: it hides for this view */
           }
           setHidden(true);
+          window.dispatchEvent(new Event(DISMISS_EVENT));
         }}
         onKeyDown={(event) => {
           if (event.key !== "Enter" && event.key !== " ") return;
           event.preventDefault();
           event.stopPropagation();
+          try {
+            localStorage.setItem(DISMISS_KEY, "1");
+          } catch {
+            /* storage blocked: it hides for this view */
+          }
           setHidden(true);
+          window.dispatchEvent(new Event(DISMISS_EVENT));
         }}
       >
         <X size={14} strokeWidth={2} aria-hidden="true" />

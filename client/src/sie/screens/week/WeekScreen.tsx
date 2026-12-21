@@ -14,6 +14,7 @@ import { weekOf } from "./calendarGrid";
 import { WeekAgenda } from "./WeekAgenda";
 import { WeekBoard } from "./WeekBoard";
 import { NodeSheet, type SheetNode } from "../canvas2/NodeSheet";
+import { ProfileBadge } from "../profile/ProfileBadge";
 import { WeekColumns } from "./WeekColumns";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "./calendarGrid";
@@ -248,6 +249,9 @@ export function WeekScreen() {
 
     return (
       <div className={styles.weekWrap} ref={rootRef}>
+        {/* على التليفون الكارت بيدخل في التدفق هنا، في أول الصفحة، بدل ما يعوم
+            فوق المحتوى. على الديسكتوب النسخة العايمة هي اللي بتظهر. */}
+        <ProfileBadge variant="inline" />
         {/* The plan exists before the interview does: it is built from the
             subjects and the minutes he already has. Finishing the interview
             is an offer on the plan, not a wall in front of it. */}

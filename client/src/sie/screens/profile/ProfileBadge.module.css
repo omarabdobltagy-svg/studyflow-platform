@@ -84,6 +84,33 @@
   }
 }
 
+/* ---- النسخة اللي في التدفق ----
+   الكارت العايم بيغطّي المحتوى على التليفون: شريط ثابت في كل لقطة. النسخة دي
+   قعدة في أول الصفحة كعنصر عادي، بتسكرول مع المحتوى ومش بتحجب حاجة. */
+.badge[data-variant="inline"] {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  /* على صفحة الأسبوع: العايم بيتشال، واللي في التدفق هو اللي بيظهر. */
+  .badge[data-route="/week"][data-variant="float"] {
+    display: none;
+  }
+
+  .badge[data-variant="inline"] {
+    position: static;
+    display: grid;
+    inset: auto;
+    margin: 0 0 10px;
+    width: 100%;
+    max-width: 100%;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    box-shadow: none;
+    animation: none;
+  }
+}
+
 .close:hover { opacity: 1; }
 
 .close {
