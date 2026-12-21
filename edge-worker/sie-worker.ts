@@ -27,6 +27,7 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
+import { logWorkerError } from "./error-log";
 import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLessonDetailed } from "./study-steps";
 
 /* ---- الجهاز ---------------------------------------------------------------
@@ -525,12 +526,88 @@ export default {
     );
   },
 
+  /*
+   * أي خطأ غير متوقع في الـworker بيعدي من هنا قبل ما الطالب يشوفه: بيتسجل
+   * بمعلومة تنفع (المسار، الكود، الوقت، رقم الـrequest)، والطالب بياخد رد
+   * بيقول الحقيقة — JSON لو الطلب API، وصفحة فيها زرار «جرّب تاني» لو صفحة.
+   */
   async fetch(
     request: Request,
     env: WorkerEnv,
     ctx?: { waitUntil(work: Promise<unknown>): void },
   ): Promise<Response> {
+    try {
+      return await this.handle(request, env, ctx);
+    } catch (error) {
+      const url = new URL(request.url);
+      const info = {
+        kind: "unhandled",
+        message: error instanceof Error ? `${error.name}: ${error.message}` : String(error),
+        detail: error instanceof Error ? (error.stack ?? null) : null,
+        path: url.pathname,
+        method: request.method,
+        ua: request.headers.get("user-agent"),
+        ray: request.headers.get("cf-ray"),
+      };
+      const work = logWorkerError(env, info);
+      if (ctx?.waitUntil) ctx.waitUntil(work);
+      else await work;
+      console.error("unhandled worker error", info.message);
+      if (url.pathname.startsWith("/api/")) {
+        return new Response(
+          JSON.stringify({
+            errorAr: "حصل خطأ عندنا — المشكلة مش في حسابك. جرّب تاني.",
+            code: "internal",
+          }),
+          {
+            status: 500,
+            headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+          },
+        );
+      }
+      return new Response(
+        `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>مِحور — حصل خطأ</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1113;color:#f2efe9;font-family:system-ui,sans-serif;padding:24px"><div style="max-width:420px;text-align:center"><h1 style="font-size:20px;margin:0 0 10px">حصل خطأ عندنا</h1><p style="font-size:14px;line-height:1.9;color:#b9b3a9;margin:0 0 18px">المشكلة مش في حسابك، وبياناتك محفوظة. جرّب تفتح الصفحة تاني.</p><button onclick="location.reload()" style="padding:10px 18px;border-radius:12px;border:1px solid #3a3f45;background:#1a1d21;color:#f2efe9;font-size:14px;font-weight:700;cursor:pointer">جرّب تاني</button></div></body></html>`,
+        {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+        },
+      );
+    }
+  },
+
+  async handle(
+    request: Request,
+    env: WorkerEnv,
+    ctx?: { waitUntil(work: Promise<unknown>): void },
+  ): Promise<Response> {
     const url = new URL(request.url);
+
+    /* انهيار في الواجهة بيوصل هنا. مش محتاج حساب: الانهيار ممكن يحصل قبل ما
+       نعرف مين الطالب. البلاغ بيقول المسار والرسالة بس — مفيش محتوى طالب
+       فيه، والسجل بيمنع تكرار التنبيه لنفس البصمة. */
+    if (url.pathname === "/api/client-error" && request.method === "POST") {
+      let payload: Record<string, unknown> = {};
+      try {
+        payload = (await request.json()) as Record<string, unknown>;
+      } catch {
+        payload = {};
+      }
+      const message = typeof payload.message === "string" ? payload.message : "client crash";
+      const component = typeof payload.component === "string" ? payload.component : "";
+      const path = typeof payload.path === "string" ? payload.path : url.pathname;
+      const work = logWorkerError(env, {
+        kind: "client",
+        message,
+        detail: component || null,
+        path,
+        method: "render",
+        ua: request.headers.get("user-agent"),
+        ray: request.headers.get("cf-ray"),
+      });
+      if (ctx?.waitUntil) ctx.waitUntil(work);
+      else await work;
+      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    }
 
     // The read-only API for ChatGPT: /api/openapi.json and /api/v1/*. It answers
     // before the app routes so a token request can never fall into the session
@@ -1146,6 +1223,18 @@ export default {
              الكود. رسالة بتخمّن السبب أسوأ من رسالة بتقول «مش عارف». */
           const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
           console.error("platforms handler failed", detail);
+          const work = logWorkerError(env, {
+            kind: "platforms",
+            message: detail,
+            detail: error instanceof Error ? (error.stack ?? null) : null,
+            path: url.pathname,
+            method,
+            userId: viewer.userId,
+            ua: request.headers.get("user-agent"),
+            ray: request.headers.get("cf-ray"),
+          });
+          if (ctx?.waitUntil) ctx.waitUntil(work);
+          else await work;
           return jsonResponse(
             {
               errorAr: "حفظ بيانات المنصات وقع على السيرفر — المشكلة عندنا مش عندك، وبنصلّحها",
