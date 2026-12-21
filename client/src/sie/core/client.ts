@@ -489,10 +489,16 @@ export const coreApiClient: CoreApiClient = {
          retrying it is what turns a stale cookie into a dead screen. Clear it
          and send him to sign in, once. */
       if ((err as { status?: number }).status === 401) {
+        /* الكوكي `sie_auth` HttpOnly: مفيش سكربت يقدر يمسحه، والكود هنا كان
+           بيمسح اسم مالوش وجود (`sie_session`) فالكوكي الميت بيفضل مكانه —
+           وكل تحميل بعده بيرد ٤٠١ ويرجّع لنفس الشاشة، وده اللي كان بيلفّ
+           الطالب في حلقة. المسح بقى من السيرفر: `/auth/logout` بيرد
+           `Set-Cookie: sie_auth=; Max-Age=0`. */
         try {
-          document.cookie = "sie_session=; Max-Age=0; path=/";
+          await fetch(buildUrl("/auth/logout"), { method: "POST", credentials: "include" });
         } catch {
-          /* nothing to clear */
+          /* حتى لو المسح فشل، الرحلة تروح للترحيب مرة واحدة: تحميل ميت واحد
+             أهون من حلقة. */
         }
         if (!location.pathname.startsWith("/welcome")) location.assign("/welcome?expired=1");
         throw err;
