@@ -41,6 +41,9 @@ export function WeekScreen() {
   const [, setLocation] = useLocation();
   const search = useSearch();
   const [sheetNode, setSheetNode] = useState<SheetNode | null>(null);
+  /* اليوم المفتوح جوه الأسبوع. الضغط على يوم بيفتحه في مكانه — مش بينقل
+     الطالب لصفحة تانية وهو لسه بيسأل «إيه عندي يوم الأربع؟». */
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   useScreenEntrance(rootRef, `${snapshot?.plan.version ?? 0}-${snapshot?.plan.days.length ?? 0}`);
 
@@ -373,6 +376,8 @@ export function WeekScreen() {
           <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
             todayIso={todayIso}
+            openIso={openDay}
+            onToggleDay={(iso) => setOpenDay((prev) => (prev === iso ? null : iso))}
             onSelect={(iso) => setLocation(`/horizon?date=${iso}`)}
             onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
             onOpen={(node) => setSheetNode(node)}
