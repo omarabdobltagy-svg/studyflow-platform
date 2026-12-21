@@ -206,7 +206,14 @@ export function buildStepsPrompt(lesson: { title: string; pageStart: number | nu
   const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
   /* القص عند ١٢٠٠٠ حرف ممكن يقطع زوج surrogate في النص، وGoogle بترفض الطلب
      كله بـ400 «invalid argument». بنقص على حدود الحروف الكاملة. */
-  const body = Array.from(lesson.text).slice(0, 6000).join("");
+  const body = Array.from(lesson.text)
+    .slice(0, 6000)
+    .join("")
+    /* المحارف اليتيمة (surrogate نصّه، أو حرف تحكّم) بتخلّي Google ترفض الطلب
+       كله بـ400 «invalid argument» من غير ما تقول أي وسيط غلط. */
+    .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "")
+    .replace(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ");
   return {
     system: [
       "أنت بتكتب خطوات مذاكرة لطالب ثانوي مصري.",
