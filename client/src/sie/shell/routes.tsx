@@ -160,6 +160,7 @@ function RequireAccount({ children }: { children: React.ReactNode }) {
     "/terms",
     "/privacy",
     "/waitlist",
+    "/login",
   ];
   const isOpen = openRoutes.includes(location) || location.startsWith("/welcome");
   if (isOpen) return <>{children}</>;
