@@ -54,6 +54,11 @@ function capabilityDelivery(env: RecoveryEnv): Delivery {
   return env.RESEND_API_KEY ? "sent" : "unavailable";
 }
 
+/** الرد مايقولش «تم» غير لما الإرسال يكون راح فعلًا. */
+function deliveryOk(delivery: Delivery): boolean {
+  return delivery === "sent";
+}
+
 /** `failed` ليها نصها. قبل كده كانت بتاخد نص «هيوصلك». */
 function deliveryMessage(delivery: Delivery, unavailableText: string): string {
   if (delivery === "sent") return GENERIC_SENT_AR;
@@ -430,7 +435,7 @@ export async function handleRecoveryHttp(
         return {
           status: 200,
           body: {
-            ok: true,
+            ok: deliveryOk(delivery),
             delivery,
             messageAr: deliveryMessage(delivery, UNAVAILABLE_AR),
           },
@@ -640,7 +645,7 @@ export async function handleRecoveryHttp(
     return {
       status: 200,
       body: {
-        ok: true,
+        ok: deliveryOk(delivery),
         delivery,
         /* المفتاح بيرجّع نفس العمود اللي اتكتب: حساب موبايل عنده بريد استرجاع،
            وحساب إيميل عنده بريد قيد التأكيد. */
@@ -650,9 +655,11 @@ export async function handleRecoveryHttp(
         messageAr:
           delivery === "unavailable"
             ? `${UNAVAILABLE_AR} البريد اتحفظ على حسابك، بس رابط التأكيد مش هيتبعت لحد ما الإرسال يتفعّل.`
-            : account.identifierKind === "phone"
-              ? "بعتنا رابط تأكيد على البريد ده. أول ما تدوس عليه، الاسترجاع هيشتغل عليه."
-              : "بعتنا رابط تأكيد على البريد الجديد. العنوان بيتحول بعد ما تدوس على الرابط.",
+            : delivery === "failed"
+              ? `${FAILED_AR} البريد اتحفظ على حسابك، بس رابط التأكيد ماتبعتش — دوس «ابعت الرابط تاني» بعد شوية.`
+              : account.identifierKind === "phone"
+                ? "بعتنا رابط تأكيد على البريد ده. أول ما تدوس عليه، الاسترجاع هيشتغل عليه."
+                : "بعتنا رابط تأكيد على البريد الجديد. العنوان بيتحول بعد ما تدوس على الرابط.",
       },
     };
   }
@@ -726,6 +733,11 @@ export async function handleRecoveryHttp(
     const delivery = await sendVerificationEmail(env, accounts, account.identifierNormalized, req.origin);
     if (delivery === "unavailable") {
       return { status: 200, body: { ok: false, delivery, messageAr: VERIFY_UNAVAILABLE_AR } };
+    }
+    /* `failed` كانت بتاخد نفس نص النجاح: الواجهة تقول «بعتنا» والطالب يستنى
+       إيميل مش جاي. الفشل يتقال فشل. */
+    if (delivery === "failed") {
+      return { status: 200, body: { ok: false, delivery, messageAr: FAILED_AR } };
     }
     return {
       status: 200,
