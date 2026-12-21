@@ -413,7 +413,7 @@ export default {
           // so the student opens to a stored reading instead of waiting.
           await prepareStaleBriefs(env, 2).catch(() => 0);
           /* وكل ساعة دفعة صغيرة من الدروس اللي لسه مالهاش خطوات. */
-          await pregenStepsBatch(env, 6).catch(() => null);
+          await pregenStepsBatch(env, 2).catch(() => null);
         })(),
       );
       return;
@@ -1094,7 +1094,7 @@ export default {
         const adminToken = (env as unknown as { ADMIN_TOKEN?: string }).ADMIN_TOKEN;
         const given = request.headers.get("x-admin-token") ?? url.searchParams.get("token") ?? "";
         if (!adminToken || given !== adminToken) return jsonResponse({ errorAr: "ممنوع" }, 403, setCookies);
-        const limit = Math.min(10, Math.max(1, Number(url.searchParams.get("limit") ?? "6") || 6));
+        const limit = Math.min(10, Math.max(1, Number(url.searchParams.get("limit") ?? "2") || 2));
         const result = await pregenStepsBatch(env, limit);
         return jsonResponse(result, 200, setCookies);
       }

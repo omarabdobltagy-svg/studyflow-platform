@@ -206,7 +206,7 @@ export function buildStepsPrompt(lesson: { title: string; pageStart: number | nu
   const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
   /* القص عند ١٢٠٠٠ حرف ممكن يقطع زوج surrogate في النص، وGoogle بترفض الطلب
      كله بـ400 «invalid argument». بنقص على حدود الحروف الكاملة. */
-  const body = Array.from(lesson.text).slice(0, 12000).join("");
+  const body = Array.from(lesson.text).slice(0, 6000).join("");
   return {
     system: [
       "أنت بتكتب خطوات مذاكرة لطالب ثانوي مصري.",
@@ -339,7 +339,7 @@ export function stepsChain(env: StepsEnv): string[] {
   /* Hydrogen اتشال من السلسلة بالقياس: حصته المجانية ٢٠ طلب في اليوم، وبعد ما
      خلصت بقى كل نداء بيروح عليه ويضيّع ٩٢ms مرة و٢٠.٧ ثانية مرة على 429 من
      غير أي نص. اللي بيرد فعلًا: 3.8 flash (اختيار عمر) وأسرع منه lite. */
-  const hydrogen = null;
+  const hydrogen = env.GEMINI_MODEL ?? "gemini-4-hydrogen";
   /* الترتيب: Hydrogen، وبعده 3.8 flash (اختيار عمر)، وبعده flash-lite.
      Qwen اتشال من السلسلة بالقياس: بيرجع نص فاضي (`finish_reason: length`)
      وبياخد ~٢٠ ثانية و~٣٧٢ نيورون في كل نداء — وكان بيدفع الطلب الكلي فوق
@@ -471,12 +471,15 @@ export async function pregenStepsBatch(env: StepsEnv, limit = 6): Promise<Pregen
     const prompt = buildStepsPrompt(lesson);
     let ok = false;
     let reason = "مفيش نص";
+    let quotaHit = false;
     for (const model of stepsChain(env)) {
       const reply = await runModelWithRetry(env, model, prompt);
+      /* 429 على موديل واحد مش نهاية الدفعة: بنكمّل على اللي بعده. الدفعة بتقف
+         بس لما السلسلة كلها تكون خلصت حصتها. */
       if (reply.error && /\b429\b|quota/i.test(reply.error)) {
-        stopped = true;
+        quotaHit = true;
         reason = reply.error;
-        break;
+        continue;
       }
       if (!reply.text) {
         reason = reply.error ?? "نص فاضي";
@@ -490,7 +493,10 @@ export async function pregenStepsBatch(env: StepsEnv, limit = 6): Promise<Pregen
       }
       reason = parsed.reason ?? "مرفوض";
     }
-    if (stopped) break;
+    if (!ok && quotaHit && reason && /429|quota/i.test(reason)) {
+      stopped = true;
+      break;
+    }
     if (ok) done += 1;
     else failures.push({ code, reason });
   }

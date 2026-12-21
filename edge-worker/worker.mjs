@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "593c0fbe87c4eba5f2ef854f1a1bcc72c0d0dc04";
+var BUILD_COMMIT = "37d97a166996ddb0a960d27864214ba3efc05f89";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(steps): \u062A\u0648\u0644\u064A\u062F \u0645\u0633\u0628\u0642 \u0644\u0643\u0644 \u0627\u0644\u062F\u0631\u0648\u0633 \u2014 \u0631\u0627\u0648\u062A \u0625\u062F\u0627\u0631\u064A + \u062F\u0641\u0639\u0629 \u0641\u064A \u0627\u0644\u0640cron";
-var BUILD_AT = "2026-12-21T04:55:11.474Z";
+var BUILD_SUBJECT = "fix(steps): \u0627\u0644\u0642\u0635 \u0639\u0644\u0649 \u062D\u062F\u0648\u062F \u0627\u0644\u062D\u0631\u0648\u0641 \u2014 \u0627\u0644\u0640surrogate \u0627\u0644\u0645\u0642\u0637\u0648\u0639 \u0643\u0627\u0646 \u0628\u064A\u0631\u062C\u0639 400";
+var BUILD_AT = "2026-12-21T04:57:44.212Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34131,7 +34131,7 @@ function parseGeneratedSteps(raw, lesson) {
 }
 function buildStepsPrompt(lesson) {
   const pages = lesson.pageStart && lesson.pageEnd ? `\u0635 ${lesson.pageStart}\u2013${lesson.pageEnd}` : "\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0646\u0635";
-  const body = Array.from(lesson.text).slice(0, 12e3).join("");
+  const body = Array.from(lesson.text).slice(0, 6e3).join("");
   return {
     system: [
       "\u0623\u0646\u062A \u0628\u062A\u0643\u062A\u0628 \u062E\u0637\u0648\u0627\u062A \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0637\u0627\u0644\u0628 \u062B\u0627\u0646\u0648\u064A \u0645\u0635\u0631\u064A.",
@@ -34223,7 +34223,7 @@ async function runModelWithRetry(env, model, prompt) {
   return runModel(env, model, prompt);
 }
 function stepsChain(env) {
-  const hydrogen = null;
+  const hydrogen = env.GEMINI_MODEL ?? "gemini-4-hydrogen";
   return [hydrogen, FLASH_MODEL, LITE_MODEL].filter((model) => Boolean(model));
 }
 async function readLessonText(db, code) {
@@ -34280,12 +34280,13 @@ async function pregenStepsBatch(env, limit = 6) {
     const prompt = buildStepsPrompt(lesson);
     let ok = false;
     let reason = "\u0645\u0641\u064A\u0634 \u0646\u0635";
+    let quotaHit = false;
     for (const model of stepsChain(env)) {
       const reply = await runModelWithRetry(env, model, prompt);
       if (reply.error && /\b429\b|quota/i.test(reply.error)) {
-        stopped = true;
+        quotaHit = true;
         reason = reply.error;
-        break;
+        continue;
       }
       if (!reply.text) {
         reason = reply.error ?? "\u0646\u0635 \u0641\u0627\u0636\u064A";
@@ -34299,7 +34300,10 @@ async function pregenStepsBatch(env, limit = 6) {
       }
       reason = parsed.reason ?? "\u0645\u0631\u0641\u0648\u0636";
     }
-    if (stopped) break;
+    if (!ok && quotaHit && reason && /429|quota/i.test(reason)) {
+      stopped = true;
+      break;
+    }
     if (ok) done += 1;
     else failures.push({ code, reason });
   }
@@ -34604,7 +34608,7 @@ var sie_worker_default = {
         (async () => {
           await runReminderPass(env);
           await prepareStaleBriefs(env, 2).catch(() => 0);
-          await pregenStepsBatch(env, 6).catch(() => null);
+          await pregenStepsBatch(env, 2).catch(() => null);
         })()
       );
       return;
@@ -35138,7 +35142,7 @@ var sie_worker_default = {
         const adminToken = env.ADMIN_TOKEN;
         const given = request.headers.get("x-admin-token") ?? url2.searchParams.get("token") ?? "";
         if (!adminToken || given !== adminToken) return jsonResponse2({ errorAr: "\u0645\u0645\u0646\u0648\u0639" }, 403, setCookies);
-        const limit = Math.min(10, Math.max(1, Number(url2.searchParams.get("limit") ?? "6") || 6));
+        const limit = Math.min(10, Math.max(1, Number(url2.searchParams.get("limit") ?? "2") || 2));
         const result = await pregenStepsBatch(env, limit);
         return jsonResponse2(result, 200, setCookies);
       }
