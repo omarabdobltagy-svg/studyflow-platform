@@ -508,6 +508,12 @@ export async function handleAuthHttp(
    * a delete request is refused rather than half-done.
    */
   purgeAccount?: (userId: string) => Promise<void>,
+  /*
+   * Whether this deployment can actually send mail. The password-reset screen
+   * asks before it promises a link: on a build with no sender the honest answer
+   * is «مش متفعّل على النسخة دي», not an inbox that never receives anything.
+   */
+  mailDelivery?: boolean,
 ): Promise<AuthHttpResponse> {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
@@ -534,7 +540,14 @@ export async function handleAuthHttp(
     // accountService tells the client that this build really has an account
     // store behind it, so "signed out" and "no account service at all" stop
     // looking the same.
-    return { status: 200, body: { viewer, accountService: "available" } };
+    return {
+      status: 200,
+      body: {
+        viewer,
+        accountService: "available",
+        mailDelivery: mailDelivery ? "available" : "unavailable",
+      },
+    };
   }
 
   if (method === "POST" && path === "/auth/register") {

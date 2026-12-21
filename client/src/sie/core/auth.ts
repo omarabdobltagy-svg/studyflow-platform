@@ -46,6 +46,11 @@ export interface Viewer {
   /** البريد المسجل للاسترجاع (مخفي)، وبريد قيد التأكيد لو فيه. */
   recoveryEmailMasked?: string | null;
   pendingEmailMasked?: string | null;
+  /**
+   * Whether this deployment can send the password-reset link. Undefined on a
+   * build that does not answer with it, so the screen keeps its form.
+   */
+  passwordReset?: "available" | "unavailable";
 }
 
 export class AuthError extends Error {
@@ -222,12 +227,14 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
  * no account store (a 503), which is a fact the server itself states.
  */
 /** طلب «مين الطالب» اللي بدأ من الـHTML قبل الباندل: بيتاخد مرة واحدة. */
-function takeEarlyAuth(): Promise<{ viewer?: Viewer; accountService?: string } | null> | null {
+type AuthMeBody = { viewer?: Viewer; accountService?: string; mailDelivery?: string };
+
+function takeEarlyAuth(): Promise<AuthMeBody | null> | null {
   const w = window as unknown as { __sieAuth?: Promise<unknown> | null };
   const pending = w.__sieAuth;
   if (!pending) return null;
   w.__sieAuth = null;
-  return pending.then((v) => (v as { viewer?: Viewer; accountService?: string } | null) ?? null);
+  return pending.then((v) => (v as AuthMeBody | null) ?? null);
 }
 
 export async function fetchViewer(): Promise<Viewer> {
@@ -236,11 +243,16 @@ export async function fetchViewer(): Promise<Viewer> {
     const earlyAuth = takeEarlyAuth();
     const out =
       (earlyAuth ? await earlyAuth : null) ??
-      (await call<{ viewer?: Viewer; accountService?: string }>("/auth/me"));
+      (await call<AuthMeBody>("/auth/me"));
     bootMark("auth-end");
     const server = out.viewer ?? ANON;
+    /* One flag, carried on both branches: the reset screen is used by people
+       who are signed out, so a signed-out viewer needs it too. */
+    const mail = out.mailDelivery;
+    const passwordReset: Viewer["passwordReset"] =
+      mail === "available" || mail === "unavailable" ? mail : undefined;
     if (server.authenticated) {
-      const viewer: Viewer = { ...server, mode: "server", accountService: "available" };
+      const viewer: Viewer = { ...server, mode: "server", accountService: "available", passwordReset };
       saveLastViewer(viewer);
       // A device account from an earlier build is retired once the server
       // answers: it must never sit in front of a real session again.
@@ -251,7 +263,12 @@ export async function fetchViewer(): Promise<Viewer> {
       return viewer;
     }
     clearLastViewer();
-    return { ...ANON, mode: isGuestMode() ? "guest" : "signed_out", accountService: "available" };
+    return {
+      ...ANON,
+      mode: isGuestMode() ? "guest" : "signed_out",
+      accountService: "available",
+      passwordReset,
+    };
   } catch (err) {
     const status = err instanceof AuthError ? err.status : -1;
 

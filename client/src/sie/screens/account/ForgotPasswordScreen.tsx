@@ -2,6 +2,7 @@ import React, { useId, useRef, useState } from "react";
 import { ArrowRight, Info } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { AuthError, requestPasswordReset } from "../../core/auth";
+import { useViewer } from "../../core/hooks";
 import { MehwarLockup } from "../../design/MehwarLockup";
 import { ScreenFrame } from "../../design/accent";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -27,6 +28,10 @@ export default function ForgotPasswordScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState<{ messageAr: string; delivery: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /* الاسترجاع محتاج مُرسِل بريد. البيلد اللي مفيهوش مُرسِل بيقول الحقيقة من
+     الأول: طالب بيستنى رابط مش جاي أسوأ من طالب عارف إن الخدمة مقفولة. */
+  const { data: viewer } = useViewer();
+  const resetOff = viewer?.passwordReset === "unavailable";
 
   useScreenEntrance(rootRef, "account-forgot");
 
@@ -71,10 +76,14 @@ export default function ForgotPasswordScreen() {
             </p>
             <h1 className={styles.headline}>
               <span className={styles.headlineLine}>نسيت كلمة السر؟</span>{" "}
-              <span className={styles.headlineMuted}>هنبعتلك رابط.</span>
+              <span className={styles.headlineMuted}>
+                {resetOff ? "الاسترجاع مش متفعّل دلوقتي." : "هنبعتلك رابط."}
+              </span>
             </h1>
             <p className={styles.description}>
-              اكتب البريد اللي سجلت بيه، والرابط بيوصلك في دقايق. الرابط صالح لمدة ساعة، وبيشتغل مرة واحدة.
+              {resetOff
+                ? "الحساب شغال عادي — الناقص هو خدمة الإيميل اللي بتبعت الرابط، وهي لسه مش متفعّلة على النسخة دي."
+                : "اكتب البريد اللي سجلت بيه، والرابط بيوصلك في دقايق. الرابط صالح لمدة ساعة، وبيشتغل مرة واحدة."}
             </p>
           </section>
 
@@ -84,19 +93,31 @@ export default function ForgotPasswordScreen() {
               <h2 id={`${idBase}-title`} className={styles.panelTitle}>
                 {sent ? "بص على بريدك" : "استرجاع كلمة السر"}
               </h2>
-              {!sent && (
+              {!sent && !resetOff && (
                 <p className={styles.panelSub}>
-                  الاسترجاع بالإيميل. ولو حسابك على رقم موبايل من غير بريد متسجل، مفيش رابط
-                  يوصلك — ابعتلنا على{" "}
-                  <a href="mailto:hello@mehwar.app" dir="ltr">
-                    hello@mehwar.app
-                  </a>{" "}
-                  وإحنا نرجّعك.
+                  الاسترجاع بالإيميل بس. ولو حسابك على رقم موبايل من غير بريد متسجل، مفيش رابط
+                  يوصلك.
                 </p>
               )}
             </div>
 
-            {sent ? (
+            {resetOff ? (
+              <>
+                <p className={styles.notice} role="status">
+                  <Info size={17} strokeWidth={1.6} aria-hidden="true" />
+                  <span>استرجاع كلمة السر مش متفعّل على النسخة دي.</span>
+                </p>
+                <Button
+                  type="button"
+                  variant="quiet"
+                  fullWidth
+                  className={styles.submit}
+                  onClick={() => setLocation("/account")}
+                >
+                  رجوع لتسجيل الدخول
+                </Button>
+              </>
+            ) : sent ? (
               <>
                 <p className={styles.notice} role="status">
                   <Info size={17} strokeWidth={1.6} aria-hidden="true" />

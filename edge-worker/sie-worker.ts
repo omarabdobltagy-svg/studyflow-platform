@@ -665,6 +665,9 @@ export default {
                 await deleteAccountData(db, userId, account?.identifierNormalized ?? "");
               }
             : undefined,
+          // Whether mail can go out at all: the reset screen says so up front
+          // instead of sending the student to an inbox that stays empty.
+          Boolean(env.RESEND_API_KEY),
         );
         if (res.setCookie) setCookies.push(res.setCookie);
         /* حساب جديد على إيميل بيبدأ غير مؤكد: الرابط هو اللي بيثبت إن العنوان
