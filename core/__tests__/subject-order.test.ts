@@ -9,17 +9,24 @@ import { rankSubjectsByLateness } from "../planner";
  */
 describe("ترتيب المواد: اللي متأخر فيه أكتر الأول", () => {
   const rank = (input: {
+    overdue?: Record<string, number>;
     remaining: Record<string, number>;
     exams?: Record<string, number>;
     urgent?: string[];
     catalog?: Record<string, number>;
   }) =>
     rankSubjectsByLateness({
+      overdue: new Map(Object.entries(input.overdue ?? {})),
       remaining: new Map(Object.entries(input.remaining)),
       nearestExamDays: new Map(Object.entries(input.exams ?? {})),
       urgent: new Set(input.urgent ?? []),
       catalogIndex: new Map(Object.entries(input.catalog ?? {})),
     });
+
+  it("المترحّل فوق الباقي: درس فات يومه متأخر فعلًا", () => {
+    const r = rank({ overdue: { ARB: 1 }, remaining: { ARB: 1, ENG: 9 } });
+    expect(r.get("ARB")!).toBeLessThan(r.get("ENG")!);
+  });
 
   it("المادة اللي عندها دروس ناقصة أكتر بتيجي الأول", () => {
     const r = rank({ remaining: { ARB: 3, ENG: 7 } });

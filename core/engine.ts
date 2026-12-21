@@ -2612,7 +2612,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
       energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
       /* The plan's own statement of the debt: what earlier days left open and
          this plan is carrying. The board reads it instead of recounting. */
-      emptySubjects: state.currentPlan.emptySubjects ?? [],
+      /* الخطة المحفوظة ممكن تكون اتحسبت قبل الإصلاح، فبتفضل بتقول «العربي
+         فاضي» وفيه خطوات عربي. نفس القاعدة بتتطبق وقت القراءة: مادة ليها
+         خطوة في الخطة مش فاضية، حتى لو الرقم المخزّن بيقول غير كده. */
+      emptySubjects: (state.currentPlan.emptySubjects ?? []).filter(
+        (subjectId) => !state.currentPlan.days.some((day) => day.nodes.some((node) => node.subjectId === subjectId)),
+      ),
       carryOver: state.currentPlan.carryOver ?? {
         count: 0,
         minutes: 0,

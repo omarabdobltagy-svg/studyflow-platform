@@ -501,7 +501,13 @@ export function buildDeterministicPlan(params: {
     if (diff < 0) continue;
     nearestExamDays.set(exam.subjectId, Math.min(nearestExamDays.get(exam.subjectId) ?? Infinity, diff));
   }
+  /* «متأخر» مش «لسه ما اتعملش»: اللي فات يومه واترحّل هو المتأخر فعلًا. */
+  const overdueBySubject = new Map<string, number>();
+  for (const node of params.carryOver ?? []) {
+    overdueBySubject.set(node.subjectId, (overdueBySubject.get(node.subjectId) ?? 0) + 1);
+  }
   const subjectRank = rankSubjectsByLateness({
+    overdue: overdueBySubject,
     remaining: remainingBySubject,
     nearestExamDays,
     urgent: urgentSubjects,
@@ -1292,12 +1298,15 @@ export function buildDeterministicPlan(params: {
  * المخرج: `subjectId → رقم الترتيب` (الأصغر الأول).
  */
 export function rankSubjectsByLateness(input: {
+  /** خطوات فات يومها واترحّلت — التعريف الحقيقي لـ«متأخر». */
+  overdue: Map<string, number>;
   remaining: Map<string, number>;
   nearestExamDays: Map<string, number>;
   urgent: Set<string>;
   catalogIndex: Map<string, number>;
 }): Map<string, number> {
   const ids = new Set<string>([
+    ...input.overdue.keys(),
     ...input.remaining.keys(),
     ...input.urgent,
     ...input.catalogIndex.keys(),
@@ -1305,6 +1314,9 @@ export function rankSubjectsByLateness(input: {
   const ranked = [...ids].sort((a, b) => {
     const urgentDiff = (input.urgent.has(a) ? 0 : 1) - (input.urgent.has(b) ? 0 : 1);
     if (urgentDiff !== 0) return urgentDiff;
+    /* المترحّل قبل الباقي: درس فات يومه متأخر فعلًا، ودرس لسه ما اتعملش مش متأخر. */
+    const overdueDiff = (input.overdue.get(b) ?? 0) - (input.overdue.get(a) ?? 0);
+    if (overdueDiff !== 0) return overdueDiff;
     const remainingDiff = (input.remaining.get(b) ?? 0) - (input.remaining.get(a) ?? 0);
     if (remainingDiff !== 0) return remainingDiff;
     const examDiff =
