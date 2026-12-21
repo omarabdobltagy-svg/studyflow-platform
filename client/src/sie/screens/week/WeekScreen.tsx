@@ -15,6 +15,7 @@ import { WeekAgenda } from "./WeekAgenda";
 import { WeekBoard } from "./WeekBoard";
 import { NodeSheet, type SheetNode } from "../canvas2/NodeSheet";
 import { ProfileBadge } from "../profile/ProfileBadge";
+import { CapturedLectures } from "../board/CapturedLectures";
 import { WeekColumns } from "./WeekColumns";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "./calendarGrid";
@@ -402,6 +403,9 @@ export function WeekScreen() {
         )}
         </div>
 
+        {/* آخر البورد: محاضراته الحقيقية من منصاته. مش تاب في الدوك — ده
+            مكانها اللي طلبه، تحت خطة الأسبوع وبعدها. */}
+        <CapturedLectures groups={snapshot?.capturedLectures ?? []} />
       </div>
     );
   };

@@ -4,9 +4,9 @@
   gap: var(--s-3);
   min-width: 0;
   width: 100%;
-  /* The dock floats over both the week and the month: the last card ends above
-     it, whichever view is showing. */
-  padding-bottom: 120px;
+  /* الشل بيحجز ارتفاع الدوك + مسافة أصلاً (٧٦ + ٤٠ + ٨٨)، فـ١٢٠ زيادة كانت
+     بتعمل ٢٣٤px فراغ ميت بعد آخر سطر. الصفر هنا، والشل هو اللي بيحمي الدوك. */
+  padding-bottom: 0;
 }
 
 /* In the month view that 120px stacked on the shell's own dock + 40 + 88, and
