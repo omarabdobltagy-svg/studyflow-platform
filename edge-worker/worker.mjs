@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "1ea5e6975fd6fec368817a03e4d262c675be5a11";
+var BUILD_COMMIT = "1d054c478d3328bdc47f19405014581b0a905c65";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(steps): \u0633\u0642\u0641 \u0645\u062E\u0631\u062C \u0663\u0660\u0660\u0660 \u0648\u062A\u0641\u0643\u064A\u0631 \u0645\u0642\u0641\u0648\u0644 \u0639\u0644\u0649 flash \u2014 \u0627\u0644\u0631\u062F \u0643\u0627\u0646 \u0628\u064A\u062A\u0642\u0637\u0639";
-var BUILD_AT = "2026-12-21T04:41:53.358Z";
+var BUILD_SUBJECT = "fix(canvas): \u0627\u0644\u0643\u0627\u0631\u062A \u0628\u064A\u0642\u0648\u0644 \u0625\u0646 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0628\u062A\u062A\u062C\u0647\u0632 + \u0647\u064A\u0643\u0644 \u0628\u064A\u0644\u0645\u0639 \u0641\u064A \u0645\u0643\u0627\u0646\u0647\u0627";
+var BUILD_AT = "2026-12-21T04:42:38.546Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34207,10 +34207,18 @@ async function runModel(env, model, prompt) {
     return { text: "", finishReason: null, usage: null, error: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
   }
 }
+var quotaExhausted = /* @__PURE__ */ new Set();
 async function runModelWithRetry(env, model, prompt) {
+  if (quotaExhausted.has(model)) {
+    return { text: "", finishReason: null, usage: null, error: `HTTP 429: \u0627\u0644\u062D\u0635\u0629 \u0627\u0644\u064A\u0648\u0645\u064A\u0629 \u062E\u0644\u0635\u062A (${model})` };
+  }
   const first = await runModel(env, model, prompt);
-  const busy = first.error !== null && /503|high demand|overloaded/i.test(first.error);
-  if (!busy) return first;
+  if (first.error !== null && /\b429\b|quota/i.test(first.error)) {
+    quotaExhausted.add(model);
+    return first;
+  }
+  const retryable = model === (env.GEMINI_MODEL ?? "gemini-4-hydrogen") && first.error !== null && /503|high demand|overloaded/i.test(first.error);
+  if (!retryable) return first;
   await new Promise((resolve) => setTimeout(resolve, 500));
   return runModel(env, model, prompt);
 }
