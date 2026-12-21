@@ -71,8 +71,9 @@
 /* النشطة: البادج على الحد العلوي بالظبط (top = 0، والكارت يبدأ بعده بـ١٦). */
 .station[data-state="now"] > .node,
 .station[data-state="done"] > .node { top: 0; }
-/* المطوية: البادج في نص السطر (٥٦px) — الكارت والبادج جسم واحد. */
-.station[data-state="next"] > .node { top: calc(var(--row-h) / 2 - var(--badge) / 2); }
+/* المطوية: البادج في نص السطر. كان محسوب من `--row-h` (٤٨) والصف بقى ٦٦،
+   فالرقم كان بيقف تحت العقدة. ٥٠٪ بيتقاس من الصف نفسه. */
+.station[data-state="next"] > .node { top: calc(50% - var(--badge) / 2); }
 
 .station[data-state="done"] > .node {
   border-color: var(--done, #5BA187);
