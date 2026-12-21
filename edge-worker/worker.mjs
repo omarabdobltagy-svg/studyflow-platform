@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "f98af2e55b59fd2a90c07b0043acfee1eb0f12b3";
+var BUILD_COMMIT = "3332e218baa5f06c2c7462c7483ae101e112b60e";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "chore(steps): \u062C\u0633\u0645 \u0631\u062F Google \u0643\u0627\u0645\u0644 \u0641\u064A \u0631\u0633\u0627\u0644\u0629 \u0627\u0644\u062E\u0637\u0623";
-var BUILD_AT = "2026-12-21T04:59:20.688Z";
+var BUILD_SUBJECT = "fix(canvas): \u0627\u0644\u0645\u0633\u0631\u062D \u0646\u0627\u0641\u0630\u0629 \u0665\u0666\u0668 \u2014 \u0627\u0644\u0643\u0627\u0631\u062A \u0645\u062A\u0645\u0631\u0643\u0632 \u0639\u0644\u0649 \u0627\u0644\u062E\u0637 \u0648\u0641\u0648\u0642 \u0627\u0644\u0640dock\u060C \u0648\u0627\u0644\u0628\u0644\u0627\u0637\u0627\u062A \u0639\u0644\u0649 \u062C\u0646\u0628\u064A\u0646\u0647";
+var BUILD_AT = "2026-12-21T06:32:26.390Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34021,6 +34021,7 @@ async function handleRecoveryHttp(req, accounts, env) {
 
 // edge-worker/study-steps.ts
 var STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+var OPENROUTER_MODEL = "z-ai/glm-5.3:free";
 var FLASH_MODEL = "gemini-3.8-flash";
 var LITE_MODEL = "gemini-3.5-flash-lite";
 var PROMPT_VERSION = "study-steps-v1";
@@ -34177,6 +34178,39 @@ async function runModel(env, model, prompt) {
       return { text: "", finishReason: null, usage: null, error: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
     }
   }
+  if (model.includes("/") && !model.startsWith("gemini")) {
+    const orKey = env.OPENROUTER_API_KEY ?? "";
+    if (!orKey) return { text: "", finishReason: null, usage: null, error: "\u0645\u0641\u064A\u0634 OPENROUTER_API_KEY \u0639\u0644\u0649 \u0627\u0644\u0640worker" };
+    try {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${orKey}`,
+          "HTTP-Referer": "https://mehwar-omar.studyflow-omar.workers.dev",
+          "X-Title": "Mehwar"
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: prompt.system },
+            { role: "user", content: prompt.user }
+          ],
+          max_tokens: 3e3,
+          temperature: 0.3,
+          response_format: { type: "json_object" }
+        })
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { text: "", finishReason: null, usage: body?.usage ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "\u062E\u0637\u0623 \u0645\u0646 OpenRouter"} | ${JSON.stringify(body).slice(0, 400)}` };
+      }
+      const text = body.choices?.[0]?.message?.content ?? "";
+      return { text, finishReason: body.choices?.[0]?.finish_reason ?? null, usage: body?.usage ?? null, error: null };
+    } catch (error62) {
+      return { text: "", finishReason: null, usage: null, error: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
+    }
+  }
   const key = env.GEMINI_API_KEY ?? "";
   if (!key) return { text: "", finishReason: null, usage: null, error: "\u0645\u0641\u064A\u0634 GEMINI_API_KEY \u0639\u0644\u0649 \u0627\u0644\u0640worker" };
   try {
@@ -34224,7 +34258,7 @@ async function runModelWithRetry(env, model, prompt) {
 }
 function stepsChain(env) {
   const hydrogen = env.GEMINI_MODEL ?? "gemini-4-hydrogen";
-  return [hydrogen, FLASH_MODEL, LITE_MODEL].filter((model) => Boolean(model));
+  return [hydrogen, OPENROUTER_MODEL, FLASH_MODEL, LITE_MODEL].filter((model) => Boolean(model));
 }
 async function readLessonText(db, code) {
   if (!db) return null;

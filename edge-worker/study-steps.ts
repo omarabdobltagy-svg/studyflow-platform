@@ -27,7 +27,8 @@ export type StudyStepsResult = {
 
 export const STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
 /** 3.8 flash — المعرّف من قايمة `v1beta/models` الحقيقية، مش مخمّن. */
-export const FLASH_MODEL = "gemini-3.8-flash";
+export const OPENROUTER_MODEL = "z-ai/glm-5.3:free";
+const FLASH_MODEL = "gemini-3.8-flash";
 /** الاحتياطي الرخيص اللي أثبت إنه بيرد. */
 export const LITE_MODEL = "gemini-3.5-flash-lite";
 export const PROMPT_VERSION = "study-steps-v1";
@@ -243,6 +244,7 @@ export type StepsEnv = {
   AI?: Ai;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  OPENROUTER_API_KEY?: string;
 };
 
 type ModelReply = { text: string; finishReason: string | null; usage: unknown; error: string | null };
@@ -274,6 +276,44 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
         usage: (reply as { usage?: unknown }).usage ?? null,
         error: null,
       };
+    } catch (error) {
+      return { text: "", finishReason: null, usage: null, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
+    }
+  }
+  /* OpenRouter: صيغة OpenAI، والموديلات المجانية معرّفها فيه شرطة مائلة. */
+  if (model.includes("/") && !model.startsWith("gemini")) {
+    const orKey = env.OPENROUTER_API_KEY ?? "";
+    if (!orKey) return { text: "", finishReason: null, usage: null, error: "مفيش OPENROUTER_API_KEY على الـworker" };
+    try {
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${orKey}`,
+          "HTTP-Referer": "https://mehwar-omar.studyflow-omar.workers.dev",
+          "X-Title": "Mehwar",
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: prompt.system },
+            { role: "user", content: prompt.user },
+          ],
+          max_tokens: 3000,
+          temperature: 0.3,
+          response_format: { type: "json_object" },
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        choices?: { message?: { content?: string }; finish_reason?: string }[];
+        usage?: unknown;
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        return { text: "", finishReason: null, usage: body?.usage ?? null, error: `HTTP ${res.status}: ${body?.error?.message ?? "خطأ من OpenRouter"} | ${JSON.stringify(body).slice(0, 400)}` };
+      }
+      const text = body.choices?.[0]?.message?.content ?? "";
+      return { text, finishReason: body.choices?.[0]?.finish_reason ?? null, usage: body?.usage ?? null, error: null };
     } catch (error) {
       return { text: "", finishReason: null, usage: null, error: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
     }
@@ -354,7 +394,9 @@ export function stepsChain(env: StepsEnv): string[] {
      الـ١٠٠ ثانية لما Hydrogen يرد 503. */
   /* 3.8 flash الأول: خطواته أدق (٤ خطوات بتغطي الدرس كله مقابل ٣ عند lite).
      التوليد بيحصل مرة واحدة لكل درس وبيتكاش، فالتكلفة الزمنية مرة واحدة. */
-  return [hydrogen, FLASH_MODEL, LITE_MODEL].filter((model): model is string => Boolean(model));
+  /* GLM المجاني من OpenRouter بين هيدروجين و3.8 flash: حصته ٥٠ في اليوم،
+     ولما يرجع 429 بنقفز للي بعده من غير retry. */
+  return [hydrogen, OPENROUTER_MODEL, FLASH_MODEL, LITE_MODEL].filter((model): model is string => Boolean(model));
 }
 
 export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
