@@ -168,6 +168,27 @@ export interface ArabicNextItem {
  * A branch with no cursor contributes nothing. A branch with an unsettled next
  * item contributes nothing, because its next item is exactly what is in doubt.
  */
+/**
+ * The Arabic branches as a student's own book: the same curriculum, with nobody
+ * else's place in it.
+ *
+ * The branch list carries the position of the account it was written from —
+ * a cursor ("أنا في البدل"), the sentence it came from, and the open question
+ * that position left. A new student who inherits those starts his Arabic from
+ * the middle of someone else's book, and reads that someone's doubts on his own
+ * screen. Everything personal is dropped here; what is left is the book's order,
+ * and every student starts it at the beginning.
+ */
+export function neutralBranches(): ArabicBranch[] {
+  return ARABIC_BRANCHES.map((branch) => ({
+    ...branch,
+    cursor: null,
+    cursorSource: null,
+    unsettled: undefined,
+    waiting: undefined,
+  }));
+}
+
 export function nextFromBranches(branches: ArabicBranch[] = ARABIC_BRANCHES): ArabicNextItem[] {
   const out: ArabicNextItem[] = [];
   for (const branch of branches) {

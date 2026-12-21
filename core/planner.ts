@@ -392,7 +392,10 @@ export function buildDeterministicPlan(params: {
      and the branches supply the items, in their own order, from their cursors.
      A branch with no known position, or whose next item is in doubt, supplies
      nothing at all: absence of a position is not position zero. */
-  const arabicBranches: ArabicBranch[] = ARABIC_BRANCHES;
+  /* A branch cursor is a fact about one student. For everybody else the Arabic
+     lessons come from the catalogue like every other subject, so no one is
+     scheduled into the middle of a book he never opened. */
+  const arabicBranches: ArabicBranch[] = isSeed ? ARABIC_BRANCHES : [];
   const branchLessons = arabicBranches.flatMap((branch) => {
     if (!branch.cursor || branch.unsettled) return [];
     const index = branch.items.findIndex((entry) => entry.title === branch.cursor);

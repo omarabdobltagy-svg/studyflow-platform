@@ -81,6 +81,33 @@ interface WorkerEnv {
 
 const isolateCache = new Map<string, CoreState>();
 
+/* Calls a minute an account may make to a model-backed route. The plan reading
+   and the chat are the two that cost money per call; a person never reaches
+   this, a loop does. */
+const AI_CALLS_PER_MINUTE = 12;
+
+async function aiRateLimited(db: D1Like | undefined, userId: string): Promise<boolean> {
+  if (!db) return false;
+  const windowStart = new Date().toISOString().slice(0, 16);
+  try {
+    await db
+      .prepare(
+        `INSERT INTO ai_rate (user_id, window_start, count) VALUES (?1, ?2, 1)
+         ON CONFLICT(user_id, window_start) DO UPDATE SET count = count + 1`,
+      )
+      .bind(userId, windowStart)
+      .run();
+    const row = await db
+      .prepare("SELECT count FROM ai_rate WHERE user_id = ?1 AND window_start = ?2")
+      .bind(userId, windowStart)
+      .first<{ count: number }>();
+    return Number(row?.count ?? 0) > AI_CALLS_PER_MINUTE;
+  } catch {
+    /* A database without 0010 yet must not break the screen it protects. */
+    return false;
+  }
+}
+
 /* كل تنقل بين الشاشات بيطلب bootstrap كامل (٢٣٤ كيلو مفكوك). نفس الحساب
    ونفس الحالة = نفس الرد، فبنحتفظ بيه في الميموري وبنسقطه أول أي كتابة
    (خلصت، طاقة، إعدادات) عشان الأرقام تفضل صح. */
@@ -757,6 +784,9 @@ export default {
         if (!viewer.userId) {
           return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
         }
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
+        }
         const chatState = await userStore.load(storeKey);
         const chatSnapshot = chatState ? computeBootstrapSnapshot(chatState, viewer) : null;
         const chatRes = await handleChatHttp({
@@ -773,6 +803,9 @@ export default {
       if (method === "POST" && url.pathname === "/api/core/ai/brief") {
         if (!viewer.userId) {
           return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        }
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
         }
         const stateStore = userStore;
         const state = await stateStore.load(storeKey);
@@ -1053,7 +1086,10 @@ export default {
           studentKey: storeKey,
           viewer,
           demo: isDemo,
-          aiRunner: aiRunner(env),
+          /* The method drafter is the one core route that calls a model, and
+             core routes serve visitors too. A runner with no session behind it
+             is a free model call for anyone who finds the path. */
+          aiRunner: viewer.userId ? aiRunner(env) : null,
           aiModel: env.AI_MODEL,
         },
         storeForRequest,
