@@ -110,27 +110,111 @@ const isolateCache = new Map<string, CoreState>();
    and the chat are the two that cost money per call; a person never reaches
    this, a loop does. */
 const AI_CALLS_PER_MINUTE = 12;
+/* الحصة اليومية على المنصة كلها ٢٠ نداء. الحد بالدقيقة لوحده كان بيخلي حساب
+   واحد يفضّيها في دقيقتين، والتسجيل مفتوح — فحساب واحد = صفر حصة لباقي
+   الطلبة. الرقمين هنا مقصودين: ٢ لكل حساب عشان طالب حقيقي بيسأل مرتين في
+   اليوم، و١٦ للموقع كله عشان نسيب ٤ احتياطي للطوارئ. */
+const AI_CALLS_PER_DAY = 2;
+const AI_CALLS_PER_DAY_SITE = 16;
+/** مفتاح الموقع كله في نفس الجدول — صف واحد بيحرس الحصة. */
+const AI_SITE_KEY = "__global__";
+/** بلاغات الانهيار من نفس الـIP في الساعة. */
+const CLIENT_ERROR_PER_HOUR = 20;
 
-async function aiRateLimited(db: D1Like | undefined, userId: string): Promise<boolean> {
-  if (!db) return false;
-  const windowStart = new Date().toISOString().slice(0, 16);
+export type AiLimit = "ok" | "minute" | "day" | "site";
+
+/** بيزوّد العدّاد ويرجّع القيمة الجديدة. */
+async function bumpAiRate(db: D1Like, key: string, windowStart: string): Promise<number> {
+  await db
+    .prepare(
+      `INSERT INTO ai_rate (user_id, window_start, count) VALUES (?1, ?2, 1)
+       ON CONFLICT(user_id, window_start) DO UPDATE SET count = count + 1`,
+    )
+    .bind(key, windowStart)
+    .run();
+  const row = await db
+    .prepare("SELECT count FROM ai_rate WHERE user_id = ?1 AND window_start = ?2")
+    .bind(key, windowStart)
+    .first<{ count: number }>();
+  return Number(row?.count ?? 0);
+}
+
+/** بيقرا العدّاد من غير ما يزوّده. */
+async function readAiRate(db: D1Like, key: string, windowStart: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT count FROM ai_rate WHERE user_id = ?1 AND window_start = ?2")
+    .bind(key, windowStart)
+    .first<{ count: number }>();
+  return Number(row?.count ?? 0);
+}
+
+/**
+ * الحد اليومي بيتقرا الأول: الحساب اللي خلّص حصته مايستهلكش من حصة الموقع،
+ * وإلا عشرة حسابات مخلّصة كانت هتقفل الباب على الناس اللي لسه ما سألوش.
+ *
+ * العدّاد بيزيد **بس لما الطلب يعدّي**. النسخة اللي قبلي كانت بتزوّد الأول
+ * وبعدين ترفض، فالصف بيقول رقم أكبر من عدد الطلبات اللي حصلت — وعدّاد اسمه
+ * «عدد الطلبات» وبيعدّ حاجة تانية أسوأ من مفيش عدّاد، لأن أي تحليل عليه غلط.
+ *
+ * التكلفة: قراءة قبل الكتابة، فطلبين متزامنين ممكن يعدّوا الاتنين عند الحد
+ * بالظبط. الحد هنا سقف حصة مش قفل أمان، وواحد زيادة على الحد مشكلة أصغر من
+ * عدّاد بيكدب.
+ */
+async function aiRateCheck(db: D1Like | undefined, userId: string): Promise<AiLimit> {
+  if (!db) return "ok";
+  const now = new Date().toISOString();
+  const minuteWindow = now.slice(0, 16);
+  const dayWindow = now.slice(0, 10);
+  const minuteKey = userId || "anon";
   try {
-    await db
-      .prepare(
-        `INSERT INTO ai_rate (user_id, window_start, count) VALUES (?1, ?2, 1)
-         ON CONFLICT(user_id, window_start) DO UPDATE SET count = count + 1`,
-      )
-      .bind(userId, windowStart)
-      .run();
-    const row = await db
-      .prepare("SELECT count FROM ai_rate WHERE user_id = ?1 AND window_start = ?2")
-      .bind(userId, windowStart)
-      .first<{ count: number }>();
-    return Number(row?.count ?? 0) > AI_CALLS_PER_MINUTE;
+    if (userId && (await readAiRate(db, userId, dayWindow)) >= AI_CALLS_PER_DAY) return "day";
+    if ((await readAiRate(db, AI_SITE_KEY, dayWindow)) >= AI_CALLS_PER_DAY_SITE) return "site";
+    if ((await readAiRate(db, minuteKey, minuteWindow)) >= AI_CALLS_PER_MINUTE) return "minute";
+
+    /* عدّى كل الحدود: دلوقتي بس بنكتب. */
+    if (userId) await bumpAiRate(db, userId, dayWindow);
+    await bumpAiRate(db, AI_SITE_KEY, dayWindow);
+    await bumpAiRate(db, minuteKey, minuteWindow);
+    return "ok";
   } catch {
     /* A database without 0010 yet must not break the screen it protects. */
-    return false;
+    return "ok";
   }
+}
+
+/**
+ * حصة الدروس منفصلة تمامًا عن حصة المساعد.
+ *
+ * فتح الدرس هو المنتج نفسه، والمساعد زيادة عليه. لما الاتنين قعدوا على نفس
+ * العدّاد، طالب فتح درسين الصبح كان بيلاقي المساعد مقفول باقي اليوم من غير
+ * أي رسالة تقول له ليه. الحد هنا بيحرس الاستهلاك لوحده، ومابيلمسش عدّاد الشات.
+ */
+const STEPS_CALLS_PER_DAY = 12;
+const STEPS_KEY_PREFIX = "steps:";
+
+async function stepsRateCheck(db: D1Like | undefined, userId: string): Promise<boolean> {
+  if (!db || !userId) return false;
+  const dayWindow = new Date().toISOString().slice(0, 10);
+  const key = STEPS_KEY_PREFIX + userId;
+  try {
+    if ((await readAiRate(db, key, dayWindow)) >= STEPS_CALLS_PER_DAY) return false;
+    await bumpAiRate(db, key, dayWindow);
+    return true;
+  } catch {
+    /* قاعدة بيانات من غير الجدول ماتهدمش الشاشة اللي بيحميها. */
+    return true;
+  }
+}
+
+/** رسالة لكل سبب. «جرّب تاني» مش صح لما الحصة اليومية خلصت. */
+function aiLimitMessage(limit: AiLimit): string {
+  if (limit === "day") {
+    return "خلصت حصتك من المساعد النهارده — الحصة بتتفتح تاني بكرة. خطتك وشغلك زي ما هما.";
+  }
+  if (limit === "site") {
+    return "المساعد عليه ضغط دلوقتي — جرّب بعد شوية. باقي المنتج شغال عادي.";
+  }
+  return "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني";
 }
 
 /* كل تنقل بين الشاشات بيطلب bootstrap كامل (٢٣٤ كيلو مفكوك). نفس الحساب
@@ -587,6 +671,28 @@ export default {
        نعرف مين الطالب. البلاغ بيقول المسار والرسالة بس — مفيش محتوى طالب
        فيه، والسجل بيمنع تكرار التنبيه لنفس البصمة. */
     if (url.pathname === "/api/client-error" && request.method === "POST") {
+      /* المسار مفتوح (الانهيار بيحصل قبل ما نعرف مين الطالب)، فبلا حد أي حد
+         يقدر يكتب آلاف الصفوف في error_log بلوب ويموّت التنبيهات. الحد على
+         IP بعد التهشير: مفتاح في نفس جدول ai_rate، ساعة لكل نافذة، ٢٠ بلاغ.
+         البلاغ الزيادة بيترمي بصمت (204) — الرد مايتغيرش عشان مايبقاش أداة
+         لمعرفة إنك اتحدّيت. */
+      const ip = request.headers.get("cf-connecting-ip") ?? "";
+      if (ip) {
+        try {
+          const digest = await globalThis.crypto.subtle.digest("SHA-256", new TextEncoder().encode(ip));
+          const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+          const key = `ip:${hex.slice(0, 24)}`;
+          const windowStart = new Date().toISOString().slice(0, 13);
+          if (env.DB) {
+            const seen = await bumpAiRate(env.DB, key, windowStart);
+            if (seen > CLIENT_ERROR_PER_HOUR) {
+              return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+            }
+          }
+        } catch {
+          /* لو الحساب فشل، البلاغ يعدّي — السجل أهم من الحد. */
+        }
+      }
       let payload: Record<string, unknown> = {};
       try {
         payload = (await request.json()) as Record<string, unknown>;
@@ -945,8 +1051,9 @@ export default {
         if (!viewer.userId) {
           return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
         }
-        if (await aiRateLimited(env.DB, viewer.userId)) {
-          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
+        const chatLimit = await aiRateCheck(env.DB, viewer.userId);
+        if (chatLimit !== "ok") {
+          return jsonResponse({ errorAr: aiLimitMessage(chatLimit), code: `ai_${chatLimit}` }, 429, setCookies);
         }
         const chatState = await userStore.load(storeKey);
         const chatSnapshot = chatState ? computeBootstrapSnapshot(chatState, viewer) : null;
@@ -965,8 +1072,9 @@ export default {
         if (!viewer.userId) {
           return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
         }
-        if (await aiRateLimited(env.DB, viewer.userId)) {
-          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
+        const chatLimit = await aiRateCheck(env.DB, viewer.userId);
+        if (chatLimit !== "ok") {
+          return jsonResponse({ errorAr: aiLimitMessage(chatLimit), code: `ai_${chatLimit}` }, 429, setCookies);
         }
         const stateStore = userStore;
         const state = await stateStore.load(storeKey);
@@ -1098,13 +1206,17 @@ export default {
         };
 
         if (!viewer.userId) {
+          /* الزائر مالوش أرقام. اللي كان بيحصل إنه بياخد أرقام البذرة ويقراها
+             كأنها تقدّمه هو: «انت خلصت ٠ درس من ١٤٤» لحد عمره ما سجّل. الأرقام
+             اللي مش بتاعت الطالب ما تتعرضش كإنها بتاعته — فبنجاوب بالحقيقة:
+             مفيش تقدّم نعرضه، وفيه باب يدخله. */
           return jsonResponse(
             {
-              source: "facts",
+              source: "guest",
               model: null,
-              facts,
-              insight: factsOnly,
-              noteAr: "الأرقام دي من خطتك. سجّل دخولك عشان تسمع القراءة الكاملة.",
+              facts: null,
+              insight: null,
+              noteAr: "سجّل دخولك وشوف تقدّمك — من غير حساب مفيش أرقام نعرضها.",
             },
             200,
             setCookies,
@@ -1113,7 +1225,8 @@ export default {
 
         /* نداء موديل زي الـbrief بالظبط، وكان من غير حد للمعدّل: حساب واحد
            يقدر يضرب الراوت في لوب ويفضّي الحصة. */
-        if (await aiRateLimited(env.DB, viewer.userId)) {
+        const progressLimit = await aiRateCheck(env.DB, viewer.userId);
+        if (progressLimit !== "ok") {
           return jsonResponse(
             {
               source: "facts",
@@ -1260,9 +1373,11 @@ export default {
         if (wantsGenerate && !viewer.userId) {
           return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
         }
-        if (wantsGenerate && (await aiRateLimited(env.DB, viewer.userId ?? ""))) {
-          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
-        }
+        /* الحصة خلصت؟ الطالب مايتقفلش بابه: بنكمّل بالقالب (200) والرد بيقول
+           إن التوليد وقف وليه. ٤٢٩ هنا كان هيخلّي الشاشة تفشل عند طالب عنده
+           درس يفتحه. */
+        /* حصة الدروس منفصلة عن حصة المساعد — فتح الدرس مش بياخد من الشات. */
+        const generateAllowed = wantsGenerate ? await stepsRateCheck(env.DB, viewer.userId ?? "") : true;
         const nodeId = url.searchParams.get("nodeId") ?? "";
         const code = lessonCodeFromNodeId(nodeId);
         /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
@@ -1271,7 +1386,7 @@ export default {
           const debug = code ? await debugStepsForLesson(env, code) : { code: null, parseReason: "المفتاح مش درس" };
           return jsonResponse(debug, 200, setCookies);
         }
-        const generate = (url.searchParams.get("generate") ?? "1") !== "0";
+        const generate = generateAllowed && (url.searchParams.get("generate") ?? "1") !== "0";
         /* القالب مش خطوات الدرس: الرد بيقول أنهي حلقة وقفت والسبب، بدل ما
            `origin: "template"` تسيب الشاشة تعرض القالب كأنه الشغل العادي. */
         const outcome = code

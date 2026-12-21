@@ -99,6 +99,20 @@ export function AiProgressSection() {
 
   const renderBody = () => {
     if (insightQuery.isLoading) return <Skeleton variant="chart" />;
+    /* الزائر مالوش أرقام: السيرفر بيرجّع `facts: null` وبيرفض يعرض أرقام
+       البذرة كأنها تقدّمه. الشاشة بتقول الحقيقة بدل ما تعرض خطأ. */
+    if (payload?.source === "guest") {
+      return (
+        <div className={styles.stack}>
+          <section className={styles.position}>
+            <span className={styles.eyebrow}>تقدّمك</span>
+            <p className={styles.positionText}>
+              {payload.noteAr ?? "سجّل دخولك وشوف تقدّمك — من غير حساب مفيش أرقام نعرضها."}
+            </p>
+          </section>
+        </div>
+      );
+    }
     if (insightQuery.isError || !facts) {
       return (
         <ErrorState
