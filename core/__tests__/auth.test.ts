@@ -194,7 +194,12 @@ describe("حساب جديد بيسجّل بعد ما خلّص أسئلة الز�
       req({
         method: "POST",
         path: "/api/core/auth/register",
-        body: { identifier: "01098765432", password: "correct-horse", displayName: "طالب جديد" },
+        body: {
+          identifier: "01098765432",
+          password: "correct-horse",
+          displayName: "طالب جديد",
+          termsAccepted: true,
+        },
       }),
       accounts,
       states,
