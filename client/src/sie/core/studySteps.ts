@@ -58,10 +58,13 @@ function looksTechnical(text: string): boolean {
 }
 
 function reasonText(body: Reply): string {
+  /* الشاشة بتتكلم بكلامها الأول. نص السيرفر بيتعرض بس لو السبب مش معروف
+     للعميل — عشان تفاصيل زي «قبلنا ٢ خطوة من ٥» مش جملة طالب. */
   const detail = (body.detailAr ?? "").trim();
-  if (detail && !looksTechnical(detail)) return detail;
+  if (detail && !looksTechnical(detail) && body.reason !== "rejected" && body.reason !== "model-error" && body.reason !== "no-text" && body.reason !== "bad-node" && body.reason !== "cache-only") return detail;
   if (body.reason === "no-text") return "الدرس ده لسه مفيش له نص، فالخطوات دي مؤقتة";
   if (body.reason === "cache-only") return "الخطوات لسه بتتولد، دي نسخة مؤقتة";
+  if (body.reason === "rejected") return "خطوات الدرس لسه بتتظبط، دي خطوات مؤقتة لحد ما تجهز";
   if (body.reason === "bad-node") return "لسه بنجمع خطوات الدرس ده — دي خطوات مؤقتة لحد ما تجهز";
   return "مش قادرين نولّد خطوات الدرس دلوقتي، دي خطوات مؤقتة";
 }
