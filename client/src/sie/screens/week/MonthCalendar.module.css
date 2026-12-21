@@ -678,8 +678,11 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
+  /* The count sat flush on the card edge at 12px, and «٤٤» at that size reads
+     as a clipped word. One step up and a hair of inset keep it legible. */
   margin: 0;
-  font-size: 12px;
+  padding-inline: 2px;
+  font-size: 13px;
   color: var(--text-muted);
 }
 
