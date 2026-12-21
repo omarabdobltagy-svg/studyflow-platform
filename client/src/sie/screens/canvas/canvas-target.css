@@ -2878,9 +2878,3 @@ body {
     padding-bottom: calc(var(--dock-clear, 110px) + 32px) !important;
   }
 }
-
-/* نص الخطوة كان بينتهي على خط المسار بالظبط (يمين النص ٢٦٥ والخط ٢٥٩ عند ٣٦٠)
-   فالمدة بتقرا ملزوقة فيه. ٨px فراغ ثابت قبل الخط، مش رقم لكل عرض. */
-@media (max-width: 1279px) {
-  .sat { padding-right: 52px; }
-}
