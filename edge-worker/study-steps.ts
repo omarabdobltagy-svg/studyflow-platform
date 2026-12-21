@@ -26,6 +26,10 @@ export type StudyStepsResult = {
 };
 
 export const STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+/** 3.8 flash — المعرّف من قايمة `v1beta/models` الحقيقية، مش مخمّن. */
+export const FLASH_MODEL = "gemini-3.8-flash";
+/** الاحتياطي الرخيص اللي أثبت إنه بيرد. */
+export const LITE_MODEL = "gemini-3.5-flash-lite";
 export const PROMPT_VERSION = "study-steps-v1";
 
 /** `node_HIS_U1_L1` → `HIS_U1_L1`. أي حاجة تانية بترجع null. */
@@ -308,10 +312,10 @@ async function runModelWithRetry(env: StepsEnv, model: string, prompt: { system:
 export function stepsChain(env: StepsEnv): string[] {
   /* Hydrogen الأول. بعده lite لأنه بيرد فعلًا، وQwen آخر ملاذ: بيرجع نص فاضي
      وبيحرق ~٣٧٢ نيورون في النداء. */
-  const picked = pickModel("explain", { hydrogen: env.GEMINI_MODEL ?? null, qwen: STEPS_MODEL });
-  const qwen = STEPS_MODEL;
-  const rest = picked.chain.filter((model) => model !== qwen);
-  return [...rest, qwen];
+  const hydrogen = env.GEMINI_MODEL ?? null;
+  /* الترتيب: Hydrogen، وبعده 3.8 flash (اختيار عمر)، وبعده flash-lite، وQwen
+     آخر ملاذ لأنه بيرجع نص فاضي وبيحرق ~٣٧٢ نيورون. */
+  return [hydrogen, FLASH_MODEL, LITE_MODEL, STEPS_MODEL].filter((model): model is string => Boolean(model));
 }
 
 export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
