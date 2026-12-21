@@ -259,7 +259,10 @@ export default function StartFlow() {
                   className={styles.skipLink}
                   onClick={() => {
                     setSkipProgress(true);
-                    patch({ step: 3 });
+                    /* التدفق خطوتين (`FLOW_SCREENS = 2`). `step: 3` كان بيعدّي
+                       آخر خطوة فالجسم بيرندر صفر حاجة — الطالب بيدوس «عدّي
+                       للخطة» فيطلع على شاشة فاضية. الخطة عندها في خطوة ٢. */
+                    patch({ step: 2 });
                     bodyRef.current?.scrollTo({ top: 0 });
                   }}
                 >
