@@ -13,8 +13,11 @@ import { pickModel } from "../core/ai/pickModel";
 import {
   METHOD_LIBRARY_VERSION,
   chooseMethod,
+  chooseMethodFor,
+  methodMinutes,
   type MethodDef,
   type MethodStepDef,
+  type MethodVariant,
 } from "../core/ai/methods";
 import { CATALOG_SUBJECTS } from "../core/catalog";
 
@@ -38,8 +41,16 @@ export const OPENROUTER_MODEL = "z-ai/glm-5.3:free";
 const FLASH_MODEL = "gemini-3.8-flash";
 /** الاحتياطي الرخيص اللي أثبت إنه بيرد. */
 export const LITE_MODEL = "gemini-3.5-flash-lite";
-/* v2: الخطوات بتتولد جوه إطار طريقة من المكتبة، فالكاش القديم مش صالح. */
+/* v2: الخطوات بتتولد جوه إطار طريقة من المكتبة، فالكاش القديم مش صالح.
+   المحاضرات بتفضل على v2: تجديد الكاش كله مرة واحدة بيضرب الحصة (٢٠ طلب في
+   اليوم على المفتاح المجاني)، فالمحاضرة بتقرا الكاش القديم زي ما هو.
+   المراجعة مالهاش كاش قديم أصلًا، فبتتولد بالبرومبت الجديد من أول مرة تحت
+   مفتاح ونسخة خاصين بيها. */
 export const PROMPT_VERSION = "study-steps-v2";
+export const REVIEW_PROMPT_VERSION = "study-steps-v3-review";
+
+/** نوع العقدة في لغة الخطوات: محاضرة أول مرة، ولا مراجعة لدرس اتشاف. */
+export type StudyStepKind = "lecture" | "review";
 
 /** اسم المادة من كود الدرس، من الكتالوج. `HIS_U1_L1` → «التاريخ». */
 export function subjectNameForCode(code: string | null): string | null {
@@ -58,6 +69,12 @@ export type StudyMethod = {
   sourceShort: string;
   whenToUse: string;
   whyAr: string;
+  /** ليه النسخة دي بالذات — الوقت ونوع الدرس. */
+  variantWhyAr: string;
+  /** كاملة (أول مرة) ولا مضغوطة (مراجعة أو وقت ضيّق). */
+  variant: MethodVariant;
+  /** دقايق الطريقة في النسخة دي، من المكتبة. */
+  minutes: number;
   /** الخطوات الأصلية للطريقة، زي ما المكتبة كتبتها. */
   steps: MethodStepDef[];
   quickSteps: MethodStepDef[];
@@ -65,10 +82,26 @@ export type StudyMethod = {
   libraryVersion: number;
 };
 
-export function studyMethodFor(code: string | null): { method: StudyMethod | null; def: MethodDef | null } {
-  const chosen = chooseMethod(subjectNameForCode(code), "lesson");
-  const def = chosen.primary;
+/**
+ * الطريقة والنسخة للدرس: المادة + نوع الدرس + الوقت المتاح.
+ *
+ * `minutes` هو الوقت اللي الطالب فاضيه للخطوة، و`kind` بيقول الدرس ده أول مرة
+ * ولا مراجعة. الاتنين اختياريين: النداء القديم بالكود لوحده بيفضل شغال،
+ * وبيرجع محاضرة بلا وقت.
+ */
+export function studyMethodFor(
+  code: string | null,
+  options: { kind?: StudyStepKind; minutes?: number | null } = {},
+): { method: StudyMethod | null; def: MethodDef | null } {
+  const kind: StudyStepKind = options.kind ?? "lecture";
+  const selection = chooseMethodFor({
+    subjectName: subjectNameForCode(code),
+    nodeKind: kind === "review" ? "review" : "lesson",
+    minutes: options.minutes ?? null,
+  });
+  const def = selection.def;
   if (!def) return { method: null, def: null };
+  const variantSteps = selection.variant === "full" ? def.steps : def.quickSteps;
   return {
     def,
     method: {
@@ -78,8 +111,11 @@ export function studyMethodFor(code: string | null): { method: StudyMethod | nul
       author: def.author,
       sourceShort: def.sourceShort,
       whenToUse: def.whenToUse,
-      whyAr: chosen.whyAr,
-      steps: def.steps,
+      whyAr: selection.whyAr,
+      variantWhyAr: selection.variantWhyAr,
+      variant: selection.variant,
+      minutes: selection.minutes || methodMinutes(def, selection.variant),
+      steps: variantSteps,
       quickSteps: def.quickSteps,
       quickMinutes: def.quickMinutes,
       libraryVersion: METHOD_LIBRARY_VERSION,
@@ -321,7 +357,13 @@ export function parseGeneratedSteps(raw: string, lesson: { title: string; pageSt
 export function buildStepsPrompt(
   lesson: { title: string; pageStart: number | null; pageEnd: number | null; text: string },
   method?: MethodDef | null,
+  options: { kind?: StudyStepKind; variant?: MethodVariant; minutes?: number | null } = {},
 ): { system: string; user: string } {
+  const kind: StudyStepKind = options.kind ?? "lecture";
+  const variant: MethodVariant = options.variant ?? "quick";
+  /* النسخة الكاملة ٤ خطوات، والمضغوطة ٣: نفس أرقام المكتبة، عشان الخطوات
+     المولّدة تمشي على إطار الطريقة اللي الطالب شايفها. */
+  const stepCount = variant === "full" ? "٤ خطوات بالظبط" : "٣ خطوات بالظبط";
   const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
   /* القص عند ١٢٠٠٠ حرف ممكن يقطع زوج surrogate في النص، وGoogle بترفض الطلب
      كله بـ400 «invalid argument». بنقص على حدود الحروف الكاملة. */
@@ -338,7 +380,13 @@ export function buildStepsPrompt(
       "أنت بتكتب خطوات مذاكرة لطالب ثانوي مصري.",
       "كل خطوة فعل أمر واحد على حاجة في الدرس ده بالتحديد — صفحة، فكرة، مصطلح، أو سؤال من نصه.",
       "ممنوع أي جملة عامة تصلح لأي درس (زي «حدّد ما يحتاج حفظًا» أو «اصنع بطاقة لكل عنصر»).",
-      "٣ إلى ٥ خطوات. كل خطوة ٣-٢٥ دقيقة.",
+      stepCount + ". كل خطوة ٣-٢٥ دقيقة.",
+      kind === "review"
+        ? "الدرس ده الطالب شافه قبل كده، ودي مراجعة: الخطوات استرجاع وتغطية (اسأل نفسك، اكتب من غير ما تبص، سدّ الفجوة) — ممنوع خطوة «اقرأ الدرس» كأنها أول مرة."
+        : "الدرس ده أول مرة يذاكره: ابدأ بقراءة موجّهة، وبعدها فهم، وبعدها استرجاع.",
+      options.minutes && options.minutes > 0
+        ? `الوقت المتاح للخطوات دي ${options.minutes} دقيقة. مجموع دقايق الخطوات ما يزيدش عنه.`
+        : "",
       /* المدى في الـprompt نفسه: الفلتر شبكة أمان، مش الحل. الموديل كان بيكتب
          «ص ٥٦٧» في درس صفحاته ٩–٢٠. */
       lesson.pageStart && lesson.pageEnd
@@ -561,14 +609,18 @@ export async function readLessonText(db: Db | undefined, code: string): Promise<
   }
 }
 
-export async function readCachedSteps(db: Db | undefined, code: string): Promise<StudyStep[] | null> {
+export async function readCachedSteps(
+  db: Db | undefined,
+  code: string,
+  version: string = PROMPT_VERSION,
+): Promise<StudyStep[] | null> {
   if (!db) return null;
   try {
     const row = await db
       .prepare("SELECT steps_json, prompt_version FROM lesson_steps WHERE code = ?")
       .bind(code)
       .first<{ steps_json: string; prompt_version: string }>();
-    if (!row || row.prompt_version !== PROMPT_VERSION) return null;
+    if (!row || row.prompt_version !== version) return null;
     const parsed = JSON.parse(row.steps_json) as StudyStep[];
     return Array.isArray(parsed) && parsed.length >= 3 ? parsed : null;
   } catch {
@@ -576,12 +628,18 @@ export async function readCachedSteps(db: Db | undefined, code: string): Promise
   }
 }
 
-export async function writeCachedSteps(db: Db | undefined, code: string, steps: StudyStep[], model: string = STEPS_MODEL): Promise<void> {
+export async function writeCachedSteps(
+  db: Db | undefined,
+  code: string,
+  steps: StudyStep[],
+  model: string = STEPS_MODEL,
+  version: string = PROMPT_VERSION,
+): Promise<void> {
   if (!db) return;
   try {
     await db
       .prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at")
-      .bind(code, JSON.stringify(steps), model, PROMPT_VERSION, new Date().toISOString())
+      .bind(code, JSON.stringify(steps), model, version, new Date().toISOString())
       .run();
   } catch {
     /* الكاش مش شرط: أسوأ حاجة إننا نولّد تاني. */
@@ -783,12 +841,18 @@ function shortError(value: string | null | undefined): string | null {
 export async function stepsForLessonDetailed(
   env: { DB?: Db; AI?: Ai },
   code: string,
-  options: { generate?: boolean } = {},
+  options: { generate?: boolean; kind?: StudyStepKind; minutes?: number | null } = {},
 ): Promise<StepsOutcome> {
-  /* الطريقة بتتحدد من المادة ونوع الدرس، وهي pure — فبتتحسب مرة وتنزل مع كل
-     رد، من الكاش أو من التوليد. */
-  const { method, def } = studyMethodFor(code);
-  const cached = await readCachedSteps(env.DB, code);
+  /* الطريقة بتتحدد من المادة ونوع الدرس والوقت، وهي pure — فبتتحسب مرة وتنزل
+     مع كل رد، من الكاش أو من التوليد. */
+  const kind: StudyStepKind = options.kind ?? "lecture";
+  const { method, def } = studyMethodFor(code, { kind, minutes: options.minutes ?? null });
+  /* الكاش مفتاحه الكود + النوع + النسخة: مراجعة الدرس مش نسخة من محاضرته.
+     المحاضرة مفتاحها الكود لوحده زي v2 بالظبط، عشان الكاش القديم يتقرا. */
+  const review = kind === "review";
+  const cacheKey = review ? `${code}#review#${method?.variant ?? "quick"}` : code;
+  const cacheVersion = review ? REVIEW_PROMPT_VERSION : PROMPT_VERSION;
+  const cached = await readCachedSteps(env.DB, cacheKey, cacheVersion);
   if (cached) return { steps: cached, from: "cache", reason: null, detail: null, method };
   if (options.generate === false) {
     return { steps: null, from: null, reason: "cache-only", detail: "مفيش خطوات متولّدة للدرس ده لسه", method };
@@ -797,7 +861,11 @@ export async function stepsForLessonDetailed(
   if (!lesson) {
     return { steps: null, from: null, reason: "no-text", detail: "مفيش نص مستخرج للدرس ده لسه", method };
   }
-  const prompt = buildStepsPrompt(toLessonShape(lesson), def);
+  const prompt = buildStepsPrompt(toLessonShape(lesson), def, {
+    kind,
+    variant: method?.variant ?? "quick",
+    minutes: options.minutes ?? null,
+  });
   /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
      ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
   let lastError: string | null = null;
@@ -814,7 +882,7 @@ export async function stepsForLessonDetailed(
       continue;
     }
     /* الموديل اللي رد فعلاً بيتسجّل — الصف كان بيقول Qwen وهو ما ردّش. */
-    await writeCachedSteps(env.DB, code, parsed.steps, model);
+    await writeCachedSteps(env.DB, cacheKey, parsed.steps, model, cacheVersion);
     return { steps: parsed.steps, from: "lesson", reason: null, detail: null, method };
   }
   if (lastReject) return { steps: null, from: null, reason: "rejected", detail: shortError(lastReject), method };

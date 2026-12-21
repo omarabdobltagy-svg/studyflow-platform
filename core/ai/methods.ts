@@ -1145,3 +1145,107 @@ export function methodWhyAr(
   const first = Object.values(row)[0];
   return first ?? "";
 }
+export type MethodVariant = "full" | "quick";
+
+export type MethodSelection = {
+  def: MethodDef | null;
+  alternates: MethodDef[];
+  variant: MethodVariant;
+  /** دقايق الطريقة في النسخة المختارة، من المكتبة نفسها. */
+  minutes: number;
+  /** ليه الطريقة دي — من whyMatrix. */
+  whyAr: string;
+  /** ليه النسخة دي (كاملة/مضغوطة) — بالوقت وبأول مرة. */
+  variantWhyAr: string;
+};
+
+/** دقايق الطريقة في نسخة معينة، من المكتبة. */
+export function methodMinutes(def: MethodDef, variant: MethodVariant): number {
+  return variant === "full" ? def.baseMinutes : def.quickMinutes;
+}
+
+/**
+ * اختيار الطريقة بالمدخلات الثلاثة اللي عمر طلبها: المادة، والوقت المتاح،
+ * ونوع الدرس.
+ *
+ * قبل كده الاختيار كان بالمادة بس: chooseMethod(subject, "lesson") ثابت، فكل
+ * درس في التاريخ بياخد sq3r وكل درس في البرمجة بياخد feynman، والوقت ونوع
+ * الدرس ما بيدخلوش الحساب. هنا:
+ * - نوع الدرس بيحدد الصف في CHOICE_TABLE (محاضرة/مراجعة) والنسخة (كاملة/مضغوطة).
+ * - الوقت المتاح بيحدد النسخة، ولو مفيش نسخة بتوصل للوقت بيتبحث في البدائل.
+ * - المادة بتحدد الطريقة الأساسية والبدائل من المكتبة.
+ */
+export function chooseMethodFor(input: {
+  subjectName: string | null | undefined;
+  nodeKind: PlanNodeKind;
+  /** الوقت المتاح للخطوة بالدقايق، لو معروف. */
+  minutes?: number | null;
+}): MethodSelection {
+  const lessonType = lessonTypeOf(input.nodeKind);
+  const kind = subjectKindOf(input.subjectName);
+  const row = kind ? CHOICE_TABLE.find((entry) => entry.subjectKind === kind) : undefined;
+  const cell = row
+    ? (row as unknown as Record<string, { primary: string | null; alternates: string[] } | undefined>)[lessonType]
+    : undefined;
+  const primary = cell?.primary ? getMethod(cell.primary) : null;
+  const alternates = (cell?.alternates ?? [])
+    .map((id) => getMethod(id))
+    .filter((def): def is MethodDef => Boolean(def));
+  const candidates = [primary, ...alternates].filter((def): def is MethodDef => Boolean(def));
+  const fallback = getMethod(pickMethodId(input.subjectName, input.nodeKind)) ?? getMethod("active_recall");
+  const pool = candidates.length > 0 ? candidates : [fallback].filter((def): def is MethodDef => Boolean(def));
+
+  const available = typeof input.minutes === "number" && input.minutes > 0 ? input.minutes : null;
+  /* المراجعة والتدريب بيروحوا للنسخة المضغوطة دايمًا: هو شاف الدرس قبل كده.
+     المحاضرة أول مرة بتاخد الكاملة، إلا لو الوقت مش سامح. */
+  const prefer: MethodVariant = lessonType === "lecture" ? "full" : "quick";
+
+  let chosen: MethodDef | null = null;
+  let variant: MethodVariant = prefer;
+  for (const def of pool) {
+    if (available === null) {
+      chosen = def;
+      variant = prefer;
+      break;
+    }
+    if (methodMinutes(def, prefer) <= available) {
+      chosen = def;
+      variant = prefer;
+      break;
+    }
+    if (prefer === "full" && methodMinutes(def, "quick") <= available) {
+      chosen = def;
+      variant = "quick";
+      break;
+    }
+  }
+  let nothingFits = false;
+  if (!chosen && pool.length > 0) {
+    /* مفيش طريقة بتوصل للوقت: الأقصر في المكتبة، والسبب بيتقال للطالب بدل ما
+       يعدي على الوقت المتاح وهو ساكت. */
+    chosen = [...pool].sort((a, b) => a.quickMinutes - b.quickMinutes)[0];
+    variant = "quick";
+    nothingFits = true;
+  }
+
+  const minutes = chosen ? methodMinutes(chosen, variant) : 0;
+  const variantWhyAr = chosen && nothingFits
+    ? `أقصر نسخة في المكتبة للطريقة دي بتاخد ${chosen.quickMinutes} دقيقة، والوقت المتاح ${available} — الخطوات هتاخد ${chosen.quickMinutes} مش ${available}.`
+    : chosen
+    ? lessonType === "lecture"
+      ? variant === "full"
+        ? `أول مرة تذاكر الدرس ده، والوقت المتاح ${available ?? "مفتوح"} دقيقة كفاية للنسخة الكاملة (${chosen.baseMinutes}).`
+        : `الوقت المتاح ${available ?? "محدود"} دقيقة مش كفاية للنسخة الكاملة (${chosen.baseMinutes})، فالنسخة المضغوطة (${chosen.quickMinutes}).`
+      : `الدرس ده شفته قبل كده، فهو استرجاع وتغطية مش قراءة أولى — النسخة المضغوطة (${chosen.quickMinutes}).`
+    : "";
+  return {
+    def: chosen,
+    alternates: pool.filter((def) => def.id !== chosen?.id),
+    variant,
+    minutes,
+    whyAr: methodWhyAr(chosen, lessonType, input.subjectName),
+    variantWhyAr,
+  };
+}
+
+/** نوع الدرس في لغة المكتبة: الدرس محاضرة، والمراجعة والتدريب مراجعة. */

@@ -1265,6 +1265,23 @@ export default {
         }
         const nodeId = url.searchParams.get("nodeId") ?? "";
         const code = lessonCodeFromNodeId(nodeId);
+        /* نوع الدرس والوقت المتاح كانوا مش مدخلات خالص: أي حد يبعت kind أو
+           minutes كانوا بيتجاهلوا، والطريقة كانت ثابتة بالمادة. النوع بيجي من
+           بادئة العقدة (`node_review_…`) أو من الباراميتر، والمراجعة المدمجة
+           مالهاش كود درس فبتاخده من أول درس جواها. */
+        const kindParam = (url.searchParams.get("kind") ?? url.searchParams.get("type") ?? "").toLowerCase();
+        const kind: "lecture" | "review" =
+          /^node_review_/.test(nodeId) || kindParam === "review" || kindParam === "quiz" ? "review" : "lecture";
+        const minutesParam = Number(url.searchParams.get("minutes") ?? "");
+        const minutes = Number.isFinite(minutesParam) && minutesParam > 0 ? Math.round(minutesParam) : null;
+        const lessonIds = (url.searchParams.get("lessonIds") ?? "")
+          .split(",")
+          .map((value) => value.trim())
+          .filter(Boolean);
+        const reviewCode =
+          kind === "review" && !code
+            ? lessonIds.map((id) => lessonCodeFromNodeId(id)).find((value): value is string => Boolean(value)) ?? null
+            : null;
         /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
            أي رفض. تشخيص، مش توليد — مبيكتبش في الكاش. */
         if (url.searchParams.get("debug") === "1") {
@@ -1274,8 +1291,8 @@ export default {
         const generate = (url.searchParams.get("generate") ?? "1") !== "0";
         /* القالب مش خطوات الدرس: الرد بيقول أنهي حلقة وقفت والسبب، بدل ما
            `origin: "template"` تسيب الشاشة تعرض القالب كأنه الشغل العادي. */
-        const outcome = code
-          ? await stepsForLessonDetailed(env, code, { generate })
+        const outcome = code ?? reviewCode
+          ? await stepsForLessonDetailed(env, (code ?? reviewCode)!, { generate, kind, minutes })
           : { steps: null, from: null, reason: "bad-node" as const, detail: "لسه بنجمع خطوات الدرس ده — دي خطوات مؤقتة لحد ما تجهز", method: null };
         return jsonResponse(
           {

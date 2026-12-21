@@ -69,9 +69,10 @@ export function Spine({
   const clock = (ms: number) =>
     new Date(ms).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
   /* خطوات الدرس المولّدة من نصه: بتوصل من الكاش فورًا، وبتتولّد لو مش موجودة. */
-  const activeNodeId = nodes[activeIndex]?.id ?? null;
-  /* السبب بيجي مع الخطوات: الخطوات المولّدة، أو ليه اللي معروض مؤقت. */
-  const { steps: lessonSteps, generating, fallbackReason } = useStudySteps(activeNodeId, true);
+  const activeNode = nodes[activeIndex] ?? null;
+  /* السبب بيجي مع الخطوات: الخطوات المولّدة، أو ليه اللي معروض مؤقت.
+     العقدة نفسها بتتبعت كمان، عشان السيرفر يختار الطريقة بالوقت ونوع الدرس. */
+  const { steps: lessonSteps, generating, fallbackReason } = useStudySteps(activeNode, true);
   /* التابلت: البلاطات على شمال الكارت، والوصلات منحنية من حافة الكارت. */
   const slotRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);

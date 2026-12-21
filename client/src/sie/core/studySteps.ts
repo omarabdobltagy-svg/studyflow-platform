@@ -6,10 +6,22 @@
  * (درس لسه ما اتعملهوش نص، أو التوليد فشل) القالب بيفضل زي ما هو، من غير أي
  * رسالة خطأ للطالب.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isDemoMode } from "./demo";
 
 export type LessonStep = { id: string; order: number; label: string; hint: string; minutes: number };
+
+/**
+ * اللي الـendpoint محتاجه من العقدة عشان يختار الطريقة والنسخة:
+ * الوقت المتاح (لو معروف)، ونوع الدرس، والدروس اللي المراجعة بتغطيها.
+ */
+export type StudyStepNode = {
+  id: string;
+  kind?: string | null;
+  linkedLessonIds?: string[] | null;
+  estimateMin?: number | null;
+  estimateStatus?: "known" | "derived" | "unknown" | null;
+};
 
 export type StudyMethodInfo = {
   methodId: string;
@@ -69,13 +81,31 @@ function reasonText(body: Reply): string {
   return "مش قادرين نولّد خطوات الدرس دلوقتي، دي خطوات مؤقتة";
 }
 
+/**
+ * استعلام الـendpoint: الوقت بيتبعت بس لما يكون معروف من المنصة.
+ *
+ * التقدير المشتق مش وقت — لو بعتّ minutes من رقم مقدّر، السيرفر هيختار نسخة
+ * على وقت مش حقيقي. «مفيش وقت» تفضل «مفيش وقت».
+ */
+function queryFor(node: StudyStepNode, generate: boolean): URLSearchParams {
+  const params = new URLSearchParams({ nodeId: node.id, generate: generate ? "1" : "0" });
+  if (node.estimateStatus === "known" && typeof node.estimateMin === "number" && node.estimateMin > 0) {
+    params.set("minutes", String(Math.round(node.estimateMin)));
+  }
+  if (node.kind === "review") {
+    params.set("kind", "review");
+    const ids = (node.linkedLessonIds ?? []).filter(Boolean);
+    if (ids.length > 0) params.set("lessonIds", ids.join(","));
+  }
+  if (isDemoMode()) params.set("demo", "1");
+  return params;
+}
 /** بيقرا الكاش بس — الفتح العادي للشاشة ما بيستهلكش neuron. */
-export async function readCachedStudySteps(nodeId: string): Promise<LessonStep[] | null> {
+export async function readCachedStudySteps(node: StudyStepNode): Promise<LessonStep[] | null> {
+  const nodeId = node.id;
   if (cache.has(nodeId)) return cache.get(nodeId)!;
   try {
-    const params = new URLSearchParams({ nodeId, generate: "0" });
-    if (isDemoMode()) params.set("demo", "1");
-    const res = await fetch(`/api/core/study-steps?${params.toString()}`, { credentials: "same-origin" });
+    const res = await fetch(`/api/core/study-steps?${queryFor(node, false).toString()}`, { credentials: "same-origin" });
     if (!res.ok) return null;
     const body = (await res.json()) as Reply;
     if (body.method) methods.set(nodeId, body.method);
@@ -92,13 +122,12 @@ export async function readCachedStudySteps(nodeId: string): Promise<LessonStep[]
 }
 
 /** توليد لو مش موجود — بيتنادى مرة واحدة لكل درس في العمر. */
-export async function generateStudySteps(nodeId: string): Promise<LessonStep[] | null> {
-  const cached = await readCachedStudySteps(nodeId);
+export async function generateStudySteps(node: StudyStepNode): Promise<LessonStep[] | null> {
+  const nodeId = node.id;
+  const cached = await readCachedStudySteps(node);
   if (cached) return cached;
   try {
-    const params = new URLSearchParams({ nodeId, generate: "1" });
-    if (isDemoMode()) params.set("demo", "1");
-    const res = await fetch(`/api/core/study-steps?${params.toString()}`, { credentials: "same-origin" });
+    const res = await fetch(`/api/core/study-steps?${queryFor(node, true).toString()}`, { credentials: "same-origin" });
     if (!res.ok) return null;
     const body = (await res.json()) as Reply;
     if (body.method) methods.set(nodeId, body.method);
@@ -125,21 +154,44 @@ export type StudyStepsState = {
   method: StudyMethodInfo | null;
 };
 
-export function useStudySteps(nodeId: string | null, enabled: boolean): StudyStepsState {
+/**
+ * بصمة العقدة: الحاجات اللي بتغيّر الطلب بس.
+ *
+ * العقدة بتيجي من الخطة كأوبجكت جديد مع كل render، فلو الـeffect اتعلّق
+ * بالأوبجكت نفسه كان هيرجع يطلب من الشبكة مع كل render — على endpoint
+ * حصته محدودة. البصمة دي بتخلي الطلب يحصل لما الحاجة اللي بتتبعت تتغيّر.
+ */
+function nodeSignature(node: StudyStepNode | null): string | null {
+  if (!node) return null;
+  return [
+    node.id,
+    node.kind ?? "",
+    node.estimateStatus ?? "",
+    node.estimateMin ?? "",
+    (node.linkedLessonIds ?? []).join(","),
+  ].join("|");
+}
+
+export function useStudySteps(node: StudyStepNode | null, enabled: boolean): StudyStepsState {
+  const nodeId = node?.id ?? null;
+  const signature = nodeSignature(node);
+  const nodeRef = useRef<StudyStepNode | null>(node);
+  nodeRef.current = node;
   const [steps, setSteps] = useState<LessonStep[] | null>(nodeId ? cache.get(nodeId) ?? null : null);
   const [generating, setGenerating] = useState(false);
   const [fallbackReason, setFallbackReason] = useState<string | null>(nodeId ? studyStepsReason(nodeId) : null);
   const [method, setMethod] = useState<StudyMethodInfo | null>(nodeId ? studyStepsMethod(nodeId) : null);
 
   useEffect(() => {
-    if (!nodeId || !enabled) return;
+    const node = nodeRef.current;
+    if (!node || !nodeId || !enabled) return;
     let alive = true;
     setSteps(cache.get(nodeId) ?? null);
     /* الحالة تبان من أول frame: لو الشبكة اتأخرت في قراءة الكاش، الشاشة كانت
        بتفضل ساكتة من غير أي إشارة إن الخطوات جاية. */
     if (!cache.has(nodeId)) setGenerating(true);
     void (async () => {
-      const cached = await readCachedStudySteps(nodeId);
+      const cached = await readCachedStudySteps(node);
       if (!alive) return;
       if (cached) {
         setSteps(cached);
@@ -148,7 +200,7 @@ export function useStudySteps(nodeId: string | null, enabled: boolean): StudySte
         return;
       }
       setGenerating(true);
-      const generated = await generateStudySteps(nodeId);
+      const generated = await generateStudySteps(node);
       if (!alive) return;
       setGenerating(false);
       setFallbackReason(studyStepsReason(nodeId));
@@ -158,7 +210,7 @@ export function useStudySteps(nodeId: string | null, enabled: boolean): StudySte
     return () => {
       alive = false;
     };
-  }, [nodeId, enabled]);
+  }, [signature, nodeId, enabled]);
 
   return { steps, generating, fallbackReason, method };
 }
