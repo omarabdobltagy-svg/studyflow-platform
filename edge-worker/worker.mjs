@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "48415dc9b3ab29d39ed4b766d50e324ec71eb36a";
+var BUILD_COMMIT = "1280e309d77232b0935de27d62b8ba6fdddba41d";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(steps): \u0627\u0644\u0640debug \u0628\u064A\u0631\u062C\u0651\u0639 \u0634\u0643\u0644 \u0627\u0644\u0631\u062F \u0643\u0627\u0645\u0644 \u0648\u0627\u0644\u0640usage \u0644\u0645\u0627 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0627\u064A\u0631\u062C\u0651\u0639\u0634 \u0646\u0635";
-var BUILD_AT = "2026-12-21T00:16:25.719Z";
+var BUILD_SUBJECT = "fix(account): \xAB\u0646\u0633\u064A\u062A \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631\xBB \u0645\u0627\u0628\u064A\u0648\u0639\u062F\u0634 \u0628\u0625\u064A\u0645\u064A\u0644 \u0645\u0634 \u0647\u064A\u062A\u062D\u0642\u0642 \u2014 \u0627\u0644\u0634\u0627\u0634\u0629 \u0628\u062A\u0633\u0623\u0644 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u0627\u0644\u0623\u0648\u0644";
+var BUILD_AT = "2026-12-21T03:52:29.218Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33619,7 +33619,7 @@ var VERIFY_TTL_MIN = 24 * 60;
 var MAX_PER_HOUR = 3;
 var RESET_FROM_FALLBACK = "onboarding@resend.dev";
 var GENERIC_SENT_AR = "\u0644\u0648 \u0641\u064A\u0647 \u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u062F\u0647\u060C \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0639\u064A\u064A\u0646 \u0647\u064A\u0648\u0635\u0644\u0643 \u0641\u064A \u062E\u0644\u0627\u0644 \u062F\u0642\u0627\u064A\u0642. \u0628\u0635 \u0641\u064A \u0627\u0644\u0640Spam \u0643\u0645\u0627\u0646.";
-var UNAVAILABLE_AR = "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0628\u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0641\u0639\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A. \u0643\u0644\u0645\u0646\u0627 \u0648\u0625\u062D\u0646\u0627 \u0646\u0638\u0628\u0637\u0647\u0627 \u0645\u0639\u0627\u0643.";
+var UNAVAILABLE_AR = "\u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0628\u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0641\u0639\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A. \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0628\u062A\u062A\u0638\u0628\u0637 \u0645\u0646 \u0641\u0631\u064A\u0642 \u0645\u062D\u0648\u0631 \u064A\u062F\u0648\u064A\u064B\u0627 \u2014 \u0643\u0644\u0651\u0645\u0646\u0627 \u0648\u0625\u062D\u0646\u0627 \u0646\u0631\u062C\u0651\u0639\u0644\u0643 \u062D\u0633\u0627\u0628\u0643.";
 var enc2 = new TextEncoder();
 function bytesToHex2(bytes) {
   let out = "";
@@ -33725,6 +33725,9 @@ async function handleRecoveryHttp(req, accounts, env) {
     return { status: 503, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u2014 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" } };
   }
   const db = env.DB;
+  if (method === "GET" && path === "/auth/recovery-capability") {
+    return { status: 200, body: { delivery: env.RESEND_API_KEY ? "sent" : "unavailable" } };
+  }
   if (method === "POST" && path === "/auth/forgot-password") {
     const body = bodyOf(req);
     const idRes = normalizeAuthIdentifier(typeof body.identifier === "string" ? body.identifier : "");
@@ -34563,6 +34566,7 @@ var sie_worker_default = {
           return jsonResponse2({ errorAr: "\u062A\u0633\u062C\u064A\u0644 \u0627\u0644\u062F\u062E\u0648\u0644 \u0645\u0634 \u0645\u062A\u0627\u062D \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A \u2014 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0634 \u0645\u0631\u0628\u0648\u0637\u0629" }, 503, setCookies);
         }
         const recoveryPaths = /* @__PURE__ */ new Set([
+          "/api/core/auth/recovery-capability",
           "/api/core/auth/forgot-password",
           "/api/core/auth/reset-password",
           "/api/core/auth/verify-email",
