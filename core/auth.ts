@@ -613,6 +613,11 @@ export async function handleAuthHttp(
     if (!idRes.ok) {
       return { status: 400, body: { errorAr: idRes.errorAr } };
     }
+    /* علامة + في البريد بتخلي نفس الصندوق يبقى أكتر من حساب. بنرفضها عند
+       التسجيل بس — مش في الدخول، عشان أي حساب قديم اتعمل بـ+ يفضل يفتح. */
+    if (idRes.kind === "email" && idRes.normalized.includes("+")) {
+      return { status: 400, body: { errorAr: "استخدم بريد من غير علامة +" } };
+    }
     const password = typeof bodyObj.password === "string" ? bodyObj.password : "";
     if (password.length < 8) {
       return { status: 400, body: { errorAr: "كلمة المرور لازم تكون 8 حروف أو أرقام على الأقل" } };

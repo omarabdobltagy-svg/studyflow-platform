@@ -359,6 +359,7 @@ export async function signIn(identifier: string, password: string): Promise<View
     method: "POST",
     body: JSON.stringify({ identifier, password }),
   });
+  if (out.verificationDelivery && out.verificationDelivery !== "sent") markVerificationFailed();
   const viewer: Viewer = { ...out.viewer, mode: "server", accountService: "available" };
   claimDeviceFor(out.viewer.userId ?? null);
   saveLastViewer(viewer);
@@ -372,6 +373,34 @@ export async function signIn(identifier: string, password: string): Promise<View
   return viewer;
 }
 
+/* حساب اتعمل ورابط التأكيد ماتبعتش: ده مش فشل تسجيل، بس الطالب لازم يعرف
+   إن بريده لسه مش مؤكد وإن فيه زرار يعيد المحاولة — مش رسالة صامتة. */
+const VERIFY_FAILED_KEY = "sie.verifyFailed";
+
+export function markVerificationFailed(): void {
+  try {
+    window.sessionStorage.setItem(VERIFY_FAILED_KEY, "1");
+  } catch {
+    /* تخزين الجهاز مقفول: الشاشة هتفضل من غير البانر، والحساب شغال. */
+  }
+}
+
+export function verificationFailed(): boolean {
+  try {
+    return window.sessionStorage.getItem(VERIFY_FAILED_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function clearVerificationFailed(): void {
+  try {
+    window.sessionStorage.removeItem(VERIFY_FAILED_KEY);
+  } catch {
+    /* nothing to clear */
+  }
+}
+
 export async function signUp(
   identifier: string,
   password: string,
@@ -383,7 +412,7 @@ export async function signUp(
     waitlistTrack?: "general_secondary" | "other_system" | null;
   },
 ): Promise<Viewer> {
-  const out = await call<{ viewer: Viewer }>("/auth/register", {
+  const out = await call<{ viewer: Viewer; verificationDelivery?: string }>("/auth/register", {
     method: "POST",
     body: JSON.stringify({
       identifier,

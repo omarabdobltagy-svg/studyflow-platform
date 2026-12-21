@@ -337,6 +337,12 @@ export async function deleteAccountData(
     { sql: "DELETE FROM password_resets WHERE account_id = ?1", value: userId },
     { sql: "DELETE FROM email_verifications WHERE account_id = ?1", value: userId },
     { sql: "DELETE FROM error_log WHERE user_id = ?1", value: userId },
+    /* جداول ولي الأمر. `guardian_phones` فيها رقم تليفون أب أو أم، والطالب
+       قاصر: حساب «اتمسح» ورقم ولي أمره لسه في القاعدة مش حذف. */
+    { sql: "DELETE FROM guardian_phones WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM guardian_prefs WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM guardian_chats WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM student_chats WHERE user_id = ?1", value: userId },
     /* صف التجربة على الجهاز بيفضل (من غيره نفس الجهاز ياخد تجربة جديدة كل مرة)،
        بس بصمة المتصفح اللي فيه بتتشال: اللي بيفضل هو مفتاح الجهاز ومعرّف حساب
        محذوف، من غير حاجة تدل على صاحبه. */

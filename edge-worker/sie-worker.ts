@@ -869,7 +869,7 @@ export default {
           const created = typeof body === "object" && body !== null ? (body as { identifier?: unknown }).identifier : undefined;
           if (typeof created === "string") {
             try {
-              await sendVerificationEmail(
+              const verificationDelivery = await sendVerificationEmail(
                 {
               DB: env.DB,
               GMAIL_CLIENT_ID: env.GMAIL_CLIENT_ID,
@@ -883,8 +883,16 @@ export default {
                 created,
                 url.origin,
               );
+              /* الإرسال اللي فشل بيتقال للواجهة بدل ما يتسكت: الحساب اتعمل،
+                 والطالب لازم يشوف زرار يعيد المحاولة. */
+              if (verificationDelivery !== "sent" && typeof res.body === "object" && res.body !== null) {
+                res.body = { ...(res.body as Record<string, unknown>), verificationDelivery };
+              }
             } catch {
               /* an email that did not go must not fail a sign-up that did */
+              if (typeof res.body === "object" && res.body !== null) {
+                res.body = { ...(res.body as Record<string, unknown>), verificationDelivery: "failed" };
+              }
             }
           }
         }

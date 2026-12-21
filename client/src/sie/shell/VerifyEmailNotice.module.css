@@ -1,0 +1,46 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(230, 85, 24, 0.35);
+  background: rgba(230, 85, 24, 0.08);
+}
+
+.text {
+  margin: 0;
+  flex: 1 1 220px;
+  color: var(--text, #f4f1eb);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.action {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(230, 85, 24, 0.5);
+  background: transparent;
+  color: var(--signal, #e65518);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.note {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--text-muted, #9b968e);
+  font-size: 12px;
+  line-height: 1.6;
+}

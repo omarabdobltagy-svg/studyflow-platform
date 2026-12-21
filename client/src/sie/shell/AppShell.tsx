@@ -16,6 +16,7 @@ import { WhySheet } from "../screens/why/WhySheet";
 import { MessageCircleQuestion, MoreHorizontal } from "lucide-react";
 import { isDemoMode } from "../core/demo";
 import { MoreSheet, type MoreAction } from "./MoreSheet";
+import { VerifyEmailNotice } from "./VerifyEmailNotice";
 import styles from "./AppShell.module.css";
 
 export function useSheetParams() {
@@ -255,6 +256,7 @@ export function AppShell({
           ) : null}
         </header>
         {snapshot?.plan.lastKnown && <OfflineBanner generatedAt={snapshot.plan.generatedAt} />}
+        {!isDemoMode() ? <VerifyEmailNotice /> : null}
         {children}
       </main>
       <button

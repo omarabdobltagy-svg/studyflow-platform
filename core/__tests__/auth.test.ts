@@ -95,6 +95,29 @@ describe("account routes", () => {
     expect(body.accountService).toBe("available");
   });
 
+  it("refuses a + in the email at sign-up, and says why", async () => {
+    const accounts = memoryAccounts();
+    const states = memoryState();
+    const refused = await handleAuthHttp(
+      req({
+        method: "POST",
+        path: "/api/core/auth/register",
+        body: {
+          identifier: "qa+tag@example.com",
+          password: "correct-horse",
+          termsAccepted: true, guardianConsent: true,
+        },
+      }),
+      accounts,
+      states,
+    );
+    expect(refused.status).toBe(400);
+    expect((refused.body as { errorAr: string }).errorAr).toContain("+");
+    /* ومفيش حساب اتعمل ورا الرفض. */
+    expect(await accounts.findByIdentifier("qa+tag@example.com")).toBeNull();
+    expect(await accounts.findByIdentifier("qa@example.com")).toBeNull();
+  });
+
   it("refuses a wrong password and accepts the right one", async () => {
     const accounts = memoryAccounts();
     const states = memoryState();
