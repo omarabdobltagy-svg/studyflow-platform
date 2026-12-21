@@ -25,6 +25,51 @@ import type {
 } from "./types";
 
 const ARABIC_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+/**
+ * فترات المراجعة بعد إكمال الدرس، في مكان واحد.
+ *
+ * الدرس المكتمل بيرجع مراجعة بعد ٧ أيام، وبعد ٣٠، وبعدها بيخرج من قايمة
+ * المراجعة — مش كل أسبوع للأبد. ومراجعة فاتت (الطالب شاف الدرس وما خلصهاش)
+ * ترجع بعد ٣ أيام. ومفيش مراجعة في نفس يوم الإكمال. تغيير الأرقام من هنا
+ * بس، مش من جوّه الشرط.
+ */
+export const REVIEW_INTERVAL_DAYS: readonly number[] = [7, 30];
+export const REVIEW_RETRY_DAYS = 3;
+
+/** أيام بين تاريخين، بتواريخ اليوم الكامل. */
+function daysSince(iso: string | null | undefined, todayIso: string): number | null {
+  if (!iso) return null;
+  /* تواريخ اليوم الكامل من الطرفين: مقارنة طابع زمني فيه ساعة مع يوم كامل
+     بتاكل يوم كامل (٦ بدل ٧ لو الإكمال الساعة ٩ ص). */
+  const today = Date.parse(`${todayIso.slice(0, 10)}T00:00:00Z`);
+  const t = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(t) || !Number.isFinite(today)) return null;
+  return Math.floor((today - t) / 86400000);
+}
+
+/**
+ * الدرس ده مستحق مراجعة النهاردة؟
+ *
+ * المكتمل: مرتين بس — بعد ٧ أيام من الإكمال، وبعد ٣٠ يوم من المراجعة الأولى،
+ * وبعدها بيخرج من القايمة. اللي اتشاف وما اكتملش: مراجعة بعد ٣ أيام. ومفيش
+ * مراجعة في نفس يوم الإكمال (العمر صفر أقل من أي فترة).
+ */
+export function reviewDueOn(st: LessonProgressState, todayIso: string): boolean {
+  const done = (st.reviewedAt ?? []).length;
+  if (st.confirmedCompletion) {
+    if (done >= REVIEW_INTERVAL_DAYS.length) return false;
+    const lastReview = done > 0 ? st.reviewedAt![done - 1] : null;
+    /* تاريخ الأساس: آخر مراجعة، أو آخر تعرّض لو لسه ما اتراجعش — وهو تاريخ
+       الإكمال في السجل ده. */
+    const age = daysSince(lastReview ?? st.lastExposureAt, todayIso);
+    return age !== null && age >= REVIEW_INTERVAL_DAYS[done];
+  }
+  if (st.started) return false;
+  if ((st.exposures ?? 0) < 1) return false;
+  const age = daysSince(st.lastExposureAt, todayIso);
+  return age !== null && age >= REVIEW_RETRY_DAYS;
+}
 const ARABIC_MONTHS = [
   "يناير",
   "فبراير",
@@ -512,10 +557,14 @@ export function buildDeterministicPlan(params: {
            Arabic, so a lesson that is neither a branch item nor another subject
            is not a candidate. */
         /* العربي من الفروع. ولو الفروع ما ادّتش ولا بند (مؤشرات مش معروفة أو
-           فروع مش متاحة)، الكتالوج بيفضل متاح بدل ما المادة تختفي من الخطة. */
+           فروع مش متاحة)، الكتالوج بيفضل متاح بدل ما المادة تختفي من الخطة.
+           وطالب مالوش مؤشر شخصي: الفروع ١٩ بند بس، والمنهج في D1 ٦٢ صف،
+           فالـ٢٨ درس بتوع الكتالوج بيدخلوا معاهم — من غيرهم العربي بيخلص
+           في أسبوعين ويسبت. */
         (l.subjectId !== "ARB_G2_BAC" ||
           branchLessonIds.has(l.id) ||
           branchLessons.length === 0 ||
+          !personalScope ||
           params.scheduleCoverageOnly === true) &&
         /* English unit one is behind him: the platform shows 33 of its 35 pages
            opened and the only recorded grades are that unit's (16 attempts, best
@@ -524,7 +573,13 @@ export function buildDeterministicPlan(params: {
            one: the subject is planned. */
         !(isSeed && l.subjectId === "ENG1_G2_BAC" && l.id.startsWith("ENG_U1_")) &&
         // A coverage-only lesson is what a lecture covered, never a task of its own.
-        (params.scheduleCoverageOnly === true || !l.coverageOnly) &&
+        // Arabic is the exception: the بسطتهالك lectures are what a student
+        // actually opens, and for a student with no personal position they are
+        // schedulable items of their own (named by number, with no claim about
+        // what they explain when that is not captured).
+        (params.scheduleCoverageOnly === true ||
+          !l.coverageOnly ||
+          (l.subjectId === "ARB_G2_BAC" && !personalScope)) &&
         !lessonStates[l.id]?.confirmedCompletion,
     )
     .sort((a, b) => {
@@ -741,6 +796,7 @@ export function buildDeterministicPlan(params: {
      the one he met longest ago first, and they are queued ahead of new ground so
      every day fills its review share before it takes more. */
   const REVIEW_BLOCK_MIN = 40; // the 40-minute review block the rules already speak of
+  const dueForReview = (st: LessonProgressState): boolean => reviewDueOn(st, todayIso);
   const reviewNodes: PlanNode[] = [];
   const reviewTargetMin = studyStyle === "new_plus_review" ? Math.round((cap * reviewSharePct) / 100) : 0;
   if (studyStyle === "new_plus_review" && reviewSharePct > 0) {
@@ -750,9 +806,7 @@ export function buildDeterministicPlan(params: {
 
     const candidates = Object.values(lessonStates)
       .filter((st): st is LessonProgressState => Boolean(st))
-      /* A lesson he began and did not finish is resumed, not reviewed: a review
-         assumes a first pass that was completed. */
-      .filter((st) => !st.confirmedCompletion && !st.started && (st.exposures ?? 0) >= 1)
+      .filter(dueForReview)
       .filter((st) => {
         const lesson = lessonById.get(st.lessonId);
         if (!lesson) return false;

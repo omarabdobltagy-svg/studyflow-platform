@@ -1309,6 +1309,18 @@ export function applyCoreEvent(
       });
     }
 
+    /* المراجعة بتتسجل على الدرس نفسه: المراجعة الجاية بتتحسب من تاريخها، ومش
+       كل مرة نفس الدرس يرجع. العدد هو اللي بيوقف السلسلة (فترتين، وبعدها
+       الدرس بيخرج من قايمة المراجعة). */
+    if (targetNode.kind === "review") {
+      const at = new Date().toISOString();
+      for (const lid of targetNode.linkedLessonIds ?? []) {
+        const cur = state.lessonStates[lid];
+        if (!cur) continue;
+        cur.reviewedAt = [...(cur.reviewedAt ?? []), at];
+      }
+    }
+
     // Advance next upcoming study node to active
     let activatedNext = false;
     for (const day of state.currentPlan.days) {

@@ -447,6 +447,12 @@ export interface LessonProgressState {
   progressKind?: ProgressKind;
   /** The thing that proves it: an exam, a captured source, or the statement itself. */
   progressEvidence?: string | null;
+  /**
+   * تواريخ المراجعات اللي اتعملت للدرس ده (ISO). الغياب معناه لسه ما اتراجعش.
+   * العدد هو اللي بيقول المراجعة الجاية امتى: ٧ أيام بعد الإكمال، وبعدين ٣٠،
+   * وبعدها الدرس بيخرج من قايمة المراجعة.
+   */
+  reviewedAt?: string[];
 }
 
 export interface MemoryItem {
