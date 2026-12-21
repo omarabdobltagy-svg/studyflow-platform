@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a9d73c0df5246ef604d57fe7b7892ff2aae56543";
+var BUILD_COMMIT = "48415dc9b3ab29d39ed4b766d50e324ec71eb36a";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "feat(steps): debug \u064A\u0631\u062C\u0651\u0639 \u0646\u0635 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0648\u0633\u0628\u0628 \u0627\u0644\u0631\u0641\u0636\u060C \u0648\u0627\u0644\u0640parser \u0628\u064A\u0634\u064A\u0644 \u0627\u0644\u062A\u0631\u0642\u064A\u0645 \u0642\u0628\u0644 \u0641\u0639\u0644 \u0627\u0644\u0623\u0645\u0631";
-var BUILD_AT = "2026-12-21T00:14:30.150Z";
+var BUILD_SUBJECT = "feat(steps): \u0627\u0644\u0640debug \u0628\u064A\u0631\u062C\u0651\u0639 \u0634\u0643\u0644 \u0627\u0644\u0631\u062F \u0643\u0627\u0645\u0644 \u0648\u0627\u0644\u0640usage \u0644\u0645\u0627 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0627\u064A\u0631\u062C\u0651\u0639\u0634 \u0646\u0635";
+var BUILD_AT = "2026-12-21T00:16:25.719Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34131,6 +34131,8 @@ async function debugStepsForLesson(env, code) {
     hasText: false,
     textChars: 0,
     raw: null,
+    rawReply: null,
+    usage: null,
     aiError: null,
     parseReason: null,
     rejected: [],
@@ -34153,6 +34155,11 @@ async function debugStepsForLesson(env, code) {
       temperature: 0.3
     });
     raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
+    if (!raw && reply && typeof reply === "object") {
+      const asRecord = reply;
+      base.usage = asRecord.usage ?? asRecord.result?.usage ?? null;
+      base.rawReply = JSON.stringify(reply).slice(0, 4e3);
+    }
   } catch (error62) {
     return { ...base, aiError: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
   }
