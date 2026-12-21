@@ -567,6 +567,12 @@ export async function handleAuthHttp(
       migrated.student.id = record.id;
       migrated.student.displayName = record.displayName;
       migrated.student.navPosition = guestState.student.navPosition ?? "top";
+      /* شغل الطالب بينتقل، وعلم العرض التجريبي ما بينتقلش: `isSeed` معناها
+         «ده حساب عمر التجريبي»، و`personalScope` معناها «مواقفه الشخصية في
+         الكتاب». اتنينهم كانوا بيسافروا مع مسودة الزائر، فحساب حقيقي جديد
+         بياخد مؤشرات عمر في العربي (بند التشبيه) أو مفيش عربي خالص. */
+      migrated.isSeed = false;
+      migrated.student.personalScope = false;
       await stateStore.set(userStateKey, migrated);
     } else {
       /* A brand-new account starts empty. It used to start on the demo
@@ -638,6 +644,10 @@ export async function handleAuthHttp(
         const migrated = structuredClone(guestState);
         migrated.student.id = account.id;
         migrated.student.displayName = account.displayName;
+        /* نفس قاعدة التسجيل: شغل الطالب بينتقل، وعلم العرض التجريبي ومواقف
+           الكتاب الشخصية ما بينتقلوش. */
+        migrated.isSeed = false;
+        migrated.student.personalScope = false;
         await stateStore.set(userStateKey, migrated);
         /* Same rule as sign-up: the draft is this account's now. */
         await clearDeviceDraft(stateStore, req.guestStudentKey);

@@ -10,6 +10,7 @@ import { HorizonScreen } from "../canvas2/HorizonScreen";
 import { CanvasScreen } from "../canvas/CanvasScreen";
 import styles from "./PlanScreen.module.css";
 import { SkeletonStall } from "../../shell/SkeletonStall";
+import { knownMinutesOf } from "../../core/estimate";
 
 /** Which screen is mounted. One of the two, never both: a hidden branch left
     interactive controls in the page at 0×0, and a screen reader or an
@@ -103,7 +104,7 @@ export default function PlanScreen() {
     return {
       iso: nextIso,
       total: list.length,
-      minutes: list.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
+      minutes: list.reduce((sum, node) => sum + knownMinutesOf(node), 0),
       firstTitle: list[0]?.title ?? null,
     };
   }, [days, dateIso]);

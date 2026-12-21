@@ -8,6 +8,7 @@ import { photoForLesson, type CanvasPhoto as Photo } from "../canvas/canvasPhoto
 import { useCanvasPanZoom } from "../canvas/useCanvasPanZoom";
 import { CardSheet, type OpenCard } from "../canvas/CardSheet";
 import { arTitle } from "../../copy/ar";
+import { knownMinutesOf } from "../../core/estimate";
 
 /* ------------------------------------------------------------------ */
 /* Numbers: Latin digits, through the one formatter the app owns       */
@@ -475,7 +476,7 @@ export function CanvasOriginal() {
   const heroNode = hero ? today?.nodes.find((node) => node.id === hero.id) ?? null : null;
   const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
   const doneNodes = (today?.nodes ?? []).filter((node) => node.status === "done");
-  const remainingMin = openNodes.reduce((sum, node) => sum + node.estimateMin, 0);
+  const remainingMin = openNodes.reduce((sum, node) => sum + knownMinutesOf(node), 0);
   const coverage = useMemo(() => {
     const rows = snapshot?.progress.bySubject ?? [];
     const covered = rows.reduce((sum, row) => sum + row.coveredLessons, 0);

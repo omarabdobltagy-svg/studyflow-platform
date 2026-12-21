@@ -6,6 +6,7 @@ import { Station, type BranchItem } from "./Station";
 import { elbowPath } from "./pathLayout";
 import { useStudySteps } from "../../core/studySteps";
 import styles from "./Spine.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /* «واجب النظري — محاضرة 6 · 45 درجة»: الرقم اللي بعد «·» كان بيلزق في رقم
    المحاضرة، فـ«٦ · ٤٥» بتتقري «٦٠٥». بنفصل الدرجة ونرسمها بنص أصغر. */
@@ -61,7 +62,7 @@ export function Spine({
     let cursor = base.getTime();
     return nodes.map((node) => {
       const at = cursor;
-      cursor += Math.max(0, Number(node.estimateMin) || 0) * 60_000;
+      cursor += Math.max(0, knownMinutesOf(node)) * 60_000;
       return at;
     });
   }, [nodes]);
@@ -69,7 +70,8 @@ export function Spine({
     new Date(ms).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
   /* خطوات الدرس المولّدة من نصه: بتوصل من الكاش فورًا، وبتتولّد لو مش موجودة. */
   const activeNodeId = nodes[activeIndex]?.id ?? null;
-  const { steps: lessonSteps, generating } = useStudySteps(activeNodeId, true);
+  /* السبب بيجي مع الخطوات: الخطوات المولّدة، أو ليه اللي معروض مؤقت. */
+  const { steps: lessonSteps, generating, fallbackReason } = useStudySteps(activeNodeId, true);
   /* التابلت: البلاطات على شمال الكارت، والوصلات منحنية من حافة الكارت. */
   const slotRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -340,6 +342,13 @@ export function Spine({
                           <span className={styles.satCount} />
                         </li>
                       ))}
+                    </ul>
+                  ) : null}
+                  {/* السبب اللي كان بيفضل في السيرفر: الشاشة كانت بتعرض القالب
+                      كأنه خطوات الدرس من غير ما تقول إنه مؤقت ولا ليه. */}
+                  {state === "now" && !generating && fallbackReason ? (
+                    <ul className={styles.sats} data-satellites data-fallback="true" aria-label="حالة خطوات الدرس">
+                      <li className={styles.satsPending}>{fallbackReason}</li>
                     </ul>
                   ) : null}
                   {steps.length > 0 ? (

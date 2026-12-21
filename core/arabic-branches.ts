@@ -179,6 +179,17 @@ export interface ArabicNextItem {
  * screen. Everything personal is dropped here; what is left is the book's order,
  * and every student starts it at the beginning.
  */
+/**
+ * فروع المادة لمستخدم مش عمر: نفس التتابع، ومن غير أي مؤشر شخصي.
+ *
+ * التتابع نفسه (عناوين الكتاب وترتيبها) معرفة عامة؛ المؤشر (`cursor`) هو موقف
+ * طالب واحد. الخلط بينهم هو اللي خلّى حساب جديد ياخد «التشبيه» — البند اللي
+ * بعد مؤشر عمر في البلاغة — بدل ما يبدأ الكتاب من أوله.
+ */
+export function branchesForStudent(personal: boolean): ArabicBranch[] {
+  return personal ? ARABIC_BRANCHES : neutralBranches();
+}
+
 export function neutralBranches(): ArabicBranch[] {
   return ARABIC_BRANCHES.map((branch) => ({
     ...branch,
@@ -189,7 +200,11 @@ export function neutralBranches(): ArabicBranch[] {
   }));
 }
 
-export function nextFromBranches(branches: ArabicBranch[] = ARABIC_BRANCHES): ArabicNextItem[] {
+/**
+ * البند الجاي في كل فرع. الفروع بتتبعت بالكامل من اللي عنده الموقف — مفيش
+ * افتراضي بياخد مؤشرات عمر، عشان محدش يورّثها بالغلط.
+ */
+export function nextFromBranches(branches: ArabicBranch[] = neutralBranches()): ArabicNextItem[] {
   const out: ArabicNextItem[] = [];
   for (const branch of branches) {
     if (!branch.cursor || branch.unsettled) continue;

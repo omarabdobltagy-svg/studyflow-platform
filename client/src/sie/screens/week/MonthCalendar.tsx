@@ -13,6 +13,7 @@ import { useSieMetric } from "../../design/metric";
 import { durationLabel, showsClock } from "./planClock";
 import { AR_WEEKDAY_SHORT, addDays, addMonths, isoOf, monthMatrix, weekOf } from "./calendarGrid";
 import styles from "./MonthCalendar.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 export type CalendarNode = {
   id: string;
@@ -304,7 +305,7 @@ export function MonthCalendar({
             {!selectedDay || selectedDay.nodes.length === 0
               ? "مفيش خطوات في اليوم ده"
               : `${tasksAr(selectedDay.nodes.length)} · ${hoursAr(
-                  selectedDay.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0),
+                  selectedDay.nodes.reduce((sum, node) => sum + knownMinutesOf(node), 0),
                 )}`}
           </span>
         </div>
@@ -315,7 +316,7 @@ export function MonthCalendar({
           <ul className={styles.agendaList}>
             {selectedDay.nodes.map((node) => {
               const isOpen = openNodeId === node.id;
-              const duration = durationLabel(metric, Math.max(15, node.estimateMin));
+              const duration = durationLabel(metric, knownMinutesOf(node));
               return (
                 <li key={node.id} data-row="true">
                   <div
@@ -347,7 +348,7 @@ export function MonthCalendar({
                       <button
                         type="button"
                         className={styles.tickBtn}
-                        onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
+                        onClick={() => onComplete(node.id, knownMinutesOf(node))}
                         aria-label={`تم: ${arTitle(node.title)}`}
                       />
                     ) : null}

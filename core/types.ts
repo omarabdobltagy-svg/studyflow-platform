@@ -979,6 +979,12 @@ export interface CoreBootstrapSnapshot {
         /** محاضرات المستر اللي بتغطي المهمة. فاضية = مفيش محاضرة، والشاشة مش بتعرض خانة. */
         resources?: { kind: "lecture" | "video" | "file"; title: string; teacherName?: string | null }[];
         estimateMin: number;
+        /**
+         * من فين الرقم جه. `known` = المنصة قالت المدة بنفسها، `derived` = تقدير
+         * مشتق من حجم الدرس ومهاراته، `unknown` = مفيش رقم والشاشة تقول «مش
+         * معروف». الصفر لوحده مش معناها «مفيش وقت».
+         */
+        estimateStatus?: "known" | "derived" | "unknown";
         /** How to study this card, chosen by the engine or by him. */
         method?: {
           methodId: string;

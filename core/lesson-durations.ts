@@ -59,6 +59,37 @@ export function durationKey(title: string): string {
     .toLowerCase();
 }
 
+/**
+ * تقدير مشتق، لما المنصة ما ادّتش مدة.
+ *
+ * القاعدة اللي فوق بتقول «مفيش رقم مخترع». الرقم اللي بيتولد هنا مش مدة من
+ * المنصة، ومش بيتقدم كإنه كده: بيطلع موسوم `derived`، والشاشة بتكتبه «حوالي
+ * … (تقدير)». أساسه حقيقي: وسيط مدد الدروس اللي إحنا عارفينها فعلًا، مضروب في
+ * عدد الدروس اللي الكارت بيغطيها (أو نص عدد مهاراته لما الدروس مش مربوطة).
+ * كارت ملوش دروس ولا مهارات بيرجع `null` — «مش معروف»، مش صفر.
+ */
+export function medianKnownLessonMinutes(): number | null {
+  const values = Object.values(LESSON_DURATION_MIN)
+    .filter((minutes) => minutes > 0)
+    .sort((a, b) => a - b);
+  if (values.length === 0) return null;
+  return values[Math.floor(values.length / 2)];
+}
+
+export function derivedLessonMinutes(input: {
+  subjectName?: string | null;
+  skillCount: number;
+  lessonCount: number;
+}): number | null {
+  const lessonCount = Math.max(0, Math.floor(input.lessonCount || 0));
+  const skillCount = Math.max(0, Math.floor(input.skillCount || 0));
+  if (lessonCount === 0 && skillCount === 0) return null;
+  const per = medianKnownLessonMinutes();
+  if (per === null) return null;
+  const units = lessonCount > 0 ? lessonCount : Math.max(1, Math.ceil(skillCount / 2));
+  return Math.max(15, Math.min(90, Math.round(per * units)));
+}
+
 /** The platform's own minutes for this lesson, or null when it never gave one. */
 export function lessonDurationMin(...titles: (string | null | undefined)[]): number | null {
   for (const title of titles) {

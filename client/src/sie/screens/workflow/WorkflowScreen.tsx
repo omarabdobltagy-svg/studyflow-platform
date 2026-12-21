@@ -11,6 +11,7 @@ import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { Button, EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
 import styles from "./WorkflowScreen.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /** Arabic count words so the one line under the card reads like a sentence. */
 function stepsWord(n: number): string {
@@ -95,9 +96,9 @@ export function WorkflowScreen() {
   // The one switch decides the unit: steps in task mode, minutes in time mode.
   const { metric } = useSieMetric();
   const clock = showsClock(metric);
-  const todayMinutes = (today?.nodes ?? []).reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+  const todayMinutes = (today?.nodes ?? []).reduce((sum, node) => sum + knownMinutesOf(node), 0);
   const todayDoneMinutes = (today?.nodes ?? []).reduce(
-    (sum, node) => (node.status === "done" ? sum + Math.max(15, node.estimateMin) : sum),
+    (sum, node) => (node.status === "done" ? sum + knownMinutesOf(node) : sum),
     0,
   );
   const folderOpen = Boolean(activeNode && openFolderId === activeNode.id);

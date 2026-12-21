@@ -3,6 +3,7 @@ import { AR_LESSON, arCount, arDigits, formatArabicDateParts } from "../../copy/
 import { useSieMetric } from "../../design/metric";
 import { showsClock } from "./planClock";
 import styles from "./WeekColumns.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 export type WeekColumnDay = {
   date: string;
@@ -38,9 +39,9 @@ export function WeekColumns({
       {days.map((day) => {
         const total = day.nodes.length;
         const done = day.nodes.filter((node) => node.status === "done").length;
-        const totalMin = day.nodes.reduce((sum, node) => sum + Math.max(15, node.estimateMin), 0);
+        const totalMin = day.nodes.reduce((sum, node) => sum + knownMinutesOf(node), 0);
         const doneMin = day.nodes.reduce(
-          (sum, node) => (node.status === "done" ? sum + Math.max(15, node.estimateMin) : sum),
+          (sum, node) => (node.status === "done" ? sum + knownMinutesOf(node) : sum),
           0,
         );
         const measured = clock ? doneMin : done;

@@ -1,7 +1,7 @@
 import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { DEFAULT_REVIEW_SHARE_PCT } from "./types";
-import { ARABIC_BRANCHES, type ArabicBranch } from "./arabic-branches";
+import { branchesForStudent, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
 import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS, isPersonalScope } from "./seed/omar-progress";
@@ -304,6 +304,62 @@ export function interleaveBySubject<T extends { subjectId: string }>(
   return out;
 }
 
+/**
+ * المراجعة اللي بتغطي كذا درس خطوة واحدة، مش خطوة لكل درس.
+ *
+ * التعليق في scheduledGroups بيوعد بالقاعدة دي، ومسار المراجعات اللي بيدور على
+ * الدروس اللي اتشافت كان بيعمل عقدة لكل درس — فتلات دروس بتطلع تلات عقد بـ١٢٠
+ * دقيقة بدل عقدة واحدة بـ٤٠. الدمج هنا على الخطة النهائية، فبيغطي المسارين،
+ * وبشروط ثلاثة: المصدر مراجعة متعددة بتغطية ٨٠٪ أو أكتر، وأكتر من عقدة بتشاور
+ * عليه، وكل درس بيغطيه المصدر موجود في العقد اللي بتتدمج. أي شرط ما يتحققش،
+ * مفيش دمج — كل درس يفضل في عقدته.
+ */
+export function mergeBundledReviews(days: PlanDay[], sources: StudySource[]): void {
+  const bySource = new Map<string, { source: StudySource; entries: { day: PlanDay; node: PlanNode }[] }>();
+  for (const day of days) {
+    for (const node of day.nodes) {
+      if (node.kind !== "review" || !node.selectedSourceId) continue;
+      const source = sources.find((src) => src.id === node.selectedSourceId);
+      if (!source) continue;
+      if (source.kind !== "review" || source.lessonIds.length < 2 || source.coverageRatio < 0.8) continue;
+      const entry = bySource.get(source.id) ?? { source, entries: [] };
+      entry.entries.push({ day, node });
+      bySource.set(source.id, entry);
+    }
+  }
+
+  for (const { source, entries } of bySource.values()) {
+    if (entries.length < 2) continue;
+    const covered = source.lessonIds;
+    const labels = new Map<string, string>();
+    for (const { node } of entries) {
+      (node.linkedLessonIds ?? []).forEach((id, index) => {
+        const label = node.lessonLabels?.[index];
+        if (label && !labels.has(id)) labels.set(id, label);
+      });
+    }
+    /* كل درس في العقد اللي بتتدمج لازم يكون المصدر بيغطيه. المصدر ممكن يغطي
+       درس تالت مش في الخطة (مساحة المراجعات اليومية أقل من عدد الدروس) — ده
+       مش سبب لمنع الدمج، الدمج بيعرض الدروس اللي الطالب هيعملها فعلًا. */
+    const linked = entries.flatMap(({ node }) => node.linkedLessonIds ?? []);
+    if (!linked.every((id) => covered.includes(id))) continue;
+
+    const [first, ...rest] = entries;
+    const mergedIds = new Set(linked);
+    const ordered = covered.filter((id) => mergedIds.has(id));
+    first.node.linkedLessonIds = ordered;
+    first.node.lessonLabels = ordered.map((id) => labels.get(id) ?? id);
+    first.node.title = assertCalmEgyptianCopy(`مراجعة ${formatLessonsCountAr(ordered.length)}`);
+    if (source.durationKnown !== false && source.actualDurationMin > 0) {
+      first.node.estimatedMinutes = source.actualDurationMin;
+    }
+    for (const { day, node } of rest) {
+      day.nodes = day.nodes.filter((candidate) => candidate !== node);
+      day.loadMin = Math.max(0, day.loadMin - (node.estimatedMinutes ?? 0));
+    }
+  }
+}
+
 export function buildDeterministicPlan(params: {
   student: Student;
   lessonStates: Record<string, LessonProgressState>;
@@ -395,12 +451,22 @@ export function buildDeterministicPlan(params: {
   /* A branch cursor is a fact about one student. For everybody else the Arabic
      lessons come from the catalogue like every other subject, so no one is
      scheduled into the middle of a book he never opened. */
-  const arabicBranches: ArabicBranch[] = isPersonalScope(student.personalScope, isSeed) ? ARABIC_BRANCHES : [];
+  /* الفرع بيتحرك من مؤشر الطالب نفسه. طالب جديد مالوش مؤشر، ومعنى كده إنه في
+     أول الكتاب — مش إنه واقف عند مؤشر حد تاني ولا إن المادة تتشال من خطته. */
+  const personalScope = isPersonalScope(student.personalScope, isSeed);
+  const arabicBranches: ArabicBranch[] = branchesForStudent(personalScope);
   const branchLessons = arabicBranches.flatMap((branch) => {
-    if (!branch.cursor || branch.unsettled) return [];
-    const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
-    if (index < 0) return [];
-    return branch.items.slice(index + 1).map((entry, offset) => {
+    if (branch.unsettled) return [];
+    /* عمر: مؤشر مش معروف = مش بنخطط له الفرع ده (غياب الموقف مش موقف صفر).
+       غيره: البداية هي أول بند في الفرع. */
+    const startIndex = branch.cursor
+      ? branch.items.findIndex((entry) => entry.title === branch.cursor)
+      : personalScope
+        ? -2
+        : -1;
+    if (startIndex < -1) return [];
+    if (branch.cursor && startIndex < 0) return [];
+    return branch.items.slice(startIndex + 1).map((entry, offset) => {
       const lesson: Lesson = {
         id: entry.id,
         subjectId: "ARB_G2_BAC",
@@ -445,7 +511,12 @@ export function buildDeterministicPlan(params: {
         /* The Arabic catalogue stays out: only the branch items above speak for
            Arabic, so a lesson that is neither a branch item nor another subject
            is not a candidate. */
-        (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) &&
+        /* العربي من الفروع. ولو الفروع ما ادّتش ولا بند (مؤشرات مش معروفة أو
+           فروع مش متاحة)، الكتالوج بيفضل متاح بدل ما المادة تختفي من الخطة. */
+        (l.subjectId !== "ARB_G2_BAC" ||
+          branchLessonIds.has(l.id) ||
+          branchLessons.length === 0 ||
+          params.scheduleCoverageOnly === true) &&
         /* English unit one is behind him: the platform shows 33 of its 35 pages
            opened and the only recorded grades are that unit's (16 attempts, best
            96%). So the plan resumes at the start of unit two instead of
@@ -484,10 +555,40 @@ export function buildDeterministicPlan(params: {
       .map((e) => e.subjectId),
   );
 
+  /* الترتيب بين المواد: اللي الطالب متأخر فيه أكتر، وبعده الأقرب امتحانًا.
+     المقارنة القديمة كانت `a.order - b.order` على مستوى الدرس كله، فالدرس رقم
+     ١ في مادة كان بياخد أول الخطة كلها ويدفن مادة تانية ليها دروس ناقصة أكتر.
+     الأرقام هنا كلها من الحالة نفسها: عدد الدروس الباقية فعلًا لكل مادة، وأقرب
+     امتحان ليها بتاريخ معروف. مادة ملها امتحان بتاريخ معروف مابتترتبش بيه —
+     بتاخد آخر الترتيب في المعيار ده، مش رقم مخترع. */
+  const remainingBySubject = new Map<string, number>();
+  for (const lesson of allCandidateLessons) {
+    remainingBySubject.set(lesson.subjectId, (remainingBySubject.get(lesson.subjectId) ?? 0) + 1);
+  }
+  const nearestExamDays = new Map<string, number>();
+  for (const exam of exams) {
+    if (!exam.date || exam.confidence < 60) continue;
+    const diff = daysUntilExamDate(exam.date, todayIso);
+    if (diff < 0) continue;
+    nearestExamDays.set(exam.subjectId, Math.min(nearestExamDays.get(exam.subjectId) ?? Infinity, diff));
+  }
+  /* «متأخر» مش «لسه ما اتعملش»: اللي فات يومه واترحّل هو المتأخر فعلًا. */
+  const overdueBySubject = new Map<string, number>();
+  for (const node of params.carryOver ?? []) {
+    overdueBySubject.set(node.subjectId, (overdueBySubject.get(node.subjectId) ?? 0) + 1);
+  }
+  const subjectRank = rankSubjectsByLateness({
+    overdue: overdueBySubject,
+    remaining: remainingBySubject,
+    nearestExamDays,
+    urgent: urgentSubjects,
+    catalogIndex: subjectOrder,
+  });
   allCandidateLessons.sort((a, b) => {
-    const au = urgentSubjects.has(a.subjectId) ? 0 : 1;
-    const bu = urgentSubjects.has(b.subjectId) ? 0 : 1;
-    if (au !== bu) return au - bu;
+    const left = subjectRank.get(a.subjectId) ?? Number.MAX_SAFE_INTEGER;
+    const right = subjectRank.get(b.subjectId) ?? Number.MAX_SAFE_INTEGER;
+    if (left !== right) return left - right;
+    /* جوه المادة نفسها: ترتيب المنهج زي ما هو. */
     return a.order - b.order;
   });
 
@@ -670,6 +771,12 @@ export function buildDeterministicPlan(params: {
       if (keptItems[i].group.some((lesson) => reviewedLessonIds.has(lesson.id))) keptItems.splice(i, 1);
     }
 
+    /* المراجعة اللي بتغطي كذا درس خطوة واحدة، مش خطوة لكل درس: نفس الأربعين
+       دقيقة بيتفرج عليها مرة. المرشحين اللي وقع عليهم نفس مصدر المراجعة
+       المتعددة بيتجمعوا في عقدة واحدة — وبشرط إن كل درس بيغطيه المصدر يكون
+       منهم. لو المصدر بيغطي درس لسه ما اتعملش، أو درس واحد بس، أو التغطية
+       أقل من ٨٠٪، مفيش دمج. */
+    const resolved: { lesson: Lesson; res: ReturnType<typeof selectBestSourceForLessons> }[] = [];
     for (const st of candidates) {
       const lesson = lessonById.get(st.lessonId);
       if (!lesson) continue;
@@ -682,17 +789,70 @@ export function buildDeterministicPlan(params: {
         exams,
         todayIso,
       });
-      const nodeId = `node_review_${lesson.id}`;
+      resolved.push({ lesson, res });
+    }
+
+    type ReviewGroup = { lessons: Lesson[]; res: ReturnType<typeof selectBestSourceForLessons>; sourceId: string | null };
+    const grouped: ReviewGroup[] = [];
+    const bySource = new Map<string, { lessons: Lesson[]; res: ReturnType<typeof selectBestSourceForLessons> }>();
+    for (const item of resolved) {
+      const chosen = item.res.chosen;
+      const mergeable =
+        Boolean(chosen) &&
+        chosen!.kind === "review" &&
+        chosen!.lessonIds.length > 1 &&
+        chosen!.coverageRatio >= 0.8;
+      if (!mergeable) {
+        grouped.push({ lessons: [item.lesson], res: item.res, sourceId: null });
+        continue;
+      }
+      const key = chosen!.id;
+      const existing = bySource.get(key);
+      if (existing) {
+        existing.lessons.push(item.lesson);
+        continue;
+      }
+      const group = { lessons: [item.lesson], res: item.res };
+      bySource.set(key, group);
+      grouped.push({ ...group, sourceId: key });
+    }
+
+    /* الشرط الأخير قبل الدمج: المصدر ما بيغطيش درس برة المجموعة. */
+    const reviewGroups: ReviewGroup[] = [];
+    for (const group of grouped) {
+      if (!group.sourceId) {
+        reviewGroups.push(group);
+        continue;
+      }
+      const source = sources.find((src) => src.id === group.sourceId);
+      const merged = new Set(group.lessons.map((lesson) => lesson.id));
+      const coversAll = (source?.lessonIds ?? []).every((id) => merged.has(id));
+      if (coversAll && group.lessons.length > 1) {
+        reviewGroups.push(group);
+        continue;
+      }
+      for (const lesson of group.lessons) {
+        reviewGroups.push({ lessons: [lesson], res: group.res, sourceId: null });
+      }
+    }
+
+    for (const group of reviewGroups) {
+      const lesson = group.lessons[0];
+      const res = group.res;
+      const bundled = group.lessons.length > 1;
+      const nodeId = bundled ? `node_review_bundle_${group.sourceId}` : `node_review_${lesson.id}`;
       const chosenSource = res.chosen;
       if (res.comparison) comparisons[nodeId] = { ...res.comparison, nodeId };
       reviewNodes.push({
         id: nodeId,
         kind: "review",
-        title: assertCalmEgyptianCopy(`مراجعة ${lesson.titleAr}`),
+        title: assertCalmEgyptianCopy(
+          bundled ? `مراجعة ${lesson.chapterTitle} (${formatLessonsCountAr(group.lessons.length)})` : `مراجعة ${lesson.titleAr}`,
+        ),
         subjectId: lesson.subjectId,
         subjectName: CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? lesson.subjectId,
-        linkedLessonIds: [lesson.id],
-        lessonLabels: [lesson.titleAr],
+        linkedLessonIds: group.lessons.map((entry) => entry.id),
+        lessonLabels: group.lessons.map((entry) => entry.titleAr),
         estimatedMinutes:
           chosenSource && chosenSource.durationKnown !== false ? chosenSource.actualDurationMin : REVIEW_BLOCK_MIN,
         dueDate: "",
@@ -1214,6 +1374,8 @@ export function buildDeterministicPlan(params: {
      finished is dropped from the plan: a lesson that is done must never come
      back tomorrow as fresh work, whatever route put it in the queue. */
   const orderedDays = orderDaysHardestFirst(dedupeDays(days));
+  /* المراجعة المتعددة عقدة واحدة — على الخطة النهائية، قبل ما تتقرا. */
+  mergeBundledReviews(orderedDays, sources);
   /* A prerequisite that the plan itself puts on an earlier day is not a gap. */
   stampPrerequisites(orderedDays, lessonStates);
   /* The window is stamped last, on the days as they will be read: a step's clock
@@ -1240,13 +1402,62 @@ export function buildDeterministicPlan(params: {
       generatedAt: new Date().toISOString(),
       days: orderedDays,
       carryOver: carryOverSummary,
-      emptySubjects: emptySubjectIds,
+      /* مادة ليها خطوة في الخطة مش فاضية، حتى لو مفيش ليها دروس في الكتالوج
+         (العربي بيتخطط من فروعه، وفروعه ممكن تكون بلا موضع معروف). القايمة
+         كانت بتتحسب من الكتالوج لوحده، فكانت بتقول «العربي فاضي» وفيه ٣ دروس
+         عربي في الطابور. */
+      emptySubjects: emptySubjectIds.filter(
+        (subjectId) => !orderedDays.some((day) => day.nodes.some((node) => node.subjectId === subjectId)),
+      ),
       energyUnscheduled: unscheduled,
       droppedNodeTitles,
     },
     comparisons,
     questionsNeeded,
   };
+}
+
+/**
+ * ترتيب المواد في الخطة: اللي الطالب متأخر فيه أكتر، وبعده الأقرب امتحانًا.
+ *
+ * المقارنة القديمة كانت على `lesson.order` على مستوى الدرس، فالدرس رقم ١ في
+ * مادة بياخد أول الخطة كلها ويدفن مادة تانية ليها دروس ناقصة أكتر. القاعدة هنا
+ * من الحالة نفسها: عدد الدروس الباقية فعلًا لكل مادة، وأقرب امتحان ليها بتاريخ
+ * معروف. مادة ملها امتحان بتاريخ معروف مابتترتبش بيه (بتاخد آخر الترتيب في
+ * المعيار ده)، ومادة مش في الكتالوج بتاخد آخر الترتيب في معياره — مفيش رقم
+ * مخترع ومفيش ترتيب ثابت بيدفن حد.
+ *
+ * المخرج: `subjectId → رقم الترتيب` (الأصغر الأول).
+ */
+export function rankSubjectsByLateness(input: {
+  /** خطوات فات يومها واترحّلت — التعريف الحقيقي لـ«متأخر». */
+  overdue: Map<string, number>;
+  remaining: Map<string, number>;
+  nearestExamDays: Map<string, number>;
+  urgent: Set<string>;
+  catalogIndex: Map<string, number>;
+}): Map<string, number> {
+  const ids = new Set<string>([
+    ...input.overdue.keys(),
+    ...input.remaining.keys(),
+    ...input.urgent,
+    ...input.catalogIndex.keys(),
+  ]);
+  const ranked = [...ids].sort((a, b) => {
+    const urgentDiff = (input.urgent.has(a) ? 0 : 1) - (input.urgent.has(b) ? 0 : 1);
+    if (urgentDiff !== 0) return urgentDiff;
+    /* المترحّل قبل الباقي: درس فات يومه متأخر فعلًا، ودرس لسه ما اتعملش مش متأخر. */
+    const overdueDiff = (input.overdue.get(b) ?? 0) - (input.overdue.get(a) ?? 0);
+    if (overdueDiff !== 0) return overdueDiff;
+    const remainingDiff = (input.remaining.get(b) ?? 0) - (input.remaining.get(a) ?? 0);
+    if (remainingDiff !== 0) return remainingDiff;
+    const examDiff =
+      (input.nearestExamDays.get(a) ?? Number.MAX_SAFE_INTEGER) -
+      (input.nearestExamDays.get(b) ?? Number.MAX_SAFE_INTEGER);
+    if (examDiff !== 0) return examDiff;
+    return (input.catalogIndex.get(a) ?? Number.MAX_SAFE_INTEGER) - (input.catalogIndex.get(b) ?? Number.MAX_SAFE_INTEGER);
+  });
+  return new Map(ranked.map((id, index) => [id, index]));
 }
 
 /** «محاضرة 6» in a platform homework id maps to the sixth lesson of the subject. */

@@ -63,6 +63,31 @@ export const QA_LECTURE_SOURCES: StudySource[] = [
     origin: "demo",
   },
   {
+    /* نفس شكل مراجعة العربي بالظبط، على التاريخ: العربي مستثنى من خطة حساب
+       العرض (مفيش بيانات موقفه)، فقاعدة «مراجعة تغطي دروس اتشافت = عقدة واحدة
+       مدمجة» بتتقاس على مادة موجودة في العرض. القاعدة نفسها لأي طالب. */
+    id: "SRC_HIS_U2_REV40",
+    kind: "review",
+    subjectId: "HIS_G2_BAC",
+    teacherId: "T_HIS_AHMED_ADEL",
+    teacherName: "أ. أحمد عادل",
+    label: "مراجعة مضغوطة للوحدة التانية (40 دقيقة)",
+    lessonIds: ["HIS_U2_L1", "HIS_U2_L2", "HIS_U2_L3"],
+    actualDurationMin: 40,
+    coverageRatio: 0.92,
+    publishDate: "2026-12-10",
+    platform: "youtube",
+    locked: false,
+    curriculumVersion: CURRICULUM_VERSION,
+    reviewType: "monthly",
+    compressionLevel: "compressed",
+    source: "مراجعات أحمد عادل — ديسمبر (بيانات سيناريو تجريبي)",
+    confidence: 93,
+    created_at: FIXTURE_CREATED,
+    version: 1,
+    origin: "demo",
+  },
+  {
     id: "SRC_ARB_U1_REV40",
     kind: "review",
     subjectId: "ARB_G2_BAC",

@@ -26,7 +26,7 @@ import { createToken, handleReadApi, revokeTokens, tokenStatus } from "./read-ap
 import { createLinkCode, handleTelegramWebhook } from "./telegram-api";
 import { createD1LoginThrottle, createD1PlatformStore } from "./platform-store";
 import { handleRecoveryHttp, sendVerificationEmail } from "./account-recovery";
-import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLesson } from "./study-steps";
+import { debugStepsForLesson, lessonCodeFromNodeId, pregenStepsBatch, stepsForLessonDetailed } from "./study-steps";
 
 interface KvNamespaceLike {
   get(key: string): Promise<string | null>;
@@ -963,6 +963,22 @@ export default {
           );
         }
 
+        /* نداء موديل زي الـbrief بالظبط، وكان من غير حد للمعدّل: حساب واحد
+           يقدر يضرب الراوت في لوب ويفضّي الحصة. */
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse(
+            {
+              source: "facts",
+              model: null,
+              facts,
+              insight: factsOnly,
+              noteAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني",
+            },
+            429,
+            setCookies,
+          );
+        }
+
         const runner = runnerFor(request, env);
 
         // Same rule as the brief: a stored reading for this exact set of facts
@@ -1068,7 +1084,18 @@ export default {
       /* خطوات الدرس: من نص الدرس نفسه، ومتولّدة مرة واحدة لكل درس.
          `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
       if (method === "GET" && url.pathname === "/api/core/study-steps") {
-        const code = lessonCodeFromNodeId(url.searchParams.get("nodeId") ?? "");
+        /* التوليد بيستهلك حصة الموديل، والراوت كان مفتوح: أي حد عنده الرابط
+           يقدر يفضّي الحصة في دقايق، وكل المستخدمين يرجعوا للقالب. التوليد
+           محتاج حساب، وقراءة الكاش (generate=0) محتاجة جلسة بس. */
+        const wantsGenerate = (url.searchParams.get("generate") ?? "1") !== "0";
+        if (wantsGenerate && !viewer.userId) {
+          return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        }
+        if (wantsGenerate && (await aiRateLimited(env.DB, viewer.userId ?? ""))) {
+          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
+        }
+        const nodeId = url.searchParams.get("nodeId") ?? "";
+        const code = lessonCodeFromNodeId(nodeId);
         /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
            أي رفض. تشخيص، مش توليد — مبيكتبش في الكاش. */
         if (url.searchParams.get("debug") === "1") {
@@ -1076,13 +1103,23 @@ export default {
           return jsonResponse(debug, 200, setCookies);
         }
         const generate = (url.searchParams.get("generate") ?? "1") !== "0";
-        const steps = code ? await stepsForLesson(env, code, { generate }) : null;
+        /* القالب مش خطوات الدرس: الرد بيقول أنهي حلقة وقفت والسبب، بدل ما
+           `origin: "template"` تسيب الشاشة تعرض القالب كأنه الشغل العادي. */
+        const outcome = code
+          ? await stepsForLessonDetailed(env, code, { generate })
+          : { steps: null, from: null, reason: "bad-node" as const, detail: "المفتاح اللي جاي مش مفتاح درس", method: null };
         return jsonResponse(
           {
-            nodeId: url.searchParams.get("nodeId") ?? "",
+            nodeId,
             code,
-            steps: steps ?? [],
-            origin: steps ? "lesson" : "template",
+            steps: outcome.steps ?? [],
+            origin: outcome.steps ? "lesson" : "template",
+            reason: outcome.steps ? null : outcome.reason,
+            detailAr: outcome.steps ? null : outcome.detail,
+            fromCache: outcome.from === "cache",
+            /* الطريقة اللي المكتبة اختارتها: اسمها وخطواتها الأصلية ومصدرها،
+               والشاشة بتعرض خطوات الدرس جواها. */
+            method: outcome.method,
           },
           200,
           setCookies,

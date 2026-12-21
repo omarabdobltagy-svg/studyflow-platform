@@ -8,6 +8,7 @@ import { useScreenEntrance } from "../../motion/useScreenEntrance";
 import { DUR, EASE, gsap } from "../../motion/motion";
 import { EmptyState, ErrorState, Sheet, Skeleton} from "../../primitives";
 import { AppShell } from "../../shell/AppShell";
+import { sumKnownMinutes } from "../../core/estimate";
 import styles from "./YearScreen.module.css";
 
 const MONTH_NUMBER: Record<string, number> = {
@@ -247,7 +248,10 @@ export function YearScreen() {
   const monthPlan = useMemo(() => {
     const done = monthTasks.filter((t) => t.status === "done").length;
     const open = monthTasks.filter((t) => t.status !== "done");
-    const minutes = open.reduce((sum, t) => sum + Math.max(0, t.estimateMin), 0);
+    /* المهام اللي وقتها مش معروف مبتتجمعش في المجموع، وبتتقال جنبه. */
+    const load = sumKnownMinutes(open);
+    const minutes = load.minutes;
+    const unknownCount = load.unknownCount;
     const bySubject = new Map<string, number>();
     for (const t of open) bySubject.set(t.subjectName, (bySubject.get(t.subjectName) ?? 0) + 1);
     return {
@@ -255,6 +259,7 @@ export function YearScreen() {
       done,
       open: open.length,
       minutes,
+      unknownCount,
       bySubject: [...bySubject.entries()].sort((a, b) => b[1] - a[1]),
       next: open.slice(0, 3),
       firstOpen: open[0] ?? null,
@@ -482,6 +487,7 @@ export function YearScreen() {
                     عليك <b>{arCount(monthPlan.open, TASK_FORMS)}</b> لسه
                     {monthPlan.done > 0 ? ` · خلصت ${arDigits(monthPlan.done)}` : ""}
                     {monthPlan.minutes > 0 ? ` · حوالي ${hoursAr(monthPlan.minutes)}` : ""}
+                    {monthPlan.unknownCount > 0 ? " · وفي مهام مش معروفة المدة" : ""}
                   </>
                 ) : (
                   <>كل مهام الشهر ده خلصت — {arCount(monthPlan.total, TASK_FORMS)}</>

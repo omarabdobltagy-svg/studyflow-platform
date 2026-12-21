@@ -22,6 +22,7 @@ import { coreApiClient } from "../../core/client";
 import { journeyLabel } from "./steps";
 import { useViewer } from "../../core/hooks";
 import styles from "./StartFlow.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /* The three screens this flow owns. The journey's own counter (welcome,
    details, account, profile, settings) is a different, longer number. */
@@ -153,14 +154,14 @@ export default function StartFlow() {
             id: node.id,
             title: node.title,
             subjectName: node.subjectName,
-            estimateMin: node.estimateMin || 0,
+            estimateMin: knownMinutesOf(node),
             kind: String(node.kind),
           })),
         }));
         setPreview({
           days: days.length,
           steps: nodes.length,
-          minutes: nodes.reduce((sum, node) => sum + (node.estimateMin || 0), 0),
+          minutes: nodes.reduce((sum, node) => sum + (knownMinutesOf(node)), 0),
           realDays: first,
           restDays: Math.max(days.length - first.length, 0),
         });

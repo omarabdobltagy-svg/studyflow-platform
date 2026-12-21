@@ -5,7 +5,9 @@ import { addDays } from "./calendarGrid";
 import { Check } from "lucide-react";
 import { subjectToken } from "../../design/subjectTone";
 import { subjectShortName } from "../../copy/subjects";
+import { loadText, sumKnownMinutes } from "../../core/estimate";
 import styles from "./WeekBoard.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * الأسبوع as a picture of the week: seven rows, one per day, each carrying the
@@ -247,7 +249,7 @@ export function WeekBoard({
                       <button
                         type="button"
                         className={styles.quickDone}
-                        onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
+                        onClick={() => onComplete(node.id, knownMinutesOf(node))}
                         aria-label={`تم: ${cleanTitle(node.title)}`}
                       >
                         تم
@@ -269,9 +271,11 @@ export function WeekBoard({
                   <span className={styles.daySum}>
                     {arCount(day.nodes.length, AR_LESSON)}
                     {done > 0 ? ` · خلصت ${arDigits(done)}` : ""}
-                    {day.nodes.reduce((s, n) => s + Math.max(0, n.estimateMin), 0) > 0
-                      ? ` · ${durationAr(day.nodes.reduce((s, n) => s + Math.max(0, n.estimateMin), 0))}`
-                      : ""}
+                    {(() => {
+                      const sum = sumKnownMinutes(day.nodes);
+                      if (sum.minutes === 0 && sum.unknownCount === 0) return "";
+                      return ` · ${loadText(sum, durationAr)}`;
+                    })()}
                   </span>
                   <button
                     type="button"

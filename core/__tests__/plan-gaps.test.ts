@@ -60,10 +60,21 @@ describe("the plan starts at his gaps", () => {
     }
   });
 
-  it("gives every subject in play a place in the first seven days", () => {
+  /* القاعدة الجديدة (٢١ ديسمبر): الترتيب بين المواد بيتحسب من اللي متأخر فيه
+     فعلًا — المترحّل الأول، وبعده الأكثر دروسًا ناقصة، وبعده الأقرب امتحانًا.
+     مفيش ترتيب ثابت بيدفن مادة. فالشرط هنا بقى: أي مادة ليها شغل في الخطة
+     بتاخد مكانها في أول سبعة أيام، ومفيش مادة بتتسمى «فاضية» وعندها خطوات. */
+  it("gives every subject with work in the plan a place in the first seven days", () => {
     const { snapshot } = plannedStarts();
+    const inPlan = new Set(snapshot.plan.days.flatMap((d) => d.nodes.map((n) => n.subjectName)));
     const present = new Set(snapshot.plan.days.slice(0, 7).flatMap((d) => d.nodes.map((n) => n.subjectName)));
-    expect([...present]).toEqual(expect.arrayContaining(["اللغة العربية", "التاريخ", "البرمجة والذكاء الاصطناعي"]));
+    for (const subject of inPlan) {
+      expect(present.has(subject), `${subject} اتدفن بعد الأسبوع الأول`).toBe(true);
+    }
+    for (const subjectId of snapshot.plan.emptySubjects ?? []) {
+      const hasWork = snapshot.plan.days.some((d) => d.nodes.some((n) => n.subjectId === subjectId));
+      expect(hasWork, `${subjectId} متسمّاة فاضية وعندها خطوات`).toBe(false);
+    }
   });
 
   it("without his graded work the plan restarts Programming at chapter one — the red state these assertions guard", () => {
