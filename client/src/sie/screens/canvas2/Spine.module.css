@@ -683,14 +683,15 @@
     left: -159px;
     right: -159px;
     width: auto;
-    top: 50%;
+    /* أعلى شوية من نص الكارت: صف البلاطات التاني كان بيتقطع على حد النافذة. */
+    top: calc(50% - 14px);
     transform: translateY(-50%);
     margin: 0;
     padding: 0;
     display: grid;
     grid-template-columns: 115px minmax(0, 1fr) 115px;
     column-gap: 44px;
-    row-gap: 14px;
+    row-gap: 8px;
     align-content: center;
     z-index: 2;
   }
@@ -701,7 +702,7 @@
   .sats > li:nth-child(4) { grid-column: 3; grid-row: 2; }
   .sat {
     width: 115px;
-    min-height: 64px;
+    min-height: 56px;
     padding: 8px 10px;
   }
   .satTitle {
