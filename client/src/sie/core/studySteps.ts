@@ -65,6 +65,9 @@ export function useStudySteps(nodeId: string | null, enabled: boolean): StudySte
     if (!nodeId || !enabled) return;
     let alive = true;
     setSteps(cache.get(nodeId) ?? null);
+    /* الحالة تبان من أول frame: لو الشبكة اتأخرت في قراءة الكاش، الشاشة كانت
+       بتفضل ساكتة من غير أي إشارة إن الخطوات جاية. */
+    if (!cache.has(nodeId)) setGenerating(true);
     void (async () => {
       const cached = await readCachedStudySteps(nodeId);
       if (!alive) return;
