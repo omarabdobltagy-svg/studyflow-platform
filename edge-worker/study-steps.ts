@@ -229,6 +229,10 @@ export type StepsDebug = {
   textChars: number;
   /** نص الموديل زي ما رجع بالحرف، من غير أي تعديل. */
   raw: string | null;
+  /** شكل الرد كامل لما `raw` فاضي — عشان نشوف الحقول الحقيقية. */
+  rawReply: string | null;
+  /** استهلاك الـtokens لو الموديل رجّعه. */
+  usage: unknown;
   /** رسالة الاستثناء لو النداء نفسه فشل. */
   aiError: string | null;
   /** سبب رفض الـparser، بالعربي. */
@@ -250,6 +254,8 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
     hasText: false,
     textChars: 0,
     raw: null,
+    rawReply: null,
+    usage: null,
     aiError: null,
     parseReason: null,
     rejected: [],
@@ -272,6 +278,13 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
       temperature: 0.3,
     })) as { response?: string; result?: { response?: string } } | string;
     raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
+    /* الموديل بيرجع رد مفيهوش نص: نشوف شكل الرد كامل والـusage، عشان نعرف
+       هل الـtokens خلصت في التفكير ولا الحقل اسمه حاجة تانية. */
+    if (!raw && reply && typeof reply === "object") {
+      const asRecord = reply as Record<string, unknown>;
+      base.usage = asRecord.usage ?? (asRecord.result as Record<string, unknown> | undefined)?.usage ?? null;
+      base.rawReply = JSON.stringify(reply).slice(0, 4000);
+    }
   } catch (error) {
     return { ...base, aiError: error instanceof Error ? `${error.name}: ${error.message}` : String(error) };
   }
