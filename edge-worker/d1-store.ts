@@ -329,6 +329,18 @@ export async function deleteAccountData(
     { sql: "DELETE FROM telegram_chats WHERE user_id = ?1", value: userId },
     { sql: "DELETE FROM ai_analysis WHERE user_id = ?1", value: userId },
     { sql: "DELETE FROM auth_login_attempts WHERE identifier_key = ?1", value: `login:${identifierNormalized}` },
+    /* الصفوف اللي كانت بتفضل بعد الحذف. مش محتوى، بس كل واحد فيها بيقول حاجة
+       عن حساب مش موجود: بريده في طلب تأكيد، أو توكّن استرجاع لسه صالح، أو
+       عدّاد مكالمات الموديل، أو سطر في سجل الأخطاء. «بياناته بتتمسح» مايصحّش
+       تبقى غير صح. */
+    { sql: "DELETE FROM ai_rate WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM password_resets WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM email_verifications WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM error_log WHERE user_id = ?1", value: userId },
+    /* صف التجربة على الجهاز بيفضل (من غيره نفس الجهاز ياخد تجربة جديدة كل مرة)،
+       بس بصمة المتصفح اللي فيه بتتشال: اللي بيفضل هو مفتاح الجهاز ومعرّف حساب
+       محذوف، من غير حاجة تدل على صاحبه. */
+    { sql: "UPDATE device_trials SET ua_hint = NULL WHERE account_id = ?1", value: userId },
   ];
   for (const statement of owned) {
     try {
