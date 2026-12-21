@@ -2648,9 +2648,11 @@ body {
 }
 .mw-energy-choice {
   appearance: none;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.02);
-  color: var(--text-1, #edecec);
+  /* كان لونه #edecec (أبيض تقريباً) على بانل أبيض في الوضع الفاتح، فالتلاتة
+     كانوا بيقروا كأزرار disabled. بقى توكنز الثيم زي باقي البانل. */
+  border: 1px solid var(--card-line, rgba(255, 255, 255, 0.1));
+  background: var(--card-high, rgba(255, 255, 255, 0.02));
+  color: var(--ink, #edecec);
   border-radius: 8px;
   padding: 6px 4px;
   font: inherit;

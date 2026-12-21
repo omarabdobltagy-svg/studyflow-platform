@@ -667,7 +667,11 @@ export function WeekActivity({
   const plannedTotal = week.reduce((a, d) => a + d.estimatedMin, 0);
   /* The axis takes the plan into the scale as well as the record, with a little
      headroom, so the planned line is always inside the frame. */
-  const max = Math.max(1, Math.max(...week.map((d) => Math.max(d.actualMin, d.estimatedMin))) * 1.15);
+  /* المقياس كان بياخد الخطة (١٥٠ دقيقة في اليوم) معاه، فـ٤٢ دقيقة مسجلة كانت
+     بتترسم على ١٥٪ من الارتفاع والرسم كله كان بيبان خط ملزوق في الأرضية.
+     المقياس بقى على المسجّل نفسه، والخطة اتقالت في السطر تحت الرسم. */
+  const actualMax = Math.max(0, ...week.map((d) => d.actualMin));
+  const max = Math.max(1, actualMax * 1.15);
   const W = 216;
   const H = 74;
   const px = (i: number) => (week.length > 1 ? (i / (week.length - 1)) * (W - 8) + 4 : W / 2);
@@ -675,7 +679,6 @@ export function WeekActivity({
   const pts = week.map((d, i) => ({ x: px(i), y: py(d.actualMin) }));
   const line = smoothPath(pts);
   const area = pts.length ? `${line}L${pts[pts.length - 1].x.toFixed(1)} ${H}L${pts[0].x.toFixed(1)} ${H}Z` : "";
-  const planLine = week.map((d, i) => `${i === 0 ? "M" : "L"}${px(i).toFixed(1)} ${py(d.estimatedMin).toFixed(1)}`).join("");
   const peak = week.reduce((best, d, i) => (d.actualMin > (week[best]?.actualMin ?? -1) ? i : best), 0);
   const dayName = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("ar-EG", { weekday: "short" });
   const zero = total === 0;
@@ -771,8 +774,14 @@ export function WeekActivity({
                   <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="#f97316" floodOpacity="0.55" />
                 </filter>
               </defs>
-              <path d={planLine} fill="none" stroke="rgba(255,255,255,0.18)" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="0" y1={H - 4} x2={W} y2={H - 4} stroke="rgba(255,255,255,0.10)" strokeWidth="1" />
+              <line x1="0" y1={H - 4} x2={W} y2={H - 4} stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
+              {/* مفيش ولا دقيقة في الأسبوع: الرسم بيقول كده بصراحة بدل خط
+                  برتقالي ملزوق في الأرضية بيبان كأنه بيانات. */}
+              {actualMax <= 0 ? (
+                <text x={W / 2} y={H / 2 + 4} textAnchor="middle" fontSize="10" fill="currentColor" fillOpacity="0.55">
+                  مفيش دقايق مسجلة الأسبوع ده
+                </text>
+              ) : null}
               {!zero ? (
                 <>
                   <path d={area} fill="url(#mwMinFill)" stroke="none" />
@@ -783,9 +792,12 @@ export function WeekActivity({
                 </>
               ) : null}
             </svg>
+            {/* أسماء الأيام كانت أطول من خانتها (٧ أسماء في ١٩٨px) فكانت
+                بتتراكب وتتقطع من الطرفين. رقم اليوم في الشهر بيقعد في الخانة
+                ويقول نفس الحاجة. */}
             <div className="mw-min-days">
               {week.map((d) => (
-                <span key={d.date}>{dayName(d.date)}</span>
+                <span key={d.date}>{num(new Date(`${d.date}T00:00:00`).getDate())}</span>
               ))}
             </div>
           </div>
