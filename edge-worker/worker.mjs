@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "97990056868d4fb9d3e5ba28cb655f97fd9e7cf4";
+var BUILD_COMMIT = "b99149296168949c5665c5df8d6521c2198bf998";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "Merge commit '3e9e38c7' into mehwar/account-recovery";
-var BUILD_AT = "2026-12-21T04:29:54.866Z";
+var BUILD_SUBJECT = "chore: stamp build";
+var BUILD_AT = "2026-12-21T04:38:42.522Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34261,9 +34261,11 @@ async function debugStepsForLesson(env, code) {
   const prompt = buildStepsPrompt(lesson);
   const attempts = [];
   for (const model of stepsChain(env)) {
+    const t0 = Date.now();
     const reply = await runModelWithRetry(env, model, prompt);
+    const ms = Date.now() - t0;
     const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635", rejected: [] };
-    attempts.push({ model, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, parseReason: parsed.reason });
+    attempts.push({ model, ms, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, raw: reply.text.slice(0, 1200), parseReason: parsed.reason });
     if (!reply.error && reply.text && parsed.steps) {
       return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
     }

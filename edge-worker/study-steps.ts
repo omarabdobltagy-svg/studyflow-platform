@@ -419,11 +419,15 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
   base.hasText = true;
   base.textChars = (lesson.text ?? "").length;
   const prompt = buildStepsPrompt(lesson);
-  const attempts: { model: string; error: string | null; finishReason: string | null; usage: unknown; textLen: number; parseReason: string | null }[] = [];
+  const attempts: { model: string; ms: number; error: string | null; finishReason: string | null; usage: unknown; textLen: number; raw: string; parseReason: string | null }[] = [];
   for (const model of stepsChain(env)) {
+    /* العدّاد لكل موديل: من غيره «٨٥ ثانية» رقم واحد من غير ما نعرف فين راح. */
+    const t0 = Date.now();
     const reply = await runModelWithRetry(env, model, prompt);
+    const ms = Date.now() - t0;
     const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "مفيش نص", rejected: [] };
-    attempts.push({ model, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, parseReason: parsed.reason });
+    /* الرد الخام لكل محاولة: الرفض من غير النص اللي اترفض تشخيص أعمى. */
+    attempts.push({ model, ms, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, raw: reply.text.slice(0, 1200), parseReason: parsed.reason });
     if (!reply.error && reply.text && parsed.steps) {
       return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
     }
