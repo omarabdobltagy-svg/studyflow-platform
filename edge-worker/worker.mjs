@@ -31531,10 +31531,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "a3caadd52d82e8aecee8336f108982d0db01b009";
+var BUILD_COMMIT = "a9d73c0df5246ef604d57fe7b7892ff2aae56543";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(a11y): \u0627\u0644\u0641\u0648\u0643\u0633 \u0639\u0644\u0649 \u0627\u0644\u0643\u0627\u0631\u062A \u0646\u0641\u0633\u0647 \u0645\u0634 \u0639\u0644\u0649 \u0645\u062D\u0637\u0629 \u0627\u0631\u062A\u0641\u0627\u0639\u0647\u0627 \u0635\u0641\u0631";
-var BUILD_AT = "2026-12-21T00:08:24.541Z";
+var BUILD_SUBJECT = "feat(steps): debug \u064A\u0631\u062C\u0651\u0639 \u0646\u0635 \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0648\u0633\u0628\u0628 \u0627\u0644\u0631\u0641\u0636\u060C \u0648\u0627\u0644\u0640parser \u0628\u064A\u0634\u064A\u0644 \u0627\u0644\u062A\u0631\u0642\u064A\u0645 \u0642\u0628\u0644 \u0641\u0639\u0644 \u0627\u0644\u0623\u0645\u0631";
+var BUILD_AT = "2026-12-21T00:14:30.150Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -33998,6 +33998,15 @@ function lessonCodeFromNodeId(nodeId) {
   const match = /^node_([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(nodeId);
   return match ? match[1] : null;
 }
+function stripLeadingNoise(raw) {
+  let text = raw.trim();
+  for (let i = 0; i < 4; i += 1) {
+    const before = text;
+    text = text.replace(/^[\u200e\u200f\s]+/u, "").replace(/^[0-9\u0660-\u0669]{1,2}\s*[.)\-–—:·]\s*/u, "").replace(/^[-–—•·*▪◦●○]\s*/u, "").replace(/^\p{Extended_Pictographic}[\uFE0F\u200D]*\s*/u, "");
+    if (text === before) break;
+  }
+  return text.trim();
+}
 var IMPERATIVE = /^(اقرأ|اكتب|حدّد|حدد|افتح|أغلق|اغلق|استرجع|لخّص|لخص|ارسم|قارن|صنّف|صنف|اشرح|راجع|اختبر|عدّد|عدد|اربط|حلّل|حلل|استخرج|دوّن|دون|اسأل|طبّق|طبق)/;
 function toInt(value) {
   if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
@@ -34006,31 +34015,48 @@ function toInt(value) {
   const found = /(\d{1,3})/.exec(latin);
   return found ? Number(found[1]) : NaN;
 }
-function parseGeneratedSteps(raw, lesson) {
+function parseGeneratedStepsDetailed(raw, lesson) {
+  const rejected = [];
+  const fail = (reason) => ({ steps: null, reason, rejected });
   const text = raw.trim().replace(/^```(?:json)?/i, "").replace(/```$/, "").trim();
   const start = text.indexOf("[");
   const end = text.lastIndexOf("]");
-  if (start < 0 || end <= start) return null;
+  if (start < 0 || end <= start) return fail("\u0645\u0641\u064A\u0634 \u0645\u0635\u0641\u0648\u0641\u0629 JSON \u0641\u064A \u0645\u062E\u0631\u064E\u062C \u0627\u0644\u0645\u0648\u062F\u064A\u0644");
   let parsed;
   try {
     parsed = JSON.parse(text.slice(start, end + 1));
   } catch {
-    return null;
+    return fail("JSON \u0645\u0643\u0633\u0648\u0631");
   }
-  if (!Array.isArray(parsed)) return null;
+  if (!Array.isArray(parsed)) return fail("\u0627\u0644\u0645\u062E\u0631\u064E\u062C \u0645\u0634 \u0645\u0635\u0641\u0648\u0641\u0629");
   const titleWords = lesson.title.replace(/[^\u0621-\u064A\s]/g, " ").split(/\s+/).filter((word) => word.length > 3);
   const steps = [];
   for (const item2 of parsed) {
-    if (typeof item2 !== "object" || item2 === null) continue;
+    if (typeof item2 !== "object" || item2 === null) {
+      rejected.push({ label: String(item2).slice(0, 40), why: "\u0627\u0644\u0628\u0646\u062F \u0645\u0634 \u0643\u0627\u0626\u0646" });
+      continue;
+    }
     const record2 = item2;
-    const label = String(record2.label ?? record2.step ?? "").trim();
+    const label = stripLeadingNoise(String(record2.label ?? record2.step ?? ""));
     const minutes = toInt(record2.minutes);
-    if (label.length < 12) continue;
-    if (!IMPERATIVE.test(label)) continue;
-    if (!Number.isFinite(minutes) || minutes < 3 || minutes > 30) continue;
+    if (label.length < 12) {
+      rejected.push({ label: label.slice(0, 40), why: "\u0623\u0642\u0635\u0631 \u0645\u0646 \u0661\u0662 \u062D\u0631\u0641" });
+      continue;
+    }
+    if (!IMPERATIVE.test(label)) {
+      rejected.push({ label: label.slice(0, 40), why: "\u0645\u0634 \u0628\u064A\u0628\u062F\u0623 \u0628\u0641\u0639\u0644 \u0623\u0645\u0631" });
+      continue;
+    }
+    if (!Number.isFinite(minutes) || minutes < 3 || minutes > 30) {
+      rejected.push({ label: label.slice(0, 40), why: "\u0627\u0644\u0645\u062F\u0629 \u0628\u0631\u0629 \u0663\u2013\u0663\u0660" });
+      continue;
+    }
     const mentionsPage = lesson.pageStart !== null && new RegExp(`(\u0635|\u0635\u0641\u062D\u0629)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
     const mentionsTitle = titleWords.some((word) => label.includes(word));
-    if (!mentionsPage && !mentionsTitle) continue;
+    if (!mentionsPage && !mentionsTitle) {
+      rejected.push({ label: label.slice(0, 40), why: "\u0645\u0634 \u0628\u064A\u0634\u0627\u0648\u0631 \u0639\u0644\u0649 \u0635\u0641\u062D\u0629 \u0648\u0644\u0627 \u0643\u0644\u0645\u0629 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646" });
+      continue;
+    }
     steps.push({
       id: `s${steps.length + 1}`,
       order: steps.length + 1,
@@ -34040,8 +34066,17 @@ function parseGeneratedSteps(raw, lesson) {
     });
     if (steps.length === 5) break;
   }
-  if (steps.length < 3) return null;
-  return steps;
+  if (steps.length < 3) {
+    return {
+      steps: null,
+      reason: `\u0642\u0628\u0644\u0646\u0627 ${steps.length} \u062E\u0637\u0648\u0629 \u0628\u0633 \u0645\u0646 ${parsed.length} \u0628\u0646\u062F\u060C \u0648\u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u0663 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644`,
+      rejected
+    };
+  }
+  return { steps, reason: null, rejected };
+}
+function parseGeneratedSteps(raw, lesson) {
+  return parseGeneratedStepsDetailed(raw, lesson).steps;
 }
 function buildStepsPrompt(lesson) {
   const pages = lesson.pageStart && lesson.pageEnd ? `\u0635 ${lesson.pageStart}\u2013${lesson.pageEnd}` : "\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0646\u0635";
@@ -34087,6 +34122,42 @@ async function writeCachedSteps(db, code, steps) {
     await db.prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at").bind(code, JSON.stringify(steps), STEPS_MODEL, PROMPT_VERSION, (/* @__PURE__ */ new Date()).toISOString()).run();
   } catch {
   }
+}
+async function debugStepsForLesson(env, code) {
+  const base = {
+    code,
+    model: STEPS_MODEL,
+    promptVersion: PROMPT_VERSION,
+    hasText: false,
+    textChars: 0,
+    raw: null,
+    aiError: null,
+    parseReason: null,
+    rejected: [],
+    steps: null
+  };
+  const lesson = await readLessonText(env.DB, code);
+  if (!lesson) return { ...base, parseReason: "\u0645\u0641\u064A\u0634 \u0646\u0635 \u0644\u0644\u062F\u0631\u0633 \u0641\u064A lesson_texts" };
+  base.hasText = true;
+  base.textChars = (lesson.text ?? "").length;
+  if (!env.AI) return { ...base, aiError: "\u0627\u0644\u0640AI binding \u0645\u0634 \u0645\u0648\u062C\u0648\u062F" };
+  const prompt = buildStepsPrompt(lesson);
+  let raw = "";
+  try {
+    const reply = await env.AI.run(STEPS_MODEL, {
+      messages: [
+        { role: "system", content: prompt.system },
+        { role: "user", content: prompt.user }
+      ],
+      max_tokens: 700,
+      temperature: 0.3
+    });
+    raw = typeof reply === "string" ? reply : reply?.response ?? reply?.result?.response ?? "";
+  } catch (error62) {
+    return { ...base, aiError: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62) };
+  }
+  const parsed = parseGeneratedStepsDetailed(raw, lesson);
+  return { ...base, raw, parseReason: parsed.reason, rejected: parsed.rejected, steps: parsed.steps };
 }
 async function stepsForLesson(env, code, options = {}) {
   const cached2 = await readCachedSteps(env.DB, code);
@@ -34847,6 +34918,10 @@ var sie_worker_default = {
       }
       if (method === "GET" && url2.pathname === "/api/core/study-steps") {
         const code = lessonCodeFromNodeId(url2.searchParams.get("nodeId") ?? "");
+        if (url2.searchParams.get("debug") === "1") {
+          const debug = code ? await debugStepsForLesson(env, code) : { code: null, parseReason: "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u062F\u0631\u0633" };
+          return jsonResponse2(debug, 200, setCookies);
+        }
         const generate = (url2.searchParams.get("generate") ?? "1") !== "0";
         const steps = code ? await stepsForLesson(env, code, { generate }) : null;
         return jsonResponse2(
