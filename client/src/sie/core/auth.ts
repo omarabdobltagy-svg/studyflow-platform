@@ -295,7 +295,13 @@ export async function fetchViewer(): Promise<Viewer> {
        يقدر يمسحه، والسيرفر هو اللي بيمسحه — مرة واحدة، من غير ما نستنى ردّه:
        لو فضل على الجهاز، كل تحميل بيسأل بيه من الأول. */
     if (status === 401) {
-      void call("/auth/logout", { method: "POST" }).catch(() => undefined);
+      /* بالانتظار مش في الخلفية: الرحلة بتحصل بعد ما الدالة دي ترجع، وأي
+         طلب لسه في الهوا بيتلغي مع الانتقال — والكوكي بيفضل مكانه. */
+      try {
+        await call("/auth/logout", { method: "POST" });
+      } catch {
+        /* لو المسح نفسه فشل، الشاشة بتكمل عادي */
+      }
     }
 
     return { ...ANON, mode: isGuestMode() ? "guest" : "signed_out" };
