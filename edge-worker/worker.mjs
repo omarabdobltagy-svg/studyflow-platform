@@ -912,15 +912,14 @@ function isPersonalScope(personalScope, isSeed) {
   return isSeed || personalScope === true;
 }
 var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
-  /* عربي — مؤجل، مفيش بيانات.
+  /* مفيش مادة مستثناة.
    *
-   * منصة بسطتهالك واقعة (17 ديسمبر 2026)، ومفيش أي تسجيل حضور أو إنجاز رجع
-   * منها. جدولة دروس عربي دلوقتي معناها تخمين موقفه، فالمادة بتستنى المنصة
-   * بدل ما الخطة تدّعي إنها عارفة هو واقف فين.
+   * عربي كان هنا: «منصة بسطتهالك واقعة ومفيش تسجيل حضور رجع منها، فجدولة
+   * العربي تخمين». السبب ده مبقاش صح — موقفه بقى مسجّل ومقيس: ٦٢ صف في منهج
+   * D1 بوحداتهم وترتيبهم وحالة كل صف. سجل مش تخمين، فالمادة رجعت للخطة.
    *
    * إنجليزي كان هنا كمان، واتشال: عنده 33 من 35 صفحة اتفتحت ودرجات الوحدة
    * الأولى متسجلة، فالخطة بتبدأ من أول الوحدة التانية بدل ما توقف المادة كلها. */
-  "ARB_G2_BAC"
 ];
 var OMAR_PLAN_EXCLUDED_LESSON_IDS = [
   // مفيش درس واحد مستثنى: العربي كله نصوص في الكتاب الرسمي.
@@ -938,38 +937,146 @@ var OMAR_OUTSTANDING_HOMEWORK = [
   { id: "PROG_HW_L10", label: "\u0648\u0627\u062C\u0628 \u0645\u062D\u0627\u0636\u0631\u0629 10", marks: 80, entered: true }
 ];
 var OMAR_ARB_LECTURES = [
-  { index: 0, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0635\u0641\u0631\u064A\u0629", topics: [], textIds: [] },
-  { index: 1, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649", topics: [], textIds: [] },
-  { index: 2, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629", topics: [], textIds: [] },
-  { index: 3, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629", topics: [], textIds: [] },
-  { index: 4, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629", topics: [], textIds: [] },
-  { index: 5, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629", topics: [], textIds: [] },
-  { index: 6, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u062F\u0633\u0629", topics: [], textIds: [] },
+  {
+    index: 0,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0635\u0641\u0631\u064A\u0629",
+    unit: null,
+    topics: [],
+    textIds: [],
+    skillIds: [],
+    evidence: "",
+    unlinked: "\u0641\u0647\u0631\u0633 \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0627\u0644\u064A\u0647\u0627\u0634 \u0645\u0648\u0636\u0648\u0639 \u0645\u0646 \u0627\u0644\u0643\u062A\u0627\u0628: \u0627\u0644\u0641\u064A\u062F\u064A\u0648\u0647\u0627\u062A \u0627\u0633\u0645\u0647\u0627 \xAB\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0635\u0641\u0631\u064A\u0629\xBB \u0648\xAB\u0645\u0644\u0641 \u0634\u0631\u062D \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0635\u0641\u0631\u064A\u0629\xBB \u0628\u0633\u060C \u0648\u0645\u062F\u062A\u0647\u0627 \u0661\u0663\u0660 \u062F\u0642\u064A\u0642\u0629. \u0645\u062D\u0627\u0636\u0631\u0629 \u062A\u0639\u0631\u064A\u0641\u064A\u0629\u060C \u0645\u0634 \u062F\u0631\u0633."
+  },
+  {
+    index: 1,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
+    topics: ["\u0646\u062D\u0648: \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0623\u0633\u0627\u0644\u064A\u0628 (\u0627\u0644\u062E\u0628\u0631\u064A \u0648\u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A)"],
+    textIds: ["ARB_U1_L1"],
+    skillIds: ["NAHW_01", "BAL_01"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629\xBB \u0648\xAB\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u2013 \u0627\u0644\u0623\u0633\u0627\u0644\u064A\u0628 (\u0627\u0644\u062E\u0628\u0631\u064A - \u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A)\xBB\u060C \u0648\u0627\u0644\u0627\u062A\u0646\u064A\u0646 \u0628\u064A\u062A\u0634\u0631\u062D\u0648\u0627 \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0628 \u062C\u0648\u0647 \u062F\u0631\u0633 \xAB\u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631\xBB (\u0635\u0662\u0661\u2013\u0662\u0663)."
+  },
+  {
+    index: 2,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
+    topics: ["\u0646\u062D\u0648: \u0627\u0644\u062C\u0645\u0644\u0629 \u0627\u0644\u0641\u0639\u0644\u064A\u0629", "\u0646\u0635\u0648\u0635: \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631 (\u062C\u0661)"],
+    textIds: ["ARB_U1_L1"],
+    skillIds: [],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631 \u062C1\xBB \u0628\u0646\u0641\u0633 \u0639\u0646\u0648\u0627\u0646 \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0668)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u062C\u0645\u0644\u0629 \u0627\u0644\u0641\u0639\u0644\u064A\u0629\xBB."
+  },
+  {
+    index: 3,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
+    topics: ["\u0646\u062D\u0648: \u0627\u0644\u062C\u0645\u0644\u0629 \u0627\u0644\u0627\u0633\u0645\u064A\u0629", "\u062A\u0639\u0628\u064A\u0631: \u0627\u0644\u0641\u0642\u0631\u0629 \u0627\u0644\u062D\u062C\u0627\u062C\u064A\u0629", "\u0646\u0635\u0648\u0635: \u062A\u0627\u0628\u0639 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631 (\u062C\u0662)"],
+    textIds: ["ARB_U1_L1"],
+    skillIds: [],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631 \u062C2\xBB: \u0646\u0641\u0633 \u0646\u0635 \u0627\u0644\u062F\u0631\u0633\u060C \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062A\u0627\u0646\u064A."
+  },
+  {
+    index: 4,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
+    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u062A\u0634\u0628\u064A\u0647", "\u0646\u0635\u0648\u0635: \u0646\u0635 \u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629", "\u062A\u0639\u0628\u064A\u0631: \u0627\u0644\u0641\u0642\u0631\u0629 \u0627\u0644\u0646\u0642\u062F\u064A\u0629", "\u0642\u0635\u0629: \u062D\u0643\u0627\u064A\u0627\u062A \u0627\u0644\u063A\u0631\u064A\u0628", "\u0646\u062D\u0648: \u0643\u0627\u0646 \u0648\u0643\u0627\u062F"],
+    textIds: ["ARB_U1_L2", "ARB_G2_BAC_STORY_1"],
+    skillIds: ["BAL_03"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0623\u062E\u0644\u0627\u0642\xBB = \u062F\u0631\u0633 \xAB\u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629\xBB (\u0635\u0662\u0666)\u060C \u0648\xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u062D\u0643\u0627\u064A\u0627\u062A \u0627\u0644\u063A\u0631\u064A\u0628\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u0627\u0644\u0642\u0635\u0629\u060C \u0648\xAB\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u2013 \u0627\u0644\u062A\u0634\u0628\u064A\u0647\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u062A\u0634\u0628\u064A\u0647\xBB \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C."
+  },
+  {
+    index: 5,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0623\u0648\u0644\u0649: \u0627\u0644\u0639\u0644\u0645 \u0648\u0627\u0644\u0636\u0645\u064A\u0631",
+    topics: ["\u0646\u062D\u0648: \u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641", "\u0646\u0635\u0648\u0635: \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631", "\u062A\u0639\u0628\u064A\u0631: \u062D\u0648\u0627\u0631 \u0642\u0635\u064A\u0631 \u0623\u0648 \u0645\u0642\u0627\u0628\u0644\u0629"],
+    textIds: ["ARB_U1_L3"],
+    skillIds: ["NAHW_02"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631\xBB \u0628\u0646\u0641\u0633 \u0639\u0646\u0648\u0627\u0646 \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0664\u0661)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641 \u0648\u0639\u0644\u0644 \u0645\u0646\u0639\u0647\xBB."
+  },
+  {
+    index: 6,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u062F\u0633\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
+    topics: ["\u0625\u0645\u0644\u0627\u0621: \u0647\u0645\u0632\u0629 \u0627\u0644\u0642\u0637\u0639 \u0648\u0623\u0644\u0641 \u0627\u0644\u0648\u0635\u0644", "\u0628\u0644\u0627\u063A\u0629: \u062A\u0627\u0628\u0639 \u0627\u0644\u062A\u0634\u0628\u064A\u0647 \u0627\u0644\u0645\u0631\u0643\u0628", "\u062A\u0639\u0628\u064A\u0631: \u0643\u062A\u0627\u0628\u0629 \u0641\u0642\u0631\u0629 \u062A\u0639\u0628\u0651\u0631 \u0639\u0646 \u0631\u0623\u064A", "\u0646\u0635\u0648\u0635: \u0646\u0635 \u0627\u0644\u062A\u0642\u0646\u064A\u0629 \u0648\u0635\u0646\u0627\u0639\u0629 \u0627\u0644\u0631\u0623\u064A \u0627\u0644\u0639\u0627\u0645", "\u0642\u0635\u0629: \u0639\u0648\u062F\u0629 \u0627\u0644\u0631\u0648\u062D"],
+    textIds: ["ARB_U2_L1", "ARB_G2_BAC_STORY_2"],
+    skillIds: ["BAL_03"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u062A\u0642\u0646\u064A\u0629 \u0648\u0635\u0646\u0627\u0639\u0629 \u0627\u0644\u0631\u0623\u064A \u0627\u0644\u0639\u0627\u0645\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0665\u0666)\u060C \u0648\xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0639\u0648\u062F\u0629 \u0627\u0644\u0631\u0648\u062D\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062B\u0627\u0646\u064A\u060C \u0648\xAB\u062A\u0627\u0628\u0639 \u0627\u0644\u062A\u0634\u0628\u064A\u0647 \u0627\u0644\u0645\u0631\u0643\u0628\xBB \u0627\u0633\u062A\u0643\u0645\u0627\u0644 \u0644\u0628\u0646\u062F \xAB\u0627\u0644\u062A\u0634\u0628\u064A\u0647\xBB."
+  },
   {
     index: 7,
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0639\u0629",
-    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628", "\u0646\u0635: \u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644"],
-    textIds: ["ARB_U2_L2"]
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
+    topics: ["\u0625\u0645\u0644\u0627\u0621: \u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628", "\u062A\u0639\u0628\u064A\u0631: \u0627\u0644\u0641\u0642\u0631\u0629 \u0627\u0644\u0645\u0648\u062C\u064E\u0651\u0647\u0629", "\u0646\u0635\u0648\u0635: \u0646\u0635 \u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644", "\u0646\u062D\u0648: \u0625\u0646\u064E\u0651 \u0648\u0623\u062E\u0648\u0627\u062A\u0647\u0627"],
+    textIds: ["ARB_U2_L2"],
+    skillIds: ["BAL_02", "IML_02"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0667\u0663)\u060C \u0648\xAB\u0627\u0644\u0625\u064A\u062C\u0627\u0632\xBB \u0648\xAB\u0627\u0644\u0625\u0637\u0646\u0627\u0628\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628\xBB\u060C \u0648\xAB\u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u0629\xBB = \u0628\u0646\u062F \u0627\u0644\u0625\u0645\u0644\u0627\u0621 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645."
   },
-  { index: 8, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0645\u0646\u0629", topics: [], textIds: [] },
-  { index: 9, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062A\u0627\u0633\u0639\u0629", topics: [], textIds: [] },
-  { index: 10, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0639\u0627\u0634\u0631\u0629", topics: [], textIds: [] },
-  { index: 11, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062D\u0627\u062F\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] },
-  { index: 12, label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629", topics: [], textIds: [] },
-  /* المحاضرتان اللي فهرس المنصة بيسميهم ١٣ و١٤: مواضيعهم من الفهرس نفسه. */
+  {
+    index: 8,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0645\u0646\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
+    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0627\u0633\u062A\u0639\u0627\u0631\u0629", "\u0642\u0635\u0629: \u0643\u0641\u0627\u062D \u0637\u064A\u0628\u0629", "\u0646\u062D\u0648: \u0627\u0644\u0646\u0639\u062A"],
+    textIds: ["ARB_G2_BAC_STORY_3"],
+    skillIds: ["NAHW_03"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0643\u0641\u0627\u062D \u0637\u064A\u0628\u0629\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062B\u0627\u0644\u062B \u0645\u0646 \u0627\u0644\u0642\u0635\u0629\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0646\u0639\u062A\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0646\u0639\u062A\xBB."
+  },
+  {
+    index: 9,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062A\u0627\u0633\u0639\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
+    topics: ["\u0646\u0635\u0648\u0635: \u0646\u0635 \u0623\u062B\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u0648\u062D\u0641\u0638 \u0627\u0644\u0644\u0633\u0627\u0646", "\u062A\u0639\u0628\u064A\u0631: \u0645\u0634\u0647\u062F \u0633\u0631\u062F\u064A \u0645\u0648\u062C\u0632", "\u0628\u0644\u0627\u063A\u0629: \u0645\u0631\u0627\u062C\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0643\u0646\u0627\u064A\u0629", "\u0646\u062D\u0648: \u0627\u0644\u0628\u062F\u0644"],
+    textIds: ["ARB_U2_L3"],
+    skillIds: ["NAHW_04"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0623\u062B\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u0648\u062D\u0641\u0638 \u0627\u0644\u0644\u0633\u0627\u0646\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0669\u0660)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0628\u062F\u0644\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0628\u062F\u0644\xBB."
+  },
+  {
+    index: 10,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0639\u0627\u0634\u0631\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629: \u0633\u0644\u0637\u0627\u0646 \u0627\u0644\u0643\u0644\u0645\u0629 \u0627\u0644\u0631\u0642\u0645\u064A\u0629",
+    topics: ["\u0625\u0645\u0644\u0627\u0621: \u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0637\u0631\u0641\u0629 \u0648\u0627\u0644\u062A\u0627\u0621 \u0648\u0623\u0644 \u0627\u0644\u0634\u0645\u0633\u064A\u0629 \u0648\u0627\u0644\u0642\u0645\u0631\u064A\u0629", "\u062A\u0639\u0628\u064A\u0631: \u0645\u0648\u0642\u0641 \u062D\u064A\u0627\u062A\u064A \u0648\u0644\u0648\u062D\u0629 \u0625\u0631\u0634\u0627\u062F\u064A\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0645\u0631\u0627\u062C\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062C\u0627\u0632 \u0627\u0644\u0645\u0631\u0633\u0644", "\u0642\u0635\u0629: \u0627\u0644\u0623\u0631\u0636"],
+    textIds: ["ARB_G2_BAC_STORY_4"],
+    skillIds: ["IML_01"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0627\u0644\u0623\u0631\u0636\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0631\u0627\u0628\u0639 \u0645\u0646 \u0627\u0644\u0642\u0635\u0629\u060C \u0648\u0645\u0648\u0636\u0648\u0639 \xAB\u0627\u0644\u062A\u0627\u0621\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u062A\u0627\u0621 \u0627\u0644\u0645\u0631\u0628\u0648\u0637\u0629 \u0648\u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629\xBB."
+  },
+  {
+    index: 11,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062D\u0627\u062F\u064A\u0629 \u0639\u0634\u0631\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
+    topics: ["\u0646\u0635\u0648\u0635: \u0646\u0635 \u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0628\u064A\u0646 \u0627\u0644\u0639\u0627\u0644\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0645\u0631\u0627\u062C\u0639\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062D\u0633\u0646\u0627\u062A \u0627\u0644\u0644\u0641\u0638\u064A\u0629"],
+    textIds: ["ARB_U3_L1"],
+    skillIds: [],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0628\u064A\u0646 \u0627\u0644\u0639\u0627\u0644\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0661\u0660\u0666)."
+  },
+  {
+    index: 12,
+    label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629",
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
+    topics: ["\u0646\u0635\u0648\u0635: \u0646\u0635 \u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0645\u062D\u0633\u0646\u0627\u062A \u0627\u0644\u0645\u0639\u0646\u0648\u064A\u0629", "\u0646\u062D\u0648: \u0627\u0644\u062D\u0627\u0644 \u0648\u0627\u0644\u0645\u0641\u0639\u0648\u0644 \u0644\u0623\u062C\u0644\u0647", "\u0646\u062D\u0648: \u0628\u0646\u0627\u0621 \u0627\u0644\u0641\u0639\u0644 \u0644\u0644\u0645\u062C\u0647\u0648\u0644 \u0648\u0646\u0627\u0626\u0628 \u0627\u0644\u0641\u0627\u0639\u0644"],
+    textIds: ["ARB_U3_L2"],
+    skillIds: [],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0661\u0662\u0664). \u0645\u0648\u0627\u0636\u064A\u0639 \u0627\u0644\u0646\u062D\u0648 \u062F\u064A \u0645\u0634 \u0628\u0646\u0648\u062F \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0643\u062A\u0627\u0628 \u0641\u0645\u0641\u064A\u0634 \u0644\u0647\u0627 \u0631\u0628\u0637."
+  },
   {
     index: 13,
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 \u0639\u0634\u0631\u0629",
-    topics: ["\u0646\u0635: \u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646", "\u062A\u0639\u0628\u064A\u0631: \u0643\u062A\u0627\u0628\u0629 \u0641\u0642\u0631\u0629 \u0627\u0633\u062A\u0647\u0644\u0627\u0644\u064A\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0645\u062A\u062F\u0629", "\u0646\u062D\u0648: \u0627\u0644\u0639\u0637\u0641"],
-    textIds: ["ARB_U3_L3"]
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
+    topics: ["\u0646\u0635\u0648\u0635: \u0646\u0635 \u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646", "\u062A\u0639\u0628\u064A\u0631: \u0643\u062A\u0627\u0628\u0629 \u0641\u0642\u0631\u0629 \u0627\u0633\u062A\u0647\u0644\u0627\u0644\u064A\u0629", "\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0645\u0648\u0633\u064A\u0642\u0649 \u0648\u0627\u0644\u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0645\u062A\u062F\u0629", "\u0646\u062D\u0648: \u0627\u0644\u0639\u0637\u0641"],
+    textIds: ["ARB_U3_L3"],
+    skillIds: ["NAHW_05"],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u064A\u0627 \u0623\u062E\u064A \u0627\u0644\u0625\u0646\u0633\u0627\u0646\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0661\u0664\u0663)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0639\u0637\u0641\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0639\u0637\u0641\xBB."
   },
   {
     index: 14,
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629 \u0639\u0634\u0631\u0629",
-    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0639\u0644\u0627\u0642\u0627\u062A \u0628\u064A\u0646 \u0627\u0644\u062C\u0645\u0644", "\u062A\u0639\u0628\u064A\u0631: \u0643\u062A\u0627\u0628\u0629 \u0641\u0642\u0631\u0629 \u062A\u062D\u0644\u064A\u0644\u064A\u0629", "\u0642\u0635\u0629: \u0634\u0645\u0633 \u0648\u0644\u064A\u0644"],
-    textIds: ["ARB_G2_BAC_STORY_5"]
+    unit: "\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629: \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0648\u0643\u0631\u0627\u0645\u062A\u0647",
+    topics: ["\u0628\u0644\u0627\u063A\u0629: \u0627\u0644\u0639\u0644\u0627\u0642\u0627\u062A \u0628\u064A\u0646 \u0627\u0644\u062C\u0645\u0644", "\u062A\u0639\u0628\u064A\u0631: \u0641\u0642\u0631\u0629 \u062A\u062D\u0644\u064A\u0644\u064A\u0629 \u0648\u0645\u0642\u0637\u0639 \u062A\u0623\u0645\u0644\u064A", "\u0642\u0635\u0629: \u0634\u0645\u0633 \u0648\u0644\u064A\u0644"],
+    textIds: ["ARB_G2_BAC_STORY_5"],
+    skillIds: [],
+    evidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0634\u0645\u0633 \u0648\u0644\u064A\u0644\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062E\u0627\u0645\u0633 \u0645\u0646 \u0627\u0644\u0642\u0635\u0629. \xAB\u0627\u0644\u0639\u0644\u0627\u0642\u0627\u062A \u0628\u064A\u0646 \u0627\u0644\u062C\u0645\u0644\xBB \u0645\u0634 \u0628\u0646\u062F \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0643\u062A\u0627\u0628."
   }
 ];
+function arabicLectureTitle(lecture) {
+  return lecture.topics.length ? `${lecture.label} \xB7 ${lecture.topics.join(" \xB7 ")}` : lecture.label;
+}
 
 // core/arabic-branches.ts
 var item = (id, title, unit) => ({ id, title, unit });
@@ -1052,6 +1159,18 @@ var ARABIC_BRANCHES = [
     itemsNotGiven: 6
   }
 ];
+function branchesForStudent(personal) {
+  return personal ? ARABIC_BRANCHES : neutralBranches();
+}
+function neutralBranches() {
+  return ARABIC_BRANCHES.map((branch) => ({
+    ...branch,
+    cursor: null,
+    cursorSource: null,
+    unsettled: void 0,
+    waiting: void 0
+  }));
+}
 
 // core/arabic-skills.ts
 var ARABIC_SKILLS = [
@@ -1362,22 +1481,17 @@ function skillTitlesForLessons(lessonIds) {
 }
 
 // core/arabic-lecture-map.ts
-var LECTURES_BY_LESSON = {
-  ARB_U1_L1: [2, 3],
-  ARB_U1_L2: [4],
-  ARB_G2_BAC_STORY_1: [4],
-  ARB_U1_L3: [5],
-  ARB_U2_L1: [6],
-  ARB_G2_BAC_STORY_2: [6],
-  ARB_U2_L2: [7],
-  ARB_G2_BAC_STORY_3: [8],
-  ARB_U2_L3: [9],
-  ARB_G2_BAC_STORY_4: [10],
-  ARB_U3_L1: [11],
-  ARB_U3_L2: [12],
-  ARB_U3_L3: [13],
-  ARB_G2_BAC_STORY_5: [14]
-};
+function buildMap() {
+  const map2 = {};
+  for (const lecture of OMAR_ARB_LECTURES) {
+    for (const lessonId of [...lecture.textIds, ...lecture.skillIds]) {
+      (map2[lessonId] ??= []).push(lecture.index);
+    }
+  }
+  for (const lessonId of Object.keys(map2)) map2[lessonId].sort((a, b) => a - b);
+  return map2;
+}
+var LECTURES_BY_LESSON = buildMap();
 function lectureNumbersForLessons(lessonIds) {
   const seen = /* @__PURE__ */ new Set();
   for (const lessonId of lessonIds) {
@@ -1994,11 +2108,13 @@ function buildArabicLectures() {
   return OMAR_ARB_LECTURES.map((lecture, index) => ({
     id: `ARB_LEC_${lecture.index}`,
     subjectId: "ARB_G2_BAC",
-    chapterTitle: "\u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643",
+    /* الوحدة اللي المحاضرة شغالة فيها: بتتقرا من وحدة النص اللي بتشرحه، مش من
+       رقم المحاضرة. محاضرة من غير نص (الصفرية) بتفضل على العنوان العام. */
+    chapterTitle: lecture.unit ? `\u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 \u2014 ${lecture.unit}` : "\u0645\u062D\u0627\u0636\u0631\u0627\u062A \u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643",
     // The topics we actually know ride with the name, because a lecture he
     // cannot identify is a lecture he will not open. Empty for the twelve whose
     // contents are not captured, rather than filled with a guess.
-    titleAr: lecture.topics.length ? `${lecture.label} \xB7 ${lecture.topics.join(" \xB7 ")}` : lecture.label,
+    titleAr: arabicLectureTitle(lecture),
     order: base + index + 1,
     prerequisites: index === 0 ? [] : [`ARB_LEC_${lecture.index - 1}`],
     sourceIds: [],
@@ -2167,7 +2283,7 @@ var OMAR_CAPTURED_SOURCES = [
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Social Media and Self-Image",
     lessonIds: ["ENG_U1_SA_T1"],
-    matchEvidence: "Social Media and Self-Image",
+    matchEvidence: "\xABSocial Media and Self-Image\xBB \u2014 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0628\u0627\u0644\u0645\u0631\u0641\u0642: 'Social Media and Self-Image'\u061B \u0648\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0646\u0648\u0627\u0646\u0647\u0627 'Writing Skills Unit One Lesson One & JRE' (\u0646\u0635 \u0627\u0633\u0645 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2191,8 +2307,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Writing Skills Unit One Lesson One & JRE",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U1_SA_T1"],
+    matchEvidence: "\xABSocial Media and Self-Image\xBB \u2014 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 \u0628\u0627\u0644\u0645\u0631\u0641\u0642: 'Social Media and Self-Image'\u061B \u0648\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0646\u0648\u0627\u0646\u0647\u0627 'Writing Skills Unit One Lesson One & JRE' (\u0646\u0635 \u0627\u0633\u0645 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2217,7 +2333,7 @@ var OMAR_CAPTURED_SOURCES = [
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Exploring Modern Lifestyles",
     lessonIds: ["ENG_U1_SA_T2"],
-    matchEvidence: "Exploring Modern Lifestyles",
+    matchEvidence: "\xABExploring Modern Lifestyles\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A' \u0648\u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u062C\u0631\u0627\u0645\u0631 \u0648\u0633\u0643\u0644\u0632 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A' (Participle Phrases) \u2014 \u0627\u0644\u0631\u0628\u0637 \u0628\u0631\u0642\u0645 \u0627\u0644\u062F\u0631\u0633 \u062C\u0648\u0647 \u0627\u0644\u0648\u062D\u062F\u0629",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2241,8 +2357,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Participle Phrases - Skills - JRE",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U1_SA_T2"],
+    matchEvidence: "\xABExploring Modern Lifestyles\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A' \u0648\u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u062C\u0631\u0627\u0645\u0631 \u0648\u0633\u0643\u0644\u0632 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A' (Participle Phrases) \u2014 \u0627\u0644\u0631\u0628\u0637 \u0628\u0631\u0642\u0645 \u0627\u0644\u062F\u0631\u0633 \u062C\u0648\u0647 \u0627\u0644\u0648\u062D\u062F\u0629",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2267,7 +2383,7 @@ var OMAR_CAPTURED_SOURCES = [
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Whose Responsibility Is It",
     lessonIds: ["ENG_U1_SB_T1"],
-    matchEvidence: "Whose Responsibility Is It?",
+    matchEvidence: "\xABWhose Responsibility Is It?\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0644\u062B' \u0648\u0627\u0644\u0633\u0627\u062F\u0633\u0629 'Lesson Three JRE and Critical Thinking Skills'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2291,8 +2407,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Lesson Three JRE and Critical Thinking Skills",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U1_SB_T1"],
+    matchEvidence: "\xABWhose Responsibility Is It?\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0644\u062B' \u0648\u0627\u0644\u0633\u0627\u062F\u0633\u0629 'Lesson Three JRE and Critical Thinking Skills'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2317,7 +2433,7 @@ var OMAR_CAPTURED_SOURCES = [
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Lesson Four and Five - Understanding Mental Health",
     lessonIds: ["ENG_U1_SB_T2"],
-    matchEvidence: "Understanding Mental Health",
+    matchEvidence: "\xABUnderstanding Mental Health\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0639\u0629 \u0648\u0627\u0644\u062B\u0627\u0645\u0646\u0629 \u0639\u0646\u0648\u0627\u0646\u0647\u0645\u0627 'Lesson Four and Five - Understanding Mental Health'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2342,7 +2458,7 @@ var OMAR_CAPTURED_SOURCES = [
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Lesson Four and Five - Understanding Mental Health",
     lessonIds: ["ENG_U1_SB_T2"],
-    matchEvidence: "Understanding Mental Health",
+    matchEvidence: "\xABUnderstanding Mental Health\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0639\u0629 \u0648\u0627\u0644\u062B\u0627\u0645\u0646\u0629 \u0639\u0646\u0648\u0627\u0646\u0647\u0645\u0627 'Lesson Four and Five - Understanding Mental Health'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2416,8 +2532,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Novel - The Lost World Chapter One",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG1_G2_BAC_STORY_1"],
+    matchEvidence: "\xABNovel - The Lost World Chapter One\xBB \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 = \u0627\u0644\u0641\u0635\u0644 1 \u0645\u0646 \u0642\u0635\u0629 \u0627\u0644\u0643\u062A\u0627\u0628",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2441,8 +2557,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0643\u0644\u0645\u0627\u062A \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u062D\u0644 \u0639\u0644\u064A\u0647\u0627 + \u062A\u0637\u0628\u064A\u0642\u0627\u062A JRE",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U2_SA_T1"],
+    matchEvidence: "\xABScreen Time and Young People\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 '\u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 - \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644' \u2014 \u0627\u0644\u0645\u0646\u0635\u0629 \u0645\u0634 \u0643\u0627\u062A\u0628\u0629 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u062F\u0631\u0633",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2466,8 +2582,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Lesson Two Part One",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U2_SA_T2"],
+    matchEvidence: "\xABCreative Arts as Leisure Activities\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A - \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644' \u0648\u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2491,8 +2607,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062D\u0635\u0629 JRE - \u0634\u0631\u062D \u0642\u0648\u0627\u0639\u062F Unit 2 - \u0633\u0643\u064A\u0644\u0632 Opinion Paragraph \u0641\u0642\u0631\u0629 \u0627\u0644\u0631\u0623\u064A",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U2_SA_T2"],
+    matchEvidence: "\xABCreative Arts as Leisure Activities\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A - \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0623\u0648\u0644' \u0648\u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2516,8 +2632,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062A\u062F\u0631\u064A\u0628 JRE - \u0642\u0631\u0627\u0621\u0629 \u0648\u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0627\u0644\u0627\u0633\u062A\u0645\u0627\u0639 -  \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u062D\u0644 \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u062A\u062D\u0644\u064A\u0644\u064A",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U2_SB_T1"],
+    matchEvidence: "\xABSport and Physical Activity as Leisure\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0644\u062B'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2541,8 +2657,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062A\u062F\u0631\u064A\u0628 JRE \u0648\u0642\u0631\u0627\u0621\u0629 \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0634\u0631\u062D \u0643\u0644\u0645\u0627\u062A \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0631\u0627\u0628\u0639 \u0648\u0627\u0644\u062E\u0627\u0645\u0633",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U2_SB_T2"],
+    matchEvidence: "\xABNot Exactly a Relaxing Day\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629 \u0648\u0627\u0644\u0633\u0627\u062F\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0631\u0627\u0628\u0639 \u0648\u0627\u0644\u062E\u0627\u0645\u0633'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2566,8 +2682,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0645\u0647\u0627\u0631\u0627\u062A \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0631\u0627\u0628\u0639 \u0648\u0627\u0644\u062E\u0627\u0645\u0633 \u0648 JRE \u0648\u062A\u0642\u0641\u064A\u0644 \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U2_SB_T2"],
+    matchEvidence: "\xABNot Exactly a Relaxing Day\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629 \u0648\u0627\u0644\u0633\u0627\u062F\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0631\u0627\u0628\u0639 \u0648\u0627\u0644\u062E\u0627\u0645\u0633'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2592,7 +2708,7 @@ var OMAR_CAPTURED_SOURCES = [
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Sites of Memory - \u062A\u062F\u0631\u064A\u0628 JRE \u0645\u0642\u0627\u0644\u064A \u0628\u062E\u0637 \u0627\u0644\u064A\u062F - \u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 - \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062A\u0631\u0627\u062F\u0641\u0627\u062A \u0648\u062D\u0644 \u0627\u0644\u0648\u062C\u0628",
     lessonIds: ["ENG_U3_SA_T1"],
-    matchEvidence: "Sites of Memory",
+    matchEvidence: "\xABSites of Memory\xBB \u2014 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 'Sites of Memory'\u061B \u0627\u0644\u062B\u0627\u0646\u064A\u0629 'Prepositional phrases of place and time' (\u062C\u0631\u0627\u0645\u0631 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2616,8 +2732,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Prepositional phrases of place and time",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U3_SA_T1"],
+    matchEvidence: "\xABSites of Memory\xBB \u2014 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 'Sites of Memory'\u061B \u0627\u0644\u062B\u0627\u0646\u064A\u0629 'Prepositional phrases of place and time' (\u062C\u0631\u0627\u0645\u0631 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2641,8 +2757,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062A\u062F\u0631\u064A\u0628 JRE \u0645\u0642\u0627\u0644\u064A \u0628\u062E\u0637 \u0627\u0644\u064A\u062F - \u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 - \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062A\u0631\u0627\u062F\u0641\u0627\u062A \u0648\u062D\u0644 \u0627\u0644\u0648\u062C\u0628",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U3_SA_T2"],
+    matchEvidence: "\xABThe Museum as a Storyteller\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A' \u0648\u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A - \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A' (Concession Clauses)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2666,8 +2782,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0642\u0648\u0627\u0639\u062F Concession Clauses \u0648\u0633\u0643\u064A\u0644\u0632 Discursive Paragraph \u0648\u062D\u0644 \u0623\u0633\u0626\u0644\u0629 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u0646\u0642\u062F\u064A",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U3_SA_T2"],
+    matchEvidence: "\xABThe Museum as a Storyteller\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A' \u0648\u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A - \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A' (Concession Clauses)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2691,8 +2807,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Novel - The Lost World Chapter Two",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG1_G2_BAC_STORY_2"],
+    matchEvidence: "\xABNovel - The Lost World Chapter Two\xBB \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 = \u0627\u0644\u0641\u0635\u0644 2 \u0645\u0646 \u0642\u0635\u0629 \u0627\u0644\u0643\u062A\u0627\u0628",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2716,8 +2832,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062A\u062F\u0631\u064A\u0628 JRE \u0645\u0642\u0627\u0644\u064A \u0628\u062E\u0637 \u0627\u0644\u064A\u062F - \u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 - \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062A\u0631\u0627\u062F\u0641\u0627\u062A \u0648\u062D\u0644 \u0627\u0644\u0648\u062C\u0628",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U3_SB_T1"],
+    matchEvidence: "\xABThe Viral Past\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0644\u062B \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2766,8 +2882,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0643\u0644\u0645\u0627\u062A \u0627\u0644\u062F\u0631\u0633 \u0648\u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 \u0648\u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u062D\u0644 \u0639\u0644\u064A\u0647\u0627 + \u062A\u0637\u0628\u064A\u0642\u0627\u062A JRE + \u0633\u0643\u064A\u0644\u0632 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0631\u0627\u0628\u0639 \u0648\u0627\u0644\u062E\u0627\u0645\u0633",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U3_SB_T2"],
+    matchEvidence: "\xABSocial Media and Historical Events\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u062F\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0631\u0627\u0628\u0639 \u0648\u0627\u0644\u062E\u0627\u0645\u0633 \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2791,8 +2907,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "Novel - The Lost World Chapter Three",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG1_G2_BAC_STORY_3"],
+    matchEvidence: "\xABNovel - The Lost World Chapter Three\xBB \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 = \u0627\u0644\u0641\u0635\u0644 3 \u0645\u0646 \u0642\u0635\u0629 \u0627\u0644\u0643\u062A\u0627\u0628",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2816,8 +2932,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062A\u062F\u0631\u064A\u0628 JRE \u0645\u0642\u0627\u0644\u064A \u0628\u062E\u0637 \u0627\u0644\u064A\u062F - \u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 - \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062A\u0631\u0627\u062F\u0641\u0627\u062A \u0648\u062D\u0644 \u0627\u0644\u0648\u062C\u0628",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U4_SA_T1"],
+    matchEvidence: "\xABFood Waste\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629' \u0648\u0627\u0644\u062B\u0627\u0646\u064A\u0629 '\u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644' (Fronting + Formal Report)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2841,8 +2957,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0648\u062D\u0644 \u0639\u0644\u0649 \u0627\u0644\u0642\u0648\u0627\u0639\u062F (\u0627\u0644\u062A\u0642\u062F\u064A\u0645) \u0648\u0634\u0631\u062D \u0648\u062D\u0644 \u0633\u0643\u064A\u0644\u0632 \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 (\u0627\u0644\u062A\u0642\u0631\u064A\u0631 \u0627\u0644\u0631\u0633\u0645\u064A)",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U4_SA_T1"],
+    matchEvidence: "\xABFood Waste\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0623\u0648\u0644\u0649 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644 \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629' \u0648\u0627\u0644\u062B\u0627\u0646\u064A\u0629 '\u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A \u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u0623\u0648\u0644' (Fronting + Formal Report)",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2866,8 +2982,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u062A\u062F\u0631\u064A\u0628 JRE \u0645\u0642\u0627\u0644\u064A \u0628\u062E\u0637 \u0627\u0644\u064A\u062F - \u0634\u0631\u062D \u0646\u0635 \u0627\u0644\u0642\u0631\u0627\u0621\u0629 - \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062A\u0631\u0627\u062F\u0641\u0627\u062A \u0648\u062D\u0644 \u0627\u0644\u0648\u0627\u062C\u0628",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U4_SA_T2"],
+    matchEvidence: "\xABBeyond the Brand\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629' \u0648\u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A - \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2891,8 +3007,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0648\u062A\u062F\u0631\u064A\u0628 JRE - \u0633\u0643\u064A\u0644\u0632 \u0645\u0642\u0627\u0644 \u0627\u0644\u0631\u0623\u064A \u0648\u062A\u062F\u0631\u064A\u0628 \u0643\u062A\u0627\u0628\u0629 \u0645\u0642\u0627\u0644",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U4_SA_T2"],
+    matchEvidence: "\xABBeyond the Brand\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0644\u062B\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629' \u0648\u0627\u0644\u0631\u0627\u0628\u0639\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0646\u064A - \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062B\u0627\u0646\u064A'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -2916,8 +3032,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ENGLISH",
     teacherName: "\u0627\u0646\u062C\u0644\u0634\u0627\u0648\u064A (\u0623. \u0645\u062D\u0645\u0648\u062F \u0631\u0636\u0648\u0627\u0646)",
     label: "\u0634\u0631\u062D \u0648\u062A\u062F\u0631\u064A\u0628 JRE - \u0642\u0631\u0627\u0629 \u0646\u0635 \u0627\u0644\u0631\u064A\u062F\u0646\u062C \u0644\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0644\u062B - \u0634\u0631\u062D \u0627\u0644\u0643\u0644\u0645\u0627\u062A - \u062A\u062F\u0631\u064A\u0628 \u0627\u0644\u062A\u0641\u0643\u064A\u0631 \u0627\u0644\u0646\u0642\u062F\u064A",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ENG_U4_SB_T1"],
+    matchEvidence: "\xABDigital Consumption\xBB \u2014 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629 '\u0627\u0644\u062F\u0631\u0633 \u0627\u0644\u062B\u0627\u0644\u062B \u0641\u064A \u0627\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u0631\u0627\u0628\u0639\u0629'",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3016,8 +3132,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0640\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u0623\u0648\u0644\u0649",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U1_L1", "NAHW_01", "BAL_01"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0627\u0644\u062E\u0645\u0633\u0629\xBB \u0648\xAB\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u2013 \u0627\u0644\u0623\u0633\u0627\u0644\u064A\u0628 (\u0627\u0644\u062E\u0628\u0631\u064A - \u0627\u0644\u0625\u0646\u0634\u0627\u0626\u064A)\xBB\u060C \u0648\u0627\u0644\u0627\u062A\u0646\u064A\u0646 \u0628\u064A\u062A\u0634\u0631\u062D\u0648\u0627 \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0628 \u062C\u0648\u0647 \u062F\u0631\u0633 \xAB\u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631\xBB (\u0635\u0662\u0661\u2013\u0662\u0663).",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3041,8 +3157,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0640\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u062B\u0627\u0646\u064A\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U1_L1"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631 \u062C1\xBB \u0628\u0646\u0641\u0633 \u0639\u0646\u0648\u0627\u0646 \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0668)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u062C\u0645\u0644\u0629 \u0627\u0644\u0641\u0639\u0644\u064A\u0629\xBB.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3066,8 +3182,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u062B\u0627\u0644\u062B\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U1_L1"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0628\u064A\u0646 \u0627\u0644\u0642\u0627\u0646\u0648\u0646 \u0648\u0627\u0644\u0636\u0645\u064A\u0631 \u062C2\xBB: \u0646\u0641\u0633 \u0646\u0635 \u0627\u0644\u062F\u0631\u0633\u060C \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u062A\u0627\u0646\u064A.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3091,8 +3207,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u0631\u0627\u0628\u0639\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U1_L2", "ARB_G2_BAC_STORY_1", "BAL_03"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0623\u062E\u0644\u0627\u0642\xBB = \u062F\u0631\u0633 \xAB\u0627\u0644\u062E\u0644\u0642 \u062C\u0648\u0647\u0631 \u0627\u0644\u0641\u0636\u064A\u0644\u0629\xBB (\u0635\u0662\u0666)\u060C \u0648\xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u062D\u0643\u0627\u064A\u0627\u062A \u0627\u0644\u063A\u0631\u064A\u0628\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0645\u0646 \u0627\u0644\u0642\u0635\u0629\u060C \u0648\xAB\u0627\u0644\u0628\u0644\u0627\u063A\u0629 \u2013 \u0627\u0644\u062A\u0634\u0628\u064A\u0647\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u062A\u0634\u0628\u064A\u0647\xBB \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3116,8 +3232,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u062E\u0627\u0645\u0633\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U1_L3", "NAHW_02"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u0639\u0644\u0645 \u0646\u0648\u0631\xBB \u0628\u0646\u0641\u0633 \u0639\u0646\u0648\u0627\u0646 \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0664\u0661)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0645\u0645\u0646\u0648\u0639 \u0645\u0646 \u0627\u0644\u0635\u0631\u0641 \u0648\u0639\u0644\u0644 \u0645\u0646\u0639\u0647\xBB.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3141,8 +3257,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u0633\u0627\u062F\u0633\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U2_L1", "ARB_G2_BAC_STORY_2", "BAL_03"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u062A\u0642\u0646\u064A\u0629 \u0648\u0635\u0646\u0627\u0639\u0629 \u0627\u0644\u0631\u0623\u064A \u0627\u0644\u0639\u0627\u0645\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0665\u0666)\u060C \u0648\xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0639\u0648\u062F\u0629 \u0627\u0644\u0631\u0648\u062D\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062B\u0627\u0646\u064A\u060C \u0648\xAB\u062A\u0627\u0628\u0639 \u0627\u0644\u062A\u0634\u0628\u064A\u0647 \u0627\u0644\u0645\u0631\u0643\u0628\xBB \u0627\u0633\u062A\u0643\u0645\u0627\u0644 \u0644\u0628\u0646\u062F \xAB\u0627\u0644\u062A\u0634\u0628\u064A\u0647\xBB.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3166,8 +3282,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u0633\u0627\u0628\u0639\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U2_L2", "BAL_02", "IML_02"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0628\u064A\u0646 \u0627\u0644\u0630\u0648\u0642 \u0648\u0627\u0644\u0639\u0642\u0644\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0667\u0663)\u060C \u0648\xAB\u0627\u0644\u0625\u064A\u062C\u0627\u0632\xBB \u0648\xAB\u0627\u0644\u0625\u0637\u0646\u0627\u0628\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0625\u064A\u062C\u0627\u0632 \u0648\u0627\u0644\u0625\u0637\u0646\u0627\u0628\xBB\u060C \u0648\xAB\u0627\u0644\u0647\u0645\u0632\u0629 \u0627\u0644\u0645\u062A\u0648\u0633\u0637\u0629\xBB = \u0628\u0646\u062F \u0627\u0644\u0625\u0645\u0644\u0627\u0621 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3191,8 +3307,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u062B\u0627\u0645\u0646\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_G2_BAC_STORY_3", "NAHW_03"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0643\u0641\u0627\u062D \u0637\u064A\u0628\u0629\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u062B\u0627\u0644\u062B \u0645\u0646 \u0627\u0644\u0642\u0635\u0629\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0646\u0639\u062A\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0646\u0639\u062A\xBB.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3216,8 +3332,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u062A\u0627\u0633\u0639\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U2_L3", "NAHW_04"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0623\u062B\u0631 \u0627\u0644\u0643\u0644\u0645\u0629 \u0648\u062D\u0641\u0638 \u0627\u0644\u0644\u0633\u0627\u0646\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0669\u0660)\u060C \u0648\xAB\u0627\u0644\u0646\u062D\u0648 \u2013 \u0627\u0644\u0628\u062F\u0644\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u0628\u062F\u0644\xBB.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3241,8 +3357,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0640\u0639\u0627\u0634\u0631\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_G2_BAC_STORY_4", "IML_01"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0642\u0635\u0629 \u2013 \u0627\u0644\u0623\u0631\u0636\xBB = \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0631\u0627\u0628\u0639 \u0645\u0646 \u0627\u0644\u0642\u0635\u0629\u060C \u0648\u0645\u0648\u0636\u0648\u0639 \xAB\u0627\u0644\u062A\u0627\u0621\xBB = \u0628\u0646\u062F \xAB\u0627\u0644\u062A\u0627\u0621 \u0627\u0644\u0645\u0631\u0628\u0648\u0637\u0629 \u0648\u0627\u0644\u0645\u0641\u062A\u0648\u062D\u0629\xBB.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3266,8 +3382,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062D\u0627\u062F\u064A\u0629 \u0639\u0634\u0631\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U3_L1"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u062D\u0642\u0648\u0642 \u0627\u0644\u0625\u0646\u0633\u0627\u0646 \u0628\u064A\u0646 \u0627\u0644\u0639\u0627\u0644\u0645\u064A\u0629 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0661\u0660\u0666).",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3291,8 +3407,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_ARABIC",
     teacherName: "\u0628\u0633\u0637\u062A\u0647\u0627\u0644\u0643 (\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629 \u0639\u0634\u0631\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["ARB_U3_L2"],
+    matchEvidence: "\u0641\u064A\u062F\u064A\u0648 \xAB\u0627\u0644\u0646\u0635\u0648\u0635 \u2013 \u0646\u0635 \u0627\u0644\u062D\u0631\u064A\u0629 \u0627\u0644\u0641\u0643\u0631\u064A\u0629\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 (\u0635\u0661\u0662\u0664). \u0645\u0648\u0627\u0636\u064A\u0639 \u0627\u0644\u0646\u062D\u0648 \u062F\u064A \u0645\u0634 \u0628\u0646\u0648\u062F \u0641\u064A \u0643\u062A\u0627\u0644\u0648\u062C \u0627\u0644\u0643\u062A\u0627\u0628 \u0641\u0645\u0641\u064A\u0634 \u0644\u0647\u0627 \u0631\u0628\u0637.",
     actualDurationMin: 0,
     durationKnown: false,
     coverageRatio: 1,
@@ -3341,8 +3457,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0646\u064A\u0629",
-    lessonIds: ["PROG_U1_L2"],
-    matchEvidence: "\u0643\u064A\u0641 \u064A\u0639\u0645\u0644 \u0627\u0644\u0630\u0643\u0627\u0621 \u0627\u0644\u0627\u0635\u0637\u0646\u0627\u0639\u064A",
+    lessonIds: [],
+    matchEvidence: "",
     actualDurationMin: 64,
     durationKnown: true,
     coverageRatio: 1,
@@ -3416,8 +3532,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U1_L1", "PROG_U1_L2", "PROG_U1_L3", "PROG_U1_L4"],
+    matchEvidence: "\xAB\u0645\u0631\u0627\u062C\u0639\u0629 \u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644\xBB \u2014 \u0648\u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u0641\u064A \u0627\u0644\u0643\u062A\u0627\u0628 \u0647\u0648 \u0648\u062D\u062F\u0629 \xAB\u062A\u0643\u0646\u0648\u0644\u0648\u062C\u064A\u0627 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062C\u062A\u0645\u0639\xBB \u0628\u062F\u0631\u0648\u0633\u0647\u0627 \u0627\u0644\u0623\u0631\u0628\u0639\u0629 (\u0635\u0665\u2013\u0663\u0661).",
     actualDurationMin: 31500,
     durationKnown: true,
     coverageRatio: 1,
@@ -3441,8 +3557,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0641\u0635\u0644 \u0627\u0644\u0623\u0648\u0644 \u2014 \u062A\u0643\u0646\u0648\u0644\u0648\u062C\u064A\u0627 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062C\u062A\u0645\u0639",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U1_L1", "PROG_U1_L2", "PROG_U1_L3", "PROG_U1_L4"],
+    matchEvidence: "\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0646\u0641\u0633\u0647 \u0647\u0648 \u0639\u0646\u0648\u0627\u0646 \u0648\u062D\u062F\u0629 \u0627\u0644\u0643\u062A\u0627\u0628 \u0627\u0644\u0623\u0648\u0644\u0649 \xAB\u062A\u0643\u0646\u0648\u0644\u0648\u062C\u064A\u0627 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u0627\u0644\u0645\u062C\u062A\u0645\u0639\xBB\u060C \u0641\u0628\u062A\u063A\u0637\u064A \u062F\u0631\u0648\u0633\u0647\u0627 \u0627\u0644\u0623\u0631\u0628\u0639\u0629.",
     actualDurationMin: 120,
     durationKnown: true,
     coverageRatio: 1,
@@ -3466,8 +3582,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062E\u0627\u0645\u0633\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U2_L1"],
+    matchEvidence: "\xAB\u062A\u0642\u0646\u064A\u0627\u062A \u0627\u0644\u062A\u0634\u0641\u064A\u0631 \u0648\u0627\u0644\u0645\u0635\u0627\u062F\u0642\u0629\xBB \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0662-\u0661 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645 (\u0635\u0663\u0662).",
     actualDurationMin: 10429,
     durationKnown: true,
     coverageRatio: 1,
@@ -3491,8 +3607,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u062F\u0633\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U2_L2"],
+    matchEvidence: "\xAB\u062A\u0635\u0645\u064A\u0645 \u0623\u0645\u0627\u0646 \u0627\u0644\u0634\u0628\u0643\u0627\u062A\xBB \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0662-\u0662 \xAB\u062A\u0635\u0645\u064A\u0645 \u0623\u0645\u0646 \u0627\u0644\u0634\u0628\u0643\u0627\u062A\xBB (\u0635\u0663\u0669).",
     actualDurationMin: 11523,
     durationKnown: true,
     coverageRatio: 1,
@@ -3516,8 +3632,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0639\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U2_L3"],
+    matchEvidence: "\xAB\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0644\u0644\u062D\u0648\u0627\u062F\u062B\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0662-\u0663 \xAB\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0644\u0644\u062D\u0648\u0627\u062F\u062B \u0648\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0645\u062E\u0627\u0637\u0631\xBB (\u0635\u0664\u0665).",
     actualDurationMin: 3754,
     durationKnown: true,
     coverageRatio: 1,
@@ -3541,8 +3657,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u062B\u0627\u0645\u0646\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U3_L1", "PROG_U3_L2"],
+    matchEvidence: "\xAB\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628 \u2014 \u0627\u0644\u0628\u0646\u064A\u0629 \u0648\u0637\u0631\u0642 \u0627\u0644\u0627\u062A\u0635\u0627\u0644\xBB = \u062F\u0631\u0633\u064A \u0627\u0644\u0643\u062A\u0627\u0628 \u0663-\u0661 \xAB\u0627\u0644\u0628\u0646\u064A\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 \u0644\u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628\xBB \u0648\u0663-\u0662 \xAB\u0637\u0631\u0642 \u0627\u0644\u0627\u062A\u0635\u0627\u0644 \u0641\u064A \u062A\u0637\u0628\u064A\u0642\u0627\u062A \u0627\u0644\u0648\u064A\u0628\xBB.",
     actualDurationMin: 500,
     durationKnown: true,
     coverageRatio: 1,
@@ -3566,8 +3682,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0647 \u0627\u0644\u062A\u0627\u0633\u0639\u0629",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U3_L3"],
+    matchEvidence: "\xAB\u0623\u0633\u0627\u0633\u064A\u0627\u062A \u062A\u0642\u0646\u064A\u0629 \u0627\u0644\u0648\u0627\u062C\u0647\u0629 \u0627\u0644\u0623\u0645\u0627\u0645\u064A\u0629\xBB = \u062F\u0631\u0633 \u0627\u0644\u0643\u062A\u0627\u0628 \u0663-\u0663 \u0628\u0646\u0641\u0633 \u0627\u0644\u0627\u0633\u0645.",
     actualDurationMin: 4021,
     durationKnown: true,
     coverageRatio: 1,
@@ -3591,8 +3707,8 @@ var OMAR_CAPTURED_SOURCES = [
     teacherId: "OMAR_PLATFORM_PROGRAMMING",
     teacherName: "\u0628\u0631\u0645\u062C\u062A\u0647\u0627\u0644\u0643 (Pyramitech)",
     label: "\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 \u0627\u0644\u0639\u0627\u0634\u0631\u0647",
-    lessonIds: [],
-    matchEvidence: "",
+    lessonIds: ["PROG_U4_L1", "PROG_U4_L2"],
+    matchEvidence: "\xAB\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0648\u0633\u0627\u0626\u0637 \u0648\u062A\u0642\u064A\u064A\u0645 \u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\xBB = \u062F\u0631\u0633\u064A \u0627\u0644\u0643\u062A\u0627\u0628 \u0664-\u0661 \xAB\u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u0648\u0633\u0627\u0626\u0637 \u0648\u062E\u0635\u0627\u0626\u0635\u0647\u0627\xBB \u0648\u0664-\u0662 \xAB\u062A\u0635\u0645\u064A\u0645 \u0627\u0644\u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0648\u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0645\u0633\u062A\u062E\u062F\u0645\xBB.",
     actualDurationMin: 3e3,
     durationKnown: true,
     coverageRatio: 1,
@@ -3613,7 +3729,7 @@ var OMAR_CAPTURED_SOURCES = [
 var OMAR_CAPTURE_NOTES = {
   capturedAt: "2026-12-17T14:54:00+02:00",
   rows: 58,
-  attachedToLesson: 7,
+  attachedToLesson: 48,
   unattached: 51
 };
 
@@ -3666,6 +3782,31 @@ var QA_LECTURE_SOURCES = [
     source: "\u0645\u0646\u0635\u0629 \u0623. \u0631\u0636\u0627 \u0627\u0644\u0641\u0627\u0631\u0648\u0642 (\u0628\u064A\u0627\u0646\u0627\u062A \u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u062A\u062C\u0631\u064A\u0628\u064A)",
     confidence: 88,
     created_at: "2026-11-02T10:00:00.000Z",
+    version: 1,
+    origin: "demo"
+  },
+  {
+    /* نفس شكل مراجعة العربي بالظبط، على التاريخ: العربي مستثنى من خطة حساب
+       العرض (مفيش بيانات موقفه)، فقاعدة «مراجعة تغطي دروس اتشافت = عقدة واحدة
+       مدمجة» بتتقاس على مادة موجودة في العرض. القاعدة نفسها لأي طالب. */
+    id: "SRC_HIS_U2_REV40",
+    kind: "review",
+    subjectId: "HIS_G2_BAC",
+    teacherId: "T_HIS_AHMED_ADEL",
+    teacherName: "\u0623. \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644",
+    label: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0636\u063A\u0648\u0637\u0629 \u0644\u0644\u0648\u062D\u062F\u0629 \u0627\u0644\u062A\u0627\u0646\u064A\u0629 (40 \u062F\u0642\u064A\u0642\u0629)",
+    lessonIds: ["HIS_U2_L1", "HIS_U2_L2", "HIS_U2_L3"],
+    actualDurationMin: 40,
+    coverageRatio: 0.92,
+    publishDate: "2026-12-10",
+    platform: "youtube",
+    locked: false,
+    curriculumVersion: CURRICULUM_VERSION,
+    reviewType: "monthly",
+    compressionLevel: "compressed",
+    source: "\u0645\u0631\u0627\u062C\u0639\u0627\u062A \u0623\u062D\u0645\u062F \u0639\u0627\u062F\u0644 \u2014 \u062F\u064A\u0633\u0645\u0628\u0631 (\u0628\u064A\u0627\u0646\u0627\u062A \u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u062A\u062C\u0631\u064A\u0628\u064A)",
+    confidence: 93,
+    created_at: FIXTURE_CREATED,
     version: 1,
     origin: "demo"
   },
@@ -24387,6 +24528,19 @@ function selectBestSourceForLessons(params) {
   };
 }
 
+// core/arabic-branch-covers.ts
+var BRANCH_COVERS = {
+  ARB_U1_L1: "NUS_01",
+  ARB_U1_L2: "NUS_02",
+  ARB_U1_L3: "NUS_03",
+  ARB_U2_L1: "NUS_04",
+  ARB_U2_L2: "NUS_05",
+  ARB_U2_L3: "NUS_06",
+  ARB_U3_L1: "NUS_07",
+  ARB_U3_L2: "NUS_08",
+  ARB_U3_L3: "NUS_09"
+};
+
 // core/ai/energy-effects.ts
 var ENERGY_DAY_SHARE = {
   1: 0.4,
@@ -24423,6 +24577,84 @@ function trimDay(nodes, capMin) {
 
 // core/planner.ts
 var ARABIC_DAYS = ["\u0627\u0644\u0623\u062D\u062F", "\u0627\u0644\u0627\u062B\u0646\u064A\u0646", "\u0627\u0644\u062B\u0644\u0627\u062B\u0627\u0621", "\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621", "\u0627\u0644\u062E\u0645\u064A\u0633", "\u0627\u0644\u062C\u0645\u0639\u0629", "\u0627\u0644\u0633\u0628\u062A"];
+var REVIEW_INTERVAL_DAYS = [7, 30];
+var REVIEW_RETRY_DAYS = 3;
+var REVIEW_BLOCK_MIN = 15;
+var REVIEW_SECOND_MIN = 5;
+var MAX_REVIEWS_PER_DAY = 3;
+var DEFAULT_REVIEW_MIN = REVIEW_BLOCK_MIN;
+function deferReviewsBeyondShare(days, sharePct, dailyCapMin) {
+  const share = Math.min(100, Math.max(0, Math.round(Number(sharePct) || 0)));
+  if (share <= 0) return;
+  const minutesOf = (node2) => {
+    const minutes = node2.estimatedMinutes;
+    return minutes && minutes > 0 ? minutes : DEFAULT_REVIEW_MIN;
+  };
+  const capOfDay = (day) => Math.min(day.capMin || Number.POSITIVE_INFINITY, dailyCapMin ?? Number.POSITIVE_INFINITY);
+  const budgetOf = (day) => Math.floor(capOfDay(day) * share / 100);
+  const reviewMinOf = (day) => day.nodes.filter((node2) => node2.kind === "review").reduce((sum, node2) => sum + minutesOf(node2), 0);
+  const deferred = [];
+  for (const day of days) {
+    const budget = budgetOf(day);
+    let reviewMin = reviewMinOf(day);
+    const reviewCount = day.nodes.filter((node2) => node2.kind === "review").length;
+    if (reviewMin <= budget && reviewCount <= MAX_REVIEWS_PER_DAY) continue;
+    const reviews = day.nodes.filter((node2) => node2.kind === "review").sort((a, b) => String(b.dueDate).localeCompare(String(a.dueDate)));
+    const keep = /* @__PURE__ */ new Set();
+    let kept = 0;
+    for (const node2 of reviews) {
+      const minutes = minutesOf(node2);
+      if (reviewMin > budget || kept >= MAX_REVIEWS_PER_DAY) {
+        reviewMin -= minutes;
+        deferred.push(node2);
+        continue;
+      }
+      kept += 1;
+      keep.add(node2.id);
+    }
+    day.nodes = day.nodes.filter((node2) => node2.kind !== "review" || keep.has(node2.id));
+    day.loadMin = day.nodes.reduce((sum, node2) => sum + (node2.estimatedMinutes ?? 0), 0);
+  }
+  if (deferred.length === 0) return;
+  for (const node2 of deferred) {
+    const minutes = minutesOf(node2);
+    for (const day of days) {
+      const dayReviews = day.nodes.filter((n) => n.kind === "review").length;
+      if (dayReviews >= MAX_REVIEWS_PER_DAY) continue;
+      if (reviewMinOf(day) + minutes > budgetOf(day)) continue;
+      if (day.loadMin + minutes > capOfDay(day)) continue;
+      day.nodes.push({
+        ...node2,
+        dueDate: day.date,
+        movedFrom: void 0,
+        reason: "\u0645\u0631\u0627\u062C\u0639\u0629 \u0645\u0633\u062A\u062D\u0642\u0629 \u0627\u062A\u0623\u062C\u0644\u062A \u064A\u0648\u0645: \u0627\u0644\u064A\u0648\u0645 \u0627\u0644\u0644\u064A \u0642\u0628\u0644\u0647\u0627 \u0643\u0627\u0646 \u0645\u0644\u064A\u0627\u0646."
+      });
+      day.loadMin += minutes;
+      break;
+    }
+  }
+}
+function daysSince(iso, todayIso) {
+  if (!iso) return null;
+  const today = Date.parse(`${todayIso.slice(0, 10)}T00:00:00Z`);
+  const t = Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+  if (!Number.isFinite(t) || !Number.isFinite(today)) return null;
+  return Math.floor((today - t) / 864e5);
+}
+function reviewDueOn(st, todayIso) {
+  const done = (st.reviewedAt ?? []).length;
+  if (st.confirmedCompletion) {
+    if (done >= REVIEW_INTERVAL_DAYS.length) return false;
+    if (done > 0 && !st.needsExplanation) return false;
+    const lastReview = done > 0 ? st.reviewedAt[done - 1] : null;
+    const age2 = daysSince(lastReview ?? st.lastExposureAt, todayIso);
+    return age2 !== null && age2 >= REVIEW_INTERVAL_DAYS[done];
+  }
+  if (st.started) return false;
+  if ((st.exposures ?? 0) < 1) return false;
+  const age = daysSince(st.lastExposureAt, todayIso);
+  return age !== null && age >= REVIEW_RETRY_DAYS;
+}
 var ARABIC_MONTHS = [
   "\u064A\u0646\u0627\u064A\u0631",
   "\u0641\u0628\u0631\u0627\u064A\u0631",
@@ -24609,6 +24841,47 @@ function interleaveBySubject(items, weightOf, firstSubjectId) {
   }
   return out;
 }
+function mergeBundledReviews(days, sources) {
+  const bySource = /* @__PURE__ */ new Map();
+  for (const day of days) {
+    for (const node2 of day.nodes) {
+      if (node2.kind !== "review" || !node2.selectedSourceId) continue;
+      const source = sources.find((src) => src.id === node2.selectedSourceId);
+      if (!source) continue;
+      if (source.kind !== "review" || source.lessonIds.length < 2 || source.coverageRatio < 0.8) continue;
+      const entry = bySource.get(source.id) ?? { source, entries: [] };
+      entry.entries.push({ day, node: node2 });
+      bySource.set(source.id, entry);
+    }
+  }
+  for (const { source, entries } of bySource.values()) {
+    if (entries.length < 2) continue;
+    const covered = source.lessonIds;
+    const labels = /* @__PURE__ */ new Map();
+    for (const { node: node2 } of entries) {
+      (node2.linkedLessonIds ?? []).forEach((id, index) => {
+        const label = node2.lessonLabels?.[index];
+        if (label && !labels.has(id)) labels.set(id, label);
+      });
+    }
+    const linked = entries.flatMap(({ node: node2 }) => node2.linkedLessonIds ?? []);
+    if (!linked.every((id) => covered.includes(id))) continue;
+    const [first, ...rest] = entries;
+    const mergedIds = new Set(linked);
+    const ordered = covered.filter((id) => mergedIds.has(id));
+    first.node.linkedLessonIds = ordered;
+    first.node.lessonLabels = ordered.map((id) => labels.get(id) ?? id);
+    first.node.title = assertCalmEgyptianCopy(`\u0645\u0631\u0627\u062C\u0639\u0629 ${formatLessonsCountAr(ordered.length)}`);
+    if (source.durationKnown !== false && source.actualDurationMin > 0) {
+      first.node.estimatedMinutes = source.actualDurationMin;
+    }
+    for (const { day, node: node2 } of rest) {
+      day.nodes = day.nodes.filter((candidate) => candidate !== node2);
+      day.loadMin = Math.max(0, day.loadMin - (node2.estimatedMinutes ?? 0));
+    }
+  }
+}
+var PLANNER_VERSION = 3;
 function buildDeterministicPlan(params) {
   const {
     student,
@@ -24641,12 +24914,14 @@ function buildDeterministicPlan(params) {
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
   const excluded = new Set(isSeed ? OMAR_PLAN_EXCLUDED_LESSON_IDS : []);
   const excludedSubjects = new Set(isSeed ? OMAR_PLAN_EXCLUDED_SUBJECT_IDS : []);
-  const arabicBranches = isPersonalScope(student.personalScope, isSeed) ? ARABIC_BRANCHES : [];
+  const personalScope = isPersonalScope(student.personalScope, isSeed);
+  const arabicBranches = branchesForStudent(personalScope);
   const branchLessons = arabicBranches.flatMap((branch) => {
-    if (!branch.cursor || branch.unsettled) return [];
-    const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
-    if (index < 0) return [];
-    return branch.items.slice(index + 1).map((entry, offset) => {
+    if (branch.unsettled) return [];
+    const startIndex = branch.cursor ? branch.items.findIndex((entry) => entry.title === branch.cursor) : personalScope ? -2 : -1;
+    if (startIndex < -1) return [];
+    if (branch.cursor && startIndex < 0) return [];
+    return branch.items.slice(startIndex + 1).map((entry, offset) => {
       const lesson = {
         id: entry.id,
         subjectId: "ARB_G2_BAC",
@@ -24677,13 +24952,21 @@ function buildDeterministicPlan(params) {
     (l) => enrolledSet.has(l.subjectId) && (lessonsBySubject.get(l.subjectId) ?? 0) > 0 && !excludedSubjects.has(l.subjectId) && !excluded.has(l.id) && /* The Arabic catalogue stays out: only the branch items above speak for
        Arabic, so a lesson that is neither a branch item nor another subject
        is not a candidate. */
-    (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) && /* English unit one is behind him: the platform shows 33 of its 35 pages
+    /* العربي من الفروع ومن كتالوج D1 مع بعض، والنص بيتخطط مرة واحدة.
+       صف الوحدة اللي بند فرعه في الخطة بيتشال (BRANCH_COVERS بالـid)،
+       والباقي بيدخل: ٩ صفوف U4–U6 مالهاش بند فرع، و١٠ قصص، فالكتالوج
+       بيفضل متاح بدل ما المادة تخلص الـ١٩ بند وتسبت لحد مايو. */
+    (l.subjectId !== "ARB_G2_BAC" || !BRANCH_COVERS[l.id]) && /* English unit one is behind him: the platform shows 33 of its 35 pages
        opened and the only recorded grades are that unit's (16 attempts, best
        96%). So the plan resumes at the start of unit two instead of
        re-teaching unit one, and it is a lesson-level rule, not a subject
        one: the subject is planned. */
     !(isSeed && l.subjectId === "ENG1_G2_BAC" && l.id.startsWith("ENG_U1_")) && // A coverage-only lesson is what a lecture covered, never a task of its own.
-    (params.scheduleCoverageOnly === true || !l.coverageOnly) && !lessonStates[l.id]?.confirmedCompletion
+    // Arabic is the exception: the بسطتهالك lectures are what a student
+    // actually opens, and for a student with no personal position they are
+    // schedulable items of their own (named by number, with no claim about
+    // what they explain when that is not captured).
+    (params.scheduleCoverageOnly === true || !l.coverageOnly || l.subjectId === "ARB_G2_BAC" && !personalScope) && !lessonStates[l.id]?.confirmedCompletion
   ).sort((a, b) => {
     const aNeeds = lessonStates[a.id]?.needsExplanation ? 0 : 1;
     const bNeeds = lessonStates[b.id]?.needsExplanation ? 0 : 1;
@@ -24704,10 +24987,32 @@ function buildDeterministicPlan(params) {
       return diff >= 0 && diff <= 14;
     }).map((e) => e.subjectId)
   );
+  const remainingBySubject = /* @__PURE__ */ new Map();
+  for (const lesson of allCandidateLessons) {
+    remainingBySubject.set(lesson.subjectId, (remainingBySubject.get(lesson.subjectId) ?? 0) + 1);
+  }
+  const nearestExamDays = /* @__PURE__ */ new Map();
+  for (const exam of exams) {
+    if (!exam.date || exam.confidence < 60) continue;
+    const diff = daysUntilExamDate(exam.date, todayIso);
+    if (diff < 0) continue;
+    nearestExamDays.set(exam.subjectId, Math.min(nearestExamDays.get(exam.subjectId) ?? Infinity, diff));
+  }
+  const overdueBySubject = /* @__PURE__ */ new Map();
+  for (const node2 of params.carryOver ?? []) {
+    overdueBySubject.set(node2.subjectId, (overdueBySubject.get(node2.subjectId) ?? 0) + 1);
+  }
+  const subjectRank = rankSubjectsByLateness({
+    overdue: overdueBySubject,
+    remaining: remainingBySubject,
+    nearestExamDays,
+    urgent: urgentSubjects,
+    catalogIndex: subjectOrder
+  });
   allCandidateLessons.sort((a, b) => {
-    const au = urgentSubjects.has(a.subjectId) ? 0 : 1;
-    const bu = urgentSubjects.has(b.subjectId) ? 0 : 1;
-    if (au !== bu) return au - bu;
+    const left = subjectRank.get(a.subjectId) ?? Number.MAX_SAFE_INTEGER;
+    const right = subjectRank.get(b.subjectId) ?? Number.MAX_SAFE_INTEGER;
+    if (left !== right) return left - right;
     return a.order - b.order;
   });
   if (process.env.PLAN_DEBUG) {
@@ -24798,14 +25103,14 @@ function buildDeterministicPlan(params) {
     item2.prerequisiteLessonId = missing?.id ?? null;
     item2.prerequisiteLessonTitle = missing?.titleAr ?? null;
   }
-  const REVIEW_BLOCK_MIN = 40;
+  const dueForReview = (st) => reviewDueOn(st, todayIso);
   const reviewNodes = [];
   const reviewTargetMin = studyStyle === "new_plus_review" ? Math.round(cap * reviewSharePct / 100) : 0;
   if (studyStyle === "new_plus_review" && reviewSharePct > 0) {
     const lessonById = new Map([...CATALOG_LESSONS, ...branchLessons].map((l) => [l.id, l]));
     const reviewBudgetMin = Math.round(horizonDays * cap * reviewSharePct / 100);
     const maxReviews = Math.max(1, Math.ceil(reviewBudgetMin / REVIEW_BLOCK_MIN));
-    const candidates = Object.values(lessonStates).filter((st) => Boolean(st)).filter((st) => !st.confirmedCompletion && !st.started && (st.exposures ?? 0) >= 1).filter((st) => {
+    const candidates = Object.values(lessonStates).filter((st) => Boolean(st)).filter(dueForReview).filter((st) => {
       const lesson = lessonById.get(st.lessonId);
       if (!lesson) return false;
       if (!enrolledSet.has(lesson.subjectId)) return false;
@@ -24817,6 +25122,7 @@ function buildDeterministicPlan(params) {
     for (let i = keptItems.length - 1; i >= 0; i -= 1) {
       if (keptItems[i].group.some((lesson) => reviewedLessonIds.has(lesson.id))) keptItems.splice(i, 1);
     }
+    const resolved = [];
     for (const st of candidates) {
       const lesson = lessonById.get(st.lessonId);
       if (!lesson) continue;
@@ -24829,18 +25135,62 @@ function buildDeterministicPlan(params) {
         exams,
         todayIso
       });
-      const nodeId = `node_review_${lesson.id}`;
+      resolved.push({ lesson, res });
+    }
+    const grouped = [];
+    const bySource = /* @__PURE__ */ new Map();
+    for (const item2 of resolved) {
+      const chosen = item2.res.chosen;
+      const mergeable = Boolean(chosen) && chosen.kind === "review" && chosen.lessonIds.length > 1 && chosen.coverageRatio >= 0.8;
+      if (!mergeable) {
+        grouped.push({ lessons: [item2.lesson], res: item2.res, sourceId: null });
+        continue;
+      }
+      const key = chosen.id;
+      const existing = bySource.get(key);
+      if (existing) {
+        existing.lessons.push(item2.lesson);
+        continue;
+      }
+      const group = { lessons: [item2.lesson], res: item2.res };
+      bySource.set(key, group);
+      grouped.push({ ...group, sourceId: key });
+    }
+    const reviewGroups = [];
+    for (const group of grouped) {
+      if (!group.sourceId) {
+        reviewGroups.push(group);
+        continue;
+      }
+      const source = sources.find((src) => src.id === group.sourceId);
+      const merged = new Set(group.lessons.map((lesson) => lesson.id));
+      const coversAll = (source?.lessonIds ?? []).every((id) => merged.has(id));
+      if (coversAll && group.lessons.length > 1) {
+        reviewGroups.push(group);
+        continue;
+      }
+      for (const lesson of group.lessons) {
+        reviewGroups.push({ lessons: [lesson], res: group.res, sourceId: null });
+      }
+    }
+    for (const group of reviewGroups) {
+      const lesson = group.lessons[0];
+      const res = group.res;
+      const bundled = group.lessons.length > 1;
+      const nodeId = bundled ? `node_review_bundle_${group.sourceId}` : `node_review_${lesson.id}`;
       const chosenSource = res.chosen;
       if (res.comparison) comparisons[nodeId] = { ...res.comparison, nodeId };
       reviewNodes.push({
         id: nodeId,
         kind: "review",
-        title: assertCalmEgyptianCopy(`\u0645\u0631\u0627\u062C\u0639\u0629 ${lesson.titleAr}`),
+        title: assertCalmEgyptianCopy(
+          bundled ? `\u0645\u0631\u0627\u062C\u0639\u0629 ${lesson.chapterTitle} (${formatLessonsCountAr(group.lessons.length)})` : `\u0645\u0631\u0627\u062C\u0639\u0629 ${lesson.titleAr}`
+        ),
         subjectId: lesson.subjectId,
         subjectName: CATALOG_SUBJECTS.find((s) => s.id === lesson.subjectId)?.nameAr ?? lesson.subjectId,
-        linkedLessonIds: [lesson.id],
-        lessonLabels: [lesson.titleAr],
-        estimatedMinutes: chosenSource && chosenSource.durationKnown !== false ? chosenSource.actualDurationMin : REVIEW_BLOCK_MIN,
+        linkedLessonIds: group.lessons.map((entry) => entry.id),
+        lessonLabels: group.lessons.map((entry) => entry.titleAr),
+        estimatedMinutes: chosenSource && chosenSource.durationKnown !== false ? chosenSource.actualDurationMin : (lessonStates[lesson.id]?.reviewedAt ?? []).length === 0 ? REVIEW_BLOCK_MIN : REVIEW_SECOND_MIN,
         dueDate: "",
         status: "upcoming",
         reason: assertCalmEgyptianCopy(res.reasonText),
@@ -25061,7 +25411,7 @@ function buildDeterministicPlan(params) {
     }
     unpinned.push(node2);
   }
-  const carriedOpen = prepareCarryOver(carryOver, lessonStates);
+  const carriedOpen = prepareCarryOver(carryOver, lessonStates, todayIso);
   const carriedIds = new Set(carriedOpen.map((node2) => node2.id));
   for (let i = unpinned.length - 1; i >= 0; i -= 1) {
     if (carriedIds.has(unpinned[i].id)) unpinned.splice(i, 1);
@@ -25229,8 +25579,10 @@ function buildDeterministicPlan(params) {
     }
   }
   const orderedDays = orderDaysHardestFirst(dedupeDays(days));
+  mergeBundledReviews(orderedDays, sources);
   stampPrerequisites(orderedDays, lessonStates);
   stampWindowSlots(orderedDays, studyWindow);
+  deferReviewsBeyondShare(orderedDays, reviewSharePct, cap);
   const carriedInPlan = orderedDays.flatMap((day) => day.nodes.filter((node2) => Boolean(node2.movedFrom)));
   const carryOverSummary = {
     count: carriedInPlan.length,
@@ -25246,13 +25598,39 @@ function buildDeterministicPlan(params) {
       generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
       days: orderedDays,
       carryOver: carryOverSummary,
-      emptySubjects: emptySubjectIds,
+      /* مادة ليها خطوة في الخطة مش فاضية، حتى لو مفيش ليها دروس في الكتالوج
+         (العربي بيتخطط من فروعه، وفروعه ممكن تكون بلا موضع معروف). القايمة
+         كانت بتتحسب من الكتالوج لوحده، فكانت بتقول «العربي فاضي» وفيه ٣ دروس
+         عربي في الطابور. */
+      emptySubjects: emptySubjectIds.filter(
+        (subjectId) => !orderedDays.some((day) => day.nodes.some((node2) => node2.subjectId === subjectId))
+      ),
       energyUnscheduled: unscheduled,
       droppedNodeTitles
     },
     comparisons,
     questionsNeeded
   };
+}
+function rankSubjectsByLateness(input2) {
+  const ids = /* @__PURE__ */ new Set([
+    ...input2.overdue.keys(),
+    ...input2.remaining.keys(),
+    ...input2.urgent,
+    ...input2.catalogIndex.keys()
+  ]);
+  const ranked = [...ids].sort((a, b) => {
+    const urgentDiff = (input2.urgent.has(a) ? 0 : 1) - (input2.urgent.has(b) ? 0 : 1);
+    if (urgentDiff !== 0) return urgentDiff;
+    const overdueDiff = (input2.overdue.get(b) ?? 0) - (input2.overdue.get(a) ?? 0);
+    if (overdueDiff !== 0) return overdueDiff;
+    const remainingDiff = (input2.remaining.get(b) ?? 0) - (input2.remaining.get(a) ?? 0);
+    if (remainingDiff !== 0) return remainingDiff;
+    const examDiff = (input2.nearestExamDays.get(a) ?? Number.MAX_SAFE_INTEGER) - (input2.nearestExamDays.get(b) ?? Number.MAX_SAFE_INTEGER);
+    if (examDiff !== 0) return examDiff;
+    return (input2.catalogIndex.get(a) ?? Number.MAX_SAFE_INTEGER) - (input2.catalogIndex.get(b) ?? Number.MAX_SAFE_INTEGER);
+  });
+  return new Map(ranked.map((id, index) => [id, index]));
 }
 function homeworkLessonLink(homeworkId, subjectId) {
   const m = /_L(\d+)_/.exec(homeworkId);
@@ -25264,7 +25642,7 @@ function homeworkLessonLink(homeworkId, subjectId) {
   const lesson = lessons[lecture - 1];
   return lesson ? [lesson.id] : [];
 }
-function prepareCarryOver(nodes, lessonStates) {
+function prepareCarryOver(nodes, lessonStates, todayIso) {
   const out = [];
   const seen = /* @__PURE__ */ new Set();
   const ordered = [...nodes].sort(
@@ -25274,6 +25652,7 @@ function prepareCarryOver(nodes, lessonStates) {
     if (node2.kind === "buffer" || node2.kind === "exam") continue;
     if (node2.id.startsWith("node_manual_") || node2.id.startsWith("node_hw_")) continue;
     if (seen.has(node2.id)) continue;
+    if (todayIso && node2.dueDate && node2.dueDate > todayIso) continue;
     const lessons = node2.linkedLessonIds ?? [];
     if (lessons.length > 0 && lessons.every((id) => lessonStates[id]?.confirmedCompletion)) continue;
     const movedFrom = node2.movedFrom ?? node2.dueDate;
@@ -25752,6 +26131,206 @@ function buildScenarioState(scenario, todayIso) {
   return shifted;
 }
 
+// shared/trial.ts
+var TRIAL_DAYS = 14;
+
+// shared/legal-doc.ts
+var TERMS_VERSION = "v3";
+var LEGAL_UPDATED_AT = "\u0662\u0661 \u062F\u064A\u0633\u0645\u0628\u0631 \u0662\u0660\u0662\u0666";
+var SUPPORT_CHANNEL_AR = "\u0642\u0646\u0627\u0629 \u0627\u0644\u062F\u0639\u0645 \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0627\u062D\u0629 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A";
+var ARABIC_INDIC = ["\u0660", "\u0661", "\u0662", "\u0663", "\u0664", "\u0665", "\u0666", "\u0667", "\u0668", "\u0669"];
+function arabicNumber(value) {
+  return String(value).replace(/[0-9]/g, (digit) => ARABIC_INDIC[Number(digit)]);
+}
+var TRIAL_DAYS_AR = arabicNumber(TRIAL_DAYS);
+var TERMS_DOC = {
+  slug: "terms",
+  title: "\u0634\u0631\u0648\u0637 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645",
+  version: TERMS_VERSION,
+  updatedAt: LEGAL_UPDATED_AT,
+  lead: "\u0645\u0650\u062D\u0648\u0631 \u0645\u0646\u0635\u0629 \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0637\u0644\u0628\u0629 \u0627\u0644\u062B\u0627\u0646\u0648\u064A. \u0627\u0644\u0634\u0631\u0648\u0637 \u062F\u064A \u0628\u062A\u0642\u0648\u0644 \u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u0646\u0643 \u0648\u0628\u064A\u0646\u0646\u0627\u060C \u0648\u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062D\u0635\u0644 \u0644\u0628\u064A\u0627\u0646\u0627\u062A\u0643. \u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0643 \u0644\u0644\u0645\u0646\u062A\u062C \u0645\u0639\u0646\u0627\u0647 \u0625\u0646\u0643 \u0645\u0648\u0627\u0641\u0642 \u0639\u0644\u064A\u0647\u0627.",
+  sections: [
+    {
+      heading: "\u0627\u0644\u0633\u0646 \u0648\u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0627\u0644\u0645\u0646\u062A\u062C \u0645\u0639\u0645\u0648\u0644 \u0644\u0637\u0644\u0628\u0629 \u062B\u0627\u0646\u0648\u064A\u060C \u0648\u0641\u064A\u0647\u0645 \u0637\u0644\u0628\u0629 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0668 \u0633\u0646\u0629. \u0644\u0648 \u0633\u0646\u0643 \u0623\u0642\u0644 \u0645\u0646 \u0661\u0668\u060C \u0644\u0627\u0632\u0645 \u0648\u0644\u064A \u0623\u0645\u0631\u0643 \u064A\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u0641\u062A\u062D \u0627\u0644\u062D\u0633\u0627\u0628 \u0648\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0645\u0646\u062A\u062C. \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u062F\u064A \u0628\u062A\u062A\u0633\u062C\u0644 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643 \u0628\u062A\u0627\u0631\u064A\u062E\u0647\u0627\u060C \u0648\u0628\u0646\u0637\u0644\u0628 \u0631\u0642\u0645 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631 \u0641\u064A \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \u0639\u0634\u0627\u0646 \u0646\u0642\u062F\u0631 \u0646\u0631\u062C\u0639\u0644\u0647 \u0641\u064A \u0623\u064A \u0648\u0642\u062A."
+        },
+        {
+          kind: "p",
+          text: "\u0644\u0648 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631 \u0631\u062C\u0639 \u0641\u064A \u0645\u0648\u0627\u0641\u0642\u062A\u0647\u060C \u0628\u064A\u062A\u0645\u0633\u062D \u0627\u0644\u062D\u0633\u0627\u0628 \u0648\u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A\u0647. \u0627\u0644\u062D\u0630\u0641 \u0628\u064A\u062A\u0645 \u0645\u0646 \xAB\u0627\u0645\u0633\u062D \u062D\u0633\u0627\u0628\u064A\xBB \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0628\u0637\u0644\u0628 \u0645\u0646 \u0635\u0627\u062D\u0628 \u0627\u0644\u062D\u0633\u0627\u0628\u060C \u0648\u0645\u0641\u064A\u0634 \u0637\u0631\u064A\u0642 \u062A\u0627\u0646\u064A \u0644\u0645\u0633\u062D \u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0644\u0648\u0642\u062A\u064A."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u062D\u0633\u0627\u0628",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0627\u0644\u062D\u0633\u0627\u0628 \u0634\u062E\u0635\u064A. \u0645\u062A\u0633\u064A\u0628\u0634 \u062D\u062F \u064A\u062F\u062E\u0644 \u0628\u062D\u0633\u0627\u0628\u0643\u060C \u0648\u0645\u062A\u0634\u0627\u0631\u0643\u0634 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631. \u0625\u0646\u062A \u0645\u0633\u0624\u0648\u0644 \u0639\u0646 \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u0639\u0645\u0644 \u0645\u0646 \u062D\u0633\u0627\u0628\u0643. \u0644\u0648 \u062D\u0633\u0651\u064A\u062A \u0625\u0646 \u062D\u062F \u0639\u0631\u0641 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631\u060C \u063A\u064A\u0651\u0631\u0647\u0627 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0639\u0644\u0649 \u0637\u0648\u0644."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0645\u0633\u0645\u0648\u062D",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0627\u0644\u0645\u0646\u062A\u062C \u0644\u0644\u0645\u0630\u0627\u0643\u0631\u0629 \u0627\u0644\u0634\u062E\u0635\u064A\u0629. \u0645\u0645\u0646\u0648\u0639 \u062A\u0633\u062A\u062E\u062F\u0645\u0647 \u0641\u064A \u062D\u0627\u062C\u0629 \u062A\u0636\u0631 \u062D\u062F\u060C \u0623\u0648 \u062A\u062D\u0627\u0648\u0644 \u062A\u062F\u062E\u0644 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0627\u062A \u0645\u0634 \u0628\u062A\u0627\u0639\u062A\u0643\u060C \u0623\u0648 \u062A\u0646\u0633\u062E \u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0648\u062A\u0628\u064A\u0639\u0647\u060C \u0623\u0648 \u062A\u062D\u0627\u0648\u0644 \u062A\u0639\u0637\u0651\u0644 \u0627\u0644\u062E\u062F\u0645\u0629."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u0641\u0644\u0648\u0633 \u0648\u0627\u0644\u062A\u062C\u0631\u0628\u0629",
+      blocks: [
+        {
+          kind: "p",
+          text: `\u0623\u0648\u0644 ${TRIAL_DAYS_AR} \u064A\u0648\u0645 \u0645\u0646 \u062A\u0627\u0631\u064A\u062E \u0641\u062A\u062D \u0627\u0644\u062D\u0633\u0627\u0628 \u0645\u062C\u0627\u0646\u064B\u0627\u060C \u0648\u0628\u0646\u0642\u0648\u0644\u0643 \u062F\u0647 \u0628\u0648\u0636\u0648\u062D \u062C\u0648\u0647 \u0627\u0644\u0645\u0646\u062A\u062C \u0648\u0645\u0643\u062A\u0648\u0628 \u0639\u0646\u062F\u0643 \u0643\u0627\u0645 \u064A\u0648\u0645 \u0641\u0627\u0636\u0644. \u0628\u0639\u062F \u0627\u0644\u0640${TRIAL_DAYS_AR} \u064A\u0648\u0645\u060C \u0627\u0644\u0627\u0633\u062A\u0645\u0631\u0627\u0631 \u0628\u064A\u0628\u0642\u0649 \u0628\u0641\u0644\u0648\u0633.`
+        },
+        {
+          kind: "p",
+          text: "\u0628\u0639\u062F \u0627\u0644\u062A\u062C\u0631\u0628\u0629\u060C \u0644\u0648 \u0642\u0631\u0631\u062A \u062A\u0643\u0645\u0651\u0644\u060C \u0628\u0646\u0642\u0648\u0644\u0643 \u0627\u0644\u0633\u0639\u0631 \u0642\u0628\u0644 \u0645\u0627 \u062A\u062F\u0641\u0639. \u0645\u0641\u064A\u0634 \u0645\u0628\u0644\u063A \u0628\u064A\u062A\u062E\u0635\u0645 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0648\u0627\u0641\u0642\u062A\u0643. \u0648\u062A\u0642\u062F\u0631 \u062A\u0644\u063A\u064A \u0641\u064A \u0623\u064A \u0648\u0642\u062A\u060C \u0648\u0627\u0644\u0625\u0644\u063A\u0627\u0621 \u0628\u064A\u0633\u0631\u064A \u0639\u0644\u0649 \u0627\u0644\u0641\u062A\u0631\u0629 \u0627\u0644\u062C\u0627\u064A\u0629 \u0648\u0645\u0634 \u0628\u064A\u0631\u062C\u0651\u0639 \u0627\u0644\u0644\u064A \u0641\u0627\u062A."
+        },
+        {
+          kind: "p",
+          text: "\u0648\u0627\u0646\u062A\u0647\u0627\u0621 \u0627\u0644\u062A\u062C\u0631\u0628\u0629 \u0645\u0634 \u0628\u064A\u0645\u0633\u062D \u062D\u0627\u062C\u0629: \u062E\u0637\u062A\u0643 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0628\u062A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F\u0629 \u0639\u0646\u062F\u0643\u060C \u0648\u0645\u0641\u064A\u0634 \u0642\u0641\u0644 \u0645\u0641\u0627\u062C\u0626."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u0645\u062D\u062A\u0648\u0649 \u0648\u0627\u0644\u0645\u0646\u0647\u062C",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0627\u0644\u062E\u0637\u0629 \u0648\u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F \u0645\u0628\u0646\u064A\u0629 \u0639\u0644\u0649 \u0645\u0646\u0647\u062C \u0627\u0644\u0648\u0632\u0627\u0631\u0629 \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u062A\u062F\u062E\u0644\u0647\u0627 \u0625\u0646\u062A. \u0628\u0646\u062D\u0627\u0648\u0644 \u0646\u062E\u0644\u064A\u0647\u0627 \u062F\u0642\u064A\u0642\u0629\u060C \u0648\u0645\u0645\u0643\u0646 \u062A\u062A\u063A\u064A\u0631 \u0644\u0648 \u0627\u0644\u0648\u0632\u0627\u0631\u0629 \u063A\u064A\u0651\u0631\u062A \u0627\u0644\u0645\u0646\u0647\u062C \u0623\u0648 \u0627\u0644\u0645\u0648\u0627\u0639\u064A\u062F. \u0627\u0644\u0645\u0646\u062A\u062C \u0645\u0634 \u0628\u062F\u064A\u0644 \u0639\u0646 \u0627\u0644\u0645\u062F\u0631\u0633\u0629 \u0648\u0644\u0627 \u0639\u0646 \u0627\u0644\u0645\u062F\u0631\u0633."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u062A\u0648\u0627\u0635\u0644",
+      blocks: [{ kind: "p", text: `${SUPPORT_CHANNEL_AR}.` }]
+    }
+  ]
+};
+var PRIVACY_DOC = {
+  slug: "privacy",
+  title: "\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629",
+  version: TERMS_VERSION,
+  updatedAt: LEGAL_UPDATED_AT,
+  lead: "\u0627\u0644\u0635\u0641\u062D\u0629 \u062F\u064A \u0628\u062A\u0642\u0648\u0644 \u0628\u0627\u0644\u0638\u0628\u0637 \u0625\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u0646\u062C\u0645\u0639\u0647\u060C \u0648\u0644\u064A\u0647\u060C \u0648\u0645\u064A\u0646 \u0628\u064A\u0634\u0648\u0641\u0647\u060C \u0648\u0625\u0632\u0627\u064A \u064A\u062A\u0645\u0633\u062D.",
+  sections: [
+    {
+      heading: "\u0627\u0644\u0644\u064A \u0628\u0646\u062C\u0645\u0639\u0647",
+      blocks: [
+        {
+          kind: "ul",
+          items: [
+            "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062D\u0633\u0627\u0628: \u0627\u0644\u0627\u0633\u0645\u060C \u0631\u0642\u0645 \u0627\u0644\u0645\u0648\u0628\u0627\u064A\u0644 \u0623\u0648 \u0627\u0644\u0628\u0631\u064A\u062F\u060C \u0648\u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 (\u0645\u062A\u062E\u0632\u0646\u0629 \u0645\u064F\u0647\u0634\u0651\u0631\u0629\u060C \u0645\u0634 \u0628\u0646\u0634\u0648\u0641\u0647\u0627).",
+            "\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0630\u0627\u0643\u0631\u0629: \u0627\u0644\u0645\u0648\u0627\u062F\u060C \u0627\u0644\u062E\u0637\u0629\u060C \u0627\u0644\u062F\u0631\u0648\u0633 \u0627\u0644\u0644\u064A \u0639\u0644\u0651\u0645\u062A\u0647\u0627\u060C \u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0644\u064A \u0642\u0639\u062F\u062A\u0647\u060C \u062F\u0631\u062C\u0627\u062A\u0643 \u0627\u0644\u0644\u064A \u0628\u062A\u0648\u0635\u0644 \u0645\u0646 \u0645\u0646\u0635\u0627\u062A\u0643\u060C \u0648\u0625\u062C\u0627\u0628\u0627\u062A\u0643 \u0641\u064A \u0627\u0644\u0625\u0639\u062F\u0627\u062F (\u0634\u0639\u0628\u062A\u0643\u060C \u0645\u0648\u0627\u0639\u064A\u062F\u0643\u060C \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u062A\u0627\u0628\u0639\u0647\u0645\u060C \u0648\u0637\u0627\u0642\u062A\u0643 \u0627\u0644\u064A\u0648\u0645\u064A\u0629)\u060C \u0648\u0627\u0644\u062C\u064F\u0645\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0643\u062A\u0628\u0647\u0627 \u0628\u0646\u0641\u0633\u0643 \u0632\u064A \u062A\u0639\u0647\u0651\u062F \u0627\u0644\u0623\u0633\u0628\u0648\u0639.",
+            "\u0645\u062D\u0627\u062F\u062B\u0627\u062A\u0643 \u0645\u0639 \u0627\u0644\u0645\u0633\u0627\u0639\u062F: \u0628\u062A\u062A\u062E\u0632\u0646 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643\u060C \u0648\u0628\u062A\u062A\u0628\u0639\u062A \u0644\u0644\u0645\u0648\u062F\u064A\u0644 \u0645\u0639 \u0643\u0644 \u0631\u0633\u0627\u0644\u0629 \u0639\u0634\u0627\u0646 \u064A\u062C\u0627\u0648\u0628\u0643.",
+            "\u0642\u0631\u0627\u0621\u0629 \u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0645\u062F\u0631\u0633\u064A\u0646 \u0627\u0644\u0644\u064A \u0625\u0646\u062A \u0631\u0628\u0637\u062A\u0647\u0627: \u0628\u0646\u0633\u062C\u0651\u0644 \u0625\u0646 \u0627\u0644\u0642\u0646\u0627\u0629 \u0627\u062A\u0641\u062A\u062D\u062A \u0648\u0627\u0644\u062F\u0631\u0633 \u0627\u062A\u0634\u0627\u0641\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u062E\u0637\u0629 \u062A\u0639\u0631\u0641 \u0625\u0646\u062A \u0648\u0627\u0642\u0641 \u0641\u064A\u0646.",
+            "\u0644\u0648 \u0648\u0635\u0651\u0644\u062A \u0645\u0646\u0635\u0629 \u062A\u0639\u0644\u064A\u0645\u064A\u0629: \u0627\u0644\u0627\u0633\u0645 \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647 \u0644\u0644\u0631\u0628\u0637\u060C \u0648\u0631\u0642\u0645 \u062D\u0633\u0627\u0628\u0643 \u0639\u0644\u064A\u0647\u0627 \u0645\u062E\u0641\u064A (\u0632\u064A 010****1234)\u060C \u0648\u0625\u0646 \u0627\u0644\u0645\u0646\u0635\u0629 \u062F\u064A \u0645\u062A\u0648\u0635\u0644\u0629. \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0628\u0646\u0637\u0644\u0628\u0647\u0627 \u0645\u0646\u0643 \u0623\u0635\u0644\u064B\u0627\u060C \u0641\u0645\u0634 \u0628\u062A\u0648\u0635\u0644\u0646\u0627 \u0648\u0644\u0627 \u0628\u062A\u062A\u062D\u0641\u0638 \u0639\u0646\u062F\u0646\u0627.",
+            "\u0631\u0642\u0645 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631\u060C \u0644\u0645\u0627 \u0625\u0646\u062A \u0628\u062A\u062F\u064A\u0647 \u0641\u064A \u0627\u0644\u062A\u0633\u062C\u064A\u0644. \u0628\u0646\u0633\u062A\u062E\u062F\u0645\u0647 \u0644\u062D\u0627\u062C\u0629 \u0648\u0627\u062D\u062F\u0629: \u0625\u0646\u0646\u0627 \u0646\u062A\u0623\u0643\u062F \u0645\u0646 \u0645\u0648\u0627\u0641\u0642\u062A\u0647\u060C \u0648\u0644\u0648 \u0627\u062D\u062A\u0627\u062C \u062A\u0623\u0643\u064A\u062F \u0623\u0648 \u0637\u0644\u0628 \u062D\u0630\u0641 \u0627\u0644\u062D\u0633\u0627\u0628. \u0628\u064A\u0634\u0648\u0641\u0647 \u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0646\u062A\u062C \u0628\u0633\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u0628\u0639\u062A \u0644\u0623\u064A \u062D\u062F \u062A\u0627\u0646\u064A\u060C \u0648\u0628\u064A\u062A\u0645\u0633\u062D \u0645\u0639 \u0627\u0644\u062D\u0633\u0627\u0628 \u0644\u0645\u0627 \u064A\u062A\u0645\u0633\u062D.",
+            "\u0628\u064A\u0627\u0646\u0627\u062A \u062A\u0642\u0646\u064A\u0629 \u0628\u0633\u064A\u0637\u0629: \u0646\u0648\u0639 \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0627\u0644\u0623\u062E\u0637\u0627\u0621\u060C \u0639\u0634\u0627\u0646 \u0646\u0635\u0644\u0651\u062D \u0627\u0644\u0644\u064A \u0628\u064A\u0642\u0639.",
+            "\u0639\u0644\u0627\u0645\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062A\u0635\u0641\u062D (\u0643\u0648\u0643\u064A) \u0628\u062A\u0642\u0648\u0644 \u0625\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u0627\u062A\u0641\u062A\u062D \u0639\u0644\u064A\u0647 \u062D\u0633\u0627\u0628 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0639\u0634\u0627\u0646 \u0646\u0639\u0631\u0641 \u0625\u0630\u0627 \u0643\u0627\u0646 \u062E\u062F \u0627\u0644\u062A\u062C\u0631\u0628\u0629 \u0627\u0644\u0645\u062C\u0627\u0646\u064A\u0629 \u0648\u0644\u0627 \u0644\u0623. \u0645\u0641\u064A\u0634 \u0641\u064A\u0647\u0627 \u0627\u0633\u0645\u0643\u060C \u0648\u0645\u0634 \u0628\u062A\u0631\u0628\u0637\u0643 \u0628\u0623\u064A \u062D\u0633\u0627\u0628 \u062A\u0627\u0646\u064A\u060C \u0648\u0628\u062A\u062A\u0645\u0633\u062D \u0644\u0645\u0627 \u062A\u0645\u0633\u062D \u0643\u0648\u0643\u064A\u0632 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0623\u0648 \u0628\u0639\u062F \u0633\u0646\u0629.",
+            "\u0643\u0648\u0643\u064A \u0627\u0644\u062C\u0644\u0633\u0629: \u0639\u0644\u0627\u0645\u0629 \u062A\u0627\u0646\u064A\u0629 \u0628\u062A\u0641\u0636\u0644 \u0645\u0639\u0627\u0643 \u0663\u0660 \u064A\u0648\u0645 \u0648\u0628\u062A\u0642\u0648\u0644 \u0644\u0644\u0633\u064A\u0631\u0641\u0631 \u0625\u0646\u0643 \u0645\u0633\u062C\u0644 \u062F\u062E\u0648\u0644. \u0645\u0641\u064A\u0634 \u0641\u064A\u0647\u0627 \u063A\u064A\u0631 \u0631\u0642\u0645 \u0627\u0644\u062D\u0633\u0627\u0628 \u0648\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0627\u0646\u062A\u0647\u0627\u0621\u060C \u0648\u0645\u0642\u0641\u0648\u0644\u0629 \u0639\u0644\u0649 \u0627\u0644\u0633\u0643\u0631\u0628\u062A\u0627\u062A (HttpOnly).",
+            "\u0644\u0648 \u0641\u0639\u0651\u0644\u062A \u0627\u0644\u062A\u0646\u0628\u064A\u0647\u0627\u062A: \u0639\u0646\u0648\u0627\u0646 \u062C\u0647\u0627\u0632\u0643 \u0641\u064A \u062E\u062F\u0645\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A\u060C \u0648\u0627\u0644\u0645\u0641\u062A\u0627\u062D\u064A\u0646 \u0627\u0644\u0644\u064A \u0628\u064A\u062E\u0644\u0651\u0648\u0627 \u0627\u0644\u062A\u0646\u0628\u064A\u0647 \u064A\u0648\u0635\u0644\u060C \u0648\u0627\u0644\u0633\u0627\u0639\u0629 \u0627\u0644\u0644\u064A \u0627\u062E\u062A\u0631\u062A\u0647\u0627. \u0648\u0627\u0644\u062A\u0646\u0628\u064A\u0647 \u0646\u0641\u0633\u0647 \u0628\u064A\u0642\u0648\u0644 \u0639\u062F\u062F \u0639\u0646\u0627\u0635\u0631 \u062E\u0637\u0629 \u0627\u0644\u064A\u0648\u0645 \u0648\u0623\u0648\u0644 \u0639\u0646\u0648\u0627\u0646 \u0641\u064A\u0647\u0627\u060C \u0644\u0623\u0646\u0647 \u0628\u064A\u0638\u0647\u0631 \u0639\u0644\u0649 \u0634\u0627\u0634\u0629 \u0627\u0644\u0642\u0641\u0644.",
+            "\u0644\u0648 \u0631\u0628\u0637\u062A \u0628\u0648\u062A \u062A\u0644\u064A\u062C\u0631\u0627\u0645: \u0631\u0642\u0645 \u0627\u0644\u0634\u0627\u062A \u0627\u0644\u0644\u064A \u0631\u0628\u0637\u062A\u0647\u060C \u0639\u0634\u0627\u0646 \u0627\u0644\u0628\u0648\u062A \u064A\u0639\u0631\u0641 \u064A\u062C\u0627\u0648\u0628\u0643. \u0631\u0633\u0627\u064A\u0644\u0643 \u0644\u0644\u0628\u0648\u062A \u0628\u062A\u0645\u0631 \u0639\u0644\u0649 \u0633\u064A\u0631\u0641\u0631\u0627\u062A \u062A\u0644\u064A\u062C\u0631\u0627\u0645\u060C \u0648\u0631\u062F\u0647 \u0641\u064A\u0647 \u0627\u0644\u0644\u064A \u0628\u064A\u062D\u062A\u0627\u062C\u0647 \u0645\u0646 \u062E\u0637\u062A\u0643.",
+            "\u0644\u0648 \u0639\u0645\u0644\u062A \u062A\u0648\u0643\u0646 \u0642\u0631\u0627\u0621\u0629 \u0644\u0640ChatGPT: \u0628\u0646\u062E\u0632\u0646 \u0647\u0627\u0634 \u0627\u0644\u062A\u0648\u0643\u0646 \u0648\u062A\u0627\u0631\u064A\u062E \u0627\u0646\u062A\u0647\u0627\u0626\u0647. \u0627\u0644\u062A\u0648\u0643\u0646 \u0646\u0641\u0633\u0647 \u0628\u064A\u0638\u0647\u0631 \u0645\u0631\u0629 \u0648\u0627\u062D\u062F\u0629 \u0648\u0645\u0634 \u0628\u0646\u062D\u062A\u0641\u0638 \u0628\u064A\u0647\u060C \u0648\u0623\u064A \u062D\u062F \u0645\u0639\u0627\u0647 \u064A\u0642\u062F\u0631 \u064A\u0642\u0631\u0627 \u062E\u0637\u062A\u0643\u060C \u0641\u0639\u0627\u0645\u0644\u0647 \u0632\u064A \u0643\u0644\u0645\u0629 \u0633\u0631.",
+            "\u0648\u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u0625\u0646\u062A\u060C \u0645\u0634 \u0639\u0644\u0649 \u0633\u064A\u0631\u0641\u0631\u0627\u062A\u0646\u0627: \u0645\u062D\u0627\u062F\u062B\u0627\u062A\u0643 \u0645\u0639 \u0627\u0644\u0645\u0633\u0627\u0639\u062F\u060C \u0648\u0622\u062E\u0631 \u062E\u0637\u0629 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0634\u0627\u0646 \u062A\u0641\u062A\u062D \u0645\u0646 \u063A\u064A\u0631 \u0625\u0646\u062A\u0631\u0646\u062A\u060C \u0648\u0645\u0633\u0648\u062F\u0651\u0627\u062A \u0625\u0639\u062F\u0627\u062F\u0643\u060C \u0648\u0642\u0631\u0627\u0621\u0629 \u0645\u0646\u0635\u0627\u062A\u0643. \u0627\u0644\u062D\u0627\u062C\u0627\u062A \u062F\u064A \u0628\u062A\u062A\u0645\u0633\u062D \u0644\u0645\u0627 \u062A\u0633\u062C\u0651\u0644 \u062E\u0631\u0648\u062C\u0643\u060C \u0648\u0644\u0645\u0627 \u062D\u0633\u0627\u0628 \u062A\u0627\u0646\u064A \u064A\u0641\u062A\u062D \u0639\u0644\u0649 \u0646\u0641\u0633 \u0627\u0644\u062C\u0647\u0627\u0632 \u0645\u0627\u0628\u064A\u0634\u0648\u0641\u0647\u0627\u0634."
+          ]
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u0644\u064A \u0645\u0634 \u0628\u0646\u062C\u0645\u0639\u0647",
+      blocks: [
+        {
+          kind: "ul",
+          items: [
+            "\u0645\u0634 \u0628\u0646\u0627\u062E\u062F \u0643\u0644\u0645\u0629 \u0633\u0631 \u0645\u0646\u0635\u0627\u062A\u0643 \u0627\u0644\u062A\u0639\u0644\u064A\u0645\u064A\u0629 \u0648\u0645\u0634 \u0628\u0646\u062E\u0632\u0646\u0647\u0627: \u0644\u0627 \u0639\u0644\u0649 \u0633\u064A\u0631\u0641\u0631\u0627\u062A\u0646\u0627 \u0648\u0644\u0627 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643. \u0628\u062A\u062F\u062E\u0644\u0647\u0627 \u0628\u0646\u0641\u0633\u0643 \u0639\u0644\u0649 \u0627\u0644\u0645\u0646\u0635\u0629 \u0644\u0645\u0627 \u062A\u0641\u062A\u062D\u0647\u0627.",
+            "\u0645\u0634 \u0628\u0646\u0633\u062C\u0651\u0644 \u0635\u0648\u062A \u0648\u0644\u0627 \u0643\u0627\u0645\u064A\u0631\u0627.",
+            "\u0645\u0634 \u0628\u0646\u0628\u064A\u0639 \u0628\u064A\u0627\u0646\u0627\u062A\u0643\u060C \u0648\u0645\u0628\u0646\u0634\u0627\u0631\u0643\u0647\u0627\u0634 \u0645\u0639 \u0623\u064A \u0637\u0631\u0641 \u062A\u0627\u0644\u062A \u0644\u0644\u062F\u0639\u0627\u064A\u0629.",
+            "\u0645\u0641\u064A\u0634 \u0623\u062F\u0627\u0629 \u062A\u062A\u0628\u0651\u0639 \u0648\u0644\u0627 \u0625\u0639\u0644\u0627\u0646\u0627\u062A \u0648\u0644\u0627 \u0633\u0643\u0631\u0628\u062A \u0645\u0646 \u0634\u0631\u0643\u0629 \u062A\u0627\u0646\u064A\u0629 \u0634\u063A\u0627\u0644 \u062C\u0648\u0647 \u0627\u0644\u0635\u0641\u062D\u0627\u062A. \u062D\u062A\u0649 \u0627\u0644\u062E\u0637\u0648\u0637 \u0628\u062A\u064A\u062C\u064A \u0645\u0639 \u0627\u0644\u062A\u0637\u0628\u064A\u0642 \u0646\u0641\u0633\u0647\u060C \u0645\u0634 \u0645\u0646 \u0633\u064A\u0631\u0641\u0631 \u062E\u0627\u0631\u062C\u064A.",
+            "\u0645\u0634 \u0628\u0646\u0627\u062E\u062F \u0645\u0648\u0642\u0639\u0643 \u0645\u0646 \u0627\u0644\u0640GPS."
+          ]
+        }
+      ]
+    },
+    {
+      heading: "\u0645\u064A\u0646 \u0628\u064A\u0634\u0648\u0641 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0625\u0646\u062A\u060C \u0648\u0648\u0644\u064A \u0623\u0645\u0631\u0643 \u0644\u0648 \u0637\u0644\u0628\u060C \u0648\u0641\u0631\u064A\u0642 \u0627\u0644\u0645\u0646\u062A\u062C \u0644\u0645\u0627 \u064A\u062D\u062A\u0627\u062C \u064A\u0635\u0644\u0651\u062D \u0645\u0634\u0643\u0644\u0629 \u0641\u064A \u062D\u0633\u0627\u0628\u0643."
+        },
+        {
+          kind: "p",
+          text: "\u0648\u0627\u0644\u062E\u062F\u0645\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0634\u063A\u0651\u0644 \u0627\u0644\u0645\u0646\u062A\u062C \u0628\u062A\u0634\u0648\u0641 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0628\u0627\u0644\u0642\u062F\u0631 \u0627\u0644\u0644\u0627\u0632\u0645 \u0644\u062A\u0634\u063A\u064A\u0644\u0647 \u0628\u0633\u060C \u0648\u0628\u0634\u0631\u0648\u0637 \u0628\u062A\u0645\u0646\u0639\u0647\u0627 \u0645\u0646 \u0627\u0633\u062A\u062E\u062F\u0627\u0645\u0647\u0627 \u0644\u0623\u064A \u063A\u0631\u0636 \u062A\u0627\u0646\u064A: Cloudflare (\u0627\u0644\u0627\u0633\u062A\u0636\u0627\u0641\u0629 \u0648\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0645\u0648\u062F\u064A\u0644)\u060C \u0648\u0645\u0632\u0648\u0651\u062F \u0627\u0644\u0645\u0648\u062F\u064A\u0644 \u0627\u0644\u0644\u064A \u0634\u063A\u0627\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A (Google Gemini\u060C \u0648\u0623\u062D\u064A\u0627\u0646\u064B\u0627 OpenRouter \u0623\u0648 NVIDIA)\u060C \u0648\u062E\u062F\u0645\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0627\u0644\u0644\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u064A\u0633\u062A\u062E\u062F\u0645\u0647\u0627\u060C \u0648\u062A\u0644\u064A\u062C\u0631\u0627\u0645 \u0644\u0648 \u0631\u0628\u0637\u062A \u0627\u0644\u0628\u0648\u062A\u060C \u0648\u062E\u062F\u0645\u0629 \u0627\u0644\u0625\u064A\u0645\u064A\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0628\u0639\u062A \u0645\u0646\u0647\u0627 \u0631\u0633\u0627\u0644\u0629 \u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631."
+        },
+        {
+          kind: "p",
+          text: "\u0648\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0625\u0646\u062A\u0631\u0646\u062A \u0628\u062A\u0627\u0639\u0643 (IP) \u0628\u064A\u0648\u0635\u0644 \u0644\u0640Cloudflare \u0641\u064A \u0643\u0644 \u0637\u0644\u0628 \u0632\u064A \u0623\u064A \u0645\u0648\u0642\u0639\u060C \u0648\u0628\u064A\u062A\u0633\u062C\u0644 \u0641\u064A \u0644\u0648\u062C \u0627\u0644\u0627\u0633\u062A\u0636\u0627\u0641\u0629 \u0639\u0646\u062F\u0647\u0627. \u0625\u062D\u0646\u0627 \u0645\u0634 \u0628\u0646\u062E\u0632\u0646\u0647 \u0641\u064A \u0642\u0627\u0639\u062F\u0629 \u0628\u064A\u0627\u0646\u0627\u062A\u0646\u0627 \u0648\u0644\u0627 \u0628\u0646\u0631\u0628\u0637\u0647 \u0628\u062D\u0633\u0627\u0628\u0643."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u0635\u0648\u062A \u0648\u0627\u0644\u0645\u0644\u0641\u0627\u062A",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0645\u0641\u064A\u0634 \u0635\u0648\u062A \u0648\u0644\u0627 \u0635\u0648\u0631\u0629 \u0628\u064A\u062A\u062E\u0632\u0646\u0648\u0627 \u0639\u0646\u062F\u0646\u0627. \u0644\u0648 \u0627\u0633\u062A\u062E\u062F\u0645\u062A \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0628\u0627\u0644\u0635\u0648\u062A\u060C \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0628\u064A\u0628\u0639\u062A \u0643\u0644\u0627\u0645\u0643 \u0644\u062E\u062F\u0645\u0629 \u0627\u0644\u062A\u0639\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0643\u0644\u0627\u0645 \u0628\u062A\u0627\u0639\u062A\u0647 (\u0643\u0631\u0648\u0645 \u0628\u064A\u0628\u0639\u062A\u0647\u0627 \u0644\u062C\u0648\u062C\u0644)\u060C \u0648\u0625\u062D\u0646\u0627 \u0628\u0646\u0633\u062A\u0642\u0628\u0644 \u0627\u0644\u0646\u0635 \u0628\u0633."
+        },
+        {
+          kind: "p",
+          text: "\u0648\u0644\u0648 \u0628\u0639\u062A \u0645\u0644\u0641 \u0641\u064A \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629 (PDF \u0623\u0648 \u0635\u0648\u0631\u0629)\u060C \u0627\u0644\u0645\u0644\u0641 \u0628\u064A\u062A\u0628\u0639\u062A \u0644\u0644\u0645\u0648\u062F\u064A\u0644 \u0639\u0634\u0627\u0646 \u064A\u0642\u0631\u0627\u0647 \u0641\u064A \u0646\u0641\u0633 \u0627\u0644\u0644\u062D\u0638\u0629\u060C \u0648\u0645\u0634 \u0628\u064A\u062A\u062E\u0632\u0646 \u0639\u0646\u062F\u0646\u0627."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u062D\u0630\u0641",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0644\u0645\u0627 \u062A\u0645\u0633\u062D \u062D\u0633\u0627\u0628\u0643\u060C \u0627\u0644\u062D\u0633\u0627\u0628 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0647 \u0628\u064A\u062A\u0645\u0633\u062D\u0648\u0627 \u0639\u0644\u0649 \u0637\u0648\u0644. \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0628\u062A\u0641\u0636\u0644 \u0639\u0646\u062F \u0645\u0632\u0648\u0651\u062F \u0627\u0644\u0627\u0633\u062A\u0636\u0627\u0641\u0629 \u0645\u062F\u0629 \u0645\u062D\u062F\u0648\u062F\u0629 (\u0667 \u0623\u064A\u0627\u0645 \u0639\u0644\u0649 \u062E\u0637\u062A\u0646\u0627 \u0627\u0644\u062D\u0627\u0644\u064A\u0629) \u0648\u0628\u0639\u062F\u0647\u0627 \u0628\u062A\u062A\u0645\u0633\u062D."
+        },
+        {
+          kind: "p",
+          text: "\u0627\u0644\u0637\u0627\u0644\u0628 \u064A\u0642\u062F\u0631 \u064A\u062D\u0630\u0641 \u062D\u0633\u0627\u0628\u0647 \u0628\u0646\u0641\u0633\u0647 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u0641\u064A \u0623\u064A \u0648\u0642\u062A\u060C \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u064A\u0633\u062A\u0623\u0630\u0646 \u062D\u062F. \u0627\u0644\u062D\u0630\u0641 \u0645\u062A\u0627\u062D \u0645\u0646 \u062C\u0648\u0647 \u0627\u0644\u062D\u0633\u0627\u0628 \u0646\u0641\u0633\u0647 \u0628\u0633\u060C \u0641\u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631 \u0627\u0644\u0644\u064A \u0639\u0627\u064A\u0632 \u0627\u0644\u062D\u0633\u0627\u0628 \u064A\u062A\u0645\u0633\u062D \u0628\u064A\u0637\u0644\u0628\u0647\u0627 \u0645\u0646 \u0635\u0627\u062D\u0628 \u0627\u0644\u062D\u0633\u0627\u0628."
+        },
+        {
+          kind: "p",
+          text: "\u062D\u0627\u062C\u0629 \u0648\u0627\u062D\u062F\u0629 \u0628\u062A\u0641\u0636\u0644 \u0628\u0639\u062F \u0627\u0644\u062D\u0630\u0641: \u0635\u0641 \u0628\u064A\u0642\u0648\u0644 \u0625\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647 \u062E\u062F \u062A\u062C\u0631\u0628\u0629 \u0645\u062C\u0627\u0646\u064A\u0629 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0648\u0641\u064A\u0647 \u0645\u0641\u062A\u0627\u062D \u0627\u0644\u062C\u0647\u0627\u0632 \u0648\u0645\u0639\u0631\u0651\u0641 \u0627\u0644\u062D\u0633\u0627\u0628 \u0627\u0644\u0645\u062D\u0630\u0648\u0641 \u0628\u0633\u060C \u0645\u0646 \u063A\u064A\u0631 \u0627\u0633\u0645 \u0648\u0644\u0627 \u0631\u0642\u0645. \u0628\u064A\u0641\u0636\u0644 \u0639\u0634\u0627\u0646 \u0645\u0627 \u0646\u062F\u064A\u0634 \u0646\u0641\u0633 \u0627\u0644\u062C\u0647\u0627\u0632 \u062A\u062C\u0631\u0628\u0629 \u062C\u062F\u064A\u062F\u0629 \u0643\u0644 \u0645\u0631\u0629\u060C \u0648\u0628\u0635\u0645\u0629 \u0627\u0644\u0645\u062A\u0635\u0641\u062D \u0627\u0644\u0644\u064A \u0643\u0627\u0646\u062A \u0641\u064A\u0647 \u0628\u062A\u062A\u0634\u0627\u0644 \u0645\u0639 \u0627\u0644\u062D\u0630\u0641."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u0627\u062D\u062A\u0641\u0627\u0638",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u0628\u0646\u062D\u062A\u0641\u0638 \u0628\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0637\u0648\u0644 \u0645\u0627 \u062D\u0633\u0627\u0628\u0643 \u0634\u063A\u0627\u0644. \u0628\u0639\u062F \u0627\u0644\u062D\u0630\u0641 \u0628\u0646\u0645\u0634\u064A \u0639\u0644\u0649 \u0627\u0644\u0644\u064A \u0645\u0643\u062A\u0648\u0628 \u0641\u0648\u0642 \u0641\u064A \xAB\u0627\u0644\u062D\u0630\u0641\xBB."
+        }
+      ]
+    },
+    {
+      heading: "\u062D\u0642\u0648\u0642\u0643",
+      blocks: [
+        {
+          kind: "p",
+          text: "\u062A\u0642\u062F\u0631 \u062A\u0635\u062D\u0651\u062D \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0645\u0646 \u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A\u060C \u0648\u062A\u0645\u0633\u062D \u062D\u0633\u0627\u0628\u0643 \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0628\u0646\u0641\u0633\u0643 \u0645\u0646 \xAB\u0627\u0645\u0633\u062D \u062D\u0633\u0627\u0628\u064A\xBB. \u0637\u0644\u0628 \u0646\u0633\u062E\u0629 \u0645\u0646 \u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0645\u062D\u062A\u0627\u062C \u0642\u0646\u0627\u0629 \u062F\u0639\u0645\u060C \u0648\u0647\u064A \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0627\u062D\u0629 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A."
+        }
+      ]
+    },
+    {
+      heading: "\u0627\u0644\u062A\u0648\u0627\u0635\u0644",
+      blocks: [{ kind: "p", text: `${SUPPORT_CHANNEL_AR}.` }]
+    }
+  ]
+};
+var LEGAL_FOOTNOTE = "\u0627\u0644\u0646\u0635 \u062F\u0647 \u0645\u0633\u0648\u062F\u0629 \u0645\u0646\u062A\u062C \u0628\u0627\u0644\u0639\u0631\u0628\u064A\u060C \u0628\u064A\u062A\u062D\u062F\u0651\u062B \u0644\u0645\u0627 \u064A\u062A\u063A\u064A\u0631 \u0627\u0644\u0645\u0646\u062A\u062C\u060C \u0648\u0631\u0642\u0645 \u0646\u0633\u062E\u062A\u0647 \u0628\u064A\u062A\u0633\u062C\u0644 \u0645\u0639 \u0645\u0648\u0627\u0641\u0642\u062A\u0643.";
+
 // core/auth.ts
 var AUTH_COOKIE_NAME = "sie_auth";
 var SID_COOKIE_NAME = "sie_sid";
@@ -25982,6 +26561,10 @@ function toViewer(record2) {
     displayName: record2.displayName,
     identifierKind: record2.identifierKind,
     personalScope: record2.personalScope === true,
+    termsVersion: record2.termsVersion ?? null,
+    trialEndsAt: record2.trialEndsAt ?? null,
+    trialStatus: record2.trialStatus ?? null,
+    waitlistTrack: record2.waitlistTrack ?? null,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record2.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
@@ -26024,7 +26607,7 @@ function sanitizeDisplayName(raw) {
   const cleaned = raw.replace(/[!\u0660-\u0669]/g, "").replace(/\s+/g, " ").trim().slice(0, 60);
   return cleaned || "\u0637\u0627\u0644\u0628 \u0627\u0644\u0628\u0643\u0627\u0644\u0648\u0631\u064A\u0627";
 }
-async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultLoginThrottle, platformsConnected, purgeAccount) {
+async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultLoginThrottle, platformsConnected, purgeAccount, mailDelivery, trialClaim) {
   const path = req.path.replace(/^\/api\/core/, "");
   const method = req.method.toUpperCase();
   const secure = Boolean(req.isSecureRequest);
@@ -26044,7 +26627,14 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       }
       viewer = { ...resolved, platformsStepDone: done };
     }
-    return { status: 200, body: { viewer, accountService: "available" } };
+    return {
+      status: 200,
+      body: {
+        viewer,
+        accountService: "available",
+        mailDelivery: mailDelivery ? "available" : "unavailable"
+      }
+    };
   }
   if (method === "POST" && path === "/auth/register") {
     const bodyObj = typeof req.body === "object" && req.body !== null ? req.body : {};
@@ -26064,17 +26654,48 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       return { status: 409, body: { errorAr: "\u0627\u0644\u062D\u0633\u0627\u0628 \u062F\u0647 \u0645\u062A\u0633\u062C\u0644 \u0642\u0628\u0644 \u0643\u062F\u0647 \u2014 \u062A\u0642\u062F\u0631 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644\u0643 \u0639\u0644\u0649 \u0637\u0648\u0644" } };
     }
     const displayName = sanitizeDisplayName(bodyObj.displayName);
+    const termsAccepted = bodyObj.termsAccepted === true;
+    if (!termsAccepted) {
+      return { status: 400, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u0634\u0631\u0648\u0637 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    if (bodyObj.guardianConsent !== true) {
+      return { status: 400, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0623\u0643\u064A\u062F \u0645\u0648\u0627\u0641\u0642\u0629 \u0648\u0644\u064A \u0623\u0645\u0631\u0643 \u0639\u0644\u0649 \u0641\u062A\u062D \u0627\u0644\u062D\u0633\u0627\u0628" } };
+    }
+    const guardianRaw = typeof bodyObj.guardianPhone === "string" ? bodyObj.guardianPhone.trim() : "";
+    let guardianPhone = null;
+    if (guardianRaw) {
+      const g = normalizeAuthIdentifier(guardianRaw);
+      if (!g.ok || g.kind !== "phone") {
+        return { status: 400, body: { errorAr: "\u0631\u0642\u0645 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637 \u2014 \u0627\u0643\u062A\u0628\u0647 11 \u0631\u0642\u0645 \u064A\u0628\u062F\u0623 \u0628\u0640 01" } };
+      }
+      guardianPhone = g.normalized;
+    }
+    const waitlistRaw = typeof bodyObj.waitlistTrack === "string" ? bodyObj.waitlistTrack : "";
+    const waitlistTrack = waitlistRaw === "general_secondary" || waitlistRaw === "other_system" ? waitlistRaw : null;
     const { saltHex, hashHex } = await hashPasswordPbkdf2(password);
     const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+    const accountId = generateUserId();
+    const claim2 = trialClaim ? await trialClaim(accountId) : { trialDays: TRIAL_DAYS };
+    const trialDays = claim2.trialDays;
+    const trialEndsAt = trialDays === null ? null : new Date(Date.parse(nowIso) + trialDays * 864e5).toISOString();
+    const trialStatus = trialDays === null ? "device_limit" : "active";
     const record2 = {
-      id: generateUserId(),
+      id: accountId,
       identifierNormalized: idRes.normalized,
       identifierKind: idRes.kind,
       displayName,
       passwordSaltHex: saltHex,
       passwordHashHex: hashHex,
       createdAt: nowIso,
-      updatedAt: nowIso
+      updatedAt: nowIso,
+      termsVersion: TERMS_VERSION,
+      termsAcceptedAt: nowIso,
+      guardianConsentAt: nowIso,
+      guardianPhone,
+      trialEndsAt,
+      trialStatus,
+      waitlistTrack,
+      waitlistSince: waitlistTrack ? nowIso : null
     };
     await accountStore.create(record2);
     const userStateKey = `user:${record2.id}`;
@@ -26085,6 +26706,8 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       migrated.student.id = record2.id;
       migrated.student.displayName = record2.displayName;
       migrated.student.navPosition = guestState.student.navPosition ?? "top";
+      migrated.isSeed = false;
+      migrated.student.personalScope = false;
       await stateStore.set(userStateKey, migrated);
     } else {
       const fresh = createScenarioState("empty");
@@ -26101,6 +26724,44 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
       body: { viewer: toViewer(record2) },
       setCookie: buildAuthCookieHeader(token, secure)
     };
+  }
+  if (method === "POST" && path === "/auth/consent") {
+    const resolved = await resolveAuthViewer({
+      cookies: req.cookies,
+      authSecret: req.authSecret,
+      accountStore
+    });
+    if (!resolved.authenticated || !resolved.userId) {
+      return { status: 401, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644\u0643 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    const consentBody = typeof req.body === "object" && req.body !== null ? req.body : {};
+    if (consentBody.termsAccepted !== true) {
+      return { status: 400, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0648\u0627\u0641\u0642 \u0639\u0644\u0649 \u0634\u0631\u0648\u0637 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629 \u0627\u0644\u0623\u0648\u0644" } };
+    }
+    if (consentBody.guardianConsent !== true) {
+      return { status: 400, body: { errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0623\u0643\u064A\u062F \u0645\u0648\u0627\u0641\u0642\u0629 \u0648\u0644\u064A \u0623\u0645\u0631\u0643 \u0639\u0644\u0649 \u0641\u062A\u062D \u0627\u0644\u062D\u0633\u0627\u0628" } };
+    }
+    const consentGuardianRaw = typeof consentBody.guardianPhone === "string" ? consentBody.guardianPhone.trim() : "";
+    let consentGuardianPhone = null;
+    if (consentGuardianRaw) {
+      const g = normalizeAuthIdentifier(consentGuardianRaw);
+      if (!g.ok || g.kind !== "phone") {
+        return { status: 400, body: { errorAr: "\u0631\u0642\u0645 \u0648\u0644\u064A \u0627\u0644\u0623\u0645\u0631 \u0645\u0634 \u0645\u0638\u0628\u0648\u0637 \u2014 \u0627\u0643\u062A\u0628\u0647 11 \u0631\u0642\u0645 \u064A\u0628\u062F\u0623 \u0628\u0640 01" } };
+      }
+      consentGuardianPhone = g.normalized;
+    }
+    if (!accountStore.recordConsent) {
+      return { status: 503, body: { errorAr: "\u0645\u0634 \u0642\u0627\u062F\u0631\u064A\u0646 \u0646\u0633\u062C\u0644 \u0645\u0648\u0627\u0641\u0642\u062A\u0643 \u062F\u0644\u0648\u0642\u062A\u064A \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" } };
+    }
+    const consentNow = (/* @__PURE__ */ new Date()).toISOString();
+    await accountStore.recordConsent(resolved.userId, {
+      termsVersion: TERMS_VERSION,
+      acceptedAt: consentNow,
+      guardianConsentAt: consentNow,
+      guardianPhone: consentGuardianPhone
+    });
+    const consented = await accountStore.findById(resolved.userId);
+    return { status: 200, body: { viewer: consented ? toViewer(consented) : resolved } };
   }
   if (method === "POST" && path === "/auth/login") {
     const bodyObj = typeof req.body === "object" && req.body !== null ? req.body : {};
@@ -26143,6 +26804,8 @@ async function handleAuthHttp(req, accountStore, stateStore, throttle = defaultL
         const migrated = structuredClone(guestState);
         migrated.student.id = account.id;
         migrated.student.displayName = account.displayName;
+        migrated.isSeed = false;
+        migrated.student.personalScope = false;
         await stateStore.set(userStateKey, migrated);
         await clearDeviceDraft(stateStore, req.guestStudentKey);
         const adoptedToken = await signAuthSessionToken(account.id, req.authSecret, void 0, account.sessionEpoch ?? 0);
@@ -27482,6 +28145,11 @@ function pickMethodId(subjectName, nodeKind) {
   if (nodeKind === "review") return row?.review ?? "active_recall";
   return row?.lecture ?? "active_recall";
 }
+function subjectKindOf(subjectName) {
+  const name = String(subjectName ?? "").trim();
+  if (!name) return null;
+  return KIND_DEFAULTS[name] ?? null;
+}
 function lessonTypeOf(nodeKind) {
   return nodeKind === "review" || nodeKind === "practice" ? "review" : "lecture";
 }
@@ -27498,6 +28166,57 @@ function methodWhyAr(def, lessonType, subjectName) {
   if (row.default) return row.default;
   const first = Object.values(row)[0];
   return first ?? "";
+}
+function methodMinutes(def, variant) {
+  return variant === "full" ? def.baseMinutes : def.quickMinutes;
+}
+function chooseMethodFor(input2) {
+  const lessonType = lessonTypeOf(input2.nodeKind);
+  const kind = subjectKindOf(input2.subjectName);
+  const row = kind ? CHOICE_TABLE.find((entry) => entry.subjectKind === kind) : void 0;
+  const cell = row ? row[lessonType] : void 0;
+  const primary = cell?.primary ? getMethod(cell.primary) : null;
+  const alternates = (cell?.alternates ?? []).map((id) => getMethod(id)).filter((def) => Boolean(def));
+  const candidates = [primary, ...alternates].filter((def) => Boolean(def));
+  const fallback = getMethod(pickMethodId(input2.subjectName, input2.nodeKind)) ?? getMethod("active_recall");
+  const pool = candidates.length > 0 ? candidates : [fallback].filter((def) => Boolean(def));
+  const available = typeof input2.minutes === "number" && input2.minutes > 0 ? input2.minutes : null;
+  const prefer = lessonType === "lecture" ? "full" : "quick";
+  let chosen = null;
+  let variant = prefer;
+  for (const def of pool) {
+    if (available === null) {
+      chosen = def;
+      variant = prefer;
+      break;
+    }
+    if (methodMinutes(def, prefer) <= available) {
+      chosen = def;
+      variant = prefer;
+      break;
+    }
+    if (prefer === "full" && methodMinutes(def, "quick") <= available) {
+      chosen = def;
+      variant = "quick";
+      break;
+    }
+  }
+  let nothingFits = false;
+  if (!chosen && pool.length > 0) {
+    chosen = [...pool].sort((a, b) => a.quickMinutes - b.quickMinutes)[0];
+    variant = "quick";
+    nothingFits = true;
+  }
+  const minutes = chosen ? methodMinutes(chosen, variant) : 0;
+  const variantWhyAr = chosen && nothingFits ? `\u0623\u0642\u0635\u0631 \u0646\u0633\u062E\u0629 \u0641\u064A \u0627\u0644\u0645\u0643\u062A\u0628\u0629 \u0644\u0644\u0637\u0631\u064A\u0642\u0629 \u062F\u064A \u0628\u062A\u0627\u062E\u062F ${chosen.quickMinutes} \u062F\u0642\u064A\u0642\u0629\u060C \u0648\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D ${available} \u2014 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0647\u062A\u0627\u062E\u062F ${chosen.quickMinutes} \u0645\u0634 ${available}.` : chosen ? lessonType === "lecture" ? variant === "full" ? `\u0623\u0648\u0644 \u0645\u0631\u0629 \u062A\u0630\u0627\u0643\u0631 \u0627\u0644\u062F\u0631\u0633 \u062F\u0647\u060C \u0648\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D ${available ?? "\u0645\u0641\u062A\u0648\u062D"} \u062F\u0642\u064A\u0642\u0629 \u0643\u0641\u0627\u064A\u0629 \u0644\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629 (${chosen.baseMinutes}).` : `\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D ${available ?? "\u0645\u062D\u062F\u0648\u062F"} \u062F\u0642\u064A\u0642\u0629 \u0645\u0634 \u0643\u0641\u0627\u064A\u0629 \u0644\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0643\u0627\u0645\u0644\u0629 (${chosen.baseMinutes})\u060C \u0641\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0636\u063A\u0648\u0637\u0629 (${chosen.quickMinutes}).` : `\u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0634\u0641\u062A\u0647 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0641\u0647\u0648 \u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0648\u062A\u063A\u0637\u064A\u0629 \u0645\u0634 \u0642\u0631\u0627\u0621\u0629 \u0623\u0648\u0644\u0649 \u2014 \u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0645\u0636\u063A\u0648\u0637\u0629 (${chosen.quickMinutes}).` : "";
+  return {
+    def: chosen,
+    alternates: pool.filter((def) => def.id !== chosen?.id),
+    variant,
+    minutes,
+    whyAr: methodWhyAr(chosen, lessonType, input2.subjectName),
+    variantWhyAr
+  };
 }
 
 // core/ai/custom.ts
@@ -27917,6 +28636,20 @@ var LESSON_DURATION_MIN = {
 };
 function durationKey(title) {
   return (title || "").replace(/[\u0617-\u061A\u064B-\u0652]/g, "").replace(/\u0640/g, "").replace(/[أإآ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").replace(/^[^:]{2,12}:\s*/, "").replace(/[^\w\u0621-\u064A ]+/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function medianKnownLessonMinutes() {
+  const values = Object.values(LESSON_DURATION_MIN).filter((minutes) => minutes > 0).sort((a, b) => a - b);
+  if (values.length === 0) return null;
+  return values[Math.floor(values.length / 2)];
+}
+function derivedLessonMinutes(input2) {
+  const lessonCount = Math.max(0, Math.floor(input2.lessonCount || 0));
+  const skillCount = Math.max(0, Math.floor(input2.skillCount || 0));
+  if (lessonCount === 0 && skillCount === 0) return null;
+  const per = medianKnownLessonMinutes();
+  if (per === null) return null;
+  const units = lessonCount > 0 ? lessonCount : Math.max(1, Math.ceil(skillCount / 2));
+  return Math.max(15, Math.min(90, Math.round(per * units)));
 }
 function lessonDurationMin(...titles) {
   for (const title of titles) {
@@ -28543,6 +29276,30 @@ function manualNodeId(taskId) {
 function manualTaskIdOf(nodeId) {
   return nodeId.startsWith(MANUAL_NODE_PREFIX) ? nodeId.slice(MANUAL_NODE_PREFIX.length) : null;
 }
+function nodeMinutesKnown(node2) {
+  return lessonDurationMin(node2.title, ...node2.lessonLabels ?? []);
+}
+function estimateForNode(node2, skillCount) {
+  const real = nodeMinutesKnown(node2);
+  if (real !== null) return real;
+  const planned = Number(node2.estimatedMinutes);
+  if (Number.isFinite(planned) && planned > 0) return Math.round(planned);
+  return derivedLessonMinutes({
+    subjectName: node2.subjectName,
+    skillCount,
+    lessonCount: node2.linkedLessonIds?.length ?? 0
+  }) ?? 0;
+}
+function estimateStatusForNode(node2, skillCount) {
+  if (nodeMinutesKnown(node2) !== null) return "known";
+  const planned = Number(node2.estimatedMinutes);
+  if (Number.isFinite(planned) && planned > 0) return "derived";
+  return derivedLessonMinutes({
+    subjectName: node2.subjectName,
+    skillCount,
+    lessonCount: node2.linkedLessonIds?.length ?? 0
+  }) !== null ? "derived" : "unknown";
+}
 function manualNode(task, version2) {
   const done = Boolean(task.doneAt);
   return {
@@ -28596,7 +29353,18 @@ function recordDecision(state, partial2, prevVersion, newVersion) {
     created_at: (/* @__PURE__ */ new Date()).toISOString(),
     version: newVersion
   };
-  state.decisions.unshift(d);
+  const COALESCE_MS = 15 * 60 * 1e3;
+  const last = state.decisions[0];
+  const coalesce = last && !last.undoneAt && last.eventType === d.eventType && last.ruleFired === d.ruleFired && /* نفس النص كمان: تبديل النمط من وقت لمهمة ومن مهمة لوقت عمليتين
+     مختلفتين بنفس القاعدة، ومينفعش يتجمّعوا في سطر واحد. */
+  last.summary === d.summary && Date.now() - Date.parse(last.created_at) < COALESCE_MS;
+  if (coalesce) {
+    d.id = last.id;
+    d.created_at = last.created_at;
+    state.decisions[0] = d;
+  } else {
+    state.decisions.unshift(d);
+  }
   const beforeOrder = (state.planHistory[prevVersion]?.days[0]?.nodes ?? []).map((n) => n.id);
   const afterOrder = (state.currentPlan?.days[0]?.nodes ?? []).map((n) => n.id);
   if (beforeOrder.length > 0 && afterOrder.length > 0) {
@@ -28802,7 +29570,7 @@ function pruneUncapturedProgress(state) {
   for (const [lessonId, value] of Object.entries(state.lessonStates)) {
     if (!value.confirmedCompletion) continue;
     if (evidenced.has(lessonId)) continue;
-    if (completionClaim(value) === "done") continue;
+    if (completionClaim(value) !== "none") continue;
     state.lessonStates[lessonId] = {
       ...value,
       covered: false,
@@ -28851,15 +29619,19 @@ function migrateCurriculum(state) {
   const knownSourceIdsNow = new Set(state.sources.map((source) => source.id));
   const missingSeedSource = OMAR_CAPTURED_SOURCES.some((source) => !knownSourceIdsNow.has(source.id));
   const sourcesStale = state.capturedRevision !== OMAR_CAPTURE_NOTES.capturedAt || missingSeedSource;
-  if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale) {
+  const plannerStale = (state.plannerVersion ?? 0) < PLANNER_VERSION;
+  if (state.curriculumVersion === CURRICULUM_VERSION && !sourcesStale && !plannerStale) {
     return { state, migrated: false };
   }
   const known = new Set(CATALOG_LESSONS.map((lesson) => lesson.id));
   const keptStates = {};
+  const archived = { ...state.archivedLessonStates ?? {} };
   for (const [lessonId, value] of Object.entries(state.lessonStates)) {
     if (known.has(lessonId)) keptStates[lessonId] = value;
+    else archived[lessonId] = value;
   }
   state.lessonStates = keptStates;
+  if (Object.keys(archived).length > 0) state.archivedLessonStates = archived;
   if (state.isSeed) {
     const knownSourceIds = new Set(state.sources.map((source) => source.id));
     for (const source of structuredClone(OMAR_CAPTURED_SOURCES)) {
@@ -28895,6 +29667,8 @@ function migrateCurriculum(state) {
   state.currentPlan.generatedAt = (/* @__PURE__ */ new Date()).toISOString();
   state.curriculumVersion = CURRICULUM_VERSION;
   state.capturedRevision = OMAR_CAPTURE_NOTES.capturedAt;
+  state.plannerVersion = PLANNER_VERSION;
+  state.plannerNoticeVersion = PLANNER_VERSION;
   return { state, migrated: true };
 }
 function contentOriginOf(state) {
@@ -29365,6 +30139,14 @@ function applyCoreEvent(state, rawEvent) {
         created_at: (/* @__PURE__ */ new Date()).toISOString(),
         version: nextVersion
       });
+    }
+    if (targetNode.kind === "review") {
+      const at = (/* @__PURE__ */ new Date()).toISOString();
+      for (const lid of targetNode.linkedLessonIds ?? []) {
+        const cur = state.lessonStates[lid];
+        if (!cur) continue;
+        cur.reviewedAt = [...cur.reviewedAt ?? [], at];
+      }
     }
     let activatedNext = false;
     for (const day of state.currentPlan.days) {
@@ -29858,20 +30640,34 @@ function applyCoreEvent(state, rawEvent) {
       throw new CoreBoundaryError("\u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0645\u0646\u0647\u062C \u0627\u0644\u062D\u0627\u0644\u064A", 404);
     }
     state.isSeed = false;
-    const cur = state.lessonStates[lessonId];
-    if (cur) {
-      if (completed) {
-        cur.exposures = Math.max(1, cur.exposures + (cur.covered ? 0 : 1));
-        cur.covered = true;
-        cur.confirmedCompletion = true;
-        cur.lastExposureAt = (/* @__PURE__ */ new Date()).toISOString();
-        cur.needsExplanation = false;
-        cur.confidence = 95;
-      } else {
-        cur.covered = false;
-        cur.confirmedCompletion = false;
-        cur.confidence = 75;
-      }
+    const cur = state.lessonStates[lessonId] ?? (state.lessonStates[lessonId] = {
+      lessonId,
+      exposures: 0,
+      covered: false,
+      confirmedCompletion: false,
+      lastExposureAt: null,
+      lastSourceId: null,
+      confidence: 60,
+      needsExplanation: false,
+      failedSourceIds: []
+    });
+    if (completed) {
+      cur.exposures = Math.max(1, cur.exposures + (cur.covered ? 0 : 1));
+      cur.covered = true;
+      cur.confirmedCompletion = true;
+      cur.lastExposureAt = (/* @__PURE__ */ new Date()).toISOString();
+      cur.needsExplanation = false;
+      cur.confidence = 95;
+      cur.progressKind = "stated";
+      cur.progressEvidence = `\u0639\u0644\u0651\u0645 \u0627\u0644\u062F\u0631\u0633 \u0628\u0646\u0641\u0633\u0647 \u0641\u064A ${state.todayIso}`;
+      cur.statedByStudent = true;
+    } else {
+      cur.covered = false;
+      cur.confirmedCompletion = false;
+      cur.confidence = 75;
+      cur.progressKind = void 0;
+      cur.progressEvidence = null;
+      cur.statedByStudent = false;
     }
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
     const filteredCompleted = completed ? completedToday : completedToday.filter((n) => !n.linkedLessonIds.includes(lessonId));
@@ -30180,7 +30976,7 @@ function computeBootstrapSnapshot(state, viewer) {
     for (const l of lessons) {
       const st = state.lessonStates[l.id];
       const claim2 = completionClaim(st);
-      const completed = claim2 === "done";
+      const completed = claim2 !== "none";
       const covered = Boolean(st?.covered);
       if (completed) subCompleted += 1;
       if (claim2 === "stated") subStated += 1;
@@ -30213,7 +31009,7 @@ function computeBootstrapSnapshot(state, viewer) {
     const schedulable = lessons.filter((l) => !l.coverageOnly);
     const schedulableCompleted = schedulable.filter((l) => {
       const st = state.lessonStates[l.id];
-      return completionClaim(st) === "done";
+      return completionClaim(st) !== "none";
     }).length;
     const coverageOnly = lessons.filter((l) => l.coverageOnly);
     const coverageCompleted = coverageOnly.filter((l) => {
@@ -30417,7 +31213,12 @@ function computeBootstrapSnapshot(state, viewer) {
       energyUnscheduled: state.currentPlan.energyUnscheduled ?? [],
       /* The plan's own statement of the debt: what earlier days left open and
          this plan is carrying. The board reads it instead of recounting. */
-      emptySubjects: state.currentPlan.emptySubjects ?? [],
+      /* الخطة المحفوظة ممكن تكون اتحسبت قبل الإصلاح، فبتفضل بتقول «العربي
+         فاضي» وفيه خطوات عربي. نفس القاعدة بتتطبق وقت القراءة: مادة ليها
+         خطوة في الخطة مش فاضية، حتى لو الرقم المخزّن بيقول غير كده. */
+      emptySubjects: (state.currentPlan.emptySubjects ?? []).filter(
+        (subjectId) => !state.currentPlan.days.some((day) => day.nodes.some((node2) => node2.subjectId === subjectId))
+      ),
       carryOver: state.currentPlan.carryOver ?? {
         count: 0,
         minutes: 0,
@@ -30457,6 +31258,7 @@ function computeBootstrapSnapshot(state, viewer) {
             minutes: lessonDurationMin(node2.title, ...node2.lessonLabels ?? []) ?? 0,
             locked: false
           } : null;
+          const skillsForNode = skillTitlesForLessons(node2.linkedLessonIds);
           return {
             id: node2.id,
             kind: node2.kind,
@@ -30477,18 +31279,27 @@ function computeBootstrapSnapshot(state, viewer) {
             })?.chapterTitle ?? null,
             /* مهارات الدروس المربوطة بالمهمة، بالاسم. بتتحسب هنا وقت الإرسال مش
                في الخطة المحفوظة، فالخطط القديمة بتعرضها من غير إعادة بناء. */
-            skillTitles: skillTitlesForLessons(node2.linkedLessonIds),
+            skillTitles: skillsForNode,
             /* المحاضرات اللي بتغطي دروس المهمة. درس ملوش محاضرة بيطلع بقايمة
                فاضية، والشاشة بتقول «ذاكر من الكتاب» بدل خانة فاضية. */
             resources: lectureNumbersForLessons(node2.linkedLessonIds).map((number4) => ({
               kind: "lecture",
-              title: OMAR_ARB_LECTURES.find((lecture) => lecture.index === number4)?.label ?? `\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 ${number4}`,
+              /* اسم المحاضرة ومواضيعها: «المحاضرة الثانية · نص العلم بين القانون
+                 والضمير (ج١)»، مش «المحاضرة الثانية» وبس. */
+              title: (() => {
+                const lecture = OMAR_ARB_LECTURES.find((entry) => entry.index === number4);
+                return lecture ? arabicLectureTitle(lecture) : `\u0627\u0644\u0645\u062D\u0627\u0636\u0631\u0629 ${number4}`;
+              })(),
               teacherName: "\u0623. \u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D"
             })),
-            /* The platform's own minutes, or nothing. A card with no real
-               duration carries 0 and the screen draws no time for it: no
-               «٣٠ دقيقة», no «غير محدد», no dash. */
-            estimateMin: lessonDurationMin(node2.title, ...node2.lessonLabels ?? []) ?? 0,
+            /* المدة اللي الكارت بيتحسب بيها، ومن فين جت.
+               الأولوية: مدة المنصة الحقيقية، وبعدها الدقايق اللي الخطة نفسها
+               حسبت بيها الكارت (دي اللي اليوم اتبنى عليها)، وبعدها تقدير مشتق
+               من حجم الدرس ومهاراته. الرقم بيتقال مصدره في `estimateStatus`،
+               فالواجهة تكتب «٤٥ دقيقة» أو «حوالي ٤٥ دقيقة (تقدير)» أو «مش
+               معروف» — بدل ما الصفر يتقري «مفيش وقت». */
+            estimateMin: estimateForNode(node2, skillsForNode.length),
+            estimateStatus: estimateStatusForNode(node2, skillsForNode.length),
             partIndex: node2.partIndex,
             partTotal: node2.partTotal,
             dueDate: node2.dueDate,
@@ -30526,15 +31337,30 @@ function computeBootstrapSnapshot(state, viewer) {
       }))
     },
     agentLog: state.agent?.log ?? [],
-    changes: state.decisions.filter((d) => !d.undoneAt).map((d) => ({
-      id: d.id,
-      at: d.created_at,
-      summary: d.summary,
-      reason: d.reason,
-      autonomous: d.authority === "autonomous",
-      undoUntil: d.undoUntil,
-      nodeId: d.nodeId
-    })),
+    /* إعادة التوليد بتتقال مرة واحدة، ومشتقّة من النسخة المتخزّنة مش من سطر
+       محفوظ: تغيير صامت في خطة الطالب أسوأ من أي عيب تاني في الشاشة. */
+    changes: [
+      ...state.plannerNoticeVersion === PLANNER_VERSION ? [
+        {
+          id: `planner_${PLANNER_VERSION}`,
+          at: state.currentPlan.generatedAt ?? `${state.todayIso}T00:00:00.000Z`,
+          summary: "\u062D\u062F\u0651\u062B\u0646\u0627 \u0637\u0631\u064A\u0642\u0629 \u0628\u0646\u0627\u0621 \u0627\u0644\u062E\u0637\u0629 \u0648\u0623\u0639\u062F\u0646\u0627 \u062A\u0631\u062A\u064A\u0628\u0647\u0627 \u0645\u0646 \u063A\u064A\u0631 \u0641\u0642\u062F\u0627\u0646 \u0623\u064A \u0625\u0646\u062C\u0627\u0632",
+          reason: "\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u062E\u0637\u064A\u0637 \u0646\u0641\u0633\u0647\u0627 \u0627\u062A\u062D\u062F\u0651\u062B\u062A\u060C \u0641\u0627\u0644\u062E\u0637\u0629 \u0627\u062A\u0628\u0646\u062A \u0645\u0646 \u062C\u062F\u064A\u062F. \u0643\u0644 \u0627\u0644\u0644\u064A \u062E\u0644\u0651\u0635\u062A\u0647 \u0645\u062D\u0641\u0648\u0638 \u0632\u064A \u0645\u0627 \u0647\u0648.",
+          autonomous: true,
+          undoUntil: null,
+          nodeId: void 0
+        }
+      ] : [],
+      ...state.decisions.filter((d) => !d.undoneAt).map((d) => ({
+        id: d.id,
+        at: d.created_at,
+        summary: d.summary,
+        reason: d.reason,
+        autonomous: d.authority === "autonomous",
+        undoUntil: d.undoUntil,
+        nodeId: d.nodeId
+      }))
+    ],
     yearMap,
     announcements: state.announcements.filter((a) => confidenceTier(a.confidence, a.source) !== "rejected").map((a) => ({
       id: a.id,
@@ -30847,9 +31673,9 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
     if (existing2 && existing2.scenarioName === scenarioParam) {
       return existing2;
     }
-    const fresh2 = createScenarioState(scenarioParam);
-    await store.save(studentKey, fresh2);
-    return fresh2;
+    const fresh = createScenarioState(scenarioParam);
+    await store.save(studentKey, fresh);
+    return fresh;
   }
   const existing = await store.load(studentKey);
   if (existing) {
@@ -30886,9 +31712,7 @@ async function loadOrSeed(store, studentKey, scenarioParam) {
       await store.save(studentKey, state);
     return state;
   }
-  const fresh = createScenarioState("empty");
-  await store.save(studentKey, fresh);
-  return fresh;
+  return createScenarioState("empty");
 }
 async function handleCoreHttp(req, store) {
   try {
@@ -31535,10 +32359,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "041f98837cf5b43751d0b5c88454c7744eeccc3d";
-var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(chat,week): v25's scrub and send guard, and the subject name on a day card reads at 12.5px";
-var BUILD_AT = "2026-12-21T08:54:24.611Z";
+var BUILD_COMMIT = "00a2cd1d0da5b0b98921d3b2344139c84f28a3de";
+var BUILD_BRANCH = "mehwar/live-final";
+var BUILD_SUBJECT = "\u0645\u0633\u0627\u0631\u0627\u062A \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0628\u062A\u0628\u0644\u0651\u063A \u0639\u0646 \u0627\u0644\u0641\u0634\u0644 \u0628\u062F\u0644 catch \u0641\u0627\u0636\u064A \u2014 \u0627\u0644\u0646\u0642\u0644 \u0644\u0645\u0644\u0641 \u0644\u0648\u062D\u062F\u0647 \u0628\u0646\u062A\u064A\u062C\u0629 \u0635\u0631\u064A\u062D\u0629";
+var BUILD_AT = "2026-12-21T15:24:02.615Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -31903,7 +32727,7 @@ function planContextFor(snapshot) {
       })),
       todayPlan,
       week,
-      backlogSteps: snapshot.backlog?.total ?? null
+      backlogSteps: snapshot.backlog?.deferredLessonTitles?.length ?? null
     },
     null,
     1
@@ -32445,7 +33269,15 @@ function toRecord(row) {
     emailVerifiedAt: row.email_verified_at ?? null,
     recoveryEmail: row.recovery_email ?? null,
     pendingEmail: row.pending_email ?? null,
-    personalScope: Number(row.personal_scope ?? 0) === 1
+    personalScope: Number(row.personal_scope ?? 0) === 1,
+    termsVersion: row.terms_version ?? null,
+    termsAcceptedAt: row.terms_accepted_at ?? null,
+    guardianConsentAt: row.guardian_consent_at ?? null,
+    guardianPhone: row.guardian_phone ?? null,
+    trialEndsAt: row.trial_ends_at ?? null,
+    trialStatus: row.trial_status === "active" || row.trial_status === "device_limit" ? row.trial_status : null,
+    waitlistTrack: row.waitlist_track ?? null,
+    waitlistSince: row.waitlist_since ?? null
   };
 }
 function createD1AccountStore(db) {
@@ -32462,7 +33294,8 @@ function createD1AccountStore(db) {
       try {
         const row = await db.prepare("SELECT * FROM accounts WHERE recovery_email = ?1").bind(normalized).first();
         return row ? toRecord(row) : null;
-      } catch {
+      } catch (error62) {
+        console.error("findByRecoveryEmail failed", error62 instanceof Error ? error62.message : String(error62));
         return null;
       }
     },
@@ -32470,8 +33303,10 @@ function createD1AccountStore(db) {
       await db.prepare(
         `INSERT INTO accounts
             (id, identifier_normalized, identifier_kind, display_name,
-             password_salt_hex, password_hash_hex, created_at, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)`
+             password_salt_hex, password_hash_hex, created_at, updated_at,
+             terms_version, terms_accepted_at, guardian_consent_at, guardian_phone, trial_ends_at,
+             trial_status, waitlist_track, waitlist_since)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)`
       ).bind(
         record2.id,
         record2.identifierNormalized,
@@ -32480,8 +33315,27 @@ function createD1AccountStore(db) {
         record2.passwordSaltHex,
         record2.passwordHashHex,
         record2.createdAt,
-        record2.updatedAt
+        record2.updatedAt,
+        record2.termsVersion ?? null,
+        record2.termsAcceptedAt ?? null,
+        record2.guardianConsentAt ?? null,
+        record2.guardianPhone ?? null,
+        record2.trialEndsAt ?? null,
+        record2.trialStatus ?? null,
+        record2.waitlistTrack ?? null,
+        record2.waitlistSince ?? null
       ).run();
+    },
+    /* الموافقة اللي بتتاخد بعد التسجيل (حساب قديم أو نص اتغير). الحقول بتتكتب
+       مع بعض في نفس الصف، عشان مايبقاش في حساب موافق على الشروط من غير إقرار
+       ولي الأمر. */
+    async recordConsent(userId, consent) {
+      await db.prepare(
+        `UPDATE accounts
+              SET terms_version = ?2, terms_accepted_at = ?3, guardian_consent_at = ?4,
+                  guardian_phone = COALESCE(?5, guardian_phone), updated_at = ?3
+            WHERE id = ?1`
+      ).bind(userId, consent.termsVersion, consent.acceptedAt, consent.guardianConsentAt, consent.guardianPhone).run();
     }
   };
 }
@@ -32495,9 +33349,16 @@ function createD1StateStore(db) {
       const value = Number(row?.personal_scope ?? 0) === 1;
       personalScopeCache.set(userId, value);
       return value;
-    } catch {
+    } catch (error62) {
+      console.error("personalScopeFor failed", error62 instanceof Error ? error62.message : String(error62));
       return false;
     }
+  }
+  async function saveState(studentKey, state) {
+    await db.prepare(
+      `INSERT INTO states (student_key, payload, updated_at) VALUES (?1, ?2, ?3)
+         ON CONFLICT(student_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`
+    ).bind(studentKey, JSON.stringify(state), (/* @__PURE__ */ new Date()).toISOString()).run();
   }
   return {
     async load(studentKey) {
@@ -32508,17 +33369,20 @@ function createD1StateStore(db) {
         if (state.student && studentKey.startsWith("user:")) {
           state.student.personalScope = await personalScopeFor(studentKey.slice("user:".length));
         }
+        if (state.isSeed === true && studentKey.startsWith("user:")) {
+          state.isSeed = false;
+          state.curriculumVersion = "";
+          await saveState(studentKey, state);
+          console.log(
+            JSON.stringify({ event: "state.isSeed.corrected", studentKey, at: (/* @__PURE__ */ new Date()).toISOString() })
+          );
+        }
         return state;
       } catch {
         return null;
       }
     },
-    async save(studentKey, state) {
-      await db.prepare(
-        `INSERT INTO states (student_key, payload, updated_at) VALUES (?1, ?2, ?3)
-           ON CONFLICT(student_key) DO UPDATE SET payload = excluded.payload, updated_at = excluded.updated_at`
-      ).bind(studentKey, JSON.stringify(state), (/* @__PURE__ */ new Date()).toISOString()).run();
-    },
+    save: saveState,
     async clear(studentKey) {
       await db.prepare("DELETE FROM states WHERE student_key = ?1").bind(studentKey).run();
     }
@@ -32577,7 +33441,19 @@ async function deleteAccountData(db, userId, identifierNormalized) {
     { sql: "DELETE FROM telegram_links WHERE user_id = ?1", value: userId },
     { sql: "DELETE FROM telegram_chats WHERE user_id = ?1", value: userId },
     { sql: "DELETE FROM ai_analysis WHERE user_id = ?1", value: userId },
-    { sql: "DELETE FROM auth_login_attempts WHERE identifier_key = ?1", value: `login:${identifierNormalized}` }
+    { sql: "DELETE FROM auth_login_attempts WHERE identifier_key = ?1", value: `login:${identifierNormalized}` },
+    /* الصفوف اللي كانت بتفضل بعد الحذف. مش محتوى، بس كل واحد فيها بيقول حاجة
+       عن حساب مش موجود: بريده في طلب تأكيد، أو توكّن استرجاع لسه صالح، أو
+       عدّاد مكالمات الموديل، أو سطر في سجل الأخطاء. «بياناته بتتمسح» مايصحّش
+       تبقى غير صح. */
+    { sql: "DELETE FROM ai_rate WHERE user_id = ?1", value: userId },
+    { sql: "DELETE FROM password_resets WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM email_verifications WHERE account_id = ?1", value: userId },
+    { sql: "DELETE FROM error_log WHERE user_id = ?1", value: userId },
+    /* صف التجربة على الجهاز بيفضل (من غيره نفس الجهاز ياخد تجربة جديدة كل مرة)،
+       بس بصمة المتصفح اللي فيه بتتشال: اللي بيفضل هو مفتاح الجهاز ومعرّف حساب
+       محذوف، من غير حاجة تدل على صاحبه. */
+    { sql: "UPDATE device_trials SET ua_hint = NULL WHERE account_id = ?1", value: userId }
   ];
   for (const statement of owned) {
     try {
@@ -32909,8 +33785,116 @@ function buildTeacherWatchCards(input2) {
   return cards;
 }
 
-// edge-worker/teacher-watch-api.ts
+// edge-worker/teacher-feed.ts
+var FEED_TTL_MS = 10 * 60 * 1e3;
+var MIN_REFRESH_MS = 60 * 1e3;
+var FETCH_TIMEOUT_MS = 8e3;
 var RECENT_LIMIT = 6;
+function feedUrl(channelId) {
+  return "https://www.youtube.com/feeds/videos.xml?channel_id=" + encodeURIComponent(channelId);
+}
+function shouldRefresh(fetchedAt, nowMs, ttlMs = FEED_TTL_MS) {
+  if (!fetchedAt) return true;
+  const at = Date.parse(fetchedAt);
+  if (!Number.isFinite(at)) return true;
+  return nowMs - at >= ttlMs;
+}
+function decodeXml(value) {
+  return value.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&#(\d+);/g, (_m, code) => String.fromCodePoint(Number(code)));
+}
+function tag(entry, name) {
+  const match = entry.match(new RegExp("<" + name + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + name + ">"));
+  return match ? decodeXml(match[1].trim()) : "";
+}
+function parseAtomFeed(xml) {
+  const entries = xml.match(/<entry(?:\s[^>]*)?>[\s\S]*?<\/entry>/g) ?? [];
+  const videos = [];
+  for (const entry of entries) {
+    const videoId = tag(entry, "yt:videoId");
+    const title = tag(entry, "title");
+    const published = tag(entry, "published");
+    if (!videoId || !title || !Number.isFinite(Date.parse(published))) continue;
+    videos.push({
+      videoId,
+      title,
+      publishedAt: new Date(published).toISOString(),
+      url: "https://www.youtube.com/watch?v=" + encodeURIComponent(videoId)
+    });
+  }
+  return videos.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+}
+async function fetchChannelVideos(channelId, fetcher, timeoutMs = FETCH_TIMEOUT_MS) {
+  try {
+    const timer = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), timeoutMs));
+    const response = await Promise.race([fetcher(feedUrl(channelId)), timer]);
+    if (!response.ok) return { ok: false, error: "\u0627\u0644\u0642\u0646\u0627\u0629 \u0631\u062C\u0651\u0639\u062A \u062E\u0637\u0623 " + response.status };
+    const videos = parseAtomFeed(await response.text());
+    if (!videos.length) return { ok: false, error: "\u0627\u0644\u0642\u0646\u0627\u0629 \u0631\u062C\u0651\u0639\u062A \u0645\u0641\u064A\u0634 \u0641\u064A\u062F\u064A\u0648\u0647\u0627\u062A" };
+    return { ok: true, videos };
+  } catch (error62) {
+    return { ok: false, error: error62 instanceof Error ? error62.message : "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0648\u0635\u0644 \u0644\u0644\u0642\u0646\u0627\u0629" };
+  }
+}
+async function readLiveFeeds(db, teacherIds, options = {}) {
+  const now = options.now ?? Date.now();
+  const ttl = options.ttlMs ?? FEED_TTL_MS;
+  const fetcher = options.fetcher ?? globalThis.fetch;
+  const ids = teacherIds.filter((id) => getTeacherWatchSource(id)?.youtube?.channelId);
+  const out = {};
+  if (!ids.length) return out;
+  const placeholders = ids.map((_, index) => `?${index + 1}`).join(", ");
+  let cached2 = /* @__PURE__ */ new Map();
+  try {
+    const rows = await db.prepare(`SELECT teacher_id, payload_json, fetched_at FROM teacher_feed_cache WHERE teacher_id IN (${placeholders})`).bind(...ids).all();
+    cached2 = new Map((rows.results ?? []).map((row) => [row.teacher_id, row]));
+  } catch {
+    cached2 = /* @__PURE__ */ new Map();
+  }
+  for (const teacherId of ids) {
+    const source = getTeacherWatchSource(teacherId);
+    const channelId = source?.youtube?.channelId;
+    if (!channelId) continue;
+    const row = cached2.get(teacherId);
+    const fresh = row && !shouldRefresh(row.fetched_at, now, ttl);
+    if (row && fresh && !options.force) {
+      out[teacherId] = {
+        teacherId,
+        status: "ok",
+        fetchedAt: row.fetched_at,
+        stale: false,
+        videos: JSON.parse(row.payload_json)
+      };
+      continue;
+    }
+    const fetched = await fetchChannelVideos(channelId, fetcher, options.timeoutMs);
+    const fetchedAt = new Date(now).toISOString();
+    if (fetched.ok) {
+      const videos = fetched.videos.slice(0, RECENT_LIMIT);
+      out[teacherId] = { teacherId, status: "ok", fetchedAt, stale: false, videos };
+      try {
+        await db.prepare(
+          `INSERT INTO teacher_feed_cache (teacher_id, payload_json, fetched_at) VALUES (?1, ?2, ?3)
+             ON CONFLICT(teacher_id) DO UPDATE SET payload_json = excluded.payload_json, fetched_at = excluded.fetched_at`
+        ).bind(teacherId, JSON.stringify(videos), fetchedAt).run();
+      } catch {
+      }
+      continue;
+    }
+    out[teacherId] = row ? {
+      teacherId,
+      status: "ok",
+      fetchedAt: row.fetched_at,
+      stale: true,
+      error: fetched.error,
+      videos: JSON.parse(row.payload_json)
+    } : { teacherId, status: "unavailable", fetchedAt, stale: true, error: fetched.error, videos: [] };
+  }
+  return out;
+}
+
+// edge-worker/teacher-watch-api.ts
+var RECENT_LIMIT2 = 6;
+var lastForcedAt = 0;
 function subjectNames() {
   return Object.fromEntries(SIE_SUBJECTS.map((subject) => [subject.subjectId, subject.nameAr]));
 }
@@ -32927,16 +33911,32 @@ function feedsFromRows(rows) {
       videoId: post.url ?? post.title,
       title: post.title,
       publishedAt: post.published_at,
-      url: post.url ?? ""
+      url: post.url ?? "",
+      ...post.preview_only ? { truncated: true } : {},
+      ...post.unread_count ? { unreadCount: post.unread_count } : {}
     }));
     feeds[teacherId] = {
       status: "ok",
       fetchedAt: posts[0].published_at,
+      // A preview row is never a full post: the flag rides with the feed so the
+      // card can say «مقتطف» instead of printing half a sentence as the news.
+      previewOnly: posts.every((post) => Boolean(post.preview_only)),
       latest: videos[0] ?? null,
-      recent: videos.slice(0, RECENT_LIMIT)
+      recent: videos.slice(0, RECENT_LIMIT2)
     };
   }
   return feeds;
+}
+function mergeVideos(live, stored) {
+  const seen = /* @__PURE__ */ new Set();
+  const out = [];
+  for (const video of [...live, ...stored]) {
+    const key = video.url || video.videoId;
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(video);
+  }
+  return out.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)).slice(0, RECENT_LIMIT2);
 }
 function resolveTeacherIds(ids) {
   const out = [];
@@ -32962,34 +33962,81 @@ async function teacherWatchResponse(request, env) {
   const schoolTerm = termParam === "2" ? 2 : termParam === "1" ? 1 : null;
   const db = env.DB;
   if (!db) {
+    const checks2 = [];
     const cards2 = buildTeacherWatchCards({
       teacherIds: resolvedIds,
       feeds: {},
       subjectNames: subjectNames(),
       progress: { termOneProgress: progress, schoolTerm }
     });
-    return json4({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards: cards2, alerts: [] });
+    return json4({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards: cards2, alerts: [], checks: checks2 });
   }
   const placeholders = resolvedIds.map((_, index) => `?${index + 1}`).join(", ");
   const result = await db.prepare(
-    `SELECT teacher_id, kind, title, body, url, published_at, source
+    `SELECT teacher_id, kind, title, body, url, published_at, source, preview_only, unread_count
        FROM teacher_channel_posts
       WHERE teacher_id IN (${placeholders})
       ORDER BY published_at DESC
       LIMIT 240`
   ).bind(...resolvedIds).all();
-  const feeds = feedsFromRows(result.results ?? []);
+  const stored = feedsFromRows(result.results ?? []);
+  const now = Date.now();
+  const force = url2.searchParams.get("refresh") === "1";
+  const cachedRecently = force && lastForcedAt > 0 && now - lastForcedAt < MIN_REFRESH_MS;
+  const live = cachedRecently ? {} : await readLiveFeeds(db, resolvedIds, { now, force });
+  if (force && !cachedRecently) lastForcedAt = now;
+  if (url2.searchParams.get("probe") === "1") {
+    return json4({
+      probe: Object.values(live).map((feed) => ({
+        teacherId: feed.teacherId,
+        status: feed.status,
+        stale: feed.stale,
+        fetchedAt: feed.fetchedAt,
+        videos: feed.videos.length,
+        error: feed.error ?? null
+      }))
+    });
+  }
+  const feeds = { ...stored };
+  for (const [teacherId, feed] of Object.entries(live)) {
+    const videos = mergeVideos(feed.videos, stored[teacherId]?.recent ?? []);
+    feeds[teacherId] = {
+      status: videos.length ? "ok" : feed.status,
+      fetchedAt: feed.fetchedAt,
+      stale: feed.stale,
+      error: feed.error,
+      latest: videos[0] ?? null,
+      recent: videos
+    };
+  }
+  for (const [teacherId, feed] of Object.entries(feeds)) {
+    if (!live[teacherId] && feed.status === "ok") feeds[teacherId] = { ...feed, stale: true };
+  }
+  let checks = [];
+  try {
+    const dayStart = new Date(now).toISOString().slice(0, 10) + "T00:00:00.000Z";
+    const rows = await db.prepare(
+      `SELECT teacher_id, checked_at, source, result, note FROM teacher_watch_checks
+          WHERE checked_at >= ?1 ORDER BY checked_at DESC LIMIT 40`
+    ).bind(dayStart).all();
+    checks = rows.results ?? [];
+  } catch {
+    checks = [];
+  }
   const cards = buildTeacherWatchCards({
     teacherIds: resolvedIds,
     feeds,
     subjectNames: subjectNames(),
     progress: { termOneProgress: progress, schoolTerm }
   });
+  const freshTeacherIds = new Set(
+    Object.values(live).filter((feed) => !feed.stale).map((feed) => feed.teacherId)
+  );
   const alerts = rankTeacherWatchEvents(
-    cards.flatMap((card) => card.events),
+    cards.filter((card) => freshTeacherIds.has(card.teacherId)).flatMap((card) => card.events),
     { termOneProgress: progress, schoolTerm }
   );
-  return json4({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards, alerts });
+  return json4({ generatedAt: (/* @__PURE__ */ new Date()).toISOString(), cards, alerts, checks });
 }
 
 // core/push.ts
@@ -33739,6 +34786,7 @@ var MAX_PER_HOUR = 3;
 var RESET_FROM_FALLBACK = "onboarding@resend.dev";
 var GENERIC_SENT_AR = "\u0644\u0648 \u0641\u064A\u0647 \u062D\u0633\u0627\u0628 \u0628\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u062F\u0647\u060C \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u0639\u064A\u064A\u0646 \u0647\u064A\u0648\u0635\u0644\u0643 \u0641\u064A \u062E\u0644\u0627\u0644 \u062F\u0642\u0627\u064A\u0642. \u0628\u0635 \u0641\u064A \u0627\u0644\u0640Spam \u0643\u0645\u0627\u0646.";
 var UNAVAILABLE_AR = "\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0645\u0634 \u0645\u062A\u0641\u0639\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A.";
+var VERIFY_UNAVAILABLE_AR = "\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0628\u0631\u064A\u062F \u0644\u0633\u0647 \u0645\u0634 \u0645\u062A\u0641\u0639\u0651\u0644 \u0639\u0644\u0649 \u0627\u0644\u0646\u0633\u062E\u0629 \u062F\u064A. \u062D\u0633\u0627\u0628\u0643 \u0634\u063A\u0627\u0644 \u0639\u0627\u062F\u064A \u2014 \u0627\u0644\u0646\u0627\u0642\u0635 \u0625\u0646\u0646\u0627 \u0646\u0642\u062F\u0631 \u0646\u0628\u0639\u062A\u0644\u0643 \u0631\u0627\u0628\u0637.";
 var enc2 = new TextEncoder();
 function bytesToHex2(bytes) {
   let out = "";
@@ -34106,7 +35154,7 @@ async function handleRecoveryHttp(req, accounts, env) {
     }
     const delivery = await sendVerificationEmail(env, accounts, account.identifierNormalized, req.origin);
     if (delivery === "unavailable") {
-      return { status: 200, body: { ok: false, delivery, messageAr: UNAVAILABLE_AR } };
+      return { status: 200, body: { ok: false, delivery, messageAr: VERIFY_UNAVAILABLE_AR } };
     }
     return {
       status: 200,
@@ -34116,15 +35164,154 @@ async function handleRecoveryHttp(req, accounts, env) {
   return { status: 404, body: { errorAr: "\u0645\u0633\u0627\u0631 \u0627\u0644\u062D\u0633\u0627\u0628 \u063A\u064A\u0631 \u0645\u0648\u062C\u0648\u062F" } };
 }
 
+// edge-worker/error-log.ts
+var ALERT_TO = "myspeace15@gmail.com";
+var ALERT_WINDOW_MS = 60 * 60 * 1e3;
+function fingerprintOf2(info) {
+  const seed = `${info.kind}|${info.path ?? ""}|${info.message.slice(0, 160)}`;
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+}
+function escapeHtml(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+async function logWorkerError(env, info) {
+  const db = env.DB;
+  if (!db) return;
+  const ts = (/* @__PURE__ */ new Date()).toISOString();
+  const fingerprint = fingerprintOf2(info);
+  try {
+    await db.prepare(
+      `INSERT INTO error_log (ts, fingerprint, kind, message, detail, path, method, user_id, ua, ray)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`
+    ).bind(
+      ts,
+      fingerprint,
+      info.kind,
+      info.message.slice(0, 800),
+      info.detail ? info.detail.slice(0, 4e3) : null,
+      info.path ?? null,
+      info.method ?? null,
+      info.userId ?? null,
+      info.ua ? info.ua.slice(0, 200) : null,
+      info.ray ?? null
+    ).run();
+  } catch (logFailure) {
+    console.error(
+      "error_log write failed",
+      logFailure instanceof Error ? logFailure.message : String(logFailure)
+    );
+    return;
+  }
+  const key = env.RESEND_API_KEY;
+  if (!key) return;
+  try {
+    const since = new Date(Date.now() - ALERT_WINDOW_MS).toISOString();
+    const row = await db.prepare("SELECT COUNT(*) AS n FROM error_log WHERE fingerprint = ?1 AND ts >= ?2").bind(fingerprint, since).first();
+    if (Number(row?.n ?? 0) > 1) return;
+    const lines = [
+      `\u0627\u0644\u0646\u0648\u0639: ${info.kind}`,
+      `\u0627\u0644\u0631\u0633\u0627\u0644\u0629: ${info.message}`,
+      `\u0627\u0644\u0645\u0633\u0627\u0631: ${info.method ?? ""} ${info.path ?? ""}`.trim(),
+      `\u0627\u0644\u0648\u0642\u062A: ${ts}`,
+      info.userId ? `\u0627\u0644\u062D\u0633\u0627\u0628: ${info.userId}` : "",
+      info.ray ? `request: ${info.ray}` : "",
+      info.detail ? `\u062A\u0641\u0627\u0635\u064A\u0644: ${info.detail.slice(0, 1200)}` : ""
+    ].filter(Boolean);
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: env.RESET_FROM || "onboarding@resend.dev",
+        to: [ALERT_TO],
+        subject: `\u0645\u0650\u062D\u0648\u0631: \u062E\u0637\u0623 ${info.kind} \u0639\u0644\u0649 ${info.path ?? "?"}`,
+        html: `<div dir="rtl" style="font-family:system-ui;line-height:1.9">${lines.map((line) => `<p style="margin:0 0 8px">${escapeHtml(line)}</p>`).join("")}</div>`
+      })
+    });
+  } catch (alertFailure) {
+    console.error(
+      "error alert failed",
+      alertFailure instanceof Error ? alertFailure.message : String(alertFailure)
+    );
+  }
+}
+
 // edge-worker/study-steps.ts
 var STEPS_MODEL = "@cf/qwen/qwen3.8-27b";
+var CF_FALLBACK_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 var OPENROUTER_MODEL = "z-ai/glm-5.3:free";
 var FLASH_MODEL = "gemini-3.8-flash";
 var LITE_MODEL = "gemini-3.5-flash-lite";
-var PROMPT_VERSION = "study-steps-v1";
+var PROMPT_VERSION = "study-steps-v4-nopages";
+var REVIEW_PROMPT_VERSION = "study-steps-v5-review-nopages";
+function subjectNameForCode(code) {
+  const prefix = String(code ?? "").split("_")[0].toUpperCase();
+  if (!prefix) return null;
+  const subject = CATALOG_SUBJECTS.find((entry) => entry.id.split("_")[0].startsWith(prefix));
+  return subject?.nameAr ?? null;
+}
+function studyMethodFor(code, options = {}) {
+  const kind = options.kind ?? "lecture";
+  const selection = chooseMethodFor({
+    subjectName: subjectNameForCode(code),
+    nodeKind: kind === "review" ? "review" : "lesson",
+    minutes: options.minutes ?? null
+  });
+  const def = selection.def;
+  if (!def) return { method: null, def: null };
+  const variantSteps = selection.variant === "full" ? def.steps : def.quickSteps;
+  return {
+    def,
+    method: {
+      methodId: def.id,
+      nameAr: def.nameAr,
+      nameEn: def.nameEn,
+      author: def.author,
+      sourceShort: def.sourceShort,
+      whenToUse: def.whenToUse,
+      whyAr: selection.whyAr,
+      variantWhyAr: selection.variantWhyAr,
+      variant: selection.variant,
+      minutes: selection.minutes || methodMinutes(def, selection.variant),
+      steps: variantSteps,
+      quickSteps: def.quickSteps,
+      quickMinutes: def.quickMinutes,
+      libraryVersion: METHOD_LIBRARY_VERSION
+    }
+  };
+}
 function lessonCodeFromNodeId(nodeId) {
-  const match = /^node_([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(nodeId);
+  const raw = String(nodeId ?? "").trim();
+  const stripped = raw.replace(/^(?:node|lesson)_/, "").replace(/^review_/, "");
+  const match = /^([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(stripped);
   return match ? match[1] : null;
+}
+function cutAtBoundary(text, limit) {
+  const clean2 = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (clean2.length <= limit) return clean2;
+  const head = clean2.slice(0, limit);
+  const sentenceEnd = Math.max(
+    head.lastIndexOf("."),
+    head.lastIndexOf("\u061F"),
+    head.lastIndexOf("!"),
+    head.lastIndexOf("\u061B"),
+    head.lastIndexOf(":")
+  );
+  if (sentenceEnd >= Math.floor(limit * 0.5)) {
+    return `${head.slice(0, sentenceEnd + 1).trim()}\u2026`;
+  }
+  const wordEnd = head.lastIndexOf(" ");
+  const cut = wordEnd > 0 ? head.slice(0, wordEnd) : head;
+  return `${cut.replace(/[\s،؛.,:!؟-]+$/, "").trim()}\u2026`;
+}
+function sameLine(a, b) {
+  const norm = (value) => String(value ?? "").replace(/[\s،؛.,:!؟…\-]/g, "").replace(/[أإآ]/g, "\u0627").replace(/ى/g, "\u064A").replace(/ة/g, "\u0647").trim();
+  const left = norm(a);
+  return left.length > 0 && left === norm(b);
 }
 function stripLeadingNoise(raw) {
   let text = raw.trim();
@@ -34169,9 +35356,12 @@ function parseGeneratedStepsDetailed(raw, lesson) {
     }
     const record2 = item2;
     let label = stripLeadingNoise(String(record2.label ?? record2.step ?? ""));
-    const hint = stripLeadingNoise(String(record2.hint ?? ""));
+    let hint = stripLeadingNoise(String(record2.hint ?? ""));
     const minutes = toInt(record2.minutes);
-    if (!IMPERATIVE.test(label) && IMPERATIVE.test(hint)) label = hint;
+    if (!IMPERATIVE.test(label) && IMPERATIVE.test(hint)) {
+      label = hint;
+      hint = "";
+    }
     if (label.length < 12) {
       rejected.push({ label: label.slice(0, 40), why: "\u0623\u0642\u0635\u0631 \u0645\u0646 \u0661\u0662 \u062D\u0631\u0641" });
       continue;
@@ -34184,33 +35374,29 @@ function parseGeneratedStepsDetailed(raw, lesson) {
       rejected.push({ label: label.slice(0, 40), why: "\u0627\u0644\u0645\u062F\u0629 \u0628\u0631\u0629 \u0663\u2013\u0663\u0660" });
       continue;
     }
-    const outOfRange = (text2) => {
-      if (lesson.pageStart === null || lesson.pageEnd === null) return null;
+    const pageIn = (text2) => {
       const pattern = new RegExp(`(?:\u0635|\u0635\u0641\u062D\u0629)\\s*([0-9\u0660-\u0669]{1,4})`, "g");
-      let match;
-      while ((match = pattern.exec(text2)) !== null) {
-        const value = toInt(match[1]);
-        if (!Number.isFinite(value)) continue;
-        if (value < lesson.pageStart || value > lesson.pageEnd) return match[1];
-      }
-      return null;
+      const match = pattern.exec(text2);
+      return match ? match[1] : null;
     };
-    const badPage = outOfRange(label) ?? outOfRange(hint);
+    const badPage = pageIn(label) ?? pageIn(hint);
     if (badPage) {
-      rejected.push({ label: label.slice(0, 40), why: `\u0635\u0641\u062D\u0629 \u0628\u0631\u0629 \u0627\u0644\u0645\u062F\u0649: ${badPage}` });
+      rejected.push({ label: label.slice(0, 40), why: `\u0631\u0642\u0645 \u0635\u0641\u062D\u0629: ${badPage}` });
       continue;
     }
-    const mentionsPage = lesson.pageStart !== null && new RegExp(`(\u0635|\u0635\u0641\u062D\u0629)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
     const mentionsTitle = titleWords.some((word) => label.includes(word)) || [...textWords].some((word) => label.includes(word));
-    if (!mentionsPage && !mentionsTitle) {
-      rejected.push({ label: label.slice(0, 40), why: "\u0645\u0634 \u0628\u064A\u0634\u0627\u0648\u0631 \u0639\u0644\u0649 \u0635\u0641\u062D\u0629 \u0648\u0644\u0627 \u0643\u0644\u0645\u0629 \u0645\u0646 \u0627\u0644\u0639\u0646\u0648\u0627\u0646" });
+    const latinLesson = !/[؀-ۿ]/.test(`${lesson.title} ${lesson.text ?? ""}`.slice(0, 600));
+    if (!latinLesson && !mentionsTitle) {
+      rejected.push({ label: label.slice(0, 40), why: "\u0645\u0634 \u0628\u064A\u0634\u0627\u0648\u0631 \u0639\u0644\u0649 \u0645\u062D\u062A\u0648\u0649 \u0627\u0644\u062F\u0631\u0633 (\u0643\u0644\u0645\u0629 \u0645\u0646 \u0639\u0646\u0648\u0627\u0646\u0647 \u0623\u0648 \u0645\u0646 \u0646\u0635\u0647)" });
       continue;
     }
+    const hintText = cutAtBoundary(hint, 160);
+    const keepHint = hintText.length > 0 && !sameLine(hintText, label) && !hintText.includes(label);
     steps.push({
       id: `s${steps.length + 1}`,
       order: steps.length + 1,
       label,
-      hint: hint.slice(0, 160),
+      hint: keepHint ? hintText : "",
       minutes
     });
     if (steps.length === 5) break;
@@ -34224,22 +35410,35 @@ function parseGeneratedStepsDetailed(raw, lesson) {
   }
   return { steps, reason: null, rejected };
 }
-function parseGeneratedSteps(raw, lesson) {
-  return parseGeneratedStepsDetailed(raw, lesson).steps;
-}
-function buildStepsPrompt(lesson) {
-  const pages = lesson.pageStart && lesson.pageEnd ? `\u0635 ${lesson.pageStart}\u2013${lesson.pageEnd}` : "\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0644\u064A \u0641\u064A \u0627\u0644\u0646\u0635";
+function buildStepsPrompt(lesson, method, options = {}) {
+  const kind = options.kind ?? "lecture";
+  const variant = options.variant ?? "quick";
+  const stepCount = variant === "full" ? "\u0664 \u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u0638\u0628\u0637" : "\u0663 \u062E\u0637\u0648\u0627\u062A \u0628\u0627\u0644\u0638\u0628\u0637";
+  const pages = "";
   const body = Array.from(lesson.text).slice(0, 6e3).join("").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "").replace(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, " ");
   return {
     system: [
       "\u0623\u0646\u062A \u0628\u062A\u0643\u062A\u0628 \u062E\u0637\u0648\u0627\u062A \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0637\u0627\u0644\u0628 \u062B\u0627\u0646\u0648\u064A \u0645\u0635\u0631\u064A.",
-      "\u0643\u0644 \u062E\u0637\u0648\u0629 \u0641\u0639\u0644 \u0623\u0645\u0631 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0628\u0627\u0644\u062A\u062D\u062F\u064A\u062F \u2014 \u0635\u0641\u062D\u0629\u060C \u0641\u0643\u0631\u0629\u060C \u0645\u0635\u0637\u0644\u062D\u060C \u0623\u0648 \u0633\u0624\u0627\u0644 \u0645\u0646 \u0646\u0635\u0647.",
+      "\u0643\u0644 \u062E\u0637\u0648\u0629 \u0641\u0639\u0644 \u0623\u0645\u0631 \u0648\u0627\u062D\u062F \u0639\u0644\u0649 \u062D\u0627\u062C\u0629 \u0641\u064A \u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0628\u0627\u0644\u062A\u062D\u062F\u064A\u062F \u2014 \u0641\u0643\u0631\u0629\u060C \u0645\u0635\u0637\u0644\u062D\u060C \u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0639\u064A\u060C \u0623\u0648 \u0633\u0624\u0627\u0644 \u0645\u0646 \u0646\u0635\u0647.",
+      /* رقم الصفحة بيمسك الطالب بطبعة معينة، وإحنا قصدنا مانذكرش اسم الكتاب
+         أصلاً. ممنوع تمامًا، ومكانه إشارة لمحتوى الدرس نفسه. */
+      "\u0645\u0645\u0646\u0648\u0639 \u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u2014 \u0644\u0627 \u0641\u064A \u0627\u0644\u062E\u0637\u0648\u0629 \u0648\u0644\u0627 \u0641\u064A \u0627\u0644\u062A\u0648\u0636\u064A\u062D. \u0627\u0644\u0625\u0634\u0627\u0631\u0629 \u0644\u0644\u062F\u0631\u0633 \u0628\u062A\u0643\u0648\u0646 \u0628\u0639\u0628\u0627\u0631\u0629 \u0645\u0646 \u0646\u0635\u0647: \xAB\u0641\u064A \u0641\u0642\u0631\u0629 \u2026\xBB\u060C \u0623\u0648 \u0645\u0635\u0637\u0644\u062D\u060C \u0623\u0648 \u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0639\u064A.",
       "\u0645\u0645\u0646\u0648\u0639 \u0623\u064A \u062C\u0645\u0644\u0629 \u0639\u0627\u0645\u0629 \u062A\u0635\u0644\u062D \u0644\u0623\u064A \u062F\u0631\u0633 (\u0632\u064A \xAB\u062D\u062F\u0651\u062F \u0645\u0627 \u064A\u062D\u062A\u0627\u062C \u062D\u0641\u0638\u064B\u0627\xBB \u0623\u0648 \xAB\u0627\u0635\u0646\u0639 \u0628\u0637\u0627\u0642\u0629 \u0644\u0643\u0644 \u0639\u0646\u0635\u0631\xBB).",
-      "\u0663 \u0625\u0644\u0649 \u0665 \u062E\u0637\u0648\u0627\u062A. \u0643\u0644 \u062E\u0637\u0648\u0629 \u0663-\u0662\u0665 \u062F\u0642\u064A\u0642\u0629.",
+      stepCount + ". \u0643\u0644 \u062E\u0637\u0648\u0629 \u0663-\u0662\u0665 \u062F\u0642\u064A\u0642\u0629.",
+      kind === "review" ? "\u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0627\u0644\u0637\u0627\u0644\u0628 \u0634\u0627\u0641\u0647 \u0642\u0628\u0644 \u0643\u062F\u0647\u060C \u0648\u062F\u064A \u0645\u0631\u0627\u062C\u0639\u0629: \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0648\u062A\u063A\u0637\u064A\u0629 (\u0627\u0633\u0623\u0644 \u0646\u0641\u0633\u0643\u060C \u0627\u0643\u062A\u0628 \u0645\u0646 \u063A\u064A\u0631 \u0645\u0627 \u062A\u0628\u0635\u060C \u0633\u062F\u0651 \u0627\u0644\u0641\u062C\u0648\u0629) \u2014 \u0645\u0645\u0646\u0648\u0639 \u062E\u0637\u0648\u0629 \xAB\u0627\u0642\u0631\u0623 \u0627\u0644\u062F\u0631\u0633\xBB \u0643\u0623\u0646\u0647\u0627 \u0623\u0648\u0644 \u0645\u0631\u0629." : "\u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0623\u0648\u0644 \u0645\u0631\u0629 \u064A\u0630\u0627\u0643\u0631\u0647: \u0627\u0628\u062F\u0623 \u0628\u0642\u0631\u0627\u0621\u0629 \u0645\u0648\u062C\u0651\u0647\u0629\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0641\u0647\u0645\u060C \u0648\u0628\u0639\u062F\u0647\u0627 \u0627\u0633\u062A\u0631\u062C\u0627\u0639.",
+      options.minutes && options.minutes > 0 ? `\u0627\u0644\u0648\u0642\u062A \u0627\u0644\u0645\u062A\u0627\u062D \u0644\u0644\u062E\u0637\u0648\u0627\u062A \u062F\u064A ${options.minutes} \u062F\u0642\u064A\u0642\u0629. \u0645\u062C\u0645\u0648\u0639 \u062F\u0642\u0627\u064A\u0642 \u0627\u0644\u062E\u0637\u0648\u0627\u062A \u0645\u0627 \u064A\u0632\u064A\u062F\u0634 \u0639\u0646\u0647.` : "",
       /* المدى في الـprompt نفسه: الفلتر شبكة أمان، مش الحل. الموديل كان بيكتب
          «ص ٥٦٧» في درس صفحاته ٩–٢٠. */
-      lesson.pageStart && lesson.pageEnd ? `\u0627\u0644\u0635\u0641\u062D\u0627\u062A \u0627\u0644\u0645\u062A\u0627\u062D\u0629 \u0641\u064A \u0627\u0644\u062F\u0631\u0633 \u0647\u064A ${lesson.pageStart}\u2013${lesson.pageEnd} \u0641\u0642\u0637. \u0645\u0645\u0646\u0648\u0639 \u062A\u0630\u0643\u0631 \u0623\u064A \u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0628\u0631\u0629 \u0627\u0644\u0645\u062F\u0649 \u062F\u0647.` : "\u0645\u0645\u0646\u0648\u0639 \u062A\u0630\u0643\u0631 \u0631\u0642\u0645 \u0635\u0641\u062D\u0629 \u0645\u0634 \u0645\u0648\u062C\u0648\u062F \u0641\u064A \u0627\u0644\u0646\u0635.",
+      "\u0628\u062F\u0644 \u0631\u0642\u0645 \u0627\u0644\u0635\u0641\u062D\u0629 \u0627\u0643\u062A\u0628 \xAB\u0641\u064A \u0641\u0642\u0631\u0629 \u2026\xBB \u0623\u0648 \u0627\u0642\u062A\u0628\u0633 \u0623\u0648\u0644 \u0643\u0644\u0645\u0629 \u0645\u0646 \u0627\u0644\u0641\u0642\u0631\u0629 \u0627\u0644\u0644\u064A \u062A\u0642\u0635\u062F\u0647\u0627.",
       "\u0643\u0644 \u062E\u0637\u0648\u0629 \u0644\u0627\u0632\u0645 \u062A\u0628\u062F\u0623 \u0628\u0641\u0639\u0644 \u0623\u0645\u0631 \u0645\u0628\u0627\u0634\u0631 (\u0627\u0642\u0631\u0623\u060C \u0627\u0643\u062A\u0628\u060C \u062D\u062F\u0651\u062F\u060C \u0642\u0627\u0631\u0646\u060C \u0627\u0634\u0631\u062D\u2026)\u060C \u0645\u0634 \u0627\u0633\u0645 \u0641\u0639\u0644.",
+      /* الـhint كان بيتحول لنص الخطوة لما الـlabel يطلع اسم، فبقى الطالب بيقرا
+         نفس السطر مرتين. ولو الـhint قال الإجابة، مبقاش فيه سبب إن الطالب
+         يفكر — الاتنين اتقفلوا من هنا ومن الـparser. */
+      /* الطريقة من المكتبة بتحدد ترتيب الخطوات، ومحتواها من الدرس. الخطوات
+         العامة للطريقة نفسها معروضة في الرد لوحده، مش بدل خطوات الدرس. */
+      method ? `\u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629: ${method.nameAr}. \u0625\u0637\u0627\u0631\u0647\u0627 \u0627\u0644\u0623\u0635\u0644\u064A \u0628\u0627\u0644\u062A\u0631\u062A\u064A\u0628: ${method.steps.map((step) => step.label).join(" \u2190 ")}.` : "\u0627\u0645\u0634\u064A \u0639\u0644\u0649 \u062A\u0631\u062A\u064A\u0628 \u0645\u0646\u0637\u0642\u064A: \u0642\u0631\u0627\u0621\u0629 \u2190 \u0641\u0647\u0645 \u2190 \u0627\u0633\u062A\u0631\u062C\u0627\u0639.",
+      method ? "\u062E\u0637\u0648\u0627\u062A\u0643 \u0644\u0627\u0632\u0645 \u062A\u0645\u0634\u064A \u0641\u064A \u0646\u0641\u0633 \u062A\u0631\u062A\u064A\u0628 \u0625\u0637\u0627\u0631 \u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u062F\u0647\u060C \u0628\u0633 \u0643\u0644 \u062E\u0637\u0648\u0629 \u0639\u0644\u0649 \u0645\u062D\u062A\u0648\u0649 \u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u0628\u0627\u0644\u062A\u062D\u062F\u064A\u062F: \u0641\u0643\u0631\u0629\u060C \u0623\u0648 \u0645\u0635\u0637\u0644\u062D\u060C \u0623\u0648 \u0639\u0646\u0648\u0627\u0646 \u0641\u0631\u0639\u064A \u0645\u0646 \u0646\u0635\u0647. \u0645\u0645\u0646\u0648\u0639 \u062A\u0643\u062A\u0628 \u062E\u0637\u0648\u0627\u062A \u0627\u0644\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u0639\u0627\u0645\u0629 \u0632\u064A \u0645\u0627 \u0647\u064A." : "",
+      '\u0627\u0644\u0640hint \u062A\u0648\u0636\u064A\u062D \u0644\u0644\u0637\u0631\u064A\u0642\u0629 \u0645\u0634 \u0644\u0644\u0625\u062C\u0627\u0628\u0629: \u0645\u0645\u0646\u0648\u0639 \u064A\u0630\u0643\u0631 \u0627\u0644\u0646\u0627\u062A\u062C \u0623\u0648 \u0627\u0644\u0625\u062C\u0627\u0628\u0629 \u0627\u0644\u0644\u064A \u0627\u0644\u0637\u0627\u0644\u0628 \u0627\u0644\u0645\u0641\u0631\u0648\u0636 \u064A\u0648\u0635\u0644\u0647\u0627 \u0628\u0646\u0641\u0633\u0647\u060C \u0648\u0645\u0645\u0646\u0648\u0639 \u064A\u0643\u0631\u0631 \u0646\u0635 \u0627\u0644\u0640label. \u0644\u0648 \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u062A\u0636\u064A\u0641\u0647\u0627\u060C \u0633\u064A\u0628 \u0627\u0644\u0640hint \u0641\u0627\u0636\u064A "".',
       '\u0631\u062F\u0651 \u0628\u0640JSON \u0641\u0642\u0637\u060C \u0628\u0627\u0644\u0634\u0643\u0644: [{"label":"...","hint":"...","minutes":8}]'
     ].join("\n"),
     user: `\u0627\u0644\u062F\u0631\u0633: ${lesson.title}
@@ -34248,6 +35447,9 @@ ${pages}
 \u0627\u0644\u0646\u0635:
 ${body}`
   };
+}
+function toLessonShape(row) {
+  return { title: row.title, pageStart: row.page_start, pageEnd: row.page_end, text: row.text };
 }
 async function runModel(env, model, prompt) {
   if (model.startsWith("@cf/")) {
@@ -34332,7 +35534,9 @@ async function runModel(env, model, prompt) {
           maxOutputTokens: 3e3,
           temperature: 0.3,
           responseMimeType: "application/json",
-          .../flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}
+          /* flash-lite بيرفض thinkingConfig بـ400 INVALID_ARGUMENT (من غير ما
+             يسمّي الحقل)، فبيتبعت للـflash بس. */
+          .../flash/.test(model) && !/lite/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}
         }
       })
     });
@@ -34363,7 +35567,8 @@ async function runModelWithRetry(env, model, prompt) {
 }
 function stepsChain(env) {
   const hydrogen = env.GEMINI_MODEL ?? "gemini-4-hydrogen";
-  return [hydrogen, OPENROUTER_MODEL, FLASH_MODEL, LITE_MODEL].filter((model) => Boolean(model));
+  const workersAi = env.AI ? CF_FALLBACK_MODEL : null;
+  return [hydrogen, OPENROUTER_MODEL, FLASH_MODEL, LITE_MODEL, workersAi].filter((model) => Boolean(model));
 }
 async function readLessonText(db, code) {
   if (!db) return null;
@@ -34374,21 +35579,21 @@ async function readLessonText(db, code) {
     return null;
   }
 }
-async function readCachedSteps(db, code) {
+async function readCachedSteps(db, code, version2 = PROMPT_VERSION) {
   if (!db) return null;
   try {
     const row = await db.prepare("SELECT steps_json, prompt_version FROM lesson_steps WHERE code = ?").bind(code).first();
-    if (!row || row.prompt_version !== PROMPT_VERSION) return null;
+    if (!row || row.prompt_version !== version2) return null;
     const parsed = JSON.parse(row.steps_json);
     return Array.isArray(parsed) && parsed.length >= 3 ? parsed : null;
   } catch {
     return null;
   }
 }
-async function writeCachedSteps(db, code, steps, model = STEPS_MODEL) {
+async function writeCachedSteps(db, code, steps, model = STEPS_MODEL, version2 = PROMPT_VERSION) {
   if (!db) return;
   try {
-    await db.prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at").bind(code, JSON.stringify(steps), model, PROMPT_VERSION, (/* @__PURE__ */ new Date()).toISOString()).run();
+    await db.prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at").bind(code, JSON.stringify(steps), model, version2, (/* @__PURE__ */ new Date()).toISOString()).run();
   } catch {
   }
 }
@@ -34416,7 +35621,7 @@ async function pregenStepsBatch(env, limit = 6) {
       failures.push({ code, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635" });
       continue;
     }
-    const prompt = buildStepsPrompt(lesson);
+    const prompt = buildStepsPrompt(toLessonShape(lesson));
     let ok = false;
     let reason = "\u0645\u0641\u064A\u0634 \u0646\u0635";
     let quotaHit = false;
@@ -34431,7 +35636,7 @@ async function pregenStepsBatch(env, limit = 6) {
         reason = reply.error ?? "\u0646\u0635 \u0641\u0627\u0636\u064A";
         continue;
       }
-      const parsed = parseGeneratedStepsDetailed(reply.text, lesson);
+      const parsed = parseGeneratedStepsDetailed(reply.text, toLessonShape(lesson));
       if (parsed.steps && parsed.steps.length >= 3) {
         await writeCachedSteps(env.DB, code, parsed.steps, model);
         ok = true;
@@ -34469,13 +35674,13 @@ async function debugStepsForLesson(env, code) {
   if (!lesson) return { ...base, parseReason: "\u0645\u0641\u064A\u0634 \u0646\u0635 \u0644\u0644\u062F\u0631\u0633 \u0641\u064A lesson_texts" };
   base.hasText = true;
   base.textChars = (lesson.text ?? "").length;
-  const prompt = buildStepsPrompt(lesson);
+  const prompt = buildStepsPrompt(toLessonShape(lesson));
   const attempts = [];
   for (const model of stepsChain(env)) {
     const t0 = Date.now();
     const reply = await runModelWithRetry(env, model, prompt);
     const ms = Date.now() - t0;
-    const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, lesson) : { steps: null, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635", rejected: [] };
+    const parsed = reply.text ? parseGeneratedStepsDetailed(reply.text, toLessonShape(lesson)) : { steps: null, reason: "\u0645\u0641\u064A\u0634 \u0646\u0635", rejected: [] };
     attempts.push({ model, ms, error: reply.error, finishReason: reply.finishReason, usage: reply.usage, textLen: reply.text.length, raw: reply.text.slice(0, 1200), parseReason: parsed.reason });
     if (!reply.error && reply.text && parsed.steps) {
       return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
@@ -34487,25 +35692,164 @@ async function debugStepsForLesson(env, code) {
   }
   return { ...base, answeredBy: null, attempts };
 }
-async function stepsForLesson(env, code, options = {}) {
-  const cached2 = await readCachedSteps(env.DB, code);
-  if (cached2) return cached2;
-  if (options.generate === false) return null;
+function shortError(value) {
+  const text = String(value ?? "").replace(/\{[\s\S]*$/, "").replace(/\s+/g, " ").trim();
+  return text.length > 0 ? text.slice(0, 160) : null;
+}
+async function stepsForLessonDetailed(env, code, options = {}) {
+  const kind = options.kind ?? "lecture";
+  const { method, def } = studyMethodFor(code, { kind, minutes: options.minutes ?? null });
+  const review = kind === "review";
+  const cacheKey = review ? `${code}#review#${method?.variant ?? "quick"}` : code;
+  const cacheVersion = review ? REVIEW_PROMPT_VERSION : PROMPT_VERSION;
+  const cached2 = await readCachedSteps(env.DB, cacheKey, cacheVersion);
+  if (cached2) return { steps: cached2, from: "cache", reason: null, detail: null, method };
+  if (options.generate === false) {
+    return { steps: null, from: null, reason: "cache-only", detail: "\u0645\u0641\u064A\u0634 \u062E\u0637\u0648\u0627\u062A \u0645\u062A\u0648\u0644\u0651\u062F\u0629 \u0644\u0644\u062F\u0631\u0633 \u062F\u0647 \u0644\u0633\u0647", method };
+  }
   const lesson = await readLessonText(env.DB, code);
-  if (!lesson) return null;
-  const prompt = buildStepsPrompt(lesson);
+  if (!lesson) {
+    return { steps: null, from: null, reason: "no-text", detail: "\u0645\u0641\u064A\u0634 \u0646\u0635 \u0645\u0633\u062A\u062E\u0631\u062C \u0644\u0644\u062F\u0631\u0633 \u062F\u0647 \u0644\u0633\u0647", method };
+  }
+  const prompt = buildStepsPrompt(toLessonShape(lesson), def, {
+    kind,
+    variant: method?.variant ?? "quick",
+    minutes: options.minutes ?? null
+  });
+  let lastError = null;
+  let lastReject = null;
   for (const model of stepsChain(env)) {
     const reply = await runModelWithRetry(env, model, prompt);
-    if (reply.error || !reply.text) continue;
-    const steps = parseGeneratedSteps(reply.text, lesson);
-    if (!steps) continue;
-    await writeCachedSteps(env.DB, code, steps, model);
-    return steps;
+    if (reply.error || !reply.text) {
+      lastError = reply.error ?? lastError;
+      continue;
+    }
+    const parsed = parseGeneratedStepsDetailed(reply.text, toLessonShape(lesson));
+    if (!parsed.steps) {
+      lastReject = parsed.reason ?? lastReject;
+      continue;
+    }
+    await writeCachedSteps(env.DB, cacheKey, parsed.steps, model, cacheVersion);
+    return { steps: parsed.steps, from: "lesson", reason: null, detail: null, method };
   }
-  return null;
+  if (lastReject) return { steps: null, from: null, reason: "rejected", detail: shortError(lastReject), method };
+  return { steps: null, from: null, reason: "model-error", detail: shortError(lastError) ?? "\u0643\u0644 \u0627\u0644\u0645\u0648\u062F\u064A\u0644\u0627\u062A \u0641\u0634\u0644\u062A", method };
+}
+
+// edge-worker/legal-page.ts
+var BRAND = "\u0645\u0650\u062D\u0648\u0631";
+var BRAND_TAGLINE = "\u0645\u0646\u0635\u0629 \u0645\u0630\u0627\u0643\u0631\u0629 \u0644\u0637\u0644\u0628\u0629 \u0627\u0644\u062B\u0627\u0646\u0648\u064A";
+function escapeHtml2(value) {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function renderBlock(block) {
+  if (block.kind === "p") return `<p>${escapeHtml2(block.text)}</p>`;
+  const items = block.items.map((item2) => `<li>${escapeHtml2(item2)}</li>`).join("");
+  return `<ul>${items}</ul>`;
+}
+function renderSection(section) {
+  return `<section>
+<h2>${escapeHtml2(section.heading)}</h2>
+${section.blocks.map(renderBlock).join("\n")}
+</section>`;
+}
+var PAGE_CSS = `
+:root{color-scheme:light dark;--bg:#faf7f4;--card:#fffdfb;--text:#14171a;--muted:#6a6157;--edge:#e4dcd3;--accent:#9a4a12}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1b1f23;--text:#f2ece4;--muted:#a9a199;--edge:#2b3136;--accent:#f0a06a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:16px;line-height:1.9}
+a{color:var(--accent)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:720px;margin:0 auto;padding:16px 16px 0}
+.brand{font-weight:700;font-size:17px;color:var(--text);text-decoration:none}
+.brand span{display:block;font-size:11.5px;font-weight:400;color:var(--muted);line-height:1.4}
+nav{display:flex;gap:6px}
+nav a{padding:6px 10px;border:1px solid var(--edge);border-radius:999px;font-size:12.5px;text-decoration:none;color:var(--text);background:var(--card)}
+nav a[aria-current="page"]{border-color:var(--accent);color:var(--accent);font-weight:700}
+main{max-width:720px;margin:0 auto;padding:16px 16px 48px}
+h1{margin:12px 0 4px;font-size:23px;line-height:1.4}
+.meta{margin:0 0 16px;font-size:12.5px;color:var(--muted)}
+.lead{margin:0 0 22px;font-size:15px;color:var(--muted)}
+h2{margin:26px 0 6px;font-size:16px;line-height:1.5}
+p{margin:0 0 10px}
+ul{margin:0 0 10px;padding-inline-start:20px}
+li{margin-bottom:7px}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--edge);font-size:12px;color:var(--muted)}
+.back{display:inline-block;margin-top:18px;padding:9px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--card);color:var(--text);text-decoration:none;font-size:13.5px}
+@media (max-width:400px){body{font-size:15.5px}main{padding:12px 14px 40px}h1{font-size:21px}}
+`.trim();
+function renderLegalDocument(doc, origin) {
+  const otherDoc = doc.slug === "terms" ? PRIVACY_DOC : TERMS_DOC;
+  const canonical = `${origin}/${doc.slug}`;
+  const navTerms = doc.slug === "terms" ? `<a href="/terms" aria-current="page">\u0627\u0644\u0634\u0631\u0648\u0637</a>` : `<a href="/terms">\u0627\u0644\u0634\u0631\u0648\u0637</a>`;
+  const navPrivacy = doc.slug === "privacy" ? `<a href="/privacy" aria-current="page">\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629</a>` : `<a href="/privacy">\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629</a>`;
+  return `<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml2(doc.title)} \u2014 ${BRAND}</title>
+<meta name="description" content="${escapeHtml2(doc.lead)}">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="${escapeHtml2(canonical)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${escapeHtml2(`${doc.title} \u2014 ${BRAND}`)}">
+<meta property="og:description" content="${escapeHtml2(doc.lead)}">
+<meta property="og:url" content="${escapeHtml2(canonical)}">
+<meta property="og:locale" content="ar_EG">
+<style>${PAGE_CSS}</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="/">${BRAND}<span>${BRAND_TAGLINE}</span></a>
+<nav>${navTerms}${navPrivacy}</nav>
+</header>
+<main>
+<article>
+<h1>${escapeHtml2(doc.title)}</h1>
+<p class="meta">\u0627\u0644\u0646\u0633\u062E\u0629 ${escapeHtml2(doc.version)} \xB7 \u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B ${escapeHtml2(doc.updatedAt)}</p>
+<p class="lead">${escapeHtml2(doc.lead)}</p>
+${doc.sections.map(renderSection).join("\n")}
+</article>
+<p class="foot">${escapeHtml2(LEGAL_FOOTNOTE)}</p>
+<a class="back" href="/">\u0631\u062C\u0648\u0639 \u0644\u0644\u062A\u0637\u0628\u064A\u0642</a>
+<p class="foot"><a href="/${otherDoc.slug}">${escapeHtml2(otherDoc.title)}</a></p>
+</main>
+</body>
+</html>
+`;
+}
+function legalDocumentResponse(pathname, origin, method) {
+  const verb = method.toUpperCase();
+  if (verb !== "GET" && verb !== "HEAD") return null;
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  const doc = path === "/terms" ? TERMS_DOC : path === "/privacy" ? PRIVACY_DOC : null;
+  if (!doc) return null;
+  const headers = {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "public, max-age=300",
+    "x-content-type-options": "nosniff",
+    /* الصفحة دي مش تطبيق: مفيش سكربت، ومفيش حاجة تتفتح على إطار. */
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
+    "x-frame-options": "DENY"
+  };
+  const html = renderLegalDocument(doc, origin);
+  return new Response(verb === "HEAD" ? null : html, { status: 200, headers });
 }
 
 // edge-worker/sie-worker.ts
+var DEVICE_COOKIE = "mw_device";
+var DEVICE_COOKIE_MAX_AGE = 365 * 86400;
+var DEVICE_TRIAL_LIMIT = 3;
+function readDeviceKey(cookies) {
+  const raw = cookies[DEVICE_COOKIE];
+  return raw && /^[a-f0-9]{32}$/.test(raw) ? raw : null;
+}
+function newDeviceKey() {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
 var isolateCache = /* @__PURE__ */ new Map();
 var AI_CALLS_PER_MINUTE = 12;
 async function aiRateLimited(db, userId) {
@@ -34823,8 +36167,75 @@ var sie_worker_default = {
       })()
     );
   },
+  /*
+   * أي خطأ غير متوقع في الـworker بيعدي من هنا قبل ما الطالب يشوفه: بيتسجل
+   * بمعلومة تنفع (المسار، الكود، الوقت، رقم الـrequest)، والطالب بياخد رد
+   * بيقول الحقيقة — JSON لو الطلب API، وصفحة فيها زرار «جرّب تاني» لو صفحة.
+   */
   async fetch(request, env, ctx) {
+    try {
+      return await this.handle(request, env, ctx);
+    } catch (error62) {
+      const url2 = new URL(request.url);
+      const info = {
+        kind: "unhandled",
+        message: error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62),
+        detail: error62 instanceof Error ? error62.stack ?? null : null,
+        path: url2.pathname,
+        method: request.method,
+        ua: request.headers.get("user-agent"),
+        ray: request.headers.get("cf-ray")
+      };
+      const work = logWorkerError(env, info);
+      if (ctx?.waitUntil) ctx.waitUntil(work);
+      else await work;
+      console.error("unhandled worker error", info.message);
+      if (url2.pathname.startsWith("/api/")) {
+        return new Response(
+          JSON.stringify({
+            errorAr: "\u062D\u0635\u0644 \u062E\u0637\u0623 \u0639\u0646\u062F\u0646\u0627 \u2014 \u0627\u0644\u0645\u0634\u0643\u0644\u0629 \u0645\u0634 \u0641\u064A \u062D\u0633\u0627\u0628\u0643. \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A.",
+            code: "internal"
+          }),
+          {
+            status: 500,
+            headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+          }
+        );
+      }
+      return new Response(
+        `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>\u0645\u0650\u062D\u0648\u0631 \u2014 \u062D\u0635\u0644 \u062E\u0637\u0623</title></head><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#0f1113;color:#f2efe9;font-family:system-ui,sans-serif;padding:24px"><div style="max-width:420px;text-align:center"><h1 style="font-size:20px;margin:0 0 10px">\u062D\u0635\u0644 \u062E\u0637\u0623 \u0639\u0646\u062F\u0646\u0627</h1><p style="font-size:14px;line-height:1.9;color:#b9b3a9;margin:0 0 18px">\u0627\u0644\u0645\u0634\u0643\u0644\u0629 \u0645\u0634 \u0641\u064A \u062D\u0633\u0627\u0628\u0643\u060C \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0645\u062D\u0641\u0648\u0638\u0629. \u062C\u0631\u0651\u0628 \u062A\u0641\u062A\u062D \u0627\u0644\u0635\u0641\u062D\u0629 \u062A\u0627\u0646\u064A.</p><button onclick="location.reload()" style="padding:10px 18px;border-radius:12px;border:1px solid #3a3f45;background:#1a1d21;color:#f2efe9;font-size:14px;font-weight:700;cursor:pointer">\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A</button></div></body></html>`,
+        {
+          status: 500,
+          headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }
+        }
+      );
+    }
+  },
+  async handle(request, env, ctx) {
     const url2 = new URL(request.url);
+    if (url2.pathname === "/api/client-error" && request.method === "POST") {
+      let payload = {};
+      try {
+        payload = await request.json();
+      } catch {
+        payload = {};
+      }
+      const message = typeof payload.message === "string" ? payload.message : "client crash";
+      const component = typeof payload.component === "string" ? payload.component : "";
+      const path = typeof payload.path === "string" ? payload.path : url2.pathname;
+      const work = logWorkerError(env, {
+        kind: "client",
+        message,
+        detail: component || null,
+        path,
+        method: "render",
+        ua: request.headers.get("user-agent"),
+        ray: request.headers.get("cf-ray")
+      });
+      if (ctx?.waitUntil) ctx.waitUntil(work);
+      else await work;
+      return new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
+    }
     const readApi = await handleReadApi(request, env, url2);
     if (readApi) return readApi;
     if (url2.pathname.startsWith("/api/telegram/webhook/")) {
@@ -34919,6 +36330,13 @@ var sie_worker_default = {
           if (recovery.setCookie) setCookies.push(recovery.setCookie);
           return jsonResponse2(recovery.body, recovery.status, setCookies);
         }
+        const existingDeviceKey = readDeviceKey(cookies);
+        const deviceKey = existingDeviceKey ?? newDeviceKey();
+        if (!existingDeviceKey) {
+          setCookies.push(
+            `${DEVICE_COOKIE}=${deviceKey}; Path=/; HttpOnly; SameSite=Lax; ${isHttps ? "Secure; " : ""}Max-Age=${DEVICE_COOKIE_MAX_AGE}`
+          );
+        }
         const res2 = await handleAuthHttp(
           {
             method,
@@ -34955,8 +36373,10 @@ var sie_worker_default = {
           // here is one indexed query, and it means a student who signs in on a
           // new phone is not asked to enter his platforms again.
           env.DB ? async (userId) => {
+            const db = env.DB;
+            if (!db) return false;
             try {
-              const rows = await createD1PlatformStore(env.DB).listConnections(userId);
+              const rows = await createD1PlatformStore(db).listConnections(userId);
               return rows.length > 0;
             } catch {
               return false;
@@ -34967,6 +36387,32 @@ var sie_worker_default = {
             const db = env.DB;
             const account = accountStore ? await accountStore.findById(userId) : null;
             await deleteAccountData(db, userId, account?.identifierNormalized ?? "");
+          } : void 0,
+          // Whether mail can go out at all: the reset screen says so up front
+          // instead of sending the student to an inbox that stays empty.
+          Boolean(env.RESEND_API_KEY),
+          // هل الحساب الجديد ده بياخد تجربة؟ السؤال عن الجهاز: كل حساب بيتسجل
+          // من جهاز بيسيب صف واحد في device_trials، وأول ٣ صفوف بتاخد تجربة.
+          env.DB ? async (accountId) => {
+            try {
+              const db = env.DB;
+              const counted = await db.prepare("SELECT COUNT(*) AS n FROM device_trials WHERE device_key = ?1").bind(deviceKey).first();
+              const used = Number(counted?.n ?? 0);
+              if (used >= DEVICE_TRIAL_LIMIT) return { trialDays: null };
+              await db.prepare(
+                `INSERT INTO device_trials (device_key, account_id, trial_started_at, ua_hint)
+                       VALUES (?1, ?2, ?3, ?4)
+                       ON CONFLICT (device_key, account_id) DO NOTHING`
+              ).bind(
+                deviceKey,
+                accountId,
+                (/* @__PURE__ */ new Date()).toISOString(),
+                (request.headers.get("user-agent") ?? "").slice(0, 160)
+              ).run();
+              return { trialDays: TRIAL_DAYS };
+            } catch {
+              return { trialDays: TRIAL_DAYS };
+            }
           } : void 0
         );
         if (res2.setCookie) setCookies.push(res2.setCookie);
@@ -35171,6 +36617,19 @@ var sie_worker_default = {
             setCookies
           );
         }
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse2(
+            {
+              source: "facts",
+              model: null,
+              facts,
+              insight: factsOnly,
+              noteAr: "\u0628\u0639\u0651\u062F\u062A \u0634\u0648\u064A\u0629 \u0639\u0646 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u2014 \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A"
+            },
+            429,
+            setCookies
+          );
+        }
         const runner = runnerFor(request, env);
         const insightKind = question ? `progress:v2:q:${question}` : "progress:v2";
         const insightFingerprint = fingerprintOf({ facts, question });
@@ -35236,6 +36695,7 @@ var sie_worker_default = {
             setCookies
           );
         }
+        const tPlatforms0 = performance.now();
         try {
           const res2 = await handlePlatformsHttp(
             {
@@ -35248,30 +36708,68 @@ var sie_worker_default = {
             createD1PlatformStore(env.DB)
           );
           const authOut = jsonResponse2(res2.body, res2.status, setCookies);
-          authOut.headers.set("x-sie-timing", `auth=${Math.round(performance.now() - tAuth0)}`);
+          authOut.headers.set("x-sie-timing", `platforms=${Math.round(performance.now() - tPlatforms0)}`);
           return authOut;
-        } catch {
+        } catch (error62) {
+          const detail = error62 instanceof Error ? `${error62.name}: ${error62.message}` : String(error62);
+          console.error("platforms handler failed", detail);
+          const work = logWorkerError(env, {
+            kind: "platforms",
+            message: detail,
+            detail: error62 instanceof Error ? error62.stack ?? null : null,
+            path: url2.pathname,
+            method,
+            userId: viewer.userId,
+            ua: request.headers.get("user-agent"),
+            ray: request.headers.get("cf-ray")
+          });
+          if (ctx?.waitUntil) ctx.waitUntil(work);
+          else await work;
           return jsonResponse2(
-            { errorAr: "\u0645\u062E\u0632\u0646 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0645\u0634 \u062C\u0627\u0647\u0632 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u2014 \u0645\u062D\u062A\u0627\u062C \u062A\u0634\u063A\u064A\u0644 \u062A\u0631\u062D\u064A\u0644 \u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A (0002)" },
+            {
+              errorAr: "\u062D\u0641\u0638 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0645\u0646\u0635\u0627\u062A \u0648\u0642\u0639 \u0639\u0644\u0649 \u0627\u0644\u0633\u064A\u0631\u0641\u0631 \u2014 \u0627\u0644\u0645\u0634\u0643\u0644\u0629 \u0639\u0646\u062F\u0646\u0627 \u0645\u0634 \u0639\u0646\u062F\u0643\u060C \u0648\u0628\u0646\u0635\u0644\u0651\u062D\u0647\u0627",
+              code: "platforms_failed",
+              detail
+            },
             503,
             setCookies
           );
         }
       }
       if (method === "GET" && url2.pathname === "/api/core/study-steps") {
-        const code = lessonCodeFromNodeId(url2.searchParams.get("nodeId") ?? "");
+        const wantsGenerate = (url2.searchParams.get("generate") ?? "1") !== "0";
+        if (wantsGenerate && !viewer.userId) {
+          return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
+        }
+        if (wantsGenerate && await aiRateLimited(env.DB, viewer.userId ?? "")) {
+          return jsonResponse2({ errorAr: "\u0628\u0639\u0651\u062F\u062A \u0634\u0648\u064A\u0629 \u0639\u0646 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u2014 \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" }, 429, setCookies);
+        }
+        const nodeId = url2.searchParams.get("nodeId") ?? "";
+        const code = lessonCodeFromNodeId(nodeId);
+        const kindParam = (url2.searchParams.get("kind") ?? url2.searchParams.get("type") ?? "").toLowerCase();
+        const kind = /^node_review_/.test(nodeId) || kindParam === "review" || kindParam === "quiz" ? "review" : "lecture";
+        const minutesParam = Number(url2.searchParams.get("minutes") ?? "");
+        const minutes = Number.isFinite(minutesParam) && minutesParam > 0 ? Math.round(minutesParam) : null;
+        const lessonIds = (url2.searchParams.get("lessonIds") ?? "").split(",").map((value) => value.trim()).filter(Boolean);
+        const reviewCode = kind === "review" && !code ? lessonIds.map((id) => lessonCodeFromNodeId(id)).find((value) => Boolean(value)) ?? null : null;
         if (url2.searchParams.get("debug") === "1") {
           const debug = code ? await debugStepsForLesson(env, code) : { code: null, parseReason: "\u0627\u0644\u0645\u0641\u062A\u0627\u062D \u0645\u0634 \u062F\u0631\u0633" };
           return jsonResponse2(debug, 200, setCookies);
         }
         const generate = (url2.searchParams.get("generate") ?? "1") !== "0";
-        const steps = code ? await stepsForLesson(env, code, { generate }) : null;
+        const outcome = code ?? reviewCode ? await stepsForLessonDetailed(env, code ?? reviewCode, { generate, kind, minutes }) : { steps: null, from: null, reason: "bad-node", detail: "\u0644\u0633\u0647 \u0628\u0646\u062C\u0645\u0639 \u062E\u0637\u0648\u0627\u062A \u0627\u0644\u062F\u0631\u0633 \u062F\u0647 \u2014 \u062F\u064A \u062E\u0637\u0648\u0627\u062A \u0645\u0624\u0642\u062A\u0629 \u0644\u062D\u062F \u0645\u0627 \u062A\u062C\u0647\u0632", method: null };
         return jsonResponse2(
           {
-            nodeId: url2.searchParams.get("nodeId") ?? "",
+            nodeId,
             code,
-            steps: steps ?? [],
-            origin: steps ? "lesson" : "template"
+            steps: outcome.steps ?? [],
+            origin: outcome.steps ? "lesson" : "template",
+            reason: outcome.steps ? null : outcome.reason,
+            detailAr: outcome.steps ? null : outcome.detail,
+            fromCache: outcome.from === "cache",
+            /* الطريقة اللي المكتبة اختارتها: اسمها وخطواتها الأصلية ومصدرها،
+               والشاشة بتعرض خطوات الدرس جواها. */
+            method: outcome.method
           },
           200,
           setCookies
@@ -35362,6 +36860,11 @@ var sie_worker_default = {
       "/horizon",
       "/follow",
       "/account",
+      "/login",
+      "/terms",
+      "/waitlist",
+      "/privacy",
+      "/consent",
       "/account/delete",
       "/account/forgot",
       "/reset-password",
@@ -35384,6 +36887,8 @@ var sie_worker_default = {
         }
       );
     }
+    const legalPage = legalDocumentResponse(url2.pathname, SUCCESSOR, request.method);
+    if (legalPage) return legalPage;
     if (env.ASSETS) {
       if (url2.pathname === "/sw.js" || url2.pathname === "/manifest.webmanifest") {
         const res = await env.ASSETS.fetch(request);
