@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { durationAr, tasksAr } from "../../copy/format";
 import { arDigits, arTitle } from "../../copy/ar";
+import { isolateLatin } from "../../copy/bidi";
 import type { CanvasNode } from "./CanvasBoard";
 import { Station, type BranchItem } from "./Station";
 import { elbowPath } from "./pathLayout";
@@ -379,7 +380,9 @@ export function Spine({
                           <span className={styles.satDot} aria-hidden="true">
                             {step.done ? "✓" : arDigits(step.order ?? si + 1)}
                           </span>
-                          <span className={styles.satTitle}>{step.label}</span>
+                          {/* كل مقطع لاتيني جوه التعليمة معزول: «SECTION A:
+                              Social Reflection» كان بيتقري مرتين وبترتيب غلط. */}
+                          <span className={styles.satTitle}>{isolateLatin(step.label)}</span>
                           <span className={styles.satCount}>
                             {step.done ? "تم ✓" : step.minutes > 0 ? durationAr(step.minutes) : ""}
                           </span>

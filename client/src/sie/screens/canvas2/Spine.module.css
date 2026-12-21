@@ -233,10 +233,13 @@
 }
 .satDot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .sat[data-done="true"] .satDot { background: var(--done, #5BA187); }
-/* عنوان الخطوة: سطرين مقروءين وبعدهم «…». كان سطر واحد بـ`nowrap` فبيقص
-   أي عنوان طويل؛ ولما سِيبته يلفّ من غير حد، الصف طول وطلع على الصف اللي
-   فوقه وغطّى رسالة «الخطوات لسه بتتخطط». الحد هنا هو اللي بيمنع التركيب،
-   والهوامش الجانبية بتوقّفه قبل عمود النقط. */
+/* عنوان الخطوة: الخطوة بتاخد السطور اللي محتاجاها.
+   كان `-webkit-line-clamp: 3` بيقصّ تعليمة في نصها («…تجيب عن تساؤل تا»)،
+   والطالب مش هينفّذ تعليمة مقطوعة. الحد كان بيتحط لما الصفوف كانت
+   `position:absolute` على `--row-h` ثابت، فالصف الطويل كان بيركب على اللي
+   تحته؛ دلوقتي الصفوف grid في التدفق، فالصف بيمدّ نفسه والنص تحته بيتزحلق.
+   `unicode-bidi: isolate` مع `<bdi>` حوالين كل مقطع لاتيني: من غيرهم
+   الخوارزمية بتعيد ترتيب كلمات المقطع فتتقري الجملة مرتين. */
 .satTitle {
   font-size: 12.5px;
   line-height: 1.3;
@@ -244,10 +247,7 @@
   white-space: normal;
   overflow-wrap: anywhere;
   padding-inline-end: 10px;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  unicode-bidi: isolate;
 }
 .satCount { font-size: 11px; line-height: 1; color: var(--ink-muted, #8A8178); }
 
