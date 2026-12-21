@@ -378,7 +378,7 @@ export function YearScreen() {
               return "مفيش خطة مدرسة متسجلة";
             })()}
             {isAhead ? ` · ${AR.year.aheadNote}` : ""}
-          </>
+          </span>
         )}
       </>
     );
