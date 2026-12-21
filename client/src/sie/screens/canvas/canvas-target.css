@@ -2024,10 +2024,22 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   font-size: 12px;
   color: var(--text-faint);
 }
+.mw-min {
+  /* عمود: الإجمالي، سطر الملخّص، الرسم، محور الأيام — والرسم بياخد الفايض
+     عشان الكارت يفضل بنفس ارتفاعه. */
+  display: flex;
+  flex-direction: column;
+  /* بلا height:100% — الـflex كان بيسحق الرسم لشريط رفيع (التعبئة تحت الخط
+     اختفت). الكارت ياخد ارتفاع محتواه، والجسم min-height يفضل ١٥٨. */
+  height: auto;
+  min-height: 0;
+}
 .mw-min-svg {
   display: block;
   width: 100%;
   height: auto;
+  /* طوله الطبيعي: أي سحق للارتفاع بيقصّ تعبئة المساحة تحت الخط. */
+  flex: 0 0 auto;
 }
 .mw-min-days {
   display: flex;
@@ -2046,8 +2058,8 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   direction: rtl;
 }
 .mw-act-body {
-  height: 158px;
-  min-height: 0;
+  height: auto;
+  min-height: 158px;
 }
 /* Title on the left, the two views on the right; the total never overflows. */
 .mw-act-head h4 {
@@ -2097,6 +2109,16 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .mw-act-body .mw-act-foot {
   margin: 0;
   line-height: 1.2;
+}
+/* الرسم كان بينسحق لشريط لما العمود بقى flex (التعبئة تحت الخط اختفت)؛
+   ارتفاع ثابت على الواسع يرجّعه زي ما كان. */
+@media (min-width: 1024px) {
+  .mw-act-body .mw-min-svg { height: 64px; }
+}
+/* الملخّص فوق الرسم: مسافة تحته قبل الرسم، ومسافة فوقه بعد الإجمالي. */
+.mw-min .mw-act-foot {
+  margin: 2px 0 6px;
+  line-height: 1.25;
 }
 
 /* The tablet card: the same week card, shorter columns and larger labels. */
@@ -2671,8 +2693,8 @@ body {
        dock, and the card (326) fell outside the scroll window (ends at 572),
        so its bottom was cut. The stage takes that space: 800 - 150 = 650,
        with the dock sitting at 690. */
-    height:calc(100dvh - 150px)!important;
-    max-height:calc(100dvh - 150px)!important;
+    height:calc(100dvh - 144px)!important;
+    max-height:calc(100dvh - 144px)!important;
     overflow:visible!important;
   }
   .mw-spine-slot{

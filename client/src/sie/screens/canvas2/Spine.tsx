@@ -7,6 +7,13 @@ import { elbowPath } from "./pathLayout";
 import { useStudySteps } from "../../core/studySteps";
 import styles from "./Spine.module.css";
 
+/* «واجب النظري — محاضرة 6 · 45 درجة»: الرقم اللي بعد «·» كان بيلزق في رقم
+   المحاضرة، فـ«٦ · ٤٥» بتتقري «٦٠٥». بنفصل الدرجة ونرسمها بنص أصغر. */
+function splitMarks(title: string): { head: string; marks: string } {
+  const m = /^(.*?)\s*[·•]\s*(\d+(?:[.,]\d+)?)\s*درجة\s*$/.exec(title);
+  return m ? { head: m[1], marks: `${m[2]} درجة` } : { head: title, marks: "" };
+}
+
 function isDone(node: CanvasNode): boolean {
   return node.status === "done" || node.status === "تم";
 }
@@ -166,6 +173,16 @@ export function Spine({
       aria-label="خطة النهاردة"
       aria-orientation="vertical"
     >
+      {/* تدرّج وصلات البلاطات: مرة واحدة للصفحة كلها. */}
+      <svg className={styles.wireDefs} aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="mw-wire-fade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.9" />
+            <stop offset="50%" stopColor="var(--accent)" stopOpacity="0.38" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.06" />
+          </linearGradient>
+        </defs>
+      </svg>
       {nodes.map((node, index) => {
         const done = isDone(node);
         const missed = missedIds?.includes(node.id) ?? false;
@@ -337,13 +354,18 @@ export function Spine({
                       /* البلاطات بتتعلّق من الريل: موضعها من القياس، مش من عرض الخانة. */
                       style={branch ? { left: branch.tileLeft } : undefined}
                     >
-                      {steps.slice(0, 4).map((step) => (
+                      {steps.slice(0, 4).map((step, si) => (
                         <li
                           key={step.id}
                           className={styles.sat}
                           data-done={step.done ? "true" : undefined}
                           data-state={step.done ? "done" : step.id === currentStepId ? "now" : "later"}
                         >
+                          {/* الوصلة للكارت: منحنى بيتوهّج، بيفتح لفوق للبلاطة
+                              العليا ولفوق للّي تحتها. */}
+                          <svg className={styles.satWire} viewBox="0 0 44 22" aria-hidden="true" focusable="false">
+                            <path d={si < 2 ? "M0 11 C 15 11 24 5 44 5" : "M0 11 C 15 11 24 17 44 17"} />
+                          </svg>
                           <span className={styles.satDot} aria-hidden="true" />
                           <span className={styles.satTitle}>{step.label}</span>
                           <span className={styles.satCount}>
@@ -364,7 +386,17 @@ export function Spine({
                       {pill}
                     </span>
                   </span>
-                  <span className={styles.lineTitle} id={`path-t-${node.id}`}><bdi>{arTitle(node.title)}</bdi></span>
+                  {(() => {
+                    const parts = splitMarks(node.title ?? "");
+                    return (
+                      <span className={styles.lineTitle} id={`path-t-${node.id}`}>
+                        <bdi>{arTitle(parts.head)}</bdi>
+                        {parts.marks ? (
+                          <span className={styles.lineMarks}>{arTitle(parts.marks)}</span>
+                        ) : null}
+                      </span>
+                    );
+                  })()}
                 </span>
               )}
             </li>

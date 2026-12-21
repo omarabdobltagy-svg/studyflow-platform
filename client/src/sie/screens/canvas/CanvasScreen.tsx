@@ -757,6 +757,10 @@ export function WeekActivity({
               <span className="mw-min-total">{num(total)}</span>
               <span className="mw-min-unit">دقيقة</span>
             </div>
+            {/* السطر تحت الرسم كان بيلمس محور الأيام: سطر لوحده فوقه بمسافة. */}
+            <p className="mw-act-foot">
+              {zero || total <= 0 ? "لسه مفيش وقت مسجل" : `${durationAr(total)} مسجلة من ${durationAr(plannedTotal)} مخططة`}
+            </p>
             <svg className="mw-min-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`دقائق مسجلة هذا الأسبوع ${total}`}>
               <defs>
                 <linearGradient id="mwMinFill" x1="0" y1="0" x2="0" y2="1">
@@ -784,9 +788,6 @@ export function WeekActivity({
                 <span key={d.date}>{dayName(d.date)}</span>
               ))}
             </div>
-            <p className="mw-act-foot">
-              {zero || total <= 0 ? "لسه مفيش وقت مسجل" : `${durationAr(total)} مسجلة من ${durationAr(plannedTotal)} مخططة`}
-            </p>
           </div>
         ) : (
           <div className="mw-bars">

@@ -139,6 +139,12 @@
   padding-right: calc(100% - var(--spine-x) + 14px + 12px);
   text-align: right;
 }
+.lineMarks {
+  margin-inline-start: 8px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--ink, #EDECEC) 52%, transparent);
+  font-variant-numeric: tabular-nums;
+}
 .lineTitle {
   text-align: right;
   font-size: 14px;
@@ -261,12 +267,13 @@
 /* «بوابة الواجب مقفولة» مرة واحدة، جنب أقرب عقدة جاية، على شمالها. */
 .gateTime {
   position: absolute;
-  left: calc(var(--spine-x) + 16px);
+  /* 8px from the node's edge read as riding on it; 20px clears it. */
+  left: calc(var(--spine-x) + 28px);
   top: 50%;
   transform: translateY(-50%);
   font-size: 10px;
   line-height: 1;
-  color: var(--ink-muted, #8A8178);
+  color: color-mix(in srgb, var(--ink, #EDECEC) 58%, transparent);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -274,11 +281,17 @@
 .gateLabel {
   position: absolute;
   right: calc(100% - var(--spine-x) + 12px);
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 10px;
+  /* فوق شوية مش في النص: النص في النص كان بينزل تحت حد نافذة المسرح فيتقطع. */
+  top: 4px;
+  /* It sat at 10px in --ink-muted on the dark ground and was unreadable.
+     A pill on a surface keeps it legible without shouting. */
+  font-size: 10.5px;
   line-height: 1;
-  color: var(--ink-muted, #8A8178);
+  color: color-mix(in srgb, var(--ink, #EDECEC) 84%, transparent);
+  background: color-mix(in srgb, var(--card, #17130F) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card-line, rgba(255,255,255,.12)) 90%, transparent);
+  border-radius: 999px;
+  padding: 4px 8px;
   white-space: nowrap;
 }
 
@@ -346,6 +359,8 @@
     box-shadow var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1));
 }
 
+.satWire { display: none; }
+.wireDefs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .sat {
   animation: satIn var(--d-base, 220ms) var(--ease-std, cubic-bezier(.2, .8, .2, 1)) both;
 }
@@ -650,6 +665,9 @@
 @media (min-width: 1024px) {
   .map {
     --spine-x: 50%;
+    /* 12px of air above the first node: it was flush against the top edge of
+       the stage window and read as cut. */
+    padding-top: 12px;
     /* المسرح هو الإطار: مفيش خروج عنه بالهامش السالب، وإلا الـRTL بيزحّ
        المحتوى كله شمال (قِسنا x = −٢٦٢). */
     margin-inline: 0;
@@ -748,30 +766,29 @@
     white-space: normal;
   }
   /* الوصلة من حافة البلاطة لجنب الكارت: خط بيتوهّج كل ما يقرب من الكارت. */
-  .sat::after {
-    content: "";
+  /* الوصلة من حافة البلاطة لجنب الكارت: منحنى متوهّج بتدرّج، مش خط مستقيم.
+     الـSVG جوه كل بلاطة (`.satWire`)، والتدرّج معرّف مرة واحدة في Spine. */
+  .sat::after { display: none; }
+  .satWire {
+    display: block;
     position: absolute;
     top: 50%;
-    height: 1.5px;
     width: 44px;
+    height: 22px;
+    margin-top: -11px;
+    overflow: visible;
     pointer-events: none;
-    border-radius: 2px;
   }
-  .sats > li:nth-child(1)::after,
-  .sats > li:nth-child(3)::after {
-    left: -44px;
-    background: linear-gradient(to right,
-      color-mix(in srgb, var(--accent) 70%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 18%, transparent) 60%,
-      transparent 100%);
-  }
-  .sats > li:nth-child(2)::after,
-  .sats > li:nth-child(4)::after {
-    right: -44px;
-    background: linear-gradient(to left,
-      color-mix(in srgb, var(--accent) 70%, transparent) 0%,
-      color-mix(in srgb, var(--accent) 18%, transparent) 60%,
-      transparent 100%);
+  .sats > li:nth-child(1) .satWire,
+  .sats > li:nth-child(3) .satWire { left: -44px; }
+  .sats > li:nth-child(2) .satWire,
+  .sats > li:nth-child(4) .satWire { right: -44px; transform: scaleX(-1); }
+  .satWire path {
+    fill: none;
+    stroke: url(#mw-wire-fade);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent) 55%, transparent));
   }
   /* أثناء التوليد: السطر والهيكل بعرض المسرح، مش محشورين في عمود ١١٤. */
   .satsPending,
