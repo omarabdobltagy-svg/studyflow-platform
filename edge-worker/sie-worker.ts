@@ -1068,6 +1068,16 @@ export default {
       /* خطوات الدرس: من نص الدرس نفسه، ومتولّدة مرة واحدة لكل درس.
          `generate=0` بيقرا الكاش بس — الشاشة بتستخدمه في الفتح العادي. */
       if (method === "GET" && url.pathname === "/api/core/study-steps") {
+        /* التوليد بيستهلك حصة الموديل، والراوت كان مفتوح: أي حد عنده الرابط
+           يقدر يفضّي الحصة في دقايق، وكل المستخدمين يرجعوا للقالب. التوليد
+           محتاج حساب، وقراءة الكاش (generate=0) محتاجة جلسة بس. */
+        const wantsGenerate = (url.searchParams.get("generate") ?? "1") !== "0";
+        if (wantsGenerate && !viewer.userId) {
+          return jsonResponse({ errorAr: "لازم تسجل دخول الأول" }, 401, setCookies);
+        }
+        if (wantsGenerate && (await aiRateLimited(env.DB, viewer.userId ?? ""))) {
+          return jsonResponse({ errorAr: "بعّدت شوية عن المساعد — استنى دقيقة وجرّب تاني" }, 429, setCookies);
+        }
         const nodeId = url.searchParams.get("nodeId") ?? "";
         const code = lessonCodeFromNodeId(nodeId);
         /* ?debug=1: نفس مسار التوليد، بس بيرجّع اللي الموديل قاله بالحرف وسبب
