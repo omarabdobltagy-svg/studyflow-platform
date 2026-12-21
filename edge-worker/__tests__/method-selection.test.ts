@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { buildStepsPrompt, lessonCodeFromNodeId, stepsForLessonDetailed, studyMethodFor } from "../study-steps";
+import {
+  PROMPT_VERSION,
+  REVIEW_PROMPT_VERSION,
+  buildStepsPrompt,
+  lessonCodeFromNodeId,
+  stepsForLessonDetailed,
+  studyMethodFor,
+} from "../study-steps";
 
 /**
  * اختيار الطريقة بالمدخلات التلاتة اللي عمر طلبها: المادة، والوقت، ونوع الدرس.
@@ -105,7 +112,7 @@ describe("المراجعة ليها خطوات، مش bad-node", () => {
           async first() {
             if (sql.includes("lesson_texts")) return row;
             if (sql.includes("lesson_steps")) {
-              return String(values[0]) === cacheKeyHit ? { steps_json: JSON.stringify(cachedSteps), prompt_version: "study-steps-v3-review" } : null;
+              return String(values[0]) === cacheKeyHit ? { steps_json: JSON.stringify(cachedSteps), prompt_version: REVIEW_PROMPT_VERSION } : null;
             }
             return null;
           },
@@ -169,8 +176,8 @@ describe("الكاش التدريجي: المحاضرات على القديم، 
     };
   }
 
-  it("المحاضرة بتقرا كاش v2 القديم بمفتاح الكود لوحده — مفيش تجديد جماعي", async () => {
-    const outcome = await stepsForLessonDetailed({ DB: dbWith("ARB_U1_L1", "study-steps-v2") as never }, "ARB_U1_L1", {
+  it("المحاضرة بتقرا الكاش بمفتاح الكود لوحده — مفيش تجديد جماعي", async () => {
+    const outcome = await stepsForLessonDetailed({ DB: dbWith("ARB_U1_L1", PROMPT_VERSION) as never }, "ARB_U1_L1", {
       generate: false,
       kind: "lecture",
       minutes: 60,
@@ -180,7 +187,7 @@ describe("الكاش التدريجي: المحاضرات على القديم، 
   });
 
   it("نفس الكاش مابيتقراش كمراجعة — المراجعة ليها مفتاحها ونسختها", async () => {
-    const outcome = await stepsForLessonDetailed({ DB: dbWith("ARB_U1_L1", "study-steps-v2") as never }, "ARB_U1_L1", {
+    const outcome = await stepsForLessonDetailed({ DB: dbWith("ARB_U1_L1", PROMPT_VERSION) as never }, "ARB_U1_L1", {
       generate: false,
       kind: "review",
       minutes: 30,
