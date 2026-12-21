@@ -98,7 +98,6 @@ const CanvasScreen = lazyScreen(() => import("../screens/canvas/CanvasScreen"));
 const PlanScreen = lazyScreen(() => import("../screens/week/PlanScreen"));
 const NotFoundScreen = lazyScreen(() => import("../screens/notfound/NotFoundScreen"));
 const FollowScreen = lazyScreen(() => import("../screens/follow/FollowScreen"));
-const BoardScreen = lazyScreen(() => import("../screens/board/BoardScreen"));
 const OnboardingWizard = lazyScreen(() => import("../screens/onboarding/OnboardingWizard"));
 const ProfileScreen = lazyScreen(() => import("../screens/profile/ProfileScreen"));
 const ProfileGapsScreen = lazyScreen(() => import("../screens/profile/ProfileGapsScreen"));
@@ -252,7 +251,6 @@ export function SieRoutes() {
         <Route path="/pipeline"><Redirect to="/horizon" /></Route>
         <Route path="/plan"><Redirect to="/horizon" /></Route>
         <Route path="/week" component={WeekScreen} />
-        <Route path="/board" component={BoardScreen} />
         <Route path="/year" component={YearScreen} />
         <Route path="/exams" component={ExamsScreen} />
         <Route path="/changes" component={ChangesScreen} />

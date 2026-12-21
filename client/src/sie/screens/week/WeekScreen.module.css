@@ -885,3 +885,17 @@
     justify-content: space-between;
   }
 }
+
+/* تبديل أسبوع ↔ شهر: الصفحة الجديدة بتطلع من تحت شوية وهي بتبان. */
+@keyframes viewSwapIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.viewSwap {
+  animation: viewSwapIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewSwap { animation: none; }
+}

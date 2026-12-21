@@ -366,6 +366,9 @@ export function WeekScreen() {
           </div>
         ) : null}
 
+        {/* تبديل أسبوع/شهر بيدخل بحركة، مش بيقطع: المفتاح على الحاوية بيخلّي
+            الأنيميشن تعيد نفسها مع كل تبديل. */}
+        <div key={view} className={styles.viewSwap}>
         {view === "week" ? (
           <WeekBoard
             days={weekDays.map((day) => ({ date: day.date, nodes: day.nodes, examIds: day.examIds }))}
@@ -387,6 +390,7 @@ export function WeekScreen() {
             hideHead
           />
         )}
+        </div>
 
       </div>
     );
