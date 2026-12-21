@@ -908,6 +908,9 @@ var OMAR_STATED_PROGRESS = [
 ];
 var OMAR_STATED_PROGRESS_LESSON_IDS = OMAR_STATED_PROGRESS.map((row) => row.lessonId);
 var OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
+function isPersonalScope(personalScope, isSeed) {
+  return isSeed || personalScope === true;
+}
 var OMAR_PLAN_EXCLUDED_SUBJECT_IDS = [
   /* عربي — مؤجل، مفيش بيانات.
    *
@@ -24638,7 +24641,7 @@ function buildDeterministicPlan(params) {
   const subjectOrder = new Map(CATALOG_SUBJECTS.map((s, idx) => [s.id, idx]));
   const excluded = new Set(isSeed ? OMAR_PLAN_EXCLUDED_LESSON_IDS : []);
   const excludedSubjects = new Set(isSeed ? OMAR_PLAN_EXCLUDED_SUBJECT_IDS : []);
-  const arabicBranches = ARABIC_BRANCHES;
+  const arabicBranches = isPersonalScope(student.personalScope, isSeed) ? ARABIC_BRANCHES : [];
   const branchLessons = arabicBranches.flatMap((branch) => {
     if (!branch.cursor || branch.unsettled) return [];
     const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
@@ -25978,6 +25981,7 @@ function toViewer(record2) {
     identifierMasked: maskIdentifier(record2.identifierNormalized, record2.identifierKind),
     displayName: record2.displayName,
     identifierKind: record2.identifierKind,
+    personalScope: record2.personalScope === true,
     testAccount: /^qa\.[^@]*@mehwar\.app$/i.test(record2.identifierNormalized),
     /* A phone account has no address to prove; an email account says so only
        after the link is opened. */
@@ -31531,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "7ddaaf54aa1d0bc2cd499a8029f9b667a1ca568b";
+var BUILD_COMMIT = "97990056868d4fb9d3e5ba28cb655f97fd9e7cf4";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(steps): Qwen \u062E\u0627\u0631\u062C \u0627\u0644\u0633\u0644\u0633\u0644\u0629 \u2014 \u0646\u0635 \u0641\u0627\u0636\u064A \u0648\u0662\u0660 \u062B\u0627\u0646\u064A\u0629 \u0648\u0663\u0667\u0662 \u0646\u064A\u0648\u0631\u0648\u0646 \u0641\u064A \u0643\u0644 \u0646\u062F\u0627\u0621";
-var BUILD_AT = "2026-12-21T04:22:43.593Z";
+var BUILD_SUBJECT = "Merge commit '3e9e38c7' into mehwar/account-recovery";
+var BUILD_AT = "2026-12-21T04:29:54.866Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -32343,7 +32347,8 @@ function toRecord(row) {
     sessionEpoch: row.session_epoch ?? 0,
     emailVerifiedAt: row.email_verified_at ?? null,
     recoveryEmail: row.recovery_email ?? null,
-    pendingEmail: row.pending_email ?? null
+    pendingEmail: row.pending_email ?? null,
+    personalScope: Number(row.personal_scope ?? 0) === 1
   };
 }
 function createD1AccountStore(db) {
@@ -32383,13 +32388,30 @@ function createD1AccountStore(db) {
     }
   };
 }
+var personalScopeCache = /* @__PURE__ */ new Map();
 function createD1StateStore(db) {
+  async function personalScopeFor(userId) {
+    const cached2 = personalScopeCache.get(userId);
+    if (cached2 !== void 0) return cached2;
+    try {
+      const row = await db.prepare("SELECT personal_scope FROM accounts WHERE id = ?1").bind(userId).first();
+      const value = Number(row?.personal_scope ?? 0) === 1;
+      personalScopeCache.set(userId, value);
+      return value;
+    } catch {
+      return false;
+    }
+  }
   return {
     async load(studentKey) {
       const row = await db.prepare("SELECT payload FROM states WHERE student_key = ?1").bind(studentKey).first();
       if (!row?.payload) return null;
       try {
-        return JSON.parse(row.payload);
+        const state = JSON.parse(row.payload);
+        if (state.student && studentKey.startsWith("user:")) {
+          state.student.personalScope = await personalScopeFor(studentKey.slice("user:".length));
+        }
+        return state;
       } catch {
         return null;
       }
@@ -33916,12 +33938,15 @@ async function handleRecoveryHttp(req, accounts, env) {
       return { status: 500, body: { errorAr: "\u0627\u0644\u0628\u0631\u064A\u062F \u0645\u0627\u062A\u062D\u0641\u0638\u0634 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" } };
     }
     const delivery = await sendVerificationTo(env, account.id, emailRes.normalized, req.origin);
+    const masked = maskIdentifier(emailRes.normalized, "email");
     return {
       status: 200,
       body: {
         ok: true,
         delivery,
-        recoveryEmailMasked: maskIdentifier(emailRes.normalized, "email"),
+        /* المفتاح بيرجّع نفس العمود اللي اتكتب: حساب موبايل عنده بريد استرجاع،
+           وحساب إيميل عنده بريد قيد التأكيد. */
+        ...account.identifierKind === "phone" ? { recoveryEmailMasked: masked } : { pendingEmailMasked: masked },
         messageAr: delivery === "unavailable" ? `${UNAVAILABLE_AR} \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062D\u0633\u0627\u0628\u0643\u060C \u0628\u0633 \u0631\u0627\u0628\u0637 \u0627\u0644\u062A\u0623\u0643\u064A\u062F \u0645\u0634 \u0647\u064A\u062A\u0628\u0639\u062A \u0644\u062D\u062F \u0645\u0627 \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u064A\u062A\u0641\u0639\u0651\u0644.` : account.identifierKind === "phone" ? "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u062F\u0647. \u0623\u0648\u0644 \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u064A\u0647\u060C \u0627\u0644\u0627\u0633\u062A\u0631\u062C\u0627\u0639 \u0647\u064A\u0634\u062A\u063A\u0644 \u0639\u0644\u064A\u0647." : "\u0628\u0639\u062A\u0646\u0627 \u0631\u0627\u0628\u0637 \u062A\u0623\u0643\u064A\u062F \u0639\u0644\u0649 \u0627\u0644\u0628\u0631\u064A\u062F \u0627\u0644\u062C\u062F\u064A\u062F. \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u064A\u062A\u062D\u0648\u0644 \u0628\u0639\u062F \u0645\u0627 \u062A\u062F\u0648\u0633 \u0639\u0644\u0649 \u0627\u0644\u0631\u0627\u0628\u0637."
       }
     };
@@ -34269,6 +34294,21 @@ async function stepsForLesson(env, code, options = {}) {
 
 // edge-worker/sie-worker.ts
 var isolateCache = /* @__PURE__ */ new Map();
+var AI_CALLS_PER_MINUTE = 12;
+async function aiRateLimited(db, userId) {
+  if (!db) return false;
+  const windowStart = (/* @__PURE__ */ new Date()).toISOString().slice(0, 16);
+  try {
+    await db.prepare(
+      `INSERT INTO ai_rate (user_id, window_start, count) VALUES (?1, ?2, 1)
+         ON CONFLICT(user_id, window_start) DO UPDATE SET count = count + 1`
+    ).bind(userId, windowStart).run();
+    const row = await db.prepare("SELECT count FROM ai_rate WHERE user_id = ?1 AND window_start = ?2").bind(userId, windowStart).first();
+    return Number(row?.count ?? 0) > AI_CALLS_PER_MINUTE;
+  } catch {
+    return false;
+  }
+}
 var bootstrapCache = /* @__PURE__ */ new Map();
 var coreWriteEpoch = 0;
 var studentWriteEpoch = /* @__PURE__ */ new Map();
@@ -34784,6 +34824,9 @@ var sie_worker_default = {
         if (!viewer.userId) {
           return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
         }
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse2({ errorAr: "\u0628\u0639\u0651\u062F\u062A \u0634\u0648\u064A\u0629 \u0639\u0646 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u2014 \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" }, 429, setCookies);
+        }
         const chatState = await userStore.load(storeKey);
         const chatSnapshot = chatState ? computeBootstrapSnapshot(chatState, viewer) : null;
         const chatRes = await handleChatHttp({
@@ -34798,6 +34841,9 @@ var sie_worker_default = {
       if (method === "POST" && url2.pathname === "/api/core/ai/brief") {
         if (!viewer.userId) {
           return jsonResponse2({ errorAr: "\u0644\u0627\u0632\u0645 \u062A\u0633\u062C\u0644 \u062F\u062E\u0648\u0644 \u0627\u0644\u0623\u0648\u0644" }, 401, setCookies);
+        }
+        if (await aiRateLimited(env.DB, viewer.userId)) {
+          return jsonResponse2({ errorAr: "\u0628\u0639\u0651\u062F\u062A \u0634\u0648\u064A\u0629 \u0639\u0646 \u0627\u0644\u0645\u0633\u0627\u0639\u062F \u2014 \u0627\u0633\u062A\u0646\u0649 \u062F\u0642\u064A\u0642\u0629 \u0648\u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u064A" }, 429, setCookies);
         }
         const stateStore = userStore;
         const state = await stateStore.load(storeKey);
@@ -35040,7 +35086,10 @@ var sie_worker_default = {
           studentKey: storeKey,
           viewer,
           demo: isDemo,
-          aiRunner: aiRunner(env),
+          /* The method drafter is the one core route that calls a model, and
+             core routes serve visitors too. A runner with no session behind it
+             is a free model call for anyone who finds the path. */
+          aiRunner: viewer.userId ? aiRunner(env) : null,
           aiModel: env.AI_MODEL
         },
         storeForRequest
