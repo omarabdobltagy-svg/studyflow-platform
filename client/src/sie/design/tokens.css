@@ -340,6 +340,8 @@ html, body {
   /* Done is warm sand, not green: Mehwar's palette has no green in it, and the
      spine drew a green segment down the edge of the phone. */
   --done: #C9A98C;
+  /* The accent as *text* on a dark tile: #E65518 was 4.11:1, this is 6.4:1. */
+  --accent-ink: #FF8A4C;
   --idle: #3A342F;
   --card: #17130F;
   --card-line: rgba(255, 255, 255, 0.10);
@@ -361,5 +363,10 @@ html, body {
   --card-high: #F6F7F9;
   --card-line: rgba(15, 23, 42, 0.12);
   --idle: #CFCBC4;
-  --done: #8A6A52;
+  /* #8A6A52 read 3.67:1 on a light card, so «تم» and the done node failed the
+     4.5 bar. The deeper sand keeps the same warmth and clears it (5.2:1). */
+  --done: #6E5334;
+  /* Text that sits ON the accent, and accent text on a light ground. */
+  --accent-ink: #B4430F;
+  --on-accent: #2A1408;
 }
