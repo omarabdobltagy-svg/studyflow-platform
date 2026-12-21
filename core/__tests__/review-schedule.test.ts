@@ -35,14 +35,23 @@ describe("مواعيد المراجعة", () => {
     expect(reviewDueOn(done(), "2026-12-08")).toBe(true);
   });
 
-  it("بعد المراجعة الأولى بيستنى ٣٠ يوم من تاريخها", () => {
-    const first = done({ reviewedAt: ["2026-12-08T09:00:00.000Z"] });
+  it("المراجعة التانية للدرس اللي الطالب قال عليه «مش فاهم»: بعد ٣٠ يوم من الأولى", () => {
+    const first = done({ reviewedAt: ["2026-12-08T09:00:00.000Z"], needsExplanation: true });
     expect(reviewDueOn(first, "2027-01-06")).toBe(false);
     expect(reviewDueOn(first, "2027-01-07")).toBe(true);
   });
 
+  it("درس عدّى تمام بياخد مراجعة واحدة: مفيش مراجعة تانية من غير «مش فاهم»", () => {
+    const first = done({ reviewedAt: ["2026-12-08T09:00:00.000Z"], needsExplanation: false });
+    expect(reviewDueOn(first, "2027-01-07")).toBe(false);
+    expect(reviewDueOn(first, "2027-06-01")).toBe(false);
+  });
+
   it("مرتين وبس — بعد كده الدرس بيخرج من قايمة المراجعة", () => {
-    const twice = done({ reviewedAt: ["2026-12-08T09:00:00.000Z", "2027-01-07T09:00:00.000Z"] });
+    const twice = done({
+      reviewedAt: ["2026-12-08T09:00:00.000Z", "2027-01-07T09:00:00.000Z"],
+      needsExplanation: true,
+    });
     expect(reviewDueOn(twice, "2027-03-01")).toBe(false);
   });
 

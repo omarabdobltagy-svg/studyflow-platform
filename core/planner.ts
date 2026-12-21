@@ -51,6 +51,10 @@ export const REVIEW_RETRY_DAYS = 3;
  * دقيقة السقف بيشيل ٣، والطلب ٢٫٧: الإعداد بقى ممكن بدل ما يكون رقم كداب.
  */
 export const REVIEW_BLOCK_MIN = 15;
+/** مراجعة الشهر: ٥ دقايق — «لسه فاكر؟» مش مذاكرة تانية. */
+export const REVIEW_SECOND_MIN = 5;
+/** أقصى مراجعات في اليوم الواحد — عشان اليوم يفضل يوم مش قايمة مراجعات. */
+export const MAX_REVIEWS_PER_DAY = 3;
 /** اسم قديم للرقم نفسه، عشان أي كود لسه بيقراه ياخد نفس القيمة. */
 export const DEFAULT_REVIEW_MIN = REVIEW_BLOCK_MIN;
 
@@ -83,20 +87,23 @@ export function deferReviewsBeyondShare(days: PlanDay[], sharePct: number, daily
   for (const day of days) {
     const budget = budgetOf(day);
     let reviewMin = reviewMinOf(day);
-    if (reviewMin <= budget) continue;
+    const reviewCount = day.nodes.filter((node) => node.kind === "review").length;
+    if (reviewMin <= budget && reviewCount <= MAX_REVIEWS_PER_DAY) continue;
     /* الأحدث يتأجل الأول: الأقدم مستحق أكتر، فبيفضل في اليوم. */
     const reviews = day.nodes
       .filter((node) => node.kind === "review")
       .sort((a, b) => String(b.dueDate).localeCompare(String(a.dueDate)));
     const keep = new Set<string>();
+    let kept = 0;
     for (const node of reviews) {
       const minutes = minutesOf(node);
-      /* طالما اليوم فوق السقف، الأحدث بيتأجل — والأقدم بيفضل. */
-      if (reviewMin > budget) {
+      /* طالما اليوم فوق السقف (دقايق أو عدد)، الأحدث بيتأجل. */
+      if (reviewMin > budget || kept >= MAX_REVIEWS_PER_DAY) {
         reviewMin -= minutes;
         deferred.push(node);
         continue;
       }
+      kept += 1;
       keep.add(node.id);
     }
     day.nodes = day.nodes.filter((node) => node.kind !== "review" || keep.has(node.id));
@@ -105,8 +112,9 @@ export function deferReviewsBeyondShare(days: PlanDay[], sharePct: number, daily
   if (deferred.length === 0) return;
   for (const node of deferred) {
     const minutes = minutesOf(node);
-    let placed = false;
     for (const day of days) {
+      const dayReviews = day.nodes.filter((n) => n.kind === "review").length;
+      if (dayReviews >= MAX_REVIEWS_PER_DAY) continue;
       if (reviewMinOf(day) + minutes > budgetOf(day)) continue;
       if (day.loadMin + minutes > capOfDay(day)) continue;
       day.nodes.push({
@@ -116,19 +124,14 @@ export function deferReviewsBeyondShare(days: PlanDay[], sharePct: number, daily
         reason: "مراجعة مستحقة اتأجلت يوم: اليوم اللي قبلها كان مليان.",
       });
       day.loadMin += minutes;
-      placed = true;
       break;
     }
-    if (!placed) {
-      /* مفيش مساحة في النافذة كلها: العقدة ما بتتكدّسش على آخر يوم، بترجع
-         مرشح مستحق في البناء اللي بعده (المرشح بيتولّد من حالة الدرس، مش من
-         الخطة). فمفيش مراجعة بتضيع، ومفيش يوم بياخد ثمانية. */
-      continue;
-    }
+    /* مفيش مساحة في النافذة كلها: العقدة ما بتتكدّسش على آخر يوم، بترجع
+       مرشح مستحق في البناء اللي بعده (المرشح بيتولّد من حالة الدرس، مش من
+       الخطة). فمفيش مراجعة بتضيع، ومفيش يوم بياخد ثمانية. */
   }
 }
 
-/** أيام بين تاريخين، بتواريخ اليوم الكامل. */
 function daysSince(iso: string | null | undefined, todayIso: string): number | null {
   if (!iso) return null;
   /* تواريخ اليوم الكامل من الطرفين: مقارنة طابع زمني فيه ساعة مع يوم كامل
@@ -150,6 +153,9 @@ export function reviewDueOn(st: LessonProgressState, todayIso: string): boolean 
   const done = (st.reviewedAt ?? []).length;
   if (st.confirmedCompletion) {
     if (done >= REVIEW_INTERVAL_DAYS.length) return false;
+    /* المراجعة التانية مش نسخة مكررة من الأولى: هي للدرس اللي الطالب قال
+       عليه «مش فاهم». درس عدّى تمام بياخد مراجعة واحدة وبس. */
+    if (done > 0 && !st.needsExplanation) return false;
     const lastReview = done > 0 ? st.reviewedAt![done - 1] : null;
     /* تاريخ الأساس: آخر مراجعة، أو آخر تعرّض لو لسه ما اتراجعش — وهو تاريخ
        الإكمال في السجل ده. */
@@ -998,7 +1004,11 @@ export function buildDeterministicPlan(params: {
         linkedLessonIds: group.lessons.map((entry) => entry.id),
         lessonLabels: group.lessons.map((entry) => entry.titleAr),
         estimatedMinutes:
-          chosenSource && chosenSource.durationKnown !== false ? chosenSource.actualDurationMin : REVIEW_BLOCK_MIN,
+          chosenSource && chosenSource.durationKnown !== false
+            ? chosenSource.actualDurationMin
+            : (lessonStates[lesson.id]?.reviewedAt ?? []).length === 0
+              ? REVIEW_BLOCK_MIN
+              : REVIEW_SECOND_MIN,
         dueDate: "",
         status: "upcoming",
         reason: assertCalmEgyptianCopy(res.reasonText),
