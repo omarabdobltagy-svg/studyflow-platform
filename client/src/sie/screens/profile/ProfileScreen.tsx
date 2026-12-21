@@ -123,6 +123,12 @@ export default function ProfileScreen() {
             التفصيلية. كلها بتتحفظ في ملفك، وتقدر ترجع تعدّلها في أي وقت.
           </p>
 
+
+          {/* المدرسين و«واقف فين» والأيام: خطوة إكمال الملف نفسها. */}
+          <StepWhere draft={draft} patch={patch} kicker="أكمل ملفك" />
+
+          {/* بيانات المتابعة خطوة تانية خالص: مكانها بعد الخطوة الحالية، مش
+              قبل عنوانها. */}
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>بيانات المتابعة</h2>
             <div className={styles.field}>
@@ -156,9 +162,6 @@ export default function ProfileScreen() {
               />
             </div>
           </section>
-
-          {/* المدرسين و«واقف فين» والأيام: خطوة إكمال الملف نفسها. */}
-          <StepWhere draft={draft} patch={patch} kicker="أكمل ملفك" />
 
           {issues.length > 0 && (
             <p className={styles.issueLine} role="alert">
