@@ -51,12 +51,18 @@ export function studyStepsMethod(nodeId: string): StudyMethodInfo | null {
 }
 
 /** نص السبب للطالب: اللي السيرفر قاله، أو سطر عام لما مفيش سبب. */
+/** نص المطوّر مش نص الطالب: أي رسالة فيها HTTP أو «مفتاح» أو أكواد إنجليزي
+ *  مبتوصلش للشاشة. الشاشة بتقول السبب بكلامها. */
+function looksTechnical(text: string): boolean {
+  return /HTTP\s*\d|invalid argument|model-error|bad-node|nodeId|node_|undefined|null/i.test(text);
+}
+
 function reasonText(body: Reply): string {
   const detail = (body.detailAr ?? "").trim();
-  if (detail) return detail;
+  if (detail && !looksTechnical(detail)) return detail;
   if (body.reason === "no-text") return "الدرس ده لسه مفيش له نص، فالخطوات دي مؤقتة";
   if (body.reason === "cache-only") return "الخطوات لسه بتتولد، دي نسخة مؤقتة";
-  if (body.reason === "bad-node") return "مش قادرين نلاقي الدرس ده، الخطوات دي مؤقتة";
+  if (body.reason === "bad-node") return "لسه بنجمع خطوات الدرس ده — دي خطوات مؤقتة لحد ما تجهز";
   return "مش قادرين نولّد خطوات الدرس دلوقتي، دي خطوات مؤقتة";
 }
 

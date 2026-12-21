@@ -98,7 +98,10 @@ export function lessonCodeFromNodeId(nodeId: string): string | null {
   const raw = String(nodeId ?? "").trim();
   /* البادئة اختيارية: `node_` زي ما الخطة بتبعت، و`lesson_` زي ما بعض النداءات
      بتكتب. الكود لوحده مقبول. `node_hw_…` بيفضل مرفوض لأن `hw` صغيرة. */
-  const stripped = raw.replace(/^(?:node|lesson)_/, "");
+  /* عقدة المراجعة بتسمّي الدرس اللي بتراجعه: `node_review_PROG_U1_L2` معناها
+     `PROG_U1_L2`. من غير السطر ده كل مراجعة كانت بترجع «مش مفتاح درس» وبتقع
+     على القالب العام. */
+  const stripped = raw.replace(/^(?:node|lesson)_/, "").replace(/^review_/, "");
   const match = /^([A-Z]{2,6}_[A-Za-z0-9_]+)$/.exec(stripped);
   return match ? match[1] : null;
 }
@@ -477,7 +480,9 @@ async function runModel(env: StepsEnv, model: string, prompt: { system: string; 
           maxOutputTokens: 3000,
           temperature: 0.3,
           responseMimeType: "application/json",
-          ...(/flash/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+          /* flash-lite بيرفض thinkingConfig بـ400 INVALID_ARGUMENT (من غير ما
+             يسمّي الحقل)، فبيتبعت للـflash بس. */
+          ...(/flash/.test(model) && !/lite/.test(model) ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
         },
       }),
     });

@@ -1276,7 +1276,7 @@ export default {
            `origin: "template"` تسيب الشاشة تعرض القالب كأنه الشغل العادي. */
         const outcome = code
           ? await stepsForLessonDetailed(env, code, { generate })
-          : { steps: null, from: null, reason: "bad-node" as const, detail: "المفتاح اللي جاي مش مفتاح درس", method: null };
+          : { steps: null, from: null, reason: "bad-node" as const, detail: "لسه بنجمع خطوات الدرس ده — دي خطوات مؤقتة لحد ما تجهز", method: null };
         return jsonResponse(
           {
             nodeId,
