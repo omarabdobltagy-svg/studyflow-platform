@@ -102,6 +102,11 @@ interface WorkerEnv {
    */
   RESEND_API_KEY?: string;
   RESET_FROM?: string;
+  /** Gmail من حساب مِحور: بيوصل لأي عنوان، وده المسار الأساسي للبريد. */
+  GMAIL_CLIENT_ID?: string;
+  GMAIL_CLIENT_SECRET?: string;
+  GMAIL_REFRESH_TOKEN?: string;
+  MAIL_FROM?: string;
 }
 
 const isolateCache = new Map<string, CoreState>();
@@ -719,7 +724,15 @@ export default {
               isSecureRequest: isHttps,
             },
             accountStore,
-            { DB: env.DB, RESEND_API_KEY: env.RESEND_API_KEY, RESET_FROM: env.RESET_FROM },
+            {
+              DB: env.DB,
+              GMAIL_CLIENT_ID: env.GMAIL_CLIENT_ID,
+              GMAIL_CLIENT_SECRET: env.GMAIL_CLIENT_SECRET,
+              GMAIL_REFRESH_TOKEN: env.GMAIL_REFRESH_TOKEN,
+              MAIL_FROM: env.MAIL_FROM,
+              RESEND_API_KEY: env.RESEND_API_KEY,
+              RESET_FROM: env.RESET_FROM,
+            },
           );
           if (recovery.setCookie) setCookies.push(recovery.setCookie);
           return jsonResponse(recovery.body, recovery.status, setCookies);
@@ -792,7 +805,7 @@ export default {
             : undefined,
           // Whether mail can go out at all: the reset screen says so up front
           // instead of sending the student to an inbox that stays empty.
-          Boolean(env.RESEND_API_KEY),
+          Boolean(env.RESEND_API_KEY || (env.GMAIL_CLIENT_ID && env.GMAIL_CLIENT_SECRET && env.GMAIL_REFRESH_TOKEN)),
           // هل الحساب الجديد ده بياخد تجربة؟ السؤال عن الجهاز: كل حساب بيتسجل
           // من جهاز بيسيب صف واحد في device_trials، وأول ٣ صفوف بتاخد تجربة.
           env.DB
@@ -836,7 +849,15 @@ export default {
           if (typeof created === "string") {
             try {
               await sendVerificationEmail(
-                { DB: env.DB, RESEND_API_KEY: env.RESEND_API_KEY, RESET_FROM: env.RESET_FROM },
+                {
+              DB: env.DB,
+              GMAIL_CLIENT_ID: env.GMAIL_CLIENT_ID,
+              GMAIL_CLIENT_SECRET: env.GMAIL_CLIENT_SECRET,
+              GMAIL_REFRESH_TOKEN: env.GMAIL_REFRESH_TOKEN,
+              MAIL_FROM: env.MAIL_FROM,
+              RESEND_API_KEY: env.RESEND_API_KEY,
+              RESET_FROM: env.RESET_FROM,
+            },
                 accountStore,
                 created,
                 url.origin,

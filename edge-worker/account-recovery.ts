@@ -9,6 +9,7 @@ import {
   type AuthAccountStore,
 } from "../core/auth";
 import type { D1Like } from "./d1-store";
+import { gmailConfigured, sendViaGmail } from "./gmail-send";
 
 /**
  * What a student can do about the account itself when he cannot get in.
@@ -29,19 +30,44 @@ const RESET_TTL_MIN = 60;
 const VERIFY_TTL_MIN = 24 * 60;
 const MAX_PER_HOUR = 3;
 const RESET_FROM_FALLBACK = "onboarding@resend.dev";
+/** العنوان الوحيد اللي Resend في وضع الاختبار بيقبله. */
+const OWNER_ADDRESS = "myspeace15@gmail.com";
 
 const GENERIC_SENT_AR =
   "لو فيه حساب بالعنوان ده، رابط إعادة التعيين هيوصلك في خلال دقايق. بص في الـSpam كمان.";
 /* مفيش دومين ومفيش مُرسل، فالنص مابيوعدش بقناة: عنوان على دومين مش مسجّل
    بيرتد، ووعد بقناة مش موجودة أسوأ من الاعتراف إن الاسترجاع يدوي. */
 const UNAVAILABLE_AR = "استرجاع كلمة السر مش متفعّل على النسخة دي.";
+/* المحاولة اتعملت وفشلت. «هيوصلك» هنا كذب: الطالب يستنى إيميل مش جاي، وييجي
+   بكرة يقول «بعتّولي ومجاش». الفشل يتقال فشل، وبنقول له يعمل إيه. */
+const FAILED_AR =
+  "مش قادرين نبعت الإيميل دلوقتي — جرّب تاني بعد شوية، ولو فضلت المشكلة كلّمنا.";
 /* رسالة تانية لنفس الحالة: الطالب اللي داس «ابعت الرابط تاني» عشان يأكد بريده
    مش بيسأل عن كلمة السر، فمايصحّش نرد عليه بكلام عن استرجاعها. */
 const VERIFY_UNAVAILABLE_AR =
   "تأكيد البريد لسه مش متفعّل على النسخة دي. حسابك شغال عادي — الناقص إننا نقدر نبعتلك رابط.";
 
+/** القناة متاحة؟ ده سؤال عن الإعداد مش عن الحساب. */
+function capabilityDelivery(env: RecoveryEnv): Delivery {
+  if (gmailConfigured(env)) return "sent";
+  return env.RESEND_API_KEY ? "sent" : "unavailable";
+}
+
+/** `failed` ليها نصها. قبل كده كانت بتاخد نص «هيوصلك». */
+function deliveryMessage(delivery: Delivery, unavailableText: string): string {
+  if (delivery === "sent") return GENERIC_SENT_AR;
+  if (delivery === "failed") return FAILED_AR;
+  return unavailableText;
+}
+
 export interface RecoveryEnv {
   DB?: D1Like;
+  /** المسار الأساسي: Gmail من حساب مِحور، بيوصل لأي عنوان. */
+  GMAIL_CLIENT_ID?: string;
+  GMAIL_CLIENT_SECRET?: string;
+  GMAIL_REFRESH_TOKEN?: string;
+  MAIL_FROM?: string;
+  /** احتياطي لعنوان صاحب الحساب بس: Resend في وضع الاختبار مابيبعتش لغيره. */
   RESEND_API_KEY?: string;
   RESET_FROM?: string;
 }
@@ -106,10 +132,23 @@ async function sendEmail(
   subject: string,
   html: string,
 ): Promise<Delivery> {
+  /* المسار الأساسي: Gmail من حساب مِحور. بيوصل لأي عنوان، وده اللي بيخلي
+     «نسيت كلمة السر» تنفع مع طالب حقيقي مش بس مع صاحب الحساب. */
+  if (gmailConfigured(env)) {
+    const viaGmail = await sendViaGmail(env, to, subject, html);
+    if (viaGmail === "sent") return "sent";
+    /* فشل Gmail مش نهاية الطريق لو العنوان هو عنوان صاحب الحساب: Resend
+       بيقبل العنوان ده في وضع الاختبار. */
+    if (to.trim().toLowerCase() !== OWNER_ADDRESS) return "failed";
+  }
+
   const key = env.RESEND_API_KEY;
   /* No key is not a failure: the flow is built and switched off until the key
      exists, and the screen says so in one calm sentence. */
-  if (!key) return "unavailable";
+  if (!key) return gmailConfigured(env) ? "failed" : "unavailable";
+  /* Resend في وضع الاختبار مابيقبلش غير عنوان صاحب الحساب. أي عنوان تاني
+     هيترفض بـ403، فمابنحاولش أصلًا ونقول فشل بدل ما نقول «اتبعت». */
+  if (to.trim().toLowerCase() !== OWNER_ADDRESS) return "failed";
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
@@ -259,7 +298,7 @@ export async function handleRecoveryHttp(
 
   /* -- هل الاسترجاع بالإيميل شغال على النسخة دي؟ الشاشة بتسأل قبل ما توعد -- */
   if (method === "GET" && path === "/auth/recovery-capability") {
-    return { status: 200, body: { delivery: env.RESEND_API_KEY ? "sent" : "unavailable" } };
+    return { status: 200, body: { delivery: capabilityDelivery(env) } };
   }
 
   /* -- نسيت كلمة السر: ask for a link -- */
@@ -269,7 +308,8 @@ export async function handleRecoveryHttp(
     /* A malformed identifier answers like a known one: the shape of the reply
        is not a place to learn who has an account. */
     if (!idRes.ok || idRes.kind !== "email") {
-      return { status: 200, body: { ok: true, delivery: env.RESEND_API_KEY ? "sent" : "unavailable", messageAr: env.RESEND_API_KEY ? GENERIC_SENT_AR : UNAVAILABLE_AR } };
+      const delivery = capabilityDelivery(env);
+      return { status: 200, body: { ok: true, delivery, messageAr: deliveryMessage(delivery, UNAVAILABLE_AR) } };
     }
 
     /* حساب الموبايل بيتلاقى بالبريد اللي ضافه للاسترجاع، مش بالرقم اللي
@@ -320,14 +360,16 @@ export async function handleRecoveryHttp(
           body: {
             ok: true,
             delivery,
-            messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : GENERIC_SENT_AR,
+            messageAr: deliveryMessage(delivery, UNAVAILABLE_AR),
           },
         };
       }
     }
 
-    const delivery = env.RESEND_API_KEY ? "sent" : "unavailable";
-    return { status: 200, body: { ok: true, delivery, messageAr: delivery === "unavailable" ? UNAVAILABLE_AR : GENERIC_SENT_AR } };
+    /* مسار «العنوان مش موجود»: نفس الرد بالحرف، والقناة بتتقرا من الإعداد
+       مش من الحساب — فمافيش فرق يفضح وجود الحساب. */
+    const delivery = capabilityDelivery(env);
+    return { status: 200, body: { ok: true, delivery, messageAr: deliveryMessage(delivery, UNAVAILABLE_AR) } };
   }
 
   /* -- the reset page asks whether its link is still good -- */
