@@ -1,7 +1,7 @@
 import { daysUntilExamDate } from "../shared/cairo-baccalaureate-exam-calendar";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS } from "./catalog";
 import { DEFAULT_REVIEW_SHARE_PCT } from "./types";
-import { ARABIC_BRANCHES, type ArabicBranch } from "./arabic-branches";
+import { branchesForStudent, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
 import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS, isPersonalScope } from "./seed/omar-progress";
@@ -395,12 +395,22 @@ export function buildDeterministicPlan(params: {
   /* A branch cursor is a fact about one student. For everybody else the Arabic
      lessons come from the catalogue like every other subject, so no one is
      scheduled into the middle of a book he never opened. */
-  const arabicBranches: ArabicBranch[] = isPersonalScope(student.personalScope, isSeed) ? ARABIC_BRANCHES : [];
+  /* الفرع بيتحرك من مؤشر الطالب نفسه. طالب جديد مالوش مؤشر، ومعنى كده إنه في
+     أول الكتاب — مش إنه واقف عند مؤشر حد تاني ولا إن المادة تتشال من خطته. */
+  const personalScope = isPersonalScope(student.personalScope, isSeed);
+  const arabicBranches: ArabicBranch[] = branchesForStudent(personalScope);
   const branchLessons = arabicBranches.flatMap((branch) => {
-    if (!branch.cursor || branch.unsettled) return [];
-    const index = branch.items.findIndex((entry) => entry.title === branch.cursor);
-    if (index < 0) return [];
-    return branch.items.slice(index + 1).map((entry, offset) => {
+    if (branch.unsettled) return [];
+    /* عمر: مؤشر مش معروف = مش بنخطط له الفرع ده (غياب الموقف مش موقف صفر).
+       غيره: البداية هي أول بند في الفرع. */
+    const startIndex = branch.cursor
+      ? branch.items.findIndex((entry) => entry.title === branch.cursor)
+      : personalScope
+        ? -2
+        : -1;
+    if (startIndex < -1) return [];
+    if (branch.cursor && startIndex < 0) return [];
+    return branch.items.slice(startIndex + 1).map((entry, offset) => {
       const lesson: Lesson = {
         id: entry.id,
         subjectId: "ARB_G2_BAC",
@@ -445,7 +455,12 @@ export function buildDeterministicPlan(params: {
         /* The Arabic catalogue stays out: only the branch items above speak for
            Arabic, so a lesson that is neither a branch item nor another subject
            is not a candidate. */
-        (l.subjectId !== "ARB_G2_BAC" || branchLessonIds.has(l.id) || params.scheduleCoverageOnly === true) &&
+        /* العربي من الفروع. ولو الفروع ما ادّتش ولا بند (مؤشرات مش معروفة أو
+           فروع مش متاحة)، الكتالوج بيفضل متاح بدل ما المادة تختفي من الخطة. */
+        (l.subjectId !== "ARB_G2_BAC" ||
+          branchLessonIds.has(l.id) ||
+          branchLessons.length === 0 ||
+          params.scheduleCoverageOnly === true) &&
         /* English unit one is behind him: the platform shows 33 of its 35 pages
            opened and the only recorded grades are that unit's (16 attempts, best
            96%). So the plan resumes at the start of unit two instead of
