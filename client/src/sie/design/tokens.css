@@ -346,3 +346,17 @@ html, body {
   --d-expand: 280ms;
   --stagger: 40ms;
 }
+
+/* ============================================================================
+   Canvas tokens in light mode. The [data-palette][data-theme] block above
+   defines them dark and there was no light version, so --card stayed #17130F
+   and dark text sat inside a dark card. This rule comes later in the file, so
+   at equal specificity it wins.
+   ============================================================================ */
+[data-palette][data-mode="light"] {
+  --card: #FFFFFF;
+  --card-high: #F6F7F9;
+  --card-line: rgba(15, 23, 42, 0.12);
+  --idle: #CFCBC4;
+  --done: #2F7D5B;
+}

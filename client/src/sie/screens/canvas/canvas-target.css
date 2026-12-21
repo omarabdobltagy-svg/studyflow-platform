@@ -2225,16 +2225,18 @@ button.mw-tree-row:hover{background:var(--wash-1);color:var(--text)}
  * ------------------------------------------------------------------------- */
 .mw-body,
 .mw-stage {
-  background-color: #090b0e !important;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px) !important;
+  /* Tokens, not a written-in black: light mode left the ground dark while the
+     text flipped dark, so the card's text disappeared into it. */
+  background-color: var(--bg, #090b0e) !important;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink, #ffffff) 9%, transparent) 1px, transparent 1px) !important;
   background-size: 24px 24px !important;
   background-position: center top !important;
 }
 
 .mw-panel {
-  background-color: #12151a !important;
+  background-color: var(--card, #12151a) !important;
   background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid var(--card-line, rgba(255, 255, 255, 0.08)) !important;
 }
 
 /* Every panel scrolls on its own, and the canvas keeps its own scroll. */

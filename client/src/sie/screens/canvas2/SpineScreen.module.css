@@ -8,12 +8,14 @@
    ─────────────────────────────────────────────────────────────────────────── */
 
 .screen {
-  --hz-ground: #0b0908;
-  --hz-card: #16130f;
-  --hz-line: rgba(255, 255, 255, 0.12);
-  --hz-signal: #e65518;
-  --hz-text: #f2f5f8;
-  --hz-muted: rgba(238, 233, 225, 0.64);
+  /* Local, but not written-in: these forced dark on the whole screen whatever
+     the mode, so text stayed light on a light ground (and the reverse). */
+  --hz-ground: var(--bg, #0b0908);
+  --hz-card: var(--card, #16130f);
+  --hz-line: var(--card-line, rgba(255, 255, 255, 0.12));
+  --hz-signal: var(--accent, #e65518);
+  --hz-text: var(--ink, #f2f5f8);
+  --hz-muted: var(--ink-muted, rgba(238, 233, 225, 0.64));
 
   position: relative;
   display: flex;
@@ -653,8 +655,8 @@
    --bg-obsidian #090B0E under the same 24px dot grid, panels at #12151A with an
    8% hairline. The two side panels keep their own scroll. */
 [data-hz-screen] {
-  background-color: #090b0e !important;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.085) 1px, transparent 1px) !important;
+  background-color: var(--bg, #090b0e) !important;
+  background-image: radial-gradient(color-mix(in srgb, var(--ink, #ffffff) 9%, transparent) 1px, transparent 1px) !important;
   background-size: 24px 24px !important;
 }
 
@@ -687,9 +689,9 @@
     flex: 0 0 auto;
     padding: 8px 14px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #161a20;
-    color: #f8f9fa;
+    border: 1px solid var(--card-line, rgba(255, 255, 255, 0.12));
+    background: var(--card-high, #161a20);
+    color: var(--ink, #f8f9fa);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -749,9 +751,9 @@
     width: 30px;
     height: 30px;
     border-radius: 9px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: #161a20;
-    color: #f8f9fa;
+    border: 1px solid var(--card-line, rgba(255, 255, 255, 0.12));
+    background: var(--card-high, #161a20);
+    color: var(--ink, #f8f9fa);
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
@@ -806,9 +808,9 @@
   min-width: 92px;
   padding: 8px 14px 9px;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(22, 26, 32, 0.9);
-  color: #f4f6f8;
+  border: 1px solid var(--card-line, rgba(255, 255, 255, 0.16));
+  background: color-mix(in srgb, var(--card-high, #161a20) 90%, transparent);
+  color: var(--ink, #f4f6f8);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
