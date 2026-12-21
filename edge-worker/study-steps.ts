@@ -313,9 +313,11 @@ export function stepsChain(env: StepsEnv): string[] {
   /* Hydrogen الأول. بعده lite لأنه بيرد فعلًا، وQwen آخر ملاذ: بيرجع نص فاضي
      وبيحرق ~٣٧٢ نيورون في النداء. */
   const hydrogen = env.GEMINI_MODEL ?? null;
-  /* الترتيب: Hydrogen، وبعده 3.8 flash (اختيار عمر)، وبعده flash-lite، وQwen
-     آخر ملاذ لأنه بيرجع نص فاضي وبيحرق ~٣٧٢ نيورون. */
-  return [hydrogen, FLASH_MODEL, LITE_MODEL, STEPS_MODEL].filter((model): model is string => Boolean(model));
+  /* الترتيب: Hydrogen، وبعده 3.8 flash (اختيار عمر)، وبعده flash-lite.
+     Qwen اتشال من السلسلة بالقياس: بيرجع نص فاضي (`finish_reason: length`)
+     وبياخد ~٢٠ ثانية و~٣٧٢ نيورون في كل نداء — وكان بيدفع الطلب الكلي فوق
+     الـ١٠٠ ثانية لما Hydrogen يرد 503. */
+  return [hydrogen, FLASH_MODEL, LITE_MODEL].filter((model): model is string => Boolean(model));
 }
 
 export async function readLessonText(db: Db | undefined, code: string): Promise<LessonTextRow | null> {
