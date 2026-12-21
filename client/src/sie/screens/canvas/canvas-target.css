@@ -639,7 +639,10 @@ svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke
   .mw-grid-layer{inset:0;background-size:26px 26px}
   .mw-beams,.mw-vignette,.mw-add-node{display:none}
 
-  .mw-canvas-head{position:static;width:auto;left:auto;top:auto;order:0;margin:0 0 6px}
+  /* العنوان بياخد عرض العمود مهما كان `align-items` بتاع اللوحة: التابلت
+     بيحط `align-items:start` على `.mw-stage`، فالعنوان كان بينكمش لعرض محتواه
+     (١٤٥) وأزراره («تركيز») بتطلع بره الشمال على −٤٠، والمستند بيفيض ٤٠px. */
+  .mw-canvas-head{position:static;width:auto;align-self:stretch;left:auto;top:auto;order:0;margin:0 0 6px}
   .mw-canvas-head h1{font-size: 27px}
   .mw-canvas-head .mw-meta-line{margin-top:9px;font-size: 12px}
 
