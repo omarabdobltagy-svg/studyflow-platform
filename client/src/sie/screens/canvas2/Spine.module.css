@@ -249,10 +249,14 @@
   padding-inline-end: 10px;
   unicode-bidi: isolate;
 }
-/* المقطع اللاتيني بيفضل في سطر واحد: «The Impossible Standard» كان بيتقسم
-   «The Impossible» / «Standard». لو مش لاقي مساحة في السطر، بينزل سطره
-   كامل بدل ما يتقطّع. أطول مقطع في الدروس الحالية ١٧٥px والعرض ٢٣٠. */
-.satTitle bdi { white-space: nowrap; }
+/* المقطع اللاتيني الطويل (أكتر من ١٥ حرف) بياخد سطره لوحده ويبدأ من اليمين:
+   واقع في نص جملة عربية بيسرق نص السطر، فالجملة بتتقطع نصين والعين بتقرا
+   اللي على الشمال الأول. القصير بيفضل في السطر. */
+.satTitle bdi[data-block] {
+  display: block;
+  text-align: start;
+  margin: 2px 0;
+}
 .satCount { font-size: 11px; line-height: 1; color: var(--ink-muted, #8A8178); }
 
 /* بوابة الواجب: ماسة ٢٠ وسطر واحد تحتها، على العمود. */

@@ -18,8 +18,12 @@ export function isolateLatin(text: string): React.ReactNode[] {
   LATIN_RUN.lastIndex = 0;
   while ((match = LATIN_RUN.exec(text))) {
     if (match.index > last) out.push(text.slice(last, match.index));
+    /* المقطع الطويل بياخد سطره: لواقع في نص جملة عربية، بيسرق نص السطر
+       فالجملة بتتقطع لنصين والعين بتقرا اللي على الشمال الأول — الترتيب
+       سليم في الخوارزمية والقراية بتتوه. فوق ١٥ حرف = كتلة مستقلة. */
+    const block = match[0].trim().length > 15;
     out.push(
-      <bdi key={`bdi-${match.index}`} dir="ltr">
+      <bdi key={`bdi-${match.index}`} dir="ltr" data-block={block ? "true" : undefined}>
         {match[0]}
       </bdi>,
     );
