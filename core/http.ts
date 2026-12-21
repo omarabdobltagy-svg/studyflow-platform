@@ -451,6 +451,17 @@ export async function handleCoreHttp(
       if (wasSeed) state.student.teacherBySubject = {};
       state.student.teacherBySubject = { ...(state.student.teacherBySubject ?? {}), ...teacherBySubject };
       state.student.interviewCompleted = true;
+      /* الوتيرة اللي اختارها بنفسه في «أيامك ووقتك» كانت بتتوه: الشاشة بتبعتها
+         والخطة مابتعرفهاش، فالمولّد كان بيفترض سقفه هو اختياره. بنحفظها مع
+         الإجابات عشان السنة كلها تتوزّع على الأيام اللي هو فعلاً بيدرس فيها. */
+      const wantedDays = Number((profile as { studyDays?: unknown }).studyDays);
+      if (Number.isFinite(wantedDays) && wantedDays >= 3 && wantedDays <= 7) {
+        state.student.studyDaysPerWeek = Math.round(wantedDays);
+      }
+      const wantedMinutes = Number((profile as { dayMinutes?: unknown }).dayMinutes);
+      if (Number.isFinite(wantedMinutes) && wantedMinutes >= 15 && wantedMinutes <= 480) {
+        state.student.chosenDailyMinutes = Math.round(wantedMinutes);
+      }
       // From here the plan is built from the student's own subjects and teachers,
       // so it is no longer demo content: the "بيانات تجريبية" mark comes off.
       state.isSeed = false;

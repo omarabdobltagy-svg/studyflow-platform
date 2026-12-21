@@ -86,6 +86,16 @@ export interface Student extends Provenance {
   planIntensity: PlanIntensity; // 1..6, how hard the plan pushes (3 = balanced)
   planMode: PlanMode;
   studyWindow: StudyWindow;
+  /**
+   * أيام المذاكرة في الأسبوع (٣–٧) زي ما الطالب اختارها في «أيامك ووقتك».
+   * غيابه = ستة أيام، والجمعة راحة — نفس افتراضي التطبيق.
+   */
+  studyDaysPerWeek?: number;
+  /**
+   * الوقت اللي اختاره الطالب في اليوم بالدقايق. ده الوتيرة اللي السنة بتتوزّع
+   * عليها؛ السقف (`effectiveCapMinutes`) يفضل حدًا أقصى مش هدفًا.
+   */
+  chosenDailyMinutes?: number;
   /** How the day is built. Absent on a stored state that predates it: read as «جديد + مراجعة». */
   studyStyle?: StudyStyle;
   /** Minutes of every hundred that review takes in «جديد + مراجعة». 0..100. */
@@ -495,6 +505,8 @@ export interface PlanDay {
   nodes: PlanNode[];
   isBuffer: boolean;
   examIds: string[];
+  /** يوم راحة في وتيرة الطالب: مفيش فيه دروس جديدة، لكن امتحان يومه بيفضل ظاهر. */
+  rest?: boolean;
   /** The study window the day was laid out in, in minutes from midnight. */
   windowStartMin?: number;
   windowEndMin?: number;

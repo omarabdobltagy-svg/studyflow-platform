@@ -189,6 +189,20 @@ export function addDaysIso(iso: string, offset: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** يوم الأسبوع كرقم جافاسكريبت: الأحد ٠ … السبت ٦. */
+export function weekdayOf(iso: string): number {
+  return new Date(`${iso}T00:00:00Z`).getUTCDay();
+}
+
+/**
+ * أيام الراحة بتاعة الطالب، بالترتيب المصري: الجمعة الأول، وبعدها السبت، وبعدها
+ * الأحد… لحد ما عدد أيام الراحة يكمّل الأسبوع.
+ */
+export function restWeekdaysFor(daysPerWeek: number): Set<number> {
+  const ORDER = [5, 6, 0, 1, 2, 3, 4];
+  return new Set(ORDER.slice(0, Math.max(0, 7 - daysPerWeek)));
+}
+
 /** أرقام عربية-هندية: أي رقم بيتحط في نص عربي بيعدي من هنا. */
 export function arNum(value: number | string): string {
   return String(value).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -286,6 +300,52 @@ export function resolveEffectiveCap(student: Student): number {
     Math.round(resolveNumericCap(student.dailyMinuteCap) * INTENSITY_MINUTE_FACTOR[intensity]),
     window.endMin - window.startMin,
   );
+}
+
+/**
+ * أيام المذاكرة في الأسبوع زي ما الطالب اختارها في «أيامك ووقتك» (٣–٧).
+ * غيابها مش صفر: الافتراضي ستة أيام والجمعة راحة، زي باقي التطبيق.
+ */
+export function resolveStudyDaysPerWeek(student: Student): number {
+  const raw = Math.round(Number(student.studyDaysPerWeek ?? 6));
+  if (!Number.isFinite(raw)) return 6;
+  return Math.min(7, Math.max(3, raw));
+}
+
+/**
+ * الوقت اللي الطالب اختاره في اليوم. غيابه معناه إن مفيش وتيرة مختارة،
+ * والخطة تفضل على سقفها زي ما كانت.
+ */
+export function resolveChosenDailyMinutes(student: Student): number | null {
+  const raw = Number(student.chosenDailyMinutes ?? 0);
+  if (!Number.isFinite(raw) || raw <= 0) return null;
+  return Math.min(480, Math.max(15, Math.round(raw)));
+}
+
+/**
+ * آخر يوم في السنة الدراسية: يوم الامتحان النهائي، ولو مش معروف آخر مايو من
+ * السنة الدراسية اللي إحنا فيها. الخطة كلها لازم تخلص قبله.
+ */
+export function planYearEndIso(student: Student, todayIso: string): string {
+  const exam = String(student.finalExamApproxDate ?? "").slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(exam) && exam > todayIso) return exam;
+  const year = Number(todayIso.slice(0, 4));
+  const month = Number(todayIso.slice(5, 7));
+  return `${month >= 9 ? year + 1 : year}-05-31`;
+}
+
+/** عدد أيام المذاكرة بين تاريخين، على وتيرة الطالب. */
+export function countStudyDays(fromIso: string, toIso: string, daysPerWeek: number): number {
+  const rest = restWeekdaysFor(daysPerWeek);
+  let count = 0;
+  let cursor = fromIso;
+  let guard = 0;
+  while (cursor <= toIso && guard < 600) {
+    if (!rest.has(weekdayOf(cursor))) count += 1;
+    cursor = addDaysIso(cursor, 1);
+    guard += 1;
+  }
+  return count;
 }
 
 /**
@@ -516,12 +576,14 @@ export function mergeBundledReviews(days: PlanDay[], sources: StudySource[]): vo
  *
  * ٢ = خريطة بنود الفرع (BRANCH_COVERS): النص الواحد مبقاش بيتخطط مرتين.
  * ٣ = سطر إعادة التوليد في «التغييرات» بقى مشتقًا من النسخة، مش محفوظًا.
+ * ٤ = الخطة بقت تمشي لحد آخر السنة (يوم الامتحان) على وتيرة الطالب: كل درس
+     له يوم، والأيام اللي مش من أيام مذاكرته مابتاخدش دروس.
  *
  * **كل زيادة هنا بتعيد توليد خطة كل مستخدم على المنصة.** ارفعه لما التغيير
  * يستاهل إن خطة الطالب تتبني من الأول — مش مع كل تعديل صغير في الترتيب أو
  * النصوص.
  */
-export const PLANNER_VERSION = 3;
+export const PLANNER_VERSION = 4;
 
 export function buildDeterministicPlan(params: {
   student: Student;
@@ -582,16 +644,35 @@ export function buildDeterministicPlan(params: {
   const maxAllowedDailyMin = Math.min(Math.floor(cap * 1.25), cap + 15);
   const newStepCap = INTENSITY_STEP_CAP[intensity];
 
-  // The horizon: long enough to show two weeks, stretched by an exam inside 14 days.
+  // The horizon: the rest of the school year, not three weeks. Stretched by an
+  // exam inside 14 days, and never past the final exam date.
   const maxExamOffset = exams
     .filter((e) => e.date && e.confidence >= 60)
     .map((e) => daysUntilExamDate(e.date as string, todayIso))
     .filter((diff) => diff >= 0 && diff <= 14)
     .reduce((mx, diff) => Math.max(mx, diff), 0);
   const MIN_HORIZON_DAYS = 14;
+  /* سقف الأفق: السنة الدراسية كلها. الخطة كانت بتتقص عند ٢١ يوم والباقي من
+     المنهج بيتشال من غير تاريخ — ١٣٦ درس في ٣ مواد كان ٥٦ منهم بس إلهم يوم،
+     والسنة كانت بتتعرض بشهرين محتوى وتمانية فاضيين. */
+  const MAX_HORIZON_DAYS = 400;
+  /* الوتيرة اللي الطالب اختارها بنفسه في «أيامك ووقتك». */
+  const studyDaysPerWeek = resolveStudyDaysPerWeek(student);
+  const chosenDailyMin = resolveChosenDailyMinutes(student);
+  const restWeekdays = restWeekdaysFor(studyDaysPerWeek);
+  const isRestIso = (iso: string) => restWeekdays.has(weekdayOf(iso));
+  const yearEndIso = planYearEndIso(student, todayIso);
+  const yearSpanDays = Math.max(1, daysUntilExamDate(yearEndIso, todayIso) + 1);
   const horizonDays = Math.max(
     MIN_HORIZON_DAYS,
-    Math.min(21, Math.max(thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS, maxExamOffset + 1)),
+    Math.min(
+      MAX_HORIZON_DAYS,
+      Math.max(
+        yearSpanDays,
+        thinForWindowDays ? thinForWindowDays + 1 : MIN_HORIZON_DAYS,
+        maxExamOffset + 1,
+      ),
+    ),
   );
 
   const mode = student.planMode;
@@ -1245,6 +1326,7 @@ export function buildDeterministicPlan(params: {
       nodes,
       isBuffer,
       examIds: examsOnDay.map((e) => e.id),
+      rest: isRestIso(date),
     });
   }
 
@@ -1253,14 +1335,16 @@ export function buildDeterministicPlan(params: {
      a week the student never sees. */
   const deferredExtra = new Map<string, number>();
 
-  /* الهدف اليومي = ٨٥٪ من السقف، وبيطلع بس لو المنهج مش هيلحق قبل أقرب
-     امتحان. السقف المعروض للطالب يفضل زي ما هو. */
-  /* السقف سقف مش هدف: بنحزم ٨٥٪ من السقف ونسيب الباقي مساحة للدين — إلا لو
-     المنهج مش هيلحق قبل أقرب امتحان، ساعتها بنضغط بالقدر اللي محتاجه فعلاً. */
+  /* الهدف اليومي: وتيرة الطالب اللي اختارها، ولو مش مختارة بنوزّع المنهج كله
+     بالتساوي على أيام السنة المتاحة. السقف حد أقصى، والدين هو اللي يعدّيه. */
   const pendingMinutes = finalNodesQueue.reduce((sum, node) => sum + (node.estimatedMinutes || 0), 0);
   const examWindowDays = maxExamOffset >= 1 ? maxExamOffset + 1 : 0;
   const neededPerDay = examWindowDays > 0 ? Math.ceil(pendingMinutes / examWindowDays) : 0;
-  const dayBudget = Math.min(maxAllowedDailyMin, Math.min(cap, Math.max(Math.round(cap * 0.85), neededPerDay)));
+  const studyDaysLeftInYear = Math.max(1, countStudyDays(todayIso, yearEndIso, studyDaysPerWeek));
+  const evenSpreadMin = Math.max(1, Math.ceil(pendingMinutes / studyDaysLeftInYear));
+  const paceDailyMin = chosenDailyMin ?? evenSpreadMin;
+  const requiredPerStudyDay = Math.max(neededPerDay, evenSpreadMin);
+  const dayBudget = Math.min(maxAllowedDailyMin, Math.max(paceDailyMin, requiredPerStudyDay));
 
 
   // Place manually pinned items onto their exact days first (respecting student.rescheduled)
@@ -1427,7 +1511,9 @@ export function buildDeterministicPlan(params: {
         ? Math.max(dayBudget, cap)
         : dayBudget) + extra;
       if (proposedLoad > hardCap) continue;
-      if (day.isBuffer) continue;
+      /* يوم الراحة في وتيرة الطالب ماياخدش درس جديد. امتحان يومه بيفضل في
+         مكانه، بس الشغل الجديد بيروح لأقرب يوم مذاكرة. */
+      if (day.isBuffer || day.rest) continue;
       /* In «جديد + مراجعة» a day stops taking review once its review share is
          met, and spends the rest of its budget on new ground. */
       if (node.kind === "review" && reviewTargetMin > 0) {
@@ -1451,7 +1537,9 @@ export function buildDeterministicPlan(params: {
 
     // If unplaced inside 7-day window because of tight caps, place in next non-buffer day after tail
     if (!placed) {
-      const tailIdx = days.findIndex((d, idx) => idx >= cursor && !d.isBuffer && d.loadMin + node.estimatedMinutes <= dayBudget);
+      const tailIdx = days.findIndex(
+        (d, idx) => idx >= cursor && !d.isBuffer && !d.rest && d.loadMin + node.estimatedMinutes <= dayBudget,
+      );
       if (tailIdx >= 0) {
         node.dueDate = days[tailIdx].date;
         days[tailIdx].nodes.push(node);
@@ -1521,6 +1609,7 @@ export function buildDeterministicPlan(params: {
       for (let j = i + 1; j < days.length; j += 1) {
         const target = days[j];
         if (target.date > spreadWindowEnd) break;
+        if (target.rest) continue;
         const targetCap = capOf(target);
         if (target.loadMin + minutes <= targetCap) {
           target.nodes = [
