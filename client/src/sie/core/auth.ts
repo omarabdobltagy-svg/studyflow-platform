@@ -289,6 +289,9 @@ export async function signIn(identifier: string, password: string): Promise<View
   exitGuestMode();
   /* A real account never wears the demo badge: the visitor state ends here. */
   clearDemoMode();
+  /* Nor does it wear the previous visitor's answers: his setup draft and the
+     plan cached for him are dropped before this account's first screen. */
+  forgetDeviceDrafts();
   return viewer;
 }
 
@@ -313,9 +316,9 @@ export async function signUp(identifier: string, password: string, displayName: 
  * (`LAST_KNOWN_KEY` in core/client.ts). Sign-out is the only place they are
  * dropped, and a deleted account drops them too.
  */
-const DEVICE_DRAFT_KEYS = ["sie:start:flow:v1", "sie-last-known-snapshot"];
+const DEVICE_DRAFT_KEYS = ["sie:start:flow:v1", "sie:plan-draft:v1", "sie-last-known-snapshot"];
 
-function forgetDeviceDrafts(): void {
+export function forgetDeviceDrafts(): void {
   try {
     for (const key of DEVICE_DRAFT_KEYS) localStorage.removeItem(key);
   } catch {

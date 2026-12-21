@@ -1,11 +1,11 @@
 import React, { useId, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, Info, LockKeyhole, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { AuthError, createLocalAccount, enterGuestMode, signIn, signUp } from "../../core/auth";
+import { AuthError, createLocalAccount, enterGuestMode, forgetDeviceDrafts, signIn, signUp } from "../../core/auth";
 import { enterDemoMode } from "../../core/demo";
 import { isProfileDone } from "../../core/profileProgress";
 import { journeyLabel } from "../start/steps";
-import { readDraft, resolveSubjects } from "../start/flow";
+import { clearDraft, draftIsFromThisSession, readDraft, resolveSubjects } from "../start/flow";
 import { coreApiClient } from "../../core/client";
 import { ScreenFrame } from "../../design/accent";
 import { MehwarLockup } from "../../design/MehwarLockup";
@@ -38,6 +38,16 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
  * returning student's plan is never overwritten by an empty draft.
  */
 async function carryGuestAnswersToAccount(displayName: string): Promise<void> {
+  /* A draft sitting in localStorage is not proof that these answers are this
+     visitor's: a shared phone keeps the last student's draft until somebody
+     clears it, and carrying it wrote his subjects and his exam date into a
+     brand-new account. Only a draft filled in in this tab counts. Anything
+     older is dropped here, so the next account on this device starts from the
+     setup questions instead of inheriting a stranger's plan. */
+  if (!draftIsFromThisSession()) {
+    clearDraft();
+    return;
+  }
   const draft = readDraft();
   const subjects = resolveSubjects(draft);
   if (subjects.length === 0 && !draft.systemId) return;
@@ -55,6 +65,9 @@ async function carryGuestAnswersToAccount(displayName: string): Promise<void> {
   try {
     await coreApiClient.saveOnboarding(profile, `carry_${Date.now()}`);
     await coreApiClient.saveOnboardingDraft({ ...draft, ...profile } as unknown as Record<string, unknown>);
+    /* The answers are the account's now; the device keeps no copy that the
+       next visitor could inherit. */
+    clearDraft();
   } catch {
     /* The account still opens; the profile step writes the same answers again
        with the guardian number, so nothing is lost by a failed carry. */
@@ -159,6 +172,10 @@ export default function AccountGateScreen() {
            becomes the plan of the account, not an empty one. Nothing is asked
            a second time — this reads the draft the flow already saved. */
         await carryGuestAnswersToAccount(displayName.trim());
+        /* Whatever the previous visitor left on this device — his setup draft,
+           his plan choices, his cached week — ends here. The account just made
+           is the only one whose answers count from now on. */
+        forgetDeviceDrafts();
       } else {
         await signIn(identifier.trim(), password);
       }
