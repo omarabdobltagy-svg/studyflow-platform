@@ -343,12 +343,12 @@ export async function readCachedSteps(db: Db | undefined, code: string): Promise
   }
 }
 
-export async function writeCachedSteps(db: Db | undefined, code: string, steps: StudyStep[]): Promise<void> {
+export async function writeCachedSteps(db: Db | undefined, code: string, steps: StudyStep[], model: string = STEPS_MODEL): Promise<void> {
   if (!db) return;
   try {
     await db
       .prepare("INSERT INTO lesson_steps (code, steps_json, model, prompt_version, generated_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(code) DO UPDATE SET steps_json = excluded.steps_json, model = excluded.model, prompt_version = excluded.prompt_version, generated_at = excluded.generated_at")
-      .bind(code, JSON.stringify(steps), STEPS_MODEL, PROMPT_VERSION, new Date().toISOString())
+      .bind(code, JSON.stringify(steps), model, PROMPT_VERSION, new Date().toISOString())
       .run();
   } catch {
     /* الكاش مش شرط: أسوأ حاجة إننا نولّد تاني. */
@@ -453,7 +453,8 @@ export async function stepsForLesson(
     if (reply.error || !reply.text) continue;
     const steps = parseGeneratedSteps(reply.text, lesson);
     if (!steps) continue;
-    await writeCachedSteps(env.DB, code, steps);
+    /* الموديل اللي رد فعلاً بيتسجّل — الصف كان بيقول Qwen وهو ما ردّش. */
+    await writeCachedSteps(env.DB, code, steps, model);
     return steps;
   }
   return null;
