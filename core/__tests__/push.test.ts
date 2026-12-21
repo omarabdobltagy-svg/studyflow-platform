@@ -80,7 +80,7 @@ describe("vapid header", () => {
     const header = await vapidAuthorization("https://push.example/send/1", {
       publicKey,
       privateJwk: jwk,
-      subject: "mailto:hello@mehwar.app",
+      subject: "https://mehwar-omar.studyflow-omar.workers.dev",
     });
 
     const token = header.replace(/^vapid t=/, "").split(", k=")[0];
@@ -94,7 +94,7 @@ describe("vapid header", () => {
     expect(verified).toBe(true);
     expect(JSON.parse(decoder.decode(b64urlToBytes(claims)))).toMatchObject({
       aud: "https://push.example",
-      sub: "mailto:hello@mehwar.app",
+      sub: "https://mehwar-omar.studyflow-omar.workers.dev",
     });
     expect(header.endsWith(`k=${publicKey}`)).toBe(true);
   });

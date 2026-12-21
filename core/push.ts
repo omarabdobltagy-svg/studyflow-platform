@@ -201,7 +201,7 @@ export function readVapidConfig(env: {
   try {
     const privateJwk = JSON.parse(rawPrivate) as JsonWebKey;
     if (!privateJwk || !privateJwk.d || !privateJwk.x || !privateJwk.y) return null;
-    return { publicKey, privateJwk, subject: (env.VAPID_SUBJECT || "mailto:hello@mehwar.app").trim() };
+    return { publicKey, privateJwk, subject: (env.VAPID_SUBJECT || "https://mehwar-omar.studyflow-omar.workers.dev").trim() };
   } catch (_) {
     return null;
   }

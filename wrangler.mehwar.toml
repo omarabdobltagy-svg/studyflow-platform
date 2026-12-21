@@ -42,4 +42,4 @@ crons = ["0 * * * *", "0 1 * * *"]
 # and never appears in this file.
 [vars]
 VAPID_PUBLIC_KEY = "BIs6kv27FGv33N6MYtn7069SkWHCooCrnubgquoD2omxalonifCUmliU0-rJoPqX23CkRlRhsNL2qiEDfAzuzZU"
-VAPID_SUBJECT = "mailto:hello@mehwar.app"
+VAPID_SUBJECT = "https://mehwar-omar.studyflow-omar.workers.dev"

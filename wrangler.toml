@@ -37,4 +37,4 @@ binding = "AI"
 # and never appears in this file.
 [vars]
 VAPID_PUBLIC_KEY = "BJa_moArxSUp03zER575wm_L4lwpd6AwFJbdK4L4NjQpzbL3sQAQUJPvnOT39xqm7-UGN3qR7As9e5evRmAdDOU"
-VAPID_SUBJECT = "mailto:hello@mehwar.app"
+VAPID_SUBJECT = "https://mehwar-omar.studyflow-omar.workers.dev"
