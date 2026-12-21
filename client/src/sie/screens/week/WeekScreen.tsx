@@ -19,6 +19,7 @@ import { WeekColumns } from "./WeekColumns";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "./calendarGrid";
 import styles from "./WeekScreen.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * الأسبوع as a calendar: a month grid that owns the screen, a week strip for
@@ -279,7 +280,7 @@ export function WeekScreen() {
           onComplete={(node) => {
             actions.completeNode.mutate({
               nodeId: node.id,
-              actualMin: Math.max(15, node.estimateMin),
+              actualMin: knownMinutesOf(node),
             });
             setSheetNode(null);
           }}

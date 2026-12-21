@@ -14,6 +14,7 @@ import { Spine } from "../canvas2/Spine";
 import type { BranchItem } from "../canvas2/Station";
 import type { CanvasNode } from "../canvas2/CanvasBoard";
 import { arTitle } from "../../copy/ar";
+import { knownMinutesOf } from "../../core/estimate";
 
 /* ------------------------------------------------------------------ */
 /* Numbers: Latin digits, through the one formatter the app owns       */
@@ -917,7 +918,7 @@ export function CanvasScreen() {
   const heroNode = hero ? today?.nodes.find((node) => node.id === hero.id) ?? null : null;
   const openNodes = (today?.nodes ?? []).filter((node) => node.status !== "done");
   const doneNodes = (today?.nodes ?? []).filter((node) => node.status === "done");
-  const remainingMin = openNodes.reduce((sum, node) => sum + node.estimateMin, 0);
+  const remainingMin = openNodes.reduce((sum, node) => sum + knownMinutesOf(node), 0);
   const coverage = useMemo(() => {
     const rows = snapshot?.progress.bySubject ?? [];
     const covered = rows.reduce((sum, row) => sum + row.coveredLessons, 0);
@@ -1313,7 +1314,7 @@ export function CanvasScreen() {
         id: node.id,
         title: node.title,
         subject: node.subjectName,
-        minutes: (node.estimateMin > 0 ? node.estimateMin : 0),
+        minutes: (knownMinutesOf(node)),
         status: node.status,
         index,
       })),
@@ -1339,7 +1340,7 @@ export function CanvasScreen() {
           id: node.id,
           title: node.title,
           subjectName: node.subjectName,
-          estimateMin: node.estimateMin > 0 ? node.estimateMin : 0,
+          estimateMin: knownMinutesOf(node),
           status: "todo",
           kind: node.kind,
           started: false,
@@ -1749,7 +1750,7 @@ export function CanvasScreen() {
                 nodes={pathNodes}
                 activeIndex={shownIndex}
                 onComplete={(node) =>
-                  actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) })
+                  actions.completeNode.mutate({ nodeId: node.id, actualMin: (knownMinutesOf(node)) })
                 }
                 onMiss={(node) => actions.markMissed.mutate({ nodeId: node.id, cause: "not_understood" })}
                 branches={branches}

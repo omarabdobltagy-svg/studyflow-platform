@@ -9,6 +9,7 @@ import { SubjectMark } from "../../design/SubjectMark";
 import { subjectShortName } from "../../copy/subjects";
 import { FocusPanel } from "./FocusPanel";
 import styles from "./DayView.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * A step's title as it reads on a card: the work's own name, then the lecture
@@ -96,7 +97,7 @@ export function DayView({
   const clock = showsClock(metric);
 
   const rows = useMemo(
-    () => nodes.map((node) => ({ node, minutes: node.estimateMin > 0 ? node.estimateMin : 0 })),
+    () => nodes.map((node) => ({ node, minutes: knownMinutesOf(node) })),
     [nodes],
   );
 

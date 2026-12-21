@@ -3,6 +3,7 @@ import { AR_LESSON, arCount, arDigits, formatArabicDateParts, arTitle } from "..
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import styles from "./WeekAgenda.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 export type WeekAgendaNode = {
   id: string;
@@ -50,7 +51,7 @@ export function WeekAgenda({
     let doneMinutes = 0;
     for (const day of days) {
       for (const node of day.nodes) {
-        const min = Math.max(15, node.estimateMin);
+        const min = knownMinutesOf(node);
         lessons += 1;
         minutes += min;
         if (node.status === "done") {
@@ -103,7 +104,7 @@ export function WeekAgenda({
             </button>
             <ul className={styles.rows}>
               {day.nodes.map((node) => {
-                const minutes = Math.max(15, node.estimateMin);
+                const minutes = knownMinutesOf(node);
                 const duration = durationLabel(metric, minutes);
                 return (
                   <li key={node.id} className={styles.row} data-status={node.status} data-clock={clock ? "true" : "false"}>

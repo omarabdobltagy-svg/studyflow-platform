@@ -4,6 +4,7 @@ import { PencilLine } from "lucide-react";
 import { buildWeekPlan, countPhrase, resolveSubjects, type StartDraft } from "./flow";
 import { hoursAr } from "../../copy/ar";
 import styles from "./StartFlow.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 const KIND_LABELS: Record<string, string> = {
   lesson: "درس",
@@ -87,7 +88,7 @@ export function StepPlan({
                 <div className={styles.dayHead}>
                   <span className={styles.dayLabel}>{day.dayLabel}</span>
                   <span className={styles.dayDate}>
-                    {arDigits(day.nodes.reduce((sum, node) => sum + (node.estimateMin || 0), 0))} دقيقة
+                    {arDigits(day.nodes.reduce((sum, node) => sum + (knownMinutesOf(node)), 0))} دقيقة
                   </span>
                 </div>
                 {day.nodes.length === 0 ? (

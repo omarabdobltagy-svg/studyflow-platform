@@ -5,6 +5,7 @@ import { hoursAr } from "../../copy/ar";
 import { subjectLetter, subjectShortName } from "../../copy/subjects";
 import type { CanvasNode, CanvasSubject, CanvasWeekDay } from "./CanvasBoard";
 import "./ref.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * المحور — خط اليوم, wide screens.
@@ -88,7 +89,7 @@ export function RailBoard({
   const done = nodes.filter((node) => node.status === "done");
   const open = nodes.filter((node) => node.status !== "done");
   const active = open[0] ?? null;
-  const totalMin = nodes.reduce((sum, node) => sum + (node.estimateMin > 0 ? node.estimateMin : 0), 0);
+  const totalMin = nodes.reduce((sum, node) => sum + (knownMinutesOf(node)), 0);
   const share = nodes.length > 0 ? Math.round((done.length / nodes.length) * 100) : 0;
   const examDays = exam ? daysBetween(todayIso, exam.date) : 0;
 
@@ -135,7 +136,7 @@ export function RailBoard({
         title: lastDone.title,
         subject: subjectShortName(lastDone.subjectName),
         letter: subjectLetter(lastDone.subjectName),
-        minutes: (lastDone.estimateMin > 0 ? lastDone.estimateMin : 0),
+        minutes: (knownMinutesOf(lastDone)),
         kindLabel: kindWord(lastDone),
         wire: lastDone.estimateMin > 0 ? arDigits(lastDone.estimateMin) + " دقايق" : "خلصت",
         image: coverFor(lastDone.subjectName),
@@ -154,7 +155,7 @@ export function RailBoard({
         title: active.title,
         subject: subjectShortName(active.subjectName),
         letter: subjectLetter(active.subjectName),
-        minutes: (active.estimateMin > 0 ? active.estimateMin : 0),
+        minutes: (knownMinutesOf(active)),
         kindLabel: kindWord(active),
         wire: "بعدها",
         image: coverFor(active.subjectName),
@@ -176,7 +177,7 @@ export function RailBoard({
         title: node.title,
         subject: subjectShortName(node.subjectName),
         letter: subjectLetter(node.subjectName),
-        minutes: (node.estimateMin > 0 ? node.estimateMin : 0),
+        minutes: (knownMinutesOf(node)),
         kindLabel: kindWord(node),
         wire: "١ درس",
         image: coverFor(node.subjectName),
@@ -503,7 +504,7 @@ export function RailBoard({
               <h3>إيه اللي بعده؟</h3>
               <p>{`${arDigits(open.length)} مهام فاضلة النهاردة${
                 open.length > 0 && open.every((node) => node.estimateMin > 0)
-                  ? ` · ${hoursAr(open.reduce((sum, node) => sum + node.estimateMin, 0))}`
+                  ? ` · ${hoursAr(open.reduce((sum, node) => sum + knownMinutesOf(node), 0))}`
                   : ""
               }`}</p>
             </div>

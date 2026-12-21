@@ -7,6 +7,7 @@ import { subjectToken } from "../../design/subjectTone";
 import { subjectShortName } from "../../copy/subjects";
 import { loadText, sumKnownMinutes } from "../../core/estimate";
 import styles from "./WeekBoard.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * الأسبوع as a picture of the week: seven rows, one per day, each carrying the
@@ -248,7 +249,7 @@ export function WeekBoard({
                       <button
                         type="button"
                         className={styles.quickDone}
-                        onClick={() => onComplete(node.id, Math.max(15, node.estimateMin))}
+                        onClick={() => onComplete(node.id, knownMinutesOf(node))}
                         aria-label={`تم: ${cleanTitle(node.title)}`}
                       >
                         تم

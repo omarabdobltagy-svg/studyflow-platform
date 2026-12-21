@@ -4,6 +4,7 @@ import { durationAr, num, pct } from "../../copy/format";
 import { useSieMetric } from "../../design/metric";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import styles from "./WeekTimeline.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * The week, rebuilt around what a student actually has.
@@ -50,7 +51,7 @@ export function WeekTimeline({
     let doneMinutes = 0;
     for (const day of days) {
       for (const node of day.nodes) {
-        const min = Math.max(15, node.estimateMin);
+        const min = knownMinutesOf(node);
         planned += 1;
         minutes += min;
         if (node.status === "done") {
@@ -137,7 +138,7 @@ export function WeekTimeline({
               ) : null}
               <ul className={styles.rows}>
                 {day.nodes.map((node) => {
-                  const minutes = Math.max(15, node.estimateMin);
+                  const minutes = knownMinutesOf(node);
                   const duration = durationLabel(metric, minutes);
                   return (
                     <li key={node.id} className={styles.row} data-status={node.status}>

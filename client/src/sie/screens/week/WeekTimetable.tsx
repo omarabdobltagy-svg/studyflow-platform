@@ -4,6 +4,7 @@ import { gsap } from "../../motion/motion";
 import { prefersReducedMotion } from "../../motion/reducedMotion";
 import { formatArabicDateParts, arTitle } from "../../copy/ar";
 import styles from "./WeekTimetable.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 type TimetableNode = {
   id: string;
@@ -52,7 +53,7 @@ export function WeekTimetable({
       let cursor = START_HOUR * 60;
       const blocks = day.nodes.map((node) => {
         const start = cursor;
-        cursor += Math.max(15, node.estimateMin);
+        cursor += knownMinutesOf(node);
         return { node, start, end: cursor };
       });
       return { day, blocks, end: cursor };

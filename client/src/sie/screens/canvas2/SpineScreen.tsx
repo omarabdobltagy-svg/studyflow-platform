@@ -14,6 +14,7 @@ import { MoreControl } from "../../shell/MoreControl";
 import { CoverageField, WeekActivity, type Day } from "../canvas/CanvasScreen";
 import { num } from "../../copy/format";
 import styles from "./SpineScreen.module.css";
+import { knownMinutesOf } from "../../core/estimate";
 
 /**
  * المحور — the plan as one vertical line.
@@ -232,7 +233,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
   const subjectCount = snapshot?.progress.bySubject?.length ?? 0;
   /* One task without a real duration and the header reports the count only. */
   const allTimed = nodes.length > 0 && nodes.every((node) => node.estimateMin > 0);
-  const totalMin = nodes.reduce((sum, node) => sum + (node.estimateMin > 0 ? node.estimateMin : 0), 0);
+  const totalMin = nodes.reduce((sum, node) => sum + (knownMinutesOf(node)), 0);
   const meta = snapshot
     ? `${arDigits(subjectCount)} مواد · ${arDigits(nodes.length)} مهام${allTimed ? ` · ${hoursAr(totalMin)} متوقعة` : ""}`
     : "";
@@ -478,7 +479,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
           }}
           completing={actions.completeNode.isPending}
           onComplete={(node) => {
-            actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) });
+            actions.completeNode.mutate({ nodeId: node.id, actualMin: (knownMinutesOf(node)) });
             setSheetNode(null);
             setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
             setLive(`تم إكمال ${kindWord(node)} ${arDigits(nodes.findIndex((n) => n.id === node.id) + 1)}`);
@@ -511,7 +512,7 @@ export function SpineScreen({ onAdd }: { onAdd?: () => void }) {
                   setUndoNode(null);
                   return;
                 }
-                actions.completeNode.mutate({ nodeId: node.id, actualMin: (node.estimateMin > 0 ? node.estimateMin : 0) });
+                actions.completeNode.mutate({ nodeId: node.id, actualMin: (knownMinutesOf(node)) });
                 setMissNote(`علّمنا «${arTitle(node.title)}» إنها خلصت.`);
                 setUndoNode(node);
               }}
