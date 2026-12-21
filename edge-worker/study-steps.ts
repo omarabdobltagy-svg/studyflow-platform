@@ -10,6 +10,13 @@
  */
 
 import { pickModel } from "../core/ai/pickModel";
+import {
+  METHOD_LIBRARY_VERSION,
+  chooseMethod,
+  type MethodDef,
+  type MethodStepDef,
+} from "../core/ai/methods";
+import { CATALOG_SUBJECTS } from "../core/catalog";
 
 export type StudyStep = {
   id: string;
@@ -31,7 +38,54 @@ export const OPENROUTER_MODEL = "z-ai/glm-5.3:free";
 const FLASH_MODEL = "gemini-3.8-flash";
 /** الاحتياطي الرخيص اللي أثبت إنه بيرد. */
 export const LITE_MODEL = "gemini-3.5-flash-lite";
-export const PROMPT_VERSION = "study-steps-v1";
+/* v2: الخطوات بتتولد جوه إطار طريقة من المكتبة، فالكاش القديم مش صالح. */
+export const PROMPT_VERSION = "study-steps-v2";
+
+/** اسم المادة من كود الدرس، من الكتالوج. `HIS_U1_L1` → «التاريخ». */
+export function subjectNameForCode(code: string | null): string | null {
+  const prefix = String(code ?? "").split("_")[0].toUpperCase();
+  if (!prefix) return null;
+  const subject = CATALOG_SUBJECTS.find((entry) => entry.id.split("_")[0].startsWith(prefix));
+  return subject?.nameAr ?? null;
+}
+
+/** الطريقة اللي المكتبة اختارتها للدرس ده، بشكلها اللي بيطلع في الرد. */
+export type StudyMethod = {
+  methodId: string;
+  nameAr: string;
+  nameEn: string;
+  author: string;
+  sourceShort: string;
+  whenToUse: string;
+  whyAr: string;
+  /** الخطوات الأصلية للطريقة، زي ما المكتبة كتبتها. */
+  steps: MethodStepDef[];
+  quickSteps: MethodStepDef[];
+  quickMinutes: number;
+  libraryVersion: number;
+};
+
+export function studyMethodFor(code: string | null): { method: StudyMethod | null; def: MethodDef | null } {
+  const chosen = chooseMethod(subjectNameForCode(code), "lesson");
+  const def = chosen.primary;
+  if (!def) return { method: null, def: null };
+  return {
+    def,
+    method: {
+      methodId: def.id,
+      nameAr: def.nameAr,
+      nameEn: def.nameEn,
+      author: def.author,
+      sourceShort: def.sourceShort,
+      whenToUse: def.whenToUse,
+      whyAr: chosen.whyAr,
+      steps: def.steps,
+      quickSteps: def.quickSteps,
+      quickMinutes: def.quickMinutes,
+      libraryVersion: METHOD_LIBRARY_VERSION,
+    },
+  };
+}
 
 /**
  * `node_HIS_U1_L1` أو `HIS_U1_L1` → `HIS_U1_L1`. أي حاجة تانية بترجع null.
@@ -261,7 +315,10 @@ export function parseGeneratedSteps(raw: string, lesson: { title: string; pageSt
 }
 
 /** الطلب: نص الدرس + عنوانه + صفحاته، والمطلوب مخرَج JSON بس. */
-export function buildStepsPrompt(lesson: { title: string; pageStart: number | null; pageEnd: number | null; text: string }): { system: string; user: string } {
+export function buildStepsPrompt(
+  lesson: { title: string; pageStart: number | null; pageEnd: number | null; text: string },
+  method?: MethodDef | null,
+): { system: string; user: string } {
   const pages = lesson.pageStart && lesson.pageEnd ? `ص ${lesson.pageStart}–${lesson.pageEnd}` : "الصفحات اللي في النص";
   /* القص عند ١٢٠٠٠ حرف ممكن يقطع زوج surrogate في النص، وGoogle بترفض الطلب
      كله بـ400 «invalid argument». بنقص على حدود الحروف الكاملة. */
@@ -288,6 +345,14 @@ export function buildStepsPrompt(lesson: { title: string; pageStart: number | nu
       /* الـhint كان بيتحول لنص الخطوة لما الـlabel يطلع اسم، فبقى الطالب بيقرا
          نفس السطر مرتين. ولو الـhint قال الإجابة، مبقاش فيه سبب إن الطالب
          يفكر — الاتنين اتقفلوا من هنا ومن الـparser. */
+      /* الطريقة من المكتبة بتحدد ترتيب الخطوات، ومحتواها من الدرس. الخطوات
+         العامة للطريقة نفسها معروضة في الرد لوحده، مش بدل خطوات الدرس. */
+      method
+        ? `الطريقة المختارة: ${method.nameAr}. إطارها الأصلي بالترتيب: ${method.steps.map((step) => step.label).join(" ← ")}.`
+        : "امشي على ترتيب منطقي: قراءة ← فهم ← استرجاع.",
+      method
+        ? "خطواتك لازم تمشي في نفس ترتيب إطار الطريقة ده، بس كل خطوة على محتوى الدرس ده بالتحديد: صفحة، أو فكرة، أو مصطلح من نصه. ممنوع تكتب خطوات الطريقة العامة زي ما هي."
+        : "",
       "الـhint توضيح للطريقة مش للإجابة: ممنوع يذكر الناتج أو الإجابة اللي الطالب المفروض يوصلها بنفسه، وممنوع يكرر نص الـlabel. لو مفيش حاجة تضيفها، سيب الـhint فاضي \"\".",
       "ردّ بـJSON فقط، بالشكل: [{\"label\":\"...\",\"hint\":\"...\",\"minutes\":8}]",
     ].join("\n"),
@@ -685,6 +750,8 @@ export type StepsOutcome = {
   reason: StepsReason | null;
   /** آخر سبب فشل بالعربي، مقصوص ومتظبط — من غير أجسام رد ولا مفاتيح. */
   detail: string | null;
+  /** الطريقة اللي المكتبة اختارتها للدرس — بتفضل معروضة حتى لو الخطوات من الكاش. */
+  method: StudyMethod | null;
 };
 
 /** رسالة الفشل للطالب/اللوج: سطر واحد، من غير JSON ولا توكن. */
@@ -707,16 +774,19 @@ export async function stepsForLessonDetailed(
   code: string,
   options: { generate?: boolean } = {},
 ): Promise<StepsOutcome> {
+  /* الطريقة بتتحدد من المادة ونوع الدرس، وهي pure — فبتتحسب مرة وتنزل مع كل
+     رد، من الكاش أو من التوليد. */
+  const { method, def } = studyMethodFor(code);
   const cached = await readCachedSteps(env.DB, code);
-  if (cached) return { steps: cached, from: "cache", reason: null, detail: null };
+  if (cached) return { steps: cached, from: "cache", reason: null, detail: null, method };
   if (options.generate === false) {
-    return { steps: null, from: null, reason: "cache-only", detail: "مفيش خطوات متولّدة للدرس ده لسه" };
+    return { steps: null, from: null, reason: "cache-only", detail: "مفيش خطوات متولّدة للدرس ده لسه", method };
   }
   const lesson = await readLessonText(env.DB, code);
   if (!lesson) {
-    return { steps: null, from: null, reason: "no-text", detail: "مفيش نص مستخرج للدرس ده لسه" };
+    return { steps: null, from: null, reason: "no-text", detail: "مفيش نص مستخرج للدرس ده لسه", method };
   }
-  const prompt = buildStepsPrompt(lesson);
+  const prompt = buildStepsPrompt(lesson, def);
   /* Hydrogen الأول، وQwen بعده. أول موديل يرجّع خطوات مقبولة بيكسب، والباقي
      ما بيتنداش — الـneuron والـquota بيتحسبوا على كل نداء. */
   let lastError: string | null = null;
@@ -734,10 +804,10 @@ export async function stepsForLessonDetailed(
     }
     /* الموديل اللي رد فعلاً بيتسجّل — الصف كان بيقول Qwen وهو ما ردّش. */
     await writeCachedSteps(env.DB, code, parsed.steps, model);
-    return { steps: parsed.steps, from: "lesson", reason: null, detail: null };
+    return { steps: parsed.steps, from: "lesson", reason: null, detail: null, method };
   }
-  if (lastReject) return { steps: null, from: null, reason: "rejected", detail: shortError(lastReject) };
-  return { steps: null, from: null, reason: "model-error", detail: shortError(lastError) ?? "كل الموديلات فشلت" };
+  if (lastReject) return { steps: null, from: null, reason: "rejected", detail: shortError(lastReject), method };
+  return { steps: null, from: null, reason: "model-error", detail: shortError(lastError) ?? "كل الموديلات فشلت", method };
 }
 
 /** الخطوات لدرس، أو `null` للقالب. الشكل القديم — اللي عايز السبب يستخدم اللي فوق. */

@@ -1081,7 +1081,7 @@ export default {
            `origin: "template"` تسيب الشاشة تعرض القالب كأنه الشغل العادي. */
         const outcome = code
           ? await stepsForLessonDetailed(env, code, { generate })
-          : { steps: null, from: null, reason: "bad-node" as const, detail: "المفتاح اللي جاي مش مفتاح درس" };
+          : { steps: null, from: null, reason: "bad-node" as const, detail: "المفتاح اللي جاي مش مفتاح درس", method: null };
         return jsonResponse(
           {
             nodeId,
@@ -1091,6 +1091,9 @@ export default {
             reason: outcome.steps ? null : outcome.reason,
             detailAr: outcome.steps ? null : outcome.detail,
             fromCache: outcome.from === "cache",
+            /* الطريقة اللي المكتبة اختارتها: اسمها وخطواتها الأصلية ومصدرها،
+               والشاشة بتعرض خطوات الدرس جواها. */
+            method: outcome.method,
           },
           200,
           setCookies,

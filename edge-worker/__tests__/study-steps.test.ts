@@ -7,7 +7,10 @@ import {
   sameLine,
   stepsForLessonDetailed,
   stripLeadingNoise,
+  studyMethodFor,
+  subjectNameForCode,
 } from "../study-steps";
+import { METHOD_LIBRARY_VERSION } from "../../core/ai/methods";
 
 const lesson = { title: "بناء الدولة المصرية واستمرارها عبر التاريخ", pageStart: 9, pageEnd: 20 };
 
@@ -234,5 +237,51 @@ describe("سبب القالب", () => {
     } finally {
       globalThis.fetch = original;
     }
+  });
+});
+
+describe("مكتبة الطرق", () => {
+  it("بيجيب اسم المادة من كود الدرس", () => {
+    expect(subjectNameForCode("HIS_U1_L1")).toBe("التاريخ");
+    expect(subjectNameForCode("PROG_P2_U3_L2")).toBe("البرمجة والذكاء الاصطناعي");
+    expect(subjectNameForCode(null)).toBeNull();
+  });
+
+  it("بيختار طريقة من المكتبة بأسمائها وخطواتها الأصلية ومصدرها", () => {
+    const { method } = studyMethodFor("HIS_U1_L1");
+    expect(method).not.toBeNull();
+    expect(method?.methodId).toBeTruthy();
+    expect(method?.nameAr.length ?? 0).toBeGreaterThan(3);
+    expect(method?.sourceShort.length ?? 0).toBeGreaterThan(2);
+    expect(method?.steps.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(method?.quickSteps.length ?? 0).toBeGreaterThanOrEqual(2);
+    expect(method?.libraryVersion).toBe(METHOD_LIBRARY_VERSION);
+  });
+
+  it("الجدول بيتقرا لكل مادة، ولكل اختيار سبب من المكتبة", () => {
+    for (const code of ["HIS_U1_L1", "ARB_U1_L1", "ENG1_U1_L1", "PROG_P2_U3_L2"]) {
+      const method = studyMethodFor(code).method;
+      expect(method, code).not.toBeNull();
+      expect(method?.whyAr.length ?? 0, code).toBeGreaterThan(10);
+    }
+    /* ملاحظة: التاريخ والعربي النصي بيرجعوا نفس الطريقة (sq3r) لأن ده اختيار
+       المكتبة نفسها في CHOICE_TABLE — مش افتراض مني. */
+  });
+
+  it("إطار الطريقة بيدخل الـprompt، والخطوات تفضل من الدرس", () => {
+    const def = studyMethodFor("HIS_U1_L1").def!;
+    const prompt = buildStepsPrompt({ ...lesson, text: "نص الدرس" }, def);
+    expect(prompt.system).toContain("الطريقة المختارة");
+    expect(prompt.system).toContain(def.nameAr);
+    expect(prompt.system).toContain("ممنوع تكتب خطوات الطريقة العامة");
+  });
+
+  it("رد القالب بيقول السبب وبياخد الطريقة معاه", async () => {
+    const dbWith = (value: unknown) => ({
+      prepare: () => ({ bind: () => ({ first: async () => value, run: async () => ({}) }) }),
+    });
+    const outcome = await stepsForLessonDetailed({ DB: dbWith(null) }, "HIS_U1_L1", { generate: false });
+    expect(outcome.reason).toBe("cache-only");
+    expect(outcome.method?.nameAr).toBeTruthy();
   });
 });

@@ -1082,6 +1082,42 @@ export function pickMethodId(subjectName: string | null | undefined, nodeKind: P
   return row?.lecture ?? "active_recall";
 }
 
+/** اسم المادة → نوعها في المكتبة، من جدول المكتبة نفسه. */
+export function subjectKindOf(subjectName: string | null | undefined): string | null {
+  const name = String(subjectName ?? "").trim();
+  if (!name) return null;
+  return KIND_DEFAULTS[name] ?? null;
+}
+
+/**
+ * الطريقة اللي المكتبة بتقول عليها للمادة ونوع الدرس، من CHOICE_TABLE.
+ *
+ * `pickMethodId` كان بيقرا `BY_SUBJECT` وهو فاضي، فكل مهمة كانت بتاخد
+ * «الاسترجاع النشط» مهما كانت المادة — يعني الجدول اللي في المكتبة ما كانش
+ * بيتقرا خالص. الدالة دي بتقراه: المادة → نوعها، والنوع + نوع الدرس → الخلية.
+ */
+export function chooseMethod(
+  subjectName: string | null | undefined,
+  nodeKind: PlanNodeKind,
+): { primary: MethodDef | null; alternates: MethodDef[]; whyAr: string } {
+  const kind = subjectKindOf(subjectName);
+  const lessonType = lessonTypeOf(nodeKind);
+  const row = kind ? CHOICE_TABLE.find((entry) => entry.subjectKind === kind) : undefined;
+  const cell = row
+    ? (row as unknown as Record<string, { primary: string | null; alternates: string[] } | undefined>)[lessonType]
+    : undefined;
+  const primary = cell?.primary ? getMethod(cell.primary) : null;
+  const alternates = (cell?.alternates ?? [])
+    .map((id) => getMethod(id))
+    .filter((def): def is MethodDef => Boolean(def));
+  if (primary) {
+    return { primary, alternates, whyAr: methodWhyAr(primary, lessonType, subjectName) };
+  }
+  /* المادة مش في الجدول: الافتراضي أقوى دليل، مش رقم مخترع. */
+  const fallback = getMethod(pickMethodId(subjectName, nodeKind)) ?? getMethod("active_recall");
+  return { primary: fallback, alternates, whyAr: methodWhyAr(fallback, lessonType, subjectName) };
+}
+
 /** نوع الدرس في لغة المكتبة: الدرس محاضرة، والمراجعة والتدريب مراجعة. */
 export function lessonTypeOf(nodeKind: string | null | undefined): LessonType {
   return nodeKind === "review" || nodeKind === "practice" ? "review" : "lecture";
