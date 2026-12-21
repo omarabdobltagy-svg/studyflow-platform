@@ -582,7 +582,10 @@ export function pruneUncapturedProgress(state: CoreState): { state: CoreState; p
     if (evidenced.has(lessonId)) continue;
     // A graded or captured completion carries its own evidence and survives on
     // that, whether or not a lecture row happens to be attached to the lesson.
-    if (completionClaim(value) === "done") continue;
+    /* A completion that names its kind and carries its evidence stands, even
+       when the evidence is the student's own word: the migration removes rows
+       that claim a finish and cannot say how they know. */
+    if (completionClaim(value) !== "none") continue;
     state.lessonStates[lessonId] = {
       ...value,
       covered: false,
@@ -1805,20 +1808,43 @@ export function applyCoreEvent(
       throw new CoreBoundaryError("الدرس ده مش موجود في المنهج الحالي", 404);
     }
     state.isSeed = false;
-    const cur = state.lessonStates[lessonId];
-    if (cur) {
-      if (completed) {
-        cur.exposures = Math.max(1, cur.exposures + (cur.covered ? 0 : 1));
-        cur.covered = true;
-        cur.confirmedCompletion = true;
-        cur.lastExposureAt = new Date().toISOString();
-        cur.needsExplanation = false;
-        cur.confidence = 95;
-      } else {
-        cur.covered = false;
-        cur.confirmedCompletion = false;
-        cur.confidence = 75;
-      }
+    /* A lesson he ticks has no state row until something writes one, and the
+       tick used to update only a row that already existed: marking a fresh
+       lesson recorded nothing, so the coverage counter never moved. */
+    const cur =
+      state.lessonStates[lessonId] ??
+      (state.lessonStates[lessonId] = {
+        lessonId,
+        exposures: 0,
+        covered: false,
+        confirmedCompletion: false,
+        lastExposureAt: null,
+        lastSourceId: null,
+        confidence: 60,
+        needsExplanation: false,
+        failedSourceIds: [],
+      });
+    if (completed) {
+      cur.exposures = Math.max(1, cur.exposures + (cur.covered ? 0 : 1));
+      cur.covered = true;
+      cur.confirmedCompletion = true;
+      cur.lastExposureAt = new Date().toISOString();
+      cur.needsExplanation = false;
+      cur.confidence = 95;
+      /* His own tick is a statement, and it says so: `completionClaim` returns
+         "stated" only when the row names its kind and carries the evidence.
+         Without these two the tick counted as "none" and the roadmap read 0 of
+         144 however many lessons he marked. */
+      cur.progressKind = "stated";
+      cur.progressEvidence = `علّم الدرس بنفسه في ${state.todayIso}`;
+      cur.statedByStudent = true;
+    } else {
+      cur.covered = false;
+      cur.confirmedCompletion = false;
+      cur.confidence = 75;
+      cur.progressKind = undefined;
+      cur.progressEvidence = null;
+      cur.statedByStudent = false;
     }
 
     const { completedToday, pinnedDates } = collectPinnedAndCompleted(state);
@@ -2258,7 +2284,11 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
     for (const l of lessons) {
       const st = state.lessonStates[l.id];
       const claim = completionClaim(st);
-      const completed = claim === "done";
+      /* A lesson the student marked himself counts. `claim` still says how the
+         completion is known ("done" with evidence, "stated" by his word) and the
+         row keeps that label, but the counter the student reads is "how many
+         lessons did I mark", not "how many were graded elsewhere". */
+      const completed = claim !== "none";
       const covered = Boolean(st?.covered);
       if (completed) subCompleted += 1;
       if (claim === "stated") subStated += 1;
@@ -2297,7 +2327,7 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
        has to be over the same set it divides by, or completed can pass total. */
     const schedulableCompleted = schedulable.filter((l) => {
       const st = state.lessonStates[l.id];
-      return completionClaim(st) === "done";
+      return completionClaim(st) !== "none";
     }).length;
     const coverageOnly = lessons.filter((l) => l.coverageOnly);
     const coverageCompleted = coverageOnly.filter((l) => {
