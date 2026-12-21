@@ -486,6 +486,20 @@ export function arText(text: string): string {
  *
  * مهمة واحدة تفضل بالدقايق — دي حاجة تانية.
  */
+/**
+ * المجموع بالدقيقة، من غير تقريب. `hoursAr` بتقرّب لأقرب ربع ساعة، فمجموع
+ * ٦٩١ دقيقة بيتكتب «١١ ساعة ونص» (٦٩٠) — والكروت تحت بتقول ٦٩١. رقمين لنفس
+ * الحاجة معناهم إن واحد منهم غلط. الهيدر بياخد الرقم الصحيح.
+ */
+export function exactMinutesAr(minutes: number): string {
+  const total = Math.max(0, Math.round(minutes));
+  if (total < 60) return `${num(total)} دقيقة`;
+  const whole = Math.floor(total / 60);
+  const rest = total - whole * 60;
+  const head = whole === 1 ? "ساعة" : whole === 2 ? "ساعتين" : whole <= 10 ? `${num(whole)} ساعات` : `${num(whole)} ساعة`;
+  return rest ? `${head} و${num(rest)} دقيقة` : head;
+}
+
 export function hoursAr(minutes: number): string {
   const total = Math.max(0, Math.round(minutes));
   const whole = Math.floor(total / 60);

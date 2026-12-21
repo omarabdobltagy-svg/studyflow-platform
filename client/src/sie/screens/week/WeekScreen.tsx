@@ -9,7 +9,7 @@ import { MonthCalendar, type CalendarDay } from "./MonthCalendar";
 
 import { AR_CARD, arCount, arDigits, formatArabicDateParts } from "../../copy/ar";
 import { tasksAr } from "../../copy/format";
-import { hoursAr } from "../../copy/ar";
+import { exactMinutesAr } from "../../copy/ar";
 import { weekOf } from "./calendarGrid";
 import { WeekAgenda } from "./WeekAgenda";
 import { WeekBoard } from "./WeekBoard";
@@ -153,7 +153,7 @@ export function WeekScreen() {
         else allKnown = false;
       }
     }
-    return { count, load: allKnown && count > 0 ? hoursAr(minutes) : null, minutes };
+    return { count, load: allKnown && count > 0 ? exactMinutesAr(minutes) : null, minutes };
   }, [weekDates, byDate]);
 
   const weekDays = useMemo(

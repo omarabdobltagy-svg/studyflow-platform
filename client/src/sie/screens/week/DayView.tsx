@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { AR_LESSON, arCount, arDigits, formatArabicDateParts, arTitle } from "../../copy/ar";
 import { useSieMetric } from "../../design/metric";
 import { tasksAr } from "../../copy/format";
-import { hoursAr } from "../../copy/ar";
+import { exactMinutesAr } from "../../copy/ar";
 import { durationLabel, nodeStateLabel, showsClock } from "./planClock";
 import { Check, MoreHorizontal } from "lucide-react";
 import { SubjectMark } from "../../design/SubjectMark";
@@ -141,7 +141,7 @@ export function DayView({
               {/* A count next to a spelled-out duration read as two kinds of
                   number. Both are numerals, each with its unit. */}
               {allTimed && totalMin > 0 ? (
-                <span className={styles.summaryLoad}>{hoursAr(totalMin)}</span>
+                <span className={styles.summaryLoad}>{exactMinutesAr(totalMin)}</span>
               ) : null}
             </p>
             {/* The way to the whole plan rides this line instead of owning one. */}
