@@ -85,7 +85,7 @@ export type ParseResult = {
 
 export function parseGeneratedStepsDetailed(
   raw: string,
-  lesson: { title: string; pageStart: number | null; pageEnd: number | null },
+  lesson: { title: string; pageStart: number | null; pageEnd: number | null; text?: string },
 ): ParseResult {
   const rejected: { label: string; why: string }[] = [];
   const fail = (reason: string): ParseResult => ({ steps: null, reason, rejected });
@@ -100,6 +100,17 @@ export function parseGeneratedStepsDetailed(
     return fail("JSON مكسور");
   }
   if (!Array.isArray(parsed)) return fail("المخرَج مش مصفوفة");
+
+  /* كلمات الدرس نفسه: لما نمنع أرقام الصفحات برة المدى، الموديل بيسيب الصفحة
+     خالص، فخطوة زي «حدّد مكونات السلطة في مصر» بتبقى بلا إشارة للعنوان وهي
+     واخدة من نص الدرس. الإشارة لكلمة من النص إشارة للدرس. */
+  const textWords = new Set(
+    (lesson.text ?? "")
+      .replace(/[^\u0621-\u064A\s]/g, " ")
+      .split(/\s+/)
+      .filter((word) => word.length >= 5)
+      .slice(0, 4000),
+  );
 
   const titleWords = lesson.title
     .replace(/[^\u0621-\u064A\s]/g, " ")
@@ -156,7 +167,9 @@ export function parseGeneratedStepsDetailed(
     const mentionsPage =
       lesson.pageStart !== null &&
       new RegExp(`(ص|صفحة)\\s*[0-9\u0660-\u0669]{1,3}`).test(label);
-    const mentionsTitle = titleWords.some((word) => label.includes(word));
+    const mentionsTitle =
+      titleWords.some((word) => label.includes(word)) ||
+      [...textWords].some((word) => label.includes(word));
     if (!mentionsPage && !mentionsTitle) {
       rejected.push({ label: label.slice(0, 40), why: "مش بيشاور على صفحة ولا كلمة من العنوان" });
       continue;
@@ -180,7 +193,7 @@ export function parseGeneratedStepsDetailed(
   return { steps, reason: null, rejected };
 }
 
-export function parseGeneratedSteps(raw: string, lesson: { title: string; pageStart: number | null; pageEnd: number | null }): StudyStep[] | null {
+export function parseGeneratedSteps(raw: string, lesson: { title: string; pageStart: number | null; pageEnd: number | null; text?: string }): StudyStep[] | null {
   return parseGeneratedStepsDetailed(raw, lesson).steps;
 }
 
@@ -409,6 +422,9 @@ export async function debugStepsForLesson(env: { DB?: Db; AI?: Ai }, code: strin
       return { ...base, raw: reply.text, rawReply: null, usage: reply.usage, rejected: parsed.rejected, steps: parsed.steps, answeredBy: model, attempts };
     }
     if (!base.raw && reply.text) base.raw = reply.text;
+    /* أسباب الرفض من آخر محاولة رجّعت نص — من غيرها الـdebug بيقول «صفر خطوة»
+       ومش بيقول ليه. */
+    if (reply.text && parsed.rejected.length > 0) base.rejected = parsed.rejected;
     if (!base.aiError && reply.error) base.aiError = reply.error;
     if (!base.parseReason && parsed.reason) base.parseReason = parsed.reason;
   }
