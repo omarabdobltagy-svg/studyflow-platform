@@ -18,7 +18,12 @@ type AccountMode = "login" | "register";
 type FieldKey = "displayName" | "identifier" | "password";
 type FieldErrors = Partial<Record<FieldKey, string>>;
 
-const PHONE_RE = /^01[0125]\d{8}$/;
+/* The forms the server accepts for a phone (normalizeAuthIdentifier): the local
+   11 digits, the same with the country code, or the number as the account stores
+   it. The form used to accept the local shape only, so the number printed on the
+   student's own account (+2011...) was rejected here before it ever reached the
+   server that would have accepted it. */
+const PHONE_RE = /^(?:01[0125]\d{8}|201[0125]\d{8}|\+201[0125]\d{8}|00201[0125]\d{8}|\+[1-9]\d{7,14})$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /**
@@ -139,7 +144,7 @@ export default function AccountGateScreen() {
     } else if (id.includes("@")) {
       if (!EMAIL_RE.test(id)) next.identifier = "البريد الإلكتروني شكله مش مكتمل.";
     } else if (!PHONE_RE.test(id)) {
-      next.identifier = "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01.";
+      next.identifier = "رقم الموبايل لازم يكون 11 رقم يبدأ بـ 01، أو بصيغة دولية زي +2011...";
     }
 
     if (!password) {
