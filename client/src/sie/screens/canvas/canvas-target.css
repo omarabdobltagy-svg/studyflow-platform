@@ -2739,3 +2739,77 @@ body {
     margin-top:8px!important;
   }
 }
+
+/* ============================================================================
+   وضع التركيز: كان `display:none` على البانلين وبس، والشبكة بتاعت التلات
+   أعمدة كانت بتفضل واقفة — فالعمودين بيتفضّوا والكارت بيفضل ٧٠٠px في النص
+   والصفحة بتبان فاضية. بقى حالة مقصودة: العمودين بيتقفلوا بعرض صفر بحركة،
+   والمسرح بيمدّ على الشاشة كلها، والكارت بياخد الهوا اللي كان للجانبين.
+   ============================================================================ */
+@media (min-width: 1024px) {
+  /* الشبكة نفسها هي اللي بتتحرك: كروم بيعمل interpolate لـgrid-template-columns،
+     فالقفل ببان كإن العمودين بينطوِوا مش كإن حاجة اختفت. */
+  .mw-app {
+    transition:
+      grid-template-columns 460ms cubic-bezier(0.22, 0.9, 0.24, 1),
+      gap 460ms cubic-bezier(0.22, 0.9, 0.24, 1),
+      padding 460ms cubic-bezier(0.22, 0.9, 0.24, 1);
+  }
+  .mw-panel {
+    transition:
+      opacity 220ms ease,
+      transform 460ms cubic-bezier(0.22, 0.9, 0.24, 1),
+      border-color 220ms ease;
+    transform-origin: top center;
+  }
+  /* قاعدة الوضع القديمة (display:none) كانت بتقطع الحركة من أول فريم. */
+  .mw-focus .mw-panel {
+    display: block !important;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+    border-color: transparent !important;
+    pointer-events: none;
+  }
+  /* الكلاس على .mw-app نفسه مش على أب: `.mw-focus .mw-app` ما كانش بيطابق. */
+  .mw-app.mw-focus {
+    grid-template-columns: 0 minmax(0, 1fr) 0 !important;
+    gap: 0 !important;
+    padding-inline: 0 !important;
+  }
+  .mw-focus .mw-stage {
+    grid-column: 2 !important;
+    /* المسرح كان بيسيب ٢٤px برة كل حرف؛ في التركيز الشغل بياخد الشاشة. */
+    padding-inline: 24px !important;
+    /* المسرح كان بيقف عند ٦٥٦ فبعد ما البانلين يختفوا كانت بتظهر لزقة فاتحة
+       تحت (شريط من غير نقط) قبل الدوك. */
+    min-height: 100dvh;
+    animation: mwFocusIn 520ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  }
+  /* في التركيز الكارت بياخد العرض اللي كان للعمودين (٣٥٢ ← ٤٢٠): الشاشة كلها
+     بقت للمسرح، والكارت ٣٥٢ في ١٢٨٠ كان بيسيب نص الشاشة فاضي. */
+  .mw-focus [class*="cardSlot"] {
+    width: min(100%, 420px) !important;
+  }
+  /* دخول قوي ومقصود: الكارت بيتقدّم من تحت لفوق، والضوء بيعدّي عليه مرة. */
+  .mw-focus .mw-stage > * {
+    animation: mwFocusRise 560ms cubic-bezier(0.22, 0.9, 0.24, 1) both;
+  }
+  .mw-focus .mw-stage > *:nth-child(2) { animation-delay: 40ms; }
+  .mw-focus .mw-stage > *:nth-child(3) { animation-delay: 80ms; }
+}
+
+@keyframes mwFocusIn {
+  from { opacity: 0.35; filter: saturate(0.8); }
+  to { opacity: 1; filter: none; }
+}
+@keyframes mwFocusRise {
+  from { opacity: 0; transform: translateY(34px) scale(0.955); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-app,
+  .mw-panel,
+  .mw-focus .mw-stage,
+  .mw-focus .mw-stage > * { transition: none !important; animation: none !important; }
+}

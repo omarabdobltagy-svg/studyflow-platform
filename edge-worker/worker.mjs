@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "6ac061c4f5b77fa548fc64698b9227a641ceb63e";
+var BUILD_COMMIT = "a5c5b36731d809a7ac0dea2444168c4d5b08b388";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "fix(panel): the week chart shows the record it has, and the energy chips stop reading as disabled";
-var BUILD_AT = "2026-12-21T07:55:12.723Z";
+var BUILD_SUBJECT = "fix(contrast): every text under the 4.5 bar the auditor measured is over it now";
+var BUILD_AT = "2026-12-21T08:06:26.141Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
