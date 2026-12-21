@@ -1,6 +1,6 @@
 import type { Announcement, Exam, Lesson, PlatformKind, StudySource, Subject, SubjectPacing, Teacher } from "./types";
 import { OFFICIAL_BOOKS } from "../shared/curriculum/eg-bac-2027.official";
-import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
+import { OMAR_ARB_LECTURES, arabicLectureTitle } from "./seed/omar-progress";
 import { ARABIC_BRANCHES } from "./arabic-branches";
 import { SKILLS_BY_LESSON } from "./arabic-skills";
 import { LECTURES_BY_LESSON } from "./arabic-lecture-map";
@@ -712,11 +712,13 @@ function buildArabicLectures(): Lesson[] {
   return OMAR_ARB_LECTURES.map((lecture, index) => ({
     id: `ARB_LEC_${lecture.index}`,
     subjectId: "ARB_G2_BAC",
-    chapterTitle: "محاضرات بسطتهالك",
+    /* الوحدة اللي المحاضرة شغالة فيها: بتتقرا من وحدة النص اللي بتشرحه، مش من
+       رقم المحاضرة. محاضرة من غير نص (الصفرية) بتفضل على العنوان العام. */
+    chapterTitle: lecture.unit ? `محاضرات بسطتهالك — ${lecture.unit}` : "محاضرات بسطتهالك",
     // The topics we actually know ride with the name, because a lecture he
     // cannot identify is a lecture he will not open. Empty for the twelve whose
     // contents are not captured, rather than filled with a guess.
-    titleAr: lecture.topics.length ? `${lecture.label} · ${lecture.topics.join(" · ")}` : lecture.label,
+    titleAr: arabicLectureTitle(lecture),
     order: base + index + 1,
     prerequisites: index === 0 ? [] : [`ARB_LEC_${lecture.index - 1}`],
     sourceIds: [],

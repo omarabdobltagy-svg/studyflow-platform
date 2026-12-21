@@ -9,7 +9,7 @@ import { catalogLessonCount } from "../shared/sie-learning-progress";
 import { CATALOG_LESSONS, CATALOG_SUBJECTS, CATALOG_TEACHERS, CURRICULUM_VERSION, INITIAL_EXAMS } from "./catalog";
 import { ARABIC_SKILLS, skillTitlesForLessons } from "./arabic-skills";
 import { lectureNumbersForLessons } from "./arabic-lecture-map";
-import { OMAR_ARB_LECTURES } from "./seed/omar-progress";
+import { OMAR_ARB_LECTURES, arabicLectureTitle } from "./seed/omar-progress";
 import { SIE_CHECKPOINT_CHOICES, SIE_SUBJECTS, canonicalBranchTitle } from "../shared/sie-catalog";
 import { assertCalmEgyptianCopy, parseTeacherAnnouncement } from "./llm";
 import { applyMemoryDecay, checkBehavioralCapCalibration, formatMemoryForUI } from "./memory";
@@ -2733,7 +2733,12 @@ export function computeBootstrapSnapshot(state: CoreState, viewer?: AuthViewerIn
                فاضية، والشاشة بتقول «ذاكر من الكتاب» بدل خانة فاضية. */
             resources: lectureNumbersForLessons(node.linkedLessonIds).map((number) => ({
               kind: "lecture" as const,
-              title: OMAR_ARB_LECTURES.find((lecture) => lecture.index === number)?.label ?? `المحاضرة ${number}`,
+              /* اسم المحاضرة ومواضيعها: «المحاضرة الثانية · نص العلم بين القانون
+                 والضمير (ج١)»، مش «المحاضرة الثانية» وبس. */
+              title: (() => {
+                const lecture = OMAR_ARB_LECTURES.find((entry) => entry.index === number);
+                return lecture ? arabicLectureTitle(lecture) : `المحاضرة ${number}`;
+              })(),
               teacherName: "أ. محمد صلاح",
             })),
             /* المدة اللي الكارت بيتحسب بيها، ومن فين جت.
