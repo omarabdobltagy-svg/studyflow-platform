@@ -114,7 +114,10 @@ export function Spine({
 
   useEffect(() => {
     if (!centre) return;
-    const toActive = () => activeRef.current?.scrollIntoView({ block: "start" });
+    /* على المسرح الواسع الكارت بيتمركز في نص الخانة: لو اتظبط على الحرف كان
+       نصّه السفلي بيدخل تحت الـdock. */
+    const toActive = () =>
+      activeRef.current?.scrollIntoView({ block: window.innerWidth >= 1024 ? "center" : "start" });
     toActive();
     const timer = window.setTimeout(toActive, 260);
     return () => window.clearTimeout(timer);
