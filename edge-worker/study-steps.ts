@@ -324,7 +324,13 @@ export function parseGeneratedStepsDetailed(
     const mentionsTitle =
       titleWords.some((word) => label.includes(word)) ||
       [...textWords].some((word) => label.includes(word));
-    if (!mentionsPage && !mentionsTitle) {
+    /* شرط «صفحة أو كلمة من العنوان» بيحمي من خطوة مخترعة في درس عربي/تاريخي
+       عنده صفحات وعنوان عربي. درس إنجليزي عنوانه لاتيني ومفيش له ترقيم صفحات
+       عربي: المولّد بيكتب الخطوة بالعربي (وده المطلوب) فمابيقدرش يطابق كلمة
+       إنجليزية، والفلتر كان بيرفض ٣ بنود سليمة من ٣. القاعدة دي بتتخطى الشرط
+       لما يكون الدرس نفسه لاتيني بالكامل. */
+    const latinLesson = !/[؀-ۿ]/.test(`${lesson.title} ${lesson.text ?? ""}`.slice(0, 600));
+    if (!latinLesson && !mentionsPage && !mentionsTitle) {
       rejected.push({ label: label.slice(0, 40), why: "مش بيشاور على صفحة ولا كلمة من العنوان" });
       continue;
     }
