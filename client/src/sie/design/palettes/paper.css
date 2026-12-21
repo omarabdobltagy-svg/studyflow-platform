@@ -3,13 +3,13 @@
 
    Quiet, printed, warm. Surfaces separate by tone and a single hairline; the accent is spent on one thing per screen (what is happening now), and every measured number is ink.
 
-   Scoped by data-palette + data-theme, so the same block paints :root (the
+   Scoped by data-palette + data-mode, so the same block paints :root (the
    default) and any element that asks for this palette — the Settings swatch
    does exactly that. Adding a palette is this file plus one entry in
    design/palettes.ts.
    ========================================================================= */
 :root,
-[data-palette="paper"][data-theme="dark"] {
+[data-palette="paper"][data-mode="dark"] {
   /* ---- ground ---- */
   --bg: #131210;
   --bg-deep: #0F0E0C;
@@ -113,7 +113,7 @@
   --editorial-glow: radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.14), transparent 55%), radial-gradient(circle at 20% 78%, rgba(180, 87, 106, 0.10), transparent 50%), linear-gradient(155deg, #1A1713 0%, #14120F 65%, #1C1613 100%);
 }
 
-[data-palette="paper"][data-theme="light"] {
+[data-palette="paper"][data-mode="light"] {
   /* ---- ground ---- */
   --bg: #F2EDE4;
   --bg-deep: #E9E3D7;

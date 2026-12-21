@@ -63,7 +63,7 @@ export const THEME_COLOR: Record<SieMode, string> = {
 
 function applyToDom(mode: SieMode, palette: SiePalette): void {
   const root = document.documentElement;
-  root.dataset.theme = mode;
+  root.dataset.mode = mode;
   root.dataset.palette = palette;
   root.classList.toggle("dark", mode === "dark" || mode === "contrast");
   const meta = document.querySelector('meta[name="theme-color"]');
@@ -88,7 +88,7 @@ export function SieThemeProvider({ children }: { children: React.ReactNode }) {
     const stored = null;
     if (stored) return stored;
     if (typeof document === "undefined") return "dark";
-    const ds = document.documentElement.dataset.theme;
+    const ds = document.documentElement.dataset.mode;
     if (ds === "light" || ds === "dark" || ds === "contrast") return ds;
     /* ثيم واحد للتطبيق: الغامق الدافي هو الافتراضي، مش تفضيل النظام. الطالب
        اللي عايز فاتح بيختاره من الإعدادات ويفضل محفوظ. */

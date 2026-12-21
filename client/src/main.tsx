@@ -5,6 +5,7 @@ import "./index.css";
 import App from "./App";
 import { registerMehwarServiceWorker } from "./lib/pwa";
 import { SieThemeProvider } from "./sie/design/theme";
+import { ThemeProvider } from "./sie/theme/ThemeProvider";
 import { SieMetricProvider } from "./sie/design/metric";
 import { applyDemoFromUrl } from "./sie/core/demo";
 import { guardBuild } from "./lib/buildGuard";
@@ -39,9 +40,12 @@ if (rootEl) {
   createRoot(rootEl).render(
     <QueryClientProvider client={queryClient}>
       <SieThemeProvider>
-        <SieMetricProvider>
-        <App />
-        </SieMetricProvider>
+        {/* الثيم بره كل حاجة تانية: تبديله مايعملش reload ولا يلمس أي query. */}
+        <ThemeProvider>
+          <SieMetricProvider>
+            <App />
+          </SieMetricProvider>
+        </ThemeProvider>
       </SieThemeProvider>
     </QueryClientProvider>,
   );

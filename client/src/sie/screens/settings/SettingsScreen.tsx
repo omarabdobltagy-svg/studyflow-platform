@@ -14,6 +14,9 @@ import {
 } from "../../core/notify";
 import { AuthError, changeEmail, changePassword, resendVerificationEmail, signOut } from "../../core/auth";
 import { useSieTheme, type SieTheme } from "../../design/theme";
+import { useTheme } from "../../theme/ThemeProvider";
+import { availableThemes } from "../../theme/registry";
+import type { ThemeId } from "../../theme/types";
 import { PALETTES, type SiePalette } from "../../design/palettes";
 import { useSieMetric, type SieMetric } from "../../design/metric";
 import { useScreenEntrance } from "../../motion/useScreenEntrance";
@@ -156,6 +159,7 @@ export function SettingsScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const { updateSettings, undo, clearMemoryItem } = useCoreActions();
   const { theme, setTheme, palette, setPalette } = useSieTheme();
+  const { themeId, setThemeId } = useTheme();
   const { metric, setMetric } = useSieMetric();
   const [, setLocation] = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -495,6 +499,50 @@ export function SettingsScreen() {
           </div>
         )}
 
+        {/* المظهر أول بند في الإعدادات: السيم بيغيّر الإطار، والوضع بيغيّر
+            الإضاءة. الاتنين مابيلمسوش أي وظيفة ولا بيعملوا reload. */}
+        <section className={styles.section} data-entrance="true">
+          <p className={styles.sectionHead}>المظهر</p>
+          <div className={styles.rows}>
+            <PrefRow
+              label="السيم"
+              hint="بيغيّر شكل التنقل وإطار الشاشات، مش الوظايف"
+              display={themeId === "liquid-zen" ? "Liquid Zen" : "مِحور الكلاسيكي"}
+              selected={themeId}
+              open={openKey === "theme"}
+              onToggle={() => setOpenKey(openKey === "theme" ? null : "theme")}
+              options={availableThemes().map((entry) => ({ value: entry.id, label: entry.labelAr }))}
+              onSelect={(value) => setThemeId(value as ThemeId)}
+            />
+            <PrefRow
+              label="الوضع"
+              hint="داكن أو فاتح أو زي إعداد الموبايل"
+              display={theme === "light" ? "فاتح" : theme === "contrast" ? "تباين عالي" : "داكن"}
+              selected={theme}
+              open={openKey === "mode"}
+              onToggle={() => setOpenKey(openKey === "mode" ? null : "mode")}
+              options={[
+                { value: "dark", label: "داكن" },
+                { value: "light", label: "فاتح" },
+                { value: "auto", label: "تلقائي", note: "زي إعداد الموبايل" },
+              ]}
+              onSelect={(value) => {
+                if (value === "auto") {
+                  let light = false;
+                  try {
+                    light = window.matchMedia("(prefers-color-scheme: light)").matches;
+                  } catch {
+                    light = false;
+                  }
+                  setTheme(light ? "light" : "dark");
+                  return;
+                }
+                setTheme(value as SieTheme);
+              }}
+            />
+          </div>
+        </section>
+
         {/* The account first: whose account this is, and how it reaches him.
             Everything else on this screen is about the plan. */}
         <section className={styles.section} data-entrance="true" data-first="true">
@@ -695,7 +743,7 @@ export function SettingsScreen() {
                   /* The swatch paints itself from the palette it is offering,
                      in the brightness the app is in right now. */
                   data-palette={entry.id}
-                  data-theme={theme === "contrast" ? "dark" : theme}
+                  data-mode={theme === "contrast" ? "dark" : theme}
                   onClick={() => setPalette(entry.id as SiePalette)}
                 >
                   <span className={styles.paletteSwatch} aria-hidden="true">

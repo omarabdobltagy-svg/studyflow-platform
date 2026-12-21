@@ -206,7 +206,7 @@
 
 /* ---- palette picker -------------------------------------------------------
    Each card paints its own swatch from the palette it offers: the card carries
-   data-palette + data-theme, so the tokens inside it resolve to that palette in
+   data-palette + data-mode, so the tokens inside it resolve to that palette in
    the brightness the app is in now. No colour is written here. */
 .palettes {
   display: grid;

@@ -1,6 +1,6 @@
 import type { CoreBootstrapSnapshot } from "./types";
-import { ARABIC_BRANCHES, nextFromBranches, type ArabicBranch } from "./arabic-branches";
-import { OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from "./seed/omar-progress";
+import { ARABIC_BRANCHES, neutralBranches, nextFromBranches, type ArabicBranch } from "./arabic-branches";
+import { OMAR_PLAN_EXCLUDED_SUBJECT_IDS, isPersonalScope } from "./seed/omar-progress";
 
 /**
  * A dated horizon: the next three weeks, day by day, with the date attached to
@@ -61,7 +61,13 @@ function remainingBySubject(
   const out = new Map<string, { subjectId: string; subjectName: string; lessons: HorizonItem[] }>();
   /* A subject he paused is paused everywhere: the plan does not schedule it, so a
      projection that dates its lessons would be inventing work he has excluded. */
-  const paused = new Set(OMAR_PLAN_EXCLUDED_SUBJECT_IDS);
+  /* A subject he paused is paused for him, not for the product: applying it to
+     every student removed Arabic from the horizon of accounts that never made
+     that decision. */
+  /* The marker is the account, not the seed flag: four registered accounts
+     carry a seeded state, and the account this scope belongs to does not. */
+  const personal = isPersonalScope(snapshot.viewer?.personalScope, snapshot.isSeed);
+  const paused = new Set(personal ? OMAR_PLAN_EXCLUDED_SUBJECT_IDS : []);
   for (const subject of snapshot.roadmap.subjects) {
     if (paused.has(subject.subjectId)) continue;
     const all = subject.units.flatMap((unit) => unit.lessons);
@@ -108,7 +114,9 @@ function branchItems(branches: ArabicBranch[], take: number): HorizonItem[] {
 export function buildDatedHorizon(
   snapshot: CoreBootstrapSnapshot,
   days = 21,
-  branches: ArabicBranch[] = ARABIC_BRANCHES,
+  /* The branch cursors are one student's position; everyone else gets the book
+     without them, which is the same rule the planner follows. */
+  branches: ArabicBranch[] = isPersonalScope(snapshot.viewer?.personalScope, snapshot.isSeed) ? ARABIC_BRANCHES : neutralBranches(),
 ): HorizonDay[] {
   const real = snapshot.plan.days ?? [];
   const horizon: HorizonDay[] = real.slice(0, days).map((day) => ({

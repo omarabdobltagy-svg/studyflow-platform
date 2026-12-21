@@ -116,8 +116,8 @@
 
 /* ---- contrast: the same roles, solid layers, real lines. It overrides
    whichever palette is active, because a palette block only matches
-   data-theme="dark" or "light". ---- */
-[data-theme="contrast"] {
+   data-mode="dark" or "light". ---- */
+[data-mode="contrast"] {
   /* ---- ground ---- */
   --bg: #000000;
   --bg-deep: #000000;
@@ -295,9 +295,9 @@
    Older screens still read the material names. They now resolve to the roles,
    so a direction reaches them too instead of leaving them on a second palette. */
 :root,
-[data-theme="dark"],
-[data-theme="light"],
-[data-theme="contrast"] {
+[data-mode="dark"],
+[data-mode="light"],
+[data-mode="contrast"] {
   --obsidian: var(--bg);
   --obsidian-raised: var(--surface);
   --obsidian-high: var(--surface-high);

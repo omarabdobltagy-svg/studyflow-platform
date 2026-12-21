@@ -4,7 +4,7 @@ import { DEFAULT_REVIEW_SHARE_PCT } from "./types";
 import { ARABIC_BRANCHES, type ArabicBranch } from "./arabic-branches";
 import { assertCalmEgyptianCopy } from "./llm";
 import { selectBestSourceForLessons, toSourceRef } from "./rules";
-import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS } from "./seed/omar-progress";
+import { OMAR_PLAN_EXCLUDED_LESSON_IDS, OMAR_PLAN_EXCLUDED_SUBJECT_IDS, isPersonalScope } from "./seed/omar-progress";
 import { dayCapMinutes, trimDay } from "./ai/energy-effects";
 import type {
   CapOption,
@@ -392,7 +392,10 @@ export function buildDeterministicPlan(params: {
      and the branches supply the items, in their own order, from their cursors.
      A branch with no known position, or whose next item is in doubt, supplies
      nothing at all: absence of a position is not position zero. */
-  const arabicBranches: ArabicBranch[] = ARABIC_BRANCHES;
+  /* A branch cursor is a fact about one student. For everybody else the Arabic
+     lessons come from the catalogue like every other subject, so no one is
+     scheduled into the middle of a book he never opened. */
+  const arabicBranches: ArabicBranch[] = isPersonalScope(student.personalScope, isSeed) ? ARABIC_BRANCHES : [];
   const branchLessons = arabicBranches.flatMap((branch) => {
     if (!branch.cursor || branch.unsettled) return [];
     const index = branch.items.findIndex((entry) => entry.title === branch.cursor);

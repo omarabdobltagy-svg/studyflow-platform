@@ -518,12 +518,17 @@ export async function handleRecoveryHttp(
     }
 
     const delivery = await sendVerificationTo(env, account.id, emailRes.normalized, req.origin);
+    const masked = maskIdentifier(emailRes.normalized, "email");
     return {
       status: 200,
       body: {
         ok: true,
         delivery,
-        recoveryEmailMasked: maskIdentifier(emailRes.normalized, "email"),
+        /* المفتاح بيرجّع نفس العمود اللي اتكتب: حساب موبايل عنده بريد استرجاع،
+           وحساب إيميل عنده بريد قيد التأكيد. */
+        ...(account.identifierKind === "phone"
+          ? { recoveryEmailMasked: masked }
+          : { pendingEmailMasked: masked }),
         messageAr:
           delivery === "unavailable"
             ? `${UNAVAILABLE_AR} البريد اتحفظ على حسابك، بس رابط التأكيد مش هيتبعت لحد ما الإرسال يتفعّل.`

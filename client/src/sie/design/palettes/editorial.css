@@ -3,12 +3,12 @@
 
    Warm espresso and cream, printed-planner warmth. The accent is allowed to speak in full sentences: numbers, fills and status all carry it, and wine marks the structure between sections.
 
-   Scoped by data-palette + data-theme, so the same block paints :root (the
+   Scoped by data-palette + data-mode, so the same block paints :root (the
    default) and any element that asks for this palette — the Settings swatch
    does exactly that. Adding a palette is this file plus one entry in
    design/palettes.ts.
    ========================================================================= */
-[data-palette="editorial"][data-theme="dark"] {
+[data-palette="editorial"][data-mode="dark"] {
   /* ---- ground ---- */
   --bg: #17110B;
   --bg-deep: #110C07;
@@ -112,7 +112,7 @@
   --editorial-glow: radial-gradient(circle at 75% 24%, rgba(230, 85, 24, 0.20), transparent 55%), radial-gradient(circle at 20% 78%, rgba(192, 106, 121, 0.16), transparent 50%), linear-gradient(155deg, #241A12 0%, #17110B 65%, #24160F 100%);
 }
 
-[data-palette="editorial"][data-theme="light"] {
+[data-palette="editorial"][data-mode="light"] {
   /* ---- ground ---- */
   --bg: #FBF5EC;
   --bg-deep: #F1E6D5;

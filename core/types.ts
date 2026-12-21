@@ -74,6 +74,8 @@ export interface Student extends Provenance {
   id: string;
   displayName?: string;
   navPosition?: NavDockPosition;
+  /** Copied from `accounts.personal_scope` when the state is loaded. */
+  personalScope?: boolean;
   trackId: "BAC_ENG_CS";
   trackNameAr: string;
   enrolledSubjectIds: string[];
@@ -811,6 +813,8 @@ export interface GuestProfile {
 export interface AuthViewerInfo {
   authenticated: boolean;
   userId: string | null;
+  /** `accounts.personal_scope`: the plan may use this student's own book. */
+  personalScope?: boolean;
   identifierMasked: string | null;
   displayName: string | null;
   /** A qa.* account: the only viewer allowed to read a snapshot «asOf» a date.

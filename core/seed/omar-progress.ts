@@ -110,6 +110,24 @@ export const OMAR_HISTORY_CURRENT_LESSON_ID = "HIS_U2_L2";
  * Everything else in the catalog stays counted in coverage; it just never
  * appears as a task.
  */
+/**
+ * Whose data this file describes.
+ *
+ * Everything below — the paused subject, the branch cursors, the captured
+ * lectures — is a fact about one student's own book. `isSeed` is not that
+ * marker: four registered accounts carry a seeded state and the account this
+ * data belongs to does not, so gating on the flag alone would hand his paused
+ * subject back to him and someone else's book to everyone else.
+ *
+ * Nor is the id: an account number written into the planner is a fact about a
+ * database row, and it belongs in that row. `accounts.personal_scope` says it
+ * (migrations/0011_personal_scope.sql), the state loader copies it onto the
+ * student, and this function only reads the answer.
+ */
+export function isPersonalScope(personalScope: boolean | null | undefined, isSeed: boolean): boolean {
+  return isSeed || personalScope === true;
+}
+
 export const OMAR_PLAN_EXCLUDED_SUBJECT_IDS: string[] = [
   /* عربي — مؤجل، مفيش بيانات.
    *

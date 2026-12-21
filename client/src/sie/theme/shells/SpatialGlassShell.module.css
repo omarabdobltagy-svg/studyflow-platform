@@ -1,0 +1,178 @@
+/* =========================================================================
+   SpatialGlassShell — the floating control layer of liquid-zen.
+
+   Glass is used on the three controls only (top pill, dock, orb). Everything
+   inside .content is opaque by the theme's own rule. All movement here is
+   transform/opacity: the recede never animates height, width or blur.
+   ========================================================================= */
+
+.frame {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+/* ---- top pill: no height of its own beyond the controls ---- */
+.topPill {
+  position: fixed;
+  inset-block-start: max(10px, env(safe-area-inset-top));
+  inset-inline-start: var(--space-page-x, 16px);
+  z-index: var(--theme-z-sheet, 60);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular-top), var(--glass-specular-bottom), var(--glass-shadow);
+}
+
+.pillButton {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-pill, 9999px);
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--duration-fast, 180ms) var(--ease-spring, ease), background-color var(--duration-fast, 180ms) var(--ease-spring, ease);
+}
+
+/* ---- content: the one place a screen is rendered ---- */
+.content {
+  flex: 1;
+  width: 100%;
+  padding-inline: var(--space-page-x, 16px);
+  padding-block-start: calc(58px + env(safe-area-inset-top));
+  /* آخر مهمة لازم تفضل ظاهرة فوق الشريط العائم */
+  padding-block-end: calc(var(--dock-height, 56px) + var(--dock-bottom-offset, 14px) + 24px);
+}
+
+/* ---- the floating control row: dock + detached orb ---- */
+.controls {
+  position: fixed;
+  inset-inline: var(--space-page-x, 16px);
+  inset-block-end: var(--dock-bottom-offset, max(14px, env(safe-area-inset-bottom)));
+  z-index: var(--theme-z-dock, 40);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  /* transform only: the recede must never touch layout */
+  transform: translateY(0) scale(1);
+  transition: transform var(--duration-morph, 320ms) var(--ease-spring, cubic-bezier(0.22, 1, 0.36, 1));
+  will-change: transform;
+}
+
+.controls[data-receded="true"] {
+  transform: translateY(14px) scale(0.97);
+}
+
+.dock {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 264px;
+  height: var(--dock-height, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 2px;
+  padding: 5px;
+  border-radius: var(--radius-pill, 9999px);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-specular-top), var(--glass-specular-bottom), var(--glass-shadow);
+}
+
+.dockItem {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: var(--radius-pill, 9999px);
+  color: var(--text-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--duration-fast, 180ms) var(--ease-spring, ease), background-color var(--duration-fast, 180ms) var(--ease-spring, ease);
+}
+
+.dockItem[data-active="true"] {
+  color: var(--accent-signal);
+  background: var(--accent-signal-soft);
+}
+
+.dockLabel {
+  /* الليبل جزء من الزر، والنص العربي مسموح له سطر واحد هنا */
+  white-space: nowrap;
+}
+
+.orb {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill, 9999px);
+  border: 1px solid var(--glass-border);
+  color: var(--accent-signal);
+  background: var(--glass-bg-elevated, var(--glass-bg));
+  -webkit-backdrop-filter: var(--glass-backdrop);
+  backdrop-filter: var(--glass-backdrop);
+  box-shadow: var(--glass-specular-top), var(--glass-specular-bottom), var(--glass-shadow);
+  cursor: pointer;
+  transition: transform var(--duration-fast, 180ms) var(--ease-spring, ease);
+}
+
+.orb:active {
+  transform: scale(0.94);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pillButton:hover,
+  .dockItem:hover {
+    color: var(--text-primary);
+  }
+
+  .dockItem[data-active="true"]:hover {
+    color: var(--accent-signal);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .controls,
+  .dockItem,
+  .orb,
+  .pillButton {
+    transition: none;
+  }
+
+  .controls[data-receded="true"] {
+    transform: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .dock {
+    max-width: none;
+  }
+
+  .dockItem {
+    font-size: 10px;
+  }
+}

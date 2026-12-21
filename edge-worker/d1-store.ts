@@ -42,6 +42,9 @@ interface AccountRow {
   email_verified_at?: string | null;
   recovery_email?: string | null;
   pending_email?: string | null;
+  /* Added by 0011; undefined on a database that has not run it, which is the
+     same as "not personal". */
+  personal_scope?: number | null;
 }
 
 function toRecord(row: AccountRow): AuthAccountRecord {
@@ -58,6 +61,7 @@ function toRecord(row: AccountRow): AuthAccountRecord {
     emailVerifiedAt: row.email_verified_at ?? null,
     recoveryEmail: row.recovery_email ?? null,
     pendingEmail: row.pending_email ?? null,
+    personalScope: Number(row.personal_scope ?? 0) === 1,
   };
 }
 
@@ -109,7 +113,28 @@ export function createD1AccountStore(db: D1Like): AuthAccountStore {
   };
 }
 
+/* One answer per account per isolate: the column changes only when someone
+   means it to, and this is read on every load. */
+const personalScopeCache = new Map<string, boolean>();
+
 export function createD1StateStore(db: D1Like): CoreStateStore {
+  async function personalScopeFor(userId: string): Promise<boolean> {
+    const cached = personalScopeCache.get(userId);
+    if (cached !== undefined) return cached;
+    try {
+      const row = await db
+        .prepare("SELECT personal_scope FROM accounts WHERE id = ?1")
+        .bind(userId)
+        .first<{ personal_scope: number | null }>();
+      const value = Number(row?.personal_scope ?? 0) === 1;
+      personalScopeCache.set(userId, value);
+      return value;
+    } catch {
+      /* a database that has not run 0011 yet has no such column: not personal */
+      return false;
+    }
+  }
+
   return {
     async load(studentKey: string): Promise<CoreState | null> {
       const row = await db
@@ -118,7 +143,15 @@ export function createD1StateStore(db: D1Like): CoreStateStore {
         .first<{ payload: string }>();
       if (!row?.payload) return null;
       try {
-        return JSON.parse(row.payload) as CoreState;
+        const state = JSON.parse(row.payload) as CoreState;
+        /* The plan needs to know whether this account's own book is its to use.
+           That fact lives on the account row, so it is read here and copied onto
+           the student the planner reads. A state saved before this existed
+           simply carries no answer, which reads as "not personal". */
+        if (state.student && studentKey.startsWith("user:")) {
+          state.student.personalScope = await personalScopeFor(studentKey.slice("user:".length));
+        }
+        return state;
       } catch {
         return null;
       }
