@@ -320,11 +320,16 @@ async function runModelWithRetry(env: StepsEnv, model: string, prompt: { system:
 export function stepsChain(env: StepsEnv): string[] {
   /* Hydrogen الأول. بعده lite لأنه بيرد فعلًا، وQwen آخر ملاذ: بيرجع نص فاضي
      وبيحرق ~٣٧٢ نيورون في النداء. */
-  const hydrogen = env.GEMINI_MODEL ?? null;
+  /* Hydrogen اتشال من السلسلة بالقياس: حصته المجانية ٢٠ طلب في اليوم، وبعد ما
+     خلصت بقى كل نداء بيروح عليه ويضيّع ٩٢ms مرة و٢٠.٧ ثانية مرة على 429 من
+     غير أي نص. اللي بيرد فعلًا: 3.8 flash (اختيار عمر) وأسرع منه lite. */
+  const hydrogen = null;
   /* الترتيب: Hydrogen، وبعده 3.8 flash (اختيار عمر)، وبعده flash-lite.
      Qwen اتشال من السلسلة بالقياس: بيرجع نص فاضي (`finish_reason: length`)
      وبياخد ~٢٠ ثانية و~٣٧٢ نيورون في كل نداء — وكان بيدفع الطلب الكلي فوق
      الـ١٠٠ ثانية لما Hydrogen يرد 503. */
+  /* 3.8 flash الأول: خطواته أدق (٤ خطوات بتغطي الدرس كله مقابل ٣ عند lite).
+     التوليد بيحصل مرة واحدة لكل درس وبيتكاش، فالتكلفة الزمنية مرة واحدة. */
   return [hydrogen, FLASH_MODEL, LITE_MODEL].filter((model): model is string => Boolean(model));
 }
 

@@ -31535,10 +31535,10 @@ async function handleCoreHttp(req, store) {
 }
 
 // edge-worker/build-info.ts
-var BUILD_COMMIT = "33609e71ff51aeee97b337179187f7ed388c9b51";
+var BUILD_COMMIT = "1ea5e6975fd6fec368817a03e4d262c675be5a11";
 var BUILD_BRANCH = "mehwar/account-recovery";
-var BUILD_SUBJECT = "chore(debug): \u0632\u0645\u0646 \u0643\u0644 \u0645\u0648\u062F\u064A\u0644 \u0648\u0627\u0644\u0631\u062F \u0627\u0644\u062E\u0627\u0645 \u0641\u064A trail \u0627\u0644\u062E\u0637\u0648\u0627\u062A";
-var BUILD_AT = "2026-12-21T04:40:02.774Z";
+var BUILD_SUBJECT = "fix(steps): \u0633\u0642\u0641 \u0645\u062E\u0631\u062C \u0663\u0660\u0660\u0660 \u0648\u062A\u0641\u0643\u064A\u0631 \u0645\u0642\u0641\u0648\u0644 \u0639\u0644\u0649 flash \u2014 \u0627\u0644\u0631\u062F \u0643\u0627\u0646 \u0628\u064A\u062A\u0642\u0637\u0639";
+var BUILD_AT = "2026-12-21T04:41:53.358Z";
 
 // core/aiCache.ts
 function planFingerprint(input2) {
@@ -34215,7 +34215,7 @@ async function runModelWithRetry(env, model, prompt) {
   return runModel(env, model, prompt);
 }
 function stepsChain(env) {
-  const hydrogen = env.GEMINI_MODEL ?? null;
+  const hydrogen = null;
   return [hydrogen, FLASH_MODEL, LITE_MODEL].filter((model) => Boolean(model));
 }
 async function readLessonText(db, code) {
