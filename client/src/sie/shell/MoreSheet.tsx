@@ -3,6 +3,7 @@ import {
   BellRing,
   CalendarCheck,
   CalendarDays,
+  CalendarRange,
   ChevronLeft,
   KeyRound,
   Layers,
@@ -61,7 +62,10 @@ export function MoreSheet({
       href: "/year",
       title: AR.nav.year,
       desc: "خطة السنة الدراسية",
-      icon: <Layers size={21} strokeWidth={1.7} />,
+      /* «السنة» was drawn with the same stack-of-layers glyph as «الخطة كلها»,
+         so the year row looked like a second copy of the board instead of the
+         school year. A calendar with a range in it says the year. */
+      icon: <CalendarRange size={21} strokeWidth={1.7} />,
     },
     {
       href: "/ai",
