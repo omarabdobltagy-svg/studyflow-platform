@@ -156,6 +156,12 @@ describe("دمج المراجعة", () => {
       idempotencyKey: "bundle_single",
       payload: { sourceId: "SRC_HIS_U2_REV40" },
     });
-    expect(bundledNodes(res.state)).toHaveLength(0);
+    /* الدرس الواحد في التاريخ مابيتجمّعش. الفحص محصور في HIS_U2، زي التيست
+       اللي قبله: الخطة بقت سنة كاملة، فمصدر عربي بيغطي ٣ دروس بقى بيتجمع
+       فعلًا — وده شغل الباقة، مش عيب في حالة «درس واحد». */
+    const bundled = bundledNodes(res.state).filter((node) =>
+      (node.linkedLessonIds ?? []).every((id) => id.startsWith("HIS_U2")),
+    );
+    expect(bundled).toHaveLength(0);
   });
 });
