@@ -167,9 +167,12 @@ export async function loadOrSeed(
   }
   /* زائر جديد بيبدأ فاضي: «normal» هي حالة عرض فيها محاضرات عمر ونشاطه،
      ولو بدأت بيها كل زائر، الحساب الجديد بيورث النشاط ده مع أول تسجيل. */
-  const fresh = createScenarioState("empty");
-  await store.save(studentKey, fresh);
-  return fresh;
+  /* ومش بنحفظها هنا. الحالة الفاضية بتتبني من نفس البذرة بنفس الشكل مع كل
+     طلب، فحفظها مش بيحفظ حاجة — بس بيصدر كتابة لكل زائر جديد. والزائر الجديد
+     بيبقى لكل طلب من غير كوكيز (sid جديد كل مرة)، فكل لمسة على أي راوت قراءة
+     كانت بتكتب نسخة كاملة من الحالة في التخزين. أول كتابة حقيقية هي اللي
+     بتحفظ. */
+  return createScenarioState("empty");
 }
 
 export async function handleCoreHttp(
