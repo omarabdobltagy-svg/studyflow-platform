@@ -264,6 +264,13 @@ export interface Exam extends Provenance {
   dateLabel: string;
   confirmed: boolean;
   dateSource: string;
+  /**
+   * The date is a working assumption, not a school-confirmed one: the plan may
+   * lean on it, and nothing may present it to the student as fact. Nothing sets
+   * it today — Omar confirmed there are no graded exams before May 2027, so the
+   * field waits for a date that actually exists.
+   */
+  provisional?: boolean;
 }
 
 /**
