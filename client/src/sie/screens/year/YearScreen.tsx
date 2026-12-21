@@ -247,7 +247,11 @@ export function YearScreen() {
   const monthPlan = useMemo(() => {
     const done = monthTasks.filter((t) => t.status === "done").length;
     const open = monthTasks.filter((t) => t.status !== "done");
-    const minutes = open.reduce((sum, t) => sum + Math.max(0, t.estimateMin), 0);
+    /* A duration that covers one task out of forty-four is not the month's
+       time: it would read «حوالي نص ساعة» for a month of work. The sum is only
+       shown when every open task carries its own estimate. */
+    const timed = open.filter((t) => t.estimateMin > 0);
+    const minutes = timed.length === open.length ? timed.reduce((sum, t) => sum + t.estimateMin, 0) : 0;
     const bySubject = new Map<string, number>();
     for (const t of open) bySubject.set(t.subjectName, (bySubject.get(t.subjectName) ?? 0) + 1);
     return {
