@@ -64,7 +64,8 @@ export function StepPlan({
       <div className={styles.summaryCard}>
         {preview ? null : (
           <p className={styles.statSentence}>
-            <span>{countPhrase(plan.items.length, "بند واحد في الأسبوع", "بندين في الأسبوع", "بنود في الأسبوع", "بند في الأسبوع")}</span>
+            {/* من غير خطة من المحرك (زائر لسه ما خلّصش): الرقم تقدير من المتوسط، وبيتقول كده. */}
+            <span>{`تقديري: ${countPhrase(plan.items.length, "بند واحد في الأسبوع", "بندين في الأسبوع", "بنود في الأسبوع", "بند في الأسبوع")}`}</span>
             <span className={styles.statDot} aria-hidden="true">·</span>
             <span>{hoursAr(plan.totalMinutes)}</span>
             <span className={styles.statDot} aria-hidden="true">·</span>

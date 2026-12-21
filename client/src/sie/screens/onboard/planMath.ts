@@ -50,7 +50,28 @@ export type PlanNumbers = {
   minutesPerItem: number | null;
   itemsPerDay: number | null;
   minutesPerDay: number | null;
+  /** `plan`: الرقم من الخطة اللي رجعت من المحرك. `estimate`: محسوب من المتوسط. */
+  source: "plan" | "estimate";
 };
+
+/**
+ * أرقام الأسبوع من الخطة الحقيقية: بنود أول ٧ أيام ÷ أيام المذاكرة اللي فيها.
+ * الشاشة كانت بتعرض متوسطًا مشتقًا (إجمالي المنهج ÷ أيام السنة)، فالطالب
+ * يقرأ «٤ بنود في الأسبوع» والخطة تعطيه ٦. الرقم من الخطة نفسها. */
+function fromPlan(snapshot: CoreBootstrapSnapshot | undefined): Pick<PlanNumbers, "itemsPerDay" | "minutesPerDay" | "studyDays"> | null {
+  const days = snapshot?.plan?.days ?? [];
+  if (days.length === 0) return null;
+  const week = days.slice(0, 7);
+  const items = week.flatMap((day) => day.nodes ?? []);
+  if (items.length === 0) return null;
+  const studyDays = week.filter((day) => (day.nodes ?? []).length > 0).length || 1;
+  const minutes = items.reduce((sum, node) => sum + Math.max(0, (node as { estimateMin?: number }).estimateMin ?? 0), 0);
+  return {
+    studyDays,
+    itemsPerDay: Math.max(1, Math.round(items.length / studyDays)),
+    minutesPerDay: minutes > 0 ? Math.round(minutes / studyDays) : null,
+  };
+}
 
 export function planNumbers(
   snapshot: CoreBootstrapSnapshot | undefined,
@@ -61,12 +82,26 @@ export function planNumbers(
   const minutesPerItem = averageItemMinutes(snapshot);
   const todayIso = snapshot?.todayIso ?? new Date().toISOString().slice(0, 10);
   const days = examIso ? daysBetween(todayIso, examIso) : null;
-  if (!items || !days) return { items, days, studyDays: null, minutesPerItem, itemsPerDay: null, minutesPerDay: null };
+  const real = fromPlan(snapshot);
+  if (real) {
+    return {
+      items,
+      days,
+      studyDays: real.studyDays,
+      minutesPerItem,
+      itemsPerDay: real.itemsPerDay,
+      minutesPerDay: real.minutesPerDay,
+      source: "plan",
+    };
+  }
+  if (!items || !days) {
+    return { items, days, studyDays: null, minutesPerItem, itemsPerDay: null, minutesPerDay: null, source: "estimate" };
+  }
   /* أيام المذاكرة الفعلية = أيام التقويم × نسبة الأيام اللي بيدرس فيها. */
   const studyDays = Math.max(1, Math.round((days * studyDaysPerWeek) / 7));
   const itemsPerDay = Math.max(1, Math.ceil(items / studyDays));
   const minutesPerDay = minutesPerItem ? itemsPerDay * minutesPerItem : null;
-  return { items, days, studyDays, minutesPerItem, itemsPerDay, minutesPerDay };
+  return { items, days, studyDays, minutesPerItem, itemsPerDay, minutesPerDay, source: "estimate" };
 }
 
 /**
