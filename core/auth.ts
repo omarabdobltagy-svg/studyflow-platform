@@ -99,6 +99,15 @@ export interface AuthViewer {
   /** Whether the account signs in with a phone number or an address. */
   identifierKind?: "phone" | "email";
   /**
+   * The account's own scope flag, read from `accounts.personal_scope`.
+   *
+   * The field was written by `toViewer` and read by the horizon («is this the
+   * owner's own plan or a neutral one?»), but the type never declared it, so
+   * `tsc` failed on the literal that sets it. Declared here: type only, the
+   * value and its consumers are unchanged.
+   */
+  personalScope?: boolean;
+  /**
    * Whether this account has already been through the platform step. It lives
    * on the account, not on the device: a student who signs in on a new phone
    * was being asked to enter his platforms again, which reads as if his account
