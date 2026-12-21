@@ -701,7 +701,9 @@
   border-radius: var(--r-pill);
   border: 0;
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  /* الابيض على البرتقالي 3.7:1 — أقل من الحد. الحبر الغامق اللي التصميم
+     بيستخدمه على الإشارة البرتقالية بيوصل 5.4:1 في الوضعين. */
+  color: var(--accent-fg, #0B0908);
   font: inherit;
   font-size: 11px;
   font-weight: 600;

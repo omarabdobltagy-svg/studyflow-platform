@@ -303,7 +303,7 @@
   height: 20px;
   border-radius: 6px;
   background: var(--accent);
-  color: var(--on-accent, #fff);
+  color: var(--accent-fg, #0B0908);
 }
 
 /* A finished lesson is quiet: the card steps back. */
