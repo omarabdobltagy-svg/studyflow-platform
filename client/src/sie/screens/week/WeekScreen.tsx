@@ -4,10 +4,8 @@ import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { addDays } from "./calendarGrid";
-import { WeekBoard } from "./WeekBoard";
 import { MonthCalendar } from "./MonthCalendar";
 import { NodeSheet, type SheetNode } from "../canvas2/NodeSheet";
-import { CapturedLectures } from "../board/CapturedLectures";
 import { buildMonthViewModel, buildWeekViewModel } from "@/features/week/domain/weekSelectors";
 import type { TaskItem, WeekViewMode } from "@/features/week/domain/types";
 import { WeekPageShell } from "@/features/week/components/WeekPageShell";
@@ -15,6 +13,8 @@ import { WeekTopBar } from "@/features/week/components/WeekTopBar";
 import { ProfileCompletionNudge } from "@/features/week/components/ProfileCompletionNudge";
 import { WeekPulseHeader } from "@/features/week/components/WeekPulseHeader";
 import { SevenDayRhythmStrip } from "@/features/week/components/SevenDayRhythmStrip";
+import { WeekAgendaList } from "@/features/week/components/WeekAgendaList";
+import { UnscheduledLecturesAccordion } from "@/features/week/components/UnscheduledLecturesAccordion";
 import styles from "./WeekScreen.module.css";
 
 const VIEW_STORAGE_KEY = "mehwar.calendar.view";
@@ -67,6 +67,7 @@ export function WeekScreen() {
   const [sheetTask, setSheetTask] = useState<TaskItem | null>(null);
   const [pinnedTaskId, setPinnedTaskId] = useState<string | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [focusSeq, setFocusSeq] = useState(0);
 
   const days = snapshot?.plan.days ?? [];
   const todayIso = snapshot?.todayIso ?? days[0]?.date ?? "2026-12-22";
@@ -255,14 +256,8 @@ export function WeekScreen() {
 
   const handleRhythmDayClick = (iso: string) => {
     setOpenDay(iso);
+    setFocusSeq((n) => n + 1);
     if (iso !== selectedIso) selectDate(iso, "week");
-    const target = document.querySelector<HTMLElement>(`[data-day="${iso}"]`);
-    if (target) {
-      const reduce =
-        typeof window !== "undefined" &&
-        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
-    }
   };
 
   const handleTaskOpen = (task: TaskItem) => {
@@ -387,15 +382,18 @@ export function WeekScreen() {
 
       <div key={view} data-view={view}>
         {view === "week" ? (
-          <WeekBoard
+          <WeekAgendaList
             days={weekVm.days}
             todayIso={todayIso}
-            openIso={openDay}
-            selectedNodeId={activeAsideTask?.id ?? null}
-            onToggleDay={(iso) => setOpenDay((prev) => (prev === iso ? null : iso))}
-            onSelect={(iso) => setLocation(`/horizon?date=${iso}`)}
-            onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
-            onOpen={handleTaskOpen}
+            focusedIso={openDay}
+            focusSeq={focusSeq}
+            selectedTaskId={activeAsideTask?.id ?? null}
+            onCompleteTask={(nodeId, actualMin) =>
+              actions.completeNode.mutate({ nodeId, actualMin })
+            }
+            onReopenTask={(nodeId) => actions.reopenNode.mutate({ nodeId })}
+            onOpenTask={handleTaskOpen}
+            onSelectPinTask={(task) => setPinnedTaskId(task.id)}
           />
         ) : (
           <MonthCalendar
@@ -408,7 +406,7 @@ export function WeekScreen() {
         )}
       </div>
 
-      <CapturedLectures archive={activeVm.lectureArchive} />
+      <UnscheduledLecturesAccordion archive={activeVm.lectureArchive} />
 
       <NodeSheet
         node={sheetTask ? toSheetNode(sheetTask) : null}

@@ -1,0 +1,280 @@
+.accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.outerTrigger {
+  width: 100%;
+  min-height: 58px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 10px;
+  padding-inline: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+  color: var(--week-text, #EFEAE4);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.outerTrigger:hover {
+  background-color: var(--week-surface-high, #22272D);
+  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+}
+
+.outerTrigger:focus-visible {
+  outline: 2px solid var(--week-accent, #E65518);
+  outline-offset: 2px;
+}
+
+.outerLead {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.outerTitle {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--week-text, #EFEAE4);
+}
+
+.outerSub {
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.outerEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.subjectCountPill {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 8px;
+  padding-block: 3px;
+  border-radius: 999px;
+  background-color: var(--week-bg, #14171A);
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  color: var(--week-text-2, #D5CEC6);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chevron {
+  flex: 0 0 auto;
+  color: var(--week-text-muted, #A29A91);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.outerBody {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.subjectGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.subjectTrigger {
+  width: 100%;
+  min-height: 48px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-bg, #14171A);
+  color: var(--week-text, #EFEAE4);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.subjectTrigger:hover {
+  background-color: var(--week-surface-high, #22272D);
+  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+}
+
+.subjectTrigger:focus-visible {
+  outline: 2px solid var(--week-accent, #E65518);
+  outline-offset: 2px;
+}
+
+.subjectLead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.subjectDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+}
+
+.subjectText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.subjectName {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--week-text, #EFEAE4);
+}
+
+.teacherNames {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--week-text-muted, #A29A91);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subjectEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.subjectCount {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--week-text-muted, #A29A91);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lectureList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lectureRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-bg, #14171A);
+  min-width: 0;
+}
+
+.lectureCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lectureTitle {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--week-text, #EFEAE4);
+  overflow-wrap: anywhere;
+}
+
+.lectureLinkage {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.watchPill {
+  flex: 0 0 auto;
+  padding-inline: 8px;
+  padding-block: 3px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  color: var(--week-text-muted, #A29A91);
+  background-color: transparent;
+}
+
+.watchPill[data-state="completed"] {
+  border-color: var(--week-done, #C9A98C);
+  background-color: var(--week-done-soft, rgba(201, 169, 140, 0.18));
+  color: var(--week-done, #C9A98C);
+}
+
+.watchPill[data-state="opened"] {
+  border-color: var(--week-accent-line, rgba(230, 85, 24, 0.42));
+  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
+  color: var(--week-accent-ink, #FF8A4C);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outerTrigger,
+  .subjectTrigger,
+  .chevron {
+    transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .chevron[data-open="true"] {
+    transform: none;
+  }
+}
