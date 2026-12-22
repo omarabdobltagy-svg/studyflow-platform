@@ -17,6 +17,22 @@ export interface TaskResource {
   teacherName?: string | null;
 }
 
+export interface TaskMethodStep {
+  id: string;
+  order: number;
+  label: string;
+  hint: string;
+  minutes: number;
+  done: boolean;
+}
+
+export interface TaskMethodSummary {
+  methodId: string;
+  nameAr: string;
+  whyAr: string;
+  steps: TaskMethodStep[];
+}
+
 export interface TaskItem {
   id: string;
   rawTitle: string;
@@ -41,6 +57,7 @@ export interface TaskItem {
   unitName: string | null;
   skillTitles: string[];
   resources: TaskResource[];
+  method: TaskMethodSummary | null;
   reasonText: string | null;
   prerequisiteLessonId: string | null;
   prerequisiteLessonTitle: string | null;

@@ -75,11 +75,6 @@ export function TaskItemCard({
   };
 
   const handleBodyClick = () => {
-    if (isLocked) {
-      setLockOpen((prev) => !prev);
-      onSelectPin?.(task);
-      return;
-    }
     onOpen(task);
   };
 
@@ -121,7 +116,6 @@ export function TaskItemCard({
         className={styles.bodyBtn}
         onClick={handleBodyClick}
         title={lockMessage}
-        aria-expanded={isLocked ? lockOpen : undefined}
       >
         <span className={styles.mainCopy}>
           <span className={styles.title} dir="auto">

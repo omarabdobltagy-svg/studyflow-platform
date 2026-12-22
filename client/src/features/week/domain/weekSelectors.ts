@@ -370,6 +370,21 @@ function mapRawNodeToTaskItem(
       title: cleanDisplayTitle(res.title),
       teacherName: res.teacherName ? arTitle(res.teacherName) : null,
     })),
+    method: node.method
+      ? {
+          methodId: node.method.methodId,
+          nameAr: arTitle(node.method.nameAr),
+          whyAr: arTitle(node.method.whyAr),
+          steps: (node.method.steps ?? []).map((st) => ({
+            id: st.id,
+            order: st.order,
+            label: arTitle(st.label),
+            hint: st.hint ? arTitle(st.hint) : "",
+            minutes: st.minutes,
+            done: Boolean(st.done),
+          })),
+        }
+      : null,
     reasonText: node.reason?.text ? arTitle(node.reason.text) : null,
     prerequisiteLessonId: node.prerequisiteLessonId ?? null,
     prerequisiteLessonTitle: node.prerequisiteLessonTitle ? arTitle(node.prerequisiteLessonTitle) : null,

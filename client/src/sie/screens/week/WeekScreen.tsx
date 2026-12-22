@@ -1,12 +1,15 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
+import type { CoreBootstrapSnapshot } from "@core/types";
 import { AR, arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
 import { EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { addDays } from "./calendarGrid";
-import { MonthCalendar } from "./MonthCalendar";
-import { NodeSheet, type SheetNode } from "../canvas2/NodeSheet";
-import { buildMonthViewModel, buildWeekViewModel } from "@/features/week/domain/weekSelectors";
+import {
+  buildMonthViewModel,
+  buildWeekViewModel,
+  normalizeTitle,
+} from "@/features/week/domain/weekSelectors";
 import type { TaskItem, WeekViewMode } from "@/features/week/domain/types";
 import { WeekPageShell } from "@/features/week/components/WeekPageShell";
 import { WeekTopBar } from "@/features/week/components/WeekTopBar";
@@ -15,9 +18,18 @@ import { WeekPulseHeader } from "@/features/week/components/WeekPulseHeader";
 import { SevenDayRhythmStrip } from "@/features/week/components/SevenDayRhythmStrip";
 import { WeekAgendaList } from "@/features/week/components/WeekAgendaList";
 import { UnscheduledLecturesAccordion } from "@/features/week/components/UnscheduledLecturesAccordion";
+import { MonthGridView } from "@/features/week/components/MonthGridView";
+import { MonthSelectedDayPanel } from "@/features/week/components/MonthSelectedDayPanel";
+import { TaskDetailSheet } from "@/features/week/components/TaskDetailSheet";
 import styles from "./WeekScreen.module.css";
 
 const VIEW_STORAGE_KEY = "mehwar.calendar.view";
+const UNDO_TOAST_MS = 4000;
+
+type WeekToastState =
+  | { kind: "undo"; taskId: string; title: string }
+  | { kind: "error"; message: string }
+  | null;
 
 function useIsWideWeek(): boolean {
   const query = "(min-width: 1024px)";
@@ -34,28 +46,6 @@ function useIsWideWeek(): boolean {
   return wide;
 }
 
-function toSheetNode(task: TaskItem): SheetNode {
-  return {
-    id: task.id,
-    title: task.title,
-    subjectName: task.subjectName,
-    kind: task.kind,
-    estimateMin: task.estimateMin,
-    status: task.rawStatus,
-    lessonLabels: task.lessonLabels,
-    skillTitles: task.skillTitles,
-    resources: task.resources,
-    source: task.sourceLabel
-      ? {
-          label: task.sourceLabel,
-          teacherName: task.teacherName ?? "",
-          platform: task.platform ?? "other",
-          openedAt: task.openedAt,
-        }
-      : null,
-  };
-}
-
 export function WeekScreen() {
   const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
   const actions = useCoreActions();
@@ -64,13 +54,75 @@ export function WeekScreen() {
   const isWide = useIsWideWeek();
 
   const [moreOpen, setMoreOpen] = useState(false);
-  const [sheetTask, setSheetTask] = useState<TaskItem | null>(null);
+  const [openSheetTaskId, setOpenSheetTaskId] = useState<string | null>(null);
   const [pinnedTaskId, setPinnedTaskId] = useState<string | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [focusSeq, setFocusSeq] = useState(0);
 
-  const days = snapshot?.plan.days ?? [];
-  const todayIso = snapshot?.todayIso ?? days[0]?.date ?? "2026-12-22";
+  // Synchronous optimistic overrides so drawer, dots, and pulse update in the same frame (< 50ms)
+  const [optimisticStatusById, setOptimisticStatusById] = useState<
+    Record<string, "done" | "active">
+  >({});
+  const [optimisticStepsByKey, setOptimisticStepsByKey] = useState<
+    Record<string, boolean>
+  >({});
+  const [toast, setToast] = useState<WeekToastState>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const clearToastTimer = () => {
+    if (toastTimerRef.current !== null && typeof window !== "undefined") {
+      window.clearTimeout(toastTimerRef.current);
+      toastTimerRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => clearToastTimer();
+  }, []);
+
+  const effectiveSnapshot = useMemo<CoreBootstrapSnapshot | null | undefined>(() => {
+    if (!snapshot) return snapshot;
+    const hasStatusOverrides = Object.keys(optimisticStatusById).length > 0;
+    const hasStepOverrides = Object.keys(optimisticStepsByKey).length > 0;
+    if (!hasStatusOverrides && !hasStepOverrides) return snapshot;
+
+    return {
+      ...snapshot,
+      plan: {
+        ...snapshot.plan,
+        days: snapshot.plan.days.map((day) => ({
+          ...day,
+          nodes: day.nodes.map((node) => {
+            const statusOverride = optimisticStatusById[node.id];
+            let nextMethod = node.method;
+            if (hasStepOverrides && node.method?.steps?.length) {
+              let changed = false;
+              const nextSteps = node.method.steps.map((st) => {
+                const key = `${node.id}::${st.id}`;
+                if (key in optimisticStepsByKey) {
+                  changed = true;
+                  return { ...st, done: optimisticStepsByKey[key] };
+                }
+                return st;
+              });
+              if (changed) {
+                nextMethod = { ...node.method, steps: nextSteps };
+              }
+            }
+            if (!statusOverride && nextMethod === node.method) return node;
+            return {
+              ...node,
+              ...(statusOverride ? { status: statusOverride } : {}),
+              method: nextMethod,
+            };
+          }),
+        })),
+      },
+    };
+  }, [snapshot, optimisticStatusById, optimisticStepsByKey]);
+
+  const days = effectiveSnapshot?.plan.days ?? [];
+  const todayIso = effectiveSnapshot?.todayIso ?? days[0]?.date ?? "2026-12-22";
 
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const fromUrl = params.get("date");
@@ -134,40 +186,185 @@ export function WeekScreen() {
 
   // Single Source of Truth selectors
   const weekVm = useMemo(
-    () => buildWeekViewModel(snapshot, selectedIso),
-    [snapshot, selectedIso],
+    () => buildWeekViewModel(effectiveSnapshot, selectedIso),
+    [effectiveSnapshot, selectedIso],
   );
   const monthVm = useMemo(
-    () => buildMonthViewModel(snapshot, selectedIso),
-    [snapshot, selectedIso],
+    () => buildMonthViewModel(effectiveSnapshot, selectedIso),
+    [effectiveSnapshot, selectedIso],
   );
   const activeVm = view === "month" ? monthVm : weekVm;
 
-  // Keep pinned desktop aside task synced with live snapshot
+  const allActiveTasks = useMemo(
+    () => activeVm.days.flatMap((d) => d.tasks),
+    [activeVm.days],
+  );
+
+  // Live resolved task for mobile Bottom Sheet
+  const activeSheetTask = useMemo<TaskItem | null>(() => {
+    if (!openSheetTaskId) return null;
+    return (
+      allActiveTasks.find((t) => t.id === openSheetTaskId) ??
+      weekVm.days.flatMap((d) => d.tasks).find((t) => t.id === openSheetTaskId) ??
+      monthVm.days.flatMap((d) => d.tasks).find((t) => t.id === openSheetTaskId) ??
+      null
+    );
+  }, [openSheetTaskId, allActiveTasks, weekVm.days, monthVm.days]);
+
+  // Live resolved task for desktop sticky aside drawer
   const activeAsideTask = useMemo<TaskItem | null>(() => {
-    const allTasks = activeVm.days.flatMap((d) => d.tasks);
     if (pinnedTaskId) {
-      const found = allTasks.find((t) => t.id === pinnedTaskId);
+      const found = allActiveTasks.find((t) => t.id === pinnedTaskId);
       if (found) return found;
     }
     const dayTasks = activeVm.selectedDay?.tasks ?? [];
     return (
       dayTasks.find((t) => t.status === "upcoming") ??
       dayTasks[0] ??
-      allTasks.find((t) => t.status === "upcoming") ??
-      allTasks[0] ??
+      allActiveTasks.find((t) => t.status === "upcoming") ??
+      allActiveTasks[0] ??
       null
     );
-  }, [activeVm, pinnedTaskId]);
+  }, [activeVm.selectedDay, allActiveTasks, pinnedTaskId]);
 
-  const deviceLimit = (snapshot?.viewer?.trialStatus ?? null) === "device_limit";
+  const handleCompleteTask = (nodeId: string, actualMin: number, title?: string) => {
+    clearToastTimer();
+    setOptimisticStatusById((prev) => ({ ...prev, [nodeId]: "done" }));
+    setToast({
+      kind: "undo",
+      taskId: nodeId,
+      title: title ?? "المهمة",
+    });
+    if (typeof window !== "undefined") {
+      toastTimerRef.current = window.setTimeout(() => {
+        setToast((cur) =>
+          cur && cur.kind === "undo" && cur.taskId === nodeId ? null : cur,
+        );
+        toastTimerRef.current = null;
+      }, UNDO_TOAST_MS);
+    }
+
+    actions.completeNode.mutate(
+      { nodeId, actualMin },
+      {
+        onSuccess: () => {
+          setOptimisticStatusById((prev) => {
+            if (!(nodeId in prev)) return prev;
+            const next = { ...prev };
+            delete next[nodeId];
+            return next;
+          });
+        },
+        onError: () => {
+          clearToastTimer();
+          setOptimisticStatusById((prev) => {
+            if (!(nodeId in prev)) return prev;
+            const next = { ...prev };
+            delete next[nodeId];
+            return next;
+          });
+          setToast({
+            kind: "error",
+            message: "ما قدرناش نحفظ الإنجاز دلوقتي — رجّعنا المهمة لحالتها.",
+          });
+        },
+      },
+    );
+  };
+
+  const handleReopenTask = (nodeId: string) => {
+    clearToastTimer();
+    setToast(null);
+    setOptimisticStatusById((prev) => ({ ...prev, [nodeId]: "active" }));
+
+    actions.reopenNode.mutate(
+      { nodeId },
+      {
+        onSuccess: () => {
+          setOptimisticStatusById((prev) => {
+            if (!(nodeId in prev)) return prev;
+            const next = { ...prev };
+            delete next[nodeId];
+            return next;
+          });
+        },
+        onError: () => {
+          setOptimisticStatusById((prev) => {
+            if (!(nodeId in prev)) return prev;
+            const next = { ...prev };
+            delete next[nodeId];
+            return next;
+          });
+          setToast({
+            kind: "error",
+            message: "ما قدرناش ننفّذ التراجع دلوقتي — جرّب تاني.",
+          });
+        },
+      },
+    );
+  };
+
+  const handleToggleStep = (nodeId: string, stepId: string, done: boolean) => {
+    const key = `${nodeId}::${stepId}`;
+    setOptimisticStepsByKey((prev) => ({ ...prev, [key]: done }));
+    actions.toggleMethodStep.mutate(
+      { nodeId, stepId, done },
+      {
+        onSuccess: () => {
+          setOptimisticStepsByKey((prev) => {
+            if (!(key in prev)) return prev;
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+        },
+        onError: () => {
+          setOptimisticStepsByKey((prev) => {
+            if (!(key in prev)) return prev;
+            const next = { ...prev };
+            delete next[key];
+            return next;
+          });
+        },
+      },
+    );
+  };
+
+  const handleGoToPrerequisite = (task: TaskItem) => {
+    const targetNorm = task.prerequisiteLessonTitle
+      ? normalizeTitle(task.prerequisiteLessonTitle)
+      : "";
+    const planDays = effectiveSnapshot?.plan.days ?? [];
+    for (const day of planDays) {
+      for (const node of day.nodes) {
+        const matchesId = Boolean(
+          task.prerequisiteLessonId && node.id === task.prerequisiteLessonId,
+        );
+        const matchesTitle = Boolean(
+          targetNorm &&
+            (normalizeTitle(node.title) === targetNorm ||
+              (node.lessonLabels ?? []).some((lbl) => normalizeTitle(lbl) === targetNorm)),
+        );
+        if (matchesId || matchesTitle) {
+          setPinnedTaskId(node.id);
+          if (!isWide) setOpenSheetTaskId(node.id);
+          selectDate(day.date, view);
+          return;
+        }
+      }
+    }
+    setOpenSheetTaskId(null);
+    setLocation("/horizon");
+  };
+
+  const deviceLimit = (effectiveSnapshot?.viewer?.trialStatus ?? null) === "device_limit";
   const trialDaysLeft = useMemo(() => {
-    const endsAt = snapshot?.viewer?.trialEndsAt ?? null;
-    if (!endsAt || !snapshot?.todayIso) return null;
-    const msLeft = Date.parse(endsAt) - Date.parse(`${snapshot.todayIso}T00:00:00Z`);
+    const endsAt = effectiveSnapshot?.viewer?.trialEndsAt ?? null;
+    if (!endsAt || !effectiveSnapshot?.todayIso) return null;
+    const msLeft = Date.parse(endsAt) - Date.parse(`${effectiveSnapshot.todayIso}T00:00:00Z`);
     if (Number.isNaN(msLeft)) return null;
     return Math.max(0, Math.ceil(msLeft / 86400000));
-  }, [snapshot?.viewer?.trialEndsAt, snapshot?.todayIso]);
+  }, [effectiveSnapshot?.viewer?.trialEndsAt, effectiveSnapshot?.todayIso]);
 
   const trialNotice =
     deviceLimit || trialDaysLeft !== null ? (
@@ -206,7 +403,7 @@ export function WeekScreen() {
   if (isLoading) {
     return (
       <WeekPageShell
-        snapshot={snapshot}
+        snapshot={effectiveSnapshot}
         moreOpen={moreOpen}
         onMoreOpenChange={setMoreOpen}
         topBar={topBar}
@@ -215,10 +412,10 @@ export function WeekScreen() {
     );
   }
 
-  if (isError || !snapshot) {
+  if (isError || !effectiveSnapshot) {
     return (
       <WeekPageShell
-        snapshot={snapshot}
+        snapshot={effectiveSnapshot}
         moreOpen={moreOpen}
         onMoreOpenChange={setMoreOpen}
         topBar={topBar}
@@ -235,11 +432,15 @@ export function WeekScreen() {
   if (days.length === 0) {
     return (
       <WeekPageShell
-        snapshot={snapshot}
+        snapshot={effectiveSnapshot}
         moreOpen={moreOpen}
         onMoreOpenChange={setMoreOpen}
         topBar={topBar}
-        nudge={<ProfileCompletionNudge interviewCompleted={snapshot.settings.interviewCompleted} />}
+        nudge={
+          <ProfileCompletionNudge
+            interviewCompleted={effectiveSnapshot.settings.interviewCompleted}
+          />
+        }
         primaryContent={
           <div className={styles.emptyWrap}>
             {trialNotice}
@@ -263,7 +464,7 @@ export function WeekScreen() {
   const handleTaskOpen = (task: TaskItem) => {
     setPinnedTaskId(task.id);
     if (!isWide) {
-      setSheetTask(task);
+      setOpenSheetTaskId(task.id);
     }
   };
 
@@ -315,56 +516,16 @@ export function WeekScreen() {
         </section>
       ) : null}
 
-      {activeAsideTask ? (
-        <section className={styles.asideCard} aria-label="تفاصيل المهمة المفتوحة" data-aside-task="true">
-          <div className={styles.asideHead}>
-            <h2 className={styles.asideTitle}>المهمة المختارة</h2>
-            <span className={styles.asideSub}>
-              {activeAsideTask.subjectName}
-              {activeAsideTask.formattedDuration ? ` · ${activeAsideTask.formattedDuration}` : ""}
-            </span>
-          </div>
-          <p className={styles.taskTitle} dir="auto">
-            {activeAsideTask.title}
-          </p>
-          {activeAsideTask.teacherName ? (
-            <p className={styles.taskMeta}>المدرس: {activeAsideTask.teacherName}</p>
-          ) : null}
-          {activeAsideTask.status === "locked" && activeAsideTask.prerequisiteLessonTitle ? (
-            <p className={styles.taskLockNote}>
-              مرتبطة بـ «{activeAsideTask.prerequisiteLessonTitle}» — خلّصه الأول عشان تتفتح.
-            </p>
-          ) : activeAsideTask.reasonText ? (
-            <p className={styles.taskMeta}>{activeAsideTask.reasonText}</p>
-          ) : null}
-          <div className={styles.taskActions}>
-            {activeAsideTask.status === "done" ? (
-              <span className={styles.doneBadge}>خلصت</span>
-            ) : activeAsideTask.status === "upcoming" ? (
-              <button
-                type="button"
-                className={styles.primaryBtn}
-                disabled={actions.completeNode.isPending}
-                onClick={() =>
-                  actions.completeNode.mutate({
-                    nodeId: activeAsideTask.id,
-                    actualMin: activeAsideTask.knownMinutes,
-                  })
-                }
-              >
-                خلصت
-              </button>
-            ) : null}
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={() => setSheetTask(activeAsideTask)}
-            >
-              التفاصيل والخطوات
-            </button>
-          </div>
-        </section>
-      ) : null}
+      <TaskDetailSheet
+        task={activeAsideTask}
+        mode="inline"
+        open={Boolean(activeAsideTask)}
+        onClose={() => {}}
+        onComplete={(task) => handleCompleteTask(task.id, task.knownMinutes, task.title)}
+        onReopen={(task) => handleReopenTask(task.id)}
+        onToggleStep={handleToggleStep}
+        onGoToPrerequisite={handleGoToPrerequisite}
+      />
     </>
   ) : undefined;
 
@@ -388,57 +549,99 @@ export function WeekScreen() {
             focusedIso={openDay}
             focusSeq={focusSeq}
             selectedTaskId={activeAsideTask?.id ?? null}
-            onCompleteTask={(nodeId, actualMin) =>
-              actions.completeNode.mutate({ nodeId, actualMin })
-            }
-            onReopenTask={(nodeId) => actions.reopenNode.mutate({ nodeId })}
+            onCompleteTask={(nodeId, actualMin) => {
+              const found = allActiveTasks.find((t) => t.id === nodeId);
+              handleCompleteTask(nodeId, actualMin, found?.title);
+            }}
+            onReopenTask={handleReopenTask}
             onOpenTask={handleTaskOpen}
             onSelectPinTask={(task) => setPinnedTaskId(task.id)}
           />
         ) : (
-          <MonthCalendar
-            viewModel={monthVm}
-            onSelect={(iso) => selectDate(iso, "month")}
-            onComplete={(nodeId, actualMin) => actions.completeNode.mutate({ nodeId, actualMin })}
-            onOpenTask={handleTaskOpen}
-            hideHead
-          />
+          <div className={styles.monthStack} data-month-view="true">
+            <MonthGridView
+              viewModel={monthVm}
+              onSelectDay={(iso) => selectDate(iso, "month")}
+            />
+            <MonthSelectedDayPanel
+              day={monthVm.selectedDay}
+              todayIso={todayIso}
+              selectedTaskId={activeAsideTask?.id ?? null}
+              onCompleteTask={(nodeId, actualMin) => {
+                const found = monthVm.selectedDay.tasks.find((t) => t.id === nodeId);
+                handleCompleteTask(nodeId, actualMin, found?.title);
+              }}
+              onReopenTask={handleReopenTask}
+              onOpenTask={handleTaskOpen}
+              onSelectPinTask={(task) => setPinnedTaskId(task.id)}
+            />
+          </div>
         )}
       </div>
 
       <UnscheduledLecturesAccordion archive={activeVm.lectureArchive} />
 
-      <NodeSheet
-        node={sheetTask ? toSheetNode(sheetTask) : null}
-        active={Boolean(sheetTask && sheetTask.status !== "done")}
-        open={Boolean(sheetTask)}
-        onOpenChange={(open) => {
-          if (!open) setSheetTask(null);
-        }}
-        completing={actions.completeNode.isPending}
-        onComplete={(node) => {
-          actions.completeNode.mutate({
-            nodeId: node.id,
-            actualMin: sheetTask?.knownMinutes ?? node.estimateMin,
-          });
-          setSheetTask(null);
-        }}
-        onReopen={(node) => {
-          actions.reopenNode.mutate({ nodeId: node.id });
-          setSheetTask(null);
-        }}
-      />
+      {!isWide ? (
+        <TaskDetailSheet
+          task={activeSheetTask}
+          mode="sheet"
+          open={Boolean(activeSheetTask)}
+          onClose={() => setOpenSheetTaskId(null)}
+          onComplete={(task) => handleCompleteTask(task.id, task.knownMinutes, task.title)}
+          onReopen={(task) => handleReopenTask(task.id)}
+          onToggleStep={handleToggleStep}
+          onGoToPrerequisite={handleGoToPrerequisite}
+        />
+      ) : null}
+
+      {toast ? (
+        <div
+          className={styles.toastBar}
+          role={toast.kind === "error" ? "alert" : "status"}
+          aria-live={toast.kind === "error" ? "assertive" : "polite"}
+          data-week-toast={toast.kind}
+        >
+          <p className={styles.toastText}>
+            {toast.kind === "undo"
+              ? `تم إنجاز «${toast.title}»`
+              : toast.message}
+          </p>
+          {toast.kind === "undo" ? (
+            <button
+              type="button"
+              className={styles.toastActionBtn}
+              data-toast-undo-btn="true"
+              onClick={() => handleReopenTask(toast.taskId)}
+            >
+              تراجع
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={styles.toastActionBtn}
+              data-toast-dismiss-btn="true"
+              onClick={() => setToast(null)}
+            >
+              إغلاق
+            </button>
+          )}
+        </div>
+      ) : null}
     </>
   );
 
   return (
     <WeekPageShell
-      snapshot={snapshot}
+      snapshot={effectiveSnapshot}
       moreOpen={moreOpen}
       onMoreOpenChange={setMoreOpen}
       topBar={topBar}
       mobileHero={mobileHero}
-      nudge={<ProfileCompletionNudge interviewCompleted={snapshot.settings.interviewCompleted} />}
+      nudge={
+        <ProfileCompletionNudge
+          interviewCompleted={effectiveSnapshot.settings.interviewCompleted}
+        />
+      }
       primaryContent={primaryContent}
       desktopAside={desktopAside}
     />
