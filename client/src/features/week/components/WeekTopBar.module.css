@@ -1,0 +1,383 @@
+.topBar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding-block: 2px;
+}
+
+.rowPrimary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.titleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--week-text, #EFEAE4);
+  white-space: nowrap;
+}
+
+.rightActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.moreBtn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+  color: var(--week-text-muted, #A29A91);
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.moreBtn:hover {
+  background-color: var(--week-surface-high, #22272D);
+  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  color: var(--week-text, #EFEAE4);
+}
+
+.rowPeriod {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.navCluster {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+}
+
+.navBtn {
+  position: relative;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--week-text-2, #D5CEC6);
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.navBtn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+}
+
+.navBtn:hover {
+  background-color: var(--week-surface-high, #22272D);
+  color: var(--week-text, #EFEAE4);
+}
+
+.navBtn:active {
+  transform: scale(0.95);
+}
+
+.periodBtn {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--week-text, #EFEAE4);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.periodBtn::after {
+  content: "";
+  position: absolute;
+  inset-block: -2px;
+  inset-inline: 0;
+  border-radius: 999px;
+}
+
+.periodBtn:hover {
+  background-color: var(--week-surface-high, #22272D);
+}
+
+.periodIcon {
+  flex: 0 0 auto;
+  color: var(--week-accent-ink, #FF8A4C);
+}
+
+.periodChev {
+  flex: 0 0 auto;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.todayBtn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
+  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
+  color: var(--week-accent-ink, #FF8A4C);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.todayBtn:hover {
+  background-color: color-mix(in srgb, var(--week-accent, #E65518) 22%, transparent);
+}
+
+.todayBtn:active {
+  transform: scale(0.97);
+}
+
+.navBtn:focus-visible,
+.periodBtn:focus-visible,
+.todayBtn:focus-visible,
+.moreBtn:focus-visible,
+.pickerClose:focus-visible,
+.pickerOption:focus-visible,
+.pickerTodayBtn:focus-visible {
+  outline: 2px solid var(--week-accent, #E65518);
+  outline-offset: 2px;
+}
+
+@media (min-width: 1024px) {
+  .topBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 48px;
+  }
+
+  .rowPrimary {
+    flex: 0 0 auto;
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .rowPeriod {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+
+  .navCluster {
+    flex: 0 0 auto;
+    min-width: 268px;
+  }
+
+  .desktopActions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* ---- Lightweight in-app period picker (<dialog closedby="any">) ---- */
+.pickerDialog {
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(76dvh, 480px);
+  margin: auto;
+  padding: 0;
+  border-radius: 20px;
+  border: 1px solid var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: var(--week-surface, #1B1F24);
+  color: var(--week-text, #EFEAE4);
+  box-shadow: 0 28px 70px -20px rgba(10, 12, 14, 0.78);
+  overflow: hidden;
+}
+
+.pickerDialog::backdrop {
+  background-color: rgba(14, 16, 18, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.pickerInner {
+  display: flex;
+  flex-direction: column;
+  max-height: min(76dvh, 480px);
+  padding: 14px;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.pickerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pickerTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--week-text, #EFEAE4);
+}
+
+.pickerClose {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  border-radius: 999px;
+  background-color: var(--week-surface-high, #22272D);
+  color: var(--week-text, #EFEAE4);
+  cursor: pointer;
+}
+
+.pickerList {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  overflow-y: auto;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.pickerList[data-grid="months"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pickerOption {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-bg, #14171A);
+  color: var(--week-text-2, #D5CEC6);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pickerOption:hover {
+  background-color: var(--week-surface-high, #22272D);
+  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  color: var(--week-text, #EFEAE4);
+}
+
+.pickerOption[data-active="true"] {
+  border-color: var(--week-accent, #E65518);
+  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
+  color: var(--week-text, #EFEAE4);
+}
+
+.pickerTag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--week-accent-ink, #FF8A4C);
+  white-space: nowrap;
+}
+
+.pickerFooter {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+  border-top: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+}
+
+.pickerTodayBtn {
+  min-height: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  border: 0;
+  background-color: var(--week-accent, #E65518);
+  color: var(--week-on-accent, #14100D);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moreBtn,
+  .navBtn,
+  .periodBtn,
+  .todayBtn,
+  .pickerOption {
+    transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .navBtn:active,
+  .todayBtn:active {
+    transform: none;
+  }
+}

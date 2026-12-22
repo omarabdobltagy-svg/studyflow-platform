@@ -1,0 +1,111 @@
+.pulse {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.statusRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.statusText {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--week-text, #EFEAE4);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.durationMeta {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--week-text-muted, #A29A91);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bottomRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.examCapsule {
+  flex: 0 1 auto;
+  min-width: 0;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--week-text-2, #D5CEC6);
+  background-color: var(--week-bg, #14171A);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.examCapsule[data-status="confirmed"] {
+  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
+  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
+  color: var(--week-text, #EFEAE4);
+}
+
+.examCapsule[data-status="estimated"] {
+  border: 1px dashed var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: transparent;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.examIconConfirmed {
+  flex: 0 0 auto;
+  color: var(--week-accent-ink, #FF8A4C);
+}
+
+.examIconEstimated {
+  flex: 0 0 auto;
+  color: var(--week-done, #C9A98C);
+}
+
+.examText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 1024px) {
+  .pulse {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .statusText {
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .bottomRow {
+    flex-wrap: wrap;
+  }
+}

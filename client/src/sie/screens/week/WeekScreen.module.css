@@ -1,932 +1,249 @@
-.weekWrap {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  min-width: 0;
-  width: 100%;
-  /* الشل بيحجز ارتفاع الدوك + مسافة أصلاً (٧٦ + ٤٠ + ٨٨)، فـ١٢٠ زيادة كانت
-     بتعمل ٢٣٤px فراغ ميت بعد آخر سطر. الصفر هنا، والشل هو اللي بيحمي الدوك. */
-  padding-bottom: 0;
-}
-
-/* In the month view that 120px stacked on the shell's own dock + 40 + 88, and
-   the page ended with ~250px of nothing under «الجاي» on 360. The shell already
-   reserves the dock's height and a real gap, so the month adds none. */
-.weekWrap[data-view="month"] {
-  padding-bottom: 0;
-}
-
-.overviewStrip {
-  display: none;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: var(--s-1);
-}
-
-.overviewCell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  padding: var(--s-2) var(--s-1);
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
-  text-align: center;
-}
-
-.overviewCellToday {
-  background-color: var(--surface-high);
-  border-color: var(--line-active);
-}
-
-.miniMeter {
-  width: 6px;
-  height: 24px;
-  border-radius: var(--r-pill);
-  background-color: var(--surface-high);
-  display: flex;
-  align-items: flex-end;
-  overflow: hidden;
-}
-
-.miniMeterFill {
-  width: 100%;
-  background-color: var(--text-muted);
-  border-radius: var(--r-pill);
-}
-
-.overviewCellToday .miniMeterFill {
-  background-color: var(--text);
-}
-
-.scroller {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  width: 100%;
-  min-width: 0;
-}
-
-.dayCol {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  min-width: 0;
-}
-
-.dayCard {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  height: 100%;
-  min-width: 0;
-}
-
-.dayCardToday {
-  border-color: var(--text-muted);
-}
-
-.dayTitleBlock {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  min-width: 0;
-}
-
-.dayTitleRow {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s-2);
-  min-width: 0;
-  width: 100%;
-}
-
-.dayTitleRow h2 {
-  display: -webkit-box;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  text-overflow: ellipsis;
-  overflow-wrap: anywhere;
-  min-height: calc(var(--lh-h3) + var(--lh-h3));
-}
-
-.dayDateSub {
-  display: block;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.todayDot {
-  width: 8px;
-  height: 8px;
-  margin-top: 8px;
-  border-radius: var(--r-pill);
-  background-color: var(--text);
-  flex-shrink: 0;
-}
-
-.dayHead {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  border-bottom: 1px solid var(--line);
-  padding-bottom: var(--s-3);
-}
-
-.dayHeadTop {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-width: 0;
-}
-
-.loadBarTrack {
-  display: flex;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 2px;
-  width: 100%;
-  height: 6px;
-  border-radius: var(--r-pill);
-  background-color: var(--bg);
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
-
-.loadBarFill {
-  height: 100%;
-  border-radius: var(--r-pill);
-  background-color: var(--text-muted);
-}
-
-.loadBarFillToday {
-  background-color: var(--text);
-}
-
-.loadBarFlex {
-  height: 100%;
-  border-radius: var(--r-pill);
-  background-color: var(--text-faint);
-}
-
-.badgesRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-
-.nodesList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  min-width: 0;
-}
-
-.nodeBtn {
-  width: 100%;
-  min-height: var(--ctrl-h);
-  min-width: 0;
-  padding: var(--s-3);
-  border-radius: var(--r-sm);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-1);
-  text-align: start;
-  transition: border-color 0.18s ease, background-color 0.18s ease;
-}
-
-.nodeBtn > span:last-child {
-  display: -webkit-box;
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  text-overflow: ellipsis;
-  overflow-wrap: anywhere;
-  min-height: calc(var(--lh-small) + var(--lh-small));
-}
-
-.nodeBtnOnToday {
-  background-color: var(--surface);
-  border-color: var(--line-active);
-}
-
-.nodeTop {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-2);
-  min-width: 0;
-}
-
-.nodeTop > span:first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.emptyDay {
-  color: var(--text-muted);
-  padding-block: var(--s-2);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .nodeBtn:hover {
-    border-color: var(--line-hover);
-    background-color: var(--surface-high);
-  }
-}
-
-@media (min-width: 1024px) {
-  .overviewStrip {
-    display: none;
-  }
-
-  .scroller {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: var(--s-3);
-    align-items: stretch;
-  }
-
-  .dayCol,
-  .dayCard {
-    height: 100%;
-  }
-
-  .dayCard {
-    padding: var(--s-3);
-  }
-
-  .dayHeadTop {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--s-2);
-  }
-
-  .dayTitleRow h2 {
-    min-height: calc(var(--lh-h3) + var(--lh-h3));
-  }
-
-  .dayCard {
-    min-height: 430px;
-  }
-
-  .nodesList {
-    flex: 1;
-  }
-}
-
-@media (min-width: 1280px) {
-  .scroller {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 640px) {
-  .dayTitleRow h2 {
-    min-height: 0;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-  }
-
-  .nodeBtn > span:last-child {
-    min-height: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nodeBtn {
-    transition: none;
-  }
-}
-@media (min-width: 900px) {
-  .scroller {
-    display: none;
-  }
-}
-
-
-@media (min-width: 900px) {
-  .overviewStrip {
-    display: grid;
-  }
-}
-
-/* Week view: seven days, read top to bottom, each with its own cards. */
-.weekList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-5);
-  /* The dock floats: the last day keeps its own clearance. */
-  padding-bottom: calc(var(--dock-h, 76px) + 24px);
-}
-
-.weekDay {
+.mobileHero {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.weekDayHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-
-.weekDayLabel {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
-.weekDay[data-today="true"] .weekDayLabel {
-  color: var(--accent-live-line);
-}
-
-.weekDayCount {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.weekNodes {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.weekNode {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 9px 10px;
-  border: 0;
-  border-radius: 12px;
-  background-color: color-mix(in srgb, var(--text) 4%, transparent);
-  text-align: start;
-  font: inherit;
-  cursor: pointer;
-}
-
-.weekNodeTitle {
-  font-size: 12.5px;
-  line-height: 1.3;
-  font-weight: 600;
-  color: var(--text);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.weekNodeMeta {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.weekEmpty {
-  margin: 0;
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.dayFull {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--s-4);
-  padding: var(--s-5) var(--s-4);
-  background-color: var(--bg);
-}
-
-.dayFullClose {
-  position: absolute;
-  inset-block-start: calc(env(safe-area-inset-top, 0px) + 14px);
-  inset-inline-start: 16px;
-  padding: 7px 14px;
-  border: 0;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 8%, transparent);
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-/* The nav and the week's total share one bar. Stacked, they were two rows of
-   chrome above the first day. */
-.calBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px 12px;
   min-width: 0;
-}
-
-/* One box, five parts: [>] [التقويم · ١٩ — ٢٥ ديسمبر] [<] [أسبوع | شهر].
-   It used to be separate controls with their own backgrounds in a plain flex
-   row, and on a 1280 landscape that row was wider than its column: the switch
-   spilled out of the frame and its own label was cut. One capsule that holds
-   every part cannot spill, because the frame is the container. The only part
-   allowed to shrink is the date, and it shortens with an ellipsis rather than
-   cutting a word. */
-.calHead {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
-  padding: 4px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 6%, transparent);
-  overflow: hidden;
-}
-
-.calHead > .navBtn,
-.calHead > [role="radiogroup"] {
-  flex: 0 0 auto;
-}
-
-/* The switch rides the date row: no second frame, no second border. */
-.calHead [role="radiogroup"] {
-  flex-wrap: nowrap;
-  padding: 0;
-  gap: 2px;
-  border: 0;
-  background: none;
-  align-self: center;
-  width: auto;
-}
-
-/* A shrinking option is a cut word. The two labels are two short words; they
-   keep their own width and the date gives way instead. */
-.calHead [role="radiogroup"] > button {
-  flex: 0 0 auto;
-  min-width: auto;
-  min-height: 34px;
-  height: 34px;
-  padding-inline: 10px;
-  font-size: 12px;
-  white-space: nowrap;
-  border-radius: 999px;
-}
-
-.calHead [role="radiogroup"] button[data-state="checked"] {
-  background-color: var(--accent);
-  border-color: var(--accent);
-  /* White on Signal is 3.68:1; the near-black the rest of the app uses on the
-     accent reads at a glance. */
-  color: #0b0908;
-}
-
-/* Both arrows are the same box: 34px by 34px, one icon size, inside the
-   capsule. */
-.navBtn {
-  position: relative;
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  border: 0;
-  border-radius: 999px;
-  background-color: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.navBtn:hover {
-  background-color: color-mix(in srgb, var(--text) 8%, transparent);
-}
-
-/* The date is the part that gives way: it takes what is left inside the
-   capsule and shortens with an ellipsis, so the frame never grows. */
-.datePill {
-  position: relative;
-  min-width: 0;
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background-color: transparent;
-  color: var(--text);
-  cursor: pointer;
-  overflow: hidden;
-}
-
-/* The pill never cuts its own label: no ellipsis, no hidden overflow. The
-   label is short enough to fit instead (see weekSpan). */
-.dateText {
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dateInput {
-  position: absolute;
-  inset: 0;
   width: 100%;
-  height: 100%;
-  border: 0;
-  padding: 0;
-  opacity: 0;
-  cursor: pointer;
 }
 
-.headSpacer {
-  width: 32px;
-}
-
-.expandBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 8px;
-  background-color: color-mix(in srgb, var(--text) 6%, transparent);
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.wkHero {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.wkTop {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.wkBig {
-  font-size: 40px;
-  line-height: 1;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-
-.wkSmall {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-.wkTrack {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background-color: color-mix(in srgb, var(--text) 10%, transparent);
-  overflow: hidden;
-}
-
-.wkFill {
-  position: absolute;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background-color: var(--text);
-  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* The one link from the week to the whole plan on real dates. */
-.horizonLink {
-  align-self: flex-start;
-  margin: 6px 0 2px;
-  padding: 6px 12px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--edge-strong, var(--edge));
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.horizonLink:hover {
-  border-color: var(--now);
-  color: var(--now);
-}
-
-/* Seven pips: the week, one tap away, instead of two arrows. */
-.dayStrip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0 2px;
-}
-.dayPip {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 40px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text-muted);
-  font: inherit;
-  font-size: 12.5px;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-}
-.dayPip[data-today] {
-  border-color: var(--signal);
-  color: var(--text);
-}
-.dayPip[data-selected] {
-  background: var(--signal);
-  border-color: var(--signal);
-  color: #14171A;
-  font-weight: 600;
-}
-
-/* One row for the small links under the date, aligned to the same edge as the
-   segmented control instead of floating in the middle of a line. */
-.viewRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-
-/* A quiet line above the plan: the setup is an offer, not a gate. */
-.setupBanner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: var(--r-sm);
-  /* Neutral on purpose: orange means the task that is his turn, nothing else. */
-  border: 1px solid var(--edge);
-  background: var(--surface);
-  font-size: 11.5px;
-  color: var(--text-2);
-}
-
-.setupBanner button {
-  position: relative;
-  flex: 0 0 auto;
-  padding: 5px 11px;
-  border-radius: var(--r-pill);
-  border: 0;
-  background: var(--accent);
-  /* الابيض على البرتقالي 3.7:1 — أقل من الحد. الحبر الغامق اللي التصميم
-     بيستخدمه على الإشارة البرتقالية بيوصل 5.4:1 في الوضعين. */
-  color: var(--accent-fg, #0B0908);
-  font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-
-/* The one subject the app cannot see yet: a note that says what it means,
-   not two words hanging under the last row. */
-.waitingNote {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 2px 0 0;
-  /* العرض الكامل كان بيخليها شريط ١١٢٠px فيه سطرين على اليمين وباقي الشريط
-     فاضي — بتتقري ككارت فاضي مش كملاحظة. بقت ملاحظة بعرض محتواها في النص. */
-  align-self: center;
-  width: fit-content;
-  max-width: min(100%, 620px);
-  padding: 10px 16px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--edge-soft);
-  background: color-mix(in srgb, var(--text) 3%, transparent);
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.waitingNote b {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-2);
-}
-
-
-/* The week's own total, in the day's words. */
-.weekTotal {
-  display: flex;
-  align-items: baseline;
-  justify-content: flex-start;
-  gap: 6px;
-  margin: 0;
-  /* One total line, the same in the day, the week and the month. */
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-}
-
-.weekTotal strong {
-  font-weight: 600;
-  color: var(--text);
-}
-
-
-/* The short date is only used where the long one would lose its month. */
-.dateTextShort {
-  display: none;
-  font-size: 12.5px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-@media (max-width: 360px) {
-  .dateText {
-    display: none;
-  }
-
-  .dateTextShort {
-    display: inline;
-  }
-
-  .datePill {
-    padding: 6px 10px;
-    gap: 5px;
-  }
-
-  .calHead [role="radiogroup"] > button {
-    padding-inline: 7px;
-    font-size: 11.5px;
-  }
-}
-
-/* 320: the capsule stays one box. Nothing wraps and nothing leaves the frame;
-   the date gives way first, then the two switch words tighten. */
-@media (max-width: 339px) {
-  .calHead {
-    gap: 0;
-    padding: 3px;
-  }
-
-  .navBtn {
-    width: 30px;
-    min-width: 30px;
-    height: 30px;
-  }
-
-  .datePill {
-    height: 30px;
-    padding: 0 6px;
-    gap: 5px;
-  }
-
-  /* Every part shrinks together: a 30px row with a 34px switch in it is a
-     switch hanging out of the capsule. */
-  .calHead [role="radiogroup"] > button {
-    min-height: 30px;
-    height: 30px;
-    padding-inline: 8px;
-    font-size: 11.5px;
-  }
-}
-
-/* The arrow is 34px tall by design; its tap target is 46. */
-.navBtn::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
-}
-
-/* 34px pill, 44px target. */
-.setupBanner button::after {
-  content: "";
-  position: absolute;
-  inset: -5px -2px;
-}
-
-/* 1280 landscape is the real tablet: the chrome above the first day has to fit
-   in 180px, so the banner, the nav bar and the total shrink to one line each
-   and the week itself starts before the 200th pixel. */
-@media (min-width: 1024px) and (orientation: landscape) {
-  .weekWrap {
-    gap: 6px;
-    padding-top: 2px;
-    /* The page ends at the dock, not 120px above it. The shell reserves
-       dock + 40 + 88 of bottom padding for the floating bar; on this screen
-       the week itself fills that space and the last row lands just above the
-       dock, so the week is a full table and not a stack with a dead band. */
-    min-height: calc(100dvh - 44px - var(--dock-h, 76px) - 30px - env(safe-area-inset-bottom, 0px));
-    margin-bottom: calc(-1 * (40px + 88px - 30px));
-    padding-bottom: 0;
-  }
-
-  .weekWrap > *:last-child {
-    /* The board takes what is left and shares it between the rows as one equal
-       gap: rows keep the height of their content. */
-    flex: 1 1 auto;
-    justify-content: space-between;
-  }
-
-  .setupBanner {
-    padding: 4px 10px;
-    font-size: 11px;
-  }
-
-  .setupBanner button {
-    padding: 3px 9px;
-    font-size: 10.5px;
-  }
-
-  .calBar {
-    flex-wrap: nowrap;
-  }
-
-  .weekTotal {
-    font-size: 11.5px;
-  }
-}
-
-/* 800×1280 portrait, the same tablet turned: the week fills down to the dock
-   here too. The page head is one row at this width, so the chrome above the
-   week is 62px, not 140. */
-@media (min-width: 768px) and (max-width: 1023px) and (orientation: portrait) {
-  .weekWrap {
-    min-height: calc(100dvh - 62px - var(--dock-h, 76px) - 24px - env(safe-area-inset-bottom, 0px));
-    margin-bottom: calc(-1 * (40px + 88px - 24px));
-    padding-bottom: 0;
-  }
-
-  .weekWrap > *:last-child {
-    flex: 1 1 auto;
-    justify-content: space-between;
-  }
-}
-
-/* تبديل أسبوع ↔ شهر: الصفحة الجديدة بتطلع من تحت شوية وهي بتبان. */
-@keyframes viewSwapIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
-.viewSwap {
-  animation: viewSwapIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .viewSwap { animation: none; }
-}
-
-/* شريط التجربة: معلومة، مش تحذير. نفس وزن شريط الإعداد بالظبط. */
 .trialBanner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 8px 12px;
-  margin-bottom: 6px;
-  border-radius: var(--r-sm);
-  border: 1px solid var(--accent-line, var(--edge));
-  background: var(--accent-soft, var(--surface));
-  font-size: 11.5px;
-  color: var(--text-2);
+  border-radius: 14px;
+  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
+  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--week-text-2, #D5CEC6);
 }
 
 .trialBanner a {
   flex: 0 0 auto;
-  color: var(--accent-ink);
+  color: var(--week-accent-ink, #FF8A4C);
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.waitingNote {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.waitingNote b {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--week-text, #EFEAE4);
+}
+
+.asideCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface, #1B1F24);
+  min-width: 0;
+}
+
+.asideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.asideTitle {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--week-text, #EFEAE4);
+}
+
+.asideSub {
+  font-size: 11.5px;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.examList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.examRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background-color: var(--week-bg, #14171A);
+  font-size: 12px;
+}
+
+.examRow[data-status="confirmed"] {
+  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
+}
+
+.examRow[data-status="estimated"] {
+  border: 1px dashed var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+}
+
+.examSubject {
+  font-weight: 600;
+  color: var(--week-text, #EFEAE4);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.examDate {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.examRow[data-status="confirmed"] .examDate {
+  color: var(--week-accent-ink, #FF8A4C);
+  font-weight: 600;
+}
+
+.taskTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--week-text, #EFEAE4);
+}
+
+.taskMeta {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--week-text-muted, #A29A91);
+}
+
+.taskLockNote {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 12px;
+  border: 1px dashed var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: var(--week-bg, #14171A);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--week-done, #C9A98C);
+}
+
+.taskActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.primaryBtn {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--week-accent, #E65518);
+  color: var(--week-on-accent, #14100D);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.primaryBtn:hover {
+  opacity: 0.92;
+}
+
+.primaryBtn:active {
+  transform: scale(0.98);
+}
+
+.secondaryBtn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  border: 1px solid var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: var(--week-bg, #14171A);
+  color: var(--week-text, #EFEAE4);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.secondaryBtn:hover {
+  background-color: var(--week-surface-high, #22272D);
+}
+
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible {
+  outline: 2px solid var(--week-accent, #E65518);
+  outline-offset: 2px;
+}
+
+.doneBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  background-color: var(--week-done-soft, rgba(201, 169, 140, 0.18));
+  color: var(--week-done, #C9A98C);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.emptyWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Keep sticky aside super compact on 1024x600 short landscape screens */
+@media (min-width: 1024px) and (max-height: 660px) {
+  .asideCard {
+    padding: 9px 12px;
+    gap: 6px;
+  }
+
+  .examRow {
+    padding: 5px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryBtn,
+  .secondaryBtn {
+    transition: none;
+  }
+
+  .primaryBtn:active {
+    transform: none;
+  }
 }

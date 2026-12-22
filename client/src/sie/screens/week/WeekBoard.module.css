@@ -209,7 +209,7 @@
   height: 16px;
   border-radius: 50%;
   background: var(--fill);
-  color: var(--on-fill, #fff);
+  color: var(--on-fill, #14100D);
 }
 
 .srOnly {

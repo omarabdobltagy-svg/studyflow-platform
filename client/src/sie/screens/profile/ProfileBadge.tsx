@@ -62,6 +62,9 @@ export function ProfileBadge({ variant = "float" }: { variant?: "float" | "inlin
 
   const step = readProfileStep();
   if (hidden) return null;
+  /* على /week شريط تذكير الملف المضمّن (ProfileCompletionNudge) بيدخل في تدفق
+     الصفحة بدل البادج العايم، عشان ما يغطّيش أول يوم على أي مقاس. */
+  if (variant === "float" && pathname === "/week") return null;
   /* بعد ما الملف يكمل، البادج بيودّي على الفجوات: العمق بيتعمل على مراحل. */
   if (step.done && step.gapsDone) return null;
   return (

@@ -2,6 +2,7 @@
   "include": [
     "client/src/main.tsx",
     "client/src/App.tsx",
+    "client/src/features/**/*",
     "client/src/sie/**/*",
     "core/**/*",
     "shared/**/*",

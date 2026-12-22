@@ -1,0 +1,90 @@
+.switch {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  padding: 0;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: color-mix(in srgb, var(--week-surface, #1B1F24) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-sizing: border-box;
+  isolation: isolate;
+}
+
+.thumb {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc(50% - 3px);
+  border-radius: 999px;
+  background-color: var(--week-accent, #E65518);
+  box-shadow: 0 4px 14px -4px rgba(230, 85, 24, 0.42);
+  pointer-events: none;
+  z-index: 0;
+  transform: translateX(0%);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* RTL: inline-start is right; sliding to option 2 moves inline-end (negative X). */
+.switch[data-mode="month"] .thumb {
+  transform: translateX(-100%);
+}
+
+:global([dir="ltr"]) .switch[data-mode="month"] .thumb {
+  transform: translateX(100%);
+}
+
+.option {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  min-width: 58px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--week-text-muted, #A29A91);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.option:hover {
+  color: var(--week-text, #EFEAE4);
+}
+
+.option[aria-checked="true"] {
+  color: var(--week-on-accent, #14100D);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--week-accent, #E65518);
+  outline-offset: 2px;
+}
+
+/* Ensure 44px vertical touch reach even inside the 3px switch inset. */
+.option::after {
+  content: "";
+  position: absolute;
+  inset-block: -3px;
+  inset-inline: 0;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+
+  .option {
+    transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}

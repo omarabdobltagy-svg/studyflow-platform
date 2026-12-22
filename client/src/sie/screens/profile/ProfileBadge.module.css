@@ -93,12 +93,11 @@
   display: none;
 }
 
-@media (max-width: 560px) {
-  /* على صفحة الأسبوع: العايم بيتشال، واللي في التدفق هو اللي بيظهر. */
-  .badge[data-route="/week"][data-variant="float"] {
-    display: none;
-  }
+.badge[data-route="/week"][data-variant="float"] {
+  display: none;
+}
 
+@media (max-width: 560px) {
   /* الكانفاس: البادج العايم كان قاعد فوق التايم لاين وبيغطي خطوات الدرس.
      الشاشة دي مالهاش نسخة inline، فبيتشال خالص — مكانه في /week و/المزيد. */
   .badge[data-route="/canvas"][data-variant="float"] {
@@ -139,18 +138,4 @@
 .icon svg {
   width: 17px;
   height: 17px;
-}
-
-/* على شاشة الأسبوع (١٢٨٠+) كارت «في خطتك الأسبوع» بيقعد في آخر الصفحة، والبادج
-   الثابت كان بيغطّي عنوانه. فوق، في المساحة الفاضية تحت الهيدر، مش على أي حاجة. */
-@media (min-width: 1280px) {
-  .badge[data-route="/week"] {
-    inset-block-end: auto;
-    inset-block-start: 96px;
-    /* على الشمال: على اليمين كان بيغطي «السنة ١٩ مفيش شغل» اللي جنب سويتشر
-       الأسبوع. الشمال فاضي في السطر ده. */
-    inset-inline-end: 20px;
-    inset-inline-start: auto;
-    max-width: 300px;
-  }
 }
