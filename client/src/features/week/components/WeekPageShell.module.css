@@ -1,69 +1,13 @@
 /* =========================================================================
-   WeekPageShell — Mandatory Brief Warm Dark Palette (#14171A + #E65518)
+   WeekPageShell — Layout shell consuming tokens from weekTokens.css.
    Logical CSS properties only for exact RTL rendering.
    ========================================================================= */
 .shell {
-  --week-bg: #14171A;
-  --week-surface: #1B1F24;
-  --week-surface-high: #22272D;
-  --week-text: #EFEAE4;
-  --week-text-2: #D5CEC6;
-  --week-text-muted: #A29A91;
-  --week-accent: #E65518;
-  --week-accent-ink: #FF8A4C;
-  --week-accent-soft: rgba(230, 85, 24, 0.14);
-  --week-accent-line: rgba(230, 85, 24, 0.42);
-  --week-done: #C9A98C;
-  --week-done-soft: rgba(201, 169, 140, 0.18);
-  --week-on-accent: #14100D;
-  --week-edge: rgba(224, 209, 197, 0.11);
-  --week-edge-strong: rgba(224, 209, 197, 0.22);
-
-  /* Align inherited SIE role tokens inside /week to the Brief warm palette */
-  --bg: var(--week-bg);
-  --surface: var(--week-surface);
-  --surface-high: var(--week-surface-high);
-  --text: var(--week-text);
-  --text-2: var(--week-text-2);
-  --text-muted: var(--week-text-muted);
-  --edge: var(--week-edge);
-  --edge-soft: rgba(224, 209, 197, 0.08);
-  --edge-strong: var(--week-edge-strong);
-  --line: var(--week-edge);
-  --line-hover: var(--week-edge-strong);
-  --line-active: var(--week-accent-line);
-  --accent: var(--week-accent);
-  --accent-ink: var(--week-accent-ink);
-  --accent-fg: var(--week-on-accent);
-  --accent-soft: var(--week-accent-soft);
-  --accent-line: var(--week-accent-line);
-  --done: var(--week-done);
-  --fill: var(--week-done);
-
   min-height: 100dvh;
   width: 100%;
   background-color: var(--week-bg);
   color: var(--week-text);
   box-sizing: border-box;
-}
-
-:global([data-mode="light"]) .shell {
-  --week-bg: #F5F0EA;
-  --week-surface: #FBF8F4;
-  --week-surface-high: #F1EAE1;
-  --week-text: #1A1D20;
-  --week-text-2: #3A3532;
-  --week-text-muted: #5C5651;
-  --week-accent: #D94B10;
-  --week-accent-ink: #AF4112;
-  --week-accent-soft: rgba(217, 75, 16, 0.11);
-  --week-accent-line: rgba(217, 75, 16, 0.36);
-  --week-done: #6E5334;
-  --week-done-soft: rgba(110, 83, 52, 0.14);
-  --week-on-accent: #FAF6F0;
-  --week-edge: rgba(26, 29, 32, 0.11);
-  --week-edge-strong: rgba(26, 29, 32, 0.22);
-  --edge-soft: rgba(26, 29, 32, 0.08);
 }
 
 .main {

@@ -1,9 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useSearch } from "wouter";
 import type { CoreBootstrapSnapshot } from "@core/types";
-import { AR, arDigits } from "../../copy/ar";
+import { arDigits } from "../../copy/ar";
 import { useBootstrap, useCoreActions } from "../../core/hooks";
-import { EmptyState, ErrorState, Skeleton } from "../../primitives";
 import { addDays } from "./calendarGrid";
 import {
   buildMonthViewModel,
@@ -21,6 +20,13 @@ import { UnscheduledLecturesAccordion } from "@/features/week/components/Unsched
 import { MonthGridView } from "@/features/week/components/MonthGridView";
 import { MonthSelectedDayPanel } from "@/features/week/components/MonthSelectedDayPanel";
 import { TaskDetailSheet } from "@/features/week/components/TaskDetailSheet";
+import {
+  WeekAsideSkeleton,
+  WeekMobileHeroSkeleton,
+  WeekPrimarySkeleton,
+} from "@/features/week/components/WeekSkeleton";
+import { WeekEmptyState } from "@/features/week/components/WeekEmptyState";
+import { WeekErrorState } from "@/features/week/components/WeekErrorState";
 import styles from "./WeekScreen.module.css";
 
 const VIEW_STORAGE_KEY = "mehwar.calendar.view";
@@ -47,7 +53,7 @@ function useIsWideWeek(): boolean {
 }
 
 export function WeekScreen() {
-  const { data: snapshot, isLoading, isError, error, refetch } = useBootstrap();
+  const { data: snapshot, isLoading, isError, isFetching, refetch } = useBootstrap();
   const actions = useCoreActions();
   const [, setLocation] = useLocation();
   const search = useSearch();
@@ -149,6 +155,18 @@ export function WeekScreen() {
   useEffect(() => {
     if (wantsDay) setLocation(`/horizon${selectedIso === todayIso ? "" : `?date=${selectedIso}`}`);
   }, [wantsDay, selectedIso, todayIso, setLocation]);
+
+  const [stageReady, setStageReady] = useState(true);
+  const prevViewRef = useRef<WeekViewMode>(view);
+  useEffect(() => {
+    if (prevViewRef.current === view) return;
+    prevViewRef.current = view;
+    setStageReady(false);
+    const id = window.requestAnimationFrame(() => {
+      setStageReady(true);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [view]);
 
   const selectDate = (iso: string, nextView: WeekViewMode = view) => {
     setLocation(`/week?date=${iso}&view=${nextView}`);
@@ -400,19 +418,21 @@ export function WeekScreen() {
     />
   );
 
-  if (isLoading) {
+  if (isLoading && !effectiveSnapshot) {
     return (
       <WeekPageShell
         snapshot={effectiveSnapshot}
         moreOpen={moreOpen}
         onMoreOpenChange={setMoreOpen}
         topBar={topBar}
-        primaryContent={<Skeleton variant="list" />}
+        mobileHero={!isWide ? <WeekMobileHeroSkeleton view={view} /> : null}
+        primaryContent={<WeekPrimarySkeleton view={view} isWide={isWide} />}
+        desktopAside={isWide ? <WeekAsideSkeleton /> : undefined}
       />
     );
   }
 
-  if (isError || !effectiveSnapshot) {
+  if (!effectiveSnapshot && isError) {
     return (
       <WeekPageShell
         snapshot={effectiveSnapshot}
@@ -420,14 +440,42 @@ export function WeekScreen() {
         onMoreOpenChange={setMoreOpen}
         topBar={topBar}
         primaryContent={
-          <ErrorState
-            message={error instanceof Error ? error.message : AR.states.errorTitle}
+          <WeekErrorState
+            variant="full"
             onRetry={() => void refetch()}
+            retrying={isFetching}
           />
         }
       />
     );
   }
+
+  if (!effectiveSnapshot) {
+    return (
+      <WeekPageShell
+        snapshot={effectiveSnapshot}
+        moreOpen={moreOpen}
+        onMoreOpenChange={setMoreOpen}
+        topBar={topBar}
+        primaryContent={
+          <WeekErrorState
+            variant="full"
+            onRetry={() => void refetch()}
+            retrying={isFetching}
+          />
+        }
+      />
+    );
+  }
+
+  const refreshErrorBanner =
+    isError || effectiveSnapshot.plan.lastKnown ? (
+      <WeekErrorState
+        variant="banner"
+        onRetry={() => void refetch()}
+        retrying={isFetching}
+      />
+    ) : null;
 
   if (days.length === 0) {
     return (
@@ -436,6 +484,7 @@ export function WeekScreen() {
         moreOpen={moreOpen}
         onMoreOpenChange={setMoreOpen}
         topBar={topBar}
+        statusBanner={refreshErrorBanner}
         nudge={
           <ProfileCompletionNudge
             interviewCompleted={effectiveSnapshot.settings.interviewCompleted}
@@ -444,9 +493,8 @@ export function WeekScreen() {
         primaryContent={
           <div className={styles.emptyWrap}>
             {trialNotice}
-            <EmptyState
-              body={AR.week.emptyBody}
-              actionLabel={AR.states.emptyAction}
+            <WeekEmptyState
+              variant="empty"
               onAction={() => setLocation("/welcome")}
             />
           </div>
@@ -534,29 +582,52 @@ export function WeekScreen() {
       {isWide ? rhythmStripNode : null}
       {trialNotice}
 
-      {view === "week" && !weekVm.hasArabicInWeek ? (
+      {view === "week" && weekVm.totalTasks > 0 && !weekVm.hasArabicInWeek ? (
         <div className={styles.waitingNote}>
           <b>اللغة العربية مش في خطة الأسبوع</b>
           <span>المنصة اللي بتنزّل محاضرات العربي مش بتنشر دلوقتي، فمفيش حصص عربي في الأسبوع ده.</span>
         </div>
       ) : null}
 
-      <div key={view} data-view={view}>
+      <div
+        key={view}
+        data-view={view}
+        data-week-view-stage="true"
+        data-ready={stageReady ? "true" : "false"}
+      >
         {view === "week" ? (
-          <WeekAgendaList
-            days={weekVm.days}
-            todayIso={todayIso}
-            focusedIso={openDay}
-            focusSeq={focusSeq}
-            selectedTaskId={activeAsideTask?.id ?? null}
-            onCompleteTask={(nodeId, actualMin) => {
-              const found = allActiveTasks.find((t) => t.id === nodeId);
-              handleCompleteTask(nodeId, actualMin, found?.title);
-            }}
-            onReopenTask={handleReopenTask}
-            onOpenTask={handleTaskOpen}
-            onSelectPinTask={(task) => setPinnedTaskId(task.id)}
-          />
+          <div className={styles.monthStack}>
+            {weekVm.totalTasks === 0 ? (
+              <WeekEmptyState
+                variant="empty"
+                onAction={() => setLocation("/horizon")}
+                secondaryLabel={!weekVm.isCurrentPeriod ? "ارجع للنهاردة" : undefined}
+                onSecondaryAction={!weekVm.isCurrentPeriod ? handleJumpToday : undefined}
+              />
+            ) : weekVm.doneTasks >= weekVm.totalTasks ? (
+              <WeekEmptyState
+                variant="allDone"
+                doneTasks={weekVm.doneTasks}
+                formattedDuration={weekVm.formattedTotalDuration}
+                onNextWeek={() => handleShiftPeriod(1)}
+              />
+            ) : null}
+
+            <WeekAgendaList
+              days={weekVm.days}
+              todayIso={todayIso}
+              focusedIso={openDay}
+              focusSeq={focusSeq}
+              selectedTaskId={activeAsideTask?.id ?? null}
+              onCompleteTask={(nodeId, actualMin) => {
+                const found = allActiveTasks.find((t) => t.id === nodeId);
+                handleCompleteTask(nodeId, actualMin, found?.title);
+              }}
+              onReopenTask={handleReopenTask}
+              onOpenTask={handleTaskOpen}
+              onSelectPinTask={(task) => setPinnedTaskId(task.id)}
+            />
+          </div>
         ) : (
           <div className={styles.monthStack} data-month-view="true">
             <MonthGridView
@@ -636,6 +707,7 @@ export function WeekScreen() {
       moreOpen={moreOpen}
       onMoreOpenChange={setMoreOpen}
       topBar={topBar}
+      statusBanner={refreshErrorBanner}
       mobileHero={mobileHero}
       nudge={
         <ProfileCompletionNudge

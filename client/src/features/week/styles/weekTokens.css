@@ -1,0 +1,84 @@
+/* =========================================================================
+   weekTokens.css — Single source of color tokens for /week (Dark & Light)
+   Warm palette only: #14171A + #E65518 + #C9A98C (Dark),
+   #F5F1EC + #FCF9F5 + #B83D0A + #6B4F31 (Light).
+   WCAG AA >= 4.5:1 across all text pairs in both themes.
+   ========================================================================= */
+
+:root,
+[data-week-shell="true"] {
+  --week-bg: #14171A;
+  --week-surface: #1B1F24;
+  --week-surface-high: #22272D;
+  --week-text: #EFEAE4;
+  --week-text-2: #D5CEC6;
+  --week-text-muted: #A8A097;
+  --week-accent: #E65518;
+  --week-accent-ink: #FF8A4C;
+  --week-accent-soft: rgba(230, 85, 24, 0.14);
+  --week-accent-line: rgba(230, 85, 24, 0.42);
+  --week-accent-glow: rgba(230, 85, 24, 0.24);
+  --week-done: #C9A98C;
+  --week-done-soft: rgba(201, 169, 140, 0.18);
+  --week-on-accent: #14100D;
+  --week-edge: rgba(224, 209, 197, 0.11);
+  --week-edge-soft: rgba(224, 209, 197, 0.08);
+  --week-edge-strong: rgba(224, 209, 197, 0.22);
+  --week-dot-upcoming: rgba(224, 209, 197, 0.36);
+  --week-bar-empty: rgba(224, 209, 197, 0.18);
+  --week-backdrop: rgba(14, 16, 19, 0.62);
+  --week-shadow-elevated: 0 12px 30px rgba(14, 16, 19, 0.5);
+  --week-shadow-sheet: 0 -14px 40px rgba(14, 16, 19, 0.56);
+  --week-shadow-dialog: 0 28px 70px -20px rgba(10, 12, 14, 0.78);
+}
+
+:root[data-mode="light"],
+[data-mode="light"] [data-week-shell="true"] {
+  --week-bg: #F5F1EC;
+  --week-surface: #FCF9F5;
+  --week-surface-high: #ECE5DC;
+  --week-text: #171A1D;
+  --week-text-2: #332F2C;
+  --week-text-muted: #57504A;
+  --week-accent: #B83D0A;
+  --week-accent-ink: #9E3307;
+  --week-accent-soft: rgba(184, 61, 10, 0.11);
+  --week-accent-line: rgba(184, 61, 10, 0.34);
+  --week-accent-glow: rgba(184, 61, 10, 0.16);
+  --week-done: #6B4F31;
+  --week-done-soft: rgba(107, 79, 49, 0.13);
+  --week-on-accent: #FAF6F0;
+  --week-edge: rgba(23, 26, 29, 0.11);
+  --week-edge-soft: rgba(23, 26, 29, 0.07);
+  --week-edge-strong: rgba(23, 26, 29, 0.22);
+  --week-dot-upcoming: rgba(23, 26, 29, 0.26);
+  --week-bar-empty: rgba(23, 26, 29, 0.14);
+  --week-backdrop: rgba(23, 26, 29, 0.36);
+  --week-shadow-elevated: 0 12px 28px rgba(23, 26, 29, 0.14);
+  --week-shadow-sheet: 0 -12px 34px rgba(23, 26, 29, 0.16);
+  --week-shadow-dialog: 0 24px 60px -18px rgba(23, 26, 29, 0.24);
+}
+
+/* Align inherited SIE tokens inside /week shell to the active warm theme */
+[data-week-shell="true"] {
+  --bg: var(--week-bg);
+  --surface: var(--week-surface);
+  --surface-high: var(--week-surface-high);
+  --text: var(--week-text);
+  --text-2: var(--week-text-2);
+  --text-muted: var(--week-text-muted);
+  --edge: var(--week-edge);
+  --edge-soft: var(--week-edge-soft);
+  --edge-strong: var(--week-edge-strong);
+  --line: var(--week-edge);
+  --line-hover: var(--week-edge-strong);
+  --line-active: var(--week-accent-line);
+  --accent: var(--week-accent);
+  --accent-ink: var(--week-accent-ink);
+  --accent-fg: var(--week-on-accent);
+  --accent-soft: var(--week-accent-soft);
+  --accent-line: var(--week-accent-line);
+  --signal: var(--week-accent);
+  --done: var(--week-done);
+  --fill: var(--week-done);
+}

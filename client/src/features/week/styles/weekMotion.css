@@ -1,0 +1,40 @@
+/* =========================================================================
+   weekMotion.css — Adaptive motion physics for /week
+   Transform + opacity only, cubic-bezier(0.22, 1, 0.36, 1).
+   Zero linear easing, zero layout transitions, zero positional transforms
+   under prefers-reduced-motion: reduce.
+   ========================================================================= */
+
+:root,
+[data-week-shell="true"] {
+  --week-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --week-dur-fast: 150ms;
+  --week-dur-med: 200ms;
+  --week-dur-view: 220ms;
+}
+
+[data-week-view-stage] {
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity var(--week-dur-view) var(--week-ease),
+    transform var(--week-dur-view) var(--week-ease);
+}
+
+[data-week-view-stage][data-ready="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-week-view-stage] {
+    transform: none;
+    transition: opacity 120ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-week-shell="true"] *,
+  [data-week-shell="true"] *::before,
+  [data-week-shell="true"] *::after {
+    transform: none !important;
+  }
+}

@@ -29,7 +29,7 @@
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
   white-space: nowrap;
 }
 
@@ -47,9 +47,9 @@
   place-items: center;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-surface, #1B1F24);
-  color: var(--week-text-muted, #A29A91);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  color: var(--week-text-muted);
   cursor: pointer;
   transition:
     background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -58,9 +58,9 @@
 }
 
 .moreBtn:hover {
-  background-color: var(--week-surface-high, #22272D);
-  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
-  color: var(--week-text, #EFEAE4);
+  background-color: var(--week-surface-high);
+  border-color: var(--week-edge-strong);
+  color: var(--week-text);
 }
 
 .rowPeriod {
@@ -79,8 +79,8 @@
   gap: 4px;
   padding: 2px;
   border-radius: 999px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-surface, #1B1F24);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
 }
 
 .navBtn {
@@ -94,7 +94,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--week-text-2, #D5CEC6);
+  color: var(--week-text-2);
   cursor: pointer;
   transition:
     background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -110,8 +110,8 @@
 }
 
 .navBtn:hover {
-  background-color: var(--week-surface-high, #22272D);
-  color: var(--week-text, #EFEAE4);
+  background-color: var(--week-surface-high);
+  color: var(--week-text);
 }
 
 .navBtn:active {
@@ -131,7 +131,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -152,17 +152,17 @@
 }
 
 .periodBtn:hover {
-  background-color: var(--week-surface-high, #22272D);
+  background-color: var(--week-surface-high);
 }
 
 .periodIcon {
   flex: 0 0 auto;
-  color: var(--week-accent-ink, #FF8A4C);
+  color: var(--week-accent-ink);
 }
 
 .periodChev {
   flex: 0 0 auto;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 .todayBtn {
@@ -170,9 +170,9 @@
   min-height: 44px;
   padding-inline: 14px;
   border-radius: 999px;
-  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
-  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
-  color: var(--week-accent-ink, #FF8A4C);
+  border: 1px solid var(--week-accent-line);
+  background-color: var(--week-accent-soft);
+  color: var(--week-accent-ink);
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
@@ -184,7 +184,7 @@
 }
 
 .todayBtn:hover {
-  background-color: color-mix(in srgb, var(--week-accent, #E65518) 22%, transparent);
+  background-color: color-mix(in srgb, var(--week-accent) 22%, transparent);
 }
 
 .todayBtn:active {
@@ -198,7 +198,7 @@
 .pickerClose:focus-visible,
 .pickerOption:focus-visible,
 .pickerTodayBtn:focus-visible {
-  outline: 2px solid var(--week-accent, #E65518);
+  outline: 2px solid var(--week-accent);
   outline-offset: 2px;
 }
 
@@ -244,15 +244,15 @@
   margin: auto;
   padding: 0;
   border-radius: 20px;
-  border: 1px solid var(--week-edge-strong, rgba(224, 209, 197, 0.22));
-  background-color: var(--week-surface, #1B1F24);
-  color: var(--week-text, #EFEAE4);
-  box-shadow: 0 28px 70px -20px rgba(10, 12, 14, 0.78);
+  border: 1px solid var(--week-edge-strong);
+  background-color: var(--week-surface);
+  color: var(--week-text);
+  box-shadow: var(--week-shadow-dialog);
   overflow: hidden;
 }
 
 .pickerDialog::backdrop {
-  background-color: rgba(14, 16, 18, 0.68);
+  background-color: var(--week-backdrop);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }
@@ -277,7 +277,7 @@
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
 }
 
 .pickerClose {
@@ -285,10 +285,10 @@
   height: 44px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  border: 1px solid var(--week-edge);
   border-radius: 999px;
-  background-color: var(--week-surface-high, #22272D);
-  color: var(--week-text, #EFEAE4);
+  background-color: var(--week-surface-high);
+  color: var(--week-text);
   cursor: pointer;
 }
 
@@ -315,9 +315,9 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: 12px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-bg, #14171A);
-  color: var(--week-text-2, #D5CEC6);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-bg);
+  color: var(--week-text-2);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
@@ -329,21 +329,21 @@
 }
 
 .pickerOption:hover {
-  background-color: var(--week-surface-high, #22272D);
-  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
-  color: var(--week-text, #EFEAE4);
+  background-color: var(--week-surface-high);
+  border-color: var(--week-edge-strong);
+  color: var(--week-text);
 }
 
 .pickerOption[data-active="true"] {
-  border-color: var(--week-accent, #E65518);
-  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
-  color: var(--week-text, #EFEAE4);
+  border-color: var(--week-accent);
+  background-color: var(--week-accent-soft);
+  color: var(--week-text);
 }
 
 .pickerTag {
   font-size: 11px;
   font-weight: 700;
-  color: var(--week-accent-ink, #FF8A4C);
+  color: var(--week-accent-ink);
   white-space: nowrap;
 }
 
@@ -351,7 +351,7 @@
   display: flex;
   justify-content: flex-end;
   padding-top: 4px;
-  border-top: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  border-top: 1px solid var(--week-edge);
 }
 
 .pickerTodayBtn {
@@ -359,8 +359,8 @@
   padding-inline: 16px;
   border-radius: 999px;
   border: 0;
-  background-color: var(--week-accent, #E65518);
-  color: var(--week-on-accent, #14100D);
+  background-color: var(--week-accent);
+  color: var(--week-on-accent);
   font: inherit;
   font-size: 13px;
   font-weight: 700;

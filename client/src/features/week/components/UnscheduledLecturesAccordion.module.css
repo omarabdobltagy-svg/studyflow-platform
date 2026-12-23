@@ -18,9 +18,9 @@
   padding-block: 10px;
   padding-inline: 14px;
   border-radius: 16px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-surface, #1B1F24);
-  color: var(--week-text, #EFEAE4);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  color: var(--week-text);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -31,12 +31,12 @@
 }
 
 .outerTrigger:hover {
-  background-color: var(--week-surface-high, #22272D);
-  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: var(--week-surface-high);
+  border-color: var(--week-edge-strong);
 }
 
 .outerTrigger:focus-visible {
-  outline: 2px solid var(--week-accent, #E65518);
+  outline: 2px solid var(--week-accent);
   outline-offset: 2px;
 }
 
@@ -52,14 +52,14 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
 }
 
 .outerSub {
   font-size: 11.5px;
   font-weight: 500;
   line-height: 1.4;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 .outerEnd {
@@ -75,9 +75,9 @@
   padding-inline: 8px;
   padding-block: 3px;
   border-radius: 999px;
-  background-color: var(--week-bg, #14171A);
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  color: var(--week-text-2, #D5CEC6);
+  background-color: var(--week-bg);
+  border: 1px solid var(--week-edge);
+  color: var(--week-text-2);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
@@ -85,7 +85,7 @@
 
 .chevron {
   flex: 0 0 auto;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -99,8 +99,8 @@
   gap: 8px;
   padding: 10px;
   border-radius: 16px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-surface, #1B1F24);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
   min-width: 0;
   box-sizing: border-box;
 }
@@ -123,9 +123,9 @@
   padding-block: 8px;
   padding-inline: 12px;
   border-radius: 12px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-bg, #14171A);
-  color: var(--week-text, #EFEAE4);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-bg);
+  color: var(--week-text);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -136,12 +136,12 @@
 }
 
 .subjectTrigger:hover {
-  background-color: var(--week-surface-high, #22272D);
-  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: var(--week-surface-high);
+  border-color: var(--week-edge-strong);
 }
 
 .subjectTrigger:focus-visible {
-  outline: 2px solid var(--week-accent, #E65518);
+  outline: 2px solid var(--week-accent);
   outline-offset: 2px;
 }
 
@@ -171,13 +171,13 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
 }
 
 .teacherNames {
   font-size: 11px;
   line-height: 1.35;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -193,7 +193,7 @@
 .subjectCount {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -215,8 +215,8 @@
   padding-block: 8px;
   padding-inline: 10px;
   border-radius: 12px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-bg, #14171A);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-bg);
   min-width: 0;
 }
 
@@ -231,14 +231,14 @@
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.4;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
   overflow-wrap: anywhere;
 }
 
 .lectureLinkage {
   font-size: 11px;
   line-height: 1.4;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 .watchPill {
@@ -250,21 +250,21 @@
   font-weight: 600;
   line-height: 1.3;
   white-space: nowrap;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  color: var(--week-text-muted, #A29A91);
+  border: 1px solid var(--week-edge);
+  color: var(--week-text-muted);
   background-color: transparent;
 }
 
 .watchPill[data-state="completed"] {
-  border-color: var(--week-done, #C9A98C);
-  background-color: var(--week-done-soft, rgba(201, 169, 140, 0.18));
-  color: var(--week-done, #C9A98C);
+  border-color: var(--week-done);
+  background-color: var(--week-done-soft);
+  color: var(--week-done);
 }
 
 .watchPill[data-state="opened"] {
-  border-color: var(--week-accent-line, rgba(230, 85, 24, 0.42));
-  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
-  color: var(--week-accent-ink, #FF8A4C);
+  border-color: var(--week-accent-line);
+  background-color: var(--week-accent-soft);
+  color: var(--week-accent-ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -18,9 +18,9 @@
   min-height: 54px;
   padding: 5px 2px;
   border-radius: 14px;
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
-  background-color: var(--week-surface, #1B1F24);
-  color: var(--week-text-2, #D5CEC6);
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  color: var(--week-text-2);
   font: inherit;
   cursor: pointer;
   transition:
@@ -30,8 +30,8 @@
 }
 
 .dayBtn:hover {
-  background-color: var(--week-surface-high, #22272D);
-  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  background-color: var(--week-surface-high);
+  border-color: var(--week-edge-strong);
 }
 
 .dayBtn:active {
@@ -39,20 +39,20 @@
 }
 
 .dayBtn:focus-visible {
-  outline: 2px solid var(--week-accent, #E65518);
+  outline: 2px solid var(--week-accent);
   outline-offset: 2px;
 }
 
 .dayBtn[data-selected="true"] {
-  background-color: var(--week-surface-high, #22272D);
-  border-color: var(--week-edge-strong, rgba(224, 209, 197, 0.22));
-  color: var(--week-text, #EFEAE4);
+  background-color: var(--week-surface-high);
+  border-color: var(--week-edge-strong);
+  color: var(--week-text);
 }
 
 .dayBtn[data-today="true"] {
-  border-color: var(--week-accent, #E65518);
-  box-shadow: 0 0 12px rgba(230, 85, 24, 0.24);
-  color: var(--week-text, #EFEAE4);
+  border-color: var(--week-accent);
+  box-shadow: 0 0 12px var(--week-accent-glow);
+  color: var(--week-text);
 }
 
 .examSlot {
@@ -66,19 +66,19 @@
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  background-color: var(--week-accent, #E65518);
+  background-color: var(--week-accent);
 }
 
 .weekday {
   font-size: 10px;
   font-weight: 500;
   line-height: 1.15;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   white-space: nowrap;
 }
 
 .dayBtn[data-today="true"] .weekday {
-  color: var(--week-accent-ink, #FF8A4C);
+  color: var(--week-accent-ink);
   font-weight: 700;
 }
 
@@ -87,7 +87,7 @@
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
 }
 
 .dots {
@@ -107,28 +107,24 @@
 
 /* Warm sand for completed tasks */
 .dot[data-state="done"] {
-  background-color: var(--week-done, #C9A98C);
+  background-color: var(--week-done);
 }
 
 /* Signal orange for active / today tasks */
 .dot[data-state="active"] {
-  background-color: var(--week-accent, #E65518);
+  background-color: var(--week-accent);
 }
 
 /* Muted warm neutral for upcoming / locked tasks */
 .dot[data-state="upcoming"] {
-  background-color: rgba(224, 209, 197, 0.34);
-}
-
-:global([data-mode="light"]) .dot[data-state="upcoming"] {
-  background-color: rgba(26, 29, 32, 0.24);
+  background-color: var(--week-dot-upcoming);
 }
 
 .dotQuiet {
   width: 4px;
   height: 4px;
   border-radius: 999px;
-  border: 1px solid var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  border: 1px solid var(--week-edge-strong);
   opacity: 0.45;
 }
 

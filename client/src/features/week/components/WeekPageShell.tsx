@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { MessageCircleQuestion } from "lucide-react";
 import type { CoreBootstrapSnapshot } from "@core/types";
@@ -14,11 +14,13 @@ import { VerifyEmailNotice } from "@/sie/shell/VerifyEmailNotice";
 import { NodeOpenSheet } from "@/sie/screens/node/NodeOpenSheet";
 import { WhySheet } from "@/sie/screens/why/WhySheet";
 import { CoreQuestionSheet } from "@/sie/screens/question/CoreQuestionSheet";
+import "../styles/weekTokens.css";
+import "../styles/weekMotion.css";
 import styles from "./WeekPageShell.module.css";
 
 /**
  * Dedicated shell for `/week`:
- * - Paints the Brief's warm dark palette (`#14171A`) full-bleed
+ * - Paints the active warm theme tokens (`weekTokens.css`) full-bleed
  * - Reserves measured bottom safe clearance above `CommandDock` (>= 24px visible gap)
  * - Uses 1 column on < 1024px and a disciplined 62% / 38% sticky 2-column grid on >= 1024px
  */
@@ -27,6 +29,7 @@ export function WeekPageShell({
   moreOpen,
   onMoreOpenChange,
   topBar,
+  statusBanner,
   nudge,
   mobileHero,
   primaryContent,
@@ -36,6 +39,7 @@ export function WeekPageShell({
   moreOpen: boolean;
   onMoreOpenChange: (open: boolean) => void;
   topBar: React.ReactNode;
+  statusBanner?: React.ReactNode;
   nudge?: React.ReactNode;
   mobileHero?: React.ReactNode;
   primaryContent: React.ReactNode;
@@ -45,6 +49,7 @@ export function WeekPageShell({
   const [, setLocation] = useLocation();
   const sheets = useSheetParams();
   const { chosen: metricChosen, adopt: adoptMetric } = useSieMetric();
+  const shellRef = useRef<HTMLDivElement | null>(null);
 
   const planMode = snapshot?.plan.mode;
   useEffect(() => {
@@ -52,16 +57,18 @@ export function WeekPageShell({
     if (planMode === "task" || planMode === "time") adoptMetric(planMode);
   }, [metricChosen, planMode, adoptMetric]);
 
-  // Keep root background & dock fade mask aligned to #14171A in dark mode (or #F5F0EA in light mode)
+  // Keep root background & dock fade mask synced with the active --week-bg token
   useEffect(() => {
     const root = document.documentElement;
     const prevCanvasGround = root.style.getPropertyValue("--canvas-ground");
     const prevBg = root.style.getPropertyValue("--bg");
     const applyGround = () => {
-      const isLight = root.dataset.mode === "light";
-      const ground = isLight ? "#F5F0EA" : "#14171A";
-      root.style.setProperty("--canvas-ground", ground);
-      root.style.setProperty("--bg", ground);
+      const targetEl = shellRef.current ?? root;
+      const ground = getComputedStyle(targetEl).getPropertyValue("--week-bg").trim();
+      if (ground) {
+        root.style.setProperty("--canvas-ground", ground);
+        root.style.setProperty("--bg", ground);
+      }
     };
     applyGround();
 
@@ -129,10 +136,10 @@ export function WeekPageShell({
     : [];
 
   const shellContent = (
-    <div className={styles.shell} data-week-shell="true">
+    <div ref={shellRef} className={styles.shell} data-week-shell="true">
       <main className={styles.main} data-week-main="true">
         {topBar}
-        {snapshot?.plan.lastKnown ? <OfflineBanner generatedAt={snapshot.plan.generatedAt} /> : null}
+        {statusBanner ? statusBanner : snapshot?.plan.lastKnown ? <OfflineBanner generatedAt={snapshot.plan.generatedAt} /> : null}
         {!isDemoMode() ? <VerifyEmailNotice /> : null}
         {mobileHero}
         {nudge}

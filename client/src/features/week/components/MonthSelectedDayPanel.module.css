@@ -11,14 +11,14 @@
   padding-block: 12px;
   padding-inline: 14px;
   border-radius: 16px;
-  background-color: var(--week-surface, #1B1F24);
-  border: 1px solid var(--week-edge, rgba(224, 209, 197, 0.11));
+  background-color: var(--week-surface);
+  border: 1px solid var(--week-edge);
   min-width: 0;
   box-sizing: border-box;
 }
 
 .emptyCard[data-today="true"] {
-  border-color: var(--week-accent-line, rgba(230, 85, 24, 0.42));
+  border-color: var(--week-accent-line);
 }
 
 .emptyHead {
@@ -42,13 +42,13 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
 }
 
 .dayDate {
   font-size: 12px;
   font-weight: 500;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -59,9 +59,9 @@
   padding-inline: 8px;
   padding-block: 2px;
   border-radius: 999px;
-  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
-  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
-  color: var(--week-accent-ink, #FF8A4C);
+  background-color: var(--week-accent-soft);
+  border: 1px solid var(--week-accent-line);
+  color: var(--week-accent-ink);
   font-size: 11px;
   font-weight: 700;
   line-height: 1.35;
@@ -81,21 +81,21 @@
 }
 
 .examBadge[data-status="confirmed"] {
-  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
-  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
-  color: var(--week-accent-ink, #FF8A4C);
+  border: 1px solid var(--week-accent-line);
+  background-color: var(--week-accent-soft);
+  color: var(--week-accent-ink);
 }
 
 .examBadge[data-status="estimated"] {
-  border: 1px dashed var(--week-edge-strong, rgba(224, 209, 197, 0.22));
+  border: 1px dashed var(--week-edge-strong);
   background-color: transparent;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 .summary {
   font-size: 11.5px;
   font-weight: 600;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   white-space: nowrap;
 }
 
@@ -103,7 +103,7 @@
   margin: 0;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,198 @@
+.heroStack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pulseBox {
+  height: 92px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  padding-block: 10px;
+  padding-inline: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.rhythmGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rhythmCell {
+  min-height: 54px;
+  border-radius: 14px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  box-sizing: border-box;
+}
+
+.primaryStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.dayCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 10px;
+  padding-inline: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  box-sizing: border-box;
+}
+
+.dayHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bar {
+  height: 12px;
+  border-radius: 999px;
+  background-color: var(--week-surface-high);
+}
+
+.barTitle {
+  width: 42%;
+  height: 14px;
+}
+
+.barMeta {
+  width: 24%;
+  height: 11px;
+}
+
+.barWide {
+  width: 72%;
+  height: 13px;
+}
+
+.barPill {
+  width: 38%;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.taskPlaceholder {
+  min-height: 58px;
+  border-radius: 14px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-bg);
+  padding-block: 10px;
+  padding-inline: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.monthGridCard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 10px;
+  padding-inline: 6px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  box-sizing: border-box;
+}
+
+.monthRow {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.monthCell {
+  min-height: 48px;
+  border-radius: 12px;
+  background-color: var(--week-bg);
+}
+
+.asideStack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.asidePulse {
+  height: 148px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.asideExams {
+  height: 120px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.asideDrawer {
+  height: 260px;
+  border-radius: 16px;
+  border: 1px solid var(--week-edge);
+  background-color: var(--week-surface);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .monthGridCard {
+    padding-block: 12px;
+    padding-inline: 14px;
+  }
+
+  .monthRow {
+    gap: 6px;
+  }
+
+  .monthCell {
+    min-height: 54px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .rhythmGrid {
+    gap: 8px;
+  }
+
+  .rhythmCell {
+    min-height: 62px;
+  }
+}

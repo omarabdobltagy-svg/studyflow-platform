@@ -7,9 +7,9 @@
   box-sizing: border-box;
   padding: 6px;
   border-radius: 16px;
-  border: 1px solid var(--week-accent-line, rgba(230, 85, 24, 0.42));
-  background-color: var(--week-surface, #1B1F24);
-  color: var(--week-text, #EFEAE4);
+  border: 1px solid var(--week-accent-line);
+  background-color: var(--week-surface);
+  color: var(--week-text);
 }
 
 .action {
@@ -31,12 +31,12 @@
 }
 
 .action:hover {
-  background-color: var(--week-surface-high, #22272D);
+  background-color: var(--week-surface-high);
 }
 
 .action:focus-visible,
 .dismissBtn:focus-visible {
-  outline: 2px solid var(--week-accent, #E65518);
+  outline: 2px solid var(--week-accent);
   outline-offset: 2px;
 }
 
@@ -47,8 +47,8 @@
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background-color: var(--week-accent-soft, rgba(230, 85, 24, 0.14));
-  color: var(--week-accent-ink, #FF8A4C);
+  background-color: var(--week-accent-soft);
+  color: var(--week-accent-ink);
 }
 
 .copy {
@@ -63,18 +63,18 @@
   font-size: 13px;
   font-weight: 700;
   line-height: 1.3;
-  color: var(--week-text, #EFEAE4);
+  color: var(--week-text);
 }
 
 .hint {
   font-size: 12px;
   line-height: 1.4;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 .chev {
   flex: 0 0 auto;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
 }
 
 .dismissBtn {
@@ -86,7 +86,7 @@
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--week-text-muted, #A29A91);
+  color: var(--week-text-muted);
   cursor: pointer;
   transition:
     background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -94,8 +94,8 @@
 }
 
 .dismissBtn:hover {
-  background-color: var(--week-surface-high, #22272D);
-  color: var(--week-text, #EFEAE4);
+  background-color: var(--week-surface-high);
+  color: var(--week-text);
 }
 
 @media (min-width: 1024px) {
